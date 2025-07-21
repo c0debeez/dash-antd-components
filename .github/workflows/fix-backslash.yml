@@ -1,44 +1,26 @@
 name: Fix Backslash in Python Files
 
 on:
-  workflow_dispatch:
-  push:
-    paths:
-      - 'dash_ant_design/**/*.py'
+    workflow_dispatch:
+    push:
+        paths:
+            - "dash_ant_design/**/*.py"
 
 jobs:
-  run-fixture:
-    runs-on: ubuntu-latest
+    run-fixture:
+        runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
+            - name: Escape backslash in python files (bash)
+              run: |
+                  find ./dash_ant_design -type f -name "*.py" | while read file; do
+                    perl -i -pe 's/(?<!\\)\\([^\\ntr"'\''abf])|\\$/"\\\\$1"/ge' "$file"
+                  done
 
-      - name: Escape backslash in python files
-        run: |
-          python -c '
-import os
-import re
-
-target_dir = "./dash_ant_design"
-
-for root, _, files in os.walk(target_dir):
-    for file in files:
-        if file.endswith(".py"):
-            file_path = os.path.join(root, file)
-            with open(file_path, "r", encoding="utf-8") as f:
-                content = f.read()
-            updated_content = re.sub(r'(?<!\\\\)\\\\([^\\\\ntr\"\'abf])', r"\\\\\\\\\\1", content)
-            with open(file_path, "w", encoding="utf-8") as f:
-                f.write(updated_content)
-          '
-
-      - name: Commit and push changes
-        uses: stefanzweifel/git-auto-commit-action@v5
-        with:
-          commit_message: "fix: auto escape backslash in python files"
+            - name: Commit and push changes
+              uses: stefanzweifel/git-auto-commit-action@v5
+              with:
+                  commit_message: "fix: auto escape backslash in python files"
