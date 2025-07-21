@@ -29,7 +29,3 @@ jobs:
                                   f.write(re.sub(r'(?<!\\\\)\\\\([^\\\\ntr\"\'abf])|\\\\$', r'\\\\\\\\\1', content))
                                   f.truncate()
                   EOF
-            - name: Commit and push changes
-              uses: stefanzweifel/git-auto-commit-action@v5
-              with:
-                  commit_message: "fix: auto escape backslash in python files"
