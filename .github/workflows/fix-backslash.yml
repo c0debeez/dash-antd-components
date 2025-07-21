@@ -16,9 +16,7 @@ jobs:
 
             - name: Escape backslash in python files (bash)
               run: |
-                  find ./dash_ant_design -type f -name "*.py" | while read file; do
-                    perl -i -pe 's/(?<!\\)\\([^\\ntr"'\''abf])|\\$/"\\\\$1"/ge' "$file"
-                  done
+                python -c "import os, re; for root, files in os.walk('./dash_ant_design'): for filename in files: if filename.endswith('.py'): with open(os.path.join(root, filename), 'r+') as f: content = f.read(); f.seek(0); f.write(re.sub(r'(?<!\\\\)\\\\([^\\\\ntr\"\'abf])|\\\\$', r'\\\\\\\\\1', content)); f.truncate()"
 
             - name: Commit and push changes
               uses: stefanzweifel/git-auto-commit-action@v5
