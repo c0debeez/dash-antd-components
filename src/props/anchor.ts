@@ -1,0 +1,47 @@
+import React from "react";
+import { CommonProps } from "./common";
+import { DashBaseProps } from "./dash";
+import type { AffixProps } from "antd/es/affix";
+import { AnchorDirection } from "antd/es/anchor/Anchor";
+
+export interface AnchorLinkItemProps {
+    /** The unique identifier of the Anchor Link */
+    key: React.Key;
+    /** The target of hyperlink */
+    href: string;
+    /** Specifies where to display the linked URL */
+    target?: string;
+    /** The content of hyperlink */
+    title: string;
+    /** Set the prefixCls of component. */
+    prefixCls?: string;
+    /** Classname of the anchor link */
+    className?: string;
+    /** Replace item href in browser history instead of pushing it */
+    replace?: boolean;
+    /** The children items of the Anchor item */
+    children?: AnchorLinkItemProps[];
+}
+
+export interface AnchorProps extends CommonProps, DashBaseProps {
+    /** Pixels to offset from top when calculating position of scroll */
+    offsetTop?: number;
+    /** Bounding distance of anchor area */
+    bounds?: number;
+    /** Fixed mode of Anchor */
+    affix?: boolean | Omit<AffixProps, "offsetTop" | "target" | "children">;
+    /** Whether show ink-square when affix={false} */
+    showInkInFixed?: boolean;
+    /** Anchor scroll offset, default as offsetTop, see example https://ant.design/components/anchor#anchor-demo-targetoffset */
+    targetOffset?: number;
+    /** Data configuration option content, support nesting through children */
+    items?: AnchorLinkItemProps[];
+    /** Set Anchor direction */
+    direction?: AnchorDirection;
+    /** Replace items' href in browser history instead of pushing it */
+    replace?: boolean;
+    /** Listen to the props of the clicked link */
+    clickedLink?: string;
+    /** Target container of scrolling, can be a selector, default to window */
+    targetContainer?: string;
+}

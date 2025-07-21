@@ -1,0 +1,135 @@
+import React from "react";
+import { DashBaseProps } from "./dash";
+import { CommonProps } from "./common";
+import type { MenuTheme } from "antd/es/menu/MenuContext";
+import type { MenuMode, TriggerSubMenuAction } from "rc-menu/es/interface";
+import { BuiltinPlacements, RenderIconType } from "rc-menu/es/interface";
+import type { CSSMotionProps } from "rc-motion";
+import {
+    MenuDividerType as AntdMenuDividerType,
+    MenuItemGroupType as AntdMenuItemGroupType,
+    MenuItemType as AntdMenuItemType,
+    SubMenuType as AntdSubMenuType,
+} from "antd/es/menu/interface";
+
+export interface MenuItemType extends Omit<AntdMenuItemType, "ref">, DashBaseProps {
+    /** Display the danger style */
+    danger?: boolean;
+    /** Whether menu item is disabled */
+    disabled?: boolean;
+    /** The extra of the menu item */
+    extra?: React.ReactNode;
+    /** The icon of the menu item */
+    icon?: React.ReactNode;
+    /** Unique ID of the menu item */
+    key: React.Key;
+    /** Menu label */
+    label?: React.ReactNode;
+    /** Set display title for collapsed item */
+    title?: string;
+    /** Type of the menu item */
+    type?: "item";
+}
+
+export interface SubMenuType<T extends MenuItemType = MenuItemType>
+    extends Omit<AntdSubMenuType, "ref">,
+        DashBaseProps {
+    /** Sub-menus or sub-menu items */
+    children: ItemType<T>[];
+    /** Whether sub-menu is disabled */
+    disabled?: boolean;
+    /** Icon of sub menu */
+    icon?: React.ReactNode;
+    /** Unique ID of the sub menu item */
+    key: string;
+    /** Menu label */
+    label?: React.ReactNode;
+    /** Sub-menu class name, not working when mode="inline" */
+    popupClassName?: string;
+    /** Sub-menu offset, not working when mode="inline" */
+    popupOffset?: number[];
+    /** Sub-menu style, not working when mode="inline" */
+    popupStyle?: React.CSSProperties;
+    /** Color theme of the SubMenu (inherits from Menu by default) */
+    theme?: "dark" | "light";
+    /** Type of the sub menu */
+    type?: "submenu";
+}
+
+export interface MenuItemGroupType<T extends MenuItemType = MenuItemType>
+    extends Omit<AntdMenuItemGroupType, "ref">,
+        DashBaseProps {
+    /** Sub-menu items */
+    children?: ItemType<T>[];
+    /** The title of the group */
+    label?: React.ReactNode;
+    /** Type of the group */
+    type: "group";
+}
+
+export interface MenuDividerType extends Omit<AntdMenuDividerType, "ref">, DashBaseProps {
+    /** Whether line is dashed */
+    dashed?: boolean;
+    /** Type of the divider */
+    type: "divider";
+}
+
+export type ItemType<T extends MenuItemType = MenuItemType> =
+    | T
+    | SubMenuType<T>
+    | MenuItemGroupType<T>
+    | MenuDividerType
+    | null;
+
+export interface MenuProps extends DashBaseProps, CommonProps {
+    /** Color theme of the menu */
+    theme?: MenuTheme;
+    /** Indent (in pixels) of inline menu items on each level */
+    inlineIndent?: number;
+    /** Menu item content  */
+    items?: ItemType[];
+    /** Whether the menu is disabled */
+    disabled?: boolean;
+    /** direction of menu */
+    direction?: "ltr" | "rtl";
+    /** Menu display mode (e.g., horizontal, vertical, inline, etc.) */
+    mode?: MenuMode;
+    /** Whether the menu is collapsed when in inline mode */
+    inlineCollapsed?: boolean;
+    /** Default open keys for the menu */
+    defaultOpenKeys?: string[];
+    /** Open keys for the menu (controlled) */
+    openKeys?: string[];
+    /** Active key in the menu */
+    activeKey?: string;
+    /** Whether to activate the first item by default */
+    defaultActiveFirst?: boolean;
+    /** Whether the menu can be selected */
+    selectable?: boolean;
+    /** Whether the menu supports multiple selections */
+    multiple?: boolean;
+    /** Default selected keys for the menu */
+    defaultSelectedKeys?: string[];
+    /** Selected keys for the menu (controlled) */
+    selectedKeys?: string[];
+    /** Defines the menu motion. Use `defaultMotions` to configure motions for each mode */
+    motion?: CSSMotionProps;
+    /** Default menu motion for each mode */
+    defaultMotions?: { [key in MenuMode | "other"]?: CSSMotionProps };
+    /** Delay before opening a submenu */
+    subMenuOpenDelay?: number;
+    /** Delay before closing a submenu */
+    subMenuCloseDelay?: number;
+    /** Force rendering of submenus even when they are not opened */
+    forceSubMenuRender?: boolean;
+    /** Action to trigger submenu opening or closing */
+    triggerSubMenuAction?: TriggerSubMenuAction;
+    /** Custom placements for the menu items */
+    builtinPlacements?: BuiltinPlacements;
+    /** Icon displayed for menu items */
+    itemIcon?: RenderIconType;
+    /** Icon displayed for expanded submenus */
+    expandIcon?: RenderIconType;
+    /** Indicator for overflowed menu items */
+    overflowedIndicator?: React.ReactNode;
+}
