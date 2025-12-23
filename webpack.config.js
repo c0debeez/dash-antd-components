@@ -1,10 +1,18 @@
-const path = require("path");
+import path from "path";
+import { createRequire } from "module";
+import { fileURLToPath } from "url";
+import TerserPlugin from "terser-webpack-plugin";
+import WebpackDashDynamicImport from "@plotly/webpack-dash-dynamic-import";
+
+const require = createRequire(import.meta.url);
 const packagejson = require("./package.json");
-const TerserPlugin = require("terser-webpack-plugin");
-const WebpackDashDynamicImport = require("@plotly/webpack-dash-dynamic-import");
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 const dashLibraryName = packagejson.name.replace(/-/g, "_");
 
-module.exports = function (env, argv) {
+export default function (env, argv) {
     const mode = (argv && argv.mode) || "production";
     const entry = [path.join(__dirname, "src/index.ts")];
     const output = {
@@ -61,13 +69,11 @@ module.exports = function (env, argv) {
                         name(module, chunks, cacheGroupKey) {
                             return `${cacheGroupKey}_${chunks[0].name}`;
                         },
-                    }
+                    },
                 },
             },
         },
-        plugins: [
-            new WebpackDashDynamicImport(),
-        ],
+        plugins: [new WebpackDashDynamicImport()],
         module: {
             rules: [
                 {
@@ -101,4 +107,4 @@ module.exports = function (env, argv) {
             ],
         },
     };
-};
+}

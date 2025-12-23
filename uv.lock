@@ -8,18 +8,6 @@ resolution-markers = [
 ]
 
 [[package]]
-name = "asgiref"
-version = "3.11.0"
-source = { registry = "https://mirrors.aliyun.com/pypi/simple/" }
-dependencies = [
-    { name = "typing-extensions", marker = "python_full_version < '3.11'" },
-]
-sdist = { url = "https://mirrors.aliyun.com/pypi/packages/76/b9/4db2509eabd14b4a8c71d1b24c8d5734c52b8560a7b1e1a8b56c8d25568b/asgiref-3.11.0.tar.gz", hash = "sha256:13acff32519542a1736223fb79a715acdebe24286d98e8b164a73085f40da2c4" }
-wheels = [
-    { url = "https://mirrors.aliyun.com/pypi/packages/91/be/317c2c55b8bbec407257d45f5c8d1b6867abc76d12043f2d3d58c538a4ea/asgiref-3.11.0-py3-none-any.whl", hash = "sha256:1db9021efadb0d9512ce8ffaf72fcef601c7b73a8807a1bb2ef143dc6b14846d" },
-]
-
-[[package]]
 name = "blinker"
 version = "1.9.0"
 source = { registry = "https://mirrors.aliyun.com/pypi/simple/" }
@@ -189,9 +177,6 @@ wheels = [
 ]
 
 [package.optional-dependencies]
-async = [
-    { name = "flask", extra = ["async"] },
-]
 dev = [
     { name = "coloredlogs" },
     { name = "fire" },
@@ -203,7 +188,7 @@ name = "dash-antd"
 version = "0.0.1"
 source = { editable = "." }
 dependencies = [
-    { name = "dash", extra = ["async", "dev"] },
+    { name = "dash", extra = ["dev"] },
 ]
 
 [package.optional-dependencies]
@@ -213,16 +198,18 @@ dev = [
     { name = "pre-commit" },
     { name = "pyyaml" },
     { name = "ruff" },
+    { name = "setuptools" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "dash", extras = ["async", "dev"], specifier = ">=3.3.0" },
+    { name = "dash", extras = ["dev"], specifier = ">=3.3.0" },
     { name = "detect-secrets", marker = "extra == 'dev'", specifier = ">=1.5.0,<2.0.0" },
     { name = "pandas", marker = "extra == 'dev'", specifier = ">=2.2.3,<3.0.0" },
     { name = "pre-commit", marker = "extra == 'dev'", specifier = ">=4.0.1,<5.0.0" },
     { name = "pyyaml", marker = "extra == 'dev'", specifier = ">=6.0.2,<7.0.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6.9,<1.0.0" },
+    { name = "setuptools", marker = "extra == 'dev'", specifier = "<81" },
 ]
 provides-extras = ["dev"]
 
@@ -283,11 +270,6 @@ dependencies = [
 sdist = { url = "https://mirrors.aliyun.com/pypi/packages/41/e1/d104c83026f8d35dfd2c261df7d64738341067526406b40190bc063e829a/flask-3.0.3.tar.gz", hash = "sha256:ceb27b0af3823ea2737928a4d99d125a06175b8512c445cbd9a9ce200ef76842" }
 wheels = [
     { url = "https://mirrors.aliyun.com/pypi/packages/61/80/ffe1da13ad9300f87c93af113edd0638c75138c42a0994becfacac078c06/flask-3.0.3-py3-none-any.whl", hash = "sha256:34e815dfaa43340d1d15a5c3a02b8476004037eb4840b34910c6e21679d288f3" },
-]
-
-[package.optional-dependencies]
-async = [
-    { name = "asgiref" },
 ]
 
 [[package]]
