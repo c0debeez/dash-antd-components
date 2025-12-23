@@ -161,8 +161,8 @@ export interface SpaceCompactProps extends DashBaseProps, CommonProps {
     children?: React.ReactNode;
     /** Set child component size */
     size?: SizeType;
-    /** Set direction of layout */
-    direction?: "horizontal" | "vertical";
+    /** Set orientation of layout */
+    orientation?: "horizontal" | "vertical";
     /** Option to fit width to its parent's width */
     block?: boolean;
 }
@@ -170,8 +170,8 @@ export interface SpaceCompactProps extends DashBaseProps, CommonProps {
 export interface SplitterProps extends DashBaseProps, CommonProps {
     /** The children of this component */
     children?: React.ReactNode;
-    /** Layout direction */
-    layout?: "horizontal" | "vertical";
+    /** Layout orientation */
+    orientation?: "horizontal" | "vertical";
 }
 
 export interface PanelProps extends DashBaseProps, CommonProps {

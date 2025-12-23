@@ -4,8 +4,7 @@ import { NavigationProgressProps } from "props/progress";
 import { omit } from "ramda";
 
 /**
- * NavigationProgress component shows a loading progress bar at the top of the page
- * when the app is navigating or loading data.
+ * NavigationProgress component
  */
 const NavigationProgress = ({
     id,

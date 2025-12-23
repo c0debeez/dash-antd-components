@@ -7,10 +7,10 @@ import { omit } from "ramda";
 /**
  * Splitter
  */
-const Splitter = ({ children, layout = "horizontal", loading_state, ...others }: SplitterProps) => {
+const Splitter = ({ children, orientation = "horizontal", loading_state, ...others }: SplitterProps) => {
     return (
         <AntdSplitter
-            layout={layout}
+            orientation={orientation}
             data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
             {...omit(["setProps"], others)}
         >

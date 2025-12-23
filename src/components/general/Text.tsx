@@ -20,7 +20,6 @@ const Text = ({
     n_clicks = 0,
     keyboard = false,
     strong = false,
-    refresh = false,
     loading_state,
     setProps,
     ...others

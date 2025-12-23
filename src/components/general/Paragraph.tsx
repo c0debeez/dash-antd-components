@@ -20,10 +20,8 @@ const Paragraph = ({
     type,
     underline = false,
     n_clicks = 0,
+    setProps,
     loading_state,
-        italic = false,
-        keyboard = false,
-        strong = false,
     ...others
 }: BlockProps) => {
     const onClick = useCallback(() => setProps({ n_clicks: n_clicks + 1 }), [n_clicks]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -43,8 +41,8 @@ const Paragraph = ({
             data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
             {...others}
         >
-                keyboard={keyboard}
-                strong={strong}
+            keyboard={keyboard}
+            strong={strong}
             {children}
         </Typography.Text>
     );

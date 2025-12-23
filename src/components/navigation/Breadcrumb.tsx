@@ -9,7 +9,7 @@ import { renderDashComponents } from "dash-extensions-js";
 /**
  * Breadcrumb
  */
-const Breadcrumb = ({ items, separator = "/", params, loading_state, setProps, ...others }: BreadcrumbProps) => {
+const Breadcrumb = ({ items, separator = "/", params, loading_state, ...others }: BreadcrumbProps) => {
     const renderItems = [];
 
     function processMenu(menu: Omit<MenuProps, "items"> & { items?: MenuItem[] }) {

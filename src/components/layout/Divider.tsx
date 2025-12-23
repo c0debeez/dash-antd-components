@@ -10,7 +10,7 @@ const Divider = ({
     children,
     dashed = false,
     variant = "solid",
-    orientation = "center",
+    orientation = "horizontal",
     plain = true,
     loading_state,
     ...others

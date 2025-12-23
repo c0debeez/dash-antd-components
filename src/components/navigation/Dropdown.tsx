@@ -11,8 +11,8 @@ const Dropdown = ({
     autoAdjustOverflow = true,
     autoFocus = false,
     children,
-    destroyPopupOnHide = false,
-    dropdownRender,
+    destroyOnHidden = false,
+    popupRender,
     open,
     placement = "bottomLeft",
     popupContainer,
@@ -64,19 +64,19 @@ const Dropdown = ({
             arrow={arrow}
             autoAdjustOverflow={autoAdjustOverflow}
             autoFocus={autoFocus}
-            destroyPopupOnHide={destroyPopupOnHide}
-            dropdownRender={
-                dropdownRender
+            destroyOnHidden={destroyOnHidden}
+            popupRender={
+                popupRender
                     ? (menu) => (
                           <div
-                              style={dropdownRender.styles?.content || {}}
-                              className={dropdownRender.classNames?.content || ""}
+                              style={popupRender.styles?.content || {}}
+                              className={popupRender.classNames?.content || ""}
                           >
                               {React.cloneElement(menu as React.ReactElement, {
-                                  style: dropdownRender.styles?.menu || {},
-                                  className: dropdownRender.classNames?.menu || "",
+                                  style: popupRender.styles?.menu || {},
+                                  className: popupRender.classNames?.menu || "",
                               })}
-                              {dropdownRender.children}
+                              {popupRender.children}
                           </div>
                       )
                     : undefined

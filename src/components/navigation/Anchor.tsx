@@ -18,11 +18,11 @@ const Anchor = ({
     setProps,
     ...others
 }: AnchorProps) => {
-
     return (
         <AntdAnchor
             items={items}
             affix={affix}
+            bounds={bounds}
             direction={direction}
             offsetTop={offsetTop}
             replace={replace}

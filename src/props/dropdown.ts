@@ -7,7 +7,7 @@ import { MenuProps } from "./menu";
 
 export type AlignType = Omit<RcAlignType, "_experimental">;
 
-interface dropdownRenderProps {
+interface popupRenderProps {
     /** The children of the component. */
     children?: React.ReactNode;
     /** Semantic DOM class */
@@ -39,10 +39,10 @@ export interface DropdownProps extends DashBaseProps, CommonProps {
     activeKey?: string;
     /** Whether the dropdown menu is disabled. */
     disabled?: boolean;
-    /** Whether destroy dropdown when hidden. */
-    destroyPopupOnHide?: boolean;
-    /** Customize dropdown content */
-    dropdownRender?: dropdownRenderProps;
+    /** Whether to destroy the dropdown menu when hidden */
+    destroyOnHidden?: boolean;
+    /** Customize the rendering of the dropdown menu */
+    popupRender?: popupRenderProps;
     /** The trigger mode which executes the dropdown action. Note that hover can't be used on touchscreens. */
     trigger?: ("click" | "hover" | "contextMenu")[];
     /** The menu props */

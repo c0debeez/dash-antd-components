@@ -21,7 +21,6 @@ const Menu = ({
     setProps, // eslint-disable-line @typescript-eslint/no-unused-vars
     ...others
 }: MenuProps) => {
-
     const renderItems = [];
 
     function processItem(item: ItemType) {

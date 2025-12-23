@@ -6,11 +6,18 @@ import { SpaceCompactProps } from "props/layout";
 /**
  * Compact
  */
-const Compact = ({ children, block = false, direction = "horizontal", size = "middle", loading_state, ...others }: SpaceCompactProps) => {
+const Compact = ({
+    children,
+    block = false,
+    orientation = "horizontal",
+    size = "middle",
+    loading_state,
+    ...others
+}: SpaceCompactProps) => {
     return (
         <AntdSpace.Compact
             block={block}
-            direction={direction}
+            orientation={orientation}
             size={size}
             data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
             {...omit(["setProps"], others)}
