@@ -6,8 +6,7 @@ import { LayoutProps } from "props/layout";
 /**
  * Layout
  */
-const Layout = (props: LayoutProps) => {
-    const { children, hasSider, loading_state, ...others } = props;
+const Layout = ({ children, hasSider, loading_state, ...others }: LayoutProps) => {
     return (
         <AntdLayout
             hasSider={hasSider}
@@ -18,7 +17,5 @@ const Layout = (props: LayoutProps) => {
         </AntdLayout>
     );
 };
-
-Layout.defaultProps = {};
 
 export default Layout;

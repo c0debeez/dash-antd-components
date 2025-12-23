@@ -6,22 +6,21 @@ import { renderDashComponents } from "dash-extensions-js";
 /**
  * Menu
  */
-const Menu = (props: MenuProps) => {
-    const {
-        items,
-        forceSubMenuRender,
-        mode,
-        multiple,
-        selectable,
-        subMenuCloseDelay,
-        subMenuOpenDelay,
-        theme,
-        triggerSubMenuAction,
-        inlineIndent,
-        loading_state,
-        setProps, // eslint-disable-line @typescript-eslint/no-unused-vars
-        ...others
-    } = props;
+const Menu = ({
+    items,
+    forceSubMenuRender = false,
+    mode = "vertical",
+    multiple = false,
+    selectable = true,
+    subMenuCloseDelay = 0.1,
+    subMenuOpenDelay = 0,
+    theme = "light",
+    triggerSubMenuAction = "hover",
+    inlineIndent = 24,
+    loading_state,
+    setProps, // eslint-disable-line @typescript-eslint/no-unused-vars
+    ...others
+}: MenuProps) => {
 
     const renderItems = [];
 
@@ -56,18 +55,6 @@ const Menu = (props: MenuProps) => {
             {...others}
         ></AntdMenu>
     );
-};
-
-Menu.defaultProps = {
-    forceSubMenuRender: false,
-    mode: "vertical",
-    multiple: false,
-    selectable: true,
-    subMenuCloseDelay: 0.1,
-    subMenuOpenDelay: 0,
-    theme: "light",
-    triggerSubMenuAction: "hover",
-    inlineIndent: 24,
 };
 
 export default Menu;

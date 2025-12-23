@@ -5,20 +5,19 @@ import { SiderProps } from "props/layout";
 /**
  * Sider
  */
-const Sider = (props: SiderProps) => {
-    const {
-        children,
-        collapsed,
-        collapsedWidth,
-        collapsible,
-        defaultCollapsed,
-        reverseArrow,
-        theme,
-        width,
-        loading_state,
-        setProps,
-        ...others
-    } = props;
+const Sider = ({
+    children,
+    collapsed,
+    collapsedWidth = 80,
+    collapsible = false,
+    defaultCollapsed = false,
+    reverseArrow = false,
+    theme = "dark",
+    width = 200,
+    loading_state,
+    setProps,
+    ...others
+}: SiderProps) => {
     const onBreakpoint = useCallback(
         (broken: boolean) => {
             setProps({ breakpointBroken: broken });
@@ -48,14 +47,6 @@ const Sider = (props: SiderProps) => {
             {children}
         </AntdLayout.Sider>
     );
-};
-Sider.defaultProps = {
-    collapsedWidth: 80,
-    collapsible: false,
-    defaultCollapsed: false,
-    reverseArrow: false,
-    theme: "dark",
-    width: 200,
 };
 
 export default Sider;

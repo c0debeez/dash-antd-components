@@ -5,8 +5,16 @@ import { BackTopProps } from "props/button";
 /**
  * BackTop
  */
-const BackTop = (props: BackTopProps) => {
-    const { children, visibilityHeight, target, duration, n_clicks, loading_state, setProps, ...others } = props;
+const BackTop = ({
+    children,
+    visibilityHeight = 400,
+    target,
+    duration = 450,
+    n_clicks = 0,
+    loading_state,
+    setProps,
+    ...others
+}: BackTopProps) => {
     const onClick = useCallback(() => {
         setProps({ n_clicks: n_clicks + 1 });
     }, [n_clicks]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -22,12 +30,6 @@ const BackTop = (props: BackTopProps) => {
             {children}
         </AntdFloatButton.BackTop>
     );
-};
-
-BackTop.defaultProps = {
-    duration: 450,
-    visibilityHeight: 400,
-    n_clicks: 0,
 };
 
 export default BackTop;

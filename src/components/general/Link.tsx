@@ -6,29 +6,28 @@ import { useLink } from "../../utils";
 /**
  * Link
  */
-const Link = (props: LinkProps) => {
-    const {
-        children,
-        code,
-        copyable,
-        delete: isDelete,
-        disabled,
-        editable,
-        ellipsis,
-        keyboard,
-        mark,
-        strong,
-        italic,
-        type,
-        underline,
-        href,
-        target,
-        refresh,
-        n_clicks,
-        loading_state,
-        setProps,
-        ...others
-    } = props;
+const Link = ({
+    children,
+    code = false,
+    copyable = false,
+    delete: isDelete = false,
+    disabled = false,
+    editable = false,
+    ellipsis = false,
+    keyboard = false,
+    mark = false,
+    strong = false,
+    italic = false,
+    type,
+    underline = false,
+    href,
+    target,
+    refresh = false,
+    n_clicks = 0,
+    loading_state,
+    setProps,
+    ...others
+}: LinkProps) => {
     const updateLocation = useLink({ href, target, refresh, disabled, setProps });
     const onClick = useCallback(
         (e: React.MouseEvent | React.KeyboardEvent) => {
@@ -62,22 +61,6 @@ const Link = (props: LinkProps) => {
             {children}
         </Typography.Link>
     );
-};
-
-Link.defaultProps = {
-    code: false,
-    copyable: false,
-    delete: false,
-    disabled: false,
-    editable: false,
-    ellipsis: false,
-    keyboard: false,
-    mark: false,
-    strong: false,
-    italic: false,
-    underline: false,
-    refresh: false,
-    n_clicks: 0,
 };
 
 export default Link;

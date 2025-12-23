@@ -9,8 +9,7 @@ import { renderDashComponents } from "dash-extensions-js";
 /**
  * Breadcrumb
  */
-const Breadcrumb = (props: BreadcrumbProps) => {
-    const { items, separator, params, loading_state, setProps, ...others } = props; // eslint-disable-line @typescript-eslint/no-unused-vars
+const Breadcrumb = ({ items, separator = "/", params, loading_state, setProps, ...others }: BreadcrumbProps) => {
     const renderItems = [];
 
     function processMenu(menu: Omit<MenuProps, "items"> & { items?: MenuItem[] }) {
@@ -74,10 +73,6 @@ const Breadcrumb = (props: BreadcrumbProps) => {
             {...others}
         />
     );
-};
-
-Breadcrumb.defaultProps = {
-    separator: "/",
 };
 
 export default Breadcrumb;

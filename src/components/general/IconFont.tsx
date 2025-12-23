@@ -6,8 +6,7 @@ import { omit } from "ramda";
 /**
  * IconFont
  */
-const IconFont = (props: IconFontProps) => {
-    const { scriptUrl, extraCommonProps, loading_state, ...others } = props;
+const IconFont = ({ scriptUrl, extraCommonProps = {}, loading_state, ...others }: IconFontProps) => {
     useEffect(() => {
         const parent = document.querySelector("footer") || document.body;
         const script = document.createElement("script");
@@ -31,7 +30,3 @@ const IconFont = (props: IconFontProps) => {
 };
 
 export default IconFont;
-
-IconFont.defaultProps = {
-    extraCommonProps: {},
-};

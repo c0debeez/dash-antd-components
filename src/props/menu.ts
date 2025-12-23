@@ -2,9 +2,10 @@ import React from "react";
 import { DashBaseProps } from "./dash";
 import { CommonProps } from "./common";
 import type { MenuTheme } from "antd/es/menu/MenuContext";
-import type { MenuMode, TriggerSubMenuAction } from "rc-menu/es/interface";
-import { BuiltinPlacements, RenderIconType } from "rc-menu/es/interface";
+import type { MenuMode, TriggerSubMenuAction } from "rc-menu/lib/interface";
+import { BuiltinPlacements, RenderIconType } from "rc-menu/lib/interface";
 import type { CSSMotionProps } from "rc-motion";
+
 import {
     MenuDividerType as AntdMenuDividerType,
     MenuItemGroupType as AntdMenuItemGroupType,
@@ -32,8 +33,7 @@ export interface MenuItemType extends Omit<AntdMenuItemType, "ref">, DashBasePro
 }
 
 export interface SubMenuType<T extends MenuItemType = MenuItemType>
-    extends Omit<AntdSubMenuType, "ref">,
-        DashBaseProps {
+    extends Omit<AntdSubMenuType, "ref">, DashBaseProps {
     /** Sub-menus or sub-menu items */
     children: ItemType<T>[];
     /** Whether sub-menu is disabled */
@@ -57,8 +57,7 @@ export interface SubMenuType<T extends MenuItemType = MenuItemType>
 }
 
 export interface MenuItemGroupType<T extends MenuItemType = MenuItemType>
-    extends Omit<AntdMenuItemGroupType, "ref">,
-        DashBaseProps {
+    extends Omit<AntdMenuItemGroupType, "ref">, DashBaseProps {
     /** Sub-menu items */
     children?: ItemType<T>[];
     /** The title of the group */

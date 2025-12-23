@@ -3,27 +3,30 @@ import { NProgress } from "nprogress";
 import { NavigationProgressProps } from "props/progress";
 import { omit } from "ramda";
 
-const NavigationProgress = (props: NavigationProgressProps) => {
-    const {
-        id,
-        className,
-        style,
-        key,
-        children,
-        minimum = 0.33,
-        easing = "ease",
-        speed = 200,
-        showSpinner = true,
-        spinning = false,
-        listenPropsMode = "default",
-        excludeProps = [],
-        includeProps = [],
-        debug = false,
-        color = "#29d",
-        zIndex = 99999,
-        loading_state,
-        ...others
-    } = props;
+/**
+ * NavigationProgress component shows a loading progress bar at the top of the page
+ * when the app is navigating or loading data.
+ */
+const NavigationProgress = ({
+    id,
+    className,
+    style,
+    key,
+    children,
+    minimum = 0.33,
+    easing = "ease",
+    speed = 200,
+    showSpinner = true,
+    spinning = false,
+    listenPropsMode = "default",
+    excludeProps = [],
+    includeProps = [],
+    debug = false,
+    color = "#29d",
+    zIndex = 99999,
+    loading_state,
+    ...others
+}: NavigationProgressProps) => {
     NProgress.configure({
         minimum,
         easing,
@@ -127,15 +130,5 @@ const NavigationProgress = (props: NavigationProgressProps) => {
 };
 
 NavigationProgress._dashprivate_isLoadingComponent = true;
-
-NavigationProgress.defaultProps = {
-    spinning: false,
-    listenPropsMode: "default",
-    excludeProps: [],
-    includeProps: [],
-    debug: false,
-    color: "#29d",
-    zIndex: 99999,
-};
 
 export default NavigationProgress;

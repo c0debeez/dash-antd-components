@@ -6,8 +6,17 @@ import { omit } from "ramda";
 /**
  * Flex
  */
-const Flex = (props: FlexProps) => {
-    const { children, vertical, wrap, justify, align, flex, component, loading_state, ...others } = props;
+const Flex = ({
+    children,
+    vertical = false,
+    wrap = "nowrap",
+    justify = "normal",
+    align = "normal",
+    flex = "normal",
+    component = "div",
+    loading_state,
+    ...others
+}: FlexProps) => {
     return (
         <AntdFlex
             vertical={vertical}
@@ -22,15 +31,6 @@ const Flex = (props: FlexProps) => {
             {children}
         </AntdFlex>
     );
-};
-
-Flex.defaultProps = {
-    vertical: false,
-    wrap: "nowrap",
-    justify: "normal",
-    align: "normal",
-    flex: "normal",
-    component: "div",
 };
 
 export default Flex;

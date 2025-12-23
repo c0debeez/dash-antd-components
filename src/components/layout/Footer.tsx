@@ -6,8 +6,7 @@ import { LayoutProps } from "props/layout";
 /**
  * Footer
  */
-const Footer = (props: LayoutProps) => {
-    const { children, loading_state, ...others } = props;
+const Footer = ({ children, loading_state, ...others }: LayoutProps) => {
     return (
         <AntdLayout.Footer
             data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
@@ -17,7 +16,5 @@ const Footer = (props: LayoutProps) => {
         </AntdLayout.Footer>
     );
 };
-
-Footer.defaultProps = {};
 
 export default Footer;

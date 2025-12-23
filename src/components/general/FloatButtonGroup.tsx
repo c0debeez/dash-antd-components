@@ -6,8 +6,17 @@ import { FloatButtonGroupProps } from "props/button";
 /**
  * FloatButtonGroup
  */
-const FloatButtonGroup = (props: FloatButtonGroupProps) => {
-    const { children, shape, open, closeIcon, placement, n_clicks, loading_state, setProps, ...others } = props;
+const FloatButtonGroup = ({
+    children,
+    shape = "circle",
+    open,
+    closeIcon = <CloseOutlined />,
+    placement = "top",
+    n_clicks = 0,
+    loading_state,
+    setProps,
+    ...others
+}: FloatButtonGroupProps) => {
     const onClick = useCallback(() => {
         setProps({ n_clicks: n_clicks + 1 });
     }, [n_clicks]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -29,13 +38,6 @@ const FloatButtonGroup = (props: FloatButtonGroupProps) => {
             {children}
         </AntdFloatButton.Group>
     );
-};
-
-FloatButtonGroup.defaultProps = {
-    shape: "circle",
-    placement: "top",
-    closeIcon: <CloseOutlined />,
-    n_clicks: 0,
 };
 
 export default FloatButtonGroup;

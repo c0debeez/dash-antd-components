@@ -6,8 +6,15 @@ import { RowProps } from "props/layout";
 /**
  * Row
  */
-const Row = (props: RowProps) => {
-    const { children, gutter, align, justify, wrap, loading_state, ...others } = props;
+const Row = ({
+    children,
+    gutter = 0,
+    align = "top",
+    justify = "start",
+    wrap = true,
+    loading_state,
+    ...others
+}: RowProps) => {
     return (
         <AntdRow
             gutter={gutter}
@@ -20,13 +27,6 @@ const Row = (props: RowProps) => {
             {children}
         </AntdRow>
     );
-};
-
-Row.defaultProps = {
-    align: "top",
-    gutter: 0,
-    justify: "start",
-    wrap: true,
 };
 
 export default Row;

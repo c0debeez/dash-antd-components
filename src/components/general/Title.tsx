@@ -5,25 +5,24 @@ import { TitleProps } from "props/typography";
 /**
  * Title
  */
-const Title = (props: TitleProps) => {
-    const {
-        children,
-        code,
-        copyable,
-        delete: isDelete,
-        disabled,
-        editable,
-        ellipsis,
-        level,
-        mark,
-        italic,
-        type,
-        underline,
-        n_clicks,
-        loading_state,
-        setProps,
-        ...others
-    } = props;
+const Title = ({
+    children,
+    code = false,
+    copyable = false,
+    delete: isDelete = false,
+    disabled = false,
+    editable = false,
+    ellipsis = false,
+    level = 1,
+    mark = false,
+    italic = false,
+    type,
+    underline = false,
+    n_clicks = 0,
+    loading_state,
+    setProps,
+    ...others
+}: TitleProps) => {
     const onClick = useCallback(() => setProps({ n_clicks: n_clicks + 1 }), [n_clicks]); // eslint-disable-line react-hooks/exhaustive-deps
     return (
         <Typography.Title
@@ -45,19 +44,6 @@ const Title = (props: TitleProps) => {
             {children}
         </Typography.Title>
     );
-};
-Title.defaultProps = {
-    code: false,
-    copyable: false,
-    delete: false,
-    disabled: false,
-    editable: false,
-    ellipsis: false,
-    level: 1,
-    mark: false,
-    italic: false,
-    underline: false,
-    n_clicks: 0,
 };
 
 export default Title;

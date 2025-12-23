@@ -295,8 +295,8 @@ src/jl
 Project.toml
 
 # dash-ant-design artifacts
-# dash_ant_design/*
-# !dash_ant_design/__init__.py
+# dash_antd/*
+# !dash_antd/__init__.py
 usage.py
 fixture.py
 

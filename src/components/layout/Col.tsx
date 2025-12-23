@@ -6,8 +6,16 @@ import { omit } from "ramda";
 /**
  * Col
  */
-const Col = (props: ColProps) => {
-    const { children, offset, order, pull, push, span, loading_state, ...others } = props;
+const Col = ({
+    children,
+    offset = 0,
+    order = 0,
+    pull = 0,
+    push = 0,
+    span = "none",
+    loading_state,
+    ...others
+}: ColProps) => {
     return (
         <AntdCol
             offset={offset}
@@ -21,14 +29,6 @@ const Col = (props: ColProps) => {
             {children}
         </AntdCol>
     );
-};
-
-Col.defaultProps = {
-    offset: 0,
-    order: 0,
-    pull: 0,
-    push: 0,
-    span: "none",
 };
 
 export default Col;

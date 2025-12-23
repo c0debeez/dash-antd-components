@@ -1,6 +1,6 @@
 import { DashBaseProps } from "props/dash";
 import React from "react";
-import { FloatButtonGroupTrigger, FloatButtonShape, FloatButtonType } from "antd/es/float-button/interface";
+import { FloatButtonType, FloatButtonGroupTrigger, FloatButtonShape } from "antd/lib/float-button/FloatButton";
 import { ButtonColorType, ButtonHTMLType, ButtonShape, ButtonType, ButtonVariantType } from "antd/es/button";
 import { SizeType } from "antd/es/config-provider/SizeContext";
 import { BadgeProps } from "props/badge";
@@ -30,7 +30,7 @@ export interface ButtonProps extends DashBaseProps, CommonProps {
     /** Set the icon component of button. */
     icon?: React.ReactNode;
     /** Set the icon position. */
-    iconPosition?: "start" | "end";
+    iconPlacement?: "start" | "end";
     /** Set the loading status of button. */
     loading?: boolean | { delay?: number };
     /** Semantic DOM class. */

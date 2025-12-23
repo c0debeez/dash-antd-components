@@ -7,8 +7,7 @@ import { omit } from "ramda";
 /**
  * Splitter
  */
-const Splitter = (props: SplitterProps) => {
-    const { children, layout, loading_state, ...others } = props;
+const Splitter = ({ children, layout = "horizontal", loading_state, ...others }: SplitterProps) => {
     return (
         <AntdSplitter
             layout={layout}
@@ -28,10 +27,6 @@ const Splitter = (props: SplitterProps) => {
             })}
         </AntdSplitter>
     );
-};
-
-Splitter.defaultProps = {
-    layout: "horizontal",
 };
 
 export default Splitter;

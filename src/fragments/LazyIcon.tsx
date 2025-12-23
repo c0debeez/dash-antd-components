@@ -3,8 +3,7 @@ import { IconProps } from "props/icon";
 import * as Icons from "@ant-design/icons";
 import { omit } from "ramda";
 
-const LazyIcon = (props: IconProps) => {
-    const { spin, icon, twoToneColor, loading_state, ...others } = props;
+const LazyIcon = ({ spin = false, icon, twoToneColor, loading_state, ...others }: IconProps) => {
     const SelectedIcon = Icons[icon];
     return (
         <SelectedIcon
@@ -17,7 +16,3 @@ const LazyIcon = (props: IconProps) => {
 };
 
 export default LazyIcon;
-
-LazyIcon.defaultProps = {
-    spin: false,
-};

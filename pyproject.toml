@@ -1,12 +1,12 @@
 [project]
-name = "dash-ant-design"
+name = "dash-antd"
 version = "0.0.1"
 description = ""
 authors = [{name = "Ethan Zhang", email = "ethan.zhang2016@gmail.com"}]
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-    "dash[dev]==3.0.4",
+    "dash[async,dev]>=3.3.0",
 ]
 
 [project.optional-dependencies]
@@ -51,7 +51,7 @@ exclude = [
     "dist",
     "node_modules",
     "venv",
-    "dash_ant_design/__init__.py",
+    "dash_antd/__init__.py",
 ]
 target-version = "py39"
 
@@ -63,7 +63,7 @@ known-first-party = ["argus"]
     "S101", # assert staments allowed in tests
     "B008", # do not perform function calls in argument defaults
 ]
-"dash_ant_design/*" = [
+"dash_antd/*" = [
     "E501", # line too long
     "W605",
 ]

@@ -6,8 +6,7 @@ import { SpaceProps } from "props/layout";
 /**
  * Space
  */
-const Space = (props: SpaceProps) => {
-    const { children, direction, size, wrap, loading_state, ...others } = props;
+const Space = ({ children, direction = "horizontal", size = "small", wrap = false, loading_state, ...others }: SpaceProps) => {
     return (
         <AntdSpace
             direction={direction}
@@ -19,12 +18,6 @@ const Space = (props: SpaceProps) => {
             {children}
         </AntdSpace>
     );
-};
-
-Space.defaultProps = {
-    direction: "horizontal",
-    size: "small",
-    wrap: false,
 };
 
 export default Space;

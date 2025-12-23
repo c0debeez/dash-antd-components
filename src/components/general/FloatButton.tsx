@@ -5,8 +5,15 @@ import { FloatButtonProps } from "props/button";
 /**
  * FloatButton
  */
-const FloatButton = (props: FloatButtonProps) => {
-    const { children, type, shape, n_clicks, loading_state, setProps, ...others } = props;
+const FloatButton = ({
+    children,
+    type = "default",
+    shape = "circle",
+    n_clicks = 0,
+    loading_state,
+    setProps,
+    ...others
+}: FloatButtonProps) => {
     const onClick = useCallback(() => {
         setProps({ n_clicks: n_clicks + 1 });
     }, [n_clicks]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -21,12 +28,6 @@ const FloatButton = (props: FloatButtonProps) => {
             {children}
         </AntdFloatButton>
     );
-};
-
-FloatButton.defaultProps = {
-    type: "default",
-    shape: "circle",
-    n_clicks: 0,
 };
 
 export default FloatButton;

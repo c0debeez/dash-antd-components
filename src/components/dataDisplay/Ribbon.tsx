@@ -6,8 +6,7 @@ import { omit } from "ramda";
 /**
  * Ribbon
  */
-const Ribbon = (props: RibbonProps) => {
-    const { children, placement, loading_state, ...others } = props;
+const Ribbon = ({ children, placement = "end", loading_state, ...others }: RibbonProps) => {
     return (
         <AntdBadge.Ribbon
             placement={placement}
@@ -17,10 +16,6 @@ const Ribbon = (props: RibbonProps) => {
             {children}
         </AntdBadge.Ribbon>
     );
-};
-
-Ribbon.defaultProps = {
-    placement: "end",
 };
 
 export default Ribbon;

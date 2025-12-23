@@ -6,8 +6,7 @@ import { LayoutProps } from "props/layout";
 /**
  * Content
  */
-const Content = (props: LayoutProps) => {
-    const { children, loading_state, ...others } = props;
+const Content = ({ children, loading_state, ...others }: LayoutProps) => {
     return (
         <AntdLayout.Content
             data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
@@ -17,7 +16,5 @@ const Content = (props: LayoutProps) => {
         </AntdLayout.Content>
     );
 };
-
-Content.defaultProps = {};
 
 export default Content;

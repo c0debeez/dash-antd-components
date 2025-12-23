@@ -5,26 +5,27 @@ import { DropdownProps } from "props/dropdown";
 /**
  * Dropdown
  */
-const Dropdown = (props: DropdownProps) => {
-    const {
-        activeKey,
-        arrow,
-        autoAdjustOverflow,
-        autoFocus,
-        children,
-        destroyPopupOnHide,
-        dropdownRender,
-        open,
-        placement,
-        popupContainer,
-        selectedKeys,
-        menu,
-        trigger,
-        n_clicks,
-        loading_state,
-        setProps,
-        ...others
-    } = props;
+const Dropdown = ({
+    activeKey,
+    arrow = false,
+    autoAdjustOverflow = true,
+    autoFocus = false,
+    children,
+    destroyPopupOnHide = false,
+    dropdownRender,
+    open,
+    placement = "bottomLeft",
+    popupContainer,
+    selectedKeys,
+    menu,
+    trigger = ["hover"],
+    mouseEnterDelay = 0.15,
+    mouseLeaveDelay = 0.1,
+    n_clicks,
+    loading_state,
+    setProps,
+    ...others
+}: DropdownProps) => {
     const onOpenChange = useCallback((e) => setProps({ open: e }), [open]); // eslint-disable-line react-hooks/exhaustive-deps
     const onClick = useCallback(
         (info) => {
@@ -87,23 +88,14 @@ const Dropdown = (props: DropdownProps) => {
             onOpenChange={onOpenChange}
             placement={placement}
             trigger={trigger}
+            mouseEnterDelay={mouseEnterDelay}
+            mouseLeaveDelay={mouseLeaveDelay}
             data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
             {...others}
         >
             {children}
         </AntdDropdown>
     );
-};
-
-Dropdown.defaultProps = {
-    arrow: false,
-    autoAdjustOverflow: true,
-    autoFocus: false,
-    destroyPopupOnHide: false,
-    placement: "bottomLeft",
-    trigger: ["hover"],
-    mouseEnterDelay: 0.15,
-    mouseLeaveDelay: 0.1,
 };
 
 export default Dropdown;

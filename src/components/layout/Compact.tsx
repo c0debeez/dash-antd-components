@@ -6,8 +6,7 @@ import { SpaceCompactProps } from "props/layout";
 /**
  * Compact
  */
-const Compact = (props: SpaceCompactProps) => {
-    const { children, block, direction, size, loading_state, ...others } = props;
+const Compact = ({ children, block = false, direction = "horizontal", size = "middle", loading_state, ...others }: SpaceCompactProps) => {
     return (
         <AntdSpace.Compact
             block={block}
@@ -19,12 +18,6 @@ const Compact = (props: SpaceCompactProps) => {
             {children}
         </AntdSpace.Compact>
     );
-};
-
-Compact.defaultProps = {
-    block: false,
-    direction: "horizontal",
-    size: "middle",
 };
 
 export default Compact;

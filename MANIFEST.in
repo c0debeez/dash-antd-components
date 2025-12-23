@@ -1,6 +1,6 @@
-recursive-include dash_ant_design/** *.js *.css
+recursive-include dash_antd/** *.js *.css
 prune tests
 include README.md
 include LICENSE
-include dash_ant_design/package.json
+include dash_antd/package.json
 include package.json

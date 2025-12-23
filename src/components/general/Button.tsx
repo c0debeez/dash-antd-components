@@ -5,26 +5,25 @@ import { ButtonProps } from "props/button";
 /**
  * Button
  */
-const Button = (props: ButtonProps) => {
-    const {
-        children,
-        autoInsertSpace,
-        block,
-        danger,
-        disabled,
-        ghost,
-        href,
-        htmlType,
-        iconPosition,
-        loading,
-        shape,
-        size,
-        type,
-        n_clicks,
-        loading_state,
-        setProps,
-        ...others
-    } = props;
+const Button = ({
+    children,
+    autoInsertSpace = true,
+    block = false,
+    danger = false,
+    disabled = false,
+    ghost = false,
+    href,
+    htmlType = "button",
+    iconPlacement,
+    loading = false,
+    shape = "default",
+    size = "middle",
+    type = "default",
+    n_clicks = 0,
+    loading_state,
+    setProps,
+    ...others
+}: ButtonProps) => {
     const onClick = useCallback(() => {
         if (!disabled && setProps) {
             setProps({ n_clicks: n_clicks + 1 });
@@ -40,7 +39,7 @@ const Button = (props: ButtonProps) => {
             ghost={ghost}
             href={href}
             htmlType={htmlType}
-            iconPosition={iconPosition}
+            iconPlacement={iconPlacement}
             loading={loading}
             shape={shape}
             type={type}
@@ -51,21 +50,6 @@ const Button = (props: ButtonProps) => {
             {children}
         </AntdButton>
     );
-};
-
-Button.defaultProps = {
-    autoInsertSpace: true,
-    block: false,
-    danger: false,
-    disabled: false,
-    ghost: false,
-    htmlType: "button",
-    iconPosition: "start",
-    loading: false,
-    shape: "default",
-    size: "middle",
-    type: "default",
-    n_clicks: 0,
 };
 
 export default Button;

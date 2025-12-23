@@ -5,24 +5,26 @@ import { TextProps } from "props/typography";
 /**
  * Text
  */
-const Text = (props: TextProps) => {
-    const {
-        children,
-        code,
-        copyable,
-        delete: isDelete,
-        disabled,
-        editable,
-        ellipsis,
-        mark,
-        italic,
-        type,
-        underline,
-        n_clicks,
-        loading_state,
-        setProps,
-        ...others
-    } = props;
+const Text = ({
+    children,
+    code = false,
+    copyable = false,
+    delete: isDelete = false,
+    disabled = false,
+    editable = false,
+    ellipsis = false,
+    mark = false,
+    italic = false,
+    type,
+    underline = false,
+    n_clicks = 0,
+    keyboard = false,
+    strong = false,
+    refresh = false,
+    loading_state,
+    setProps,
+    ...others
+}: TextProps) => {
     const onClick = useCallback(() => setProps({ n_clicks: n_clicks + 1 }), [n_clicks]); // eslint-disable-line react-hooks/exhaustive-deps
     return (
         <Typography.Text
@@ -35,6 +37,8 @@ const Text = (props: TextProps) => {
             ellipsis={ellipsis}
             mark={mark}
             italic={italic}
+            keyboard={keyboard}
+            strong={strong}
             type={type}
             underline={underline}
             data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
@@ -43,21 +47,6 @@ const Text = (props: TextProps) => {
             {children}
         </Typography.Text>
     );
-};
-
-Text.defaultProps = {
-    code: false,
-    copyable: false,
-    delete: false,
-    disabled: false,
-    editable: false,
-    ellipsis: false,
-    keyboard: false,
-    mark: false,
-    strong: false,
-    italic: false,
-    underline: false,
-    n_clicks: 0,
 };
 
 export default Text;

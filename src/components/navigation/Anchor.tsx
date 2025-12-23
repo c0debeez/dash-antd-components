@@ -5,19 +5,19 @@ import { AnchorProps } from "props/anchor";
 /**
  * Anchor
  */
-const Anchor = (props: AnchorProps) => {
-    const {
-        items,
-        affix,
-        direction,
-        offsetTop,
-        replace,
-        showInkInFixed,
-        targetContainer,
-        loading_state,
-        setProps,
-        ...others
-    } = props;
+const Anchor = ({
+    items,
+    affix = true,
+    direction = "vertical",
+    offsetTop = 0,
+    bounds = 5,
+    replace = false,
+    showInkInFixed = false,
+    targetContainer,
+    loading_state,
+    setProps,
+    ...others
+}: AnchorProps) => {
 
     return (
         <AntdAnchor
@@ -39,15 +39,6 @@ const Anchor = (props: AnchorProps) => {
             {...others}
         />
     );
-};
-
-Anchor.defaultProps = {
-    affix: true,
-    bounds: 5,
-    offsetTop: 0,
-    showInkInFixed: false,
-    direction: "vertical",
-    replace: false,
 };
 
 export default Anchor;
