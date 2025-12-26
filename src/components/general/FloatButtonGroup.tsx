@@ -1,11 +1,10 @@
 import React, { useCallback } from "react";
 import { FloatButton as AntdFloatButton } from "antd";
 import { CloseOutlined } from "@ant-design/icons";
-import { FloatButtonGroupProps } from "props/button";
+import { FloatButtonGroupProps } from "../../props/button";
+import { getLoadingState } from "../../utils/dash3";
 
-/**
- * FloatButtonGroup
- */
+/** FloatButtonGroup */
 const FloatButtonGroup = ({
     children,
     shape = "circle",
@@ -32,7 +31,7 @@ const FloatButtonGroup = ({
             closeIcon={closeIcon}
             placement={placement}
             onOpenChange={onOpenChange}
-            data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...others}
         >
             {children}

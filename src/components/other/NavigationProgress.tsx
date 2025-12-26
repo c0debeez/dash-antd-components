@@ -1,11 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { NProgress } from "nprogress";
-import { NavigationProgressProps } from "props/progress";
+import { NavigationProgressProps } from "../../props/progress";
 import { omit } from "ramda";
+import { getLoadingState } from "../../utils/dash3";
 
-/**
- * NavigationProgress component
- */
+/** NavigationProgress component */
 const NavigationProgress = ({
     id,
     className,
@@ -119,7 +118,7 @@ const NavigationProgress = ({
             className={className}
             style={style}
             key={key}
-            data-dash-is-loading={loading_state?.is_loading || undefined}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...omit(["setProps"], others)}
         >
             <style>{progressStyle}</style>

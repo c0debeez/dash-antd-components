@@ -1,15 +1,14 @@
 import React from "react";
 import { Layout as AntdLayout } from "antd";
 import { omit } from "ramda";
-import { LayoutProps } from "props/layout";
+import { LayoutProps } from "../../props/layout";
+import { getLoadingState } from "../../utils/dash3";
 
-/**
- * Footer
- */
+/** Footer */
 const Footer = ({ children, loading_state, ...others }: LayoutProps) => {
     return (
         <AntdLayout.Footer
-            data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...omit(["setProps"], others)}
         >
             {children}

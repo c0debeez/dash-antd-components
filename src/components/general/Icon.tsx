@@ -1,11 +1,9 @@
 import React from "react";
 import { IconProps } from "props/icon";
 
-const LazyIcon = React.lazy(() => import(/* webpackChunkName: "icon" */ "../../fragments/LazyIcon"));
+const LazyIcon = React.lazy(() => import(/* webpackChunkName: "icon" */ "../../fragments/Icon"));
 
-/**
- * Icon
- */
+/** Icon */
 const Icon = (props: IconProps) => {
     return (
         <React.Suspense fallback={null}>

@@ -8,15 +8,18 @@ license = "MIT"
 license-files = ["LICENSE"]
 classifiers = ["Framework :: Dash"]
 requires-python = ">=3.10"
-dependencies = ["dash[dev]>=3.3.0"]
+dependencies = [
+    "dash>=3.0.0",
+]
 
 [project.optional-dependencies]
 dev = [
-    "ruff>=0.6.9,<1.0.0",
-    "pyyaml>=6.0.2,<7.0.0",
-    "pre-commit>=4.0.1,<5.0.0",
+    "dash[dev]>=3.0.0",
+    "ruff>=0.14.10,<1.0.0",
+    "pyyaml>=6.0.3,<7.0.0",
+    "pre-commit>=4.5.1,<5.0.0",
     "detect-secrets>=1.5.0,<2.0.0",
-    "pandas>=2.2.3,<3.0.0",
+    "pandas>=2.3.3,<3.0.0",
     "setuptools<81",
 ]
 
@@ -55,10 +58,7 @@ exclude = [
     "venv",
     "dash_antd/__init__.py",
 ]
-target-version = "py39"
-
-[tool.ruff.lint.isort]
-known-first-party = ["argus"]
+target-version = "py310"
 
 [tool.ruff.lint.per-file-ignores]
 "test_*" = [
@@ -74,6 +74,3 @@ known-first-party = ["argus"]
 url = "https://mirrors.aliyun.com/pypi/simple/"
 default = true
 
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"

@@ -1,10 +1,9 @@
 import React, { useCallback } from "react";
 import { Typography } from "antd";
-import { TextProps } from "props/typography";
+import { TextProps } from "../../props/typography";
+import { getLoadingState } from "../../utils/dash3";
 
-/**
- * Text
- */
+/** Text */
 const Text = ({
     children,
     code = false,
@@ -40,7 +39,7 @@ const Text = ({
             strong={strong}
             type={type}
             underline={underline}
-            data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...others}
         >
             {children}

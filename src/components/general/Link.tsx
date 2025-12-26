@@ -1,11 +1,10 @@
 import React, { useCallback } from "react";
 import { Typography } from "antd";
-import { LinkProps } from "props/typography";
-import { useLink } from "../../utils";
+import { LinkProps } from "../../props/typography";
+import { useLink } from "../../utils/links";
+import { getLoadingState } from "../../utils/dash3";
 
-/**
- * Link
- */
+/** Link */
 const Link = ({
     children,
     code = false,
@@ -55,7 +54,7 @@ const Link = ({
             underline={underline}
             href={href}
             target={target}
-            data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...others}
         >
             {children}

@@ -1,10 +1,8 @@
 import React from "react";
 import { PanelProps } from "props/layout";
 
-/**
- * Panel
- */
-const Panel = ({ children, collapsible = false, resizable = true, loading_state, ...others }: PanelProps) => {
+/** Panel */
+const Panel = ({ children }: PanelProps) => {
     return <>{children}</>;
 };
 

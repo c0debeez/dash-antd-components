@@ -1,10 +1,9 @@
 import React, { useCallback } from "react";
 import { Dropdown as AntdDropdown } from "antd";
-import { DropdownProps } from "props/dropdown";
+import { DropdownProps } from "../../props/dropdown";
+import { getLoadingState } from "../../utils/dash3";
 
-/**
- * Dropdown
- */
+/** Dropdown */
 const Dropdown = ({
     activeKey,
     arrow = false,
@@ -90,7 +89,7 @@ const Dropdown = ({
             trigger={trigger}
             mouseEnterDelay={mouseEnterDelay}
             mouseLeaveDelay={mouseLeaveDelay}
-            data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...others}
         >
             {children}

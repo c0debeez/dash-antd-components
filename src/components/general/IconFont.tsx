@@ -1,11 +1,11 @@
 import React, { useEffect } from "react";
-import { IconFontProps } from "props/icon";
+import { IconFontProps } from "../../props/icon";
 import { createFromIconfontCN } from "@ant-design/icons";
 import { omit } from "ramda";
+import { getLoadingState } from "../../utils/dash3";
 
-/**
- * IconFont
- */
+
+/** IconFont */
 const IconFont = ({ scriptUrl, extraCommonProps = {}, loading_state, ...others }: IconFontProps) => {
     useEffect(() => {
         const parent = document.querySelector("footer") || document.body;
@@ -23,7 +23,7 @@ const IconFont = ({ scriptUrl, extraCommonProps = {}, loading_state, ...others }
     const AntdIconfont = createFromIconfontCN({ extraCommonProps: extraCommonProps });
     return (
         <AntdIconfont
-            data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...omit(["setProps"], others)}
         />
     );

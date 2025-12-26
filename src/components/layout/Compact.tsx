@@ -1,11 +1,10 @@
 import React from "react";
 import { Space as AntdSpace } from "antd";
 import { omit } from "ramda";
-import { SpaceCompactProps } from "props/layout";
+import { SpaceCompactProps } from "../../props/layout";
+import { getLoadingState } from "../../utils/dash3";
 
-/**
- * Compact
- */
+/** Compact */
 const Compact = ({
     children,
     block = false,
@@ -19,7 +18,7 @@ const Compact = ({
             block={block}
             orientation={orientation}
             size={size}
-            data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...omit(["setProps"], others)}
         >
             {children}

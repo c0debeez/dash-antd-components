@@ -1,5 +1,5 @@
 import json
-
+import io
 from setuptools import setup
 
 with open("package.json") as f:
@@ -15,7 +15,11 @@ setup(
     include_package_data=True,
     license=package["license"],
     description=package.get("description", package_name),
-    install_requires=[],
+    long_description=io.open("README.md", encoding="utf-8").read(),
+    long_description_content_type="text/markdown",
+    install_requires=[
+        "dash>=3.0.0",
+    ],
     classifiers=[
         "Framework :: Dash",
     ],

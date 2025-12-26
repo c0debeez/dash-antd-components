@@ -1,10 +1,10 @@
 import React from "react";
 import { Anchor as AntdAnchor } from "antd";
-import { AnchorProps } from "props/anchor";
+import { AnchorProps } from "../../props/anchor";
+import { getLoadingState } from "../../utils/dash3";
 
-/**
- * Anchor
- */
+
+/** Anchor */
 const Anchor = ({
     items,
     affix = true,
@@ -35,7 +35,7 @@ const Anchor = ({
                     ? () => (document.querySelector(targetContainer) as HTMLElement) || window
                     : () => window
             }
-            data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...others}
         />
     );

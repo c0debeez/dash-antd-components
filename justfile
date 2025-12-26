@@ -5,40 +5,40 @@ _default:
 
 # Generate components and build the bundle
 build:
-    poetry run yarn build
-    poetry run ruff check --fix .
+    uv run pnpm build
+    uv run ruff check --fix .
 
 # Build the webpack bundle
 build-js:
-    yarn build:js
+    pnpm build:js
 
 # Generate the components
 generate:
-    yarn build:backends
+    pnpm build:backends
 
 # Rebuild the bundle on change
 watch:
-    yarn watch
+    pnpm watch
 
 # Install  pip requirements & node modules.
 install:
-    poetry install
-    yarn install
-    poetry run pre-commit install --hook-type commit-msg --hook-type pre-commit
+    uv sync
+    pnpm install
+    uv run pre-commit install --hook-type commit-msg --hook-type pre-commit
 
 fix:
-    poetry run ruff check --fix .
+    uv run ruff check --fix .
 
 format:
-    yarn format
-    poetry run ruff check --fix .
+    pnpm format
+    uv run ruff check --fix .
 
 test:
-    yarn test
+    pnpm test
 
 # Publish the package to pypi using twine.
 publish: package
-    yarn publish
+    pnpm publish
     twine upload dist/*
 
 # Remove dist & build directories
@@ -48,4 +48,4 @@ clean:
 
 # Package the application for distribution using python wheel.
 package: clean build
-    poetry build
+    uv build

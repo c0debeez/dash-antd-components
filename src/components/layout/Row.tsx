@@ -1,11 +1,11 @@
 import React from "react";
 import { Row as AntdRow } from "antd";
 import { omit } from "ramda";
-import { RowProps } from "props/layout";
+import { RowProps } from "../../props/layout";
+import { getLoadingState } from "../../utils/dash3";
 
-/**
- * Row
- */
+
+/** Row */
 const Row = ({
     children,
     gutter = 0,
@@ -21,7 +21,7 @@ const Row = ({
             align={align}
             justify={justify}
             wrap={wrap}
-            data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...omit(["setProps"], others)}
         >
             {children}

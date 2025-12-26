@@ -1,11 +1,10 @@
 import React from "react";
 import { Flex as AntdFlex } from "antd";
-import { FlexProps } from "props/layout";
+import { FlexProps } from "../../props/layout";
 import { omit } from "ramda";
+import { getLoadingState } from "../../utils/dash3";
 
-/**
- * Flex
- */
+/** Flex */
 const Flex = ({
     children,
     vertical = false,
@@ -25,7 +24,7 @@ const Flex = ({
             align={align}
             flex={flex}
             component={component}
-            data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...omit(["setProps"], others)}
         >
             {children}

@@ -1,17 +1,16 @@
 import React from "react";
 import { Splitter as AntdSplitter } from "antd";
-import { SplitterProps } from "props/layout";
+import { SplitterProps } from "../../props/layout";
 import { renderDashComponents } from "dash-extensions-js";
 import { omit } from "ramda";
+import { getLoadingState } from "../../utils/dash3";
 
-/**
- * Splitter
- */
+/** Splitter */
 const Splitter = ({ children, orientation = "horizontal", loading_state, ...others }: SplitterProps) => {
     return (
         <AntdSplitter
             orientation={orientation}
-            data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...omit(["setProps"], others)}
         >
             {React.Children.map(children, (child, index) => {

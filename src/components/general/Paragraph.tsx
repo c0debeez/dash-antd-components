@@ -1,10 +1,9 @@
 import React, { useCallback } from "react";
 import { Typography } from "antd";
-import { BlockProps } from "props/typography";
+import { BlockProps } from "../../props/typography";
+import { getLoadingState } from "../../utils/dash3";
 
-/**
- * Paragraph
- */
+/** Paragraph */
 const Paragraph = ({
     children,
     code = false,
@@ -38,7 +37,7 @@ const Paragraph = ({
             italic={italic}
             type={type}
             underline={underline}
-            data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...others}
         >
             keyboard={keyboard}

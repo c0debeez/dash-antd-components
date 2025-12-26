@@ -1,10 +1,10 @@
 import React, { useCallback } from "react";
 import { Layout as AntdLayout } from "antd";
-import { SiderProps } from "props/layout";
+import { SiderProps } from "../../props/layout";
+import { getLoadingState } from "../../utils/dash3";
 
-/**
- * Sider
- */
+
+/** Sider */
 const Sider = ({
     children,
     collapsed,
@@ -41,7 +41,7 @@ const Sider = ({
             width={width}
             onBreakpoint={onBreakpoint}
             onCollapse={onCollapse}
-            data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...others}
         >
             {children}

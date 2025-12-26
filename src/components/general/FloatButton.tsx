@@ -1,10 +1,9 @@
 import React, { useCallback } from "react";
 import { FloatButton as AntdFloatButton } from "antd";
-import { FloatButtonProps } from "props/button";
+import { FloatButtonProps } from "../../props/button";
+import { getLoadingState } from "../../utils/dash3";
 
-/**
- * FloatButton
- */
+/** FloatButton */
 const FloatButton = ({
     children,
     type = "default",
@@ -22,7 +21,7 @@ const FloatButton = ({
             onClick={onClick}
             type={type}
             shape={shape}
-            data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...others}
         >
             {children}

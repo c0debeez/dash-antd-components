@@ -1,11 +1,10 @@
 import React from "react";
 import { Col as AntdCol } from "antd";
-import { ColProps } from "props/layout";
+import { ColProps } from "../../props/layout";
 import { omit } from "ramda";
+import { getLoadingState } from "../../utils/dash3";
 
-/**
- * Col
- */
+/** Col */
 const Col = ({
     children,
     offset = 0,
@@ -23,7 +22,7 @@ const Col = ({
             pull={pull}
             push={push}
             span={span}
-            data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...omit(["setProps"], others)}
         >
             {children}

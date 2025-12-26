@@ -1,11 +1,10 @@
 import React from "react";
 import { Divider as AntdDivider } from "antd";
-import { DividerProps } from "props/layout";
+import { DividerProps } from "../../props/layout";
 import { omit } from "ramda";
+import { getLoadingState } from "../../utils/dash3";
 
-/**
- * Divider
- */
+/** Divider */
 const Divider = ({
     children,
     dashed = false,
@@ -21,7 +20,7 @@ const Divider = ({
             variant={variant}
             orientation={orientation}
             plain={plain}
-            data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...omit(["setProps"], others)}
         >
             {children}

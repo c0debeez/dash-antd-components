@@ -1,10 +1,10 @@
 import React, { useCallback } from "react";
 import { Button as AntdButton } from "antd";
-import { ButtonProps } from "props/button";
+import { ButtonProps } from "../../props/button";
+import { getLoadingState } from "../../utils/dash3";
 
-/**
- * Button
- */
+
+/** Button */
 const Button = ({
     children,
     autoInsertSpace = true,
@@ -44,7 +44,7 @@ const Button = ({
             shape={shape}
             type={type}
             size={size}
-            data-dash-is-loading={(loading_state && loading_state.is_loading) || undefined}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...others}
         >
             {children}
