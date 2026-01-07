@@ -1,8 +1,8 @@
-import React, { useCallback } from "react";
+import React from "react";
 import { FloatButton as AntdFloatButton } from "antd";
 import { CloseOutlined } from "@ant-design/icons";
-import { FloatButtonGroupProps } from "../../props/button";
-import { getLoadingState } from "../../utils/dash3";
+import { FloatButtonGroupProps } from "../../../props/button";
+import { getLoadingState } from "../../../utils/dash3";
 
 /** FloatButtonGroup */
 const FloatButtonGroup = ({
@@ -16,13 +16,8 @@ const FloatButtonGroup = ({
     setProps,
     ...others
 }: FloatButtonGroupProps) => {
-    const onClick = useCallback(() => {
-        setProps({ n_clicks: n_clicks + 1 });
-    }, [n_clicks]); // eslint-disable-line react-hooks/exhaustive-deps
-    const onOpenChange = useCallback((open: boolean) => {
-        setProps({ open: open });
-    }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
+    const onClick = () => {setProps({ n_clicks: n_clicks + 1 })};
+    const onOpenChange = (open: boolean) => {setProps({ open: open })};
     return (
         <AntdFloatButton.Group
             onClick={onClick}

@@ -1,7 +1,7 @@
 import React from "react";
 import { DashBaseProps } from "./dash";
 
-export interface NavigationProgressProps extends DashBaseProps {
+export interface NProgressProps extends DashBaseProps {
     /** The children of the component */
     children: React.ReactNode;
     /** minimum percentage */
@@ -14,14 +14,10 @@ export interface NavigationProgressProps extends DashBaseProps {
     showSpinner?: boolean;
     /** spinning */
     spinning?: boolean;
-    /** listenPropsMode */
-    listenPropsMode?: "default" | "exclude" | "include";
-    /** excludeProps */
-    excludeProps?: string[];
-    /** includeProps */
-    includeProps?: string[];
-    /** debug */
-    debug?: boolean;
+    /** trickle speed */
+    trickleSpeed?: number;
+    /** parent node or selector */
+    parent?: string;
     /** color */
     color?: string;
     /** zIndex */

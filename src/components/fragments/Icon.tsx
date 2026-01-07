@@ -1,9 +1,11 @@
 import React from "react";
-import { IconProps } from "../props/icon";
+import { IconProps } from "../../props/icon";
 import * as Icons from "@ant-design/icons";
 import { omit } from "ramda";
-import { getLoadingState } from "../utils/dash3";
+import { getLoadingState } from "../../utils/dash3";
 
+
+/** Icon component */
 const Icon = ({ spin = false, icon, twoToneColor, loading_state, ...others }: IconProps) => {
     const SelectedIcon = Icons[icon] as React.ComponentType<{
         twoToneColor?: string | [string, string];

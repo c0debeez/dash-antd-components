@@ -1,7 +1,7 @@
 import React, { useCallback } from "react";
 import { Button as AntdButton } from "antd";
-import { ButtonProps } from "../../props/button";
-import { getLoadingState } from "../../utils/dash3";
+import { ButtonProps } from "../../../props/button";
+import { getLoadingState } from "../../../utils/dash3";
 
 
 /** Button */

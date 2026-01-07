@@ -1,5 +1,5 @@
 [project]
-name = "dash-antd"
+name = "dash-antd-components"
 version = "0.0.1"
 description = ""
 authors = [{ name = "Ethan Zhang", email = "ethan.zhang2016@gmail.com" }]
@@ -9,17 +9,19 @@ license-files = ["LICENSE"]
 classifiers = ["Framework :: Dash"]
 requires-python = ">=3.10"
 dependencies = [
-    "dash>=3.0.0",
+    "dash[async]>=3.0.0",
 ]
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
-    "dash[dev]>=3.0.0",
-    "ruff>=0.14.10,<1.0.0",
-    "pyyaml>=6.0.3,<7.0.0",
-    "pre-commit>=4.5.1,<5.0.0",
-    "detect-secrets>=1.5.0,<2.0.0",
-    "pandas>=2.3.3,<3.0.0",
+    "dash[dev]>=3.3.0",
+    "detect-secrets>=1.5.0",
+    "openai>=2.14.0",
+    "pandas>=2.3.3",
+    "pre-commit>=4.5.1",
+    "python-dotenv>=1.2.1",
+    "pyyaml>=6.0.3",
+    "ruff>=0.14.10",
     "setuptools<81",
 ]
 
@@ -56,7 +58,7 @@ exclude = [
     "dist",
     "node_modules",
     "venv",
-    "dash_antd/__init__.py",
+    "dash_antd_components/__init__.py",
 ]
 target-version = "py310"
 
@@ -65,7 +67,7 @@ target-version = "py310"
     "S101", # assert staments allowed in tests
     "B008", # do not perform function calls in argument defaults
 ]
-"dash_antd/*" = [
+"dash_antd_components/*" = [
     "E501", # line too long
     "W605",
 ]
@@ -73,4 +75,3 @@ target-version = "py310"
 [[tool.uv.index]]
 url = "https://mirrors.aliyun.com/pypi/simple/"
 default = true
-

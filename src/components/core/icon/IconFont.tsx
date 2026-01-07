@@ -1,8 +1,8 @@
 import React, { useEffect } from "react";
-import { IconFontProps } from "../../props/icon";
+import { IconFontProps } from "../../../props/icon";
 import { createFromIconfontCN } from "@ant-design/icons";
 import { omit } from "ramda";
-import { getLoadingState } from "../../utils/dash3";
+import { getLoadingState } from "../../../utils/dash3";
 
 
 /** IconFont */
@@ -20,10 +20,15 @@ const IconFont = ({ scriptUrl, extraCommonProps = {}, loading_state, ...others }
             parent.removeChild(script);
         };
     }, [scriptUrl]);
-    const AntdIconfont = createFromIconfontCN({ extraCommonProps: extraCommonProps });
+
+    const AntdIconfont = createFromIconfontCN({ extraCommonProps });
+    const loadingProps: Record<string, unknown> = {};
+    const loadingState = getLoadingState(loading_state);
+    if (loadingState) { loadingProps["data-dash-is-loading"] = loadingState;}
+
     return (
         <AntdIconfont
-            data-dash-is-loading={getLoadingState(loading_state) || undefined}
+            {...loadingProps}
             {...omit(["setProps"], others)}
         />
     );

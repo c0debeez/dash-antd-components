@@ -1,33 +1,36 @@
-import Anchor from "./components/navigation/Anchor";
-import BackTop from "./components/general/BackTop";
-import Badge from "./components/dataDisplay/Badge";
-import Breadcrumb from "./components/navigation/Breadcrumb";
-import Button from "./components/general/Button";
-import Col from "./components/layout/Col";
-import Compact from "./components/layout/Compact";
-import Content from "./components/layout/Content";
-import Divider from "./components/layout/Divider";
-import Dropdown from "./components/navigation/Dropdown";
-import Flex from "./components/layout/Flex";
-import FloatButton from "./components/general/FloatButton";
-import FloatButtonGroup from "./components/general/FloatButtonGroup";
-import Footer from "./components/layout/Footer";
-import Header from "./components/layout/Header";
-import Icon from "./components/general/Icon";
-import IconFont from "./components/general/IconFont";
-import Layout from "./components/layout/Layout";
-import Link from "./components/general/Link";
-import Menu from "./components/navigation/Menu";
-import Panel from "./components/layout/Panel";
-import Paragraph from "./components/general/Paragraph";
-import Sider from "./components/layout/Sider";
-import Space from "./components/layout/Space";
-import Ribbon from "./components/dataDisplay/Ribbon";
-import Row from "./components/layout/Row";
-import Splitter from "./components/layout/Splitter";
-import Text from "./components/general/Text";
-import Title from "./components/general/Title";
-import NavigationProgress from "./components/other/NavigationProgress";
+import Anchor from "./components/core/Anchor";
+import BackTop from "./components/core/floatbutton/BackTop";
+import Badge from "./components/core/Badge";
+import Breadcrumb from "./components/core/Breadcrumb";
+import Button from "./components/core/button/Button";
+import Col from "./components/core/Col";
+import Compact from "./components/core/Compact";
+import Content from "./components/core/Content";
+import Divider from "./components/core/Divider";
+import Dropdown from "./components/core/Dropdown";
+import EventSource from "./components/extensions/EventSource";
+import Flex from "./components/core/Flex";
+import FloatButton from "./components/core/floatbutton/FloatButton";
+import FloatButtonGroup from "./components/core/floatbutton/FloatButtonGroup";
+import Footer from "./components/core/Footer";
+import Fragment from "./components/extensions/Fragment";
+import Header from "./components/core/Header";
+import Icon from "./components/core/icon/Icon";
+import IconFont from "./components/core/icon/IconFont";
+import Layout from "./components/core/Layout";
+import Link from "./components/core/Link";
+import Menu from "./components/core/Menu";
+import NProgress from "./components/extensions/NProgress";
+import Panel from "./components/core/Panel";
+import Paragraph from "./components/core/Paragraph";
+import Sider from "./components/core/Sider";
+import Space from "./components/core/Space";
+import Ribbon from "./components/core/Ribbon";
+import Row from "./components/core/Row";
+import Splitter from "./components/core/Splitter";
+import Text from "./components/core/Text";
+import Title from "./components/core/Title";
+
 
 export {
     Anchor,
@@ -40,10 +43,12 @@ export {
     Compact,
     Dropdown,
     Divider,
+    EventSource,
     Flex,
     FloatButton,
     FloatButtonGroup,
     Footer,
+    Fragment,
     Header,
     Icon,
     IconFont,
@@ -59,5 +64,5 @@ export {
     Splitter,
     Text,
     Title,
-    NavigationProgress,
+    NProgress,
 };

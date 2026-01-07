@@ -17,9 +17,7 @@ setup(
     description=package.get("description", package_name),
     long_description=io.open("README.md", encoding="utf-8").read(),
     long_description_content_type="text/markdown",
-    install_requires=[
-        "dash>=3.0.0",
-    ],
+    install_requires=["dash>=3.0.0", "flask"],
     classifiers=[
         "Framework :: Dash",
     ],

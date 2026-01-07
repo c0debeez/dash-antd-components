@@ -2,5 +2,5 @@ recursive-include dash_antd/** *.js *.css
 prune tests
 include README.md
 include LICENSE
-include dash_antd/package.json
+include dash_antd_components/package.json
 include package.json
