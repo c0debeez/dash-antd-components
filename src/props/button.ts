@@ -5,6 +5,7 @@ import { ButtonColorType, ButtonHTMLType, ButtonShape, ButtonType, ButtonVariant
 import { SizeType } from "antd/es/config-provider/SizeContext";
 import { BadgeProps } from "props/badge";
 import { CommonProps } from "props/common";
+import { ButtonClassNamesType } from "antd/es/button/Button";
 
 export interface ButtonProps extends DashBaseProps, CommonProps {
     /** The children of this component */
@@ -13,12 +14,14 @@ export interface ButtonProps extends DashBaseProps, CommonProps {
     autoInsertSpace?: boolean;
     /** Option to fit button width to its parent width. Default: false */
     block?: boolean;
+    /** Semantic DOM class. */
+    classNames?: ButtonClassNamesType;
+    /** Set the danger status of button. Will follow color if provided. */
+    danger?: boolean;
     /** Set button type. Will follow variant & color if provided. */
     type?: ButtonType;
     /** Set the button color. */
     color?: ButtonColorType;
-    /** Set the danger status of button. Will follow color if provided. */
-    danger?: boolean;
     /** If true, the button will be disabled.  */
     disabled?: boolean;
     /** Make background transparent and invert text and border colors. Default: false */
@@ -33,8 +36,6 @@ export interface ButtonProps extends DashBaseProps, CommonProps {
     iconPlacement?: "start" | "end";
     /** Set the loading status of button. */
     loading?: boolean | { delay?: number };
-    /** Semantic DOM class. */
-    classNames?: { root?: string; icon?: string };
     /** Semantic DOM style. */
     styles?: { root?: React.CSSProperties; icon?: React.CSSProperties };
     /** Set the button shape. */

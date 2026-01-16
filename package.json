@@ -7,10 +7,10 @@
         "build:js::dev": "webpack --mode development",
         "build:js": "webpack",
         "build:backends": "dash-generate-components ./src/components dash_antd_components --ignore /.test./",
-        "build": "pnpm build:js && pnpm build:backends",
-        "watch": "pnpm build:js::dev --watch",
+	"build": "bun run build:js && bun run build:backends",
+        "watch": "bun run build:js::dev --watch",
         "format": "prettier src/ --write",
-        "lint": "prettier src/ --list-different && eslint src/",
+        "lint": "bunx prettier src/ --list-different && bunx eslint src/",
         "dist": "python setup.py sdist bdist_wheel"
     },
     "devDependencies": {

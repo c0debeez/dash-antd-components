@@ -31,7 +31,6 @@ import Splitter from "./components/core/Splitter";
 import Text from "./components/core/Text";
 import Title from "./components/core/Title";
 
-
 export {
     Anchor,
     BackTop,

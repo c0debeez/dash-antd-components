@@ -14,7 +14,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "dash[dev]>=3.3.0",
+    "dash[dev,testing]>=3.3.0",
     "detect-secrets>=1.5.0",
     "openai>=2.14.0",
     "pandas>=2.3.3",

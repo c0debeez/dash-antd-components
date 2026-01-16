@@ -2,7 +2,7 @@ import React, { useCallback } from "react";
 import { Button as AntdButton } from "antd";
 import { ButtonProps } from "../../../props/button";
 import { getLoadingState } from "../../../utils/dash3";
-
+import { useLinkClickHandler } from "../../../utils/links";
 
 /** Button */
 const Button = ({
@@ -13,6 +13,7 @@ const Button = ({
     disabled = false,
     ghost = false,
     href,
+    target,
     htmlType = "button",
     iconPlacement,
     loading = false,
@@ -24,11 +25,24 @@ const Button = ({
     setProps,
     ...others
 }: ButtonProps) => {
-    const onClick = useCallback(() => {
+    const shouldUseLinkNavigation = href && (!target || target === "_self");
+    const handleLinkClick = useLinkClickHandler({
+        href,
+        target,
+        refresh: false,
+        disabled,
+        setProps: shouldUseLinkNavigation ? setProps : undefined
+    });
+
+    const onClick = (e: React.MouseEvent) => {
         if (!disabled && setProps) {
             setProps({ n_clicks: n_clicks + 1 });
+            if (shouldUseLinkNavigation) {
+                handleLinkClick(e);
+            }
         }
-    }, [disabled, n_clicks]); // eslint-disable-line react-hooks/exhaustive-deps
+    };
+
     return (
         <AntdButton
             onClick={onClick}
@@ -38,6 +52,7 @@ const Button = ({
             disabled={disabled}
             ghost={ghost}
             href={href}
+            target={target}
             htmlType={htmlType}
             iconPlacement={iconPlacement}
             loading={loading}

@@ -1,7 +1,7 @@
 import React, { useCallback } from "react";
 import { Typography } from "antd";
 import { LinkProps } from "../../props/typography";
-import { useLink } from "../../utils/links";
+import { useLinkClickHandler } from "../../utils/links";
 import { getLoadingState } from "../../utils/dash3";
 
 /** Link */
@@ -27,15 +27,25 @@ const Link = ({
     setProps,
     ...others
 }: LinkProps) => {
-    const updateLocation = useLink({ href, target, refresh, disabled, setProps });
+    const shouldUseLinkNavigation = href && (!target || target === "_self");
+    const handleLinkClick = useLinkClickHandler({
+        href,
+        target,
+        refresh,
+        disabled,
+        setProps: shouldUseLinkNavigation ? setProps : undefined
+    });
+
     const onClick = useCallback(
         (e: React.MouseEvent | React.KeyboardEvent) => {
             if (!disabled && setProps) {
                 setProps({ n_clicks: n_clicks + 1 });
-                updateLocation(e);
+                if (shouldUseLinkNavigation) {
+                    handleLinkClick(e);
+                }
             }
         },
-        [n_clicks] // eslint-disable-line react-hooks/exhaustive-deps
+        [n_clicks, setProps, disabled, shouldUseLinkNavigation, handleLinkClick]
     );
     return (
         <Typography.Link
