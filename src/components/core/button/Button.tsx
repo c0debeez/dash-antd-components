@@ -1,9 +1,9 @@
-import { useDebounceFn } from "ahooks";
+import React, { useState } from "react";
 import { Button as AntdButton, ConfigProvider } from "antd";
-import React from "react";
 import { ButtonProps } from "../../../props/button";
 import { getLoadingState } from "../../../utils/dash3";
 import { useLinks } from "../../../utils/links";
+import { useDebounceFn } from "ahooks";
 
 /** Button */
 const Button = ({
@@ -28,19 +28,30 @@ const Button = ({
     ...others
 }: ButtonProps) => {
     const { componentDisabled, componentSize } = ConfigProvider.useConfig();
-    const isDisabled = disabled || componentDisabled;
     const buttonSize = size ?? componentSize ?? "middle";
     const debounceWait = debounce === true ? 300 : typeof debounce === "number" ? debounce : 0;
+    const [isDebouncing, setIsDebouncing] = useState(false);
+    const isDisabled = disabled || componentDisabled || isDebouncing;
+
     const { run: onClick } = useDebounceFn(
         () => {
-            if (!isDisabled && setProps) {
+            setIsDebouncing(false);
+        },
+        { wait: debounceWait, leading: false, trailing: true }
+    );
+
+    const handleButtonClick = (e: React.MouseEvent) => {
+        if (debounceWait > 0 && !isDebouncing) {
+            setIsDebouncing(true);
+            if (!(disabled || componentDisabled) && setProps) {
                 setProps({ n_clicks: n_clicks + 1 });
             }
-        },
-        { wait: debounceWait, leading: true }
-    );
-    const handleButtonClick = (e: React.MouseEvent) => {
-        onClick();
+            onClick();
+        } else if (debounceWait === 0) {
+            if (!(disabled || componentDisabled) && setProps) {
+                setProps({ n_clicks: n_clicks + 1 });
+            }
+        }
         if (!disabled && href && (!target || target === "_self")) {
             handleClick(e);
         }
