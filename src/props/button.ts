@@ -11,6 +11,12 @@ import { SizeType } from "antd/es/config-provider/SizeContext";
 import { CommonProps } from "props/common";
 import { ButtonClassNamesType, ButtonStylesType } from "antd/es/button/Button";
 import { BadgeProps } from "./badge";
+import { GlobalToken } from "antd/es/theme/interface";
+
+export interface ButtonStyleContext {
+    token: GlobalToken;
+    props: Partial<ButtonProps>;
+}
 
 export interface ButtonProps extends DashBaseProps, CommonProps {
     /** The children of this component */
@@ -19,7 +25,7 @@ export interface ButtonProps extends DashBaseProps, CommonProps {
     autoInsertSpace?: boolean;
     /** Option to fit button width to its parent width. Default: false */
     block?: boolean;
-    /** Customize class for each semantic structure inside the component. */
+    /** Customize class for each semantic structure inside the component. Supports object or function reference. */
     classNames?: ButtonClassNamesType;
     /** Set the button color. */
     color?: ButtonColorType;
@@ -43,7 +49,7 @@ export interface ButtonProps extends DashBaseProps, CommonProps {
     shape?: ButtonShape;
     /** Set the button size. */
     size?: SizeType;
-    /** Semantic DOM style. */
+    /** Semantic DOM style. Supports object or function reference. */
     styles?: ButtonStylesType;
     /** Same as target attribute of 'a', works when href is specified. */
     target?: React.HTMLAttributeAnchorTarget;
