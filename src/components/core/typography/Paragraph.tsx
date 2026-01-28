@@ -1,10 +1,10 @@
 import React, { useCallback } from "react";
 import { Typography } from "antd";
-import { TitleProps } from "../../props/typography";
-import { getLoadingState } from "../../utils/dash3";
+import { BlockProps } from "../../../props/typography";
+import { getLoadingState } from "../../../utils/dash3";
 
-/** Title */
-const Title = ({
+/** Paragraph */
+const Paragraph = ({
     children,
     code = false,
     copyable = false,
@@ -12,19 +12,20 @@ const Title = ({
     disabled = false,
     editable = false,
     ellipsis = false,
-    level = 1,
     mark = false,
     italic = false,
+    keyboard = false,
+    strong = false,
     type,
     underline = false,
     n_clicks = 0,
-    loading_state,
     setProps,
+    loading_state,
     ...others
-}: TitleProps) => {
+}: BlockProps) => {
     const onClick = useCallback(() => setProps({ n_clicks: n_clicks + 1 }), [n_clicks]); // eslint-disable-line react-hooks/exhaustive-deps
     return (
-        <Typography.Title
+        <Typography.Text
             onClick={onClick}
             code={code}
             copyable={copyable}
@@ -32,7 +33,6 @@ const Title = ({
             disabled={disabled}
             editable={editable}
             ellipsis={ellipsis}
-            level={level}
             mark={mark}
             italic={italic}
             type={type}
@@ -40,9 +40,11 @@ const Title = ({
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...others}
         >
+            keyboard={keyboard}
+            strong={strong}
             {children}
-        </Typography.Title>
+        </Typography.Text>
     );
 };
 
-export default Title;
+export default Paragraph;

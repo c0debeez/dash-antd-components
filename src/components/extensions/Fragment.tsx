@@ -2,16 +2,17 @@ import React, { useEffect } from "react";
 import { theme } from "antd";
 import { FragmentProps } from "../../props/fragment";
 
-
 const { useToken } = theme;
 
 /** Fragment */
-const Fragment = (props: FragmentProps) => {
-   const { token } = useToken();
+const Fragment = ({ setProps, children }: FragmentProps) => {
+    const { token: _token } = useToken();
     useEffect(() => {
-        props.setProps({ token });
-    }, [token]);
-    return <>{props.children}</>;
+        if (setProps) {
+            setProps({ token: _token });
+        }
+    }, [_token, setProps]);
+    return <>{children}</>;
 };
 
 export default Fragment;

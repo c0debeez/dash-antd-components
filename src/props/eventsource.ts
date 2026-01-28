@@ -1,9 +1,7 @@
 import { DashBaseProps } from "props/dash";
 import { useEventSource } from "@reactuses/core";
 
-
-export type AutoReconnectOption = boolean | { retries?: number; delay?: number; };
-
+export type AutoReconnectOption = boolean | { retries?: number; delay?: number };
 
 export type UseEventSourceAutoReconnectOptions = Parameters<typeof useEventSource>[2]["autoReconnect"];
 

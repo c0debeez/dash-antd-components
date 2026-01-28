@@ -38,19 +38,19 @@ const NProgress = ({
         });
     }, [minimum, easing, speed, showSpinner, trickleSpeed, parent]);
     useEffect(() => {
-            if (timer.current) {
-                clearTimeout(timer.current);
-            }
-            if (isLoading && !showSpinning) {
-                setShowSpinning(true);
-                NProgressLib.start();
-            } else if (!isLoading && showSpinning) {
-                timer.current = setTimeout(() => {
-                    setShowSpinning(false);
-                    NProgressLib.done();
-                });
-            }
-        }, [isLoading, showSpinning]);
+        if (timer.current) {
+            clearTimeout(timer.current);
+        }
+        if (isLoading && !showSpinning) {
+            setShowSpinning(true);
+            NProgressLib.start();
+        } else if (!isLoading && showSpinning) {
+            timer.current = setTimeout(() => {
+                setShowSpinning(false);
+                NProgressLib.done();
+            });
+        }
+    }, [isLoading, showSpinning]);
     const customStyle = `
             #nprogress .bar {
                 background: ${color};
@@ -76,7 +76,7 @@ const NProgress = ({
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...omit(["setProps"], others)}
         >
-             <style>{customStyle}</style>
+            <style>{customStyle}</style>
             {children}
         </div>
     );

@@ -3,7 +3,6 @@ import { Anchor as AntdAnchor } from "antd";
 import { AnchorProps } from "../../props/anchor";
 import { getLoadingState } from "../../utils/dash3";
 
-
 /** Anchor */
 const Anchor = ({
     items,

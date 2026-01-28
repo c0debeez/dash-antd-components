@@ -1,8 +1,9 @@
-import React, { useCallback } from "react";
-import { Button as AntdButton } from "antd";
+import { useDebounceFn } from "ahooks";
+import { Button as AntdButton, ConfigProvider } from "antd";
+import React from "react";
 import { ButtonProps } from "../../../props/button";
 import { getLoadingState } from "../../../utils/dash3";
-import { useLinkClickHandler } from "../../../utils/links";
+import { useLinks } from "../../../utils/links";
 
 /** Button */
 const Button = ({
@@ -15,41 +16,49 @@ const Button = ({
     href,
     target,
     htmlType = "button",
-    iconPlacement,
+    iconPlacement = "start",
     loading = false,
     shape = "default",
     size = "middle",
     type = "default",
     n_clicks = 0,
+    debounce = false,
     loading_state,
     setProps,
     ...others
 }: ButtonProps) => {
-    const shouldUseLinkNavigation = href && (!target || target === "_self");
-    const handleLinkClick = useLinkClickHandler({
+    const { componentDisabled, componentSize } = ConfigProvider.useConfig();
+    const isDisabled = disabled || componentDisabled;
+    const buttonSize = size ?? componentSize ?? "middle";
+    const debounceWait = debounce === true ? 300 : typeof debounce === "number" ? debounce : 0;
+    const { run: onClick } = useDebounceFn(
+        () => {
+            if (!isDisabled && setProps) {
+                setProps({ n_clicks: n_clicks + 1 });
+            }
+        },
+        { wait: debounceWait, leading: true }
+    );
+    const handleButtonClick = (e: React.MouseEvent) => {
+        onClick();
+        if (!disabled && href && (!target || target === "_self")) {
+            handleClick(e);
+        }
+    };
+    const handleClick = useLinks({
         href,
         target,
         refresh: false,
-        disabled,
-        setProps: shouldUseLinkNavigation ? setProps : undefined
+        disabled: isDisabled,
+        setProps: href && (!target || target === "_self") ? setProps : undefined,
     });
-
-    const onClick = (e: React.MouseEvent) => {
-        if (!disabled && setProps) {
-            setProps({ n_clicks: n_clicks + 1 });
-            if (shouldUseLinkNavigation) {
-                handleLinkClick(e);
-            }
-        }
-    };
-
     return (
         <AntdButton
-            onClick={onClick}
+            onClick={handleButtonClick}
             autoInsertSpace={autoInsertSpace}
             block={block}
             danger={danger}
-            disabled={disabled}
+            disabled={isDisabled}
             ghost={ghost}
             href={href}
             target={target}
@@ -58,7 +67,7 @@ const Button = ({
             loading={loading}
             shape={shape}
             type={type}
-            size={size}
+            size={buttonSize}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...others}
         >

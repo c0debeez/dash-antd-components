@@ -36,7 +36,7 @@ export const cleanUrl = (url: string, fallback = "about:blank") => {
 };
 
 /** Hook to handle the location change when clicking on a link. */
-export const useLinkClickHandler = ({ href, target, refresh, disabled, setProps }: LinkProps) => {
+export const useLinks = ({ href, target, refresh, disabled, setProps }: LinkProps) => {
     const sanitizedUrl = useMemo(() => {
         return href ? cleanUrl(href) : undefined;
     }, [href]);

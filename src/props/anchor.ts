@@ -4,7 +4,7 @@ import { DashBaseProps } from "./dash";
 import type { AffixProps } from "antd/es/affix";
 import { AnchorDirection } from "antd/es/anchor/Anchor";
 
-export interface AnchorLinkItemProps {
+export interface AnchorLinkItemBaseProps {
     /** The unique identifier of the Anchor Link */
     key: React.Key;
     /** The target of hyperlink */
@@ -19,8 +19,11 @@ export interface AnchorLinkItemProps {
     className?: string;
     /** Replace item href in browser history instead of pushing it */
     replace?: boolean;
+}
+
+export interface AnchorLinkItemProps extends AnchorLinkItemBaseProps {
     /** The children items of the Anchor item */
-    children?: AnchorLinkItemProps[];
+    children?: AnchorLinkItemBaseProps[];
 }
 
 export interface AnchorProps extends CommonProps, DashBaseProps {

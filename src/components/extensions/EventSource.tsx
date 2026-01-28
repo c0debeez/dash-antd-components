@@ -2,10 +2,7 @@ import React, { useEffect, useMemo } from "react";
 import { useEventSource, useFetchEventSource } from "@reactuses/core";
 import { AutoReconnectOption, EventSourceProps, UseEventSourceAutoReconnectOptions } from "../../props/eventsource";
 
-
-const normalizeAutoReconnect = (
-    option?: AutoReconnectOption
-): UseEventSourceAutoReconnectOptions => {
+const normalizeAutoReconnect = (option?: AutoReconnectOption): UseEventSourceAutoReconnectOptions => {
     if (!option) {
         return undefined;
     }
@@ -27,32 +24,25 @@ const EventSource = ({
     method = "GET",
     operation,
     openWhenHidden,
-    setProps
+    setProps,
 }: EventSourceProps) => {
     const normalizedMethod = (method || "GET").toUpperCase();
-    const shouldUseFetch =
-        normalizedMethod !== "GET" ||
-        !!body ||
-        !!headers ||
-        typeof withCredentials !== "undefined";
-    const normalizedAutoReconnect = useMemo(
-        () => normalizeAutoReconnect(autoReconnect),
-        [autoReconnect]
-    );
+    const shouldUseFetch = normalizedMethod !== "GET" || !!body || !!headers || typeof withCredentials !== "undefined";
+    const normalizedAutoReconnect = useMemo(() => normalizeAutoReconnect(autoReconnect), [autoReconnect]);
     const resolvedAutoReconnect = typeof autoReconnect === "undefined" ? false : autoReconnect;
     const eventSourceResult = useEventSource(url, events, {
         immediate: !shouldUseFetch && immediate,
-        autoReconnect: !shouldUseFetch ? normalizedAutoReconnect : undefined
+        autoReconnect: !shouldUseFetch ? normalizedAutoReconnect : undefined,
     });
     const fetchEventSourceResult = useFetchEventSource(url, {
-    immediate: shouldUseFetch ? immediate : false,
-    autoReconnect: shouldUseFetch ? normalizedAutoReconnect : undefined,
-    headers,
-    body,
-    withCredentials,
-    method: normalizedMethod,
-    openWhenHidden: openWhenHidden ?? true,
-});
+        immediate: shouldUseFetch ? immediate : false,
+        autoReconnect: shouldUseFetch ? normalizedAutoReconnect : undefined,
+        headers,
+        body,
+        withCredentials,
+        method: normalizedMethod,
+        openWhenHidden: openWhenHidden ?? true,
+    });
 
     const {
         status: nativeStatus,
@@ -60,7 +50,7 @@ const EventSource = ({
         event: nativeEvent,
         close: nativeClose,
         open: nativeOpen,
-        error: nativeError
+        error: nativeError,
     } = eventSourceResult;
 
     const {
@@ -69,7 +59,7 @@ const EventSource = ({
         event: fetchEvent,
         close: fetchClose,
         open: fetchOpen,
-        error: fetchError
+        error: fetchError,
     } = fetchEventSourceResult;
 
     const status = shouldUseFetch ? fetchStatus : nativeStatus;
@@ -129,8 +119,8 @@ const EventSource = ({
         }
         setProps?.({
             errorEvent: {
-                timestamp: Date.now()
-            }
+                timestamp: Date.now(),
+            },
         });
     }, [error, setProps]);
 

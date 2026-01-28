@@ -4,8 +4,6 @@ import React from "react";
 export interface FragmentProps extends DashBaseProps {
     /** The children of this component */
     children?: React.ReactNode;
-    /** Content inside the Ribbon */
-    text?: React.ReactNode;
     /** theme tokens */
-    token?:  Record<string, any>;
+    token?: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 }

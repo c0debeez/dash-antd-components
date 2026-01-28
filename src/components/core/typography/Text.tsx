@@ -1,10 +1,10 @@
 import React, { useCallback } from "react";
 import { Typography } from "antd";
-import { BlockProps } from "../../props/typography";
-import { getLoadingState } from "../../utils/dash3";
+import { TextProps } from "../../../props/typography";
+import { getLoadingState } from "../../../utils/dash3";
 
-/** Paragraph */
-const Paragraph = ({
+/** Text */
+const Text = ({
     children,
     code = false,
     copyable = false,
@@ -14,15 +14,15 @@ const Paragraph = ({
     ellipsis = false,
     mark = false,
     italic = false,
-    keyboard = false,
-    strong = false,
     type,
     underline = false,
     n_clicks = 0,
-    setProps,
+    keyboard = false,
+    strong = false,
     loading_state,
+    setProps,
     ...others
-}: BlockProps) => {
+}: TextProps) => {
     const onClick = useCallback(() => setProps({ n_clicks: n_clicks + 1 }), [n_clicks]); // eslint-disable-line react-hooks/exhaustive-deps
     return (
         <Typography.Text
@@ -35,16 +35,16 @@ const Paragraph = ({
             ellipsis={ellipsis}
             mark={mark}
             italic={italic}
+            keyboard={keyboard}
+            strong={strong}
             type={type}
             underline={underline}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...others}
         >
-            keyboard={keyboard}
-            strong={strong}
             {children}
         </Typography.Text>
     );
 };
 
-export default Paragraph;
+export default Text;

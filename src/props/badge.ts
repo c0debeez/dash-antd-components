@@ -4,6 +4,7 @@ import React from "react";
 import type { PresetColorType, PresetStatusColorType } from "antd/es/_util/colors";
 import type { LiteralUnion } from "antd/es/_util/type";
 import type { PresetColorKey } from "antd/es/theme/internal";
+import { BadgeClassNamesType, BadgeStylesType } from "antd/es/badge/Badge";
 
 export interface BadgeProps extends DashBaseProps, CommonProps {
     /** The children of this component */
@@ -31,19 +32,9 @@ export interface BadgeProps extends DashBaseProps, CommonProps {
     /** Text to show when hovering over the badge */
     title?: string;
     /** Semantic DOM class */
-    classNames?: {
-        /** root element className */
-        root?: string;
-        /** indicator element className */
-        indicator?: string;
-    };
+    classNames?: BadgeClassNamesType;
     /** Semantic DOM style */
-    styles?: {
-        /** root element style */
-        root?: React.CSSProperties;
-        /** indicator element style */
-        indicator?: React.CSSProperties;
-    };
+    styles?: BadgeStylesType;
 }
 
 export interface RibbonProps extends DashBaseProps, CommonProps {

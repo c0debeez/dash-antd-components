@@ -1,28 +1,27 @@
-import React, { useCallback } from "react";
 import { FloatButton as AntdFloatButton } from "antd";
+import React from "react";
 import { BackTopProps } from "../../../props/button";
 import { getLoadingState } from "../../../utils/dash3";
-
 
 /** BackTop */
 const BackTop = ({
     children,
     visibilityHeight = 400,
-    target,
     duration = 450,
+    target,
     n_clicks = 0,
     loading_state,
     setProps,
     ...others
 }: BackTopProps) => {
-    const onClick = useCallback(() => {
+    const onClick = () => {
         setProps({ n_clicks: n_clicks + 1 });
-    }, [n_clicks]); // eslint-disable-line react-hooks/exhaustive-deps
+    };
     return (
         <AntdFloatButton.BackTop
             onClick={onClick}
+            target={() => (target ? (document.querySelector(target as string) as HTMLElement) : window)}
             visibilityHeight={visibilityHeight}
-            target={target ? () => (document.querySelector(target) as HTMLElement) || window : () => window}
             duration={duration}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...others}

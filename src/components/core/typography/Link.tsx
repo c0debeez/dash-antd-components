@@ -1,8 +1,8 @@
 import React, { useCallback } from "react";
 import { Typography } from "antd";
-import { LinkProps } from "../../props/typography";
-import { useLinkClickHandler } from "../../utils/links";
-import { getLoadingState } from "../../utils/dash3";
+import { LinkProps } from "../../../props/typography";
+import { useLinks } from "../../../utils/links";
+import { getLoadingState } from "../../../utils/dash3";
 
 /** Link */
 const Link = ({
@@ -28,12 +28,12 @@ const Link = ({
     ...others
 }: LinkProps) => {
     const shouldUseLinkNavigation = href && (!target || target === "_self");
-    const handleLinkClick = useLinkClickHandler({
+    const handleLinkClick = useLinks({
         href,
         target,
         refresh,
         disabled,
-        setProps: shouldUseLinkNavigation ? setProps : undefined
+        setProps: shouldUseLinkNavigation ? setProps : undefined,
     });
 
     const onClick = useCallback(

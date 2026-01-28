@@ -9,12 +9,14 @@ license-files = ["LICENSE"]
 classifiers = ["Framework :: Dash"]
 requires-python = ">=3.10"
 dependencies = [
-    "dash[async]>=3.0.0",
+    "build>=1.4.0",
+    "dash[dev]>=3.0.0",
+    "wheel>=0.46.3",
 ]
 
 [dependency-groups]
 dev = [
-    "dash[dev,testing]>=3.3.0",
+    "dash[async,testing]>=3.3.0",
     "detect-secrets>=1.5.0",
     "openai>=2.14.0",
     "pandas>=2.3.3",
@@ -23,6 +25,7 @@ dev = [
     "pyyaml>=6.0.3",
     "ruff>=0.14.10",
     "setuptools<81",
+    "ty>=0.0.13",
 ]
 
 [tool.ruff]
