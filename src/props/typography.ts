@@ -3,7 +3,7 @@ import { DashBaseProps } from "props/dash";
 import type { DirectionType } from "antd/es/config-provider";
 import type { BaseType } from "antd/es/typography/Base";
 import type { AutoSizeType } from "rc-textarea";
-import type { TooltipProps } from "antd/es/tooltip";
+import type { TooltipProps } from "antd";
 import { CommonProps } from "props/common";
 
 export interface TypographyProps extends DashBaseProps, CommonProps {

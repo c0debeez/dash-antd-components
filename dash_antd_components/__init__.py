@@ -43,8 +43,9 @@ _js_dist.extend(
     [
         {
             "relative_package_path": "async-{}.js".format(async_resource),
-            "external_url": "https://unpkg.com/{0}@{2}/{1}/async_{3}.js".format(package_name, __name__, __version__,
-                                                                                async_resource),
+            "external_url": "https://unpkg.com/{0}@{2}/{1}/async_{3}.js".format(
+                package_name, __name__, __version__, async_resource
+            ),
             "namespace": package_name,
             "async": True,
         }

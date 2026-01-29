@@ -1,6 +1,6 @@
 import { DashBaseProps } from "props/dash";
 import type { TwoToneColor } from "@ant-design/icons";
-import * as React from "react";
+import React from "react";
 
 export interface IconBaseProps extends DashBaseProps {
     /** Rotate icon with animation */

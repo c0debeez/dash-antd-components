@@ -1,8 +1,7 @@
 import React from "react";
 import { CommonProps } from "./common";
 import { DashBaseProps } from "./dash";
-import type { AffixProps } from "antd/es/affix";
-import { AnchorDirection } from "antd/es/anchor/Anchor";
+import type { AffixProps } from "antd";
 
 export interface AnchorLinkItemBaseProps {
     /** The unique identifier of the Anchor Link */
@@ -40,7 +39,7 @@ export interface AnchorProps extends CommonProps, DashBaseProps {
     /** Data configuration option content, support nesting through children */
     items?: AnchorLinkItemProps[];
     /** Set Anchor direction */
-    direction?: AnchorDirection;
+    direction?: "vertical" | "horizontal";
     /** Replace items' href in browser history instead of pushing it */
     replace?: boolean;
     /** Listen to the props of the clicked link */

@@ -25,10 +25,7 @@ const FloatButton = ({
                 setProps({ n_clicks: n_clicks + 1 });
             }
         },
-        {
-            wait: debounceWait,
-            leading: true,
-        }
+        { wait: debounceWait, leading: false, trailing: true }
     );
     const handleClick = useLinks({
         href,

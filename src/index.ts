@@ -5,7 +5,6 @@ import Breadcrumb from "./components/Breadcrumb";
 import Button from "./components/general/Button";
 import Col from "./components/Col";
 import Compact from "./components/Compact";
-import ConfigProvider from "./components/ConfigProvider";
 import Content from "./components/Content";
 import Divider from "./components/Divider";
 import Dropdown from "./components/Dropdown";
@@ -39,7 +38,6 @@ export {
     Breadcrumb,
     Button,
     Content,
-    ConfigProvider,
     Col,
     Compact,
     Dropdown,

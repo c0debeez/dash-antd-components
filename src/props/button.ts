@@ -10,13 +10,8 @@ import { ButtonColorType, ButtonHTMLType, ButtonShape, ButtonType, ButtonVariant
 import { SizeType } from "antd/es/config-provider/SizeContext";
 import { CommonProps } from "props/common";
 import { ButtonClassNamesType, ButtonStylesType } from "antd/es/button/Button";
+import { FloatButtonStylesType } from "antd/es/float-button/FloatButton";
 import { BadgeProps } from "./badge";
-import { GlobalToken } from "antd/es/theme/interface";
-
-export interface ButtonStyleContext {
-    token: GlobalToken;
-    props: Partial<ButtonProps>;
-}
 
 export interface ButtonProps extends DashBaseProps, CommonProps {
     /** The children of this component */
@@ -79,7 +74,7 @@ export interface FloatButtonProps extends DashBaseProps, CommonProps {
     /** Set button shape */
     shape?: FloatButtonShape;
     /** Customize inline style for each semantic structure inside the component. */
-    // styles?: FloatButtonStylesType;
+    styles?: FloatButtonStylesType;
     /** Set the target of hyperlink */
     href?: string;
     /** Same as target attribute of 'a', works when href is specified. */

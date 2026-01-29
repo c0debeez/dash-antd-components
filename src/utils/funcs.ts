@@ -1,7 +1,6 @@
 import { path } from "ramda";
 
 const funcPropsMap = {
-    BackTop: ["target"],
     Button: ["classNames", "styles"],
 };
 
@@ -43,47 +42,12 @@ function resolveFunctionName(prop: Record<string, unknown>, context: Record<stri
     if (functionName === undefined) {
         throw new Error(`No match for [${prop.function}] in window.dashAntdFunctions.`);
     }
-    if (isFunction(functionName)) {
-        // For styles and classNames, we need to call the function immediately with context
-        // and return the result, not a wrapper function
-        if (context && Object.keys(context).length > 0) {
-            const result = functionName(context);
-
-            // Merge additional properties from prop (excluding 'function' and 'options')
-            const additionalProps = Object.keys(prop)
-                .filter(key => key !== 'function' && key !== 'options')
-                .reduce((acc, key) => {
-                    acc[key] = prop[key];
-                    return acc;
-                }, {} as Record<string, unknown>);
-
-            // Deep merge: if result is an object, merge additionalProps into it
-            if (isPlainObject(result) && Object.keys(additionalProps).length > 0) {
-                return deepMerge(result as Record<string, unknown>, additionalProps);
-            }
-
-            return result;
-        }
-        // For other cases (like BackTop target), return a wrapper function
+    if (isFunction(functionName) && context) {
         return (...args: unknown[]) => functionName(...args, options, context);
     }
     return functionName;
 }
 
-// Helper function to deep merge two objects
-function deepMerge(target: Record<string, unknown>, source: Record<string, unknown>): Record<string, unknown> {
-    const result = { ...target };
-
-    for (const key in source) {
-        if (isPlainObject(source[key]) && isPlainObject(result[key])) {
-            result[key] = deepMerge(result[key] as Record<string, unknown>, source[key] as Record<string, unknown>);
-        } else {
-            result[key] = source[key];
-        }
-    }
-
-    return result;
-}
 /**
  * Resolves a prop or props object recursively.
  */
