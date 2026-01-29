@@ -1,8 +1,8 @@
 import React from "react";
 import { Flex as AntdFlex } from "antd";
-import { FlexProps } from "../props/layout";
+import { FlexProps } from "props/layout";
 import { omit } from "ramda";
-import { getLoadingState } from "../utils/dash3";
+import { getLoadingState } from "utils/dash3";
 
 /** Flex */
 const Flex = ({

@@ -1,9 +1,9 @@
 import React from "react";
-import { DashBaseProps } from "./dash";
-import { CommonProps } from "./common";
+import { CommonProps } from "props/common";
+import { DashBaseProps } from "props/dash";
 import { DropdownProps } from "antd";
-import { MenuProps } from "./menu";
-import { AlignType } from "./dropdown";
+import { MenuProps } from "props/menu";
+import { AlignType } from "props/dropdown";
 import type { AnyObject } from "antd/es/_util/type";
 
 export interface MenuItem {

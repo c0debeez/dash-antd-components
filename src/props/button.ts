@@ -5,13 +5,13 @@ import {
     FloatButtonGroupTrigger,
     FloatButtonShape,
     FloatButtonType,
+    FloatButtonStylesType,
 } from "antd/es/float-button/FloatButton";
 import { ButtonColorType, ButtonHTMLType, ButtonShape, ButtonType, ButtonVariantType } from "antd/es/button";
 import { SizeType } from "antd/es/config-provider/SizeContext";
 import { CommonProps } from "props/common";
 import { ButtonClassNamesType, ButtonStylesType } from "antd/es/button/Button";
-import { FloatButtonStylesType } from "antd/es/float-button/FloatButton";
-import { BadgeProps } from "./badge";
+import { BadgeProps } from "props/badge";
 
 export interface ButtonProps extends DashBaseProps, CommonProps {
     /** The children of this component */

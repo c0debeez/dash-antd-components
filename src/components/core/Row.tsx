@@ -1,8 +1,8 @@
 import React from "react";
 import { Row as AntdRow } from "antd";
 import { omit } from "ramda";
-import { RowProps } from "../props/layout";
-import { getLoadingState } from "../utils/dash3";
+import { RowProps } from "props/layout";
+import { getLoadingState } from "utils/dash3";
 
 /** Row */
 const Row = ({

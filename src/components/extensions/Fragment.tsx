@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { theme } from "antd";
-import { FragmentProps } from "../../props/fragment";
+import { FragmentProps } from "props/fragment";
 
 const { useToken } = theme;
 

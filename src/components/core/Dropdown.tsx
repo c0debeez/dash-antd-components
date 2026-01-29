@@ -1,7 +1,7 @@
 import React, { useCallback } from "react";
 import { Dropdown as AntdDropdown } from "antd";
-import { DropdownProps } from "../props/dropdown";
-import { getLoadingState } from "../utils/dash3";
+import { DropdownProps } from "props/dropdown";
+import { getLoadingState } from "utils/dash3";
 
 /** Dropdown */
 const Dropdown = ({

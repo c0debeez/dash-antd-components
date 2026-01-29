@@ -1,8 +1,6 @@
 import { path } from "ramda";
 
-const funcPropsMap = {
-    Button: ["classNames", "styles"],
-};
+const funcPropsMap = {};
 
 // parses function as props from other props
 // Note: parseFuncProps is for optional props. If other props includes required props, they must be passed to the component explicitly

@@ -1,7 +1,7 @@
 import React, { useCallback } from "react";
 import { Typography } from "antd";
-import { TextProps } from "../../props/typography";
-import { getLoadingState } from "../../utils/dash3";
+import { TextProps } from "props/typography";
+import { getLoadingState } from "utils/dash3";
 
 /** Text */
 const Text = ({

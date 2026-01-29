@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo } from "react";
 import { useEventSource, useFetchEventSource } from "@reactuses/core";
-import { AutoReconnectOption, EventSourceProps, UseEventSourceAutoReconnectOptions } from "../../props/eventsource";
+import { AutoReconnectOption, EventSourceProps, UseEventSourceAutoReconnectOptions } from "props/eventsource";
 
 const normalizeAutoReconnect = (option?: AutoReconnectOption): UseEventSourceAutoReconnectOptions => {
     if (!option) {

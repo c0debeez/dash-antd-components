@@ -1,8 +1,8 @@
 import React from "react";
 import { Menu as AntdMenu } from "antd";
-import { ItemType, MenuProps } from "../props/menu";
+import { ItemType, MenuProps } from "props/menu";
 import { renderDashComponents } from "dash-extensions-js";
-import { getLoadingState } from "../utils/dash3";
+import { getLoadingState } from "utils/dash3";
 
 /** Menu */
 const Menu = ({

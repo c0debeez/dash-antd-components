@@ -1,8 +1,8 @@
 import { CloseOutlined } from "@ant-design/icons";
 import { FloatButton as AntdFloatButton } from "antd";
 import React from "react";
-import { FloatButtonGroupProps } from "../../props/button";
-import { getLoadingState } from "../../utils/dash3";
+import { FloatButtonGroupProps } from "props/button";
+import { getLoadingState } from "utils/dash3";
 
 /** FloatButtonGroup */
 const FloatButtonGroup = ({

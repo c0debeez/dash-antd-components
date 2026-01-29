@@ -1,5 +1,5 @@
 import React from "react";
-import { DashBaseProps } from "./dash";
+import { DashBaseProps } from "props/dash";
 
 export interface NProgressProps extends DashBaseProps {
     /** The children of the component */

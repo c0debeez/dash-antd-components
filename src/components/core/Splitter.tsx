@@ -1,9 +1,9 @@
 import React from "react";
 import { Splitter as AntdSplitter } from "antd";
-import { SplitterProps } from "../props/layout";
+import { SplitterProps } from "props/layout";
 import { renderDashComponents } from "dash-extensions-js";
 import { omit } from "ramda";
-import { getLoadingState } from "../utils/dash3";
+import { getLoadingState } from "utils/dash3";
 
 /** Splitter */
 const Splitter = ({ children, orientation = "horizontal", loading_state, ...others }: SplitterProps) => {

@@ -47,6 +47,10 @@ export default function (env, argv) {
         target: "web",
         externals,
         resolve: {
+            modules: [
+                path.resolve(__dirname, 'src'),
+                'node_modules'
+            ],
             extensions: [".ts", ".tsx", ".js", ".jsx", ".json"],
         },
         performance: {

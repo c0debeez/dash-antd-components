@@ -1,8 +1,8 @@
 import React, { useEffect } from "react";
-import { IconFontProps } from "../../props/icon";
+import { IconFontProps } from "props/icon";
 import { createFromIconfontCN } from "@ant-design/icons";
 import { omit } from "ramda";
-import { getLoadingState } from "../../utils/dash3";
+import { getLoadingState } from "utils/dash3";
 
 /** IconFont */
 const IconFont = ({ scriptUrl, extraCommonProps = {}, loading_state, ...others }: IconFontProps) => {

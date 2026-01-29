@@ -1,8 +1,8 @@
 import React from "react";
 import { Badge as AntdBadge } from "antd";
-import { BadgeProps } from "../props/badge";
+import { BadgeProps } from "props/badge";
 import { omit } from "ramda";
-import { getLoadingState } from "../utils/dash3";
+import { getLoadingState } from "utils/dash3";
 
 /** Badge */
 const Badge = (props: BadgeProps) => {

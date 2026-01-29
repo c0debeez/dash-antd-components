@@ -1,4 +1,4 @@
-import { DashBaseProps } from "./dash";
+import { DashBaseProps } from "props/dash";
 import React from "react";
 
 export interface FragmentProps extends DashBaseProps {

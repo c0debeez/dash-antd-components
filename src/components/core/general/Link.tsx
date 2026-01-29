@@ -1,8 +1,8 @@
 import React, { useCallback } from "react";
 import { Typography } from "antd";
-import { LinkProps } from "../../props/typography";
-import { useLinks } from "../../utils/links";
-import { getLoadingState } from "../../utils/dash3";
+import { LinkProps } from "props/typography";
+import { useLinks } from "utils/links";
+import { getLoadingState } from "utils/dash3";
 
 /** Link */
 const Link = ({

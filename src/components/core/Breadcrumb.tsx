@@ -2,10 +2,10 @@ import * as React from "react";
 import { Breadcrumb as AntdBreadcrumb } from "antd";
 import { DropdownProps } from "antd/es/dropdown";
 import { BreadcrumbItemType, BreadcrumbProps, BreadcrumbSeparatorType, MenuItem } from "props/breadcrumb";
-import { MenuProps } from "../props/menu";
-import { AlignType } from "../props/dropdown";
+import { MenuProps } from "props/menu";
+import { AlignType } from "props/dropdown";
 import { renderDashComponents } from "dash-extensions-js";
-import { getLoadingState } from "../utils/dash3";
+import { getLoadingState } from "utils/dash3";
 
 /** Breadcrumb */
 const Breadcrumb = ({ items, separator = "/", params, loading_state, ...others }: BreadcrumbProps) => {

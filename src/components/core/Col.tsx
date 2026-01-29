@@ -1,8 +1,8 @@
 import React from "react";
 import { Col as AntdCol } from "antd";
-import { ColProps } from "../props/layout";
+import { ColProps } from "props/layout";
 import { omit } from "ramda";
-import { getLoadingState } from "../utils/dash3";
+import { getLoadingState } from "utils/dash3";
 
 /** Col */
 const Col = ({

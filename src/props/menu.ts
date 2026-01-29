@@ -1,6 +1,6 @@
 import React from "react";
-import { DashBaseProps } from "./dash";
-import { CommonProps } from "./common";
+import { CommonProps } from "props/common";
+import { DashBaseProps } from "props/dash";
 import type { MenuTheme } from "antd";
 import type { MenuMode, TriggerSubMenuAction } from "rc-menu/lib/interface";
 import { BuiltinPlacements, RenderIconType } from "rc-menu/lib/interface";

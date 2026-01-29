@@ -1,5 +1,5 @@
-import { CommonProps } from "./common";
-import { DashBaseProps } from "./dash";
+import { CommonProps } from "props/common";
+import { DashBaseProps } from "props/dash";
 import React from "react";
 import type { AnyObject, LiteralUnion } from "antd/es/_util/type";
 import type { SizeType } from "antd/es/config-provider/SizeContext";

@@ -1,8 +1,8 @@
 import React from "react";
 import { Divider as AntdDivider } from "antd";
-import { DividerProps } from "../props/layout";
+import { DividerProps } from "props/layout";
 import { omit } from "ramda";
-import { getLoadingState } from "../utils/dash3";
+import { getLoadingState } from "utils/dash3";
 
 /** Divider */
 const Divider = ({

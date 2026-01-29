@@ -1,8 +1,8 @@
 import React from "react";
 import { Space as AntdSpace } from "antd";
 import { omit } from "ramda";
-import { SpaceProps } from "../props/layout";
-import { getLoadingState } from "../utils/dash3";
+import { SpaceProps } from "props/layout";
+import { getLoadingState } from "utils/dash3";
 
 /** Space */
 const Space = ({

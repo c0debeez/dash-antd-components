@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import NProgressLib from "nprogress";
-import { NProgressProps } from "../../props/progress";
+import { NProgressProps } from "props/progress";
 import "nprogress/nprogress.css";
 import { omit } from "ramda";
-import { getLoadingState } from "../../utils/dash3";
+import { getLoadingState } from "utils/dash3";
 
 /** NProgress */
 const NProgress = ({

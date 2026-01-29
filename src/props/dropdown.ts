@@ -1,9 +1,9 @@
 import React from "react";
-import { DashBaseProps } from "./dash";
-import { CommonProps } from "./common";
+import { CommonProps } from "props/common";
+import { DashBaseProps } from "props/dash";
 import { DropdownArrowOptions } from "antd/es/dropdown/dropdown";
 import type { AlignType as RcAlignType } from "@rc-component/trigger";
-import { MenuProps } from "./menu";
+import { MenuProps } from "props/menu";
 
 export type AlignType = Omit<RcAlignType, "_experimental">;
 

@@ -1,6 +1,6 @@
 import React from "react";
-import { CommonProps } from "./common";
-import { DashBaseProps } from "./dash";
+import { CommonProps } from "props/common";
+import { DashBaseProps } from "props/dash";
 import type { AffixProps } from "antd";
 
 export interface AnchorLinkItemBaseProps {

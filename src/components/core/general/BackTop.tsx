@@ -1,7 +1,7 @@
 import { FloatButton as AntdFloatButton } from "antd";
 import React from "react";
-import { BackTopProps } from "../../props/button";
-import { getLoadingState } from "../../utils/dash3";
+import { BackTopProps } from "props/button";
+import { getLoadingState } from "utils/dash3";
 
 /** BackTop */
 const BackTop = ({
