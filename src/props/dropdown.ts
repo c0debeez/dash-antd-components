@@ -1,11 +1,8 @@
 import React from "react";
 import { CommonProps } from "props/common";
 import { DashBaseProps } from "props/dash";
-import { DropdownArrowOptions } from "antd/es/dropdown/dropdown";
-import type { AlignType as RcAlignType } from "@rc-component/trigger";
+import { DropdownProps as AntdDropdownProps } from "antd";
 import { MenuProps } from "props/menu";
-
-export type AlignType = Omit<RcAlignType, "_experimental">;
 
 interface popupRenderProps {
     /** The children of the component. */
@@ -30,7 +27,7 @@ export interface DropdownProps extends DashBaseProps, CommonProps {
     /** The children of the component. */
     children?: React.ReactNode;
     /** Whether the dropdown arrow should be visible. */
-    arrow?: boolean | DropdownArrowOptions;
+    arrow?: AntdDropdownProps["arrow"];
     /** Whether to adjust dropdown placement automatically when dropdown is off-screen */
     autoAdjustOverflow?: boolean;
     /** Focus element in overlay when opened. */
@@ -50,7 +47,7 @@ export interface DropdownProps extends DashBaseProps, CommonProps {
     /** Whether the dropdown menu is currently open. */
     open?: boolean;
     /** Set the align type of the dropdown. */
-    align?: AlignType;
+    align?: Omit<AntdDropdownProps["align"], "_experimental">;
     /** Set the transition name of the dropdown. */
     transitionName?: string;
     /** Placement of popup menu. */

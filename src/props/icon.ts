@@ -10,19 +10,28 @@ export interface IconBaseProps extends DashBaseProps {
 }
 
 export interface CustomIconComponentProps {
+    /**  The width of the icon */
     width: string | number;
+    /**  The height of the icon */
     height: string | number;
+    /**  The fill color of the icon */
     fill?: string;
+    /** The viewBox of the icon */
     viewBox?: string;
+    /** Additional class names for the icon */
     className?: string;
+    /** Additional styles for the icon */
     style?: React.CSSProperties;
 }
 
 export interface IconComponentProps extends IconBaseProps {
+    /** The viewBox of the icon */
     viewBox?: string;
+    /** Custom SVG component */
     component?:
         | React.ComponentType<CustomIconComponentProps | React.SVGProps<SVGSVGElement>>
         | React.ForwardRefExoticComponent<CustomIconComponentProps>;
+    /** Accessible label for the icon */
     ariaLabel?: React.AriaAttributes["aria-label"];
 }
 

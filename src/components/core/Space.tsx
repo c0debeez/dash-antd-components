@@ -7,7 +7,6 @@ import { getLoadingState } from "utils/dash3";
 /** Space */
 const Space = ({
     children,
-    direction = "horizontal",
     size = "small",
     wrap = false,
     loading_state,
@@ -15,7 +14,6 @@ const Space = ({
 }: SpaceProps) => {
     return (
         <AntdSpace
-            direction={direction}
             size={size}
             wrap={wrap}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}

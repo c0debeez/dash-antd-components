@@ -21,13 +21,13 @@ const Sider = ({
         (broken: boolean) => {
             setProps({ breakpointBroken: broken });
         },
-        [] // eslint-disable-line react-hooks/exhaustive-deps
+        [setProps]
     );
     const onCollapse = useCallback(
         (collapsed: boolean) => {
             setProps({ collapsed });
         },
-        [] // eslint-disable-line react-hooks/exhaustive-deps
+        [setProps]
     );
     return (
         <AntdLayout.Sider

@@ -1,44 +1,50 @@
 import { CommonProps } from "props/common";
 import { DashBaseProps } from "props/dash";
 import React from "react";
-import type { AnyObject, LiteralUnion } from "antd/es/_util/type";
-import type { SizeType } from "antd/es/config-provider/SizeContext";
-import { ColSize } from "antd/es/grid/col";
-import type { Gutter } from "antd/es/grid/row";
-import { SiderTheme } from "antd/es/layout/Sider";
-import { SpaceSize } from "antd/es/space";
-
-type ColSpanType = number | string;
-type FlexType = number | LiteralUnion<"none" | "auto">;
-type Responsive = "xxl" | "xl" | "lg" | "md" | "sm" | "xs";
-type ResponsiveLike<T> = { [key in Responsive]?: T };
-type RowAlign = "top" | "middle" | "bottom" | "stretch";
-type RowJustify = "start" | "end" | "center" | "space-around" | "space-between" | "space-evenly";
-type ResponsiveAligns = ResponsiveLike<RowAlign>;
-type ResponsiveJustify = ResponsiveLike<RowJustify>;
+import type {
+    DividerProps as AntdDividerProps,
+    FlexProps as AntdFlexProps,
+    ColProps as AntdColProps,
+    RowProps as AntdRowProps,
+    LayoutProps as AntdLayoutProps,
+    SiderProps as AntdSiderProps,
+    SpaceProps as AntdSpaceProps,
+    SplitterProps as AntdSplitterProps,
+} from "antd";
+import type { PanelProps as AntdPanelProps } from "antd/es/splitter/interface";
 
 export interface DividerProps extends DashBaseProps, CommonProps {
     /** The children of this component */
     children?: React.ReactNode;
     /** The position of title inside divider */
-    orientation?: "horizontal" | "vertical";
-    /** The margin-left/right between the title and its closest border, while the orientation must be left or right, If a numeric value of type string is provided without a unit, it is assumed to be in pixels (px) by default. */
-    orientationMargin?: string | number;
+    orientation?: AntdDividerProps["orientation"];
+    /** Whether the divider is vertical */
+    vertical?: AntdDividerProps["vertical"];
+    /** The placement of the title inside the divider */
+    titlePlacement?: AntdDividerProps["titlePlacement"];
     /** Whether line is dashed */
-    dashed?: boolean;
-    /** Whether line is dashed, dotted or solid */
-    variant?: "dashed" | "dotted" | "solid";
+    dashed?: AntdDividerProps["dashed"];
+    /** Whether line is dashed, dotted or solid, default is solid */
+    variant?: AntdDividerProps["variant"];
+    /**  Set the size of the divider */
+    size?: AntdDividerProps["size"];
     /** Divider text show as plain style */
-    plain?: boolean;
+    plain?: AntdDividerProps["plain"];
+    /** Semantic DOM class. */
+    classNames?: AntdDividerProps["classNames"];
+    /** Semantic DOM style. */
+    styles?: AntdDividerProps["styles"];
 }
 
-export interface FlexProps<P = AnyObject> extends DashBaseProps, CommonProps {
+export interface FlexProps extends DashBaseProps, CommonProps {
     /** The children of this component */
     children?: React.ReactNode;
     /** Is direction of the flex vertical, use flex-direction: column */
-    vertical?: boolean;
+    vertical?: AntdFlexProps["vertical"];
+    /**  Set orientation of layout */
+    orientation?: AntdFlexProps["orientation"];
     /** Set whether the element is displayed in a single line or in multiple lines */
-    wrap?: boolean | React.CSSProperties["flexWrap"];
+    wrap?: AntdFlexProps["wrap"];
     /** Sets the alignment of elements in the direction of the main axis */
     justify?: React.CSSProperties["justifyContent"];
     /** Sets the alignment of elements in the direction of the cross axis */
@@ -46,38 +52,26 @@ export interface FlexProps<P = AnyObject> extends DashBaseProps, CommonProps {
     /** flex CSS shorthand properties */
     flex?: React.CSSProperties["flex"];
     /** Sets the gap between grids */
-    gap?: React.CSSProperties["gap"] | SizeType;
+    gap?: AntdFlexProps["gap"];
     /** custom element type */
-    component?: React.ComponentType<P> | string;
+    component?: AntdFlexProps["component"];
 }
 
 export interface ColProps extends DashBaseProps {
     /** The children of this component */
     children?: React.ReactNode;
     /** Flex layout style */
-    flex?: FlexType;
+    flex?: AntdColProps["flex"];
     /** Raster number of cells to occupy, 0 corresponds to display: none */
-    span?: ColSpanType;
+    span?: AntdColProps["span"];
     /** Raster order */
-    order?: ColSpanType;
+    order?: AntdColProps["order"];
     /** The number of cells to offset Col from the left */
-    offset?: ColSpanType;
+    offset?: AntdColProps["offset"];
     /** The number of cells that raster is moved to the right */
-    push?: ColSpanType;
+    push?: AntdColProps["push"];
     /** The number of cells that raster is moved to the left */
-    pull?: ColSpanType;
-    /** screen < 576px and also default setting, could be a span value or an object containing above props */
-    xs?: ColSpanType | ColSize;
-    /** screen ≥ 576px, could be a span value or an object containing above props */
-    sm?: ColSpanType | ColSize;
-    /** screen ≥ 768px, could be a span value or an object containing above props */
-    md?: ColSpanType | ColSize;
-    /** screen ≥ 992px, could be a span value or an object containing above props */
-    lg?: ColSpanType | ColSize;
-    /** screen ≥ 1200px, could be a span value or an object containing above props */
-    xl?: ColSpanType | ColSize;
-    /** screen ≥ 1600px, could be a span value or an object containing above props */
-    xxl?: ColSpanType | ColSize;
+    pull?: AntdColProps["pull"];
     /** Set the prefixCls of component. */
     prefixCls?: string;
 }
@@ -86,112 +80,106 @@ export interface RowProps extends DashBaseProps {
     /** The children of this component */
     children?: React.ReactNode;
     /** Spacing between grids, could be a number or a object like { xs: 8, sm: 16, md: 24}. Or you can use array to make horizontal and vertical spacing work at the same time [horizontal, vertical] */
-    gutter?: Gutter | [Gutter, Gutter];
+    gutter?: AntdRowProps["gutter"];
     /** Vertical alignment */
-    align?: RowAlign | ResponsiveAligns;
+    align?: AntdRowProps["align"];
     /** Horizontal arrangement */
-    justify?: RowJustify | ResponsiveJustify;
+    justify?: AntdRowProps["justify"];
+    /** Auto wrap line */
+    wrap?: AntdRowProps["wrap"];
     /** Set the prefixCls of component. */
     prefixCls?: string;
-    /** Auto wrap line */
-    wrap?: boolean;
 }
 
 export interface LayoutProps extends DashBaseProps, CommonProps {
     /** The children of this component */
     children?: React.ReactNode;
     /** The suffixCls of component */
-    suffixCls?: string;
+    suffixCls?: AntdLayoutProps["suffixCls"];
     /** Whether contain Sider in children, don't have to assign it normally. Useful in ssr avoid style flickering */
-    hasSider?: boolean;
+    hasSider?: AntdLayoutProps["hasSider"];
 }
 
 export interface SiderProps extends DashBaseProps, CommonProps {
     /** The children of this component */
     children?: React.ReactNode;
     /** Whether sider can be collapsed */
-    collapsible?: boolean;
+    collapsible?: AntdSiderProps["collapsible"];
     /** To set the current status */
-    collapsed?: boolean;
+    collapsed?: AntdSiderProps["collapsed"];
     /** To set the initial status */
-    defaultCollapsed?: boolean;
+    defaultCollapsed?: AntdSiderProps["defaultCollapsed"];
     /** Reverse direction of arrow, for a sider that expands from the right     */
-    reverseArrow?: boolean;
+    reverseArrow?: AntdSiderProps["reverseArrow"];
     /** To customize the styles of the special trigger that appears when collapsedWidth is 0 */
-    zeroWidthTriggerStyle?: React.CSSProperties;
+    zeroWidthTriggerStyle?: AntdSiderProps["zeroWidthTriggerStyle"];
     /** Specify the customized trigger, set to null to hide the trigger */
     trigger?: React.ReactNode;
     /** Width of the sidebar */
-    width?: number | string;
+    width?: AntdSiderProps["width"];
     /** Width of the collapsed sidebar, by setting to 0 a special trigger will appear */
-    collapsedWidth?: number | string;
+    collapsedWidth?: AntdSiderProps["collapsedWidth"];
     /** Breakpoints of the responsive layout */
-    breakpoint?: "xs" | "sm" | "md" | "lg" | "xl" | "xxl";
-    /** Whether to breakpoint is broken */
-    breakpointBroken?: boolean;
+    breakpoint?: AntdSiderProps["breakpoint"];
     /** Color theme of the sidebar */
-    theme?: SiderTheme;
+    theme?: AntdSiderProps["theme"];
 }
 
 export interface SpaceProps extends DashBaseProps, CommonProps {
     /** The children of this component */
     children?: React.ReactNode;
     /** The space size */
-    size?: SpaceSize | [SpaceSize, SpaceSize];
-    /** The space direction */
-    direction?: "horizontal" | "vertical";
+    size?: AntdSpaceProps["size"];
+    /** Set vertical layout */
+    vertical?: AntdSpaceProps["vertical"];
+    /** Set orientation of layout */
+    orientation?: AntdSpaceProps["orientation"];
     /** align items */
-    align?: "start" | "end" | "center" | "baseline";
+    align?: AntdSpaceProps["align"];
     /** Set split element */
     split?: React.ReactNode;
+    /** Set separator element */
+    separator?: React.ReactNode;
     /** Auto wrap line, when horizontal effective */
-    wrap?: boolean;
+    wrap?: AntdSpaceProps["wrap"];
     /** Semantic DOM class. */
-    classNames?: {
-        item: string;
-    };
+    classNames?: AntdSpaceProps["classNames"];
     /** Semantic DOM style. */
-    styles?: {
-        item: React.CSSProperties;
-    };
-}
-
-export interface SpaceCompactProps extends DashBaseProps, CommonProps {
-    /** The children of this component */
-    children?: React.ReactNode;
-    /** Set child component size */
-    size?: SizeType;
-    /** Set orientation of layout */
-    orientation?: "horizontal" | "vertical";
-    /** Option to fit width to its parent's width */
-    block?: boolean;
+    styles?: AntdSpaceProps["styles"];
 }
 
 export interface SplitterProps extends DashBaseProps, CommonProps {
     /** The children of this component */
     children?: React.ReactNode;
     /** Layout orientation */
-    orientation?: "horizontal" | "vertical";
+    orientation?: AntdSplitterProps["orientation"];
+    /** Set vertical layout */
+    vertical?: AntdSplitterProps["vertical"];
+    /** Custom dragger icon */
+    draggerIcon?: React.ReactNode;
+    /** Custom collapsible icon */
+    collapsibleIcon?: AntdSplitterProps["collapsibleIcon"];
+    /** Whether to enable lazy loading */
+    lazy?: AntdSplitterProps["lazy"];
+    /** Semantic DOM class. */
+    classNames?: AntdSplitterProps["classNames"];
+    /** Semantic DOM style. */
+    styles?: AntdSplitterProps["styles"];
 }
 
 export interface PanelProps extends DashBaseProps, CommonProps {
     /** The children of this component */
     children?: React.ReactNode;
     /** Minimum threshold support number for px or 'percent%' usage */
-    min?: number | string;
+    min?: AntdPanelProps["min"];
     /** Maximum threshold support number for px or 'percent%' usage */
-    max?: number | string;
+    max?: AntdPanelProps["max"];
     /** Controlled panel size support number for px or 'percent%' usage     */
-    size?: number | string;
+    size?: AntdPanelProps["size"];
     /** Quick folding */
-    collapsible?:
-        | boolean
-        | {
-              start?: boolean;
-              end?: boolean;
-          };
+    collapsible?: AntdPanelProps["collapsible"];
     /** Whether to enable drag and drop     */
-    resizable?: boolean;
+    resizable?: AntdPanelProps["resizable"];
     /** Initial panel size support number for px or 'percent%' usage */
-    defaultSize?: number | string;
+    defaultSize?: AntdPanelProps["defaultSize"];
 }

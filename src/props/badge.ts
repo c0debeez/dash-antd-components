@@ -1,10 +1,7 @@
 import { DashBaseProps } from "props/dash";
 import { CommonProps } from "props/common";
 import React from "react";
-import type { PresetColorType, PresetStatusColorType } from "antd/es/_util/colors";
-import type { LiteralUnion } from "antd/es/_util/type";
-import type { PresetColorKey } from "antd/es/theme/internal";
-import { BadgeClassNamesType, BadgeStylesType } from "antd/es/badge/Badge";
+import type { BadgeProps as AntdBadgeProps, RibbonProps as AntdRibbonProps } from "antd/es/badge";
 
 export interface BadgeProps extends DashBaseProps, CommonProps {
     /** The children of this component */
@@ -20,9 +17,9 @@ export interface BadgeProps extends DashBaseProps, CommonProps {
     /** Set the prefixCls of scrollNumber. */
     scrollNumberPrefixCls?: string;
     /** Set Badge as a status dot */
-    status?: PresetStatusColorType;
+    status?: AntdBadgeProps["status"];
     /** Customize Badge dot color */
-    color?: LiteralUnion<PresetColorKey>;
+    color?: AntdBadgeProps["color"];
     /** If status is set, text sets the display text of the status dot */
     text?: React.ReactNode;
     /** If count is set, size sets the size of badge */
@@ -32,9 +29,9 @@ export interface BadgeProps extends DashBaseProps, CommonProps {
     /** Text to show when hovering over the badge */
     title?: string;
     /** Semantic DOM class */
-    classNames?: BadgeClassNamesType;
+    classNames?: AntdBadgeProps["classNames"];
     /** Semantic DOM style */
-    styles?: BadgeStylesType;
+    styles?: AntdBadgeProps["styles"];
 }
 
 export interface RibbonProps extends DashBaseProps, CommonProps {
@@ -43,7 +40,7 @@ export interface RibbonProps extends DashBaseProps, CommonProps {
     /** Content inside the Ribbon */
     text?: React.ReactNode;
     /** Customize Ribbon color */
-    color?: LiteralUnion<PresetColorType>;
+    color?: AntdRibbonProps["color"];
     /** The placement of the Ribbon, start and end follow text direction (RTL or LTR) */
     placement?: "start" | "end";
 }

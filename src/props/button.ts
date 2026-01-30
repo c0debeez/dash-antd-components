@@ -1,16 +1,11 @@
 import { DashBaseProps } from "props/dash";
 import React from "react";
-import {
-    FloatButtonClassNamesType,
-    FloatButtonGroupTrigger,
-    FloatButtonShape,
-    FloatButtonType,
-    FloatButtonStylesType,
-} from "antd/es/float-button/FloatButton";
-import { ButtonColorType, ButtonHTMLType, ButtonShape, ButtonType, ButtonVariantType } from "antd/es/button";
-import { SizeType } from "antd/es/config-provider/SizeContext";
+import type {
+    ButtonProps as AntdButtonProps,
+    FloatButtonProps as AntdFloatButtonProps,
+    FloatButtonGroupProps as AntdFloatButtonGroupProps,
+} from "antd";
 import { CommonProps } from "props/common";
-import { ButtonClassNamesType, ButtonStylesType } from "antd/es/button/Button";
 import { BadgeProps } from "props/badge";
 
 export interface ButtonProps extends DashBaseProps, CommonProps {
@@ -21,9 +16,9 @@ export interface ButtonProps extends DashBaseProps, CommonProps {
     /** Option to fit button width to its parent width. Default: false */
     block?: boolean;
     /** Customize class for each semantic structure inside the component. Supports object or function reference. */
-    classNames?: ButtonClassNamesType;
+    classNames?: AntdButtonProps["classNames"];
     /** Set the button color. */
-    color?: ButtonColorType;
+    color?: AntdButtonProps["color"];
     /** Set the danger status of button. Will follow color if provided. */
     danger?: boolean;
     /** If true, the button will be disabled.  */
@@ -33,7 +28,7 @@ export interface ButtonProps extends DashBaseProps, CommonProps {
     /** Redirect url of link button. */
     href?: string;
     /** Set the original html type of button. See https://developer.mozilla.org/en-US/docs/Web/HTML/Element/button#type.*/
-    htmlType?: ButtonHTMLType;
+    htmlType?: AntdButtonProps["htmlType"];
     /** Set the icon component of button. */
     icon?: React.ReactNode;
     /** Set the icon position. */
@@ -41,17 +36,17 @@ export interface ButtonProps extends DashBaseProps, CommonProps {
     /** Set the loading status of button. */
     loading?: boolean | { delay?: number; icon?: React.ReactNode };
     /** Set the button shape. */
-    shape?: ButtonShape;
+    shape?: AntdButtonProps["shape"];
     /** Set the button size. */
-    size?: SizeType;
+    size?: AntdButtonProps["size"];
     /** Semantic DOM style. Supports object or function reference. */
-    styles?: ButtonStylesType;
+    styles?: AntdButtonProps["styles"];
     /** Same as target attribute of 'a', works when href is specified. */
     target?: React.HTMLAttributeAnchorTarget;
     /** Set button type. Will follow variant & color if provided. */
-    type?: ButtonType;
+    type?: AntdButtonProps["type"];
     /** Set the button variant. */
-    variant?: ButtonVariantType;
+    variant?: AntdButtonProps["variant"];
     /** An integer that represents the number of times that this element has been clicked. */
     n_clicks?: number;
     /** Debounce property for the onClick event. If boolean true, uses default 300ms debounce time. If number, uses the provided number as debounce time in milliseconds. */
@@ -64,29 +59,27 @@ export interface FloatButtonProps extends DashBaseProps, CommonProps {
     /** The icon component of button */
     icon?: React.ReactNode;
     /** Customize class for each semantic structure inside the component. */
-    classNames?: FloatButtonClassNamesType;
+    classNames?: AntdFloatButtonProps["classNames"];
     /** Text and other */
     content?: React.ReactNode;
     /** The text show in the tooltip */
     tooltip?: React.ReactNode;
     /** Set button type */
-    type?: FloatButtonType;
+    type?: AntdFloatButtonProps["type"];
     /** Set button shape */
-    shape?: FloatButtonShape;
+    shape?: AntdFloatButtonProps["shape"];
     /** Customize inline style for each semantic structure inside the component. */
-    styles?: FloatButtonStylesType;
+    styles?: AntdFloatButtonProps["styles"];
     /** Set the target of hyperlink */
     href?: string;
     /** Same as target attribute of 'a', works when href is specified. */
     target?: React.HTMLAttributeAnchorTarget;
     /** Set the original html type of button. See https://developer.mozilla.org/en-US/docs/Web/HTML/Element/button#type.*/
-    htmlType?: ButtonHTMLType;
+    htmlType?: AntdButtonProps["htmlType"];
     /** Attach Badge to FloatButton. Status and other props related are not supported */
     badge?: Omit<BadgeProps, "status" | "text" | "title" | "children">;
     /** An integer that represents the number of times that this element has been clicked */
     n_clicks?: number;
-    /** Debounce property for the onClick event. If boolean true, uses default 300ms debounce time. If number, uses the provided number as debounce time in milliseconds. */
-    debounce?: boolean | number;
 }
 
 export interface FloatButtonGroupProps extends FloatButtonProps {
@@ -97,9 +90,9 @@ export interface FloatButtonGroupProps extends FloatButtonProps {
     /** Customize menu animation placement */
     placement?: "top" | "left" | "right" | "bottom";
     /** Set button shape of children */
-    shape?: FloatButtonShape;
+    shape?: AntdFloatButtonProps["shape"];
     /** Which action can trigger menu open/close */
-    trigger?: FloatButtonGroupTrigger;
+    trigger?: AntdFloatButtonGroupProps["trigger"];
 }
 
 export interface BackTopProps extends Omit<FloatButtonProps, "target">, CommonProps {

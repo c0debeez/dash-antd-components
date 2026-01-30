@@ -1,10 +1,8 @@
 import React from "react";
 import { CommonProps } from "props/common";
 import { DashBaseProps } from "props/dash";
-import { DropdownProps } from "antd";
+import { DropdownProps } from "props/dropdown";
 import { MenuProps } from "props/menu";
-import { AlignType } from "props/dropdown";
-import type { AnyObject } from "antd/es/_util/type";
 
 export interface MenuItem {
     /** The key of the menu item */
@@ -51,10 +49,11 @@ export interface BreadcrumbItemType extends DashBaseProps {
     /** The menu props */
     menu?: BreadcrumbItemProps["menu"];
     /** The dropdown props */
-    dropdownProps?: Omit<DropdownProps, "menu" | "align"> & { menu?: MenuProps } & { align?: AlignType };
+    dropdownProps?: DropdownProps;
 }
 
-export interface BreadcrumbProps<T extends AnyObject = AnyObject> extends DashBaseProps, CommonProps {
+export interface BreadcrumbProps<T extends Record<string, unknown> = Record<string, unknown>>
+    extends DashBaseProps, CommonProps {
     /** Routing parameters */
     params?: T;
     /** The routing stack information of router */

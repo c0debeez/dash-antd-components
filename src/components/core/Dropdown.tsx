@@ -67,17 +67,17 @@ const Dropdown = ({
             popupRender={
                 popupRender
                     ? (menu) => (
-                          <div
-                              style={popupRender.styles?.content || {}}
-                              className={popupRender.classNames?.content || ""}
-                          >
-                              {React.cloneElement(menu as React.ReactElement, {
-                                  style: popupRender.styles?.menu || {},
-                                  className: popupRender.classNames?.menu || "",
-                              })}
-                              {popupRender.children}
-                          </div>
-                      )
+                        <div
+                            style={popupRender.styles?.content || {}}
+                            className={popupRender.classNames?.content || ""}
+                        >
+                            {React.cloneElement(menu as React.ReactElement, {
+                                style: popupRender.styles?.menu || {},
+                                className: popupRender.classNames?.menu || "",
+                            })}
+                            {popupRender.children}
+                        </div>
+                    )
                     : undefined
             }
             getPopupContainer={

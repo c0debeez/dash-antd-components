@@ -1,10 +1,9 @@
 import Anchor from "components/core/Anchor";
 import BackTop from "components/core/general/BackTop";
 import Badge from "components/core/Badge";
-import Breadcrumb from "components/core/Breadcrumb";
+// import Breadcrumb from "components/core/Breadcrumb";
 import Button from "components/core/general/Button";
 import Col from "components/core/Col";
-import Compact from "components/core/Compact";
 import Content from "components/core/Content";
 import Divider from "components/core/Divider";
 import Dropdown from "components/core/Dropdown";
@@ -19,7 +18,7 @@ import Icon from "components/core/general/Icon";
 import IconFont from "components/core/general/IconFont";
 import Layout from "components/core/Layout";
 import Link from "components/core/general/Link";
-import Menu from "components/core/Menu";
+// import Menu from "components/core/Menu";
 import NProgress from "components/extensions/NProgress";
 import Panel from "components/core/Panel";
 import Paragraph from "components/core/general/Paragraph";
@@ -35,11 +34,10 @@ export {
     Anchor,
     BackTop,
     Badge,
-    Breadcrumb,
+    // Breadcrumb,
     Button,
     Content,
     Col,
-    Compact,
     Dropdown,
     Divider,
     EventSource,
@@ -53,7 +51,7 @@ export {
     IconFont,
     Layout,
     Link,
-    Menu,
+    // Menu,
     Panel,
     Paragraph,
     Ribbon,
