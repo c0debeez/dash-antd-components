@@ -17,6 +17,14 @@ export interface DashBaseProps {
     className?: string;
     /** Tab index */
     tabIndex?: number;
+    /** ARIA role applied to the root element. */
+    role?: string;
+    /** Text direction applied to the root element. */
+    dir?: "ltr" | "rtl" | "auto";
+    /** Language applied to the root element. */
+    lang?: string;
+    /** Whether the root element is hidden. */
+    hidden?: boolean;
     /** Object that holds the loading state object coming from dash-renderer */
     loading_state?: {
         /** Determines if the component is loading or not */

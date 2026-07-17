@@ -2,7 +2,6 @@ import React from "react";
 import { CommonProps } from "props/common";
 import { DashBaseProps } from "props/dash";
 import { DropdownProps as AntdDropdownProps } from "antd";
-import { MenuProps } from "props/menu";
 
 interface popupRenderProps {
     /** The children of the component. */
@@ -27,7 +26,7 @@ export interface DropdownProps extends DashBaseProps, CommonProps {
     /** The children of the component. */
     children?: React.ReactNode;
     /** Whether the dropdown arrow should be visible. */
-    arrow?: AntdDropdownProps["arrow"];
+    arrow?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Whether to adjust dropdown placement automatically when dropdown is off-screen */
     autoAdjustOverflow?: boolean;
     /** Focus element in overlay when opened. */
@@ -43,15 +42,35 @@ export interface DropdownProps extends DashBaseProps, CommonProps {
     /** The trigger mode which executes the dropdown action. Note that hover can't be used on touchscreens. */
     trigger?: ("click" | "hover" | "contextMenu")[];
     /** The menu props */
-    menu?: MenuProps;
+    menu?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    /** Semantic DOM class names. */
+    classNames?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    /** Semantic DOM styles. */
+    styles?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Whether the dropdown menu is currently open. */
     open?: boolean;
+    /** Number of times the dropdown open state changed. */
+    n_open_changes?: number;
     /** Set the align type of the dropdown. */
     align?: Omit<AntdDropdownProps["align"], "_experimental">;
     /** Set the transition name of the dropdown. */
     transitionName?: string;
     /** Placement of popup menu. */
-    placement?: "topLeft" | "topCenter" | "topRight" | "bottomLeft" | "bottomCenter" | "bottomRight" | "top" | "bottom";
+    placement?:
+        | "topLeft"
+        | "topCenter"
+        | "topRight"
+        | "bottomLeft"
+        | "bottomCenter"
+        | "bottomRight"
+        | "top"
+        | "bottom"
+        | "left"
+        | "leftTop"
+        | "leftBottom"
+        | "right"
+        | "rightTop"
+        | "rightBottom";
     /** The class name of the dropdown root element */
     overlayClassName?: string;
     /** The style of the dropdown root element */
@@ -70,4 +89,6 @@ export interface DropdownProps extends DashBaseProps, CommonProps {
     openClassName?: string;
     /** An integer that represents the number of times that this element has been clicked. */
     n_clicks?: number;
+    /** Number of times a menu item was selected. */
+    n_selects?: number;
 }

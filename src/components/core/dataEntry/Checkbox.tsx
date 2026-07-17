@@ -1,0 +1,20 @@
+import React from "react";
+import { CheckboxProps } from "props/antd";
+import { AsyncBoundary } from "../../fragments/AsyncBoundary";
+
+const LazyCheckbox = React.lazy(
+    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/Checkbox")
+);
+
+/** Checkbox */
+const Checkbox = (props: CheckboxProps) => (
+    <AsyncBoundary
+        componentName="Checkbox"
+        group="data-entry"
+        componentProps={props as unknown as Record<string, unknown>}
+    >
+        <LazyCheckbox {...props} />
+    </AsyncBoundary>
+);
+
+export default Checkbox;

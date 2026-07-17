@@ -1,9 +1,28 @@
 import { DashBaseProps } from "props/dash";
-import { useEventSource } from "@reactuses/core";
 
-export type AutoReconnectOption = boolean | { retries?: number; delay?: number };
+export type EventSourceStatus = "CONNECTING" | "CONNECTED" | "DISCONNECTED";
 
-export type UseEventSourceAutoReconnectOptions = Parameters<typeof useEventSource>[2]["autoReconnect"];
+export interface EventSourceMessage {
+    /** Event ID from the server-sent event stream */
+    id?: string | null;
+    /** Event name. Defaults to "message" for unnamed server-sent events */
+    event?: string | null;
+    /** Event payload as text */
+    data: string | null;
+    /** Timestamp in milliseconds when the message was received */
+    timestamp: number;
+}
+
+export interface EventSourceErrorEvent {
+    /** Error name when available */
+    name?: string;
+    /** Error message when available */
+    message?: string;
+    /** Browser event type when available */
+    type?: string;
+    /** Timestamp in milliseconds when the error was observed */
+    timestamp: number;
+}
 
 export interface EventSourceProps extends DashBaseProps {
     /** URL to connect to */
@@ -11,15 +30,21 @@ export interface EventSourceProps extends DashBaseProps {
     /** List of event names to listen to */
     events?: string[];
     /** Additional headers to send with the request */
-    headers?: Record<string, string>;
-    /** Body to send with the request (for non-GET methods) */
-    body?: string;
+    headers?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    /**
+     * Body to send with fetch-based SSE requests. Objects and lists are JSON encoded automatically.
+     */
+    body?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Whether to send credentials (cookies, authorization headers) with the request */
     withCredentials?: boolean;
     /** Whether to connect immediately on component mount */
     immediate?: boolean;
-    /** Auto-reconnection settings */
-    autoReconnect?: AutoReconnectOption;
+    /** Whether to reconnect automatically when the connection is disconnected */
+    autoReconnect?: boolean;
+    /** Maximum number of reconnect attempts */
+    reconnectRetries?: number;
+    /** Delay in milliseconds before reconnecting */
+    reconnectDelay?: number;
     /** HTTP method to use (GET, POST, etc.) */
     method?: string;
     /** Operation to perform on the EventSource connection */
@@ -27,11 +52,27 @@ export interface EventSourceProps extends DashBaseProps {
     /** Whether to keep the connection open when the page is hidden */
     openWhenHidden?: boolean;
     /** Current connection status */
-    status?: string;
-    /** Latest received data */
-    data?: unknown;
+    status?: EventSourceStatus;
+    /** Latest received payload as text */
+    data?: string | null;
+    /** Complete text accumulated from received events in the current connection */
+    streamData?: string | null;
+    /** Minimum milliseconds between streamData updates. Defaults to 50 */
+    streamDataThrottle?: number;
+    /** Latest received message */
+    message?: EventSourceMessage | null;
+    /** Last server-sent event ID */
+    lastEventId?: string | null;
     /** Latest received event name */
-    event?: string;
+    event?: string | null;
     /** Error information */
-    errorEvent?: { timestamp: number };
+    errorEvent?: EventSourceErrorEvent | null;
+    /** Number of messages received */
+    n_messages?: number;
+    /** Number of connection errors observed */
+    n_errors?: number;
+    /** Number of times the connection entered CONNECTED status */
+    n_opens?: number;
+    /** Number of times the connection entered DISCONNECTED status */
+    n_closes?: number;
 }

@@ -25,32 +25,35 @@ with open(_filepath) as f:
 
 package_name = package["name"].replace(" ", "_").replace("-", "_")
 __version__ = package["version"]
-async_resources = ["icon"]
+async_resources = [
+    'data-display',
+    'data-entry',
+    'icon',
+    'prism',
+    'shared',
+]
+async_chunks = [f'async-{async_resource}' for async_resource in async_resources]
+
+shared_chunks = []
+
+chunks = [__name__] + async_chunks + shared_chunks
 
 _js_dist = [
     {
-        "relative_package_path": "dash_antd_components.js",
-        "external_url": "https://unpkg.com/{0}@{2}/{1}/{1}.js".format(package_name, __name__, __version__),
-        "namespace": package_name,
-    },
-    # {
-    #     "dev_package_path": "proptypes.js",
-    #     "dev_only": True,
-    #     "namespace": package_name
-    # }
+        'relative_package_path': f'{chunk}.js',
+        'external_url': f'https://unpkg.com/{package_name}@{__version__}/{__name__}/{chunk}.js',
+        'namespace': package_name,
+        'async': chunk != __name__,
+    }
+    for chunk in chunks
 ]
-_js_dist.extend(
-    [
-        {
-            "relative_package_path": "async-{}.js".format(async_resource),
-            "external_url": "https://unpkg.com/{0}@{2}/{1}/async_{3}.js".format(
-                package_name, __name__, __version__, async_resource
-            ),
-            "namespace": package_name,
-            "async": True,
-        }
-        for async_resource in async_resources
-    ]
+
+_js_dist.append(
+    {
+        'dev_package_path': 'proptypes.js',
+        'dev_only': True,
+        'namespace': package_name,
+    }
 )
 
 _css_dist = []

@@ -1,7 +1,6 @@
 import React from "react";
 import { CommonProps } from "props/common";
 import { DashBaseProps } from "props/dash";
-import type { AffixProps } from "antd";
 
 export interface AnchorLinkItemBaseProps {
     /** The unique identifier of the Anchor Link */
@@ -11,7 +10,7 @@ export interface AnchorLinkItemBaseProps {
     /** Specifies where to display the linked URL */
     target?: string;
     /** The content of hyperlink */
-    title: string;
+    title: React.ReactNode;
     /** Set the prefixCls of component. */
     prefixCls?: string;
     /** Classname of the anchor link */
@@ -31,7 +30,7 @@ export interface AnchorProps extends CommonProps, DashBaseProps {
     /** Bounding distance of anchor area */
     bounds?: number;
     /** Fixed mode of Anchor */
-    affix?: boolean | Omit<AffixProps, "offsetTop" | "target" | "children">;
+    affix?: boolean | { offsetTop?: number; offsetBottom?: number };
     /** Whether show ink-square when affix={false} */
     showInkInFixed?: boolean;
     /** Anchor scroll offset, default as offsetTop, see example https://ant.design/components/anchor#anchor-demo-targetoffset */
@@ -44,6 +43,12 @@ export interface AnchorProps extends CommonProps, DashBaseProps {
     replace?: boolean;
     /** Listen to the props of the clicked link */
     clickedLink?: string;
+    /** The currently active anchor link href. */
+    activeLink?: string;
+    /** Number of times an anchor link was clicked. */
+    n_clicks?: number;
+    /** Number of times the active anchor link changed. */
+    n_changes?: number;
     /** Target container of scrolling, can be a selector, default to window */
     targetContainer?: string;
 }

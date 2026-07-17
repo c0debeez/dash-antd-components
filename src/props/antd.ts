@@ -1,0 +1,1746 @@
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-empty-object-type */
+import React from "react";
+import { CommonProps } from "props/common";
+import { DashBaseProps, DebounceProps, PersistenceProps } from "props/dash";
+
+type JSONValue = any;
+type Size = "small" | "middle" | "large";
+type Placement = "top" | "left" | "right" | "bottom" | "topLeft" | "topRight" | "bottomLeft" | "bottomRight";
+
+export interface AntdComponentProps extends DashBaseProps, CommonProps {
+    /** The children of this component. */
+    children?: any;
+    /** Whether the component is disabled. */
+    disabled?: boolean;
+    /** Semantic DOM class names. */
+    classNames?: any;
+    /** Semantic DOM styles. */
+    styles?: any;
+}
+
+export interface ControlledValueProps extends PersistenceProps {
+    /** Current value of the component. */
+    value?: JSONValue;
+    /** An integer that represents the number of times this component value changed. */
+    n_changes?: number;
+}
+
+export interface OpenStateProps extends PersistenceProps {
+    /** Whether the component is open. */
+    open?: boolean;
+}
+
+export interface OptionsProps {
+    /** Data options used by option-based components. */
+    options?: any;
+}
+
+export interface ItemsProps {
+    /** Item definitions used by item-based components. */
+    items?: any;
+}
+
+export interface AffixProps extends AntdComponentProps {
+    /** Offset from top of viewport in pixels. */
+    offsetTop?: number;
+    /** Offset from bottom of viewport in pixels. */
+    offsetBottom?: number;
+    /** CSS selector for the scroll container. */
+    target?: string;
+    /** Whether the content is currently affixed. */
+    affixed?: boolean;
+    /** Number of fixed-state changes. */
+    n_changes?: number;
+}
+
+export interface AlertProps extends AntdComponentProps {
+    /** Alert title. */
+    title?: React.ReactNode;
+    /** Alert description. */
+    description?: React.ReactNode;
+    /** Alert type. */
+    type?: "success" | "info" | "warning" | "error";
+    /** Alert visual variant. */
+    variant?: "outlined" | "filled";
+    /** Whether the alert can be closed, or its JSON-safe close configuration. */
+    closable?: boolean | any;
+    /** Whether to show the icon. */
+    showIcon?: boolean;
+    /** Alert action. */
+    action?: React.ReactNode;
+    /** Alert banner mode. */
+    banner?: boolean;
+    /** Custom status icon. */
+    icon?: React.ReactNode;
+    /** ARIA role of the alert. */
+    role?: string;
+    /** Number of close actions. */
+    n_closes?: number;
+    /** Number of completed close animations. */
+    n_after_closes?: number;
+}
+
+export interface AlertErrorBoundaryProps extends AntdComponentProps {
+    /** Fallback error title. */
+    title?: React.ReactNode;
+    /** Fallback error description. */
+    description?: React.ReactNode;
+}
+
+export interface AppProps extends AntdComponentProps {
+    /** Host element name, or false to avoid creating a wrapper element. */
+    component?: string | false;
+    /** Message instance configuration. */
+    message?: any;
+    /** Notification instance configuration. */
+    notification?: any;
+}
+export interface AutoCompleteProps extends AntdComponentProps, ControlledValueProps, DebounceProps, OptionsProps {
+    /** Placeholder text. */
+    placeholder?: React.ReactNode;
+    /** Whether the dropdown is open. */
+    open?: boolean;
+    /** Width matching behavior for the dropdown. */
+    popupMatchSelectWidth?: boolean | number;
+    /** Default value used when the component is uncontrolled. */
+    defaultValue?: JSONValue;
+    /** Filter option configuration. Use a named Dash function reference where supported. */
+    filterOption?: boolean | any;
+    /** Whether the first option is automatically active. */
+    defaultActiveFirstOption?: boolean;
+    /** Whether to show the search input and its JSON-safe configuration. */
+    showSearch?: boolean | any;
+    /** Whether the input may be cleared. */
+    allowClear?: boolean | { clearIcon?: React.ReactNode };
+    /** Whether keyboard selection backfills the input value. */
+    backfill?: boolean;
+    /** Initial open state of the suggestion popup. */
+    defaultOpen?: boolean;
+    /** Text shown while no options match. */
+    notFoundContent?: React.ReactNode;
+    /** Input status. */
+    status?: "error" | "warning";
+    /** Variant of the input. */
+    variant?: "outlined" | "borderless" | "filled" | "underlined";
+    /** Current search text, updated whenever the user types in the input. */
+    searchValue?: string;
+    /** An integer that represents the number of search input events. */
+    n_searches?: number;
+    /** Value of the most recently selected option. */
+    selectedValue?: JSONValue;
+    /** An integer that represents the number of option selections. */
+    n_selects?: number;
+}
+
+export interface AvatarProps extends AntdComponentProps {
+    /** Avatar image source. */
+    src?: string;
+    /** Alternative text for the image. */
+    alt?: string;
+    /** Avatar shape. */
+    shape?: "circle" | "square";
+    /** Gap between letters and avatar edge. */
+    gap?: number;
+    /** Avatar icon. */
+    icon?: React.ReactNode;
+}
+
+export interface BorderBeamProps extends AntdComponentProps {
+    /** Animation duration in seconds. */
+    duration?: number;
+    /** Border beam color or gradient stops. */
+    color?: JSONValue;
+    /** Width of the animated line. */
+    lineWidth?: number | string;
+    /** Distance between the beam layer and the container edge. */
+    outset?: number | string;
+    /** Length of the visible beam segment. */
+    size?: number | string;
+}
+
+export interface BreadcrumbProps extends AntdComponentProps, ItemsProps {
+    /** Breadcrumb separator. */
+    separator?: React.ReactNode;
+}
+
+export interface CalendarProps extends AntdComponentProps, ControlledValueProps {
+    /** Calendar display mode. */
+    mode?: "month" | "year";
+    /** Whether to display fullscreen calendar. */
+    fullscreen?: boolean;
+    /** Whether to show week number. */
+    showWeek?: boolean;
+}
+
+export interface CardProps extends DashBaseProps {
+    /** The children of this component. */
+    children?: any;
+    /** CSS style. */
+    style?: any;
+    /** CSS class name. */
+    className?: string;
+    /** Card title. */
+    title?: any;
+    /** Card extra content. */
+    extra?: any;
+    /** Whether card is bordered. */
+    bordered?: boolean;
+    /** Whether card is loading. */
+    loading?: boolean;
+    /** Whether card has hoverable style. */
+    hoverable?: boolean;
+    /** Card cover. */
+    cover?: any;
+    /** Card type. */
+    type?: string;
+}
+
+export interface CarouselProps extends AntdComponentProps {
+    /** Whether to autoplay. */
+    autoplay?: boolean;
+    /** Dot position. */
+    dotPosition?: "top" | "bottom" | "left" | "right";
+    /** Effect type. */
+    effect?: "scrollx" | "fade";
+    /** Whether to show arrows. */
+    arrows?: boolean;
+    /** Whether to loop slides. */
+    infinite?: boolean;
+}
+
+export interface CascaderProps
+    extends AntdComponentProps, ControlledValueProps, DebounceProps, OpenStateProps, OptionsProps {
+    /** Placeholder text. */
+    placeholder?: string;
+    /** Whether multiple selection is enabled. */
+    multiple?: boolean;
+    /** Whether search is enabled. */
+    showSearch?: boolean;
+    /** Whether selecting an intermediate option immediately updates the value. */
+    changeOnSelect?: boolean;
+    /** Named function reference used to render the selected path. */
+    displayRender?: any;
+    /** Action that expands a submenu. */
+    expandTrigger?: "click" | "hover";
+    /** Mapping between custom option fields and Cascader fields. */
+    fieldNames?: any;
+    /** Maximum number of selected tags to display. */
+    maxTagCount?: number | "responsive";
+    /** Content rendered for omitted selected tags. */
+    maxTagPlaceholder?: React.ReactNode;
+    /** Strategy used to display checked tree nodes. */
+    showCheckedStrategy?: "SHOW_PARENT" | "SHOW_CHILD";
+    /** Validation status. */
+    status?: "error" | "warning";
+    /** Input appearance variant. */
+    variant?: "outlined" | "borderless" | "filled" | "underlined";
+}
+
+export interface CheckboxProps extends AntdComponentProps, PersistenceProps {
+    /** Whether the checkbox is checked. */
+    checked?: boolean;
+    /** Whether the checkbox is indeterminate. */
+    indeterminate?: boolean;
+    /** An integer that represents the number of times this component changed. */
+    n_changes?: number;
+}
+
+export interface CollapseProps extends AntdComponentProps, ItemsProps {
+    /** Key of the active panel. */
+    activeKey?: any;
+    /** Accordion mode. */
+    accordion?: boolean;
+    /** Collapse size. */
+    size?: Size;
+    /** Expand icon position. */
+    expandIconPosition?: "start" | "end";
+    /** Whether to destroy inactive panels. */
+    destroyOnHidden?: boolean;
+}
+
+export interface ColorPickerProps extends AntdComponentProps, ControlledValueProps, OpenStateProps {
+    /** Whether alpha is disabled. */
+    disabledAlpha?: boolean;
+    /** Color format. */
+    format?: "rgb" | "hex" | "hsb";
+    /** Color picker mode. */
+    mode?: "single" | "gradient";
+    /** Whether to show text. */
+    showText?: boolean;
+    /** Whether the selected color can be cleared. */
+    allowClear?: boolean;
+    /** Initial uncontrolled color value. */
+    defaultValue?: string;
+    /** Initial uncontrolled color format. */
+    defaultFormat?: "rgb" | "hex" | "hsb";
+    /** Whether users are prevented from changing the color format. */
+    disabledFormat?: boolean;
+    /** Placement of the color picker popup. */
+    placement?: Placement;
+    /** Preset color groups displayed in the picker. */
+    presets?: any;
+    /** Size of the color picker trigger. */
+    size?: "small" | "middle" | "large";
+    /** Action that opens the color picker popup. */
+    trigger?: "click" | "hover";
+}
+
+export interface ConfigProviderProps extends AntdComponentProps {
+    /** Icon CSS class prefix. */
+    iconPrefixCls?: string;
+    /** Locale configuration. Defaults to Simplified Chinese. */
+    locale?: any;
+    /** Component direction. */
+    direction?: "ltr" | "rtl";
+    /** Theme configuration. */
+    theme?: any;
+    /** Component size. */
+    componentSize?: "small" | "medium" | "middle" | "large";
+    /** Whether child components are disabled. */
+    componentDisabled?: boolean;
+    /** Global component variant. */
+    variant?: "outlined" | "borderless" | "filled" | "underlined";
+    /** Whether virtual scrolling is enabled. */
+    virtual?: boolean;
+    /** Whether popup width should match its trigger. */
+    popupMatchSelectWidth?: boolean;
+    /** Popup overflow boundary. */
+    popupOverflow?: "viewport" | "scroll";
+    /** Content Security Policy configuration. */
+    csp?: { nonce?: string };
+    /** Named function reference returning the global target container. */
+    getTargetContainer?: any;
+    /** Named function reference returning the popup container. */
+    getPopupContainer?: any;
+    /** Named function reference rendering empty states. */
+    renderEmpty?: any;
+    /** Development warning configuration. */
+    warning?: any;
+    /** Alert global configuration. */
+    alert?: any;
+    /** Affix global configuration. */
+    affix?: any;
+    /** Anchor global configuration. */
+    anchor?: any;
+    /** App global configuration. */
+    app?: any;
+    /** Avatar global configuration. */
+    avatar?: any;
+    /** Badge global configuration. */
+    badge?: any;
+    /** BorderBeam global configuration. */
+    borderBeam?: any;
+    /** Breadcrumb global configuration. */
+    breadcrumb?: any;
+    /** Button global configuration. */
+    button?: any;
+    /** Calendar global configuration. */
+    calendar?: any;
+    /** Card global configuration. */
+    card?: any;
+    /** Card.Meta global configuration. */
+    cardMeta?: any;
+    /** Carousel global configuration. */
+    carousel?: any;
+    /** Cascader global configuration. */
+    cascader?: any;
+    /** Checkbox global configuration. */
+    checkbox?: any;
+    /** Collapse global configuration. */
+    collapse?: any;
+    /** ColorPicker global configuration. */
+    colorPicker?: any;
+    /** DatePicker global configuration. */
+    datePicker?: any;
+    /** Descriptions global configuration. */
+    descriptions?: any;
+    /** Divider global configuration. */
+    divider?: any;
+    /** Drawer global configuration. */
+    drawer?: any;
+    /** Dropdown global configuration. */
+    dropdown?: any;
+    /** Empty global configuration. */
+    empty?: any;
+    /** Flex global configuration. */
+    flex?: any;
+    /** FloatButton global configuration. */
+    floatButton?: any;
+    /** FloatButton.Group global configuration. */
+    floatButtonGroup?: any;
+    /** Form global configuration. */
+    form?: any;
+    /** Image global configuration. */
+    image?: any;
+    /** Input global configuration. */
+    input?: any;
+    /** InputNumber global configuration. */
+    inputNumber?: any;
+    /** Input.Password global configuration. */
+    inputPassword?: any;
+    /** Input.Search global configuration. */
+    inputSearch?: any;
+    /** Input.OTP global configuration. */
+    otp?: any;
+    /** Layout global configuration. */
+    layout?: any;
+    /** Masonry global configuration. */
+    masonry?: any;
+    /** Mentions global configuration. */
+    mentions?: any;
+    /** Menu global configuration. */
+    menu?: any;
+    /** Message global configuration. */
+    message?: any;
+    /** Modal global configuration. */
+    modal?: any;
+    /** Notification global configuration. */
+    notification?: any;
+    /** Pagination global configuration. */
+    pagination?: any;
+    /** Popconfirm global configuration. */
+    popconfirm?: any;
+    /** Popover global configuration. */
+    popover?: any;
+    /** Progress global configuration. */
+    progress?: any;
+    /** QRCode global configuration. */
+    qrcode?: any;
+    /** Radio global configuration. */
+    radio?: any;
+    /** RangePicker global configuration. */
+    rangePicker?: any;
+    /** Rate global configuration. */
+    rate?: any;
+    /** Result global configuration. */
+    result?: any;
+    /** Ribbon global configuration. */
+    ribbon?: any;
+    /** Segmented global configuration. */
+    segmented?: any;
+    /** Select global configuration. */
+    select?: any;
+    /** Skeleton global configuration. */
+    skeleton?: any;
+    /** Slider global configuration. */
+    slider?: any;
+    /** Space global configuration. */
+    space?: any;
+    /** Spin global configuration. */
+    spin?: any;
+    /** Splitter global configuration. */
+    splitter?: any;
+    /** Statistic global configuration. */
+    statistic?: any;
+    /** Steps global configuration. */
+    steps?: any;
+    /** Switch global configuration. */
+    switch?: any;
+    /** Table global configuration. */
+    table?: any;
+    /** Tabs global configuration. */
+    tabs?: any;
+    /** Tag global configuration. */
+    tag?: any;
+    /** TextArea global configuration. */
+    textArea?: any;
+    /** TimePicker global configuration. */
+    timePicker?: any;
+    /** Timeline global configuration. */
+    timeline?: any;
+    /** Tooltip global configuration. */
+    tooltip?: any;
+    /** Tour global configuration. */
+    tour?: any;
+    /** Transfer global configuration. */
+    transfer?: any;
+    /** Tree global configuration. */
+    tree?: any;
+    /** TreeSelect global configuration. */
+    treeSelect?: any;
+    /** Typography global configuration. */
+    typography?: any;
+    /** Upload global configuration. */
+    upload?: any;
+    /** Watermark global configuration. */
+    watermark?: any;
+    /** Wave-effect global configuration. */
+    wave?: any;
+}
+
+export interface StyleProviderProps extends AntdComponentProps {
+    /** Whether to wrap antd styles in a CSS cascade layer to lower antd style priority. */
+    layer?: boolean;
+    /** Hash selector priority. Set to "high" to remove the default :where priority lowering. */
+    hashPriority?: "low" | "high";
+    /** Whether to render inline style for SSR fallback. */
+    ssrInline?: boolean;
+    /** CSS-in-JS transformers to apply. Supported values: "legacyLogicalProperties", "autoPrefix", "px2rem". */
+    transformers?: Array<"legacyLogicalProperties" | "autoPrefix" | "px2rem">;
+    /** Options passed to the px2rem transformer when "px2rem" is enabled. */
+    px2rem?: {
+        rootValue?: number;
+        precision?: number;
+        mediaQuery?: boolean;
+    };
+}
+
+export interface DatePickerProps extends AntdComponentProps, ControlledValueProps, DebounceProps, OpenStateProps {
+    /** Placeholder text. */
+    placeholder?: any;
+    /** Picker type. */
+    picker?: "date" | "week" | "month" | "quarter" | "year";
+    /** Date format. */
+    format?: any;
+    /** Whether to show time picker. */
+    showTime?: any;
+    /** Whether range picker mode is enabled. */
+    range?: boolean;
+    /** Whether the selected date can be cleared. */
+    allowClear?: boolean;
+    /** Whether the input receives focus when mounted. */
+    autoFocus?: boolean;
+    /** Named function reference used to determine disabled dates. */
+    disabledDate?: any;
+    /** Named function reference used to determine disabled times. */
+    disabledTime?: any;
+    /** Whether direct text entry is disabled. */
+    inputReadOnly?: boolean;
+    /** Earliest selectable date, serialized as a date string. */
+    minDate?: string;
+    /** Latest selectable date, serialized as a date string. */
+    maxDate?: string;
+    /** Whether multiple dates can be selected. */
+    multiple?: boolean;
+    /** Whether selection requires explicit confirmation. */
+    needConfirm?: boolean;
+    /** Whether multiple selected dates are ordered automatically. */
+    order?: boolean;
+    /** Placement of the picker popup. */
+    placement?: Placement;
+    /** Preset date or date-range definitions. */
+    presets?: any;
+    /** Whether to show the Now shortcut. */
+    showNow?: boolean;
+    /** Whether to display week numbers. */
+    showWeek?: boolean;
+    /** Size of the date input. */
+    size?: "small" | "middle" | "large";
+    /** Validation status. */
+    status?: "error" | "warning";
+    /** Input appearance variant. */
+    variant?: "outlined" | "borderless" | "filled" | "underlined";
+}
+
+export interface DescriptionsProps extends AntdComponentProps, ItemsProps {
+    /** Descriptions title. */
+    title?: React.ReactNode;
+    /** Extra content. */
+    extra?: React.ReactNode;
+    /** Whether descriptions are bordered. */
+    bordered?: boolean;
+    /** Column count. */
+    column?: any;
+    /** Layout mode. */
+    layout?: "horizontal" | "vertical";
+}
+
+export interface DrawerProps extends AntdComponentProps, OpenStateProps {
+    /** Drawer title. */
+    title?: React.ReactNode;
+    /** Drawer size. */
+    size?: "default" | "large" | string | number;
+    /** Maximum resizable size. */
+    maxSize?: number;
+    /** Initial uncontrolled size. */
+    defaultSize?: string | number;
+    /** Whether the drawer is resizable, or its JSON-safe configuration. */
+    resizable?: boolean | any;
+    /** Whether the drawer can be closed. */
+    closable?: boolean | any;
+    /** Whether to show mask. */
+    mask?: boolean | any;
+    /** Extra content. */
+    extra?: React.ReactNode;
+    /** Footer content. */
+    footer?: React.ReactNode;
+    /** Drawer placement. */
+    placement?: "top" | "right" | "bottom" | "left";
+    /** Whether to render a loading skeleton. */
+    loading?: boolean;
+    /** Whether to destroy content after hiding. */
+    destroyOnHidden?: boolean;
+    /** Push behavior for nested drawers. */
+    push?: boolean | { distance?: string | number };
+    /** Focus management configuration. */
+    focusable?: any;
+    /** Whether to focus the drawer after opening. */
+    autoFocus?: boolean;
+    /** Close when pressing Escape. */
+    keyboard?: boolean;
+    /** Drawer mount selector, false, or named function reference. */
+    getContainer?: string | false | any;
+    /** Root inline style. */
+    rootStyle?: any;
+    /** Drawer z-index. */
+    zIndex?: number;
+    /** Custom close icon. */
+    closeIcon?: React.ReactNode;
+    /** Last reported drawer size. */
+    drawerSize?: number;
+    /** Number of close actions. */
+    n_closes?: number;
+    /** Number of open-state animation completions. */
+    n_open_changes?: number;
+    /** Number of resize events. */
+    n_resizes?: number;
+    /** Number of resize-start events. */
+    n_resize_starts?: number;
+    /** Number of resize-end events. */
+    n_resize_ends?: number;
+}
+
+export interface EmptyProps extends AntdComponentProps {
+    /** Empty state image. */
+    image?: React.ReactNode;
+    /** Empty state description. */
+    description?: React.ReactNode;
+}
+
+export interface FormProps extends AntdComponentProps {
+    /** Form layout. */
+    layout?: "horizontal" | "vertical" | "inline";
+    /** Form name. */
+    name?: string;
+    /** Whether fields are disabled. */
+    disabled?: boolean;
+    /** Label column layout. */
+    labelCol?: any;
+    /** Wrapper column layout. */
+    wrapperCol?: any;
+    /** Initial form field values. */
+    initialValues?: Record<string, unknown>;
+    /** Latest successfully submitted values. */
+    values?: Record<string, unknown>;
+    /** Latest validation errors, as JSON-safe error field objects. */
+    errorFields?: any[];
+    /** Successful submit count. */
+    n_submits?: number;
+    /** Failed submit count. */
+    n_finish_failed?: number;
+    /** Browser autocomplete behavior for form controls. */
+    autoComplete?: string;
+    /** Whether labels display a trailing colon. */
+    colon?: boolean;
+    /** Root element type, or false to render no root element. */
+    component?: false | string;
+    /** Whether form values are cleared when the form is destroyed. */
+    clearOnDestroy?: boolean;
+    /** Custom validation feedback icons. */
+    feedbackIcons?: any;
+    /** Alignment of form item labels. */
+    labelAlign?: "left" | "right";
+    /** Whether long labels can wrap. */
+    labelWrap?: boolean;
+    /** Style used to mark required fields. */
+    requiredMark?: boolean | "optional";
+    /** Whether and how to scroll to the first validation error. */
+    scrollToFirstError?: boolean | any;
+    /** Default size of form controls. */
+    size?: Size;
+    /** Validation message templates. */
+    validateMessages?: any;
+    /** Event names that trigger validation. */
+    validateTrigger?: string | string[];
+    /** Default appearance variant of form controls. */
+    variant?: "outlined" | "borderless" | "filled" | "underlined";
+}
+
+export interface FormItemProps extends AntdComponentProps {
+    /** Field name or nested name path. */
+    name?: string | Array<string | number>;
+    /** Field label. */
+    label?: React.ReactNode;
+    /** Validation rule definitions. */
+    rules?: any[];
+    /** Whether the field is required. */
+    required?: boolean;
+    /** Validation help content. */
+    help?: React.ReactNode;
+    /** Validation status. */
+    validateStatus?: "success" | "warning" | "error" | "validating";
+    /** Display feedback icon. */
+    hasFeedback?: boolean | { icons?: any };
+    /** Dependent field name paths. */
+    dependencies?: Array<string | Array<string | number>>;
+    /** Initial value for this field. */
+    initialValue?: JSONValue;
+    /** Child prop receiving the field value. */
+    valuePropName?: string;
+    /** Skip Form.Item layout wrapper. */
+    noStyle?: boolean;
+    /** Keep field hidden while participating in validation. */
+    hidden?: boolean;
+    /** Preserve value when unmounted. */
+    preserve?: boolean;
+    /** Tooltip for field label. */
+    tooltip?: React.ReactNode | any;
+    /** Label column layout for this form item. */
+    labelCol?: any;
+    /** Control column layout for this form item. */
+    wrapperCol?: any;
+    /** Additional content displayed below the control. */
+    extra?: React.ReactNode;
+    /** Variables available to validation message templates. */
+    messageVariables?: Record<string, unknown>;
+    /** Named function reference used to normalize field values. */
+    normalize?: any;
+    /** Whether or when the item rerenders after form updates. */
+    shouldUpdate?: boolean | any;
+    /** Child event name used to collect the field value. */
+    trigger?: string;
+    /** Delay in milliseconds before validation starts. */
+    validateDebounce?: number;
+    /** Whether validation stops at the first failure or runs in parallel. */
+    validateFirst?: boolean | "parallel";
+    /** Event names that trigger validation for this field. */
+    validateTrigger?: string | string[];
+}
+
+export interface ImageProps extends AntdComponentProps {
+    /** Image source. */
+    src?: string;
+    /** Image width. */
+    width?: string | number;
+    /** Image height. */
+    height?: string | number;
+    /** Alternative text. */
+    alt?: string;
+    /** Whether preview is enabled. */
+    preview?: any;
+    /** Fallback image source. */
+    fallback?: string;
+}
+
+export interface InputProps extends AntdComponentProps, ControlledValueProps, DebounceProps {
+    /** Placeholder text. */
+    placeholder?: string;
+    /** Whether to allow clearing. */
+    allowClear?: boolean;
+    /** Maximum character count. */
+    maxLength?: number;
+    /** Whether to show character count. */
+    showCount?: boolean;
+    /** Input prefix. */
+    prefix?: React.ReactNode;
+    /** Input suffix. */
+    suffix?: React.ReactNode;
+    /** Browser autocomplete behavior. */
+    autoComplete?: string;
+    /** Whether the input receives focus when mounted. */
+    autoFocus?: boolean;
+    /** Initial uncontrolled input value. */
+    defaultValue?: string;
+    /** Whether the input value is read-only. */
+    readOnly?: boolean;
+    /** Input size. */
+    size?: Size;
+    /** Validation status. */
+    status?: "error" | "warning";
+    /** Input appearance variant. */
+    variant?: "outlined" | "borderless" | "filled" | "underlined";
+    /** Native HTML input type. */
+    type?: string;
+    /** Named function reference invoked when Enter is pressed. */
+    onPressEnter?: any;
+}
+
+export interface InputNumberProps extends AntdComponentProps, ControlledValueProps, DebounceProps {
+    /** Placeholder text. */
+    placeholder?: string;
+    /** Minimum value. */
+    min?: number;
+    /** Maximum value. */
+    max?: number;
+    /** Step value. */
+    step?: number | string;
+    /** Whether to show controls. */
+    controls?: boolean;
+    /** Change value on wheel. */
+    changeOnWheel?: boolean;
+    /** Whether the input receives focus when mounted. */
+    autoFocus?: boolean;
+    /** Whether a pending value is committed when focus is lost. */
+    changeOnBlur?: boolean;
+    /** Character used as the decimal separator. */
+    decimalSeparator?: string;
+    /** Initial uncontrolled numeric value. */
+    defaultValue?: number | string;
+    /** Named function reference used to format the displayed value. */
+    formatter?: any;
+    /** Whether keyboard controls are enabled. */
+    keyboard?: boolean;
+    /** Named function reference used to parse displayed text. */
+    parser?: any;
+    /** Number of decimal places retained. */
+    precision?: number;
+    /** Content displayed before the input value. */
+    prefix?: React.ReactNode;
+    /** Whether the input value is read-only. */
+    readOnly?: boolean;
+    /** Input size. */
+    size?: Size;
+    /** Validation status. */
+    status?: "error" | "warning";
+    /** Whether values are represented as strings for high precision. */
+    stringMode?: boolean;
+    /** Content displayed after the input value. */
+    suffix?: React.ReactNode;
+    /** Input appearance variant. */
+    variant?: "outlined" | "borderless" | "filled" | "underlined";
+}
+
+export interface MasonryProps extends AntdComponentProps {
+    /** Masonry item definitions. */
+    items?: any;
+    /** Column count. */
+    columns?: any;
+    /** Gap between masonry items. */
+    gap?: number | string;
+}
+
+export interface MentionsProps extends AntdComponentProps, ControlledValueProps, DebounceProps, OptionsProps {
+    /** Placeholder text. */
+    placeholder?: string;
+    /** Mention prefix. */
+    prefix?: any;
+    /** Split text. */
+    split?: string;
+    /** Whether to allow clearing. */
+    allowClear?: boolean;
+    /** Whether the input receives focus when mounted. */
+    autoFocus?: boolean;
+    /** Initial uncontrolled mentions value. */
+    defaultValue?: string;
+    /** Whether or how mention options are filtered. */
+    filterOption?: boolean | any;
+    /** Named function reference returning the popup container. */
+    getPopupContainer?: any;
+    /** Placement of the suggestions popup. */
+    placement?: "top" | "bottom";
+    /** Visible number of text rows. */
+    rows?: number;
+    /** Validation status. */
+    status?: "error" | "warning";
+    /** Input appearance variant. */
+    variant?: "outlined" | "borderless" | "filled" | "underlined";
+}
+
+export interface MenuProps extends AntdComponentProps, ItemsProps {
+    /** Key of the active menu item. */
+    activeKey?: string;
+    /** Selected menu item keys. */
+    selectedKeys?: any;
+    /** Open submenu keys. */
+    openKeys?: any;
+    /** Menu mode. */
+    mode?: "vertical" | "horizontal" | "inline";
+    /** Menu theme. */
+    theme?: "light" | "dark";
+    /** Whether multiple selection is enabled. */
+    multiple?: boolean;
+    /** Whether menu items are selectable. */
+    selectable?: boolean;
+    /** An integer that represents the number of times a menu item was clicked. */
+    n_clicks?: number;
+}
+
+export interface ModalProps extends AntdComponentProps, OpenStateProps {
+    /** Modal title. */
+    title?: React.ReactNode;
+    /** Whether to show close button. */
+    closable?: boolean | any;
+    /** Whether to show mask. */
+    mask?: boolean | any;
+    /** Modal width. */
+    width?: string | number | any;
+    /** Confirm button text. */
+    okText?: React.ReactNode;
+    /** Cancel button text. */
+    cancelText?: React.ReactNode;
+    /** Footer content. */
+    footer?: React.ReactNode;
+    /** Whether the OK button is loading. */
+    confirmLoading?: boolean;
+    /** Whether the whole modal displays a loading skeleton. */
+    loading?: boolean;
+    /** Whether the modal is vertically centered. */
+    centered?: boolean;
+    /** Type of the OK button. */
+    okType?: "primary" | "default" | "dashed" | "link" | "text";
+    /** Props passed to the OK button. */
+    okButtonProps?: any;
+    /** Props passed to the cancel button. */
+    cancelButtonProps?: any;
+    /** Destroy child content after hiding. */
+    destroyOnHidden?: boolean;
+    /** Render hidden modal content eagerly. */
+    forceRender?: boolean;
+    /** Close when pressing Escape. */
+    keyboard?: boolean;
+    /** Lock body scrolling while open. */
+    scrollLock?: boolean;
+    /** Popup mount selector, false, or named function reference. */
+    getContainer?: string | false | any;
+    /** Root inline style. */
+    rootStyle?: any;
+    /** Wrapper class name. */
+    wrapClassName?: string;
+    /** Modal z-index. */
+    zIndex?: number;
+    /** Custom close icon. */
+    closeIcon?: React.ReactNode;
+    /** Focus management configuration. */
+    focusable?: any;
+    /** Named function reference used to render the modal node. */
+    modalRender?: any;
+    /** Number of OK actions. */
+    n_oks?: number;
+    /** Number of cancel/close actions. */
+    n_cancels?: number;
+    /** Number of completed close animations. */
+    n_after_closes?: number;
+    /** Number of open-state animation completions. */
+    n_open_changes?: number;
+}
+
+export interface ModalConfirmProps extends AntdComponentProps {
+    /** Functional modal type. */
+    type?: "info" | "success" | "error" | "warning" | "confirm";
+    /** Modal title. */
+    title?: React.ReactNode;
+    /** Modal content. */
+    content?: React.ReactNode;
+    /** Custom status icon. */
+    icon?: React.ReactNode;
+    /** Trigger counter. Increment to open the modal. */
+    n_modals?: number;
+    /** Last confirmation result. */
+    confirmed?: boolean;
+    /** Number of confirmations. */
+    n_confirms?: number;
+    /** Number of cancellations. */
+    n_cancels?: number;
+    /** Modal width. */
+    width?: string | number;
+    /** Confirm button text. */
+    okText?: React.ReactNode;
+    /** Cancel button text. */
+    cancelText?: React.ReactNode;
+    /** Whether to show the cancel button. */
+    okCancel?: boolean;
+    /** Whether the modal is centered. */
+    centered?: boolean;
+    /** Props passed to the OK button. */
+    okButtonProps?: any;
+    /** Props passed to the cancel button. */
+    cancelButtonProps?: any;
+}
+
+export interface PaginationProps extends AntdComponentProps {
+    /** Current page number. */
+    current?: number;
+    /** Number of data items per page. */
+    pageSize?: number;
+    /** Total number of data items. */
+    total?: number;
+    /** Whether to show size changer. */
+    showSizeChanger?: boolean;
+    /** Whether to show quick jumper. */
+    showQuickJumper?: boolean;
+    /** An integer that represents the number of times pagination changed. */
+    n_changes?: number;
+}
+
+export interface PopconfirmProps extends AntdComponentProps, OpenStateProps {
+    /** Popconfirm title. */
+    title?: React.ReactNode;
+    /** Popconfirm description. */
+    description?: React.ReactNode;
+    /** Confirm button text. */
+    okText?: React.ReactNode;
+    /** Cancel button text. */
+    cancelText?: React.ReactNode;
+    /** Placement of popup. */
+    placement?: Placement;
+    /** Custom confirmation icon. */
+    icon?: React.ReactNode;
+    /** Props passed to the OK button. */
+    okButtonProps?: any;
+    /** Props passed to the cancel button. */
+    cancelButtonProps?: any;
+    /** OK button type. */
+    okType?: "primary" | "default" | "dashed" | "link" | "text";
+    /** Whether to display the cancel button. */
+    showCancel?: boolean;
+    /** Popup trigger actions. */
+    trigger?: any;
+    /** Whether to display an arrow. */
+    arrow?: boolean | { pointAtCenter?: boolean };
+    /** Initial uncontrolled popup state. */
+    defaultOpen?: boolean;
+    /** Delay before opening on hover, in seconds. */
+    mouseEnterDelay?: number;
+    /** Delay before closing on hover, in seconds. */
+    mouseLeaveDelay?: number;
+    /** Popup mount selector or named function reference. */
+    getPopupContainer?: string | any;
+    /** Destroy popup content after hiding. */
+    destroyOnHidden?: boolean;
+    /** Always refresh popup content while hidden. */
+    fresh?: boolean;
+    /** Popup color. */
+    color?: string;
+    /** Popup z-index. */
+    zIndex?: number;
+    /** Whether placement adjusts when outside the viewport. */
+    autoAdjustOverflow?: boolean;
+    /** Popup alignment configuration. */
+    align?: any;
+    /** Number of confirmations. */
+    n_confirms?: number;
+    /** Number of cancellations. */
+    n_cancels?: number;
+    /** Number of popup clicks. */
+    n_popup_clicks?: number;
+    /** Number of open-state changes. */
+    n_open_changes?: number;
+}
+
+export interface PopoverProps extends AntdComponentProps, OpenStateProps {
+    /** Popover title. */
+    title?: React.ReactNode;
+    /** Popover content. */
+    content?: React.ReactNode;
+    /** Popup placement. */
+    placement?: Placement;
+    /** Trigger actions. */
+    trigger?: any;
+}
+
+export interface ProgressProps extends AntdComponentProps {
+    /** Progress percent. */
+    percent?: number;
+    /** Success progress config. */
+    success?: any;
+    /** Progress type. */
+    type?: "line" | "circle" | "dashboard";
+    /** Progress status. */
+    status?: "success" | "exception" | "normal" | "active";
+    /** Whether to show progress info. */
+    showInfo?: boolean;
+    /** Stroke color. */
+    strokeColor?: any;
+    /** Named function reference formatting the displayed value. */
+    format?: any;
+    /** Stroke width. */
+    strokeWidth?: number;
+    /** Stroke line cap. */
+    strokeLinecap?: "butt" | "square" | "round";
+    /** Rail color. */
+    railColor?: string;
+    /** Circular gap angle. */
+    gapDegree?: number;
+    /** Circular gap placement. */
+    gapPlacement?: "top" | "bottom" | "start" | "end";
+    /** Component size. */
+    size?: number | string | any;
+    /** Step count or step configuration. */
+    steps?: number | { count: number; gap: number };
+    /** Percentage label placement. */
+    percentPosition?: { align?: "start" | "center" | "end"; type?: "inner" | "outer" };
+    /** Named function reference rounding step percentages. */
+    rounding?: any;
+}
+
+export interface QRCodeProps extends AntdComponentProps {
+    /** QR code value. */
+    value: string;
+    /** QR code size. */
+    size?: number;
+    /** Error correction level. */
+    errorLevel?: "L" | "M" | "Q" | "H";
+    /** QR code status. */
+    status?: "active" | "expired" | "loading" | "scanned";
+    /** Icon URL. */
+    icon?: string;
+}
+
+export interface RadioProps extends AntdComponentProps, ControlledValueProps, OptionsProps {
+    /** Whether the radio is checked. */
+    checked?: boolean;
+    /** Radio option value. */
+    radioValue?: JSONValue;
+    /** Option type for grouped radio buttons. */
+    optionType?: "default" | "button";
+    /** Button style for grouped radio buttons. */
+    buttonStyle?: "outline" | "solid";
+    /** Initial uncontrolled selected value. */
+    defaultValue?: JSONValue;
+    /** Native name shared by radio inputs in the group. */
+    name?: string;
+    /** Size of radio buttons in button mode. */
+    size?: "small" | "middle" | "large";
+    /** Whether a radio group fills the available width. */
+    block?: boolean;
+}
+
+export interface RateProps extends AntdComponentProps, ControlledValueProps {
+    /** Star count. */
+    count?: number;
+    /** Whether half star selection is allowed. */
+    allowHalf?: boolean;
+    /** Whether clearing is allowed. */
+    allowClear?: boolean;
+    /** Custom character. */
+    character?: React.ReactNode;
+    /** Whether the rate control receives focus when mounted. */
+    autoFocus?: boolean;
+    /** Named function reference used to render each character. */
+    characterRender?: any;
+    /** Initial uncontrolled rating value. */
+    defaultValue?: number;
+    /** Whether keyboard interaction is enabled. */
+    keyboard?: boolean;
+    /** Tooltip text for each rating character. */
+    tooltips?: string[];
+}
+
+export interface ResultProps extends AntdComponentProps {
+    /** Result status. */
+    status?: "success" | "error" | "info" | "warning" | "404" | "403" | "500";
+    /** Result title. */
+    title?: React.ReactNode;
+    /** Result subtitle. */
+    subTitle?: React.ReactNode;
+    /** Extra content. */
+    extra?: React.ReactNode;
+    /** Result icon. */
+    icon?: React.ReactNode;
+}
+
+export interface SegmentedProps extends AntdComponentProps, ControlledValueProps, OptionsProps {
+    /** Whether block layout is enabled. */
+    block?: boolean;
+}
+
+export interface SelectProps
+    extends AntdComponentProps, ControlledValueProps, DebounceProps, OpenStateProps, OptionsProps {
+    /** Placeholder text. */
+    placeholder?: string;
+    /** Select mode. */
+    mode?: "multiple" | "tags";
+    /** Whether to allow clearing. */
+    allowClear?: boolean;
+    /** Whether search is enabled. */
+    showSearch?: boolean;
+    /** Whether value is returned as an object containing value and label. */
+    labelInValue?: boolean;
+    /** Which option field is used as the selected display label. Defaults to label. */
+    optionLabelProp?: string;
+    /** Maximum selected tag count. */
+    maxTagCount?: number | "responsive";
+    /** Whether the search text is cleared after selecting an option. */
+    autoClearSearchValue?: boolean;
+    /** Whether the first matching option is active by default. */
+    defaultActiveFirstOption?: boolean;
+    /** Initial uncontrolled popup visibility. */
+    defaultOpen?: boolean;
+    /** Initial uncontrolled selected value. */
+    defaultValue?: JSONValue;
+    /** Whether or how options are filtered. */
+    filterOption?: boolean | any;
+    /** Named function reference used to sort filtered options. */
+    filterSort?: any;
+    /** Whether to display a loading indicator. */
+    loading?: boolean;
+    /** Maximum number of values that can be selected. */
+    maxCount?: number;
+    /** Content rendered for omitted selected tags. */
+    maxTagPlaceholder?: React.ReactNode;
+    /** Icon displayed beside selected menu items. */
+    menuItemSelectedIcon?: React.ReactNode;
+    /** Content displayed when no options are available. */
+    notFoundContent?: React.ReactNode;
+    /** Option field used when filtering. */
+    optionFilterProp?: string;
+    /** Named function reference used to render dropdown options. */
+    optionRender?: any;
+    /** Named function reference used to render the selected label. */
+    optionLabelRender?: any;
+    /** Named function reference used to render popup content. */
+    popupRender?: any;
+    /** Whether the popup matches the select width, or its fixed width. */
+    popupMatchSelectWidth?: boolean | number;
+    /** Content displayed before the selection. */
+    prefix?: React.ReactNode;
+    /** Controlled search input value. */
+    searchValue?: string;
+    /** Whether the dropdown arrow is visible. */
+    showArrow?: boolean;
+    /** Validation status. */
+    status?: "error" | "warning";
+    /** Custom dropdown arrow icon. */
+    suffixIcon?: React.ReactNode;
+    /** Named function reference used to render selected tags. */
+    tagRender?: any;
+    /** Characters that split typed text into tags. */
+    tokenSeparators?: string[];
+    /** Select appearance variant. */
+    variant?: "outlined" | "borderless" | "filled" | "underlined";
+    /** Whether virtual scrolling is enabled. */
+    virtual?: boolean;
+}
+
+export interface SkeletonProps extends AntdComponentProps {
+    /** Whether skeleton is active. */
+    active?: boolean;
+    /** Whether loading state is enabled. */
+    loading?: boolean;
+    /** Whether to show avatar placeholder. */
+    avatar?: any;
+    /** Whether to show title placeholder. */
+    title?: any;
+    /** Whether to show paragraph placeholder. */
+    paragraph?: any;
+    /** Whether to render round placeholders. */
+    round?: boolean;
+}
+
+export interface SkeletonElementProps extends AntdComponentProps {
+    /** Whether the skeleton animation is active. */
+    active?: boolean;
+    /** Element size. */
+    size?: "small" | "medium" | "middle" | "large" | number;
+    /** Element shape. */
+    shape?: "circle" | "square" | "round" | "default";
+    /** Whether the element fills its container width. */
+    block?: boolean;
+}
+
+export interface SkeletonAvatarProps extends SkeletonElementProps {
+    /** Avatar placeholder shape. */
+    shape?: "circle" | "square";
+}
+export interface SkeletonButtonProps extends SkeletonElementProps {}
+export interface SkeletonInputProps extends SkeletonElementProps {}
+export interface SkeletonImageProps extends SkeletonElementProps {}
+export interface SkeletonNodeProps extends SkeletonElementProps {}
+
+export interface SliderProps extends AntdComponentProps, ControlledValueProps {
+    /** Minimum value. */
+    min?: number;
+    /** Maximum value. */
+    max?: number;
+    /** Step value. */
+    step?: number | null;
+    /** Whether range selection is enabled. */
+    range?: any;
+    /** Whether to show dots. */
+    dots?: boolean;
+    /** Marks on the slider track. */
+    marks?: any;
+    /** Whether to show tooltip. */
+    tooltip?: any;
+    /** Initial uncontrolled slider value. */
+    defaultValue?: number | number[];
+    /** Whether the slider is disabled. */
+    disabled?: boolean;
+    /** Whether the entire selected range can be dragged. */
+    draggableTrack?: boolean;
+    /** Whether the track between values is filled. */
+    included?: boolean;
+    /** Whether keyboard interaction is enabled. */
+    keyboard?: boolean;
+    /** Minimum distance allowed between range handles. */
+    minRange?: number;
+    /** Whether the slider direction is reversed. */
+    reverse?: boolean;
+    /** Whether the slider is vertical. */
+    vertical?: boolean;
+    /** Controlled slider value. */
+    value?: number | number[];
+}
+
+export interface SpinProps extends AntdComponentProps {
+    /** Whether spinning is active. */
+    spinning?: boolean;
+    /** Delay in milliseconds. */
+    delay?: number;
+    /** Loading indicator. */
+    indicator?: React.ReactNode;
+    /** Description displayed under the indicator. */
+    description?: React.ReactNode;
+    /** Whether nested pattern is fullscreen. */
+    fullscreen?: boolean;
+    /** Spinner size. */
+    size?: "small" | "medium" | "middle" | "large";
+    /** Determinate progress or automatic progress. */
+    percent?: number | "auto";
+}
+
+export interface StatisticProps extends AntdComponentProps {
+    /** Statistic title. */
+    title?: React.ReactNode;
+    /** Statistic value. */
+    value?: string | number;
+    /** Value precision. */
+    precision?: number;
+    /** Decimal separator. */
+    decimalSeparator?: string;
+    /** Group separator. */
+    groupSeparator?: string;
+    /** Prefix content. */
+    prefix?: React.ReactNode;
+    /** Suffix content. */
+    suffix?: React.ReactNode;
+}
+
+export interface StepsProps extends AntdComponentProps, ItemsProps {
+    /** Current step index. */
+    current?: number;
+    /** Initial step index. */
+    initial?: number;
+    /** Steps direction. */
+    direction?: "horizontal" | "vertical";
+    /** Label placement. */
+    labelPlacement?: "horizontal" | "vertical";
+    /** Progress percent. */
+    percent?: number;
+    /** An integer that represents the number of times step changed. */
+    n_changes?: number;
+}
+
+export interface SwitchProps extends AntdComponentProps, PersistenceProps {
+    /** Whether the switch is checked. */
+    checked?: boolean;
+    /** Checked content. */
+    checkedChildren?: React.ReactNode;
+    /** Unchecked content. */
+    unCheckedChildren?: React.ReactNode;
+    /** Whether loading state is active. */
+    loading?: boolean;
+    /** An integer that represents the number of times this component changed. */
+    n_changes?: number;
+    /** Whether the switch receives focus when mounted. */
+    autoFocus?: boolean;
+    /** Initial uncontrolled checked state. */
+    defaultChecked?: boolean;
+    /** Switch size. */
+    size?: "small" | "default";
+    /** Alias for the controlled checked state. */
+    value?: boolean;
+}
+
+export interface TableProps extends AntdComponentProps {
+    /** Table columns. */
+    columns?: any;
+    /** Table data source. */
+    dataSource?: any;
+    /** Row key field name. */
+    rowKey?: string;
+    /** Whether table is bordered. */
+    bordered?: boolean;
+    /** Whether table is loading. */
+    loading?: boolean;
+    /** Pagination config. */
+    pagination?: any;
+    /** Table size. */
+    size?: "large" | "middle" | "small";
+}
+
+export interface TabsProps extends AntdComponentProps, ItemsProps {
+    /** Current active tab key. */
+    activeKey?: string;
+    /** Tabs type. */
+    type?: "line" | "card" | "editable-card";
+    /** Tab position. */
+    tabPosition?: "top" | "right" | "bottom" | "left";
+    /** Whether tabs fill the container. */
+    centered?: boolean;
+    /** An integer that represents the number of times active tab changed. */
+    n_changes?: number;
+}
+
+export interface TagProps extends AntdComponentProps {
+    /** Tag color. */
+    color?: string;
+    /** Whether tag can be closed. */
+    closable?: boolean;
+    /** Tag icon. */
+    icon?: React.ReactNode;
+    /** Whether tag is bordered. */
+    bordered?: boolean;
+}
+
+export interface TimePickerProps extends AntdComponentProps, ControlledValueProps, DebounceProps, OpenStateProps {
+    /** Placeholder text. */
+    placeholder?: any;
+    /** Time format. */
+    format?: string;
+    /** Whether range picker mode is enabled. */
+    range?: boolean;
+    /** Whether to use 12-hour format. */
+    use12Hours?: boolean;
+    /** Whether the selected time can be cleared. */
+    allowClear?: boolean;
+    /** Whether the input receives focus when mounted. */
+    autoFocus?: boolean;
+    /** Named function reference used to render picker cells. */
+    cellRender?: any;
+    /** Named function reference used to determine disabled times. */
+    disabledTime?: any;
+    /** Interval between selectable hours. */
+    hourStep?: number;
+    /** Interval between selectable minutes. */
+    minuteStep?: number;
+    /** Whether selection requires explicit confirmation. */
+    needConfirm?: boolean;
+    /** Placement of the time picker popup. */
+    placement?: Placement;
+    /** Interval between selectable seconds. */
+    secondStep?: number;
+    /** Whether to show the Now shortcut. */
+    showNow?: boolean;
+    /** Size of the time input. */
+    size?: "small" | "middle" | "large";
+    /** Validation status. */
+    status?: "error" | "warning";
+    /** Input appearance variant. */
+    variant?: "outlined" | "borderless" | "filled" | "underlined";
+}
+
+export interface TimelineProps extends AntdComponentProps, ItemsProps {
+    /** Timeline mode. */
+    mode?: "left" | "alternate" | "right";
+    /** Whether pending item exists. */
+    pending?: React.ReactNode;
+    /** Pending dot. */
+    pendingDot?: React.ReactNode;
+    /** Reverse timeline order. */
+    reverse?: boolean;
+}
+
+export interface TooltipProps extends AntdComponentProps, OpenStateProps {
+    /** Tooltip title. */
+    title?: React.ReactNode;
+    /** Tooltip placement. */
+    placement?: Placement;
+    /** Trigger actions. */
+    trigger?: any;
+    /** Tooltip color. */
+    color?: string;
+}
+
+export interface TourProps extends AntdComponentProps, OpenStateProps {
+    /** Tour steps. */
+    steps?: any;
+    /** Current tour step index. */
+    current?: number;
+    /** Placement of the tour. */
+    placement?: Placement | "center";
+    /** Whether to show indicators. */
+    indicatorsRender?: false;
+}
+
+export interface TransferProps extends AntdComponentProps {
+    /** Transfer data source. */
+    dataSource?: any;
+    /** Target keys of the transfer list. */
+    targetKeys?: any;
+    /** Selected keys in both transfer lists. */
+    selectedKeys?: any;
+    /** Transfer titles. */
+    titles?: any;
+    /** Transfer operations. */
+    operations?: any;
+    /** Whether search is enabled. */
+    showSearch?: boolean;
+    /** An integer that represents the number of times transfer changed. */
+    n_changes?: number;
+    /** Direction of the most recent move. */
+    direction?: "left" | "right";
+    /** Keys moved by the most recent operation. */
+    moveKeys?: any[];
+    /** Initial uncontrolled target-list keys. */
+    defaultTargetKeys?: any[];
+    /** Initial uncontrolled selected keys. */
+    defaultSelectedKeys?: any[];
+    /** Whether both transfer lists are disabled. */
+    disabled?: boolean;
+    /** Named function reference used to filter transfer items. */
+    filterOption?: any;
+    /** Footer content or named render function reference. */
+    footer?: any;
+    /** Inline styles applied to transfer lists. */
+    listStyle?: any;
+    /** Transfer component locale text. */
+    locale?: any;
+    /** Whether items can only be moved to the target list. */
+    oneWay?: boolean;
+    /** Inline styles applied to operation buttons. */
+    operationStyle?: any;
+    /** Pagination configuration for transfer lists. */
+    pagination?: boolean | any;
+    /** Named function reference used to render transfer items. */
+    render?: any;
+    /** Labels for select-all controls. */
+    selectAllLabels?: any;
+    /** Whether select-all controls are visible. */
+    showSelectAll?: boolean;
+    /** Validation status. */
+    status?: "error" | "warning";
+}
+
+export interface TreeProps extends AntdComponentProps {
+    /** Tree node data. */
+    treeData?: any;
+    /** Selected tree node keys. */
+    selectedKeys?: any;
+    /** Checked tree node keys. */
+    checkedKeys?: any | { checked: any; halfChecked: any };
+    /** Expanded tree node keys. */
+    expandedKeys?: any;
+    /** Whether checkboxes are shown. */
+    checkable?: boolean;
+    /** Whether to show tree lines. */
+    showLine?: any;
+    /** Whether to show icons. */
+    showIcon?: boolean;
+}
+
+export interface TreeSelectProps extends AntdComponentProps, ControlledValueProps, DebounceProps, OpenStateProps {
+    /** Tree node data. */
+    treeData?: any;
+    /** Placeholder text. */
+    placeholder?: string;
+    /** Whether multiple selection is enabled. */
+    multiple?: boolean;
+    /** Whether search is enabled. */
+    showSearch?: boolean;
+    /** Tree checkable mode. */
+    treeCheckable?: boolean;
+    /** Whether the selected value can be cleared. */
+    allowClear?: boolean;
+    /** Initial uncontrolled selected value. */
+    defaultValue?: JSONValue;
+    /** Mapping between custom tree data fields and TreeSelect fields. */
+    fieldNames?: any;
+    /** Whether or how tree nodes are filtered. */
+    filterTreeNode?: boolean | any;
+    /** Whether selected values include their labels. */
+    labelInValue?: boolean;
+    /** Named function reference used to load child nodes asynchronously. */
+    loadData?: any;
+    /** Maximum number of values that can be selected. */
+    maxCount?: number;
+    /** Maximum number of selected tags to display. */
+    maxTagCount?: number | "responsive";
+    /** Whether the popup matches the select width, or its fixed width. */
+    popupMatchSelectWidth?: boolean | number;
+    /** Strategy used to display checked tree nodes. */
+    showCheckedStrategy?: "SHOW_PARENT" | "SHOW_ALL" | "SHOW_CHILD";
+    /** Validation status. */
+    status?: "error" | "warning";
+    /** Whether treeData uses simple mode, or its field mapping. */
+    treeDataSimpleMode?: boolean | any;
+    /** Whether all tree nodes are expanded initially. */
+    treeDefaultExpandAll?: boolean;
+    /** Tree node keys expanded initially. */
+    treeDefaultExpandedKeys?: any[];
+    /** Controlled expanded tree node keys. */
+    treeExpandedKeys?: any[];
+    /** Whether to show tree icons, or a custom icon. */
+    treeIcon?: boolean | React.ReactNode;
+    /** Whether to show connecting lines, or line configuration. */
+    treeLine?: boolean | any;
+    /** Tree node field used when filtering. */
+    treeNodeFilterProp?: string;
+    /** Tree node field used as the selected label. */
+    treeNodeLabelProp?: string;
+    /** Named function reference used to render tree node titles. */
+    treeTitleRender?: any;
+    /** Whether virtual scrolling is enabled. */
+    virtual?: boolean;
+}
+
+export interface TypographyProps extends AntdComponentProps {
+    /** Typography content. */
+    children?: React.ReactNode;
+}
+
+export interface UploadProps extends AntdComponentProps {
+    /** Upload name. */
+    name?: string;
+    /** Upload target URL. */
+    action?: string;
+    /** Controlled upload file list. */
+    fileList?: any;
+    /** Accepted file types. */
+    accept?: string;
+    /** Whether multiple files are allowed. */
+    multiple?: boolean;
+    /** Whether upload is disabled. */
+    disabled?: boolean;
+    /** Upload list type. */
+    listType?: "text" | "picture" | "picture-card" | "picture-circle";
+    /** An integer that represents the number of times upload file list changed. */
+    n_changes?: number;
+    /** Named function reference invoked before each upload. */
+    beforeUpload?: any;
+    /** Named function reference implementing a custom upload request. */
+    customRequest?: any;
+    /** Additional request data or named function reference. */
+    data?: any;
+    /** Initial uncontrolled upload file list. */
+    defaultFileList?: any[];
+    /** Whether directory selection is enabled. */
+    directory?: boolean;
+    /** HTTP request headers sent with uploads. */
+    headers?: Record<string, string>;
+    /** Named function reference used to render file icons. */
+    iconRender?: any;
+    /** Named function reference used to render upload list items. */
+    itemRender?: any;
+    /** Maximum number of files in the upload list. */
+    maxCount?: number;
+    /** HTTP method used for uploads. */
+    method?: "post" | "put" | "patch";
+    /** Whether clicking the upload area opens the file dialog. */
+    openFileDialogOnClick?: boolean;
+    /** Upload progress indicator configuration. */
+    progress?: any;
+    /** Whether and how the upload list is displayed. */
+    showUploadList?: boolean | any;
+    /** Whether upload requests include credentials. */
+    withCredentials?: boolean;
+}
+
+export interface WatermarkProps extends AntdComponentProps {
+    /** Watermark content. */
+    content?: any;
+    /** Watermark width. */
+    width?: number;
+    /** Watermark height. */
+    height?: number;
+    /** Rotation angle. */
+    rotate?: number;
+    /** Watermark z-index. */
+    zIndex?: number;
+    /** Font options. */
+    font?: any;
+    /** Gap between watermarks. */
+    gap?: any;
+    /** Offset of watermark. */
+    offset?: any;
+    /** Watermark image URL. */
+    image?: string;
+    /** Whether to inherit the parent context. */
+    inherit?: boolean;
+    /** Number of times the watermark DOM was removed. */
+    n_removes?: number;
+}
+
+export interface MessageProps extends DashBaseProps {
+    /** Message content. */
+    content?: React.ReactNode;
+    /** Message type. */
+    type?: "success" | "info" | "warning" | "error" | "loading";
+    /** Unique key of the message. */
+    messageKey?: string;
+    /** Auto-dismiss duration in seconds. */
+    duration?: number;
+    /** Custom message icon. */
+    icon?: React.ReactNode;
+    /** Whether to pause the timer while hovering. */
+    pauseOnHover?: boolean;
+    /** Operation performed when the trigger changes. */
+    operation?: "open" | "destroy";
+    /** Distance from the top of the viewport. */
+    top?: string | number;
+    /** Maximum visible message count. */
+    maxCount?: number;
+    /** Right-to-left mode. */
+    rtl?: boolean;
+    /** Stack configuration. */
+    stack?: boolean | { threshold?: number };
+    /** Message CSS class name. */
+    className?: string;
+    /** Message inline style. */
+    style?: React.CSSProperties;
+    /** Message semantic DOM class names. */
+    classNames?: any;
+    /** Message semantic DOM styles. */
+    styles?: any;
+    /** Increment this value to show the message again with the same content. */
+    n_messages?: number;
+    /** Number of message clicks. */
+    n_clicks?: number;
+    /** Number of closed messages. */
+    n_closes?: number;
+}
+
+export interface NotificationProps extends DashBaseProps {
+    /** Notification title. */
+    title?: React.ReactNode;
+    /** Notification description. */
+    description?: React.ReactNode;
+    /** Notification type. */
+    type?: "success" | "info" | "warning" | "error";
+    /** Unique key of the notification. */
+    notificationKey?: string;
+    /** Auto-dismiss duration in seconds. */
+    duration?: number | false;
+    /** Notification placement. */
+    placement?: "top" | "topLeft" | "topRight" | "bottom" | "bottomLeft" | "bottomRight";
+    /** Notification actions. */
+    actions?: React.ReactNode;
+    /** Custom notification icon. */
+    icon?: React.ReactNode;
+    /** Custom close icon. */
+    closeIcon?: React.ReactNode;
+    /** Whether the notification is closable, or its close configuration. */
+    closable?: boolean | any;
+    /** Whether to show the remaining-time progress bar. */
+    showProgress?: boolean;
+    /** Whether to pause the timer while hovering. */
+    pauseOnHover?: boolean;
+    /** Accessibility role. */
+    role?: "alert" | "status";
+    /** Operation performed when the trigger changes. */
+    operation?: "open" | "destroy";
+    /** Top offset used by the holder. */
+    top?: number;
+    /** Bottom offset used by the holder. */
+    bottom?: number;
+    /** Maximum visible notification count. */
+    maxCount?: number;
+    /** Right-to-left mode. */
+    rtl?: boolean;
+    /** Stack configuration. */
+    stack?: boolean | { threshold?: number };
+    /** Notification CSS class name. */
+    className?: string;
+    /** Notification inline style. */
+    style?: React.CSSProperties;
+    /** Notification semantic DOM class names. */
+    classNames?: any;
+    /** Notification semantic DOM styles. */
+    styles?: any;
+    /** Increment this value to show the notification again with the same content. */
+    n_notifications?: number;
+    /** Number of notification clicks. */
+    n_clicks?: number;
+    /** Number of closed notifications. */
+    n_closes?: number;
+}

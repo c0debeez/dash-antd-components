@@ -1,0 +1,21 @@
+import React from "react";
+import AntdSpace from "antd/es/space";
+import { omit } from "ramda";
+import { SpaceProps } from "props/layout";
+import { getLoadingState } from "utils/dash3";
+
+/** Space */
+const Space = ({ children, size = "small", wrap = false, loading_state, ...others }: SpaceProps) => {
+    return (
+        <AntdSpace
+            size={size}
+            wrap={wrap}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
+            {...omit(["setProps"], others)}
+        >
+            {children}
+        </AntdSpace>
+    );
+};
+
+export default Space;

@@ -6,7 +6,36 @@ import type {
     FloatButtonGroupProps as AntdFloatButtonGroupProps,
 } from "antd";
 import { CommonProps } from "props/common";
-import { BadgeProps } from "props/badge";
+
+export interface FunctionReference {
+    /** Function name under window.dashAntdFunctions, for example "button.safeNotify". */
+    function: string;
+    /** JSON-safe options passed to the JavaScript function. */
+    options?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+}
+
+export interface FloatButtonBadgeProps {
+    /** Number or content to show in the badge. */
+    count?: React.ReactNode;
+    /** Whether to show the badge when count is zero. */
+    showZero?: boolean;
+    /** Maximum count to display before using the overflow suffix. */
+    overflowCount?: number;
+    /** Whether to show a dot instead of the count. */
+    dot?: boolean;
+    /** Badge color. */
+    color?: string;
+    /** Badge size. */
+    size?: "default" | "small";
+    /** Badge offset as [horizontal, vertical]. */
+    offset?: [number | string, number | string];
+    /** Scroll number prefix class. */
+    scrollNumberPrefixCls?: string;
+    /** Semantic DOM class names for the badge. */
+    classNames?: Record<string, string>;
+    /** Semantic DOM styles for the badge. */
+    styles?: Record<string, Record<string, unknown>>;
+}
 
 export interface ButtonProps extends DashBaseProps, CommonProps {
     /** The children of this component */
@@ -33,6 +62,8 @@ export interface ButtonProps extends DashBaseProps, CommonProps {
     icon?: React.ReactNode;
     /** Set the icon position. */
     iconPlacement?: "start" | "end";
+    /** Deprecated. Set the icon position of button, please use iconPlacement instead. */
+    iconPosition?: "start" | "end";
     /** Set the loading status of button. */
     loading?: boolean | { delay?: number; icon?: React.ReactNode };
     /** Set the button shape. */
@@ -51,6 +82,8 @@ export interface ButtonProps extends DashBaseProps, CommonProps {
     n_clicks?: number;
     /** Debounce property for the onClick event. If boolean true, uses default 300ms debounce time. If number, uses the provided number as debounce time in milliseconds. */
     debounce?: boolean | number;
+    /** Named JavaScript function reference for the click event. The function is resolved from window.dashAntdFunctions and receives (payload, options, context). */
+    onClick?: FunctionReference;
 }
 
 export interface FloatButtonProps extends DashBaseProps, CommonProps {
@@ -62,6 +95,8 @@ export interface FloatButtonProps extends DashBaseProps, CommonProps {
     classNames?: AntdFloatButtonProps["classNames"];
     /** Text and other */
     content?: React.ReactNode;
+    /** Deprecated. Please use content instead. */
+    description?: React.ReactNode;
     /** The text show in the tooltip */
     tooltip?: React.ReactNode;
     /** Set button type */
@@ -76,8 +111,10 @@ export interface FloatButtonProps extends DashBaseProps, CommonProps {
     target?: React.HTMLAttributeAnchorTarget;
     /** Set the original html type of button. See https://developer.mozilla.org/en-US/docs/Web/HTML/Element/button#type.*/
     htmlType?: AntdButtonProps["htmlType"];
+    /** Whether the button is disabled */
+    disabled?: boolean;
     /** Attach Badge to FloatButton. Status and other props related are not supported */
-    badge?: Omit<BadgeProps, "status" | "text" | "title" | "children">;
+    badge?: FloatButtonBadgeProps;
     /** An integer that represents the number of times that this element has been clicked */
     n_clicks?: number;
 }

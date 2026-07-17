@@ -5,7 +5,7 @@ import { omit } from "ramda";
 import { getLoadingState } from "utils/dash3";
 
 /** Icon component */
-const Icon = ({ spin = false, icon, twoToneColor, loading_state, ...others }: IconProps) => {
+const Icon = ({ spin = false, icon, twoToneColor, ariaLabel, loading_state, ...others }: IconProps) => {
     const SelectedIcon = Icons[icon] as React.ComponentType<{
         twoToneColor?: string | [string, string];
         spin?: boolean;
@@ -16,6 +16,7 @@ const Icon = ({ spin = false, icon, twoToneColor, loading_state, ...others }: Ic
         <SelectedIcon
             twoToneColor={twoToneColor}
             spin={spin}
+            aria-label={ariaLabel}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...omit(["setProps"], others)}
         />

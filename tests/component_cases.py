@@ -1,0 +1,297 @@
+from __future__ import annotations
+
+import time
+from pathlib import Path
+from typing import Any
+
+from dash import html
+
+import dash_antd_components as ant
+
+ASSETS_FOLDER = str(Path(__file__).with_name("assets"))
+IMAGE_DATA_URI = (
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E"
+    "%3Crect width='24' height='24' fill='%231677ff'/%3E%3C/svg%3E"
+)
+
+
+SPECIAL_PROPS: dict[str, dict[str, Any]] = {
+    "Alert": {"title": "Alert"},
+    "Anchor": {"items": [{"key": "anchor", "href": "#component-gallery", "title": "Anchor"}]},
+    "AutoComplete": {"options": [{"value": "alpha"}], "style": {"width": 160}},
+    "BackTop": {"visibilityHeight": 0, "style": {"position": "static"}},
+    "Breadcrumb": {"items": [{"title": "Home"}, {"title": "Current"}]},
+    "Calendar": {"fullscreen": False},
+    "Carousel": {"dotPlacement": "bottom"},
+    "Cascader": {"options": [{"value": "a", "label": "A"}], "style": {"width": 160}},
+    "CascaderPanel": {"options": [{"value": "a", "label": "A"}]},
+    "CheckableTag": {"checked": False},
+    "CheckableTagGroup": {"options": [{"label": "One", "value": "one"}]},
+    "Checkbox": {"checked": False},
+    "CheckboxGroup": {"options": [{"label": "One", "value": "one"}]},
+    "Collapse": {"items": [{"key": "one", "label": "One", "children": "Content"}]},
+    "ColorPicker": {"value": "#1677ff"},
+    "DatePicker": {"value": "2026-07-17"},
+    "DateRangePicker": {"value": ["2026-07-17", "2026-07-18"]},
+    "Descriptions": {"items": [{"key": "one", "label": "Label", "children": "Value"}]},
+    "DirectoryTree": {"treeData": [{"key": "one", "title": "Node"}]},
+    "Drawer": {"open": False, "title": "Drawer"},
+    "Dropdown": {"menu": {"items": [{"key": "one", "label": "One"}]}},
+    "EventSource": {"url": "/test-events", "immediate": False},
+    "FloatButton": {"style": {"position": "static"}},
+    "Icon": {"icon": "SmileOutlined"},
+    "IconFont": {"scriptUrl": [], "type": "icon-test"},
+    "Image": {"src": IMAGE_DATA_URI, "width": 24},
+    "Input": {"value": "Input"},
+    "InputNumber": {"value": 1},
+    "InputOTP": {"value": "123456"},
+    "InputPassword": {"value": "secret"},
+    "InputSearch": {"value": "search"},
+    "InputTextArea": {"value": "textarea"},
+    "Masonry": {
+        "columns": 2,
+        "items": [
+            {"key": "one", "children": html.Div("One", style={"height": 30})},
+            {"key": "two", "children": html.Div("Two", style={"height": 45})},
+        ],
+    },
+    "Mentions": {"options": [{"value": "ant", "label": "ant"}]},
+    "Menu": {"items": [{"key": "one", "label": "One"}]},
+    "Message": {"content": "Message", "operation": "destroy"},
+    "Modal": {"open": False, "title": "Modal"},
+    "ModalConfirm": {"title": "Confirm", "n_modals": 0},
+    "MonthPicker": {"value": "2026-07"},
+    "Notification": {"title": "Notification", "operation": "destroy"},
+    "NProgress": {"spinning": False},
+    "Pagination": {"total": 20, "current": 1},
+    "Popconfirm": {"title": "Confirm?", "open": False},
+    "Popover": {"title": "Popover", "content": "Content", "open": False},
+    "Prism": {"code": "print('hello')", "language": "python"},
+    "Progress": {"percent": 50},
+    "QRCode": {"value": "https://dash.plotly.com"},
+    "QuarterPicker": {"value": "2026-Q3"},
+    "Radio": {"options": [{"label": "One", "value": "one"}], "value": "one"},
+    "RadioGroup": {"options": [{"label": "One", "value": "one"}], "value": "one"},
+    "Rate": {"value": 3},
+    "Segmented": {"options": ["One", "Two"], "value": "One"},
+    "Select": {"options": [{"label": "One", "value": "one"}], "value": "one", "style": {"width": 160}},
+    "Slider": {"value": 30},
+    "Splitter": {"style": {"height": 80, "width": 260}},
+    "Statistic": {"value": 42},
+    "StatisticTimer": {"type": "countdown", "value": int(time.time() * 1000) + 60_000},
+    "Steps": {"current": 0, "items": [{"title": "One"}, {"title": "Two"}]},
+    "Switch": {"checked": False},
+    "Table": {
+        "columns": [{"title": "Name", "dataIndex": "name", "key": "name"}],
+        "dataSource": [{"key": "1", "name": "Dash"}],
+        "pagination": False,
+    },
+    "Tabs": {"activeKey": "one", "items": [{"key": "one", "label": "One", "children": "Content"}]},
+    "TimePicker": {"value": "12:30:00"},
+    "TimeRangePicker": {"value": ["12:00:00", "13:00:00"]},
+    "Tour": {"open": False, "steps": [{"title": "Step", "description": "Description"}]},
+    "Transfer": {"dataSource": [{"key": "one", "title": "One"}], "targetKeys": []},
+    "Tree": {"treeData": [{"key": "one", "title": "Node"}]},
+    "TreeSelect": {"treeData": [{"value": "one", "title": "Node"}], "style": {"width": 160}},
+    "Upload": {"fileList": [], "beforeUpload": {"function": "testBeforeUpload"}},
+    "Watermark": {"content": "Dash"},
+    "WeekPicker": {"value": "2026-29"},
+    "YearPicker": {"value": "2026"},
+}
+
+
+REQUIRED_PROPS: dict[str, dict[str, Any]] = {
+    "EventSource": {"url": "/test-events", "immediate": False},
+    "FormList": {"name": "users", "render": {"function": "testFormList"}},
+    "Icon": {"icon": "SmileOutlined"},
+    "IconFont": {"scriptUrl": [], "type": "icon-test"},
+    "MentionsOption": {"value": "ant"},
+    "QRCode": {"value": "Dash"},
+    "Segmented": {"options": ["One"]},
+    "StatisticTimer": {"type": "countdown"},
+}
+
+
+CHILDREN_COMPONENTS = {
+    "AlertErrorBoundary",
+    "App",
+    "Avatar",
+    "BackTop",
+    "BorderBeam",
+    "Button",
+    "Card",
+    "CardGrid",
+    "Carousel",
+    "CheckableTag",
+    "Checkbox",
+    "Col",
+    "CollapsePanel",
+    "ConfigConsumer",
+    "ConfigProvider",
+    "Content",
+    "Divider",
+    "Drawer",
+    "Dropdown",
+    "Empty",
+    "Flex",
+    "FloatButton",
+    "Footer",
+    "Form",
+    "FormErrorList",
+    "FormItem",
+    "Header",
+    "Layout",
+    "Link",
+    "MenuItem",
+    "MenuItemGroup",
+    "MentionsOption",
+    "Modal",
+    "Panel",
+    "Paragraph",
+    "Popconfirm",
+    "Popover",
+    "RadioButton",
+    "Result",
+    "Ribbon",
+    "Row",
+    "Sider",
+    "Skeleton",
+    "Space",
+    "SpaceAddon",
+    "SpaceCompact",
+    "Spin",
+    "Splitter",
+    "SubMenu",
+    "TabPane",
+    "Tag",
+    "Text",
+    "TimelineItem",
+    "Title",
+    "Tooltip",
+    "TreeNode",
+    "TreeSelectNode",
+    "Typography",
+    "Upload",
+    "Watermark",
+}
+
+
+def component_id(name: str) -> str:
+    return f"component-{name.lower()}"
+
+
+def _available_properties(name: str) -> set[str]:
+    component = getattr(ant, name)(**REQUIRED_PROPS.get(name, {}))
+    return set(component.available_properties)
+
+
+def make_target(name: str):
+    component_class = getattr(ant, name)
+    properties = _available_properties(name)
+    kwargs = {**REQUIRED_PROPS.get(name, {}), **SPECIAL_PROPS.get(name, {})}
+
+    if "id" in properties:
+        kwargs["id"] = component_id(name)
+    if "className" in properties:
+        kwargs.setdefault("className", f"test-component test-{name.lower()}")
+    if "hidden" in properties:
+        kwargs.setdefault("hidden", False)
+    if name in CHILDREN_COMPONENTS and "children" in properties and "children" not in kwargs:
+        kwargs["children"] = html.Span(name)
+
+    if name == "FloatButtonGroup":
+        kwargs["children"] = ant.FloatButton(style={"position": "static"})
+    elif name == "ImagePreviewGroup":
+        kwargs["children"] = ant.Image(src=IMAGE_DATA_URI, width=24)
+    elif name == "FormProvider":
+        kwargs["children"] = ant.Form(ant.FormItem(ant.Input(value="value"), label="Field"))
+    elif name == "RadioButton":
+        kwargs["children"] = "Radio button"
+
+    return component_class(**kwargs)
+
+
+def wrap_target(name: str, target):  # noqa: C901
+    if name == "Col":
+        return ant.Row(target)
+    if name in {"Header", "Content", "Footer", "Sider"}:
+        return ant.Layout(target)
+    if name == "Panel":
+        return ant.Splitter(target, style={"height": 80})
+    if name in {"CardGrid", "CardMeta"}:
+        return ant.Card(target)
+    if name == "CollapsePanel":
+        return ant.Collapse(target)
+    if name == "TimelineItem":
+        return ant.Timeline(target)
+    if name == "TreeNode":
+        return ant.Tree(target)
+    if name == "TreeSelectNode":
+        return ant.TreeSelect(target, style={"width": 160})
+    if name == "MentionsOption":
+        return ant.Mentions(target)
+    if name == "RadioButton":
+        return ant.RadioGroup(target)
+    if name in {"FormItem", "FormList", "FormErrorList"}:
+        return ant.Form(target)
+    if name in {"MenuDivider", "MenuItem", "MenuItemGroup", "SubMenu"}:
+        return ant.Menu(target)
+    if name == "TabPane":
+        return ant.Tabs(target)
+    if name == "SpaceAddon":
+        return ant.Space(target)
+    if name in {"ConfigConsumer", "ThemeToken"}:
+        return ant.ConfigProvider(target)
+    if name == "TableColumn":
+        return ant.Table(target, dataSource=[{"key": "one", "value": "One"}], pagination=False)
+    if name == "TableColumnGroup":
+        return ant.Table(target, dataSource=[{"key": "one", "value": "One"}], pagination=False)
+    if name == "TableSummaryCell":
+        summary = ant.TableSummary(ant.TableSummaryRow(target))
+        return ant.Table(
+            id=f"context-{component_id(name)}",
+            columns=[{"title": "Value", "dataIndex": "value"}],
+            dataSource=[{"key": "one", "value": "One"}],
+            pagination=False,
+            summary=summary,
+        )
+    if name == "TableSummaryRow":
+        return ant.Table(
+            id=f"context-{component_id(name)}",
+            columns=[{"title": "Value", "dataIndex": "value"}],
+            dataSource=[{"key": "one", "value": "One"}],
+            pagination=False,
+            summary=ant.TableSummary(target),
+        )
+    if name == "TableSummary":
+        return ant.Table(
+            id=f"context-{component_id(name)}",
+            columns=[{"title": "Value", "dataIndex": "value"}],
+            dataSource=[{"key": "one", "value": "One"}],
+            pagination=False,
+            summary=target,
+        )
+    return target
+
+
+def make_case(name: str):
+    return wrap_target(name, make_target(name))
+
+
+def collect_component_types(value: Any) -> set[str]:
+    if hasattr(value, "to_plotly_json"):
+        descriptor = value.to_plotly_json()
+        found = {descriptor["type"]} if descriptor.get("namespace") == "dash_antd_components" else set()
+        found.update(collect_component_types(descriptor.get("props", {})))
+        return found
+    if isinstance(value, dict):
+        found: set[str] = set()
+        for item in value.values():
+            found.update(collect_component_types(item))
+        return found
+    if isinstance(value, (list, tuple)):
+        found: set[str] = set()
+        for item in value:
+            found.update(collect_component_types(item))
+        return found
+    return set()

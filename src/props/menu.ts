@@ -2,9 +2,6 @@ import React from "react";
 import { CommonProps } from "props/common";
 import { DashBaseProps } from "props/dash";
 import type { MenuTheme } from "antd";
-import type { MenuMode, TriggerSubMenuAction } from "rc-menu/lib/interface";
-import { BuiltinPlacements, RenderIconType } from "rc-menu/lib/interface";
-import type { CSSMotionProps } from "rc-motion";
 
 import {
     MenuDividerType as AntdMenuDividerType,
@@ -12,6 +9,12 @@ import {
     MenuItemType as AntdMenuItemType,
     SubMenuType as AntdSubMenuType,
 } from "antd/es/menu/interface";
+
+export type MenuMode = "horizontal" | "vertical" | "inline";
+export type TriggerSubMenuAction = "click" | "hover";
+export type BuiltinPlacements = Record<string, unknown>;
+export type RenderIconType = React.ReactNode | ((props: Record<string, unknown>) => React.ReactNode);
+export type MotionProps = Record<string, unknown>;
 
 export interface MenuItemType extends Omit<AntdMenuItemType, "ref">, DashBaseProps {
     /** Display the danger style */
@@ -74,21 +77,23 @@ export interface MenuDividerType extends Omit<AntdMenuDividerType, "ref">, DashB
 }
 
 export type ItemType<T extends MenuItemType = MenuItemType> =
-    | T
-    | SubMenuType<T>
-    | MenuItemGroupType<T>
-    | MenuDividerType
-    | null;
+    T | SubMenuType<T> | MenuItemGroupType<T> | MenuDividerType | null;
 
 export interface MenuProps extends DashBaseProps, CommonProps {
+    /** The children of the component. */
+    children?: React.ReactNode;
     /** Color theme of the menu */
     theme?: MenuTheme;
     /** Indent (in pixels) of inline menu items on each level */
     inlineIndent?: number;
     /** Menu item content  */
-    items?: ItemType[];
+    items?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Whether the menu is disabled */
     disabled?: boolean;
+    /** Semantic DOM class names. */
+    classNames?: Record<string, unknown>;
+    /** Semantic DOM styles. */
+    styles?: Record<string, React.CSSProperties | Record<string, React.CSSProperties>>;
     /** direction of menu */
     direction?: "ltr" | "rtl";
     /** Menu display mode (e.g., horizontal, vertical, inline, etc.) */
@@ -112,9 +117,9 @@ export interface MenuProps extends DashBaseProps, CommonProps {
     /** Selected keys for the menu (controlled) */
     selectedKeys?: string[];
     /** Defines the menu motion. Use `defaultMotions` to configure motions for each mode */
-    motion?: CSSMotionProps;
+    motion?: MotionProps;
     /** Default menu motion for each mode */
-    defaultMotions?: { [key in MenuMode | "other"]?: CSSMotionProps };
+    defaultMotions?: { [key in MenuMode | "other"]?: MotionProps };
     /** Delay before opening a submenu */
     subMenuOpenDelay?: number;
     /** Delay before closing a submenu */
@@ -131,4 +136,14 @@ export interface MenuProps extends DashBaseProps, CommonProps {
     expandIcon?: RenderIconType;
     /** Indicator for overflowed menu items */
     overflowedIndicator?: React.ReactNode;
+    /** Whether overflowed menu items are disabled. */
+    disabledOverflow?: boolean;
+    /** Tooltip configuration for collapsed items. */
+    tooltip?: false | Record<string, unknown>;
+    /** Number of times the selected keys changed. */
+    n_selects?: number;
+    /** Number of times the open keys changed. */
+    n_open_changes?: number;
+    /** Number of times a menu item was clicked. */
+    n_clicks?: number;
 }

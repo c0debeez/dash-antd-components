@@ -10,18 +10,24 @@ import type {
     SiderProps as AntdSiderProps,
     SpaceProps as AntdSpaceProps,
     SplitterProps as AntdSplitterProps,
+    MasonryProps as AntdMasonryProps,
 } from "antd";
+import type { SpaceCompactProps as AntdSpaceCompactProps } from "antd/es/space/Compact";
 import type { PanelProps as AntdPanelProps } from "antd/es/splitter/interface";
 
 export interface DividerProps extends DashBaseProps, CommonProps {
     /** The children of this component */
     children?: React.ReactNode;
+    /** Divider orientation. Deprecated by Ant Design; use orientation instead. */
+    type?: AntdDividerProps["type"];
     /** The position of title inside divider */
     orientation?: AntdDividerProps["orientation"];
     /** Whether the divider is vertical */
     vertical?: AntdDividerProps["vertical"];
     /** The placement of the title inside the divider */
     titlePlacement?: AntdDividerProps["titlePlacement"];
+    /** Margin for divider title orientation. Deprecated by Ant Design; use styles.content.margin instead. */
+    orientationMargin?: AntdDividerProps["orientationMargin"];
     /** Whether line is dashed */
     dashed?: AntdDividerProps["dashed"];
     /** Whether line is dashed, dotted or solid, default is solid */
@@ -52,7 +58,7 @@ export interface FlexProps extends DashBaseProps, CommonProps {
     /** flex CSS shorthand properties */
     flex?: React.CSSProperties["flex"];
     /** Sets the gap between grids */
-    gap?: AntdFlexProps["gap"];
+    gap?: number | "small" | "middle" | "medium" | "large";
     /** custom element type */
     component?: AntdFlexProps["component"];
 }
@@ -74,13 +80,27 @@ export interface ColProps extends DashBaseProps {
     pull?: AntdColProps["pull"];
     /** Set the prefixCls of component. */
     prefixCls?: string;
+    /** Responsive config for extra small screens. */
+    xs?: AntdColProps["xs"];
+    /** Responsive config for small screens. */
+    sm?: AntdColProps["sm"];
+    /** Responsive config for medium screens. */
+    md?: AntdColProps["md"];
+    /** Responsive config for large screens. */
+    lg?: AntdColProps["lg"];
+    /** Responsive config for extra large screens. */
+    xl?: AntdColProps["xl"];
+    /** Responsive config for extra extra large screens. */
+    xxl?: AntdColProps["xxl"];
+    /** Responsive config for extra extra extra large screens. */
+    xxxl?: AntdColProps["xxxl"];
 }
 
 export interface RowProps extends DashBaseProps {
     /** The children of this component */
     children?: React.ReactNode;
     /** Spacing between grids, could be a number or a object like { xs: 8, sm: 16, md: 24}. Or you can use array to make horizontal and vertical spacing work at the same time [horizontal, vertical] */
-    gutter?: AntdRowProps["gutter"];
+    gutter?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Vertical alignment */
     align?: AntdRowProps["align"];
     /** Horizontal arrangement */
@@ -123,6 +143,18 @@ export interface SiderProps extends DashBaseProps, CommonProps {
     breakpoint?: AntdSiderProps["breakpoint"];
     /** Color theme of the sidebar */
     theme?: AntdSiderProps["theme"];
+    /** Whether the responsive breakpoint is currently broken. */
+    breakpointBroken?: boolean;
+    /** Collapse trigger type emitted by Ant Design. */
+    collapseType?: "clickTrigger" | "responsive";
+    /** An integer that represents the number of times this sider collapsed state changed. */
+    n_collapses?: number;
+    /** An integer that represents the number of times this sider breakpoint state changed. */
+    n_breakpoints?: number;
+    /** Semantic DOM class. */
+    classNames?: AntdSiderProps["classNames"];
+    /** Semantic DOM style. */
+    styles?: AntdSiderProps["styles"];
 }
 
 export interface SpaceProps extends DashBaseProps, CommonProps {
@@ -132,6 +164,8 @@ export interface SpaceProps extends DashBaseProps, CommonProps {
     size?: AntdSpaceProps["size"];
     /** Set vertical layout */
     vertical?: AntdSpaceProps["vertical"];
+    /** Space direction. Deprecated by Ant Design; use orientation instead. */
+    direction?: AntdSpaceProps["direction"];
     /** Set orientation of layout */
     orientation?: AntdSpaceProps["orientation"];
     /** align items */
@@ -148,6 +182,21 @@ export interface SpaceProps extends DashBaseProps, CommonProps {
     styles?: AntdSpaceProps["styles"];
 }
 
+export interface SpaceCompactProps extends DashBaseProps, CommonProps {
+    /** The children of this component */
+    children?: React.ReactNode;
+    /** Compact block mode */
+    block?: AntdSpaceCompactProps["block"];
+    /** Compact direction. Deprecated by Ant Design; use orientation instead. */
+    direction?: AntdSpaceCompactProps["direction"];
+    /** Set orientation of layout */
+    orientation?: AntdSpaceCompactProps["orientation"];
+    /** Set vertical layout */
+    vertical?: AntdSpaceCompactProps["vertical"];
+    /** Child component size */
+    size?: AntdSpaceCompactProps["size"];
+}
+
 export interface SplitterProps extends DashBaseProps, CommonProps {
     /** The children of this component */
     children?: React.ReactNode;
@@ -157,10 +206,30 @@ export interface SplitterProps extends DashBaseProps, CommonProps {
     vertical?: AntdSplitterProps["vertical"];
     /** Custom dragger icon */
     draggerIcon?: React.ReactNode;
+    /** Collapse configuration */
+    collapsible?: AntdSplitterProps["collapsible"];
     /** Custom collapsible icon */
     collapsibleIcon?: AntdSplitterProps["collapsibleIcon"];
+    /** Whether to destroy hidden panel content */
+    destroyOnHidden?: AntdSplitterProps["destroyOnHidden"];
     /** Whether to enable lazy loading */
     lazy?: AntdSplitterProps["lazy"];
+    /** Current panel sizes emitted by resize events */
+    sizes?: number[];
+    /** Current panel collapsed states emitted by collapse events */
+    collapsed?: boolean[];
+    /** Dragger double-clicked panel index */
+    draggerDoubleClickIndex?: number;
+    /** An integer that represents the number of times panels resized */
+    n_resizes?: number;
+    /** An integer that represents the number of times panel resize started */
+    n_resize_starts?: number;
+    /** An integer that represents the number of times panel resize ended */
+    n_resize_ends?: number;
+    /** An integer that represents the number of times panel collapse changed */
+    n_collapses?: number;
+    /** An integer that represents the number of times dragger was double clicked */
+    n_dragger_double_clicks?: number;
     /** Semantic DOM class. */
     classNames?: AntdSplitterProps["classNames"];
     /** Semantic DOM style. */
@@ -182,4 +251,27 @@ export interface PanelProps extends DashBaseProps, CommonProps {
     resizable?: AntdPanelProps["resizable"];
     /** Initial panel size support number for px or 'percent%' usage */
     defaultSize?: AntdPanelProps["defaultSize"];
+    /** Whether to destroy hidden panel content */
+    destroyOnHidden?: AntdPanelProps["destroyOnHidden"];
+}
+
+export interface MasonryProps extends DashBaseProps, CommonProps {
+    /** The children of this component */
+    children?: React.ReactNode;
+    /** Masonry item definitions */
+    items?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    /** Number of columns in the masonry grid layout */
+    columns?: AntdMasonryProps["columns"];
+    /** Spacing between items */
+    gutter?: AntdMasonryProps["gutter"];
+    /** Whether to recalculate layout when item content resizes */
+    fresh?: AntdMasonryProps["fresh"];
+    /** Semantic DOM class. */
+    classNames?: AntdMasonryProps["classNames"];
+    /** Semantic DOM style. */
+    styles?: AntdMasonryProps["styles"];
+    /** Layout order emitted by Ant Design when item column placement changes */
+    layout?: Array<Record<string, unknown>>;
+    /** An integer that represents the number of times masonry layout changed */
+    n_layout_changes?: number;
 }

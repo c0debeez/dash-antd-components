@@ -1,9 +1,15 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import NProgressLib from "nprogress";
 import { NProgressProps } from "props/progress";
 import "nprogress/nprogress.css";
-import { omit } from "ramda";
 import { getLoadingState } from "utils/dash3";
+import { cleanAntdProps } from "utils/antd";
+
+type NProgressOptions = Parameters<typeof NProgressLib.configure>[0] & {
+    trickleRate?: number;
+};
+
+const clampProgress = (value: number): number => Math.min(Math.max(value, 0), 1);
 
 /** NProgress */
 const NProgress = ({
@@ -15,45 +21,143 @@ const NProgress = ({
     minimum = 0.08,
     easing = "ease",
     speed = 200,
+    trickle = true,
+    trickleRate = 0.02,
     trickleSpeed = 800,
     showSpinner = true,
     spinning = false,
+    progress,
+    delay = 0,
+    finishDelay = 0,
+    removeOnUnmount = true,
     parent = "body",
+    template,
+    barSelector = '[role="bar"]',
+    spinnerSelector = '[role="spinner"]',
+    positionUsing = "",
     color = "#1677ff",
+    height = 2,
     zIndex = 99999,
     loading_state,
     ...others
 }: NProgressProps) => {
     const isLoading = getLoadingState(loading_state);
-    const [showSpinning, setShowSpinning] = useState(spinning);
-    const timer = useRef<NodeJS.Timeout | null>(null);
+    const shouldSpin = spinning || isLoading;
+    const startTimerRef = useRef<number | null>(null);
+    const finishTimerRef = useRef<number | null>(null);
+    const ownsProgressRef = useRef(false);
+    const removeOnUnmountRef = useRef(removeOnUnmount);
+    const renderConfigKey = JSON.stringify([parent, template, barSelector, spinnerSelector, showSpinner]);
+    const renderConfigKeyRef = useRef(renderConfigKey);
+
+    const clearTimer = useCallback((timerRef: React.MutableRefObject<number | null>) => {
+        if (timerRef.current !== null) {
+            window.clearTimeout(timerRef.current);
+            timerRef.current = null;
+        }
+    }, []);
+
+    const clearTimers = useCallback(() => {
+        clearTimer(startTimerRef);
+        clearTimer(finishTimerRef);
+    }, [clearTimer]);
+
     useEffect(() => {
-        NProgressLib.configure({
+        removeOnUnmountRef.current = removeOnUnmount;
+    }, [removeOnUnmount]);
+
+    useEffect(() => {
+        if (renderConfigKeyRef.current !== renderConfigKey && ownsProgressRef.current) {
+            NProgressLib.remove();
+            ownsProgressRef.current = false;
+        }
+        renderConfigKeyRef.current = renderConfigKey;
+
+        const options: NProgressOptions = {
             minimum,
             easing,
             speed,
+            trickle,
+            trickleRate,
             showSpinner,
             trickleSpeed,
             parent,
-        });
-    }, [minimum, easing, speed, showSpinner, trickleSpeed, parent]);
+            barSelector,
+            spinnerSelector,
+            positionUsing,
+        };
+        if (template !== undefined) {
+            options.template = template;
+        }
+        NProgressLib.configure(options);
+    }, [
+        minimum,
+        easing,
+        speed,
+        trickle,
+        trickleRate,
+        showSpinner,
+        trickleSpeed,
+        parent,
+        template,
+        barSelector,
+        spinnerSelector,
+        positionUsing,
+        renderConfigKey,
+    ]);
+
     useEffect(() => {
-        if (timer.current) {
-            clearTimeout(timer.current);
+        clearTimers();
+
+        const numericProgress =
+            typeof progress === "number" && Number.isFinite(progress) ? clampProgress(progress) : null;
+        const shouldShow = shouldSpin || (numericProgress !== null && numericProgress < 1);
+
+        if (shouldShow) {
+            const show = () => {
+                startTimerRef.current = null;
+                ownsProgressRef.current = true;
+                if (numericProgress !== null) {
+                    NProgressLib.set(numericProgress);
+                } else {
+                    NProgressLib.start();
+                }
+            };
+
+            if (ownsProgressRef.current) {
+                show();
+            } else {
+                startTimerRef.current = window.setTimeout(show, Math.max(delay, 0));
+            }
+        } else if (ownsProgressRef.current) {
+            finishTimerRef.current = window.setTimeout(
+                () => {
+                    finishTimerRef.current = null;
+                    NProgressLib.done();
+                    ownsProgressRef.current = false;
+                },
+                Math.max(finishDelay, 0)
+            );
         }
-        if (isLoading && !showSpinning) {
-            setShowSpinning(true);
-            NProgressLib.start();
-        } else if (!isLoading && showSpinning) {
-            timer.current = setTimeout(() => {
-                setShowSpinning(false);
-                NProgressLib.done();
-            });
-        }
-    }, [isLoading, showSpinning]);
+
+        return clearTimers;
+    }, [shouldSpin, progress, delay, finishDelay, renderConfigKey, clearTimers]);
+
+    useEffect(
+        () => () => {
+            clearTimers();
+            if (removeOnUnmountRef.current && ownsProgressRef.current) {
+                NProgressLib.remove();
+                ownsProgressRef.current = false;
+            }
+        },
+        [clearTimers]
+    );
+
     const customStyle = `
             #nprogress .bar {
                 background: ${color};
+                height: ${Math.max(height, 0)}px;
                 z-index: ${zIndex};
             }
             #nprogress .peg {
@@ -73,8 +177,8 @@ const NProgress = ({
             className={className}
             style={style}
             key={key}
-            data-dash-is-loading={getLoadingState(loading_state) || undefined}
-            {...omit(["setProps"], others)}
+            data-dash-is-loading={isLoading || undefined}
+            {...cleanAntdProps(others as unknown as Record<string, unknown>)}
         >
             <style>{customStyle}</style>
             {children}

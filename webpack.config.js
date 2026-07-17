@@ -1,24 +1,20 @@
-import path from "path";
-import { createRequire } from "module";
-import { fileURLToPath } from "url";
-import TerserPlugin from "terser-webpack-plugin";
-import WebpackDashDynamicImport from "@plotly/webpack-dash-dynamic-import";
-
-const require = createRequire(import.meta.url);
+const path = require("path");
+const TerserPlugin = require("terser-webpack-plugin");
+const WebpackDashDynamicImport = require("@plotly/webpack-dash-dynamic-import");
 const packagejson = require("./package.json");
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 const dashLibraryName = packagejson.name.replace(/-/g, "_");
 
-export default function (env, argv) {
-    const mode = (argv && argv.mode) || "production";
-    const entry = [path.join(__dirname, "src/index.ts")];
+module.exports = (env = {}) => {
+    const isDevelopment = env.development === true || env.development === "true";
+    const mode = isDevelopment ? "development" : "production";
+    const entry = {
+        [dashLibraryName]: path.join(__dirname, "src/index.ts"),
+    };
     const output = {
         path: path.join(__dirname, dashLibraryName),
         chunkFilename: "[name].js",
-        filename: `${dashLibraryName}.js`,
+        filename: "[name].js",
         library: dashLibraryName,
         libraryTarget: "umd",
     };
@@ -42,15 +38,13 @@ export default function (env, argv) {
 
     return {
         output,
+        devtool: isDevelopment ? "source-map" : false,
         mode,
         entry,
         target: "web",
         externals,
         resolve: {
-            modules: [
-                path.resolve(__dirname, 'src'),
-                'node_modules'
-            ],
+            modules: [path.resolve(__dirname, "src"), "node_modules"],
             extensions: [".ts", ".tsx", ".js", ".jsx", ".json"],
         },
         performance: {
@@ -60,19 +54,36 @@ export default function (env, argv) {
         },
         optimization: {
             minimize: true,
-            chunkIds: "total-size",
-            moduleIds: "size",
-            minimizer: [new TerserPlugin({ terserOptions: { format: { comments: false } }, extractComments: false })],
+            chunkIds: "named",
+            moduleIds: "named",
+            concatenateModules: true,
+            minimizer: [
+                new TerserPlugin({
+                    parallel: true,
+                    extractComments: false,
+                    terserOptions: {
+                        compress: {
+                            passes: 2,
+                            pure_getters: true,
+                        },
+                        format: { comments: false },
+                    },
+                }),
+            ],
             usedExports: true,
             splitChunks: {
-                name: "[name].js",
+                chunks: "async",
                 cacheGroups: {
-                    async: {
-                        chunks: "async",
-                        minSize: 0,
-                        name(module, chunks, cacheGroupKey) {
-                            return `${cacheGroupKey}-${chunks[0].name}`;
-                        },
+                    default: false,
+                    defaultVendors: false,
+                    asyncShared: {
+                        name: "async-shared",
+                        chunks: (chunk) => ["async-data-entry", "async-data-display"].includes(chunk.name),
+                        minChunks: 2,
+                        minSize: 10000,
+                        priority: 20,
+                        reuseExistingChunk: true,
+                        enforce: true,
                     },
                 },
             },
@@ -111,4 +122,4 @@ export default function (env, argv) {
             ],
         },
     };
-}
+};

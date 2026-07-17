@@ -7,6 +7,8 @@ export interface IconBaseProps extends DashBaseProps {
     spin?: boolean;
     /** Rotate by n degrees (not working in IE9) */
     rotate?: number;
+    /** Accessible label for the icon */
+    ariaLabel?: React.AriaAttributes["aria-label"];
 }
 
 export interface CustomIconComponentProps {
@@ -31,8 +33,6 @@ export interface IconComponentProps extends IconBaseProps {
     component?:
         | React.ComponentType<CustomIconComponentProps | React.SVGProps<SVGSVGElement>>
         | React.ForwardRefExoticComponent<CustomIconComponentProps>;
-    /** Accessible label for the icon */
-    ariaLabel?: React.AriaAttributes["aria-label"];
 }
 
 export interface IconProps extends IconBaseProps {

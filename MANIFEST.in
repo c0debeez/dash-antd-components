@@ -1,6 +1,8 @@
-recursive-include dash_antd/** *.js *.css
+recursive-include dash_antd_components *.js *.css *.json
+recursive-exclude dash_antd_components *.map
 prune tests
 include README.md
 include LICENSE
 include dash_antd_components/package.json
 include package.json
+include dash_prop_typing.py

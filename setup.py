@@ -1,5 +1,6 @@
-import json
 import io
+import json
+
 from setuptools import setup
 
 with open("package.json") as f:
@@ -13,6 +14,7 @@ setup(
     author=package["author"],
     packages=[package_name],
     include_package_data=True,
+    exclude_package_data={package_name: ["*.map"]},
     license=package["license"],
     description=package.get("description", package_name),
     long_description=io.open("README.md", encoding="utf-8").read(),

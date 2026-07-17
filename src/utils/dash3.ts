@@ -8,11 +8,9 @@
 import React, { createElement } from "react";
 import { DashBaseProps } from "props/dash";
 import { includes, isEmpty, isNil, type } from "ramda";
-import { cloneDeep } from "lodash";
-import { renderDashComponent, renderDashComponents } from "dash-extensions-js";
+import cloneDeep from "lodash/cloneDeep";
 
-const SIMPLE_COMPONENT_TYPES = ["String", "Number", "Null", "Boolean"];
-const isSimpleComponent = (component: unknown) => includes(type(component), SIMPLE_COMPONENT_TYPES);
+const isSimpleComponent = (component: unknown) => includes(type(component), ["String", "Number", "Null", "Boolean"]);
 
 interface DashComponentAPI {
     stringifyId: (id: unknown) => string;
@@ -35,6 +33,7 @@ interface DashComponentAPI {
 
 interface WindowWithDash extends Window {
     dash_component_api: DashComponentAPI;
+    [namespace: string]: unknown;
 }
 
 /** check for dash version */
@@ -58,6 +57,89 @@ export const stringifyId = (id: unknown): string => {
         .sort()
         .map((key) => JSON.stringify(key) + ":" + stringifyVal((id as Record<string, unknown>)[key]));
     return "{" + parts.join(",") + "}";
+};
+
+const isDashComponent = (
+    component: unknown
+): component is {
+    namespace: string;
+    type: string;
+    props?: Record<string, unknown>;
+} => {
+    return (
+        !!component &&
+        typeof component === "object" &&
+        typeof (component as { namespace?: unknown }).namespace === "string" &&
+        typeof (component as { type?: unknown }).type === "string"
+    );
+};
+
+const resolveDashComponent = (component: { namespace: string; type: string }): React.ComponentType<unknown> => {
+    const namespace = (window as unknown as WindowWithDash)[component.namespace] as
+        Record<string, React.ComponentType<unknown>> | undefined;
+
+    if (!namespace) {
+        throw new Error(`${component.namespace} was not found.`);
+    }
+
+    const element = namespace[component.type];
+    if (!element) {
+        throw new Error(`Component ${component.type} not found in ${component.namespace}`);
+    }
+
+    return element;
+};
+
+export const renderDashComponent = (component: unknown, index: number | null = null): React.ReactNode => {
+    if (isNil(component) || isEmpty(component)) {
+        return null;
+    }
+
+    if (isSimpleComponent(component)) {
+        return component as React.ReactNode;
+    }
+
+    if (Array.isArray(component)) {
+        return component.map((item, i) => renderDashComponent(item, i));
+    }
+
+    if (!isDashComponent(component)) {
+        return component as React.ReactNode;
+    }
+
+    const element = resolveDashComponent(component);
+    const props = { ...(component.props || {}) };
+    const children = renderDashComponent(props.children);
+    delete props.children;
+
+    if (type(props.id) === "Object") {
+        props.id = stringifyId(props.id);
+    }
+
+    const allProps = {
+        ...props,
+        loading_state: { is_loading: false },
+        setProps: () => null,
+        key: index ?? undefined,
+    };
+
+    return Array.isArray(children)
+        ? createElement(element, allProps, ...children)
+        : createElement(element, allProps, children);
+};
+
+export const renderDashComponents = (
+    props: Record<string, unknown>,
+    propsToRender: string[]
+): Record<string, unknown> => {
+    for (let i = 0; i < propsToRender.length; i++) {
+        const key = propsToRender[i];
+        if (Object.prototype.hasOwnProperty.call(props, key)) {
+            props[key] = renderDashComponent(props[key], i);
+        }
+    }
+
+    return props;
 };
 
 export const newRenderDashComponent = (component: unknown, index?: number | null, basePath?: unknown[]) => {
