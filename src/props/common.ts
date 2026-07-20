@@ -1,6 +1,8 @@
 import React from "react";
 
 export interface CommonProps {
+    /** Whether the component should receive focus when mounted. Default: false */
+    autoFocus?: boolean;
     /** Set the prefixCls of component. */
     prefixCls?: string;
     /** Set the root class name of component. */

@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useRef } from "react";
 import NProgressLib from "nprogress";
-import { NProgressProps } from "props/progress";
+import { TopProgressProps } from "props/progress";
 import "nprogress/nprogress.css";
-import { getLoadingState } from "utils/dash3";
+import { getLoadingStateTree } from "utils/dash3";
 import { cleanAntdProps } from "utils/antd";
 
 type NProgressOptions = Parameters<typeof NProgressLib.configure>[0] & {
@@ -11,8 +11,8 @@ type NProgressOptions = Parameters<typeof NProgressLib.configure>[0] & {
 
 const clampProgress = (value: number): number => Math.min(Math.max(value, 0), 1);
 
-/** NProgress */
-const NProgress = ({
+/** TopProgress */
+const TopProgress = ({
     id,
     className,
     style,
@@ -40,8 +40,8 @@ const NProgress = ({
     zIndex = 99999,
     loading_state,
     ...others
-}: NProgressProps) => {
-    const isLoading = getLoadingState(loading_state);
+}: TopProgressProps) => {
+    const isLoading = getLoadingStateTree(loading_state);
     const shouldSpin = spinning || isLoading;
     const startTimerRef = useRef<number | null>(null);
     const finishTimerRef = useRef<number | null>(null);
@@ -186,6 +186,6 @@ const NProgress = ({
     );
 };
 
-NProgress._dashprivate_isLoadingComponent = true;
+TopProgress._dashprivate_isLoadingComponent = true;
 
-export default NProgress;
+export default TopProgress;

@@ -60,16 +60,14 @@ SPECIAL_PROPS: dict[str, dict[str, Any]] = {
     "Message": {"content": "Message", "operation": "destroy"},
     "Modal": {"open": False, "title": "Modal"},
     "ModalConfirm": {"title": "Confirm", "n_modals": 0},
-    "MonthPicker": {"value": "2026-07"},
     "Notification": {"title": "Notification", "operation": "destroy"},
-    "NProgress": {"spinning": False},
+    "TopProgress": {"spinning": False},
     "Pagination": {"total": 20, "current": 1},
     "Popconfirm": {"title": "Confirm?", "open": False},
     "Popover": {"title": "Popover", "content": "Content", "open": False},
     "Prism": {"code": "print('hello')", "language": "python"},
     "Progress": {"percent": 50},
     "QRCode": {"value": "https://dash.plotly.com"},
-    "QuarterPicker": {"value": "2026-Q3"},
     "Radio": {"options": [{"label": "One", "value": "one"}], "value": "one"},
     "RadioGroup": {"options": [{"label": "One", "value": "one"}], "value": "one"},
     "Rate": {"value": 3},
@@ -95,8 +93,6 @@ SPECIAL_PROPS: dict[str, dict[str, Any]] = {
     "TreeSelect": {"treeData": [{"value": "one", "title": "Node"}], "style": {"width": 160}},
     "Upload": {"fileList": [], "beforeUpload": {"function": "testBeforeUpload"}},
     "Watermark": {"content": "Dash"},
-    "WeekPicker": {"value": "2026-29"},
-    "YearPicker": {"value": "2026"},
 }
 
 
@@ -140,6 +136,7 @@ CHILDREN_COMPONENTS = {
     "FormErrorList",
     "FormItem",
     "Header",
+    "HappyProvider",
     "Layout",
     "Link",
     "MenuItem",
@@ -168,8 +165,6 @@ CHILDREN_COMPONENTS = {
     "TimelineItem",
     "Title",
     "Tooltip",
-    "TreeNode",
-    "TreeSelectNode",
     "Typography",
     "Upload",
     "Watermark",
@@ -207,6 +202,16 @@ def make_target(name: str):
         kwargs["children"] = ant.Form(ant.FormItem(ant.Input(value="value"), label="Field"))
     elif name == "RadioButton":
         kwargs["children"] = "Radio button"
+    elif name == "MenuItemGroup":
+        kwargs["title"] = "Group"
+        kwargs["children"] = ant.MenuItem("Grouped item", key="grouped-item")
+    elif name == "SubMenu":
+        kwargs["title"] = "Submenu"
+        kwargs["children"] = ant.MenuItem("Submenu item", key="submenu-item")
+    elif name == "TreeNode":
+        kwargs.update(title="Tree node", nodeKey="tree-node")
+    elif name == "TreeSelectNode":
+        kwargs.update(title="Tree select node", nodeKey="tree-select-node", value="tree-select-node")
 
     return component_class(**kwargs)
 

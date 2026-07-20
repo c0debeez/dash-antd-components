@@ -12,6 +12,7 @@ const TableSummary = (props: TableSummaryProps) => (
         componentName="TableSummary"
         group="data-display"
         componentProps={props as unknown as Record<string, unknown>}
+        fallback={null}
     >
         <LazyTableSummary {...props} />
     </AsyncBoundary>

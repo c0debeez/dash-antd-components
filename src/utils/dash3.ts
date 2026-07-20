@@ -17,6 +17,10 @@ interface DashComponentAPI {
     ExternalWrapper: React.ComponentType<unknown>;
     useDashContext: () => {
         componentPath: unknown[];
+        useSelector?: <T>(
+            selector: (state: { loading?: Record<string, unknown[]> }) => T,
+            equalityFn?: (previous: T, next: T) => boolean
+        ) => T;
         isLoading: (options?: {
             extraPath?: unknown[];
             rawPath?: unknown[];
@@ -205,6 +209,26 @@ export const getLoadingState = (loading_state?: DashBaseProps["loading_state"]):
     return isDash3()
         ? (window as unknown as WindowWithDash).dash_component_api.useDashContext().useLoading()
         : (loading_state?.is_loading ?? false);
+};
+
+/** Get whether the current component or any component below it has a pending callback. */
+export const getLoadingStateTree = (loading_state?: DashBaseProps["loading_state"]): boolean => {
+    if (!isDash3()) {
+        return loading_state?.is_loading ?? false;
+    }
+
+    const context = (window as unknown as WindowWithDash).dash_component_api.useDashContext();
+    if (!context.useSelector) {
+        return context.useLoading();
+    }
+
+    const pathPrefix = JSON.stringify(context.componentPath).slice(0, -1);
+    return context.useSelector((state) =>
+        Object.entries(state.loading || {}).some(
+            ([path, pendingCallbacks]) =>
+                path.startsWith(pathPrefix) && Array.isArray(pendingCallbacks) && pendingCallbacks.length > 0
+        )
+    );
 };
 
 /** Get layout information for a child component */

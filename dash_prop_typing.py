@@ -97,6 +97,10 @@ def string_or_string_mapping_prop(*_):
     return "typing.Union[str, typing.Dict[str, str]]"
 
 
+def string_or_mapping_prop(*_):
+    return "typing.Union[str, typing.Dict[str, typing.Any]]"
+
+
 def _with_semantic_styles(props):
     """Add the common Ant Design semantic DOM customization props."""
     return {
@@ -188,6 +192,7 @@ custom_props = {
         {
             "placeholder": string_or_string_sequence_prop,
             "format": json_value_prop,
+            "renderExtraFooter": function_reference_prop,
             "showTime": bool_or_mapping_prop,
             "disabledDate": function_reference_prop,
             "disabledTime": function_reference_prop,
@@ -198,13 +203,11 @@ custom_props = {
     "DateRangePicker": _with_semantic_styles(
         {
             "placeholder": string_or_string_sequence_prop,
+            "format": json_value_prop,
+            "renderExtraFooter": function_reference_prop,
             "value": json_value_prop,
         }
     ),
-    "MonthPicker": _with_semantic_styles({"placeholder": string_or_string_sequence_prop, "value": json_value_prop}),
-    "QuarterPicker": _with_semantic_styles({"placeholder": string_or_string_sequence_prop, "value": json_value_prop}),
-    "WeekPicker": _with_semantic_styles({"placeholder": string_or_string_sequence_prop, "value": json_value_prop}),
-    "YearPicker": _with_semantic_styles({"placeholder": string_or_string_sequence_prop, "value": json_value_prop}),
     "Form": _with_semantic_styles(
         {
             "labelCol": mapping_prop,
@@ -477,12 +480,12 @@ _CONFIG_PROVIDER_MAPPING_PROPS = (
     "typography",
     "upload",
     "watermark",
-    "wave",
 )
 
 custom_props["ConfigProvider"] = _with_semantic_styles(
     {
         **dict.fromkeys(_CONFIG_PROVIDER_MAPPING_PROPS, mapping_prop),
+        "locale": string_or_mapping_prop,
         "getTargetContainer": function_reference_prop,
         "getPopupContainer": function_reference_prop,
         "renderEmpty": function_reference_prop,

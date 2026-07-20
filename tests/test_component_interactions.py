@@ -1,7 +1,8 @@
 import json
+import os
 import time
 
-from dash import Dash, Input, Output, State, ctx, html
+from dash import Dash, Input, Output, State, ctx, dcc, html
 from flask import Response
 from selenium.webdriver import ActionChains
 from selenium.webdriver.common.by import By
@@ -16,6 +17,260 @@ from .component_cases import ASSETS_FOLDER
 def assert_no_browser_errors(dash_duo):
     time.sleep(0.2)
     assert dash_duo.get_logs() == []
+
+
+def test_button_running_outputs_provide_auto_loading_state(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            ant.Button("Button", id="auto-loading-button", type="primary"),
+            html.Div(id="auto-loading-result"),
+        ]
+    )
+
+    @app.callback(
+        Output("auto-loading-result", "children"),
+        Input("auto-loading-button", "n_clicks"),
+        running=[
+            (Output("auto-loading-button", "loading"), True, False),
+            (Output("auto-loading-button", "children"), "Loading", "Button"),
+        ],
+        prevent_initial_call=True,
+    )
+    def run_task(n_clicks):
+        time.sleep(0.4)
+        return f"Completed {n_clicks}"
+
+    dash_duo.start_server(app)
+    button = dash_duo.wait_for_element("#auto-loading-button", timeout=30)
+    button.click()
+    dash_duo.wait_for_text_to_equal("#auto-loading-button", "Loading")
+    assert "ant-btn-loading" in button.get_attribute("class")
+
+    dash_duo.wait_for_text_to_equal("#auto-loading-result", "Completed 1")
+    dash_duo.wait_for_text_to_equal("#auto-loading-button", "Button")
+    assert "ant-btn-loading" not in button.get_attribute("class")
+    assert_no_browser_errors(dash_duo)
+
+
+def test_float_button_group_reports_controlled_open_state(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dcc.Location(id="float-button-test-location"),
+            ant.FloatButtonGroup(
+                [
+                    ant.FloatButton(icon=ant.Icon(icon="QuestionOutlined")),
+                    ant.FloatButton(icon=ant.Icon(icon="SettingOutlined")),
+                ],
+                id="float-button-open-group",
+                trigger="click",
+                open=False,
+                type="primary",
+                style={"position": "absolute", "right": 24, "bottom": 24},
+            ),
+            html.Div(id="float-button-open-output"),
+        ],
+        style={"position": "relative", "height": 240},
+    )
+
+    @app.callback(
+        Output("float-button-open-output", "children"),
+        Input("float-button-test-location", "pathname"),
+        Input("float-button-open-group", "open"),
+    )
+    def show_open_state(_pathname, is_open):
+        return f"open: {bool(is_open)}"
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#float-button-open-output", "open: False")
+    trigger = dash_duo.wait_for_element("#float-button-open-group", timeout=30)
+    group = trigger.find_element(By.XPATH, "..")
+    trigger.click()
+    dash_duo.wait_for_text_to_equal("#float-button-open-output", "open: True")
+    assert len(group.find_elements(By.CSS_SELECTOR, ".ant-float-btn")) == 3
+
+    dash_duo.find_element("#float-button-open-group").click()
+    dash_duo.wait_for_text_to_equal("#float-button-open-output", "open: False")
+    assert_no_browser_errors(dash_duo)
+
+
+def test_navigation_items_use_dash_client_side_routing(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dcc.Location(id="navigation-location", refresh="callback-nav"),
+            ant.Menu(
+                id="navigation-menu",
+                mode="horizontal",
+                items=[
+                    {
+                        "key": "menu-link",
+                        "label": "Menu destination",
+                        "href": "/menu-destination",
+                    }
+                ],
+            ),
+            ant.Breadcrumb(
+                id="navigation-breadcrumb",
+                items=[
+                    {
+                        "key": "breadcrumb-link",
+                        "title": "Breadcrumb destination",
+                        "href": "/breadcrumb-destination",
+                    }
+                ],
+            ),
+            ant.Dropdown(
+                ant.Button("Dropdown navigation", id="navigation-dropdown-trigger"),
+                menu={
+                    "items": [
+                        {
+                            "key": "dropdown-link",
+                            "label": "Dropdown destination",
+                            "href": "/dropdown-destination",
+                        }
+                    ]
+                },
+                trigger=["click"],
+            ),
+            html.Div(id="navigation-pathname"),
+        ]
+    )
+
+    @app.callback(Output("navigation-pathname", "children"), Input("navigation-location", "pathname"))
+    def show_pathname(pathname):
+        return pathname
+
+    dash_duo.start_server(app)
+    dash_duo.driver.execute_script("window.__dashNavigationMarker = 'mounted';")
+
+    dash_duo.find_element("#navigation-menu .ant-menu-item").click()
+    dash_duo.wait_for_text_to_equal("#navigation-pathname", "/menu-destination")
+    assert dash_duo.driver.execute_script("return window.__dashNavigationMarker") == "mounted"
+
+    dash_duo.find_element("#navigation-breadcrumb a").click()
+    dash_duo.wait_for_text_to_equal("#navigation-pathname", "/breadcrumb-destination")
+    assert dash_duo.driver.execute_script("return window.__dashNavigationMarker") == "mounted"
+
+    dash_duo.find_element("#navigation-dropdown-trigger").click()
+    dropdown_link = WebDriverWait(dash_duo.driver, 5).until(
+        lambda driver: next(
+            (
+                element
+                for element in driver.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu-item")
+                if element.is_displayed()
+            ),
+            False,
+        )
+    )
+    dropdown_link.click()
+    dash_duo.wait_for_text_to_equal("#navigation-pathname", "/dropdown-destination")
+    assert dash_duo.driver.execute_script("return window.__dashNavigationMarker") == "mounted"
+    assert_no_browser_errors(dash_duo)
+
+
+def test_react_runtime_overlays_slider_and_carousel(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            ant.Select(
+                id="react-select",
+                options=[{"label": "One", "value": "one"}, {"label": "Two", "value": "two"}],
+                style={"width": 200},
+            ),
+            ant.DatePicker(id="react-date", style={"width": 200}),
+            ant.Slider(id="react-slider", value=20, style={"width": 240}),
+            ant.Carousel(
+                [html.Div("First slide"), html.Div("Second slide")],
+                id="react-carousel",
+                arrows=True,
+                style={"width": 320},
+            ),
+            html.Pre(id="react-slider-state"),
+        ]
+    )
+
+    @app.callback(Output("react-slider-state", "children"), Input("react-slider", "value"))
+    def show_slider_value(value):
+        return str(value)
+
+    dash_duo.start_server(app)
+    expected_react_version = os.environ.get("REACT_VERSION", "19.2.4")
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: driver.execute_script("return window.React && window.React.version") == expected_react_version,
+    )
+
+    select = dash_duo.wait_for_element("#react-select", timeout=10)
+    select.click()
+    select_popup = WebDriverWait(dash_duo.driver, 5).until(
+        lambda driver: next(
+            (
+                element
+                for element in driver.find_elements(By.CSS_SELECTOR, ".ant-select-dropdown")
+                if element.is_displayed()
+            ),
+            False,
+        ),
+    )
+    select_geometry = dash_duo.driver.execute_script(
+        """
+        const trigger = arguments[0].getBoundingClientRect();
+        const popup = arguments[1].getBoundingClientRect();
+        return {
+            trigger: {top: trigger.top, left: trigger.left, right: trigger.right},
+            popup: {top: popup.top, left: popup.left, right: popup.right, width: popup.width},
+        };
+        """,
+        select,
+        select_popup,
+    )
+    assert select_geometry["popup"]["width"] > 0
+    assert select_geometry["popup"]["top"] >= select_geometry["trigger"]["top"]
+    assert select_geometry["popup"]["left"] < select_geometry["trigger"]["right"]
+    assert select_geometry["popup"]["right"] > select_geometry["trigger"]["left"]
+
+    dash_duo.find_elements(".ant-select-item-option")[1].click()
+    date_picker = dash_duo.find_element("#react-date")
+    date_picker.click()
+    date_popup = WebDriverWait(dash_duo.driver, 5).until(
+        lambda driver: next(
+            (
+                element
+                for element in driver.find_elements(By.CSS_SELECTOR, ".ant-picker-dropdown")
+                if element.is_displayed()
+            ),
+            False,
+        ),
+    )
+    date_geometry = dash_duo.driver.execute_script(
+        """
+        const trigger = arguments[0].getBoundingClientRect();
+        const popup = arguments[1].getBoundingClientRect();
+        return {
+            trigger: {top: trigger.top, left: trigger.left, right: trigger.right},
+            popup: {top: popup.top, left: popup.left, right: popup.right, width: popup.width},
+        };
+        """,
+        date_picker,
+        date_popup,
+    )
+    assert date_geometry["popup"]["width"] > 0
+    assert date_geometry["popup"]["top"] >= date_geometry["trigger"]["top"]
+    assert date_geometry["popup"]["left"] < date_geometry["trigger"]["right"]
+    assert date_geometry["popup"]["right"] > date_geometry["trigger"]["left"]
+
+    slider_handle = dash_duo.find_element("#react-slider .ant-slider-handle")
+    ActionChains(dash_duo.driver).drag_and_drop_by_offset(slider_handle, 80, 0).perform()
+    WebDriverWait(dash_duo.driver, 5).until(
+        lambda _driver: float(dash_duo.find_element("#react-slider-state").text) > 20,
+    )
+
+    dash_duo.find_element("#react-carousel .slick-next").click()
+    WebDriverWait(dash_duo.driver, 5).until(
+        lambda _driver: "Second slide" in dash_duo.find_element("#react-carousel .slick-current").text,
+    )
+    assert_no_browser_errors(dash_duo)
 
 
 def test_data_entry_components_emit_callback_values(dash_duo):
@@ -239,13 +494,13 @@ def test_feedback_component_callbacks(dash_duo):
         Output("feedback-drawer", "open"),
         Input("open-modal", "n_clicks"),
         Input("open-drawer", "n_clicks"),
-        Input("feedback-modal", "n_oks"),
+        Input("feedback-modal", "n_confirms"),
         Input("feedback-drawer", "n_closes"),
         State("feedback-modal", "open"),
         State("feedback-drawer", "open"),
         prevent_initial_call=True,
     )
-    def control_overlays(_modal_clicks, _drawer_clicks, _oks, _closes, modal_open, drawer_open):
+    def control_overlays(_modal_clicks, _drawer_clicks, _confirms, _closes, modal_open, drawer_open):
         if ctx.triggered_id == "open-modal":
             return True, drawer_open
         if ctx.triggered_id == "open-drawer":
@@ -258,32 +513,40 @@ def test_feedback_component_callbacks(dash_duo):
 
     @app.callback(
         Output("feedback-state", "children"),
-        Input("feedback-modal", "n_oks"),
+        Input("feedback-modal", "n_confirms"),
         Input("feedback-drawer", "n_closes"),
         Input("feedback-popconfirm", "n_confirms"),
     )
-    def show_feedback_state(oks, closes, confirms):
-        return json.dumps({"oks": oks, "closes": closes, "confirms": confirms}, sort_keys=True)
+    def show_feedback_state(modal_confirms, closes, popconfirm_confirms):
+        return json.dumps(
+            {
+                "modalConfirms": modal_confirms,
+                "closes": closes,
+                "popconfirmConfirms": popconfirm_confirms,
+            },
+            sort_keys=True,
+        )
 
     dash_duo.start_server(app)
     dash_duo.find_element("#open-modal").click()
     dash_duo.wait_for_text_to_equal(".ant-modal-title", "Modal title")
     dash_duo.find_element(".ant-modal .ant-btn-primary").click()
-    dash_duo.wait_for_contains_text("#feedback-state", '"oks": 1')
+    dash_duo.wait_for_contains_text("#feedback-state", '"modalConfirms": 1')
 
     dash_duo.find_element("#open-drawer").click()
     dash_duo.wait_for_text_to_equal(".ant-drawer-title", "Drawer title")
-    dash_duo.find_element(".ant-drawer-close").click()
+    drawer_close = dash_duo.find_element(".ant-drawer-close")
+    dash_duo.driver.execute_script("arguments[0].click()", drawer_close)
     dash_duo.wait_for_contains_text("#feedback-state", '"closes": 1')
 
     dash_duo.find_element("#popconfirm-trigger").click()
     dash_duo.wait_for_text_to_equal(".ant-popconfirm-title", "Confirm deletion?")
     dash_duo.find_element(".ant-popconfirm .ant-btn-primary").click()
-    dash_duo.wait_for_contains_text("#feedback-state", '"confirms": 1')
+    dash_duo.wait_for_contains_text("#feedback-state", '"popconfirmConfirms": 1')
     assert_no_browser_errors(dash_duo)
 
 
-def test_event_source_fast_stream_and_nprogress(dash_duo):
+def test_event_source_fast_stream_and_top_progress(dash_duo):
     app = Dash(__name__, assets_folder=ASSETS_FOLDER)
 
     @app.server.route("/test-fast-events")
@@ -302,7 +565,7 @@ def test_event_source_fast_stream_and_nprogress(dash_duo):
             ),
             ant.Button("Start stream", id="start-stream"),
             ant.Button("Start progress", id="start-progress"),
-            ant.NProgress(id="progress", spinning=False),
+            ant.TopProgress(id="progress", spinning=False),
             html.Pre(id="stream-state"),
         ]
     )
@@ -348,4 +611,54 @@ def test_event_source_fast_stream_and_nprogress(dash_duo):
     dash_duo.find_element("#start-progress").click()
     WebDriverWait(dash_duo.driver, 5).until(lambda driver: not driver.find_elements(By.ID, "nprogress"))
     dash_duo.wait_for_contains_text("#stream-state", '"spinning": false')
+    assert_no_browser_errors(dash_duo)
+
+
+def test_top_progress_tracks_wrapped_callback_and_renders_visible_top_bar(dash_duo):
+    app = Dash(__name__)
+    app.layout = ant.TopProgress(
+        [
+            ant.Button("Load data", id="load-data"),
+            html.Div(id="loaded-data"),
+        ],
+        id="top-progress",
+        color="#ff4d4f",
+        height=3,
+        showSpinner=False,
+    )
+
+    @app.callback(Output("loaded-data", "children"), Input("load-data", "n_clicks"), prevent_initial_call=True)
+    def load_data(_clicks):
+        time.sleep(0.6)
+        return "Loaded"
+
+    dash_duo.start_server(app)
+    dash_duo.find_element("#load-data").click()
+    bar = dash_duo.wait_for_element("#nprogress .bar", timeout=5)
+
+    bar_style = dash_duo.driver.execute_script(
+        """
+        const bar = arguments[0];
+        const style = window.getComputedStyle(bar);
+        const rect = bar.getBoundingClientRect();
+        return {
+            position: style.position,
+            top: rect.top,
+            height: rect.height,
+            width: rect.width,
+            backgroundColor: style.backgroundColor,
+            opacity: Number(style.opacity),
+        };
+        """,
+        bar,
+    )
+    assert bar_style["position"] == "fixed"
+    assert abs(bar_style["top"]) < 1
+    assert bar_style["height"] == 3
+    assert bar_style["width"] > 0
+    assert bar_style["backgroundColor"] == "rgb(255, 77, 79)"
+    assert bar_style["opacity"] > 0
+
+    dash_duo.wait_for_text_to_equal("#loaded-data", "Loaded", timeout=5)
+    WebDriverWait(dash_duo.driver, 5).until(lambda driver: not driver.find_elements(By.ID, "nprogress"))
     assert_no_browser_errors(dash_duo)

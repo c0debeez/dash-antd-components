@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-empty-object-type */
 import React from "react";
+import { ButtonConfigProps, FunctionReference } from "props/button";
 import { CommonProps } from "props/common";
 import { DashBaseProps, DebounceProps, PersistenceProps } from "props/dash";
 
@@ -285,6 +286,15 @@ export interface ColorPickerProps extends AntdComponentProps, ControlledValuePro
     trigger?: "click" | "hover";
 }
 
+export interface WaveConfigProps {
+    /** Whether to disable the interaction wave effect. Default: false */
+    disabled?: boolean;
+    /** Named JavaScript function reference used to render a custom wave effect. */
+    showEffect?: FunctionReference;
+    /** DOM event that triggers the wave effect. Default: click */
+    triggerType?: "click" | "pointerdown" | "pointerup" | "mousedown" | "mouseup";
+}
+
 export interface ConfigProviderProps extends AntdComponentProps {
     /** Icon CSS class prefix. */
     iconPrefixCls?: string;
@@ -333,7 +343,7 @@ export interface ConfigProviderProps extends AntdComponentProps {
     /** Breadcrumb global configuration. */
     breadcrumb?: any;
     /** Button global configuration. */
-    button?: any;
+    button?: ButtonConfigProps;
     /** Calendar global configuration. */
     calendar?: any;
     /** Card global configuration. */
@@ -464,8 +474,15 @@ export interface ConfigProviderProps extends AntdComponentProps {
     upload?: any;
     /** Watermark global configuration. */
     watermark?: any;
-    /** Wave-effect global configuration. */
-    wave?: any;
+    /** Global wave-effect configuration. */
+    wave?: WaveConfigProps;
+}
+
+export interface HappyProviderProps extends DashBaseProps {
+    /** Buttons and other Ant Design controls receiving the happy-work wave effect. */
+    children?: React.ReactNode;
+    /** Whether to disable the happy-work interaction effect. Default: false */
+    disabled?: boolean;
 }
 
 export interface StyleProviderProps extends AntdComponentProps {
@@ -490,12 +507,12 @@ export interface DatePickerProps extends AntdComponentProps, ControlledValueProp
     placeholder?: any;
     /** Picker type. */
     picker?: "date" | "week" | "month" | "quarter" | "year";
-    /** Date format. */
+    /** Date display and parsing format: a string, format list, mask configuration, or named function reference. */
     format?: any;
+    /** Named function reference that renders additional content at the bottom of the picker panel. */
+    renderExtraFooter?: any;
     /** Whether to show time picker. */
     showTime?: any;
-    /** Whether range picker mode is enabled. */
-    range?: boolean;
     /** Whether the selected date can be cleared. */
     allowClear?: boolean;
     /** Whether the input receives focus when mounted. */
@@ -904,8 +921,8 @@ export interface ModalProps extends AntdComponentProps, OpenStateProps {
     focusable?: any;
     /** Named function reference used to render the modal node. */
     modalRender?: any;
-    /** Number of OK actions. */
-    n_oks?: number;
+    /** Number of confirmation actions. */
+    n_confirms?: number;
     /** Number of cancel/close actions. */
     n_cancels?: number;
     /** Number of completed close animations. */

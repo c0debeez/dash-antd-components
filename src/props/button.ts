@@ -14,6 +14,50 @@ export interface FunctionReference {
     options?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
 }
 
+export type ButtonPresetColor =
+    | "blue"
+    | "purple"
+    | "cyan"
+    | "green"
+    | "magenta"
+    | "pink"
+    | "red"
+    | "orange"
+    | "yellow"
+    | "volcano"
+    | "geekblue"
+    | "lime"
+    | "gold";
+
+export type ButtonColor = "default" | "primary" | "danger" | ButtonPresetColor;
+export type ButtonShape = "default" | "circle" | "round";
+export type ButtonSize = "small" | "medium" | "large";
+export type ButtonVariant = "outlined" | "dashed" | "solid" | "filled" | "text" | "link";
+export type ButtonSemanticDOM = "root" | "icon" | "content";
+export type ButtonClassNames = Partial<Record<ButtonSemanticDOM, string>> | FunctionReference;
+export type ButtonStyles = Partial<Record<ButtonSemanticDOM, Record<string, unknown>>> | FunctionReference;
+
+export interface ButtonConfigProps {
+    /** Class name applied to every Button under this provider. */
+    className?: string;
+    /** Inline style applied to every Button under this provider. */
+    style?: Record<string, unknown>;
+    /** Semantic DOM class names or a named function reference. */
+    classNames?: ButtonClassNames;
+    /** Semantic DOM styles or a named function reference. */
+    styles?: ButtonStyles;
+    /** Whether to insert a space between two Chinese characters. */
+    autoInsertSpace?: boolean;
+    /** Global Button color. */
+    color?: ButtonColor;
+    /** Global Button shape. */
+    shape?: ButtonShape;
+    /** Global Button variant. */
+    variant?: ButtonVariant;
+    /** Loading icon used by Buttons under this provider. */
+    loadingIcon?: React.ReactNode;
+}
+
 export interface FloatButtonBadgeProps {
     /** Number or content to show in the badge. */
     count?: React.ReactNode;
@@ -45,39 +89,39 @@ export interface ButtonProps extends DashBaseProps, CommonProps {
     /** Option to fit button width to its parent width. Default: false */
     block?: boolean;
     /** Customize class for each semantic structure inside the component. Supports object or function reference. */
-    classNames?: AntdButtonProps["classNames"];
-    /** Set the button color. */
-    color?: AntdButtonProps["color"];
-    /** Set the danger status of button. Will follow color if provided. */
+    classNames?: ButtonClassNames;
+    /** Set the button color. Defaults to primary when variant is solid. */
+    color?: ButtonColor;
+    /** Set the danger status of button. Will follow color if provided. Default: false */
     danger?: boolean;
-    /** If true, the button will be disabled.  */
+    /** If true, the button will be disabled. Default: false */
     disabled?: boolean;
     /** Make background transparent and invert text and border colors. Default: false */
     ghost?: boolean;
     /** Redirect url of link button. */
     href?: string;
-    /** Set the original html type of button. See https://developer.mozilla.org/en-US/docs/Web/HTML/Element/button#type.*/
+    /** Set the original html type of button. Default: button. See https://developer.mozilla.org/en-US/docs/Web/HTML/Element/button#type.*/
     htmlType?: AntdButtonProps["htmlType"];
     /** Set the icon component of button. */
     icon?: React.ReactNode;
-    /** Set the icon position. */
+    /** Set the icon position. Default: start */
     iconPlacement?: "start" | "end";
     /** Deprecated. Set the icon position of button, please use iconPlacement instead. */
     iconPosition?: "start" | "end";
-    /** Set the loading status of button. */
+    /** Set the loading status of button. Default: false */
     loading?: boolean | { delay?: number; icon?: React.ReactNode };
-    /** Set the button shape. */
-    shape?: AntdButtonProps["shape"];
-    /** Set the button size. */
-    size?: AntdButtonProps["size"];
+    /** Set the button shape. Default: default */
+    shape?: ButtonShape;
+    /** Set the button size. Default: medium */
+    size?: ButtonSize;
     /** Semantic DOM style. Supports object or function reference. */
-    styles?: AntdButtonProps["styles"];
+    styles?: ButtonStyles;
     /** Same as target attribute of 'a', works when href is specified. */
-    target?: React.HTMLAttributeAnchorTarget;
-    /** Set button type. Will follow variant & color if provided. */
+    target?: string;
+    /** Set button type. Will follow variant & color if provided. Default: default */
     type?: AntdButtonProps["type"];
     /** Set the button variant. */
-    variant?: AntdButtonProps["variant"];
+    variant?: ButtonVariant;
     /** An integer that represents the number of times that this element has been clicked. */
     n_clicks?: number;
     /** Debounce property for the onClick event. If boolean true, uses default 300ms debounce time. If number, uses the provided number as debounce time in milliseconds. */
@@ -119,7 +163,7 @@ export interface FloatButtonProps extends DashBaseProps, CommonProps {
     n_clicks?: number;
 }
 
-export interface FloatButtonGroupProps extends FloatButtonProps {
+export interface FloatButtonGroupProps extends Omit<FloatButtonProps, "icon"> {
     /** Whether the menu is visible or not, use it with trigger */
     open?: boolean;
     /** Customize close button icon */

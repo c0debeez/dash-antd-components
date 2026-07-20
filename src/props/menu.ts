@@ -29,6 +29,12 @@ export interface MenuItemType extends Omit<AntdMenuItemType, "ref">, DashBasePro
     key: React.Key;
     /** Menu label */
     label?: React.ReactNode;
+    /** Internal or external URL opened when the item is clicked. Internal URLs use Dash client-side navigation. */
+    href?: string;
+    /** Link target used when href is specified. */
+    target?: React.HTMLAttributeAnchorTarget;
+    /** Whether an internal href should force a full page refresh. */
+    refresh?: boolean;
     /** Set display title for collapsed item */
     title?: string;
     /** Type of the menu item */

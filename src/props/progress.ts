@@ -1,7 +1,7 @@
 import React from "react";
 import { DashBaseProps } from "props/dash";
 
-export interface NProgressProps extends DashBaseProps {
+export interface TopProgressProps extends DashBaseProps {
     /** Content wrapped by the loading indicator. */
     children?: React.ReactNode;
     /** Whether to show the indeterminate progress indicator. Dash loading state also activates the indicator. */

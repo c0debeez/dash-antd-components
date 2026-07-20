@@ -12,8 +12,9 @@ import { renderDashSlot } from "utils/antd";
 const Button = ({
     children,
     id,
-    autoInsertSpace = true,
+    autoInsertSpace,
     block = false,
+    classNames,
     danger = false,
     disabled = false,
     ghost = false,
@@ -24,9 +25,10 @@ const Button = ({
     iconPosition,
     icon,
     loading = false,
-    shape = "default",
+    shape,
     size,
-    type = "default",
+    styles,
+    type,
     n_clicks = 0,
     debounce = false,
     onClick: jsOnClick,
@@ -35,10 +37,15 @@ const Button = ({
     ...others
 }: ButtonProps) => {
     const { componentDisabled, componentSize } = useConfig();
-    const buttonSize = size ?? componentSize ?? "middle";
+    const buttonSize = size ?? componentSize;
     const debounceWait = debounce === true ? 300 : typeof debounce === "number" ? debounce : 0;
     const isDisabled = Boolean(componentDisabled || disabled);
-    const mergedIconPlacement = iconPlacement ?? iconPosition ?? "start";
+    const mergedIconPlacement = iconPlacement ?? iconPosition;
+    const functionContext = { component: "Button", id };
+    const resolvedClassNames = resolveProp(classNames, functionContext) as React.ComponentProps<
+        typeof AntdButton
+    >["classNames"];
+    const resolvedStyles = resolveProp(styles, functionContext) as React.ComponentProps<typeof AntdButton>["styles"];
     const renderedLoading =
         typeof loading === "object" && loading
             ? { ...loading, icon: loading.icon ? renderDashSlot(loading.icon) : loading.icon }
@@ -80,6 +87,7 @@ const Button = ({
             onClick={onClick}
             autoInsertSpace={autoInsertSpace}
             block={block}
+            classNames={resolvedClassNames}
             danger={danger}
             disabled={isDisabled}
             ghost={ghost}
@@ -90,6 +98,7 @@ const Button = ({
             iconPlacement={mergedIconPlacement}
             loading={renderedLoading}
             shape={shape}
+            styles={resolvedStyles}
             type={type}
             size={buttonSize}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}

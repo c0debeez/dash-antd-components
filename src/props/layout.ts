@@ -1,5 +1,5 @@
 import { CommonProps } from "props/common";
-import { DashBaseProps } from "props/dash";
+import { DashBaseProps, PersistenceProps } from "props/dash";
 import React from "react";
 import type {
     DividerProps as AntdDividerProps,
@@ -120,7 +120,7 @@ export interface LayoutProps extends DashBaseProps, CommonProps {
     hasSider?: AntdLayoutProps["hasSider"];
 }
 
-export interface SiderProps extends DashBaseProps, CommonProps {
+export interface SiderProps extends DashBaseProps, CommonProps, PersistenceProps {
     /** The children of this component */
     children?: React.ReactNode;
     /** Whether sider can be collapsed */

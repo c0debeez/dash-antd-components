@@ -50,7 +50,11 @@ const Tabs = (props: TabsProps) => {
                       "right",
                   ]),
               }
-            : renderDashSlotAtPath(props.tabBarExtraContent, [...componentPath, "props", "tabBarExtraContent"]);
+            : renderDashSlotAtPath(props.tabBarExtraContent as React.ReactNode, [
+                  ...componentPath,
+                  "props",
+                  "tabBarExtraContent",
+              ]);
 
     return (
         <Component

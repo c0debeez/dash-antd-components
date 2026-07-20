@@ -35,7 +35,7 @@ const FloatButtonGroup = ({
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...others}
         >
-            {children}
+            {renderDashSlot(children)}
         </AntdFloatButton.Group>
     );
 };

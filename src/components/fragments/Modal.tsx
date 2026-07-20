@@ -14,7 +14,7 @@ const Modal = (props: ModalProps) => {
         loading_state,
         n_after_closes,
         n_cancels,
-        n_oks,
+        n_confirms,
         n_open_changes,
         okText,
         open,
@@ -33,7 +33,7 @@ const Modal = (props: ModalProps) => {
             okText={renderDashSlot(okText)}
             cancelText={renderDashSlot(cancelText)}
             closeIcon={renderDashSlot(closeIcon)}
-            onOk={() => setProps?.({ n_oks: (n_oks || 0) + 1 })}
+            onOk={() => setProps?.({ n_confirms: (n_confirms || 0) + 1 })}
             onCancel={() =>
                 setProps?.({ open: false, n_cancels: (n_cancels || 0) + 1, n_open_changes: (n_open_changes || 0) + 1 })
             }

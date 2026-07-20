@@ -1,6 +1,4 @@
 import React, { useCallback, useMemo } from "react";
-import dayjs from "dayjs";
-import customParseFormat from "dayjs/plugin/customParseFormat";
 import {
     cleanAntdProps,
     normalizeUploadFileList,
@@ -9,9 +7,8 @@ import {
     sanitizeForDash,
     useAntdDashEventProps,
 } from "utils/antd";
+import { DatePickerType, parseDatePickerValue, serializeDatePickerValue } from "utils/datePicker";
 import { getLoadingState } from "utils/dash3";
-
-dayjs.extend(customParseFormat);
 
 interface CompoundProps {
     component: React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -47,16 +44,29 @@ interface PickerAdapterProps extends CompoundProps {
 
 /** Convert Dash date/time strings to Dayjs values and serialize changes back to strings. */
 export const PickerAdapter = ({ component: Component, dashProps, formatFallback }: PickerAdapterProps) => {
-    const { children, format, loading_state, n_changes, n_open_changes, setProps, value } = dashProps;
-    const valueFormat = typeof format === "string" ? format : formatFallback;
+    const {
+        children,
+        format,
+        loading_state,
+        n_changes,
+        n_open_changes,
+        picker = "date",
+        setProps,
+        showTime,
+        value,
+    } = dashProps;
+    const valueFormat = format ?? formatFallback;
     const pickerValue = useMemo(() => {
-        const convert = (item: unknown) => (item ? dayjs(item as string, valueFormat) : null);
+        const convert = (item: unknown) => parseDatePickerValue(item, picker as DatePickerType, valueFormat);
         return Array.isArray(value) ? value.map(convert) : convert(value);
-    }, [value, valueFormat]);
+    }, [picker, value, valueFormat]);
     const onChange = useCallback(
-        (_date: unknown, dateString: string | string[]) =>
-            setProps?.({ value: dateString, n_changes: (n_changes || 0) + 1 }),
-        [n_changes, setProps]
+        (date: unknown, dateString: string | string[]) =>
+            setProps?.({
+                value: serializeDatePickerValue(date, dateString, format, Boolean(showTime)),
+                n_changes: (n_changes || 0) + 1,
+            }),
+        [format, n_changes, setProps, showTime]
     );
 
     return (

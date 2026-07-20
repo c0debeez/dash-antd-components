@@ -3,6 +3,7 @@ import AntdDropdown from "antd/es/dropdown";
 import { DropdownProps } from "props/dropdown";
 import { normalizeMenuItems, renderDashSlotAtPath, renderRefableChild, withDefaultConfigProvider } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
+import { findNavigationItem, navigateToLink } from "utils/links";
 
 /** Dropdown */
 const Dropdown = ({
@@ -36,10 +37,12 @@ const Dropdown = ({
         [n_open_changes, setProps]
     );
     const onClick = useCallback(
-        (info) => {
+        (info: { key: React.Key; domEvent: React.MouseEvent }) => {
             setProps?.({ activeKey: info.key, n_clicks: (n_clicks || 0) + 1 });
+            const item = findNavigationItem(menu?.items, info.key);
+            if (item && !info.domEvent.defaultPrevented) navigateToLink(item, info.domEvent, false);
         },
-        [n_clicks, setProps]
+        [menu?.items, n_clicks, setProps]
     );
     const onSelect = useCallback(
         (info) => {
@@ -82,7 +85,7 @@ const Dropdown = ({
                               style={popupRender.styles?.content || {}}
                               className={popupRender.classNames?.content || ""}
                           >
-                              {React.cloneElement(menu as React.ReactElement, {
+                              {React.cloneElement(menu as React.ReactElement<Record<string, unknown>>, {
                                   style: popupRender.styles?.menu || {},
                                   className: popupRender.classNames?.menu || "",
                               })}

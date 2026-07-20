@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import ConfigProvider from "antd/es/config-provider";
+import enUS from "antd/locale/en_US";
 import zhCN from "antd/locale/zh_CN";
 import "dayjs/locale/zh-cn";
 import { omit } from "ramda";
 import { DashBaseProps } from "props/dash";
 import { getLoadingState, newRenderDashComponent, renderDashComponent } from "utils/dash3";
 import { isPlainObject, resolveProp } from "utils/funcs";
+import { NavigationLink } from "utils/links";
 
 export type AntdOption = Record<string, unknown>;
 
@@ -76,7 +78,6 @@ const DASH_ONLY_PROPS = [
     "n_expand_changes",
     "n_closes",
     "n_after_closes",
-    "n_oks",
     "n_confirms",
     "n_cancels",
     "n_popup_clicks",
@@ -570,6 +571,23 @@ export const normalizeMenuItems = <T,>(items: T, basePath?: unknown[]): T => {
             }
         });
 
+        if (typeof normalized.href === "string") {
+            normalized.label = (
+                <NavigationLink
+                    href={normalized.href}
+                    target={normalized.target as React.HTMLAttributeAnchorTarget | undefined}
+                    refresh={Boolean(normalized.refresh)}
+                    disabled={Boolean(normalized.disabled)}
+                    block
+                >
+                    {normalized.label as React.ReactNode}
+                </NavigationLink>
+            );
+            delete normalized.href;
+            delete normalized.target;
+            delete normalized.refresh;
+        }
+
         if (Array.isArray(option.children)) {
             normalized.children = normalizeMenuItems(option.children, itemPath ? [...itemPath, "children"] : undefined);
         }
@@ -670,17 +688,43 @@ export const normalizeTypographyEllipsis = (ellipsis: unknown, context: Record<s
     return normalized;
 };
 
-export const withDefaultConfigProvider = (
-    element: React.ReactElement,
-    config: { locale?: typeof zhCN; direction?: "ltr" | "rtl"; componentSize?: "small" | "middle" | "large" } = {}
-): React.ReactElement => {
-    const { locale = zhCN, direction, componentSize } = config;
+type AntdLocale = typeof zhCN;
+
+export const normalizeAntdLocale = (locale: unknown): AntdLocale | undefined => {
+    if (!locale) return undefined;
+    if (typeof locale !== "string") return locale as AntdLocale;
+
+    const localeName = locale.toLowerCase().replace("_", "-");
+    if (localeName === "zh-cn" || localeName === "zh") return zhCN;
+    if (localeName === "en-us" || localeName === "en") return enUS;
+    return undefined;
+};
+
+interface DefaultConfigProviderProps {
+    children: React.ReactElement;
+    config?: {
+        locale?: unknown;
+        direction?: "ltr" | "rtl";
+        componentSize?: "small" | "middle" | "large";
+    };
+}
+
+const DefaultConfigProvider = ({ children, config = {} }: DefaultConfigProviderProps) => {
+    const parentConfig = React.useContext(ConfigProvider.ConfigContext);
+    const { direction, componentSize } = config;
+    const locale = normalizeAntdLocale(config.locale) || parentConfig.locale || zhCN;
+
     return (
         <ConfigProvider locale={locale} direction={direction} componentSize={componentSize}>
-            {element}
+            {children}
         </ConfigProvider>
     );
 };
+
+export const withDefaultConfigProvider = (
+    element: React.ReactElement,
+    config: DefaultConfigProviderProps["config"] = {}
+): React.ReactElement => <DefaultConfigProvider config={config}>{element}</DefaultConfigProvider>;
 
 export const renderAntdComponent = <P extends DashBaseProps & { children?: React.ReactNode }>(
     Component: React.ComponentType<any>, // eslint-disable-line @typescript-eslint/no-explicit-any

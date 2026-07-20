@@ -46,6 +46,7 @@ import FormList from "components/core/dataEntry/FormList";
 import FormProvider from "components/core/dataEntry/FormProvider";
 import Fragment from "components/extensions/Fragment";
 import Header from "components/core/layout/Header";
+import HappyProvider from "components/core/other/HappyProvider";
 import Icon from "components/core/general/Icon";
 import IconFont from "components/core/general/IconFont";
 import Image from "components/core/dataDisplay/Image";
@@ -71,10 +72,9 @@ import Message from "components/core/feedback/Message";
 import Modal from "components/core/feedback/Modal";
 import ModalConfirm from "components/core/feedback/ModalConfirm";
 import Notification from "components/core/feedback/Notification";
-import NProgress from "components/extensions/NProgress";
+import TopProgress from "components/extensions/TopProgress";
 import Pagination from "components/core/navigation/Pagination";
 import Panel from "components/core/layout/Panel";
-import MonthPicker from "components/core/dataEntry/MonthPicker";
 import Paragraph from "components/core/general/Paragraph";
 import Prism from "components/core/general/Prism";
 import Popconfirm from "components/core/feedback/Popconfirm";
@@ -137,9 +137,6 @@ import Typography from "components/core/general/Typography";
 import Upload from "components/core/dataEntry/Upload";
 import UploadDragger from "components/core/dataEntry/UploadDragger";
 import Watermark from "components/core/feedback/Watermark";
-import QuarterPicker from "components/core/dataEntry/QuarterPicker";
-import WeekPicker from "components/core/dataEntry/WeekPicker";
-import YearPicker from "components/core/dataEntry/YearPicker";
 import ThemeToken from "components/core/other/ThemeToken";
 
 export {
@@ -191,6 +188,7 @@ export {
     FormProvider,
     Fragment,
     Header,
+    HappyProvider,
     GridBreakpoint,
     Icon,
     IconFont,
@@ -205,7 +203,6 @@ export {
     Layout,
     Link,
     Masonry,
-    MonthPicker,
     Mentions,
     MentionsOption,
     Menu,
@@ -216,7 +213,7 @@ export {
     Modal,
     ModalConfirm,
     Notification,
-    NProgress,
+    TopProgress,
     Pagination,
     Panel,
     Paragraph,
@@ -281,9 +278,6 @@ export {
     Upload,
     UploadDragger,
     Watermark,
-    QuarterPicker,
-    WeekPicker,
-    YearPicker,
     ThemeToken,
     SubMenu,
 };

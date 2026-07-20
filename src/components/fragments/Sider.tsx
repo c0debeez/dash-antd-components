@@ -45,7 +45,16 @@ const Sider = ({
             onCollapse={onCollapse}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...omit(
-                ["breakpointBroken", "collapseType", "n_collapses", "n_breakpoints", "setProps"],
+                [
+                    "breakpointBroken",
+                    "collapseType",
+                    "n_collapses",
+                    "n_breakpoints",
+                    "persistence",
+                    "persisted_props",
+                    "persistence_type",
+                    "setProps",
+                ],
                 others as Record<string, unknown>
             )}
         >

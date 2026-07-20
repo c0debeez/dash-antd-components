@@ -13,6 +13,10 @@ export interface MenuItem {
     path?: string;
     /** The href of the menu item */
     href?: string;
+    /** Link target used when href is specified. */
+    target?: React.HTMLAttributeAnchorTarget;
+    /** Whether an internal href should force a full page refresh. */
+    refresh?: boolean;
     /** CSS class name of the item. */
     className?: string;
     /** Inline style of the item. */
@@ -39,6 +43,10 @@ export interface BreadcrumbItemType {
     type?: "item" | "separator";
     /** Target of hyperlink. Can not work with path */
     href?: string;
+    /** Link target used when href is specified. */
+    target?: React.HTMLAttributeAnchorTarget;
+    /** Whether an internal href should force a full page refresh. */
+    refresh?: boolean;
     /** Connected path. Each path will connect with prev one. Can not work with href */
     path?: string;
     /** item name */

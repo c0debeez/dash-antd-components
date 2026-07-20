@@ -7,6 +7,7 @@ interface AsyncBoundaryProps {
     componentName: string;
     group: AsyncGroup;
     componentProps?: Record<string, unknown>;
+    fallback?: React.ReactNode;
 }
 
 const ZERO_HEIGHT_COMPONENTS = new Set(["Tour"]);
@@ -76,9 +77,15 @@ const AsyncPlaceholder = ({ componentName, group, componentProps = {} }: Omit<As
 };
 
 /** Keep lazy component positions stable while their shared chunk is loading. */
-export const AsyncBoundary = ({ children, componentName, group, componentProps }: AsyncBoundaryProps) => (
+export const AsyncBoundary = ({ children, componentName, group, componentProps, fallback }: AsyncBoundaryProps) => (
     <React.Suspense
-        fallback={<AsyncPlaceholder componentName={componentName} group={group} componentProps={componentProps} />}
+        fallback={
+            fallback === undefined ? (
+                <AsyncPlaceholder componentName={componentName} group={group} componentProps={componentProps} />
+            ) : (
+                fallback
+            )
+        }
     >
         {children}
     </React.Suspense>

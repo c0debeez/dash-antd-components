@@ -3,6 +3,7 @@ import AntdBreadcrumb from "antd/es/breadcrumb";
 import { BreadcrumbProps } from "props/breadcrumb";
 import { cleanAntdProps, normalizeItemSlots, normalizeMenuItems } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
+import { NavigationLink } from "utils/links";
 
 /** Breadcrumb */
 const Breadcrumb = (props: BreadcrumbProps) => {
@@ -21,8 +22,18 @@ const Breadcrumb = (props: BreadcrumbProps) => {
               }
 
               const itemKey = "key" in item ? item.key : item.href || item.path || String(index);
+              const { href, target, refresh, ...itemProps } = item;
               return {
-                  ...item,
+                  ...itemProps,
+                  ...(href
+                      ? {
+                            title: (
+                                <NavigationLink href={href} target={target} refresh={refresh}>
+                                    {item.title}
+                                </NavigationLink>
+                            ),
+                        }
+                      : {}),
                   ...(item.menu
                       ? {
                             menu: {

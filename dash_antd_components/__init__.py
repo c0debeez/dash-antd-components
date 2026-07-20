@@ -23,7 +23,8 @@ _filepath = _os.path.abspath(_os.path.join(_basepath, "package.json"))
 with open(_filepath) as f:
     package = json.load(f)
 
-package_name = package["name"].replace(" ", "_").replace("-", "_")
+npm_package_name = package["name"]
+package_name = __name__
 __version__ = package["version"]
 async_resources = [
     'data-display',
@@ -41,7 +42,7 @@ chunks = [__name__] + async_chunks + shared_chunks
 _js_dist = [
     {
         'relative_package_path': f'{chunk}.js',
-        'external_url': f'https://unpkg.com/{package_name}@{__version__}/{__name__}/{chunk}.js',
+        'external_url': f'https://unpkg.com/{npm_package_name}@{__version__}/{__name__}/{chunk}.js',
         'namespace': package_name,
         'async': chunk != __name__,
     }

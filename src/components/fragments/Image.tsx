@@ -29,7 +29,9 @@ const Image = (props: ImageProps) => {
                       }
                     : previewConfig
             }
-            placeholder={renderDashSlot(placeholder) as React.ComponentProps<typeof AntdImage>["placeholder"]}
+            placeholder={
+                renderDashSlot(placeholder as React.ReactNode) as React.ComponentProps<typeof AntdImage>["placeholder"]
+            }
             onError={() => setProps?.({ n_errors: (n_errors || 0) + 1 })}
             onLoad={() => setProps?.({ n_loads: (n_loads || 0) + 1 })}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}

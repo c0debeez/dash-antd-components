@@ -64,8 +64,12 @@ export interface CheckboxGroupProps extends ControlledCompoundProps {
 }
 
 export interface DatePickerCompoundProps extends ControlledCompoundProps {
+    /** Picker type. */
+    picker?: "date" | "week" | "month" | "quarter" | "year";
     /** Display and parsing format. */
-    format?: string | FunctionReference;
+    format?: JSONValue;
+    /** Named function reference that renders additional content at the bottom of the picker panel. */
+    renderExtraFooter?: FunctionReference;
     /** Placeholder text. */
     placeholder?: JSONValue;
     /** Whether the picker may be cleared. */
@@ -106,10 +110,6 @@ export interface DateRangePickerProps extends DatePickerCompoundProps {
     /** Order values chronologically. */
     order?: boolean;
 }
-export interface MonthPickerProps extends DatePickerCompoundProps {}
-export interface WeekPickerProps extends DatePickerCompoundProps {}
-export interface QuarterPickerProps extends DatePickerCompoundProps {}
-export interface YearPickerProps extends DatePickerCompoundProps {}
 
 export interface FormListProps extends CompoundProps {
     /** Form field path. */
