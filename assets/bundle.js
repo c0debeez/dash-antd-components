@@ -45,6 +45,28 @@
         });
     };
 
+    funcs.button.showLoading = function (_payload, options) {
+        var id = options && options.id;
+        if (!id || !window.dash_clientside || !window.dash_clientside.set_props) {
+            return;
+        }
+
+        window.dash_clientside.set_props(id, { loading: true });
+        window.setTimeout(function () {
+            window.dash_clientside.set_props(id, { loading: false });
+        }, 3000);
+    };
+
+    funcs.button.semanticStyles = function (info) {
+        if (info && info.props && info.props.type === "primary") {
+            return {
+                root: { backgroundColor: "#171717" },
+                content: { color: "#ffffff" },
+            };
+        }
+        return {};
+    };
+
     funcs.theme.toggleUsage = function (payload) {
         var isDark = Boolean(((payload && payload.n_clicks) || 0) % 2);
         document.documentElement.dataset.usageTheme = isDark ? "dark" : "light";

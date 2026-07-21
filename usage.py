@@ -1,5 +1,5 @@
-import time
 import textwrap
+import time
 
 from dash import ALL, Dash, Input, Output, State, clientside_callback, ctx, dcc, html, no_update
 
@@ -34,6 +34,7 @@ app.index_string = r"""<!DOCTYPE html>
                     routeStyle.id = "usage-route-bootstrap";
                     routeStyle.textContent = standaloneMatch
                         ? `#usage-sider,#usage-header,#usage-overview-page{display:none!important}` +
+                          `#usage-button-demo-grid{display:block!important}` +
                           `[data-usage-demo-id]{display:none!important}` +
                           `[data-usage-demo-id="${standaloneMatch[1]}"]{display:block!important}`
                         : `#usage-overview-page{display:none!important}` +
@@ -46,10 +47,14 @@ app.index_string = r"""<!DOCTYPE html>
             :root {
                 --usage-scrollbar-thumb: #eaeaea;
                 --usage-scrollbar-thumb-hover: #d4d4d4;
+                --usage-loader-background: #ffffff;
+                --usage-loader-color: #1677ff;
             }
             :root.dark {
                 --usage-scrollbar-thumb: #424242;
                 --usage-scrollbar-thumb-hover: #595959;
+                --usage-loader-background: #0f0f0f;
+                --usage-loader-color: #4096ff;
             }
             * {
                 scrollbar-width: thin;
@@ -76,10 +81,72 @@ app.index_string = r"""<!DOCTYPE html>
                 overflow: hidden;
                 overscroll-behavior-x: contain;
             }
+            ._dash-loading {
+                align-items: center;
+                background: var(--usage-loader-background);
+                color: transparent;
+                display: flex;
+                inset: 0;
+                justify-content: center;
+                position: fixed;
+                z-index: 9999;
+            }
+            .usage-initial-loader {
+                display: grid;
+                gap: 5px;
+                grid-template-columns: repeat(2, 12px);
+                transform: rotate(45deg);
+            }
+            .usage-initial-loader > span {
+                animation: usage-loader-pulse 1.2s ease-in-out infinite;
+                background: var(--usage-loader-color);
+                border-radius: 3px;
+                box-shadow: 0 2px 8px color-mix(in srgb, var(--usage-loader-color) 35%, transparent);
+                display: block;
+                height: 12px;
+                width: 12px;
+            }
+            .usage-initial-loader > span:nth-child(2) {
+                animation-delay: 0.15s;
+            }
+            .usage-initial-loader > span:nth-child(3) {
+                animation-delay: 0.45s;
+            }
+            .usage-initial-loader > span:nth-child(4) {
+                animation-delay: 0.3s;
+            }
+            @keyframes usage-loader-pulse {
+                0%, 100% {
+                    opacity: 0.25;
+                    transform: scale(0.72);
+                }
+                50% {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+            }
         </style>
     </head>
     <body>
         {%app_entry%}
+        <script>
+            (() => {
+                const loading = document.querySelector("._dash-loading");
+                if (!loading) return;
+
+                loading.replaceChildren();
+                loading.setAttribute("role", "status");
+                loading.setAttribute("aria-label", "页面加载中");
+
+                const icon = document.createElement("span");
+                icon.className = "usage-initial-loader";
+                icon.setAttribute("aria-hidden", "true");
+                for (let index = 0; index < 4; index += 1) {
+                    icon.appendChild(document.createElement("span"));
+                }
+                loading.appendChild(icon);
+            })();
+        </script>
         <footer>
             {%config%}
             {%scripts%}
@@ -158,54 +225,425 @@ def example_code(source):
 DEMO_CODES = {
     "button": example_code(
         """
-        ant.Space(
+        ant.Flex(
             [
-                ant.Button(
-                    "Ant Design",
-                    icon=ant.Icon(icon="SmileOutlined"),
-                    classNames={
-                        "root": (
-                            "rounded-tr-xl rounded-bl-xl border-sky-500 bg-sky-50 "
-                            "text-sky-700 hover:border-pink-500 hover:bg-pink-50 "
-                            "hover:text-pink-700"
+                ant.Button("Primary Button", type="primary"),
+                ant.Button("Default Button"),
+                ant.Button("Dashed Button", type="dashed"),
+                ant.Button("Text Button", type="text"),
+                ant.Button("Link Button", type="link"),
+            ],
+            gap="small",
+            wrap=True,
+        )
+        """
+    ),
+    "button-color-variant": example_code(
+        """
+        ant.Flex(
+            [
+                ant.Flex(
+                    [
+                        ant.Button(variant.title(), color=color, variant=variant)
+                        for variant in ["solid", "outlined", "dashed", "filled", "text", "link"]
+                    ],
+                    gap="small",
+                    wrap=True,
+                )
+                for color in ["default", "primary", "danger", "pink", "purple", "cyan"]
+            ],
+            vertical=True,
+            gap="small",
+        )
+        """
+    ),
+    "button-icon": example_code(
+        """
+        ant.Flex(
+            [
+                ant.Flex(
+                    [
+                        ant.Tooltip(
+                            ant.Button(type="primary", shape="circle", icon=ant.Icon(icon="SearchOutlined")),
+                            title="search",
                         ),
-                        "icon": "rotate-30",
-                    },
-                ),
-                ant.ConfigProvider(
-                    ant.Space(
-                        [
-                            ant.Button("Primary", type="primary"),
-                            ant.Button("Default"),
-                            ant.Button("Dashed", type="dashed"),
-                            ant.Button("Danger", danger=True),
-                        ],
-                        wrap=True,
-                    )
+                        ant.Button("A", type="primary", shape="circle"),
+                        ant.Button("Search", type="primary", icon=ant.Icon(icon="SearchOutlined")),
+                        ant.Tooltip(
+                            ant.Button(shape="circle", icon=ant.Icon(icon="SearchOutlined")),
+                            title="search",
+                        ),
+                        ant.Button("Search", icon=ant.Icon(icon="SearchOutlined")),
+                    ],
+                    gap="small",
+                    wrap=True,
                 ),
                 ant.Flex(
                     [
-                        ant.ConfigProvider(
-                            ant.Button("Disabled wave", type="primary"),
-                            wave={"disabled": True},
+                        ant.Tooltip(
+                            ant.Button(shape="circle", icon=ant.Icon(icon="SearchOutlined")),
+                            title="search",
                         ),
-                        ant.ConfigProvider(
-                            ant.Button("Inset", type="primary"),
-                            wave={"showEffect": {"function": "wave.showInsetEffect"}},
+                        ant.Button("Search", icon=ant.Icon(icon="SearchOutlined")),
+                        ant.Tooltip(
+                            ant.Button(type="dashed", shape="circle", icon=ant.Icon(icon="SearchOutlined")),
+                            title="search",
                         ),
-                        ant.ConfigProvider(
-                            ant.Button("Shake", type="primary"),
-                            wave={"showEffect": {"function": "wave.showShakeEffect"}},
+                        ant.Button("Search", type="dashed", icon=ant.Icon(icon="SearchOutlined")),
+                        ant.Button(
+                            icon=ant.Icon(icon="SearchOutlined"),
+                            href="https://www.google.com",
+                            target="_blank",
                         ),
-                        ant.HappyProvider(ant.Button("Happy Work", type="primary")),
                     ],
                     gap="small",
                     wrap=True,
                 ),
             ],
             vertical=True,
-            size="large",
+            gap="small",
+        )
+        """
+    ),
+    "button-icon-placement": example_code(
+        """
+        html.Div(
+            [
+                ant.RadioGroup(
+                    id="button-icon-placement-control",
+                    value="end",
+                    optionType="button",
+                    options=[
+                        {"label": "start", "value": "start"},
+                        {"label": "end", "value": "end"},
+                    ],
+                ),
+                ant.Divider("Preview", titlePlacement="left", plain=True),
+                ant.Flex(
+                    [
+                        ant.Button(
+                            "Search",
+                            id={"type": "button-icon-placement-demo", "index": index},
+                            type=button_type,
+                            icon=ant.Icon(icon="SearchOutlined"),
+                            iconPlacement="end",
+                            loading=loading,
+                        )
+                        for index, button_type, loading in [
+                            ("primary", "primary", False),
+                            ("default", "default", False),
+                            ("text", "text", False),
+                            ("dashed", "dashed", False),
+                            ("loading", "primary", True),
+                        ]
+                    ],
+                    gap="small",
+                    wrap=True,
+                ),
+            ]
+        )
+
+        clientside_callback(
+            "function(value, ids) { return (ids || []).map(() => value); }",
+            Output({"type": "button-icon-placement-demo", "index": ALL}, "iconPlacement"),
+            Input("button-icon-placement-control", "value"),
+            State({"type": "button-icon-placement-demo", "index": ALL}, "id"),
+        )
+        """
+    ),
+    "button-size": example_code(
+        """
+        html.Div(
+            [
+                ant.RadioGroup(
+                    id="button-size-control",
+                    value="large",
+                    optionType="button",
+                    options=[
+                        {"label": "Large", "value": "large"},
+                        {"label": "Medium", "value": "medium"},
+                        {"label": "Small", "value": "small"},
+                    ],
+                ),
+                ant.Divider("Preview", titlePlacement="left", plain=True),
+                ant.Flex(
+                    [
+                        ant.Button(
+                            label,
+                            id={"type": "button-size-demo", "index": index},
+                            type=button_type,
+                            shape=shape,
+                            icon=ant.Icon(icon="DownloadOutlined") if with_icon else None,
+                            size="large",
+                        )
+                        for index, label, button_type, shape, with_icon in [
+                            ("primary", "Primary", "primary", "default", False),
+                            ("default", "Default", "default", "default", False),
+                            ("dashed", "Dashed", "dashed", "default", False),
+                            ("link", "Link", "link", "default", False),
+                            ("download-circle", None, "primary", "circle", True),
+                            ("download-round", "Download", "primary", "round", True),
+                            ("download", "Download", "primary", "default", True),
+                        ]
+                    ],
+                    gap="small",
+                    wrap=True,
+                ),
+            ]
+        )
+
+        clientside_callback(
+            "function(value, ids) { return (ids || []).map(() => value); }",
+            Output({"type": "button-size-demo", "index": ALL}, "size"),
+            Input("button-size-control", "value"),
+            State({"type": "button-size-demo", "index": ALL}, "id"),
+        )
+        """
+    ),
+    "button-disabled": example_code(
+        """
+        ant.Flex(
+            [
+                ant.Flex(
+                    [
+                        ant.Button(label, **props),
+                        ant.Button(f"{label}(disabled)", disabled=True, **props),
+                    ],
+                    gap="small",
+                )
+                for label, props in [
+                    ("Primary", {"type": "primary"}),
+                    ("Default", {}),
+                    ("Dashed", {"type": "dashed"}),
+                    ("Text", {"type": "text"}),
+                    ("Link", {"type": "link"}),
+                    ("Href Primary", {"type": "primary", "href": "https://ant.design/index-cn"}),
+                    ("Danger Default", {"danger": True}),
+                    ("Danger Text", {"danger": True, "type": "text"}),
+                    ("Danger Link", {"danger": True, "type": "link"}),
+                ]
+            ],
+            vertical=True,
+            gap="small",
+        )
+        """
+    ),
+    "button-loading": example_code(
+        """
+        ant.Flex(
+            [
+                ant.Flex(
+                    [
+                        ant.Button("Loading", type="primary", loading=True),
+                        ant.Button("Loading", type="primary", size="small", loading=True),
+                        ant.Button(
+                            type="primary",
+                            icon=ant.Icon(icon="PoweroffOutlined"),
+                            loading=True,
+                        ),
+                        ant.Button(
+                            "Loading Icon",
+                            type="primary",
+                            loading={"icon": ant.Icon(icon="SyncOutlined", spin=True)},
+                        ),
+                    ],
+                    gap="small",
+                    wrap=True,
+                ),
+                ant.Flex(
+                    [
+                        ant.Button(
+                            label,
+                            id=button_id,
+                            type="primary",
+                            icon=ant.Icon(icon="PoweroffOutlined") if with_icon else None,
+                            iconPlacement=placement,
+                            onClick={
+                                "function": "button.showLoading",
+                                "options": {"id": button_id},
+                            },
+                        )
+                        for button_id, label, with_icon, placement in [
+                            ("button-loading-start", "Icon Start", False, "start"),
+                            ("button-loading-end", "Icon End", False, "end"),
+                            ("button-loading-replace", "Icon Replace", True, "start"),
+                            ("button-loading-icon-only", None, True, "start"),
+                            ("button-loading-custom", "Loading Icon", True, "start"),
+                        ]
+                    ],
+                    gap="small",
+                    wrap=True,
+                ),
+            ],
+            vertical=True,
+            gap="small",
+        )
+        """
+    ),
+    "button-multiple": example_code(
+        """
+        ant.Flex(
+            [
+                ant.Button("primary", type="primary"),
+                ant.Button("secondary"),
+                ant.SpaceCompact(
+                    [
+                        ant.Button("Actions"),
+                        ant.Dropdown(
+                            ant.Button(icon=ant.Icon(icon="EllipsisOutlined")),
+                            menu={"items": [
+                                {"key": "1", "label": "1st item"},
+                                {"key": "2", "label": "2nd item"},
+                                {"key": "3", "label": "3rd item"},
+                            ]},
+                            placement="bottomRight",
+                        ),
+                    ]
+                ),
+            ],
+            vertical=True,
+            align="flex-start",
+            gap="small",
+        )
+        """
+    ),
+    "button-ghost": example_code(
+        """
+        html.Div(
+            ant.Flex(
+                [
+                    ant.Button("Primary", type="primary", ghost=True),
+                    ant.Button("Default", ghost=True),
+                    ant.Button("Dashed", type="dashed", ghost=True),
+                    ant.Button("Danger", type="primary", danger=True, ghost=True),
+                ],
+                gap="small",
+                wrap=True,
+            ),
+            className="rounded-md bg-[#bec8c8] p-6 dark:bg-[#303030]",
+        )
+        """
+    ),
+    "button-danger": example_code(
+        """
+        ant.Flex(
+            [
+                ant.Button("Primary", type="primary", danger=True),
+                ant.Button("Default", danger=True),
+                ant.Button("Dashed", type="dashed", danger=True),
+                ant.Button("Text", type="text", danger=True),
+                ant.Button("Link", type="link", danger=True),
+            ],
+            gap="small",
+            wrap=True,
+        )
+        """
+    ),
+    "button-block": example_code(
+        """
+        ant.Flex(
+            [
+                ant.Button("Primary", type="primary", block=True),
+                ant.Button("Default", block=True),
+                ant.Button("Dashed", type="dashed", block=True),
+                ant.Button("disabled", disabled=True, block=True),
+                ant.Button("text", type="text", block=True),
+                ant.Button("Link", type="link", block=True),
+            ],
+            vertical=True,
+            gap="small",
             className="w-full",
+        )
+        """
+    ),
+    "button-gradient": example_code(
+        """
+        ant.Flex(
+            [
+                ant.Button(
+                    "Gradient Button",
+                    type="primary",
+                    size="large",
+                    icon=ant.Icon(icon="AntDesignOutlined"),
+                    classNames={"root": "border-0 bg-gradient-to-br from-violet-600 to-sky-400"},
+                ),
+                ant.Button("Button", size="large"),
+            ],
+            gap="small",
+            wrap=True,
+        )
+        """
+    ),
+    "button-wave": example_code(
+        """
+        ant.Flex(
+            [
+                ant.ConfigProvider(ant.Button("Disabled", type="primary"), wave={"disabled": True}),
+                ant.ConfigProvider(ant.Button("Default", type="primary")),
+                ant.ConfigProvider(
+                    ant.Button("Inset", type="primary"),
+                    wave={"showEffect": {"function": "wave.showInsetEffect"}},
+                ),
+                ant.ConfigProvider(
+                    ant.Button("Shake", type="primary"),
+                    wave={"showEffect": {"function": "wave.showShakeEffect"}},
+                ),
+                ant.HappyProvider(ant.Button("Happy Work", type="primary")),
+            ],
+            gap="large",
+            wrap=True,
+        )
+        """
+    ),
+    "button-chinese-space": example_code(
+        """
+        ant.Flex(
+            [
+                ant.Button("确定", type="primary", autoInsertSpace=False),
+                ant.Button("确定", type="primary", autoInsertSpace=True),
+            ],
+            gap="small",
+            wrap=True,
+        )
+        """
+    ),
+    "button-disabled-background": example_code(
+        """
+        ant.ConfigProvider(
+            ant.Flex(
+                [
+                    ant.Button("Primary Button", type="primary", disabled=True),
+                    ant.Button("Default Button", disabled=True),
+                    ant.Button("Dashed Button", type="dashed", disabled=True),
+                ],
+                gap="small",
+                wrap=True,
+            ),
+            theme={"components": {"Button": {
+                "defaultBgDisabled": "rgba(0,0,0,0.1)",
+                "dashedBgDisabled": "rgba(0,0,0,0.4)",
+            }}},
+        )
+        """
+    ),
+    "button-semantic": example_code(
+        """
+        ant.Flex(
+            [
+                ant.Button(
+                    "Object",
+                    classNames={"root": "h-auto rounded-md border border-solid px-4 py-2"},
+                    styles={"root": {"boxShadow": "0 1px 2px rgba(0,0,0,0.05)"}},
+                ),
+                ant.Button(
+                    "Function",
+                    type="primary",
+                    classNames={"root": "h-auto rounded-md border border-solid px-4 py-2"},
+                    styles={"function": "button.semanticStyles"},
+                ),
+            ],
+            gap="small",
+            wrap=True,
         )
         """
     ),
@@ -416,7 +854,35 @@ DEMO_CODES = {
 
 
 DEMO_JS_CODES = {
-    "button": example_code(
+    "button": "",
+    "button-loading": example_code(
+        """
+        const funcs = (window.dashAntdFunctions = window.dashAntdFunctions || {});
+        funcs.button = funcs.button || {};
+
+        funcs.button.showLoading = (_payload, options) => {
+            dash_clientside.set_props(options.id, { loading: true });
+            window.setTimeout(() => {
+                dash_clientside.set_props(options.id, { loading: false });
+            }, 3000);
+        };
+        """
+    ),
+    "button-semantic": example_code(
+        """
+        const funcs = (window.dashAntdFunctions = window.dashAntdFunctions || {});
+        funcs.button = funcs.button || {};
+
+        funcs.button.semanticStyles = (info) =>
+            info.props.type === 'primary'
+                ? {
+                    root: { backgroundColor: '#171717' },
+                    content: { color: '#fff' },
+                }
+                : {};
+        """
+    ),
+    "button-wave": example_code(
         """
         const funcs = (window.dashAntdFunctions = window.dashAntdFunctions || {});
         funcs.wave = funcs.wave || {};
@@ -538,7 +1004,7 @@ sidebar_items = [
     {
         "key": "overview",
         "icon": ant.Icon(icon="AppstoreOutlined"),
-        "label": "首页概览",
+        "label": "首页",
         "href": app.get_relative_path("/"),
     },
     {
@@ -598,14 +1064,34 @@ sidebar_items = [
         "key": "settings",
         "icon": ant.Icon(icon="SettingOutlined"),
         "label": "系统设置",
-        "href": app.get_relative_path("/"),
+        "href": app.get_relative_path("/settings"),
     },
 ]
 
 
 BREADCRUMB_ROUTES = {
     "overview": (None, None, "概览", "DashboardOutlined"),
-    "button": ("通用组件", "ProfileOutlined", "Button 按钮", "ControlOutlined"),
+    "button": ("Button 按钮", "ControlOutlined", "语法糖", "CodeOutlined"),
+    "button-color-variant": ("Button 按钮", "ControlOutlined", "颜色与变体", "BgColorsOutlined"),
+    "button-icon": ("Button 按钮", "ControlOutlined", "按钮图标", "SearchOutlined"),
+    "button-icon-placement": ("Button 按钮", "ControlOutlined", "按钮图标位置", "AlignLeftOutlined"),
+    "button-size": ("Button 按钮", "ControlOutlined", "按钮尺寸", "ColumnWidthOutlined"),
+    "button-disabled": ("Button 按钮", "ControlOutlined", "不可用状态", "StopOutlined"),
+    "button-loading": ("Button 按钮", "ControlOutlined", "加载中状态", "LoadingOutlined"),
+    "button-multiple": ("Button 按钮", "ControlOutlined", "多个按钮组合", "GroupOutlined"),
+    "button-ghost": ("Button 按钮", "ControlOutlined", "幽灵按钮", "BorderOutlined"),
+    "button-danger": ("Button 按钮", "ControlOutlined", "危险按钮", "WarningOutlined"),
+    "button-block": ("Button 按钮", "ControlOutlined", "Block 按钮", "ExpandOutlined"),
+    "button-gradient": ("Button 按钮", "ControlOutlined", "渐变按钮", "HighlightOutlined"),
+    "button-wave": ("Button 按钮", "ControlOutlined", "自定义按钮波纹", "ThunderboltOutlined"),
+    "button-chinese-space": ("Button 按钮", "ControlOutlined", "移除汉字间距", "FontSizeOutlined"),
+    "button-disabled-background": (
+        "Button 按钮",
+        "ControlOutlined",
+        "自定义禁用背景",
+        "FormatPainterOutlined",
+    ),
+    "button-semantic": ("Button 按钮", "ControlOutlined", "自定义语义样式", "SkinOutlined"),
     "float-button": (
         "通用组件",
         "ProfileOutlined",
@@ -645,6 +1131,8 @@ def breadcrumb_items(active_key="overview"):
             "href": app.get_relative_path("/"),
         }
     ]
+    if active_key == "overview":
+        return items
     if group:
         items.append(
             {
@@ -661,6 +1149,816 @@ def breadcrumb_items(active_key="overview"):
     return items
 
 
+def header_search_index():
+    return [
+        {
+            "key": key,
+            "label": current,
+            "href": (
+                app.get_relative_path("/")
+                if key == "overview"
+                else (
+                    app.get_relative_path("/settings")
+                    if key == "settings"
+                    else f"{app.get_relative_path('/components')}#{key}"
+                )
+            ),
+            "keywords": f"{key} {group or ''} {current} 组件 示例 API 回调".lower(),
+        }
+        for key, (group, _group_icon, current, _current_icon) in BREADCRUMB_ROUTES.items()
+    ]
+
+
+def notification_items():
+    return html.Div(
+        [
+            html.Div(
+                [
+                    ant.Badge(status="processing"),
+                    html.Div(
+                        [
+                            ant.Text("组件示例已更新", strong=True),
+                            ant.Text("新增 Header 搜索与导航交互。", type="secondary"),
+                            ant.Text("刚刚", type="secondary", className="text-xs"),
+                        ],
+                        className="flex min-w-0 flex-1 flex-col gap-1",
+                    ),
+                ],
+                className="flex gap-3 border-0 border-b border-solid border-slate-100 px-1 py-3 dark:border-[#303030]",
+            ),
+            html.Div(
+                [
+                    ant.Badge(status="success"),
+                    html.Div(
+                        [
+                            ant.Text("构建检查通过", strong=True),
+                            ant.Text("组件资源与浏览器端回调运行正常。", type="secondary"),
+                            ant.Text("10 分钟前", type="secondary", className="text-xs"),
+                        ],
+                        className="flex min-w-0 flex-1 flex-col gap-1",
+                    ),
+                ],
+                className="flex gap-3 px-1 py-3",
+            ),
+        ],
+        id="usage-notification-list",
+    )
+
+
+BUTTON_API_ROWS = [
+    {
+        "property": "autoInsertSpace",
+        "description": "是否在两个汉字之间自动插入空格。",
+        "python_type": "bool",
+        "default": "True",
+        "version": "5.17.0",
+        "global": "ConfigProvider.button",
+    },
+    {
+        "property": "block",
+        "description": "将按钮宽度扩展至父容器宽度。",
+        "python_type": "bool",
+        "default": "False",
+        "version": "-",
+        "global": "不支持",
+    },
+    {
+        "property": "classNames",
+        "description": "设置 root、icon、content 等语义结构的类名，也可传入函数引用。",
+        "python_type": "dict[str, str] | FunctionReference",
+        "default": "None",
+        "version": "6.0.0",
+        "global": "ConfigProvider.button",
+    },
+    {
+        "property": "color",
+        "description": "按钮颜色；支持 default、primary、danger 和 PresetColors。",
+        "python_type": "Literal[default, primary, danger, PresetColors]",
+        "default": "None（由 variant 推导）",
+        "version": "5.21.0",
+        "global": "ConfigProvider.button",
+    },
+    {
+        "property": "danger",
+        "description": "危险按钮语法糖；同时设置 color 时以 color 为准。",
+        "python_type": "bool",
+        "default": "False",
+        "version": "-",
+        "global": "不支持",
+    },
+    {
+        "property": "disabled",
+        "description": "禁用按钮；也会合并 ConfigProvider 的全局禁用状态。",
+        "python_type": "bool",
+        "default": "False",
+        "version": "-",
+        "global": "ConfigProvider.componentDisabled",
+    },
+    {
+        "property": "ghost",
+        "description": "使用透明背景并反转文字与边框颜色。",
+        "python_type": "bool",
+        "default": "False",
+        "version": "-",
+        "global": "不支持",
+    },
+    {
+        "property": "href",
+        "description": "设置跳转地址后按链接按钮渲染，站内链接使用无刷新导航。",
+        "python_type": "str | None",
+        "default": "None",
+        "version": "-",
+        "global": "不支持",
+    },
+    {
+        "property": "htmlType",
+        "description": "原生 button 的 type 属性。",
+        "python_type": "Literal['button', 'submit', 'reset']",
+        "default": "'button'",
+        "version": "-",
+        "global": "不支持",
+    },
+    {
+        "property": "icon",
+        "description": "按钮图标，传入 Dash 组件，例如 ant.Icon。",
+        "python_type": "ComponentType | None",
+        "default": "None",
+        "version": "-",
+        "global": "不支持",
+    },
+    {
+        "property": "iconPlacement",
+        "description": "图标位于文字的起始端或末端。",
+        "python_type": "Literal['start', 'end']",
+        "default": "'start'",
+        "version": "-",
+        "global": "不支持",
+    },
+    {
+        "property": "iconPosition",
+        "description": "已弃用，请使用 iconPlacement。",
+        "python_type": "Literal['start', 'end'] | None",
+        "default": "None",
+        "version": "5.17.0",
+        "global": "不支持",
+    },
+    {
+        "property": "loading",
+        "description": "加载状态；字典形式支持延迟时间和自定义图标。",
+        "python_type": "bool | {'delay': Number, 'icon': ComponentType}",
+        "default": "False",
+        "version": "icon: 5.23.0",
+        "global": "不支持",
+    },
+    {
+        "property": "loadingIcon",
+        "description": "仅通过 ConfigProvider.button 设置全局加载图标，不是 Button 构造参数。",
+        "python_type": "ComponentType（ConfigProvider）",
+        "default": "ant.Icon(icon='LoadingOutlined')",
+        "version": "6.3.0",
+        "global": "ConfigProvider.button",
+    },
+    {
+        "property": "onClick",
+        "description": "执行注册在 window.dashAntdFunctions 下的浏览器端函数；服务端回调请监听 n_clicks。",
+        "python_type": "{'function': str, 'options'?: JSONValue}",
+        "default": "None",
+        "version": "Dash 扩展",
+        "global": "不支持",
+    },
+    {
+        "property": "shape",
+        "description": "按钮形状。",
+        "python_type": "Literal['default', 'circle', 'round']",
+        "default": "'default'",
+        "version": "-",
+        "global": "ConfigProvider.button",
+    },
+    {
+        "property": "size",
+        "description": "按钮尺寸；省略时继承 ConfigProvider.componentSize。",
+        "python_type": "Literal['large', 'medium', 'small']",
+        "default": "'medium'",
+        "version": "-",
+        "global": "ConfigProvider.componentSize",
+    },
+    {
+        "property": "styles",
+        "description": "设置各语义结构的内联样式，也可传入函数引用。",
+        "python_type": "dict[str, CSSProperties] | FunctionReference",
+        "default": "None",
+        "version": "6.0.0",
+        "global": "ConfigProvider.button",
+    },
+    {
+        "property": "target",
+        "description": "链接按钮的 target，仅在设置 href 时生效。",
+        "python_type": "str | None",
+        "default": "None",
+        "version": "-",
+        "global": "不支持",
+    },
+    {
+        "property": "type",
+        "description": "按钮类型语法糖；同时设置 variant 与 color 时以后两者为准。",
+        "python_type": "Literal['primary', 'dashed', 'link', 'text', 'default']",
+        "default": "'default'",
+        "version": "-",
+        "global": "不支持",
+    },
+    {
+        "property": "variant",
+        "description": "按钮变体。",
+        "python_type": "Literal['outlined', 'dashed', 'solid', 'filled', 'text', 'link']",
+        "default": "None",
+        "version": "5.21.0",
+        "global": "ConfigProvider.button",
+    },
+]
+
+
+BUTTON_DASH_API_ROWS = [
+    {
+        "property": "children",
+        "description": "按钮内容。",
+        "python_type": "ComponentType | str | int | float | None",
+        "default": "None",
+    },
+    {
+        "property": "id",
+        "description": "用于 Dash 回调定位组件，支持字符串或模式匹配字典。",
+        "python_type": "str | dict | None",
+        "default": "None",
+    },
+    {
+        "property": "n_clicks",
+        "description": "按钮累计点击次数，可作为 Dash Input。",
+        "python_type": "NumberType",
+        "default": "0",
+    },
+    {
+        "property": "debounce",
+        "description": "点击防抖；True 使用 300ms，也可直接传入毫秒数。",
+        "python_type": "bool | NumberType",
+        "default": "False",
+    },
+    {
+        "property": "className / style",
+        "description": "根节点的 CSS 类名和内联样式。",
+        "python_type": "str | dict[str, Any] | None",
+        "default": "None",
+    },
+    {
+        "property": "autoFocus / tabIndex",
+        "description": "原生焦点与键盘导航属性。",
+        "python_type": "bool | NumberType | None",
+        "default": "False / None",
+    },
+    {
+        "property": "role / aria-* / data-*",
+        "description": "无障碍角色、ARIA 属性及自定义 data 属性。",
+        "python_type": "str | None",
+        "default": "None",
+    },
+    {
+        "property": "hidden / dir / lang",
+        "description": "通用可见性、文字方向和语言属性。",
+        "python_type": "bool | Literal['auto', 'ltr', 'rtl'] | str | None",
+        "default": "False / None",
+    },
+    {
+        "property": "key",
+        "description": "React 列表中的稳定键。",
+        "python_type": "str | NumberType | None",
+        "default": "None",
+    },
+    {
+        "property": "prefixCls / rootClassName",
+        "description": "Ant Design 样式前缀和根节点附加类名。",
+        "python_type": "str | None",
+        "default": "None",
+    },
+]
+
+
+def button_demo_panels():
+    variants = ["solid", "outlined", "dashed", "filled", "text", "link"]
+    colors = ["default", "primary", "danger", "pink", "purple", "cyan"]
+    placement_buttons = [
+        ant.Button(
+            "Search",
+            id={"type": "button-icon-placement-demo", "index": index},
+            type=button_type,
+            icon=ant.Icon(icon="SearchOutlined"),
+            iconPlacement="end",
+            loading=loading,
+        )
+        for index, button_type, loading in [
+            ("primary", "primary", False),
+            ("default", "default", False),
+            ("text", "text", False),
+            ("dashed", "dashed", False),
+            ("loading", "primary", True),
+        ]
+    ]
+    size_buttons = [
+        ant.Button(
+            label,
+            id={"type": "button-size-demo", "index": index},
+            type=button_type,
+            shape=shape,
+            icon=ant.Icon(icon="DownloadOutlined") if with_icon else None,
+            size="large",
+        )
+        for index, label, button_type, shape, with_icon in [
+            ("primary", "Primary", "primary", "default", False),
+            ("default", "Default", "default", "default", False),
+            ("dashed", "Dashed", "dashed", "default", False),
+            ("link", "Link", "link", "default", False),
+            ("download-icon", None, "primary", "default", True),
+            ("download-circle", None, "primary", "circle", True),
+            ("download-round-icon", None, "primary", "round", True),
+            ("download-round", "Download", "primary", "round", True),
+            ("download", "Download", "primary", "default", True),
+        ]
+    ]
+
+    return [
+        demo_panel(
+            "button",
+            "语法糖",
+            "通过 type 使用主按钮、次按钮、虚线按钮、文本按钮和链接按钮。",
+            ant.Flex(
+                [
+                    ant.Button("Primary Button", type="primary"),
+                    ant.Button("Default Button"),
+                    ant.Button("Dashed Button", type="dashed"),
+                    ant.Button("Text Button", type="text"),
+                    ant.Button("Link Button", type="link"),
+                ],
+                gap="small",
+                wrap=True,
+            ),
+        ),
+        demo_panel(
+            "button-color-variant",
+            "颜色与变体",
+            "同时设置 color 和 variant，可以组合出更多按钮样式。",
+            ant.Flex(
+                [
+                    ant.Flex(
+                        [ant.Button(variant.title(), color=color, variant=variant) for variant in variants],
+                        gap="small",
+                        wrap=True,
+                    )
+                    for color in colors
+                ],
+                vertical=True,
+                gap="small",
+            ),
+        ),
+        demo_panel(
+            "button-icon",
+            "按钮图标",
+            "通过 icon 属性添加图标；只有图标时可配合 circle 形状与 Tooltip。",
+            ant.Flex(
+                [
+                    ant.Flex(
+                        [
+                            ant.Tooltip(
+                                ant.Button(type="primary", shape="circle", icon=ant.Icon(icon="SearchOutlined")),
+                                title="search",
+                            ),
+                            ant.Button("A", type="primary", shape="circle"),
+                            ant.Button("Search", type="primary", icon=ant.Icon(icon="SearchOutlined")),
+                            ant.Tooltip(
+                                ant.Button(shape="circle", icon=ant.Icon(icon="SearchOutlined")),
+                                title="search",
+                            ),
+                            ant.Button("Search", icon=ant.Icon(icon="SearchOutlined")),
+                        ],
+                        gap="small",
+                        wrap=True,
+                    ),
+                    ant.Flex(
+                        [
+                            ant.Tooltip(
+                                ant.Button(shape="circle", icon=ant.Icon(icon="SearchOutlined")),
+                                title="search",
+                            ),
+                            ant.Button("Search", icon=ant.Icon(icon="SearchOutlined")),
+                            ant.Tooltip(
+                                ant.Button(type="dashed", shape="circle", icon=ant.Icon(icon="SearchOutlined")),
+                                title="search",
+                            ),
+                            ant.Button("Search", type="dashed", icon=ant.Icon(icon="SearchOutlined")),
+                            ant.Button(
+                                icon=ant.Icon(icon="SearchOutlined"),
+                                href="https://www.google.com",
+                                target="_blank",
+                            ),
+                        ],
+                        gap="small",
+                        wrap=True,
+                    ),
+                ],
+                vertical=True,
+                gap="small",
+            ),
+        ),
+        demo_panel(
+            "button-icon-placement",
+            "按钮图标位置",
+            "使用 iconPlacement 设置图标位于按钮文字的起始端或末端。",
+            html.Div(
+                [
+                    ant.RadioGroup(
+                        id="button-icon-placement-control",
+                        value="end",
+                        optionType="button",
+                        options=[
+                            {"label": "start", "value": "start"},
+                            {"label": "end", "value": "end"},
+                        ],
+                    ),
+                    ant.Divider("Preview", titlePlacement="left", plain=True),
+                    ant.Flex(placement_buttons, gap="small", wrap=True),
+                ]
+            ),
+        ),
+        demo_panel(
+            "button-size",
+            "按钮尺寸",
+            "按钮支持 large、medium 和 small 三种尺寸。",
+            html.Div(
+                [
+                    ant.RadioGroup(
+                        id="button-size-control",
+                        value="large",
+                        optionType="button",
+                        options=[
+                            {"label": "Large", "value": "large"},
+                            {"label": "Medium", "value": "medium"},
+                            {"label": "Small", "value": "small"},
+                        ],
+                    ),
+                    ant.Divider("Preview", titlePlacement="left", plain=True),
+                    ant.Flex(size_buttons, gap="small", wrap=True, align="flex-start"),
+                ]
+            ),
+        ),
+        demo_panel(
+            "button-disabled",
+            "不可用状态",
+            "添加 disabled 属性可让按钮进入不可用状态。",
+            ant.Flex(
+                [
+                    ant.Flex(
+                        [ant.Button(label, **props), ant.Button(f"{label}(disabled)", disabled=True, **props)],
+                        gap="small",
+                        wrap=True,
+                    )
+                    for label, props in [
+                        ("Primary", {"type": "primary"}),
+                        ("Default", {}),
+                        ("Dashed", {"type": "dashed"}),
+                        ("Text", {"type": "text"}),
+                        ("Link", {"type": "link"}),
+                        ("Href Primary", {"type": "primary", "href": "https://ant.design/index-cn"}),
+                        ("Danger Default", {"danger": True}),
+                        ("Danger Text", {"danger": True, "type": "text"}),
+                        ("Danger Link", {"danger": True, "type": "link"}),
+                    ]
+                ],
+                vertical=True,
+                gap="small",
+            ),
+            wide=True,
+        ),
+        demo_panel(
+            "button-loading",
+            "加载中状态",
+            "通过 loading 显示加载状态；下排按钮点击后会持续加载 3 秒。",
+            ant.Flex(
+                [
+                    ant.Flex(
+                        [
+                            ant.Button("Loading", type="primary", loading=True),
+                            ant.Button("Loading", type="primary", size="small", loading=True),
+                            ant.Button(type="primary", icon=ant.Icon(icon="PoweroffOutlined"), loading=True),
+                            ant.Button(
+                                "Loading Icon",
+                                type="primary",
+                                loading={"icon": ant.Icon(icon="SyncOutlined", spin=True)},
+                            ),
+                        ],
+                        gap="small",
+                        wrap=True,
+                        align="center",
+                    ),
+                    ant.Flex(
+                        [
+                            ant.Button(
+                                label,
+                                id=button_id,
+                                type="primary",
+                                icon=ant.Icon(icon="PoweroffOutlined") if with_icon else None,
+                                iconPlacement=placement,
+                                onClick={
+                                    "function": "button.showLoading",
+                                    "options": {"id": button_id},
+                                },
+                            )
+                            for button_id, label, with_icon, placement in [
+                                ("button-loading-start", "Icon Start", False, "start"),
+                                ("button-loading-end", "Icon End", False, "end"),
+                                ("button-loading-replace", "Icon Replace", True, "start"),
+                                ("button-loading-icon-only", None, True, "start"),
+                                ("button-loading-custom", "Loading Icon", True, "start"),
+                            ]
+                        ],
+                        gap="small",
+                        wrap=True,
+                    ),
+                ],
+                vertical=True,
+                gap="small",
+            ),
+        ),
+        demo_panel(
+            "button-multiple",
+            "多个按钮组合",
+            "推荐将主按钮置于同一操作区最前，并把低频操作收入下拉菜单。",
+            ant.Flex(
+                [
+                    ant.Button("primary", type="primary"),
+                    ant.Button("secondary"),
+                    ant.SpaceCompact(
+                        [
+                            ant.Button("Actions"),
+                            ant.Dropdown(
+                                ant.Button(icon=ant.Icon(icon="EllipsisOutlined")),
+                                menu={
+                                    "items": [
+                                        {"key": "1", "label": "1st item"},
+                                        {"key": "2", "label": "2nd item"},
+                                        {"key": "3", "label": "3rd item"},
+                                    ]
+                                },
+                                placement="bottomRight",
+                            ),
+                        ]
+                    ),
+                ],
+                vertical=True,
+                align="flex-start",
+                gap="small",
+            ),
+        ),
+        demo_panel(
+            "button-ghost",
+            "幽灵按钮",
+            "ghost 会让按钮背景透明，适用于较深色背景。",
+            html.Div(
+                ant.Flex(
+                    [
+                        ant.Button("Primary", type="primary", ghost=True),
+                        ant.Button("Default", ghost=True),
+                        ant.Button("Dashed", type="dashed", ghost=True),
+                        ant.Button("Danger", type="primary", danger=True, ghost=True),
+                    ],
+                    gap="small",
+                    wrap=True,
+                ),
+                className="rounded-md bg-[#bec8c8] p-6 dark:bg-[#303030]",
+            ),
+        ),
+        demo_panel(
+            "button-danger",
+            "危险按钮",
+            "危险操作使用 danger 样式提醒用户谨慎操作。",
+            ant.Flex(
+                [
+                    ant.Button("Primary", type="primary", danger=True),
+                    ant.Button("Default", danger=True),
+                    ant.Button("Dashed", type="dashed", danger=True),
+                    ant.Button("Text", type="text", danger=True),
+                    ant.Button("Link", type="link", danger=True),
+                ],
+                gap="small",
+                wrap=True,
+            ),
+        ),
+        demo_panel(
+            "button-block",
+            "Block 按钮",
+            "block 属性让按钮宽度填满父容器。",
+            ant.Flex(
+                [
+                    ant.Button("Primary", type="primary", block=True),
+                    ant.Button("Default", block=True),
+                    ant.Button("Dashed", type="dashed", block=True),
+                    ant.Button("disabled", disabled=True, block=True),
+                    ant.Button("text", type="text", block=True),
+                    ant.Button("Link", type="link", block=True),
+                ],
+                vertical=True,
+                gap="small",
+                className="w-full",
+            ),
+            wide=True,
+        ),
+        demo_panel(
+            "button-gradient",
+            "渐变按钮",
+            "通过语义 classNames 为主按钮应用渐变背景。",
+            ant.Flex(
+                [
+                    ant.Button(
+                        "Gradient Button",
+                        type="primary",
+                        size="large",
+                        icon=ant.Icon(icon="AntDesignOutlined"),
+                        classNames={"root": "border-0 bg-gradient-to-br from-violet-600 to-sky-400"},
+                    ),
+                    ant.Button("Button", size="large"),
+                ],
+                gap="small",
+                wrap=True,
+            ),
+        ),
+        demo_panel(
+            "button-wave",
+            "自定义按钮波纹",
+            "ConfigProvider 可关闭波纹或注入自定义效果，HappyProvider 提供增强交互。",
+            ant.Flex(
+                [
+                    ant.ConfigProvider(ant.Button("Disabled", type="primary"), wave={"disabled": True}),
+                    ant.ConfigProvider(ant.Button("Default", type="primary")),
+                    ant.ConfigProvider(
+                        ant.Button("Inset", type="primary"),
+                        wave={"showEffect": {"function": "wave.showInsetEffect"}},
+                    ),
+                    ant.ConfigProvider(
+                        ant.Button("Shake", type="primary"),
+                        wave={"showEffect": {"function": "wave.showShakeEffect"}},
+                    ),
+                    ant.HappyProvider(ant.Button("Happy Work", type="primary")),
+                ],
+                gap="large",
+                wrap=True,
+            ),
+        ),
+        demo_panel(
+            "button-chinese-space",
+            "移除两个汉字之间的空格",
+            "autoInsertSpace=False 可以关闭两个汉字之间自动插入的空格。",
+            ant.Flex(
+                [
+                    ant.Button("确定", type="primary", autoInsertSpace=False),
+                    ant.Button("确定", type="primary", autoInsertSpace=True),
+                ],
+                gap="small",
+                wrap=True,
+            ),
+        ),
+        demo_panel(
+            "button-disabled-background",
+            "自定义禁用样式背景",
+            "通过 Button 组件 Token 调整默认与虚线按钮的禁用背景。",
+            ant.ConfigProvider(
+                ant.Flex(
+                    [
+                        ant.Button("Primary Button", type="primary", disabled=True),
+                        ant.Button("Default Button", disabled=True),
+                        ant.Button("Dashed Button", type="dashed", disabled=True),
+                    ],
+                    gap="small",
+                    wrap=True,
+                ),
+                theme={
+                    "components": {
+                        "Button": {
+                            "defaultBgDisabled": "rgba(0,0,0,0.1)",
+                            "dashedBgDisabled": "rgba(0,0,0,0.4)",
+                        }
+                    }
+                },
+            ),
+        ),
+        demo_panel(
+            "button-semantic",
+            "自定义语义结构的样式和类",
+            "classNames 与 styles 可分别定制 Button 的 root、icon 和 content。",
+            ant.Flex(
+                [
+                    ant.Button(
+                        "Object",
+                        classNames={"root": "h-auto rounded-md border border-solid px-4 py-2"},
+                        styles={"root": {"boxShadow": "0 1px 2px rgba(0,0,0,0.05)"}},
+                    ),
+                    ant.Button(
+                        "Function",
+                        type="primary",
+                        classNames={"root": "h-auto rounded-md border border-solid px-4 py-2"},
+                        styles={"function": "button.semanticStyles"},
+                    ),
+                ],
+                gap="small",
+                wrap=True,
+            ),
+        ),
+    ]
+
+
+def button_demo_grid():
+    panels = button_demo_panels()
+    return html.Div(
+        [
+            html.Div(panels[::2], className="flex min-w-0 flex-col gap-5"),
+            html.Div(panels[1::2], className="flex min-w-0 flex-col gap-5"),
+        ],
+        id="usage-button-demo-grid",
+        className="grid grid-cols-1 gap-5 xl:col-span-2 xl:grid-cols-2",
+    )
+
+
+def button_api_section():
+    api_columns = [
+        {"title": "属性", "dataIndex": "property", "key": "property", "width": 170, "fixed": "left"},
+        {"title": "说明", "dataIndex": "description", "key": "description", "width": 380},
+        {"title": "类型", "dataIndex": "python_type", "key": "python_type", "width": 430},
+        {"title": "有效默认值", "dataIndex": "default", "key": "default", "width": 220},
+        {"title": "Ant Design 版本", "dataIndex": "version", "key": "version", "width": 150},
+        {"title": "全局配置", "dataIndex": "global", "key": "global", "width": 210},
+    ]
+    dash_columns = [
+        {"title": "属性", "dataIndex": "property", "key": "property", "width": 210},
+        {"title": "说明", "dataIndex": "description", "key": "description", "width": 480},
+        {"title": "类型", "dataIndex": "python_type", "key": "python_type", "width": 460},
+        {"title": "有效默认值", "dataIndex": "default", "key": "default", "width": 220},
+    ]
+
+    return html.Div(
+        html.Section(
+            [
+                ant.Title("API", level=3, className="m-0"),
+                ant.Paragraph(
+                    [
+                        "属性顺序与 Ant Design 文档保持一致。Python 构造器中的可选参数可以省略为 ",
+                        ant.Text("None", code=True),
+                        "；表格中的默认值表示组件渲染后的有效值。",
+                    ],
+                    type="secondary",
+                    className="mb-5 mt-2",
+                ),
+                ant.Table(
+                    id="button-api-table",
+                    columns=api_columns,
+                    dataSource=[{**row, "key": row["property"]} for row in BUTTON_API_ROWS],
+                    pagination=False,
+                    rowKey="property",
+                    size="small",
+                    scroll={"x": 1560},
+                ),
+                ant.Divider("Dash 通用属性与回调", titlePlacement="left"),
+                ant.Paragraph(
+                    "以下属性由 Dash 组件模型补充，或由 Ant Design 通用 DOM 属性转换而来。",
+                    type="secondary",
+                ),
+                ant.Table(
+                    id="button-dash-api-table",
+                    columns=dash_columns,
+                    dataSource=[{**row, "key": row["property"]} for row in BUTTON_DASH_API_ROWS],
+                    pagination=False,
+                    rowKey="property",
+                    size="small",
+                    scroll={"x": 1370},
+                ),
+                ant.Alert(
+                    title="PresetColors",
+                    description=(
+                        "'blue' | 'purple' | 'cyan' | 'green' | 'magenta' | 'pink' | 'red' | "
+                        "'orange' | 'yellow' | 'volcano' | 'geekblue' | 'lime' | 'gold'"
+                    ),
+                    type="info",
+                    showIcon=True,
+                    className="mt-5",
+                ),
+            ],
+            id="button-api",
+            className=(
+                "rounded-lg border border-solid border-slate-200 bg-white p-6 shadow-sm "
+                "dark:border-[#303030] dark:bg-[#141414]"
+            ),
+        ),
+        id={"type": "usage-demo-panel", "index": "button-api"},
+        className="xl:col-span-2",
+        hidden=True,
+        **{"data-usage-demo-id": "button-api"},
+    )
+
+
 app.layout = ant.StyleProvider(
     ant.ConfigProvider(
         ant.Layout(
@@ -671,6 +1969,7 @@ app.layout = ant.StyleProvider(
                     data={"collapsed": False, "theme": "light"},
                     storage_type="local",
                 ),
+                dcc.Store(id="usage-header-search-index", data=header_search_index()),
                 ant.Sider(
                     html.Div(
                         [
@@ -763,24 +2062,59 @@ app.layout = ant.StyleProvider(
                                 ),
                                 ant.Space(
                                     [
-                                        ant.Input(
+                                        ant.InputSearch(
+                                            id="usage-header-search",
                                             placeholder="搜索组件、示例、回调",
-                                            prefix=ant.Icon(icon="SearchOutlined"),
                                             allowClear=True,
+                                            debounce=200,
+                                            searchIcon=ant.Icon(icon="SearchOutlined"),
                                             className="hidden w-72 md:inline-flex",
                                         ),
-                                        ant.Button(
-                                            icon=ant.Icon(icon="QuestionCircleOutlined"),
-                                            shape="circle",
-                                            type="text",
-                                        ),
-                                        ant.Badge(
+                                        ant.Tooltip(
                                             ant.Button(
-                                                icon=ant.Icon(icon="BellOutlined"),
+                                                id="usage-help-button",
+                                                icon=ant.Icon(icon="QuestionCircleOutlined"),
                                                 shape="circle",
                                                 type="text",
+                                                **{"aria-label": "打开帮助"},
                                             ),
-                                            dot=True,
+                                            title="帮助与快捷操作",
+                                        ),
+                                        ant.Popover(
+                                            ant.Badge(
+                                                ant.Button(
+                                                    icon=ant.Icon(icon="BellOutlined"),
+                                                    shape="circle",
+                                                    type="text",
+                                                    **{"aria-label": "查看通知"},
+                                                ),
+                                                id="usage-notification-badge",
+                                                count=2,
+                                                size="small",
+                                            ),
+                                            content=html.Div(
+                                                [
+                                                    ant.Flex(
+                                                        [
+                                                            ant.Text("通知", strong=True),
+                                                            ant.Button(
+                                                                "全部标记为已读",
+                                                                id="usage-notification-read-all",
+                                                                type="link",
+                                                                size="small",
+                                                                className="h-auto p-0",
+                                                            ),
+                                                        ],
+                                                        align="center",
+                                                        justify="space-between",
+                                                    ),
+                                                    notification_items(),
+                                                ],
+                                                className="w-80",
+                                            ),
+                                            trigger=["click"],
+                                            placement="bottomRight",
+                                            arrow={"pointAtCenter": True},
                                         ),
                                         ant.Dropdown(
                                             ant.Button(
@@ -798,12 +2132,6 @@ app.layout = ant.StyleProvider(
                                                                     className=(
                                                                         "text-sm font-medium text-slate-800 "
                                                                         "dark:text-slate-200"
-                                                                    ),
-                                                                ),
-                                                                html.Div(
-                                                                    "组件维护者",
-                                                                    className=(
-                                                                        "text-xs text-slate-400 dark:text-slate-500"
                                                                     ),
                                                                 ),
                                                             ],
@@ -884,65 +2212,8 @@ app.layout = ant.StyleProvider(
                                 ),
                                 html.Div(
                                     [
-                                        demo_panel(
-                                            "button",
-                                            "Button 按钮",
-                                            "自定义语义类、组件 Token 与交互波纹效果。",
-                                            ant.Space(
-                                                [
-                                                    ant.Button(
-                                                        "Ant Design",
-                                                        icon=ant.Icon(icon="SmileOutlined"),
-                                                        classNames={
-                                                            "root": (
-                                                                "rounded-tr-xl rounded-bl-xl border-sky-500 bg-sky-50 "
-                                                                "text-sky-700 hover:border-pink-500 hover:bg-pink-50 "
-                                                                "hover:text-pink-700"
-                                                            ),
-                                                            "icon": "rotate-30",
-                                                        },
-                                                    ),
-                                                    ant.ConfigProvider(
-                                                        ant.Space(
-                                                            [
-                                                                ant.Button("Primary", type="primary"),
-                                                                ant.Button("Default"),
-                                                                ant.Button("Dashed", type="dashed"),
-                                                                ant.Button("Danger", danger=True),
-                                                            ],
-                                                            wrap=True,
-                                                        )
-                                                    ),
-                                                    ant.Flex(
-                                                        [
-                                                            ant.ConfigProvider(
-                                                                ant.Button("Disabled wave", type="primary"),
-                                                                wave={"disabled": True},
-                                                            ),
-                                                            ant.ConfigProvider(
-                                                                ant.Button("Inset", type="primary"),
-                                                                wave={
-                                                                    "showEffect": {"function": "wave.showInsetEffect"}
-                                                                },
-                                                            ),
-                                                            ant.ConfigProvider(
-                                                                ant.Button("Shake", type="primary"),
-                                                                wave={
-                                                                    "showEffect": {"function": "wave.showShakeEffect"}
-                                                                },
-                                                            ),
-                                                            ant.HappyProvider(ant.Button("Happy Work", type="primary")),
-                                                        ],
-                                                        gap="small",
-                                                        wrap=True,
-                                                    ),
-                                                ],
-                                                vertical=True,
-                                                size="large",
-                                                className="w-full",
-                                            ),
-                                            wide=True,
-                                        ),
+                                        button_demo_grid(),
+                                        button_api_section(),
                                         demo_panel(
                                             "float-button",
                                             "FloatButton 悬浮按钮",
@@ -1204,6 +2475,54 @@ app.layout = ant.StyleProvider(
                     footer=[],
                     styles={"body": {"maxHeight": "72vh", "overflowY": "auto"}},
                 ),
+                ant.Modal(
+                    ant.Space(
+                        [
+                            ant.Paragraph(
+                                "在顶部搜索框输入组件英文名、中文名或分组名称，按 Enter 或点击搜索图标即可跳转。"
+                            ),
+                            ant.Divider("快捷操作", titlePlacement="left"),
+                            ant.Flex(
+                                [
+                                    ant.Tag("Enter", color="blue"),
+                                    ant.Text("执行搜索并打开匹配度最高的示例"),
+                                ],
+                                align="center",
+                                gap="small",
+                            ),
+                            ant.Flex(
+                                [
+                                    ant.Tag("侧边菜单", color="geekblue"),
+                                    ant.Text("切换组件时同步更新 URL 与面包屑"),
+                                ],
+                                align="center",
+                                gap="small",
+                            ),
+                            ant.Flex(
+                                [
+                                    ant.Tag("更多", color="purple"),
+                                    ant.Text("查看示例源码或在独立窗口中打开"),
+                                ],
+                                align="center",
+                                gap="small",
+                            ),
+                        ],
+                        vertical=True,
+                        size="small",
+                        className="w-full",
+                    ),
+                    id="usage-help-modal",
+                    title=ant.Space(
+                        [ant.Icon(icon="QuestionCircleOutlined"), "帮助与快捷操作"],
+                        size="small",
+                    ),
+                    open=False,
+                    centered=True,
+                    width=560,
+                    okText="知道了",
+                    cancelButtonProps={"style": {"display": "none"}},
+                ),
+                ant.Message(id="usage-header-message", duration=2, maxCount=2),
             ],
             hasSider=True,
             className="h-screen overflow-hidden bg-slate-50 dark:bg-[#0f0f0f]",
@@ -1254,6 +2573,109 @@ clientside_callback(
     State("usage-preferences", "data"),
     prevent_initial_call=True,
 )
+
+
+clientside_callback(
+    r"""
+    function(_nSearches, _nReadAll, searchValue, searchIndex, nMessages) {
+        const triggeredId = dash_clientside.callback_context.triggered_id;
+        const nextMessage = (nMessages || 0) + 1;
+
+        if (triggeredId === "usage-notification-read-all") {
+            return [
+                dash_clientside.no_update,
+                "通知已全部标记为已读",
+                "success",
+                nextMessage
+            ];
+        }
+
+        const query = String(searchValue || "").trim().toLowerCase();
+        if (!query) {
+            return [dash_clientside.no_update, "请输入搜索关键词", "warning", nextMessage];
+        }
+
+        const normalizedQuery = query.replace(/[\s_-]+/g, "");
+        const ranked = (searchIndex || [])
+            .map((item) => {
+                const key = String(item.key || "").toLowerCase();
+                const label = String(item.label || "").toLowerCase();
+                const keywords = String(item.keywords || "").toLowerCase();
+                const normalizedKey = key.replace(/[\s_-]+/g, "");
+                const normalizedLabel = label.replace(/[\s_-]+/g, "");
+                let score = Number.POSITIVE_INFINITY;
+                if (normalizedKey === normalizedQuery || normalizedLabel === normalizedQuery) score = 0;
+                else if (
+                    normalizedKey.startsWith(normalizedQuery) ||
+                    normalizedLabel.startsWith(normalizedQuery)
+                ) score = 1;
+                else if (keywords.includes(query) || normalizedLabel.includes(normalizedQuery)) score = 2;
+                return {item, score};
+            })
+            .filter((entry) => Number.isFinite(entry.score))
+            .sort((left, right) => left.score - right.score);
+
+        if (!ranked.length) {
+            return [
+                dash_clientside.no_update,
+                `未找到与“${searchValue}”匹配的组件`,
+                "warning",
+                nextMessage
+            ];
+        }
+
+        const target = ranked[0].item;
+        return [target.href, `已跳转至 ${target.label}`, "success", nextMessage];
+    }
+    """,
+    Output("usage-location", "href"),
+    Output("usage-header-message", "content"),
+    Output("usage-header-message", "type"),
+    Output("usage-header-message", "n_messages"),
+    Input("usage-header-search", "n_searches"),
+    Input("usage-notification-read-all", "n_clicks"),
+    State("usage-header-search", "searchValue"),
+    State("usage-header-search-index", "data"),
+    State("usage-header-message", "n_messages"),
+    prevent_initial_call=True,
+)
+
+
+clientside_callback(
+    r"""
+    function(_nClicks, _nConfirms, _nCancels) {
+        return dash_clientside.callback_context.triggered_id === "usage-help-button";
+    }
+    """,
+    Output("usage-help-modal", "open"),
+    Input("usage-help-button", "n_clicks"),
+    Input("usage-help-modal", "n_confirms"),
+    Input("usage-help-modal", "n_cancels"),
+    prevent_initial_call=True,
+)
+
+
+@app.callback(
+    Output("usage-notification-badge", "count"),
+    Output("usage-notification-list", "children"),
+    Output("usage-notification-read-all", "children"),
+    Output("usage-notification-read-all", "disabled"),
+    Input("usage-notification-read-all", "n_clicks"),
+    prevent_initial_call=True,
+)
+def mark_all_notifications_read(_n_clicks):
+    return (
+        0,
+        html.Div(
+            [
+                ant.Icon(icon="CheckCircleOutlined", className="text-2xl text-emerald-500"),
+                ant.Text("暂无未读通知", type="secondary"),
+            ],
+            className="flex h-32 flex-col items-center justify-center gap-3",
+        ),
+        "已全部阅读",
+        True,
+    )
 
 
 clientside_callback(
@@ -1317,6 +2739,22 @@ clientside_callback(
 )
 
 
+clientside_callback(
+    "function(value, ids) { return (ids || []).map(() => value); }",
+    Output({"type": "button-icon-placement-demo", "index": ALL}, "iconPlacement"),
+    Input("button-icon-placement-control", "value"),
+    State({"type": "button-icon-placement-demo", "index": ALL}, "id"),
+)
+
+
+clientside_callback(
+    "function(value, ids) { return (ids || []).map(() => value); }",
+    Output({"type": "button-size-demo", "index": ALL}, "size"),
+    Input("button-size-control", "value"),
+    State({"type": "button-size-demo", "index": ALL}, "id"),
+)
+
+
 @app.callback(
     Output("float-button-group-basic-event-output", "children"),
     Input("usage-location", "pathname"),
@@ -1358,6 +2796,7 @@ clientside_callback(
                 false,
                 true,
                 "grid grid-cols-1 gap-5 xl:grid-cols-2",
+                "grid grid-cols-1 gap-5 xl:col-span-2 xl:grid-cols-2",
                 keys.map(() => false)
             ];
         }
@@ -1369,6 +2808,7 @@ clientside_callback(
                 true,
                 true,
                 "mx-auto w-full max-w-5xl",
+                "block w-full",
                 keys.map((key) => key !== selected)
             ];
         }
@@ -1378,6 +2818,7 @@ clientside_callback(
             false,
             false,
             "grid grid-cols-1 gap-5 xl:grid-cols-2",
+            "grid grid-cols-1 gap-5 xl:col-span-2 xl:grid-cols-2",
             keys.map(() => true)
         ];
     }
@@ -1386,10 +2827,39 @@ clientside_callback(
     Output("usage-header", "hidden"),
     Output("usage-overview-page", "hidden"),
     Output("usage-demo-grid", "className"),
+    Output("usage-button-demo-grid", "className"),
     Output({"type": "usage-demo-panel", "index": ALL}, "hidden"),
     Input("usage-location", "pathname"),
     Input("usage-location", "hash"),
     State({"type": "usage-demo-panel", "index": ALL}, "id"),
+)
+
+
+clientside_callback(
+    r"""
+    function(pathname, hash, searchIndex) {
+        const path = (pathname || "/").replace(/\/+$/, "");
+        const standaloneMatch = path.match(/\/examples\/([a-z0-9-]+)$/i);
+        const hashKey = (hash || "").replace(/^#/, "");
+        const validKeys = new Set((searchIndex || []).map((item) => item.key));
+
+        if (standaloneMatch && validKeys.has(standaloneMatch[1])) {
+            return [standaloneMatch[1], [standaloneMatch[1]]];
+        }
+        if (/\/components$/i.test(path) && validKeys.has(hashKey)) {
+            return [hashKey, [hashKey]];
+        }
+        if (/\/settings$/i.test(path) && validKeys.has("settings")) {
+            return ["settings", ["settings"]];
+        }
+        return ["overview", ["overview"]];
+    }
+    """,
+    Output("usage-sidebar-menu", "activeKey"),
+    Output("usage-sidebar-menu", "selectedKeys"),
+    Input("usage-location", "pathname"),
+    Input("usage-location", "hash"),
+    State("usage-header-search-index", "data"),
 )
 
 
@@ -1438,4 +2908,4 @@ def button_auto_spin_demo(n_clicks):
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=True, dev_tools_ui=False)
