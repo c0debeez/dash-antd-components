@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-import dash_antd_components as ant
+import dash_antd_components as dac
 from dash_antd_components import _imports_
 
 from .component_cases import collect_component_types, make_case, make_target
@@ -11,7 +11,7 @@ from .component_cases import collect_component_types, make_case, make_target
 DATE_PICKER_TYPES = ["date", "month", "week", "year", "quarter"]
 
 
-@pytest.mark.parametrize("component_name", ant.__all__)
+@pytest.mark.parametrize("component_name", dac.__all__)
 def test_component_serializes_and_is_covered(component_name):
     target = make_target(component_name)
     descriptor = target.to_plotly_json()
@@ -22,8 +22,8 @@ def test_component_serializes_and_is_covered(component_name):
 
 
 def test_component_inventory_matches_generated_exports():
-    assert len(ant.__all__) == len(set(ant.__all__))
-    assert set(ant.__all__) == set(_imports_.__all__)
+    assert len(dac.__all__) == len(set(dac.__all__))
+    assert set(dac.__all__) == set(_imports_.__all__)
 
 
 def test_javascript_bundle_externalizes_react_jsx_runtime():
@@ -36,15 +36,15 @@ def test_javascript_bundle_externalizes_react_jsx_runtime():
 
 @pytest.mark.parametrize("picker", DATE_PICKER_TYPES)
 def test_date_picker_modes_use_picker_prop(picker):
-    single = ant.DatePicker(picker=picker).to_plotly_json()
-    date_range = ant.DateRangePicker(picker=picker).to_plotly_json()
+    single = dac.DatePicker(picker=picker).to_plotly_json()
+    date_range = dac.DateRangePicker(picker=picker).to_plotly_json()
 
     assert single["props"]["picker"] == picker
     assert date_range["props"]["picker"] == picker
 
 
 def test_button_api_props_serialize_without_wrapper_defaults():
-    button = ant.Button(
+    button = dac.Button(
         "Submit",
         autoInsertSpace=False,
         autoFocus=True,
@@ -56,9 +56,9 @@ def test_button_api_props_serialize_without_wrapper_defaults():
         ghost=True,
         href="/submit",
         htmlType="submit",
-        icon=ant.Icon(icon="CheckOutlined"),
+        icon=dac.Icon(icon="CheckOutlined"),
         iconPlacement="end",
-        loading={"delay": 100, "icon": ant.Icon(icon="LoadingOutlined")},
+        loading={"delay": 100, "icon": dac.Icon(icon="LoadingOutlined")},
         shape="round",
         size="medium",
         styles={"root": {"fontWeight": 600}},
@@ -74,12 +74,12 @@ def test_button_api_props_serialize_without_wrapper_defaults():
     assert button["loading"]["delay"] == 100
     assert button["target"] == "report-window"
 
-    provider = ant.ConfigProvider(
-        ant.Button("Loading", loading=True),
+    provider = dac.ConfigProvider(
+        dac.Button("Loading", loading=True),
         button={
             "autoInsertSpace": False,
             "shape": "round",
-            "loadingIcon": ant.Icon(icon="SmileOutlined"),
+            "loadingIcon": dac.Icon(icon="SmileOutlined"),
         },
     ).to_plotly_json()["props"]
     assert provider["button"]["shape"] == "round"
@@ -87,10 +87,10 @@ def test_button_api_props_serialize_without_wrapper_defaults():
 
 
 def test_sider_collapsed_state_supports_dash_persistence():
-    parameters = set(inspect.signature(ant.Sider.__init__).parameters)
+    parameters = set(inspect.signature(dac.Sider.__init__).parameters)
     assert {"persistence", "persisted_props", "persistence_type"} <= parameters
 
-    props = ant.Sider(
+    props = dac.Sider(
         collapsed=False,
         persistence=True,
         persisted_props=["collapsed"],
@@ -103,7 +103,7 @@ def test_sider_collapsed_state_supports_dash_persistence():
 
 
 def test_button_python_signature_matches_documented_api():
-    parameters = set(inspect.signature(ant.Button.__init__).parameters)
+    parameters = set(inspect.signature(dac.Button.__init__).parameters)
     documented = {
         "autoInsertSpace",
         "block",

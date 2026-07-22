@@ -11,8 +11,29 @@ pip install dash-ant-design
 ## Usage
 
 ```python
-import dash_antd_components as ant
+import dash_antd_components as dac
 ```
+
+## Documentation development
+
+The documentation source is split by responsibility:
+
+- `docs/<category>/<component>.md` contains page prose and `demo`/`api` directives.
+- `docs/examples/` contains executable Dash layouts and callbacks.
+- `docs/*.py` contains the documentation application, localization, and API generation modules.
+- `docs/_generated/api.json` is generated from component metadata and Python signatures.
+- `usage.py` is the thin application entry point.
+
+Regenerate and validate the API documentation after changing component metadata:
+
+```bash
+pnpm run build:docs
+pnpm run check:docs
+uv run python usage.py
+```
+
+Component pages use `/components/<component>` and standalone demos use `/examples/<demo-id>`.
+Legacy `/components#<demo-id>` links are normalized automatically.
 
 ## React compatibility
 

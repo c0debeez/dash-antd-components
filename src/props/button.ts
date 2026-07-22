@@ -8,7 +8,7 @@ import type {
 import { CommonProps } from "props/common";
 
 export interface FunctionReference {
-    /** Function name under window.dashAntdFunctions, for example "button.safeNotify". */
+    /** Safe own-property path under window.dashAntdFunctions, for example "button.safeNotify". Prototype-chain and accessor paths are rejected. */
     function: string;
     /** JSON-safe options passed to the JavaScript function. */
     options?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -161,6 +161,8 @@ export interface FloatButtonProps extends DashBaseProps, CommonProps {
     badge?: FloatButtonBadgeProps;
     /** An integer that represents the number of times that this element has been clicked */
     n_clicks?: number;
+    /** Debounce property for the onClick event. If boolean true, uses default 300ms debounce time. If number, uses the provided number as debounce time in milliseconds. */
+    debounce?: boolean | number;
 }
 
 export interface FloatButtonGroupProps extends Omit<FloatButtonProps, "icon"> {

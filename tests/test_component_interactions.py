@@ -9,7 +9,8 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 
-import dash_antd_components as ant
+import dash_antd_components as dac
+from docs import create_app as create_usage_app
 
 from .component_cases import ASSETS_FOLDER
 
@@ -19,11 +20,123 @@ def assert_no_browser_errors(dash_duo):
     assert dash_duo.get_logs() == []
 
 
+def test_usage_language_switch_updates_all_document_chrome(dash_duo):
+    app = create_usage_app()
+    dash_duo.start_server(app)
+    dash_duo.driver.execute_script("localStorage.removeItem('usage-preferences')")
+    dash_duo.driver.refresh()
+
+    dash_duo.wait_for_element("#usage-language-trigger .anticon-translation", timeout=30)
+    assert dash_duo.find_element("#usage-language-trigger").get_attribute("aria-label") == "中文 / English"
+    dash_duo.wait_for_contains_text("#usage-content", "首页概览内容待补充")
+
+    dash_duo.find_element("#usage-language-trigger").click()
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda _: dash_duo.find_element("#usage-language-trigger").get_attribute("aria-label") == "English / 中文"
+    )
+    dash_duo.wait_for_contains_text("#usage-content", "Overview content is coming soon")
+    dash_duo.wait_for_contains_text("#usage-search-button", "Search components")
+    assert dash_duo.driver.execute_script("return document.documentElement.lang") == "en-us"
+    assert dash_duo.driver.title == "Dash Ant Design Documentation"
+
+    dash_duo.driver.get(f"{dash_duo.server_url.rstrip('/')}/components/button")
+    dash_duo.wait_for_element("#usage-language-trigger .anticon-translation")
+    dash_duo.wait_for_contains_text("#usage-content", "Type presets")
+    submenu_background = WebDriverWait(dash_duo.driver, 30).until(
+        lambda _: dash_duo.driver.execute_script(
+            """
+            const submenu = document.querySelector(
+                '#usage-sidebar-menu .ant-menu-submenu-open .ant-menu-sub'
+            );
+            return submenu ? getComputedStyle(submenu).backgroundColor : null;
+            """
+        )
+    )
+    assert submenu_background in {"rgb(12, 23, 43)", "rgba(12, 23, 43, 1)"}
+    dash_duo.wait_for_contains_text("#usage-content", "Property Description Type Default Global config")
+    dash_duo.wait_for_contains_text(
+        "#usage-content",
+        "Set the button color; defaults to primary when variant='solid'.",
+    )
+    assert len(dash_duo.find_elements("#usage-content [data-usage-demo-id]")) == 19
+    button_debounce = dash_duo.find_element("#button-debounce-trigger")
+    dash_duo.driver.execute_script(
+        "arguments[0].click(); arguments[0].click(); arguments[0].click();",
+        button_debounce,
+    )
+    dash_duo.wait_for_text_to_equal("#button-debounce-output", "n_clicks: 1")
+    chinese_space_buttons = dash_duo.find_elements("#button-chinese-space > .ant-flex .ant-btn")
+    assert [button.text.replace(" ", "") for button in chinese_space_buttons] == ["确定", "确定"]
+
+    loading_button = dash_duo.wait_for_element("#button-loading-start")
+    loading_button.click()
+    WebDriverWait(dash_duo.driver, 3).until(lambda _: "ant-btn-loading" in loading_button.get_attribute("class"))
+    WebDriverWait(dash_duo.driver, 5).until(lambda _: "ant-btn-loading" not in loading_button.get_attribute("class"))
+
+    dash_duo.find_element("#button-multiple-primary").click()
+    dash_duo.wait_for_text_to_equal("#button-multiple-output", "Clicked: primary")
+    dash_duo.find_element("#button-multiple-actions").click()
+    dash_duo.wait_for_text_to_equal("#button-multiple-output", "Clicked: Actions")
+    dash_duo.find_element("#button-multiple-more").click()
+    dash_duo.wait_for_element(".ant-dropdown-menu-item").click()
+    dash_duo.wait_for_text_to_equal("#button-multiple-output", "Clicked: 1st item")
+
+    dash_duo.find_element("#usage-language-trigger").click()
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda _: dash_duo.find_element("#usage-language-trigger").get_attribute("aria-label") == "中文 / English"
+    )
+    dash_duo.wait_for_contains_text("#usage-content", "语法糖")
+    dash_duo.wait_for_contains_text("#usage-content", "属性 说明 类型 默认值 全局配置")
+    dash_duo.wait_for_contains_text(
+        "#usage-content",
+        "设置按钮颜色；variant='solid' 时默认为 primary。",
+    )
+    assert dash_duo.driver.execute_script("return document.documentElement.lang") == "zh-cn"
+    assert_no_browser_errors(dash_duo)
+
+
+def test_usage_top_progress_only_tracks_route_loading(dash_duo):
+    app = create_usage_app()
+    dash_duo.start_server(app)
+    dash_duo.driver.get(f"{dash_duo.server_url.rstrip('/')}/components/button")
+    dash_duo.wait_for_element("#feedback-auto-spin-demo", timeout=30)
+    dash_duo.driver.execute_script(
+        """
+        window.__usageProgressMounts = 0;
+        window.__usageProgressObserver = new MutationObserver(function (mutations) {
+            mutations.forEach(function (mutation) {
+                mutation.addedNodes.forEach(function (node) {
+                    if (node.nodeType !== Node.ELEMENT_NODE) return;
+                    if (node.id === 'nprogress' || node.querySelector?.('#nprogress')) {
+                        window.__usageProgressMounts += 1;
+                    }
+                });
+            });
+        });
+        window.__usageProgressObserver.observe(document.body, {childList: true, subtree: true});
+        """
+    )
+
+    button = dash_duo.find_element("#feedback-auto-spin-demo")
+    button.click()
+    WebDriverWait(dash_duo.driver, 5).until(lambda _: "ant-btn-loading" in button.get_attribute("class"))
+    WebDriverWait(dash_duo.driver, 5).until(lambda _: "ant-btn-loading" not in button.get_attribute("class"))
+    assert dash_duo.driver.execute_script("return window.__usageProgressMounts") == 0
+
+    dash_duo.find_element('#usage-sidebar-menu a[href$="/components/float-button"]').click()
+    dash_duo.wait_for_contains_text("#usage-content", "悬浮按钮", timeout=10)
+    WebDriverWait(dash_duo.driver, 5).until(
+        lambda _: dash_duo.driver.execute_script("return window.__usageProgressMounts") > 0
+    )
+    dash_duo.driver.execute_script("window.__usageProgressObserver.disconnect()")
+    assert_no_browser_errors(dash_duo)
+
+
 def test_button_running_outputs_provide_auto_loading_state(dash_duo):
     app = Dash(__name__)
     app.layout = html.Div(
         [
-            ant.Button("Button", id="auto-loading-button", type="primary"),
+            dac.Button("Button", id="auto-loading-button", type="primary"),
             html.Div(id="auto-loading-result"),
         ]
     )
@@ -53,15 +166,148 @@ def test_button_running_outputs_provide_auto_loading_state(dash_duo):
     assert_no_browser_errors(dash_duo)
 
 
+def test_usage_float_button_examples_render_and_report_dash_state(dash_duo):
+    app = create_usage_app()
+    dash_duo.start_server(app)
+    dash_duo.driver.get(f"{dash_duo.server_url.rstrip('/')}/components/float-button")
+
+    dash_duo.wait_for_contains_text("#usage-content", "基本")
+    assert len(dash_duo.find_elements("#usage-content [data-usage-demo-id]")) == 12
+    float_button_debounce = dash_duo.find_element("#float-button-debounce-trigger")
+    dash_duo.driver.execute_script(
+        "arguments[0].click(); arguments[0].click(); arguments[0].click();",
+        float_button_debounce,
+    )
+    dash_duo.wait_for_text_to_equal("#float-button-debounce-output", "n_clicks: 1")
+    assert [title.text for title in dash_duo.find_elements("#usage-content h4")[-3:]] == [
+        "FloatButton",
+        "FloatButtonGroup",
+        "BackTop",
+    ]
+
+    dash_duo.find_element("#float-button-basic-trigger").click()
+    dash_duo.wait_for_text_to_equal("#float-button-basic-output", "n_clicks: 1")
+
+    dash_duo.find_element("#float-button-menu-click").click()
+    dash_duo.wait_for_text_to_equal("#float-button-menu-output", "click open: True")
+
+    hover_group = dash_duo.find_element("#float-button-menu-hover")
+    ActionChains(dash_duo.driver).move_to_element(hover_group).perform()
+    dash_duo.wait_for_text_to_equal("#float-button-menu-hover-output", "hover open: True")
+
+    controlled_switch = dash_duo.find_element("#float-button-controlled-switch")
+    controlled_switch.click()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: "ant-switch-checked" not in controlled_switch.get_attribute("class")
+    )
+
+    scroll_area = dash_duo.find_element("#float-button-back-top-scroll")
+    dash_duo.driver.execute_script(
+        "arguments[0].scrollTop = arguments[0].scrollHeight;",
+        scroll_area,
+    )
+    back_top = WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: (
+            dash_duo.find_element("#float-button-back-top-trigger")
+            if dash_duo.find_element("#float-button-back-top-trigger").is_displayed()
+            else False
+        )
+    )
+    dash_duo.driver.execute_script("arguments[0].click();", back_top)
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: (
+            dash_duo.driver.execute_script("return document.getElementById('float-button-back-top-scroll').scrollTop")
+            == 0
+        )
+    )
+    dash_duo.wait_for_text_to_equal("#float-button-back-top-output", "n_clicks: 1")
+    assert_no_browser_errors(dash_duo)
+
+
+def test_button_on_click_rejects_prototype_paths_and_unsafe_options(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.Button(
+                "Inherited function",
+                id="unsafe-function-button",
+                onClick={"function": "inheritedClick"},
+            ),
+            dac.Button(
+                "Unsafe options",
+                id="unsafe-options-button",
+                onClick={
+                    "function": "security.capture",
+                    "options": {"__proto__": {"polluted": True}},
+                },
+            ),
+            dac.Button(
+                "Registered function",
+                id="safe-function-button",
+                onClick={
+                    "function": "security.safeCapture",
+                    "options": {"source": "test"},
+                },
+            ),
+            html.Pre(id="safe-click-count"),
+        ]
+    )
+
+    @app.callback(
+        Output("safe-click-count", "children"),
+        Input("unsafe-function-button", "n_clicks"),
+        Input("unsafe-options-button", "n_clicks"),
+        Input("safe-function-button", "n_clicks"),
+    )
+    def show_clicks(inherited_clicks, options_clicks, safe_clicks):
+        return f"{inherited_clicks or 0}:{options_clicks or 0}:{safe_clicks or 0}"
+
+    dash_duo.start_server(app)
+    dash_duo.driver.execute_script(
+        """
+        window.__unsafeFunctionCalled = false;
+        window.__unsafeOptionsCalled = false;
+        window.__safeFunctionCalled = false;
+        Object.defineProperty(Object.prototype, "inheritedClick", {
+            configurable: true,
+            enumerable: false,
+            value: function () { window.__unsafeFunctionCalled = true; }
+        });
+        var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+        dacfuncs.security = {
+            capture: function () { window.__unsafeOptionsCalled = true; },
+            safeCapture: function (payload, options, context) {
+                window.__safeFunctionCalled =
+                    payload.id === "safe-function-button" &&
+                    payload.n_clicks === 1 &&
+                    options.source === "test" &&
+                    context.component === "Button" &&
+                    context.id === "safe-function-button";
+            }
+        };
+        """
+    )
+
+    dash_duo.find_element("#unsafe-function-button").click()
+    dash_duo.find_element("#unsafe-options-button").click()
+    dash_duo.find_element("#safe-function-button").click()
+    dash_duo.wait_for_text_to_equal("#safe-click-count", "1:1:1")
+
+    assert dash_duo.driver.execute_script("return window.__unsafeFunctionCalled") is False
+    assert dash_duo.driver.execute_script("return window.__unsafeOptionsCalled") is False
+    assert dash_duo.driver.execute_script("return window.__safeFunctionCalled") is True
+    dash_duo.driver.execute_script("delete Object.prototype.inheritedClick")
+
+
 def test_float_button_group_reports_controlled_open_state(dash_duo):
     app = Dash(__name__)
     app.layout = html.Div(
         [
             dcc.Location(id="float-button-test-location"),
-            ant.FloatButtonGroup(
+            dac.FloatButtonGroup(
                 [
-                    ant.FloatButton(icon=ant.Icon(icon="QuestionOutlined")),
-                    ant.FloatButton(icon=ant.Icon(icon="SettingOutlined")),
+                    dac.FloatButton(icon=dac.Icon(icon="QuestionOutlined")),
+                    dac.FloatButton(icon=dac.Icon(icon="SettingOutlined")),
                 ],
                 id="float-button-open-group",
                 trigger="click",
@@ -95,12 +341,44 @@ def test_float_button_group_reports_controlled_open_state(dash_duo):
     assert_no_browser_errors(dash_duo)
 
 
+def test_float_button_debounces_rapid_clicks(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.FloatButton(
+                id="debounced-float-button",
+                debounce=200,
+                style={"position": "static"},
+            ),
+            html.Div(id="debounced-float-button-output"),
+        ]
+    )
+
+    @app.callback(
+        Output("debounced-float-button-output", "children"),
+        Input("debounced-float-button", "n_clicks"),
+    )
+    def show_clicks(n_clicks):
+        return str(n_clicks or 0)
+
+    dash_duo.start_server(app)
+    button = dash_duo.wait_for_element("#debounced-float-button", timeout=30)
+    dash_duo.driver.execute_script(
+        "arguments[0].click(); arguments[0].click(); arguments[0].click();",
+        button,
+    )
+    dash_duo.wait_for_text_to_equal("#debounced-float-button-output", "1")
+    time.sleep(0.3)
+    dash_duo.wait_for_text_to_equal("#debounced-float-button-output", "1")
+    assert_no_browser_errors(dash_duo)
+
+
 def test_navigation_items_use_dash_client_side_routing(dash_duo):
     app = Dash(__name__)
     app.layout = html.Div(
         [
             dcc.Location(id="navigation-location", refresh="callback-nav"),
-            ant.Menu(
+            dac.Menu(
                 id="navigation-menu",
                 mode="horizontal",
                 items=[
@@ -111,7 +389,7 @@ def test_navigation_items_use_dash_client_side_routing(dash_duo):
                     }
                 ],
             ),
-            ant.Breadcrumb(
+            dac.Breadcrumb(
                 id="navigation-breadcrumb",
                 items=[
                     {
@@ -121,8 +399,8 @@ def test_navigation_items_use_dash_client_side_routing(dash_duo):
                     }
                 ],
             ),
-            ant.Dropdown(
-                ant.Button("Dropdown navigation", id="navigation-dropdown-trigger"),
+            dac.Dropdown(
+                dac.Button("Dropdown navigation", id="navigation-dropdown-trigger"),
                 menu={
                     "items": [
                         {
@@ -174,14 +452,14 @@ def test_react_runtime_overlays_slider_and_carousel(dash_duo):
     app = Dash(__name__)
     app.layout = html.Div(
         [
-            ant.Select(
+            dac.Select(
                 id="react-select",
                 options=[{"label": "One", "value": "one"}, {"label": "Two", "value": "two"}],
                 style={"width": 200},
             ),
-            ant.DatePicker(id="react-date", style={"width": 200}),
-            ant.Slider(id="react-slider", value=20, style={"width": 240}),
-            ant.Carousel(
+            dac.DatePicker(id="react-date", style={"width": 200}),
+            dac.Slider(id="react-slider", value=20, style={"width": 240}),
+            dac.Carousel(
                 [html.Div("First slide"), html.Div("Second slide")],
                 id="react-carousel",
                 arrows=True,
@@ -277,24 +555,24 @@ def test_data_entry_components_emit_callback_values(dash_duo):
     app = Dash(__name__, assets_folder=ASSETS_FOLDER)
     app.layout = html.Div(
         [
-            ant.Input(id="entry-input", value=""),
-            ant.InputNumber(id="entry-number", value=1),
-            ant.Checkbox("Accept", id="entry-checkbox", checked=False),
-            ant.RadioGroup(
+            dac.Input(id="entry-input", value=""),
+            dac.InputNumber(id="entry-number", value=1),
+            dac.Checkbox("Accept", id="entry-checkbox", checked=False),
+            dac.RadioGroup(
                 id="entry-radio",
                 options=[{"label": "Alpha", "value": "alpha"}, {"label": "Beta", "value": "beta"}],
                 value="alpha",
             ),
-            ant.Segmented(id="entry-segmented", options=["One", "Two"], value="One"),
-            ant.Select(
+            dac.Segmented(id="entry-segmented", options=["One", "Two"], value="One"),
+            dac.Select(
                 id="entry-select",
                 options=[{"label": "One", "value": "one"}, {"label": "Two", "value": "two"}],
                 value="one",
                 style={"width": 180},
             ),
-            ant.Switch(id="entry-switch", checked=False),
-            ant.Slider(id="entry-slider", value=20, style={"width": 240}),
-            ant.Button("Submit", id="entry-button"),
+            dac.Switch(id="entry-switch", checked=False),
+            dac.Slider(id="entry-slider", value=20, style={"width": 240}),
+            dac.Button("Submit", id="entry-button"),
             html.Pre(id="entry-state"),
         ]
     )
@@ -371,20 +649,20 @@ def test_navigation_and_data_display_callbacks(dash_duo):
     app = Dash(__name__, assets_folder=ASSETS_FOLDER)
     app.layout = html.Div(
         [
-            ant.Menu(
+            dac.Menu(
                 id="nav-menu",
                 mode="horizontal",
                 selectedKeys=["one"],
                 items=[{"key": "one", "label": "One"}, {"key": "two", "label": "Two"}],
             ),
-            ant.Pagination(id="nav-pagination", current=1, total=50),
-            ant.Steps(
+            dac.Pagination(id="nav-pagination", current=1, total=50),
+            dac.Steps(
                 id="nav-steps",
                 current=0,
                 clickable=True,
                 items=[{"title": "One"}, {"title": "Two"}],
             ),
-            ant.Tabs(
+            dac.Tabs(
                 id="nav-tabs",
                 activeKey="one",
                 items=[
@@ -392,12 +670,12 @@ def test_navigation_and_data_display_callbacks(dash_duo):
                     {"key": "two", "label": "Two", "children": "Second"},
                 ],
             ),
-            ant.Collapse(
+            dac.Collapse(
                 id="nav-collapse",
                 activeKey=[],
                 items=[{"key": "one", "label": "Panel", "children": "Panel content"}],
             ),
-            ant.Table(
+            dac.Table(
                 id="display-table",
                 columns=[{"title": "Name", "dataIndex": "name"}],
                 dataSource=[{"key": "one", "name": "Dash"}],
@@ -405,12 +683,12 @@ def test_navigation_and_data_display_callbacks(dash_duo):
                 selectedRowKeys=[],
                 pagination=False,
             ),
-            ant.Tree(
+            dac.Tree(
                 id="display-tree",
                 treeData=[{"key": "one", "title": "Node one"}],
                 selectedKeys=[],
             ),
-            ant.CheckableTag("Tag", id="display-tag", checked=False),
+            dac.CheckableTag("Tag", id="display-tag", checked=False),
             html.Pre(id="navigation-state"),
         ]
     )
@@ -459,7 +737,12 @@ def test_navigation_and_data_display_callbacks(dash_duo):
     dash_duo.find_element(".ant-collapse-header").click()
     dash_duo.wait_for_contains_text("#navigation-state", '"collapse": ["one"]')
 
-    dash_duo.find_element("#display-table .ant-table-row .ant-checkbox-input").click()
+    table_checkbox = dash_duo.find_element("#display-table .ant-table-row .ant-checkbox-input")
+    dash_duo.driver.execute_script(
+        "arguments[0].scrollIntoView({block: 'center', inline: 'nearest'});",
+        table_checkbox,
+    )
+    table_checkbox.click()
     dash_duo.wait_for_contains_text("#navigation-state", '"rows": ["one"]')
 
     dash_duo.find_element(".ant-tree-node-content-wrapper").click()
@@ -474,17 +757,17 @@ def test_feedback_component_callbacks(dash_duo):
     app = Dash(__name__, assets_folder=ASSETS_FOLDER)
     app.layout = html.Div(
         [
-            ant.Button("Open modal", id="open-modal"),
-            ant.Button("Open drawer", id="open-drawer"),
-            ant.Popconfirm(
-                ant.Button("Delete", id="popconfirm-trigger"),
+            dac.Button("Open modal", id="open-modal"),
+            dac.Button("Open drawer", id="open-drawer"),
+            dac.Popconfirm(
+                dac.Button("Delete", id="popconfirm-trigger"),
                 id="feedback-popconfirm",
                 title="Confirm deletion?",
                 okText="Confirm",
                 open=False,
             ),
-            ant.Modal("Modal body", id="feedback-modal", title="Modal title", open=False),
-            ant.Drawer("Drawer body", id="feedback-drawer", title="Drawer title", open=False),
+            dac.Modal("Modal body", id="feedback-modal", title="Modal title", open=False),
+            dac.Drawer("Drawer body", id="feedback-drawer", title="Drawer title", open=False),
             html.Pre(id="feedback-state"),
         ]
     )
@@ -556,16 +839,16 @@ def test_event_source_fast_stream_and_top_progress(dash_duo):
 
     app.layout = html.Div(
         [
-            ant.EventSource(
+            dac.EventSource(
                 id="stream",
                 url="/test-fast-events",
                 immediate=False,
                 operation=None,
                 streamDataThrottle=5,
             ),
-            ant.Button("Start stream", id="start-stream"),
-            ant.Button("Start progress", id="start-progress"),
-            ant.TopProgress(id="progress", spinning=False),
+            dac.Button("Start stream", id="start-stream"),
+            dac.Button("Start progress", id="start-progress"),
+            dac.TopProgress(id="progress", spinning=False),
             html.Pre(id="stream-state"),
         ]
     )
@@ -616,9 +899,9 @@ def test_event_source_fast_stream_and_top_progress(dash_duo):
 
 def test_top_progress_tracks_wrapped_callback_and_renders_visible_top_bar(dash_duo):
     app = Dash(__name__)
-    app.layout = ant.TopProgress(
+    app.layout = dac.TopProgress(
         [
-            ant.Button("Load data", id="load-data"),
+            dac.Button("Load data", id="load-data"),
             html.Div(id="loaded-data"),
         ],
         id="top-progress",

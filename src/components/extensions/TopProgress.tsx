@@ -24,7 +24,7 @@ const TopProgress = ({
     trickle = true,
     trickleRate = 0.02,
     trickleSpeed = 800,
-    showSpinner = true,
+    showSpinner = false,
     spinning = false,
     progress,
     delay = 0,
@@ -36,7 +36,7 @@ const TopProgress = ({
     spinnerSelector = '[role="spinner"]',
     positionUsing = "",
     color = "#1677ff",
-    height = 2,
+    height = 1,
     zIndex = 99999,
     loading_state,
     ...others

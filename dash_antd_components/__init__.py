@@ -29,7 +29,9 @@ __version__ = package["version"]
 async_resources = [
     'data-display',
     'data-entry',
-    'icon',
+    'icon-filled',
+    'icon-outlined',
+    'icon-twotone',
     'prism',
     'shared',
 ]

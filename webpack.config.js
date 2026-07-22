@@ -4,6 +4,7 @@ const WebpackDashDynamicImport = require("@plotly/webpack-dash-dynamic-import");
 const packagejson = require("./package.json");
 
 const dashLibraryName = "dash_antd_components";
+const antDesignIconModules = path.join(path.dirname(require.resolve("@ant-design/icons/package.json")), "es/icons");
 
 // Dash versions before React 19 do not provide ReactJSXRuntime. The fallback
 // keeps the automatic JSX transform external without breaking those runtimes.
@@ -92,6 +93,9 @@ module.exports = (env = {}) => {
         externals,
         resolve: {
             modules: [path.resolve(__dirname, "src"), "node_modules"],
+            alias: {
+                "dac-icon-modules": antDesignIconModules,
+            },
             extensions: [".ts", ".tsx", ".js", ".jsx", ".json"],
         },
         performance: {

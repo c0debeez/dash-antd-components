@@ -9,13 +9,14 @@ license-files = ["LICENSE"]
 classifiers = ["Framework :: Dash"]
 requires-python = ">=3.10"
 dependencies = [
-    "dash>=3.0.0",
+    "dash>=3.0.3",
     "typing-extensions>=4.1.0",
 ]
 
 [dependency-groups]
 dev = [
     "build>=1.4.0",
+    "dash-startup-loading-plugin>=0.1.0",
     "dash[testing]>=4.4.0",
     "detect-secrets>=1.5.0",
     "flask-compress>=1.24",
@@ -24,6 +25,7 @@ dev = [
     "pyyaml>=6.0.3",
     "ruff>=0.14.10",
     "setuptools<81",
+    "ty>=0.0.61",
     "wheel>=0.46.3",
 ]
 
@@ -73,7 +75,3 @@ target-version = "py310"
     "E501", # line too long
     "W605",
 ]
-
-[[tool.uv.index]]
-url = "https://mirrors.aliyun.com/pypi/simple/"
-default = true

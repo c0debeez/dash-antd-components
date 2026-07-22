@@ -6,7 +6,7 @@ from typing import Any
 
 from dash import html
 
-import dash_antd_components as ant
+import dash_antd_components as dac
 
 ASSETS_FOLDER = str(Path(__file__).with_name("assets"))
 IMAGE_DATA_URI = (
@@ -176,12 +176,12 @@ def component_id(name: str) -> str:
 
 
 def _available_properties(name: str) -> set[str]:
-    component = getattr(ant, name)(**REQUIRED_PROPS.get(name, {}))
+    component = getattr(dac, name)(**REQUIRED_PROPS.get(name, {}))
     return set(component.available_properties)
 
 
 def make_target(name: str):
-    component_class = getattr(ant, name)
+    component_class = getattr(dac, name)
     properties = _available_properties(name)
     kwargs = {**REQUIRED_PROPS.get(name, {}), **SPECIAL_PROPS.get(name, {})}
 
@@ -195,19 +195,19 @@ def make_target(name: str):
         kwargs["children"] = html.Span(name)
 
     if name == "FloatButtonGroup":
-        kwargs["children"] = ant.FloatButton(style={"position": "static"})
+        kwargs["children"] = dac.FloatButton(style={"position": "static"})
     elif name == "ImagePreviewGroup":
-        kwargs["children"] = ant.Image(src=IMAGE_DATA_URI, width=24)
+        kwargs["children"] = dac.Image(src=IMAGE_DATA_URI, width=24)
     elif name == "FormProvider":
-        kwargs["children"] = ant.Form(ant.FormItem(ant.Input(value="value"), label="Field"))
+        kwargs["children"] = dac.Form(dac.FormItem(dac.Input(value="value"), label="Field"))
     elif name == "RadioButton":
         kwargs["children"] = "Radio button"
     elif name == "MenuItemGroup":
         kwargs["title"] = "Group"
-        kwargs["children"] = ant.MenuItem("Grouped item", key="grouped-item")
+        kwargs["children"] = dac.MenuItem("Grouped item", key="grouped-item")
     elif name == "SubMenu":
         kwargs["title"] = "Submenu"
-        kwargs["children"] = ant.MenuItem("Submenu item", key="submenu-item")
+        kwargs["children"] = dac.MenuItem("Submenu item", key="submenu-item")
     elif name == "TreeNode":
         kwargs.update(title="Tree node", nodeKey="tree-node")
     elif name == "TreeSelectNode":
@@ -218,42 +218,42 @@ def make_target(name: str):
 
 def wrap_target(name: str, target):  # noqa: C901
     if name == "Col":
-        return ant.Row(target)
+        return dac.Row(target)
     if name in {"Header", "Content", "Footer", "Sider"}:
-        return ant.Layout(target)
+        return dac.Layout(target)
     if name == "Panel":
-        return ant.Splitter(target, style={"height": 80})
+        return dac.Splitter(target, style={"height": 80})
     if name in {"CardGrid", "CardMeta"}:
-        return ant.Card(target)
+        return dac.Card(target)
     if name == "CollapsePanel":
-        return ant.Collapse(target)
+        return dac.Collapse(target)
     if name == "TimelineItem":
-        return ant.Timeline(target)
+        return dac.Timeline(target)
     if name == "TreeNode":
-        return ant.Tree(target)
+        return dac.Tree(target)
     if name == "TreeSelectNode":
-        return ant.TreeSelect(target, style={"width": 160})
+        return dac.TreeSelect(target, style={"width": 160})
     if name == "MentionsOption":
-        return ant.Mentions(target)
+        return dac.Mentions(target)
     if name == "RadioButton":
-        return ant.RadioGroup(target)
+        return dac.RadioGroup(target)
     if name in {"FormItem", "FormList", "FormErrorList"}:
-        return ant.Form(target)
+        return dac.Form(target)
     if name in {"MenuDivider", "MenuItem", "MenuItemGroup", "SubMenu"}:
-        return ant.Menu(target)
+        return dac.Menu(target)
     if name == "TabPane":
-        return ant.Tabs(target)
+        return dac.Tabs(target)
     if name == "SpaceAddon":
-        return ant.Space(target)
+        return dac.Space(target)
     if name in {"ConfigConsumer", "ThemeToken"}:
-        return ant.ConfigProvider(target)
+        return dac.ConfigProvider(target)
     if name == "TableColumn":
-        return ant.Table(target, dataSource=[{"key": "one", "value": "One"}], pagination=False)
+        return dac.Table(target, dataSource=[{"key": "one", "value": "One"}], pagination=False)
     if name == "TableColumnGroup":
-        return ant.Table(target, dataSource=[{"key": "one", "value": "One"}], pagination=False)
+        return dac.Table(target, dataSource=[{"key": "one", "value": "One"}], pagination=False)
     if name == "TableSummaryCell":
-        summary = ant.TableSummary(ant.TableSummaryRow(target))
-        return ant.Table(
+        summary = dac.TableSummary(dac.TableSummaryRow(target))
+        return dac.Table(
             id=f"context-{component_id(name)}",
             columns=[{"title": "Value", "dataIndex": "value"}],
             dataSource=[{"key": "one", "value": "One"}],
@@ -261,15 +261,15 @@ def wrap_target(name: str, target):  # noqa: C901
             summary=summary,
         )
     if name == "TableSummaryRow":
-        return ant.Table(
+        return dac.Table(
             id=f"context-{component_id(name)}",
             columns=[{"title": "Value", "dataIndex": "value"}],
             dataSource=[{"key": "one", "value": "One"}],
             pagination=False,
-            summary=ant.TableSummary(target),
+            summary=dac.TableSummary(target),
         )
     if name == "TableSummary":
-        return ant.Table(
+        return dac.Table(
             id=f"context-{component_id(name)}",
             columns=[{"title": "Value", "dataIndex": "value"}],
             dataSource=[{"key": "one", "value": "One"}],

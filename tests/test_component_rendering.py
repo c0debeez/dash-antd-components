@@ -6,11 +6,11 @@ from dash import Dash, Input, Output, html
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 
-import dash_antd_components as ant
+import dash_antd_components as dac
 
 from .component_cases import ASSETS_FOLDER, component_id, make_case
 
-COMPONENT_NAMES = list(ant.__all__)
+COMPONENT_NAMES = list(dac.__all__)
 COMPONENT_GROUPS = [COMPONENT_NAMES[index : index + 12] for index in range(0, len(COMPONENT_NAMES), 12)]
 
 
@@ -55,13 +55,13 @@ def test_all_components_render_and_participate_in_callbacks(dash_duo, component_
 
 def test_table_summary_async_components_preserve_valid_table_nesting(dash_duo):
     app = Dash(__name__)
-    app.layout = ant.Table(
+    app.layout = dac.Table(
         columns=[{"title": "Value", "dataIndex": "value"}],
         dataSource=[{"key": "one", "value": "One"}],
         pagination=False,
-        summary=ant.TableSummary(
-            ant.TableSummaryRow(
-                ant.TableSummaryCell("Total", index=0),
+        summary=dac.TableSummary(
+            dac.TableSummaryRow(
+                dac.TableSummaryCell("Total", index=0),
             ),
         ),
     )
@@ -76,18 +76,62 @@ def test_table_summary_async_components_preserve_valid_table_nesting(dash_duo):
     assert browser_logs == [], "table summary lazy fallbacks must not inject invalid DOM elements"
 
 
+def test_icon_variants_load_independent_async_chunks(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.Icon(id="icon-outlined", icon="SmileOutlined"),
+            html.Button("Load more variants", id="load-icon-variants"),
+            html.Div(id="lazy-icon-variants"),
+        ]
+    )
+
+    @app.callback(Output("lazy-icon-variants", "children"), Input("load-icon-variants", "n_clicks"))
+    def load_icon_variants(n_clicks):
+        if not n_clicks:
+            return None
+        return [
+            dac.Icon(id="icon-filled", icon="HeartFilled"),
+            dac.Icon(id="icon-twotone", icon="SmileTwoTone"),
+            dac.Icon(icon="MissingOutlined"),
+        ]
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_element("#icon-outlined.anticon-smile", timeout=30)
+
+    initial_resources = dash_duo.driver.execute_script(
+        "return performance.getEntriesByType('resource').map((entry) => entry.name);"
+    )
+    assert any("async-icon-outlined.js" in name for name in initial_resources)
+    assert all("async-icon-filled.js" not in name for name in initial_resources)
+    assert all("async-icon-twotone.js" not in name for name in initial_resources)
+    assert all(not name.endswith("/async-icon.js") for name in initial_resources)
+
+    dash_duo.find_element("#load-icon-variants").click()
+    dash_duo.wait_for_element("#icon-filled.anticon-heart", timeout=30)
+    dash_duo.wait_for_element("#icon-twotone.anticon-smile", timeout=30)
+    dash_duo.wait_for_element('[data-dac-missing-icon="MissingOutlined"]', timeout=30)
+
+    loaded_resources = dash_duo.driver.execute_script(
+        "return performance.getEntriesByType('resource').map((entry) => entry.name);"
+    )
+    assert any("async-icon-filled.js" in name for name in loaded_resources)
+    assert any("async-icon-twotone.js" in name for name in loaded_resources)
+    assert dash_duo.get_logs() == []
+
+
 def test_compound_navigation_nodes_do_not_forward_internal_event_keys(dash_duo):
     app = Dash(__name__)
     app.layout = html.Div(
         [
-            ant.Menu(
+            dac.Menu(
                 [
-                    ant.MenuItemGroup(
-                        ant.MenuItem("Grouped item", key="grouped-item"),
+                    dac.MenuItemGroup(
+                        dac.MenuItem("Grouped item", key="grouped-item"),
                         title="Group",
                     ),
-                    ant.SubMenu(
-                        ant.MenuItem("Submenu item", key="submenu-item"),
+                    dac.SubMenu(
+                        dac.MenuItem("Submenu item", key="submenu-item"),
                         key="submenu",
                         title="Submenu",
                     ),
@@ -121,9 +165,9 @@ def test_date_picker_and_range_picker_render_all_picker_modes(dash_duo):
     }
     app = Dash(__name__)
     app.layout = html.Div(
-        [ant.DatePicker(id=f"date-{picker}", picker=picker, value=picker_values[picker]) for picker in picker_types]
+        [dac.DatePicker(id=f"date-{picker}", picker=picker, value=picker_values[picker]) for picker in picker_types]
         + [
-            ant.DateRangePicker(
+            dac.DateRangePicker(
                 id=f"date-range-{picker}",
                 picker=picker,
                 value=[picker_values[picker], picker_values[picker]],
@@ -174,17 +218,17 @@ def test_date_picker_locale_defaults_and_config_provider_override(dash_duo):
     app = Dash(__name__)
     app.layout = html.Div(
         [
-            ant.DatePicker(id="locale-default-date", picker="week", value="2026-30周"),
-            ant.DateRangePicker(
+            dac.DatePicker(id="locale-default-date", picker="week", value="2026-30周"),
+            dac.DateRangePicker(
                 id="locale-default-range",
                 picker="week",
                 value=["2026-30周", "2026-31周"],
             ),
-            ant.ConfigProvider(
+            dac.ConfigProvider(
                 html.Div(
                     [
-                        ant.DatePicker(id="locale-en-date", picker="week", value="2026-30th"),
-                        ant.DateRangePicker(
+                        dac.DatePicker(id="locale-en-date", picker="week", value="2026-30th"),
+                        dac.DateRangePicker(
                             id="locale-en-range",
                             picker="week",
                             value=["2026-30th", "2026-31st"],
@@ -222,13 +266,13 @@ def test_date_picker_function_format_and_extra_footer(dash_duo):
     app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "assets"))
     app.layout = html.Div(
         [
-            ant.DatePicker(
+            dac.DatePicker(
                 id="custom-format-date",
                 value="2015-01-01",
                 format={"function": "datePicker.customFormat"},
                 renderExtraFooter={"function": "datePicker.renderExtraFooter"},
             ),
-            ant.DatePicker(
+            dac.DatePicker(
                 id="format-list-date",
                 value="01/01/2015",
                 format=["DD/MM/YYYY", "DD/MM/YY", "DD-MM-YYYY", "DD-MM-YY"],
@@ -277,24 +321,24 @@ def test_date_picker_function_format_and_extra_footer(dash_duo):
 
 def test_button_defaults_global_config_and_semantic_functions(dash_duo):
     app = Dash(__name__, assets_folder=ASSETS_FOLDER)
-    app.layout = ant.ConfigProvider(
+    app.layout = dac.ConfigProvider(
         html.Div(
             [
-                ant.Button("按钮", id="global-button"),
-                ant.Button(
+                dac.Button("按钮", id="global-button"),
+                dac.Button(
                     "Styled",
                     id="function-button",
                     classNames={"function": "testButtonClassNames"},
                     styles={"function": "testButtonStyles"},
                 ),
-                ant.Button("Solid", id="solid-button", variant="solid"),
-                ant.Button("Loading", id="global-loading-button", loading=True),
+                dac.Button("Solid", id="solid-button", variant="solid"),
+                dac.Button("Loading", id="global-loading-button", loading=True),
             ]
         ),
         button={
             "autoInsertSpace": False,
             "shape": "round",
-            "loadingIcon": ant.Icon(icon="SmileOutlined"),
+            "loadingIcon": dac.Icon(icon="SmileOutlined"),
         },
     )
 
@@ -321,7 +365,7 @@ def test_button_defaults_global_config_and_semantic_functions(dash_duo):
 
 def test_happy_provider_applies_button_interaction_effect(dash_duo):
     app = Dash(__name__)
-    app.layout = ant.HappyProvider(ant.Button("Happy Work", id="happy-work-button", type="primary"))
+    app.layout = dac.HappyProvider(dac.Button("Happy Work", id="happy-work-button", type="primary"))
 
     dash_duo.start_server(app)
     button = dash_duo.wait_for_element("#happy-work-button", timeout=30)
@@ -345,16 +389,16 @@ def test_config_provider_supports_custom_wave_effects(dash_duo):
     app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "assets"))
     app.layout = html.Div(
         [
-            ant.ConfigProvider(
-                ant.Button("Disabled", id="wave-disabled", type="primary"),
+            dac.ConfigProvider(
+                dac.Button("Disabled", id="wave-disabled", type="primary"),
                 wave={"disabled": True},
             ),
-            ant.ConfigProvider(
-                ant.Button("Inset", id="wave-inset", type="primary"),
+            dac.ConfigProvider(
+                dac.Button("Inset", id="wave-inset", type="primary"),
                 wave={"showEffect": {"function": "wave.showInsetEffect"}},
             ),
-            ant.ConfigProvider(
-                ant.Button("Shake", id="wave-shake", type="primary"),
+            dac.ConfigProvider(
+                dac.Button("Shake", id="wave-shake", type="primary"),
                 wave={"showEffect": {"function": "wave.showShakeEffect"}},
             ),
         ]
@@ -386,7 +430,7 @@ def test_config_provider_supports_custom_wave_effects(dash_duo):
 
 def test_button_named_onclick_function_can_download_browser_content(dash_duo):
     app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "assets"))
-    app.layout = ant.Button(
+    app.layout = dac.Button(
         "Download",
         id="js-download-trigger",
         onClick={

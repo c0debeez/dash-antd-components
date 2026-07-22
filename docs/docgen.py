@@ -1,0 +1,373 @@
+"""Generate compact API documentation from Dash component metadata."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import inspect
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+import dash_antd_components as dac
+
+from .catalog import CATEGORY_TITLES, COMPONENT_TO_PAGE, PAGES
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS_ROOT = Path(__file__).resolve().parent
+METADATA_PATH = ROOT / "dash_antd_components" / "metadata.json"
+API_PATH = DOCS_ROOT / "_generated" / "api.json"
+SCHEMA_VERSION = 2
+
+INTERNAL_PROPS = {"setProps", "loading_state"}
+API_OMITTED_PROPS = {"dir", "hidden", "lang", "role", "tabIndex"}
+DASH_PROPS = {
+    "id",
+    "key",
+    "n_clicks",
+    "n_changes",
+    "n_searches",
+    "n_confirms",
+    "n_cancels",
+    "persistence",
+    "persisted_props",
+    "persistence_type",
+}
+COMMON_PROPS = {
+    "aria-*",
+    "autoFocus",
+    "className",
+    "data-*",
+    "prefixCls",
+    "rootClassName",
+    "style",
+}
+
+EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
+    "Button": {
+        "autoInsertSpace": "True",
+        "block": "False",
+        "color": "'primary' when variant='solid', otherwise 'default'",
+        "danger": "False",
+        "disabled": "False",
+        "ghost": "False",
+        "htmlType": "'button'",
+        "iconPlacement": "'start'",
+        "loading": "False",
+        "loadingIcon": "LoadingOutlined",
+        "shape": "'default'",
+        "size": "'medium'",
+        "type": "'default'",
+        "n_clicks": "0",
+        "debounce": "False",
+    },
+    "FloatButton": {
+        "type": "'default'",
+        "shape": "'circle'",
+        "htmlType": "'button'",
+        "disabled": "False",
+        "n_clicks": "0",
+    },
+    "FloatButtonGroup": {
+        "closeIcon": "CloseOutlined",
+        "placement": "'top'",
+        "shape": "'circle'",
+        "n_clicks": "0",
+    },
+    "BackTop": {
+        "visibilityHeight": "400",
+        "duration": "450",
+        "type": "'default'",
+        "shape": "'circle'",
+        "htmlType": "'button'",
+        "disabled": "False",
+        "n_clicks": "0",
+    },
+    "DatePicker": {"locale": "'zh-cn'"},
+    "DateRangePicker": {"locale": "'zh-cn'"},
+}
+
+ANTD_VERSIONS = {
+    ("Button", "autoInsertSpace"): "5.17.0",
+    ("Button", "classNames"): "6.0.0",
+    ("Button", "color"): "5.21.0; PresetColors 5.23.0; solid default 6.4.0",
+    ("Button", "iconPosition"): "5.17.0 (deprecated)",
+    ("Button", "loading"): "icon 5.23.0",
+    ("Button", "loadingIcon"): "6.3.0",
+    ("Button", "shape"): "5.27.0",
+    ("Button", "styles"): "6.0.0",
+    ("Button", "variant"): "5.21.0",
+}
+
+GLOBAL_CONFIG = {
+    ("Button", "disabled"): "ConfigProvider.componentDisabled",
+    ("Button", "size"): "ConfigProvider.componentSize",
+}
+
+
+def _annotation_text(annotation: Any) -> str:
+    if annotation is inspect.Parameter.empty:
+        return "Any"
+    text = str(annotation)
+    replacements = {
+        "typing.": "",
+        "typing_extensions.": "",
+        "<class 'str'>": "str",
+        "<class 'int'>": "int",
+        "<class 'float'>": "float",
+        "<class 'bool'>": "bool",
+        "<class 'dict'>": "dict",
+    }
+    for source, target in replacements.items():
+        text = text.replace(source, target)
+    return _canonicalize_union(text.replace("NoneType", "None"))
+
+
+def _canonicalize_union(value: str) -> str:
+    """Stabilize runtime union member order across Python hash seeds."""
+    if not value.startswith("Union[") or not value.endswith("]"):
+        return value
+    body = value[6:-1]
+    parts = []
+    start = 0
+    depth = 0
+    for index, character in enumerate(body):
+        if character in "[({":
+            depth += 1
+        elif character in "])}":
+            depth -= 1
+        elif character == "," and depth == 0:
+            parts.append(body[start:index].strip())
+            start = index + 1
+    parts.append(body[start:].strip())
+    return f"Union[{', '.join(sorted(_canonicalize_union(part) for part in parts))}]"
+
+
+def _constructor_props(component_name: str) -> dict[str, inspect.Parameter]:
+    component = getattr(dac, component_name)
+    return dict(inspect.signature(component.__init__).parameters)
+
+
+def _category(prop: str) -> str:
+    if prop in DASH_PROPS or prop.startswith("n_"):
+        return "dash"
+    if prop in COMMON_PROPS:
+        return "common"
+    return "component"
+
+
+def _metadata_by_component(metadata: dict[str, Any]) -> dict[str, Any]:
+    return {value["displayName"]: value for value in metadata.values()}
+
+
+def _metadata_python_type(prop: dict[str, Any]) -> str:
+    prop_type = prop.get("type", prop)
+    name = prop_type.get("name")
+    if name == "enum":
+        values = ", ".join(item["value"] for item in prop_type.get("value", []))
+        return f"Literal[{values}]" if values else "Any"
+    return {
+        "string": "str",
+        "bool": "bool",
+        "number": "int | float",
+        "array": "Sequence[Any]",
+        "shape": "dict[str, Any]",
+        "node": "Component | Sequence[Component] | str | int | float | None",
+    }.get(name, "Any")
+
+
+def _nested_global_configs(by_component: dict[str, Any]) -> dict[str, dict[str, tuple[str, dict[str, Any]]]]:
+    config_props = by_component["ConfigProvider"].get("props", {})
+    component_names = {name.lower(): name for name in by_component}
+    result: dict[str, dict[str, tuple[str, dict[str, Any]]]] = {}
+    for config_name, config_prop in config_props.items():
+        component_name = component_names.get(config_name.lower())
+        nested = config_prop.get("type", {}).get("value")
+        if component_name is None or not isinstance(nested, dict) or not nested:
+            continue
+        result[component_name] = {name: (config_name, prop) for name, prop in nested.items()}
+    return result
+
+
+def _insert_global_only_row(rows: list[dict[str, Any]], row: dict[str, Any]) -> None:
+    property_name = row["property"].lower()
+    anchors = [
+        (index, item["property"])
+        for index, item in enumerate(rows)
+        if property_name.startswith(item["property"].lower())
+    ]
+    insert_at = max(anchors, key=lambda item: len(item[1]))[0] + 1 if anchors else len(rows)
+    rows.insert(insert_at, row)
+
+
+def build_api_index() -> dict[str, Any]:
+    raw = METADATA_PATH.read_bytes()
+    metadata = json.loads(raw)
+    by_component = _metadata_by_component(metadata)
+    nested_global_configs = _nested_global_configs(by_component)
+    exported = set(dac.__all__)
+    catalogued = set(COMPONENT_TO_PAGE)
+    metadata_names = set(by_component)
+
+    errors = []
+    if exported != catalogued:
+        errors.append(f"catalog mismatch missing={sorted(exported - catalogued)} extra={sorted(catalogued - exported)}")
+    if exported != metadata_names:
+        errors.append(
+            f"metadata mismatch missing={sorted(exported - metadata_names)} extra={sorted(metadata_names - exported)}"
+        )
+    if errors:
+        raise RuntimeError("; ".join(errors))
+
+    components: dict[str, Any] = {}
+    for component_name in sorted(exported):
+        component_metadata = by_component[component_name]
+        parameters = _constructor_props(component_name)
+        rows = []
+        global_props = nested_global_configs.get(component_name, {})
+        for prop_name, prop in component_metadata.get("props", {}).items():
+            if prop_name in INTERNAL_PROPS or prop_name in API_OMITTED_PROPS or prop_name not in parameters:
+                continue
+            parameter = parameters[prop_name]
+            metadata_default = prop.get("defaultValue", {}).get("value")
+            effective_default = EFFECTIVE_DEFAULTS.get(component_name, {}).get(prop_name, metadata_default or "-")
+            constructor_default = (
+                "required" if parameter.default is inspect.Parameter.empty else repr(parameter.default)
+            )
+            rows.append(
+                {
+                    "property": prop_name,
+                    "description": re.sub(r"\s+", " ", prop.get("description", "")).strip() or "-",
+                    "python_type": _annotation_text(parameter.annotation),
+                    "react_type": prop.get("type", {}).get("raw") or prop.get("type", {}).get("name", "any"),
+                    "required": bool(prop.get("required")),
+                    "constructor_default": constructor_default,
+                    "effective_default": effective_default,
+                    "category": _category(prop_name),
+                    "version": ANTD_VERSIONS.get((component_name, prop_name), "-"),
+                    "global_config": (
+                        f"ConfigProvider.{global_props[prop_name][0]}.{prop_name}"
+                        if prop_name in global_props
+                        else GLOBAL_CONFIG.get((component_name, prop_name), "-")
+                    ),
+                    "deprecated": "deprecated" in prop.get("description", "").lower(),
+                }
+            )
+        direct_props = {row["property"] for row in rows}
+        for prop_name, (config_name, prop) in global_props.items():
+            if prop_name in direct_props:
+                continue
+            _insert_global_only_row(
+                rows,
+                {
+                    "property": prop_name,
+                    "description": re.sub(r"\s+", " ", prop.get("description", "")).strip() or "-",
+                    "python_type": _metadata_python_type(prop),
+                    "react_type": prop.get("raw") or prop.get("name", "any"),
+                    "required": bool(prop.get("required")),
+                    "constructor_default": f"not a {component_name} argument",
+                    "effective_default": EFFECTIVE_DEFAULTS.get(component_name, {}).get(prop_name, "-"),
+                    "category": "config",
+                    "version": ANTD_VERSIONS.get((component_name, prop_name), "-"),
+                    "global_config": f"ConfigProvider.{config_name}.{prop_name}",
+                    "deprecated": "deprecated" in prop.get("description", "").lower(),
+                },
+            )
+        components[component_name] = {
+            "description": component_metadata.get("description") or component_name,
+            "page": COMPONENT_TO_PAGE[component_name],
+            "props": rows,
+        }
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "metadata_sha256": hashlib.sha256(raw).hexdigest(),
+        "components": components,
+    }
+
+
+def _frontmatter(page_spec) -> str:
+    components = ", ".join(page_spec.components)
+    return (
+        "---\n"
+        f"key: {page_spec.key}\n"
+        f"title: {page_spec.title}\n"
+        f"category: {page_spec.category}\n"
+        f"order: {page_spec.order}\n"
+        f"icon: {page_spec.icon}\n"
+        f"components: [{components}]\n"
+        "---\n"
+    )
+
+
+def _skeleton(page_spec) -> str:
+    api_directive = ",".join(page_spec.components)
+    return (
+        _frontmatter(page_spec)
+        + f"\n# {page_spec.title}\n\n"
+        + f"{CATEGORY_TITLES[page_spec.category]}中的 `{page_spec.components[0]}` Dash 组件。\n\n"
+        + "## 代码演示\n\n"
+        + "<!-- empty-demo -->\n\n"
+        + "## API\n\n"
+        + f"<!-- api:{api_directive} -->\n"
+    )
+
+
+def ensure_markdown_pages() -> list[Path]:
+    created = []
+    for page_spec in PAGES:
+        path = DOCS_ROOT / page_spec.category / f"{page_spec.key}.md"
+        if path.exists():
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(_skeleton(page_spec), encoding="utf-8")
+        created.append(path)
+    return created
+
+
+def generate() -> None:
+    ensure_markdown_pages()
+    API_PATH.parent.mkdir(parents=True, exist_ok=True)
+    API_PATH.write_text(
+        json.dumps(build_api_index(), ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+
+
+def check() -> None:
+    missing = [page.key for page in PAGES if not (DOCS_ROOT / page.category / f"{page.key}.md").exists()]
+    if missing:
+        raise RuntimeError(f"Missing Markdown pages: {missing}")
+    expected = json.dumps(build_api_index(), ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    actual = API_PATH.read_text(encoding="utf-8") if API_PATH.exists() else ""
+    if actual != expected:
+        actual_lines = actual.splitlines()
+        expected_lines = expected.splitlines()
+        mismatch = next(
+            (
+                index
+                for index, (actual_line, expected_line) in enumerate(
+                    zip(actual_lines, expected_lines, strict=False), start=1
+                )
+                if actual_line != expected_line
+            ),
+            min(len(actual_lines), len(expected_lines)) + 1,
+        )
+        raise RuntimeError(
+            f"docs/_generated/api.json is stale at line {mismatch}; "
+            f"actual={actual_lines[mismatch - 1 : mismatch]!r} "
+            f"expected={expected_lines[mismatch - 1 : mismatch]!r}; "
+            "run python -m docs.docgen generate"
+        )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("command", choices=("generate", "check"), nargs="?", default="generate")
+    args = parser.parse_args()
+    generate() if args.command == "generate" else check()
+
+
+if __name__ == "__main__":
+    main()

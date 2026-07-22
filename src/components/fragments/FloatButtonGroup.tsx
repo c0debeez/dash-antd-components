@@ -4,6 +4,7 @@ import React from "react";
 import { FloatButtonGroupProps } from "props/button";
 import { getLoadingState } from "utils/dash3";
 import { renderDashSlot } from "utils/antd";
+import { useDebounceFn } from "ahooks";
 
 /** FloatButtonGroup */
 const FloatButtonGroup = ({
@@ -13,12 +14,15 @@ const FloatButtonGroup = ({
     closeIcon = <CloseOutlined />,
     placement = "top",
     n_clicks = 0,
+    debounce = false,
     loading_state,
     setProps,
     ...others
 }: FloatButtonGroupProps) => {
+    const debounceWait = debounce === true ? 300 : typeof debounce === "number" ? debounce : 0;
+    const { run } = useDebounceFn(() => setProps?.({ n_clicks: n_clicks + 1 }), { wait: debounceWait, leading: false });
     const onClick = () => {
-        setProps?.({ n_clicks: n_clicks + 1 });
+        run();
     };
     const onOpenChange = (open: boolean) => {
         setProps?.({ open: open });

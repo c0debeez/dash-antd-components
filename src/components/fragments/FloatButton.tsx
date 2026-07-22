@@ -4,6 +4,7 @@ import { FloatButtonProps } from "props/button";
 import { renderDashSlot } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 import { useLinks } from "utils/links";
+import { useDebounceFn } from "ahooks";
 
 /** FloatButton */
 const FloatButton = ({
@@ -19,14 +20,17 @@ const FloatButton = ({
     target,
     disabled = false,
     n_clicks = 0,
+    debounce = false,
     loading_state,
     setProps,
     ...others
 }: FloatButtonProps) => {
+    const debounceWait = debounce === true ? 300 : typeof debounce === "number" ? debounce : 0;
     const handleLink = useLinks({ href, target, refresh: false, disabled, setProps });
+    const { run } = useDebounceFn(() => setProps?.({ n_clicks: n_clicks + 1 }), { wait: debounceWait, leading: false });
     const onClick = (e: React.MouseEvent) => {
         if (!disabled && setProps) {
-            setProps({ n_clicks: n_clicks + 1 });
+            run();
         }
         if (!disabled && href && (!target || target === "_self")) {
             handleLink(e);

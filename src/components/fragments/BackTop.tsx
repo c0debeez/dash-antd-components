@@ -3,6 +3,7 @@ import React from "react";
 import { BackTopProps } from "props/button";
 import { getLoadingState } from "utils/dash3";
 import { renderDashSlot } from "utils/antd";
+import { useDebounceFn } from "ahooks";
 
 /** BackTop */
 const BackTop = ({
@@ -12,12 +13,15 @@ const BackTop = ({
     target,
     icon,
     n_clicks = 0,
+    debounce = false,
     loading_state,
     setProps,
     ...others
 }: BackTopProps) => {
+    const debounceWait = debounce === true ? 300 : typeof debounce === "number" ? debounce : 0;
+    const { run } = useDebounceFn(() => setProps?.({ n_clicks: n_clicks + 1 }), { wait: debounceWait, leading: false });
     const onClick = () => {
-        setProps({ n_clicks: n_clicks + 1 });
+        run();
     };
     return (
         <AntdFloatButton.BackTop

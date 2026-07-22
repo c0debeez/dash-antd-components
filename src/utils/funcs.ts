@@ -32,22 +32,72 @@ function isFunction(value: unknown): value is (...args: unknown[]) => unknown {
     return typeof value === "function";
 }
 
-function getDescendantProp(obj: Record<string, unknown>, desc: string): unknown {
-    const root = obj.dashAntdFunctions;
-    if (!root || typeof desc !== "string") return undefined;
-    return desc.split(".").reduce((current, segment) => current?.[segment], root);
+const SAFE_FUNCTION_SEGMENT = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
+const BLOCKED_FUNCTION_SEGMENTS = new Set([
+    "__defineGetter__",
+    "__defineSetter__",
+    "__lookupGetter__",
+    "__lookupSetter__",
+    "__proto__",
+    "arguments",
+    "callee",
+    "caller",
+    "constructor",
+    "eval",
+    "prototype",
+]);
+const MAX_FUNCTION_PATH_LENGTH = 256;
+const MAX_FUNCTION_PATH_DEPTH = 16;
+const MAX_OPTION_DEPTH = 32;
+const UNSAFE_OPTION_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+function cloneSafeOptions(value: unknown, depth = 0): unknown {
+    if (depth > MAX_OPTION_DEPTH) throw new Error("Function reference options exceed the maximum depth.");
+    if (value === null || ["boolean", "number", "string"].includes(typeof value)) return value;
+    if (Array.isArray(value)) return value.map((item) => cloneSafeOptions(item, depth + 1));
+    if (!isPlainObject(value)) throw new Error("Function reference options must contain JSON-safe values only.");
+
+    return Object.fromEntries(
+        Object.entries(value).map(([key, item]) => {
+            if (UNSAFE_OPTION_KEYS.has(key)) throw new Error("Function reference options contain an unsafe key.");
+            return [key, cloneSafeOptions(item, depth + 1)];
+        })
+    );
+}
+
+function getRegisteredFunction(obj: Record<string, unknown>, desc: unknown): unknown {
+    if (typeof desc !== "string" || !desc || desc.length > MAX_FUNCTION_PATH_LENGTH) return undefined;
+    const segments = desc.split(".");
+    if (
+        segments.length > MAX_FUNCTION_PATH_DEPTH ||
+        segments.some((segment) => !SAFE_FUNCTION_SEGMENT.test(segment) || BLOCKED_FUNCTION_SEGMENTS.has(segment))
+    ) {
+        return undefined;
+    }
+
+    const rootDescriptor = Object.getOwnPropertyDescriptor(obj, "dashAntdFunctions");
+    // The registry itself must also be an own data property. This prevents a
+    // Window prototype property or getter from becoming an execution source.
+    if (!rootDescriptor || !("value" in rootDescriptor)) return undefined;
+
+    let current = rootDescriptor.value;
+    for (const segment of segments) {
+        if ((typeof current !== "object" && typeof current !== "function") || current === null) return undefined;
+        const descriptor = Object.getOwnPropertyDescriptor(current, segment);
+        // Accessors are deliberately excluded so resolution itself cannot execute code.
+        if (!descriptor || !("value" in descriptor)) return undefined;
+        current = descriptor.value;
+    }
+    return current;
 }
 
 function resolveFunctionName(prop: Record<string, unknown>, context: Record<string, unknown> = {}): unknown {
-    const options = prop.options || {};
-    const functionName = getDescendantProp(window as unknown as Record<string, unknown>, prop.function as string);
-    if (functionName === undefined) {
-        throw new Error(`No match for [${prop.function}] in window.dashAntdFunctions.`);
+    const options = cloneSafeOptions(prop.options ?? {});
+    const functionName = getRegisteredFunction(window as unknown as Record<string, unknown>, prop.function);
+    if (!isFunction(functionName)) {
+        throw new Error("Function reference must resolve to an own function in window.dashAntdFunctions.");
     }
-    if (isFunction(functionName) && context) {
-        return (...args: unknown[]) => functionName(...args, options, context);
-    }
-    return functionName;
+    return (...args: unknown[]) => functionName(...args, options, context);
 }
 
 /**
