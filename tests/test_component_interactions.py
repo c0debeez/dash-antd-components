@@ -15,32 +15,80 @@ from docs import create_app as create_usage_app
 from .component_cases import ASSETS_FOLDER
 
 
-def assert_no_browser_errors(dash_duo):
+def assert_no_browser_errors(dash_duo, ignored_network_hosts=()):
     time.sleep(0.2)
-    assert dash_duo.get_logs() == []
+    logs = dash_duo.get_logs()
+    if ignored_network_hosts:
+        logs = [
+            entry
+            for entry in logs
+            if not (
+                entry.get("source") == "network"
+                and any(host in entry.get("message", "") for host in ignored_network_hosts)
+            )
+        ]
+    assert logs == []
 
 
 def test_usage_language_switch_updates_all_document_chrome(dash_duo):
+    def active_language_colors():
+        return dash_duo.driver.execute_script(
+            """
+            const active = document.querySelector('#usage-language-trigger .btn-inner > span');
+            const style = getComputedStyle(active);
+            return [style.backgroundColor, style.color];
+            """
+        )
+
     app = create_usage_app()
     dash_duo.start_server(app)
     dash_duo.driver.execute_script("localStorage.removeItem('usage-preferences')")
     dash_duo.driver.refresh()
 
-    dash_duo.wait_for_element("#usage-language-trigger .anticon-translation", timeout=30)
+    dash_duo.wait_for_element("#usage-language-trigger .btn-inner", timeout=30)
     assert dash_duo.find_element("#usage-language-trigger").get_attribute("aria-label") == "中文 / English"
+    assert [element.text for element in dash_duo.find_elements("#usage-language-trigger .btn-inner > span")] == [
+        "中",
+        "En",
+    ]
+    assert dash_duo.driver.execute_script(
+        """
+        const labels = document.querySelectorAll('#usage-language-trigger .btn-inner > span');
+        return Number(getComputedStyle(labels[0]).zIndex) > Number(getComputedStyle(labels[1]).zIndex);
+        """
+    )
+    assert active_language_colors() == ["rgb(0, 0, 0)", "rgb(255, 255, 255)"]
+    dash_duo.driver.execute_script("document.documentElement.classList.add('dark')")
+    assert active_language_colors() == ["rgb(255, 255, 255)", "rgb(0, 0, 0)"]
+    dash_duo.driver.execute_script("document.documentElement.classList.remove('dark')")
     dash_duo.wait_for_contains_text("#usage-content", "首页概览内容待补充")
 
     dash_duo.find_element("#usage-language-trigger").click()
     WebDriverWait(dash_duo.driver, 30).until(
         lambda _: dash_duo.find_element("#usage-language-trigger").get_attribute("aria-label") == "English / 中文"
     )
+    assert [element.text for element in dash_duo.find_elements("#usage-language-trigger .btn-inner > span")] == [
+        "En",
+        "中",
+    ]
+    assert dash_duo.driver.execute_script(
+        """
+        const labels = document.querySelectorAll('#usage-language-trigger .btn-inner > span');
+        return Number(getComputedStyle(labels[0]).zIndex) > Number(getComputedStyle(labels[1]).zIndex);
+        """
+    )
+    assert active_language_colors() == ["rgb(0, 0, 0)", "rgb(255, 255, 255)"]
+    dash_duo.driver.execute_script("document.documentElement.classList.add('dark')")
+    assert active_language_colors() == ["rgb(255, 255, 255)", "rgb(0, 0, 0)"]
+    dash_duo.driver.execute_script("document.documentElement.classList.remove('dark')")
     dash_duo.wait_for_contains_text("#usage-content", "Overview content is coming soon")
-    dash_duo.wait_for_contains_text("#usage-search-button", "Search components")
+    search_input = dash_duo.wait_for_element("#usage-search-query")
+    assert search_input.get_attribute("placeholder") == "Type a component name to search..."
     assert dash_duo.driver.execute_script("return document.documentElement.lang") == "en-us"
     assert dash_duo.driver.title == "Dash Ant Design Documentation"
 
     dash_duo.driver.get(f"{dash_duo.server_url.rstrip('/')}/components/button")
-    dash_duo.wait_for_element("#usage-language-trigger .anticon-translation")
+    dash_duo.wait_for_element("#usage-language-trigger .btn-inner")
     dash_duo.wait_for_contains_text("#usage-content", "Type presets")
     submenu_background = WebDriverWait(dash_duo.driver, 30).until(
         lambda _: dash_duo.driver.execute_script(
@@ -85,6 +133,10 @@ def test_usage_language_switch_updates_all_document_chrome(dash_duo):
     WebDriverWait(dash_duo.driver, 30).until(
         lambda _: dash_duo.find_element("#usage-language-trigger").get_attribute("aria-label") == "中文 / English"
     )
+    assert [element.text for element in dash_duo.find_elements("#usage-language-trigger .btn-inner > span")] == [
+        "中",
+        "En",
+    ]
     dash_duo.wait_for_contains_text("#usage-content", "语法糖")
     dash_duo.wait_for_contains_text("#usage-content", "属性 说明 类型 默认值 全局配置")
     dash_duo.wait_for_contains_text(
@@ -93,6 +145,222 @@ def test_usage_language_switch_updates_all_document_chrome(dash_duo):
     )
     assert dash_duo.driver.execute_script("return document.documentElement.lang") == "zh-cn"
     assert_no_browser_errors(dash_duo)
+
+
+def test_usage_theme_dropdown_uses_official_trigger_and_marks_current_theme(dash_duo):
+    app = create_usage_app()
+    dash_duo.start_server(app)
+    dash_duo.driver.execute_script("localStorage.removeItem('usage-preferences')")
+    dash_duo.driver.refresh()
+
+    trigger = dash_duo.wait_for_element("#usage-theme-trigger", timeout=30)
+    dash_duo.wait_for_element("#usage-theme-trigger .ant-btn-icon > span", timeout=30)
+
+    def visible_theme_items():
+        def find_theme_items(_):
+            for menu in dash_duo.find_elements(".ant-dropdown-menu"):
+                if not menu.is_displayed():
+                    continue
+                items = menu.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu-item")
+                keys = [item.get_attribute("data-menu-id") or "" for item in items]
+                joined_keys = " ".join(keys)
+                if len(items) == 3 and all(f"theme-{theme}" in joined_keys for theme in ("system", "light", "dark")):
+                    return items
+            return False
+
+        ActionChains(dash_duo.driver).move_to_element(trigger).perform()
+        return WebDriverWait(dash_duo.driver, 30).until(find_theme_items)
+
+    items = visible_theme_items()
+    assert [item.text for item in items] == ["跟随系统", "浅色主题", "暗黑主题"]
+    assert items[0].find_elements(By.CSS_SELECTOR, ".anticon-sync")
+    assert items[1].find_elements(By.CSS_SELECTOR, ".anticon-sun")
+    assert items[2].find_elements(By.CSS_SELECTOR, ".anticon-moon")
+    assert not items[0].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
+    assert items[1].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
+    badge_size, menu_scroll_size, badge_follows_text = dash_duo.driver.execute_script(
+        """
+        const menu = [...document.querySelectorAll('.ant-dropdown-menu')]
+            .find(element => element.offsetParent !== null);
+        const badge = menu.querySelector('.ant-badge-status-dot');
+        const label = badge.closest('.ant-dropdown-menu-item')
+            .querySelector('.usage-theme-menu-label-text');
+        const badgeStyle = getComputedStyle(badge);
+        return [
+            [parseFloat(badgeStyle.width), parseFloat(badgeStyle.height)],
+            [menu.scrollWidth, menu.clientWidth],
+            badge.getBoundingClientRect().left >= label.getBoundingClientRect().right,
+        ];
+        """
+    )
+    assert badge_size == [6, 6]
+    assert menu_scroll_size[0] <= menu_scroll_size[1]
+    assert badge_follows_text
+
+    items[2].click()
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda _: "dark" in dash_duo.driver.execute_script("return document.documentElement.className")
+    )
+    items = visible_theme_items()
+    assert items[2].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
+
+    items[0].click()
+    items = visible_theme_items()
+    assert items[0].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
+    assert_no_browser_errors(dash_duo)
+
+
+def test_usage_header_search_keyboard_navigation(dash_duo):
+    app = create_usage_app()
+    dash_duo.start_server(app)
+
+    search_input = dash_duo.wait_for_element("#usage-search-query", timeout=30)
+    results_panel = dash_duo.wait_for_element("#usage-search-results-panel", timeout=30)
+    assert search_input.tag_name == "input"
+    assert search_input.get_attribute("placeholder") == "输入组件名称搜索..."
+    assert results_panel.get_attribute("hidden") is not None
+    assert not dash_duo.find_elements("#usage-search-modal")
+
+    def focus_search():
+        ActionChains(dash_duo.driver).key_down(Keys.CONTROL).send_keys("k").key_up(Keys.CONTROL).perform()
+        WebDriverWait(dash_duo.driver, 30).until(lambda _: dash_duo.driver.switch_to.active_element == search_input)
+
+    focus_search()
+    assert float(search_input.value_of_css_property("height").removesuffix("px")) <= 48
+    header_metrics = dash_duo.driver.execute_script(
+        """
+        const header = document.getElementById('usage-header');
+        const content = header.nextElementSibling;
+        const trigger = document.getElementById('usage-search-container');
+        const headerRect = header.getBoundingClientRect();
+        const contentRect = content.getBoundingClientRect();
+        const rect = trigger.getBoundingClientRect();
+        return {
+            centerOffset: Math.abs(
+                (rect.left + rect.width / 2) - (headerRect.left + headerRect.width / 2)
+            ),
+            backdropFilter: getComputedStyle(header).backdropFilter,
+            backdropLayerOverlap: Math.min(headerRect.bottom, contentRect.bottom)
+                - Math.max(headerRect.top, contentRect.top),
+        };
+        """
+    )
+    assert header_metrics["centerOffset"] < 2
+    assert "blur" in header_metrics["backdropFilter"]
+    assert header_metrics["backdropLayerOverlap"] > 0
+
+    search_input.send_keys("button")
+    WebDriverWait(dash_duo.driver, 30).until(lambda _: results_panel.is_displayed())
+    dash_duo.wait_for_element(
+        '#usage-search-results .ant-menu-item-selected [data-search-key="button"]',
+        timeout=30,
+    )
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda driver: driver.execute_script(
+            """
+            return Array.from(
+                document.querySelectorAll('#usage-search-results .ant-menu-item-group-title')
+            ).map((element) => element.textContent).join('|') === '通用|数据录入|反馈';
+            """
+        )
+    )
+    search_input.send_keys(Keys.ARROW_DOWN)
+    dash_duo.wait_for_element(
+        '#usage-search-results .ant-menu-item-selected [data-search-key="float-button"]',
+        timeout=30,
+    )
+    search_input.send_keys(Keys.ENTER)
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda _: dash_duo.driver.current_url.rstrip("/").endswith("/components/float-button")
+    )
+    WebDriverWait(dash_duo.driver, 30).until(lambda _: not results_panel.is_displayed())
+
+    focus_search()
+    search_input.send_keys("button")
+    WebDriverWait(dash_duo.driver, 30).until(lambda _: results_panel.is_displayed())
+    search_input.send_keys(Keys.ESCAPE)
+    WebDriverWait(dash_duo.driver, 30).until(lambda _: not results_panel.is_displayed())
+    assert dash_duo.driver.switch_to.active_element != search_input
+
+    focus_search()
+    search_input.send_keys(Keys.CONTROL, "a")
+    search_input.send_keys(Keys.BACKSPACE)
+    WebDriverWait(dash_duo.driver, 30).until(lambda _: not results_panel.is_displayed())
+
+    search_input.send_keys("no-such-component")
+    WebDriverWait(dash_duo.driver, 30).until(lambda _: results_panel.is_displayed())
+    dash_duo.wait_for_contains_text("#usage-search-results", "没有找到匹配结果")
+    ActionChains(dash_duo.driver).click(dash_duo.find_element("#usage-content")).perform()
+    WebDriverWait(dash_duo.driver, 30).until(lambda _: not results_panel.is_displayed())
+    assert_no_browser_errors(
+        dash_duo,
+        ignored_network_hosts=("unpkg.com", "cdn.jsdelivr.net/gh/plotly/dash"),
+    )
+
+
+def test_usage_direction_toggle_updates_config_provider_and_persists(dash_duo):
+    app = create_usage_app()
+    dash_duo.start_server(app)
+    dash_duo.driver.execute_script("localStorage.removeItem('usage-preferences')")
+    dash_duo.driver.refresh()
+
+    trigger = dash_duo.wait_for_element("#usage-direction-trigger", timeout=30)
+    dash_duo.wait_for_element("#usage-direction-trigger .ant-btn-icon > span", timeout=30)
+    assert dash_duo.driver.execute_script("return document.documentElement.dir") == "ltr"
+    assert trigger.get_attribute("aria-label") == "LTR"
+
+    button_metrics = dash_duo.driver.execute_script(
+        """
+        return ['usage-language-trigger', 'usage-direction-trigger', 'usage-theme-trigger'].map(id => {
+            const style = getComputedStyle(document.getElementById(id));
+            return [style.width, style.height, style.paddingTop, style.paddingRight,
+                    style.paddingBottom, style.paddingLeft];
+        });
+        """
+    )
+    assert button_metrics == [["32px", "32px", "0px", "15px", "0px", "15px"]] * 3
+    icon_metrics = dash_duo.driver.execute_script(
+        """
+        return ['usage-language-trigger', 'usage-direction-trigger', 'usage-theme-trigger'].map(id => {
+            const icon = document.querySelector(`#${id} .ant-btn-icon > *`);
+            const style = getComputedStyle(icon);
+            return [style.width, style.height];
+        });
+        """
+    )
+    assert icon_metrics == [
+        ["20px", "20px"],
+        ["16px", "16px"],
+        ["16px", "16px"],
+    ]
+
+    trigger.click()
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda _: dash_duo.driver.execute_script("return document.documentElement.dir") == "rtl"
+    )
+    WebDriverWait(dash_duo.driver, 30).until(lambda _: bool(dash_duo.find_elements(".ant-layout-rtl")))
+    assert trigger.get_attribute("aria-label") == "RTL"
+    assert dash_duo.driver.execute_script(
+        """
+        const icon = document.querySelector('#usage-direction-trigger .ant-btn-icon > span');
+        return getComputedStyle(icon).transform.startsWith('matrix(-1');
+        """
+    )
+    dash_duo.driver.execute_script("dash_clientside.set_props('usage-demo-code-modal', {open: true})")
+    prism = dash_duo.wait_for_element(".dac-prism", timeout=30)
+    assert prism.get_attribute("dir") == "ltr"
+    assert prism.value_of_css_property("direction") == "ltr"
+
+    dash_duo.driver.refresh()
+    trigger = dash_duo.wait_for_element("#usage-direction-trigger", timeout=30)
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda _: dash_duo.driver.execute_script("return document.documentElement.dir") == "rtl"
+    )
+    assert trigger.get_attribute("aria-label") == "RTL"
+    assert_no_browser_errors(
+        dash_duo,
+        ignored_network_hosts=("unpkg.com", "cdn.jsdelivr.net/gh/plotly/dash"),
+    )
 
 
 def test_usage_top_progress_only_tracks_route_loading(dash_duo):

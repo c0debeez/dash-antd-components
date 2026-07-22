@@ -16,7 +16,7 @@ const Badge = (props: BadgeProps) => {
             showZero={showZero}
             {...(omit(["setProps"], others) as unknown as React.ComponentProps<typeof AntdBadge>)}
         >
-            {renderRefableChild(children)}
+            {children == null ? null : renderRefableChild(children)}
         </AntdBadge>
     );
 };

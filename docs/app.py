@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -20,6 +21,103 @@ SIDEBAR_MENU_THEME = {
     "darkPopupBg": "#111d35",
     "darkSubMenuItemBg": "#0c172b",
 }
+
+THEME_SWITCH_SVG = """<svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><g fill-rule="evenodd"><g fill-rule="nonzero"><path d="M7.02 3.635l12.518 12.518a1.863 1.863 0 010 2.635l-1.317 1.318a1.863 1.863 0 01-2.635 0L3.068 7.588A2.795 2.795 0 117.02 3.635zm2.09 14.428a.932.932 0 110 1.864.932.932 0 010-1.864zm-.043-9.747L7.75 9.635l9.154 9.153 1.318-1.317-9.154-9.155zM3.52 12.473c.514 0 .931.417.931.931v.932h.932a.932.932 0 110 1.864h-.932v.931a.932.932 0 01-1.863 0l-.001-.931h-.93a.932.932 0 010-1.864h.93v-.932c0-.514.418-.931.933-.931zm15.374-3.727a1.398 1.398 0 110 2.795 1.398 1.398 0 010-2.795zM4.385 4.953a.932.932 0 000 1.317l2.046 2.047L7.75 7 5.703 4.953a.932.932 0 00-1.318 0zM14.701.36a.932.932 0 01.931.932v.931h.932a.932.932 0 010 1.864h-.933l.001.932a.932.932 0 11-1.863 0l-.001-.932h-.93a.932.932 0 110-1.864h.93v-.931a.932.932 0 01.933-.932z"></path></g></g></svg>"""
+THEME_SWITCH_MASK = "data:image/svg+xml;base64," + base64.b64encode(THEME_SWITCH_SVG.encode()).decode()
+DIRECTION_SWITCH_SVG = """<svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="m14.6961816 11.6470802.0841184.0726198 2 2c.2662727.2662727.2904793.682876.0726198.9764816l-.0726198.0841184-2 2c-.2929.2929-.7677.2929-1.0606 0-.2662727-.2662727-.2904793-.682876-.0726198-.9764816l.0726198-.0841184.7196-.7197h-10.6893c-.41421 0-.75-.3358-.75-.75 0-.3796833.28215688-.6934889.64823019-.7431531l.10176981-.0068469h10.6893l-.7196-.7197c-.2929-.2929-.2929-.7677 0-1.0606.2662727-.2662727.682876-.2904793.9764816-.0726198zm-8.1961616-8.6470802c.30667 0 .58246.18671.69635.47146l3.00003 7.50004c.1538.3845-.0333.821-.41784.9749-.38459.1538-.82107-.0333-.9749-.4179l-.81142-2.0285h-2.98445l-.81142 2.0285c-.15383.3846-.59031.5717-.9749.4179-.38458-.1539-.57165-.5904-.41781-.9749l3-7.50004c.1139-.28475.38968-.47146.69636-.47146zm8.1961616 1.14705264.0841184.07261736 2 2c.2662727.26626364.2904793.68293223.0726198.97654222l-.0726198.08411778-2 2c-.2929.29289-.7677.29289-1.0606 0-.2662727-.26626364-.2904793-.68293223-.0726198-.97654222l.0726198-.08411778.7196-.7196675h-3.6893c-.4142 0-.75-.3357925-.75-.7500025 0-.3796925.2821653-.69348832.6482323-.74315087l.1017677-.00684663h3.6893l-.7196-.7196725c-.2929-.29289-.2929-.76777 0-1.06066.2662727-.26626364.682876-.29046942.9764816-.07261736zm-8.1961616 1.62238736-.89223 2.23056h1.78445z"></path></svg>"""
+DIRECTION_SWITCH_MASK = "data:image/svg+xml;base64," + base64.b64encode(DIRECTION_SWITCH_SVG.encode()).decode()
+
+
+def _language_switch_icon(locale="zh-cn"):
+    english = normalize_locale(locale) == "en-us"
+    return html.Div(
+        [
+            html.Span(
+                "En" if english else "中",
+                className=(
+                    "absolute left-0 top-0 z-20 flex h-4 min-w-4 items-center justify-center "
+                    "border border-solid border-black bg-black px-0.5 text-[10px] font-semibold "
+                    "leading-none text-white dark:border-white dark:bg-white dark:text-black"
+                ),
+            ),
+            html.Span(
+                "中" if english else "En",
+                className=(
+                    "absolute bottom-0 right-0 z-10 flex h-3 min-w-3.5 items-center justify-center "
+                    "border border-solid border-current bg-white px-px text-[8px] font-medium "
+                    "leading-none dark:bg-[#141414]"
+                ),
+            ),
+        ],
+        className="btn-inner relative h-5 w-5",
+    )
+
+
+def _theme_switch_icon():
+    mask = f"url('{THEME_SWITCH_MASK}')"
+    return html.Span(
+        className="block size-4 bg-current",
+        **{
+            "aria-hidden": "true",
+            "style": {
+                "WebkitMaskImage": mask,
+                "maskImage": mask,
+                "WebkitMaskPosition": "center",
+                "maskPosition": "center",
+                "WebkitMaskRepeat": "no-repeat",
+                "maskRepeat": "no-repeat",
+                "WebkitMaskSize": "contain",
+                "maskSize": "contain",
+            },
+        },
+    )
+
+
+def _direction_switch_icon(direction="ltr"):
+    mask = f"url('{DIRECTION_SWITCH_MASK}')"
+    return html.Span(
+        className="block size-4 bg-current",
+        **{
+            "aria-hidden": "true",
+            "style": {
+                "WebkitMaskImage": mask,
+                "maskImage": mask,
+                "WebkitMaskPosition": "center",
+                "maskPosition": "center",
+                "WebkitMaskRepeat": "no-repeat",
+                "maskRepeat": "no-repeat",
+                "WebkitMaskSize": "contain",
+                "maskSize": "contain",
+                "transform": "scaleX(-1)" if direction == "rtl" else "scaleX(1)",
+            },
+        },
+    )
+
+
+def _theme_menu(locale="zh-cn", theme="light"):
+    current_theme = theme if theme in {"system", "light", "dark"} else "light"
+    items = [
+        ("theme-system", "SyncOutlined", "system_theme"),
+        ("theme-light", "SunOutlined", "light_theme"),
+        ("theme-dark", "MoonOutlined", "dark_theme"),
+    ]
+    return {
+        "style": {"overflowX": "hidden"},
+        "items": [
+            {
+                "key": key,
+                "icon": dac.Icon(icon=icon),
+                "label": html.Span(
+                    [
+                        html.Span(text(label_key, locale), className="usage-theme-menu-label-text"),
+                        dac.Badge(status="processing") if key == f"theme-{current_theme}" else None,
+                    ],
+                    className="inline-flex items-center gap-2",
+                ),
+            }
+            for key, icon, label_key in items
+        ],
+    }
 
 
 def _sidebar_items(app, locale="zh-cn"):
@@ -50,6 +148,38 @@ def _sidebar_items(app, locale="zh-cn"):
         },
         *groups,
     ]
+
+
+def _search_items(app, locale="zh-cn", query=""):
+    normalized_query = query.strip().lower()
+    search_index = document_search_index(app.get_relative_path, locale)
+    matches = {
+        item["key"]: item for item in search_index if not normalized_query or normalized_query in item["keywords"]
+    }
+    groups = []
+    for category in CATEGORY_TITLES:
+        children = [
+            {
+                "key": page.key,
+                "label": html.Span(
+                    page_title(page, locale),
+                    **{"data-search-key": page.key},
+                ),
+                "extra": category_title(category, locale, CATEGORY_TITLES),
+            }
+            for page in sorted(PAGES, key=lambda item: item.order)
+            if page.category == category and page.key in matches
+        ]
+        if children:
+            groups.append(
+                {
+                    "key": f"search-group-{category}",
+                    "type": "group",
+                    "label": category_title(category, locale, CATEGORY_TITLES),
+                    "children": children,
+                }
+            )
+    return groups
 
 
 def _breadcrumb(app, key=None, locale="zh-cn"):
@@ -128,10 +258,14 @@ def _index_string():
       (() => {
         try {
           const value = JSON.parse(localStorage.getItem('usage-preferences') || 'null');
-          const dark = value?.theme === 'dark';
+          const selectedTheme = value?.theme || 'light';
+          const dark = selectedTheme === 'dark' || (
+            selectedTheme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches
+          );
           document.documentElement.classList.toggle('dark', dark);
           document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
           document.documentElement.lang = value?.locale === 'en-us' ? 'en-us' : 'zh-cn';
+          document.documentElement.dir = value?.direction === 'rtl' ? 'rtl' : 'ltr';
         } catch (_) {}
       })();
     </script>
@@ -167,7 +301,7 @@ def create_app():
                             dcc.Location(id="usage-location", refresh="callback-nav"),
                             dcc.Store(
                                 id="usage-preferences",
-                                data={"theme": "light", "locale": "zh-cn"},
+                                data={"theme": "light", "locale": "zh-cn", "direction": "ltr"},
                                 storage_type="local",
                             ),
                             dac.Sider(
@@ -215,7 +349,7 @@ def create_app():
                                                     onClick={"function": "layout.toggleSider"},
                                                     className=(
                                                         "h-12 justify-center bg-transparent text-slate-400 "
-                                                        "hover:text-white ml-6"
+                                                        "hover:text-white ml-4"
                                                     ),
                                                 ),
                                                 id="usage-sider-tooltip",
@@ -249,101 +383,86 @@ def create_app():
                                             dac.Breadcrumb(
                                                 id="page-header",
                                                 items=_breadcrumb(app, locale="zh-cn"),
-                                                className="min-w-0",
+                                                className="min-w-0 flex-1",
+                                            ),
+                                            html.Div(
+                                                [
+                                                    dac.InputSearch(
+                                                        id="usage-search-query",
+                                                        value="",
+                                                        placeholder=text("search_placeholder", "zh-cn"),
+                                                        allowClear=True,
+                                                        autoFocus=False,
+                                                        debounce=150,
+                                                        enterButton=False,
+                                                        searchIcon=dac.Icon(icon="SearchOutlined"),
+                                                        className="w-full",
+                                                    ),
+                                                    html.Div(
+                                                        dac.Menu(
+                                                            id="usage-search-results",
+                                                            items=_search_items(app, "zh-cn"),
+                                                            activeKey="button",
+                                                            selectedKeys=["button"],
+                                                            selectable=True,
+                                                            className=(
+                                                                "max-h-[360px] overflow-x-hidden overflow-y-auto "
+                                                                "border-0 px-2 py-2 "
+                                                                "[&_.ant-menu-item]:!my-0.5 "
+                                                                "[&_.ant-menu-item]:!h-10 "
+                                                                "[&_.ant-menu-item]:!leading-10"
+                                                            ),
+                                                        ),
+                                                        id="usage-search-results-panel",
+                                                        hidden=True,
+                                                        className=(
+                                                            "absolute left-0 right-0 top-[calc(100%+8px)] "
+                                                            "z-[1300] overflow-hidden rounded-lg border "
+                                                            "border-solid border-slate-200 bg-white shadow-xl "
+                                                            "dark:border-[#303030] dark:bg-[#141414]"
+                                                        ),
+                                                    ),
+                                                ],
+                                                id="usage-search-container",
+                                                className=(
+                                                    "absolute left-1/2 top-1/2 z-10 hidden "
+                                                    "w-[min(34rem,38vw)] -translate-x-1/2 "
+                                                    "-translate-y-1/2 md:block"
+                                                ),
                                             ),
                                             dac.Space(
                                                 [
                                                     dac.Tooltip(
-                                                        dac.Space(
-                                                            [
-                                                                dac.Button(
-                                                                    id="usage-search-button-mobile",
-                                                                    icon=dac.Icon(icon="SearchOutlined"),
-                                                                    type="text",
-                                                                    onClick={"function": "search.open"},
-                                                                    className=(
-                                                                        "!h-9 !w-9 justify-center border border-solid "
-                                                                        "border-slate-200 md:!hidden dark:border-[#424242]"
-                                                                    ),
-                                                                ),
-                                                                dac.Button(
-                                                                    html.Div(
-                                                                        [
-                                                                            html.Span(
-                                                                                text("search_short", "zh-cn"),
-                                                                                id="usage-search-label",
-                                                                                className=(
-                                                                                    "min-w-0 flex-1 truncate text-left "
-                                                                                    "text-slate-400"
-                                                                                ),
-                                                                            ),
-                                                                            html.Kbd(
-                                                                                "Ctrl K",
-                                                                                className=(
-                                                                                    "shrink-0 rounded border border-solid "
-                                                                                    "ml-2 border-slate-200 bg-slate-50"
-                                                                                    "py-0.5 text-xs text-slate-400 "
-                                                                                    "dark:border-[#424242] "
-                                                                                    "dark:bg-[#1f1f1f]"
-                                                                                ),
-                                                                            ),
-                                                                        ],
-                                                                        className=(
-                                                                            "flex min-w-0 flex-1 items-center "
-                                                                            "justify-between "
-                                                                            "gap-2 overflow-hidden"
-                                                                        ),
-                                                                    ),
-                                                                    id="usage-search-button",
-                                                                    icon=dac.Icon(icon="SearchOutlined"),
-                                                                    type="text",
-                                                                    onClick={"function": "search.open"},
-                                                                    className=(
-                                                                        "!hidden !h-9 !w-72 justify-start overflow-hidden "
-                                                                        "border border-solid "
-                                                                        "border-slate-200 md:!inline-flex "
-                                                                        "dark:border-[#424242]"
-                                                                    ),
-                                                                ),
-                                                            ],
-                                                            size=0,
-                                                        ),
-                                                        id="usage-search-tooltip",
-                                                        title=text("search_tooltip", "zh-cn"),
-                                                    ),
-                                                    dac.Tooltip(
                                                         dac.Button(
                                                             id="usage-language-trigger",
-                                                            icon=dac.Icon(icon="TranslationOutlined"),
-                                                            shape="circle",
+                                                            icon=_language_switch_icon(),
                                                             type="text",
+                                                            className="!h-8 !w-8 !px-[15px] !py-0",
                                                         ),
                                                         id="usage-language-tooltip",
                                                         title=text("language_tooltip", "zh-cn"),
                                                     ),
+                                                    dac.Tooltip(
+                                                        dac.Button(
+                                                            id="usage-direction-trigger",
+                                                            icon=_direction_switch_icon(),
+                                                            type="text",
+                                                            className="!h-8 !w-8 !px-[15px] !py-0",
+                                                        ),
+                                                        id="usage-direction-tooltip",
+                                                        title=text("direction_ltr_tooltip", "zh-cn"),
+                                                    ),
                                                     dac.Dropdown(
                                                         dac.Button(
                                                             id="usage-theme-trigger",
-                                                            icon=dac.Icon(icon="SunOutlined"),
-                                                            shape="circle",
+                                                            icon=_theme_switch_icon(),
                                                             type="text",
+                                                            className="!h-8 !w-8 !px-[15px] !py-0",
                                                         ),
                                                         id="usage-theme-menu",
-                                                        menu={
-                                                            "items": [
-                                                                {
-                                                                    "key": "theme-light",
-                                                                    "icon": dac.Icon(icon="SunOutlined"),
-                                                                    "label": text("light_theme", "zh-cn"),
-                                                                },
-                                                                {
-                                                                    "key": "theme-dark",
-                                                                    "icon": dac.Icon(icon="MoonOutlined"),
-                                                                    "label": text("dark_theme", "zh-cn"),
-                                                                },
-                                                            ]
-                                                        },
-                                                        trigger=["click"],
+                                                        menu=_theme_menu("zh-cn", "light"),
+                                                        placement="bottomRight",
+                                                        trigger=["hover"],
                                                     ),
                                                 ],
                                                 align="center",
@@ -351,49 +470,22 @@ def create_app():
                                         ],
                                         id="usage-header",
                                         className=(
-                                            "z-[1200] flex h-16 items-center justify-between border-0 border-b "
-                                            "border-solid border-slate-200 bg-white/80 px-5 backdrop-blur-xl "
-                                            "dark:border-[#303030] dark:bg-[#141414]/80"
+                                            "absolute left-0 right-0 top-0 z-[1200] flex h-16 items-center "
+                                            "justify-between border-0 border-b "
+                                            "border-solid border-slate-200 bg-white/75 px-5 shadow-sm "
+                                            "backdrop-blur-xl backdrop-saturate-150 "
+                                            "dark:border-[#303030] dark:bg-[#141414]/75"
                                         ),
                                     ),
                                     dac.Content(
                                         html.Main(id="usage-content", children=_overview()),
-                                        className="min-h-0 flex-1 overflow-y-auto bg-slate-50 p-5 md:p-8 dark:bg-[#0f0f0f]",
+                                        className=(
+                                            "min-h-0 flex-1 overflow-y-auto bg-slate-50 p-5 pt-[84px] "
+                                            "md:p-8 md:pt-24 dark:bg-[#0f0f0f]"
+                                        ),
                                     ),
                                 ],
-                                className="h-screen min-w-0",
-                            ),
-                            dac.Modal(
-                                [
-                                    dac.Input(
-                                        id="usage-search-query",
-                                        value="",
-                                        placeholder=text("search_placeholder", "zh-cn"),
-                                        allowClear=True,
-                                        autoFocus=True,
-                                        debounce=150,
-                                        size="large",
-                                        className="!h-10 w-full",
-                                    ),
-                                    dac.Menu(
-                                        id="usage-search-results",
-                                        items=[
-                                            {
-                                                "key": item["key"],
-                                                "label": item["label"],
-                                                "extra": item["category"],
-                                            }
-                                            for item in document_search_index(app.get_relative_path, "zh-cn")[:8]
-                                        ],
-                                        selectable=True,
-                                        className="mt-3 max-h-[420px] overflow-y-auto border-0",
-                                    ),
-                                ],
-                                id="usage-search-modal",
-                                title=text("search_title", "zh-cn"),
-                                open=False,
-                                footer=None,
-                                width=640,
+                                className="relative h-screen min-w-0",
                             ),
                             dac.Modal(
                                 [
@@ -431,6 +523,7 @@ def create_app():
                         className="h-screen overflow-hidden",
                     ),
                     id="usage-config-provider",
+                    direction="ltr",
                     locale="zh-cn",
                     theme={
                         "components": {
@@ -525,31 +618,58 @@ def _register_app_callbacks(app):  # noqa: C901
         return key, [key], open_keys, _breadcrumb(app, None if key == "overview" else key, locale)
 
     app.clientside_callback(
-        """function(activeKey, languageClicks, current) {
-            const value = Object.assign({theme:'light', locale:'zh-cn'}, current || {});
+        """function(activeKey, languageClicks, directionClicks, current) {
+            const value = Object.assign({theme:'light', locale:'zh-cn', direction:'ltr'}, current || {});
             const triggered = dash_clientside.callback_context.triggered_id;
+            if (triggered === 'usage-theme-menu' && activeKey === 'theme-system') {
+                value.theme = 'system';
+                value.systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            }
             if (triggered === 'usage-theme-menu' && activeKey === 'theme-light') value.theme = 'light';
             if (triggered === 'usage-theme-menu' && activeKey === 'theme-dark') value.theme = 'dark';
             if (triggered === 'usage-language-trigger') {
                 value.locale = value.locale === 'en-us' ? 'zh-cn' : 'en-us';
             }
-            document.documentElement.classList.toggle('dark', value.theme === 'dark');
-            document.documentElement.style.colorScheme = value.theme;
+            if (triggered === 'usage-direction-trigger') {
+                value.direction = value.direction === 'rtl' ? 'ltr' : 'rtl';
+            }
+            const dark = value.theme === 'dark' || (
+                value.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches
+            );
+            document.documentElement.classList.toggle('dark', dark);
+            document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+            document.documentElement.dir = value.direction;
             return value;
         }""",
         Output("usage-preferences", "data"),
         Input("usage-theme-menu", "activeKey"),
         Input("usage-language-trigger", "n_clicks"),
+        Input("usage-direction-trigger", "n_clicks"),
         State("usage-preferences", "data"),
         prevent_initial_call=True,
     )
 
     app.clientside_callback(
         """function(value) {
-            value = Object.assign({theme:'light', locale:'zh-cn'}, value || {});
-            const dark = value.theme === 'dark';
+            value = Object.assign({theme:'light', locale:'zh-cn', direction:'ltr'}, value || {});
+            const media = window.matchMedia('(prefers-color-scheme: dark)');
+            const dark = value.theme === 'dark' || (value.theme === 'system' && media.matches);
             const english = value.locale === 'en-us';
+            window.__usagePreferences = value;
+            if (!window.__usageThemeMediaListener) {
+                window.__usageThemeMediaListener = function(event) {
+                    const current = window.__usagePreferences || {};
+                    if (current.theme !== 'system') return;
+                    const next = Object.assign({}, current, {systemDark: event.matches});
+                    window.__usagePreferences = next;
+                    dash_clientside.set_props('usage-preferences', {data: next});
+                };
+                media.addEventListener('change', window.__usageThemeMediaListener);
+            }
+            document.documentElement.classList.toggle('dark', dark);
+            document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
             document.documentElement.lang = value.locale;
+            document.documentElement.dir = value.direction;
             document.title = english ? 'Dash Ant Design Documentation' : 'Dash Ant Design 组件文档';
             const theme = {
                 components: {Menu: {
@@ -563,56 +683,49 @@ def _register_app_callbacks(app):  # noqa: C901
                 theme,
                 dark ? 'dark' : 'light',
                 dark ? 'dark' : 'light',
-                {namespace:'dash_antd_components',type:'Icon',props:{
-                    icon: dark ? 'MoonOutlined' : 'SunOutlined'
-                }},
+                value.direction,
                 value.locale
             ];
         }""",
         Output("usage-config-provider", "theme"),
         Output("usage-demo-code-prism", "theme"),
         Output("usage-demo-js-prism", "theme"),
-        Output("usage-theme-trigger", "icon"),
+        Output("usage-config-provider", "direction"),
         Output("usage-config-provider", "locale"),
         Input("usage-preferences", "data"),
     )
 
     @app.callback(
         Output("usage-sidebar-menu", "items"),
-        Output("usage-search-label", "children"),
-        Output("usage-search-tooltip", "title"),
         Output("usage-language-tooltip", "title"),
         Output("usage-language-trigger", "aria-label"),
+        Output("usage-language-trigger", "icon"),
+        Output("usage-direction-tooltip", "title"),
+        Output("usage-direction-trigger", "aria-label"),
+        Output("usage-direction-trigger", "icon"),
         Output("usage-theme-menu", "menu"),
         Output("usage-search-query", "placeholder"),
-        Output("usage-search-modal", "title"),
         Output("usage-sider-tooltip", "title"),
         Input("usage-preferences", "data"),
     )
     def localize_chrome(preferences):
         locale = normalize_locale(preferences)
+        selected_theme = preferences.get("theme", "light") if isinstance(preferences, dict) else "light"
+        direction = preferences.get("direction", "ltr") if isinstance(preferences, dict) else "ltr"
+        direction_tooltip = text(
+            "direction_rtl_tooltip" if direction == "rtl" else "direction_ltr_tooltip",
+            locale,
+        )
         return (
             _sidebar_items(app, locale),
-            text("search_short", locale),
-            text("search_tooltip", locale),
             text("language_tooltip", locale),
             text("language_tooltip", locale),
-            {
-                "items": [
-                    {
-                        "key": "theme-light",
-                        "icon": dac.Icon(icon="SunOutlined"),
-                        "label": text("light_theme", locale),
-                    },
-                    {
-                        "key": "theme-dark",
-                        "icon": dac.Icon(icon="MoonOutlined"),
-                        "label": text("dark_theme", locale),
-                    },
-                ]
-            },
+            _language_switch_icon(locale),
+            direction_tooltip,
+            direction_tooltip,
+            _direction_switch_icon(direction),
+            _theme_menu(locale, selected_theme),
             text("search_placeholder", locale),
-            text("search_title", locale),
             text("collapse_menu", locale),
         )
 
@@ -628,28 +741,24 @@ def _register_app_callbacks(app):  # noqa: C901
 
     @app.callback(
         Output("usage-search-results", "items"),
+        Output("usage-search-results", "activeKey"),
+        Output("usage-search-results", "selectedKeys"),
+        Output("usage-search-results-panel", "hidden"),
         Input("usage-search-query", "value"),
         Input("usage-preferences", "data"),
     )
     def search_results(value, preferences):
         locale = normalize_locale(preferences)
-        search_index = document_search_index(app.get_relative_path, locale)
-        query = (value or "").strip().lower()
-        matches = [item for item in search_index if not query or query in item["keywords"]][:12]
-        if not matches:
-            return [{"key": "__empty", "label": text("search_empty", locale), "disabled": True}]
-        return [
-            {
-                "key": item["key"],
-                "label": item["label"],
-                "extra": item["category"],
-            }
-            for item in matches
-        ]
+        items = _search_items(app, locale, value or "")
+        if not items:
+            return [
+                {"key": "__empty", "label": text("search_empty", locale), "disabled": True}
+            ], "__empty", [], not bool(value)
+        first_key = items[0]["children"][0]["key"]
+        return items, first_key, [first_key], not bool(value)
 
     @app.callback(
         Output("usage-location", "href"),
-        Output("usage-search-modal", "open"),
         Output("usage-search-query", "value"),
         Input("usage-search-results", "n_clicks"),
         State("usage-search-results", "activeKey"),
@@ -657,8 +766,8 @@ def _register_app_callbacks(app):  # noqa: C901
     )
     def open_search_result(_, active_key):
         if active_key not in PAGES_BY_KEY:
-            return no_update, no_update, no_update
-        return app.get_relative_path(f"/components/{active_key}"), False, ""
+            return no_update, no_update
+        return app.get_relative_path(f"/components/{active_key}"), ""
 
     @app.callback(
         Output("usage-demo-code-modal", "open"),

@@ -36,18 +36,6 @@
     --prism-operator: rgba(255, 255, 255, 0.88);
 }
 
-#usage-page.usage-theme-dark .dac-prism {
-    --prism-bg: #1f1f1f;
-    --prism-text: rgba(255, 255, 255, 0.88);
-    --prism-border: #303030;
-    --prism-comment: rgba(255, 255, 255, 0.45);
-    --prism-keyword: #ff85c0;
-    --prism-string: #95de64;
-    --prism-function: #d3adf7;
-    --prism-number: #69c0ff;
-    --prism-operator: rgba(255, 255, 255, 0.88);
-}
-
 .dac-prism-wrap {
     white-space: pre-wrap;
     overflow-wrap: anywhere;

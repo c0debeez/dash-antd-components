@@ -122,7 +122,6 @@ CHILDREN_COMPONENTS = {
     "Checkbox",
     "Col",
     "CollapsePanel",
-    "ConfigConsumer",
     "ConfigProvider",
     "Content",
     "Divider",
@@ -245,7 +244,7 @@ def wrap_target(name: str, target):  # noqa: C901
         return dac.Tabs(target)
     if name == "SpaceAddon":
         return dac.Space(target)
-    if name in {"ConfigConsumer", "ThemeToken"}:
+    if name == "ThemeToken":
         return dac.ConfigProvider(target)
     if name == "TableColumn":
         return dac.Table(target, dataSource=[{"key": "one", "value": "One"}], pagination=False)

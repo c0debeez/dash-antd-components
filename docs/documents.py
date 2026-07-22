@@ -170,10 +170,10 @@ def _demo_grid(entries):
     if not entries:
         return None
 
-    ant_cards = [card for source, card in entries if source != "dash"]
-    dash_cards = [card for source, card in entries if source == "dash"]
-    left_cards = [*ant_cards[::2], *dash_cards]
-    right_cards = ant_cards[1::2]
+    ant_cards = [card for demo, card in entries if demo.column == "auto" and demo.source != "dash"]
+    dash_cards = [card for demo, card in entries if demo.column == "auto" and demo.source == "dash"]
+    left_cards = [*ant_cards[::2], *dash_cards, *(card for demo, card in entries if demo.column == "left")]
+    right_cards = [*ant_cards[1::2], *(card for demo, card in entries if demo.column == "right")]
     return _demo_columns(left_cards, right_cards)
 
 
@@ -200,7 +200,7 @@ def render_document(key: str, get_relative_path, locale="zh-cn"):
             demo = DEMOS.get(payload)
             if demo is None:
                 raise KeyError(f"Unknown demo directive: {payload}")
-            pending_cards.append((demo.source, demo_card(demo, get_relative_path, locale)))
+            pending_cards.append((demo, demo_card(demo, get_relative_path, locale)))
         elif directive == "api":
             flush_cards()
             children.extend(_api_table(name.strip(), locale) for name in payload.split(","))

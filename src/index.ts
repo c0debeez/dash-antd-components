@@ -25,7 +25,6 @@ import Collapse from "components/core/dataDisplay/Collapse";
 import CollapsePanel from "components/core/dataDisplay/CollapsePanel";
 import ColorPicker from "components/core/dataEntry/ColorPicker";
 import ConfigProvider from "components/core/other/ConfigProvider";
-import ConfigConsumer from "components/core/other/ConfigConsumer";
 import Content from "components/core/layout/Content";
 import DatePicker from "components/core/dataEntry/DatePicker";
 import DateRangePicker from "components/core/dataEntry/DateRangePicker";
@@ -167,7 +166,6 @@ export {
     CollapsePanel,
     ColorPicker,
     ConfigProvider,
-    ConfigConsumer,
     Content,
     DatePicker,
     DateRangePicker,

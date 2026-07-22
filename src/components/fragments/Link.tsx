@@ -3,7 +3,7 @@ import Typography from "antd/es/typography";
 import { LinkProps } from "props/typography";
 import { useLinks } from "utils/links";
 import { getLoadingState } from "utils/dash3";
-import { normalizeTypographyCopyable, normalizeTypographyEditable } from "utils/antd";
+import { normalizeTypographyCopyable, normalizeTypographyEditable, resolveAntdProps } from "utils/antd";
 
 /** Link */
 const Link = ({
@@ -28,6 +28,7 @@ const Link = ({
     setProps,
     ...others
 }: LinkProps) => {
+    const Component = Typography.Link as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const shouldUseLinkNavigation = href && (!target || target === "_self");
     const handleLinkClick = useLinks({
         href,
@@ -49,7 +50,7 @@ const Link = ({
         [n_clicks, setProps, disabled, shouldUseLinkNavigation, handleLinkClick]
     );
     return (
-        <Typography.Link
+        <Component
             onClick={onClick}
             code={code}
             copyable={normalizeTypographyCopyable(copyable, { component: "Link" })}
@@ -66,10 +67,10 @@ const Link = ({
             href={href}
             target={target}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-            {...others}
+            {...resolveAntdProps(others as Record<string, unknown>)}
         >
             {children}
-        </Typography.Link>
+        </Component>
     );
 };
 

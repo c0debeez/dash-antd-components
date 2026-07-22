@@ -97,9 +97,7 @@ def icon():
                     ),
                     dac.Button("A", type="primary", shape="circle"),
                     dac.Button("Search", type="primary", icon=dac.Icon(icon="SearchOutlined")),
-                    dac.Tooltip(
-                        dac.Button(shape="circle", icon=dac.Icon(icon="SearchOutlined")), title="search"
-                    ),
+                    dac.Tooltip(dac.Button(shape="circle", icon=dac.Icon(icon="SearchOutlined")), title="search"),
                     dac.Button("Search", icon=dac.Icon(icon="SearchOutlined")),
                 ],
                 gap="small",
@@ -107,9 +105,7 @@ def icon():
             ),
             dac.Flex(
                 [
-                    dac.Tooltip(
-                        dac.Button(shape="circle", icon=dac.Icon(icon="SearchOutlined")), title="search"
-                    ),
+                    dac.Tooltip(dac.Button(shape="circle", icon=dac.Icon(icon="SearchOutlined")), title="search"),
                     dac.Button("Search", type="text", icon=dac.Icon(icon="SearchOutlined")),
                     dac.Tooltip(
                         dac.Button(type="dashed", shape="circle", icon=dac.Icon(icon="SearchOutlined")),

@@ -1,6 +1,6 @@
 import { path } from "ramda";
 
-const funcPropsMap = {};
+const funcPropsMap: Record<string, readonly string[]> = {};
 
 // parses function as props from other props
 // Note: parseFuncProps is for optional props. If other props includes required props, they must be passed to the component explicitly
@@ -11,7 +11,7 @@ export function parseFuncProps(
 ): Record<string, unknown> {
     const funcProps: Record<string, unknown> = { ...props };
     if (funcPropsMap[comp]) {
-        funcPropsMap[comp].forEach((val: string) => {
+        funcPropsMap[comp].forEach((val) => {
             if (path(val.split("."), funcProps)) {
                 funcProps[val] = resolveProp(funcProps[val], context);
             }

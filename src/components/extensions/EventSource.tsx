@@ -110,7 +110,7 @@ const EventSource = ({
     const reconnectTimerRef = useRef<number | null>(null);
     const explicitlyClosedRef = useRef(false);
     const retryRef = useRef(0);
-    const openConnectionRef = useRef<(resetRetries?: boolean) => void>(() => {});
+    const openConnectionRef = useRef<(resetRetries?: boolean) => void>(() => { });
     const setPropsRef = useRef(setProps);
     const streamDataRef = useRef(_streamData || "");
     const streamDataThrottleRef = useRef(streamDataThrottle);

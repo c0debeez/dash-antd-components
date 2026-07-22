@@ -436,9 +436,9 @@ export const normalizeAutoCompleteOptions = (options: unknown, basePath?: unknow
             ...option,
             label: Object.prototype.hasOwnProperty.call(option, "label")
                 ? renderDashSlotAtPath(
-                      option.label as React.ReactNode,
-                      basePath ? [...basePath, index, "label"] : [index, "label"]
-                  )
+                    option.label as React.ReactNode,
+                    basePath ? [...basePath, index, "label"] : [index, "label"]
+                )
                 : option.value,
         };
         if (Object.prototype.hasOwnProperty.call(option, "options")) {

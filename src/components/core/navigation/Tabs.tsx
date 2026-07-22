@@ -1,6 +1,5 @@
 import React from "react";
 import { TabsProps } from "props/navigation";
-
 import TabsComponent from "../../fragments/Tabs";
 
 /** Tabs */

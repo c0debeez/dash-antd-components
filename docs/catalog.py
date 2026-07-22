@@ -151,9 +151,7 @@ PAGES = (
     page("affix", "Affix 固钉", "other", 10, ["Affix"]),
     page("app", "App 包裹组件", "other", 20, ["App"]),
     page("border-beam", "BorderBeam 流光边框", "other", 30, ["BorderBeam"]),
-    page(
-        "config-provider", "ConfigProvider 全局化配置", "other", 40, ["ConfigProvider", "ConfigConsumer", "ThemeToken"]
-    ),
+    page("config-provider", "ConfigProvider 全局化配置", "other", 40, ["ConfigProvider", "ThemeToken"]),
     page("style-provider", "StyleProvider 样式配置", "other", 50, ["StyleProvider"]),
     page("happy-provider", "HappyProvider 交互特效", "other", 60, ["HappyProvider"]),
     page("event-source", "EventSource 服务端事件", "extensions", 10, ["EventSource"]),

@@ -32,6 +32,7 @@ class DemoSpec:
     javascript: str = ""
     python_callback: str = ""
     source: Literal["antd", "dash"] = "antd"
+    column: Literal["auto", "left", "right"] = "auto"
     translate_layout: bool = True
     translate_python_source: bool = True
 

@@ -595,7 +595,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "dash", specifier = ">=3.0.3" },
+    { name = "dash", specifier = ">=3.0.0" },
     { name = "typing-extensions", specifier = ">=4.1.0" },
 ]
 

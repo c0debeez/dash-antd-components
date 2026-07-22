@@ -412,19 +412,12 @@ export interface GridBreakpointProps extends DashBaseProps {
 }
 
 export interface ThemeTokenProps extends DashBaseProps {
+    /** Token names to expose to Dash. Unknown names are ignored. When omitted, all JSON-safe tokens are returned. */
+    tokenKeys?: string[];
     /** Current JSON-safe Ant Design design token. */
     token?: Record<string, JSONValue>;
     /** Current CSS-in-JS hash identifier. */
     hashId?: string;
     /** Number of token changes. */
-    n_changes?: number;
-}
-
-export interface ConfigConsumerProps extends DashBaseProps {
-    /** Current component size. */
-    componentSize?: "small" | "middle" | "large";
-    /** Current disabled state. */
-    componentDisabled?: boolean;
-    /** Number of configuration changes. */
     n_changes?: number;
 }

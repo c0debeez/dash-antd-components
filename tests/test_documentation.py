@@ -11,6 +11,8 @@ from docs.i18n import (
     BUTTON_API_DESCRIPTIONS,
     DEMO_TEXT_EN,
     FLOAT_BUTTON_API_DESCRIPTIONS,
+    ICON_API_DESCRIPTIONS,
+    TYPOGRAPHY_API_DESCRIPTIONS,
     normalize_locale,
     text,
 )
@@ -42,6 +44,12 @@ def test_markdown_pages_and_directives_resolve():
                 assert {item.strip() for item in match.group(2).split(",")} <= set(page.components)
 
     assert referenced_demos == set(DEMOS)
+
+
+def test_demo_descriptions_do_not_end_with_periods():
+    for demo in DEMOS.values():
+        for locale in ("zh-cn", "en-us"):
+            assert not demo.description_for(locale).endswith(("。", "."))
 
 
 def test_generated_api_is_current_and_compact():
@@ -122,11 +130,7 @@ def test_float_button_examples_and_api_match_the_official_component_sections():
         "float-button-debounce",
     ]
     _, markdown = load_document("float-button")
-    documented_demo_ids = [
-        match.group(2).strip()
-        for match in DIRECTIVE.finditer(markdown)
-        if match.group(1) == "demo"
-    ]
+    documented_demo_ids = [match.group(2).strip() for match in DIRECTIVE.finditer(markdown) if match.group(1) == "demo"]
 
     assert documented_demo_ids == expected_demo_ids
     assert all(demo_id in DEMOS for demo_id in expected_demo_ids)
@@ -146,23 +150,109 @@ def test_float_button_examples_and_api_match_the_official_component_sections():
         assert chinese_by_name["n_clicks"]["description"].startswith("组件被点击的次数")
 
     float_button_defaults = {
-        row["property"]: row["effective_default"]
-        for row in generated_components["FloatButton"]["props"]
+        row["property"]: row["effective_default"] for row in generated_components["FloatButton"]["props"]
     }
     group_defaults = {
-        row["property"]: row["effective_default"]
-        for row in generated_components["FloatButtonGroup"]["props"]
+        row["property"]: row["effective_default"] for row in generated_components["FloatButtonGroup"]["props"]
     }
-    back_top_defaults = {
-        row["property"]: row["effective_default"]
-        for row in generated_components["BackTop"]["props"]
-    }
+    back_top_defaults = {row["property"]: row["effective_default"] for row in generated_components["BackTop"]["props"]}
     assert float_button_defaults["shape"] == "'circle'"
     assert float_button_defaults["type"] == "'default'"
     assert group_defaults["placement"] == "'top'"
     assert group_defaults["closeIcon"] == "CloseOutlined"
     assert back_top_defaults["visibilityHeight"] == "400"
     assert back_top_defaults["duration"] == "450"
+
+
+def test_icon_examples_and_api_match_the_supported_official_sections():
+    expected_demo_ids = [
+        "icon-basic",
+        "icon-two-tone",
+        "icon-style",
+        "icon-iconfont",
+        "icon-iconfont-multiple",
+    ]
+    _, markdown = load_document("icon")
+    documented_demo_ids = [match.group(2).strip() for match in DIRECTIVE.finditer(markdown) if match.group(1) == "demo"]
+
+    assert documented_demo_ids == expected_demo_ids
+    assert all(demo_id in DEMOS for demo_id in expected_demo_ids)
+    assert all(demo_id in DEMO_TEXT_EN for demo_id in expected_demo_ids)
+
+    generated_components = json.loads(API_PATH.read_text(encoding="utf-8"))["components"]
+    for component_name in ("Icon", "IconFont"):
+        generated_by_name = {row["property"]: row for row in generated_components[component_name]["props"]}
+        chinese_table = _api_table(component_name, "zh-cn").children[1]
+        chinese_by_name = {row["property"]: row for row in chinese_table.dataSource}
+        assert set(ICON_API_DESCRIPTIONS[component_name]) == set(generated_by_name)
+        assert set(chinese_by_name) == set(generated_by_name)
+        assert chinese_by_name["spin"]["default"] == "False"
+
+    icon_props = {row["property"]: row for row in generated_components["Icon"]["props"]}
+    assert "Sequence[str]" in icon_props["twoToneColor"]["python_type"]
+    assert "双色图标" in _api_table("Icon", "zh-cn").children[1].dataSource[1]["description"]
+
+    multiple_source = DEMOS["icon-iconfont-multiple"].python_source
+    assert "script_urls = [" in multiple_source
+    assert "scriptUrl=script_urls" in multiple_source
+    assert "icon-javascript" in multiple_source
+
+
+def test_typography_examples_and_api_match_the_official_component_sections():
+    expected_demo_ids = [
+        "typography-basic",
+        "typography-title",
+        "typography-text",
+        "typography-editable",
+        "typography-copyable",
+        "typography-ellipsis",
+        "typography-ellipsis-controlled",
+        "typography-ellipsis-middle",
+        "typography-suffix",
+        "typography-table",
+    ]
+    _, markdown = load_document("typography")
+    documented_demo_ids = [match.group(2).strip() for match in DIRECTIVE.finditer(markdown) if match.group(1) == "demo"]
+
+    assert documented_demo_ids == expected_demo_ids
+    assert all(demo_id in DEMOS for demo_id in expected_demo_ids)
+    assert all(demo_id in DEMO_TEXT_EN for demo_id in expected_demo_ids)
+
+    generated_components = json.loads(API_PATH.read_text(encoding="utf-8"))["components"]
+    for component_name, descriptions in TYPOGRAPHY_API_DESCRIPTIONS.items():
+        generated = generated_components[component_name]["props"]
+        generated_by_name = {row["property"]: row for row in generated}
+        chinese_rows = _api_table(component_name, "zh-cn").children[1].dataSource
+
+        assert set(descriptions) == set(generated_by_name)
+        assert {row["property"] for row in chinese_rows} == set(generated_by_name)
+
+    title_props = {row["property"]: row for row in generated_components["Title"]["props"]}
+    text_props = {row["property"]: row for row in generated_components["Text"]["props"]}
+    link_props = {row["property"]: row for row in generated_components["Link"]["props"]}
+    assert "strong" not in title_props
+    assert "keyboard" not in title_props
+    assert title_props["level"]["effective_default"] == "1"
+    assert text_props["ellipsis"]["effective_default"] == "False"
+    assert link_props["refresh"]["effective_default"] == "False"
+    assert "typography.updateText" in DEMOS["typography-editable"].javascript_source
+    assert 'Input("typography-editable-basic", "children")' in DEMOS["typography-editable"].python_source
+    assert 'Output("typography-editable-output", "children")' in DEMOS["typography-editable"].python_source
+    ellipsis_source = DEMOS["typography-ellipsis"].python_source
+    assert 'id="typography-ellipsis-basic"' in ellipsis_source
+    assert "ellipsis=True" in ellipsis_source
+    assert 'id="typography-ellipsis-expandable"' in ellipsis_source
+    assert '"rows": 2, "expandable": True, "symbol": "more"' in ellipsis_source
+    assert ellipsis_source.count('"tooltip": "I am ellipsis now!"') == 2
+    assert ellipsis_source.count('style={"width": 200}') == 2
+    assert 'Output("typography-ellipsis-text", "style")' in ellipsis_source
+    assert 'Output("typography-ellipsis-code", "style")' in ellipsis_source
+    assert "typography.syncExpanded" in DEMOS["typography-ellipsis-controlled"].javascript_source
+    controlled_source = DEMOS["typography-ellipsis-controlled"].python_source
+    assert "max=20" in controlled_source
+    assert "copyable=True" in controlled_source
+    assert 'expandable": "collapsible"' in controlled_source
+    assert " * 20" in controlled_source
 
 
 def test_all_documents_render_to_dash_components():
@@ -180,7 +270,8 @@ def test_usage_app_is_thin_and_registers_document_routes():
     app = create_app()
 
     assert len(source.splitlines()) < 20
-    serialized_layout = str(app.layout().to_plotly_json())
+    layout = app.layout() if callable(app.layout) else app.layout
+    serialized_layout = str(layout.to_plotly_json())
     assert "usage-content" in serialized_layout
     assert "usage-top-progress" in serialized_layout
     assert "usage-route-progress-target" not in serialized_layout
@@ -189,7 +280,14 @@ def test_usage_app_is_thin_and_registers_document_routes():
     assert "triggerSubMenuAction='click'" in serialized_layout
     assert "persisted_props=['collapsed']" in serialized_layout
     assert "persistence_type='local'" in serialized_layout
-    assert "usage-search-modal" in serialized_layout
+    assert "usage-search-modal" not in serialized_layout
+    assert "usage-search-container" in serialized_layout
+    assert "usage-search-results-panel" in serialized_layout
+    assert "InputSearch" in serialized_layout
+    assert "usage-search-button-mobile" not in serialized_layout
+    assert "usage-search-tooltip" not in serialized_layout
+    assert "输入组件名称搜索..." in serialized_layout
+    assert "data-search-key" in serialized_layout
     assert "usage-theme-menu" in serialized_layout
     assert "darkSubMenuItemBg" in serialized_layout
     assert "darkItemBg" in serialized_layout
@@ -198,7 +296,8 @@ def test_usage_app_is_thin_and_registers_document_routes():
     assert "#0c172b" in serialized_layout
     assert "usage-language-trigger" in serialized_layout
     assert "usage-language-tooltip" in serialized_layout
-    assert "TranslationOutlined" in serialized_layout
+    assert "btn-inner" in serialized_layout
+    assert "TranslationOutlined" not in serialized_layout
     assert "usage-help-button" not in serialized_layout
     assert "usage-user-menu" not in serialized_layout
     index = app.server.test_client().get("/").get_data(as_text=True)
@@ -299,6 +398,7 @@ def test_english_locale_covers_navigation_documents_demos_and_search():
 def test_dash_specific_demos_are_explicitly_marked():
     dash_demo_ids = {
         "button-debounce",
+        "config-provider-theme-token",
         "float-button-debounce",
         "loading",
         "browser-action",
@@ -318,9 +418,15 @@ def test_dash_specific_demos_are_explicitly_marked():
 
     float_button_document = render_document("float-button", lambda path: path)
     float_left_column, float_right_column = float_button_document.children[0].children
-    assert float_left_column.children[-1].children.id == "float-button-debounce"
-    assert float_left_column.children[-1].text == "Dash"
-    assert all(getattr(card, "text", None) != "Dash" for card in float_right_column.children)
+    assert all(getattr(card, "text", None) != "Dash" for card in float_left_column.children)
+    assert float_right_column.children[-1].children.id == "float-button-debounce"
+    assert float_right_column.children[-1].text == "Dash"
+
+    back_top_layout = DEMOS["float-button-back-top"].layout()
+    debounce_layout = DEMOS["float-button-debounce"].layout()
+    assert debounce_layout.className == back_top_layout.className
+    assert "h-64" in back_top_layout.children[0].className
+    assert "h-64" in debounce_layout.children[0].className
 
 
 def test_standard_button_demos_cover_the_official_ant_design_examples():

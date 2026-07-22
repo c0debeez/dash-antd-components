@@ -1,3 +1,4 @@
+import json
 import time
 from pathlib import Path
 
@@ -51,6 +52,32 @@ def test_all_components_render_and_participate_in_callbacks(dash_duo, component_
     if browser_logs:
         print("\n".join(log["message"] for log in browser_logs))
     assert browser_logs == [], "all exported components should render without browser errors"
+
+
+def test_theme_token_only_returns_selected_keys(dash_duo):
+    app = Dash(__name__)
+    app.layout = dac.ConfigProvider(
+        [
+            dac.ThemeToken(
+                id="selected-theme-token",
+                tokenKeys=["colorPrimary", "borderRadius", "unknownToken"],
+            ),
+            html.Pre(id="selected-theme-token-output"),
+        ]
+    )
+
+    @app.callback(Output("selected-theme-token-output", "children"), Input("selected-theme-token", "token"))
+    def show_selected_token(token):
+        return json.dumps(token or {}, sort_keys=True)
+
+    dash_duo.start_server(app)
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda _driver: dash_duo.find_element("#selected-theme-token-output").text not in ("", "{}"),
+    )
+
+    token = json.loads(dash_duo.find_element("#selected-theme-token-output").text)
+    assert set(token) == {"borderRadius", "colorPrimary"}
+    assert dash_duo.get_logs() == []
 
 
 def test_table_summary_async_components_preserve_valid_table_nesting(dash_duo):

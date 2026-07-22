@@ -1,12 +1,20 @@
 import { useEffect, useMemo, useRef } from "react";
 import useBreakpoint from "antd/es/grid/hooks/useBreakpoint";
 import { GridBreakpointProps } from "props/compound";
+
+
 /** Exposes Grid.useBreakpoint as Dash state. */
 const GridBreakpoint = (props: GridBreakpointProps) => {
     const screens = useBreakpoint(props.refreshOnChange);
     const serialized = JSON.stringify(screens);
     const previous = useRef("");
-    const activeBreakpoints = useMemo(() => Object.keys(screens).filter((key) => screens[key]), [screens]);
+    const activeBreakpoints = useMemo(
+        () =>
+            Object.entries(screens)
+                .filter(([, active]) => active)
+                .map(([breakpoint]) => breakpoint),
+        [screens]
+    );
     useEffect(() => {
         if (serialized !== previous.current) {
             previous.current = serialized;
@@ -15,4 +23,5 @@ const GridBreakpoint = (props: GridBreakpointProps) => {
     }, [activeBreakpoints, props, screens, serialized]);
     return null;
 };
+
 export default GridBreakpoint;

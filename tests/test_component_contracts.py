@@ -102,6 +102,14 @@ def test_sider_collapsed_state_supports_dash_persistence():
     assert props["persistence_type"] == "local"
 
 
+def test_theme_token_supports_selective_token_keys():
+    parameters = set(inspect.signature(dac.ThemeToken.__init__).parameters)
+    assert "tokenKeys" in parameters
+
+    props = dac.ThemeToken(tokenKeys=["colorPrimary", "colorBgContainer"]).to_plotly_json()["props"]
+    assert props["tokenKeys"] == ["colorPrimary", "colorBgContainer"]
+
+
 def test_button_python_signature_matches_documented_api():
     parameters = set(inspect.signature(dac.Button.__init__).parameters)
     documented = {

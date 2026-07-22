@@ -125,6 +125,14 @@ custom_props = {
     "Button": _with_semantic_styles({"onClick": function_reference_prop}),
     "Card": _with_semantic_styles({"actions": component_sequence_prop}),
     "FloatButton": _with_semantic_styles({"badge": mapping_prop}),
+    "Icon": _with_semantic_styles({"twoToneColor": string_or_string_sequence_prop}),
+    "Typography": _with_semantic_styles({}),
+    "Link": _with_semantic_styles(
+        {
+            "copyable": bool_or_mapping_prop,
+            "editable": bool_or_mapping_prop,
+        }
+    ),
     "Input": _with_semantic_styles({"value": json_value_prop, "onPressEnter": function_reference_prop}),
     "InputNumber": _with_semantic_styles(
         {

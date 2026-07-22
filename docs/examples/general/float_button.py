@@ -24,18 +24,21 @@ def basic():
 def debounce():
     return html.Div(
         [
-            dac.Text("n_clicks: 0", id="float-button-debounce-output", type="secondary"),
-            dac.FloatButton(
-                id="float-button-debounce-trigger",
-                type="primary",
-                debounce=500,
-                tooltip="快速连续点击",
-                style={"position": "absolute", "insetInlineEnd": 24, "bottom": 24},
+            html.Div(
+                dac.FloatButton(
+                    id="float-button-debounce-trigger",
+                    type="primary",
+                    debounce=500,
+                    tooltip="快速连续点击",
+                    style={"position": "absolute", "insetInlineEnd": 24, "bottom": 24},
+                ),
+                className="relative h-64 overflow-hidden p-4",
             ),
+            dac.Text("n_clicks: 0", id="float-button-debounce-output", type="secondary"),
         ],
         className=(
-            "relative h-64 overflow-hidden rounded-lg border border-solid border-slate-200 "
-            "bg-slate-50 p-4 dark:border-[#303030] dark:bg-[#1f1f1f]"
+            "relative overflow-hidden rounded-lg border border-solid border-slate-200 "
+            "bg-slate-50 dark:border-[#303030] dark:bg-[#1f1f1f]"
         ),
     )
 
@@ -411,6 +414,7 @@ def show_debounced_clicks(n_clicks):
     return f"n_clicks: {n_clicks or 0}"
 """,
         source="dash",
+        column="right",
     ),
 )
 

@@ -20,6 +20,7 @@ const Prism = ({
     ariaLabel,
     code = "",
     copyable = false,
+    dir = "ltr",
     language = "markup",
     loading_state,
     showLineNumbers = false,
@@ -60,6 +61,7 @@ const Prism = ({
             data-copyable={copyable || undefined}
             data-line-numbers={showLineNumbers || undefined}
             data-theme={theme}
+            dir={dir}
         >
             {copyable && (
                 <button

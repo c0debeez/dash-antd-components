@@ -4,11 +4,11 @@ title: ConfigProvider 全局化配置
 category: other
 order: 40
 icon: AppstoreOutlined
-components: [ConfigProvider, ConfigConsumer, ThemeToken]
+components: [ConfigProvider, ThemeToken]
 ---
 
-<!-- empty-demo -->
+<!-- demo:config-provider-theme-token -->
 
 ## API
 
-<!-- api:ConfigProvider,ConfigConsumer,ThemeToken -->
+<!-- api:ConfigProvider,ThemeToken -->

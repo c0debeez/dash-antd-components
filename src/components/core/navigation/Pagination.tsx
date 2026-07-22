@@ -1,6 +1,5 @@
 import React from "react";
 import { PaginationProps } from "props/navigation";
-
 import PaginationComponent from "../../fragments/Pagination";
 
 /** Pagination */

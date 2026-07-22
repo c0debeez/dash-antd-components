@@ -1,7 +1,7 @@
 import React from "react";
 import AntdTypography from "antd/es/typography";
-import { TypographyProps } from "props/antd";
-import { cleanAntdProps, getAntdDashEventProps } from "utils/antd";
+import { TypographyProps } from "props/typography";
+import { resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 
 /** Typography */
@@ -11,8 +11,7 @@ const Typography = (props: TypographyProps) => {
 
     return (
         <Component
-            {...cleanAntdProps(props as unknown as Record<string, unknown>)}
-            {...getAntdDashEventProps(props as unknown as Record<string, unknown>)}
+            {...resolveAntdProps(props as unknown as Record<string, unknown>)}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
             {children}

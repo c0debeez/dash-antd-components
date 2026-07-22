@@ -24,7 +24,7 @@ def modal():
 
 
 def loading():
-    return dac.Button("按钮示例", id="feedback-auto-spin-demo")
+    return dac.Button("按钮示例", id="feedback-auto-spin-demo", type="primary")
 
 
 def browser_action():
@@ -58,6 +58,7 @@ LOADING_CALLBACK = """@app.callback(
     Input("feedback-auto-spin-demo", "n_clicks"),
     running=[
         (Output("feedback-auto-spin-demo", "loading"), True, False),
+        (Output("feedback-auto-spin-demo", "children"), "处理中", "按钮示例"),
     ],
     prevent_initial_call=True,
 )
@@ -124,6 +125,7 @@ def register_callbacks(app):
         Input("feedback-auto-spin-demo", "n_clicks"),
         running=[
             (Output("feedback-auto-spin-demo", "loading"), True, False),
+            (Output("feedback-auto-spin-demo", "children"), "处理中", "按钮示例"),
         ],
         prevent_initial_call=True,
     )

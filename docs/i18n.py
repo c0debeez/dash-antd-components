@@ -13,14 +13,21 @@ UI_TEXT = {
         "overview_description": "组件文档已按 Markdown、示例实现和生成 API 分层管理",
         "overview_empty": "首页概览内容待补充",
         "collapse_menu": "展开/收起菜单",
-        "search_short": "搜索组件、示例、API",
-        "search_tooltip": "搜索（Ctrl/Cmd + K）",
-        "search_placeholder": "搜索组件、示例或 API",
+        "search_short": "Ctrl+K",
+        "search_tooltip": "唤出搜索面板",
+        "search_placeholder": "输入组件名称搜索...",
         "search_title": "搜索文档",
         "search_empty": "没有找到匹配结果",
-        "light_theme": "亮色主题",
-        "dark_theme": "暗色主题",
+        "search_select": "选择",
+        "search_move": "上下切换",
+        "search_close": "关闭面板",
+        "search_back": "返回上一级",
+        "system_theme": "跟随系统",
+        "light_theme": "浅色主题",
+        "dark_theme": "暗黑主题",
         "language_tooltip": "中文 / English",
+        "direction_ltr_tooltip": "LTR",
+        "direction_rtl_tooltip": "RTL",
         "code_title": "示例代码",
         "open_demo": "新窗口打开示例",
         "view_code": "查看示例代码",
@@ -44,14 +51,21 @@ UI_TEXT = {
         "overview_description": "Component docs are organized into Markdown, executable demos, and generated APIs.",
         "overview_empty": "Overview content is coming soon",
         "collapse_menu": "Expand/collapse menu",
-        "search_short": "Search components",
-        "search_tooltip": "Search (Ctrl/Cmd + K)",
-        "search_placeholder": "Search components, demos, or APIs",
+        "search_short": "Ctrl+K",
+        "search_tooltip": "Open search panel",
+        "search_placeholder": "Type a component name to search...",
         "search_title": "Search documentation",
         "search_empty": "No matching results found",
+        "search_select": "select",
+        "search_move": "move",
+        "search_close": "close",
+        "search_back": "back",
+        "system_theme": "System theme",
         "light_theme": "Light theme",
         "dark_theme": "Dark theme",
         "language_tooltip": "English / 中文",
+        "direction_ltr_tooltip": "LTR",
+        "direction_rtl_tooltip": "RTL",
         "code_title": "Demo code",
         "open_demo": "Open demo in a new window",
         "view_code": "View demo code",
@@ -134,11 +148,54 @@ DEMO_TEXT_EN = {
         "Click debounce",
         "Rapid clicks update n_clicks once after the 500ms debounce period.",
     ),
+    "icon-basic": (
+        "Basic",
+        "Select an icon by name; suffixes identify themes, with rotation and spin support.",
+    ),
+    "icon-two-tone": (
+        "Two-tone icons",
+        "Set the primary color, or both primary and secondary colors, with twoToneColor.",
+    ),
+    "icon-style": (
+        "Icon styles",
+        "Set size and color with style, and provide an accessible name with ariaLabel.",
+    ),
+    "icon-iconfont": (
+        "Use iconfont.cn",
+        "Use icons from an iconfont.cn project with IconFont scriptUrl and type.",
+    ),
+    "icon-iconfont-multiple": (
+        "Multiple iconfont.cn resources",
+        "scriptUrl accepts multiple resources; duplicate icons are overridden in resource order.",
+    ),
+    "typography-basic": ("Basic", "Combine headings, paragraphs, text, and links."),
+    "typography-title": ("Title", "Display five heading levels from h1 to h5."),
+    "typography-text": ("Text and Link", "Display text states, decorations, and links."),
+    "typography-editable": (
+        "Editable",
+        "Configure edit triggers and synchronize edited text in the browser.",
+    ),
+    "typography-copyable": (
+        "Copyable",
+        "Configure copied text, icons, tooltips, and asynchronous text.",
+    ),
+    "typography-ellipsis": ("Ellipsis", "Ellipsis and tooltips for paragraphs and fixed-width text."),
+    "typography-ellipsis-controlled": (
+        "Controlled ellipsis",
+        "Control expanded state and ellipsis rows with a switch and slider.",
+    ),
+    "typography-ellipsis-middle": ("Middle ellipsis", "Retain important trailing text with suffix."),
+    "typography-suffix": ("Suffix", "Always retain a configured suffix in multiline ellipsis."),
+    "typography-table": ("Inside a table", "Compose typography with native table content."),
     "date-picker": ("Picker types", "Switch picker types with picker."),
     "date-format": ("Date formats", "String, list, and function formats."),
     "date-footer": ("Extra footer", "Render extra content with a function reference."),
     "date-locale": ("Global locale", "Simplified Chinese by default; ConfigProvider can override it."),
     "date-range": ("Date ranges", "RangePicker supports the same picker modes."),
+    "config-provider-theme-token": (
+        "Consume theme tokens",
+        "Select the design tokens returned to Dash and observe theme changes through a callback.",
+    ),
     "modal": ("Open a Modal with Button", "Control Modal with a clientside callback."),
     "loading": ("Automatic Button loading", "Toggle loading while a callback is running."),
     "browser-action": ("Advanced Button onClick", "Run a browser action directly."),
@@ -165,6 +222,9 @@ CONTENT_EN = {
     "额外的页脚内容": "Extra footer content",
     "2026-30周": "2026-30th",
     "2026-31周": "2026-31st",
+    "Ellipsis": "Ellipsis",
+    "Expanded": "Expanded",
+    "Collapsed": "Collapsed",
 }
 
 BUTTON_API_DESCRIPTIONS = {
@@ -324,9 +384,121 @@ FLOAT_BUTTON_API_DESCRIPTIONS = {
     },
 }
 
+_ICON_COMMON_API_DESCRIPTIONS = {
+    "spin": ("是否显示旋转动画，默认为 False", "Whether to animate the icon with a spin; defaults to False."),
+    "rotate": ("图标旋转角度", "Icon rotation angle."),
+    "ariaLabel": ("图标的可访问名称", "Accessible name for the icon."),
+    "id": ("用于 Dash 回调识别组件的唯一 ID", "Unique ID used to identify the component in Dash callbacks."),
+    "key": ("React 渲染列表时使用的唯一标识", "Unique identifier used by React when rendering lists."),
+    "style": ("根元素的 CSS 行内样式", "Inline CSS styles for the root element."),
+    "className": ("根元素的 CSS class", "CSS class for the root element."),
+}
+
+ICON_API_DESCRIPTIONS = {
+    "Icon": {
+        "icon": (
+            "完整的 Ant Design 图标名称，名称后缀决定线框、实底或双色主题",
+            "Full Ant Design icon name; its suffix selects the outlined, filled, or two-tone theme.",
+        ),
+        "twoToneColor": (
+            "双色图标的主色，或由主色和次色组成的两个颜色",
+            "Primary color, or primary and secondary colors, for a two-tone icon.",
+        ),
+        **_ICON_COMMON_API_DESCRIPTIONS,
+    },
+    "IconFont": {
+        "scriptUrl": (
+            "iconfont.cn 项目生成的地址，或按覆盖顺序排列的多个资源地址",
+            "URL generated by an iconfont.cn project, or an ordered list of resource URLs.",
+        ),
+        "extraCommonProps": (
+            "应用到所有生成 SVG 图标的附加属性",
+            "Extra properties applied to every generated SVG icon.",
+        ),
+        "type": ("iconfont.cn 项目中定义的图标类型", "Icon type defined by the iconfont.cn project."),
+        **_ICON_COMMON_API_DESCRIPTIONS,
+    },
+}
+
+_TYPOGRAPHY_ROOT_API_DESCRIPTIONS = {
+    "children": ("排版内容", "Typography content."),
+    "direction": ("文本方向", "Text direction."),
+    "component": ("根节点使用的 HTML 元素", "HTML element used for the root node."),
+    "classNames": (
+        "自定义 root、actions、action 和 textarea 语义结构的 class，支持函数引用",
+        "Customize semantic classes for root, actions, action, and textarea; function references are supported.",
+    ),
+    "styles": (
+        "自定义 root、actions、action 和 textarea 语义结构的行内样式，支持函数引用",
+        "Customize inline semantic styles for root, actions, action, and textarea; function references are supported.",
+    ),
+    "id": ("用于 Dash 回调识别组件的唯一 ID", "Unique ID used to identify the component in Dash callbacks."),
+    "key": ("React 渲染列表时使用的唯一标识", "Unique identifier used by React when rendering lists."),
+    "style": ("根元素的 CSS 行内样式", "Inline CSS styles for the root element."),
+    "className": ("根元素的 CSS class", "CSS class for the root element."),
+    "autoFocus": ("组件挂载时是否自动获得焦点", "Whether to focus the component when mounted."),
+    "prefixCls": ("自定义组件 CSS 类名前缀", "Custom CSS class prefix."),
+    "rootClassName": ("根元素附加的 CSS class", "Additional CSS class for the root element."),
+}
+
+_TYPOGRAPHY_BLOCK_API_DESCRIPTIONS = {
+    **_TYPOGRAPHY_ROOT_API_DESCRIPTIONS,
+    "title": ("原生 title 提示文本", "Native title tooltip text."),
+    "editable": (
+        "设置可编辑状态；对象形式可配置编辑内容、触发方式、图标和函数回调",
+        "Set editable state; the object form configures text, triggers, icons, and function callbacks.",
+    ),
+    "copyable": (
+        "设置可复制状态；对象形式可配置复制内容、图标、提示和函数回调",
+        "Set copyable state; the object form configures copied text, icons, tooltips, and function callbacks.",
+    ),
+    "actions": ("设置编辑和复制操作的位置", "Configure placement of edit and copy actions."),
+    "type": ("设置文本语义类型", "Set the semantic text type."),
+    "disabled": ("设置禁用文本样式", "Set the disabled text style."),
+    "ellipsis": (
+        "文本溢出时显示省略；对象形式可配置行数、展开、后缀、提示和函数回调",
+        "Display ellipsis on overflow; the object form configures rows, expansion, suffix, tooltip, and callbacks.",
+    ),
+    "code": ("添加代码样式", "Add code styling."),
+    "mark": ("添加标记样式", "Add marked styling."),
+    "underline": ("添加下划线样式", "Add underline styling."),
+    "delete": ("添加删除线样式", "Add deleted styling."),
+    "strong": ("添加粗体样式", "Add strong styling."),
+    "keyboard": ("添加键盘文本样式", "Add keyboard styling."),
+    "italic": ("添加斜体样式", "Add italic styling."),
+    "n_clicks": (
+        "组件被点击的次数，可作为 Dash 回调输入",
+        "Number of component clicks; usable as a Dash callback input.",
+    ),
+}
+
+TYPOGRAPHY_API_DESCRIPTIONS = {
+    "Typography": dict(_TYPOGRAPHY_ROOT_API_DESCRIPTIONS),
+    "Title": {
+        **{
+            key: value for key, value in _TYPOGRAPHY_BLOCK_API_DESCRIPTIONS.items() if key not in {"strong", "keyboard"}
+        },
+        "level": ("设置标题级别，对应 h1 到 h5", "Set the heading level, corresponding to h1 through h5."),
+    },
+    "Text": dict(_TYPOGRAPHY_BLOCK_API_DESCRIPTIONS),
+    "Paragraph": dict(_TYPOGRAPHY_BLOCK_API_DESCRIPTIONS),
+    "Link": {
+        **_TYPOGRAPHY_BLOCK_API_DESCRIPTIONS,
+        "ellipsis": ("文本溢出时是否显示省略", "Whether to display ellipsis when text overflows."),
+        "href": ("链接目标地址", "Link destination URL."),
+        "target": ("链接打开位置", "Where to open the linked document."),
+        "refresh": (
+            "内部导航时是否强制刷新页面",
+            "Whether internal navigation should force a full page refresh.",
+        ),
+    },
+}
+
 COMPONENT_API_DESCRIPTIONS = {
     "Button": BUTTON_API_DESCRIPTIONS,
     **FLOAT_BUTTON_API_DESCRIPTIONS,
+    **ICON_API_DESCRIPTIONS,
+    **TYPOGRAPHY_API_DESCRIPTIONS,
 }
 
 
@@ -354,8 +526,10 @@ def page_title(page, locale=DEFAULT_LOCALE) -> str:
 
 def demo_text(demo, locale=DEFAULT_LOCALE) -> tuple[str, str]:
     if normalize_locale(locale) == ENGLISH_LOCALE:
-        return DEMO_TEXT_EN[demo.id]
-    return demo.title, demo.description
+        title, description = DEMO_TEXT_EN[demo.id]
+    else:
+        title, description = demo.title, demo.description
+    return title, description.rstrip().rstrip("。.")
 
 
 def button_api_description(property_name: str, fallback: str, locale=DEFAULT_LOCALE) -> str:

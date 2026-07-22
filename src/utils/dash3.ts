@@ -146,7 +146,11 @@ export const renderDashComponents = (
     return props;
 };
 
-export const newRenderDashComponent = (component: unknown, index?: number | null, basePath?: unknown[]) => {
+export const newRenderDashComponent = (
+    component: unknown,
+    index?: number | null,
+    basePath?: unknown[]
+): React.ReactNode => {
     if (!isDash3() || isEmpty(basePath) || !basePath) {
         return renderDashComponent(component, index);
     }
@@ -156,7 +160,7 @@ export const newRenderDashComponent = (component: unknown, index?: number | null
     }
     // Simple stuff such as strings.
     if (isSimpleComponent(component)) {
-        return component;
+        return component as React.ReactNode;
     }
     // Array of stuff.
     if (Array.isArray(component)) {

@@ -1,6 +1,5 @@
 import React from "react";
 import { AffixProps } from "props/antd";
-
 import AffixComponent from "../../fragments/Affix";
 
 /** Affix */
