@@ -34,6 +34,27 @@ def test_javascript_bundle_externalizes_react_jsx_runtime():
     assert "node_modules/react-dom/cjs/react-dom-client" not in bundle
 
 
+def test_config_provider_theme_supports_dash_persistence():
+    signature = inspect.signature(dac.ConfigProvider.__init__)
+    parameters = signature.parameters
+
+    assert {"persistence", "persisted_props", "persistence_type"} <= parameters.keys()
+
+    props = dac.ConfigProvider(
+        "Content",
+        id="theme-provider",
+        theme={"algorithm": "dark"},
+        persistence=True,
+        persisted_props=["theme"],
+        persistence_type="local",
+    ).to_plotly_json()["props"]
+
+    assert props["theme"] == {"algorithm": "dark"}
+    assert props["persistence"] is True
+    assert props["persisted_props"] == ["theme"]
+    assert props["persistence_type"] == "local"
+
+
 @pytest.mark.parametrize("picker", DATE_PICKER_TYPES)
 def test_date_picker_modes_use_picker_prop(picker):
     single = dac.DatePicker(picker=picker).to_plotly_json()
@@ -145,3 +166,89 @@ def test_button_python_signature_matches_documented_api():
 
     assert documented <= parameters
     assert form_only.isdisjoint(parameters)
+
+
+def test_divider_python_api_matches_ant_design_and_serializes_semantic_props():
+    signature = inspect.signature(dac.Divider.__init__)
+    parameters = signature.parameters
+
+    assert "Literal['center', 'end', 'start']" in str(parameters["titlePlacement"].annotation)
+    assert "Literal['small', 'medium', 'large']" in str(parameters["size"].annotation)
+
+    props = dac.Divider(
+        "Section",
+        orientation="horizontal",
+        titlePlacement="start",
+        size="medium",
+        variant="dotted",
+        plain=True,
+        classNames={"function": "divider.classNames"},
+        styles={"content": {"margin": 0}},
+    ).to_plotly_json()["props"]
+
+    assert props["titlePlacement"] == "start"
+    assert props["size"] == "medium"
+    assert props["variant"] == "dotted"
+    assert props["classNames"] == {"function": "divider.classNames"}
+    assert props["styles"] == {"content": {"margin": 0}}
+
+
+def test_flex_python_api_matches_ant_design_and_serializes_css_values():
+    signature = inspect.signature(dac.Flex.__init__)
+    parameters = signature.parameters
+
+    assert "str" in str(parameters["gap"].annotation)
+    assert "Literal['horizontal', 'vertical']" in str(parameters["orientation"].annotation)
+
+    props = dac.Flex(
+        ["One", "Two"],
+        orientation="vertical",
+        wrap="wrap-reverse",
+        justify="space-evenly",
+        align="flex-end",
+        flex="1 1 auto",
+        gap="2rem",
+        component="section",
+    ).to_plotly_json()["props"]
+
+    assert props["orientation"] == "vertical"
+    assert props["wrap"] == "wrap-reverse"
+    assert props["justify"] == "space-evenly"
+    assert props["gap"] == "2rem"
+    assert props["component"] == "section"
+
+
+def test_grid_python_api_matches_ant_design_and_serializes_responsive_values():
+    row_signature = inspect.signature(dac.Row.__init__)
+    col_signature = inspect.signature(dac.Col.__init__)
+
+    assert "str" in str(row_signature.parameters["gutter"].annotation)
+    assert "Dict" in str(row_signature.parameters["align"].annotation)
+    assert "Dict" in str(col_signature.parameters["xxxl"].annotation)
+
+    row_props = dac.Row(
+        [
+            dac.Col(
+                "Responsive",
+                span=6,
+                xs={"span": 24, "order": 2},
+                md={"span": 12, "offset": 6},
+                xxxl={"span": 4, "flex": "20%"},
+            )
+        ],
+        gutter=["2rem", {"xs": 8, "md": 24}],
+        align={"xs": "top", "md": "middle"},
+        justify={"xs": "start", "lg": "space-between"},
+        wrap=False,
+    ).to_plotly_json()["props"]
+
+    assert row_props["gutter"] == ["2rem", {"xs": 8, "md": 24}]
+    assert row_props["align"] == {"xs": "top", "md": "middle"}
+    assert row_props["justify"] == {"xs": "start", "lg": "space-between"}
+    column_props = row_props["children"][0].to_plotly_json()["props"]
+    assert column_props["span"] == 6
+    assert column_props["md"] == {"span": 12, "offset": 6}
+    assert column_props["xxxl"] == {"span": 4, "flex": "20%"}
+
+    empty_column_props = dac.Col("No forced span").to_plotly_json()["props"]
+    assert "span" not in empty_column_props

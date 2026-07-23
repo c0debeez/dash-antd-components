@@ -6,20 +6,19 @@ authors = [{ name = "Ethan Zhang", email = "ethan.zhang2016@gmail.com" }]
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-classifiers = ["Framework :: Dash"]
-requires-python = ">=3.10"
-dependencies = [
-    "dash>=3.0.0",
-    "typing-extensions>=4.1.0",
+classifiers = [
+    "Framework :: Dash",
+    "Framework :: Flask"
 ]
+requires-python = ">=3.10"
+dependencies = ["dash>=2.0.0"]
 
 [dependency-groups]
 dev = [
     "build>=1.4.0",
-    "dash-startup-loading-plugin>=0.1.0",
-    "dash[testing]>=4.4.0",
+    "dash-startup-loading-plugin==0.2.0",
+    "dash[testing]>=4.4.1",
     "detect-secrets>=1.5.0",
-    "flask-compress>=1.24",
     "pre-commit>=4.5.1",
     "python-dotenv>=1.2.1",
     "pyyaml>=6.0.3",

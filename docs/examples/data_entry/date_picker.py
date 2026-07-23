@@ -1,3 +1,5 @@
+from typing import Literal
+
 import dash_antd_components as dac
 
 from ..spec import DemoSpec
@@ -68,8 +70,15 @@ def locale():
 
 
 def ranges():
+    picker_modes: tuple[Literal["date", "month", "week", "year", "quarter"], ...] = (
+        "date",
+        "month",
+        "week",
+        "year",
+        "quarter",
+    )
     return dac.Flex(
-        [dac.DateRangePicker(picker=picker) for picker in ["date", "month", "week", "year", "quarter"]],
+        [dac.DateRangePicker(picker=picker) for picker in picker_modes],
         vertical=True,
         gap="small",
     )

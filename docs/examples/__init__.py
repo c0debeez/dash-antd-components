@@ -6,6 +6,13 @@ from .general.button import DEMOS as BUTTON_DEMOS
 from .general.float_button import DEMOS as FLOAT_BUTTON_DEMOS
 from .general.icon import DEMOS as ICON_DEMOS
 from .general.typography import DEMOS as TYPOGRAPHY_DEMOS
+from .layout.divider import DEMOS as DIVIDER_DEMOS
+from .layout.flex import DEMOS as FLEX_DEMOS
+from .layout.grid import DEMOS as GRID_DEMOS
+from .layout.layout import DEMOS as LAYOUT_DEMOS
+from .layout.masonry import DEMOS as MASONRY_DEMOS
+from .layout.space import DEMOS as SPACE_DEMOS
+from .layout.splitter import DEMOS as SPLITTER_DEMOS
 from .other.config_provider import DEMOS as CONFIG_PROVIDER_DEMOS
 
 DEMOS = {
@@ -15,6 +22,13 @@ DEMOS = {
         *FLOAT_BUTTON_DEMOS,
         *ICON_DEMOS,
         *TYPOGRAPHY_DEMOS,
+        *DIVIDER_DEMOS,
+        *FLEX_DEMOS,
+        *GRID_DEMOS,
+        *LAYOUT_DEMOS,
+        *MASONRY_DEMOS,
+        *SPACE_DEMOS,
+        *SPLITTER_DEMOS,
         *DATE_PICKER_DEMOS,
         *FEEDBACK_DEMOS,
         *CONFIG_PROVIDER_DEMOS,
@@ -28,11 +42,23 @@ def register_callbacks(app):
     from .general.button import register_callbacks as register_button
     from .general.float_button import register_callbacks as register_float_button
     from .general.typography import register_callbacks as register_typography
+    from .layout.flex import register_callbacks as register_flex
+    from .layout.grid import register_callbacks as register_grid
+    from .layout.layout import register_callbacks as register_layout
+    from .layout.masonry import register_callbacks as register_masonry
+    from .layout.space import register_callbacks as register_space
+    from .layout.splitter import register_callbacks as register_splitter
     from .other.config_provider import register_callbacks as register_config_provider
 
     register_button(app)
     register_float_button(app)
     register_typography(app)
+    register_flex(app)
+    register_grid(app)
+    register_layout(app)
+    register_masonry(app)
+    register_space(app)
+    register_splitter(app)
     register_feedback(app)
     register_config_provider(app)
 

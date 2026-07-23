@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef } from "react";
 import useBreakpoint from "antd/es/grid/hooks/useBreakpoint";
 import { GridBreakpointProps } from "props/compound";
 
-
 /** Exposes Grid.useBreakpoint as Dash state. */
 const GridBreakpoint = (props: GridBreakpointProps) => {
     const screens = useBreakpoint(props.refreshOnChange);

@@ -7,7 +7,25 @@ icon: AppstoreOutlined
 components: [Space, SpaceCompact, SpaceAddon]
 ---
 
-<!-- empty-demo -->
+<!-- demo:space-base -->
+
+<!-- demo:space-vertical -->
+
+<!-- demo:space-size -->
+
+<!-- demo:space-align -->
+
+<!-- demo:space-wrap -->
+
+<!-- demo:space-separator -->
+
+<!-- demo:space-compact -->
+
+<!-- demo:space-compact-buttons -->
+
+<!-- demo:space-compact-vertical -->
+
+<!-- demo:space-style-class -->
 
 ## API
 

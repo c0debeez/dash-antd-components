@@ -143,6 +143,86 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "refresh": "False",
         "n_clicks": "0",
     },
+    "Divider": {
+        "type": "'horizontal'",
+        "orientation": "'horizontal'",
+        "vertical": "False",
+        "titlePlacement": "'center'",
+        "dashed": "False",
+        "variant": "'solid'",
+        "plain": "False",
+    },
+    "Flex": {
+        "vertical": "False",
+        "orientation": "'horizontal'",
+        "wrap": "'nowrap'",
+        "justify": "'normal'",
+        "align": "'normal'",
+        "flex": "'normal'",
+        "component": "'div'",
+    },
+    "Row": {
+        "gutter": "0",
+        "align": "'top'",
+        "justify": "'start'",
+        "wrap": "True",
+    },
+    "Col": {"offset": "0", "order": "0", "pull": "0", "push": "0"},
+    "GridBreakpoint": {
+        "refreshOnChange": "True",
+        "screens": "{}",
+        "activeBreakpoints": "[]",
+        "n_changes": "0",
+    },
+    "Sider": {
+        "collapsedWidth": "80",
+        "collapsible": "False",
+        "defaultCollapsed": "False",
+        "reverseArrow": "False",
+        "theme": "'dark'",
+        "width": "200",
+        "n_collapses": "0",
+        "n_breakpoints": "0",
+        "persisted_props": "['collapsed']",
+        "persistence_type": "'local'",
+    },
+    "Masonry": {
+        "columns": "3",
+        "gutter": "0",
+        "fresh": "False",
+        "layout": "[]",
+        "n_layout_changes": "0",
+    },
+    "Space": {
+        "size": "'small'",
+        "vertical": "False",
+        "direction": "'horizontal'",
+        "orientation": "'horizontal'",
+        "wrap": "False",
+    },
+    "SpaceCompact": {
+        "block": "False",
+        "direction": "'horizontal'",
+        "orientation": "'horizontal'",
+        "vertical": "False",
+        "size": "'medium'",
+    },
+    "Splitter": {
+        "layout": "'horizontal'",
+        "orientation": "'horizontal'",
+        "vertical": "False",
+        "destroyOnHidden": "False",
+        "lazy": "False",
+        "sizes": "[]",
+        "collapsed": "[]",
+        "n_resizes": "0",
+        "n_collapses": "0",
+        "n_dragger_double_clicks": "0",
+    },
+    "Panel": {
+        "collapsible": "False",
+        "resizable": "True",
+    },
     "DatePicker": {"locale": "'zh-cn'"},
     "DateRangePicker": {"locale": "'zh-cn'"},
 }
@@ -171,11 +251,57 @@ ANTD_VERSIONS = {
     ("Link", "classNames"): "6.0.0",
     ("Link", "styles"): "6.0.0",
     ("Link", "actions"): "6.4.0",
+    ("Divider", "classNames"): "6.0.0",
+    ("Divider", "plain"): "4.2.0",
+    ("Divider", "size"): "5.25.0",
+    ("Divider", "styles"): "6.0.0",
+    ("Divider", "variant"): "5.20.0",
+    ("Flex", "vertical"): "5.10.0",
+    ("Flex", "wrap"): "boolean: 5.17.0",
+    ("Row", "align"): "responsive object: 4.24.0",
+    ("Row", "gutter"): "string: 5.28.0",
+    ("Row", "justify"): "responsive object: 4.24.0",
+    ("Row", "wrap"): "4.8.0",
+    ("Col", "xxxl"): "6.3.0",
+    ("Sider", "breakpoint"): "xxxl: 6.3.0",
+    ("Masonry", "classNames"): "6.0.0",
+    ("Masonry", "fresh"): "6.0.0",
+    ("Masonry", "styles"): "6.0.0",
+    ("Space", "align"): "4.2.0",
+    ("Space", "direction"): "4.1.0 (deprecated)",
+    ("Space", "separator"): "4.7.0",
+    ("Space", "size"): "array: 4.9.0",
+    ("Space", "split"): "4.7.0 (deprecated)",
+    ("Space", "wrap"): "4.9.0",
+    ("SpaceCompact", "block"): "4.24.0",
+    ("SpaceCompact", "direction"): "4.24.0 (deprecated)",
+    ("SpaceCompact", "size"): "4.24.0",
+    ("SpaceAddon", "children"): "5.29.0",
+    ("Splitter", "classNames"): "6.0.0",
+    ("Splitter", "collapsible"): "6.4.0",
+    ("Splitter", "collapsibleIcon"): "6.0.0 (deprecated)",
+    ("Splitter", "destroyOnHidden"): "6.4.0",
+    ("Splitter", "draggerIcon"): "6.0.0",
+    ("Splitter", "draggerDoubleClickIndex"): "6.3.0",
+    ("Splitter", "lazy"): "5.23.0",
+    ("Splitter", "styles"): "6.0.0",
+    ("Panel", "collapsible"): "showCollapsibleIcon: 5.27.0",
+    ("Panel", "destroyOnHidden"): "6.4.0",
 }
 
 GLOBAL_CONFIG = {
     ("Button", "disabled"): "ConfigProvider.componentDisabled",
     ("Button", "size"): "ConfigProvider.componentSize",
+    ("Divider", "classNames"): "ConfigProvider.divider.classNames",
+    ("Divider", "styles"): "ConfigProvider.divider.styles",
+    ("Flex", "vertical"): "ConfigProvider.flex.vertical",
+    ("Masonry", "classNames"): "ConfigProvider.masonry.classNames",
+    ("Masonry", "styles"): "ConfigProvider.masonry.styles",
+    ("Space", "classNames"): "ConfigProvider.space.classNames",
+    ("Space", "size"): "ConfigProvider.space.size",
+    ("Space", "styles"): "ConfigProvider.space.styles",
+    ("Splitter", "classNames"): "ConfigProvider.splitter.classNames",
+    ("Splitter", "styles"): "ConfigProvider.splitter.styles",
 }
 
 
@@ -265,11 +391,7 @@ def _nested_global_configs(by_component: dict[str, Any]) -> dict[str, dict[str, 
 
 def _insert_global_only_row(rows: list[dict[str, Any]], row: dict[str, Any]) -> None:
     property_name = row["property"].lower()
-    anchors = [
-        (index, item["property"])
-        for index, item in enumerate(rows)
-        if property_name.startswith(item["property"].lower())
-    ]
+    anchors = [(index, item["property"]) for index, item in enumerate(rows) if property_name.startswith(item["property"].lower())]
     insert_at = max(anchors, key=lambda item: len(item[1]))[0] + 1 if anchors else len(rows)
     rows.insert(insert_at, row)
 
@@ -287,9 +409,7 @@ def build_api_index() -> dict[str, Any]:
     if exported != catalogued:
         errors.append(f"catalog mismatch missing={sorted(exported - catalogued)} extra={sorted(catalogued - exported)}")
     if exported != metadata_names:
-        errors.append(
-            f"metadata mismatch missing={sorted(exported - metadata_names)} extra={sorted(metadata_names - exported)}"
-        )
+        errors.append(f"metadata mismatch missing={sorted(exported - metadata_names)} extra={sorted(metadata_names - exported)}")
     if errors:
         raise RuntimeError("; ".join(errors))
 
@@ -305,9 +425,7 @@ def build_api_index() -> dict[str, Any]:
             parameter = parameters[prop_name]
             metadata_default = prop.get("defaultValue", {}).get("value")
             effective_default = EFFECTIVE_DEFAULTS.get(component_name, {}).get(prop_name, metadata_default or "-")
-            constructor_default = (
-                "required" if parameter.default is inspect.Parameter.empty else repr(parameter.default)
-            )
+            constructor_default = "required" if parameter.default is inspect.Parameter.empty else repr(parameter.default)
             rows.append(
                 {
                     "property": prop_name,
@@ -420,9 +538,7 @@ def check() -> None:
         mismatch = next(
             (
                 index
-                for index, (actual_line, expected_line) in enumerate(
-                    zip(actual_lines, expected_lines, strict=False), start=1
-                )
+                for index, (actual_line, expected_line) in enumerate(zip(actual_lines, expected_lines, strict=False), start=1)
                 if actual_line != expected_line
             ),
             min(len(actual_lines), len(expected_lines)) + 1,

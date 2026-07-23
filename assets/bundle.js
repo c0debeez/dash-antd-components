@@ -424,4 +424,94 @@
             window.dash_clientside.set_props(options.id, { checked: info.expanded });
         }
     };
+
+    dacfuncs.divider = dacfuncs.divider || {};
+
+    dacfuncs.divider.classNames = function (info) {
+        if (info && info.props && info.props.titlePlacement === "start") {
+            return { root: "!border-blue-500" };
+        }
+        return { root: "!border-slate-400" };
+    };
+
+    dacfuncs.divider.styles = function (info) {
+        if (info && info.props && info.props.size === "small") {
+            return { root: { opacity: 0.6, cursor: "default" } };
+        }
+        return { root: { backgroundColor: "#fafafa", borderColor: "#d9d9d9" } };
+    };
+
+    dacfuncs.masonry = dacfuncs.masonry || {};
+
+    dacfuncs.masonry.renderCard = function (item) {
+        var ant = window.dash_antd_components;
+
+        return React.createElement(
+            ant.Card,
+            {
+                size: "small",
+                style: { height: item.data },
+            },
+            item.index + 1
+        );
+    };
+
+    dacfuncs.masonry.renderImage = function (item) {
+        return React.createElement("img", {
+            src: item.data + "?w=523&auto=format",
+            alt: "sample",
+            style: { width: "100%" },
+        });
+    };
+
+    dacfuncs.masonry.removeItem = function (_event, options) {
+        if (!window.dash_clientside || !window.dash_clientside.set_props) {
+            return;
+        }
+        window.dash_clientside.set_props("masonry-remove-item", {
+            data: { key: options.key, timestamp: Date.now() },
+        });
+    };
+
+    dacfuncs.masonry.semanticStyles = function (info) {
+        return {
+            root: {
+                border: info.props.columns > 2 ? "2px solid #1890ff" : "2px solid #52c41a",
+                padding: 20,
+                height: 280,
+                backgroundColor: "rgba(240,248,255,.6)",
+            },
+            item: {
+                boxShadow: "0 2px 8px rgba(0,0,0,.1)",
+                border: "1px solid #1890ff",
+            },
+        };
+    };
+
+    dacfuncs.space = dacfuncs.space || {};
+
+    dacfuncs.space.semanticClassNames = function (info) {
+        return {
+            root: info.props.orientation === "vertical" ? "space-vertical" : "space-horizontal",
+        };
+    };
+
+    dacfuncs.space.semanticStyles = function (info) {
+        return {
+            root: {
+                backgroundColor:
+                    info.props.size === "large" ? "rgba(22,119,255,.08)" : "rgba(250,140,22,.08)",
+                border: "1px solid #1677ff",
+                padding: 8,
+            },
+        };
+    };
+
+    dacfuncs.splitter = dacfuncs.splitter || {};
+
+    dacfuncs.splitter.semanticStyles = function (info) {
+        return info.props.orientation === "horizontal"
+            ? { root: { border: "2px dashed #1677ff", marginBottom: 10 } }
+            : {};
+    };
 })();

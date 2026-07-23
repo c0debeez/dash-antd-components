@@ -47,6 +47,11 @@ const Message = (props: MessageProps) => {
     const [localApi, contextHolder] = useMessage(config);
     const api = typeof app.message?.open === "function" ? app.message : localApi;
     const counters = useRef({ clicks: n_clicks || 0, closes: n_closes || 0 });
+    const setPropsRef = useRef(setProps);
+
+    useEffect(() => {
+        setPropsRef.current = setProps;
+    }, [setProps]);
 
     useEffect(() => {
         counters.current.clicks = Math.max(counters.current.clicks, n_clicks || 0);
@@ -72,11 +77,11 @@ const Message = (props: MessageProps) => {
             styles: resolvedStyles,
             onClick: () => {
                 counters.current.clicks += 1;
-                setProps?.({ n_clicks: counters.current.clicks });
+                setPropsRef.current?.({ n_clicks: counters.current.clicks });
             },
             onClose: () => {
                 counters.current.closes += 1;
-                setProps?.({ n_closes: counters.current.closes });
+                setPropsRef.current?.({ n_closes: counters.current.closes });
             },
         });
     }, [
@@ -89,7 +94,6 @@ const Message = (props: MessageProps) => {
         n_messages,
         operation,
         pauseOnHover,
-        setProps,
         style,
         resolvedClassNames,
         resolvedStyles,

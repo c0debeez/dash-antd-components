@@ -59,6 +59,7 @@ import InputNumber from "components/core/dataEntry/InputNumber";
 import Layout from "components/core/layout/Layout";
 import Link from "components/core/general/Link";
 import Masonry from "components/core/layout/Masonry";
+import MasonryItem from "components/core/layout/MasonryItem";
 import GridBreakpoint from "components/core/layout/GridBreakpoint";
 import Mentions from "components/core/dataEntry/Mentions";
 import MentionsOption from "components/core/dataEntry/MentionsOption";
@@ -201,6 +202,7 @@ export {
     Layout,
     Link,
     Masonry,
+    MasonryItem,
     Mentions,
     MentionsOption,
     Menu,

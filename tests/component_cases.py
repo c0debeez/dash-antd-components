@@ -51,10 +51,19 @@ SPECIAL_PROPS: dict[str, dict[str, Any]] = {
     "Masonry": {
         "columns": 2,
         "items": [
-            {"key": "one", "children": html.Div("One", style={"height": 30})},
-            {"key": "two", "children": html.Div("Two", style={"height": 45})},
+            dac.MasonryItem(
+                key="one",
+                data=30,
+                children=html.Div("One", style={"height": 30}),
+            ),
+            dac.MasonryItem(
+                key="two",
+                data=45,
+                children=html.Div("Two", style={"height": 45}),
+            ),
         ],
     },
+    "MasonryItem": {"data": 30, "children": "Masonry item"},
     "Mentions": {"options": [{"value": "ant", "label": "ant"}]},
     "Menu": {"items": [{"key": "one", "label": "One"}]},
     "Message": {"content": "Message", "operation": "destroy"},
@@ -98,6 +107,7 @@ SPECIAL_PROPS: dict[str, dict[str, Any]] = {
 
 REQUIRED_PROPS: dict[str, dict[str, Any]] = {
     "EventSource": {"url": "/test-events", "immediate": False},
+    "MasonryItem": {"data": 30},
     "FormList": {"name": "users", "render": {"function": "testFormList"}},
     "Icon": {"icon": "SmileOutlined"},
     "IconFont": {"scriptUrl": [], "type": "icon-test"},

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dash import ALL, Input, Output, State, ctx, html
+from dash.development.base_component import Component
 
 import dash_antd_components as dac
 
@@ -260,7 +261,7 @@ def size():
 
 
 def disabled():
-    rows = [
+    rows: list[Component] = [
         dac.Flex(
             [dac.Button(label, **props), dac.Button(f"{label} (disabled)", disabled=True, **props)],
             gap="small",

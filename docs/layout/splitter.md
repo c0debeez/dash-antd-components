@@ -7,7 +7,29 @@ icon: AppstoreOutlined
 components: [Splitter, Panel]
 ---
 
-<!-- empty-demo -->
+<!-- demo:splitter-basic -->
+
+<!-- demo:splitter-control -->
+
+<!-- demo:splitter-vertical -->
+
+<!-- demo:splitter-collapsible -->
+
+<!-- demo:splitter-collapsible-icon -->
+
+<!-- demo:splitter-multiple -->
+
+<!-- demo:splitter-group -->
+
+<!-- demo:splitter-lazy -->
+
+<!-- demo:splitter-customize -->
+
+<!-- demo:splitter-style-class -->
+
+<!-- demo:splitter-reset -->
+
+<!-- demo:splitter-events -->
 
 ## API
 

@@ -4,8 +4,6 @@ import React from "react";
 import type {
     DividerProps as AntdDividerProps,
     FlexProps as AntdFlexProps,
-    ColProps as AntdColProps,
-    RowProps as AntdRowProps,
     LayoutProps as AntdLayoutProps,
     SiderProps as AntdSiderProps,
     SpaceProps as AntdSpaceProps,
@@ -14,134 +12,168 @@ import type {
 } from "antd";
 import type { SpaceCompactProps as AntdSpaceCompactProps } from "antd/es/space/Compact";
 import type { PanelProps as AntdPanelProps } from "antd/es/splitter/interface";
+import type { FunctionReference } from "props/button";
+
+export type DividerTitlePlacement = "start" | "end" | "center";
+export type DividerSize = "small" | "medium" | "large";
+export type DividerSemanticDOM = "root" | "rail" | "content";
+export type DividerClassNames = Partial<Record<DividerSemanticDOM, string>> | FunctionReference;
+export type DividerStyles = Partial<Record<DividerSemanticDOM, React.CSSProperties>> | FunctionReference;
 
 export interface DividerProps extends DashBaseProps, CommonProps {
-    /** The children of this component */
+    /** The wrapped title. */
     children?: React.ReactNode;
-    /** Divider orientation. Deprecated by Ant Design; use orientation instead. */
+    /** Horizontal or vertical direction. Deprecated by Ant Design; use orientation instead. Default: horizontal */
     type?: AntdDividerProps["type"];
-    /** The position of title inside divider */
+    /** Horizontal or vertical orientation. Default: horizontal */
     orientation?: AntdDividerProps["orientation"];
-    /** Whether the divider is vertical */
+    /** Whether the divider is vertical. orientation takes precedence when both are set. Default: false */
     vertical?: AntdDividerProps["vertical"];
-    /** The placement of the title inside the divider */
-    titlePlacement?: AntdDividerProps["titlePlacement"];
-    /** Margin for divider title orientation. Deprecated by Ant Design; use styles.content.margin instead. */
+    /** The placement of the title inside the divider. Default: center */
+    titlePlacement?: DividerTitlePlacement;
+    /** Margin between the title and its nearest rail when titlePlacement is not center. Deprecated by Ant Design; use styles.content.margin instead. */
     orientationMargin?: AntdDividerProps["orientationMargin"];
-    /** Whether line is dashed */
+    /** Whether the line is dashed. Default: false */
     dashed?: AntdDividerProps["dashed"];
-    /** Whether line is dashed, dotted or solid, default is solid */
+    /** Whether the line is dashed, dotted or solid. Default: solid */
     variant?: AntdDividerProps["variant"];
-    /**  Set the size of the divider */
-    size?: AntdDividerProps["size"];
-    /** Divider text show as plain style */
+    /** Spacing size, only valid for horizontal dividers. */
+    size?: DividerSize;
+    /** Whether divider text uses the plain body-text style. Default: false */
     plain?: AntdDividerProps["plain"];
-    /** Semantic DOM class. */
-    classNames?: AntdDividerProps["classNames"];
-    /** Semantic DOM style. */
-    styles?: AntdDividerProps["styles"];
+    /** Customize root, rail and content semantic classes with an object or named function reference. */
+    classNames?: DividerClassNames;
+    /** Customize root, rail and content semantic inline styles with an object or named function reference. */
+    styles?: DividerStyles;
 }
 
 export interface FlexProps extends DashBaseProps, CommonProps {
-    /** The children of this component */
+    /** Flex items rendered inside the container. */
     children?: React.ReactNode;
-    /** Is direction of the flex vertical, use flex-direction: column */
+    /** Whether the main axis is vertical. Default: false */
     vertical?: AntdFlexProps["vertical"];
-    /**  Set orientation of layout */
+    /** Main-axis orientation. Default: horizontal */
     orientation?: AntdFlexProps["orientation"];
-    /** Set whether the element is displayed in a single line or in multiple lines */
+    /** Whether items stay on one line or wrap onto multiple lines. Default: nowrap */
     wrap?: AntdFlexProps["wrap"];
-    /** Sets the alignment of elements in the direction of the main axis */
+    /** Alignment along the main axis. Default: normal */
     justify?: React.CSSProperties["justifyContent"];
-    /** Sets the alignment of elements in the direction of the cross axis */
+    /** Alignment along the cross axis. Default: normal */
     align?: React.CSSProperties["alignItems"];
-    /** flex CSS shorthand properties */
+    /** CSS flex shorthand applied to the container. Default: normal */
     flex?: React.CSSProperties["flex"];
-    /** Sets the gap between grids */
-    gap?: number | "small" | "middle" | "medium" | "large";
-    /** custom element type */
-    component?: AntdFlexProps["component"];
+    /** Gap between items, using a preset size or any CSS gap value. */
+    gap?: number | string;
+    /** HTML element type used for the root node. Default: div */
+    component?: string;
 }
 
-export interface ColProps extends DashBaseProps {
-    /** The children of this component */
-    children?: React.ReactNode;
-    /** Flex layout style */
-    flex?: AntdColProps["flex"];
-    /** Raster number of cells to occupy, 0 corresponds to display: none */
-    span?: AntdColProps["span"];
-    /** Raster order */
-    order?: AntdColProps["order"];
-    /** The number of cells to offset Col from the left */
-    offset?: AntdColProps["offset"];
-    /** The number of cells that raster is moved to the right */
-    push?: AntdColProps["push"];
-    /** The number of cells that raster is moved to the left */
-    pull?: AntdColProps["pull"];
-    /** Set the prefixCls of component. */
-    prefixCls?: string;
-    /** Responsive config for extra small screens. */
-    xs?: AntdColProps["xs"];
-    /** Responsive config for small screens. */
-    sm?: AntdColProps["sm"];
-    /** Responsive config for medium screens. */
-    md?: AntdColProps["md"];
-    /** Responsive config for large screens. */
-    lg?: AntdColProps["lg"];
-    /** Responsive config for extra large screens. */
-    xl?: AntdColProps["xl"];
-    /** Responsive config for extra extra large screens. */
-    xxl?: AntdColProps["xxl"];
-    /** Responsive config for extra extra extra large screens. */
-    xxxl?: AntdColProps["xxxl"];
+export type GridBreakpointName = "xs" | "sm" | "md" | "lg" | "xl" | "xxl" | "xxxl";
+export type GridResponsive<T> = Partial<Record<GridBreakpointName, T>>;
+export type RowAlign = "top" | "middle" | "bottom" | "stretch";
+export type RowJustify = "start" | "end" | "center" | "space-around" | "space-between" | "space-evenly";
+export type RowGutterValue = number | string | GridResponsive<number>;
+export type RowGutter = RowGutterValue | [RowGutterValue, RowGutterValue];
+
+export interface ColSize {
+    /** Flex layout style. */
+    flex?: number | string;
+    /** Number of grid cells to occupy. */
+    span?: number;
+    /** Grid order. */
+    order?: number;
+    /** Number of cells to offset from the left. */
+    offset?: number;
+    /** Number of cells to move to the right. */
+    push?: number;
+    /** Number of cells to move to the left. */
+    pull?: number;
 }
 
-export interface RowProps extends DashBaseProps {
-    /** The children of this component */
+export type ColResponsive = number | ColSize;
+
+export interface ColProps extends DashBaseProps, CommonProps {
+    /** Content rendered inside the grid column. */
     children?: React.ReactNode;
-    /** Spacing between grids, could be a number or a object like { xs: 8, sm: 16, md: 24}. Or you can use array to make horizontal and vertical spacing work at the same time [horizontal, vertical] */
-    gutter?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
-    /** Vertical alignment */
-    align?: AntdRowProps["align"];
-    /** Horizontal arrangement */
-    justify?: AntdRowProps["justify"];
-    /** Auto wrap line */
-    wrap?: AntdRowProps["wrap"];
-    /** Set the prefixCls of component. */
-    prefixCls?: string;
+    /** Flex layout style. */
+    flex?: number | string;
+    /** Number of grid cells to occupy; 0 hides the column. */
+    span?: number;
+    /** Grid order. Default: 0 */
+    order?: number;
+    /** Number of cells to offset from the left. Default: 0 */
+    offset?: number;
+    /** Number of cells to move to the right. Default: 0 */
+    push?: number;
+    /** Number of cells to move to the left. Default: 0 */
+    pull?: number;
+    /** Responsive configuration for screens narrower than 576px. */
+    xs?: ColResponsive;
+    /** Responsive configuration for screens at least 576px wide. */
+    sm?: ColResponsive;
+    /** Responsive configuration for screens at least 768px wide. */
+    md?: ColResponsive;
+    /** Responsive configuration for screens at least 992px wide. */
+    lg?: ColResponsive;
+    /** Responsive configuration for screens at least 1200px wide. */
+    xl?: ColResponsive;
+    /** Responsive configuration for screens at least 1600px wide. */
+    xxl?: ColResponsive;
+    /** Responsive configuration for screens at least 1920px wide. */
+    xxxl?: ColResponsive;
+}
+
+export interface RowProps extends DashBaseProps, CommonProps {
+    /** Grid columns rendered inside the row. */
+    children?: React.ReactNode;
+    /** Grid spacing as a value, responsive object, or [horizontal, vertical] pair. Default: 0 */
+    gutter?: RowGutter;
+    /** Vertical alignment, optionally configured per breakpoint. Default: top */
+    align?: RowAlign | GridResponsive<RowAlign>;
+    /** Horizontal arrangement, optionally configured per breakpoint. Default: start */
+    justify?: RowJustify | GridResponsive<RowJustify>;
+    /** Whether columns automatically wrap onto another row. Default: true */
+    wrap?: boolean;
 }
 
 export interface LayoutProps extends DashBaseProps, CommonProps {
-    /** The children of this component */
+    /** Content rendered inside the layout container. */
     children?: React.ReactNode;
-    /** The suffixCls of component */
-    suffixCls?: AntdLayoutProps["suffixCls"];
-    /** Whether contain Sider in children, don't have to assign it normally. Useful in ssr avoid style flickering */
+    /** Whether the layout contains a Sider. Usually inferred automatically; useful for avoiding SSR style flicker. */
     hasSider?: AntdLayoutProps["hasSider"];
 }
 
-export interface SiderProps extends DashBaseProps, CommonProps, PersistenceProps {
-    /** The children of this component */
+export interface LayoutSectionProps extends DashBaseProps, CommonProps {
+    /** Content rendered inside the layout section. */
     children?: React.ReactNode;
-    /** Whether sider can be collapsed */
+}
+
+export type SiderSemanticDOM = "root" | "body";
+export type SiderClassNames = Partial<Record<SiderSemanticDOM, string>> | FunctionReference;
+export type SiderStyles = Partial<Record<SiderSemanticDOM, React.CSSProperties>> | FunctionReference;
+
+export interface SiderProps extends DashBaseProps, CommonProps, PersistenceProps {
+    /** Content rendered inside the sidebar. */
+    children?: React.ReactNode;
+    /** Whether the sidebar can be collapsed. Default: false */
     collapsible?: AntdSiderProps["collapsible"];
-    /** To set the current status */
+    /** Current collapsed state. */
     collapsed?: AntdSiderProps["collapsed"];
-    /** To set the initial status */
+    /** Initial collapsed state. Default: false */
     defaultCollapsed?: AntdSiderProps["defaultCollapsed"];
-    /** Reverse direction of arrow, for a sider that expands from the right     */
+    /** Reverse the trigger arrow direction when the sidebar is on the right. Default: false */
     reverseArrow?: AntdSiderProps["reverseArrow"];
-    /** To customize the styles of the special trigger that appears when collapsedWidth is 0 */
+    /** Styles for the special trigger displayed when collapsedWidth is 0. */
     zeroWidthTriggerStyle?: AntdSiderProps["zeroWidthTriggerStyle"];
-    /** Specify the customized trigger, set to null to hide the trigger */
+    /** Custom collapse trigger; set to null to hide the trigger. */
     trigger?: React.ReactNode;
-    /** Width of the sidebar */
+    /** Width of the sidebar. Default: 200 */
     width?: AntdSiderProps["width"];
-    /** Width of the collapsed sidebar, by setting to 0 a special trigger will appear */
+    /** Width of the collapsed sidebar; 0 displays a special trigger. Default: 80 */
     collapsedWidth?: AntdSiderProps["collapsedWidth"];
-    /** Breakpoints of the responsive layout */
+    /** Responsive collapse breakpoint. */
     breakpoint?: AntdSiderProps["breakpoint"];
-    /** Color theme of the sidebar */
+    /** Color theme of the sidebar. Default: dark */
     theme?: AntdSiderProps["theme"];
     /** Whether the responsive breakpoint is currently broken. */
     breakpointBroken?: boolean;
@@ -151,17 +183,19 @@ export interface SiderProps extends DashBaseProps, CommonProps, PersistenceProps
     n_collapses?: number;
     /** An integer that represents the number of times this sider breakpoint state changed. */
     n_breakpoints?: number;
-    /** Semantic DOM class. */
-    classNames?: AntdSiderProps["classNames"];
-    /** Semantic DOM style. */
-    styles?: AntdSiderProps["styles"];
+    /** Classes for the root and body semantic elements, supplied as an object or named function reference. */
+    classNames?: SiderClassNames;
+    /** Inline styles for the root and body semantic elements, supplied as an object or named function reference. */
+    styles?: SiderStyles;
 }
+
+type SpaceSize = "small" | "middle" | "medium" | "large" | number;
 
 export interface SpaceProps extends DashBaseProps, CommonProps {
     /** The children of this component */
     children?: React.ReactNode;
     /** The space size */
-    size?: AntdSpaceProps["size"];
+    size?: SpaceSize | [SpaceSize, SpaceSize];
     /** Set vertical layout */
     vertical?: AntdSpaceProps["vertical"];
     /** Space direction. Deprecated by Ant Design; use orientation instead. */
@@ -176,10 +210,10 @@ export interface SpaceProps extends DashBaseProps, CommonProps {
     separator?: React.ReactNode;
     /** Auto wrap line, when horizontal effective */
     wrap?: AntdSpaceProps["wrap"];
-    /** Semantic DOM class. */
-    classNames?: AntdSpaceProps["classNames"];
-    /** Semantic DOM style. */
-    styles?: AntdSpaceProps["styles"];
+    /** Semantic DOM classes supplied as an object or named function reference. */
+    classNames?: Partial<Record<"root" | "item" | "separator", string>> | FunctionReference;
+    /** Semantic DOM styles supplied as an object or named function reference. */
+    styles?: Partial<Record<"root" | "item" | "separator", React.CSSProperties>> | FunctionReference;
 }
 
 export interface SpaceCompactProps extends DashBaseProps, CommonProps {
@@ -198,80 +232,91 @@ export interface SpaceCompactProps extends DashBaseProps, CommonProps {
 }
 
 export interface SplitterProps extends DashBaseProps, CommonProps {
-    /** The children of this component */
+    /** Panel children only. */
     children?: React.ReactNode;
-    /** Layout orientation */
+    /** Layout orientation. Deprecated by Ant Design; use orientation instead. Default: horizontal */
+    layout?: AntdSplitterProps["layout"];
+    /** Layout orientation. Default: horizontal */
     orientation?: AntdSplitterProps["orientation"];
-    /** Set vertical layout */
+    /** Whether the layout is vertical. orientation takes precedence. Default: false */
     vertical?: AntdSplitterProps["vertical"];
-    /** Custom dragger icon */
+    /** Custom dragger icon. */
     draggerIcon?: React.ReactNode;
-    /** Collapse configuration */
+    /** Global collapse motion and icon configuration. */
     collapsible?: AntdSplitterProps["collapsible"];
-    /** Custom collapsible icon */
+    /** Custom collapsible icon. Deprecated by Ant Design; use collapsible.icon instead. */
     collapsibleIcon?: AntdSplitterProps["collapsibleIcon"];
-    /** Whether to destroy hidden panel content */
+    /** Whether to destroy all hidden panel content when its size is 0. Individual Panel values override this. Default: false */
     destroyOnHidden?: AntdSplitterProps["destroyOnHidden"];
-    /** Whether to enable lazy loading */
+    /** Whether to defer panel rendering while dragging. Default: false */
     lazy?: AntdSplitterProps["lazy"];
-    /** Current panel sizes emitted by resize events */
-    sizes?: number[];
+    /** Controlled panel sizes. Updated with pixel sizes after resizing. */
+    sizes?: Array<number | string>;
     /** Current panel collapsed states emitted by collapse events */
     collapsed?: boolean[];
     /** Dragger double-clicked panel index */
     draggerDoubleClickIndex?: number;
     /** An integer that represents the number of times panels resized */
     n_resizes?: number;
-    /** An integer that represents the number of times panel resize started */
-    n_resize_starts?: number;
-    /** An integer that represents the number of times panel resize ended */
-    n_resize_ends?: number;
     /** An integer that represents the number of times panel collapse changed */
     n_collapses?: number;
     /** An integer that represents the number of times dragger was double clicked */
     n_dragger_double_clicks?: number;
-    /** Semantic DOM class. */
-    classNames?: AntdSplitterProps["classNames"];
-    /** Semantic DOM style. */
-    styles?: AntdSplitterProps["styles"];
+    /** Semantic DOM classes supplied as an object or named function reference. */
+    classNames?: Record<string, unknown> | FunctionReference;
+    /** Semantic DOM styles supplied as an object or named function reference. */
+    styles?: Record<string, unknown> | FunctionReference;
 }
 
 export interface PanelProps extends DashBaseProps, CommonProps {
-    /** The children of this component */
+    /** Panel content. */
     children?: React.ReactNode;
-    /** Minimum threshold support number for px or 'percent%' usage */
+    /** Minimum panel size in pixels or as a percentage string. */
     min?: AntdPanelProps["min"];
-    /** Maximum threshold support number for px or 'percent%' usage */
+    /** Maximum panel size in pixels or as a percentage string. */
     max?: AntdPanelProps["max"];
-    /** Controlled panel size support number for px or 'percent%' usage     */
+    /** Controlled panel size in pixels or as a percentage string. */
     size?: AntdPanelProps["size"];
-    /** Quick folding */
+    /** Whether the panel is collapsible and its start, end, and icon visibility configuration. Default: false */
     collapsible?: AntdPanelProps["collapsible"];
-    /** Whether to enable drag and drop     */
+    /** Whether the panel can be resized by dragging. Default: true */
     resizable?: AntdPanelProps["resizable"];
-    /** Initial panel size support number for px or 'percent%' usage */
+    /** Initial panel size in pixels or as a percentage string. */
     defaultSize?: AntdPanelProps["defaultSize"];
-    /** Whether to destroy hidden panel content */
+    /** Whether to destroy this panel's content when its size is 0. Overrides Splitter.destroyOnHidden. */
     destroyOnHidden?: AntdPanelProps["destroyOnHidden"];
 }
 
 export interface MasonryProps extends DashBaseProps, CommonProps {
     /** The children of this component */
     children?: React.ReactNode;
-    /** Masonry item definitions */
-    items?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    /** Masonry item definitions. */
+    items?: MasonryItemProps[];
+    /** Named function used to render each masonry item. */
+    itemRender?: FunctionReference;
     /** Number of columns in the masonry grid layout */
     columns?: AntdMasonryProps["columns"];
     /** Spacing between items */
     gutter?: AntdMasonryProps["gutter"];
     /** Whether to recalculate layout when item content resizes */
     fresh?: AntdMasonryProps["fresh"];
-    /** Semantic DOM class. */
-    classNames?: AntdMasonryProps["classNames"];
-    /** Semantic DOM style. */
-    styles?: AntdMasonryProps["styles"];
+    /** Semantic DOM classes supplied as an object or named function reference. */
+    classNames?: Partial<Record<"root" | "item", string>> | FunctionReference;
+    /** Semantic DOM styles supplied as an object or named function reference. */
+    styles?: Partial<Record<"root" | "item", React.CSSProperties>> | FunctionReference;
     /** Layout order emitted by Ant Design when item column placement changes */
     layout?: Array<Record<string, unknown>>;
     /** An integer that represents the number of times masonry layout changed */
     n_layout_changes?: number;
+}
+
+export interface MasonryItemProps extends DashBaseProps {
+    /** Custom display content. Takes precedence over itemRender. */
+    children?: React.ReactNode;
+    /** Column to which the item is assigned. */
+    column?: number;
+    /** Custom JSON-serializable data passed to itemRender. */
+    data: string | number | boolean | Record<string, unknown> | unknown[];
+    /** Cached item height. */
+    height?: number;
 }

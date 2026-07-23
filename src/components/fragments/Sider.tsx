@@ -3,6 +3,7 @@ import AntdLayout from "antd/es/layout";
 import { SiderProps } from "props/layout";
 import { omit } from "ramda";
 import { getLoadingState } from "utils/dash3";
+import { resolveProp } from "utils/funcs";
 
 /** Sider */
 const Sider = ({
@@ -16,10 +17,19 @@ const Sider = ({
     width = 200,
     n_collapses = 0,
     n_breakpoints = 0,
+    classNames,
+    styles,
     loading_state,
     setProps,
     ...others
 }: SiderProps) => {
+    const functionContext = { component: "Sider", id: others.id };
+    const resolvedClassNames = resolveProp(classNames, functionContext) as React.ComponentProps<
+        typeof AntdLayout.Sider
+    >["classNames"];
+    const resolvedStyles = resolveProp(styles, functionContext) as React.ComponentProps<
+        typeof AntdLayout.Sider
+    >["styles"];
     const onBreakpoint = useCallback(
         (broken: boolean) => {
             setProps?.({ breakpointBroken: broken, n_breakpoints: n_breakpoints + 1 });
@@ -41,6 +51,8 @@ const Sider = ({
             reverseArrow={reverseArrow}
             theme={theme}
             width={width}
+            classNames={resolvedClassNames}
+            styles={resolvedStyles}
             onBreakpoint={onBreakpoint}
             onCollapse={onCollapse}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}

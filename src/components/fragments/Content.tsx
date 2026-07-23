@@ -1,11 +1,11 @@
 import React from "react";
 import AntdLayout from "antd/es/layout";
 import { omit } from "ramda";
-import { LayoutProps } from "props/layout";
+import { LayoutSectionProps } from "props/layout";
 import { getLoadingState } from "utils/dash3";
 
 /** Content */
-const Content = ({ children, loading_state, ...others }: LayoutProps) => {
+const Content = ({ children, loading_state, ...others }: LayoutSectionProps) => {
     return (
         <AntdLayout.Content
             data-dash-is-loading={getLoadingState(loading_state) || undefined}

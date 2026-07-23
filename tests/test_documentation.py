@@ -10,12 +10,158 @@ from docs.examples import DEMOS
 from docs.i18n import (
     BUTTON_API_DESCRIPTIONS,
     DEMO_TEXT_EN,
+    DIVIDER_API_DESCRIPTIONS,
+    FLEX_API_DESCRIPTIONS,
     FLOAT_BUTTON_API_DESCRIPTIONS,
+    GRID_API_DESCRIPTIONS,
     ICON_API_DESCRIPTIONS,
+    LAYOUT_API_DESCRIPTIONS,
+    MASONRY_API_DESCRIPTIONS,
+    SPACE_API_DESCRIPTIONS,
+    SPLITTER_API_DESCRIPTIONS,
     TYPOGRAPHY_API_DESCRIPTIONS,
     normalize_locale,
     text,
 )
+
+
+def test_masonry_space_and_splitter_docs_match_generated_apis():
+    expected_demos = {
+        "masonry": [
+            "masonry-basic",
+            "masonry-responsive",
+            "masonry-image",
+            "masonry-dynamic",
+            "masonry-style-class",
+        ],
+        "space": [
+            "space-base",
+            "space-vertical",
+            "space-size",
+            "space-align",
+            "space-wrap",
+            "space-separator",
+            "space-compact",
+            "space-compact-buttons",
+            "space-compact-vertical",
+            "space-style-class",
+        ],
+        "splitter": [
+            "splitter-basic",
+            "splitter-control",
+            "splitter-vertical",
+            "splitter-collapsible",
+            "splitter-collapsible-icon",
+            "splitter-multiple",
+            "splitter-group",
+            "splitter-lazy",
+            "splitter-customize",
+            "splitter-style-class",
+            "splitter-reset",
+            "splitter-events",
+        ],
+    }
+    for page, demo_ids in expected_demos.items():
+        _, markdown = load_document(page)
+        documented = [match.group(2).strip() for match in DIRECTIVE.finditer(markdown) if match.group(1) == "demo"]
+        assert documented == demo_ids
+        assert all(demo_id in DEMOS and demo_id in DEMO_TEXT_EN for demo_id in demo_ids)
+
+    descriptions = {
+        **MASONRY_API_DESCRIPTIONS,
+        **SPACE_API_DESCRIPTIONS,
+        **SPLITTER_API_DESCRIPTIONS,
+    }
+    generated = json.loads(API_PATH.read_text(encoding="utf-8"))["components"]
+    for component_name, component_descriptions in descriptions.items():
+        generated_by_name = {row["property"]: row for row in generated[component_name]["props"]}
+        assert set(component_descriptions) == set(generated_by_name)
+
+    masonry = {row["property"]: row for row in generated["Masonry"]["props"]}
+    splitter = {row["property"]: row for row in generated["Splitter"]["props"]}
+    panel = {row["property"]: row for row in generated["Panel"]["props"]}
+    assert masonry["columns"]["effective_default"] == "3"
+    assert masonry["fresh"]["effective_default"] == "False"
+    assert splitter["orientation"]["effective_default"] == "'horizontal'"
+    assert splitter["lazy"]["effective_default"] == "False"
+    assert panel["resizable"]["effective_default"] == "True"
+    assert 'itemRender={"function": "masonry.renderCard"}' in DEMOS["masonry-basic"].python_source
+    assert '"I\'m Special"' in DEMOS["masonry-basic"].python_source
+    assert 'columns={"xs": 1, "sm": 2, "md": 3, "lg": 4}' in DEMOS["masonry-responsive"].python_source
+    assert DEMOS["masonry-image"].python_source.count("images.unsplash.com") == 16
+    assert "masonry.removeItem" in DEMOS["masonry-dynamic"].javascript
+    assert "@app.callback" in DEMOS["masonry-dynamic"].python_callback
+    assert "app.clientside_callback" not in DEMOS["masonry-dynamic"].python_callback
+    assert "patched_items = Patch()" in DEMOS["masonry-dynamic"].python_callback
+    assert 'Input("masonry-remove-item", "data")' in DEMOS["masonry-dynamic"].python_callback
+    assert 'Input("masonry-dynamic", "n_layout_changes")' in DEMOS["masonry-dynamic"].python_source
+    assert '"n_layout_changes": count or 0' in DEMOS["masonry-dynamic"].python_callback
+    assert "masonry.semanticStyles" in DEMOS["masonry-style-class"].javascript_source
+    assert 'Output("splitter-motion-horizontal", "collapsible")' in DEMOS["splitter-collapsible"].python_source
+    assert 'Output("splitter-reset", "sizes")' in DEMOS["splitter-reset"].python_source
+    assert 'Input("splitter-reset", "n_dragger_double_clicks")' in DEMOS["splitter-reset"].python_source
+    assert "app.clientside_callback" in DEMOS["splitter-reset"].python_source
+    assert 'Output("splitter-control", "sizes")' in DEMOS["splitter-control"].python_source
+    assert 'Output("splitter-control", "children")' in DEMOS["splitter-control"].python_source
+    assert '"showCollapsibleIcon": mode' in DEMOS["splitter-collapsible-icon"].python_source
+    assert '{"label": "是", "value": True}' in DEMOS["splitter-collapsible-icon"].python_source
+    assert 'Output("splitter-icon-display", "children")' in DEMOS["splitter-collapsible-icon"].python_source
+    assert 'classNames={"root": "shadow-lg"}' in DEMOS["splitter-style-class"].python_source
+    assert 'info.props.orientation === "horizontal"' in DEMOS["splitter-style-class"].javascript_source
+    assert 'Input("splitter-events", "n_dragger_double_clicks")' in DEMOS["splitter-events"].python_source
+
+
+def test_layout_examples_and_api_match_the_official_component_sections():
+    expected_demo_ids = [
+        "layout-basic",
+        "layout-top",
+        "layout-top-side",
+        "layout-top-side-full",
+        "layout-side",
+        "layout-custom-trigger",
+        "layout-collapsible-overlay",
+        "layout-responsive",
+        "layout-fixed-header",
+        "layout-fixed-sider",
+    ]
+    _, markdown = load_document("layout")
+    documented_demo_ids = [match.group(2).strip() for match in DIRECTIVE.finditer(markdown) if match.group(1) == "demo"]
+
+    assert documented_demo_ids == expected_demo_ids
+    assert all(demo_id in DEMOS for demo_id in expected_demo_ids)
+    assert all(demo_id in DEMO_TEXT_EN for demo_id in expected_demo_ids)
+
+    generated_components = json.loads(API_PATH.read_text(encoding="utf-8"))["components"]
+    for component_name in ("Layout", "Header", "Content", "Footer", "Sider"):
+        generated_by_name = {row["property"]: row for row in generated_components[component_name]["props"]}
+        assert set(LAYOUT_API_DESCRIPTIONS[component_name]) == set(generated_by_name)
+
+    for component_name in ("Header", "Content", "Footer"):
+        properties = {row["property"] for row in generated_components[component_name]["props"]}
+        assert "hasSider" not in properties
+        assert "suffixCls" not in properties
+
+    sider = {row["property"]: row for row in generated_components["Sider"]["props"]}
+    assert sider["breakpoint"]["version"] == "xxxl: 6.3.0"
+    assert sider["collapsedWidth"]["effective_default"] == "80"
+    assert sider["collapsible"]["effective_default"] == "False"
+    assert sider["theme"]["effective_default"] == "'dark'"
+    assert sider["width"]["effective_default"] == "200"
+    assert sider["persisted_props"]["effective_default"] == "['collapsed']"
+
+    assert 'Output("layout-custom-sider", "collapsed")' in DEMOS["layout-custom-trigger"].python_source
+    assert 'Input("layout-custom-trigger-button", "n_clicks")' in DEMOS["layout-custom-trigger"].python_source
+    assert "breakpointBroken" in DEMOS["layout-responsive"].python_source
+    top_side_source = DEMOS["layout-top-side"].python_source
+    assert 'defaultSelectedKeys=["2"]' in top_side_source
+    assert 'defaultOpenKeys=["sub1"]' in top_side_source
+    assert '"LaptopOutlined"' in top_side_source
+    assert "width=200" in top_side_source
+    side_source = DEMOS["layout-side"].python_source
+    assert 'id="layout-side-sider"' in side_source
+    assert "collapsible=True" in side_source
+    assert "collapsed=False" in side_source
+    assert "defaultCollapsed=False" not in side_source
 
 
 def test_every_export_belongs_to_one_primary_document():
@@ -61,8 +207,7 @@ def test_generated_api_is_current_and_compact():
     assert len(generated["metadata_sha256"]) == 64
     omitted_props = {"tabIndex", "role", "dir", "lang", "hidden"}
     assert all(
-        omitted_props.isdisjoint(row["property"] for row in component["props"])
-        for component in generated["components"].values()
+        omitted_props.isdisjoint(row["property"] for row in component["props"]) for component in generated["components"].values()
     )
     button_props = {row["property"]: row for row in generated["components"]["Button"]["props"]}
     assert button_props["loadingIcon"]["global_config"] == "ConfigProvider.button.loadingIcon"
@@ -101,13 +246,9 @@ def test_button_api_table_combines_metadata_with_bilingual_official_descriptions
     ]
     assert [column["title"] for column in chinese_table.columns] == ["属性", "说明", "类型", "默认值", "全局配置"]
     assert set(BUTTON_API_DESCRIPTIONS) == set(generated_by_name)
-    assert english_by_name["color"]["description"] == (
-        "Set the button color; defaults to primary when variant='solid'."
-    )
+    assert english_by_name["color"]["description"] == ("Set the button color; defaults to primary when variant='solid'.")
     assert chinese_by_name["color"]["description"] == "设置按钮颜色；variant='solid' 时默认为 primary。"
-    assert chinese_by_name["loadingIcon"]["description"] == (
-        "设置 ConfigProvider 下所有 Button 的加载图标，仅支持全局配置。"
-    )
+    assert chinese_by_name["loadingIcon"]["description"] == ("设置 ConfigProvider 下所有 Button 的加载图标，仅支持全局配置。")
     for property_name, generated_row in generated_by_name.items():
         assert english_by_name[property_name]["type"] == generated_row["python_type"]
         assert english_by_name[property_name]["default"] == generated_row["effective_default"]
@@ -149,12 +290,8 @@ def test_float_button_examples_and_api_match_the_official_component_sections():
         assert english_by_name["n_clicks"]["description"].startswith("Number of component clicks")
         assert chinese_by_name["n_clicks"]["description"].startswith("组件被点击的次数")
 
-    float_button_defaults = {
-        row["property"]: row["effective_default"] for row in generated_components["FloatButton"]["props"]
-    }
-    group_defaults = {
-        row["property"]: row["effective_default"] for row in generated_components["FloatButtonGroup"]["props"]
-    }
+    float_button_defaults = {row["property"]: row["effective_default"] for row in generated_components["FloatButton"]["props"]}
+    group_defaults = {row["property"]: row["effective_default"] for row in generated_components["FloatButtonGroup"]["props"]}
     back_top_defaults = {row["property"]: row["effective_default"] for row in generated_components["BackTop"]["props"]}
     assert float_button_defaults["shape"] == "'circle'"
     assert float_button_defaults["type"] == "'default'"
@@ -255,6 +392,220 @@ def test_typography_examples_and_api_match_the_official_component_sections():
     assert " * 20" in controlled_source
 
 
+def test_divider_examples_and_api_match_the_official_component_sections():
+    expected_demo_ids = [
+        "divider-horizontal",
+        "divider-with-text",
+        "divider-size",
+        "divider-plain",
+        "divider-vertical",
+        "divider-customize-style",
+        "divider-component-token",
+        "divider-variant",
+        "divider-semantic-style",
+    ]
+    _, markdown = load_document("divider")
+    documented_demo_ids = [match.group(2).strip() for match in DIRECTIVE.finditer(markdown) if match.group(1) == "demo"]
+
+    assert documented_demo_ids == expected_demo_ids
+    assert all(demo_id in DEMOS for demo_id in expected_demo_ids)
+    assert all(demo_id in DEMO_TEXT_EN for demo_id in expected_demo_ids)
+
+    generated = json.loads(API_PATH.read_text(encoding="utf-8"))["components"]["Divider"]["props"]
+    by_name = {row["property"]: row for row in generated}
+    assert set(by_name) == set(DIVIDER_API_DESCRIPTIONS)
+    assert by_name["orientation"]["effective_default"] == "'horizontal'"
+    assert by_name["titlePlacement"]["effective_default"] == "'center'"
+    assert by_name["plain"]["effective_default"] == "False"
+    assert by_name["type"]["deprecated"] is True
+    assert by_name["orientationMargin"]["deprecated"] is True
+    assert "'left'" not in by_name["titlePlacement"]["python_type"]
+    assert "'middle'" not in by_name["size"]["python_type"]
+    assert by_name["classNames"]["global_config"] == "ConfigProvider.divider.classNames"
+    assert by_name["styles"]["global_config"] == "ConfigProvider.divider.styles"
+
+    semantic_demo = DEMOS["divider-semantic-style"]
+    assert 'classNames={"function": "divider.classNames"}' in semantic_demo.python_source
+    assert 'styles={"function": "divider.styles"}' in semantic_demo.python_source
+    assert "dacfuncs.divider.classNames" in semantic_demo.javascript_source
+    assert "dacfuncs.divider.styles" in semantic_demo.javascript_source
+
+
+def test_flex_examples_and_api_match_the_official_component_sections():
+    expected_demo_ids = [
+        "flex-basic",
+        "flex-align",
+        "flex-gap",
+        "flex-wrap",
+        "flex-combination",
+    ]
+    _, markdown = load_document("flex")
+    documented_demo_ids = [match.group(2).strip() for match in DIRECTIVE.finditer(markdown) if match.group(1) == "demo"]
+
+    assert documented_demo_ids == expected_demo_ids
+    assert all(demo_id in DEMOS for demo_id in expected_demo_ids)
+    assert all(demo_id in DEMO_TEXT_EN for demo_id in expected_demo_ids)
+    assert markdown.rstrip().endswith("<!-- api:Flex -->")
+    assert "Design Token" not in markdown
+
+    generated = json.loads(API_PATH.read_text(encoding="utf-8"))["components"]["Flex"]["props"]
+    by_name = {row["property"]: row for row in generated}
+    assert set(by_name) == set(FLEX_API_DESCRIPTIONS)
+    assert by_name["vertical"]["effective_default"] == "False"
+    assert by_name["orientation"]["effective_default"] == "'horizontal'"
+    assert by_name["wrap"]["effective_default"] == "'nowrap'"
+    assert by_name["justify"]["effective_default"] == "'normal'"
+    assert by_name["align"]["effective_default"] == "'normal'"
+    assert by_name["flex"]["effective_default"] == "'normal'"
+    assert by_name["component"]["effective_default"] == "'div'"
+    assert by_name["vertical"]["global_config"] == "ConfigProvider.flex.vertical"
+    assert "str" in by_name["gap"]["python_type"]
+    assert "flex-basic-preview" in DEMOS["flex-basic"].python_source
+    assert "flex-align-preview" in DEMOS["flex-align"].python_source
+    assert "flex-gap-preview" in DEMOS["flex-gap"].python_source
+
+
+def test_grid_examples_and_api_match_the_official_component_sections():
+    expected_demo_ids = [
+        "grid-basic",
+        "grid-gutter",
+        "grid-offset",
+        "grid-sort",
+        "grid-flex",
+        "grid-flex-align",
+        "grid-flex-order",
+        "grid-flex-stretch",
+        "grid-responsive",
+        "grid-responsive-flex",
+        "grid-responsive-more",
+        "grid-playground",
+        "grid-use-breakpoint",
+    ]
+    _, markdown = load_document("grid")
+    documented_demo_ids = [match.group(2).strip() for match in DIRECTIVE.finditer(markdown) if match.group(1) == "demo"]
+
+    assert documented_demo_ids == expected_demo_ids
+    assert all(demo_id in DEMOS for demo_id in expected_demo_ids)
+    assert all(demo_id in DEMO_TEXT_EN for demo_id in expected_demo_ids)
+
+    generated_components = json.loads(API_PATH.read_text(encoding="utf-8"))["components"]
+    for component_name in ("Row", "Col", "GridBreakpoint"):
+        by_name = {row["property"]: row for row in generated_components[component_name]["props"]}
+        assert set(by_name) == set(GRID_API_DESCRIPTIONS[component_name])
+
+    row_props = {row["property"]: row for row in generated_components["Row"]["props"]}
+    col_props = {row["property"]: row for row in generated_components["Col"]["props"]}
+    breakpoint_props = {row["property"]: row for row in generated_components["GridBreakpoint"]["props"]}
+    assert row_props["gutter"]["effective_default"] == "0"
+    assert row_props["align"]["effective_default"] == "'top'"
+    assert row_props["justify"]["effective_default"] == "'start'"
+    assert row_props["wrap"]["effective_default"] == "True"
+    assert "str" in row_props["gutter"]["python_type"]
+    assert "Dict" in row_props["align"]["python_type"]
+    assert col_props["span"]["effective_default"] == "-"
+    assert col_props["offset"]["effective_default"] == "0"
+    assert "Dict" in col_props["xxxl"]["python_type"]
+    assert col_props["xxxl"]["version"] == "6.3.0"
+    assert breakpoint_props["refreshOnChange"]["effective_default"] == "True"
+    gutter_source = DEMOS["grid-gutter"].python_source
+    assert gutter_source.count("dac.Divider(") == 4
+    assert 'gutter={"xs": 8, "sm": 16, "md": 24, "lg": 32}' in gutter_source
+    assert "gutter=[16, 24]" in gutter_source
+    assert 'gutter="2rem"' in gutter_source
+    assert "for _ in range(8)" in gutter_source
+    assert 'className="gutter-row"' in gutter_source
+    assert '"textAlign": "center"' in gutter_source
+    for translated_title in ("水平间隔", "响应式间隔", "垂直间隔", "字符串间隔"):
+        assert translated_title in gutter_source
+    flex_source = DEMOS["grid-flex"].python_source
+    assert flex_source.count("dac.Divider(") == 6
+    for justify in ("start", "center", "end", "space-between", "space-around", "space-evenly"):
+        assert f'justify="{justify}"' in flex_source
+    assert '"backgroundColor": "rgba(128, 128, 128, 0.08)"' in flex_source
+    align_source = DEMOS["grid-flex-align"].python_source
+    assert align_source.count("dac.Divider(") == 3
+    for align, justify in (
+        ("top", "center"),
+        ("middle", "space-around"),
+        ("bottom", "space-between"),
+    ):
+        assert f'demo_row("{align}", "{justify}")' in align_source
+    for translated_title in ("顶部对齐", "垂直居中", "底部对齐"):
+        assert translated_title in align_source
+    assert 'html.P("col-4"' in align_source
+    stretch_source = DEMOS["grid-flex-stretch"].python_source
+    assert stretch_source.count("dac.Divider(") == 3
+    assert 'dac.Col("填充剩余空间", flex="auto"' in stretch_source
+    assert 'html.Div("none", style={"padding": "0 16px"})' in stretch_source
+    assert 'dac.Col("自动填充且不换行", flex="auto"' in stretch_source
+    assert "wrap=False" in stretch_source
+    responsive_source = DEMOS["grid-responsive"].python_source
+    assert 'dac.Col("Col", xs=2, sm=4, md=6, lg=8, xl=10' in responsive_source
+    assert 'dac.Col("Col", xs=20, sm=16, md=12, lg=8, xl=4' in responsive_source
+    responsive_flex_source = DEMOS["grid-responsive-flex"].python_source
+    assert 'key=f"col-{index}"' in responsive_flex_source
+    for breakpoint, value in (("xs", "100%"), ("sm", "50%"), ("md", "40%"), ("lg", "20%"), ("xl", "10%")):
+        assert f'{breakpoint}={{"flex": "{value}"}}' in responsive_flex_source
+    responsive_more_source = DEMOS["grid-responsive-more"].python_source
+    assert 'xs={"span": 5, "offset": 1}' in responsive_more_source
+    assert 'xs={"span": 11, "offset": 1}' in responsive_more_source
+    assert responsive_more_source.count('lg={"span": 6, "offset": 2}') == 3
+    playground_source = DEMOS["grid-playground"].python_source
+    assert "grid-playground-row" in playground_source
+    assert "grid-playground-another-row" in playground_source
+    assert "grid-playground-code" in playground_source
+    assert "grid-playground-another-code" in playground_source
+    assert 'html.Span("另一行：")' in playground_source
+    assert 'Input("usage-preferences", "data")' in playground_source
+    english_layout = str(DEMOS["grid-playground"].layout_for("en-us").to_plotly_json())
+    for translated_text in (
+        "Horizontal Gutter (px): ",
+        "Vertical Gutter (px): ",
+        "Column Count:",
+        "Another Row:",
+    ):
+        assert translated_text in english_layout
+    english_gutter = str(DEMOS["grid-gutter"].layout_for("en-us").to_plotly_json())
+    for translated_title in ("Horizontal", "Responsive", "Vertical", "Gutter (string)"):
+        assert translated_title in english_gutter
+    english_align = str(DEMOS["grid-flex-align"].layout_for("en-us").to_plotly_json())
+    for translated_title in ("Align Top", "Align Middle", "Align Bottom"):
+        assert translated_title in english_align
+    assert 'Input("grid-breakpoint-state", "activeBreakpoints")' in DEMOS["grid-use-breakpoint"].python_source
+
+
+def test_space_compact_demo_localizes_visible_control_content():
+    demo = DEMOS["space-compact"]
+    chinese_layout = str(demo.layout_for("zh-cn").to_plotly_json())
+    english_layout = str(demo.layout_for("en-us").to_plotly_json())
+    english_source = demo.python_source_for("en-us")
+
+    for value in (
+        "杭州市西湖区",
+        "输入内容",
+        "最小值",
+        "请选择地址",
+        "请输入内容",
+        "组合按钮",
+    ):
+        assert value in chinese_layout
+        assert value not in english_layout
+
+    for value in (
+        "Xihu District, Hangzhou",
+        "input content",
+        "Minimum",
+        "Select Address",
+        "input here",
+        "Button",
+    ):
+        assert value in english_layout
+        assert value in english_source
+
+    assert '{"label": "Zhejiang", "value": "Zhejiang"}' in english_source
+    assert '{"label": "Option1", "value": "Option1"}' in english_source
+
+
 def test_all_documents_render_to_dash_components():
     def relative(path):
         return path
@@ -302,11 +653,16 @@ def test_usage_app_is_thin_and_registers_document_routes():
     assert "usage-user-menu" not in serialized_layout
     index = app.server.test_client().get("/").get_data(as_text=True)
     assert "data-dash-startup-loading" in index
-    assert "dash_startup_loading_plugin" in index
+    assert 'data-dash-startup-loading-resource="style"' in index
+    assert 'data-dash-startup-loading-resource="script"' in index
+    assert "resources/startup-loading.css" not in index
+    assert "resources/startup-loading.js" not in index
     assert "#react-entry-point" in index
     assert "[data-dac-async-placeholder]" in index
     assert "usage-boot-loading" not in app.index_string
     assert "--ant-layout-body-bg:var(--usage-layout-bg)" in app.index_string
+    assert "document.documentElement.classList.toggle('dark', dark)" in app.index_string
+    assert "document.documentElement.classList.toggle('light', !dark)" in app.index_string
     assert any(
         {("usage-location", "pathname"), ("usage-location", "hash")}
         <= {(item["id"], item["property"]) for item in callback["inputs"]}
@@ -328,7 +684,7 @@ def test_usage_app_is_thin_and_registers_document_routes():
     assert "dacfuncs.search.open" in bundle
 
 
-def test_example_route_is_present_in_initial_dash_layout():
+def test_example_route_includes_the_navigation_shell_in_initial_dash_layout():
     app = create_app()
     client = app.server.test_client()
 
@@ -339,7 +695,6 @@ def test_example_route_is_present_in_initial_dash_layout():
 
     assert response.status_code == 200
     layout = response.get_json()
-    serialized = json.dumps(layout, ensure_ascii=False)
 
     def find_props(value, component_id):
         if isinstance(value, dict):
@@ -357,9 +712,8 @@ def test_example_route_is_present_in_initial_dash_layout():
                     return match
         return None
 
-    assert '"data-usage-demo-id": "button"' in serialized
-    assert find_props(layout, "usage-sider")["hidden"] is True
-    assert find_props(layout, "usage-header")["hidden"] is True
+    assert find_props(layout, "usage-sider") is not None
+    assert find_props(layout, "usage-header") is not None
 
 
 def test_english_locale_covers_navigation_documents_demos_and_search():
@@ -400,6 +754,9 @@ def test_dash_specific_demos_are_explicitly_marked():
         "button-debounce",
         "config-provider-theme-token",
         "float-button-debounce",
+        "grid-use-breakpoint",
+        "masonry-dynamic",
+        "splitter-events",
         "loading",
         "browser-action",
     }

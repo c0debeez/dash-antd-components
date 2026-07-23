@@ -32,11 +32,9 @@ export interface ControlledCompoundProps extends CompoundProps, PersistenceProps
     n_changes?: number;
 }
 
-export interface SpaceAddonProps extends CompoundProps {
-    /** Visual variant inherited by the compact control. */
-    variant?: "outlined" | "filled" | "borderless" | "underlined";
-    /** Validation status inherited by the compact control. */
-    status?: "error" | "warning";
+export interface SpaceAddonProps extends DashBaseProps, CommonProps {
+    /** Custom content rendered as a compact-layout cell. */
+    children?: React.ReactNode;
 }
 
 export interface CascaderPanelProps extends ControlledCompoundProps {

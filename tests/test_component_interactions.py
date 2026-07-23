@@ -22,12 +22,46 @@ def assert_no_browser_errors(dash_duo, ignored_network_hosts=()):
         logs = [
             entry
             for entry in logs
-            if not (
-                entry.get("source") == "network"
-                and any(host in entry.get("message", "") for host in ignored_network_hosts)
-            )
+            if not (entry.get("source") == "network" and any(host in entry.get("message", "") for host in ignored_network_hosts))
         ]
     assert logs == []
+
+
+def test_layout_sider_reports_collapse_state_to_dash(dash_duo):
+    app = Dash(__name__)
+    app.layout = dac.Layout(
+        [
+            dac.Sider(
+                "Sider",
+                id="tested-layout-sider",
+                collapsible=True,
+                collapsed=False,
+            ),
+            dac.Content(html.Div(id="tested-layout-sider-output")),
+        ],
+        hasSider=True,
+    )
+
+    @app.callback(
+        Output("tested-layout-sider-output", "children"),
+        Input("tested-layout-sider", "collapsed"),
+        Input("tested-layout-sider", "collapseType"),
+        Input("tested-layout-sider", "n_collapses"),
+    )
+    def show_collapse_state(collapsed, collapse_type, n_collapses):
+        return f"{collapsed}:{collapse_type}:{n_collapses}"
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#tested-layout-sider-output", "False:None:None", timeout=30)
+    dash_duo.find_element(".ant-layout-sider-trigger").click()
+    dash_duo.wait_for_text_to_equal(
+        "#tested-layout-sider-output",
+        "True:clickTrigger:1",
+        timeout=30,
+    )
+
+    assert "ant-layout-sider-collapsed" in dash_duo.find_element("#tested-layout-sider").get_attribute("class")
+    assert_no_browser_errors(dash_duo)
 
 
 def test_usage_language_switch_updates_all_document_chrome(dash_duo):
@@ -150,8 +184,23 @@ def test_usage_language_switch_updates_all_document_chrome(dash_duo):
 def test_usage_theme_dropdown_uses_official_trigger_and_marks_current_theme(dash_duo):
     app = create_usage_app()
     dash_duo.start_server(app)
-    dash_duo.driver.execute_script("localStorage.removeItem('usage-preferences')")
+    dash_duo.driver.execute_cdp_cmd(
+        "Emulation.setEmulatedMedia",
+        {"features": [{"name": "prefers-color-scheme", "value": "dark"}]},
+    )
+    dash_duo.driver.execute_script(
+        """
+        localStorage.setItem(
+            'usage-preferences',
+            JSON.stringify({theme: 'light', locale: 'zh-cn', direction: 'ltr'})
+        );
+        """
+    )
     dash_duo.driver.refresh()
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda _: "light" in dash_duo.driver.execute_script("return document.documentElement.className")
+    )
+    assert "dark" not in dash_duo.driver.execute_script("return document.documentElement.className")
 
     trigger = dash_duo.wait_for_element("#usage-theme-trigger", timeout=30)
     dash_duo.wait_for_element("#usage-theme-trigger .ant-btn-icon > span", timeout=30)
@@ -207,6 +256,7 @@ def test_usage_theme_dropdown_uses_official_trigger_and_marks_current_theme(dash
     items[0].click()
     items = visible_theme_items()
     assert items[0].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
+    dash_duo.driver.execute_cdp_cmd("Emulation.setEmulatedMedia", {"features": []})
     assert_no_browser_errors(dash_duo)
 
 
@@ -393,9 +443,7 @@ def test_usage_top_progress_only_tracks_route_loading(dash_duo):
 
     dash_duo.find_element('#usage-sidebar-menu a[href$="/components/float-button"]').click()
     dash_duo.wait_for_contains_text("#usage-content", "悬浮按钮", timeout=10)
-    WebDriverWait(dash_duo.driver, 5).until(
-        lambda _: dash_duo.driver.execute_script("return window.__usageProgressMounts") > 0
-    )
+    WebDriverWait(dash_duo.driver, 5).until(lambda _: dash_duo.driver.execute_script("return window.__usageProgressMounts") > 0)
     dash_duo.driver.execute_script("window.__usageProgressObserver.disconnect()")
     assert_no_browser_errors(dash_duo)
 
@@ -465,9 +513,7 @@ def test_usage_float_button_examples_render_and_report_dash_state(dash_duo):
 
     controlled_switch = dash_duo.find_element("#float-button-controlled-switch")
     controlled_switch.click()
-    WebDriverWait(dash_duo.driver, 10).until(
-        lambda _: "ant-switch-checked" not in controlled_switch.get_attribute("class")
-    )
+    WebDriverWait(dash_duo.driver, 10).until(lambda _: "ant-switch-checked" not in controlled_switch.get_attribute("class"))
 
     scroll_area = dash_duo.find_element("#float-button-back-top-scroll")
     dash_duo.driver.execute_script(
@@ -483,12 +529,267 @@ def test_usage_float_button_examples_render_and_report_dash_state(dash_duo):
     )
     dash_duo.driver.execute_script("arguments[0].click();", back_top)
     WebDriverWait(dash_duo.driver, 10).until(
-        lambda _: (
-            dash_duo.driver.execute_script("return document.getElementById('float-button-back-top-scroll').scrollTop")
-            == 0
-        )
+        lambda _: dash_duo.driver.execute_script("return document.getElementById('float-button-back-top-scroll').scrollTop") == 0
     )
     dash_duo.wait_for_text_to_equal("#float-button-back-top-output", "n_clicks: 1")
+    assert_no_browser_errors(dash_duo)
+
+
+def test_usage_flex_examples_render_and_update_layout_props(dash_duo):
+    app = create_usage_app()
+    dash_duo.start_server(app)
+    dash_duo.driver.get(f"{dash_duo.server_url.rstrip('/')}/components/flex")
+
+    dash_duo.wait_for_contains_text("#usage-content", "基本布局", timeout=30)
+    assert len(dash_duo.find_elements("#usage-content [data-usage-demo-id]")) == 5
+
+    direction_options = dash_duo.find_elements("#flex-basic-orientation .ant-radio-wrapper")
+    direction_options[1].click()
+    WebDriverWait(dash_duo.driver, 5).until(
+        lambda _: "ant-flex-vertical" in dash_duo.find_element("#flex-basic-preview").get_attribute("class")
+    )
+
+    justify_options = dash_duo.find_elements("#flex-align-justify .ant-segmented-item")
+    justify_options[3].click()
+    WebDriverWait(dash_duo.driver, 5).until(
+        lambda _: "ant-flex-justify-space-between" in dash_duo.find_element("#flex-align-preview").get_attribute("class")
+    )
+
+    gap_options = dash_duo.find_elements("#flex-gap-size .ant-radio-wrapper")
+    dash_duo.driver.execute_script("arguments[0].click();", gap_options[-1])
+    WebDriverWait(dash_duo.driver, 5).until(
+        lambda _: dash_duo.find_element("#flex-gap-slider").value_of_css_property("display") != "none"
+    )
+    dash_duo.driver.execute_script('window.dash_clientside.set_props("flex-gap-slider", { value: 24 });')
+    WebDriverWait(dash_duo.driver, 5).until(
+        lambda _: dash_duo.find_element("#flex-gap-preview").value_of_css_property("gap") == "24px"
+    )
+
+    assert_no_browser_errors(dash_duo, ignored_network_hosts=("alipayobjects.com",))
+
+
+def test_usage_grid_examples_render_and_update_responsive_state(dash_duo):
+    app = create_usage_app()
+    dash_duo.start_server(app)
+    dash_duo.driver.get(f"{dash_duo.server_url.rstrip('/')}/components/grid")
+
+    dash_duo.wait_for_contains_text("#usage-content", "基础栅格", timeout=30)
+    assert len(dash_duo.find_elements("#usage-content [data-usage-demo-id]")) == 13
+    assert len(dash_duo.find_elements("#grid-playground-row > .ant-col")) == 8
+    assert len(dash_duo.find_elements("#grid-playground-another-row > .ant-col")) == 4
+
+    dash_duo.driver.execute_script(
+        """
+        window.dash_clientside.set_props("grid-playground-horizontal", { value: 3 });
+        window.dash_clientside.set_props("grid-playground-vertical", { value: 2 });
+        window.dash_clientside.set_props("grid-playground-count", { value: 1 });
+        """
+    )
+    dash_duo.wait_for_text_to_equal("#grid-playground-horizontal-value", "32")
+    dash_duo.wait_for_text_to_equal("#grid-playground-vertical-value", "24")
+    WebDriverWait(dash_duo.driver, 5).until(lambda _: len(dash_duo.find_elements("#grid-playground-row > .ant-col")) == 6)
+    WebDriverWait(dash_duo.driver, 5).until(lambda _: len(dash_duo.find_elements("#grid-playground-another-row > .ant-col")) == 3)
+    assert "gutter=[32, 24]" in dash_duo.find_element("#grid-playground-code").text
+    assert dash_duo.find_element("#grid-playground-code").text.count("dac.Col(span=8)") == 6
+    assert dash_duo.find_element("#grid-playground-another-code").text.count("dac.Col(span=8)") == 3
+    WebDriverWait(dash_duo.driver, 5).until(lambda _: len(dash_duo.find_elements("#grid-breakpoint-output .ant-tag")) == 7)
+    assert any("ant-tag-blue" in tag.get_attribute("class") for tag in dash_duo.find_elements("#grid-breakpoint-output .ant-tag"))
+    dash_duo.driver.execute_script(
+        """
+        window.dash_clientside.set_props("usage-preferences", {
+            data: { theme: "light", locale: "en-us", direction: "ltr" }
+        });
+        """
+    )
+    dash_duo.wait_for_contains_text("#usage-content", "Align Top")
+    dash_duo.wait_for_contains_text("#usage-content", "Responsive")
+    dash_duo.wait_for_contains_text("#usage-content", "Horizontal Gutter (px):")
+    dash_duo.wait_for_contains_text("#grid-playground-row", "Column")
+    assert_no_browser_errors(dash_duo)
+
+
+def test_usage_layout_examples_render_and_custom_trigger_collapses_sider(dash_duo):
+    app = create_usage_app()
+    dash_duo.start_server(app)
+    dash_duo.driver.get(f"{dash_duo.server_url.rstrip('/')}/components/layout")
+
+    dash_duo.wait_for_contains_text("#usage-content", "基本结构", timeout=30)
+    assert len(dash_duo.find_elements("#usage-content [data-usage-demo-id]")) == 10
+
+    side_trigger = dash_duo.find_element('[data-usage-demo-id="layout-side"] .ant-layout-sider-trigger')
+    assert side_trigger.value_of_css_property("position") == "absolute"
+    side_sider = dash_duo.find_element("#layout-side-sider")
+    assert "ant-layout-sider-collapsed" not in side_sider.get_attribute("class")
+    side_trigger.click()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: "ant-layout-sider-collapsed" in dash_duo.find_element("#layout-side-sider").get_attribute("class")
+    )
+
+    custom_sider = dash_duo.find_element("#layout-custom-sider")
+    assert "ant-layout-sider-collapsed" not in custom_sider.get_attribute("class")
+    for menu_item in dash_duo.find_elements('[data-usage-demo-id="layout-custom-trigger"] .ant-menu-item'):
+        menu_item.click()
+        assert "ant-layout-sider-collapsed" not in custom_sider.get_attribute("class")
+
+    dash_duo.find_element("#layout-custom-trigger-button").click()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: "ant-layout-sider-collapsed" in dash_duo.find_element("#layout-custom-sider").get_attribute("class")
+    )
+
+    assert_no_browser_errors(dash_duo)
+
+
+def test_usage_masonry_space_and_splitter_examples(dash_duo):
+    app = create_usage_app()
+    dash_duo.start_server(app)
+    base_url = dash_duo.server_url.rstrip("/")
+
+    dash_duo.driver.get(f"{base_url}/components/masonry")
+    dash_duo.wait_for_contains_text("#usage-content", "基础用法", timeout=30)
+    assert len(dash_duo.find_elements("#usage-content [data-usage-demo-id]")) == 5
+    dash_duo.wait_for_contains_text(
+        '[data-usage-demo-id="masonry-basic"]',
+        "I'm Special",
+    )
+    assert len(dash_duo.find_elements('[data-usage-demo-id="masonry-image"] .ant-masonry-item img')) == 16
+    dynamic_selector = '[data-usage-demo-id="masonry-dynamic"] .ant-masonry'
+    dash_duo.wait_for_contains_text("#masonry-layout-output", '"n_layout_changes"')
+    initial_layout_changes = json.loads(dash_duo.find_element("#masonry-layout-output").text)["n_layout_changes"]
+    initial_items = len(dash_duo.find_elements(f"{dynamic_selector} .ant-masonry-item"))
+    dash_duo.find_element("#masonry-add-item").click()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: len(dash_duo.find_elements(f"{dynamic_selector} .ant-masonry-item")) == initial_items + 1
+    )
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: (
+            json.loads(dash_duo.find_element("#masonry-layout-output").text)["n_layout_changes"] == initial_layout_changes + 1
+        )
+    )
+    dash_duo.find_element("#masonry-add-item").click()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: len(dash_duo.find_elements(f"{dynamic_selector} .ant-masonry-item")) == initial_items + 2
+    )
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: (
+            json.loads(dash_duo.find_element("#masonry-layout-output").text)["n_layout_changes"] == initial_layout_changes + 2
+        )
+    )
+    for expected_items in (initial_items + 1, initial_items):
+        remove_button = dash_duo.find_element(f"{dynamic_selector} .ant-btn")
+        dash_duo.driver.execute_script(
+            "arguments[0].scrollIntoView({block: 'center'});",
+            remove_button,
+        )
+        remove_button.click()
+        WebDriverWait(dash_duo.driver, 10).until(
+            lambda _, expected=expected_items: len(dash_duo.find_elements(f"{dynamic_selector} .ant-masonry-item")) == expected
+        )
+    dash_duo.wait_for_contains_text("#masonry-layout-output", '"layout"')
+    assert_no_browser_errors(dash_duo, ignored_network_hosts=("images.unsplash.com",))
+
+    dash_duo.driver.get(f"{base_url}/components/space")
+    dash_duo.wait_for_contains_text("#usage-content", "基本用法", timeout=30)
+    assert len(dash_duo.find_elements("#usage-content [data-usage-demo-id]")) == 10
+    assert len(dash_duo.find_elements("#space-size-control .ant-radio-wrapper")) == 4
+    assert len(dash_duo.find_elements("#space-compact-demo > .ant-space-item > .ant-space-compact")) == 19
+    assert len(dash_duo.find_elements("#space-compact-buttons-demo > .ant-space-item > .ant-space-compact")) == 3
+    assert len(dash_duo.find_elements("#space-compact-vertical-demo > .ant-space-item > .ant-space-compact")) == 4
+    dash_duo.find_element("#space-base-confirm-trigger").click()
+    dash_duo.wait_for_contains_text(".ant-popconfirm-title", "确定删除此任务吗？")
+    dash_duo.find_element(".ant-popconfirm .ant-btn-primary").click()
+    dash_duo.wait_for_contains_text(".ant-message", "已确认，n_confirms: 1")
+    dash_duo.find_element("#space-base-confirm-trigger").click()
+    dash_duo.wait_for_contains_text(".ant-popconfirm-title", "确定删除此任务吗？")
+    dash_duo.find_element(".ant-popconfirm .ant-btn-default").click()
+    dash_duo.wait_for_contains_text(".ant-message", "已取消，n_cancels: 1")
+    WebDriverWait(dash_duo.driver, 5).until(lambda _: not dash_duo.find_elements(".ant-message-notice"))
+    time.sleep(2.5)
+    assert not dash_duo.find_elements(".ant-message-notice")
+    dash_duo.find_elements("#space-compact-buttons-demo .ant-dropdown-trigger")[0].click()
+    dash_duo.wait_for_contains_text(".ant-dropdown", "Report")
+    assert_no_browser_errors(dash_duo)
+
+    dash_duo.driver.get(f"{base_url}/components/splitter")
+    dash_duo.wait_for_contains_text("#usage-content", "基本用法", timeout=30)
+    assert len(dash_duo.find_elements("#usage-content [data-usage-demo-id]")) == 12
+    dash_duo.wait_for_contains_text("#splitter-events-output", '"sizes"')
+    assert len(dash_duo.find_elements("#splitter-events .ant-splitter-panel")) == 2
+    assert len(dash_duo.find_elements("#splitter-icon-mode .ant-radio-button-wrapper")) == 3
+    assert dash_duo.find_elements("#splitter-customize .ant-splitter-bar-dragger-customize")
+
+    event_dragger = dash_duo.find_element("#splitter-events .ant-splitter-bar-dragger")
+    ActionChains(dash_duo.driver).double_click(event_dragger).perform()
+    dash_duo.wait_for_contains_text("#splitter-events-output", '"doubleClicks": 1')
+    ActionChains(dash_duo.driver).double_click(event_dragger).perform()
+    dash_duo.wait_for_contains_text("#splitter-events-output", '"doubleClicks": 2')
+    assert_no_browser_errors(dash_duo)
+
+
+def test_splitter_controlled_behaviors(dash_duo):
+    app = create_usage_app()
+    dash_duo.start_server(app)
+    dash_duo.driver.get(f"{dash_duo.server_url.rstrip('/')}/components/splitter")
+    dash_duo.wait_for_contains_text("#usage-content", "基本用法", timeout=30)
+
+    motion_switch = dash_duo.find_element("#splitter-motion-control")
+    assert motion_switch.size["width"] < 200
+
+    controlled_dragger = dash_duo.find_element("#splitter-control .ant-splitter-bar-dragger")
+    controlled_switch = dash_duo.find_element("#splitter-control-enabled")
+    controlled_switch.click()
+    WebDriverWait(dash_duo.driver, 10).until(lambda _: controlled_dragger.get_attribute("aria-disabled") == "true")
+    disabled_position = controlled_dragger.get_attribute("aria-valuenow")
+    ActionChains(dash_duo.driver).drag_and_drop_by_offset(controlled_dragger, 80, 0).perform()
+    assert controlled_dragger.get_attribute("aria-valuenow") == disabled_position
+
+    controlled_switch.click()
+    WebDriverWait(dash_duo.driver, 10).until(lambda _: controlled_dragger.get_attribute("aria-disabled") == "false")
+    ActionChains(dash_duo.driver).drag_and_drop_by_offset(controlled_dragger, 80, 0).perform()
+    WebDriverWait(dash_duo.driver, 10).until(lambda _: controlled_dragger.get_attribute("aria-valuenow") != "50")
+    dash_duo.find_element("#splitter-control-reset").click()
+    WebDriverWait(dash_duo.driver, 10).until(lambda _: controlled_dragger.get_attribute("aria-valuenow") == "50")
+
+    icon_mode_false = dash_duo.find_elements("#splitter-icon-mode .ant-radio-button-wrapper")[2]
+    dash_duo.driver.execute_script(
+        "arguments[0].scrollIntoView({block: 'center'});",
+        icon_mode_false,
+    )
+    icon_mode_false.click()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: all(
+            "ant-splitter-bar-collapse-bar-always-hidden" in element.get_attribute("class")
+            for element in dash_duo.find_elements("#splitter-icon-display .ant-splitter-bar-collapse-bar")
+        )
+    )
+
+    reset_dragger = dash_duo.find_element("#splitter-reset .ant-splitter-bar-dragger")
+    dash_duo.driver.execute_script(
+        "arguments[0].scrollIntoView({block: 'center'});",
+        reset_dragger,
+    )
+    ActionChains(dash_duo.driver).drag_and_drop_by_offset(reset_dragger, 80, 0).perform()
+    WebDriverWait(dash_duo.driver, 10).until(lambda _: reset_dragger.get_attribute("aria-valuenow") != "30")
+    ActionChains(dash_duo.driver).double_click(reset_dragger).perform()
+    WebDriverWait(dash_duo.driver, 10).until(lambda _: reset_dragger.get_attribute("aria-valuenow") == "30")
+
+    panel_titles = "#splitter-control .ant-splitter-panel .ant-typography"
+    assert [element.text for element in dash_duo.find_elements(panel_titles)] == [
+        "第一面板",
+        "第二面板",
+    ]
+    dash_duo.find_element("#usage-language-trigger").click()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: driver.execute_script(
+            """
+            return Array.from(
+                document.querySelectorAll(
+                    "#splitter-control .ant-splitter-panel .ant-typography"
+                )
+            ).map((element) => element.textContent);
+            """
+        )
+        == ["First", "Second"]
+    )
     assert_no_browser_errors(dash_duo)
 
 
@@ -702,11 +1003,7 @@ def test_navigation_items_use_dash_client_side_routing(dash_duo):
     dash_duo.find_element("#navigation-dropdown-trigger").click()
     dropdown_link = WebDriverWait(dash_duo.driver, 5).until(
         lambda driver: next(
-            (
-                element
-                for element in driver.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu-item")
-                if element.is_displayed()
-            ),
+            (element for element in driver.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu-item") if element.is_displayed()),
             False,
         )
     )
@@ -751,11 +1048,7 @@ def test_react_runtime_overlays_slider_and_carousel(dash_duo):
     select.click()
     select_popup = WebDriverWait(dash_duo.driver, 5).until(
         lambda driver: next(
-            (
-                element
-                for element in driver.find_elements(By.CSS_SELECTOR, ".ant-select-dropdown")
-                if element.is_displayed()
-            ),
+            (element for element in driver.find_elements(By.CSS_SELECTOR, ".ant-select-dropdown") if element.is_displayed()),
             False,
         ),
     )
@@ -781,11 +1074,7 @@ def test_react_runtime_overlays_slider_and_carousel(dash_duo):
     date_picker.click()
     date_popup = WebDriverWait(dash_duo.driver, 5).until(
         lambda driver: next(
-            (
-                element
-                for element in driver.find_elements(By.CSS_SELECTOR, ".ant-picker-dropdown")
-                if element.is_displayed()
-            ),
+            (element for element in driver.find_elements(By.CSS_SELECTOR, ".ant-picker-dropdown") if element.is_displayed()),
             False,
         ),
     )

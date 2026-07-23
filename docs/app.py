@@ -263,6 +263,7 @@ def _index_string():
             selectedTheme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches
           );
           document.documentElement.classList.toggle('dark', dark);
+          document.documentElement.classList.toggle('light', !dark);
           document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
           document.documentElement.lang = value?.locale === 'en-us' ? 'en-us' : 'zh-cn';
           document.documentElement.dir = value?.direction === 'rtl' ? 'rtl' : 'ltr';
@@ -637,6 +638,7 @@ def _register_app_callbacks(app):  # noqa: C901
                 value.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches
             );
             document.documentElement.classList.toggle('dark', dark);
+            document.documentElement.classList.toggle('light', !dark);
             document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
             document.documentElement.dir = value.direction;
             return value;
@@ -667,6 +669,7 @@ def _register_app_callbacks(app):  # noqa: C901
                 media.addEventListener('change', window.__usageThemeMediaListener);
             }
             document.documentElement.classList.toggle('dark', dark);
+            document.documentElement.classList.toggle('light', !dark);
             document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
             document.documentElement.lang = value.locale;
             document.documentElement.dir = value.direction;
@@ -751,9 +754,12 @@ def _register_app_callbacks(app):  # noqa: C901
         locale = normalize_locale(preferences)
         items = _search_items(app, locale, value or "")
         if not items:
-            return [
-                {"key": "__empty", "label": text("search_empty", locale), "disabled": True}
-            ], "__empty", [], not bool(value)
+            return (
+                [{"key": "__empty", "label": text("search_empty", locale), "disabled": True}],
+                "__empty",
+                [],
+                not bool(value),
+            )
         first_key = items[0]["children"][0]["key"]
         return items, first_key, [first_key], not bool(value)
 

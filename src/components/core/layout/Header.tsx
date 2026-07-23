@@ -1,8 +1,8 @@
 import React from "react";
 import HeaderComponent from "../../fragments/Header";
-import { LayoutProps } from "props/layout";
+import { LayoutSectionProps } from "props/layout";
 
 /** Header */
-const Header = (props: LayoutProps) => <HeaderComponent {...props} />;
+const Header = (props: LayoutSectionProps) => <HeaderComponent {...props} />;
 
 export default Header;

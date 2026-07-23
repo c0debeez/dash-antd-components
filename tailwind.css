@@ -1,3 +1,41 @@
 @layer theme, base, antd, components, utilities;
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
+
+@layer components {
+  .usage-markdown table {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .usage-markdown th,
+  .usage-markdown td {
+    padding: 12px 16px;
+    text-align: start;
+    vertical-align: top;
+    border-block-end: 1px solid #e5e7eb;
+  }
+
+  .usage-markdown th {
+    font-weight: 600;
+    background: #fafafa;
+  }
+
+  .usage-markdown tr:last-child td {
+    border-block-end: 0;
+  }
+
+  .dark .usage-markdown table,
+  .dark .usage-markdown th,
+  .dark .usage-markdown td {
+    border-color: #303030;
+  }
+
+  .dark .usage-markdown th {
+    background: #1f1f1f;
+  }
+}

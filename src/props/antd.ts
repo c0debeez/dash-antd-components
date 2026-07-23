@@ -295,7 +295,7 @@ export interface WaveConfigProps {
     triggerType?: "click" | "pointerdown" | "pointerup" | "mousedown" | "mouseup";
 }
 
-export interface ConfigProviderProps extends AntdComponentProps {
+export interface ConfigProviderProps extends AntdComponentProps, PersistenceProps {
     /** Icon CSS class prefix. */
     iconPrefixCls?: string;
     /** Locale configuration. Defaults to Simplified Chinese. */

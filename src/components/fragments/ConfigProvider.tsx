@@ -12,6 +12,7 @@ const normalizeTheme = (theme: unknown) => {
     }
 
     const themeConfig = theme as Record<string, unknown>;
+    const { mode, ...antdThemeConfig } = themeConfig;
     const normalizeAlgorithm = (algorithm: unknown): unknown => {
         if (Array.isArray(algorithm)) return algorithm.map(normalizeAlgorithm);
         if (algorithm === "dark") return antdTheme.darkAlgorithm;
@@ -20,9 +21,21 @@ const normalizeTheme = (theme: unknown) => {
         return algorithm;
     };
 
-    if (themeConfig.algorithm) return { ...themeConfig, algorithm: normalizeAlgorithm(themeConfig.algorithm) };
+    if (mode === "system") {
+        const dark = typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        return { ...antdThemeConfig, algorithm: dark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm };
+    }
+    if (mode === "dark" || mode === "light") {
+        return {
+            ...antdThemeConfig,
+            algorithm: mode === "dark" ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
+        };
+    }
+    if (themeConfig.algorithm) {
+        return { ...antdThemeConfig, algorithm: normalizeAlgorithm(themeConfig.algorithm) };
+    }
 
-    return theme;
+    return antdThemeConfig;
 };
 
 const normalizeButtonConfig = (button: unknown) => {

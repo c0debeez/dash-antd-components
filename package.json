@@ -8,8 +8,8 @@
         "dash_antd_components/*.js"
     ],
     "scripts": {
-        "build:js::dev": "rm -f dash_antd_components/async-icon.js && webpack --config webpack.config.js --env development",
-        "build:js": "rm -f dash_antd_components/*.js.map dash_antd_components/async-icon.js && webpack --config webpack.config.js",
+        "build:js::dev": "webpack --config webpack.config.js --env development",
+        "build:js": "rm -f dash_antd_components/*.js.map && webpack --config webpack.config.js",
         "build:backends": "dash-generate-components ./src/components dash_antd_components --ignore '(\\.test\\.|fragments/)'",
         "build:docs": "python -m docs.docgen generate",
         "check:docs": "python -m docs.docgen check",

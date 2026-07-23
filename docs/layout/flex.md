@@ -7,7 +7,15 @@ icon: AppstoreOutlined
 components: [Flex]
 ---
 
-<!-- empty-demo -->
+<!-- demo:flex-basic -->
+
+<!-- demo:flex-align -->
+
+<!-- demo:flex-gap -->
+
+<!-- demo:flex-wrap -->
+
+<!-- demo:flex-combination -->
 
 ## API
 

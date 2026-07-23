@@ -1,54 +1,40 @@
-"""Custom Python type hints used by ``dash-generate-components``.
-
-Dash imports this module while generating the Python component classes.  The
-React metadata is still the source of truth; these overrides only handle
-JSON-safe Ant Design props whose TypeScript definitions are too generic for
-react-docgen to translate into useful Python annotations.
-"""
-
-
 def mapping_prop(*_):
-    """A JSON object with component-specific keys."""
     return "typing.Dict[str, typing.Any]"
 
 
 def bool_or_mapping_prop(*_):
-    """A boolean shorthand or an options object."""
     return "typing.Union[bool, typing.Dict[str, typing.Any]]"
 
 
 def function_reference_prop(*_):
-    """A named browser function reference, optionally with extra options."""
     return "typing.Dict[str, typing.Any]"
 
 
 def function_or_bool_prop(*_):
-    """A boolean switch or a named browser function reference."""
     return "typing.Union[bool, typing.Dict[str, typing.Any]]"
 
 
 def json_value_prop(*_):
-    """A JSON-serializable controlled value."""
     return "typing.Union[str, NumberType, bool, typing.Dict[str, typing.Any], typing.Sequence[typing.Any]]"
 
 
 def json_sequence_prop(*_):
-    """A sequence of JSON-serializable values."""
     return "typing.Sequence[typing.Any]"
 
 
 def item_sequence_prop(*_):
-    """Ant Design's common ``items``/``dataSource`` object sequence."""
     return "typing.Sequence[typing.Dict[str, typing.Any]]"
 
 
+def masonry_item_sequence_prop(*_):
+    return "typing.Sequence[typing.Union[ComponentType, typing.Dict[str, typing.Any]]]"
+
+
 def option_sequence_prop(*_):
-    """Options accepted as scalar values or option objects."""
     return "typing.Sequence[typing.Union[str, NumberType, typing.Dict[str, typing.Any]]]"
 
 
 def key_sequence_prop(*_):
-    """Component keys accepted as strings or numbers."""
     return "typing.Sequence[typing.Union[str, NumberType]]"
 
 
@@ -58,6 +44,11 @@ def string_sequence_prop(*_):
 
 def number_sequence_prop(*_):
     return "typing.Sequence[NumberType]"
+
+
+def space_size_prop(*_):
+    value = "typing.Union[typing.Literal['small', 'middle', 'medium', 'large'], NumberType]"
+    return f"typing.Union[{value}, typing.Tuple[{value}, {value}]]"
 
 
 def string_or_number_prop(*_):
@@ -73,8 +64,22 @@ def string_or_key_sequence_prop(*_):
 
 
 def row_gutter_prop(*_):
-    """Responsive Row gutter: scalar, pair, or breakpoint mapping."""
-    return "typing.Union[NumberType, typing.Sequence[NumberType], typing.Dict[str, NumberType]]"
+    value = "typing.Union[str, NumberType, typing.Dict[str, NumberType]]"
+    return f"typing.Union[{value}, typing.Sequence[{value}]]"
+
+
+def row_align_prop(*_):
+    value = "typing.Literal['top', 'middle', 'bottom', 'stretch']"
+    return f"typing.Union[{value}, typing.Dict[str, {value}]]"
+
+
+def row_justify_prop(*_):
+    value = "typing.Literal['start', 'end', 'center', 'space-around', 'space-between', 'space-evenly']"
+    return f"typing.Union[{value}, typing.Dict[str, {value}]]"
+
+
+def col_responsive_prop(*_):
+    return "typing.Union[NumberType, typing.Dict[str, typing.Union[str, NumberType]]]"
 
 
 def component_sequence_prop(*_):
@@ -101,31 +106,30 @@ def string_or_mapping_prop(*_):
     return "typing.Union[str, typing.Dict[str, typing.Any]]"
 
 
+def _with_style(props):
+    return {"style": mapping_prop, **props}
+
+
 def _with_semantic_styles(props):
-    """Add the common Ant Design semantic DOM customization props."""
     return {
         "classNames": mapping_prop,
         "styles": mapping_prop,
-        "style": mapping_prop,
-        **props,
+        **_with_style(props),
     }
 
 
-# Imports can be supplied per component when a custom type references an
-# external class.  All types below use names already emitted by Dash.
 custom_imports = {}
 
 
 custom_props = {
-    "*": _with_semantic_styles({}),
-    # General and typography
+    "*": _with_style({}),
     "Alert": _with_semantic_styles({"closable": bool_or_mapping_prop}),
     "App": _with_semantic_styles({"message": mapping_prop, "notification": mapping_prop}),
     "BorderBeam": _with_semantic_styles({"color": string_or_string_sequence_prop}),
-    "Button": _with_semantic_styles({"onClick": function_reference_prop}),
+    "Button": _with_semantic_styles({}),
     "Card": _with_semantic_styles({"actions": component_sequence_prop}),
-    "FloatButton": _with_semantic_styles({"badge": mapping_prop}),
-    "Icon": _with_semantic_styles({"twoToneColor": string_or_string_sequence_prop}),
+    "FloatButton": _with_semantic_styles({}),
+    "Icon": _with_style({"twoToneColor": string_or_string_sequence_prop}),
     "Typography": _with_semantic_styles({}),
     "Link": _with_semantic_styles(
         {
@@ -137,15 +141,14 @@ custom_props = {
     "InputNumber": _with_semantic_styles(
         {
             "value": string_or_number_prop,
-            "defaultValue": string_or_number_prop,
             "formatter": function_reference_prop,
             "parser": function_reference_prop,
         }
     ),
-    "InputOTP": _with_semantic_styles({"value": json_value_prop}),
-    "InputPassword": _with_semantic_styles({"value": json_value_prop}),
-    "InputSearch": _with_semantic_styles({"value": json_value_prop}),
-    "InputTextArea": _with_semantic_styles({"value": json_value_prop}),
+    "InputOTP": _with_style({"value": json_value_prop}),
+    "InputPassword": _with_style({"value": json_value_prop}),
+    "InputSearch": _with_style({"value": json_value_prop}),
+    "InputTextArea": _with_style({"value": json_value_prop}),
     "Paragraph": _with_semantic_styles(
         {
             "copyable": bool_or_mapping_prop,
@@ -164,17 +167,23 @@ custom_props = {
         {
             "copyable": bool_or_mapping_prop,
             "editable": bool_or_mapping_prop,
-            "ellipsis": bool_or_mapping_prop,
         }
     ),
-    # Layout and navigation
     "Breadcrumb": _with_semantic_styles({"items": item_sequence_prop}),
     "Collapse": _with_semantic_styles({"activeKey": string_or_key_sequence_prop}),
     "Dropdown": _with_semantic_styles({"arrow": bool_or_mapping_prop, "menu": mapping_prop}),
-    "Masonry": _with_semantic_styles({"items": item_sequence_prop}),
+    "Masonry": _with_semantic_styles({"items": masonry_item_sequence_prop}),
+    "MasonryItem": _with_style({"data": json_value_prop}),
     "Menu": _with_semantic_styles({"items": item_sequence_prop}),
-    "Row": _with_semantic_styles({"gutter": row_gutter_prop}),
-    # Data entry
+    "Space": _with_style({"size": space_size_prop}),
+    "Row": _with_style(
+        {
+            "gutter": row_gutter_prop,
+            "align": row_align_prop,
+            "justify": row_justify_prop,
+        }
+    ),
+    "Col": _with_style(dict.fromkeys(("xs", "sm", "md", "lg", "xl", "xxl", "xxxl"), col_responsive_prop)),
     "AutoComplete": _with_semantic_styles(
         {
             "defaultValue": json_value_prop,
@@ -193,8 +202,8 @@ custom_props = {
             "options": item_sequence_prop,
         }
     ),
-    "CascaderPanel": _with_semantic_styles({"value": json_value_prop}),
-    "CheckboxGroup": _with_semantic_styles({"value": json_sequence_prop, "options": option_sequence_prop}),
+    "CascaderPanel": _with_style({"value": json_value_prop}),
+    "CheckboxGroup": _with_style({"value": json_sequence_prop}),
     "ColorPicker": _with_semantic_styles({"presets": item_sequence_prop, "value": json_value_prop}),
     "DatePicker": _with_semantic_styles(
         {
@@ -208,11 +217,10 @@ custom_props = {
             "value": json_value_prop,
         }
     ),
-    "DateRangePicker": _with_semantic_styles(
+    "DateRangePicker": _with_style(
         {
             "placeholder": string_or_string_sequence_prop,
             "format": json_value_prop,
-            "renderExtraFooter": function_reference_prop,
             "value": json_value_prop,
         }
     ),
@@ -252,8 +260,8 @@ custom_props = {
             "options": option_sequence_prop,
         }
     ),
-    "RadioButton": _with_semantic_styles({"value": json_value_prop}),
-    "RadioGroup": _with_semantic_styles({"value": json_value_prop, "options": option_sequence_prop}),
+    "RadioButton": _with_style({"value": json_value_prop}),
+    "RadioGroup": _with_style({"value": json_value_prop}),
     "Rate": _with_semantic_styles({"characterRender": function_reference_prop, "value": json_value_prop}),
     "Select": _with_semantic_styles(
         {
@@ -283,7 +291,7 @@ custom_props = {
             "value": json_value_prop,
         }
     ),
-    "TimeRangePicker": _with_semantic_styles(
+    "TimeRangePicker": _with_style(
         {
             "placeholder": string_or_string_sequence_prop,
             "value": json_value_prop,
@@ -321,7 +329,7 @@ custom_props = {
             "value": json_value_prop,
         }
     ),
-    "TreeSelectNode": _with_semantic_styles({"value": json_value_prop}),
+    "TreeSelectNode": _with_style({"value": json_value_prop}),
     "Upload": _with_semantic_styles(
         {
             "fileList": item_sequence_prop,
@@ -329,14 +337,12 @@ custom_props = {
             "beforeUpload": function_reference_prop,
             "customRequest": function_reference_prop,
             "data": mapping_prop,
-            "headers": mapping_prop,
             "iconRender": function_reference_prop,
             "itemRender": function_reference_prop,
             "progress": mapping_prop,
             "showUploadList": bool_or_mapping_prop,
         }
     ),
-    # Data display
     "Descriptions": _with_semantic_styles({"column": number_or_breakpoint_mapping_prop}),
     "DirectoryTree": _with_semantic_styles({"checkedKeys": json_value_prop}),
     "Progress": _with_semantic_styles(
@@ -364,7 +370,6 @@ custom_props = {
             "offset": number_sequence_prop,
         }
     ),
-    # Feedback
     "Drawer": _with_semantic_styles(
         {
             "resizable": bool_or_mapping_prop,
@@ -399,12 +404,10 @@ custom_props = {
             "align": mapping_prop,
         }
     ),
-    # Extensions
-    "EventSource": _with_semantic_styles(
+    "EventSource": _with_style(
         {
             "headers": mapping_prop,
             "body": json_value_prop,
-            "events": string_sequence_prop,
         }
     ),
 }
@@ -422,7 +425,6 @@ _CONFIG_PROVIDER_MAPPING_PROPS = (
     "badge",
     "borderBeam",
     "breadcrumb",
-    "button",
     "calendar",
     "card",
     "cardMeta",

@@ -1,8 +1,8 @@
 import React from "react";
 import FooterComponent from "../../fragments/Footer";
-import { LayoutProps } from "props/layout";
+import { LayoutSectionProps } from "props/layout";
 
 /** Footer */
-const Footer = (props: LayoutProps) => <FooterComponent {...props} />;
+const Footer = (props: LayoutSectionProps) => <FooterComponent {...props} />;
 
 export default Footer;

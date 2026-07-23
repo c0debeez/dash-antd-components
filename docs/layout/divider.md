@@ -7,7 +7,23 @@ icon: AppstoreOutlined
 components: [Divider]
 ---
 
-<!-- empty-demo -->
+<!-- demo:divider-horizontal -->
+
+<!-- demo:divider-with-text -->
+
+<!-- demo:divider-size -->
+
+<!-- demo:divider-plain -->
+
+<!-- demo:divider-vertical -->
+
+<!-- demo:divider-customize-style -->
+
+<!-- demo:divider-component-token -->
+
+<!-- demo:divider-variant -->
+
+<!-- demo:divider-semantic-style -->
 
 ## API
 

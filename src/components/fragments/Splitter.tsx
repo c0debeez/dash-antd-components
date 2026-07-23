@@ -1,8 +1,10 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AntdSplitter from "antd/es/splitter";
+import type { SplitterProps as AntdSplitterProps } from "antd";
 import { SplitterProps } from "props/layout";
 import { omit } from "ramda";
 import { getChildProps, getLoadingState, renderDashComponents } from "utils/dash3";
+import { resolveProp } from "utils/funcs";
 
 const getPanelProps = (child: React.ReactNode): Record<string, unknown> => {
     if (!React.isValidElement(child)) {
@@ -27,41 +29,87 @@ const getPanelProps = (child: React.ReactNode): Record<string, unknown> => {
 const Splitter = ({
     children,
     orientation = "horizontal",
+    classNames,
+    styles,
     loading_state,
     n_resizes = 0,
-    n_resize_starts = 0,
-    n_resize_ends = 0,
     n_collapses = 0,
     n_dragger_double_clicks = 0,
+    sizes,
     setProps,
     ...others
 }: SplitterProps) => {
-    const onResizeStart = useCallback(
-        (sizes: number[]) => setProps?.({ sizes, n_resize_starts: n_resize_starts + 1 }),
-        [n_resize_starts, setProps]
+    const childSizes = useMemo(
+        () => React.Children.map(children, (child) => getPanelProps(child).size as number | string | undefined) || [],
+        [children]
     );
-    const onResize = useCallback(
-        (sizes: number[]) => setProps?.({ sizes, n_resizes: n_resizes + 1 }),
-        [n_resizes, setProps]
+    const [localSizes, setLocalSizes] = useState<Array<number | string | undefined> | undefined>(
+        sizes || (childSizes.some((size) => size !== undefined) ? childSizes : undefined)
     );
+    const eventCounts = useRef({
+        resizes: n_resizes,
+        collapses: n_collapses,
+        draggerDoubleClicks: n_dragger_double_clicks,
+    });
+
+    useEffect(() => {
+        eventCounts.current.resizes = Math.max(eventCounts.current.resizes, n_resizes);
+        eventCounts.current.collapses = Math.max(eventCounts.current.collapses, n_collapses);
+        eventCounts.current.draggerDoubleClicks = Math.max(
+            eventCounts.current.draggerDoubleClicks,
+            n_dragger_double_clicks
+        );
+    }, [n_collapses, n_dragger_double_clicks, n_resizes]);
+
+    useEffect(() => {
+        if (sizes) {
+            setLocalSizes(sizes);
+        }
+    }, [sizes]);
+
+    const semanticContext = useMemo(
+        () => ({ props: { ...others, orientation, classNames, styles } }),
+        [classNames, orientation, others, styles]
+    );
+
+    const onResize = useCallback((sizes: number[]) => {
+        eventCounts.current.resizes += 1;
+        setLocalSizes(sizes);
+    }, []);
     const onResizeEnd = useCallback(
-        (sizes: number[]) => setProps?.({ sizes, n_resize_ends: n_resize_ends + 1 }),
-        [n_resize_ends, setProps]
+        (sizes: number[]) => {
+            setLocalSizes(sizes);
+            setProps?.({
+                sizes,
+                n_resizes: eventCounts.current.resizes,
+            });
+        },
+        [setProps]
     );
     const onCollapse = useCallback(
-        (collapsed: boolean[], sizes: number[]) => setProps?.({ collapsed, sizes, n_collapses: n_collapses + 1 }),
-        [n_collapses, setProps]
+        (collapsed: boolean[], sizes: number[]) => {
+            eventCounts.current.collapses += 1;
+            setLocalSizes(sizes);
+            setProps?.({ collapsed, sizes, n_collapses: eventCounts.current.collapses });
+        },
+        [setProps]
     );
     const onDraggerDoubleClick = useCallback(
-        (index: number) =>
-            setProps?.({ draggerDoubleClickIndex: index, n_dragger_double_clicks: n_dragger_double_clicks + 1 }),
-        [n_dragger_double_clicks, setProps]
+        (index: number) => {
+            eventCounts.current.draggerDoubleClicks += 1;
+            setProps?.({
+                draggerDoubleClickIndex: index,
+                n_dragger_double_clicks: eventCounts.current.draggerDoubleClicks,
+            });
+        },
+        [setProps]
     );
 
     return (
         <AntdSplitter
             orientation={orientation}
-            onResizeStart={onResizeStart}
+            classNames={resolveProp(classNames, semanticContext) as AntdSplitterProps["classNames"]}
+            styles={resolveProp(styles, semanticContext) as AntdSplitterProps["styles"]}
             onResize={onResize}
             onResizeEnd={onResizeEnd}
             onCollapse={onCollapse}
@@ -74,8 +122,6 @@ const Splitter = ({
                     "collapsed",
                     "draggerDoubleClickIndex",
                     "n_resizes",
-                    "n_resize_starts",
-                    "n_resize_ends",
                     "n_collapses",
                     "n_dragger_double_clicks",
                 ],
@@ -86,6 +132,9 @@ const Splitter = ({
                 if (React.isValidElement(child)) {
                     const childProps = getPanelProps(child);
                     const renderedProps = renderDashComponents(omit(["children"], childProps), []);
+                    if (localSizes?.[index] !== undefined) {
+                        renderedProps.size = localSizes[index];
+                    }
                     return (
                         <AntdSplitter.Panel {...renderedProps} key={index}>
                             {child}

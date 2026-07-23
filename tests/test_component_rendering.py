@@ -455,6 +455,74 @@ def test_config_provider_supports_custom_wave_effects(dash_duo):
     assert dash_duo.get_logs() == []
 
 
+def test_divider_defaults_and_semantic_function_references_render(dash_duo):
+    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "assets"))
+    app.layout = html.Div(
+        [
+            dac.Divider("Default", id="divider-default"),
+            dac.Divider(
+                "Class function",
+                id="divider-class-function",
+                titlePlacement="start",
+                classNames={"function": "divider.classNames"},
+            ),
+            dac.Divider(
+                "Style function",
+                id="divider-style-function",
+                size="small",
+                styles={"function": "divider.styles"},
+            ),
+            dac.Divider(id="divider-vertical", vertical=True),
+        ]
+    )
+
+    dash_duo.start_server(app)
+    default = dash_duo.wait_for_element("#divider-default", timeout=30)
+    class_function = dash_duo.wait_for_element("#divider-class-function", timeout=30)
+    style_function = dash_duo.wait_for_element("#divider-style-function", timeout=30)
+    vertical = dash_duo.wait_for_element("#divider-vertical", timeout=30)
+
+    assert "ant-divider-plain" not in default.get_attribute("class")
+    assert "!border-blue-500" in class_function.get_attribute("class")
+    assert style_function.value_of_css_property("opacity") == "0.6"
+    assert "ant-divider-vertical" in vertical.get_attribute("class")
+    assert dash_duo.get_logs() == []
+
+
+def test_flex_global_vertical_orientation_and_css_gap_render(dash_duo):
+    app = Dash(__name__)
+    app.layout = dac.ConfigProvider(
+        html.Div(
+            [
+                dac.Flex([html.Span("One"), html.Span("Two")], id="flex-global"),
+                dac.Flex(
+                    [html.Span("One"), html.Span("Two")],
+                    id="flex-horizontal",
+                    orientation="horizontal",
+                ),
+                dac.Flex(
+                    [html.Span("One"), html.Span("Two")],
+                    id="flex-css-gap",
+                    gap="2rem",
+                    component="section",
+                ),
+            ]
+        ),
+        flex={"vertical": True},
+    )
+
+    dash_duo.start_server(app)
+    global_flex = dash_duo.wait_for_element("#flex-global", timeout=30)
+    horizontal = dash_duo.wait_for_element("#flex-horizontal", timeout=30)
+    css_gap = dash_duo.wait_for_element("#flex-css-gap", timeout=30)
+
+    assert "ant-flex-vertical" in global_flex.get_attribute("class")
+    assert "ant-flex-vertical" not in horizontal.get_attribute("class")
+    assert css_gap.tag_name == "section"
+    assert css_gap.value_of_css_property("gap") == "32px"
+    assert dash_duo.get_logs() == []
+
+
 def test_button_named_onclick_function_can_download_browser_content(dash_duo):
     app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "assets"))
     app.layout = dac.Button(
