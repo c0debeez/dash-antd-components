@@ -1,6 +1,6 @@
 import React from "react";
 import { CommonProps } from "props/common";
-import { DashBaseProps } from "props/dash";
+import { DashBaseProps, DashStyle } from "props/dash";
 import { DropdownProps as AntdDropdownProps } from "antd";
 
 interface popupRenderProps {
@@ -16,9 +16,9 @@ interface popupRenderProps {
     /** Semantic DOM style */
     styles?: {
         /** menu element style */
-        menu?: React.CSSProperties;
+        menu?: DashStyle;
         /** content element style */
-        content?: React.CSSProperties;
+        content?: DashStyle;
     };
 }
 
@@ -74,7 +74,7 @@ export interface DropdownProps extends DashBaseProps, CommonProps {
     /** The class name of the dropdown root element */
     overlayClassName?: string;
     /** The style of the dropdown root element */
-    overlayStyle?: React.CSSProperties;
+    overlayStyle?: DashStyle;
     /** The popup container which the dropdown menu is rendered to, default to body, use querySelector to pass the selector of the container */
     popupContainer?: string;
     /** Get the current selected key of the dropdown menu. */

@@ -156,7 +156,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -448,7 +448,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -623,7 +623,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -928,7 +928,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -1077,7 +1077,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -1447,7 +1447,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -2349,7 +2349,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -2842,7 +2842,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -3056,7 +3056,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -3178,7 +3178,7 @@
           "effective_default": "'primary' when variant='solid', otherwise 'default'",
           "global_config": "ConfigProvider.button.color",
           "property": "color",
-          "python_type": "Optional[Literal['default', 'primary', 'blue', 'cyan', 'gold', 'green', 'lime', 'magenta', 'orange', 'pink', 'purple', 'red', 'yellow', 'danger', 'volcano', 'geekblue']]",
+          "python_type": "Optional[Literal['default', 'primary', 'danger', 'blue', 'purple', 'cyan', 'green', 'magenta', 'pink', 'red', 'orange', 'yellow', 'volcano', 'geekblue', 'lime', 'gold']]",
           "react_type": "ButtonColor",
           "required": false,
           "version": "5.21.0; PresetColors 5.23.0; solid default 6.4.0"
@@ -3269,8 +3269,8 @@
           "effective_default": "'start'",
           "global_config": "-",
           "property": "iconPlacement",
-          "python_type": "Optional[Literal['end', 'start']]",
-          "react_type": "\"end\" | \"start\"",
+          "python_type": "Optional[Literal['start', 'end']]",
+          "react_type": "\"start\" | \"end\"",
           "required": false,
           "version": "-"
         },
@@ -3282,8 +3282,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "iconPosition",
-          "python_type": "Optional[Literal['end', 'start']]",
-          "react_type": "\"end\" | \"start\"",
+          "python_type": "Optional[Literal['start', 'end']]",
+          "react_type": "\"start\" | \"end\"",
           "required": false,
           "version": "5.17.0 (deprecated)"
         },
@@ -3373,7 +3373,7 @@
           "effective_default": "'default'",
           "global_config": "-",
           "property": "type",
-          "python_type": "Optional[Literal['text', 'dashed', 'default', 'primary', 'link']]",
+          "python_type": "Optional[Literal['default', 'text', 'dashed', 'primary', 'link']]",
           "react_type": "\"default\" | \"primary\" | \"link\" | \"text\" | \"dashed\"",
           "required": false,
           "version": "-"
@@ -3386,7 +3386,7 @@
           "effective_default": "-",
           "global_config": "ConfigProvider.button.variant",
           "property": "variant",
-          "python_type": "Optional[Literal['link', 'text', 'dashed', 'solid', 'filled', 'outlined']]",
+          "python_type": "Optional[Literal['link', 'text', 'dashed', 'outlined', 'solid', 'filled']]",
           "react_type": "ButtonVariant",
           "required": false,
           "version": "5.21.0"
@@ -3465,7 +3465,7 @@
           "global_config": "ConfigProvider.button.style",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -5542,7 +5542,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -5951,7 +5951,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -6710,7 +6710,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -6963,7 +6963,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -7320,7 +7320,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -7865,7 +7865,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -8039,7 +8039,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "placement",
-          "python_type": "Optional[Literal['left', 'right', 'bottom', 'top', 'topLeft', 'topRight', 'bottomLeft', 'bottomRight']]",
+          "python_type": "Optional[Literal['top', 'left', 'right', 'bottom', 'topLeft', 'topRight', 'bottomLeft', 'bottomRight']]",
           "react_type": "Placement",
           "required": false,
           "version": "-"
@@ -8065,8 +8065,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "size",
-          "python_type": "Optional[Literal['middle', 'large', 'small']]",
-          "react_type": "\"middle\" | \"large\" | \"small\"",
+          "python_type": "Optional[Literal['small', 'middle', 'large']]",
+          "react_type": "\"small\" | \"middle\" | \"large\"",
           "required": false,
           "version": "-"
         },
@@ -8170,7 +8170,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -8314,10 +8314,49 @@
           "category": "component",
           "constructor_default": "None",
           "deprecated": false,
-          "description": "Icon CSS class prefix.",
+          "description": "Components configured by this provider.",
           "effective_default": "-",
           "global_config": "-",
-          "property": "iconPrefixCls",
+          "property": "children",
+          "python_type": "Union[None, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], dash.development.base_component.Component, float, int, str]",
+          "react_type": "ReactNode",
+          "required": false,
+          "version": "-"
+        },
+        {
+          "category": "dash",
+          "constructor_default": "None",
+          "deprecated": false,
+          "description": "Unique ID used to identify the component in Dash callbacks.",
+          "effective_default": "-",
+          "global_config": "-",
+          "property": "id",
+          "python_type": "Union[None, dict, str]",
+          "react_type": "string",
+          "required": false,
+          "version": "-"
+        },
+        {
+          "category": "dash",
+          "constructor_default": "None",
+          "deprecated": false,
+          "description": "Unique React list key.",
+          "effective_default": "-",
+          "global_config": "-",
+          "property": "key",
+          "python_type": "Union[Annotated[Union[SupportsFloat, SupportsInt, SupportsComplex], <class 'dash.types._NumberSchema'>], None, str]",
+          "react_type": "Key",
+          "required": false,
+          "version": "-"
+        },
+        {
+          "category": "common",
+          "constructor_default": "None",
+          "deprecated": false,
+          "description": "Global CSS class prefix. Default: ant",
+          "effective_default": "'ant'",
+          "global_config": "-",
+          "property": "prefixCls",
           "python_type": "Optional[str]",
           "react_type": "string",
           "required": false,
@@ -8327,8 +8366,21 @@
           "category": "component",
           "constructor_default": "None",
           "deprecated": false,
+          "description": "Icon CSS class prefix. Default: anticon",
+          "effective_default": "'anticon'",
+          "global_config": "-",
+          "property": "iconPrefixCls",
+          "python_type": "Optional[str]",
+          "react_type": "string",
+          "required": false,
+          "version": "4.11.0"
+        },
+        {
+          "category": "component",
+          "constructor_default": "None",
+          "deprecated": false,
           "description": "Locale configuration. Defaults to Simplified Chinese.",
-          "effective_default": "-",
+          "effective_default": "'zh-cn'",
           "global_config": "-",
           "property": "locale",
           "python_type": "Union[Dict[str, Any], None, str]",
@@ -8340,8 +8392,8 @@
           "category": "component",
           "constructor_default": "None",
           "deprecated": false,
-          "description": "Component direction.",
-          "effective_default": "-",
+          "description": "Component direction. Default: ltr",
+          "effective_default": "'ltr'",
           "global_config": "-",
           "property": "direction",
           "python_type": "Optional[Literal['ltr', 'rtl']]",
@@ -8353,25 +8405,25 @@
           "category": "component",
           "constructor_default": "None",
           "deprecated": false,
-          "description": "Theme configuration.",
+          "description": "Theme configuration using Design Tokens, component tokens, and named preset algorithms.",
           "effective_default": "-",
           "global_config": "-",
           "property": "theme",
-          "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "any",
+          "python_type": "Optional[ForwardRef('Theme')]",
+          "react_type": "ThemeConfigProps",
           "required": false,
-          "version": "-"
+          "version": "5.0.0"
         },
         {
           "category": "component",
           "constructor_default": "None",
-          "deprecated": false,
-          "description": "Component size.",
+          "deprecated": true,
+          "description": "Component size. \"middle\" is deprecated; use \"medium\" instead.",
           "effective_default": "-",
           "global_config": "-",
           "property": "componentSize",
-          "python_type": "Optional[Literal['middle', 'medium', 'large', 'small']]",
-          "react_type": "\"middle\" | \"medium\" | \"large\" | \"small\"",
+          "python_type": "Optional[Literal['small', 'medium', 'middle', 'large']]",
+          "react_type": "\"small\" | \"medium\" | \"middle\" | \"large\"",
           "required": false,
           "version": "-"
         },
@@ -8386,7 +8438,7 @@
           "python_type": "Optional[bool]",
           "react_type": "boolean",
           "required": false,
-          "version": "-"
+          "version": "4.21.0"
         },
         {
           "category": "component",
@@ -8396,23 +8448,23 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "variant",
-          "python_type": "Optional[Literal['filled', 'outlined', 'borderless', 'underlined']]",
-          "react_type": "\"filled\" | \"outlined\" | \"borderless\" | \"underlined\"",
+          "python_type": "Optional[Literal['outlined', 'borderless', 'filled', 'underlined']]",
+          "react_type": "\"outlined\" | \"borderless\" | \"filled\" | \"underlined\"",
           "required": false,
-          "version": "-"
+          "version": "5.19.0"
         },
         {
           "category": "component",
           "constructor_default": "None",
           "deprecated": false,
           "description": "Whether virtual scrolling is enabled.",
-          "effective_default": "-",
+          "effective_default": "True",
           "global_config": "-",
           "property": "virtual",
           "python_type": "Optional[bool]",
           "react_type": "boolean",
           "required": false,
-          "version": "-"
+          "version": "4.3.0"
         },
         {
           "category": "component",
@@ -8425,20 +8477,20 @@
           "python_type": "Optional[bool]",
           "react_type": "boolean",
           "required": false,
-          "version": "-"
+          "version": "5.5.0"
         },
         {
           "category": "component",
           "constructor_default": "None",
           "deprecated": false,
           "description": "Popup overflow boundary.",
-          "effective_default": "-",
+          "effective_default": "'viewport'",
           "global_config": "-",
           "property": "popupOverflow",
-          "python_type": "Optional[Literal['scroll', 'viewport']]",
-          "react_type": "\"scroll\" | \"viewport\"",
+          "python_type": "Optional[Literal['viewport', 'scroll']]",
+          "react_type": "\"viewport\" | \"scroll\"",
           "required": false,
-          "version": "-"
+          "version": "5.5.0"
         },
         {
           "category": "component",
@@ -8461,10 +8513,10 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "getTargetContainer",
-          "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "any",
+          "python_type": "Optional[ForwardRef('GetTargetContainer')]",
+          "react_type": "FunctionReference",
           "required": false,
-          "version": "-"
+          "version": "4.2.0"
         },
         {
           "category": "component",
@@ -8474,8 +8526,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "getPopupContainer",
-          "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "any",
+          "python_type": "Optional[ForwardRef('GetPopupContainer')]",
+          "react_type": "FunctionReference",
           "required": false,
           "version": "-"
         },
@@ -8487,8 +8539,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "renderEmpty",
-          "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "any",
+          "python_type": "Optional[ForwardRef('RenderEmpty')]",
+          "react_type": "FunctionReference",
           "required": false,
           "version": "-"
         },
@@ -8500,8 +8552,34 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "warning",
-          "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "any",
+          "python_type": "Optional[ForwardRef('Warning')]",
+          "react_type": "{ strict?: boolean; }",
+          "required": false,
+          "version": "5.10.0"
+        },
+        {
+          "category": "component",
+          "constructor_default": "None",
+          "deprecated": true,
+          "description": "Whether to insert a space between two Chinese characters. @,deprecated,Use button.autoInsertSpace instead.",
+          "effective_default": "-",
+          "global_config": "-",
+          "property": "autoInsertSpaceInButton",
+          "python_type": "Optional[bool]",
+          "react_type": "boolean",
+          "required": false,
+          "version": "-"
+        },
+        {
+          "category": "component",
+          "constructor_default": "None",
+          "deprecated": true,
+          "description": "Whether popup width should match its trigger. @,deprecated,Use popupMatchSelectWidth instead.",
+          "effective_default": "-",
+          "global_config": "-",
+          "property": "dropdownMatchSelectWidth",
+          "python_type": "Optional[bool]",
+          "react_type": "boolean",
           "required": false,
           "version": "-"
         },
@@ -8942,6 +9020,19 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "layout",
+          "python_type": "Optional[Dict[str, Any]]",
+          "react_type": "any",
+          "required": false,
+          "version": "-"
+        },
+        {
+          "category": "component",
+          "constructor_default": "None",
+          "deprecated": false,
+          "description": "List global configuration.",
+          "effective_default": "-",
+          "global_config": "-",
+          "property": "list",
           "python_type": "Optional[Dict[str, Any]]",
           "react_type": "any",
           "required": false,
@@ -9481,149 +9572,6 @@
           "version": "-"
         },
         {
-          "category": "component",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "The children of this component.",
-          "effective_default": "-",
-          "global_config": "-",
-          "property": "children",
-          "python_type": "Union[None, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], dash.development.base_component.Component, float, int, str]",
-          "react_type": "any",
-          "required": false,
-          "version": "-"
-        },
-        {
-          "category": "component",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "Whether the component is disabled.",
-          "effective_default": "-",
-          "global_config": "-",
-          "property": "disabled",
-          "python_type": "Optional[bool]",
-          "react_type": "boolean",
-          "required": false,
-          "version": "-"
-        },
-        {
-          "category": "component",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "Semantic DOM class names.",
-          "effective_default": "-",
-          "global_config": "-",
-          "property": "classNames",
-          "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "any",
-          "required": false,
-          "version": "-"
-        },
-        {
-          "category": "component",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "Semantic DOM styles.",
-          "effective_default": "-",
-          "global_config": "-",
-          "property": "styles",
-          "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "any",
-          "required": false,
-          "version": "-"
-        },
-        {
-          "category": "dash",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "Unique ID to identify this component in Dash callbacks.",
-          "effective_default": "-",
-          "global_config": "-",
-          "property": "id",
-          "python_type": "Union[None, dict, str]",
-          "react_type": "string",
-          "required": false,
-          "version": "-"
-        },
-        {
-          "category": "dash",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "A unique identifier for the component, used to improve performance by React.js while rendering components. See https://reactjs.org/docs/lists-and-keys.html for more info",
-          "effective_default": "-",
-          "global_config": "-",
-          "property": "key",
-          "python_type": "Union[Annotated[Union[SupportsFloat, SupportsInt, SupportsComplex], <class 'dash.types._NumberSchema'>], None, str]",
-          "react_type": "Key",
-          "required": false,
-          "version": "-"
-        },
-        {
-          "category": "common",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "CSS style",
-          "effective_default": "-",
-          "global_config": "-",
-          "property": "style",
-          "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
-          "required": false,
-          "version": "-"
-        },
-        {
-          "category": "common",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "className of the component",
-          "effective_default": "-",
-          "global_config": "-",
-          "property": "className",
-          "python_type": "Optional[str]",
-          "react_type": "string",
-          "required": false,
-          "version": "-"
-        },
-        {
-          "category": "common",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "Whether the component should receive focus when mounted. Default: false",
-          "effective_default": "-",
-          "global_config": "-",
-          "property": "autoFocus",
-          "python_type": "Optional[bool]",
-          "react_type": "boolean",
-          "required": false,
-          "version": "-"
-        },
-        {
-          "category": "common",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "Set the prefixCls of component.",
-          "effective_default": "-",
-          "global_config": "-",
-          "property": "prefixCls",
-          "python_type": "Optional[str]",
-          "react_type": "string",
-          "required": false,
-          "version": "-"
-        },
-        {
-          "category": "common",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "Set the root class name of component.",
-          "effective_default": "-",
-          "global_config": "-",
-          "property": "rootClassName",
-          "python_type": "Optional[str]",
-          "react_type": "string",
-          "required": false,
-          "version": "-"
-        },
-        {
           "category": "dash",
           "constructor_default": "None",
           "deprecated": false,
@@ -9641,7 +9589,7 @@
           "constructor_default": "None",
           "deprecated": false,
           "description": "Properties whose user interactions will persist after refreshing the component or the page. Since only `value` is allowed this prop can normally be ignored.",
-          "effective_default": "-",
+          "effective_default": "['theme']",
           "global_config": "-",
           "property": "persisted_props",
           "python_type": "Optional[Sequence[str]]",
@@ -9654,7 +9602,7 @@
           "constructor_default": "None",
           "deprecated": false,
           "description": "Where persisted user changes will be stored: memory: only kept in memory, reset on page refresh. local: window.localStorage, data is kept after the browser quit. session: window.sessionStorage, data is cleared once the browser quit.",
-          "effective_default": "-",
+          "effective_default": "'local'",
           "global_config": "-",
           "property": "persistence_type",
           "python_type": "Optional[Literal['local', 'session', 'memory']]",
@@ -9716,7 +9664,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -9981,7 +9929,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "placement",
-          "python_type": "Optional[Literal['left', 'right', 'bottom', 'top', 'topLeft', 'topRight', 'bottomLeft', 'bottomRight']]",
+          "python_type": "Optional[Literal['top', 'left', 'right', 'bottom', 'topLeft', 'topRight', 'bottomLeft', 'bottomRight']]",
           "react_type": "Placement",
           "required": false,
           "version": "-"
@@ -10033,8 +9981,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "size",
-          "python_type": "Optional[Literal['middle', 'large', 'small']]",
-          "react_type": "\"middle\" | \"large\" | \"small\"",
+          "python_type": "Optional[Literal['small', 'middle', 'large']]",
+          "react_type": "\"small\" | \"middle\" | \"large\"",
           "required": false,
           "version": "-"
         },
@@ -10151,7 +10099,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -10442,8 +10390,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "size",
-          "python_type": "Optional[Literal['middle', 'large', 'small']]",
-          "react_type": "\"middle\" | \"large\" | \"small\"",
+          "python_type": "Optional[Literal['small', 'middle', 'large']]",
+          "react_type": "\"small\" | \"middle\" | \"large\"",
           "required": false,
           "version": "-"
         },
@@ -10716,7 +10664,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -11903,7 +11851,7 @@
           "effective_default": "'center'",
           "global_config": "-",
           "property": "titlePlacement",
-          "python_type": "Optional[Literal['center', 'end', 'start']]",
+          "python_type": "Optional[Literal['start', 'end', 'center']]",
           "react_type": "DividerTitlePlacement",
           "required": false,
           "version": "-"
@@ -12034,7 +11982,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -12221,8 +12169,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "placement",
-          "python_type": "Optional[Literal['left', 'right', 'bottom', 'top']]",
-          "react_type": "\"left\" | \"right\" | \"bottom\" | \"top\"",
+          "python_type": "Optional[Literal['top', 'right', 'bottom', 'left']]",
+          "react_type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
           "required": false,
           "version": "-"
         },
@@ -12521,7 +12469,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -12838,8 +12786,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "placement",
-          "python_type": "Optional[Literal['left', 'right', 'bottom', 'top', 'topLeft', 'topCenter', 'topRight', 'bottomLeft', 'bottomCenter', 'bottomRight', 'leftTop', 'leftBottom', 'rightTop', 'rightBottom']]",
-          "react_type": "\"left\" | \"right\" | \"bottom\" | \"top\" | \"topLeft\" | \"topCenter\" | \"topRight\" | \"bottomLeft\" | \"bottomCenter\" | \"bottomRight\" | \"leftTop\" | \"leftBottom\" | \"rightTop\" | \"rightBottom\"",
+          "python_type": "Optional[Literal['topLeft', 'topCenter', 'topRight', 'bottomLeft', 'bottomCenter', 'bottomRight', 'top', 'bottom', 'left', 'leftTop', 'leftBottom', 'right', 'rightTop', 'rightBottom']]",
+          "react_type": "\"topLeft\" | \"topCenter\" | \"topRight\" | \"bottomLeft\" | \"bottomCenter\" | \"bottomRight\" | \"top\" | \"bottom\" | \"left\" | \"leftTop\" | \"leftBottom\" | \"right\" | \"rightTop\" | \"rightBottom\"",
           "required": false,
           "version": "-"
         },
@@ -12864,8 +12812,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "overlayStyle",
-          "python_type": "Optional[ForwardRef('OverlayStyle')]",
-          "react_type": "CSSProperties",
+          "python_type": "Optional[Dict[Union[str, float, int], Any]]",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -13008,7 +12956,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -13566,7 +13514,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -13741,7 +13689,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -14046,7 +13994,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -14142,8 +14090,8 @@
           "effective_default": "'top'",
           "global_config": "-",
           "property": "placement",
-          "python_type": "Optional[Literal['left', 'right', 'bottom', 'top']]",
-          "react_type": "\"left\" | \"right\" | \"bottom\" | \"top\"",
+          "python_type": "Optional[Literal['top', 'right', 'bottom', 'left']]",
+          "react_type": "\"top\" | \"left\" | \"right\" | \"bottom\"",
           "required": false,
           "version": "-"
         },
@@ -14390,7 +14338,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -14500,7 +14448,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -14570,8 +14518,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "layout",
-          "python_type": "Optional[Literal['inline', 'horizontal', 'vertical']]",
-          "react_type": "\"inline\" | \"horizontal\" | \"vertical\"",
+          "python_type": "Optional[Literal['horizontal', 'vertical', 'inline']]",
+          "react_type": "\"horizontal\" | \"vertical\" | \"inline\"",
           "required": false,
           "version": "-"
         },
@@ -14817,7 +14765,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "size",
-          "python_type": "Optional[Literal['middle', 'large', 'small']]",
+          "python_type": "Optional[Literal['small', 'middle', 'large']]",
           "react_type": "Size",
           "required": false,
           "version": "-"
@@ -14935,7 +14883,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -15188,7 +15136,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -15636,7 +15584,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -15850,7 +15798,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -16103,7 +16051,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -16226,7 +16174,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -16336,7 +16284,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -16420,7 +16368,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -16491,7 +16439,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -16653,7 +16601,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -16789,7 +16737,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -17547,7 +17495,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "size",
-          "python_type": "Optional[Literal['middle', 'large', 'small']]",
+          "python_type": "Optional[Literal['small', 'middle', 'large']]",
           "react_type": "Size",
           "required": false,
           "version": "-"
@@ -17691,7 +17639,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -18060,7 +18008,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "size",
-          "python_type": "Optional[Literal['middle', 'large', 'small']]",
+          "python_type": "Optional[Literal['small', 'middle', 'large']]",
           "react_type": "Size",
           "required": false,
           "version": "-"
@@ -18204,7 +18152,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -18574,7 +18522,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -18918,7 +18866,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -19288,7 +19236,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -19658,7 +19606,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -19859,7 +19807,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -20255,7 +20203,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -20482,7 +20430,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -20631,7 +20579,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -20766,8 +20714,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "placement",
-          "python_type": "Optional[Literal['bottom', 'top']]",
-          "react_type": "\"bottom\" | \"top\"",
+          "python_type": "Optional[Literal['top', 'bottom']]",
+          "react_type": "\"top\" | \"bottom\"",
           "required": false,
           "version": "-"
         },
@@ -20897,7 +20845,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -21176,7 +21124,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -21259,7 +21207,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "theme",
-          "python_type": "Optional[Literal['dark', 'light']]",
+          "python_type": "Optional[Literal['light', 'dark']]",
           "react_type": "MenuTheme",
           "required": false,
           "version": "-"
@@ -21325,7 +21273,7 @@
           "global_config": "-",
           "property": "styles",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "Record<string, CSSProperties | Record<string, CSSProperties>>",
+          "react_type": "Record<string, DashStyle | Record<string, DashStyle>>",
           "required": false,
           "version": "-"
         },
@@ -21702,7 +21650,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -21877,7 +21825,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -22091,7 +22039,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -22253,7 +22201,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -22719,8 +22667,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "okType",
-          "python_type": "Optional[Literal['text', 'dashed', 'default', 'primary', 'link']]",
-          "react_type": "\"text\" | \"dashed\" | \"default\" | \"primary\" | \"link\"",
+          "python_type": "Optional[Literal['default', 'text', 'dashed', 'primary', 'link']]",
+          "react_type": "\"default\" | \"text\" | \"dashed\" | \"primary\" | \"link\"",
           "required": false,
           "version": "-"
         },
@@ -23032,7 +22980,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -23428,7 +23376,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -23563,8 +23511,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "placement",
-          "python_type": "Optional[Literal['bottom', 'top', 'topLeft', 'topRight', 'bottomLeft', 'bottomRight']]",
-          "react_type": "\"bottom\" | \"top\" | \"topLeft\" | \"topRight\" | \"bottomLeft\" | \"bottomRight\"",
+          "python_type": "Optional[Literal['top', 'bottom', 'topLeft', 'topRight', 'bottomLeft', 'bottomRight']]",
+          "react_type": "\"top\" | \"bottom\" | \"topLeft\" | \"topRight\" | \"bottomLeft\" | \"bottomRight\"",
           "required": false,
           "version": "-"
         },
@@ -24011,8 +23959,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "size",
-          "python_type": "Optional[Literal['middle', 'large', 'small']]",
-          "react_type": "\"middle\" | \"large\" | \"small\"",
+          "python_type": "Optional[Literal['small', 'middle', 'large']]",
+          "react_type": "\"small\" | \"middle\" | \"large\"",
           "required": false,
           "version": "-"
         },
@@ -24050,8 +23998,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "align",
-          "python_type": "Optional[Literal['center', 'end', 'start']]",
-          "react_type": "\"center\" | \"end\" | \"start\"",
+          "python_type": "Optional[Literal['start', 'center', 'end']]",
+          "react_type": "\"start\" | \"center\" | \"end\"",
           "required": false,
           "version": "-"
         },
@@ -24089,8 +24037,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "styles",
-          "python_type": "Optional[Dict[Union[str, float, int], ForwardRef('Styles')]]",
-          "react_type": "Record<string, CSSProperties>",
+          "python_type": "Optional[ForwardRef('Styles')]",
+          "react_type": "Record<string, DashStyle>",
           "required": false,
           "version": "-"
         },
@@ -24155,7 +24103,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -24356,7 +24304,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -24713,7 +24661,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -24835,7 +24783,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "placement",
-          "python_type": "Optional[Literal['left', 'right', 'bottom', 'top', 'topLeft', 'topRight', 'bottomLeft', 'bottomRight']]",
+          "python_type": "Optional[Literal['top', 'left', 'right', 'bottom', 'topLeft', 'topRight', 'bottomLeft', 'bottomRight']]",
           "react_type": "Placement",
           "required": false,
           "version": "-"
@@ -24887,8 +24835,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "okType",
-          "python_type": "Optional[Literal['text', 'dashed', 'default', 'primary', 'link']]",
-          "react_type": "\"text\" | \"dashed\" | \"default\" | \"primary\" | \"link\"",
+          "python_type": "Optional[Literal['default', 'text', 'dashed', 'primary', 'link']]",
+          "react_type": "\"default\" | \"text\" | \"dashed\" | \"primary\" | \"link\"",
           "required": false,
           "version": "-"
         },
@@ -25200,7 +25148,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -25478,7 +25426,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "placement",
-          "python_type": "Optional[Literal['top', 'bottom', 'left', 'right', 'topLeft', 'topRight', 'bottomLeft', 'bottomRight', 'leftTop', 'leftBottom', 'rightTop', 'rightBottom']]",
+          "python_type": "Optional[Literal['top', 'bottom', 'topLeft', 'topRight', 'bottomLeft', 'bottomRight', 'left', 'leftTop', 'leftBottom', 'right', 'rightTop', 'rightBottom']]",
           "react_type": "Placement",
           "required": false,
           "version": "-"
@@ -25757,8 +25705,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "theme",
-          "python_type": "Optional[Literal['dark', 'light']]",
-          "react_type": "\"dark\" | \"light\"",
+          "python_type": "Optional[Literal['light', 'dark']]",
+          "react_type": "\"light\" | \"dark\"",
           "required": false,
           "version": "-"
         },
@@ -25836,7 +25784,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -26010,8 +25958,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "gapPlacement",
-          "python_type": "Optional[Literal['end', 'start', 'bottom', 'top']]",
-          "react_type": "\"end\" | \"start\" | \"bottom\" | \"top\"",
+          "python_type": "Optional[Literal['top', 'bottom', 'end', 'start']]",
+          "react_type": "\"top\" | \"bottom\" | \"end\" | \"start\"",
           "required": false,
           "version": "-"
         },
@@ -26154,7 +26102,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -26568,8 +26516,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "optionType",
-          "python_type": "Optional[Literal['button', 'default']]",
-          "react_type": "\"button\" | \"default\"",
+          "python_type": "Optional[Literal['default', 'button']]",
+          "react_type": "\"default\" | \"button\"",
           "required": false,
           "version": "-"
         },
@@ -26581,8 +26529,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "buttonStyle",
-          "python_type": "Optional[Literal['solid', 'outline']]",
-          "react_type": "\"solid\" | \"outline\"",
+          "python_type": "Optional[Literal['outline', 'solid']]",
+          "react_type": "\"outline\" | \"solid\"",
           "required": false,
           "version": "-"
         },
@@ -26620,8 +26568,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "size",
-          "python_type": "Optional[Literal['middle', 'large', 'small']]",
-          "react_type": "\"middle\" | \"large\" | \"small\"",
+          "python_type": "Optional[Literal['small', 'middle', 'large']]",
+          "react_type": "\"small\" | \"middle\" | \"large\"",
           "required": false,
           "version": "-"
         },
@@ -26725,7 +26673,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -27004,7 +26952,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -27087,8 +27035,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "optionType",
-          "python_type": "Optional[Literal['button', 'default']]",
-          "react_type": "\"button\" | \"default\"",
+          "python_type": "Optional[Literal['default', 'button']]",
+          "react_type": "\"default\" | \"button\"",
           "required": false,
           "version": "-"
         },
@@ -27100,8 +27048,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "buttonStyle",
-          "python_type": "Optional[Literal['solid', 'outline']]",
-          "react_type": "\"solid\" | \"outline\"",
+          "python_type": "Optional[Literal['outline', 'solid']]",
+          "react_type": "\"outline\" | \"solid\"",
           "required": false,
           "version": "-"
         },
@@ -27113,8 +27061,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "size",
-          "python_type": "Optional[Literal['middle', 'large', 'small']]",
-          "react_type": "\"middle\" | \"large\" | \"small\"",
+          "python_type": "Optional[Literal['small', 'middle', 'large']]",
+          "react_type": "\"small\" | \"middle\" | \"large\"",
           "required": false,
           "version": "-"
         },
@@ -27270,7 +27218,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -27614,7 +27562,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -27880,7 +27828,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -28217,7 +28165,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -29087,7 +29035,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -29352,8 +29300,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "zeroWidthTriggerStyle",
-          "python_type": "Optional[ForwardRef('ZeroWidthTriggerStyle')]",
-          "react_type": "CSSProperties",
+          "python_type": "Optional[Dict[Union[str, float, int], Any]]",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -29417,7 +29365,7 @@
           "effective_default": "'dark'",
           "global_config": "-",
           "property": "theme",
-          "python_type": "Optional[Literal['dark', 'light']]",
+          "python_type": "Optional[Literal['light', 'dark']]",
           "react_type": "SiderTheme",
           "required": false,
           "version": "-"
@@ -29535,7 +29483,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -29801,7 +29749,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -29898,7 +29846,7 @@
           "global_config": "-",
           "property": "size",
           "python_type": "Union[Annotated[Union[SupportsFloat, SupportsInt, SupportsComplex], <class 'dash.types._NumberSchema'>], Literal['large'], Literal['medium'], Literal['middle'], Literal['small'], None]",
-          "react_type": "number | \"middle\" | \"medium\" | \"large\" | \"small\"",
+          "react_type": "number | \"large\" | \"middle\" | \"medium\" | \"small\"",
           "required": false,
           "version": "-"
         },
@@ -30002,7 +29950,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -30086,7 +30034,7 @@
           "global_config": "-",
           "property": "size",
           "python_type": "Union[Annotated[Union[SupportsFloat, SupportsInt, SupportsComplex], <class 'dash.types._NumberSchema'>], Literal['large'], Literal['medium'], Literal['middle'], Literal['small'], None]",
-          "react_type": "number | \"middle\" | \"medium\" | \"large\" | \"small\"",
+          "react_type": "number | \"large\" | \"middle\" | \"medium\" | \"small\"",
           "required": false,
           "version": "-"
         },
@@ -30098,8 +30046,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "shape",
-          "python_type": "Optional[Literal['round', 'default', 'square', 'circle']]",
-          "react_type": "\"round\" | \"default\" | \"square\" | \"circle\"",
+          "python_type": "Optional[Literal['default', 'round', 'square', 'circle']]",
+          "react_type": "\"default\" | \"round\" | \"square\" | \"circle\"",
           "required": false,
           "version": "-"
         },
@@ -30203,7 +30151,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -30287,7 +30235,7 @@
           "global_config": "-",
           "property": "size",
           "python_type": "Union[Annotated[Union[SupportsFloat, SupportsInt, SupportsComplex], <class 'dash.types._NumberSchema'>], Literal['large'], Literal['medium'], Literal['middle'], Literal['small'], None]",
-          "react_type": "number | \"middle\" | \"medium\" | \"large\" | \"small\"",
+          "react_type": "number | \"large\" | \"middle\" | \"medium\" | \"small\"",
           "required": false,
           "version": "-"
         },
@@ -30299,8 +30247,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "shape",
-          "python_type": "Optional[Literal['round', 'default', 'square', 'circle']]",
-          "react_type": "\"round\" | \"default\" | \"square\" | \"circle\"",
+          "python_type": "Optional[Literal['default', 'round', 'square', 'circle']]",
+          "react_type": "\"default\" | \"round\" | \"square\" | \"circle\"",
           "required": false,
           "version": "-"
         },
@@ -30404,7 +30352,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -30488,7 +30436,7 @@
           "global_config": "-",
           "property": "size",
           "python_type": "Union[Annotated[Union[SupportsFloat, SupportsInt, SupportsComplex], <class 'dash.types._NumberSchema'>], Literal['large'], Literal['medium'], Literal['middle'], Literal['small'], None]",
-          "react_type": "number | \"middle\" | \"medium\" | \"large\" | \"small\"",
+          "react_type": "number | \"large\" | \"middle\" | \"medium\" | \"small\"",
           "required": false,
           "version": "-"
         },
@@ -30500,8 +30448,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "shape",
-          "python_type": "Optional[Literal['round', 'default', 'square', 'circle']]",
-          "react_type": "\"round\" | \"default\" | \"square\" | \"circle\"",
+          "python_type": "Optional[Literal['default', 'round', 'square', 'circle']]",
+          "react_type": "\"default\" | \"round\" | \"square\" | \"circle\"",
           "required": false,
           "version": "-"
         },
@@ -30605,7 +30553,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -30689,7 +30637,7 @@
           "global_config": "-",
           "property": "size",
           "python_type": "Union[Annotated[Union[SupportsFloat, SupportsInt, SupportsComplex], <class 'dash.types._NumberSchema'>], Literal['large'], Literal['medium'], Literal['middle'], Literal['small'], None]",
-          "react_type": "number | \"middle\" | \"medium\" | \"large\" | \"small\"",
+          "react_type": "number | \"large\" | \"middle\" | \"medium\" | \"small\"",
           "required": false,
           "version": "-"
         },
@@ -30701,8 +30649,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "shape",
-          "python_type": "Optional[Literal['round', 'default', 'square', 'circle']]",
-          "react_type": "\"round\" | \"default\" | \"square\" | \"circle\"",
+          "python_type": "Optional[Literal['default', 'round', 'square', 'circle']]",
+          "react_type": "\"default\" | \"round\" | \"square\" | \"circle\"",
           "required": false,
           "version": "-"
         },
@@ -30806,7 +30754,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -31150,7 +31098,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -31337,8 +31285,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "align",
-          "python_type": "Optional[Literal['center', 'end', 'start', 'baseline']]",
-          "react_type": "\"center\" | \"end\" | \"start\" | \"baseline\"",
+          "python_type": "Optional[Literal['start', 'end', 'center', 'baseline']]",
+          "react_type": "\"start\" | \"end\" | \"center\" | \"baseline\"",
           "required": false,
           "version": "4.2.0"
         },
@@ -31390,7 +31338,7 @@
           "global_config": "ConfigProvider.space.classNames",
           "property": "classNames",
           "python_type": "Optional[ForwardRef('ClassNames')]",
-          "react_type": "FunctionReference | Partial<Record<\"separator\" | \"root\" | \"item\", string>>",
+          "react_type": "FunctionReference | Partial<Record<\"root\" | \"item\" | \"separator\", string>>",
           "required": false,
           "version": "-"
         },
@@ -31403,7 +31351,7 @@
           "global_config": "ConfigProvider.space.styles",
           "property": "styles",
           "python_type": "Optional[ForwardRef('Styles')]",
-          "react_type": "FunctionReference | Partial<Record<\"separator\" | \"root\" | \"item\", CSSProperties>>",
+          "react_type": "FunctionReference | Partial<Record<\"root\" | \"item\" | \"separator\", CSSProperties>>",
           "required": false,
           "version": "-"
         },
@@ -31442,7 +31390,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -31552,7 +31500,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -31687,7 +31635,7 @@
           "effective_default": "'medium'",
           "global_config": "-",
           "property": "size",
-          "python_type": "Optional[Literal['middle', 'medium', 'large', 'small']]",
+          "python_type": "Optional[Literal['small', 'medium', 'large', 'middle']]",
           "react_type": "SizeType",
           "required": false,
           "version": "4.24.0"
@@ -31727,7 +31675,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -31862,8 +31810,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "size",
-          "python_type": "Optional[Literal['middle', 'medium', 'large', 'small']]",
-          "react_type": "\"middle\" | \"medium\" | \"large\" | \"small\"",
+          "python_type": "Optional[Literal['large', 'middle', 'medium', 'small']]",
+          "react_type": "\"large\" | \"middle\" | \"medium\" | \"small\"",
           "required": false,
           "version": "-"
         },
@@ -31967,7 +31915,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -32285,7 +32233,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -33030,8 +32978,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "type",
-          "python_type": "Optional[Literal['default', 'inline', 'dot', 'navigation', 'panel']]",
-          "react_type": "\"default\" | \"inline\" | \"dot\" | \"navigation\" | \"panel\"",
+          "python_type": "Optional[Literal['inline', 'default', 'navigation', 'panel', 'dot']]",
+          "react_type": "\"inline\" | \"default\" | \"navigation\" | \"panel\" | \"dot\"",
           "required": false,
           "version": "-"
         },
@@ -33056,8 +33004,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "size",
-          "python_type": "Optional[Literal['medium', 'default', 'small']]",
-          "react_type": "\"medium\" | \"default\" | \"small\"",
+          "python_type": "Optional[Literal['small', 'default', 'medium']]",
+          "react_type": "\"small\" | \"default\" | \"medium\"",
           "required": false,
           "version": "-"
         },
@@ -33069,7 +33017,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "orientation",
-          "python_type": "Optional[Literal['vertical', 'horizontal']]",
+          "python_type": "Optional[Literal['horizontal', 'vertical']]",
           "react_type": "\"vertical\" | \"horizontal\"",
           "required": false,
           "version": "-"
@@ -33082,7 +33030,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "direction",
-          "python_type": "Optional[Literal['vertical', 'horizontal']]",
+          "python_type": "Optional[Literal['horizontal', 'vertical']]",
           "react_type": "\"vertical\" | \"horizontal\"",
           "required": false,
           "version": "-"
@@ -33095,7 +33043,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "titlePlacement",
-          "python_type": "Optional[Literal['vertical', 'horizontal']]",
+          "python_type": "Optional[Literal['horizontal', 'vertical']]",
           "react_type": "\"vertical\" | \"horizontal\"",
           "required": false,
           "version": "-"
@@ -33108,7 +33056,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "labelPlacement",
-          "python_type": "Optional[Literal['vertical', 'horizontal']]",
+          "python_type": "Optional[Literal['horizontal', 'vertical']]",
           "react_type": "\"vertical\" | \"horizontal\"",
           "required": false,
           "version": "-"
@@ -33252,7 +33200,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -33466,7 +33414,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -33680,7 +33628,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -33841,8 +33789,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "size",
-          "python_type": "Optional[Literal['default', 'small']]",
-          "react_type": "\"default\" | \"small\"",
+          "python_type": "Optional[Literal['small', 'default']]",
+          "react_type": "\"small\" | \"default\"",
           "required": false,
           "version": "-"
         },
@@ -33946,7 +33894,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -34186,7 +34134,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -34886,8 +34834,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "align",
-          "python_type": "Optional[Literal['center', 'left', 'right']]",
-          "react_type": "\"center\" | \"left\" | \"right\"",
+          "python_type": "Optional[Literal['left', 'right', 'center']]",
+          "react_type": "\"left\" | \"right\" | \"center\"",
           "required": false,
           "version": "-"
         },
@@ -35030,7 +34978,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -35192,7 +35140,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -35367,7 +35315,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -35476,8 +35424,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "align",
-          "python_type": "Optional[Literal['center', 'left', 'right']]",
-          "react_type": "\"center\" | \"left\" | \"right\"",
+          "python_type": "Optional[Literal['left', 'right', 'center']]",
+          "react_type": "\"left\" | \"right\" | \"center\"",
           "required": false,
           "version": "-"
         },
@@ -35581,7 +35529,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -35743,7 +35691,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -35878,8 +35826,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "size",
-          "python_type": "Optional[Literal['middle', 'large', 'small']]",
-          "react_type": "\"middle\" | \"large\" | \"small\"",
+          "python_type": "Optional[Literal['small', 'middle', 'large']]",
+          "react_type": "\"small\" | \"middle\" | \"large\"",
           "required": false,
           "version": "-"
         },
@@ -35904,8 +35852,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "tabPlacement",
-          "python_type": "Optional[Literal['end', 'start', 'bottom', 'top']]",
-          "react_type": "\"end\" | \"start\" | \"bottom\" | \"top\"",
+          "python_type": "Optional[Literal['top', 'bottom', 'start', 'end']]",
+          "react_type": "\"top\" | \"bottom\" | \"start\" | \"end\"",
           "required": false,
           "version": "-"
         },
@@ -35917,8 +35865,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "tabPosition",
-          "python_type": "Optional[Literal['left', 'right', 'bottom', 'top']]",
-          "react_type": "\"left\" | \"right\" | \"bottom\" | \"top\"",
+          "python_type": "Optional[Literal['top', 'bottom', 'left', 'right']]",
+          "react_type": "\"top\" | \"bottom\" | \"left\" | \"right\"",
           "required": false,
           "version": "-"
         },
@@ -35982,8 +35930,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "tabBarStyle",
-          "python_type": "Optional[ForwardRef('TabBarStyle')]",
-          "react_type": "CSSProperties",
+          "python_type": "Optional[Dict[Union[str, float, int], Any]]",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -36061,7 +36009,7 @@
           "global_config": "-",
           "property": "indicator",
           "python_type": "Optional[ForwardRef('Indicator')]",
-          "react_type": "{ align?: \"center\" | \"end\" | \"start\"; }",
+          "react_type": "{ align?: \"start\" | \"center\" | \"end\"; }",
           "required": false,
           "version": "-"
         },
@@ -36086,8 +36034,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "styles",
-          "python_type": "Optional[Dict[Union[str, float, int], Union[ForwardRef('Styles'), Dict[Union[str, float, int], ForwardRef('Styles')]]]]",
-          "react_type": "Record<string, CSSProperties | Record<string, CSSProperties>>",
+          "python_type": "Optional[Dict[Union[str, float, int], Dict[Union[str, float, int], Any]]]",
+          "react_type": "Record<string, DashStyle | Record<string, DashStyle>>",
           "required": false,
           "version": "-"
         },
@@ -36204,7 +36152,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -36365,8 +36313,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "variant",
-          "python_type": "Optional[Literal['outlined', 'solid', 'filled']]",
-          "react_type": "\"outlined\" | \"solid\" | \"filled\"",
+          "python_type": "Optional[Literal['outlined', 'filled', 'solid']]",
+          "react_type": "\"outlined\" | \"filled\" | \"solid\"",
           "required": false,
           "version": "-"
         },
@@ -36814,7 +36762,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -36963,7 +36911,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -37137,7 +37085,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "placement",
-          "python_type": "Optional[Literal['left', 'right', 'bottom', 'top', 'topLeft', 'topRight', 'bottomLeft', 'bottomRight']]",
+          "python_type": "Optional[Literal['top', 'left', 'right', 'bottom', 'topLeft', 'topRight', 'bottomLeft', 'bottomRight']]",
           "react_type": "Placement",
           "required": false,
           "version": "-"
@@ -37176,8 +37124,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "size",
-          "python_type": "Optional[Literal['middle', 'large', 'small']]",
-          "react_type": "\"middle\" | \"large\" | \"small\"",
+          "python_type": "Optional[Literal['small', 'middle', 'large']]",
+          "react_type": "\"small\" | \"middle\" | \"large\"",
           "required": false,
           "version": "-"
         },
@@ -37294,7 +37242,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -37637,8 +37585,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "size",
-          "python_type": "Optional[Literal['middle', 'large', 'small']]",
-          "react_type": "\"middle\" | \"large\" | \"small\"",
+          "python_type": "Optional[Literal['small', 'middle', 'large']]",
+          "react_type": "\"small\" | \"middle\" | \"large\"",
           "required": false,
           "version": "-"
         },
@@ -37911,7 +37859,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -38430,7 +38378,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -38500,8 +38448,8 @@
           "effective_default": "1",
           "global_config": "-",
           "property": "level",
-          "python_type": "Optional[Literal[3, 2, 1, 5, 4]]",
-          "react_type": "3 | 2 | 1 | 5 | 4",
+          "python_type": "Optional[Literal[3, 2, 5, 1, 4]]",
+          "react_type": "3 | 2 | 5 | 1 | 4",
           "required": false,
           "version": "-"
         },
@@ -38618,7 +38566,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -38691,45 +38639,6 @@
           "category": "component",
           "constructor_default": "None",
           "deprecated": false,
-          "description": "Italic style",
-          "effective_default": "False",
-          "global_config": "-",
-          "property": "italic",
-          "python_type": "Optional[bool]",
-          "react_type": "boolean",
-          "required": false,
-          "version": "-"
-        },
-        {
-          "category": "component",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "Underlined style",
-          "effective_default": "False",
-          "global_config": "-",
-          "property": "underline",
-          "python_type": "Optional[bool]",
-          "react_type": "boolean",
-          "required": false,
-          "version": "-"
-        },
-        {
-          "category": "component",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "Display ellipsis when text overflows, can configure rows and expandable by using object.",
-          "effective_default": "False",
-          "global_config": "-",
-          "property": "ellipsis",
-          "python_type": "Union[ForwardRef('Ellipsis'), None, bool]",
-          "react_type": "boolean | EllipsisConfig",
-          "required": false,
-          "version": "-"
-        },
-        {
-          "category": "component",
-          "constructor_default": "None",
-          "deprecated": false,
           "description": "If editable. Can control edit state when is object.",
           "effective_default": "False",
           "global_config": "-",
@@ -38769,6 +38678,19 @@
           "category": "component",
           "constructor_default": "None",
           "deprecated": false,
+          "description": "Display ellipsis when text overflows, can configure rows and expandable by using object.",
+          "effective_default": "False",
+          "global_config": "-",
+          "property": "ellipsis",
+          "python_type": "Union[ForwardRef('Ellipsis'), None, bool]",
+          "react_type": "boolean | EllipsisConfig",
+          "required": false,
+          "version": "-"
+        },
+        {
+          "category": "component",
+          "constructor_default": "None",
+          "deprecated": false,
           "description": "code style",
           "effective_default": "False",
           "global_config": "-",
@@ -38795,10 +38717,36 @@
           "category": "component",
           "constructor_default": "None",
           "deprecated": false,
+          "description": "Underlined style",
+          "effective_default": "False",
+          "global_config": "-",
+          "property": "underline",
+          "python_type": "Optional[bool]",
+          "react_type": "boolean",
+          "required": false,
+          "version": "-"
+        },
+        {
+          "category": "component",
+          "constructor_default": "None",
+          "deprecated": false,
           "description": "Deleted line style",
           "effective_default": "False",
           "global_config": "-",
           "property": "delete",
+          "python_type": "Optional[bool]",
+          "react_type": "boolean",
+          "required": false,
+          "version": "-"
+        },
+        {
+          "category": "component",
+          "constructor_default": "None",
+          "deprecated": false,
+          "description": "Italic style",
+          "effective_default": "False",
+          "global_config": "-",
+          "property": "italic",
           "python_type": "Optional[bool]",
           "react_type": "boolean",
           "required": false,
@@ -38987,7 +38935,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "placement",
-          "python_type": "Optional[Literal['top', 'bottom', 'left', 'right', 'topLeft', 'topRight', 'bottomLeft', 'bottomRight', 'leftTop', 'leftBottom', 'rightTop', 'rightBottom']]",
+          "python_type": "Optional[Literal['top', 'bottom', 'topLeft', 'topRight', 'bottomLeft', 'bottomRight', 'left', 'leftTop', 'leftBottom', 'right', 'rightTop', 'rightBottom']]",
           "react_type": "Placement",
           "required": false,
           "version": "-"
@@ -39527,7 +39475,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -39675,8 +39623,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "placement",
-          "python_type": "Optional[Literal['top', 'bottom', 'center', 'left', 'right', 'topLeft', 'topRight', 'bottomLeft', 'bottomRight', 'leftTop', 'leftBottom', 'rightTop', 'rightBottom']]",
-          "react_type": "\"center\" | Placement",
+          "python_type": "Optional[Literal['top', 'bottom', 'topLeft', 'topRight', 'bottomLeft', 'bottomRight', 'left', 'leftTop', 'leftBottom', 'right', 'rightTop', 'rightBottom', 'center']]",
+          "react_type": "Placement | \"center\"",
           "required": false,
           "version": "-"
         },
@@ -40345,7 +40293,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -41319,7 +41267,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -41806,7 +41754,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -42176,7 +42124,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -42338,7 +42286,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -42760,7 +42708,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -43065,7 +43013,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -43357,7 +43305,7 @@
           "global_config": "-",
           "property": "style",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "CSSProperties",
+          "react_type": "DashStyle",
           "required": false,
           "version": "-"
         },
@@ -43416,6 +43364,6 @@
       ]
     }
   },
-  "metadata_sha256": "dc31f3e0a1b5c3a761b7fdc94bddaa99afab52fdb2d171837503bbaad5d38472",
+  "metadata_sha256": "7c1a25caccb091684e62c8752fd8f04261ead62404da34e101aca2e961dca66e",
   "schema_version": 2
 }

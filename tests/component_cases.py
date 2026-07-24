@@ -189,7 +189,7 @@ def _available_properties(name: str) -> set[str]:
     return set(component.available_properties)
 
 
-def make_target(name: str):
+def make_target(name: str):  # noqa: C901
     component_class = getattr(dac, name)
     properties = _available_properties(name)
     kwargs = {**REQUIRED_PROPS.get(name, {}), **SPECIAL_PROPS.get(name, {})}

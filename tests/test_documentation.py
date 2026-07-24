@@ -9,6 +9,7 @@ from docs.documents import DIRECTIVE, _api_table, demo_card, document_search_ind
 from docs.examples import DEMOS
 from docs.i18n import (
     BUTTON_API_DESCRIPTIONS,
+    CONFIG_PROVIDER_API_DESCRIPTIONS,
     DEMO_TEXT_EN,
     DIVIDER_API_DESCRIPTIONS,
     FLEX_API_DESCRIPTIONS,
@@ -23,6 +24,34 @@ from docs.i18n import (
     normalize_locale,
     text,
 )
+
+
+def test_config_provider_docs_match_react_api_and_dash_serializable_adaptations():
+    expected_demo_ids = [
+        "config-provider-locale",
+        "config-provider-direction",
+        "config-provider-size",
+        "config-provider-theme",
+        "config-provider-wave",
+        "config-provider-theme-token",
+    ]
+    _, markdown = load_document("config-provider")
+    documented = [match.group(2).strip() for match in DIRECTIVE.finditer(markdown) if match.group(1) == "demo"]
+    assert documented == expected_demo_ids
+    assert all(demo_id in DEMOS and demo_id in DEMO_TEXT_EN for demo_id in expected_demo_ids)
+    assert "theme.algorithm" in markdown
+    assert "`theme` 不提供 `mode` 参数" in markdown
+
+    rows = json.loads(API_PATH.read_text(encoding="utf-8"))["components"]["ConfigProvider"]["props"]
+    by_name = {row["property"]: row for row in rows}
+    assert set(CONFIG_PROVIDER_API_DESCRIPTIONS) == set(by_name)
+    assert {"style", "className", "classNames", "styles", "rootClassName", "autoFocus"}.isdisjoint(by_name)
+    assert by_name["prefixCls"]["effective_default"] == "'ant'"
+    assert by_name["locale"]["effective_default"] == "'zh-cn'"
+    assert by_name["persisted_props"]["effective_default"] == "['theme']"
+    assert by_name["list"]["python_type"] == "Optional[Dict[str, Any]]"
+    assert "ForwardRef('Theme')" in by_name["theme"]["python_type"]
+    assert "mode" not in by_name["theme"]["react_type"]
 
 
 def test_masonry_space_and_splitter_docs_match_generated_apis():
@@ -85,6 +114,9 @@ def test_masonry_space_and_splitter_docs_match_generated_apis():
     assert splitter["orientation"]["effective_default"] == "'horizontal'"
     assert splitter["lazy"]["effective_default"] == "False"
     assert panel["resizable"]["effective_default"] == "True"
+    masonry_source = DEMOS["masonry-basic"].python_source
+    assert masonry_source.count("HEIGHTS =") == 1
+    assert "HEIGHTS = [150, 50, 90, 70" in masonry_source
     assert 'itemRender={"function": "masonry.renderCard"}' in DEMOS["masonry-basic"].python_source
     assert '"I\'m Special"' in DEMOS["masonry-basic"].python_source
     assert 'columns={"xs": 1, "sm": 2, "md": 3, "lg": 4}' in DEMOS["masonry-responsive"].python_source
@@ -109,6 +141,9 @@ def test_masonry_space_and_splitter_docs_match_generated_apis():
     assert 'classNames={"root": "shadow-lg"}' in DEMOS["splitter-style-class"].python_source
     assert 'info.props.orientation === "horizontal"' in DEMOS["splitter-style-class"].javascript_source
     assert 'Input("splitter-events", "n_dragger_double_clicks")' in DEMOS["splitter-events"].python_source
+    splitter_source = DEMOS["splitter-basic"].python_source
+    assert splitter_source.count("SPLITTER_STYLE =") == 1
+    assert 'SPLITTER_STYLE = {"height": 200, "boxShadow": "0 0 10px rgba(0,0,0,.1)"}' in splitter_source
 
 
 def test_layout_examples_and_api_match_the_official_component_sections():
@@ -682,6 +717,13 @@ def test_usage_app_is_thin_and_registers_document_routes():
     assert 'set_props("usage-sider", { collapsed: !collapsed })' in bundle
     assert "event.ctrlKey || event.metaKey" in bundle
     assert "dacfuncs.search.open" in bundle
+    config_provider_wave = DEMOS["config-provider-wave"]
+    assert '"function": "wave.showInsetEffect"' in config_provider_wave.python_source
+    assert '"function": "wave.showShakeEffect"' in config_provider_wave.python_source
+    assert "dacfuncs.wave.showInsetEffect" in config_provider_wave.javascript_source
+    assert "dacfuncs.wave.showShakeEffect" in config_provider_wave.javascript_source
+    assert "dacfuncs.wave.showInsetEffect" in bundle
+    assert "dacfuncs.wave.showShakeEffect" in bundle
 
 
 def test_example_route_includes_the_navigation_shell_in_initial_dash_layout():
@@ -725,7 +767,7 @@ def test_english_locale_covers_navigation_documents_demos_and_search():
     assert set(DEMO_TEXT_EN) == set(DEMOS)
     assert _sidebar_items(app, "en-us")[0]["label"] == "Overview"
     assert "Overview" in str(_breadcrumb(app, locale="en-us"))
-    assert "Overview content is coming soon" in str(_overview("en-us"))
+    assert "Overview content is coming soon" not in str(_overview("en-us"))
 
     button_document = str(render_document("button", relative, "en-us"))
     assert "Type presets" in button_document
@@ -746,7 +788,10 @@ def test_english_locale_covers_navigation_documents_demos_and_search():
     button_result = next(item for item in search_index if item["key"] == "button")
     assert button_result["label"] == "Button"
     assert button_result["category"] == "General"
-    assert "Button demo" in DEMOS["loading"].python_source_for("en-us")
+    loading_source = DEMOS["loading"].python_source_for("en-us")
+    assert "Button demo" in loading_source
+    assert "Processing" in loading_source
+    assert "处理Medium" not in loading_source
 
 
 def test_dash_specific_demos_are_explicitly_marked():

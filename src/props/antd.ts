@@ -295,16 +295,50 @@ export interface WaveConfigProps {
     triggerType?: "click" | "pointerdown" | "pointerup" | "mousedown" | "mouseup";
 }
 
-export interface ConfigProviderProps extends AntdComponentProps, PersistenceProps {
-    /** Icon CSS class prefix. */
+export interface ThemeConfigProps {
+    /** Seed and alias Design Token overrides. */
+    token?: any;
+    /** Component Token and component-level alias token overrides. */
+    components?: any;
+    /** Theme algorithm name, or an array of algorithm names. Supports "default", "dark", and "compact". */
+    algorithm?: "default" | "dark" | "compact" | Array<"default" | "dark" | "compact">;
+    /** Whether to inherit the theme from an outer ConfigProvider. Default: true */
+    inherit?: boolean;
+    /** Whether to enable hashed CSS class names. Default: true */
+    hashed?: boolean;
+    /** CSS variable mode configuration. */
+    cssVar?: {
+        /** CSS variable prefix. Default: ant */
+        prefix?: string;
+        /** Unique theme key. */
+        key?: string;
+    };
+    /** Whether to use zero-runtime styles. Default: false */
+    zeroRuntime?: boolean;
+}
+
+export interface ConfigProviderProps extends PersistenceProps {
+    /** Components configured by this provider. */
+    children?: React.ReactNode;
+    /** Unique ID used to identify the component in Dash callbacks. */
+    id?: string;
+    /** Unique React list key. */
+    key?: React.Key;
+    /** Update props to trigger Dash callbacks. */
+    setProps: DashBaseProps["setProps"];
+    /** Dash loading state. */
+    loading_state?: DashBaseProps["loading_state"];
+    /** Global CSS class prefix. Default: ant */
+    prefixCls?: string;
+    /** Icon CSS class prefix. Default: anticon */
     iconPrefixCls?: string;
     /** Locale configuration. Defaults to Simplified Chinese. */
     locale?: any;
-    /** Component direction. */
+    /** Component direction. Default: ltr */
     direction?: "ltr" | "rtl";
-    /** Theme configuration. */
-    theme?: any;
-    /** Component size. */
+    /** Theme configuration using Design Tokens, component tokens, and named preset algorithms. */
+    theme?: ThemeConfigProps;
+    /** Component size. "middle" is deprecated; use "medium" instead. */
     componentSize?: "small" | "medium" | "middle" | "large";
     /** Whether child components are disabled. */
     componentDisabled?: boolean;
@@ -319,13 +353,17 @@ export interface ConfigProviderProps extends AntdComponentProps, PersistenceProp
     /** Content Security Policy configuration. */
     csp?: { nonce?: string };
     /** Named function reference returning the global target container. */
-    getTargetContainer?: any;
+    getTargetContainer?: FunctionReference;
     /** Named function reference returning the popup container. */
-    getPopupContainer?: any;
+    getPopupContainer?: FunctionReference;
     /** Named function reference rendering empty states. */
-    renderEmpty?: any;
+    renderEmpty?: FunctionReference;
     /** Development warning configuration. */
-    warning?: any;
+    warning?: { strict?: boolean };
+    /** Whether to insert a space between two Chinese characters. @deprecated Use button.autoInsertSpace instead. */
+    autoInsertSpaceInButton?: boolean;
+    /** Whether popup width should match its trigger. @deprecated Use popupMatchSelectWidth instead. */
+    dropdownMatchSelectWidth?: boolean;
     /** Alert global configuration. */
     alert?: any;
     /** Affix global configuration. */
@@ -394,6 +432,8 @@ export interface ConfigProviderProps extends AntdComponentProps, PersistenceProp
     otp?: any;
     /** Layout global configuration. */
     layout?: any;
+    /** List global configuration. */
+    list?: any;
     /** Masonry global configuration. */
     masonry?: any;
     /** Mentions global configuration. */

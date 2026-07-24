@@ -4,7 +4,6 @@ import antdTheme from "antd/es/theme";
 import zhCN from "antd/locale/zh_CN";
 import { ConfigProviderProps } from "props/antd";
 import { normalizeAntdLocale, renderDashSlot, resolveAntdProps } from "utils/antd";
-import { getLoadingState } from "utils/dash3";
 
 const normalizeTheme = (theme: unknown) => {
     if (!theme || typeof theme !== "object") {
@@ -12,7 +11,6 @@ const normalizeTheme = (theme: unknown) => {
     }
 
     const themeConfig = theme as Record<string, unknown>;
-    const { mode, ...antdThemeConfig } = themeConfig;
     const normalizeAlgorithm = (algorithm: unknown): unknown => {
         if (Array.isArray(algorithm)) return algorithm.map(normalizeAlgorithm);
         if (algorithm === "dark") return antdTheme.darkAlgorithm;
@@ -21,21 +19,11 @@ const normalizeTheme = (theme: unknown) => {
         return algorithm;
     };
 
-    if (mode === "system") {
-        const dark = typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches;
-        return { ...antdThemeConfig, algorithm: dark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm };
-    }
-    if (mode === "dark" || mode === "light") {
-        return {
-            ...antdThemeConfig,
-            algorithm: mode === "dark" ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
-        };
-    }
     if (themeConfig.algorithm) {
-        return { ...antdThemeConfig, algorithm: normalizeAlgorithm(themeConfig.algorithm) };
+        return { ...themeConfig, algorithm: normalizeAlgorithm(themeConfig.algorithm) };
     }
 
-    return antdThemeConfig;
+    return themeConfig;
 };
 
 const normalizeButtonConfig = (button: unknown) => {
@@ -52,19 +40,20 @@ const normalizeButtonConfig = (button: unknown) => {
 
 /** ConfigProvider */
 const ConfigProvider = (props: ConfigProviderProps) => {
-    const { children, loading_state } = props;
+    const providerProps = { ...props };
+    delete providerProps.children;
+    delete providerProps.id;
     const Component = AntdConfigProvider as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-    const resolvedProps = resolveAntdProps(props as unknown as Record<string, unknown>);
+    const resolvedProps = resolveAntdProps(providerProps as unknown as Record<string, unknown>);
 
     return (
         <Component
             {...resolvedProps}
             locale={normalizeAntdLocale(resolvedProps.locale) || zhCN}
-            theme={normalizeTheme((props as unknown as { theme?: unknown }).theme)}
+            theme={normalizeTheme(resolvedProps.theme)}
             button={normalizeButtonConfig(resolvedProps.button)}
-            data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
-            {renderDashSlot(children)}
+            {renderDashSlot(props.children)}
         </Component>
     );
 };

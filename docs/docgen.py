@@ -225,6 +225,16 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
     },
     "DatePicker": {"locale": "'zh-cn'"},
     "DateRangePicker": {"locale": "'zh-cn'"},
+    "ConfigProvider": {
+        "prefixCls": "'ant'",
+        "iconPrefixCls": "'anticon'",
+        "locale": "'zh-cn'",
+        "direction": "'ltr'",
+        "virtual": "True",
+        "popupOverflow": "'viewport'",
+        "persisted_props": "['theme']",
+        "persistence_type": "'local'",
+    },
 }
 
 ANTD_VERSIONS = {
@@ -287,6 +297,15 @@ ANTD_VERSIONS = {
     ("Splitter", "styles"): "6.0.0",
     ("Panel", "collapsible"): "showCollapsibleIcon: 5.27.0",
     ("Panel", "destroyOnHidden"): "6.4.0",
+    ("ConfigProvider", "componentDisabled"): "4.21.0",
+    ("ConfigProvider", "getTargetContainer"): "4.2.0",
+    ("ConfigProvider", "iconPrefixCls"): "4.11.0",
+    ("ConfigProvider", "popupMatchSelectWidth"): "5.5.0",
+    ("ConfigProvider", "popupOverflow"): "5.5.0",
+    ("ConfigProvider", "theme"): "5.0.0",
+    ("ConfigProvider", "variant"): "5.19.0",
+    ("ConfigProvider", "virtual"): "4.3.0",
+    ("ConfigProvider", "warning"): "5.10.0",
 }
 
 GLOBAL_CONFIG = {

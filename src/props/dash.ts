@@ -1,5 +1,7 @@
 import React from "react";
 
+export type DashStyle = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+
 export interface DashBaseProps {
     /** Unique ID to identify this component in Dash callbacks. */
     id?: string;
@@ -12,7 +14,7 @@ export interface DashBaseProps {
     /** Wild card aria attributes */
     "aria-*"?: string;
     /** CSS style */
-    style?: React.CSSProperties;
+    style?: DashStyle;
     /** className of the component */
     className?: string;
     /** Tab index */

@@ -1,3 +1,5 @@
+# ruff: noqa: E501
+
 from __future__ import annotations
 
 import base64
@@ -94,29 +96,58 @@ def _direction_switch_icon(direction="ltr"):
     )
 
 
-def _theme_menu(locale="zh-cn", theme="light"):
+def _theme_menu(locale="zh-cn", theme="light", compact=False, happy=False):
     current_theme = theme if theme in {"system", "light", "dark"} else "light"
     items = [
         ("theme-system", "SyncOutlined", "system_theme"),
         ("theme-light", "SunOutlined", "light_theme"),
         ("theme-dark", "MoonOutlined", "dark_theme"),
     ]
-    return {
-        "style": {"overflowX": "hidden"},
-        "items": [
+    menu_items = [
+        {
+            "key": key,
+            "icon": dac.Icon(icon=icon),
+            "label": html.Span(
+                [
+                    html.Span(text(label_key, locale), className="usage-theme-menu-label-text"),
+                    dac.Badge(status="processing") if key == f"theme-{current_theme}" else None,
+                ],
+                className="inline-flex items-center gap-2",
+            ),
+        }
+        for key, icon, label_key in items
+    ]
+    menu_items.extend(
+        [
+            {"type": "divider"},
             {
-                "key": key,
-                "icon": dac.Icon(icon=icon),
+                "key": "theme-compact",
+                "icon": dac.Icon(icon="CompressOutlined"),
                 "label": html.Span(
                     [
-                        html.Span(text(label_key, locale), className="usage-theme-menu-label-text"),
-                        dac.Badge(status="processing") if key == f"theme-{current_theme}" else None,
+                        html.Span(text("compact_theme", locale), className="usage-theme-menu-label-text"),
+                        dac.Badge(status="processing") if compact else None,
                     ],
                     className="inline-flex items-center gap-2",
                 ),
-            }
-            for key, icon, label_key in items
-        ],
+            },
+            {"type": "divider"},
+            {
+                "key": "theme-happy",
+                "icon": dac.Icon(icon="SmileOutlined"),
+                "label": html.Span(
+                    [
+                        html.Span(text("happy_theme", locale), className="usage-theme-menu-label-text"),
+                        dac.Badge(status="processing") if happy else None,
+                    ],
+                    className="inline-flex items-center gap-2",
+                ),
+            },
+        ]
+    )
+    return {
+        "style": {"overflowX": "hidden"},
+        "items": menu_items,
     }
 
 
@@ -153,9 +184,7 @@ def _sidebar_items(app, locale="zh-cn"):
 def _search_items(app, locale="zh-cn", query=""):
     normalized_query = query.strip().lower()
     search_index = document_search_index(app.get_relative_path, locale)
-    matches = {
-        item["key"]: item for item in search_index if not normalized_query or normalized_query in item["keywords"]
-    }
+    matches = {item["key"]: item for item in search_index if not normalized_query or normalized_query in item["keywords"]}
     groups = []
     for category in CATEGORY_TITLES:
         children = [
@@ -218,7 +247,7 @@ def _overview(locale="zh-cn"):
         [
             dac.Title("Dash Ant Design", level=2),
             dac.Paragraph(text("overview_description", locale), type="secondary"),
-            dac.Empty(description=text("overview_empty", locale), className="py-24"),
+            dac.Empty(className="py-24"),
         ],
         className="mx-auto w-full max-w-[1680px]",
     )
@@ -259,11 +288,15 @@ def _index_string():
         try {
           const value = JSON.parse(localStorage.getItem('usage-preferences') || 'null');
           const selectedTheme = value?.theme || 'light';
+          const compact = Boolean(value?.compact);
+          const happy = Boolean(value?.happy);
           const dark = selectedTheme === 'dark' || (
             selectedTheme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches
           );
           document.documentElement.classList.toggle('dark', dark);
           document.documentElement.classList.toggle('light', !dark);
+          document.documentElement.classList.toggle('compact', compact);
+          document.documentElement.classList.toggle('happy-work', happy);
           document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
           document.documentElement.lang = value?.locale === 'en-us' ? 'en-us' : 'zh-cn';
           document.documentElement.dir = value?.direction === 'rtl' ? 'rtl' : 'ltr';
@@ -302,7 +335,13 @@ def create_app():
                             dcc.Location(id="usage-location", refresh="callback-nav"),
                             dcc.Store(
                                 id="usage-preferences",
-                                data={"theme": "light", "locale": "zh-cn", "direction": "ltr"},
+                                data={
+                                    "theme": "light",
+                                    "compact": False,
+                                    "happy": False,
+                                    "locale": "zh-cn",
+                                    "direction": "ltr",
+                                },
                                 storage_type="local",
                             ),
                             dac.Sider(
@@ -349,8 +388,7 @@ def create_app():
                                                     icon=dac.Icon(icon="MenuFoldOutlined"),
                                                     onClick={"function": "layout.toggleSider"},
                                                     className=(
-                                                        "h-12 justify-center bg-transparent text-slate-400 "
-                                                        "hover:text-white ml-4"
+                                                        "h-12 justify-center bg-transparent text-slate-400 hover:text-white ml-4"
                                                     ),
                                                 ),
                                                 id="usage-sider-tooltip",
@@ -479,7 +517,11 @@ def create_app():
                                         ),
                                     ),
                                     dac.Content(
-                                        html.Main(id="usage-content", children=_overview()),
+                                        dac.HappyProvider(
+                                            html.Main(id="usage-content", children=_overview()),
+                                            id="usage-happy-provider",
+                                            disabled=True,
+                                        ),
                                         className=(
                                             "min-h-0 flex-1 overflow-y-auto bg-slate-50 p-5 pt-[84px] "
                                             "md:p-8 md:pt-24 dark:bg-[#0f0f0f]"
@@ -619,8 +661,11 @@ def _register_app_callbacks(app):  # noqa: C901
         return key, [key], open_keys, _breadcrumb(app, None if key == "overview" else key, locale)
 
     app.clientside_callback(
-        """function(activeKey, languageClicks, directionClicks, current) {
-            const value = Object.assign({theme:'light', locale:'zh-cn', direction:'ltr'}, current || {});
+        """function(activeKey, themeClicks, languageClicks, directionClicks, current) {
+            const value = Object.assign(
+                {theme:'light', compact:false, happy:false, locale:'zh-cn', direction:'ltr'},
+                current || {}
+            );
             const triggered = dash_clientside.callback_context.triggered_id;
             if (triggered === 'usage-theme-menu' && activeKey === 'theme-system') {
                 value.theme = 'system';
@@ -628,6 +673,12 @@ def _register_app_callbacks(app):  # noqa: C901
             }
             if (triggered === 'usage-theme-menu' && activeKey === 'theme-light') value.theme = 'light';
             if (triggered === 'usage-theme-menu' && activeKey === 'theme-dark') value.theme = 'dark';
+            if (triggered === 'usage-theme-menu' && activeKey === 'theme-compact') {
+                value.compact = !value.compact;
+            }
+            if (triggered === 'usage-theme-menu' && activeKey === 'theme-happy') {
+                value.happy = !value.happy;
+            }
             if (triggered === 'usage-language-trigger') {
                 value.locale = value.locale === 'en-us' ? 'zh-cn' : 'en-us';
             }
@@ -639,12 +690,15 @@ def _register_app_callbacks(app):  # noqa: C901
             );
             document.documentElement.classList.toggle('dark', dark);
             document.documentElement.classList.toggle('light', !dark);
+            document.documentElement.classList.toggle('compact', Boolean(value.compact));
+            document.documentElement.classList.toggle('happy-work', Boolean(value.happy));
             document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
             document.documentElement.dir = value.direction;
             return value;
         }""",
         Output("usage-preferences", "data"),
         Input("usage-theme-menu", "activeKey"),
+        Input("usage-theme-menu", "n_clicks"),
         Input("usage-language-trigger", "n_clicks"),
         Input("usage-direction-trigger", "n_clicks"),
         State("usage-preferences", "data"),
@@ -653,7 +707,10 @@ def _register_app_callbacks(app):  # noqa: C901
 
     app.clientside_callback(
         """function(value) {
-            value = Object.assign({theme:'light', locale:'zh-cn', direction:'ltr'}, value || {});
+            value = Object.assign(
+                {theme:'light', compact:false, happy:false, locale:'zh-cn', direction:'ltr'},
+                value || {}
+            );
             const media = window.matchMedia('(prefers-color-scheme: dark)');
             const dark = value.theme === 'dark' || (value.theme === 'system' && media.matches);
             const english = value.locale === 'en-us';
@@ -670,6 +727,8 @@ def _register_app_callbacks(app):  # noqa: C901
             }
             document.documentElement.classList.toggle('dark', dark);
             document.documentElement.classList.toggle('light', !dark);
+            document.documentElement.classList.toggle('compact', Boolean(value.compact));
+            document.documentElement.classList.toggle('happy-work', Boolean(value.happy));
             document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
             document.documentElement.lang = value.locale;
             document.documentElement.dir = value.direction;
@@ -681,13 +740,18 @@ def _register_app_callbacks(app):  # noqa: C901
                     darkSubMenuItemBg: '#0c172b'
                 }}
             };
-            if (dark) theme.algorithm = 'dark';
+            const algorithms = [];
+            if (dark) algorithms.push('dark');
+            if (value.compact) algorithms.push('compact');
+            if (algorithms.length === 1) theme.algorithm = algorithms[0];
+            if (algorithms.length > 1) theme.algorithm = algorithms;
             return [
                 theme,
                 dark ? 'dark' : 'light',
                 dark ? 'dark' : 'light',
                 value.direction,
-                value.locale
+                value.locale,
+                !Boolean(value.happy)
             ];
         }""",
         Output("usage-config-provider", "theme"),
@@ -695,6 +759,7 @@ def _register_app_callbacks(app):  # noqa: C901
         Output("usage-demo-js-prism", "theme"),
         Output("usage-config-provider", "direction"),
         Output("usage-config-provider", "locale"),
+        Output("usage-happy-provider", "disabled"),
         Input("usage-preferences", "data"),
     )
 
@@ -714,6 +779,8 @@ def _register_app_callbacks(app):  # noqa: C901
     def localize_chrome(preferences):
         locale = normalize_locale(preferences)
         selected_theme = preferences.get("theme", "light") if isinstance(preferences, dict) else "light"
+        compact = bool(preferences.get("compact", False)) if isinstance(preferences, dict) else False
+        happy = bool(preferences.get("happy", False)) if isinstance(preferences, dict) else False
         direction = preferences.get("direction", "ltr") if isinstance(preferences, dict) else "ltr"
         direction_tooltip = text(
             "direction_rtl_tooltip" if direction == "rtl" else "direction_ltr_tooltip",
@@ -727,7 +794,7 @@ def _register_app_callbacks(app):  # noqa: C901
             direction_tooltip,
             direction_tooltip,
             _direction_switch_icon(direction),
-            _theme_menu(locale, selected_theme),
+            _theme_menu(locale, selected_theme, compact, happy),
             text("search_placeholder", locale),
             text("collapse_menu", locale),
         )

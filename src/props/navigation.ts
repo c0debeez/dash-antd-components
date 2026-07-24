@@ -1,6 +1,6 @@
 import React from "react";
 import { CommonProps } from "props/common";
-import { DashBaseProps } from "props/dash";
+import { DashBaseProps, DashStyle } from "props/dash";
 
 export interface PaginationProps extends DashBaseProps, CommonProps {
     /** Current page number. */
@@ -40,7 +40,7 @@ export interface PaginationProps extends DashBaseProps, CommonProps {
     /** Semantic DOM class names. */
     classNames?: Record<string, unknown>;
     /** Semantic DOM styles. */
-    styles?: Record<string, React.CSSProperties>;
+    styles?: Record<string, DashStyle>;
     /** Number of times page or page size changed. */
     n_changes?: number;
     /** Number of times page size changed. */
@@ -120,7 +120,7 @@ export interface TabItem {
     destroyOnHidden?: boolean;
     closable?: boolean;
     className?: string;
-    style?: React.CSSProperties;
+    style?: DashStyle;
 }
 
 export interface TabBarExtraContent {
@@ -158,7 +158,7 @@ export interface TabsProps extends DashBaseProps, CommonProps {
     /** Gap between tab headers. */
     tabBarGutter?: number;
     /** Inline style for the tab bar. */
-    tabBarStyle?: React.CSSProperties;
+    tabBarStyle?: DashStyle;
     /** Icon for adding an editable tab. */
     addIcon?: React.ReactNode;
     /** Icon for removing an editable tab. */
@@ -174,7 +174,7 @@ export interface TabsProps extends DashBaseProps, CommonProps {
     /** Semantic DOM class names. */
     classNames?: Record<string, unknown>;
     /** Semantic DOM styles. */
-    styles?: Record<string, React.CSSProperties | Record<string, React.CSSProperties>>;
+    styles?: Record<string, DashStyle | Record<string, DashStyle>>;
     /** Number of times the active tab changed. */
     n_changes?: number;
     /** Last clicked tab key. */

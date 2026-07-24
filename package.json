@@ -4,13 +4,33 @@
     "description": "A dash component library based on ant design",
     "main": "dash_antd_components/dash_antd_components.js",
     "unpkg": "dash_antd_components/dash_antd_components.js",
-    "files": [
-        "dash_antd_components/*.js"
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/C0deBeez/dash-ant-design.git"
+    },
+    "bugs": {
+        "url": "https://github.com/C0deBeez/dash-ant-design/issues"
+    },
+    "homepage": "https://github.com/C0deBeez/dash-ant-design#readme",
+    "keywords": [
+        "ant-design",
+        "antd",
+        "components",
+        "dash",
+        "plotly",
+        "react"
     ],
+    "files": [
+        "dash_antd_components/*.js",
+        "LICENSE"
+    ],
+    "publishConfig": {
+        "access": "public"
+    },
     "scripts": {
         "build:js::dev": "webpack --config webpack.config.js --env development",
         "build:js": "rm -f dash_antd_components/*.js.map && webpack --config webpack.config.js",
-        "build:backends": "dash-generate-components ./src/components dash_antd_components --ignore '(\\.test\\.|fragments/)'",
+        "build:backends": "dash-generate-components ./src/components dash_antd_components -p package-info.json --ignore '(\\.test\\.|fragments/)'",
         "build:docs": "python -m docs.docgen generate",
         "check:docs": "python -m docs.docgen check",
         "build": "pnpm run build:backends && pnpm run build:docs && pnpm run build:js",
@@ -22,7 +42,10 @@
         "test:react18": "REACT_VERSION=18.3.1 pytest -q",
         "format": "pnpm prettier --write src --ignore-path=.prettierignore",
         "lint": "pnpm prettier src/ --list-different && pnpm eslint src/",
-        "dist": "python -m build --sdist --wheel --outdir dist/",
+        "dist": "rimraf dist/ && uv build --no-sources",
+        "publish:pypi:dry-run": "uv publish --dry-run dist/*",
+        "publish:pypi": "uv publish dist/*",
+        "publish:npm": "npm publish --access public",
         "clean": "rimraf build/ dist/ dash_antd_components.egg-info/ && find dash_antd_components -type f ! -name '__init__.py' -delete"
     },
     "devDependencies": {

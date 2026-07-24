@@ -415,8 +415,6 @@ custom_props = {
 
 _CONFIG_PROVIDER_MAPPING_PROPS = (
     "locale",
-    "theme",
-    "warning",
     "alert",
     "affix",
     "anchor",
@@ -450,6 +448,7 @@ _CONFIG_PROVIDER_MAPPING_PROPS = (
     "inputSearch",
     "otp",
     "layout",
+    "list",
     "masonry",
     "mentions",
     "menu",
@@ -492,12 +491,7 @@ _CONFIG_PROVIDER_MAPPING_PROPS = (
     "watermark",
 )
 
-custom_props["ConfigProvider"] = _with_semantic_styles(
-    {
-        **dict.fromkeys(_CONFIG_PROVIDER_MAPPING_PROPS, mapping_prop),
-        "locale": string_or_mapping_prop,
-        "getTargetContainer": function_reference_prop,
-        "getPopupContainer": function_reference_prop,
-        "renderEmpty": function_reference_prop,
-    }
-)
+custom_props["ConfigProvider"] = {
+    **dict.fromkeys(_CONFIG_PROVIDER_MAPPING_PROPS, mapping_prop),
+    "locale": string_or_mapping_prop,
+}

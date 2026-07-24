@@ -1,5 +1,5 @@
 import { CommonProps } from "props/common";
-import { DashBaseProps, PersistenceProps } from "props/dash";
+import { DashBaseProps, DashStyle, PersistenceProps } from "props/dash";
 import React from "react";
 import type {
     DividerProps as AntdDividerProps,
@@ -150,7 +150,7 @@ export interface LayoutSectionProps extends DashBaseProps, CommonProps {
 
 export type SiderSemanticDOM = "root" | "body";
 export type SiderClassNames = Partial<Record<SiderSemanticDOM, string>> | FunctionReference;
-export type SiderStyles = Partial<Record<SiderSemanticDOM, React.CSSProperties>> | FunctionReference;
+export type SiderStyles = Partial<Record<SiderSemanticDOM, DashStyle>> | FunctionReference;
 
 export interface SiderProps extends DashBaseProps, CommonProps, PersistenceProps {
     /** Content rendered inside the sidebar. */
@@ -164,7 +164,7 @@ export interface SiderProps extends DashBaseProps, CommonProps, PersistenceProps
     /** Reverse the trigger arrow direction when the sidebar is on the right. Default: false */
     reverseArrow?: AntdSiderProps["reverseArrow"];
     /** Styles for the special trigger displayed when collapsedWidth is 0. */
-    zeroWidthTriggerStyle?: AntdSiderProps["zeroWidthTriggerStyle"];
+    zeroWidthTriggerStyle?: DashStyle;
     /** Custom collapse trigger; set to null to hide the trigger. */
     trigger?: React.ReactNode;
     /** Width of the sidebar. Default: 200 */

@@ -1,6 +1,6 @@
 import React from "react";
 import { CommonProps } from "props/common";
-import { DashBaseProps } from "props/dash";
+import { DashBaseProps, DashStyle } from "props/dash";
 import type { MenuTheme } from "antd";
 
 import {
@@ -16,7 +16,7 @@ export type BuiltinPlacements = Record<string, unknown>;
 export type RenderIconType = React.ReactNode | ((props: Record<string, unknown>) => React.ReactNode);
 export type MotionProps = Record<string, unknown>;
 
-export interface MenuItemType extends Omit<AntdMenuItemType, "ref">, DashBaseProps {
+export interface MenuItemType extends Omit<AntdMenuItemType, "ref" | "style">, DashBaseProps {
     /** Display the danger style */
     danger?: boolean;
     /** Whether menu item is disabled */
@@ -42,7 +42,7 @@ export interface MenuItemType extends Omit<AntdMenuItemType, "ref">, DashBasePro
 }
 
 export interface SubMenuType<T extends MenuItemType = MenuItemType>
-    extends Omit<AntdSubMenuType, "ref">, DashBaseProps {
+    extends Omit<AntdSubMenuType, "ref" | "style">, DashBaseProps {
     /** Sub-menus or sub-menu items */
     children: ItemType<T>[];
     /** Whether sub-menu is disabled */
@@ -58,7 +58,7 @@ export interface SubMenuType<T extends MenuItemType = MenuItemType>
     /** Sub-menu offset, not working when mode="inline" */
     popupOffset?: number[];
     /** Sub-menu style, not working when mode="inline" */
-    popupStyle?: React.CSSProperties;
+    popupStyle?: DashStyle;
     /** Color theme of the SubMenu (inherits from Menu by default) */
     theme?: "dark" | "light";
     /** Type of the sub menu */
@@ -66,7 +66,7 @@ export interface SubMenuType<T extends MenuItemType = MenuItemType>
 }
 
 export interface MenuItemGroupType<T extends MenuItemType = MenuItemType>
-    extends Omit<AntdMenuItemGroupType, "ref">, DashBaseProps {
+    extends Omit<AntdMenuItemGroupType, "ref" | "style">, DashBaseProps {
     /** Sub-menu items */
     children?: ItemType<T>[];
     /** The title of the group */
@@ -75,7 +75,7 @@ export interface MenuItemGroupType<T extends MenuItemType = MenuItemType>
     type: "group";
 }
 
-export interface MenuDividerType extends Omit<AntdMenuDividerType, "ref">, DashBaseProps {
+export interface MenuDividerType extends Omit<AntdMenuDividerType, "ref" | "style">, DashBaseProps {
     /** Whether line is dashed */
     dashed?: boolean;
     /** Type of the divider */
@@ -99,7 +99,7 @@ export interface MenuProps extends DashBaseProps, CommonProps {
     /** Semantic DOM class names. */
     classNames?: Record<string, unknown>;
     /** Semantic DOM styles. */
-    styles?: Record<string, React.CSSProperties | Record<string, React.CSSProperties>>;
+    styles?: Record<string, DashStyle | Record<string, DashStyle>>;
     /** direction of menu */
     direction?: "ltr" | "rtl";
     /** Menu display mode (e.g., horizontal, vertical, inline, etc.) */

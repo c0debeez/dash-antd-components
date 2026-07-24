@@ -209,8 +209,7 @@ def test_date_picker_and_range_picker_render_all_picker_modes(dash_duo):
     )
 
     input_values = [
-        element.get_attribute("value")
-        for element in dash_duo.driver.find_elements(By.CSS_SELECTOR, ".ant-picker-input input")
+        element.get_attribute("value") for element in dash_duo.driver.find_elements(By.CSS_SELECTOR, ".ant-picker-input input")
     ]
     assert "Invalid Date" not in input_values
     assert input_values.count("2026-30周") == 3
@@ -219,7 +218,7 @@ def test_date_picker_and_range_picker_render_all_picker_modes(dash_duo):
     for picker in ("week", "quarter"):
         dash_duo.find_element(f"#date-{picker}").click()
         popup = WebDriverWait(dash_duo.driver, 5).until(
-            lambda driver: next(
+            lambda driver, picker=picker: next(
                 (
                     element
                     for element in driver.find_elements(By.CSS_SELECTOR, ".ant-picker-dropdown")
@@ -234,7 +233,8 @@ def test_date_picker_and_range_picker_render_all_picker_modes(dash_duo):
         )
         selectable_cells[-1].find_element(By.CSS_SELECTOR, ".ant-picker-cell-inner").click()
         WebDriverWait(dash_duo.driver, 5).until(
-            lambda _driver: dash_duo.find_element(f"#date-{picker}").get_attribute("value") not in ("", "Invalid Date"),
+            lambda _driver, picker=picker: dash_duo.find_element(f"#date-{picker}").get_attribute("value")
+            not in ("", "Invalid Date"),
         )
 
     time.sleep(0.2)
@@ -273,8 +273,7 @@ def test_date_picker_locale_defaults_and_config_provider_override(dash_duo):
     )
 
     input_values = [
-        element.get_attribute("value")
-        for element in dash_duo.driver.find_elements(By.CSS_SELECTOR, ".ant-picker-input input")
+        element.get_attribute("value") for element in dash_duo.driver.find_elements(By.CSS_SELECTOR, ".ant-picker-input input")
     ]
     assert input_values == [
         "2026-30周",
@@ -320,11 +319,7 @@ def test_date_picker_function_format_and_extra_footer(dash_duo):
     dash_duo.find_element("#custom-format-date").click()
     popup = WebDriverWait(dash_duo.driver, 5).until(
         lambda driver: next(
-            (
-                element
-                for element in driver.find_elements(By.CSS_SELECTOR, ".ant-picker-dropdown")
-                if element.is_displayed()
-            ),
+            (element for element in driver.find_elements(By.CSS_SELECTOR, ".ant-picker-dropdown") if element.is_displayed()),
             False,
         ),
     )
@@ -387,6 +382,39 @@ def test_button_defaults_global_config_and_semantic_functions(dash_duo):
     dash_duo.wait_for_element("#global-loading-button .anticon-smile", timeout=30)
 
     time.sleep(0.2)
+    assert dash_duo.get_logs() == []
+
+
+def test_config_provider_applies_theme_size_disabled_and_direction(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.ConfigProvider(
+                dac.Button("Themed", id="config-themed-button", type="primary"),
+                theme={
+                    "algorithm": ["dark", "compact"],
+                    "token": {"colorPrimary": "#00b96b"},
+                },
+            ),
+            dac.ConfigProvider(
+                dac.Button("Configured", id="config-context-button"),
+                componentDisabled=True,
+                componentSize="large",
+                direction="rtl",
+            ),
+        ]
+    )
+
+    dash_duo.start_server(app)
+    themed_button = dash_duo.wait_for_element("#config-themed-button", timeout=30)
+    context_button = dash_duo.wait_for_element("#config-context-button", timeout=30)
+
+    themed_color = themed_button.value_of_css_property("background-color")
+    assert themed_color == "rgba(3, 160, 94, 1)"
+    assert themed_button.size["height"] < context_button.size["height"]
+    assert context_button.get_attribute("disabled") == "true"
+    assert "ant-btn-lg" in context_button.get_attribute("class")
+    assert "ant-btn-rtl" in context_button.get_attribute("class")
     assert dash_duo.get_logs() == []
 
 

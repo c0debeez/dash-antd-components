@@ -36,10 +36,10 @@ format:
 test:
     pnpm test
 
-# Publish the package to pypi using twine.
+# Build and publish the npm and PyPI distributions.
 publish: package
-    pnpm publish
-    twine upload dist/*
+    pnpm run publish:npm
+    pnpm run publish:pypi
 
 # Remove dist & build directories
 clean:
@@ -48,4 +48,4 @@ clean:
 
 # Package the application for distribution using python wheel.
 package: clean build
-    uv build
+    uv build --no-sources

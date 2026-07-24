@@ -95,7 +95,7 @@ def test_usage_language_switch_updates_all_document_chrome(dash_duo):
     dash_duo.driver.execute_script("document.documentElement.classList.add('dark')")
     assert active_language_colors() == ["rgb(255, 255, 255)", "rgb(0, 0, 0)"]
     dash_duo.driver.execute_script("document.documentElement.classList.remove('dark')")
-    dash_duo.wait_for_contains_text("#usage-content", "首页概览内容待补充")
+    dash_duo.wait_for_contains_text("#usage-content", "组件文档已按 Markdown、示例实现和生成 API 分层管理")
 
     dash_duo.find_element("#usage-language-trigger").click()
     WebDriverWait(dash_duo.driver, 30).until(
@@ -115,7 +115,10 @@ def test_usage_language_switch_updates_all_document_chrome(dash_duo):
     dash_duo.driver.execute_script("document.documentElement.classList.add('dark')")
     assert active_language_colors() == ["rgb(255, 255, 255)", "rgb(0, 0, 0)"]
     dash_duo.driver.execute_script("document.documentElement.classList.remove('dark')")
-    dash_duo.wait_for_contains_text("#usage-content", "Overview content is coming soon")
+    dash_duo.wait_for_contains_text(
+        "#usage-content",
+        "Component docs are organized into Markdown, executable demos, and generated APIs.",
+    )
     search_input = dash_duo.wait_for_element("#usage-search-query")
     assert search_input.get_attribute("placeholder") == "Type a component name to search..."
     assert dash_duo.driver.execute_script("return document.documentElement.lang") == "en-us"
@@ -202,7 +205,7 @@ def test_usage_theme_dropdown_uses_official_trigger_and_marks_current_theme(dash
     )
     assert "dark" not in dash_duo.driver.execute_script("return document.documentElement.className")
 
-    trigger = dash_duo.wait_for_element("#usage-theme-trigger", timeout=30)
+    dash_duo.wait_for_element("#usage-theme-trigger", timeout=30)
     dash_duo.wait_for_element("#usage-theme-trigger .ant-btn-icon > span", timeout=30)
 
     def visible_theme_items():
@@ -213,20 +216,34 @@ def test_usage_theme_dropdown_uses_official_trigger_and_marks_current_theme(dash
                 items = menu.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu-item")
                 keys = [item.get_attribute("data-menu-id") or "" for item in items]
                 joined_keys = " ".join(keys)
-                if len(items) == 3 and all(f"theme-{theme}" in joined_keys for theme in ("system", "light", "dark")):
+                if len(items) == 5 and all(
+                    f"theme-{theme}" in joined_keys for theme in ("system", "light", "dark", "compact", "happy")
+                ):
                     return items
             return False
 
-        ActionChains(dash_duo.driver).move_to_element(trigger).perform()
+        current_trigger = dash_duo.find_element("#usage-theme-trigger")
+        ActionChains(dash_duo.driver).move_to_element(current_trigger).perform()
         return WebDriverWait(dash_duo.driver, 30).until(find_theme_items)
 
     items = visible_theme_items()
-    assert [item.text for item in items] == ["跟随系统", "浅色主题", "暗黑主题"]
+    assert [item.text for item in items] == [
+        "跟随系统",
+        "浅色主题",
+        "暗黑主题",
+        "紧凑主题",
+        "快乐工作特效",
+    ]
     assert items[0].find_elements(By.CSS_SELECTOR, ".anticon-sync")
     assert items[1].find_elements(By.CSS_SELECTOR, ".anticon-sun")
     assert items[2].find_elements(By.CSS_SELECTOR, ".anticon-moon")
+    assert items[3].find_elements(By.CSS_SELECTOR, ".anticon-compress")
+    assert items[4].find_elements(By.CSS_SELECTOR, ".anticon-smile")
+    assert len([divider for divider in dash_duo.find_elements(".ant-dropdown-menu-item-divider") if divider.is_displayed()]) == 2
     assert not items[0].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
     assert items[1].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
+    assert not items[3].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
+    assert not items[4].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
     badge_size, menu_scroll_size, badge_follows_text = dash_duo.driver.execute_script(
         """
         const menu = [...document.querySelectorAll('.ant-dropdown-menu')]
@@ -246,16 +263,60 @@ def test_usage_theme_dropdown_uses_official_trigger_and_marks_current_theme(dash
     assert menu_scroll_size[0] <= menu_scroll_size[1]
     assert badge_follows_text
 
+    regular_height = dash_duo.find_element("#usage-search-query").size["height"]
+    items[3].click()
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda _: "compact" in dash_duo.driver.execute_script("return document.documentElement.className")
+    )
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda _: dash_duo.find_element("#usage-search-query").size["height"] < regular_height
+    )
+    items = visible_theme_items()
+    assert items[3].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
+
+    items[4].click()
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda _: "happy-work" in dash_duo.driver.execute_script("return document.documentElement.className")
+    )
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda _: dash_duo.driver.execute_script("return window.__usagePreferences?.happy") is True
+    )
+    items = visible_theme_items()
+    assert items[4].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
+
     items[2].click()
     WebDriverWait(dash_duo.driver, 30).until(
         lambda _: "dark" in dash_duo.driver.execute_script("return document.documentElement.className")
     )
     items = visible_theme_items()
     assert items[2].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
+    assert items[3].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
+    assert items[4].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
 
     items[0].click()
     items = visible_theme_items()
     assert items[0].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
+    assert items[3].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
+    assert items[4].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
+    dash_duo.driver.refresh()
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda _: "compact" in dash_duo.driver.execute_script("return document.documentElement.className")
+    )
+    items = visible_theme_items()
+    assert items[3].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
+    assert items[4].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
+    items[3].click()
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda _: "compact" not in dash_duo.driver.execute_script("return document.documentElement.className")
+    )
+    items = visible_theme_items()
+    assert not items[3].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
+    items[4].click()
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda _: "happy-work" not in dash_duo.driver.execute_script("return document.documentElement.className")
+    )
+    items = visible_theme_items()
+    assert not items[4].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
     dash_duo.driver.execute_cdp_cmd("Emulation.setEmulatedMedia", {"features": []})
     assert_no_browser_errors(dash_duo)
 
@@ -779,16 +840,18 @@ def test_splitter_controlled_behaviors(dash_duo):
     ]
     dash_duo.find_element("#usage-language-trigger").click()
     WebDriverWait(dash_duo.driver, 10).until(
-        lambda driver: driver.execute_script(
-            """
+        lambda driver: (
+            driver.execute_script(
+                """
             return Array.from(
                 document.querySelectorAll(
                     "#splitter-control .ant-splitter-panel .ant-typography"
                 )
             ).map((element) => element.textContent);
             """
+            )
+            == ["First", "Second"]
         )
-        == ["First", "Second"]
     )
     assert_no_browser_errors(dash_duo)
 

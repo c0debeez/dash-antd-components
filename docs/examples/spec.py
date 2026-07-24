@@ -21,6 +21,53 @@ def _dedent_statement(source: str, statement: ast.stmt) -> str:
     return "\n".join(line.removeprefix(indent) for line in segment.splitlines())
 
 
+def _assigned_names(statement: ast.stmt) -> set[str]:
+    if isinstance(statement, ast.Assign):
+        return {target.id for target in statement.targets if isinstance(target, ast.Name)}
+    if isinstance(statement, ast.AnnAssign) and isinstance(statement.target, ast.Name):
+        return {statement.target.id}
+    return set()
+
+
+def _referenced_names(node: ast.AST) -> set[str]:
+    return {child.id for child in ast.walk(node) if isinstance(child, ast.Name) and isinstance(child.ctx, ast.Load)}
+
+
+def _module_constant_source(layout: Callable[[], Component], function: ast.AST) -> str:
+    module = inspect.getmodule(layout)
+    if module is None:
+        return ""
+
+    try:
+        module_source = inspect.getsource(module)
+    except (OSError, TypeError):
+        return ""
+
+    assignments: dict[str, ast.stmt] = {}
+    module_tree = ast.parse(module_source)
+    for statement in module_tree.body:
+        for name in _assigned_names(statement):
+            assignments[name] = statement
+
+    required = _referenced_names(function) & assignments.keys()
+    pending = list(required)
+    while pending:
+        name = pending.pop()
+        dependencies = _referenced_names(assignments[name]) & assignments.keys()
+        for dependency in dependencies - required:
+            required.add(dependency)
+            pending.append(dependency)
+
+    statements = []
+    included: set[int] = set()
+    for statement in module_tree.body:
+        if id(statement) in included or not (_assigned_names(statement) & required):
+            continue
+        included.add(id(statement))
+        statements.append(_dedent_statement(module_source, statement))
+    return "\n".join(statements)
+
+
 @dataclass(frozen=True)
 class DemoSpec:
     id: str
@@ -60,6 +107,7 @@ class DemoSpec:
         """Return source-formatted layout code and its Dash callback."""
         source = textwrap.dedent(inspect.getsource(self.layout))
         function = ast.parse(source).body[0]
+        constants_source = _module_constant_source(self.layout, function)
         if not isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef)):
             layout_source = source.strip()
         else:
@@ -76,7 +124,7 @@ class DemoSpec:
                     rendered.append(_dedent_statement(source, statement))
             layout_source = "\n".join(rendered)
         return "\n\n".join(
-            textwrap.dedent(part).strip() for part in (layout_source, self.python_callback) if part.strip()
+            textwrap.dedent(part).strip() for part in (constants_source, layout_source, self.python_callback) if part.strip()
         )
 
     @property

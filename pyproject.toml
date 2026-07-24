@@ -1,7 +1,11 @@
+[build-system]
+requires = ["setuptools<81", "wheel>=0.46.3"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "dash-ant-design"
 version = "0.0.1"
-description = ""
+description = "Ant Design components for Plotly Dash"
 authors = [{ name = "Ethan Zhang", email = "ethan.zhang2016@gmail.com" }]
 readme = "README.md"
 license = "MIT"
@@ -11,12 +15,20 @@ classifiers = [
     "Framework :: Flask"
 ]
 requires-python = ">=3.10"
-dependencies = ["dash>=2.0.0"]
+dependencies = ["dash>=3.0.3"]
+
+[tool.setuptools]
+packages = ["dash_antd_components"]
+include-package-data = true
+
+[tool.setuptools.package-data]
+dash_antd_components = ["*.js", "*.css", "*.json"]
+
+[tool.setuptools.exclude-package-data]
+dash_antd_components = ["*.map"]
 
 [dependency-groups]
 dev = [
-    "build>=1.4.0",
-    "dash-startup-loading-plugin==0.2.0",
     "dash[testing]>=4.4.1",
     "detect-secrets>=1.5.0",
     "pre-commit>=4.5.1",

@@ -35,6 +35,33 @@ uv run python usage.py
 Component pages use `/components/<component>` and standalone demos use `/examples/<demo-id>`.
 Legacy `/components#<demo-id>` links are normalized automatically.
 
+## Publishing
+
+Build the JavaScript and generated Python components, then create the Python
+source and wheel distributions with uv:
+
+```bash
+pnpm run build
+pnpm run dist
+pnpm run publish:pypi:dry-run
+```
+
+Publish to PyPI with a project-scoped API token:
+
+```bash
+export UV_PUBLISH_TOKEN=pypi-...
+pnpm run publish:pypi
+```
+
+Publish the JavaScript package separately:
+
+```bash
+pnpm run publish:npm
+```
+
+`just publish` builds the project and runs both publishing commands. Published
+versions are immutable, so update the version before invoking a real release.
+
 ## React compatibility
 
 The JavaScript bundle is built and tested with React 19.2.4 by default while remaining compatible with React 18.3.1. React is provided by Dash at runtime and is not bundled or selected when this package is imported.

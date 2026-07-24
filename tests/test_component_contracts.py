@@ -1,5 +1,6 @@
 import inspect
 from pathlib import Path
+from typing import Literal, get_args, get_origin
 
 import pytest
 
@@ -39,20 +40,61 @@ def test_config_provider_theme_supports_dash_persistence():
     parameters = signature.parameters
 
     assert {"persistence", "persisted_props", "persistence_type"} <= parameters.keys()
+    assert {
+        "componentDisabled",
+        "componentSize",
+        "csp",
+        "direction",
+        "getPopupContainer",
+        "getTargetContainer",
+        "iconPrefixCls",
+        "locale",
+        "popupMatchSelectWidth",
+        "popupOverflow",
+        "prefixCls",
+        "renderEmpty",
+        "theme",
+        "variant",
+        "virtual",
+        "warning",
+        "wave",
+    } <= parameters.keys()
+    assert {"style", "className", "classNames", "styles", "rootClassName", "autoFocus"}.isdisjoint(parameters)
+    assert "mode" not in str(parameters["theme"].annotation)
 
     props = dac.ConfigProvider(
         "Content",
         id="theme-provider",
-        theme={"algorithm": "dark"},
+        theme={
+            "algorithm": ["dark", "compact"],
+            "components": {"Button": {"algorithm": True}},
+            "cssVar": {"prefix": "demo", "key": "theme-provider"},
+            "hashed": False,
+            "inherit": True,
+            "token": {"colorPrimary": "#1677ff"},
+            "zeroRuntime": False,
+        },
+        componentSize="medium",
+        csp={"nonce": "test-nonce"},
+        list={"itemPadding": "8px"},
+        popupMatchSelectWidth=False,
+        warning={"strict": False},
         persistence=True,
         persisted_props=["theme"],
         persistence_type="local",
     ).to_plotly_json()["props"]
 
-    assert props["theme"] == {"algorithm": "dark"}
+    assert props["theme"]["algorithm"] == ["dark", "compact"]
+    assert props["theme"]["cssVar"] == {"prefix": "demo", "key": "theme-provider"}
+    assert props["componentSize"] == "medium"
+    assert props["list"] == {"itemPadding": "8px"}
+    assert props["popupMatchSelectWidth"] is False
     assert props["persistence"] is True
     assert props["persisted_props"] == ["theme"]
     assert props["persistence_type"] == "local"
+
+    deprecated_size = dac.ConfigProvider("Content", componentSize="middle").to_plotly_json()["props"]
+    assert deprecated_size["componentSize"] == "middle"
 
 
 @pytest.mark.parametrize("picker", DATE_PICKER_TYPES)
@@ -172,7 +214,12 @@ def test_divider_python_api_matches_ant_design_and_serializes_semantic_props():
     signature = inspect.signature(dac.Divider.__init__)
     parameters = signature.parameters
 
-    assert "Literal['center', 'end', 'start']" in str(parameters["titlePlacement"].annotation)
+    title_placement = next(
+        argument
+        for argument in get_args(parameters["titlePlacement"].annotation)
+        if get_origin(argument) is Literal
+    )
+    assert set(get_args(title_placement)) == {"center", "end", "start"}
     assert "Literal['small', 'medium', 'large']" in str(parameters["size"].annotation)
 
     props = dac.Divider(

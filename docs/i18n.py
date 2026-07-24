@@ -25,6 +25,8 @@ UI_TEXT = {
         "system_theme": "跟随系统",
         "light_theme": "浅色主题",
         "dark_theme": "暗黑主题",
+        "compact_theme": "紧凑主题",
+        "happy_theme": "快乐工作特效",
         "language_tooltip": "中文 / English",
         "direction_ltr_tooltip": "LTR",
         "direction_rtl_tooltip": "RTL",
@@ -63,6 +65,8 @@ UI_TEXT = {
         "system_theme": "System theme",
         "light_theme": "Light theme",
         "dark_theme": "Dark theme",
+        "compact_theme": "Compact theme",
+        "happy_theme": "Happy Work effect",
         "language_tooltip": "English / 中文",
         "direction_ltr_tooltip": "LTR",
         "direction_rtl_tooltip": "RTL",
@@ -283,6 +287,20 @@ DEMO_TEXT_EN = {
     "date-footer": ("Extra footer", "Render extra content with a function reference."),
     "date-locale": ("Global locale", "Simplified Chinese by default; ConfigProvider can override it."),
     "date-range": ("Date ranges", "RangePicker supports the same picker modes."),
+    "config-provider-locale": ("Locale", "Set one locale for all child components."),
+    "config-provider-direction": ("Direction", "Set the layout direction for child components."),
+    "config-provider-size": (
+        "Component size",
+        "Set component size and disabled state for child components.",
+    ),
+    "config-provider-theme": (
+        "Theme",
+        "Customize Design Tokens, component tokens, and component algorithms.",
+    ),
+    "config-provider-wave": (
+        "Custom wave",
+        "Configure the default wave, custom browser effects, and HappyProvider.",
+    ),
     "config-provider-theme-token": (
         "Consume theme tokens",
         "Select the design tokens returned to Dash and observe theme changes through a callback.",
@@ -300,6 +318,7 @@ CONTENT_EN = {
     "基础模态框": "Basic modal",
     "确认": "OK",
     "取消": "Cancel",
+    "处理中": "Processing",
     "按钮示例": "Button demo",
     "快速连续点击": "Click rapidly",
     "计算中": "Calculating",
@@ -402,6 +421,23 @@ CONTENT_EN = {
     "是": "True",
     "否": "False",
     "显示折叠图标：": "ShowCollapsibleIcon: ",
+    "点击确认": "Click to confirm",
+    "确定执行此操作吗？": "Are you sure?",
+    "从左到右": "Left to right",
+    "从右到左": "Right to left",
+    "后退": "Backward",
+    "前进": "Forward",
+    "小": "Small",
+    "中": "Medium",
+    "大": "Large",
+    "选项": "Option",
+    "主题色": "Primary color",
+    "圆角": "Border radius",
+    "Button 独立算法": "Button algorithm",
+    "按钮": "Button",
+    "内嵌": "Inset",
+    "抖动": "Shake",
+    "快乐工作": "Happy Work",
 }
 
 BUTTON_API_DESCRIPTIONS = {
@@ -974,6 +1010,137 @@ SPLITTER_API_DESCRIPTIONS = {
     },
 }
 
+_CONFIG_PROVIDER_COMPONENT_CONFIGS = (
+    "alert",
+    "affix",
+    "anchor",
+    "app",
+    "avatar",
+    "badge",
+    "borderBeam",
+    "breadcrumb",
+    "button",
+    "calendar",
+    "card",
+    "cardMeta",
+    "carousel",
+    "cascader",
+    "checkbox",
+    "collapse",
+    "colorPicker",
+    "datePicker",
+    "descriptions",
+    "divider",
+    "drawer",
+    "dropdown",
+    "empty",
+    "flex",
+    "floatButton",
+    "floatButtonGroup",
+    "form",
+    "image",
+    "input",
+    "inputNumber",
+    "inputPassword",
+    "inputSearch",
+    "otp",
+    "layout",
+    "list",
+    "masonry",
+    "mentions",
+    "menu",
+    "message",
+    "modal",
+    "notification",
+    "pagination",
+    "popconfirm",
+    "popover",
+    "progress",
+    "qrcode",
+    "radio",
+    "rangePicker",
+    "rate",
+    "result",
+    "ribbon",
+    "segmented",
+    "select",
+    "skeleton",
+    "slider",
+    "space",
+    "spin",
+    "splitter",
+    "statistic",
+    "steps",
+    "switch",
+    "table",
+    "tabs",
+    "tag",
+    "textArea",
+    "timePicker",
+    "timeline",
+    "tooltip",
+    "tour",
+    "transfer",
+    "tree",
+    "treeSelect",
+    "typography",
+    "upload",
+    "watermark",
+)
+
+CONFIG_PROVIDER_API_DESCRIPTIONS = {
+    "children": ("应用全局配置的子组件", "Child components receiving the global configuration."),
+    "prefixCls": ("设置统一的 CSS 类名前缀", "Set the global CSS class prefix."),
+    "iconPrefixCls": ("设置图标 CSS 类名前缀", "Set the icon CSS class prefix."),
+    "locale": ("设置语言包；Dash 额外支持常用语言名称", "Set the locale; Dash also accepts common locale names."),
+    "direction": ("设置布局方向", "Set the layout direction."),
+    "theme": (
+        "设置主题；algorithm 使用 default、dark、compact 名称或名称列表",
+        "Set the theme; algorithm accepts default, dark, compact, or a list of these names.",
+    ),
+    "componentSize": ("统一设置子组件尺寸", "Set the size of child components."),
+    "componentDisabled": ("统一设置子组件禁用状态", "Set the disabled state of child components."),
+    "variant": ("统一设置数据录入组件的形态变体", "Set the variant of data-entry components."),
+    "virtual": ("设置为 False 时关闭虚拟滚动", "Disable virtual scrolling when set to False."),
+    "popupMatchSelectWidth": (
+        "设置弹层与触发元素同宽；False 同时关闭虚拟滚动",
+        "Match popup width to its trigger; False also disables virtual scrolling.",
+    ),
+    "popupOverflow": (
+        "设置弹层相对视口或滚动区域的展示逻辑",
+        "Set popup behavior relative to the viewport or scroll area.",
+    ),
+    "csp": ("设置 Content Security Policy nonce", "Set the Content Security Policy nonce."),
+    "getTargetContainer": (
+        "返回 Affix、Anchor 滚动容器的命名函数引用",
+        "Named function reference returning the Affix and Anchor target container.",
+    ),
+    "getPopupContainer": (
+        "返回弹层渲染容器的命名函数引用",
+        "Named function reference returning the popup container.",
+    ),
+    "renderEmpty": ("渲染空状态的命名函数引用", "Named function reference rendering empty states."),
+    "warning": ("设置开发环境警告级别", "Configure development warning behavior."),
+    "autoInsertSpaceInButton": (
+        "已弃用，请使用 button.autoInsertSpace",
+        "Deprecated. Use button.autoInsertSpace.",
+    ),
+    "dropdownMatchSelectWidth": (
+        "已弃用，请使用 popupMatchSelectWidth",
+        "Deprecated. Use popupMatchSelectWidth.",
+    ),
+    "wave": ("设置组件交互波纹效果", "Configure component interaction wave effects."),
+    "id": ("用于 Dash 回调识别组件的唯一 ID", "Unique ID used to identify the component in Dash callbacks."),
+    "key": ("React 渲染列表时使用的唯一标识", "Unique identifier used by React when rendering lists."),
+    "persistence": ("是否持久化 theme 属性", "Whether to persist the theme property."),
+    "persisted_props": ("需要持久化的属性，默认为 theme", "Properties to persist; defaults to theme."),
+    "persistence_type": ("持久化存储类型", "Persistence storage type."),
+    **{
+        name: (f"设置 {name} 组件的全局配置", f"Set global configuration for {name}.")
+        for name in _CONFIG_PROVIDER_COMPONENT_CONFIGS
+    },
+}
+
 COMPONENT_API_DESCRIPTIONS = {
     "Button": BUTTON_API_DESCRIPTIONS,
     **FLOAT_BUTTON_API_DESCRIPTIONS,
@@ -986,6 +1153,7 @@ COMPONENT_API_DESCRIPTIONS = {
     **MASONRY_API_DESCRIPTIONS,
     **SPACE_API_DESCRIPTIONS,
     **SPLITTER_API_DESCRIPTIONS,
+    "ConfigProvider": CONFIG_PROVIDER_API_DESCRIPTIONS,
 }
 
 
@@ -1036,7 +1204,7 @@ def component_api_description(component_name: str, property_name: str, fallback:
 def localize_source(source: str, locale=DEFAULT_LOCALE) -> str:
     if normalize_locale(locale) != ENGLISH_LOCALE:
         return source
-    for chinese, english in CONTENT_EN.items():
+    for chinese, english in sorted(CONTENT_EN.items(), key=lambda item: len(item[0]), reverse=True):
         source = source.replace(chinese, english)
     return source
 
