@@ -397,6 +397,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "dash", extra = ["testing"] },
+    { name = "dash-startup-loading-plugin" },
     { name = "detect-secrets" },
     { name = "pre-commit" },
     { name = "python-dotenv" },
@@ -413,6 +414,7 @@ requires-dist = [{ name = "dash", specifier = ">=3.0.3" }]
 [package.metadata.requires-dev]
 dev = [
     { name = "dash", extras = ["testing"], specifier = ">=4.4.1" },
+    { name = "dash-startup-loading-plugin", specifier = ">=0.3.0" },
     { name = "detect-secrets", specifier = ">=1.5.0" },
     { name = "pre-commit", specifier = ">=4.5.1" },
     { name = "python-dotenv", specifier = ">=1.2.1" },
@@ -421,6 +423,18 @@ dev = [
     { name = "setuptools", specifier = "<81" },
     { name = "ty", specifier = ">=0.0.61" },
     { name = "wheel", specifier = ">=0.46.3" },
+]
+
+[[package]]
+name = "dash-startup-loading-plugin"
+version = "0.3.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "dash" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e8/9f/b6bd84c633c337db8a17bd03559bf09848c8a54b367c9639925ee5f7eba9/dash_startup_loading_plugin-0.3.0.tar.gz", hash = "sha256:51d88481765f2ebd30bf01c0ca8f6990baacca43ec13750942e4d54b1905e604", size = 21905, upload-time = "2026-07-24T04:11:54.139Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d4/80/553edde7bb0161ae2791102a10957c9b3e335fdb8e235e5514e4d0a93449/dash_startup_loading_plugin-0.3.0-py3-none-any.whl", hash = "sha256:d3f158c264c228eee6ba4fcd2deb818cf211569a7c230ea4e3e9e8fad7710883", size = 16112, upload-time = "2026-07-24T04:11:55.161Z" },
 ]
 
 [[package]]

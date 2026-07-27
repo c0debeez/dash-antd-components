@@ -15,6 +15,7 @@ from .layout.masonry import DEMOS as MASONRY_DEMOS
 from .layout.space import DEMOS as SPACE_DEMOS
 from .layout.splitter import DEMOS as SPLITTER_DEMOS
 from .navigation.anchor import DEMOS as ANCHOR_DEMOS
+from .navigation.breadcrumb import DEMOS as BREADCRUMB_DEMOS
 from .other.config_provider import DEMOS as CONFIG_PROVIDER_DEMOS
 
 DEMOS = {
@@ -32,6 +33,7 @@ DEMOS = {
         *SPACE_DEMOS,
         *SPLITTER_DEMOS,
         *ANCHOR_DEMOS,
+        *BREADCRUMB_DEMOS,
         *DATE_PICKER_DEMOS,
         *MARKDOWN_DEMOS,
         *FEEDBACK_DEMOS,
@@ -54,6 +56,7 @@ def register_callbacks(app):
     from .layout.space import register_callbacks as register_space
     from .layout.splitter import register_callbacks as register_splitter
     from .navigation.anchor import register_callbacks as register_anchor
+    from .navigation.breadcrumb import register_callbacks as register_breadcrumb
     from .other.config_provider import register_callbacks as register_config_provider
 
     register_button(app)
@@ -66,6 +69,7 @@ def register_callbacks(app):
     register_space(app)
     register_splitter(app)
     register_anchor(app)
+    register_breadcrumb(app)
     register_markdown(app)
     register_feedback(app)
     register_config_provider(app)

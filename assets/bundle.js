@@ -24,6 +24,33 @@
         return document.getElementById("usage-search-results-panel");
     };
 
+    dacfuncs.search.container = function () {
+        return document.getElementById("usage-search-container");
+    };
+
+    dacfuncs.search.isMobile = function () {
+        return window.matchMedia("(max-width: 767px)").matches;
+    };
+
+    dacfuncs.search.setMobileOpen = function (open) {
+        var container = dacfuncs.search.container();
+        var breadcrumb = document.getElementById("page-header");
+        var trigger = document.getElementById("usage-search-button-mobile");
+        if (dacfuncs.search.isMobile()) {
+            if (container) {
+                container.classList.toggle("hidden", !open);
+            }
+            if (breadcrumb) {
+                breadcrumb.classList.toggle("hidden", open);
+            }
+        } else if (breadcrumb) {
+            breadcrumb.classList.remove("hidden");
+        }
+        if (trigger) {
+            trigger.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+    };
+
     dacfuncs.search.setPanelHidden = function (hidden) {
         var panel = dacfuncs.search.panel();
         if (panel) {
@@ -35,6 +62,9 @@
     };
 
     dacfuncs.search.open = function () {
+        if (dacfuncs.search.isMobile()) {
+            dacfuncs.search.setMobileOpen(true);
+        }
         var input = dacfuncs.search.input();
         if (!input) {
             return;
@@ -52,6 +82,7 @@
 
     dacfuncs.search.close = function (blurInput) {
         dacfuncs.search.setPanelHidden(true);
+        dacfuncs.search.setMobileOpen(false);
         window.__dashAntdSearchActiveIndex = 0;
         if (blurInput) {
             var input = dacfuncs.search.input();
@@ -59,6 +90,15 @@
                 input.blur();
             }
         }
+    };
+
+    dacfuncs.search.toggleMobile = function () {
+        var trigger = document.getElementById("usage-search-button-mobile");
+        if (trigger && trigger.getAttribute("aria-expanded") === "true") {
+            dacfuncs.search.close(true);
+            return;
+        }
+        dacfuncs.search.open();
     };
 
     dacfuncs.search.items = function () {
@@ -135,9 +175,36 @@
             dacfuncs.search.setPanelHidden(true);
         });
         window.addEventListener("pointerdown", function (event) {
-            var container = document.getElementById("usage-search-container");
+            var container = dacfuncs.search.container();
+            var trigger = document.getElementById("usage-search-button-mobile");
+            if (trigger && trigger.contains(event.target)) {
+                return;
+            }
             if (container && !container.contains(event.target)) {
                 dacfuncs.search.close(false);
+            }
+        });
+        window.addEventListener("click", function (event) {
+            if (event.target.closest("#usage-search-results .ant-menu-item")) {
+                window.setTimeout(function () {
+                    dacfuncs.search.close(true);
+                }, 0);
+            }
+        });
+        window.addEventListener("resize", function () {
+            var container = dacfuncs.search.container();
+            var breadcrumb = document.getElementById("page-header");
+            var trigger = document.getElementById("usage-search-button-mobile");
+            if (!dacfuncs.search.isMobile()) {
+                if (container) {
+                    container.classList.add("hidden");
+                }
+                if (breadcrumb) {
+                    breadcrumb.classList.remove("hidden");
+                }
+                if (trigger) {
+                    trigger.setAttribute("aria-expanded", "false");
+                }
             }
         });
         window.addEventListener("keydown", function (event) {
@@ -247,6 +314,19 @@
                 minHeight: "100%",
             },
         };
+    };
+
+    dacfuncs.breadcrumb = dacfuncs.breadcrumb || {};
+
+    dacfuncs.breadcrumb.semanticStyles = function (info) {
+        var items = (info && info.props && info.props.items) || [];
+        if (items.length > 2) {
+            return {
+                root: { border: "1px solid #F5EFFF", padding: 8, borderRadius: 4 },
+                item: { color: "#8F87F1" },
+            };
+        }
+        return {};
     };
 
     dacfuncs.theme.toggleUsage = function (payload) {

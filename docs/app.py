@@ -243,6 +243,7 @@ def _breadcrumb(app, key=None, locale="zh-cn"):
                 },
             ]
         )
+        items[0]["className"] = "max-md:hidden"
     return items
 
 
@@ -599,7 +600,13 @@ def create_app():
                                             dac.Breadcrumb(
                                                 id="page-header",
                                                 items=_breadcrumb(app, locale="zh-cn"),
-                                                className="min-w-0 flex-1",
+                                                className=(
+                                                    "min-w-0 flex-1 overflow-hidden whitespace-nowrap "
+                                                    "[&_ol]:!flex-nowrap [&_ol]:overflow-hidden "
+                                                    "[&_ol>li]:min-w-0 "
+                                                    "[&_.ant-breadcrumb-link]:block "
+                                                    "[&_.ant-breadcrumb-link]:truncate"
+                                                ),
                                             ),
                                             html.Div(
                                                 [
@@ -611,7 +618,12 @@ def create_app():
                                                         autoFocus=False,
                                                         debounce=150,
                                                         enterButton=False,
-                                                        searchIcon=dac.Icon(icon="SearchOutlined"),
+                                                        searchIcon=dac.Icon(
+                                                            id="usage-search-input-icon",
+                                                            icon="SearchOutlined",
+                                                            className="max-md:hidden",
+                                                            style={"fontSize": 16, "width": 16, "height": 16},
+                                                        ),
                                                         className="w-full",
                                                     ),
                                                     html.Div(
@@ -641,13 +653,36 @@ def create_app():
                                                 ],
                                                 id="usage-search-container",
                                                 className=(
-                                                    "absolute left-1/2 top-1/2 z-10 hidden "
-                                                    "w-[min(34rem,38vw)] -translate-x-1/2 "
-                                                    "-translate-y-1/2 md:block"
+                                                    "relative z-10 hidden min-w-0 flex-1 "
+                                                    "md:absolute md:left-1/2 md:top-1/2 md:block "
+                                                    "md:w-[min(34rem,38vw)] md:-translate-x-1/2 "
+                                                    "md:-translate-y-1/2"
                                                 ),
                                             ),
                                             dac.Space(
                                                 [
+                                                    dac.Tooltip(
+                                                        dac.Button(
+                                                            id="usage-search-button-mobile",
+                                                            icon=dac.Icon(
+                                                                icon="SearchOutlined",
+                                                                style={"fontSize": 16, "width": 16, "height": 16},
+                                                            ),
+                                                            type="text",
+                                                            onClick={"function": "search.toggleMobile"},
+                                                            className=(
+                                                                "!inline-flex !h-8 !w-8 !items-center !justify-center "
+                                                                "!-translate-y-[3px] !p-0"
+                                                            ),
+                                                            **{
+                                                                "aria-label": text("search_tooltip", "zh-cn"),
+                                                                "aria-controls": "usage-search-container",
+                                                                "aria-expanded": False,
+                                                            },
+                                                        ),
+                                                        id="usage-search-tooltip",
+                                                        title=text("search_tooltip", "zh-cn"),
+                                                    ),
                                                     dac.Tooltip(
                                                         dac.Button(
                                                             id="usage-language-trigger",
@@ -682,13 +717,26 @@ def create_app():
                                                     ),
                                                 ],
                                                 align="center",
+                                                className=(
+                                                    "shrink-0 "
+                                                    "[&_.ant-space-item]:flex "
+                                                    "[&_.ant-space-item]:h-8 "
+                                                    "[&_.ant-space-item]:items-center "
+                                                    "md:[&_#usage-search-button-mobile]:!hidden "
+                                                    "[&_.ant-btn]:!inline-flex "
+                                                    "[&_.ant-btn]:!h-8 "
+                                                    "[&_.ant-btn]:!w-8 "
+                                                    "[&_.ant-btn]:!items-center "
+                                                    "[&_.ant-btn]:!justify-center "
+                                                    "[&_.ant-btn]:!p-0"
+                                                ),
                                             ),
                                         ],
                                         id="usage-header",
                                         className=(
-                                            "z-[1200] flex h-16 shrink-0 items-center "
+                                            "relative z-[1200] flex h-16 shrink-0 items-center "
                                             "justify-between border-0 border-b "
-                                            "border-solid border-slate-200 bg-white/75 px-5 shadow-sm "
+                                            "border-solid border-slate-200 bg-white/75 px-3 shadow-sm md:px-5 "
                                             "backdrop-blur-xl backdrop-saturate-150 "
                                             "dark:border-[#303030] dark:bg-[#141414]/75"
                                         ),
@@ -964,6 +1012,8 @@ def _register_app_callbacks(app):  # noqa: C901
         Output("usage-direction-trigger", "icon"),
         Output("usage-theme-menu", "menu"),
         Output("usage-search-query", "placeholder"),
+        Output("usage-search-tooltip", "title"),
+        Output("usage-search-button-mobile", "aria-label"),
         Output("usage-sider-tooltip", "title"),
         Input("usage-preferences", "data"),
     )
@@ -987,6 +1037,8 @@ def _register_app_callbacks(app):  # noqa: C901
             _direction_switch_icon(direction),
             _theme_menu(locale, selected_theme, compact, happy),
             text("search_placeholder", locale),
+            text("search_tooltip", locale),
+            text("search_tooltip", locale),
             text("collapse_menu", locale),
         )
 

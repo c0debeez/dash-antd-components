@@ -414,7 +414,6 @@ def show_debounced_clicks(n_clicks):
     return f"n_clicks: {n_clicks or 0}"
 """,
         source="dash",
-        column="right",
     ),
 )
 

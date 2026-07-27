@@ -2990,8 +2990,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "params",
-          "python_type": "Optional[Dict[Union[str, float, int], ForwardRef('Params')]]",
-          "react_type": "Record<string, unknown>",
+          "python_type": "Optional[Any]",
+          "react_type": "any",
           "required": false,
           "version": "-"
         },
@@ -3004,7 +3004,33 @@
           "global_config": "-",
           "property": "items",
           "python_type": "Optional[Sequence[Dict[str, Any]]]",
-          "react_type": "any",
+          "react_type": "BreadcrumbItemType[]",
+          "required": false,
+          "version": "5.3.0"
+        },
+        {
+          "category": "component",
+          "constructor_default": "None",
+          "deprecated": true,
+          "description": "Deprecated routing stack; use items instead.",
+          "effective_default": "-",
+          "global_config": "-",
+          "property": "routes",
+          "python_type": "Optional[Sequence[ForwardRef('Routes')]]",
+          "react_type": "BreadcrumbItemType[]",
+          "required": false,
+          "version": "5.3.0 (deprecated)"
+        },
+        {
+          "category": "component",
+          "constructor_default": "None",
+          "deprecated": false,
+          "description": "Named function used to render route items.",
+          "effective_default": "-",
+          "global_config": "-",
+          "property": "itemRender",
+          "python_type": "Optional[ForwardRef('ItemRender')]",
+          "react_type": "FunctionReference",
           "required": false,
           "version": "-"
         },
@@ -3013,7 +3039,7 @@
           "constructor_default": "None",
           "deprecated": false,
           "description": "Custom separator",
-          "effective_default": "-",
+          "effective_default": "'/'",
           "global_config": "-",
           "property": "separator",
           "python_type": "Union[None, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], dash.development.base_component.Component, float, int, str]",
@@ -3032,33 +3058,33 @@
           "python_type": "Union[None, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], dash.development.base_component.Component, float, int, str]",
           "react_type": "ReactNode",
           "required": false,
-          "version": "-"
+          "version": "6.2.0"
         },
         {
           "category": "component",
           "constructor_default": "None",
           "deprecated": false,
-          "description": "Semantic DOM class names.",
+          "description": "Semantic DOM class names, supplied as an object or named function reference.",
           "effective_default": "-",
-          "global_config": "-",
+          "global_config": "ConfigProvider.breadcrumb.classNames",
           "property": "classNames",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "Record<string, unknown>",
+          "react_type": "any",
           "required": false,
-          "version": "-"
+          "version": "6.0.0"
         },
         {
           "category": "component",
           "constructor_default": "None",
           "deprecated": false,
-          "description": "Semantic DOM styles.",
+          "description": "Semantic DOM styles, supplied as an object or named function reference.",
           "effective_default": "-",
-          "global_config": "-",
+          "global_config": "ConfigProvider.breadcrumb.styles",
           "property": "styles",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "Record<string, CSSProperties>",
+          "react_type": "any",
           "required": false,
-          "version": "-"
+          "version": "6.0.0"
         },
         {
           "category": "component",
@@ -3078,7 +3104,7 @@
           "constructor_default": "None",
           "deprecated": false,
           "description": "Number of times a breadcrumb item was clicked.",
-          "effective_default": "-",
+          "effective_default": "0",
           "global_config": "-",
           "property": "n_clicks",
           "python_type": "Optional[Annotated[Union[SupportsFloat, SupportsInt, SupportsComplex], <class 'dash.types._NumberSchema'>]]",
@@ -22090,7 +22116,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "classNames",
-          "python_type": "Optional[Any]",
+          "python_type": "Union[Dict[Union[str, float, int], Any], ForwardRef('ClassNames'), None]",
           "react_type": "Record<string, any> | FunctionReference",
           "required": false,
           "version": "-"
@@ -22103,7 +22129,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "styles",
-          "python_type": "Optional[Any]",
+          "python_type": "Union[Dict[Union[str, float, int], Any], ForwardRef('Styles'), None]",
           "react_type": "Record<string, any> | FunctionReference",
           "required": false,
           "version": "-"
@@ -22304,7 +22330,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "classNames",
-          "python_type": "Optional[Any]",
+          "python_type": "Union[Dict[Union[str, float, int], Any], ForwardRef('ClassNames'), None]",
           "react_type": "Record<string, any> | FunctionReference",
           "required": false,
           "version": "-"
@@ -22317,7 +22343,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "styles",
-          "python_type": "Optional[Any]",
+          "python_type": "Union[Dict[Union[str, float, int], Any], ForwardRef('Styles'), None]",
           "react_type": "Record<string, any> | FunctionReference",
           "required": false,
           "version": "-"
@@ -22466,7 +22492,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "classNames",
-          "python_type": "Optional[Any]",
+          "python_type": "Union[Dict[Union[str, float, int], Any], ForwardRef('ClassNames'), None]",
           "react_type": "Record<string, any> | FunctionReference",
           "required": false,
           "version": "-"
@@ -22479,7 +22505,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "styles",
-          "python_type": "Optional[Any]",
+          "python_type": "Union[Dict[Union[str, float, int], Any], ForwardRef('Styles'), None]",
           "react_type": "Record<string, any> | FunctionReference",
           "required": false,
           "version": "-"
@@ -33893,7 +33919,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "classNames",
-          "python_type": "Optional[Any]",
+          "python_type": "Union[Dict[Union[str, float, int], Any], ForwardRef('ClassNames'), None]",
           "react_type": "Record<string, any> | FunctionReference",
           "required": false,
           "version": "-"
@@ -33906,7 +33932,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "styles",
-          "python_type": "Optional[Any]",
+          "python_type": "Union[Dict[Union[str, float, int], Any], ForwardRef('Styles'), None]",
           "react_type": "Record<string, any> | FunctionReference",
           "required": false,
           "version": "-"
@@ -34399,7 +34425,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "classNames",
-          "python_type": "Optional[Any]",
+          "python_type": "Union[Dict[Union[str, float, int], Any], ForwardRef('ClassNames'), None]",
           "react_type": "Record<string, any> | FunctionReference",
           "required": false,
           "version": "-"
@@ -34412,7 +34438,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "styles",
-          "python_type": "Optional[Any]",
+          "python_type": "Union[Dict[Union[str, float, int], Any], ForwardRef('Styles'), None]",
           "react_type": "Record<string, any> | FunctionReference",
           "required": false,
           "version": "-"
@@ -43695,6 +43721,6 @@
       ]
     }
   },
-  "metadata_sha256": "5bf7daceb70bfe1da67e91aaec6ba4174f797aa7140fd4b853e814935b7e1837",
+  "metadata_sha256": "144e11039d137d7884cb349465b15593fe3454efc9c0672d14a82e938389f497",
   "schema_version": 2
 }

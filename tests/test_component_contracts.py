@@ -45,6 +45,43 @@ def test_generated_proptypes_quotes_wildcard_property_names():
     assert "\n aria-*:" not in source
 
 
+def test_breadcrumb_serializes_structured_items_and_function_options():
+    props = dac.Breadcrumb(
+        params={"id": 1},
+        items=[
+            {
+                "key": "component",
+                "title": dac.Icon(icon="HomeOutlined"),
+                "menu": {
+                    "items": [{"key": "button", "label": "Button", "href": "/components/button"}],
+                    "onClick": {"function": "breadcrumb.menuClick", "options": {"source": "docs"}},
+                },
+            },
+            {"type": "separator", "separator": ">"},
+        ],
+        classNames={"root": "breadcrumb-root", "item": "breadcrumb-item"},
+        styles={"separator": {"color": "#1677ff"}},
+    ).to_plotly_json()["props"]
+
+    assert props["params"] == {"id": 1}
+    assert props["items"][0]["menu"]["onClick"]["options"] == {"source": "docs"}
+    assert props["items"][1] == {"type": "separator", "separator": ">"}
+    assert props["classNames"]["item"] == "breadcrumb-item"
+    assert props["styles"]["separator"]["color"] == "#1677ff"
+
+    proptypes = (Path(__file__).parents[1] / "dash_antd_components" / "proptypes.js").read_text()
+    breadcrumb_proptypes = proptypes.split("pk.Breadcrumb.propTypes =", 1)[1].split(
+        "pk.Dropdown.propTypes =", 1
+    )[0]
+    assert "params:pt.any" in breadcrumb_proptypes
+    assert "classNames:pt.any" in breadcrumb_proptypes
+    assert "styles:pt.any" in breadcrumb_proptypes
+    assert "onClick:pt.shape({})" not in breadcrumb_proptypes
+    assert "label:pt.node" not in breadcrumb_proptypes
+    assert "icon:pt.node" not in breadcrumb_proptypes
+    assert "extra:pt.node" not in breadcrumb_proptypes
+
+
 def test_space_size_accepts_horizontal_and_vertical_gap_pair():
     props = dac.Space(size=[8, 16]).to_plotly_json()["props"]
     metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text())

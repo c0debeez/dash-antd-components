@@ -180,10 +180,9 @@ def _demo_grid(entries):
     if not entries:
         return None
 
-    ant_cards = [card for demo, card in entries if demo.column == "auto" and demo.source != "dash"]
-    dash_cards = [card for demo, card in entries if demo.column == "auto" and demo.source == "dash"]
-    left_cards = [*ant_cards[::2], *dash_cards, *(card for demo, card in entries if demo.column == "left")]
-    right_cards = [*ant_cards[1::2], *(card for demo, card in entries if demo.column == "right")]
+    cards = [card for _, card in entries]
+    left_cards = cards[::2]
+    right_cards = cards[1::2]
     return _demo_columns(left_cards, right_cards)
 
 

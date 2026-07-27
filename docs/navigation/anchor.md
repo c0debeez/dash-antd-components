@@ -35,14 +35,6 @@ Anchor navigation scrolls to a specified position and highlights the section cur
 
 <h2 id="api">API</h2>
 
-<!-- locale:zh-cn -->
-通用属性参考：[通用属性](/docs/react/common-props)
-<!-- /locale -->
-
-<!-- locale:en-us -->
-For shared properties, see [Common properties](/docs/react/common-props).
-<!-- /locale -->
-
 <h3 id="anchor-props">Anchor Props</h3>
 
 <!-- api:Anchor -->

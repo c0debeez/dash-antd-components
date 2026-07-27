@@ -18,6 +18,7 @@ from docs.documents import (
 from docs.examples import DEMOS
 from docs.i18n import (
     ANCHOR_API_DESCRIPTIONS,
+    BREADCRUMB_API_DESCRIPTIONS,
     BUTTON_API_DESCRIPTIONS,
     CONFIG_PROVIDER_API_DESCRIPTIONS,
     DEMO_TEXT_EN,
@@ -124,6 +125,69 @@ def test_anchor_examples_and_api_match_the_official_component_sections():
     assert "Each item in `items` supports the following fields" not in rendered_chinese
     assert "Each item in `items` supports the following fields" in rendered_english
     assert "`items` 中的每一项支持以下字段" not in rendered_english
+
+
+def test_breadcrumb_examples_and_api_match_the_official_component_sections():
+    expected_demo_ids = [
+        "breadcrumb-basic",
+        "breadcrumb-icon",
+        "breadcrumb-params",
+        "breadcrumb-separator",
+        "breadcrumb-dropdown",
+        "breadcrumb-separator-item",
+        "breadcrumb-style-class",
+        "breadcrumb-click-state",
+    ]
+    _, markdown = load_document("breadcrumb")
+    documented_demo_ids = [match.group(2).strip() for match in DIRECTIVE.finditer(markdown) if match.group(1) == "demo"]
+
+    assert documented_demo_ids == expected_demo_ids
+    assert all(demo_id in DEMOS and demo_id in DEMO_TEXT_EN for demo_id in expected_demo_ids)
+    assert '<h3 id="item-type">ItemType</h3>' in markdown
+    assert '<h4 id="route-item-type">RouteItemType</h4>' in markdown
+    assert '<h4 id="separator-type">SeparatorType</h4>' in markdown
+
+    chinese = localize_markdown(markdown, "zh-cn")
+    english = localize_markdown(markdown, "en-us")
+    assert "`items` 接收由 `RouteItemType` 与 `SeparatorType` 组成的数组" in chinese
+    assert "`items` accepts an array containing `RouteItemType`" not in chinese
+    assert "### Dash 适配" in chinese
+    assert "`items` accepts an array containing `RouteItemType`" in english
+    assert "`items` 接收由 `RouteItemType` 与 `SeparatorType` 组成的数组" not in english
+    assert "### Dash adaptation" in english
+
+    generated = json.loads(API_PATH.read_text(encoding="utf-8"))["components"]["Breadcrumb"]["props"]
+    by_name = {row["property"]: row for row in generated}
+    assert set(by_name) == set(BREADCRUMB_API_DESCRIPTIONS)
+    assert by_name["separator"]["effective_default"] == "'/'"
+    assert by_name["n_clicks"]["effective_default"] == "0"
+    assert by_name["items"]["version"] == "5.3.0"
+    assert by_name["routes"]["version"] == "5.3.0 (deprecated)"
+    assert by_name["dropdownIcon"]["version"] == "6.2.0"
+    assert by_name["classNames"]["global_config"] == "ConfigProvider.breadcrumb.classNames"
+    assert by_name["styles"]["global_config"] == "ConfigProvider.breadcrumb.styles"
+
+    assert 'html.A("应用中心"' in DEMOS["breadcrumb-basic"].python_source
+    assert 'dac.Icon(icon="HomeOutlined")' in DEMOS["breadcrumb-icon"].python_source
+    assert '"title": ":id"' in DEMOS["breadcrumb-params"].python_source
+    assert '"href": "/users/:id"' in DEMOS["breadcrumb-params"].python_source
+    assert 'params={"id": 1}' in DEMOS["breadcrumb-params"].python_source
+    assert "dac.Link" not in DEMOS["breadcrumb-params"].python_source
+    assert 'separator=">"' in DEMOS["breadcrumb-separator"].python_source
+    assert '"menu": {"items": menu_items}' in DEMOS["breadcrumb-dropdown"].python_source
+    assert '"type": "separator"' in DEMOS["breadcrumb-separator-item"].python_source
+    assert '"separator": "demo-breadcrumb-separator"' in DEMOS["breadcrumb-style-class"].python_source
+    assert '"border": "1px solid #f0f0f0"' in DEMOS["breadcrumb-style-class"].python_source
+    assert '"aria-label": "Breadcrumb with Object"' in DEMOS["breadcrumb-style-class"].python_source
+    assert 'gap="medium"' in DEMOS["breadcrumb-style-class"].python_source
+    assert '"function": "breadcrumb.semanticStyles"' in DEMOS["breadcrumb-style-class"].python_source
+    assert "items.length > 2" in DEMOS["breadcrumb-style-class"].javascript_source
+    assert 'Input("breadcrumb-click-demo", "activeKey")' in DEMOS["breadcrumb-click-state"].python_callback
+
+    rendered_chinese = str(render_document("breadcrumb", lambda path: path, "zh-cn"))
+    rendered_english = str(render_document("breadcrumb", lambda path: path, "en-us"))
+    assert "RouteItemType" in rendered_chinese
+    assert "RouteItemType" in rendered_english
 
 
 def test_target_component_markdown_has_bilingual_dash_adaptation_sections():
@@ -922,8 +986,8 @@ def test_usage_app_is_thin_and_registers_document_routes():
     assert "usage-search-container" in serialized_layout
     assert "usage-search-results-panel" in serialized_layout
     assert "InputSearch" in serialized_layout
-    assert "usage-search-button-mobile" not in serialized_layout
-    assert "usage-search-tooltip" not in serialized_layout
+    assert "usage-search-button-mobile" in serialized_layout
+    assert "usage-search-tooltip" in serialized_layout
     assert "输入组件名称搜索..." in serialized_layout
     assert "pip install dash-ant-design" in serialized_layout
     assert "import dash_antd_components as dac" in serialized_layout
@@ -1068,6 +1132,7 @@ def test_dash_specific_demos_are_explicitly_marked():
     dash_demo_ids = {
         "anchor-on-change",
         "anchor-on-click",
+        "breadcrumb-click-state",
         "button-debounce",
         "config-provider-theme-token",
         "float-button-debounce",
@@ -1081,21 +1146,33 @@ def test_dash_specific_demos_are_explicitly_marked():
     assert all(DEMOS[demo_id].source == "dash" for demo_id in dash_demo_ids)
     assert all(demo.source == "antd" for demo_id, demo in DEMOS.items() if demo_id not in dash_demo_ids)
 
+    def card_id(card):
+        return card.children.id if getattr(card, "text", None) == "Dash" else card.id
+
+    def row_order(document):
+        left_column, right_column = document.children[0].children
+        cards = []
+        for index in range(max(len(left_column.children), len(right_column.children))):
+            if index < len(left_column.children):
+                cards.append(card_id(left_column.children[index]))
+            if index < len(right_column.children):
+                cards.append(card_id(right_column.children[index]))
+        return cards
+
     document = render_document("button", lambda path: path)
     left_column, right_column = document.children[0].children
-    assert [ribbon.children.id for ribbon in left_column.children[-3:]] == [
+    assert row_order(document)[-3:] == ["button-debounce", "loading", "browser-action"]
+    assert [card.children.id for card in left_column.children if getattr(card, "text", None) == "Dash"] == [
         "button-debounce",
-        "loading",
         "browser-action",
     ]
-    assert all(getattr(card, "text", None) != "Dash" for card in right_column.children)
-    assert [ribbon.text for ribbon in left_column.children[-3:]] == ["Dash", "Dash", "Dash"]
+    assert [card.children.id for card in right_column.children if getattr(card, "text", None) == "Dash"] == ["loading"]
 
     float_button_document = render_document("float-button", lambda path: path)
-    float_left_column, float_right_column = float_button_document.children[0].children
-    assert all(getattr(card, "text", None) != "Dash" for card in float_left_column.children)
-    assert float_right_column.children[-1].children.id == "float-button-debounce"
-    assert float_right_column.children[-1].text == "Dash"
+    assert row_order(float_button_document)[-2:] == [
+        "float-button-back-top",
+        "float-button-debounce",
+    ]
 
     back_top_layout = DEMOS["float-button-back-top"].layout()
     debounce_layout = DEMOS["float-button-debounce"].layout()

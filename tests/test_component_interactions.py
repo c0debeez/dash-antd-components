@@ -342,8 +342,13 @@ def test_usage_header_search_keyboard_navigation(dash_duo):
     dash_duo.start_server(app)
 
     search_input = dash_duo.wait_for_element("#usage-search-query", timeout=30)
+    search_button = dash_duo.wait_for_element("#usage-search-button-mobile", timeout=30)
+    input_search_icon = dash_duo.wait_for_element("#usage-search-input-icon", timeout=30)
     results_panel = dash_duo.wait_for_element("#usage-search-results-panel", timeout=30)
     assert search_input.tag_name == "input"
+    assert search_input.is_displayed()
+    assert input_search_icon.is_displayed()
+    assert not search_button.is_displayed()
     assert search_input.get_attribute("placeholder") == "输入组件名称搜索..."
     assert results_panel.get_attribute("hidden") is not None
     assert not dash_duo.find_elements("#usage-search-modal")
@@ -422,6 +427,86 @@ def test_usage_header_search_keyboard_navigation(dash_duo):
     dash_duo.wait_for_contains_text("#usage-search-results", "没有找到匹配结果")
     ActionChains(dash_duo.driver).click(dash_duo.find_element("#usage-content")).perform()
     WebDriverWait(dash_duo.driver, 30).until(lambda _: not results_panel.is_displayed())
+    assert_no_browser_errors(
+        dash_duo,
+        ignored_network_hosts=("unpkg.com", "cdn.jsdelivr.net/gh/plotly/dash"),
+    )
+
+
+def test_usage_header_search_opens_from_mobile_button(dash_duo):
+    app = create_usage_app()
+    dash_duo.start_server(app)
+    dash_duo.driver.set_window_size(600, 800)
+    dash_duo.driver.refresh()
+
+    search_button = dash_duo.wait_for_element("#usage-search-button-mobile", timeout=30)
+    search_button_icon = dash_duo.wait_for_element("#usage-search-button-mobile .anticon", timeout=30)
+    language_button = dash_duo.wait_for_element("#usage-language-trigger", timeout=30)
+    search_input = dash_duo.wait_for_element("#usage-search-query", timeout=30)
+    input_search_icon = dash_duo.wait_for_element("#usage-search-input-icon", timeout=30)
+    results_panel = dash_duo.wait_for_element("#usage-search-results-panel", timeout=30)
+
+    assert search_button.is_displayed()
+    assert search_button_icon.rect["width"] == 16
+    assert search_button_icon.rect["height"] == 16
+    assert search_button.rect["x"] < language_button.rect["x"]
+    assert not search_input.is_displayed()
+    assert not input_search_icon.is_displayed()
+    assert search_button.get_attribute("aria-expanded") == "false"
+    mobile_header = dash_duo.driver.execute_script(
+        """
+        const searchElement = document.getElementById('usage-search-button-mobile');
+        const languageElement = document.getElementById('usage-language-trigger');
+        const search = searchElement.getBoundingClientRect();
+        const language = languageElement.getBoundingClientRect();
+        const breadcrumb = document.getElementById('page-header');
+        return {
+            buttonCenterOffset: Math.abs(
+                (search.top + search.height / 2) - (language.top + language.height / 2)
+            ),
+            visibleBreadcrumbItems: Array.from(breadcrumb.querySelectorAll('ol > li'))
+                .filter((item) => getComputedStyle(item).display !== 'none').length,
+            breadcrumbHeight: breadcrumb.getBoundingClientRect().height,
+        };
+        """
+    )
+    assert mobile_header["buttonCenterOffset"] <= 1, mobile_header
+    assert mobile_header["visibleBreadcrumbItems"] <= 2
+    assert mobile_header["breadcrumbHeight"] <= 32
+
+    search_button.click()
+    WebDriverWait(dash_duo.driver, 30).until(lambda _: search_input.is_displayed())
+    WebDriverWait(dash_duo.driver, 30).until(lambda _: dash_duo.driver.switch_to.active_element == search_input)
+    assert search_button.get_attribute("aria-expanded") == "true"
+
+    bounds = dash_duo.driver.execute_script(
+        """
+        const header = document.getElementById('usage-header').getBoundingClientRect();
+        const search = document.getElementById('usage-search-container').getBoundingClientRect();
+        const button = document.getElementById('usage-search-button-mobile').getBoundingClientRect();
+        const breadcrumb = document.getElementById('page-header');
+        return {
+            headerLeft: header.left,
+            headerRight: header.right,
+            searchLeft: search.left,
+            searchRight: search.right,
+            searchTop: search.top,
+            buttonLeft: button.left,
+            breadcrumbDisplay: getComputedStyle(breadcrumb).display,
+        };
+        """
+    )
+    assert bounds["searchLeft"] >= bounds["headerLeft"]
+    assert bounds["searchRight"] <= bounds["headerRight"]
+    assert bounds["searchRight"] <= bounds["buttonLeft"]
+    assert bounds["breadcrumbDisplay"] == "none"
+
+    search_input.send_keys("button")
+    WebDriverWait(dash_duo.driver, 30).until(lambda _: results_panel.is_displayed())
+    search_button.click()
+    WebDriverWait(dash_duo.driver, 30).until(lambda _: not search_input.is_displayed())
+    assert search_button.get_attribute("aria-expanded") == "false"
+    assert dash_duo.find_element("#page-header").is_displayed()
     assert_no_browser_errors(
         dash_duo,
         ignored_network_hosts=("unpkg.com", "cdn.jsdelivr.net/gh/plotly/dash"),
@@ -786,6 +871,48 @@ def test_usage_anchor_examples_render_and_report_dash_state(dash_duo):
     dash_duo.wait_for_contains_text("#anchor-change-output", "activeLink=#api", timeout=10)
     WebDriverWait(dash_duo.driver, 10).until(lambda _: target_is_visible("api"))
     assert dash_duo.driver.execute_script("return window.__dashAntdAnchorActiveLink") == "#api"
+    assert_no_browser_errors(dash_duo)
+
+
+def test_usage_breadcrumb_examples_render_and_report_dash_state(dash_duo):
+    app = create_usage_app()
+    dash_duo.start_server(app)
+    dash_duo.driver.get(f"{dash_duo.server_url.rstrip('/')}/components/breadcrumb")
+
+    dash_duo.wait_for_contains_text("#usage-content", "最简单的面包屑用法", timeout=30)
+    assert len(dash_duo.find_elements("#usage-content [data-usage-demo-id]")) == 8
+    assert len(dash_duo.find_elements('[data-usage-demo-id="breadcrumb-basic"] .ant-breadcrumb-link')) == 4
+    assert dash_duo.find_elements('[data-usage-demo-id="breadcrumb-icon"] .anticon-home')
+    parameter_links = dash_duo.find_elements('[data-usage-demo-id="breadcrumb-params"] .ant-breadcrumb-link a')
+    assert [link.get_attribute("href") for link in parameter_links] == [
+        f"{dash_duo.server_url.rstrip('/')}/users",
+        f"{dash_duo.server_url.rstrip('/')}/users/1",
+    ]
+    assert parameter_links[1].text == "1"
+    assert dash_duo.find_elements('[data-usage-demo-id="breadcrumb-separator-item"] .ant-breadcrumb-separator')
+
+    object_style = dash_duo.find_element('[aria-label="Breadcrumb with Object"]')
+    function_style = dash_duo.find_element('[aria-label="Breadcrumb with Function"]')
+    assert object_style.value_of_css_property("border-top-color") == "rgba(240, 240, 240, 1)"
+    assert object_style.find_element(By.CSS_SELECTOR, ".ant-breadcrumb-link").value_of_css_property("color") == (
+        "rgba(24, 144, 255, 1)"
+    )
+    assert function_style.value_of_css_property("border-top-color") == "rgba(245, 239, 255, 1)"
+    assert function_style.find_element(By.CSS_SELECTOR, ".ant-breadcrumb-link").value_of_css_property("color") == (
+        "rgba(143, 135, 241, 1)"
+    )
+
+    click_items = dash_duo.find_elements('[data-usage-demo-id="breadcrumb-click-state"] .ant-breadcrumb-link')
+    click_items[1].click()
+    dash_duo.wait_for_text_to_equal("#breadcrumb-click-output", "activeKey=components, n_clicks=1")
+
+    dropdown_item = dash_duo.find_elements('[data-usage-demo-id="breadcrumb-dropdown"] .ant-breadcrumb-link')[2]
+    ActionChains(dash_duo.driver).move_to_element(dropdown_item).perform()
+    WebDriverWait(dash_duo.driver, 5).until(
+        lambda driver: any(
+            element.is_displayed() for element in driver.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu")
+        )
+    )
     assert_no_browser_errors(dash_duo)
 
 
@@ -1204,10 +1331,11 @@ def test_navigation_items_use_dash_client_side_routing(dash_duo):
                 items=[
                     {
                         "key": "breadcrumb-link",
-                        "title": "Breadcrumb destination",
-                        "href": "/breadcrumb-destination",
+                        "title": "Breadcrumb :page",
+                        "href": "/breadcrumb-:page",
                     }
                 ],
+                params={"page": "destination"},
             ),
             dac.Dropdown(
                 dac.Button("Dropdown navigation", id="navigation-dropdown-trigger"),
