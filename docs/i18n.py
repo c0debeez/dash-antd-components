@@ -63,7 +63,8 @@ UI_TEXT = {
         "version": "版本",
         "global_config": "全局配置",
         "demo_pending": "示例整理中",
-        "not_found": "页面不存在",
+        "not_found": "你访问的页面貌似不存在？",
+        "back_home": "返回Dash Ant Design首页",
         "document_title": "Dash Ant Design 组件文档",
     },
     "en-us": {
@@ -73,28 +74,24 @@ UI_TEXT = {
         "overview_requirements_description": "Requires Python 3.10 or later and Dash 3.0.3 or later.",
         "overview_install": "Installation",
         "overview_install_description": (
-            "Install the Python package from PyPI. "
-            "Its required JavaScript and CSS assets are included."
+            "Install the Python package from PyPI. Its required JavaScript and CSS assets are included."
         ),
         "overview_import": "Import",
         "overview_import_description": "Use the dac alias consistently and access every component from that namespace.",
         "overview_quick_start": "Minimal application",
         "overview_quick_start_description": (
-            "This runnable example includes a component layout, "
-            "a click event, and a Dash callback."
+            "This runnable example includes a component layout, a click event, and a Dash callback."
         ),
         "overview_common_patterns": "Common patterns",
         "overview_composition": "Compose components",
         "overview_composition_description": "Compose layout and content through children; components can be nested directly.",
         "overview_callbacks": "Use callbacks",
         "overview_callbacks_description": (
-            "Use component properties such as n_clicks, value, and checked "
-            "as Dash callback inputs or outputs."
+            "Use component properties such as n_clicks, value, and checked as Dash callback inputs or outputs."
         ),
         "overview_global_config": "Global configuration",
         "overview_global_config_description": (
-            "Wrap the app root with ConfigProvider to configure themes, "
-            "locales, sizes, and components."
+            "Wrap the app root with ConfigProvider to configure themes, locales, sizes, and components."
         ),
         "overview_next_steps": "Next steps",
         "overview_components_link": "Explore Button",
@@ -133,7 +130,8 @@ UI_TEXT = {
         "version": "Version",
         "global_config": "Global config",
         "demo_pending": "Demo coming soon",
-        "not_found": "Page not found",
+        "not_found": "The page you visited does not seem to exist.",
+        "back_home": "Back to Dash Ant Design home",
         "document_title": "Dash Ant Design Documentation",
     },
 }
@@ -506,7 +504,9 @@ Used to show **theme switching** and `CSS variable` customization.
     "点击按钮开始接收流式 Markdown 内容。": "Click the button to start receiving streaming Markdown.",
     "/markdown-sse?locale=zh-cn": "/markdown-sse?locale=en-us",
     "Markdown 示例": "Markdown example",
-    "支持常用 Markdown 语法，并会对原始 HTML 进行安全处理": ("supports common Markdown syntax and safely handles raw HTML"),
+    "支持常用 Markdown 语法，并会对原始 HTML 进行安全处理": (
+        "supports common Markdown syntax and safely handles raw HTML"
+    ),
     "功能": "Features",
     "标题、列表和引用": "Headings, lists, and blockquotes",
     "粗体": "bold",
@@ -1006,7 +1006,9 @@ _TYPOGRAPHY_BLOCK_API_DESCRIPTIONS = {
 TYPOGRAPHY_API_DESCRIPTIONS = {
     "Typography": dict(_TYPOGRAPHY_ROOT_API_DESCRIPTIONS),
     "Title": {
-        **{key: value for key, value in _TYPOGRAPHY_BLOCK_API_DESCRIPTIONS.items() if key not in {"strong", "keyboard"}},
+        **{
+            key: value for key, value in _TYPOGRAPHY_BLOCK_API_DESCRIPTIONS.items() if key not in {"strong", "keyboard"}
+        },
         "level": ("设置标题级别，对应 h1 到 h5", "Set the heading level, corresponding to h1 through h5."),
     },
     "Text": dict(_TYPOGRAPHY_BLOCK_API_DESCRIPTIONS),
@@ -1494,7 +1496,10 @@ MARKDOWN_API_DESCRIPTIONS = {
         "是否转义原始 HTML 并将其显示为文本，默认为 False",
         "Whether to escape raw HTML and display it as text; defaults to False.",
     ),
-    "debug": ("是否显示 XMarkdown 调试面板，默认为 False", "Whether to show the XMarkdown debug panel; defaults to False."),
+    "debug": (
+        "是否显示 XMarkdown 调试面板，默认为 False",
+        "Whether to show the XMarkdown debug panel; defaults to False.",
+    ),
     "disableDefaultStyles": (
         "禁用全部或指定标签的内置样式，默认为 False",
         "Disable built-in styles for all or selected tags; defaults to False.",

@@ -2,7 +2,7 @@ import json
 
 import dash_antd_components as dac
 from docs import create_app
-from docs.app import FONT_FAMILY, _breadcrumb, _overview, _sidebar_items
+from docs.app import FONT_FAMILY, _breadcrumb, _not_found, _overview, _sidebar_items
 from docs.catalog import COMPONENT_TO_PAGE, PAGES
 from docs.docgen import API_PATH, DOCS_ROOT, METADATA_PATH, check
 from docs.documents import (
@@ -55,6 +55,20 @@ def test_docs_config_provider_uses_bundled_alibaba_sans():
     assert 'font-family: "AlibabaSans"' in css_source
     assert 'url("./AlibabaSans-Regular.woff2") format("woff2")' in css_source
     assert font_path.read_bytes()[:4] == b"wOF2"
+
+
+def test_not_found_page_links_back_to_the_documentation_home():
+    chinese = _not_found("zh-cn", lambda path: f"/prefix{path}")
+    english = _not_found("en-us", lambda path: f"/prefix{path}")
+
+    assert chinese.status == "404"
+    assert chinese.title == "404"
+    assert chinese.subTitle == "你访问的页面貌似不存在？"
+    assert chinese.extra.type == "primary"
+    assert chinese.extra.href == "/prefix/"
+    assert chinese.extra.children[1] == "返回Dash Ant Design首页"
+    assert english.subTitle == "The page you visited does not seem to exist."
+    assert english.extra.children[1] == "Back to Dash Ant Design home"
 
 
 def test_anchor_examples_and_api_match_the_official_component_sections():

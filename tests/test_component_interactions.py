@@ -513,6 +513,25 @@ def test_usage_header_search_opens_from_mobile_button(dash_duo):
     )
 
 
+def test_usage_not_found_page_returns_to_home(dash_duo):
+    app = create_usage_app()
+    dash_duo.start_server(app)
+    base_url = dash_duo.server_url.rstrip("/")
+    dash_duo.driver.get(f"{base_url}/missing-page")
+
+    dash_duo.wait_for_contains_text(".ant-result-subtitle", "你访问的页面貌似不存在？", timeout=30)
+    home_button = dash_duo.wait_for_element(".ant-result-extra .ant-btn-primary", timeout=30)
+    assert home_button.text == "返回Dash Ant Design首页"
+    assert home_button.get_attribute("href") == f"{base_url}/"
+
+    home_button.click()
+    WebDriverWait(dash_duo.driver, 30).until(lambda _: dash_duo.driver.current_url == f"{base_url}/")
+    assert_no_browser_errors(
+        dash_duo,
+        ignored_network_hosts=("unpkg.com", "cdn.jsdelivr.net/gh/plotly/dash"),
+    )
+
+
 def test_usage_direction_toggle_updates_config_provider_and_persists(dash_duo):
     app = create_usage_app()
     dash_duo.start_server(app)

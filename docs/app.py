@@ -435,6 +435,22 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path):
     )
 
 
+def _not_found(locale="zh-cn", get_relative_path=lambda path: path):
+    return dac.Result(
+        status="404",
+        title="404",
+        subTitle=text("not_found", locale),
+        extra=dac.Button(
+            [
+                dac.Icon(icon="HomeOutlined"),
+                text("back_home", locale),
+            ],
+            type="primary",
+            href=get_relative_path("/"),
+        ),
+    )
+
+
 def _requested_example_id():
     if not has_request_context():
         return None
@@ -872,7 +888,7 @@ def _register_app_callbacks(app):  # noqa: C901
                     app.get_relative_path(f"/components/{page_key}"),
                 )
         return (
-            dac.Result(status="404", title="404", subTitle=text("not_found", locale)),
+            _not_found(locale, app.get_relative_path),
             False,
             False,
             no_update,
