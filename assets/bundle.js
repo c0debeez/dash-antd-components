@@ -222,6 +222,33 @@
         return {};
     };
 
+    dacfuncs.anchor = dacfuncs.anchor || {};
+
+    dacfuncs.anchor.preventNavigation = function (event) {
+        event.preventDefault();
+    };
+
+    dacfuncs.anchor.firstItem = function (_activeLink, options) {
+        return options.href;
+    };
+
+    dacfuncs.anchor.fixedHighlight = function (_activeLink, options) {
+        return options.href;
+    };
+
+    dacfuncs.anchor.trackChange = function (link) {
+        window.__dashAntdAnchorActiveLink = link;
+    };
+
+    dacfuncs.anchor.semanticStyles = function (info) {
+        return {
+            root: {
+                backgroundColor: info.props.direction === "vertical" ? "rgba(255, 251, 230, 0.5)" : "transparent",
+                minHeight: "100%",
+            },
+        };
+    };
+
     dacfuncs.theme.toggleUsage = function (payload) {
         var isDark = Boolean(((payload && payload.n_clicks) || 0) % 2);
         document.documentElement.dataset.usageTheme = isDark ? "dark" : "light";
@@ -253,14 +280,7 @@
 
         window.dash_clientside.set_props("usage-config-provider", {
             theme: {
-                algorithm: isDark ? "dark" : "default",
-                components: {
-                    Menu: {
-                        darkItemBg: "#111d35",
-                        darkPopupBg: "#111d35",
-                        darkSubMenuItemBg: "#0c172b",
-                    },
-                },
+                algorithm: isDark ? "dark" : "default"
             },
         });
         window.dash_clientside.set_props("usage-page", {
@@ -513,5 +533,76 @@
         return info.props.orientation === "horizontal"
             ? { root: { border: "2px dashed #1677ff", marginBottom: 10 } }
             : {};
+    };
+
+    dacfuncs.markdown = dacfuncs.markdown || {};
+
+    dacfuncs.markdown.incompleteImage = function () {
+        var ant = window.dash_antd_components;
+        return React.createElement(ant.SkeletonImage, {
+            active: true,
+            style: { width: 60, height: 60 },
+        });
+    };
+
+    dacfuncs.markdown.incompleteLink = function (props) {
+        var raw = decodeURIComponent(String(props["data-raw"] || ""));
+        var match = raw.match(/^\[([^\]]*)\]/);
+        return React.createElement(
+            "a",
+            { href: "#", style: { pointerEvents: "none" } },
+            match ? match[1] : raw.slice(1)
+        );
+    };
+
+    dacfuncs.markdown.incompleteTable = function () {
+        var ant = window.dash_antd_components;
+        return React.createElement(ant.SkeletonNode, { active: true, style: { width: 160 } });
+    };
+
+    dacfuncs.markdown.incompleteHtml = function () {
+        var ant = window.dash_antd_components;
+        return React.createElement(ant.SkeletonNode, {
+            active: true,
+            style: { width: 320, height: 96 },
+        });
+    };
+
+    dacfuncs.markdown.incompleteEmphasis = function (props) {
+        var raw = decodeURIComponent(String(props["data-raw"] || ""));
+        var match = raw.match(/^([*_]{1,3})([^*_]*)/);
+        if (!match || !match[2]) {
+            return null;
+        }
+        if (match[1].length === 1) {
+            return React.createElement("em", null, match[2]);
+        }
+        if (match[1].length === 2) {
+            return React.createElement("strong", null, match[2]);
+        }
+        return React.createElement("em", null, React.createElement("strong", null, match[2]));
+    };
+
+    dacfuncs.markdown.incompleteInlineCode = function (props) {
+        var raw = decodeURIComponent(String(props["data-raw"] || ""));
+        return raw ? React.createElement("code", { className: "inline-code" }, raw.slice(1)) : null;
+    };
+
+    dacfuncs.markdown.welcome = function (props) {
+        var ant = window.dash_antd_components;
+        return React.createElement(
+            ant.Card,
+            { size: "small", title: props.title },
+            React.createElement(
+                ant.Flex,
+                { align: "center", gap: "small" },
+                React.createElement("img", {
+                    src: props["data-icon"],
+                    alt: "",
+                    style: { width: 40, height: 40, flexShrink: 0 },
+                }),
+                props["data-description"]
+            )
+        );
     };
 })();

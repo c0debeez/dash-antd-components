@@ -1,116 +1,71 @@
-def mapping_prop(*_):
-    return "typing.Dict[str, typing.Any]"
+"""Custom Python annotations used by ``dash-generate-components``.
+
+Dash calls each registered generator with the extracted prop metadata, component
+name, and prop name. Keep overrides limited to types that the standard Dash
+generator cannot recover from the TypeScript metadata.
+"""
+
+from collections.abc import Callable
+from typing import Any, TypeAlias
+
+TypeInfo: TypeAlias = dict[str, Any]
+TypeGenerator: TypeAlias = Callable[[TypeInfo, str, str], str]
 
 
-def bool_or_mapping_prop(*_):
-    return "typing.Union[bool, typing.Dict[str, typing.Any]]"
+def _static_type(annotation: str) -> TypeGenerator:
+    def generate_type(type_info: TypeInfo, component_name: str, prop_name: str) -> str:
+        return annotation
+
+    return generate_type
 
 
-def function_reference_prop(*_):
-    return "typing.Dict[str, typing.Any]"
+mapping_prop = _static_type("typing.Dict[str, typing.Any]")
+bool_or_mapping_prop = _static_type("typing.Union[bool, typing.Dict[str, typing.Any]]")
+function_reference_prop = _static_type("typing.Dict[str, typing.Any]")
+function_or_bool_prop = _static_type("typing.Union[bool, typing.Dict[str, typing.Any]]")
+json_value_prop = _static_type(
+    "typing.Union[str, NumberType, bool, typing.Dict[str, typing.Any], typing.Sequence[typing.Any]]"
+)
+json_sequence_prop = _static_type("typing.Sequence[typing.Any]")
+item_sequence_prop = _static_type("typing.Sequence[typing.Dict[str, typing.Any]]")
+masonry_item_sequence_prop = _static_type(
+    "typing.Sequence[typing.Union[ComponentType, typing.Dict[str, typing.Any]]]"
+)
+option_sequence_prop = _static_type(
+    "typing.Sequence[typing.Union[str, NumberType, typing.Dict[str, typing.Any]]]"
+)
+key_sequence_prop = _static_type("typing.Sequence[typing.Union[str, NumberType]]")
+string_sequence_prop = _static_type("typing.Sequence[str]")
+number_sequence_prop = _static_type("typing.Sequence[NumberType]")
+string_or_number_prop = _static_type("typing.Union[str, NumberType]")
+string_or_string_sequence_prop = _static_type("typing.Union[str, typing.Sequence[str]]")
+bool_or_string_sequence_prop = _static_type("typing.Union[bool, typing.Sequence[str]]")
+string_or_key_sequence_prop = _static_type(
+    "typing.Union[str, NumberType, typing.Sequence[typing.Union[str, NumberType]]]"
+)
+component_sequence_prop = _static_type("typing.Sequence[ComponentType]")
+component_or_mapping_prop = _static_type(
+    "typing.Union[ComponentType, typing.Dict[str, typing.Any]]"
+)
+component_or_string_sequence_prop = _static_type(
+    "typing.Union[ComponentType, str, typing.Sequence[str]]"
+)
+number_or_breakpoint_mapping_prop = _static_type(
+    "typing.Union[NumberType, typing.Dict[str, NumberType]]"
+)
+string_or_string_mapping_prop = _static_type("typing.Union[str, typing.Dict[str, str]]")
+string_or_mapping_prop = _static_type("typing.Union[str, typing.Dict[str, typing.Any]]")
 
-
-def function_or_bool_prop(*_):
-    return "typing.Union[bool, typing.Dict[str, typing.Any]]"
-
-
-def json_value_prop(*_):
-    return "typing.Union[str, NumberType, bool, typing.Dict[str, typing.Any], typing.Sequence[typing.Any]]"
-
-
-def json_sequence_prop(*_):
-    return "typing.Sequence[typing.Any]"
-
-
-def item_sequence_prop(*_):
-    return "typing.Sequence[typing.Dict[str, typing.Any]]"
-
-
-def masonry_item_sequence_prop(*_):
-    return "typing.Sequence[typing.Union[ComponentType, typing.Dict[str, typing.Any]]]"
-
-
-def option_sequence_prop(*_):
-    return "typing.Sequence[typing.Union[str, NumberType, typing.Dict[str, typing.Any]]]"
-
-
-def key_sequence_prop(*_):
-    return "typing.Sequence[typing.Union[str, NumberType]]"
-
-
-def string_sequence_prop(*_):
-    return "typing.Sequence[str]"
-
-
-def number_sequence_prop(*_):
-    return "typing.Sequence[NumberType]"
-
-
-def space_size_prop(*_):
+def space_size_prop(type_info: TypeInfo, component_name: str, prop_name: str) -> str:
     value = "typing.Union[typing.Literal['small', 'middle', 'medium', 'large'], NumberType]"
     return f"typing.Union[{value}, typing.Tuple[{value}, {value}]]"
 
 
-def string_or_number_prop(*_):
-    return "typing.Union[str, NumberType]"
-
-
-def string_or_string_sequence_prop(*_):
-    return "typing.Union[str, typing.Sequence[str]]"
-
-
-def string_or_key_sequence_prop(*_):
-    return "typing.Union[str, NumberType, typing.Sequence[typing.Union[str, NumberType]]]"
-
-
-def row_gutter_prop(*_):
-    value = "typing.Union[str, NumberType, typing.Dict[str, NumberType]]"
-    return f"typing.Union[{value}, typing.Sequence[{value}]]"
-
-
-def row_align_prop(*_):
-    value = "typing.Literal['top', 'middle', 'bottom', 'stretch']"
-    return f"typing.Union[{value}, typing.Dict[str, {value}]]"
-
-
-def row_justify_prop(*_):
-    value = "typing.Literal['start', 'end', 'center', 'space-around', 'space-between', 'space-evenly']"
-    return f"typing.Union[{value}, typing.Dict[str, {value}]]"
-
-
-def col_responsive_prop(*_):
-    return "typing.Union[NumberType, typing.Dict[str, typing.Union[str, NumberType]]]"
-
-
-def component_sequence_prop(*_):
-    return "typing.Sequence[ComponentType]"
-
-
-def component_or_mapping_prop(*_):
-    return "typing.Union[ComponentType, typing.Dict[str, typing.Any]]"
-
-
-def component_or_string_sequence_prop(*_):
-    return "typing.Union[ComponentType, str, typing.Sequence[str]]"
-
-
-def number_or_breakpoint_mapping_prop(*_):
-    return "typing.Union[NumberType, typing.Dict[str, NumberType]]"
-
-
-def string_or_string_mapping_prop(*_):
-    return "typing.Union[str, typing.Dict[str, str]]"
-
-
-def string_or_mapping_prop(*_):
-    return "typing.Union[str, typing.Dict[str, typing.Any]]"
-
-
-def _with_style(props):
+def _with_style(props: dict[str, TypeGenerator]) -> dict[str, TypeGenerator]:
     return {"style": mapping_prop, **props}
 
 
-def _with_semantic_styles(props):
+def _with_semantic_styles(props: dict[str, TypeGenerator]) -> dict[str, TypeGenerator]:
     return {
         "classNames": mapping_prop,
         "styles": mapping_prop,
@@ -118,10 +73,10 @@ def _with_semantic_styles(props):
     }
 
 
-custom_imports = {}
+custom_imports: dict[str, list[str]] = {}
 
 
-custom_props = {
+custom_props: dict[str, dict[str, TypeGenerator]] = {
     "*": _with_style({}),
     "Alert": _with_semantic_styles({"closable": bool_or_mapping_prop}),
     "App": _with_semantic_styles({"message": mapping_prop, "notification": mapping_prop}),
@@ -129,14 +84,8 @@ custom_props = {
     "Button": _with_semantic_styles({}),
     "Card": _with_semantic_styles({"actions": component_sequence_prop}),
     "FloatButton": _with_semantic_styles({}),
-    "Icon": _with_style({"twoToneColor": string_or_string_sequence_prop}),
     "Typography": _with_semantic_styles({}),
-    "Link": _with_semantic_styles(
-        {
-            "copyable": bool_or_mapping_prop,
-            "editable": bool_or_mapping_prop,
-        }
-    ),
+    "Link": _with_semantic_styles({}),
     "Input": _with_semantic_styles({"value": json_value_prop, "onPressEnter": function_reference_prop}),
     "InputNumber": _with_semantic_styles(
         {
@@ -149,41 +98,25 @@ custom_props = {
     "InputPassword": _with_style({"value": json_value_prop}),
     "InputSearch": _with_style({"value": json_value_prop}),
     "InputTextArea": _with_style({"value": json_value_prop}),
-    "Paragraph": _with_semantic_styles(
-        {
-            "copyable": bool_or_mapping_prop,
-            "editable": bool_or_mapping_prop,
-            "ellipsis": bool_or_mapping_prop,
-        }
-    ),
-    "Text": _with_semantic_styles(
-        {
-            "copyable": bool_or_mapping_prop,
-            "editable": bool_or_mapping_prop,
-            "ellipsis": bool_or_mapping_prop,
-        }
-    ),
-    "Title": _with_semantic_styles(
-        {
-            "copyable": bool_or_mapping_prop,
-            "editable": bool_or_mapping_prop,
-        }
-    ),
+    "Paragraph": _with_semantic_styles({}),
+    "Text": _with_semantic_styles({}),
+    "Title": _with_semantic_styles({}),
     "Breadcrumb": _with_semantic_styles({"items": item_sequence_prop}),
     "Collapse": _with_semantic_styles({"activeKey": string_or_key_sequence_prop}),
     "Dropdown": _with_semantic_styles({"arrow": bool_or_mapping_prop, "menu": mapping_prop}),
     "Masonry": _with_semantic_styles({"items": masonry_item_sequence_prop}),
     "MasonryItem": _with_style({"data": json_value_prop}),
-    "Menu": _with_semantic_styles({"items": item_sequence_prop}),
-    "Space": _with_style({"size": space_size_prop}),
-    "Row": _with_style(
+    "Markdown": _with_style(
         {
-            "gutter": row_gutter_prop,
-            "align": row_align_prop,
-            "justify": row_justify_prop,
+            "components": mapping_prop,
+            "config": mapping_prop,
+            "dompurifyConfig": mapping_prop,
+            "streaming": mapping_prop,
+            "disableDefaultStyles": bool_or_string_sequence_prop,
         }
     ),
-    "Col": _with_style(dict.fromkeys(("xs", "sm", "md", "lg", "xl", "xxl", "xxxl"), col_responsive_prop)),
+    "Menu": _with_semantic_styles({"items": item_sequence_prop}),
+    "Space": _with_style({"size": space_size_prop}),
     "AutoComplete": _with_semantic_styles(
         {
             "defaultValue": json_value_prop,

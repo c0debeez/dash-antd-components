@@ -6,10 +6,12 @@ import { getLoadingState } from "utils/dash3";
 
 /** Row */
 const Row = ({ children, loading_state, ...others }: RowProps) => {
+    const Component = AntdRow as React.ComponentType<Omit<RowProps, "setProps">>;
+
     return (
-        <AntdRow data-dash-is-loading={getLoadingState(loading_state) || undefined} {...omit(["setProps"], others)}>
+        <Component data-dash-is-loading={getLoadingState(loading_state) || undefined} {...omit(["setProps"], others)}>
             {children}
-        </AntdRow>
+        </Component>
     );
 };
 

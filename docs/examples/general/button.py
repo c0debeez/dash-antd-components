@@ -168,9 +168,7 @@ def icon_placement():
                             ),
                             dac.Button("A", type="primary", shape="circle"),
                             buttons["primary"],
-                            dac.Tooltip(
-                                dac.Button(shape="circle", icon=dac.Icon(icon="SearchOutlined")), title="search"
-                            ),
+                            dac.Tooltip(dac.Button(shape="circle", icon=dac.Icon(icon="SearchOutlined")), title="search"),
                             buttons["default"],
                         ],
                         gap="small",
@@ -178,9 +176,7 @@ def icon_placement():
                     ),
                     dac.Flex(
                         [
-                            dac.Tooltip(
-                                dac.Button(shape="circle", icon=dac.Icon(icon="SearchOutlined")), title="search"
-                            ),
+                            dac.Tooltip(dac.Button(shape="circle", icon=dac.Icon(icon="SearchOutlined")), title="search"),
                             buttons["text"],
                             dac.Tooltip(
                                 dac.Button(type="dashed", shape="circle", icon=dac.Icon(icon="SearchOutlined")),
@@ -304,9 +300,7 @@ def loading():
                     dac.Button("Loading", type="primary", loading=True),
                     dac.Button("Loading", type="primary", size="small", loading=True),
                     dac.Button(type="primary", icon=dac.Icon(icon="PoweroffOutlined"), loading=True),
-                    dac.Button(
-                        "Loading Icon", type="primary", loading={"icon": dac.Icon(icon="SyncOutlined", spin=True)}
-                    ),
+                    dac.Button("Loading Icon", type="primary", loading={"icon": dac.Icon(icon="SyncOutlined", spin=True)}),
                 ],
                 gap="small",
                 align="center",
@@ -460,12 +454,8 @@ def wave():
         [
             dac.ConfigProvider(dac.Button("Disabled", type="primary"), wave={"disabled": True}),
             dac.ConfigProvider(dac.Button("Default", type="primary")),
-            dac.ConfigProvider(
-                dac.Button("Inset", type="primary"), wave={"showEffect": {"function": "wave.showInsetEffect"}}
-            ),
-            dac.ConfigProvider(
-                dac.Button("Shake", type="primary"), wave={"showEffect": {"function": "wave.showShakeEffect"}}
-            ),
+            dac.ConfigProvider(dac.Button("Inset", type="primary"), wave={"showEffect": {"function": "wave.showInsetEffect"}}),
+            dac.ConfigProvider(dac.Button("Shake", type="primary"), wave={"showEffect": {"function": "wave.showShakeEffect"}}),
             dac.HappyProvider(dac.Button("Happy Work", type="primary")),
         ],
         gap="large",

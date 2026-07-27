@@ -45,6 +45,17 @@ COMMON_PROPS = {
 }
 
 EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
+    "Anchor": {
+        "affix": "True",
+        "bounds": "5",
+        "direction": "'vertical'",
+        "offsetTop": "0",
+        "replace": "False",
+        "showInkInFixed": "False",
+        "targetContainer": "window",
+        "n_clicks": "0",
+        "n_changes": "0",
+    },
     "Button": {
         "autoInsertSpace": "True",
         "block": "False",
@@ -238,6 +249,12 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
 }
 
 ANTD_VERSIONS = {
+    ("Anchor", "affix"): "object: 5.19.0",
+    ("Anchor", "classNames"): "6.0.0",
+    ("Anchor", "direction"): "5.2.0",
+    ("Anchor", "items"): "5.1.0; targetOffset: 6.4.0",
+    ("Anchor", "replace"): "5.7.0",
+    ("Anchor", "styles"): "6.0.0",
     ("Button", "autoInsertSpace"): "5.17.0",
     ("Button", "classNames"): "6.0.0",
     ("Button", "color"): "5.21.0; PresetColors 5.23.0; solid default 6.4.0",
@@ -309,6 +326,8 @@ ANTD_VERSIONS = {
 }
 
 GLOBAL_CONFIG = {
+    ("Anchor", "classNames"): "ConfigProvider.anchor.classNames",
+    ("Anchor", "styles"): "ConfigProvider.anchor.styles",
     ("Button", "disabled"): "ConfigProvider.componentDisabled",
     ("Button", "size"): "ConfigProvider.componentSize",
     ("Divider", "classNames"): "ConfigProvider.divider.classNames",

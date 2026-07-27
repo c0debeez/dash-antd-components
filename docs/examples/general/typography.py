@@ -90,6 +90,7 @@ LONG_TEXT = (
     "Ant Design, a design language for background applications, is refined by Ant UED Team."
 )
 
+
 def basic():
     return dac.Typography(
         [
@@ -354,9 +355,7 @@ def table_content():
                     html.Tbody(
                         [
                             html.Tr([html.Td("Basic"), html.Td("Free"), html.Td("1GB Storage, Basic Support")]),
-                            html.Tr(
-                                [html.Td("Pro"), html.Td("$9.99/month"), html.Td("100GB Storage, Priority Support")]
-                            ),
+                            html.Tr([html.Td("Pro"), html.Td("$9.99/month"), html.Td("100GB Storage, Priority Support")]),
                             html.Tr(
                                 [
                                     html.Td("Enterprise"),

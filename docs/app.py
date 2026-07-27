@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import json
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -18,11 +19,12 @@ from .i18n import category_title, normalize_locale, page_title, text
 
 ROOT = Path(__file__).resolve().parents[1]
 
-SIDEBAR_MENU_THEME = {
-    "darkItemBg": "#111d35",
-    "darkPopupBg": "#111d35",
-    "darkSubMenuItemBg": "#0c172b",
-}
+FONT_FAMILY = (
+    "AlibabaSans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, "
+    "'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', "
+    "'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'"
+)
+
 
 THEME_SWITCH_SVG = """<svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><g fill-rule="evenodd"><g fill-rule="nonzero"><path d="M7.02 3.635l12.518 12.518a1.863 1.863 0 010 2.635l-1.317 1.318a1.863 1.863 0 01-2.635 0L3.068 7.588A2.795 2.795 0 117.02 3.635zm2.09 14.428a.932.932 0 110 1.864.932.932 0 010-1.864zm-.043-9.747L7.75 9.635l9.154 9.153 1.318-1.317-9.154-9.155zM3.52 12.473c.514 0 .931.417.931.931v.932h.932a.932.932 0 110 1.864h-.932v.931a.932.932 0 01-1.863 0l-.001-.931h-.93a.932.932 0 010-1.864h.93v-.932c0-.514.418-.931.933-.931zm15.374-3.727a1.398 1.398 0 110 2.795 1.398 1.398 0 010-2.795zM4.385 4.953a.932.932 0 000 1.317l2.046 2.047L7.75 7 5.703 4.953a.932.932 0 00-1.318 0zM14.701.36a.932.932 0 01.931.932v.931h.932a.932.932 0 010 1.864h-.933l.001.932a.932.932 0 11-1.863 0l-.001-.932h-.93a.932.932 0 110-1.864h.93v-.931a.932.932 0 01.933-.932z"></path></g></g></svg>"""
 THEME_SWITCH_MASK = "data:image/svg+xml;base64," + base64.b64encode(THEME_SWITCH_SVG.encode()).decode()
@@ -184,7 +186,9 @@ def _sidebar_items(app, locale="zh-cn"):
 def _search_items(app, locale="zh-cn", query=""):
     normalized_query = query.strip().lower()
     search_index = document_search_index(app.get_relative_path, locale)
-    matches = {item["key"]: item for item in search_index if not normalized_query or normalized_query in item["keywords"]}
+    matches = {
+        item["key"]: item for item in search_index if not normalized_query or normalized_query in item["keywords"]
+    }
     groups = []
     for category in CATEGORY_TITLES:
         children = [
@@ -224,7 +228,7 @@ def _breadcrumb(app, key=None, locale="zh-cn"):
         items.extend(
             [
                 {
-                    "key": page.category,
+                    "key": f"category-{page.category}",
                     "title": dac.Space(
                         [
                             dac.Icon(icon=CATEGORY_ICONS[page.category]),
@@ -234,7 +238,7 @@ def _breadcrumb(app, key=None, locale="zh-cn"):
                     ),
                 },
                 {
-                    "key": key,
+                    "key": f"page-{key}",
                     "title": dac.Space([dac.Icon(icon=page.icon), page_title(page, locale)], size="small"),
                 },
             ]
@@ -242,14 +246,191 @@ def _breadcrumb(app, key=None, locale="zh-cn"):
     return items
 
 
-def _overview(locale="zh-cn"):
-    return html.Div(
+OVERVIEW_APP_CODE = """from dash import Dash, Input, Output, callback
+import dash_antd_components as dac
+
+app = Dash(__name__)
+
+app.layout = dac.ConfigProvider(
+    dac.Flex(
         [
             dac.Title("Dash Ant Design", level=2),
-            dac.Paragraph(text("overview_description", locale), type="secondary"),
-            dac.Empty(className="py-24"),
+            dac.Button("Click me", id="hello-button", type="primary"),
+            dac.Text("Ready", id="hello-output"),
         ],
-        className="mx-auto w-full max-w-[1680px]",
+        vertical=True,
+        gap=16,
+    )
+)
+
+
+@callback(
+    Output("hello-output", "children"),
+    Input("hello-button", "n_clicks"),
+)
+def show_clicks(n_clicks):
+    return f"Clicked {n_clicks or 0} times"
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
+"""
+
+
+def _overview_code(label, code):
+    return html.Div(
+        [
+            html.Div(
+                label,
+                className=(
+                    "border-0 border-b border-solid border-gray-200 bg-gray-50 px-4 py-2 "
+                    "text-xs font-semibold text-gray-600 dark:border-[#303030] "
+                    "dark:bg-[#1f1f1f] dark:text-gray-300"
+                ),
+            ),
+            html.Pre(
+                html.Code(code),
+                className=(
+                    "m-0 overflow-x-auto bg-white p-4 font-mono text-sm leading-6 text-gray-900 "
+                    "dark:bg-[#141414] dark:text-gray-100"
+                ),
+            ),
+        ],
+        className="min-w-0 overflow-hidden rounded-md border border-solid border-gray-200 dark:border-[#303030]",
+    )
+
+
+def _overview(locale="zh-cn", get_relative_path=lambda path: path):
+    return html.Div(
+        [
+            html.Header(
+                [
+                    dac.Title("Dash Ant Design", level=2, className="mb-2"),
+                    dac.Paragraph(text("overview_description", locale), type="secondary", className="mb-0 text-base"),
+                ],
+                className="mb-8",
+            ),
+            dac.Alert(
+                title=text("overview_requirements", locale),
+                description=text("overview_requirements_description", locale),
+                type="info",
+                showIcon=True,
+                className="mb-10",
+            ),
+            html.Section(
+                [
+                    html.Div(
+                        [
+                            dac.Title(text("overview_install", locale), level=3, className="mb-2"),
+                            dac.Paragraph(text("overview_install_description", locale), type="secondary"),
+                            dac.Space(
+                                [
+                                    dac.Tag("Python >= 3.10", color="blue"),
+                                    dac.Tag("Dash >= 3.0.3", color="cyan"),
+                                ],
+                                wrap=True,
+                            ),
+                        ],
+                        className="min-w-0",
+                    ),
+                    html.Div(
+                        [
+                            _overview_code("pip", "pip install dash-ant-design"),
+                            _overview_code("uv", "uv add dash-ant-design"),
+                        ],
+                        className="grid min-w-0 gap-3",
+                    ),
+                ],
+                className="mb-12 grid items-start gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]",
+            ),
+            html.Section(
+                [
+                    dac.Title(text("overview_import", locale), level=3, className="mb-2"),
+                    dac.Paragraph(text("overview_import_description", locale), type="secondary"),
+                    _overview_code("Python", "import dash_antd_components as dac"),
+                ],
+                className="mb-12",
+            ),
+            html.Section(
+                [
+                    dac.Title(text("overview_quick_start", locale), level=3, className="mb-2"),
+                    dac.Paragraph(text("overview_quick_start_description", locale), type="secondary"),
+                    _overview_code("app.py", OVERVIEW_APP_CODE),
+                ],
+                className="mb-12",
+            ),
+            html.Section(
+                [
+                    dac.Title(text("overview_common_patterns", locale), level=3, className="mb-5"),
+                    html.Div(
+                        [
+                            html.Div(
+                                [
+                                    dac.Icon(icon="ApartmentOutlined", className="mb-3 text-2xl text-blue-600"),
+                                    dac.Title(text("overview_composition", locale), level=4),
+                                    dac.Paragraph(
+                                        text("overview_composition_description", locale),
+                                        type="secondary",
+                                        className="mb-0",
+                                    ),
+                                ],
+                                className="rounded-md border border-solid border-gray-200 p-5 dark:border-[#303030]",
+                            ),
+                            html.Div(
+                                [
+                                    dac.Icon(icon="ApiOutlined", className="mb-3 text-2xl text-blue-600"),
+                                    dac.Title(text("overview_callbacks", locale), level=4),
+                                    dac.Paragraph(
+                                        text("overview_callbacks_description", locale),
+                                        type="secondary",
+                                        className="mb-0",
+                                    ),
+                                ],
+                                className="rounded-md border border-solid border-gray-200 p-5 dark:border-[#303030]",
+                            ),
+                            html.Div(
+                                [
+                                    dac.Icon(icon="ControlOutlined", className="mb-3 text-2xl text-blue-600"),
+                                    dac.Title(text("overview_global_config", locale), level=4),
+                                    dac.Paragraph(
+                                        text("overview_global_config_description", locale),
+                                        type="secondary",
+                                        className="mb-0",
+                                    ),
+                                ],
+                                className="rounded-md border border-solid border-gray-200 p-5 dark:border-[#303030]",
+                            ),
+                        ],
+                        className="grid gap-4 md:grid-cols-3",
+                    ),
+                ],
+                className="mb-12",
+            ),
+            html.Section(
+                [
+                    dac.Title(text("overview_next_steps", locale), level=3, className="mb-4"),
+                    dac.Space(
+                        [
+                            dac.Button(
+                                text("overview_components_link", locale),
+                                href=get_relative_path("/components/button"),
+                                type="primary",
+                            ),
+                            dac.Button(
+                                text("overview_config_link", locale),
+                                href=get_relative_path("/components/config-provider"),
+                            ),
+                            dac.Button(
+                                text("overview_markdown_link", locale),
+                                href=get_relative_path("/components/markdown"),
+                            ),
+                        ],
+                        wrap=True,
+                    ),
+                ]
+            ),
+        ],
+        className="mx-auto w-full max-w-6xl",
     )
 
 
@@ -304,11 +485,7 @@ def _index_string():
       })();
     </script>
     <style>
-      :root{--scroll:#eaeaea;--usage-layout-bg:#f5f5f5}
-      :root.dark{--scroll:#424242;--usage-layout-bg:#000}
-      *{scrollbar-width:thin;scrollbar-color:var(--scroll) transparent;overscroll-behavior-x:contain}
-      html,body{height:100%;overflow:hidden;background:var(--usage-layout-bg)}
-      :root .ant-layout{--ant-layout-body-bg:var(--usage-layout-bg);background:var(--usage-layout-bg)}
+      :root{--scroll:#eaeaea;--usage-layout-bg:#f5f5f5} :root.dark{--scroll:#424242;--usage-layout-bg:#000} *{scrollbar-width:thin;scrollbar-color:var(--scroll) transparent;overscroll-behavior-x:contain} html,body{height:100%;overflow:hidden;background:var(--usage-layout-bg)} :root .ant-layout{--ant-layout-body-bg:var(--usage-layout-bg);background:var(--usage-layout-bg)}
     </style>
   </head>
   <body>{%app_entry%}
@@ -509,7 +686,7 @@ def create_app():
                                         ],
                                         id="usage-header",
                                         className=(
-                                            "absolute left-0 right-0 top-0 z-[1200] flex h-16 items-center "
+                                            "z-[1200] flex h-16 shrink-0 items-center "
                                             "justify-between border-0 border-b "
                                             "border-solid border-slate-200 bg-white/75 px-5 shadow-sm "
                                             "backdrop-blur-xl backdrop-saturate-150 "
@@ -518,13 +695,16 @@ def create_app():
                                     ),
                                     dac.Content(
                                         dac.HappyProvider(
-                                            html.Main(id="usage-content", children=_overview()),
+                                            html.Main(
+                                                id="usage-content",
+                                                children=_overview(get_relative_path=app.get_relative_path),
+                                            ),
                                             id="usage-happy-provider",
                                             disabled=True,
                                         ),
+                                        id="usage-content-scroll",
                                         className=(
-                                            "min-h-0 flex-1 overflow-y-auto bg-slate-50 p-5 pt-[84px] "
-                                            "md:p-8 md:pt-24 dark:bg-[#0f0f0f]"
+                                            "min-h-0 flex-1 overflow-y-auto bg-slate-50 p-5 md:p-8 dark:bg-[#0f0f0f]"
                                         ),
                                     ),
                                 ],
@@ -569,8 +749,8 @@ def create_app():
                     direction="ltr",
                     locale="zh-cn",
                     theme={
-                        "components": {
-                            "Menu": SIDEBAR_MENU_THEME,
+                        "token": {
+                            "fontFamily": FONT_FAMILY,
                         }
                     },
                 ),
@@ -597,10 +777,25 @@ def _register_app_callbacks(app):  # noqa: C901
         running=[(Output("usage-top-progress", "spinning"), True, False)],
     )
     def render_route(pathname, hash_value, preferences):
-        locale = normalize_locale(preferences)
         path = (pathname or "/").rstrip("/") or "/"
+        if set(ctx.triggered_prop_ids) == {"usage-location.hash"} and "/components/" in path:
+            return no_update, no_update, no_update, no_update
+
+        locale = normalize_locale(preferences)
+        selected_theme = preferences.get("theme", "light") if isinstance(preferences, dict) else "light"
+        markdown_theme = (
+            "dark"
+            if selected_theme == "dark"
+            or (selected_theme == "system" and isinstance(preferences, dict) and bool(preferences.get("systemDark")))
+            else "light"
+        )
         if path == "/":
-            return _overview(locale), False, False, no_update
+            return (
+                _overview(locale, app.get_relative_path),
+                False,
+                False,
+                no_update,
+            )
         if "/examples/" in path:
             demo_id = path.rsplit("/", 1)[-1]
             demo = DEMOS.get(demo_id)
@@ -617,13 +812,13 @@ def _register_app_callbacks(app):  # noqa: C901
         if "/components/" in path:
             key = path.rsplit("/", 1)[-1]
             if key in PAGES_BY_KEY:
-                return render_document(key, app.get_relative_path, locale), False, False, no_update
+                return render_document(key, app.get_relative_path, locale, markdown_theme), False, False, no_update
         if path.endswith("/components") and hash_value:
             legacy_key = hash_value.lstrip("#")
             page_key = DEMOS[legacy_key].page if legacy_key in DEMOS else legacy_key
             if page_key in PAGES_BY_KEY:
                 return (
-                    render_document(page_key, app.get_relative_path, locale),
+                    render_document(page_key, app.get_relative_path, locale, markdown_theme),
                     False,
                     False,
                     app.get_relative_path(f"/components/{page_key}"),
@@ -734,11 +929,7 @@ def _register_app_callbacks(app):  # noqa: C901
             document.documentElement.dir = value.direction;
             document.title = english ? 'Dash Ant Design Documentation' : 'Dash Ant Design 组件文档';
             const theme = {
-                components: {Menu: {
-                    darkItemBg: '#111d35',
-                    darkPopupBg: '#111d35',
-                    darkSubMenuItemBg: '#0c172b'
-                }}
+                token: {fontFamily: __FONT_FAMILY__}
             };
             const algorithms = [];
             if (dark) algorithms.push('dark');
@@ -753,7 +944,7 @@ def _register_app_callbacks(app):  # noqa: C901
                 value.locale,
                 !Boolean(value.happy)
             ];
-        }""",
+        }""".replace("__FONT_FAMILY__", json.dumps(FONT_FAMILY)),
         Output("usage-config-provider", "theme"),
         Output("usage-demo-code-prism", "theme"),
         Output("usage-demo-js-prism", "theme"),

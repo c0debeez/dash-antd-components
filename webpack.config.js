@@ -2,37 +2,30 @@ const fs = require("fs/promises");
 const path = require("path");
 const TerserPlugin = require("terser-webpack-plugin");
 const WebpackDashDynamicImport = require("@plotly/webpack-dash-dynamic-import");
+const packagejson = require("./package.json");
 
 const dashLibraryName = "dash_antd_components";
 const antDesignIconModules = path.join(path.dirname(require.resolve("@ant-design/icons/package.json")), "es/icons");
 
-class GeneratedPropTypesPlugin {
+class NormalizeGeneratedPropTypesPlugin {
     apply(compiler) {
-        compiler.hooks.thisCompilation.tap("GeneratedPropTypesPlugin", (compilation) => {
-            compilation.hooks.processAssets.tapPromise(
-                {
-                    name: "GeneratedPropTypesPlugin",
-                    stage: compiler.webpack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONS,
-                },
-                async () => {
-                    const filename = "proptypes.js";
-                    const target = path.join(compiler.options.output.path, filename);
-                    let source;
+        compiler.hooks.afterEmit.tapPromise("NormalizeGeneratedPropTypesPlugin", async () => {
+            const target = path.join(compiler.options.output.path, "proptypes.js");
+            let source;
 
-                    try {
-                        source = await fs.readFile(target, "utf8");
-                    } catch (error) {
-                        if (error.code === "ENOENT") {
-                            return;
-                        }
-                        throw error;
-                    }
-
-                    // dash-generate-components currently emits wildcard prop names without quotes.
-                    const normalized = source.replace(/\b(data-\*|aria-\*):/g, '"$1":');
-                    compilation.emitAsset(filename, new compiler.webpack.sources.RawSource(normalized));
+            try {
+                source = await fs.readFile(target, "utf8");
+            } catch (error) {
+                if (error.code === "ENOENT") {
+                    return;
                 }
-            );
+                throw error;
+            }
+
+            const normalized = source.replace(/\b(data-\*|aria-\*):/g, '"$1":');
+            if (normalized !== source) {
+                await fs.writeFile(target, normalized);
+            }
         });
     }
 }
@@ -170,7 +163,7 @@ module.exports = (env = {}) => {
                 },
             },
         },
-        plugins: [new WebpackDashDynamicImport(), ...(!isDevelopment ? [new GeneratedPropTypesPlugin()] : [])],
+        plugins: [new WebpackDashDynamicImport(), new NormalizeGeneratedPropTypesPlugin()],
         module: {
             rules: [
                 {

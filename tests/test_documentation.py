@@ -2,12 +2,22 @@ import json
 
 import dash_antd_components as dac
 from docs import create_app
-from docs.app import _breadcrumb, _overview, _sidebar_items
+from docs.app import FONT_FAMILY, _breadcrumb, _overview, _sidebar_items
 from docs.catalog import COMPONENT_TO_PAGE, PAGES
 from docs.docgen import API_PATH, DOCS_ROOT, METADATA_PATH, check
-from docs.documents import DIRECTIVE, _api_table, demo_card, document_search_index, load_document, render_document
+from docs.documents import (
+    DIRECTIVE,
+    LOCALE_BLOCK,
+    _api_table,
+    demo_card,
+    document_search_index,
+    load_document,
+    localize_markdown,
+    render_document,
+)
 from docs.examples import DEMOS
 from docs.i18n import (
+    ANCHOR_API_DESCRIPTIONS,
     BUTTON_API_DESCRIPTIONS,
     CONFIG_PROVIDER_API_DESCRIPTIONS,
     DEMO_TEXT_EN,
@@ -17,6 +27,7 @@ from docs.i18n import (
     GRID_API_DESCRIPTIONS,
     ICON_API_DESCRIPTIONS,
     LAYOUT_API_DESCRIPTIONS,
+    MARKDOWN_API_DESCRIPTIONS,
     MASONRY_API_DESCRIPTIONS,
     SPACE_API_DESCRIPTIONS,
     SPLITTER_API_DESCRIPTIONS,
@@ -24,6 +35,156 @@ from docs.i18n import (
     normalize_locale,
     text,
 )
+
+
+def test_docs_config_provider_uses_bundled_alibaba_sans():
+    expected = (
+        "AlibabaSans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, "
+        "'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', "
+        "'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'"
+    )
+    root = DOCS_ROOT.parent
+    app_source = (root / "docs" / "app.py").read_text(encoding="utf-8")
+    css_source = (root / "tailwind.css").read_text(encoding="utf-8")
+    font_path = root / "assets" / "AlibabaSans-Regular.woff2"
+
+    assert FONT_FAMILY == expected
+    assert '"fontFamily": FONT_FAMILY' in app_source
+    assert "token: {fontFamily: __FONT_FAMILY__}" in app_source
+    assert 'font-family: "AlibabaSans"' in css_source
+    assert 'url("./AlibabaSans-Regular.woff2") format("woff2")' in css_source
+    assert font_path.read_bytes()[:4] == b"wOF2"
+
+
+def test_anchor_examples_and_api_match_the_official_component_sections():
+    expected_demo_ids = [
+        "anchor-basic",
+        "anchor-horizontal",
+        "anchor-static",
+        "anchor-on-click",
+        "anchor-custom-highlight",
+        "anchor-target-offset",
+        "anchor-on-change",
+        "anchor-replace",
+        "anchor-style-class",
+    ]
+    _, markdown = load_document("anchor")
+    documented_demo_ids = [match.group(2).strip() for match in DIRECTIVE.finditer(markdown) if match.group(1) == "demo"]
+
+    assert documented_demo_ids == expected_demo_ids
+    assert all(demo_id in DEMOS and demo_id in DEMO_TEXT_EN for demo_id in expected_demo_ids)
+    assert '<h3 id="anchor-item">AnchorItem</h3>' in markdown
+    assert "### Dash 适配" in markdown
+
+    chinese = localize_markdown(markdown, "zh-cn")
+    english = localize_markdown(markdown, "en-us")
+    assert "`items` 中的每一项支持以下字段" in chinese
+    assert "Each item in `items` supports the following fields" not in chinese
+    assert "### Dash 适配" in chinese
+    assert "### Dash adaptation" not in chinese
+    assert "Each item in `items` supports the following fields" in english
+    assert "`items` 中的每一项支持以下字段" not in english
+    assert "### Dash adaptation" in english
+    assert "### Dash 适配" not in english
+
+    generated = json.loads(API_PATH.read_text(encoding="utf-8"))["components"]["Anchor"]["props"]
+    by_name = {row["property"]: row for row in generated}
+    assert set(by_name) == set(ANCHOR_API_DESCRIPTIONS)
+    assert by_name["affix"]["effective_default"] == "True"
+    assert by_name["bounds"]["effective_default"] == "5"
+    assert by_name["direction"]["effective_default"] == "'vertical'"
+    assert by_name["replace"]["effective_default"] == "False"
+    assert by_name["showInkInFixed"]["effective_default"] == "False"
+    assert by_name["targetContainer"]["effective_default"] == "window"
+    assert by_name["classNames"]["global_config"] == "ConfigProvider.anchor.classNames"
+    assert by_name["styles"]["global_config"] == "ConfigProvider.anchor.styles"
+    assert by_name["items"]["version"] == "5.1.0; targetOffset: 6.4.0"
+
+    assert "dac.Col(" in DEMOS["anchor-basic"].python_source
+    assert 'targetContainer=".anchor-basic-viewport"' in DEMOS["anchor-basic"].python_source
+    assert '"title": "第三部分"' in DEMOS["anchor-basic"].python_source
+    assert 'direction="horizontal"' in DEMOS["anchor-horizontal"].python_source
+    assert '"children": [' in DEMOS["anchor-static"].python_source
+    assert "getCurrentAnchor" not in DEMOS["anchor-static"].python_source
+    assert 'targetContainer="#usage-content-scroll"' in DEMOS["anchor-static"].python_source
+    assert "targetOffset=154" in DEMOS["anchor-target-offset"].python_source
+    assert 'className="absolute start-0 top-0 z-10 h-[9.6rem] w-3/4' in DEMOS["anchor-target-offset"].python_source
+    assert '"function": "anchor.preventNavigation"' in DEMOS["anchor-on-click"].python_source
+    assert '"function": "anchor.fixedHighlight"' in DEMOS["anchor-custom-highlight"].python_source
+    assert '"function": "anchor.trackChange"' in DEMOS["anchor-on-change"].python_source
+    assert "replace=True" in DEMOS["anchor-replace"].python_source
+    assert '"root": "demo-anchor-root"' in DEMOS["anchor-style-class"].python_source
+    assert '"function": "anchor.semanticStyles"' in DEMOS["anchor-style-class"].python_source
+    assert 'Input("anchor-click-demo", "clickedLink")' in DEMOS["anchor-on-click"].python_callback
+    assert 'Input("anchor-change-demo", "activeLink")' in DEMOS["anchor-on-change"].python_callback
+
+    rendered_chinese = str(render_document("anchor", lambda path: path, "zh-cn"))
+    rendered_english = str(render_document("anchor", lambda path: path, "en-us"))
+    assert "`items` 中的每一项支持以下字段" in rendered_chinese
+    assert "Each item in `items` supports the following fields" not in rendered_chinese
+    assert "Each item in `items` supports the following fields" in rendered_english
+    assert "`items` 中的每一项支持以下字段" not in rendered_english
+
+
+def test_target_component_markdown_has_bilingual_dash_adaptation_sections():
+    pages = (
+        "button",
+        "float-button",
+        "icon",
+        "typography",
+        "divider",
+        "flex",
+        "grid",
+        "layout",
+        "masonry",
+        "space",
+        "splitter",
+    )
+    undocumented_types = {
+        "LoadingConfig",
+        "FunctionReference",
+        "FloatButtonBadge",
+        "TwoToneColor",
+        "EditableConfig",
+        "CopyableConfig",
+        "EllipsisConfig",
+        "AutoSizeConfig",
+        "ActionsConfig",
+        "SemanticConfig",
+        "BreakpointMap",
+        "ColSize",
+        "Gutter",
+        "SiderResponsiveState",
+        "SiderSemanticConfig",
+        "MasonryLayoutItem",
+        "SpaceSize",
+        "SpaceSemanticConfig",
+        "SplitterCollapsible",
+        "CollapsibleIcon",
+        "PanelCollapsible",
+        "SplitterEventState",
+        "SplitterSemanticConfig",
+    }
+
+    for page in pages:
+        _, markdown = load_document(page)
+        assert len(LOCALE_BLOCK.findall(markdown)) == 2
+
+        chinese = localize_markdown(markdown, "zh-cn")
+        english = localize_markdown(markdown, "en-us")
+        assert "## Dash 适配" in chinese
+        assert "## Dash adaptation" not in chinese
+        assert "## Dash adaptation" in english
+        assert "## Dash 适配" not in english
+        headings = {line.removeprefix("#").strip() for line in markdown.splitlines() if line.startswith("### ")}
+        assert headings.isdisjoint(undocumented_types)
+
+    english_button = str(render_document("button", lambda path: path, "en-us"))
+    chinese_button = str(render_document("button", lambda path: path, "zh-cn"))
+    assert "Dash adaptation" in english_button
+    assert "Dash 适配" not in english_button
+    assert "Dash 适配" in chinese_button
+    assert "Dash adaptation" not in chinese_button
 
 
 def test_config_provider_docs_match_react_api_and_dash_serializable_adaptations():
@@ -242,7 +403,8 @@ def test_generated_api_is_current_and_compact():
     assert len(generated["metadata_sha256"]) == 64
     omitted_props = {"tabIndex", "role", "dir", "lang", "hidden"}
     assert all(
-        omitted_props.isdisjoint(row["property"] for row in component["props"]) for component in generated["components"].values()
+        omitted_props.isdisjoint(row["property"] for row in component["props"])
+        for component in generated["components"].values()
     )
     button_props = {row["property"]: row for row in generated["components"]["Button"]["props"]}
     assert button_props["loadingIcon"]["global_config"] == "ConfigProvider.button.loadingIcon"
@@ -281,9 +443,13 @@ def test_button_api_table_combines_metadata_with_bilingual_official_descriptions
     ]
     assert [column["title"] for column in chinese_table.columns] == ["属性", "说明", "类型", "默认值", "全局配置"]
     assert set(BUTTON_API_DESCRIPTIONS) == set(generated_by_name)
-    assert english_by_name["color"]["description"] == ("Set the button color; defaults to primary when variant='solid'.")
+    assert english_by_name["color"]["description"] == (
+        "Set the button color; defaults to primary when variant='solid'."
+    )
     assert chinese_by_name["color"]["description"] == "设置按钮颜色；variant='solid' 时默认为 primary。"
-    assert chinese_by_name["loadingIcon"]["description"] == ("设置 ConfigProvider 下所有 Button 的加载图标，仅支持全局配置。")
+    assert chinese_by_name["loadingIcon"]["description"] == (
+        "设置 ConfigProvider 下所有 Button 的加载图标，仅支持全局配置。"
+    )
     for property_name, generated_row in generated_by_name.items():
         assert english_by_name[property_name]["type"] == generated_row["python_type"]
         assert english_by_name[property_name]["default"] == generated_row["effective_default"]
@@ -325,8 +491,12 @@ def test_float_button_examples_and_api_match_the_official_component_sections():
         assert english_by_name["n_clicks"]["description"].startswith("Number of component clicks")
         assert chinese_by_name["n_clicks"]["description"].startswith("组件被点击的次数")
 
-    float_button_defaults = {row["property"]: row["effective_default"] for row in generated_components["FloatButton"]["props"]}
-    group_defaults = {row["property"]: row["effective_default"] for row in generated_components["FloatButtonGroup"]["props"]}
+    float_button_defaults = {
+        row["property"]: row["effective_default"] for row in generated_components["FloatButton"]["props"]
+    }
+    group_defaults = {
+        row["property"]: row["effective_default"] for row in generated_components["FloatButtonGroup"]["props"]
+    }
     back_top_defaults = {row["property"]: row["effective_default"] for row in generated_components["BackTop"]["props"]}
     assert float_button_defaults["shape"] == "'circle'"
     assert float_button_defaults["type"] == "'default'"
@@ -480,7 +650,7 @@ def test_flex_examples_and_api_match_the_official_component_sections():
     assert documented_demo_ids == expected_demo_ids
     assert all(demo_id in DEMOS for demo_id in expected_demo_ids)
     assert all(demo_id in DEMO_TEXT_EN for demo_id in expected_demo_ids)
-    assert markdown.rstrip().endswith("<!-- api:Flex -->")
+    assert markdown.index("<!-- api:Flex -->") < markdown.index("## Dash 适配")
     assert "Design Token" not in markdown
 
     generated = json.loads(API_PATH.read_text(encoding="utf-8"))["components"]["Flex"]["props"]
@@ -536,10 +706,10 @@ def test_grid_examples_and_api_match_the_official_component_sections():
     assert row_props["justify"]["effective_default"] == "'start'"
     assert row_props["wrap"]["effective_default"] == "True"
     assert "str" in row_props["gutter"]["python_type"]
-    assert "Dict" in row_props["align"]["python_type"]
+    assert "Align" in row_props["align"]["python_type"]
     assert col_props["span"]["effective_default"] == "-"
     assert col_props["offset"]["effective_default"] == "0"
-    assert "Dict" in col_props["xxxl"]["python_type"]
+    assert "Xxxl" in col_props["xxxl"]["python_type"]
     assert col_props["xxxl"]["version"] == "6.3.0"
     assert breakpoint_props["refreshOnChange"]["effective_default"] == "True"
     gutter_source = DEMOS["grid-gutter"].python_source
@@ -578,7 +748,7 @@ def test_grid_examples_and_api_match_the_official_component_sections():
     assert 'dac.Col("Col", xs=2, sm=4, md=6, lg=8, xl=10' in responsive_source
     assert 'dac.Col("Col", xs=20, sm=16, md=12, lg=8, xl=4' in responsive_source
     responsive_flex_source = DEMOS["grid-responsive-flex"].python_source
-    assert 'key=f"col-{index}"' in responsive_flex_source
+    assert "key=" not in responsive_flex_source
     for breakpoint, value in (("xs", "100%"), ("sm", "50%"), ("md", "40%"), ("lg", "20%"), ("xl", "10%")):
         assert f'{breakpoint}={{"flex": "{value}"}}' in responsive_flex_source
     responsive_more_source = DEMOS["grid-responsive-more"].python_source
@@ -651,6 +821,88 @@ def test_all_documents_render_to_dash_components():
         assert descriptor["namespace"] == "dash_html_components"
 
 
+def test_documents_use_the_async_markdown_component_and_selected_theme():
+    light_document = render_document("button", lambda path: path, theme="light")
+    dark_document = render_document("button", lambda path: path, theme="dark")
+
+    light_markdown = [child for child in light_document.children if isinstance(child, dac.Markdown)]
+    dark_markdown = [child for child in dark_document.children if isinstance(child, dac.Markdown)]
+
+    assert light_markdown
+    assert dark_markdown
+    assert all("x-markdown-light" in child.className for child in light_markdown)
+    assert all("x-markdown-dark" in child.className for child in dark_markdown)
+    assert "dcc.Markdown" not in (DOCS_ROOT / "documents.py").read_text(encoding="utf-8")
+
+
+def test_markdown_examples_cover_basic_and_sse_streaming_usage():
+    _, markdown = load_document("markdown")
+    documented = [match.group(2).strip() for match in DIRECTIVE.finditer(markdown) if match.group(1) == "demo"]
+
+    assert documented == [
+        "markdown-basic",
+        "markdown-theme",
+        "markdown-streaming-syntax",
+        "markdown-sse",
+    ]
+    assert all(demo_id in DEMO_TEXT_EN for demo_id in documented)
+
+    basic = DEMOS["markdown-basic"]
+    theme = DEMOS["markdown-theme"]
+    syntax = DEMOS["markdown-streaming-syntax"]
+    streaming = DEMOS["markdown-sse"]
+    assert isinstance(basic.layout(), dac.Markdown)
+    assert "dac.Markdown" in basic.python_source
+    assert "dac.Segmented" in theme.python_source
+    assert "x-markdown-dark" in theme.javascript_source
+    assert "dcc.Interval" in syntax.python_source
+    assert "incompleteMarkdownComponentMap" in syntax.javascript_source
+    assert "markdown.incompleteImage" in syntax.javascript_source
+    assert "dac.EventSource" in streaming.python_source
+    assert '@app.server.get("/markdown-sse")' in streaming.python_source
+    assert "app.clientside_callback" in streaming.python_source
+    assert "hasNextChunk" in streaming.javascript_source
+    assert "# Markdown example" in str(basic.layout_for("en-us"))
+    assert "# Theme demo" in str(theme.layout_for("en-us"))
+    assert "Markdown source" in str(syntax.layout_for("en-us"))
+    assert "/markdown-sse?locale=en-us" in str(streaming.layout_for("en-us"))
+
+    assert "### streaming" in markdown
+    assert "### TailConfig" in markdown
+    assert "### AnimationConfig" in markdown
+
+    app = create_app()
+    response = app.server.test_client().get("/markdown-sse?locale=en-us")
+    payload = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert response.mimetype == "text/event-stream"
+    assert response.headers["Cache-Control"] == "no-cache"
+    assert response.headers["X-Accel-Buffering"] == "no"
+    assert "data: # SSE streaming Markdown" in payload
+    assert "data: Content is received chunk by chunk" in payload
+
+
+def test_markdown_api_has_complete_bilingual_descriptions():
+    generated = json.loads(API_PATH.read_text(encoding="utf-8"))["components"]["Markdown"]["props"]
+    generated_by_name = {row["property"]: row for row in generated}
+
+    assert set(MARKDOWN_API_DESCRIPTIONS) == set(generated_by_name)
+    chinese_table = _api_table("Markdown", "zh-cn")
+    english_table = _api_table("Markdown", "en-us")
+    chinese_rows = chinese_table.children[1].dataSource
+    english_rows = english_table.children[1].dataSource
+
+    assert (
+        next(row for row in chinese_rows if row["property"] == "content")["description"] == "需要渲染的 Markdown 内容"
+    )
+    assert (
+        next(row for row in english_rows if row["property"] == "content")["description"]
+        == "Markdown content to render."
+    )
+    assert all(row["description"] != generated_by_name[row["property"]]["description"] for row in chinese_rows)
+
+
 def test_usage_app_is_thin_and_registers_document_routes():
     source = (DOCS_ROOT.parent / "usage.py").read_text(encoding="utf-8")
     app = create_app()
@@ -673,9 +925,11 @@ def test_usage_app_is_thin_and_registers_document_routes():
     assert "usage-search-button-mobile" not in serialized_layout
     assert "usage-search-tooltip" not in serialized_layout
     assert "输入组件名称搜索..." in serialized_layout
+    assert "pip install dash-ant-design" in serialized_layout
+    assert "import dash_antd_components as dac" in serialized_layout
+    assert "Dash >= 3.0.3" in serialized_layout
     assert "data-search-key" in serialized_layout
     assert "usage-theme-menu" in serialized_layout
-    assert "darkSubMenuItemBg" in serialized_layout
     assert "darkItemBg" in serialized_layout
     assert "darkPopupBg" in serialized_layout
     assert "#111d35" in serialized_layout
@@ -710,9 +964,6 @@ def test_usage_app_is_thin_and_registers_document_routes():
     )
 
     bundle = (DOCS_ROOT.parent / "assets" / "bundle.js").read_text(encoding="utf-8")
-    assert 'darkItemBg: "#111d35"' in bundle
-    assert 'darkPopupBg: "#111d35"' in bundle
-    assert 'darkSubMenuItemBg: "#0c172b"' in bundle
     assert "dacfuncs.layout.toggleSider" in bundle
     assert 'set_props("usage-sider", { collapsed: !collapsed })' in bundle
     assert "event.ctrlKey || event.metaKey" in bundle
@@ -758,6 +1009,17 @@ def test_example_route_includes_the_navigation_shell_in_initial_dash_layout():
     assert find_props(layout, "usage-header") is not None
 
 
+def test_breadcrumb_keys_are_unique_for_every_document_page():
+    app = create_app()
+
+    for page in PAGES:
+        items = _breadcrumb(app, page.key)
+        keys = [item["key"] for item in items]
+
+        assert len(keys) == len(set(keys)), page.key
+        assert keys == ["home", f"category-{page.category}", f"page-{page.key}"]
+
+
 def test_english_locale_covers_navigation_documents_demos_and_search():
     app = create_app()
     relative = app.get_relative_path
@@ -767,7 +1029,15 @@ def test_english_locale_covers_navigation_documents_demos_and_search():
     assert set(DEMO_TEXT_EN) == set(DEMOS)
     assert _sidebar_items(app, "en-us")[0]["label"] == "Overview"
     assert "Overview" in str(_breadcrumb(app, locale="en-us"))
-    assert "Overview content is coming soon" not in str(_overview("en-us"))
+    english_overview = str(_overview("en-us"))
+    chinese_overview = str(_overview("zh-cn"))
+    assert "Overview content is coming soon" not in english_overview
+    assert "pip install dash-ant-design" in english_overview
+    assert "import dash_antd_components as dac" in english_overview
+    assert "Minimal application" in english_overview
+    assert "Common patterns" in english_overview
+    assert "最小应用" in chinese_overview
+    assert "通用写法" in chinese_overview
 
     button_document = str(render_document("button", relative, "en-us"))
     assert "Type presets" in button_document
@@ -796,11 +1066,14 @@ def test_english_locale_covers_navigation_documents_demos_and_search():
 
 def test_dash_specific_demos_are_explicitly_marked():
     dash_demo_ids = {
+        "anchor-on-change",
+        "anchor-on-click",
         "button-debounce",
         "config-provider-theme-token",
         "float-button-debounce",
         "grid-use-breakpoint",
         "masonry-dynamic",
+        "markdown-sse",
         "splitter-events",
         "loading",
         "browser-action",

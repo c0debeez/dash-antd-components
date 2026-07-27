@@ -6,17 +6,18 @@ import json
 import re
 from functools import lru_cache
 
-from dash import dcc, html
+from dash import html
 
 import dash_antd_components as dac
 
 from .catalog import CATEGORY_TITLES, PAGES_BY_KEY
 from .docgen import API_PATH, DOCS_ROOT
 from .examples import DEMOS
-from .i18n import category_title, component_api_description, demo_text, page_title, text
+from .i18n import category_title, component_api_description, demo_text, normalize_locale, page_title, text
 
 FRONTMATTER = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 DIRECTIVE = re.compile(r"<!--\s*(demo|api):([^>]+?)\s*-->|<!--\s*empty-demo\s*-->")
+LOCALE_BLOCK = re.compile(r"<!--\s*locale:(zh-cn|en-us)\s*-->(.*?)<!--\s*/locale\s*-->", re.DOTALL)
 
 
 @lru_cache(maxsize=1)
@@ -44,6 +45,15 @@ def load_document(key: str):
             value = int(value)
         metadata[name.strip()] = value
     return metadata, source[match.end() :]
+
+
+def localize_markdown(markdown: str, locale="zh-cn") -> str:
+    """Keep only the localized prose blocks for the requested document locale."""
+    requested_locale = normalize_locale(locale)
+    return LOCALE_BLOCK.sub(
+        lambda match: match.group(2) if match.group(1) == requested_locale else "",
+        markdown,
+    )
 
 
 def demo_card(demo, get_relative_path, locale="zh-cn"):
@@ -177,8 +187,10 @@ def _demo_grid(entries):
     return _demo_columns(left_cards, right_cards)
 
 
-def render_document(key: str, get_relative_path, locale="zh-cn"):
+def render_document(key: str, get_relative_path, locale="zh-cn", theme="light"):
     _, markdown = load_document(key)
+    markdown = localize_markdown(markdown, locale)
+    markdown_class_name = f"usage-markdown x-markdown-{'dark' if theme == 'dark' else 'light'}"
     children = []
     pending_cards = []
     cursor = 0
@@ -193,7 +205,7 @@ def render_document(key: str, get_relative_path, locale="zh-cn"):
         prose = markdown[cursor : match.start()]
         if prose.strip():
             flush_cards()
-            children.append(dcc.Markdown(prose, className="usage-markdown"))
+            children.append(dac.Markdown(prose, className=markdown_class_name))
         directive = match.group(1)
         payload = (match.group(2) or "").strip()
         if directive == "demo":
@@ -212,7 +224,7 @@ def render_document(key: str, get_relative_path, locale="zh-cn"):
     tail = markdown[cursor:]
     if tail.strip():
         flush_cards()
-        children.append(dcc.Markdown(tail, className="usage-markdown"))
+        children.append(dac.Markdown(tail, className=markdown_class_name))
     flush_cards()
     return html.Div(children, className="mx-auto flex w-full max-w-[1680px] flex-col gap-6")
 
@@ -226,9 +238,7 @@ def document_search_index(get_relative_path, locale="zh-cn"):
                 "label": page_title(page, locale),
                 "category": category_title(page.category, locale, CATEGORY_TITLES),
                 "href": get_relative_path(f"/components/{page.key}"),
-                "keywords": (
-                    f"{page.key} {page.title} {page_title(page, 'en-us')} {' '.join(page.components)}"
-                ).lower(),
+                "keywords": (f"{page.key} {page.title} {page_title(page, 'en-us')} {' '.join(page.components)}").lower(),
             }
         )
     return result

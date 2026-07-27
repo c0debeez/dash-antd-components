@@ -80,6 +80,34 @@ def test_theme_token_only_returns_selected_keys(dash_duo):
     assert dash_duo.get_logs() == []
 
 
+def test_markdown_renders_from_async_chunk_with_theme_and_sanitization(dash_duo):
+    app = Dash(__name__)
+    app.layout = dac.Markdown(
+        content=(
+            "# Markdown heading\n\n"
+            "| Name | Value |\n"
+            "| --- | --- |\n"
+            "| Safe | Rendered |\n\n"
+            "<script>window.markdownScriptExecuted = true;</script>"
+        ),
+        id="markdown",
+        className="x-markdown-dark",
+        **{"data-testid": "markdown"},
+    )
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#markdown h1", "Markdown heading", timeout=30)
+    dash_duo.wait_for_text_to_equal("#markdown tbody td", "Safe", timeout=30)
+
+    assert dash_duo.find_element("#markdown").get_attribute("data-testid") == "markdown"
+    assert "x-markdown-dark" in dash_duo.find_element("#markdown > div").get_attribute("class")
+    assert not dash_duo.driver.find_elements(By.CSS_SELECTOR, "#markdown script")
+    assert dash_duo.driver.execute_script("return window.markdownScriptExecuted === true;") is False
+    resources = dash_duo.driver.execute_script("return performance.getEntriesByType('resource').map((entry) => entry.name);")
+    assert any("async-markdown.js" in name for name in resources)
+    assert dash_duo.get_logs() == []
+
+
 def test_table_summary_async_components_preserve_valid_table_nesting(dash_duo):
     app = Dash(__name__)
     app.layout = dac.Table(
@@ -233,8 +261,9 @@ def test_date_picker_and_range_picker_render_all_picker_modes(dash_duo):
         )
         selectable_cells[-1].find_element(By.CSS_SELECTOR, ".ant-picker-cell-inner").click()
         WebDriverWait(dash_duo.driver, 5).until(
-            lambda _driver, picker=picker: dash_duo.find_element(f"#date-{picker}").get_attribute("value")
-            not in ("", "Invalid Date"),
+            lambda _driver, picker=picker: (
+                dash_duo.find_element(f"#date-{picker}").get_attribute("value") not in ("", "Invalid Date")
+            ),
         )
 
     time.sleep(0.2)

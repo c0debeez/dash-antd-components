@@ -360,11 +360,7 @@ def register_callbacks(app):
         if remove_item:
             remove_key = remove_item["key"]
             remove_index = next(
-                (
-                    index
-                    for index, item in enumerate(items)
-                    if _item_props(item)["key"] == remove_key
-                ),
+                (index for index, item in enumerate(items) if _item_props(item)["key"] == remove_key),
                 None,
             )
             if remove_index is not None:

@@ -156,6 +156,7 @@ PAGES = (
     page("fragment", "Fragment 片段", "extensions", 20, ["Fragment"]),
     page("prism", "Prism 代码高亮", "extensions", 30, ["Prism"]),
     page("top-progress", "TopProgress 顶部进度条", "extensions", 40, ["TopProgress"]),
+    page("markdown", "Markdown 文档渲染", "extensions", 50, ["Markdown"], "FileMarkdownOutlined"),
 )
 
 PAGES_BY_KEY = {item.key: item for item in PAGES}

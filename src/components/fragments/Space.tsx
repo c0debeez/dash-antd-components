@@ -1,5 +1,6 @@
 import React from "react";
 import AntdSpace from "antd/es/space";
+import type { SpaceProps as AntdSpaceProps } from "antd/es/space";
 import { omit } from "ramda";
 import { SpaceProps } from "props/layout";
 import { getLoadingState } from "utils/dash3";
@@ -11,7 +12,7 @@ const Space = ({ children, size = "small", wrap = false, classNames, styles, loa
 
     return (
         <AntdSpace
-            size={size}
+            size={size as AntdSpaceProps["size"]}
             wrap={wrap}
             classNames={resolveProp(classNames, propInfo)}
             styles={resolveProp(styles, propInfo)}

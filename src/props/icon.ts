@@ -38,7 +38,7 @@ export interface IconProps extends IconBaseProps {
     /** The name of the icon */
     icon: string;
     /** Primary color, or primary and secondary colors, for a two-tone icon */
-    twoToneColor?: string | [string, string];
+    twoToneColor?: string | string[];
 }
 
 export interface IconFontProps extends IconBaseProps {

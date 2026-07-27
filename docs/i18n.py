@@ -11,7 +11,25 @@ UI_TEXT = {
     "zh-cn": {
         "overview": "概览",
         "overview_description": "组件文档已按 Markdown、示例实现和生成 API 分层管理",
-        "overview_empty": "首页概览内容待补充",
+        "overview_requirements": "运行要求",
+        "overview_requirements_description": "需要 Python 3.10 或更高版本，并使用 Dash 3.0.3 或更高版本。",
+        "overview_install": "安装",
+        "overview_install_description": "从 PyPI 安装 Python 包。组件所需的 JavaScript 和 CSS 资源已包含在包中。",
+        "overview_import": "导入",
+        "overview_import_description": "推荐统一使用 dac 别名，后续所有组件均从该命名空间访问。",
+        "overview_quick_start": "最小应用",
+        "overview_quick_start_description": "以下示例包含组件布局、点击事件和 Dash 回调，可直接保存并运行。",
+        "overview_common_patterns": "通用写法",
+        "overview_composition": "组合组件",
+        "overview_composition_description": "通过 children 组合布局和内容，组件可以直接嵌套。",
+        "overview_callbacks": "参与回调",
+        "overview_callbacks_description": "使用 n_clicks、value、checked 等组件属性作为 Dash 回调的输入或输出。",
+        "overview_global_config": "全局配置",
+        "overview_global_config_description": "在应用根节点使用 ConfigProvider 统一设置主题、语言、尺寸和组件级配置。",
+        "overview_next_steps": "继续浏览",
+        "overview_components_link": "查看 Button 组件",
+        "overview_config_link": "查看 ConfigProvider",
+        "overview_markdown_link": "查看 Markdown 组件",
         "collapse_menu": "展开/收起菜单",
         "search_short": "Ctrl+K",
         "search_tooltip": "唤出搜索面板",
@@ -51,7 +69,37 @@ UI_TEXT = {
     "en-us": {
         "overview": "Overview",
         "overview_description": "Component docs are organized into Markdown, executable demos, and generated APIs.",
-        "overview_empty": "Overview content is coming soon",
+        "overview_requirements": "Requirements",
+        "overview_requirements_description": "Requires Python 3.10 or later and Dash 3.0.3 or later.",
+        "overview_install": "Installation",
+        "overview_install_description": (
+            "Install the Python package from PyPI. "
+            "Its required JavaScript and CSS assets are included."
+        ),
+        "overview_import": "Import",
+        "overview_import_description": "Use the dac alias consistently and access every component from that namespace.",
+        "overview_quick_start": "Minimal application",
+        "overview_quick_start_description": (
+            "This runnable example includes a component layout, "
+            "a click event, and a Dash callback."
+        ),
+        "overview_common_patterns": "Common patterns",
+        "overview_composition": "Compose components",
+        "overview_composition_description": "Compose layout and content through children; components can be nested directly.",
+        "overview_callbacks": "Use callbacks",
+        "overview_callbacks_description": (
+            "Use component properties such as n_clicks, value, and checked "
+            "as Dash callback inputs or outputs."
+        ),
+        "overview_global_config": "Global configuration",
+        "overview_global_config_description": (
+            "Wrap the app root with ConfigProvider to configure themes, "
+            "locales, sizes, and components."
+        ),
+        "overview_next_steps": "Next steps",
+        "overview_components_link": "Explore Button",
+        "overview_config_link": "Explore ConfigProvider",
+        "overview_markdown_link": "Explore Markdown",
         "collapse_menu": "Expand/collapse menu",
         "search_short": "Ctrl+K",
         "search_tooltip": "Open search panel",
@@ -102,6 +150,33 @@ CATEGORY_TITLES_EN = {
 }
 
 DEMO_TEXT_EN = {
+    "anchor-basic": ("Basic", "The most basic anchor navigation usage."),
+    "anchor-horizontal": ("Horizontal Anchor", "Set direction to display horizontal navigation."),
+    "anchor-static": ("Static position", "Disable affix and display the static-position indicator."),
+    "anchor-on-click": (
+        "Custom onClick event",
+        "Prevent history updates without interrupting Anchor scrolling, while exposing clickedLink and n_clicks.",
+    ),
+    "anchor-custom-highlight": (
+        "Customize anchor highlight",
+        "Choose the highlighted link with a named JavaScript function reference.",
+    ),
+    "anchor-target-offset": (
+        "Set anchor scroll offset",
+        "Set the shared offset with targetOffset and override an individual item with item.targetOffset.",
+    ),
+    "anchor-on-change": (
+        "Listen for anchor changes",
+        "Observe the current anchor through activeLink and n_changes.",
+    ),
+    "anchor-replace": (
+        "Replace href in history",
+        "Update the current history entry with replace instead of adding a new one.",
+    ),
+    "anchor-style-class": (
+        "Custom semantic styles and classes",
+        "classNames accepts an object; styles accepts an object or named function reference.",
+    ),
     "button": ("Type presets", "Use type to apply preset button styles."),
     "button-color-variant": ("Colors and variants", "Combine color and variant."),
     "button-icon": ("Button icons", "Add icons with the icon property."),
@@ -308,9 +383,85 @@ DEMO_TEXT_EN = {
     "modal": ("Open a Modal with Button", "Control Modal with a clientside callback."),
     "loading": ("Automatic Button loading", "Toggle loading while a callback is running."),
     "browser-action": ("Advanced Button onClick", "Run a browser action directly."),
+    "markdown-basic": ("Basic usage", "Render headings, lists, tables, and code blocks."),
+    "markdown-theme": ("Theme switching", "Switch between the built-in light and dark theme styles."),
+    "markdown-streaming-syntax": (
+        "Streaming syntax handling",
+        "Render custom placeholders for incomplete Markdown syntax.",
+    ),
+    "markdown-sse": (
+        "SSE streaming",
+        "Receive server-sent events with EventSource and continuously update Markdown in the browser.",
+    ),
 }
 
 CONTENT_EN = {
+    """# Markdown 示例
+
+`Markdown` 支持常用 Markdown 语法，并会对原始 HTML 进行安全处理。
+
+## 功能
+
+- 标题、列表和引用
+- **粗体**、*斜体*与行内代码
+- 表格和代码块
+
+| 组件 | 用途 |
+| --- | --- |
+| Markdown | 渲染文档内容 |
+| EventSource | 接收 SSE 流 |
+
+```python
+dac.Markdown(content="# Hello")
+```
+""": """# Markdown example
+
+`Markdown` supports common Markdown syntax and safely handles raw HTML.
+
+## Features
+
+- Headings, lists, and blockquotes
+- **bold**, *italic*, and inline code
+- Tables and code blocks
+
+| Component | Purpose |
+| --- | --- |
+| Markdown | Render document content |
+| EventSource | Receive an SSE stream |
+
+```python
+dac.Markdown(content="# Hello")
+```
+""",
+    """# 主题演示
+
+用于演示 **主题切换** 与 `CSS 变量` 自定义。
+
+- 统一字体与颜色
+- 统一间距与边框
+- 统一链接与引用风格
+
+> 通过覆盖变量即可快速定制外观。
+
+| Token | 用途 |
+| --- | --- |
+| --primary-color | 链接/主色 |
+| --text-color | 正文文字 |
+""": """# Theme demo
+
+Used to show **theme switching** and `CSS variable` customization.
+
+- Keep typography and color consistent
+- Keep spacing and borders consistent
+- Keep link and quote styles consistent
+
+> Override variables to customize appearance quickly.
+
+| Token | Usage |
+| --- | --- |
+| --primary-color | Link/primary color |
+| --text-color | Body text |
+""",
     "打开模态框": "Open modal",
     "这是由 Button 触发并通过 Dash 浏览器端回调控制的模态框": (
         "This modal is triggered by Button and controlled by a Dash clientside callback."
@@ -323,6 +474,39 @@ CONTENT_EN = {
     "快速连续点击": "Click rapidly",
     "计算中": "Calculating",
     "下载浏览器端生成的文本": "Download browser-generated text",
+    "开始 SSE 流式渲染": "Start SSE streaming",
+    "亮色": "Light",
+    "暗色": "Dark",
+    "混合语法": "Mixed syntax",
+    "链接": "Link",
+    "图片": "Image",
+    "表格": "Table",
+    "强调": "Emphasis",
+    "行内代码": "Inline code",
+    "Markdown 源码": "Markdown source",
+    "渲染结果": "Rendered output",
+    "重新渲染": "Re-render",
+    "点击按钮开始接收流式 Markdown 内容。": "Click the button to start receiving streaming Markdown.",
+    "/markdown-sse?locale=zh-cn": "/markdown-sse?locale=en-us",
+    "Markdown 示例": "Markdown example",
+    "支持常用 Markdown 语法，并会对原始 HTML 进行安全处理": ("supports common Markdown syntax and safely handles raw HTML"),
+    "功能": "Features",
+    "标题、列表和引用": "Headings, lists, and blockquotes",
+    "粗体": "bold",
+    "斜体": "italic",
+    "与行内代码": "and inline code",
+    "表格和代码块": "Tables and code blocks",
+    "组件": "Component",
+    "用途": "Purpose",
+    "渲染文档内容": "Render document content",
+    "接收 SSE 流": "Receive an SSE stream",
+    "SSE 流式 Markdown": "SSE streaming Markdown",
+    "内容由 `EventSource` 逐块接收，并实时传递给 `Markdown`。": (
+        "Content is received chunk by chunk by `EventSource` and passed to `Markdown` in real time."
+    ),
+    "实时内容": "Live content",
+    "第一段已经到达": "The first chunk has arrived",
+    "第二段正在渲染": "The second chunk is rendering",
     "选择日期": "Select date",
     "选择月份": "Select month",
     "选择周": "Select week",
@@ -433,12 +617,82 @@ CONTENT_EN = {
     "选项": "Option",
     "主题色": "Primary color",
     "圆角": "Border radius",
+    "第一部分": "Part 1",
+    "第二部分": "Part 2",
+    "第三部分": "Part 3",
+    "基本": "Basic",
+    "静态位置": "Static position",
+    "横向 Anchor": "Horizontal Anchor",
+    "固定顶部区域": "Fixed top block",
+    "尚未点击": "Not clicked yet",
     "Button 独立算法": "Button algorithm",
     "按钮": "Button",
     "内嵌": "Inset",
     "抖动": "Shake",
     "快乐工作": "Happy Work",
 }
+
+ANCHOR_API_DESCRIPTIONS = {
+    "offsetTop": ("计算滚动位置时距离顶部的偏移量", "Top offset used when calculating scroll position."),
+    "bounds": ("锚点区域边界", "Bounding distance of the anchor area."),
+    "affix": (
+        "是否固定 Anchor，或配置 Affix 包裹层",
+        "Whether to affix the Anchor, or configuration for its Affix wrapper.",
+    ),
+    "showInkInFixed": (
+        "affix=False 时是否显示指示器",
+        "Whether to show the indicator when affix=False.",
+    ),
+    "targetOffset": (
+        "锚点滚动偏移量；默认与 offsetTop 相同",
+        "Anchor scroll offset; defaults to offsetTop.",
+    ),
+    "items": (
+        "锚点数据配置，支持递归 children、组件标题和单项 targetOffset",
+        "Anchor items supporting recursive children, component titles, and per-item targetOffset.",
+    ),
+    "direction": ("导航方向", "Navigation direction."),
+    "replace": (
+        "是否替换浏览器历史记录中的 href，而不是新增记录",
+        "Whether to replace the href in browser history instead of pushing a new entry.",
+    ),
+    "getCurrentAnchor": (
+        "自定义高亮锚点的命名 JavaScript 函数引用",
+        "Named JavaScript function reference used to customize the highlighted anchor.",
+    ),
+    "onClick": (
+        "锚点点击事件的命名 JavaScript 函数引用",
+        "Named JavaScript function reference invoked when an anchor is clicked.",
+    ),
+    "onChange": (
+        "当前锚点变化事件的命名 JavaScript 函数引用",
+        "Named JavaScript function reference invoked when the active anchor changes.",
+    ),
+    "classNames": (
+        "自定义 root、item、itemTitle 和 indicator 语义结构的 class，支持函数引用",
+        "Customize root, item, itemTitle, and indicator semantic classes; function references are supported.",
+    ),
+    "styles": (
+        "自定义 root、item、itemTitle 和 indicator 语义结构的行内样式，支持函数引用",
+        "Customize root, item, itemTitle, and indicator semantic inline styles; function references are supported.",
+    ),
+    "clickedLink": ("最近点击的锚点 href", "Href of the most recently clicked anchor."),
+    "activeLink": ("当前高亮锚点的 href", "Href of the currently highlighted anchor."),
+    "n_clicks": ("锚点链接点击次数", "Number of anchor-link clicks."),
+    "n_changes": ("当前高亮锚点变化次数", "Number of active-anchor changes."),
+    "targetContainer": (
+        "滚动容器的 CSS 选择器，默认使用 window",
+        "CSS selector for the scroll container; defaults to window.",
+    ),
+    "id": ("用于 Dash 回调识别组件的唯一 ID", "Unique ID used to identify the component in Dash callbacks."),
+    "key": ("React 渲染列表时使用的唯一标识", "Unique identifier used by React when rendering lists."),
+    "style": ("根元素的 CSS 行内样式", "Inline CSS styles for the root element."),
+    "className": ("根元素的 CSS class", "CSS class for the root element."),
+    "autoFocus": ("组件挂载时是否自动获得焦点", "Whether the component receives focus when mounted."),
+    "prefixCls": ("设置组件 CSS 类名前缀", "Set the component CSS class prefix."),
+    "rootClassName": ("设置根元素附加 CSS class", "Set an additional CSS class on the root element."),
+}
+
 
 BUTTON_API_DESCRIPTIONS = {
     "children": ("按钮内容", "Button content."),
@@ -688,9 +942,7 @@ _TYPOGRAPHY_BLOCK_API_DESCRIPTIONS = {
 TYPOGRAPHY_API_DESCRIPTIONS = {
     "Typography": dict(_TYPOGRAPHY_ROOT_API_DESCRIPTIONS),
     "Title": {
-        **{
-            key: value for key, value in _TYPOGRAPHY_BLOCK_API_DESCRIPTIONS.items() if key not in {"strong", "keyboard"}
-        },
+        **{key: value for key, value in _TYPOGRAPHY_BLOCK_API_DESCRIPTIONS.items() if key not in {"strong", "keyboard"}},
         "level": ("设置标题级别，对应 h1 到 h5", "Set the heading level, corresponding to h1 through h5."),
     },
     "Text": dict(_TYPOGRAPHY_BLOCK_API_DESCRIPTIONS),
@@ -1141,7 +1393,55 @@ CONFIG_PROVIDER_API_DESCRIPTIONS = {
     },
 }
 
+MARKDOWN_API_DESCRIPTIONS = {
+    "children": ("Markdown 内容，作为 content 的别名", "Markdown content; an alias for content."),
+    "content": ("需要渲染的 Markdown 内容", "Markdown content to render."),
+    "components": (
+        "自定义 HTML 标签对应的渲染组件，支持标签名或命名函数引用",
+        "Custom renderers for HTML tags, provided as tag names or named function references.",
+    ),
+    "streaming": ("流式渲染配置", "Streaming rendering configuration."),
+    "config": (
+        "Marked 配置；嵌套 JavaScript 函数使用命名函数引用",
+        "Marked configuration; nested JavaScript functions use named function references.",
+    ),
+    "rootClassName": ("设置 Markdown 根元素的附加 class", "Set an additional class on the Markdown root."),
+    "className": ("设置 Markdown 根元素的 class", "Set the class on the Markdown root."),
+    "paragraphTag": ("设置段落使用的 HTML 标签，默认为 p", "Set the HTML tag used for paragraphs; defaults to p."),
+    "style": ("设置 Markdown 根元素的行内样式", "Set inline styles on the Markdown root."),
+    "prefixCls": ("设置 CSS 类名前缀", "Set the CSS class name prefix."),
+    "openLinksInNewTab": (
+        "是否在新浏览器标签页中打开链接，默认为 False",
+        "Whether to open links in a new browser tab; defaults to False.",
+    ),
+    "dompurifyConfig": (
+        "设置渲染 HTML 时使用的 DOMPurify 清理配置",
+        "Set the DOMPurify sanitization configuration used when rendering HTML.",
+    ),
+    "protectCustomTagNewlines": (
+        "是否保留自定义标签内由空行形成的段落换行，默认为 False",
+        "Whether to preserve blank-line paragraph breaks inside custom tags; defaults to False.",
+    ),
+    "disableCustomTagBlockMarkdown": (
+        "是否禁用自定义标签内的块级 Markdown 解析，默认为 False",
+        "Whether to disable block Markdown parsing inside custom tags; defaults to False.",
+    ),
+    "escapeRawHtml": (
+        "是否转义原始 HTML 并将其显示为文本，默认为 False",
+        "Whether to escape raw HTML and display it as text; defaults to False.",
+    ),
+    "debug": ("是否显示 XMarkdown 调试面板，默认为 False", "Whether to show the XMarkdown debug panel; defaults to False."),
+    "disableDefaultStyles": (
+        "禁用全部或指定标签的内置样式，默认为 False",
+        "Disable built-in styles for all or selected tags; defaults to False.",
+    ),
+    "ariaLabel": ("设置 Dash 包裹元素的无障碍标签", "Set the accessible label on the Dash wrapper element."),
+    "id": ("用于 Dash 回调识别组件的唯一 ID", "Unique ID used to identify the component in Dash callbacks."),
+    "key": ("React 渲染列表时使用的唯一标识", "Unique identifier used by React when rendering lists."),
+}
+
 COMPONENT_API_DESCRIPTIONS = {
+    "Anchor": ANCHOR_API_DESCRIPTIONS,
     "Button": BUTTON_API_DESCRIPTIONS,
     **FLOAT_BUTTON_API_DESCRIPTIONS,
     **ICON_API_DESCRIPTIONS,
@@ -1154,6 +1454,7 @@ COMPONENT_API_DESCRIPTIONS = {
     **SPACE_API_DESCRIPTIONS,
     **SPLITTER_API_DESCRIPTIONS,
     "ConfigProvider": CONFIG_PROVIDER_API_DESCRIPTIONS,
+    "Markdown": MARKDOWN_API_DESCRIPTIONS,
 }
 
 

@@ -1,6 +1,7 @@
 """Executable examples used by the Markdown documentation."""
 
 from .data_entry.date_picker import DEMOS as DATE_PICKER_DEMOS
+from .extensions.markdown import DEMOS as MARKDOWN_DEMOS
 from .feedback.actions import DEMOS as FEEDBACK_DEMOS
 from .general.button import DEMOS as BUTTON_DEMOS
 from .general.float_button import DEMOS as FLOAT_BUTTON_DEMOS
@@ -13,6 +14,7 @@ from .layout.layout import DEMOS as LAYOUT_DEMOS
 from .layout.masonry import DEMOS as MASONRY_DEMOS
 from .layout.space import DEMOS as SPACE_DEMOS
 from .layout.splitter import DEMOS as SPLITTER_DEMOS
+from .navigation.anchor import DEMOS as ANCHOR_DEMOS
 from .other.config_provider import DEMOS as CONFIG_PROVIDER_DEMOS
 
 DEMOS = {
@@ -29,7 +31,9 @@ DEMOS = {
         *MASONRY_DEMOS,
         *SPACE_DEMOS,
         *SPLITTER_DEMOS,
+        *ANCHOR_DEMOS,
         *DATE_PICKER_DEMOS,
+        *MARKDOWN_DEMOS,
         *FEEDBACK_DEMOS,
         *CONFIG_PROVIDER_DEMOS,
     )
@@ -38,6 +42,7 @@ DEMOS = {
 
 def register_callbacks(app):
     """Register callbacks owned by example modules exactly once."""
+    from .extensions.markdown import register_callbacks as register_markdown
     from .feedback.actions import register_callbacks as register_feedback
     from .general.button import register_callbacks as register_button
     from .general.float_button import register_callbacks as register_float_button
@@ -48,6 +53,7 @@ def register_callbacks(app):
     from .layout.masonry import register_callbacks as register_masonry
     from .layout.space import register_callbacks as register_space
     from .layout.splitter import register_callbacks as register_splitter
+    from .navigation.anchor import register_callbacks as register_anchor
     from .other.config_provider import register_callbacks as register_config_provider
 
     register_button(app)
@@ -59,6 +65,8 @@ def register_callbacks(app):
     register_masonry(app)
     register_space(app)
     register_splitter(app)
+    register_anchor(app)
+    register_markdown(app)
     register_feedback(app)
     register_config_provider(app)
 

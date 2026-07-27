@@ -34,7 +34,7 @@ export const createIconVariant = (icons: IconContext) => {
 
         return (
             <SelectedIcon
-                twoToneColor={twoToneColor}
+                twoToneColor={twoToneColor as string | [string, string] | undefined}
                 spin={spin}
                 aria-label={ariaLabel}
                 data-dash-is-loading={getLoadingState(loading_state) || undefined}

@@ -32,6 +32,7 @@ async_resources = [
     'icon-filled',
     'icon-outlined',
     'icon-twotone',
+    'markdown',
     'prism',
     'shared',
 ]

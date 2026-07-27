@@ -171,9 +171,7 @@ def component_token():
         ),
         theme={
             "token": {"margin": 24, "marginLG": 48, "lineWidth": 5, "colorSplit": "#1677ff"},
-            "components": {
-                "Divider": {"verticalMarginInline": 16, "textPaddingInline": 16, "orientationMargin": 0.2}
-            },
+            "components": {"Divider": {"verticalMarginInline": 16, "textPaddingInline": 16, "orientationMargin": 0.2}},
         },
     )
 

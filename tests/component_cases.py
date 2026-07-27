@@ -48,6 +48,7 @@ SPECIAL_PROPS: dict[str, dict[str, Any]] = {
     "InputPassword": {"value": "secret"},
     "InputSearch": {"value": "search"},
     "InputTextArea": {"value": "textarea"},
+    "Markdown": {"content": "# Markdown"},
     "Masonry": {
         "columns": 2,
         "items": [

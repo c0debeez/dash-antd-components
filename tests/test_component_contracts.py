@@ -1,4 +1,5 @@
 import inspect
+import json
 from pathlib import Path
 from typing import Literal, get_args, get_origin
 
@@ -33,6 +34,71 @@ def test_javascript_bundle_externalizes_react_jsx_runtime():
     assert "ReactJSXRuntime" in bundle
     assert "node_modules/react/cjs/react" not in bundle
     assert "node_modules/react-dom/cjs/react-dom-client" not in bundle
+
+
+def test_generated_proptypes_quotes_wildcard_property_names():
+    source = (Path(__file__).parents[1] / "dash_antd_components" / "proptypes.js").read_text()
+
+    assert '"data-*":' in source
+    assert '"aria-*":' in source
+    assert "\n data-*:" not in source
+    assert "\n aria-*:" not in source
+
+
+def test_space_size_accepts_horizontal_and_vertical_gap_pair():
+    props = dac.Space(size=[8, 16]).to_plotly_json()["props"]
+    metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text())
+    space_metadata = next(value for value in metadata.values() if value["displayName"] == "Space")
+    size_type = space_metadata["props"]["size"]["type"]
+    proptypes = (Path(__file__).parents[1] / "dash_antd_components" / "proptypes.js").read_text()
+
+    assert props["size"] == [8, 16]
+    assert any(member["name"] == "arrayOf" for member in size_type["value"])
+    assert "pk.Space.propTypes = {children:pt.node,\n size:pt.oneOfType([pt.number" in proptypes
+    assert "pt.arrayOf(pt.oneOfType([pt.number" in proptypes
+
+
+def test_markdown_api_serializes_safe_function_references_and_streaming_options():
+    props = dac.Markdown(
+        content="# Markdown",
+        components={"code": {"function": "markdown.code"}},
+        config={"renderer": {"function": "markdown.renderer"}},
+        streaming={
+            "hasNextChunk": True,
+            "enableAnimation": True,
+            "tail": {
+                "content": "...",
+                "component": {"function": "markdown.tail", "options": {"color": "blue"}},
+            },
+        },
+        dompurifyConfig={"USE_PROFILES": {"html": True}},
+        disableDefaultStyles=["table", "code"],
+        **{"data-testid": "markdown"},
+    ).to_plotly_json()["props"]
+
+    assert props["components"]["code"]["function"] == "markdown.code"
+    assert props["config"]["renderer"]["function"] == "markdown.renderer"
+    assert props["streaming"]["tail"]["component"]["function"] == "markdown.tail"
+    assert props["streaming"]["tail"]["component"]["options"] == {"color": "blue"}
+    assert props["dompurifyConfig"] == {"USE_PROFILES": {"html": True}}
+    assert props["disableDefaultStyles"] == ["table", "code"]
+    assert props["data-testid"] == "markdown"
+
+
+def test_markdown_registers_its_async_javascript_chunk():
+    resources = dac.Markdown._js_dist
+    markdown_chunk = next(resource for resource in resources if resource.get("relative_package_path") == "async-markdown.js")
+
+    assert markdown_chunk["async"] is True
+    assert markdown_chunk["namespace"] == "dash_antd_components"
+
+
+def test_markdown_lazy_content_does_not_block_startup_shell():
+    source = (Path(__file__).parents[1] / "src" / "components" / "extensions" / "Markdown.tsx").read_text(encoding="utf-8")
+
+    assert 'data-dac-deferred-content="Markdown"' in source
+    assert 'data-dac-async-placeholder="Markdown"' not in source
+    assert "minHeight" in source
 
 
 def test_config_provider_theme_supports_dash_persistence():
@@ -215,9 +281,7 @@ def test_divider_python_api_matches_ant_design_and_serializes_semantic_props():
     parameters = signature.parameters
 
     title_placement = next(
-        argument
-        for argument in get_args(parameters["titlePlacement"].annotation)
-        if get_origin(argument) is Literal
+        argument for argument in get_args(parameters["titlePlacement"].annotation) if get_origin(argument) is Literal
     )
     assert set(get_args(title_placement)) == {"center", "end", "start"}
     assert "Literal['small', 'medium', 'large']" in str(parameters["size"].annotation)
@@ -270,8 +334,9 @@ def test_grid_python_api_matches_ant_design_and_serializes_responsive_values():
     col_signature = inspect.signature(dac.Col.__init__)
 
     assert "str" in str(row_signature.parameters["gutter"].annotation)
-    assert "Dict" in str(row_signature.parameters["align"].annotation)
-    assert "Dict" in str(col_signature.parameters["xxxl"].annotation)
+    assert "Align" in str(row_signature.parameters["align"].annotation)
+    assert "Xxxl" in str(col_signature.parameters["xxxl"].annotation)
+    assert "str" not in str(col_signature.parameters["span"].annotation)
 
     row_props = dac.Row(
         [
@@ -299,3 +364,123 @@ def test_grid_python_api_matches_ant_design_and_serializes_responsive_values():
 
     empty_column_props = dac.Col("No forced span").to_plotly_json()["props"]
     assert "span" not in empty_column_props
+
+
+def test_grid_generated_metadata_preserves_responsive_runtime_types():
+    metadata_path = Path(__file__).parents[1] / "dash_antd_components" / "metadata.json"
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    components = {
+        path.rsplit("/", 1)[-1].removesuffix(".tsx"): details
+        for path, details in metadata.items()
+        if path.endswith(("/Col.tsx", "/Row.tsx"))
+    }
+
+    for breakpoint in ("xs", "sm", "md", "lg", "xl", "xxl", "xxxl"):
+        value_types = {value["name"] for value in components["Col"]["props"][breakpoint]["type"]["value"]}
+        assert value_types == {"number", "shape"}
+
+    gutter_types = {value["name"] for value in components["Row"]["props"]["gutter"]["type"]["value"]}
+    assert {"string", "number", "shape", "arrayOf"} <= gutter_types
+    assert "shape" in {value["name"] for value in components["Row"]["props"]["align"]["type"]["value"]}
+    assert "shape" in {value["name"] for value in components["Row"]["props"]["justify"]["type"]["value"]}
+
+
+def test_masonry_generated_metadata_preserves_responsive_runtime_types():
+    props = dac.Masonry(
+        columns={"xs": 1, "sm": 2, "md": 3, "lg": 4},
+        gutter={"xs": 8, "sm": 12, "md": 16},
+    ).to_plotly_json()["props"]
+    metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text())
+    masonry = next(value for value in metadata.values() if value["displayName"] == "Masonry")
+
+    assert props["columns"] == {"xs": 1, "sm": 2, "md": 3, "lg": 4}
+    assert props["gutter"] == {"xs": 8, "sm": 12, "md": 16}
+    assert {value["name"] for value in masonry["props"]["columns"]["type"]["value"]} == {"number", "shape"}
+    assert {"string", "number", "shape", "arrayOf"} <= {value["name"] for value in masonry["props"]["gutter"]["type"]["value"]}
+
+
+def test_anchor_generated_metadata_accepts_complete_api_shapes():
+    props = dac.Anchor(
+        affix={"offsetTop": 16, "onChange": {"function": "anchor.affixChanged", "options": {"source": "test"}}},
+        classNames={"root": "anchor-root", "itemTitle": "anchor-title"},
+        styles={"function": "anchor.semanticStyles", "options": {"color": "#1677ff"}},
+        getCurrentAnchor={"function": "anchor.current", "options": {"href": "#part-2"}},
+        onClick={"function": "anchor.clicked", "options": "click"},
+        onChange={"function": "anchor.changed", "options": 2},
+        items=[
+            {
+                "key": "part-1",
+                "href": "#part-1",
+                "title": "Part 1",
+                "children": [
+                    {
+                        "key": "part-2",
+                        "href": "#part-2",
+                        "title": "Part 2",
+                        "targetOffset": 24,
+                    }
+                ],
+            }
+        ],
+    ).to_plotly_json()["props"]
+    metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text())
+    anchor = next(value for value in metadata.values() if value["displayName"] == "Anchor")
+
+    assert props["affix"]["offsetTop"] == 16
+    assert props["classNames"]["itemTitle"] == "anchor-title"
+    assert props["styles"]["options"] == {"color": "#1677ff"}
+    assert props["items"][0]["children"][0]["targetOffset"] == 24
+    assert anchor["props"]["classNames"]["type"]["name"] == "any"
+    assert anchor["props"]["styles"]["type"]["name"] == "any"
+    assert anchor["props"]["items"]["type"]["value"]["value"]["targetOffset"]["name"] == "number"
+    assert anchor["props"]["items"]["type"]["value"]["value"]["children"]["name"] == "arrayOf"
+    for prop_name in ("getCurrentAnchor", "onClick", "onChange"):
+        options_type = anchor["props"][prop_name]["type"]["value"]["options"]
+        assert options_type["name"] == "any"
+
+
+def test_icon_generated_metadata_accepts_two_tone_color_pair():
+    props = dac.Icon(icon="StarTwoTone", twoToneColor=["#1677ff", "#e6f4ff"]).to_plotly_json()["props"]
+    metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text())
+    icon = next(value for value in metadata.values() if value["displayName"] == "Icon")
+
+    assert props["twoToneColor"] == ["#1677ff", "#e6f4ff"]
+    assert {value["name"] for value in icon["props"]["twoToneColor"]["type"]["value"]} == {"string", "arrayOf"}
+
+
+def test_typography_generated_metadata_accepts_configuration_objects():
+    paragraph_props = dac.Paragraph(
+        "Typography",
+        copyable={"text": "Hello, Ant Design!"},
+        editable={
+            "text": "Typography",
+            "triggerType": ["icon", "text"],
+            "onChange": {"function": "typography.updateText", "options": {"id": "typography-editable"}},
+        },
+        ellipsis={
+            "rows": 2,
+            "expandable": "collapsible",
+            "onExpand": {"function": "typography.syncExpanded", "options": {"id": "typography-switch"}},
+        },
+    ).to_plotly_json()["props"]
+    metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text())
+    components = {
+        value["displayName"]: value for value in metadata.values() if value["displayName"] in {"Paragraph", "Text", "Title"}
+    }
+
+    assert paragraph_props["copyable"] == {"text": "Hello, Ant Design!"}
+    assert paragraph_props["editable"]["triggerType"] == ["icon", "text"]
+    assert paragraph_props["ellipsis"] == {
+        "rows": 2,
+        "expandable": "collapsible",
+        "onExpand": {"function": "typography.syncExpanded", "options": {"id": "typography-switch"}},
+    }
+    for component in components.values():
+        for prop_name in ("copyable", "editable", "ellipsis"):
+            value_types = {value["name"] for value in component["props"][prop_name]["type"]["value"]}
+            assert {"bool", "shape"} <= value_types
+
+    paragraph_ellipsis = next(
+        value for value in components["Paragraph"]["props"]["ellipsis"]["type"]["value"] if value["name"] == "shape"
+    )
+    assert paragraph_ellipsis["value"]["onExpand"]["value"]["options"]["name"] == "any"

@@ -68,29 +68,8 @@ export interface FlexProps extends DashBaseProps, CommonProps {
     component?: string;
 }
 
-export type GridBreakpointName = "xs" | "sm" | "md" | "lg" | "xl" | "xxl" | "xxxl";
-export type GridResponsive<T> = Partial<Record<GridBreakpointName, T>>;
 export type RowAlign = "top" | "middle" | "bottom" | "stretch";
 export type RowJustify = "start" | "end" | "center" | "space-around" | "space-between" | "space-evenly";
-export type RowGutterValue = number | string | GridResponsive<number>;
-export type RowGutter = RowGutterValue | [RowGutterValue, RowGutterValue];
-
-export interface ColSize {
-    /** Flex layout style. */
-    flex?: number | string;
-    /** Number of grid cells to occupy. */
-    span?: number;
-    /** Grid order. */
-    order?: number;
-    /** Number of cells to offset from the left. */
-    offset?: number;
-    /** Number of cells to move to the right. */
-    push?: number;
-    /** Number of cells to move to the left. */
-    pull?: number;
-}
-
-export type ColResponsive = number | ColSize;
 
 export interface ColProps extends DashBaseProps, CommonProps {
     /** Content rendered inside the grid column. */
@@ -108,30 +87,137 @@ export interface ColProps extends DashBaseProps, CommonProps {
     /** Number of cells to move to the left. Default: 0 */
     pull?: number;
     /** Responsive configuration for screens narrower than 576px. */
-    xs?: ColResponsive;
+    xs?:
+        | number
+        | {
+              flex?: number | string;
+              span?: number;
+              order?: number;
+              offset?: number;
+              push?: number;
+              pull?: number;
+          };
     /** Responsive configuration for screens at least 576px wide. */
-    sm?: ColResponsive;
+    sm?:
+        | number
+        | {
+              flex?: number | string;
+              span?: number;
+              order?: number;
+              offset?: number;
+              push?: number;
+              pull?: number;
+          };
     /** Responsive configuration for screens at least 768px wide. */
-    md?: ColResponsive;
+    md?:
+        | number
+        | {
+              flex?: number | string;
+              span?: number;
+              order?: number;
+              offset?: number;
+              push?: number;
+              pull?: number;
+          };
     /** Responsive configuration for screens at least 992px wide. */
-    lg?: ColResponsive;
+    lg?:
+        | number
+        | {
+              flex?: number | string;
+              span?: number;
+              order?: number;
+              offset?: number;
+              push?: number;
+              pull?: number;
+          };
     /** Responsive configuration for screens at least 1200px wide. */
-    xl?: ColResponsive;
+    xl?:
+        | number
+        | {
+              flex?: number | string;
+              span?: number;
+              order?: number;
+              offset?: number;
+              push?: number;
+              pull?: number;
+          };
     /** Responsive configuration for screens at least 1600px wide. */
-    xxl?: ColResponsive;
+    xxl?:
+        | number
+        | {
+              flex?: number | string;
+              span?: number;
+              order?: number;
+              offset?: number;
+              push?: number;
+              pull?: number;
+          };
     /** Responsive configuration for screens at least 1920px wide. */
-    xxxl?: ColResponsive;
+    xxxl?:
+        | number
+        | {
+              flex?: number | string;
+              span?: number;
+              order?: number;
+              offset?: number;
+              push?: number;
+              pull?: number;
+          };
 }
 
 export interface RowProps extends DashBaseProps, CommonProps {
     /** Grid columns rendered inside the row. */
     children?: React.ReactNode;
     /** Grid spacing as a value, responsive object, or [horizontal, vertical] pair. Default: 0 */
-    gutter?: RowGutter;
+    gutter?:
+        | number
+        | string
+        | {
+              xs?: number;
+              sm?: number;
+              md?: number;
+              lg?: number;
+              xl?: number;
+              xxl?: number;
+              xxxl?: number;
+          }
+        | (
+              | number
+              | string
+              | {
+                    xs?: number;
+                    sm?: number;
+                    md?: number;
+                    lg?: number;
+                    xl?: number;
+                    xxl?: number;
+                    xxxl?: number;
+                }
+          )[];
     /** Vertical alignment, optionally configured per breakpoint. Default: top */
-    align?: RowAlign | GridResponsive<RowAlign>;
+    align?:
+        | RowAlign
+        | {
+              xs?: RowAlign;
+              sm?: RowAlign;
+              md?: RowAlign;
+              lg?: RowAlign;
+              xl?: RowAlign;
+              xxl?: RowAlign;
+              xxxl?: RowAlign;
+          };
     /** Horizontal arrangement, optionally configured per breakpoint. Default: start */
-    justify?: RowJustify | GridResponsive<RowJustify>;
+    justify?:
+        | RowJustify
+        | {
+              xs?: RowJustify;
+              sm?: RowJustify;
+              md?: RowJustify;
+              lg?: RowJustify;
+              xl?: RowJustify;
+              xxl?: RowJustify;
+              xxxl?: RowJustify;
+          };
     /** Whether columns automatically wrap onto another row. Default: true */
     wrap?: boolean;
 }
@@ -189,13 +275,11 @@ export interface SiderProps extends DashBaseProps, CommonProps, PersistenceProps
     styles?: SiderStyles;
 }
 
-type SpaceSize = "small" | "middle" | "medium" | "large" | number;
-
 export interface SpaceProps extends DashBaseProps, CommonProps {
     /** The children of this component */
     children?: React.ReactNode;
     /** The space size */
-    size?: SpaceSize | [SpaceSize, SpaceSize];
+    size?: number | "small" | "middle" | "medium" | "large" | (number | "small" | "middle" | "medium" | "large")[];
     /** Set vertical layout */
     vertical?: AntdSpaceProps["vertical"];
     /** Space direction. Deprecated by Ant Design; use orientation instead. */
@@ -295,9 +379,43 @@ export interface MasonryProps extends DashBaseProps, CommonProps {
     /** Named function used to render each masonry item. */
     itemRender?: FunctionReference;
     /** Number of columns in the masonry grid layout */
-    columns?: AntdMasonryProps["columns"];
+    columns?:
+        | number
+        | {
+              xs?: number;
+              sm?: number;
+              md?: number;
+              lg?: number;
+              xl?: number;
+              xxl?: number;
+              xxxl?: number;
+          };
     /** Spacing between items */
-    gutter?: AntdMasonryProps["gutter"];
+    gutter?:
+        | number
+        | string
+        | {
+              xs?: number;
+              sm?: number;
+              md?: number;
+              lg?: number;
+              xl?: number;
+              xxl?: number;
+              xxxl?: number;
+          }
+        | (
+              | number
+              | string
+              | {
+                    xs?: number;
+                    sm?: number;
+                    md?: number;
+                    lg?: number;
+                    xl?: number;
+                    xxl?: number;
+                    xxxl?: number;
+                }
+          )[];
     /** Whether to recalculate layout when item content resizes */
     fresh?: AntdMasonryProps["fresh"];
     /** Semantic DOM classes supplied as an object or named function reference. */

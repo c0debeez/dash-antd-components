@@ -64,9 +64,7 @@ def basic():
 
 
 def align():
-    justify_options: list[
-        Literal["flex-start", "center", "flex-end", "space-between", "space-around", "space-evenly"]
-    ] = [
+    justify_options: list[Literal["flex-start", "center", "flex-end", "space-between", "space-around", "space-evenly"]] = [
         "flex-start",
         "center",
         "flex-end",

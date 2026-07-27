@@ -96,6 +96,8 @@ def test_usage_language_switch_updates_all_document_chrome(dash_duo):
     assert active_language_colors() == ["rgb(255, 255, 255)", "rgb(0, 0, 0)"]
     dash_duo.driver.execute_script("document.documentElement.classList.remove('dark')")
     dash_duo.wait_for_contains_text("#usage-content", "组件文档已按 Markdown、示例实现和生成 API 分层管理")
+    dash_duo.wait_for_contains_text("#usage-content", "pip install dash-ant-design")
+    dash_duo.wait_for_contains_text("#usage-content", "最小应用")
 
     dash_duo.find_element("#usage-language-trigger").click()
     WebDriverWait(dash_duo.driver, 30).until(
@@ -119,6 +121,9 @@ def test_usage_language_switch_updates_all_document_chrome(dash_duo):
         "#usage-content",
         "Component docs are organized into Markdown, executable demos, and generated APIs.",
     )
+    dash_duo.wait_for_contains_text("#usage-content", "Minimal application")
+    dash_duo.wait_for_contains_text("#usage-content", "Common patterns")
+    assert "最小应用" not in dash_duo.find_element("#usage-content").text
     search_input = dash_duo.wait_for_element("#usage-search-query")
     assert search_input.get_attribute("placeholder") == "Type a component name to search..."
     assert dash_duo.driver.execute_script("return document.documentElement.lang") == "en-us"
@@ -204,6 +209,16 @@ def test_usage_theme_dropdown_uses_official_trigger_and_marks_current_theme(dash
         lambda _: "light" in dash_duo.driver.execute_script("return document.documentElement.className")
     )
     assert "dark" not in dash_duo.driver.execute_script("return document.documentElement.className")
+    body_font, input_font = dash_duo.driver.execute_script(
+        """
+        return [
+            getComputedStyle(document.body).fontFamily,
+            getComputedStyle(document.getElementById('usage-search-query')).fontFamily
+        ];
+        """
+    )
+    assert body_font.startswith("AlibabaSans")
+    assert input_font.startswith("AlibabaSans")
 
     dash_duo.wait_for_element("#usage-theme-trigger", timeout=30)
     dash_duo.wait_for_element("#usage-theme-trigger .ant-btn-icon > span", timeout=30)
@@ -292,6 +307,7 @@ def test_usage_theme_dropdown_uses_official_trigger_and_marks_current_theme(dash
     assert items[2].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
     assert items[3].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
     assert items[4].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
+    assert dash_duo.find_element("#usage-search-query").value_of_css_property("font-family").startswith("AlibabaSans")
 
     items[0].click()
     items = visible_theme_items()
@@ -353,12 +369,15 @@ def test_usage_header_search_keyboard_navigation(dash_duo):
             backdropFilter: getComputedStyle(header).backdropFilter,
             backdropLayerOverlap: Math.min(headerRect.bottom, contentRect.bottom)
                 - Math.max(headerRect.top, contentRect.top),
+            contentTop: contentRect.top,
+            headerBottom: headerRect.bottom,
         };
         """
     )
     assert header_metrics["centerOffset"] < 2
     assert "blur" in header_metrics["backdropFilter"]
-    assert header_metrics["backdropLayerOverlap"] > 0
+    assert header_metrics["backdropLayerOverlap"] <= 0
+    assert abs(header_metrics["contentTop"] - header_metrics["headerBottom"]) < 1
 
     search_input.send_keys("button")
     WebDriverWait(dash_duo.driver, 30).until(lambda _: results_panel.is_displayed())
@@ -669,6 +688,107 @@ def test_usage_grid_examples_render_and_update_responsive_state(dash_duo):
     assert_no_browser_errors(dash_duo)
 
 
+def test_usage_anchor_examples_render_and_report_dash_state(dash_duo):
+    def target_is_visible(target_id):
+        return dash_duo.driver.execute_script(
+            """
+            const content = document.getElementById('usage-content-scroll').getBoundingClientRect();
+            const target = document.getElementById(arguments[0]).getBoundingClientRect();
+            return target.top >= content.top && target.top < content.bottom;
+            """,
+            target_id,
+        )
+
+    app = create_usage_app()
+    dash_duo.start_server(app)
+    dash_duo.driver.get(f"{dash_duo.server_url.rstrip('/')}/components/anchor")
+
+    dash_duo.wait_for_contains_text("#usage-content", "最简单的锚点导航用法", timeout=30)
+    assert len(dash_duo.find_elements("#usage-content [data-usage-demo-id]")) == 9
+    assert len(dash_duo.find_elements('[data-usage-demo-id="anchor-static"] .ant-anchor-link')) == 5
+    assert dash_duo.find_elements('[data-usage-demo-id="anchor-horizontal"] .ant-anchor-wrapper-horizontal')
+    horizontal_viewport = dash_duo.find_element(".anchor-horizontal-viewport")
+    horizontal_anchor = dash_duo.find_element(
+        ".anchor-horizontal-viewport .ant-anchor-wrapper-horizontal .ant-anchor"
+    )
+    scrollbar_styles = dash_duo.driver.execute_script(
+        """
+        const viewport = arguments[0];
+        const anchor = arguments[1];
+        return [
+            getComputedStyle(anchor).scrollbarWidth,
+            getComputedStyle(anchor, '::-webkit-scrollbar').display,
+            viewport.scrollHeight > viewport.clientHeight,
+        ];
+        """,
+        horizontal_viewport,
+        horizontal_anchor,
+    )
+    assert scrollbar_styles == ["none", "none", True]
+    assert_no_browser_errors(dash_duo)
+
+    api_link = dash_duo.find_element(
+        '[data-usage-demo-id="anchor-static"] a[href="#api"]'
+    )
+    dash_duo.driver.execute_script("arguments[0].click();", api_link)
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: dash_duo.driver.execute_script("return window.location.hash")
+        == "#api"
+    )
+    WebDriverWait(dash_duo.driver, 10).until(lambda _: target_is_visible("api"))
+
+    static_link = dash_duo.find_element(
+        '[data-usage-demo-id="anchor-static"] a[href="#anchor-static"]'
+    )
+    dash_duo.driver.execute_script("arguments[0].click();", static_link)
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: dash_duo.driver.execute_script("return window.location.hash")
+        == "#anchor-static"
+    )
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: target_is_visible("anchor-static")
+    )
+
+    highlighted = dash_duo.find_element(
+        '[data-usage-demo-id="anchor-custom-highlight"] a[href="#anchor-static"]'
+    )
+    WebDriverWait(dash_duo.driver, 10).until(lambda _: "ant-anchor-link-title-active" in highlighted.get_attribute("class"))
+
+    highlight_api_link = dash_duo.find_element(
+        '[data-usage-demo-id="anchor-custom-highlight"] a[href="#api"]'
+    )
+    dash_duo.driver.execute_script("arguments[0].click();", highlight_api_link)
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: dash_duo.driver.execute_script("return window.location.hash")
+        == "#api"
+    )
+    WebDriverWait(dash_duo.driver, 10).until(lambda _: target_is_visible("api"))
+    assert "ant-anchor-link-title-active" in highlighted.get_attribute("class")
+
+    click_link = dash_duo.find_element(
+        '[data-usage-demo-id="anchor-on-click"] a[href="#anchor-basic"]'
+    )
+    dash_duo.driver.execute_script("arguments[0].click();", click_link)
+    dash_duo.wait_for_text_to_equal(
+        "#anchor-click-output",
+        "clickedLink=#anchor-basic, n_clicks=1",
+        timeout=10,
+    )
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: target_is_visible("anchor-basic")
+    )
+    assert dash_duo.driver.execute_script("return window.location.hash") == "#api"
+
+    change_link = dash_duo.find_element(
+        '[data-usage-demo-id="anchor-on-change"] a[href="#api"]'
+    )
+    dash_duo.driver.execute_script("arguments[0].click();", change_link)
+    dash_duo.wait_for_contains_text("#anchor-change-output", "activeLink=#api", timeout=10)
+    WebDriverWait(dash_duo.driver, 10).until(lambda _: target_is_visible("api"))
+    assert dash_duo.driver.execute_script("return window.__dashAntdAnchorActiveLink") == "#api"
+    assert_no_browser_errors(dash_duo)
+
+
 def test_usage_layout_examples_render_and_custom_trigger_collapses_sider(dash_duo):
     app = create_usage_app()
     dash_duo.start_server(app)
@@ -696,6 +816,64 @@ def test_usage_layout_examples_render_and_custom_trigger_collapses_sider(dash_du
     WebDriverWait(dash_duo.driver, 10).until(
         lambda _: "ant-layout-sider-collapsed" in dash_duo.find_element("#layout-custom-sider").get_attribute("class")
     )
+
+    assert_no_browser_errors(dash_duo)
+
+
+def test_usage_overview_sections_have_vertical_spacing(dash_duo):
+    app = create_usage_app()
+    dash_duo.start_server(app)
+    dash_duo.wait_for_contains_text("#usage-content", "pip install dash-ant-design", timeout=30)
+
+    assert dash_duo.driver.execute_script(
+        "return getComputedStyle(document.querySelector('#usage-content section')).marginBottom"
+    ) == "48px"
+    assert_no_browser_errors(dash_duo)
+
+
+def test_usage_markdown_example_streams_sse_content(dash_duo):
+    app = create_usage_app()
+    dash_duo.start_server(app)
+    dash_duo.driver.get(f"{dash_duo.server_url.rstrip('/')}/components/markdown")
+
+    WebDriverWait(dash_duo.driver, 5).until(lambda _: not dash_duo.find_elements("[data-dash-startup-loading]"))
+    dash_duo.wait_for_contains_text("#markdown-basic-output", "Markdown 示例", timeout=30)
+    assert len(dash_duo.find_elements("#usage-content [data-usage-demo-id]")) == 4
+    assert dash_duo.find_elements("#markdown-basic-output .x-markdown-light")
+
+    dash_duo.find_element("#markdown-theme-mode .ant-segmented-item:nth-child(2)").click()
+    WebDriverWait(dash_duo.driver, 10).until(lambda _: dash_duo.find_elements("#markdown-theme-output .x-markdown-dark"))
+
+    dash_duo.wait_for_contains_text("#markdown-syntax-source", "dash-antd-components", timeout=15)
+    dash_duo.wait_for_text_to_equal("#markdown-syntax-output h2", "Dash Ant Design", timeout=15)
+    dash_duo.wait_for_contains_text("#markdown-syntax-output", "Dash UI component library", timeout=15)
+
+    dash_duo.driver.execute_script('window.dash_clientside.set_props("markdown-syntax-demo", {value: "image"});')
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: dash_duo.find_elements('#markdown-syntax-output img[src="/assets/dash-ant-design-logo.svg"]')
+    )
+
+    dash_duo.driver.execute_script('window.dash_clientside.set_props("markdown-syntax-demo", {value: "emphasis"});')
+    dash_duo.wait_for_text_to_equal("#markdown-syntax-output em strong", "粗斜体", timeout=10)
+
+    dash_duo.driver.execute_script('window.dash_clientside.set_props("markdown-syntax-demo", {value: "inline-code"});')
+    dash_duo.wait_for_text_to_equal("#markdown-syntax-output code", "uv add dash-antd-components", timeout=10)
+
+    sse_button = dash_duo.find_element("#markdown-sse-start")
+    dash_duo.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", sse_button)
+    sse_button.click()
+    dash_duo.wait_for_text_to_equal("#markdown-sse-output h1", "SSE 流式 Markdown", timeout=15)
+    dash_duo.wait_for_contains_text("#markdown-sse-output", "第二段正在渲染", timeout=15)
+    dash_duo.wait_for_contains_text("#markdown-sse-output pre code", "dac.EventSource", timeout=15)
+    assert dash_duo.driver.execute_script(
+        """
+        const style = getComputedStyle(
+            document.querySelector('#markdown-sse-output pre code')
+        );
+        return [style.paddingTop, style.paddingRight];
+        """
+    ) == ["12px", "16px"]
+    assert dash_duo.find_elements("#markdown-sse-output pre code .token.string")
 
     assert_no_browser_errors(dash_duo)
 

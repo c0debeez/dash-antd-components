@@ -47,7 +47,6 @@ def update_grid(horizontal_index, vertical_index, count_index, preferences):
         return [
             dac.Col(
                 html.Div(column_text, style=box_style),
-                key=f"{prefix}-{index}",
                 span=span,
                 style=col_style,
             )
@@ -365,7 +364,6 @@ def responsive_flex():
         [
             dac.Col(
                 "Col",
-                key=f"col-{index}",
                 xs={"flex": "100%"},
                 sm={"flex": "50%"},
                 md={"flex": "40%"},
@@ -433,7 +431,6 @@ def playground():
         return [
             dac.Col(
                 html.Div("列", style=box_style),
-                key=f"{prefix}-{index}",
                 span=6,
                 style=col_style,
             )
@@ -578,7 +575,6 @@ def register_callbacks(app):
             return [
                 dac.Col(
                     html.Div(column_text, style=box_style),
-                    key=f"{prefix}-{index}",
                     span=span,
                     style=col_style,
                 )
