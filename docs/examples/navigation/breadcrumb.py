@@ -123,9 +123,9 @@ def semantic_style():
         {"title": "Breadcrumb"},
     ]
     class_names = {
-        "root": "demo-breadcrumb-root",
-        "item": "demo-breadcrumb-item",
-        "separator": "demo-breadcrumb-separator",
+        "root": "rounded-[4px] p-2",
+        "item": "text-[#1890ff]",
+        "separator": "[color:rgba(0,0,0,0.45)] dark:[color:rgba(255,255,255,0.45)]",
     }
     styles = {
         "root": {"border": "1px solid #f0f0f0", "padding": 8, "borderRadius": 4},

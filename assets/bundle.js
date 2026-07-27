@@ -329,6 +329,65 @@
         return {};
     };
 
+    dacfuncs.dropdown = dacfuncs.dropdown || {};
+
+    dacfuncs.dropdown.semanticStyles = function (info) {
+        var trigger = (info && info.props && info.props.trigger) || [];
+        if (trigger.includes("click")) {
+            return {
+                root: {
+                    borderColor: "#1890ff",
+                    borderRadius: 8,
+                },
+            };
+        }
+        return {};
+    };
+
+    dacfuncs.menu = dacfuncs.menu || {};
+
+    dacfuncs.menu.semanticStyles = function (info) {
+        var items = (info && info.props && info.props.items) || [];
+        return {
+            root: {
+                backgroundColor: items.length > 1 ? "rgba(240, 249, 255, 0.6)" : "#ffffff",
+            },
+        };
+    };
+
+    dacfuncs.menu.popupRender = function (node, info) {
+        var item = (info && info.item) || {};
+        var isDark = document.documentElement.classList.contains("dark");
+        return React.createElement(
+            "div",
+            {
+                style: {
+                    minWidth: 360,
+                    padding: 16,
+                    background: isDark ? "#1f1f1f" : "#ffffff",
+                    borderRadius: 8,
+                    boxShadow: isDark
+                        ? "0 6px 16px 0 rgba(0, 0, 0, 0.32)"
+                        : "0 6px 16px 0 rgba(0, 0, 0, 0.08)",
+                },
+            },
+            React.createElement(
+                "h3",
+                {
+                    style: {
+                        margin: "0 0 12px",
+                        paddingBottom: 8,
+                        borderBottom: isDark
+                            ? "1px solid rgba(253, 253, 253, 0.12)"
+                            : "1px solid rgba(5, 5, 5, 0.06)",
+                    },
+                },
+                item.title || item.label || "Menu"
+            ),
+            node
+        );
+    };
+
     dacfuncs.theme.toggleUsage = function (payload) {
         var isDark = Boolean(((payload && payload.n_clicks) || 0) % 2);
         document.documentElement.dataset.usageTheme = isDark ? "dark" : "light";

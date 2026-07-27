@@ -95,7 +95,7 @@ def test_usage_language_switch_updates_all_document_chrome(dash_duo):
     dash_duo.driver.execute_script("document.documentElement.classList.add('dark')")
     assert active_language_colors() == ["rgb(255, 255, 255)", "rgb(0, 0, 0)"]
     dash_duo.driver.execute_script("document.documentElement.classList.remove('dark')")
-    dash_duo.wait_for_contains_text("#usage-content", "组件文档已按 Markdown、示例实现和生成 API 分层管理")
+    dash_duo.wait_for_contains_text("#usage-content", "运行要求")
     dash_duo.wait_for_contains_text("#usage-content", "pip install dash-ant-design")
     dash_duo.wait_for_contains_text("#usage-content", "最小应用")
 
@@ -117,10 +117,7 @@ def test_usage_language_switch_updates_all_document_chrome(dash_duo):
     dash_duo.driver.execute_script("document.documentElement.classList.add('dark')")
     assert active_language_colors() == ["rgb(255, 255, 255)", "rgb(0, 0, 0)"]
     dash_duo.driver.execute_script("document.documentElement.classList.remove('dark')")
-    dash_duo.wait_for_contains_text(
-        "#usage-content",
-        "Component docs are organized into Markdown, executable demos, and generated APIs.",
-    )
+    dash_duo.wait_for_contains_text("#usage-content", "Requirements")
     dash_duo.wait_for_contains_text("#usage-content", "Minimal application")
     dash_duo.wait_for_contains_text("#usage-content", "Common patterns")
     assert "最小应用" not in dash_duo.find_element("#usage-content").text
@@ -187,6 +184,54 @@ def test_usage_language_switch_updates_all_document_chrome(dash_duo):
     )
     assert dash_duo.driver.execute_script("return document.documentElement.lang") == "zh-cn"
     assert_no_browser_errors(dash_duo)
+
+
+def test_usage_overview_import_and_minimal_app_use_prism(dash_duo):
+    app = create_usage_app()
+    dash_duo.start_server(app)
+
+    def set_theme(theme):
+        dash_duo.driver.execute_script(
+            """
+            localStorage.setItem(
+                'usage-preferences',
+                JSON.stringify({theme: arguments[0], locale: 'zh-cn', direction: 'ltr'})
+            );
+            """,
+            theme,
+        )
+        dash_duo.driver.refresh()
+        return WebDriverWait(dash_duo.driver, 30).until(
+            lambda driver: (
+                prisms
+                if len(
+                    prisms := driver.find_elements(
+                        By.CSS_SELECTOR,
+                        f"#usage-content .dac-prism.language-python[data-theme='{theme}']",
+                    )
+                )
+                == 2
+                else False
+            )
+        )
+
+    overview_prisms = set_theme("light")
+    assert len(overview_prisms) == 2
+    assert overview_prisms[0].find_elements(By.CSS_SELECTOR, ".token.keyword")
+    assert overview_prisms[0].get_attribute("data-copyable") == "true"
+    assert overview_prisms[0].get_attribute("data-line-numbers") is None
+    assert overview_prisms[1].find_elements(By.CSS_SELECTOR, ".token.keyword")
+    assert overview_prisms[1].get_attribute("data-copyable") == "true"
+    assert overview_prisms[1].get_attribute("data-line-numbers") == "true"
+    light_background = overview_prisms[0].value_of_css_property("background-color")
+
+    overview_prisms = set_theme("dark")
+    dark_background = overview_prisms[0].value_of_css_property("background-color")
+    assert light_background != dark_background
+    assert_no_browser_errors(
+        dash_duo,
+        ignored_network_hosts=("unpkg.com", "cdn.jsdelivr.net/gh/plotly/dash"),
+    )
 
 
 def test_usage_theme_dropdown_uses_official_trigger_and_marks_current_theme(dash_duo):
@@ -372,6 +417,7 @@ def test_usage_header_search_keyboard_navigation(dash_duo):
                 (rect.left + rect.width / 2) - (headerRect.left + headerRect.width / 2)
             ),
             backdropFilter: getComputedStyle(header).backdropFilter,
+            translucentBackground: getComputedStyle(header).backgroundColor.includes('0.7'),
             backdropLayerOverlap: Math.min(headerRect.bottom, contentRect.bottom)
                 - Math.max(headerRect.top, contentRect.top),
             contentTop: contentRect.top,
@@ -381,6 +427,7 @@ def test_usage_header_search_keyboard_navigation(dash_duo):
     )
     assert header_metrics["centerOffset"] < 2
     assert "blur" in header_metrics["backdropFilter"]
+    assert header_metrics["translucentBackground"]
     assert header_metrics["backdropLayerOverlap"] <= 0
     assert abs(header_metrics["contentTop"] - header_metrics["headerBottom"]) < 1
 
@@ -931,6 +978,129 @@ def test_usage_breadcrumb_examples_render_and_report_dash_state(dash_duo):
         lambda driver: any(
             element.is_displayed() for element in driver.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu")
         )
+    )
+    assert_no_browser_errors(dash_duo)
+
+
+def test_usage_dropdown_examples_render_without_browser_errors(dash_duo):
+    app = create_usage_app()
+    dash_duo.start_server(app)
+    dash_duo.driver.get(f"{dash_duo.server_url.rstrip('/')}/components/dropdown")
+
+    dash_duo.wait_for_contains_text("#usage-content", "最简单的下拉菜单", timeout=30)
+    assert len(dash_duo.find_elements("#usage-content [data-usage-demo-id]")) == 16
+    assert len(
+        dash_duo.find_elements('[data-usage-demo-id="dropdown-placement"] > .ant-space .ant-dropdown-trigger')
+    ) == 12
+    assert len(
+        dash_duo.find_elements('[data-usage-demo-id="dropdown-arrow-center"] > .ant-space .ant-dropdown-trigger')
+    ) == 6
+    assert dash_duo.find_elements('[data-usage-demo-id="dropdown-button"] .ant-space-compact')
+    context_target = dash_duo.find_element("#dropdown-context-target")
+    context_widths = dash_duo.driver.execute_script(
+        """
+        const target = arguments[0];
+        const trigger = target.closest('[data-dac-ref-target]');
+        return [target.getBoundingClientRect().width, trigger.getBoundingClientRect().width];
+        """,
+        context_target,
+    )
+    assert abs(context_widths[0] - context_widths[1]) < 1
+    assert context_widths[0] > 400
+    dash_duo.driver.execute_script("document.documentElement.classList.remove('dark')")
+    assert context_target.value_of_css_property("background-color") == "rgba(245, 245, 245, 1)"
+    dash_duo.driver.execute_script("document.documentElement.classList.add('dark')")
+    assert context_target.value_of_css_property("background-color") == "rgba(0, 0, 0, 1)"
+    dash_duo.driver.execute_script("document.documentElement.classList.remove('dark')")
+
+    dash_duo.wait_for_text_to_equal("#dropdown-selectable-output", "当前选择：3")
+    selectable_trigger = dash_duo.find_element(
+        '[data-usage-demo-id="dropdown-selectable"] .ant-dropdown-trigger'
+    )
+    assert selectable_trigger.size["width"] < 240
+    dash_duo.driver.execute_script(
+        """
+        window.dash_clientside.set_props(
+            'dropdown-selectable-demo',
+            {selectedKeys: ['2']}
+        );
+        """
+    )
+    dash_duo.wait_for_text_to_equal("#dropdown-selectable-output", "当前选择：2")
+    assert_no_browser_errors(dash_duo)
+
+
+def test_dropdown_reports_open_click_and_selection_state(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.Dropdown(
+                dac.Button("Open menu", id="tested-dropdown-trigger"),
+                id="tested-dropdown",
+                menu={
+                    "items": [
+                        {"key": "1", "label": "First item"},
+                        {"key": "2", "label": "Second item"},
+                    ],
+                    "selectable": True,
+                },
+                open=False,
+                trigger=["click"],
+            ),
+            html.Div(id="tested-dropdown-output"),
+        ]
+    )
+
+    @app.callback(
+        Output("tested-dropdown-output", "children"),
+        Input("tested-dropdown", "activeKey"),
+        Input("tested-dropdown", "n_clicks"),
+        Input("tested-dropdown", "selectedKeys"),
+        Input("tested-dropdown", "n_selects"),
+        Input("tested-dropdown", "open"),
+        Input("tested-dropdown", "n_open_changes"),
+        Input("tested-dropdown", "openChangeSource"),
+    )
+    def show_dropdown_state(active_key, clicks, selected_keys, selects, open_, open_changes, source):
+        return ":".join(
+            [
+                str(active_key),
+                str(clicks),
+                ",".join(selected_keys or []),
+                str(selects),
+                str(open_),
+                str(open_changes),
+                str(source),
+            ]
+        )
+
+    dash_duo.start_server(app)
+    dash_duo.find_element("#tested-dropdown-trigger").click()
+    menu_items = WebDriverWait(dash_duo.driver, 5).until(
+        lambda driver: [
+            item for item in driver.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu-item") if item.is_displayed()
+        ]
+    )
+    menu_items[1].click()
+    dash_duo.wait_for_text_to_equal("#tested-dropdown-output", "2:1:2:1:False:2:menu")
+    assert_no_browser_errors(dash_duo)
+
+
+def test_usage_menu_examples_render_and_report_state(dash_duo):
+    app = create_usage_app()
+    dash_duo.start_server(app)
+    dash_duo.driver.get(f"{dash_duo.server_url.rstrip('/')}/components/menu")
+
+    dash_duo.wait_for_contains_text("#usage-content", "顶部导航", timeout=30)
+    assert len(dash_duo.find_elements("#usage-content [data-usage-demo-id]")) == 12
+
+    styled_menu = dash_duo.find_elements('[data-usage-demo-id="menu-style-class"] .ant-menu')[1]
+    assert styled_menu.value_of_css_property("background-color") == "rgba(240, 249, 255, 0.6)"
+
+    state_items = dash_duo.find_elements("#menu-state-demo .ant-menu-item")
+    state_items[1].click()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: "2" in dash_duo.find_element("#menu-state-output").text
     )
     assert_no_browser_errors(dash_duo)
 

@@ -1,9 +1,78 @@
 import React from "react";
 import { CommonProps } from "props/common";
+import { FunctionReference } from "props/compound";
 import { DashBaseProps, DashStyle } from "props/dash";
 import { DropdownProps as AntdDropdownProps } from "antd";
 
-interface popupRenderProps {
+export interface DropdownMenuItem {
+    /** Unique menu item key. */
+    key?: string | number;
+    /** Menu item label; accepts a Dash component. */
+    label?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    /** Menu item icon; accepts a Dash component. */
+    icon?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    /** Extra content displayed at the end of the item; accepts a Dash component. */
+    extra?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    /** Internal or external URL opened when the item is clicked. */
+    href?: string;
+    /** Link target used when href is specified. */
+    target?: React.HTMLAttributeAnchorTarget;
+    /** Whether an internal href forces a full-page refresh. */
+    refresh?: boolean;
+    /** Whether the menu item is disabled. */
+    disabled?: boolean;
+    /** Whether the menu item uses the danger style. */
+    danger?: boolean;
+    /** Menu item kind. */
+    type?: "item" | "submenu" | "group" | "divider";
+    /** Nested menu items. */
+    children?: DropdownMenuItem[];
+    /** Whether a divider is dashed. */
+    dashed?: boolean;
+}
+
+export interface DropdownMenu {
+    /** Menu entries. */
+    items?: DropdownMenuItem[];
+    /** Whether menu items can be selected. */
+    selectable?: boolean;
+    /** Whether multiple menu items can be selected. */
+    multiple?: boolean;
+    /** Initially selected menu item keys. */
+    defaultSelectedKeys?: string[];
+    /** Selected menu item keys. */
+    selectedKeys?: string[];
+    /** Initially opened submenu keys. */
+    defaultOpenKeys?: string[];
+    /** Opened submenu keys. */
+    openKeys?: string[];
+    /** Active menu item key. */
+    activeKey?: string;
+    /** Menu color theme. */
+    theme?: "light" | "dark";
+    /** Delay before opening a submenu. */
+    subMenuOpenDelay?: number;
+    /** Delay before closing a submenu. */
+    subMenuCloseDelay?: number;
+    /** Whether to render submenu content before it is visible. */
+    forceSubMenuRender?: boolean;
+    /** Action that opens a submenu. */
+    triggerSubMenuAction?: "click" | "hover";
+    /** Menu-item click handler registered under window.dashAntdFunctions. */
+    onClick?: FunctionReference;
+    /** Menu-item selection handler registered under window.dashAntdFunctions. */
+    onSelect?: FunctionReference;
+    /** Menu-item deselection handler registered under window.dashAntdFunctions. */
+    onDeselect?: FunctionReference;
+}
+
+export type DropdownSemanticDOM = "root" | "item" | "itemTitle" | "itemIcon" | "itemContent";
+
+export type DropdownClassNames = Partial<Record<DropdownSemanticDOM, string>> | FunctionReference;
+
+export type DropdownStyles = Partial<Record<DropdownSemanticDOM, DashStyle>> | FunctionReference;
+
+export interface PopupRenderProps {
     /** The children of the component. */
     children?: React.ReactNode;
     /** Semantic DOM class */
@@ -26,7 +95,12 @@ export interface DropdownProps extends DashBaseProps, CommonProps {
     /** The children of the component. */
     children?: React.ReactNode;
     /** Whether the dropdown arrow should be visible. */
-    arrow?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    arrow?:
+        | boolean
+        | {
+              /** Whether the arrow points at the center of the trigger. */
+              pointAtCenter?: boolean;
+          };
     /** Whether to adjust dropdown placement automatically when dropdown is off-screen */
     autoAdjustOverflow?: boolean;
     /** Focus element in overlay when opened. */
@@ -38,17 +112,21 @@ export interface DropdownProps extends DashBaseProps, CommonProps {
     /** Whether to destroy the dropdown menu when hidden */
     destroyOnHidden?: boolean;
     /** Customize the rendering of the dropdown menu */
-    popupRender?: popupRenderProps;
+    popupRender?: PopupRenderProps;
     /** The trigger mode which executes the dropdown action. Note that hover can't be used on touchscreens. */
     trigger?: ("click" | "hover" | "contextMenu")[];
     /** The menu props */
-    menu?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
-    /** Semantic DOM class names. */
+    menu?: DropdownMenu;
+    /** Semantic DOM class names, supplied as an object or named function reference. */
     classNames?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
-    /** Semantic DOM styles. */
+    /** Semantic DOM styles, supplied as an object or named function reference. */
     styles?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Whether the dropdown menu is currently open. */
     open?: boolean;
+    /** Named function invoked when the dropdown open state changes. */
+    onOpenChange?: FunctionReference;
+    /** Source of the most recent dropdown open-state change. */
+    openChangeSource?: "trigger" | "menu";
     /** Number of times the dropdown open state changed. */
     n_open_changes?: number;
     /** Set the align type of the dropdown. */
@@ -58,10 +136,8 @@ export interface DropdownProps extends DashBaseProps, CommonProps {
     /** Placement of popup menu. */
     placement?:
         | "topLeft"
-        | "topCenter"
         | "topRight"
         | "bottomLeft"
-        | "bottomCenter"
         | "bottomRight"
         | "top"
         | "bottom"
@@ -71,9 +147,9 @@ export interface DropdownProps extends DashBaseProps, CommonProps {
         | "right"
         | "rightTop"
         | "rightBottom";
-    /** The class name of the dropdown root element */
+    /** Deprecated: use classNames.root instead. */
     overlayClassName?: string;
-    /** The style of the dropdown root element */
+    /** Deprecated: use styles.root instead. */
     overlayStyle?: DashStyle;
     /** The popup container which the dropdown menu is rendered to, default to body, use querySelector to pass the selector of the container */
     popupContainer?: string;

@@ -5,10 +5,8 @@ from __future__ import annotations
 import base64
 import json
 from pathlib import Path
-from urllib.parse import urlsplit
 
 from dash import ALL, Dash, Input, Output, State, ctx, dcc, html, no_update
-from flask import has_request_context, request
 
 import dash_antd_components as dac
 
@@ -278,7 +276,33 @@ if __name__ == "__main__":
 """
 
 
-def _overview_code(label, code):
+def _overview_code(
+    label,
+    code,
+    *,
+    language=None,
+    copyable=False,
+    show_line_numbers=False,
+    theme="light",
+):
+    content = (
+        dac.Prism(
+            code=code,
+            language=language,
+            copyable=copyable,
+            showLineNumbers=show_line_numbers,
+            theme=theme,
+            className="rounded-none",
+        )
+        if language
+        else html.Pre(
+            html.Code(code),
+            className=(
+                "m-0 overflow-x-auto bg-white p-4 font-mono text-sm leading-6 text-gray-900 "
+                "dark:bg-[#141414] dark:text-gray-100"
+            ),
+        )
+    )
     return html.Div(
         [
             html.Div(
@@ -289,26 +313,17 @@ def _overview_code(label, code):
                     "dark:bg-[#1f1f1f] dark:text-gray-300"
                 ),
             ),
-            html.Pre(
-                html.Code(code),
-                className=(
-                    "m-0 overflow-x-auto bg-white p-4 font-mono text-sm leading-6 text-gray-900 "
-                    "dark:bg-[#141414] dark:text-gray-100"
-                ),
-            ),
+            content,
         ],
         className="min-w-0 overflow-hidden rounded-md border border-solid border-gray-200 dark:border-[#303030]",
     )
 
 
-def _overview(locale="zh-cn", get_relative_path=lambda path: path):
+def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme="light"):
     return html.Div(
         [
             html.Header(
-                [
-                    dac.Title("Dash Ant Design", level=2, className="mb-2"),
-                    dac.Paragraph(text("overview_description", locale), type="secondary", className="mb-0 text-base"),
-                ],
+                dac.Title("Dash Ant Design", level=2, className="mb-0"),
                 className="mb-8",
             ),
             dac.Alert(
@@ -327,7 +342,8 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path):
                             dac.Space(
                                 [
                                     dac.Tag("Python >= 3.10", color="blue"),
-                                    dac.Tag("Dash >= 3.0.3", color="cyan"),
+                                    dac.Tag("Dash >= 2.0.0", color="cyan"),
+                                    dac.Tag(text("overview_dash_recommended", locale), color="green"),
                                 ],
                                 wrap=True,
                             ),
@@ -348,7 +364,13 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path):
                 [
                     dac.Title(text("overview_import", locale), level=3, className="mb-2"),
                     dac.Paragraph(text("overview_import_description", locale), type="secondary"),
-                    _overview_code("Python", "import dash_antd_components as dac"),
+                    _overview_code(
+                        "Python",
+                        "import dash_antd_components as dac",
+                        language="python",
+                        copyable=True,
+                        theme=prism_theme,
+                    ),
                 ],
                 className="mb-12",
             ),
@@ -356,7 +378,31 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path):
                 [
                     dac.Title(text("overview_quick_start", locale), level=3, className="mb-2"),
                     dac.Paragraph(text("overview_quick_start_description", locale), type="secondary"),
-                    _overview_code("app.py", OVERVIEW_APP_CODE),
+                    _overview_code(
+                        "app.py",
+                        OVERVIEW_APP_CODE,
+                        language="python",
+                        copyable=True,
+                        show_line_numbers=True,
+                        theme=prism_theme,
+                    ),
+                ],
+                className="mb-12",
+            ),
+            html.Section(
+                [
+                    dac.Title(text("overview_startup_plugin", locale), level=3, className="mb-2"),
+                    dac.Paragraph(
+                        (
+                            f"{text('overview_startup_plugin_description', locale)} "
+                            f"{text('overview_startup_plugin_note', locale)}"
+                        ),
+                        type="secondary",
+                    ),
+                    _overview_code(
+                        "pip",
+                        'pip install "dash-startup-loading-plugin>=0.3.0"',
+                    ),
                 ],
                 className="mb-12",
             ),
@@ -449,18 +495,6 @@ def _not_found(locale="zh-cn", get_relative_path=lambda path: path):
             href=get_relative_path("/"),
         ),
     )
-
-
-def _requested_example_id():
-    if not has_request_context():
-        return None
-    candidates = [request.path]
-    if request.referrer:
-        candidates.append(urlsplit(request.referrer).path)
-    for path in candidates:
-        if "/examples/" in path:
-            return path.rstrip("/").rsplit("/", 1)[-1]
-    return None
 
 
 def _find_component(component, component_id):
@@ -626,15 +660,14 @@ def create_app():
                                             ),
                                             html.Div(
                                                 [
-                                                    dac.InputSearch(
+                                                    dac.Input(
                                                         id="usage-search-query",
                                                         value="",
                                                         placeholder=text("search_placeholder", "zh-cn"),
                                                         allowClear=True,
                                                         autoFocus=False,
                                                         debounce=150,
-                                                        enterButton=False,
-                                                        searchIcon=dac.Icon(
+                                                        prefix=dac.Icon(
                                                             id="usage-search-input-icon",
                                                             icon="SearchOutlined",
                                                             className="max-md:hidden",
@@ -752,9 +785,9 @@ def create_app():
                                         className=(
                                             "relative z-[1200] flex h-16 shrink-0 items-center "
                                             "justify-between border-0 border-b "
-                                            "border-solid border-slate-200 bg-white/75 px-3 shadow-sm md:px-5 "
+                                            "border-solid border-slate-200 bg-white/70 px-3 shadow-sm md:px-5 "
                                             "backdrop-blur-xl backdrop-saturate-150 "
-                                            "dark:border-[#303030] dark:bg-[#141414]/75"
+                                            "dark:border-[#303030] dark:bg-[#141414]/70"
                                         ),
                                     ),
                                     dac.Content(
@@ -855,7 +888,7 @@ def _register_app_callbacks(app):  # noqa: C901
         )
         if path == "/":
             return (
-                _overview(locale, app.get_relative_path),
+                _overview(locale, app.get_relative_path, markdown_theme),
                 False,
                 False,
                 no_update,

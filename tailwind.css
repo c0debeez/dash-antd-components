@@ -30,29 +30,3 @@
       "Noto Color Emoji";
   }
 }
-
-@layer components {
-  .anchor-horizontal-viewport,
-  .anchor-horizontal-viewport .ant-anchor-wrapper-horizontal .ant-anchor {
-    scrollbar-width: none !important;
-  }
-
-  .anchor-horizontal-viewport::-webkit-scrollbar,
-  .anchor-horizontal-viewport .ant-anchor-wrapper-horizontal .ant-anchor::-webkit-scrollbar {
-    display: none !important;
-  }
-
-  .demo-breadcrumb-root {
-    padding: 8px;
-    border-radius: 4px;
-  }
-
-  .demo-breadcrumb-item {
-    color: #1890ff;
-  }
-
-  .demo-breadcrumb-separator {
-    color: rgba(0, 0, 0, 0.45);
-  }
-
-}

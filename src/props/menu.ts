@@ -2,6 +2,7 @@ import React from "react";
 import { CommonProps } from "props/common";
 import { DashBaseProps, DashStyle } from "props/dash";
 import type { MenuTheme } from "antd";
+import type { FunctionReference } from "props/compound";
 
 import {
     MenuDividerType as AntdMenuDividerType,
@@ -13,8 +14,40 @@ import {
 export type MenuMode = "horizontal" | "vertical" | "inline";
 export type TriggerSubMenuAction = "click" | "hover";
 export type BuiltinPlacements = Record<string, unknown>;
-export type RenderIconType = React.ReactNode | ((props: Record<string, unknown>) => React.ReactNode);
+export type RenderIconType = React.ReactNode | FunctionReference;
 export type MotionProps = Record<string, unknown>;
+export type MenuSemanticClassNames = {
+    root?: string;
+    itemTitle?: string;
+    list?: string;
+    item?: string;
+    itemIcon?: string;
+    itemContent?: string;
+    popup?: string | { root?: string };
+    subMenu?: {
+        item?: string;
+        itemTitle?: string;
+        list?: string;
+        itemContent?: string;
+        itemIcon?: string;
+    };
+};
+export type MenuSemanticStyles = {
+    root?: DashStyle;
+    itemTitle?: DashStyle;
+    list?: DashStyle;
+    item?: DashStyle;
+    itemIcon?: DashStyle;
+    itemContent?: DashStyle;
+    popup?: DashStyle | { root?: DashStyle };
+    subMenu?: {
+        item?: DashStyle;
+        itemTitle?: DashStyle;
+        list?: DashStyle;
+        itemContent?: DashStyle;
+        itemIcon?: DashStyle;
+    };
+};
 
 export interface MenuItemType extends Omit<AntdMenuItemType, "ref" | "style">, DashBaseProps {
     /** Display the danger style */
@@ -42,7 +75,7 @@ export interface MenuItemType extends Omit<AntdMenuItemType, "ref" | "style">, D
 }
 
 export interface SubMenuType<T extends MenuItemType = MenuItemType>
-    extends Omit<AntdSubMenuType, "ref" | "style">, DashBaseProps {
+    extends Omit<AntdSubMenuType, "ref" | "style" | "children" | "onTitleClick" | "popupRender">, DashBaseProps {
     /** Sub-menus or sub-menu items */
     children: ItemType<T>[];
     /** Whether sub-menu is disabled */
@@ -61,12 +94,16 @@ export interface SubMenuType<T extends MenuItemType = MenuItemType>
     popupStyle?: DashStyle;
     /** Color theme of the SubMenu (inherits from Menu by default) */
     theme?: "dark" | "light";
+    /** Named JavaScript function invoked when the submenu title is clicked. */
+    onTitleClick?: FunctionReference;
+    /** Named JavaScript function used to customize this submenu popup. */
+    popupRender?: FunctionReference;
     /** Type of the sub menu */
     type?: "submenu";
 }
 
 export interface MenuItemGroupType<T extends MenuItemType = MenuItemType>
-    extends Omit<AntdMenuItemGroupType, "ref" | "style">, DashBaseProps {
+    extends Omit<AntdMenuItemGroupType, "ref" | "style" | "children">, DashBaseProps {
     /** Sub-menu items */
     children?: ItemType<T>[];
     /** The title of the group */
@@ -92,14 +129,14 @@ export interface MenuProps extends DashBaseProps, CommonProps {
     theme?: MenuTheme;
     /** Indent (in pixels) of inline menu items on each level */
     inlineIndent?: number;
-    /** Menu item content  */
-    items?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    /** Menu item content */
+    items?: ItemType[];
     /** Whether the menu is disabled */
     disabled?: boolean;
-    /** Semantic DOM class names. */
-    classNames?: Record<string, unknown>;
-    /** Semantic DOM styles. */
-    styles?: Record<string, DashStyle | Record<string, DashStyle>>;
+    /** Semantic DOM class names or a named JavaScript function reference. */
+    classNames?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    /** Semantic DOM styles or a named JavaScript function reference. */
+    styles?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** direction of menu */
     direction?: "ltr" | "rtl";
     /** Menu display mode (e.g., horizontal, vertical, inline, etc.) */
@@ -137,15 +174,27 @@ export interface MenuProps extends DashBaseProps, CommonProps {
     /** Custom placements for the menu items */
     builtinPlacements?: BuiltinPlacements;
     /** Icon displayed for menu items */
-    itemIcon?: RenderIconType;
+    itemIcon?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Icon displayed for expanded submenus */
-    expandIcon?: RenderIconType;
+    expandIcon?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Indicator for overflowed menu items */
     overflowedIndicator?: React.ReactNode;
     /** Whether overflowed menu items are disabled. */
     disabledOverflow?: boolean;
     /** Tooltip configuration for collapsed items. */
-    tooltip?: false | Record<string, unknown>;
+    tooltip?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    /** Named JavaScript function invoked when a menu item is clicked. */
+    onClick?: FunctionReference;
+    /** Named JavaScript function invoked when a menu item is selected. */
+    onSelect?: FunctionReference;
+    /** Named JavaScript function invoked when a menu item is deselected. */
+    onDeselect?: FunctionReference;
+    /** Named JavaScript function invoked when submenu open keys change. */
+    onOpenChange?: FunctionReference;
+    /** Named JavaScript function used to customize submenu popups. */
+    popupRender?: FunctionReference;
+    /** CSS selector for the submenu popup container. Defaults to document.body. */
+    popupContainer?: string;
     /** Number of times the selected keys changed. */
     n_selects?: number;
     /** Number of times the open keys changed. */

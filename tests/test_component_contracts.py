@@ -82,6 +82,87 @@ def test_breadcrumb_serializes_structured_items_and_function_options():
     assert "extra:pt.node" not in breadcrumb_proptypes
 
 
+def test_dropdown_serializes_structured_menu_and_function_options():
+    props = dac.Dropdown(
+        dac.Button("Open"),
+        arrow={"pointAtCenter": True},
+        menu={
+            "items": [
+                {
+                    "key": "settings",
+                    "label": dac.Text("Settings"),
+                    "icon": dac.Icon(icon="SettingOutlined"),
+                    "extra": "⌘S",
+                    "children": [{"key": "profile", "label": "Profile"}],
+                }
+            ],
+            "selectable": True,
+            "onClick": {"function": "dropdown.clicked", "options": {"source": "contract"}},
+        },
+        classNames={"root": "dropdown-root"},
+        styles={"function": "dropdown.styles", "options": {"rounded": True}},
+        onOpenChange={"function": "dropdown.open", "options": {"source": "contract"}},
+    ).to_plotly_json()["props"]
+
+    assert props["arrow"] == {"pointAtCenter": True}
+    assert props["menu"]["items"][0]["extra"] == "⌘S"
+    assert props["menu"]["onClick"]["options"] == {"source": "contract"}
+    assert props["styles"]["options"] == {"rounded": True}
+    assert props["onOpenChange"]["options"] == {"source": "contract"}
+
+    metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text())
+    dropdown = next(value for value in metadata.values() if value["displayName"] == "Dropdown")
+    arrow_types = {value["name"] for value in dropdown["props"]["arrow"]["type"]["value"]}
+    assert {"bool", "shape"} <= arrow_types
+    assert dropdown["props"]["classNames"]["type"]["name"] == "any"
+    assert dropdown["props"]["styles"]["type"]["name"] == "any"
+    assert dropdown["props"]["menu"]["type"]["value"]["items"]["value"]["value"]["label"]["name"] == "any"
+    for path in (("onOpenChange",), ("menu", "onClick"), ("menu", "onSelect"), ("menu", "onDeselect")):
+        prop = dropdown["props"][path[0]]["type"]
+        if len(path) == 2:
+            prop = prop["value"][path[1]]
+        options = prop["value"]["options"]
+        assert options["name"] == "objectOf"
+        assert options["value"]["name"] == "any"
+
+
+def test_menu_serializes_items_semantics_and_function_options():
+    props = dac.Menu(
+        items=[
+            {
+                "key": "settings",
+                "label": dac.Text("Settings"),
+                "icon": dac.Icon(icon="SettingOutlined"),
+                "children": [{"key": "profile", "label": "Profile"}],
+                "popupRender": {"function": "menu.itemPopup", "options": {"width": 320}},
+            }
+        ],
+        classNames={"root": "menu-root", "subMenu": {"item": "submenu-item"}},
+        styles={"function": "menu.styles", "options": {"compact": True}},
+        onClick={"function": "menu.clicked", "options": {"source": "contract"}},
+        popupRender={"function": "menu.popup", "options": {"columns": 2}},
+        popupContainer="#menu-container",
+    ).to_plotly_json()["props"]
+
+    assert props["items"][0]["popupRender"]["options"] == {"width": 320}
+    assert props["classNames"]["subMenu"]["item"] == "submenu-item"
+    assert props["styles"]["options"] == {"compact": True}
+    assert props["onClick"]["options"] == {"source": "contract"}
+    assert props["popupRender"]["options"] == {"columns": 2}
+    assert props["popupContainer"] == "#menu-container"
+
+    metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text())
+    menu = next(value for value in metadata.values() if value["displayName"] == "Menu")
+    assert menu["props"]["items"]["type"]["name"] == "arrayOf"
+    assert menu["props"]["items"]["type"]["value"]["name"] == "any"
+    assert menu["props"]["classNames"]["type"]["name"] == "any"
+    assert menu["props"]["styles"]["type"]["name"] == "any"
+    for prop_name in ("onClick", "onSelect", "onDeselect", "onOpenChange", "popupRender"):
+        options = menu["props"][prop_name]["type"]["value"]["options"]
+        assert options["name"] == "objectOf"
+        assert options["value"]["name"] == "any"
+
+
 def test_space_size_accepts_horizontal_and_vertical_gap_pair():
     props = dac.Space(size=[8, 16]).to_plotly_json()["props"]
     metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text())

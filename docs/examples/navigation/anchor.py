@@ -78,7 +78,12 @@ def horizontal():
                 ]
             ),
         ],
-        className=f"anchor-horizontal-viewport {DEMO_VIEWPORT_CLASS}",
+        className=(
+            f"anchor-horizontal-viewport {DEMO_VIEWPORT_CLASS} ![scrollbar-width:none] "
+            "[&::-webkit-scrollbar]:!hidden "
+            "[&_.ant-anchor-wrapper-horizontal_.ant-anchor]:![scrollbar-width:none] "
+            "[&_.ant-anchor-wrapper-horizontal_.ant-anchor::-webkit-scrollbar]:!hidden"
+        ),
     )
 
 

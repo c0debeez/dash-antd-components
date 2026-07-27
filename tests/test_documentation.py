@@ -23,6 +23,7 @@ from docs.i18n import (
     CONFIG_PROVIDER_API_DESCRIPTIONS,
     DEMO_TEXT_EN,
     DIVIDER_API_DESCRIPTIONS,
+    DROP_DOWN_API_DESCRIPTIONS,
     FLEX_API_DESCRIPTIONS,
     FLOAT_BUTTON_API_DESCRIPTIONS,
     GRID_API_DESCRIPTIONS,
@@ -30,6 +31,7 @@ from docs.i18n import (
     LAYOUT_API_DESCRIPTIONS,
     MARKDOWN_API_DESCRIPTIONS,
     MASONRY_API_DESCRIPTIONS,
+    MENU_API_DESCRIPTIONS,
     SPACE_API_DESCRIPTIONS,
     SPLITTER_API_DESCRIPTIONS,
     TYPOGRAPHY_API_DESCRIPTIONS,
@@ -190,7 +192,8 @@ def test_breadcrumb_examples_and_api_match_the_official_component_sections():
     assert 'separator=">"' in DEMOS["breadcrumb-separator"].python_source
     assert '"menu": {"items": menu_items}' in DEMOS["breadcrumb-dropdown"].python_source
     assert '"type": "separator"' in DEMOS["breadcrumb-separator-item"].python_source
-    assert '"separator": "demo-breadcrumb-separator"' in DEMOS["breadcrumb-style-class"].python_source
+    assert '"root": "rounded-[4px] p-2"' in DEMOS["breadcrumb-style-class"].python_source
+    assert '"item": "text-[#1890ff]"' in DEMOS["breadcrumb-style-class"].python_source
     assert '"border": "1px solid #f0f0f0"' in DEMOS["breadcrumb-style-class"].python_source
     assert '"aria-label": "Breadcrumb with Object"' in DEMOS["breadcrumb-style-class"].python_source
     assert 'gap="medium"' in DEMOS["breadcrumb-style-class"].python_source
@@ -202,6 +205,136 @@ def test_breadcrumb_examples_and_api_match_the_official_component_sections():
     rendered_english = str(render_document("breadcrumb", lambda path: path, "en-us"))
     assert "RouteItemType" in rendered_chinese
     assert "RouteItemType" in rendered_english
+
+
+def test_dropdown_examples_and_api_match_the_official_component_sections():
+    expected_demo_ids = [
+        "dropdown-basic",
+        "dropdown-extra",
+        "dropdown-placement",
+        "dropdown-arrow",
+        "dropdown-item",
+        "dropdown-arrow-center",
+        "dropdown-trigger",
+        "dropdown-event",
+        "dropdown-button",
+        "dropdown-custom",
+        "dropdown-sub-menu",
+        "dropdown-controlled",
+        "dropdown-context-menu",
+        "dropdown-loading",
+        "dropdown-selectable",
+        "dropdown-style-class",
+    ]
+    _, markdown = load_document("dropdown")
+    documented_demo_ids = [match.group(2).strip() for match in DIRECTIVE.finditer(markdown) if match.group(1) == "demo"]
+
+    assert documented_demo_ids == expected_demo_ids
+    assert all(demo_id in DEMOS and demo_id in DEMO_TEXT_EN for demo_id in expected_demo_ids)
+    assert '<h3 id="dropdown-menu">DropdownMenu</h3>' in markdown
+    assert '<h3 id="dropdown-menu-item">DropdownMenuItem</h3>' in markdown
+    assert '<h3 id="popup-render">PopupRender</h3>' in markdown
+
+    chinese = localize_markdown(markdown, "zh-cn")
+    english = localize_markdown(markdown, "en-us")
+    assert "`menu` 使用与 `Menu` 相同的数据配置方式" in chinese
+    assert "`menu` follows the same data-driven configuration" not in chinese
+    assert "### Dash 适配" in chinese
+    assert "`menu` follows the same data-driven configuration" in english
+    assert "`menu` 使用与 `Menu` 相同的数据配置方式" not in english
+    assert "### Dash adaptation" in english
+
+    generated = json.loads(API_PATH.read_text(encoding="utf-8"))["components"]["Dropdown"]["props"]
+    by_name = {row["property"]: row for row in generated}
+    assert set(by_name) == set(DROP_DOWN_API_DESCRIPTIONS)
+    assert by_name["arrow"]["effective_default"] == "False"
+    assert by_name["placement"]["effective_default"] == "'bottomLeft'"
+    assert by_name["trigger"]["effective_default"] == "['hover']"
+    assert by_name["n_clicks"]["effective_default"] == "0"
+    assert by_name["n_open_changes"]["effective_default"] == "0"
+    assert by_name["classNames"]["global_config"] == "ConfigProvider.dropdown.classNames"
+    assert by_name["styles"]["global_config"] == "ConfigProvider.dropdown.styles"
+    assert by_name["placement"]["version"] == "left/right placements: 6.5.0"
+    assert by_name["popupRender"]["version"] == "5.25.0"
+
+    assert '"danger": True' in DEMOS["dropdown-basic"].python_source
+    assert '"extra": "⌘P"' in DEMOS["dropdown-extra"].python_source
+    assert '"leftTop"' in DEMOS["dropdown-placement"].python_source
+    assert 'arrow={"pointAtCenter": True}' in DEMOS["dropdown-arrow-center"].python_source
+    assert "dac.SpaceCompact(" in DEMOS["dropdown-button"].python_source
+    assert '"children": [' in DEMOS["dropdown-custom"].python_source
+    assert '"type": "group"' in DEMOS["dropdown-sub-menu"].python_source
+    assert 'trigger=["contextMenu"]' in DEMOS["dropdown-context-menu"].python_source
+    assert '"h-[200px] w-full bg-[#f5f5f5]' in DEMOS["dropdown-context-menu"].python_source
+    assert "[&_[data-dac-ref-target]]:!w-full" in DEMOS["dropdown-context-menu"].python_source
+    assert "dark:bg-black" in DEMOS["dropdown-context-menu"].python_source
+    assert '"selectable": True' in DEMOS["dropdown-selectable"].python_source
+    assert 'selectedKeys=["3"]' in DEMOS["dropdown-selectable"].python_source
+    assert 'align="flex-start"' in DEMOS["dropdown-selectable"].python_source
+    assert 'Input("dropdown-selectable-demo", "selectedKeys")' in DEMOS["dropdown-selectable"].python_callback
+    assert '"function": "dropdown.semanticStyles"' in DEMOS["dropdown-style-class"].python_source
+    assert 'Input("dropdown-event-demo", "activeKey")' in DEMOS["dropdown-event"].python_callback
+
+
+def test_menu_examples_and_api_match_the_official_component_sections():
+    expected_demo_ids = [
+        "menu-horizontal",
+        "menu-inline",
+        "menu-inline-collapsed",
+        "menu-tooltip",
+        "menu-single-parent",
+        "menu-vertical",
+        "menu-theme",
+        "menu-submenu-theme",
+        "menu-switch-mode",
+        "menu-style-class",
+        "menu-custom-popup",
+        "menu-dash-state",
+    ]
+    _, markdown = load_document("menu")
+    documented_demo_ids = [match.group(2).strip() for match in DIRECTIVE.finditer(markdown) if match.group(1) == "demo"]
+
+    assert documented_demo_ids == expected_demo_ids
+    assert all(demo_id in DEMOS and demo_id in DEMO_TEXT_EN for demo_id in expected_demo_ids)
+    assert '<h3 id="item-type">ItemType</h3>' in markdown
+    assert '<h4 id="sub-menu-type">SubMenuType</h4>' in markdown
+
+    chinese = localize_markdown(markdown, "zh-cn")
+    english = localize_markdown(markdown, "en-us")
+    assert "Dash 中导出的组件为 `dac.Menu`" in chinese
+    assert "The exported Dash components are `dac.Menu`" not in chinese
+    assert "The exported Dash components are `dac.Menu`" in english
+    assert "Dash 中导出的组件为 `dac.Menu`" not in english
+
+    generated = json.loads(API_PATH.read_text(encoding="utf-8"))["components"]
+    for component_name, descriptions in MENU_API_DESCRIPTIONS.items():
+        by_name = {row["property"]: row for row in generated[component_name]["props"]}
+        assert set(by_name) == set(descriptions)
+
+    menu_props = {row["property"]: row for row in generated["Menu"]["props"]}
+    assert menu_props["mode"]["effective_default"] == "'vertical'"
+    assert menu_props["inlineIndent"]["effective_default"] == "24"
+    assert menu_props["selectable"]["effective_default"] == "True"
+    assert menu_props["triggerSubMenuAction"]["effective_default"] == "'hover'"
+    assert menu_props["n_clicks"]["effective_default"] == "0"
+    assert menu_props["items"]["version"] == "4.20.0"
+
+    bundle = (DOCS_ROOT.parent / "assets" / "bundle.js").read_text(encoding="utf-8")
+    assert "dacfuncs.menu.semanticStyles" in bundle
+    assert "dacfuncs.menu.popupRender" in bundle
+    assert menu_props["tooltip"]["version"] == "6.3.0"
+    assert menu_props["classNames"]["global_config"] == "ConfigProvider.menu.classNames"
+    assert menu_props["styles"]["global_config"] == "ConfigProvider.menu.styles"
+
+    assert 'mode="horizontal"' in DEMOS["menu-horizontal"].python_source
+    assert '"type": "group"' in DEMOS["menu-inline"].python_source
+    assert 'Output("menu-collapse-demo", "inlineCollapsed")' in DEMOS["menu-inline-collapsed"].python_callback
+    assert '{"placement": "left"}' in DEMOS["menu-tooltip"].python_source
+    assert 'Output("menu-single-parent-demo", "openKeys")' in DEMOS["menu-single-parent"].python_callback
+    assert 'popupContainer="#menu-submenu-theme-container"' in DEMOS["menu-submenu-theme"].python_source
+    assert '"function": "menu.semanticStyles"' in DEMOS["menu-style-class"].python_source
+    assert '"function": "menu.popupRender"' in DEMOS["menu-custom-popup"].python_source
+    assert 'Input("menu-state-demo", "selectedKeys")' in DEMOS["menu-dash-state"].python_callback
 
 
 def test_target_component_markdown_has_bilingual_dash_adaptation_sections():
@@ -999,13 +1132,20 @@ def test_usage_app_is_thin_and_registers_document_routes():
     assert "usage-search-modal" not in serialized_layout
     assert "usage-search-container" in serialized_layout
     assert "usage-search-results-panel" in serialized_layout
-    assert "InputSearch" in serialized_layout
+    assert "Input(" in serialized_layout
+    assert "InputSearch" not in serialized_layout
     assert "usage-search-button-mobile" in serialized_layout
     assert "usage-search-tooltip" in serialized_layout
     assert "输入组件名称搜索..." in serialized_layout
     assert "pip install dash-ant-design" in serialized_layout
+    assert 'pip install "dash-startup-loading-plugin>=0.3.0"' in serialized_layout
+    assert "overview_startup_plugin" not in serialized_layout
+    assert "Dash Hooks 自动发现" in serialized_layout
     assert "import dash_antd_components as dac" in serialized_layout
-    assert "Dash >= 3.0.3" in serialized_layout
+    assert serialized_layout.count("Prism(") >= 4
+    assert "showLineNumbers=True" in serialized_layout
+    assert "Dash >= 2.0.0" in serialized_layout
+    assert "推荐 Dash >= 3.0.3" in serialized_layout
     assert "data-search-key" in serialized_layout
     assert "usage-theme-menu" in serialized_layout
     assert "darkItemBg" in serialized_layout
@@ -1111,11 +1251,18 @@ def test_english_locale_covers_navigation_documents_demos_and_search():
     chinese_overview = str(_overview("zh-cn"))
     assert "Overview content is coming soon" not in english_overview
     assert "pip install dash-ant-design" in english_overview
+    assert 'pip install "dash-startup-loading-plugin>=0.3.0"' in english_overview
+    assert "Recommended companion" in english_overview
+    assert "Dash Hooks discovers the plugin automatically" in english_overview
     assert "import dash_antd_components as dac" in english_overview
     assert "Minimal application" in english_overview
     assert "Common patterns" in english_overview
+    assert english_overview.index("Minimal application") < english_overview.index("Recommended companion")
     assert "最小应用" in chinese_overview
     assert "通用写法" in chinese_overview
+    assert "推荐搭配" in chinese_overview
+    assert "Dash Hooks 自动发现" in chinese_overview
+    assert chinese_overview.index("最小应用") < chinese_overview.index("推荐搭配")
 
     button_document = str(render_document("button", relative, "en-us"))
     assert "Type presets" in button_document
@@ -1149,10 +1296,21 @@ def test_dash_specific_demos_are_explicitly_marked():
         "breadcrumb-click-state",
         "button-debounce",
         "config-provider-theme-token",
+        "dropdown-controlled",
+        "dropdown-event",
+        "dropdown-loading",
+        "dropdown-selectable",
         "float-button-debounce",
         "grid-use-breakpoint",
         "masonry-dynamic",
         "markdown-sse",
+        "menu-dash-state",
+        "menu-inline-collapsed",
+        "menu-single-parent",
+        "menu-submenu-theme",
+        "menu-switch-mode",
+        "menu-theme",
+        "menu-tooltip",
         "splitter-events",
         "loading",
         "browser-action",

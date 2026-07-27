@@ -10,11 +10,22 @@ ENGLISH_LOCALE = "en-us"
 UI_TEXT = {
     "zh-cn": {
         "overview": "概览",
-        "overview_description": "组件文档已按 Markdown、示例实现和生成 API 分层管理",
         "overview_requirements": "运行要求",
-        "overview_requirements_description": "需要 Python 3.10 或更高版本，并使用 Dash 3.0.3 或更高版本。",
+        "overview_requirements_description": (
+            "需要 Python 3.10 或更高版本；Dash 最低版本为 2.0.0，推荐使用 Dash 3.0.3 或更高版本。"
+        ),
+        "overview_dash_recommended": "推荐 Dash >= 3.0.3",
         "overview_install": "安装",
         "overview_install_description": "从 PyPI 安装 Python 包。组件所需的 JavaScript 和 CSS 资源已包含在包中。",
+        "overview_startup_plugin": "推荐搭配",
+        "overview_startup_plugin_description": (
+            "建议在 Dash 3.0.3 或更高版本中安装 dash-startup-loading-plugin。"
+            "它会在 Dash 和 React 完成首屏挂载前显示匹配亮暗主题的全屏加载层，"
+            "并在实际内容就绪、异步组件占位符消失后平滑退出，从而减少启动阶段的空白和闪烁。"
+        ),
+        "overview_startup_plugin_note": (
+            "插件通过 Dash Hooks 自动发现，安装后默认无需显式导入，也不需要修改应用布局或回调。"
+        ),
         "overview_import": "导入",
         "overview_import_description": "推荐统一使用 dac 别名，后续所有组件均从该命名空间访问。",
         "overview_quick_start": "最小应用",
@@ -69,12 +80,24 @@ UI_TEXT = {
     },
     "en-us": {
         "overview": "Overview",
-        "overview_description": "Component docs are organized into Markdown, executable demos, and generated APIs.",
         "overview_requirements": "Requirements",
-        "overview_requirements_description": "Requires Python 3.10 or later and Dash 3.0.3 or later.",
+        "overview_requirements_description": (
+            "Requires Python 3.10 or later and Dash 2.0.0 or later; Dash 3.0.3 or later is recommended."
+        ),
+        "overview_dash_recommended": "Recommended Dash >= 3.0.3",
         "overview_install": "Installation",
         "overview_install_description": (
             "Install the Python package from PyPI. Its required JavaScript and CSS assets are included."
+        ),
+        "overview_startup_plugin": "Recommended companion",
+        "overview_startup_plugin_description": (
+            "For Dash 3.0.3 or later, we recommend installing dash-startup-loading-plugin. "
+            "It displays a full-screen loading overlay that matches the light or dark theme before Dash and React "
+            "finish the initial mount, then fades out after real content is ready and async placeholders disappear."
+        ),
+        "overview_startup_plugin_note": (
+            "Dash Hooks discovers the plugin automatically, so the defaults require no explicit import and no changes "
+            "to the application layout or callbacks."
         ),
         "overview_import": "Import",
         "overview_import_description": "Use the dac alias consistently and access every component from that namespace.",
@@ -191,6 +214,55 @@ DEMO_TEXT_EN = {
     "breadcrumb-click-state": (
         "Dash click state",
         "Read click state in Dash callbacks through activeKey and n_clicks.",
+    ),
+    "dropdown-basic": ("Basic", "The most basic dropdown menu."),
+    "dropdown-extra": ("Extra node", "A dropdown menu with keyboard shortcuts."),
+    "dropdown-placement": ("Placement", "Supports 12 popup placements."),
+    "dropdown-arrow": ("Arrow", "Display a dropdown arrow."),
+    "dropdown-item": ("Other elements", "Divider and disabled menu items."),
+    "dropdown-arrow-center": ("Arrow pointing", "Point the arrow at the center of the target element."),
+    "dropdown-trigger": ("Trigger mode", "Change the default hover trigger to click."),
+    "dropdown-event": (
+        "Click event",
+        "Respond to menu-item clicks through activeKey and n_clicks.",
+    ),
+    "dropdown-button": ("Dropdown button", "Combine buttons with related action menus."),
+    "dropdown-custom": ("Custom dropdown", "Extend menu content with popupRender."),
+    "dropdown-sub-menu": ("Cascading menu", "Menus can contain multiple levels."),
+    "dropdown-controlled": (
+        "The way of hiding menu",
+        "Control whether item clicks hide the menu through open.",
+    ),
+    "dropdown-context-menu": ("Context menu", "Open the menu with the right mouse button."),
+    "dropdown-loading": ("Loading", "Combine loading buttons with dropdown menus."),
+    "dropdown-selectable": (
+        "Selectable menu",
+        "Enable selectable in menu and listen for selection results through selectedKeys.",
+    ),
+    "dropdown-style-class": (
+        "Custom semantic styles and classes",
+        "classNames accepts an object; styles accepts an object or named function reference.",
+    ),
+    "menu-horizontal": ("Top navigation", "A horizontal top navigation menu."),
+    "menu-inline": ("Inline menu", "A vertical, nested inline menu."),
+    "menu-inline-collapsed": ("Collapsed inline menu", "Collapse the menu with inlineCollapsed."),
+    "menu-tooltip": ("Menu item tooltip", "Configure tooltips for collapsed inline menu items."),
+    "menu-single-parent": (
+        "Open current parent only",
+        "Use openKeys to keep one submenu open at each level.",
+    ),
+    "menu-vertical": ("Vertical menu", "Display submenus in popup layers."),
+    "menu-theme": ("Theme", "Switch between the light and dark menu themes."),
+    "menu-submenu-theme": ("Submenu theme", "Set the popup submenu theme independently."),
+    "menu-switch-mode": ("Switch menu type", "Switch the menu mode and theme dynamically."),
+    "menu-style-class": (
+        "Custom semantic styles and classes",
+        "classNames accepts an object; styles accepts an object or named function reference.",
+    ),
+    "menu-custom-popup": ("Custom popup", "Customize submenu popup content with popupRender."),
+    "menu-dash-state": (
+        "Dash state callbacks",
+        "Observe click, selection, and submenu expansion state.",
     ),
     "button": ("Type presets", "Use type to apply preset button styles."),
     "button-color-variant": ("Colors and variants", "Combine color and variant."),
@@ -653,6 +725,73 @@ Used to show **theme switching** and `CSS variable` customization.
     "横向 Anchor": "Horizontal Anchor",
     "固定顶部区域": "Fixed top block",
     "尚未点击": "Not clicked yet",
+    "当前未选择": "Nothing selected",
+    "当前选择：": "Selected: ",
+    "鼠标移入": "Hover me",
+    "点击打开": "Click me",
+    "鼠标移入并点击菜单项": "Hover me, click a menu item",
+    "危险操作": "A danger item",
+    "我的账户": "My Account",
+    "个人资料": "Profile",
+    "账单": "Billing",
+    "设置": "Settings",
+    "点击我": "Click me!",
+    "分组标题": "Group title",
+    "子菜单": "Submenu",
+    "禁用的子菜单": "Disabled submenu",
+    "多级菜单": "Cascading menu",
+    "点击后不关闭菜单": "Clicking me will not close the menu.",
+    "点击后仍不关闭菜单": "Clicking me will not close the menu either.",
+    "点击后关闭菜单": "Clicking me will close the menu.",
+    "在此处点击鼠标右键": "Right click here",
+    "提交": "Submit",
+    "提交并继续": "Submit and continue",
+    "可选择菜单": "Selectable",
+    "对象样式": "Object Style",
+    "函数样式": "Function Style",
+    "导航一": "Navigation One",
+    "导航二": "Navigation Two",
+    "导航三": "Navigation Three",
+    "导航四 - 链接": "Navigation Four - Link",
+    "导航三 - 子菜单": "Navigation Three - Submenu",
+    "项目一": "Item 1",
+    "项目二": "Item 2",
+    "选项一": "Option 1",
+    "选项二": "Option 2",
+    "选项三": "Option 3",
+    "选项四": "Option 4",
+    "选项五": "Option 5",
+    "选项六": "Option 6",
+    "选项七": "Option 7",
+    "选项八": "Option 8",
+    "选项九": "Option 9",
+    "选项十": "Option 10",
+    "选项十一": "Option 11",
+    "选项十二": "Option 12",
+    "选项十三": "Option 13",
+    "选项十四": "Option 14",
+    "分组": "Group",
+    "提示开启": "Tooltip On",
+    "提示关闭": "Tooltip Off",
+    "深色": "Dark",
+    "浅色": "Light",
+    "切换菜单类型": "Change Mode",
+    "切换主题": "Change Theme",
+    "首页": "Home",
+    "功能": "Features",
+    "快速开始": "Getting Started",
+    "快速了解基础用法。": "Quick start guide and learn the basics.",
+    "组件": "Components",
+    "浏览组件库。": "Explore the component library.",
+    "资源": "Resources",
+    "博客": "Blog",
+    "查看最新文章。": "Read the latest updates and articles.",
+    "社区": "Community",
+    "加入开发者社区。": "Join the developer community.",
+    "点击：": "Clicked: ",
+    "选择：": "Selected: ",
+    "展开：": "Open: ",
+    "退出登录": "Logout",
     "Button 独立算法": "Button algorithm",
     "按钮": "Button",
     "内嵌": "Inset",
@@ -753,6 +892,210 @@ BREADCRUMB_API_DESCRIPTIONS = {
     "style": ("根元素的 CSS 行内样式", "Inline CSS styles for the root element."),
     "className": ("根元素的 CSS class", "CSS class for the root element."),
     "autoFocus": ("组件挂载时是否自动获得焦点", "Whether the component receives focus when mounted."),
+    "prefixCls": ("设置组件 CSS 类名前缀", "Set the component CSS class prefix."),
+    "rootClassName": ("设置根元素附加 CSS class", "Set an additional CSS class on the root element."),
+}
+
+_MENU_COMMON_API_DESCRIPTIONS = {
+    "children": ("组件内容", "Component content."),
+    "title": ("组件标题内容", "Component title content."),
+    "classNames": (
+        "自定义组件语义结构的 class，支持对象或命名函数引用",
+        "Customize semantic classes with an object or named function reference.",
+    ),
+    "styles": (
+        "自定义组件语义结构的行内样式，支持对象或命名函数引用",
+        "Customize semantic inline styles with an object or named function reference.",
+    ),
+    "disabled": ("是否禁用组件", "Whether the component is disabled."),
+    "id": ("用于 Dash 回调识别组件的唯一 ID", "Unique ID used to identify the component in Dash callbacks."),
+    "key": ("React 渲染列表时使用的唯一标识", "Unique identifier used by React when rendering lists."),
+    "style": ("根元素的 CSS 行内样式", "Inline CSS styles for the root element."),
+    "className": ("根元素的 CSS class", "CSS class for the root element."),
+    "autoFocus": ("组件挂载时是否自动获得焦点", "Whether the component receives focus when mounted."),
+    "prefixCls": ("设置组件 CSS 类名前缀", "Set the component CSS class prefix."),
+    "rootClassName": ("设置根元素附加 CSS class", "Set an additional CSS class on the root element."),
+}
+
+MENU_API_DESCRIPTIONS = {
+    "Menu": {
+        "children": ("兼容 MenuItem、SubMenu 等子组件写法的内容", "Content for the legacy MenuItem/SubMenu children form."),
+        "theme": ("菜单主题颜色", "Menu color theme."),
+        "inlineIndent": ("inline 模式下每一级菜单的缩进宽度", "Indent for each menu level in inline mode."),
+        "items": (
+            "菜单项数据，由 MenuItemType、SubMenuType、MenuItemGroupType 和 MenuDividerType 组成",
+            "Menu item data containing MenuItemType, SubMenuType, MenuItemGroupType, and MenuDividerType entries.",
+        ),
+        "disabled": ("是否禁用整个菜单", "Whether the entire menu is disabled."),
+        "classNames": (
+            "自定义 Menu 语义结构的 class，支持对象或命名函数引用",
+            "Customize Menu semantic classes with an object or named function reference.",
+        ),
+        "styles": (
+            "自定义 Menu 语义结构的行内样式，支持对象或命名函数引用",
+            "Customize Menu semantic inline styles with an object or named function reference.",
+        ),
+        "direction": ("菜单文字方向", "Menu text direction."),
+        "mode": ("菜单类型：垂直、水平或内嵌", "Menu mode: vertical, horizontal, or inline."),
+        "inlineCollapsed": ("inline 模式下菜单是否收起", "Whether the menu is collapsed in inline mode."),
+        "defaultOpenKeys": ("初始展开的子菜单 key", "Initially opened submenu keys."),
+        "openKeys": (
+            "当前展开的子菜单 key，同时作为 Dash 回调输入或输出",
+            "Currently opened submenu keys, also usable as a Dash callback input or output.",
+        ),
+        "activeKey": (
+            "最近点击的菜单项 key，由 Dash 组件更新",
+            "Key of the most recently clicked item, updated by the Dash component.",
+        ),
+        "defaultActiveFirst": ("是否默认激活第一个菜单项", "Whether to activate the first item by default."),
+        "selectable": ("是否允许选择菜单项", "Whether menu items can be selected."),
+        "multiple": ("是否允许多选", "Whether multiple items can be selected."),
+        "defaultSelectedKeys": ("初始选中的菜单项 key", "Initially selected menu item keys."),
+        "selectedKeys": (
+            "当前选中的菜单项 key，同时作为 Dash 回调输入或输出",
+            "Currently selected menu item keys, also usable as a Dash callback input or output.",
+        ),
+        "motion": ("菜单动画配置", "Menu motion configuration."),
+        "defaultMotions": ("不同菜单模式的默认动画配置", "Default motion configuration for each menu mode."),
+        "subMenuOpenDelay": ("鼠标进入后打开子菜单的延迟秒数", "Delay in seconds before opening a submenu."),
+        "subMenuCloseDelay": ("鼠标离开后关闭子菜单的延迟秒数", "Delay in seconds before closing a submenu."),
+        "forceSubMenuRender": ("是否在展示前将子菜单渲染进 DOM", "Whether to render submenus into the DOM before display."),
+        "triggerSubMenuAction": ("展开或关闭子菜单的触发行为", "Action that opens or closes a submenu."),
+        "builtinPlacements": ("弹出子菜单的底层位置配置", "Low-level popup submenu placement configuration."),
+        "itemIcon": ("自定义菜单项图标或命名函数引用", "Custom item icon or named function reference."),
+        "expandIcon": ("自定义展开图标或命名函数引用", "Custom expand icon or named function reference."),
+        "overflowedIndicator": ("水平空间不足时的省略图标", "Overflow indicator used when horizontal space is insufficient."),
+        "disabledOverflow": ("是否禁用水平菜单的自适应溢出", "Whether responsive overflow is disabled for horizontal menus."),
+        "tooltip": ("inline 菜单收起时的 MenuItem 悬浮提示配置", "Tooltip configuration for collapsed inline menu items."),
+        "onClick": (
+            "菜单项点击时调用的命名 JavaScript 函数引用",
+            "Named JavaScript function reference invoked when an item is clicked.",
+        ),
+        "onSelect": (
+            "选择菜单项时调用的命名 JavaScript 函数引用",
+            "Named JavaScript function reference invoked when an item is selected.",
+        ),
+        "onDeselect": (
+            "取消选择菜单项时调用的命名 JavaScript 函数引用",
+            "Named JavaScript function reference invoked when an item is deselected.",
+        ),
+        "onOpenChange": (
+            "子菜单展开状态变化时调用的命名 JavaScript 函数引用",
+            "Named JavaScript function reference invoked when submenu open keys change.",
+        ),
+        "popupRender": (
+            "自定义子菜单弹出框的命名 JavaScript 函数引用",
+            "Named JavaScript function reference used to customize submenu popups.",
+        ),
+        "popupContainer": (
+            "子菜单弹出层容器的 CSS 选择器",
+            "CSS selector for the submenu popup container.",
+        ),
+        "n_selects": ("菜单选择状态变化次数", "Number of menu selection changes."),
+        "n_open_changes": ("子菜单展开状态变化次数", "Number of submenu open-state changes."),
+        "n_clicks": ("菜单项点击次数", "Number of menu item clicks."),
+        **{
+            key: value
+            for key, value in _MENU_COMMON_API_DESCRIPTIONS.items()
+            if key not in {"children", "title", "disabled", "classNames", "styles"}
+        },
+    },
+    "MenuItem": {
+        "eventKey": (
+            "children 写法中菜单项的选择 key；items 写法请使用 key",
+            "Selection key in the children form; use key in the items form.",
+        ),
+        "icon": ("菜单项图标", "Menu item icon."),
+        "extra": ("菜单项尾部附加内容", "Trailing menu item content."),
+        "danger": ("是否展示危险状态样式", "Whether to use the danger style."),
+        **_MENU_COMMON_API_DESCRIPTIONS,
+    },
+    "MenuDivider": {
+        "dashed": ("是否使用虚线", "Whether to use a dashed line."),
+        **_MENU_COMMON_API_DESCRIPTIONS,
+    },
+    "MenuItemGroup": {
+        **_MENU_COMMON_API_DESCRIPTIONS,
+    },
+    "SubMenu": {
+        "eventKey": (
+            "children 写法中子菜单的选择 key；items 写法请使用 key",
+            "Submenu key in the children form; use key in the items form.",
+        ),
+        "icon": ("子菜单图标", "Submenu icon."),
+        "extra": ("子菜单尾部附加内容", "Trailing submenu content."),
+        "danger": ("是否展示危险状态样式", "Whether to use the danger style."),
+        **_MENU_COMMON_API_DESCRIPTIONS,
+    },
+}
+
+DROP_DOWN_API_DESCRIPTIONS = {
+    "children": ("下拉菜单的触发元素", "Trigger element for the dropdown."),
+    "arrow": (
+        "是否显示下拉箭头，或配置箭头指向目标中心",
+        "Whether to show an arrow, or configure it to point at the target center.",
+    ),
+    "autoAdjustOverflow": (
+        "下拉框被遮挡时是否自动调整位置",
+        "Whether to adjust placement automatically when the popup is off-screen.",
+    ),
+    "autoFocus": ("打开后是否聚焦弹出层中的元素", "Whether to focus an element in the popup after opening."),
+    "activeKey": ("最近点击的菜单项 key", "Key of the most recently clicked menu item."),
+    "disabled": ("是否禁用下拉菜单", "Whether the dropdown is disabled."),
+    "destroyOnHidden": ("隐藏后是否销毁下拉菜单", "Whether to destroy the dropdown after it is hidden."),
+    "popupRender": (
+        "声明式扩展菜单内容及其样式",
+        "Declaratively extend menu content and its styles.",
+    ),
+    "trigger": (
+        "触发下拉菜单的行为；移动端不支持 hover",
+        "Actions that trigger the dropdown; hover is unsupported on touchscreens.",
+    ),
+    "menu": ("下拉菜单配置", "Dropdown menu configuration."),
+    "classNames": (
+        "自定义 root、item、itemTitle、itemIcon 和 itemContent 的 class，支持函数引用",
+        "Customize root, item, itemTitle, itemIcon, and itemContent classes; function references are supported.",
+    ),
+    "styles": (
+        "自定义 root、item、itemTitle、itemIcon 和 itemContent 的行内样式，支持函数引用",
+        "Customize root, item, itemTitle, itemIcon, and itemContent inline styles; function references are supported.",
+    ),
+    "open": ("下拉菜单是否显示", "Whether the dropdown is open."),
+    "onOpenChange": (
+        "显示状态变化时调用的命名 JavaScript 函数引用",
+        "Named JavaScript function reference invoked when the open state changes.",
+    ),
+    "openChangeSource": (
+        "最近一次显示状态变化的来源",
+        "Source of the most recent open-state change.",
+    ),
+    "n_open_changes": ("显示状态变化次数", "Number of open-state changes."),
+    "align": ("下拉菜单对齐配置", "Dropdown alignment configuration."),
+    "transitionName": ("下拉菜单过渡动画名称", "Dropdown transition name."),
+    "placement": ("下拉菜单弹出位置", "Dropdown popup placement."),
+    "overlayClassName": (
+        "已弃用的下拉根元素 class，请使用 classNames.root",
+        "Deprecated dropdown root class; use classNames.root.",
+    ),
+    "overlayStyle": (
+        "已弃用的下拉根元素样式，请使用 styles.root",
+        "Deprecated dropdown root styles; use styles.root.",
+    ),
+    "popupContainer": (
+        "下拉菜单渲染容器的 CSS 选择器",
+        "CSS selector for the dropdown popup container.",
+    ),
+    "selectedKeys": ("当前选中的菜单项 key", "Currently selected menu item keys."),
+    "forceRender": ("是否预先渲染下拉菜单", "Whether to render the dropdown popup in advance."),
+    "mouseEnterDelay": ("鼠标移入后打开的延迟秒数", "Delay in seconds before opening on mouse enter."),
+    "mouseLeaveDelay": ("鼠标移出后关闭的延迟秒数", "Delay in seconds before closing on mouse leave."),
+    "openClassName": ("打开时附加到触发元素的 CSS class", "CSS class added to the trigger while open."),
+    "n_clicks": ("菜单项点击次数", "Number of menu-item clicks."),
+    "n_selects": ("菜单选择变化次数", "Number of menu selection changes."),
+    "id": ("用于 Dash 回调识别组件的唯一 ID", "Unique ID used to identify the component in Dash callbacks."),
+    "key": ("React 渲染列表时使用的唯一标识", "Unique identifier used by React when rendering lists."),
+    "style": ("触发元素包裹层的 CSS 行内样式", "Inline CSS styles for the trigger wrapper."),
+    "className": ("触发元素包裹层的 CSS class", "CSS class for the trigger wrapper."),
     "prefixCls": ("设置组件 CSS 类名前缀", "Set the component CSS class prefix."),
     "rootClassName": ("设置根元素附加 CSS class", "Set an additional CSS class on the root element."),
 }
@@ -1512,6 +1855,8 @@ MARKDOWN_API_DESCRIPTIONS = {
 COMPONENT_API_DESCRIPTIONS = {
     "Anchor": ANCHOR_API_DESCRIPTIONS,
     "Breadcrumb": BREADCRUMB_API_DESCRIPTIONS,
+    "Dropdown": DROP_DOWN_API_DESCRIPTIONS,
+    **MENU_API_DESCRIPTIONS,
     "Button": BUTTON_API_DESCRIPTIONS,
     **FLOAT_BUTTON_API_DESCRIPTIONS,
     **ICON_API_DESCRIPTIONS,
