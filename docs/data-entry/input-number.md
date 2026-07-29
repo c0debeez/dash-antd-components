@@ -13,14 +13,4 @@ components: [InputNumber]
 
 <!-- api:InputNumber -->
 
-<!-- locale:zh-cn -->
-## Dash 适配
-
-Ant Design 的 `InputNumber` 在 Dash 中保持原名，导出为 `dac.InputNumber`。
-<!-- /locale -->
-
-<!-- locale:en-us -->
-## Dash adaptation
-
-Ant Design's `InputNumber` retains its original name in Dash and is exported as `dac.InputNumber`.
-<!-- /locale -->
+<!-- i18n:document.input-number.block-1 -->

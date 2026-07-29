@@ -5,6 +5,7 @@ from dash.exceptions import PreventUpdate
 
 import dash_antd_components as dac
 
+from ...i18n import localize_component, normalize_locale
 from ..spec import DemoSpec
 
 TABS_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
@@ -37,32 +38,37 @@ dacfuncs.tabs.stickyTabBar = function (props, DefaultTabBar, options, context) {
 dacfuncs.tabs.draggableTabBar = function (props, DefaultTabBar, options) {
     var Sortable = window.dash_antd_components.Sortable;
     return React.createElement(
-        DefaultTabBar,
-        Object.assign({}, props, {
-            key: "tabs-draggable-" + options.keys.join("-")
-        }),
-        function (node) {
-            var tabKey = node.props["data-node-key"];
-            return React.createElement(
-                Sortable,
-                {
-                    key: tabKey,
-                    sortableId: options.idPrefix + tabKey,
-                    index: options.keys.indexOf(tabKey),
-                    group: options.group,
-                    asChild: true,
-                    className: (
-                        "data-[dnd-state=dragging]:text-[var(--ant-color-primary)] " +
-                        "data-[dnd-state=dragging]:opacity-70"
-                    ),
-                    style: {
-                        cursor: "move",
-                        touchAction: "none"
-                    }
-                },
-                node
-            );
-        }
+        React.Fragment,
+        {key: "tabs-draggable-" + options.keys.join("-")},
+        React.createElement(
+            DefaultTabBar,
+            props,
+            function (node) {
+                var tabKey = node.props["data-node-key"];
+                return React.createElement(
+                    React.Fragment,
+                    {key: tabKey},
+                    React.createElement(
+                        Sortable,
+                        {
+                            sortableId: options.idPrefix + tabKey,
+                            index: options.keys.indexOf(tabKey),
+                            group: options.group,
+                            asChild: true,
+                            className: (
+                                "data-[dnd-state=dragging]:text-[var(--ant-color-primary)] " +
+                                "data-[dnd-state=dragging]:opacity-70"
+                            ),
+                            style: {
+                                cursor: "move",
+                                touchAction: "none"
+                            }
+                        },
+                        node
+                    )
+                );
+            }
+        )
     );
 };
 
@@ -82,15 +88,15 @@ dacfuncs.tabs.semanticStyles = function (info, options, context) {
 };"""
 
 BASE_ITEMS = [
-    {"key": "1", "label": "Tab 1", "children": "Content of Tab Pane 1"},
-    {"key": "2", "label": "Tab 2", "children": "Content of Tab Pane 2"},
-    {"key": "3", "label": "Tab 3", "children": "Content of Tab Pane 3"},
+    {"key": "1", "label": "标签页 1", "children": "标签页 1 的内容"},
+    {"key": "2", "label": "标签页 2", "children": "标签页 2 的内容"},
+    {"key": "3", "label": "标签页 3", "children": "标签页 3 的内容"},
 ]
 
 EDITABLE_ITEMS = [
-    {"key": "1", "label": "Tab 1", "children": "Content of Tab 1"},
-    {"key": "2", "label": "Tab 2", "children": "Content of Tab 2"},
-    {"key": "3", "label": "Tab 3", "children": "Content of Tab 3", "closable": False},
+    {"key": "1", "label": "标签页 1", "children": "标签页 1 的内容"},
+    {"key": "2", "label": "标签页 2", "children": "标签页 2 的内容"},
+    {"key": "3", "label": "标签页 3", "children": "标签页 3 的内容", "closable": False},
 ]
 
 
@@ -102,9 +108,9 @@ def disabled():
     return dac.Tabs(
         defaultActiveKey="1",
         items=[
-            {"key": "1", "label": "Tab 1", "children": "Tab 1"},
-            {"key": "2", "label": "Tab 2", "children": "Tab 2", "disabled": True},
-            {"key": "3", "label": "Tab 3", "children": "Tab 3"},
+            {"key": "1", "label": "标签页 1", "children": "标签页 1 的内容"},
+            {"key": "2", "label": "标签页 2", "children": "标签页 2 的内容", "disabled": True},
+            {"key": "3", "label": "标签页 3", "children": "标签页 3 的内容"},
         ],
     )
 
@@ -119,14 +125,14 @@ def icon():
         items=[
             {
                 "key": "1",
-                "label": "Tab 1",
-                "children": "Tab 1",
+                "label": "标签页 1",
+                "children": "标签页 1 的内容",
                 "icon": dac.Icon(icon="AppleOutlined"),
             },
             {
                 "key": "2",
-                "label": "Tab 2",
-                "children": "Tab 2",
+                "label": "标签页 2",
+                "children": "标签页 2 的内容",
                 "icon": dac.Icon(icon="AndroidOutlined"),
             },
         ],
@@ -139,7 +145,11 @@ def indicator():
             dac.Segmented(
                 id="tabs-indicator-align",
                 value="center",
-                options=["start", "center", "end"],
+                options=[
+                    {"label": "起始", "value": "start"},
+                    {"label": "居中", "value": "center"},
+                    {"label": "末尾", "value": "end"},
+                ],
                 style={"marginBottom": 8},
             ),
             dac.Tabs(
@@ -162,8 +172,8 @@ def slide():
     items = [
         {
             "key": str(index),
-            "label": f"Tab-{index}",
-            "children": f"Content of tab {index}",
+            "label": html.Span(["标签页", f"-{index}"]),
+            "children": html.Span(["标签页内容", f" {index}"]),
             "disabled": index == 28,
         }
         for index in range(30)
@@ -175,8 +185,8 @@ def slide():
                 value="top",
                 optionType="button",
                 options=[
-                    {"label": "Horizontal", "value": "top"},
-                    {"label": "Vertical", "value": "start"},
+                    {"label": "横向", "value": "top"},
+                    {"label": "纵向", "value": "start"},
                 ],
             ),
             dac.Tabs(
@@ -197,21 +207,24 @@ def extra():
         [
             dac.Tabs(
                 items=BASE_ITEMS,
-                tabBarExtraContent={"right": dac.Button("Extra Action")},
+                tabBarExtraContent={"right": dac.Button("附加操作")},
             ),
             dac.Divider(),
-            dac.Text("You can also specify its direction or both side"),
+            dac.Text("也可以指定附加内容的位置，或同时显示在两侧"),
             dac.CheckboxGroup(
                 id="tabs-extra-position",
                 value=["left", "right"],
-                options=["left", "right"],
+                options=[
+                    {"label": "左侧", "value": "left"},
+                    {"label": "右侧", "value": "right"},
+                ],
             ),
             dac.Tabs(
                 id="tabs-extra-demo",
                 items=BASE_ITEMS,
                 tabBarExtraContent={
-                    "left": dac.Button("Left Extra Action", style={"marginInlineEnd": 16}),
-                    "right": dac.Button("Right Extra Action", style={"marginInlineStart": 16}),
+                    "left": dac.Button("左侧附加操作", style={"marginInlineEnd": 16}),
+                    "right": dac.Button("右侧附加操作", style={"marginInlineStart": 16}),
                 },
             ),
         ],
@@ -227,7 +240,11 @@ def sizes():
                 id="tabs-size-value",
                 value="small",
                 optionType="button",
-                options=["small", "medium", "large"],
+                options=[
+                    {"label": "小", "value": "small"},
+                    {"label": "中", "value": "medium"},
+                    {"label": "大", "value": "large"},
+                ],
             ),
             dac.Tabs(
                 id="tabs-size-line",
@@ -243,8 +260,8 @@ def sizes():
                 items=[
                     {
                         "key": item["key"],
-                        "label": f"Card {item['label']}",
-                        "children": item["children"].replace("Tab Pane", "card tab"),
+                        "label": html.Span(["卡片", " ", item["label"]]),
+                        "children": item["children"],
                     }
                     for item in BASE_ITEMS
                 ],
@@ -267,12 +284,17 @@ def placement():
         [
             dac.Space(
                 [
-                    dac.Text("Tab placement:"),
+                    dac.Text("页签位置："),
                     dac.RadioGroup(
                         id="tabs-placement-value",
                         value="start",
                         optionType="button",
-                        options=["top", "bottom", "start", "end"],
+                        options=[
+                            {"label": "顶部", "value": "top"},
+                            {"label": "底部", "value": "bottom"},
+                            {"label": "起始侧", "value": "start"},
+                            {"label": "结束侧", "value": "end"},
+                        ],
                     ),
                 ],
                 wrap=True,
@@ -304,7 +326,7 @@ def editable_card():
 def custom_add_trigger():
     return dac.Flex(
         [
-            dac.Button("ADD", id="tabs-custom-add-button"),
+            dac.Button("新增", id="tabs-custom-add-button"),
             dac.Tabs(
                 id="tabs-custom-add-demo",
                 hideAdd=True,
@@ -411,14 +433,20 @@ def dash_state():
                 items=BASE_ITEMS,
             ),
             dac.Text(
-                "先点击当前的 Tab 1，再点击 Tab 2；前者只记录点击，后者同时记录点击和切换",
+                "先点击当前的标签页 1，再点击标签页 2；前者只记录点击，后者同时记录点击和切换",
                 type="secondary",
             ),
             html.Pre(
-                "activeKey=1     当前活动页签（由 defaultActiveKey 初始化）\n"
-                "clickedKey=None 尚未点击任何页签\n"
-                "n_changes=0    活动页签切换次数\n"
-                "n_clicks=0     页签点击次数",
+                [
+                    "activeKey=1     ",
+                    "当前活动页签（由 defaultActiveKey 初始化）",
+                    "\nclickedKey=None ",
+                    "尚未点击任何页签",
+                    "\nn_changes=0    ",
+                    "活动页签切换次数",
+                    "\nn_clicks=0     ",
+                    "页签点击次数",
+                ],
                 id="tabs-state-output",
                 className=("m-0 whitespace-pre-wrap rounded-md bg-slate-50 p-4 text-sm dark:bg-[#1f1f1f]"),
             ),
@@ -460,9 +488,9 @@ EXTRA_CALLBACK = """
 def update_extra_content(positions):
     content = {}
     if "left" in (positions or []):
-        content["left"] = dac.Button("Left Extra Action", style={"marginInlineEnd": 16})
+        content["left"] = dac.Button("左侧附加操作", style={"marginInlineEnd": 16})
     if "right" in (positions or []):
-        content["right"] = dac.Button("Right Extra Action", style={"marginInlineStart": 16})
+        content["right"] = dac.Button("右侧附加操作", style={"marginInlineStart": 16})
     return content or None
 """
 
@@ -502,7 +530,7 @@ def edit_tabs(n_edits, action, target_key, items, active_key):
         new_key = f"newTab{n_edits}"
         return [
             *items,
-            {"key": new_key, "label": "New Tab", "children": "Content of new Tab"},
+            {"key": new_key, "label": "新标签页", "children": "新标签页的内容"},
         ], new_key
 
     target_index = next(index for index, item in enumerate(items) if item["key"] == target_key)
@@ -524,7 +552,7 @@ def add_custom_tab(n_clicks, items):
     new_key = f"newTab{n_clicks}"
     return [
         *items,
-        {"key": new_key, "label": "New Tab", "children": "Content of new Tab"},
+        {"key": new_key, "label": "新标签页", "children": "新标签页的内容"},
     ], new_key
 """
 
@@ -572,12 +600,16 @@ STATE_CALLBACK = """
     Input("tabs-state-demo", "n_clicks"),
 )
 def show_tabs_state(active_key, clicked_key, changes, clicks):
-    return (
-        f"activeKey={active_key}     当前活动页签（仅切换时变化）\\n"
-        f"clickedKey={clicked_key} 最近点击页签（点击当前页签也会变化）\\n"
-        f"n_changes={changes or 0}    活动页签切换次数\\n"
-        f"n_clicks={clicks or 0}     页签点击次数"
-    )
+    return [
+        f"activeKey={active_key}     ",
+        "当前活动页签（仅切换时变化）",
+        f"\\nclickedKey={clicked_key} ",
+        "最近点击页签（点击当前页签也会变化）",
+        f"\\nn_changes={changes or 0}    ",
+        "活动页签切换次数",
+        f"\\nn_clicks={clicks or 0}     ",
+        "页签点击次数",
+    ]
 """
 
 
@@ -682,15 +714,15 @@ DEMOS = (
 )
 
 
-def _edit_items(n_edits, action, target_key, items, active_key):
+def _edit_items(n_edits, action, target_key, items, active_key, locale="zh-cn"):
     if action == "add":
         new_key = f"newTab{n_edits}"
         return [
             *items,
             {
                 "key": new_key,
-                "label": "New Tab",
-                "children": "Content of new Tab",
+                "label": localize_component("新标签页", locale),
+                "children": localize_component("新标签页的内容", locale),
             },
         ], new_key
 
@@ -728,13 +760,21 @@ def register_callbacks(app):  # noqa: C901
     @app.callback(
         Output("tabs-extra-demo", "tabBarExtraContent"),
         Input("tabs-extra-position", "value"),
+        State("usage-preferences", "data"),
     )
-    def update_extra_content(positions):
+    def update_extra_content(positions, preferences):
+        locale = normalize_locale(preferences)
         content = {}
         if "left" in (positions or []):
-            content["left"] = dac.Button("Left Extra Action", style={"marginInlineEnd": 16})
+            content["left"] = dac.Button(
+                localize_component("左侧附加操作", locale),
+                style={"marginInlineEnd": 16},
+            )
         if "right" in (positions or []):
-            content["right"] = dac.Button("Right Extra Action", style={"marginInlineStart": 16})
+            content["right"] = dac.Button(
+                localize_component("右侧附加操作", locale),
+                style={"marginInlineStart": 16},
+            )
         return content or None
 
     @app.callback(
@@ -754,10 +794,18 @@ def register_callbacks(app):  # noqa: C901
         State("tabs-size-editable", "editedKey"),
         State("tabs-size-editable", "items"),
         State("tabs-size-editable", "activeKey"),
+        State("usage-preferences", "data"),
         prevent_initial_call=True,
     )
-    def edit_size_tabs(n_edits, action, target_key, items, active_key):
-        return _edit_items(n_edits, action, target_key, items, active_key)
+    def edit_size_tabs(n_edits, action, target_key, items, active_key, preferences):
+        return _edit_items(
+            n_edits,
+            action,
+            target_key,
+            items,
+            active_key,
+            normalize_locale(preferences),
+        )
 
     @app.callback(
         Output("tabs-placement-demo", "tabPlacement"),
@@ -774,10 +822,18 @@ def register_callbacks(app):  # noqa: C901
         State("tabs-editable-demo", "editedKey"),
         State("tabs-editable-demo", "items"),
         State("tabs-editable-demo", "activeKey"),
+        State("usage-preferences", "data"),
         prevent_initial_call=True,
     )
-    def edit_tabs(n_edits, action, target_key, items, active_key):
-        return _edit_items(n_edits, action, target_key, items, active_key)
+    def edit_tabs(n_edits, action, target_key, items, active_key, preferences):
+        return _edit_items(
+            n_edits,
+            action,
+            target_key,
+            items,
+            active_key,
+            normalize_locale(preferences),
+        )
 
     @app.callback(
         Output("tabs-custom-add-demo", "items"),
@@ -788,12 +844,14 @@ def register_callbacks(app):  # noqa: C901
         State("tabs-custom-add-demo", "editedKey"),
         State("tabs-custom-add-demo", "items"),
         State("tabs-custom-add-demo", "activeKey"),
+        State("usage-preferences", "data"),
         prevent_initial_call=True,
     )
-    def edit_custom_tabs(add_clicks, n_edits, action, target_key, items, active_key):
+    def edit_custom_tabs(add_clicks, n_edits, action, target_key, items, active_key, preferences):
+        locale = normalize_locale(preferences)
         if ctx.triggered_id == "tabs-custom-add-button":
-            return _edit_items(add_clicks, "add", None, items, active_key)
-        return _edit_items(n_edits, action, target_key, items, active_key)
+            return _edit_items(add_clicks, "add", None, items, active_key, locale)
+        return _edit_items(n_edits, action, target_key, items, active_key, locale)
 
     @app.callback(
         Output("tabs-draggable-demo", "items"),
@@ -830,11 +888,17 @@ def register_callbacks(app):  # noqa: C901
         Input("tabs-state-demo", "clickedKey"),
         Input("tabs-state-demo", "n_changes"),
         Input("tabs-state-demo", "n_clicks"),
+        State("usage-preferences", "data"),
     )
-    def show_tabs_state(active_key, clicked_key, changes, clicks):
-        return (
-            f"activeKey={active_key}     当前活动页签（仅切换时变化）\n"
-            f"clickedKey={clicked_key} 最近点击页签（点击当前页签也会变化）\n"
-            f"n_changes={changes or 0}    活动页签切换次数\n"
-            f"n_clicks={clicks or 0}     页签点击次数"
-        )
+    def show_tabs_state(active_key, clicked_key, changes, clicks, preferences):
+        locale = normalize_locale(preferences)
+        return [
+            f"activeKey={active_key}     ",
+            localize_component("当前活动页签（仅切换时变化）", locale),
+            f"\nclickedKey={clicked_key} ",
+            localize_component("最近点击页签（点击当前页签也会变化）", locale),
+            f"\nn_changes={changes or 0}    ",
+            localize_component("活动页签切换次数", locale),
+            f"\nn_clicks={clicks or 0}     ",
+            localize_component("页签点击次数", locale),
+        ]

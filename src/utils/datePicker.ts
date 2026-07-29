@@ -6,7 +6,6 @@ import quarterOfYear from "dayjs/plugin/quarterOfYear";
 import weekOfYear from "dayjs/plugin/weekOfYear";
 import weekYear from "dayjs/plugin/weekYear";
 import weekday from "dayjs/plugin/weekday";
-import "dayjs/locale/zh-cn";
 
 dayjs.extend(customParseFormat);
 dayjs.extend(advancedFormat);

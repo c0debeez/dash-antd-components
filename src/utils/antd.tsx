@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import ConfigProvider from "antd/es/config-provider";
-import enUS from "antd/locale/en_US";
-import zhCN from "antd/locale/zh_CN";
-import "dayjs/locale/zh-cn";
+import type { Locale } from "antd/es/locale";
 import { omit } from "ramda";
 import { DashBaseProps } from "props/dash";
 import { getLoadingState, newRenderDashComponent, renderDashComponent } from "utils/dash3";
 import { isPlainObject, resolveProp } from "utils/funcs";
 import { NavigationLink } from "utils/links";
+import { DEFAULT_ANTD_LOCALE, useAntdLocale } from "utils/locales";
+
+export { normalizeAntdLocale, useAntdLocale } from "utils/locales";
 
 export type AntdOption = Record<string, unknown>;
 
@@ -687,18 +688,6 @@ export const normalizeTypographyEllipsis = (ellipsis: unknown, context: Record<s
     return normalized;
 };
 
-type AntdLocale = typeof zhCN;
-
-export const normalizeAntdLocale = (locale: unknown): AntdLocale | undefined => {
-    if (!locale) return undefined;
-    if (typeof locale !== "string") return locale as AntdLocale;
-
-    const localeName = locale.toLowerCase().replace("_", "-");
-    if (localeName === "zh-cn" || localeName === "zh") return zhCN;
-    if (localeName === "en-us" || localeName === "en") return enUS;
-    return undefined;
-};
-
 interface DefaultConfigProviderProps {
     children: React.ReactElement;
     config?: {
@@ -711,7 +700,7 @@ interface DefaultConfigProviderProps {
 const DefaultConfigProvider = ({ children, config = {} }: DefaultConfigProviderProps) => {
     const parentConfig = React.useContext(ConfigProvider.ConfigContext);
     const { direction, componentSize } = config;
-    const locale = normalizeAntdLocale(config.locale) || parentConfig.locale || zhCN;
+    const locale = useAntdLocale(config.locale) || parentConfig.locale || DEFAULT_ANTD_LOCALE;
 
     return (
         <ConfigProvider locale={locale} direction={direction} componentSize={componentSize}>
@@ -744,7 +733,7 @@ export const renderAntdComponent = <P extends DashBaseProps & { children?: React
             {children}
         </Component>,
         props as unknown as {
-            locale?: typeof zhCN;
+            locale?: Locale;
             direction?: "ltr" | "rtl";
             componentSize?: "small" | "middle" | "large";
         }

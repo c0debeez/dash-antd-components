@@ -332,8 +332,15 @@ export interface ConfigProviderProps extends PersistenceProps {
     prefixCls?: string;
     /** Icon CSS class prefix. Default: anticon */
     iconPrefixCls?: string;
-    /** Locale configuration. Defaults to Simplified Chinese. */
-    locale?: any;
+    /**
+     * Built-in Ant Design locale name or a custom locale configuration.
+     * Official names use the language_REGION format, for example "zh_CN" and "en_US".
+     * The common aliases "zh-cn", "en-us", "zh", and "en" are also accepted.
+     * Simplified Chinese and English load synchronously; other built-in locales and
+     * their matching Day.js data load on demand and are cached.
+     * Defaults to Simplified Chinese.
+     */
+    locale?: string | object;
     /** Component direction. Default: ltr */
     direction?: "ltr" | "rtl";
     /** Theme configuration using Design Tokens, component tokens, and named preset algorithms. */
@@ -1259,40 +1266,56 @@ export interface SelectProps
     virtual?: boolean;
 }
 
-export interface SkeletonProps extends AntdComponentProps {
+export interface SkeletonProps extends Omit<AntdComponentProps, "disabled"> {
     /** Whether skeleton is active. */
     active?: boolean;
     /** Whether loading state is enabled. */
     loading?: boolean;
     /** Whether to show avatar placeholder. */
-    avatar?: any;
+    avatar?:
+        | boolean
+        | {
+              active?: boolean;
+              shape?: "circle" | "square";
+              size?: "small" | "medium" | "large" | number;
+          };
     /** Whether to show title placeholder. */
-    title?: any;
+    title?: boolean | { width?: number | string };
     /** Whether to show paragraph placeholder. */
-    paragraph?: any;
+    paragraph?: boolean | { rows?: number; width?: number | string | Array<number | string> };
     /** Whether to render round placeholders. */
     round?: boolean;
 }
 
-export interface SkeletonElementProps extends AntdComponentProps {
+export interface SkeletonElementProps extends Omit<AntdComponentProps, "children" | "disabled"> {
     /** Whether the skeleton animation is active. */
     active?: boolean;
     /** Element size. */
-    size?: "small" | "medium" | "middle" | "large" | number;
-    /** Element shape. */
-    shape?: "circle" | "square" | "round" | "default";
-    /** Whether the element fills its container width. */
-    block?: boolean;
+    size?: "small" | "medium" | "large" | number;
 }
 
 export interface SkeletonAvatarProps extends SkeletonElementProps {
     /** Avatar placeholder shape. */
     shape?: "circle" | "square";
 }
-export interface SkeletonButtonProps extends SkeletonElementProps {}
-export interface SkeletonInputProps extends SkeletonElementProps {}
-export interface SkeletonImageProps extends SkeletonElementProps {}
-export interface SkeletonNodeProps extends SkeletonElementProps {}
+export interface SkeletonButtonProps extends SkeletonElementProps {
+    /** Button placeholder shape. */
+    shape?: "circle" | "square" | "round" | "default";
+    /** Whether the placeholder fills its container width. */
+    block?: boolean;
+}
+export interface SkeletonInputProps extends SkeletonElementProps {
+    /** Whether the placeholder fills its container width. */
+    block?: boolean;
+}
+export interface SkeletonImageProps extends Omit<AntdComponentProps, "children" | "disabled"> {
+    /** Whether the skeleton animation is active. */
+    active?: boolean;
+}
+export interface SkeletonNodeProps extends Omit<AntdComponentProps, "disabled"> {
+    /** Whether the skeleton animation is active. */
+    active?: boolean;
+}
 
 export interface SliderProps extends AntdComponentProps, ControlledValueProps {
     /** Minimum value. */

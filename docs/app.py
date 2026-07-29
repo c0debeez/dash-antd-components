@@ -359,7 +359,14 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: 
     return html.Div(
         [
             html.Header(
-                dac.Title("Dash Ant Design", level=2, className="mb-0"),
+                [
+                    dac.Title("Dash Ant Design", level=2, className="mb-0"),
+                    dac.Paragraph(
+                        text("overview_description", locale),
+                        type="secondary",
+                        className="mb-0 mt-2 max-w-3xl text-base",
+                    ),
+                ],
                 className="mb-8",
             ),
             dac.Alert(
@@ -977,7 +984,7 @@ def _register_app_callbacks(app):  # noqa: C901
             if demo:
                 return (
                     html.Div(
-                        demo_card(demo, app.get_relative_path, locale),
+                        demo_card(demo, app.get_relative_path, locale, standalone=True),
                         className="mx-auto w-full max-w-5xl p-6",
                     ),
                     True,

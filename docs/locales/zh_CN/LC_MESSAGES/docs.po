@@ -1,0 +1,6911 @@
+# Chinese (Simplified, China) translations for Dash Ant Design
+# Documentation.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the Dash Ant Design
+# Documentation project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Dash Ant Design Documentation 0.0.1\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-07-29 14:20+0800\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: zh_CN\n"
+"Language-Team: zh_CN <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "api.AddonSpace.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.AddonSpace.children"
+msgstr "紧凑布局中的附加内容"
+
+msgid "api.AddonSpace.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.AddonSpace.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.AddonSpace.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.AddonSpace.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.AddonSpace.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.AddonSpace.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Anchor.activeLink"
+msgstr "当前高亮锚点的 href"
+
+msgid "api.Anchor.affix"
+msgstr "是否固定 Anchor，或配置 Affix 包裹层"
+
+msgid "api.Anchor.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.Anchor.bounds"
+msgstr "锚点区域边界"
+
+msgid "api.Anchor.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.Anchor.classNames"
+msgstr "自定义 root、item、itemTitle 和 indicator 语义结构的 class，支持函数引用"
+
+msgid "api.Anchor.clickedLink"
+msgstr "最近点击的锚点 href"
+
+msgid "api.Anchor.direction"
+msgstr "导航方向"
+
+msgid "api.Anchor.getCurrentAnchor"
+msgstr "自定义高亮锚点的命名 JavaScript 函数引用"
+
+msgid "api.Anchor.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Anchor.items"
+msgstr "锚点数据配置，支持递归 children、组件标题和单项 targetOffset"
+
+msgid "api.Anchor.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Anchor.n_changes"
+msgstr "当前高亮锚点变化次数"
+
+msgid "api.Anchor.n_clicks"
+msgstr "锚点链接点击次数"
+
+msgid "api.Anchor.offsetTop"
+msgstr "计算滚动位置时距离顶部的偏移量"
+
+msgid "api.Anchor.onChange"
+msgstr "当前锚点变化事件的命名 JavaScript 函数引用"
+
+msgid "api.Anchor.onClick"
+msgstr "锚点点击事件的命名 JavaScript 函数引用"
+
+msgid "api.Anchor.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.Anchor.replace"
+msgstr "是否替换浏览器历史记录中的 href，而不是新增记录"
+
+msgid "api.Anchor.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.Anchor.showInkInFixed"
+msgstr "affix=False 时是否显示指示器"
+
+msgid "api.Anchor.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Anchor.styles"
+msgstr "自定义 root、item、itemTitle 和 indicator 语义结构的行内样式，支持函数引用"
+
+msgid "api.Anchor.targetContainer"
+msgstr "滚动容器的 CSS 选择器，默认使用 window"
+
+msgid "api.Anchor.targetOffset"
+msgstr "锚点滚动偏移量；默认与 offsetTop 相同"
+
+msgid "api.BackTop.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.BackTop.badge"
+msgstr "为悬浮按钮附加徽标，不支持 status 等相关属性"
+
+msgid "api.BackTop.children"
+msgstr "组件内容"
+
+msgid "api.BackTop.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.BackTop.classNames"
+msgstr "自定义组件内部各语义化结构的 class"
+
+msgid "api.BackTop.content"
+msgstr "设置文字等内容"
+
+msgid "api.BackTop.debounce"
+msgstr "设置点击事件防抖；True 使用 300ms，数值表示自定义毫秒数"
+
+msgid "api.BackTop.description"
+msgstr "已弃用，请使用 content"
+
+msgid "api.BackTop.disabled"
+msgstr "设置禁用状态"
+
+msgid "api.BackTop.duration"
+msgstr "返回顶部所需时间，单位为毫秒"
+
+msgid "api.BackTop.href"
+msgstr "点击跳转地址；设置后按钮表现为链接"
+
+msgid "api.BackTop.htmlType"
+msgstr "设置原生 button 元素的 type 属性"
+
+msgid "api.BackTop.icon"
+msgstr "设置按钮图标"
+
+msgid "api.BackTop.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.BackTop.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.BackTop.n_clicks"
+msgstr "组件被点击的次数，可作为 Dash 回调输入"
+
+msgid "api.BackTop.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.BackTop.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.BackTop.shape"
+msgstr "设置按钮形状"
+
+msgid "api.BackTop.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.BackTop.styles"
+msgstr "自定义组件内部各语义化结构的行内样式"
+
+msgid "api.BackTop.target"
+msgstr "用 CSS 选择器指定可滚动区域；默认使用 window"
+
+msgid "api.BackTop.tooltip"
+msgstr "设置气泡卡片内容，可传入文本或 Dash 组件"
+
+msgid "api.BackTop.type"
+msgstr "设置悬浮按钮类型"
+
+msgid "api.BackTop.visibilityHeight"
+msgstr "滚动高度达到此值后显示按钮"
+
+msgid "api.Breadcrumb.activeKey"
+msgstr "最近点击的面包屑或菜单项 key"
+
+msgid "api.Breadcrumb.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.Breadcrumb.children"
+msgstr "组件内容"
+
+msgid "api.Breadcrumb.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.Breadcrumb.classNames"
+msgstr "自定义 root、item 和 separator 语义结构的 class，支持函数引用"
+
+msgid "api.Breadcrumb.dropdownIcon"
+msgstr "自定义下拉箭头图标"
+
+msgid "api.Breadcrumb.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Breadcrumb.itemRender"
+msgstr "自定义路由项目渲染的命名 JavaScript 函数引用"
+
+msgid "api.Breadcrumb.items"
+msgstr "面包屑项目配置，由 RouteItemType 与 SeparatorType 组成"
+
+msgid "api.Breadcrumb.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Breadcrumb.n_clicks"
+msgstr "面包屑及其菜单项的点击次数"
+
+msgid "api.Breadcrumb.params"
+msgstr "用于替换路由参数的键值映射"
+
+msgid "api.Breadcrumb.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.Breadcrumb.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.Breadcrumb.routes"
+msgstr "旧版路由配置，已弃用，推荐使用 items"
+
+msgid "api.Breadcrumb.separator"
+msgstr "自定义分隔符"
+
+msgid "api.Breadcrumb.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Breadcrumb.styles"
+msgstr "自定义 root、item 和 separator 语义结构的行内样式，支持函数引用"
+
+msgid "api.Button.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.Button.autoInsertSpace"
+msgstr "默认在两个汉字之间插入空格，设置为 False 可关闭"
+
+msgid "api.Button.block"
+msgstr "使按钮宽度适应父元素宽度"
+
+msgid "api.Button.children"
+msgstr "按钮内容"
+
+msgid "api.Button.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.Button.classNames"
+msgstr "自定义组件内部各语义化结构的 class，支持对象或函数引用"
+
+msgid "api.Button.color"
+msgstr "设置按钮颜色；variant='solid' 时默认为 primary。"
+
+msgid "api.Button.danger"
+msgstr "危险按钮的语法糖；同时设置 color 时以 color 为准"
+
+msgid "api.Button.debounce"
+msgstr "设置点击事件防抖；True 使用 300ms，数值表示自定义毫秒数"
+
+msgid "api.Button.disabled"
+msgstr "设置按钮禁用状态"
+
+msgid "api.Button.ghost"
+msgstr "使按钮背景透明，并反转文字和边框颜色"
+
+msgid "api.Button.href"
+msgstr "点击跳转地址；设置后按钮表现为链接"
+
+msgid "api.Button.htmlType"
+msgstr "设置原生 button 元素的 type 属性"
+
+msgid "api.Button.icon"
+msgstr "设置按钮图标"
+
+msgid "api.Button.iconPlacement"
+msgstr "设置按钮图标的位置"
+
+msgid "api.Button.iconPosition"
+msgstr "已弃用，请使用 iconPlacement 设置按钮图标位置"
+
+msgid "api.Button.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Button.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Button.loading"
+msgstr "设置按钮加载状态，可配置延迟时间和自定义加载图标"
+
+msgid "api.Button.loadingIcon"
+msgstr "设置 ConfigProvider 下所有 Button 的加载图标，仅支持全局配置。"
+
+msgid "api.Button.n_clicks"
+msgstr "按钮被点击的次数，可作为 Dash 回调输入"
+
+msgid "api.Button.onClick"
+msgstr "命名 JavaScript 点击函数引用，函数接收 payload、options 和 context"
+
+msgid "api.Button.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.Button.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.Button.shape"
+msgstr "设置按钮形状"
+
+msgid "api.Button.size"
+msgstr "设置按钮尺寸"
+
+msgid "api.Button.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Button.styles"
+msgstr "自定义组件内部各语义化结构的行内样式，支持对象或函数引用"
+
+msgid "api.Button.target"
+msgstr "等同于链接的 target 属性，仅在设置 href 时生效"
+
+msgid "api.Button.type"
+msgstr "按钮类型的语法糖；同时设置 variant 和 color 时以后两者为准"
+
+msgid "api.Button.variant"
+msgstr "设置按钮变体"
+
+msgid "api.Col.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.Col.children"
+msgstr "栅格列中的内容"
+
+msgid "api.Col.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.Col.flex"
+msgstr "flex 布局属性"
+
+msgid "api.Col.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Col.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Col.lg"
+msgstr "窗口宽度至少 992px 时的响应式配置"
+
+msgid "api.Col.md"
+msgstr "窗口宽度至少 768px 时的响应式配置"
+
+msgid "api.Col.offset"
+msgstr "栅格左侧的间隔格数"
+
+msgid "api.Col.order"
+msgstr "栅格顺序"
+
+msgid "api.Col.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.Col.pull"
+msgstr "栅格向左移动格数"
+
+msgid "api.Col.push"
+msgstr "栅格向右移动格数"
+
+msgid "api.Col.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.Col.sm"
+msgstr "窗口宽度至少 576px 时的响应式配置"
+
+msgid "api.Col.span"
+msgstr "栅格占位格数，为 0 时隐藏"
+
+msgid "api.Col.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Col.xl"
+msgstr "窗口宽度至少 1200px 时的响应式配置"
+
+msgid "api.Col.xs"
+msgstr "窗口宽度小于 576px 时的响应式配置"
+
+msgid "api.Col.xxl"
+msgstr "窗口宽度至少 1600px 时的响应式配置"
+
+msgid "api.Col.xxxl"
+msgstr "窗口宽度至少 1920px 时的响应式配置"
+
+msgid "api.CompactSpace.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.CompactSpace.block"
+msgstr "是否占满父元素宽度"
+
+msgid "api.CompactSpace.children"
+msgstr "紧凑连接的控件"
+
+msgid "api.CompactSpace.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.CompactSpace.direction"
+msgstr "已弃用，请使用 orientation"
+
+msgid "api.CompactSpace.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.CompactSpace.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.CompactSpace.orientation"
+msgstr "紧凑布局方向"
+
+msgid "api.CompactSpace.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.CompactSpace.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.CompactSpace.size"
+msgstr "紧凑控件尺寸"
+
+msgid "api.CompactSpace.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.CompactSpace.vertical"
+msgstr "是否垂直排列；orientation 优先"
+
+msgid "api.ConfigProvider.affix"
+msgstr "设置 affix 组件的全局配置"
+
+msgid "api.ConfigProvider.alert"
+msgstr "设置 alert 组件的全局配置"
+
+msgid "api.ConfigProvider.anchor"
+msgstr "设置 anchor 组件的全局配置"
+
+msgid "api.ConfigProvider.app"
+msgstr "设置 app 组件的全局配置"
+
+msgid "api.ConfigProvider.autoInsertSpaceInButton"
+msgstr "已弃用，请使用 button.autoInsertSpace"
+
+msgid "api.ConfigProvider.avatar"
+msgstr "设置 avatar 组件的全局配置"
+
+msgid "api.ConfigProvider.badge"
+msgstr "设置 badge 组件的全局配置"
+
+msgid "api.ConfigProvider.borderBeam"
+msgstr "设置 borderBeam 组件的全局配置"
+
+msgid "api.ConfigProvider.breadcrumb"
+msgstr "设置 breadcrumb 组件的全局配置"
+
+msgid "api.ConfigProvider.button"
+msgstr "设置 button 组件的全局配置"
+
+msgid "api.ConfigProvider.calendar"
+msgstr "设置 calendar 组件的全局配置"
+
+msgid "api.ConfigProvider.card"
+msgstr "设置 card 组件的全局配置"
+
+msgid "api.ConfigProvider.cardMeta"
+msgstr "设置 cardMeta 组件的全局配置"
+
+msgid "api.ConfigProvider.carousel"
+msgstr "设置 carousel 组件的全局配置"
+
+msgid "api.ConfigProvider.cascader"
+msgstr "设置 cascader 组件的全局配置"
+
+msgid "api.ConfigProvider.checkbox"
+msgstr "设置 checkbox 组件的全局配置"
+
+msgid "api.ConfigProvider.children"
+msgstr "应用全局配置的子组件"
+
+msgid "api.ConfigProvider.collapse"
+msgstr "设置 collapse 组件的全局配置"
+
+msgid "api.ConfigProvider.colorPicker"
+msgstr "设置 colorPicker 组件的全局配置"
+
+msgid "api.ConfigProvider.componentDisabled"
+msgstr "统一设置子组件禁用状态"
+
+msgid "api.ConfigProvider.componentSize"
+msgstr "统一设置子组件尺寸"
+
+msgid "api.ConfigProvider.csp"
+msgstr "设置 Content Security Policy nonce"
+
+msgid "api.ConfigProvider.datePicker"
+msgstr "设置 datePicker 组件的全局配置"
+
+msgid "api.ConfigProvider.descriptions"
+msgstr "设置 descriptions 组件的全局配置"
+
+msgid "api.ConfigProvider.direction"
+msgstr "设置布局方向"
+
+msgid "api.ConfigProvider.divider"
+msgstr "设置 divider 组件的全局配置"
+
+msgid "api.ConfigProvider.drawer"
+msgstr "设置 drawer 组件的全局配置"
+
+msgid "api.ConfigProvider.dropdown"
+msgstr "设置 dropdown 组件的全局配置"
+
+msgid "api.ConfigProvider.dropdownMatchSelectWidth"
+msgstr "已弃用，请使用 popupMatchSelectWidth"
+
+msgid "api.ConfigProvider.empty"
+msgstr "设置 empty 组件的全局配置"
+
+msgid "api.ConfigProvider.flex"
+msgstr "设置 flex 组件的全局配置"
+
+msgid "api.ConfigProvider.floatButton"
+msgstr "设置 floatButton 组件的全局配置"
+
+msgid "api.ConfigProvider.floatButtonGroup"
+msgstr "设置 floatButtonGroup 组件的全局配置"
+
+msgid "api.ConfigProvider.form"
+msgstr "设置 form 组件的全局配置"
+
+msgid "api.ConfigProvider.getPopupContainer"
+msgstr "返回弹层渲染容器的命名函数引用"
+
+msgid "api.ConfigProvider.getTargetContainer"
+msgstr "返回 Affix、Anchor 滚动容器的命名函数引用"
+
+msgid "api.ConfigProvider.iconPrefixCls"
+msgstr "设置图标 CSS 类名前缀"
+
+msgid "api.ConfigProvider.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.ConfigProvider.image"
+msgstr "设置 image 组件的全局配置"
+
+msgid "api.ConfigProvider.input"
+msgstr "设置 input 组件的全局配置"
+
+msgid "api.ConfigProvider.inputNumber"
+msgstr "设置 inputNumber 组件的全局配置"
+
+msgid "api.ConfigProvider.inputPassword"
+msgstr "设置 inputPassword 组件的全局配置"
+
+msgid "api.ConfigProvider.inputSearch"
+msgstr "设置 inputSearch 组件的全局配置"
+
+msgid "api.ConfigProvider.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.ConfigProvider.layout"
+msgstr "设置 layout 组件的全局配置"
+
+msgid "api.ConfigProvider.list"
+msgstr "设置 list 组件的全局配置"
+
+msgid "api.ConfigProvider.locale"
+msgstr "设置 Ant Design 官方内置语言名称或自定义 locale 配置字典；中文和英文同步加载，其他语言及对应 Day.js 数据按需加载"
+
+msgid "api.ConfigProvider.masonry"
+msgstr "设置 masonry 组件的全局配置"
+
+msgid "api.ConfigProvider.mentions"
+msgstr "设置 mentions 组件的全局配置"
+
+msgid "api.ConfigProvider.menu"
+msgstr "设置 menu 组件的全局配置"
+
+msgid "api.ConfigProvider.message"
+msgstr "设置 message 组件的全局配置"
+
+msgid "api.ConfigProvider.modal"
+msgstr "设置 modal 组件的全局配置"
+
+msgid "api.ConfigProvider.notification"
+msgstr "设置 notification 组件的全局配置"
+
+msgid "api.ConfigProvider.otp"
+msgstr "设置 otp 组件的全局配置"
+
+msgid "api.ConfigProvider.pagination"
+msgstr "设置 pagination 组件的全局配置"
+
+msgid "api.ConfigProvider.persisted_props"
+msgstr "需要持久化的属性，默认为 theme"
+
+msgid "api.ConfigProvider.persistence"
+msgstr "是否持久化 theme 属性"
+
+msgid "api.ConfigProvider.persistence_type"
+msgstr "持久化存储类型"
+
+msgid "api.ConfigProvider.popconfirm"
+msgstr "设置 popconfirm 组件的全局配置"
+
+msgid "api.ConfigProvider.popover"
+msgstr "设置 popover 组件的全局配置"
+
+msgid "api.ConfigProvider.popupMatchSelectWidth"
+msgstr "设置弹层与触发元素同宽；False 同时关闭虚拟滚动"
+
+msgid "api.ConfigProvider.popupOverflow"
+msgstr "设置弹层相对视口或滚动区域的展示逻辑"
+
+msgid "api.ConfigProvider.prefixCls"
+msgstr "设置统一的 CSS 类名前缀"
+
+msgid "api.ConfigProvider.progress"
+msgstr "设置 progress 组件的全局配置"
+
+msgid "api.ConfigProvider.qrcode"
+msgstr "设置 qrcode 组件的全局配置"
+
+msgid "api.ConfigProvider.radio"
+msgstr "设置 radio 组件的全局配置"
+
+msgid "api.ConfigProvider.rangePicker"
+msgstr "设置 rangePicker 组件的全局配置"
+
+msgid "api.ConfigProvider.rate"
+msgstr "设置 rate 组件的全局配置"
+
+msgid "api.ConfigProvider.renderEmpty"
+msgstr "渲染空状态的命名函数引用"
+
+msgid "api.ConfigProvider.result"
+msgstr "设置 result 组件的全局配置"
+
+msgid "api.ConfigProvider.ribbon"
+msgstr "设置 ribbon 组件的全局配置"
+
+msgid "api.ConfigProvider.segmented"
+msgstr "设置 segmented 组件的全局配置"
+
+msgid "api.ConfigProvider.select"
+msgstr "设置 select 组件的全局配置"
+
+msgid "api.ConfigProvider.skeleton"
+msgstr "设置 skeleton 组件的全局配置"
+
+msgid "api.ConfigProvider.slider"
+msgstr "设置 slider 组件的全局配置"
+
+msgid "api.ConfigProvider.space"
+msgstr "设置 space 组件的全局配置"
+
+msgid "api.ConfigProvider.spin"
+msgstr "设置 spin 组件的全局配置"
+
+msgid "api.ConfigProvider.splitter"
+msgstr "设置 splitter 组件的全局配置"
+
+msgid "api.ConfigProvider.statistic"
+msgstr "设置 statistic 组件的全局配置"
+
+msgid "api.ConfigProvider.steps"
+msgstr "设置 steps 组件的全局配置"
+
+msgid "api.ConfigProvider.switch"
+msgstr "设置 switch 组件的全局配置"
+
+msgid "api.ConfigProvider.table"
+msgstr "设置 table 组件的全局配置"
+
+msgid "api.ConfigProvider.tabs"
+msgstr "设置 tabs 组件的全局配置"
+
+msgid "api.ConfigProvider.tag"
+msgstr "设置 tag 组件的全局配置"
+
+msgid "api.ConfigProvider.textArea"
+msgstr "设置 textArea 组件的全局配置"
+
+msgid "api.ConfigProvider.theme"
+msgstr "设置主题；algorithm 使用 default、dark、compact 名称或名称列表"
+
+msgid "api.ConfigProvider.timePicker"
+msgstr "设置 timePicker 组件的全局配置"
+
+msgid "api.ConfigProvider.timeline"
+msgstr "设置 timeline 组件的全局配置"
+
+msgid "api.ConfigProvider.tooltip"
+msgstr "设置 tooltip 组件的全局配置"
+
+msgid "api.ConfigProvider.tour"
+msgstr "设置 tour 组件的全局配置"
+
+msgid "api.ConfigProvider.transfer"
+msgstr "设置 transfer 组件的全局配置"
+
+msgid "api.ConfigProvider.tree"
+msgstr "设置 tree 组件的全局配置"
+
+msgid "api.ConfigProvider.treeSelect"
+msgstr "设置 treeSelect 组件的全局配置"
+
+msgid "api.ConfigProvider.typography"
+msgstr "设置 typography 组件的全局配置"
+
+msgid "api.ConfigProvider.upload"
+msgstr "设置 upload 组件的全局配置"
+
+msgid "api.ConfigProvider.variant"
+msgstr "统一设置数据录入组件的形态变体"
+
+msgid "api.ConfigProvider.virtual"
+msgstr "设置为 False 时关闭虚拟滚动"
+
+msgid "api.ConfigProvider.warning"
+msgstr "设置开发环境警告级别"
+
+msgid "api.ConfigProvider.watermark"
+msgstr "设置 watermark 组件的全局配置"
+
+msgid "api.ConfigProvider.wave"
+msgstr "设置组件交互波纹效果"
+
+msgid "api.Content.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.Content.children"
+msgstr "布局区域中的内容"
+
+msgid "api.Content.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.Content.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Content.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Content.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.Content.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.Content.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Divider.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.Divider.children"
+msgstr "嵌套的标题"
+
+msgid "api.Divider.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.Divider.classNames"
+msgstr "自定义 root、rail 和 content 语义结构的 class，支持对象或命名函数引用"
+
+msgid "api.Divider.dashed"
+msgstr "是否显示虚线"
+
+msgid "api.Divider.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Divider.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Divider.orientation"
+msgstr "水平或垂直方向"
+
+msgid "api.Divider.orientationMargin"
+msgstr "已弃用；标题与最近边框之间的距离，请改用 styles.content.margin"
+
+msgid "api.Divider.plain"
+msgstr "标题文字是否使用普通正文样式"
+
+msgid "api.Divider.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.Divider.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.Divider.size"
+msgstr "间距大小，仅对水平分割线有效"
+
+msgid "api.Divider.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Divider.styles"
+msgstr "自定义 root、rail 和 content 语义结构的行内样式，支持对象或命名函数引用"
+
+msgid "api.Divider.titlePlacement"
+msgstr "分割线标题的位置"
+
+msgid "api.Divider.type"
+msgstr "已弃用；水平或垂直方向，请改用 orientation"
+
+msgid "api.Divider.variant"
+msgstr "实线、点线或虚线变体"
+
+msgid "api.Divider.vertical"
+msgstr "是否垂直；与 orientation 同时设置时以 orientation 为准"
+
+msgid "api.Dropdown.activeKey"
+msgstr "最近点击的菜单项 key"
+
+msgid "api.Dropdown.align"
+msgstr "下拉菜单对齐配置"
+
+msgid "api.Dropdown.arrow"
+msgstr "是否显示下拉箭头，或配置箭头指向目标中心"
+
+msgid "api.Dropdown.autoAdjustOverflow"
+msgstr "下拉框被遮挡时是否自动调整位置"
+
+msgid "api.Dropdown.autoFocus"
+msgstr "打开后是否聚焦弹出层中的元素"
+
+msgid "api.Dropdown.children"
+msgstr "下拉菜单的触发元素"
+
+msgid "api.Dropdown.className"
+msgstr "触发元素包裹层的 CSS class"
+
+msgid "api.Dropdown.classNames"
+msgstr "自定义 root、item、itemTitle、itemIcon 和 itemContent 的 class，支持函数引用"
+
+msgid "api.Dropdown.destroyOnHidden"
+msgstr "隐藏后是否销毁下拉菜单"
+
+msgid "api.Dropdown.disabled"
+msgstr "是否禁用下拉菜单"
+
+msgid "api.Dropdown.forceRender"
+msgstr "是否预先渲染下拉菜单"
+
+msgid "api.Dropdown.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Dropdown.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Dropdown.menu"
+msgstr "下拉菜单配置"
+
+msgid "api.Dropdown.mouseEnterDelay"
+msgstr "鼠标移入后打开的延迟秒数"
+
+msgid "api.Dropdown.mouseLeaveDelay"
+msgstr "鼠标移出后关闭的延迟秒数"
+
+msgid "api.Dropdown.n_clicks"
+msgstr "菜单项点击次数"
+
+msgid "api.Dropdown.n_open_changes"
+msgstr "显示状态变化次数"
+
+msgid "api.Dropdown.n_selects"
+msgstr "菜单选择变化次数"
+
+msgid "api.Dropdown.onOpenChange"
+msgstr "显示状态变化时调用的命名 JavaScript 函数引用"
+
+msgid "api.Dropdown.open"
+msgstr "下拉菜单是否显示"
+
+msgid "api.Dropdown.openChangeSource"
+msgstr "最近一次显示状态变化的来源"
+
+msgid "api.Dropdown.openClassName"
+msgstr "打开时附加到触发元素的 CSS class"
+
+msgid "api.Dropdown.overlayClassName"
+msgstr "已弃用的下拉根元素 class，请使用 classNames.root"
+
+msgid "api.Dropdown.overlayStyle"
+msgstr "已弃用的下拉根元素样式，请使用 styles.root"
+
+msgid "api.Dropdown.placement"
+msgstr "下拉菜单弹出位置"
+
+msgid "api.Dropdown.popupContainer"
+msgstr "下拉菜单渲染容器的 CSS 选择器"
+
+msgid "api.Dropdown.popupRender"
+msgstr "声明式扩展菜单内容及其样式"
+
+msgid "api.Dropdown.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.Dropdown.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.Dropdown.selectedKeys"
+msgstr "当前选中的菜单项 key"
+
+msgid "api.Dropdown.style"
+msgstr "触发元素包裹层的 CSS 行内样式"
+
+msgid "api.Dropdown.styles"
+msgstr "自定义 root、item、itemTitle、itemIcon 和 itemContent 的行内样式，支持函数引用"
+
+msgid "api.Dropdown.transitionName"
+msgstr "下拉菜单过渡动画名称"
+
+msgid "api.Dropdown.trigger"
+msgstr "触发下拉菜单的行为；移动端不支持 hover"
+
+msgid "api.Flex.align"
+msgstr "元素在交叉轴方向上的对齐方式"
+
+msgid "api.Flex.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.Flex.children"
+msgstr "弹性布局容器中的元素"
+
+msgid "api.Flex.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.Flex.component"
+msgstr "根节点使用的 HTML 元素类型"
+
+msgid "api.Flex.flex"
+msgstr "应用于容器的 CSS flex 简写属性"
+
+msgid "api.Flex.gap"
+msgstr "元素之间的间隙，支持预设尺寸或 CSS 间隙值"
+
+msgid "api.Flex.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Flex.justify"
+msgstr "元素在主轴方向上的对齐方式"
+
+msgid "api.Flex.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Flex.orientation"
+msgstr "主轴方向类型"
+
+msgid "api.Flex.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.Flex.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.Flex.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Flex.vertical"
+msgstr "flex 主轴方向是否垂直"
+
+msgid "api.Flex.wrap"
+msgstr "元素单行显示还是多行显示"
+
+msgid "api.FloatButton.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.FloatButton.badge"
+msgstr "为悬浮按钮附加徽标，不支持 status 等相关属性"
+
+msgid "api.FloatButton.children"
+msgstr "组件内容"
+
+msgid "api.FloatButton.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.FloatButton.classNames"
+msgstr "自定义组件内部各语义化结构的 class"
+
+msgid "api.FloatButton.content"
+msgstr "设置文字等内容"
+
+msgid "api.FloatButton.debounce"
+msgstr "设置点击事件防抖；True 使用 300ms，数值表示自定义毫秒数"
+
+msgid "api.FloatButton.description"
+msgstr "已弃用，请使用 content"
+
+msgid "api.FloatButton.disabled"
+msgstr "设置禁用状态"
+
+msgid "api.FloatButton.href"
+msgstr "点击跳转地址；设置后按钮表现为链接"
+
+msgid "api.FloatButton.htmlType"
+msgstr "设置原生 button 元素的 type 属性"
+
+msgid "api.FloatButton.icon"
+msgstr "设置按钮图标"
+
+msgid "api.FloatButton.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.FloatButton.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.FloatButton.n_clicks"
+msgstr "组件被点击的次数，可作为 Dash 回调输入"
+
+msgid "api.FloatButton.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.FloatButton.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.FloatButton.shape"
+msgstr "设置按钮形状"
+
+msgid "api.FloatButton.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.FloatButton.styles"
+msgstr "自定义组件内部各语义化结构的行内样式"
+
+msgid "api.FloatButton.target"
+msgstr "等同于链接的 target 属性，仅在设置 href 时生效"
+
+msgid "api.FloatButton.tooltip"
+msgstr "设置气泡卡片内容，可传入文本或 Dash 组件"
+
+msgid "api.FloatButton.type"
+msgstr "设置悬浮按钮类型"
+
+msgid "api.FloatButtonGroup.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.FloatButtonGroup.badge"
+msgstr "为悬浮按钮附加徽标，不支持 status 等相关属性"
+
+msgid "api.FloatButtonGroup.children"
+msgstr "组件内容"
+
+msgid "api.FloatButtonGroup.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.FloatButtonGroup.classNames"
+msgstr "自定义组件内部各语义化结构的 class"
+
+msgid "api.FloatButtonGroup.closeIcon"
+msgstr "自定义关闭按钮图标"
+
+msgid "api.FloatButtonGroup.content"
+msgstr "设置文字等内容"
+
+msgid "api.FloatButtonGroup.debounce"
+msgstr "设置点击事件防抖；True 使用 300ms，数值表示自定义毫秒数"
+
+msgid "api.FloatButtonGroup.description"
+msgstr "已弃用，请使用 content"
+
+msgid "api.FloatButtonGroup.disabled"
+msgstr "设置禁用状态"
+
+msgid "api.FloatButtonGroup.href"
+msgstr "点击跳转地址；设置后按钮表现为链接"
+
+msgid "api.FloatButtonGroup.htmlType"
+msgstr "设置原生 button 元素的 type 属性"
+
+msgid "api.FloatButtonGroup.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.FloatButtonGroup.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.FloatButtonGroup.n_clicks"
+msgstr "组件被点击的次数，可作为 Dash 回调输入"
+
+msgid "api.FloatButtonGroup.open"
+msgstr "菜单是否展开，需要与 trigger 配合使用；可作为 Dash 回调输入或输出"
+
+msgid "api.FloatButtonGroup.placement"
+msgstr "设置菜单弹出方向"
+
+msgid "api.FloatButtonGroup.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.FloatButtonGroup.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.FloatButtonGroup.shape"
+msgstr "设置子按钮形状，并覆盖子 FloatButton 自身的 shape"
+
+msgid "api.FloatButtonGroup.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.FloatButtonGroup.styles"
+msgstr "自定义组件内部各语义化结构的行内样式"
+
+msgid "api.FloatButtonGroup.target"
+msgstr "等同于链接的 target 属性，仅在设置 href 时生效"
+
+msgid "api.FloatButtonGroup.tooltip"
+msgstr "设置气泡卡片内容，可传入文本或 Dash 组件"
+
+msgid "api.FloatButtonGroup.trigger"
+msgstr "设置菜单展开触发方式"
+
+msgid "api.FloatButtonGroup.type"
+msgstr "设置悬浮按钮类型"
+
+msgid "api.Footer.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.Footer.children"
+msgstr "布局区域中的内容"
+
+msgid "api.Footer.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.Footer.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Footer.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Footer.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.Footer.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.Footer.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.GridBreakpoint.activeBreakpoints"
+msgstr "当前生效的断点名称"
+
+msgid "api.GridBreakpoint.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.GridBreakpoint.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.GridBreakpoint.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.GridBreakpoint.n_changes"
+msgstr "响应式状态变化次数，可作为 Dash 回调输入"
+
+msgid "api.GridBreakpoint.refreshOnChange"
+msgstr "断点变化时是否刷新状态"
+
+msgid "api.GridBreakpoint.screens"
+msgstr "当前所有断点的匹配状态"
+
+msgid "api.GridBreakpoint.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Header.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.Header.children"
+msgstr "布局区域中的内容"
+
+msgid "api.Header.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.Header.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Header.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Header.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.Header.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.Header.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Icon.ariaLabel"
+msgstr "图标的可访问名称"
+
+msgid "api.Icon.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.Icon.icon"
+msgstr "完整的 Ant Design 图标名称，名称后缀决定线框、实底或双色主题"
+
+msgid "api.Icon.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Icon.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Icon.rotate"
+msgstr "图标旋转角度"
+
+msgid "api.Icon.spin"
+msgstr "是否显示旋转动画，默认为 False"
+
+msgid "api.Icon.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Icon.twoToneColor"
+msgstr "双色图标的主色，或由主色和次色组成的两个颜色"
+
+msgid "api.IconFont.ariaLabel"
+msgstr "图标的可访问名称"
+
+msgid "api.IconFont.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.IconFont.extraCommonProps"
+msgstr "应用到所有生成 SVG 图标的附加属性"
+
+msgid "api.IconFont.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.IconFont.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.IconFont.rotate"
+msgstr "图标旋转角度"
+
+msgid "api.IconFont.scriptUrl"
+msgstr "iconfont.cn 项目生成的地址，或按覆盖顺序排列的多个资源地址"
+
+msgid "api.IconFont.spin"
+msgstr "是否显示旋转动画，默认为 False"
+
+msgid "api.IconFont.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.IconFont.type"
+msgstr "iconfont.cn 项目中定义的图标类型"
+
+msgid "api.Layout.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.Layout.children"
+msgstr "布局容器中的内容"
+
+msgid "api.Layout.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.Layout.hasSider"
+msgstr "表示子元素中包含 Sider，一般无需指定；可用于服务端渲染时避免样式闪动"
+
+msgid "api.Layout.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Layout.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Layout.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.Layout.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.Layout.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Link.actions"
+msgstr "设置编辑和复制操作的位置"
+
+msgid "api.Link.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.Link.children"
+msgstr "排版内容"
+
+msgid "api.Link.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.Link.classNames"
+msgstr "自定义 root、actions、action 和 textarea 语义结构的 class，支持函数引用"
+
+msgid "api.Link.code"
+msgstr "添加代码样式"
+
+msgid "api.Link.component"
+msgstr "根节点使用的 HTML 元素"
+
+msgid "api.Link.copyable"
+msgstr "设置可复制状态；对象形式可配置复制内容、图标、提示和函数回调"
+
+msgid "api.Link.delete"
+msgstr "添加删除线样式"
+
+msgid "api.Link.direction"
+msgstr "文本方向"
+
+msgid "api.Link.disabled"
+msgstr "设置禁用文本样式"
+
+msgid "api.Link.editable"
+msgstr "设置可编辑状态；对象形式可配置编辑内容、触发方式、图标和函数回调"
+
+msgid "api.Link.ellipsis"
+msgstr "文本溢出时是否显示省略"
+
+msgid "api.Link.href"
+msgstr "链接目标地址"
+
+msgid "api.Link.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Link.italic"
+msgstr "添加斜体样式"
+
+msgid "api.Link.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Link.keyboard"
+msgstr "添加键盘文本样式"
+
+msgid "api.Link.mark"
+msgstr "添加标记样式"
+
+msgid "api.Link.n_clicks"
+msgstr "组件被点击的次数，可作为 Dash 回调输入"
+
+msgid "api.Link.prefixCls"
+msgstr "自定义组件 CSS 类名前缀"
+
+msgid "api.Link.refresh"
+msgstr "内部导航时是否强制刷新页面"
+
+msgid "api.Link.rootClassName"
+msgstr "根元素附加的 CSS class"
+
+msgid "api.Link.strong"
+msgstr "添加粗体样式"
+
+msgid "api.Link.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Link.styles"
+msgstr "自定义 root、actions、action 和 textarea 语义结构的行内样式，支持函数引用"
+
+msgid "api.Link.target"
+msgstr "链接打开位置"
+
+msgid "api.Link.title"
+msgstr "原生 title 提示文本"
+
+msgid "api.Link.type"
+msgstr "设置文本语义类型"
+
+msgid "api.Link.underline"
+msgstr "添加下划线样式"
+
+msgid "api.Markdown.ariaLabel"
+msgstr "设置 Dash 包裹元素的无障碍标签"
+
+msgid "api.Markdown.children"
+msgstr "Markdown 内容，作为 content 的别名"
+
+msgid "api.Markdown.className"
+msgstr "设置 Markdown 根元素的 class"
+
+msgid "api.Markdown.components"
+msgstr "自定义 HTML 标签对应的渲染组件，支持标签名或命名函数引用"
+
+msgid "api.Markdown.config"
+msgstr "Marked 配置；嵌套 JavaScript 函数使用命名函数引用"
+
+msgid "api.Markdown.content"
+msgstr "需要渲染的 Markdown 内容"
+
+msgid "api.Markdown.debug"
+msgstr "是否显示 XMarkdown 调试面板，默认为 False"
+
+msgid "api.Markdown.disableCustomTagBlockMarkdown"
+msgstr "是否禁用自定义标签内的块级 Markdown 解析，默认为 False"
+
+msgid "api.Markdown.disableDefaultStyles"
+msgstr "禁用全部或指定标签的内置样式，默认为 False"
+
+msgid "api.Markdown.dompurifyConfig"
+msgstr "设置渲染 HTML 时使用的 DOMPurify 清理配置"
+
+msgid "api.Markdown.escapeRawHtml"
+msgstr "是否转义原始 HTML 并将其显示为文本，默认为 False"
+
+msgid "api.Markdown.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Markdown.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Markdown.openLinksInNewTab"
+msgstr "是否在新浏览器标签页中打开链接，默认为 False"
+
+msgid "api.Markdown.paragraphTag"
+msgstr "设置段落使用的 HTML 标签，默认为 p"
+
+msgid "api.Markdown.prefixCls"
+msgstr "设置 CSS 类名前缀"
+
+msgid "api.Markdown.protectCustomTagNewlines"
+msgstr "是否保留自定义标签内由空行形成的段落换行，默认为 False"
+
+msgid "api.Markdown.rootClassName"
+msgstr "设置 Markdown 根元素的附加 class"
+
+msgid "api.Markdown.streaming"
+msgstr "流式渲染配置"
+
+msgid "api.Markdown.style"
+msgstr "设置 Markdown 根元素的行内样式"
+
+msgid "api.Masonry.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.Masonry.children"
+msgstr "瀑布流项目内容"
+
+msgid "api.Masonry.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.Masonry.classNames"
+msgstr "自定义 root 和 item 语义结构的 class，支持函数引用"
+
+msgid "api.Masonry.columns"
+msgstr "列数，支持响应式断点对象"
+
+msgid "api.Masonry.fresh"
+msgstr "是否禁用项目高度缓存并始终重新测量"
+
+msgid "api.Masonry.gutter"
+msgstr "项目间距，支持数值、响应式对象或水平与垂直间距列表"
+
+msgid "api.Masonry.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Masonry.itemRender"
+msgstr "使用命名 JavaScript 函数渲染项目"
+
+msgid "api.Masonry.items"
+msgstr "结构化项目列表；children 优先于 itemRender"
+
+msgid "api.Masonry.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Masonry.layout"
+msgstr "当前项目的列布局，可作为 Dash 回调输入"
+
+msgid "api.Masonry.n_layout_changes"
+msgstr "布局变化次数"
+
+msgid "api.Masonry.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.Masonry.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.Masonry.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Masonry.styles"
+msgstr "自定义 root 和 item 语义结构的行内样式，支持函数引用"
+
+msgid "api.MasonryItem.children"
+msgstr "自定义展示内容，优先于 itemRender"
+
+msgid "api.MasonryItem.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.MasonryItem.column"
+msgstr "项目所属列"
+
+msgid "api.MasonryItem.data"
+msgstr "传递给 itemRender 的自定义 JSON 可序列化数据"
+
+msgid "api.MasonryItem.height"
+msgstr "缓存的项目高度"
+
+msgid "api.MasonryItem.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.MasonryItem.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.MasonryItem.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Menu.activeKey"
+msgstr "最近点击的菜单项 key，由 Dash 组件更新"
+
+msgid "api.Menu.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.Menu.builtinPlacements"
+msgstr "弹出子菜单的底层位置配置"
+
+msgid "api.Menu.children"
+msgstr "兼容 MenuItem、SubMenu 等子组件写法的内容"
+
+msgid "api.Menu.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.Menu.classNames"
+msgstr "自定义 Menu 语义结构的 class，支持对象或命名函数引用"
+
+msgid "api.Menu.defaultActiveFirst"
+msgstr "是否默认激活第一个菜单项"
+
+msgid "api.Menu.defaultMotions"
+msgstr "不同菜单模式的默认动画配置"
+
+msgid "api.Menu.defaultOpenKeys"
+msgstr "初始展开的子菜单 key"
+
+msgid "api.Menu.defaultSelectedKeys"
+msgstr "初始选中的菜单项 key"
+
+msgid "api.Menu.direction"
+msgstr "菜单文字方向"
+
+msgid "api.Menu.disabled"
+msgstr "是否禁用整个菜单"
+
+msgid "api.Menu.disabledOverflow"
+msgstr "是否禁用水平菜单的自适应溢出"
+
+msgid "api.Menu.expandIcon"
+msgstr "自定义展开图标或命名函数引用"
+
+msgid "api.Menu.forceSubMenuRender"
+msgstr "是否在展示前将子菜单渲染进 DOM"
+
+msgid "api.Menu.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Menu.inlineCollapsed"
+msgstr "inline 模式下菜单是否收起"
+
+msgid "api.Menu.inlineIndent"
+msgstr "inline 模式下每一级菜单的缩进宽度"
+
+msgid "api.Menu.itemIcon"
+msgstr "自定义菜单项图标或命名函数引用"
+
+msgid "api.Menu.items"
+msgstr "菜单项数据，由 MenuItemType、SubMenuType、MenuItemGroupType 和 MenuDividerType 组成"
+
+msgid "api.Menu.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Menu.mode"
+msgstr "菜单类型：垂直、水平或内嵌"
+
+msgid "api.Menu.motion"
+msgstr "菜单动画配置"
+
+msgid "api.Menu.multiple"
+msgstr "是否允许多选"
+
+msgid "api.Menu.n_clicks"
+msgstr "菜单项点击次数"
+
+msgid "api.Menu.n_open_changes"
+msgstr "子菜单展开状态变化次数"
+
+msgid "api.Menu.n_selects"
+msgstr "菜单选择状态变化次数"
+
+msgid "api.Menu.onClick"
+msgstr "菜单项点击时调用的命名 JavaScript 函数引用"
+
+msgid "api.Menu.onDeselect"
+msgstr "取消选择菜单项时调用的命名 JavaScript 函数引用"
+
+msgid "api.Menu.onOpenChange"
+msgstr "子菜单展开状态变化时调用的命名 JavaScript 函数引用"
+
+msgid "api.Menu.onSelect"
+msgstr "选择菜单项时调用的命名 JavaScript 函数引用"
+
+msgid "api.Menu.openKeys"
+msgstr "当前展开的子菜单 key，同时作为 Dash 回调输入或输出"
+
+msgid "api.Menu.overflowedIndicator"
+msgstr "水平空间不足时的省略图标"
+
+msgid "api.Menu.popupContainer"
+msgstr "子菜单弹出层容器的 CSS 选择器"
+
+msgid "api.Menu.popupRender"
+msgstr "自定义子菜单弹出框的命名 JavaScript 函数引用"
+
+msgid "api.Menu.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.Menu.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.Menu.selectable"
+msgstr "是否允许选择菜单项"
+
+msgid "api.Menu.selectedKeys"
+msgstr "当前选中的菜单项 key，同时作为 Dash 回调输入或输出"
+
+msgid "api.Menu.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Menu.styles"
+msgstr "自定义 Menu 语义结构的行内样式，支持对象或命名函数引用"
+
+msgid "api.Menu.subMenuCloseDelay"
+msgstr "鼠标离开后关闭子菜单的延迟秒数"
+
+msgid "api.Menu.subMenuOpenDelay"
+msgstr "鼠标进入后打开子菜单的延迟秒数"
+
+msgid "api.Menu.theme"
+msgstr "菜单主题颜色"
+
+msgid "api.Menu.tooltip"
+msgstr "inline 菜单收起时的 MenuItem 悬浮提示配置"
+
+msgid "api.Menu.triggerSubMenuAction"
+msgstr "展开或关闭子菜单的触发行为"
+
+msgid "api.MenuDivider.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.MenuDivider.children"
+msgstr "组件内容"
+
+msgid "api.MenuDivider.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.MenuDivider.classNames"
+msgstr "自定义组件语义结构的 class，支持对象或命名函数引用"
+
+msgid "api.MenuDivider.dashed"
+msgstr "是否使用虚线"
+
+msgid "api.MenuDivider.disabled"
+msgstr "是否禁用组件"
+
+msgid "api.MenuDivider.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.MenuDivider.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.MenuDivider.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.MenuDivider.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.MenuDivider.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.MenuDivider.styles"
+msgstr "自定义组件语义结构的行内样式，支持对象或命名函数引用"
+
+msgid "api.MenuDivider.title"
+msgstr "组件标题内容"
+
+msgid "api.MenuItem.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.MenuItem.children"
+msgstr "组件内容"
+
+msgid "api.MenuItem.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.MenuItem.classNames"
+msgstr "自定义组件语义结构的 class，支持对象或命名函数引用"
+
+msgid "api.MenuItem.danger"
+msgstr "是否展示危险状态样式"
+
+msgid "api.MenuItem.disabled"
+msgstr "是否禁用组件"
+
+msgid "api.MenuItem.eventKey"
+msgstr "children 写法中菜单项的选择 key；items 写法请使用 key"
+
+msgid "api.MenuItem.extra"
+msgstr "菜单项尾部附加内容"
+
+msgid "api.MenuItem.icon"
+msgstr "菜单项图标"
+
+msgid "api.MenuItem.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.MenuItem.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.MenuItem.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.MenuItem.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.MenuItem.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.MenuItem.styles"
+msgstr "自定义组件语义结构的行内样式，支持对象或命名函数引用"
+
+msgid "api.MenuItem.title"
+msgstr "组件标题内容"
+
+msgid "api.MenuItemGroup.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.MenuItemGroup.children"
+msgstr "组件内容"
+
+msgid "api.MenuItemGroup.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.MenuItemGroup.classNames"
+msgstr "自定义组件语义结构的 class，支持对象或命名函数引用"
+
+msgid "api.MenuItemGroup.disabled"
+msgstr "是否禁用组件"
+
+msgid "api.MenuItemGroup.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.MenuItemGroup.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.MenuItemGroup.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.MenuItemGroup.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.MenuItemGroup.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.MenuItemGroup.styles"
+msgstr "自定义组件语义结构的行内样式，支持对象或命名函数引用"
+
+msgid "api.MenuItemGroup.title"
+msgstr "组件标题内容"
+
+msgid "api.Pagination.align"
+msgstr "分页器的水平对齐方式"
+
+msgid "api.Pagination.autoFocus"
+msgstr "挂载后是否自动获取焦点"
+
+msgid "api.Pagination.className"
+msgstr "分页器根元素的 CSS class"
+
+msgid "api.Pagination.classNames"
+msgstr "自定义 root 和 item 语义结构的 class，支持对象或函数引用"
+
+msgid "api.Pagination.current"
+msgstr "当前页码，同时作为 Dash 回调输入或输出"
+
+msgid "api.Pagination.defaultCurrent"
+msgstr "初始页码"
+
+msgid "api.Pagination.defaultPageSize"
+msgstr "初始每页条目数"
+
+msgid "api.Pagination.disabled"
+msgstr "是否禁用分页器"
+
+msgid "api.Pagination.hideOnSinglePage"
+msgstr "只有一页时是否隐藏分页器"
+
+msgid "api.Pagination.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Pagination.itemRender"
+msgstr "自定义页项内容的命名 JavaScript 函数引用"
+
+msgid "api.Pagination.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Pagination.n_changes"
+msgstr "页码或每页条目数变化次数"
+
+msgid "api.Pagination.n_page_size_changes"
+msgstr "每页条目数变化次数"
+
+msgid "api.Pagination.pageSize"
+msgstr "每页条目数，同时作为 Dash 回调输入或输出"
+
+msgid "api.Pagination.pageSizeOptions"
+msgstr "可选的每页条目数"
+
+msgid "api.Pagination.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.Pagination.responsive"
+msgstr "未指定 size 时是否根据屏幕宽度自动调整"
+
+msgid "api.Pagination.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.Pagination.showLessItems"
+msgstr "是否显示较少的页码按钮"
+
+msgid "api.Pagination.showQuickJumper"
+msgstr "是否显示快速跳转，或配置跳转按钮"
+
+msgid "api.Pagination.showSizeChanger"
+msgstr "是否显示每页条目数选择器，或配置 Select 属性"
+
+msgid "api.Pagination.showTitle"
+msgstr "是否显示原生页码提示"
+
+msgid "api.Pagination.showTotal"
+msgstr "显示数据总量和当前范围的命名 JavaScript 函数引用"
+
+msgid "api.Pagination.simple"
+msgstr "是否使用简洁分页模式"
+
+msgid "api.Pagination.size"
+msgstr "分页器尺寸"
+
+msgid "api.Pagination.style"
+msgstr "分页器根元素的行内样式"
+
+msgid "api.Pagination.styles"
+msgstr "自定义 root 和 item 语义结构的行内样式，支持对象或函数引用"
+
+msgid "api.Pagination.total"
+msgstr "数据总数"
+
+msgid "api.Pagination.totalBoundaryShowSizeChanger"
+msgstr "当 total 大于该值时，showSizeChanger 默认为 True"
+
+msgid "api.Panel.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.Panel.children"
+msgstr "面板内容"
+
+msgid "api.Panel.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.Panel.collapsible"
+msgstr "是否允许折叠及折叠按钮配置"
+
+msgid "api.Panel.defaultSize"
+msgstr "面板初始尺寸"
+
+msgid "api.Panel.destroyOnHidden"
+msgstr "折叠时是否卸载面板内容"
+
+msgid "api.Panel.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Panel.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Panel.max"
+msgstr "面板最大尺寸"
+
+msgid "api.Panel.min"
+msgstr "面板最小尺寸"
+
+msgid "api.Panel.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.Panel.resizable"
+msgstr "是否允许拖拽调整尺寸"
+
+msgid "api.Panel.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.Panel.size"
+msgstr "受控面板尺寸"
+
+msgid "api.Panel.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Paragraph.actions"
+msgstr "设置编辑和复制操作的位置"
+
+msgid "api.Paragraph.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.Paragraph.children"
+msgstr "排版内容"
+
+msgid "api.Paragraph.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.Paragraph.classNames"
+msgstr "自定义 root、actions、action 和 textarea 语义结构的 class，支持函数引用"
+
+msgid "api.Paragraph.code"
+msgstr "添加代码样式"
+
+msgid "api.Paragraph.component"
+msgstr "根节点使用的 HTML 元素"
+
+msgid "api.Paragraph.copyable"
+msgstr "设置可复制状态；对象形式可配置复制内容、图标、提示和函数回调"
+
+msgid "api.Paragraph.delete"
+msgstr "添加删除线样式"
+
+msgid "api.Paragraph.direction"
+msgstr "文本方向"
+
+msgid "api.Paragraph.disabled"
+msgstr "设置禁用文本样式"
+
+msgid "api.Paragraph.editable"
+msgstr "设置可编辑状态；对象形式可配置编辑内容、触发方式、图标和函数回调"
+
+msgid "api.Paragraph.ellipsis"
+msgstr "文本溢出时显示省略；对象形式可配置行数、展开、后缀、提示和函数回调"
+
+msgid "api.Paragraph.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Paragraph.italic"
+msgstr "添加斜体样式"
+
+msgid "api.Paragraph.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Paragraph.keyboard"
+msgstr "添加键盘文本样式"
+
+msgid "api.Paragraph.mark"
+msgstr "添加标记样式"
+
+msgid "api.Paragraph.n_clicks"
+msgstr "组件被点击的次数，可作为 Dash 回调输入"
+
+msgid "api.Paragraph.prefixCls"
+msgstr "自定义组件 CSS 类名前缀"
+
+msgid "api.Paragraph.rootClassName"
+msgstr "根元素附加的 CSS class"
+
+msgid "api.Paragraph.strong"
+msgstr "添加粗体样式"
+
+msgid "api.Paragraph.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Paragraph.styles"
+msgstr "自定义 root、actions、action 和 textarea 语义结构的行内样式，支持函数引用"
+
+msgid "api.Paragraph.title"
+msgstr "原生 title 提示文本"
+
+msgid "api.Paragraph.type"
+msgstr "设置文本语义类型"
+
+msgid "api.Paragraph.underline"
+msgstr "添加下划线样式"
+
+msgid "api.Row.align"
+msgstr "垂直对齐方式，支持按断点配置"
+
+msgid "api.Row.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.Row.children"
+msgstr "栅格行内的列"
+
+msgid "api.Row.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.Row.gutter"
+msgstr "栅格间隔，可使用数值、CSS 字符串、响应式对象或水平与垂直间隔数组"
+
+msgid "api.Row.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Row.justify"
+msgstr "水平排列方式，支持按断点配置"
+
+msgid "api.Row.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Row.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.Row.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.Row.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Row.wrap"
+msgstr "是否自动换行"
+
+msgid "api.Sider.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.Sider.breakpoint"
+msgstr "触发响应式布局的断点"
+
+msgid "api.Sider.breakpointBroken"
+msgstr "当前是否已触发响应式断点，供 Dash 回调读取"
+
+msgid "api.Sider.children"
+msgstr "侧边栏中的内容"
+
+msgid "api.Sider.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.Sider.classNames"
+msgstr "自定义 root 和 body 语义结构的 class，支持对象或命名函数引用"
+
+msgid "api.Sider.collapseType"
+msgstr "最近一次折叠由点击触发器或响应式断点触发"
+
+msgid "api.Sider.collapsed"
+msgstr "当前收起状态"
+
+msgid "api.Sider.collapsedWidth"
+msgstr "收缩宽度，设置为 0 会出现特殊触发器"
+
+msgid "api.Sider.collapsible"
+msgstr "是否可收起"
+
+msgid "api.Sider.defaultCollapsed"
+msgstr "是否默认收起"
+
+msgid "api.Sider.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Sider.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Sider.n_breakpoints"
+msgstr "响应式断点状态变化次数"
+
+msgid "api.Sider.n_collapses"
+msgstr "折叠状态变化次数"
+
+msgid "api.Sider.persisted_props"
+msgstr "需要持久化的属性，默认为 collapsed"
+
+msgid "api.Sider.persistence"
+msgstr "是否及以何标识持久化 collapsed"
+
+msgid "api.Sider.persistence_type"
+msgstr "持久化存储类型"
+
+msgid "api.Sider.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.Sider.reverseArrow"
+msgstr "侧边栏位于右侧时翻转折叠箭头方向"
+
+msgid "api.Sider.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.Sider.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Sider.styles"
+msgstr "自定义 root 和 body 语义结构的行内样式，支持对象或命名函数引用"
+
+msgid "api.Sider.theme"
+msgstr "侧边栏主题颜色"
+
+msgid "api.Sider.trigger"
+msgstr "自定义触发器，设置为 None 时隐藏触发器"
+
+msgid "api.Sider.width"
+msgstr "侧边栏宽度"
+
+msgid "api.Sider.zeroWidthTriggerStyle"
+msgstr "collapsedWidth 为 0 时特殊触发器的样式"
+
+msgid "api.Skeleton.active"
+msgstr "是否显示动画效果"
+
+msgid "api.Skeleton.avatar"
+msgstr "是否显示头像占位，可传入头像配置"
+
+msgid "api.Skeleton.children"
+msgstr "加载完成后显示的内容"
+
+msgid "api.Skeleton.loading"
+msgstr "为 true 时显示骨架屏，否则显示 children"
+
+msgid "api.Skeleton.paragraph"
+msgstr "是否显示段落占位，可配置行数和宽度"
+
+msgid "api.Skeleton.round"
+msgstr "是否为标题和段落使用圆角"
+
+msgid "api.Skeleton.title"
+msgstr "是否显示标题占位，可配置宽度"
+
+msgid "api.SkeletonAvatar.active"
+msgstr "是否显示动画效果"
+
+msgid "api.SkeletonAvatar.shape"
+msgstr "头像占位形状"
+
+msgid "api.SkeletonAvatar.size"
+msgstr "头像占位尺寸"
+
+msgid "api.SkeletonButton.active"
+msgstr "是否显示动画效果"
+
+msgid "api.SkeletonButton.block"
+msgstr "是否占满父容器宽度"
+
+msgid "api.SkeletonButton.shape"
+msgstr "按钮占位形状"
+
+msgid "api.SkeletonButton.size"
+msgstr "按钮占位尺寸"
+
+msgid "api.SkeletonImage.active"
+msgstr "是否显示动画效果"
+
+msgid "api.SkeletonInput.active"
+msgstr "是否显示动画效果"
+
+msgid "api.SkeletonInput.block"
+msgstr "是否占满父容器宽度"
+
+msgid "api.SkeletonInput.size"
+msgstr "输入框占位尺寸"
+
+msgid "api.SkeletonNode.active"
+msgstr "是否显示动画效果"
+
+msgid "api.SkeletonNode.children"
+msgstr "自定义节点占位内容"
+
+msgid "api.Space.align"
+msgstr "交叉轴对齐方式"
+
+msgid "api.Space.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.Space.children"
+msgstr "需要保持间距的元素"
+
+msgid "api.Space.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.Space.classNames"
+msgstr "自定义 root、item 和 separator 的 class，支持函数引用"
+
+msgid "api.Space.direction"
+msgstr "已弃用，请使用 orientation"
+
+msgid "api.Space.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Space.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Space.orientation"
+msgstr "排列方向"
+
+msgid "api.Space.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.Space.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.Space.separator"
+msgstr "相邻项目之间的分隔内容"
+
+msgid "api.Space.size"
+msgstr "间距大小，支持预设值、数值或水平与垂直间距列表"
+
+msgid "api.Space.split"
+msgstr "已弃用，请使用 separator"
+
+msgid "api.Space.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Space.styles"
+msgstr "自定义 root、item 和 separator 的行内样式，支持函数引用"
+
+msgid "api.Space.vertical"
+msgstr "是否垂直排列；orientation 优先"
+
+msgid "api.Space.wrap"
+msgstr "是否自动换行"
+
+msgid "api.Splitter.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.Splitter.children"
+msgstr "仅支持 Panel 子组件"
+
+msgid "api.Splitter.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.Splitter.classNames"
+msgstr "自定义 root、panel 和 dragger 的 class，支持函数引用"
+
+msgid "api.Splitter.collapsed"
+msgstr "当前各面板折叠状态"
+
+msgid "api.Splitter.collapsible"
+msgstr "统一配置面板折叠按钮、图标和动画"
+
+msgid "api.Splitter.collapsibleIcon"
+msgstr "已弃用，请使用 collapsible.icon"
+
+msgid "api.Splitter.destroyOnHidden"
+msgstr "折叠时是否卸载隐藏面板内容"
+
+msgid "api.Splitter.draggerDoubleClickIndex"
+msgstr "最近双击的拖拽条索引"
+
+msgid "api.Splitter.draggerIcon"
+msgstr "自定义拖拽条图标；设为 None 可隐藏"
+
+msgid "api.Splitter.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Splitter.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Splitter.layout"
+msgstr "已弃用，请使用 orientation"
+
+msgid "api.Splitter.lazy"
+msgstr "拖动时是否延迟更新面板尺寸"
+
+msgid "api.Splitter.n_collapses"
+msgstr "折叠状态变化次数"
+
+msgid "api.Splitter.n_dragger_double_clicks"
+msgstr "拖拽条双击次数"
+
+msgid "api.Splitter.n_resizes"
+msgstr "尺寸变化次数"
+
+msgid "api.Splitter.orientation"
+msgstr "分隔方向"
+
+msgid "api.Splitter.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.Splitter.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.Splitter.sizes"
+msgstr "受控面板尺寸列表，同时作为 Dash 回调输入"
+
+msgid "api.Splitter.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Splitter.styles"
+msgstr "自定义 root、panel 和 dragger 的行内样式，支持函数引用"
+
+msgid "api.Splitter.vertical"
+msgstr "是否垂直分隔；orientation 优先"
+
+msgid "api.Steps.autoFocus"
+msgstr "挂载后是否自动获取焦点"
+
+msgid "api.Steps.className"
+msgstr "步骤条根元素的 CSS class"
+
+msgid "api.Steps.classNames"
+msgstr "自定义 Steps 语义结构的 class，支持对象或函数引用"
+
+msgid "api.Steps.clickable"
+msgstr "是否允许点击步骤切换 current，默认为 False"
+
+msgid "api.Steps.current"
+msgstr "当前步骤索引，从 0 开始，同时作为 Dash 回调输入或输出"
+
+msgid "api.Steps.direction"
+msgstr "步骤条方向的旧版属性，请使用 orientation"
+
+msgid "api.Steps.ellipsis"
+msgstr "是否折叠溢出的步骤标题"
+
+msgid "api.Steps.iconRender"
+msgstr "自定义步骤图标的命名 JavaScript 函数引用"
+
+msgid "api.Steps.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Steps.initial"
+msgstr "起始序号，从 0 开始"
+
+msgid "api.Steps.items"
+msgstr "步骤项配置数组"
+
+msgid "api.Steps.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Steps.labelPlacement"
+msgstr "标题放置位置的旧版属性，请使用 titlePlacement"
+
+msgid "api.Steps.maxCount"
+msgstr "最大可见步骤项数量，至少为 3"
+
+msgid "api.Steps.n_changes"
+msgstr "当前步骤变化次数"
+
+msgid "api.Steps.offset"
+msgstr "内联模式下的起始偏移量"
+
+msgid "api.Steps.orientation"
+msgstr "步骤条方向"
+
+msgid "api.Steps.percent"
+msgstr "当前 process 步骤的进度百分比"
+
+msgid "api.Steps.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.Steps.progressDot"
+msgstr "旧版点状步骤配置；支持布尔值或命名 JavaScript 函数引用，请优先使用 type='dot'"
+
+msgid "api.Steps.responsive"
+msgstr "小屏幕下是否自动切换为竖直方向"
+
+msgid "api.Steps.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.Steps.size"
+msgstr "步骤条尺寸"
+
+msgid "api.Steps.status"
+msgstr "当前步骤状态"
+
+msgid "api.Steps.style"
+msgstr "步骤条根元素的行内样式"
+
+msgid "api.Steps.styles"
+msgstr "自定义 Steps 语义结构的行内样式，支持对象或函数引用"
+
+msgid "api.Steps.titlePlacement"
+msgstr "标题与内容的放置方向"
+
+msgid "api.Steps.type"
+msgstr "步骤条类型"
+
+msgid "api.Steps.variant"
+msgstr "步骤条样式变体"
+
+msgid "api.SubMenu.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.SubMenu.children"
+msgstr "组件内容"
+
+msgid "api.SubMenu.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.SubMenu.classNames"
+msgstr "自定义组件语义结构的 class，支持对象或命名函数引用"
+
+msgid "api.SubMenu.danger"
+msgstr "是否展示危险状态样式"
+
+msgid "api.SubMenu.disabled"
+msgstr "是否禁用组件"
+
+msgid "api.SubMenu.eventKey"
+msgstr "children 写法中子菜单的选择 key；items 写法请使用 key"
+
+msgid "api.SubMenu.extra"
+msgstr "子菜单尾部附加内容"
+
+msgid "api.SubMenu.icon"
+msgstr "子菜单图标"
+
+msgid "api.SubMenu.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.SubMenu.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.SubMenu.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.SubMenu.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.SubMenu.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.SubMenu.styles"
+msgstr "自定义组件语义结构的行内样式，支持对象或命名函数引用"
+
+msgid "api.SubMenu.title"
+msgstr "组件标题内容"
+
+msgid "api.TabPane.autoFocus"
+msgstr "挂载后是否自动获取焦点"
+
+msgid "api.TabPane.children"
+msgstr "页签内容"
+
+msgid "api.TabPane.className"
+msgstr "页签内容的 CSS class"
+
+msgid "api.TabPane.classNames"
+msgstr "语义结构类名"
+
+msgid "api.TabPane.closable"
+msgstr "是否显示关闭按钮"
+
+msgid "api.TabPane.closeIcon"
+msgstr "自定义关闭图标"
+
+msgid "api.TabPane.destroyOnHidden"
+msgstr "隐藏页签时是否销毁内容"
+
+msgid "api.TabPane.disabled"
+msgstr "是否禁用页签"
+
+msgid "api.TabPane.forceRender"
+msgstr "隐藏时是否仍提前渲染内容"
+
+msgid "api.TabPane.icon"
+msgstr "页签标题图标"
+
+msgid "api.TabPane.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.TabPane.key"
+msgstr "页签唯一标识"
+
+msgid "api.TabPane.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.TabPane.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.TabPane.style"
+msgstr "页签内容的行内样式"
+
+msgid "api.TabPane.styles"
+msgstr "语义结构行内样式"
+
+msgid "api.TabPane.tab"
+msgstr "页签标题内容"
+
+msgid "api.TabPane.title"
+msgstr "原生 title 属性"
+
+msgid "api.Tabs.activeKey"
+msgstr "当前激活页签的 key，同时作为 Dash 回调输入或输出"
+
+msgid "api.Tabs.addIcon"
+msgstr "可编辑页签的新增图标"
+
+msgid "api.Tabs.animated"
+msgstr "是否启用指示条或内容切换动画"
+
+msgid "api.Tabs.autoFocus"
+msgstr "挂载后是否自动获取焦点"
+
+msgid "api.Tabs.centered"
+msgstr "是否居中展示页签"
+
+msgid "api.Tabs.children"
+msgstr "旧版 TabPane 子组件内容，新代码请使用 items"
+
+msgid "api.Tabs.className"
+msgstr "Tabs 根元素的 CSS class"
+
+msgid "api.Tabs.classNames"
+msgstr "自定义 Tabs 语义结构的 class，支持对象或函数引用"
+
+msgid "api.Tabs.clickedKey"
+msgstr "最近点击的页签 key"
+
+msgid "api.Tabs.defaultActiveKey"
+msgstr "初始激活页签的 key"
+
+msgid "api.Tabs.destroyInactiveTabPane"
+msgstr "销毁隐藏页签的旧版属性，请使用 destroyOnHidden"
+
+msgid "api.Tabs.destroyOnHidden"
+msgstr "隐藏页签时是否销毁内容"
+
+msgid "api.Tabs.editAction"
+msgstr "最近的新增或删除操作"
+
+msgid "api.Tabs.editedKey"
+msgstr "最近删除的页签 key"
+
+msgid "api.Tabs.hideAdd"
+msgstr "是否隐藏可编辑页签的新增按钮"
+
+msgid "api.Tabs.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Tabs.indicator"
+msgstr "指示条宽度与对齐配置，size 支持命名函数引用"
+
+msgid "api.Tabs.items"
+msgstr "页签配置数组"
+
+msgid "api.Tabs.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Tabs.more"
+msgstr "折叠菜单属性"
+
+msgid "api.Tabs.moreIcon"
+msgstr "折叠菜单的直接图标配置"
+
+msgid "api.Tabs.n_changes"
+msgstr "激活页签变化次数"
+
+msgid "api.Tabs.n_clicks"
+msgstr "页签点击次数"
+
+msgid "api.Tabs.n_edits"
+msgstr "新增或删除页签的操作次数"
+
+msgid "api.Tabs.n_scrolls"
+msgstr "页签栏滚动事件次数"
+
+msgid "api.Tabs.popupClassName"
+msgstr "折叠菜单类名的旧版属性，请使用 classNames.popup.root"
+
+msgid "api.Tabs.prefixCls"
+msgstr "设置组件 CSS 类名前缀"
+
+msgid "api.Tabs.removeIcon"
+msgstr "可编辑页签的删除图标"
+
+msgid "api.Tabs.renderTabBar"
+msgstr "自定义页签栏的命名 JavaScript 函数引用"
+
+msgid "api.Tabs.rootClassName"
+msgstr "设置根元素附加 CSS class"
+
+msgid "api.Tabs.scrollDirection"
+msgstr "最近一次页签栏滚动方向"
+
+msgid "api.Tabs.size"
+msgstr "页签尺寸"
+
+msgid "api.Tabs.style"
+msgstr "Tabs 根元素的行内样式"
+
+msgid "api.Tabs.styles"
+msgstr "自定义 Tabs 语义结构的行内样式，支持对象或函数引用"
+
+msgid "api.Tabs.tabBarExtraContent"
+msgstr "页签栏附加内容，支持单个组件或 left/right 插槽"
+
+msgid "api.Tabs.tabBarGutter"
+msgstr "页签之间的间距"
+
+msgid "api.Tabs.tabBarStyle"
+msgstr "页签栏的行内样式"
+
+msgid "api.Tabs.tabPlacement"
+msgstr "页签的逻辑位置"
+
+msgid "api.Tabs.tabPosition"
+msgstr "页签物理位置的旧版属性，请使用 tabPlacement"
+
+msgid "api.Tabs.type"
+msgstr "页签样式类型"
+
+msgid "api.Text.actions"
+msgstr "设置编辑和复制操作的位置"
+
+msgid "api.Text.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.Text.children"
+msgstr "排版内容"
+
+msgid "api.Text.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.Text.classNames"
+msgstr "自定义 root、actions、action 和 textarea 语义结构的 class，支持函数引用"
+
+msgid "api.Text.code"
+msgstr "添加代码样式"
+
+msgid "api.Text.component"
+msgstr "根节点使用的 HTML 元素"
+
+msgid "api.Text.copyable"
+msgstr "设置可复制状态；对象形式可配置复制内容、图标、提示和函数回调"
+
+msgid "api.Text.delete"
+msgstr "添加删除线样式"
+
+msgid "api.Text.direction"
+msgstr "文本方向"
+
+msgid "api.Text.disabled"
+msgstr "设置禁用文本样式"
+
+msgid "api.Text.editable"
+msgstr "设置可编辑状态；对象形式可配置编辑内容、触发方式、图标和函数回调"
+
+msgid "api.Text.ellipsis"
+msgstr "文本溢出时显示省略；对象形式可配置行数、展开、后缀、提示和函数回调"
+
+msgid "api.Text.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Text.italic"
+msgstr "添加斜体样式"
+
+msgid "api.Text.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Text.keyboard"
+msgstr "添加键盘文本样式"
+
+msgid "api.Text.mark"
+msgstr "添加标记样式"
+
+msgid "api.Text.n_clicks"
+msgstr "组件被点击的次数，可作为 Dash 回调输入"
+
+msgid "api.Text.prefixCls"
+msgstr "自定义组件 CSS 类名前缀"
+
+msgid "api.Text.rootClassName"
+msgstr "根元素附加的 CSS class"
+
+msgid "api.Text.strong"
+msgstr "添加粗体样式"
+
+msgid "api.Text.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Text.styles"
+msgstr "自定义 root、actions、action 和 textarea 语义结构的行内样式，支持函数引用"
+
+msgid "api.Text.title"
+msgstr "原生 title 提示文本"
+
+msgid "api.Text.type"
+msgstr "设置文本语义类型"
+
+msgid "api.Text.underline"
+msgstr "添加下划线样式"
+
+msgid "api.Title.actions"
+msgstr "设置编辑和复制操作的位置"
+
+msgid "api.Title.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.Title.children"
+msgstr "排版内容"
+
+msgid "api.Title.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.Title.classNames"
+msgstr "自定义 root、actions、action 和 textarea 语义结构的 class，支持函数引用"
+
+msgid "api.Title.code"
+msgstr "添加代码样式"
+
+msgid "api.Title.component"
+msgstr "根节点使用的 HTML 元素"
+
+msgid "api.Title.copyable"
+msgstr "设置可复制状态；对象形式可配置复制内容、图标、提示和函数回调"
+
+msgid "api.Title.delete"
+msgstr "添加删除线样式"
+
+msgid "api.Title.direction"
+msgstr "文本方向"
+
+msgid "api.Title.disabled"
+msgstr "设置禁用文本样式"
+
+msgid "api.Title.editable"
+msgstr "设置可编辑状态；对象形式可配置编辑内容、触发方式、图标和函数回调"
+
+msgid "api.Title.ellipsis"
+msgstr "文本溢出时显示省略；对象形式可配置行数、展开、后缀、提示和函数回调"
+
+msgid "api.Title.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Title.italic"
+msgstr "添加斜体样式"
+
+msgid "api.Title.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Title.level"
+msgstr "设置标题级别，对应 h1 到 h5"
+
+msgid "api.Title.mark"
+msgstr "添加标记样式"
+
+msgid "api.Title.n_clicks"
+msgstr "组件被点击的次数，可作为 Dash 回调输入"
+
+msgid "api.Title.prefixCls"
+msgstr "自定义组件 CSS 类名前缀"
+
+msgid "api.Title.rootClassName"
+msgstr "根元素附加的 CSS class"
+
+msgid "api.Title.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Title.styles"
+msgstr "自定义 root、actions、action 和 textarea 语义结构的行内样式，支持函数引用"
+
+msgid "api.Title.title"
+msgstr "原生 title 提示文本"
+
+msgid "api.Title.type"
+msgstr "设置文本语义类型"
+
+msgid "api.Title.underline"
+msgstr "添加下划线样式"
+
+msgid "api.Typography.autoFocus"
+msgstr "组件挂载时是否自动获得焦点"
+
+msgid "api.Typography.children"
+msgstr "排版内容"
+
+msgid "api.Typography.className"
+msgstr "根元素的 CSS class"
+
+msgid "api.Typography.classNames"
+msgstr "自定义 root、actions、action 和 textarea 语义结构的 class，支持函数引用"
+
+msgid "api.Typography.component"
+msgstr "根节点使用的 HTML 元素"
+
+msgid "api.Typography.direction"
+msgstr "文本方向"
+
+msgid "api.Typography.id"
+msgstr "用于 Dash 回调识别组件的唯一 ID"
+
+msgid "api.Typography.key"
+msgstr "React 渲染列表时使用的唯一标识"
+
+msgid "api.Typography.prefixCls"
+msgstr "自定义组件 CSS 类名前缀"
+
+msgid "api.Typography.rootClassName"
+msgstr "根元素附加的 CSS class"
+
+msgid "api.Typography.style"
+msgstr "根元素的 CSS 行内样式"
+
+msgid "api.Typography.styles"
+msgstr "自定义 root、actions、action 和 textarea 语义结构的行内样式，支持函数引用"
+
+msgid "category.data-display"
+msgstr "数据展示"
+
+msgid "category.data-entry"
+msgstr "数据录入"
+
+msgid "category.extensions"
+msgstr "扩展组件"
+
+msgid "category.feedback"
+msgstr "反馈"
+
+msgid "category.general"
+msgstr "通用"
+
+msgid "category.layout"
+msgstr "布局"
+
+msgid "category.navigation"
+msgstr "导航"
+
+msgid "category.other"
+msgstr "其他"
+
+msgid ""
+"content.# Markdown 示例\n"
+"\n"
+"`Markdown` 支持常用 Markdown 语法，并会对原始 HTML 进行安全处理。\n"
+"\n"
+"## 功能\n"
+"\n"
+"- 标题、列表和引用\n"
+"- **粗体**、*斜体*与行内代码\n"
+"- 表格和代码块\n"
+"\n"
+"| 组件 | 用途 |\n"
+"| --- | --- |\n"
+"| Markdown | 渲染文档内容 |\n"
+"| EventSource | 接收 SSE 流 |\n"
+"\n"
+"```python\n"
+"dac.Markdown(content=\"# Hello\")\n"
+"```\n"
+msgstr ""
+"# Markdown 示例\n"
+"\n"
+"`Markdown` 支持常用 Markdown 语法，并会对原始 HTML 进行安全处理。\n"
+"\n"
+"## 功能\n"
+"\n"
+"- 标题、列表和引用\n"
+"- **粗体**、*斜体*与行内代码\n"
+"- 表格和代码块\n"
+"\n"
+"| 组件 | 用途 |\n"
+"| --- | --- |\n"
+"| Markdown | 渲染文档内容 |\n"
+"| EventSource | 接收 SSE 流 |\n"
+"\n"
+"```python\n"
+"dac.Markdown(content=\"# Hello\")\n"
+"```\n"
+
+msgid ""
+"content.# 主题演示\n"
+"\n"
+"用于演示 **主题切换** 与 `CSS 变量` 自定义。\n"
+"\n"
+"- 统一字体与颜色\n"
+"- 统一间距与边框\n"
+"- 统一链接与引用风格\n"
+"\n"
+"> 通过覆盖变量即可快速定制外观。\n"
+"\n"
+"| Token | 用途 |\n"
+"| --- | --- |\n"
+"| --primary-color | 链接/主色 |\n"
+"| --text-color | 正文文字 |\n"
+msgstr ""
+"# 主题演示\n"
+"\n"
+"用于演示 **主题切换** 与 `CSS 变量` 自定义。\n"
+"\n"
+"- 统一字体与颜色\n"
+"- 统一间距与边框\n"
+"- 统一链接与引用风格\n"
+"\n"
+"> 通过覆盖变量即可快速定制外观。\n"
+"\n"
+"| Token | 用途 |\n"
+"| --- | --- |\n"
+"| --primary-color | 链接/主色 |\n"
+"| --text-color | 正文文字 |\n"
+
+msgid ""
+"content.## Dash Ant Design\n"
+"\n"
+"组件、流式 Markdown 和 Dash 回调可以在同一应用中使用。\n"
+"\n"
+"- `dash-antd-components` - 组件\n"
+"- `Markdown` - 安全流式渲染\n"
+"- `EventSource` - SSE 客户端\n"
+"\n"
+"### 快速开始\n"
+"\n"
+"查看 [Markdown 文档](/components/markdown)。\n"
+"\n"
+"| Package | Description |\n"
+"| --- | --- |\n"
+"| dash-antd-components | Dash UI component library |\n"
+"| @ant-design/x-markdown | Streaming Markdown |\n"
+"\n"
+"<welcome\n"
+"  data-icon=\"/assets/dash-ant-design-logo.svg\"\n"
+"  title=\"你好，我是 Dash Ant Design\"\n"
+"  data-description=\"基于 Ant Design 的 Dash 组件库\"\n"
+"></welcome>\n"
+msgstr ""
+"## Dash Ant Design\n"
+"\n"
+"组件、流式 Markdown 和 Dash 回调可以在同一应用中使用。\n"
+"\n"
+"- `dash-antd-components` - 组件\n"
+"- `Markdown` - 安全流式渲染\n"
+"- `EventSource` - SSE 客户端\n"
+"\n"
+"### 快速开始\n"
+"\n"
+"查看 [Markdown 文档](/components/markdown)。\n"
+"\n"
+"| Package | Description |\n"
+"| --- | --- |\n"
+"| dash-antd-components | Dash UI component library |\n"
+"| @ant-design/x-markdown | Streaming Markdown |\n"
+"\n"
+"<welcome\n"
+"  data-icon=\"/assets/dash-ant-design-logo.svg\"\n"
+"  title=\"你好，我是 Dash Ant Design\"\n"
+"  data-description=\"基于 Ant Design 的 Dash 组件库\"\n"
+"></welcome>\n"
+
+msgid "content.**粗体**、*斜体*与***粗斜体***。"
+msgstr "**粗体**、*斜体*与***粗斜体***。"
+
+msgid "content./markdown-sse?locale=zh-cn"
+msgstr "/markdown-sse?locale=zh-cn"
+
+msgid "content.2026-30周"
+msgstr "2026-30周"
+
+msgid "content.2026-31周"
+msgstr "2026-31周"
+
+msgid "content.Ant Design"
+msgstr "Ant Design"
+
+msgid "content.Ant Design 是一套企业级 UI 设计语言"
+msgstr "Ant Design 是一套企业级 UI 设计语言"
+
+msgid "content.Ant Design 是一套面向企业级后台应用的设计语言，由蚂蚁用户体验技术部打磨"
+msgstr "Ant Design 是一套面向企业级后台应用的设计语言，由蚂蚁用户体验技术部打磨"
+
+msgid "content.Ant Design 标题 1"
+msgstr "Ant Design 标题 1"
+
+msgid "content.Ant Design 标题 2"
+msgstr "Ant Design 标题 2"
+
+msgid "content.Ant Design 标题 3"
+msgstr "Ant Design 标题 3"
+
+msgid "content.Ant Design 标题 4"
+msgstr "Ant Design 标题 4"
+
+msgid "content.Ant Design，设计语言"
+msgstr "Ant Design，设计语言"
+
+msgid "content.Button 独立算法"
+msgstr "Button 独立算法"
+
+msgid "content.Collapsed"
+msgstr "Collapsed"
+
+msgid "content.Ellipsis"
+msgstr "Ellipsis"
+
+msgid "content.Expanded"
+msgstr "Expanded"
+
+msgid "content.Markdown 源码"
+msgstr "Markdown 源码"
+
+msgid "content.Markdown 示例"
+msgstr "Markdown 示例"
+
+msgid "content.SSE 流式 Markdown"
+msgstr "SSE 流式 Markdown"
+
+msgid ""
+"content.activeKey=1     当前活动页签（由 defaultActiveKey 初始化）\n"
+"clickedKey=None 尚未点击任何页签\n"
+"n_changes=0    活动页签切换次数\n"
+"n_clicks=0     页签点击次数"
+msgstr ""
+"activeKey=1     当前活动页签（由 defaultActiveKey 初始化）\n"
+"clickedKey=None 尚未点击任何页签\n"
+"n_changes=0    活动页签切换次数\n"
+"n_clicks=0     页签点击次数"
+
+msgid "content.classNames 和 styles 函数"
+msgstr "classNames 和 styles 函数"
+
+msgid "content.classNames 和 styles 对象"
+msgstr "classNames 和 styles 对象"
+
+msgid "content.一级页面"
+msgstr "一级页面"
+
+msgid "content.上一页"
+msgstr "上一页"
+
+msgid "content.下一页"
+msgstr "下一页"
+
+msgid "content.下载浏览器端生成的文本"
+msgstr "下载浏览器端生成的文本"
+
+msgid "content.与行内代码"
+msgstr "与行内代码"
+
+msgid "content.个人资料"
+msgstr "个人资料"
+
+msgid "content.中"
+msgstr "中"
+
+msgid "content.中华门"
+msgstr "中华门"
+
+msgid "content.主题色"
+msgstr "主题色"
+
+msgid "content.了解更多：[Dash Ant Design](https://github.com/ant-design/ant-design)"
+msgstr "了解更多：[Dash Ant Design](https://github.com/ant-design/ant-design)"
+
+msgid "content.二级页面"
+msgstr "二级页面"
+
+msgid "content.亮色"
+msgstr "亮色"
+
+msgid "content.介于"
+msgstr "介于"
+
+msgid "content.从右到左"
+msgstr "从右到左"
+
+msgid "content.从左到右"
+msgstr "从左到右"
+
+msgid "content.位置"
+msgstr "位置"
+
+msgid "content.你好，我是 Dash Ant Design"
+msgstr "你好，我是 Dash Ant Design"
+
+msgid "content.先点击当前的标签页 1，再点击标签页 2；前者只记录点击，后者同时记录点击和切换"
+msgstr "先点击当前的标签页 1，再点击标签页 2；前者只记录点击，后者同时记录点击和切换"
+
+msgid "content.内容由 `EventSource` 逐块接收，并实时传递给 `Markdown`。"
+msgstr "内容由 `EventSource` 逐块接收，并实时传递给 `Markdown`。"
+
+msgid "content.内嵌"
+msgstr "内嵌"
+
+msgid "content.函数样式"
+msgstr "函数样式"
+
+msgid "content.分组"
+msgstr "分组"
+
+msgid "content.分组标题"
+msgstr "分组标题"
+
+msgid "content.切换主题"
+msgstr "切换主题"
+
+msgid "content.切换菜单类型"
+msgstr "切换菜单类型"
+
+msgid "content.列"
+msgstr "列"
+
+msgid "content.列 1"
+msgstr "列 1"
+
+msgid "content.列 2"
+msgstr "列 2"
+
+msgid "content.列 3"
+msgstr "列 3"
+
+msgid "content.列 4"
+msgstr "列 4"
+
+msgid "content.列数："
+msgstr "列数："
+
+msgid "content.列表"
+msgstr "列表"
+
+msgid "content.前进"
+msgstr "前进"
+
+msgid "content.剩余 00:00:08"
+msgstr "剩余 00:00:08"
+
+msgid "content.副标题"
+msgstr "副标题"
+
+msgid "content.功能"
+msgstr "功能"
+
+msgid "content.加入开发者社区"
+msgstr "加入开发者社区"
+
+msgid "content.南京"
+msgstr "南京"
+
+msgid "content.博客"
+msgstr "博客"
+
+msgid "content.卡片"
+msgstr "卡片"
+
+msgid "content.卡片内容"
+msgstr "卡片内容"
+
+msgid "content.危险操作"
+msgstr "危险操作"
+
+msgid "content.原始 Flex 样式"
+msgstr "原始 Flex 样式"
+
+msgid "content.取消"
+msgstr "取消"
+
+msgid "content.另一个输入框"
+msgstr "另一个输入框"
+
+msgid "content.另一行："
+msgstr "另一行："
+
+msgid "content.可以将鼠标移到步骤点上"
+msgstr "可以将鼠标移到步骤点上"
+
+msgid "content.可直接使用的模板设计"
+msgstr "可直接使用的模板设计"
+
+msgid "content.可选择菜单"
+msgstr "可选择菜单"
+
+msgid "content.叶节点 1"
+msgstr "叶节点 1"
+
+msgid "content.叶节点 2"
+msgstr "叶节点 2"
+
+msgid "content.叶节点 3"
+msgstr "叶节点 3"
+
+msgid "content.后退"
+msgstr "后退"
+
+msgid "content.否"
+msgstr "否"
+
+msgid "content.启用"
+msgstr "启用"
+
+msgid "content.响应式间隔"
+msgstr "响应式间隔"
+
+msgid "content.固定顶部区域"
+msgstr "固定顶部区域"
+
+msgid "content.图片"
+msgstr "图片"
+
+msgid "content.圆角"
+msgstr "圆角"
+
+msgid "content.在中后台产品中，骨架屏可以在网络较慢时先展示页面结构，减少等待过程中的空白感。"
+msgstr "在中后台产品中，骨架屏可以在网络较慢时先展示页面结构，减少等待过程中的空白感。"
+
+msgid "content.在此处点击鼠标右键"
+msgstr "在此处点击鼠标右键"
+
+msgid "content.垂直居中"
+msgstr "垂直居中"
+
+msgid "content.垂直间隔"
+msgstr "垂直间隔"
+
+msgid "content.垂直间隔（px）："
+msgstr "垂直间隔（px）："
+
+msgid "content.基于 Ant Design 的 Dash 组件库"
+msgstr "基于 Ant Design 的 Dash 组件库"
+
+msgid "content.基本"
+msgstr "基本"
+
+msgid "content.基础模态框"
+msgstr "基础模态框"
+
+msgid "content.填充剩余空间"
+msgstr "填充剩余空间"
+
+msgid "content.处理中"
+msgstr "处理中"
+
+msgid "content.复制 Git 地址"
+msgstr "复制 Git 地址"
+
+msgid "content.多级菜单"
+msgstr "多级菜单"
+
+msgid "content.大"
+msgstr "大"
+
+msgid "content.大尺寸"
+msgstr "大尺寸"
+
+msgid "content.子元素两端对齐"
+msgstr "子元素两端对齐"
+
+msgid "content.子元素右对齐"
+msgstr "子元素右对齐"
+
+msgid "content.子元素均匀对齐"
+msgstr "子元素均匀对齐"
+
+msgid "content.子元素居中对齐"
+msgstr "子元素居中对齐"
+
+msgid "content.子元素左对齐"
+msgstr "子元素左对齐"
+
+msgid "content.子元素环绕对齐"
+msgstr "子元素环绕对齐"
+
+msgid "content.子菜单"
+msgstr "子菜单"
+
+msgid "content.字符串间隔"
+msgstr "字符串间隔"
+
+msgid "content.完成"
+msgstr "完成"
+
+msgid "content.完成 1"
+msgstr "完成 1"
+
+msgid "content.完成 2"
+msgstr "完成 2"
+
+msgid "content.实时内容"
+msgstr "实时内容"
+
+msgid "content.对象样式"
+msgstr "对象样式"
+
+msgid "content.导航"
+msgstr "导航"
+
+msgid "content.导航 1"
+msgstr "导航 1"
+
+msgid "content.导航 2"
+msgstr "导航 2"
+
+msgid "content.导航 3"
+msgstr "导航 3"
+
+msgid "content.导航一"
+msgstr "导航一"
+
+msgid "content.导航三"
+msgstr "导航三"
+
+msgid "content.导航三 - 子菜单"
+msgstr "导航三 - 子菜单"
+
+msgid "content.导航二"
+msgstr "导航二"
+
+msgid "content.导航四 - 链接"
+msgstr "导航四 - 链接"
+
+msgid "content.小"
+msgstr "小"
+
+msgid "content.小尺寸"
+msgstr "小尺寸"
+
+msgid "content.尚未点击"
+msgstr "尚未点击"
+
+msgid "content.尚未点击任何页签"
+msgstr "尚未点击任何页签"
+
+msgid "content.展开："
+msgstr "展开："
+
+msgid "content.左侧"
+msgstr "左侧"
+
+#, python-brace-format
+msgid "content.已取消，n_cancels: {n_cancels}"
+msgstr "已取消，n_cancels: {n_cancels}"
+
+msgid "content.已完成"
+msgstr "已完成"
+
+#, python-brace-format
+msgid "content.已确认，n_confirms: {n_confirms}"
+msgstr "已确认，n_confirms: {n_confirms}"
+
+msgid "content.布局"
+msgstr "布局"
+
+msgid "content.应用"
+msgstr "应用"
+
+msgid "content.应用中心"
+msgstr "应用中心"
+
+msgid "content.应用列表"
+msgstr "应用列表"
+
+msgid "content.底部"
+msgstr "底部"
+
+msgid "content.底部对齐"
+msgstr "底部对齐"
+
+msgid "content.开始"
+msgstr "开始"
+
+msgid "content.强调"
+msgstr "强调"
+
+msgid "content.当前处理"
+msgstr "当前处理"
+
+msgid "content.当前应用"
+msgstr "当前应用"
+
+msgid "content.当前未选择"
+msgstr "当前未选择"
+
+msgid "content.当前活动页签（仅切换时变化）"
+msgstr "当前活动页签（仅切换时变化）"
+
+msgid "content.当前活动页签（由 defaultActiveKey 初始化）"
+msgstr "当前活动页签（由 defaultActiveKey 初始化）"
+
+msgid "content.当前选择："
+msgstr "当前选择："
+
+msgid "content.当前选择：3"
+msgstr "当前选择：3"
+
+msgid "content.快乐工作"
+msgstr "快乐工作"
+
+msgid "content.快速了解基础用法"
+msgstr "快速了解基础用法"
+
+msgid "content.快速开始"
+msgstr "快速开始"
+
+msgid "content.快速连续点击"
+msgstr "快速连续点击"
+
+msgid "content.总计"
+msgstr "总计"
+
+msgid "content.我的账户"
+msgstr "我的账户"
+
+msgid "content.打开模态框"
+msgstr "打开模态框"
+
+msgid "content.抖动"
+msgstr "抖动"
+
+msgid "content.拖动列表项以查看 dragEvent"
+msgstr "拖动列表项以查看 dragEvent"
+
+msgid "content.拖动我"
+msgstr "拖动我"
+
+msgid "content.拖动排序"
+msgstr "拖动排序"
+
+msgid "content.拖动源"
+msgstr "拖动源"
+
+msgid "content.拖动第 1 项"
+msgstr "拖动第 1 项"
+
+msgid "content.拖动第 2 项"
+msgstr "拖动第 2 项"
+
+msgid "content.拖动第 3 项"
+msgstr "拖动第 3 项"
+
+msgid "content.拖动第 4 项"
+msgstr "拖动第 4 项"
+
+msgid "content.拖动第 5 项"
+msgstr "拖动第 5 项"
+
+#, python-brace-format
+msgid "content.拖动第 {item} 项"
+msgstr "拖动第 {item} 项"
+
+msgid "content.按钮"
+msgstr "按钮"
+
+msgid "content.按钮示例"
+msgstr "按钮示例"
+
+msgid "content.排序项 "
+msgstr "排序项 "
+
+msgid "content.排除"
+msgstr "排除"
+
+msgid "content.接收 SSE 流"
+msgstr "接收 SSE 流"
+
+msgid "content.提交"
+msgstr "提交"
+
+msgid "content.提交并继续"
+msgstr "提交并继续"
+
+msgid "content.提示关闭"
+msgstr "提示关闭"
+
+msgid "content.提示开启"
+msgstr "提示开启"
+
+msgid "content.搜索"
+msgstr "搜索"
+
+msgid "content.支付"
+msgstr "支付"
+
+msgid "content.支持常用 Markdown 语法，并会对原始 HTML 进行安全处理"
+msgstr "支持常用 Markdown 语法，并会对原始 HTML 进行安全处理"
+
+msgid "content.放到这里"
+msgstr "放到这里"
+
+msgid "content.放置区 "
+msgstr "放置区 "
+
+msgid "content.放置区 A"
+msgstr "放置区 A"
+
+msgid "content.放置区 B"
+msgstr "放置区 B"
+
+msgid "content.放置区 C"
+msgstr "放置区 C"
+
+msgid "content.文本 1"
+msgstr "文本 1"
+
+msgid "content.文本 2"
+msgstr "文本 2"
+
+msgid "content.斜体"
+msgstr "斜体"
+
+msgid "content.是"
+msgstr "是"
+
+msgid "content.显示内容"
+msgstr "显示内容"
+
+msgid "content.显示折叠图标："
+msgstr "显示折叠图标："
+
+msgid "content.显示骨架"
+msgstr "显示骨架"
+
+msgid "content.暗色"
+msgstr "暗色"
+
+msgid "content.最大值"
+msgstr "最大值"
+
+msgid "content.最小值"
+msgstr "最小值"
+
+msgid "content.最近点击页签（点击当前页签也会变化）"
+msgstr "最近点击页签（点击当前页签也会变化）"
+
+msgid "content.条数据"
+msgstr "条数据"
+
+msgid "content.杭州"
+msgstr "杭州"
+
+msgid "content.杭州市西湖区"
+msgstr "杭州市西湖区"
+
+msgid "content.查看最新文章"
+msgstr "查看最新文章"
+
+msgid "content.标题、列表和引用"
+msgstr "标题、列表和引用"
+
+msgid "content.模板"
+msgstr "模板"
+
+msgid "content.横向 Anchor"
+msgstr "横向 Anchor"
+
+msgid "content.步骤 1"
+msgstr "步骤 1"
+
+msgid "content.步骤 2"
+msgstr "步骤 2"
+
+msgid "content.步骤 3"
+msgstr "步骤 3"
+
+msgid "content.步骤 4"
+msgstr "步骤 4"
+
+msgid "content.步骤 5"
+msgstr "步骤 5"
+
+msgid "content.步骤 6"
+msgstr "步骤 6"
+
+msgid "content.步骤 7"
+msgstr "步骤 7"
+
+#, python-brace-format
+msgid "content.步骤 {index}"
+msgstr "步骤 {index}"
+
+msgid "content.步骤数量"
+msgstr "步骤数量"
+
+msgid "content.水平间隔"
+msgstr "水平间隔"
+
+msgid "content.水平间隔（px）："
+msgstr "水平间隔（px）："
+
+msgid "content.江苏"
+msgstr "江苏"
+
+msgid "content.注册"
+msgstr "注册"
+
+msgid "content.活动页签切换次数"
+msgstr "活动页签切换次数"
+
+msgid "content.浅色"
+msgstr "浅色"
+
+msgid "content.浏览组件库"
+msgstr "浏览组件库"
+
+msgid "content.浙江"
+msgstr "浙江"
+
+msgid "content.深色"
+msgstr "深色"
+
+msgid "content.混合语法"
+msgstr "混合语法"
+
+msgid "content.添加项目"
+msgstr "添加项目"
+
+msgid "content.渲染文档内容"
+msgstr "渲染文档内容"
+
+msgid "content.渲染结果"
+msgstr "渲染结果"
+
+msgid "content.点击上传"
+msgstr "点击上传"
+
+msgid "content.点击后不关闭菜单"
+msgstr "点击后不关闭菜单"
+
+msgid "content.点击后仍不关闭菜单"
+msgstr "点击后仍不关闭菜单"
+
+msgid "content.点击后关闭菜单"
+msgstr "点击后关闭菜单"
+
+msgid "content.点击我"
+msgstr "点击我"
+
+msgid "content.点击打开"
+msgstr "点击打开"
+
+msgid "content.点击按钮开始接收流式 Markdown 内容。"
+msgstr "点击按钮开始接收流式 Markdown 内容。"
+
+msgid "content.点击确认"
+msgstr "点击确认"
+
+#, python-brace-format
+msgid "content.点击菜单项 {active_key}，累计 {count} 次"
+msgstr "点击菜单项 {active_key}，累计 {count} 次"
+
+msgid "content.点击："
+msgstr "点击："
+
+msgid "content.父节点 1"
+msgstr "父节点 1"
+
+msgid "content.父节点 1-0"
+msgstr "父节点 1-0"
+
+msgid "content.父节点 1-1"
+msgstr "父节点 1-1"
+
+msgid "content.用户"
+msgstr "用户"
+
+msgid "content.用途"
+msgstr "用途"
+
+msgid "content.登入"
+msgstr "登入"
+
+msgid "content.登录"
+msgstr "登录"
+
+msgid "content.百分比列"
+msgstr "百分比列"
+
+msgid "content.确定"
+msgstr "确定"
+
+msgid "content.确定删除此任务吗？"
+msgstr "确定删除此任务吗？"
+
+msgid "content.确定执行此操作吗？"
+msgstr "确定执行此操作吗？"
+
+msgid "content.确认"
+msgstr "确认"
+
+msgid "content.社区"
+msgstr "社区"
+
+msgid "content.禁用"
+msgstr "禁用"
+
+msgid "content.禁用的子菜单"
+msgstr "禁用的子菜单"
+
+msgid "content.第 1 个菜单项"
+msgstr "第 1 个菜单项"
+
+msgid "content.第 2 个菜单项"
+msgstr "第 2 个菜单项"
+
+msgid "content.第 3 个菜单项"
+msgstr "第 3 个菜单项"
+
+msgid "content.第 4 个菜单项"
+msgstr "第 4 个菜单项"
+
+#, python-brace-format
+msgid "content.第 {index} 个菜单项"
+msgstr "第 {index} 个菜单项"
+
+msgid "content.第一个菜单项"
+msgstr "第一个菜单项"
+
+msgid "content.第一段已经到达"
+msgstr "第一段已经到达"
+
+msgid "content.第一部分"
+msgstr "第一部分"
+
+msgid "content.第一面板"
+msgstr "第一面板"
+
+msgid "content.第三个菜单项"
+msgstr "第三个菜单项"
+
+msgid "content.第三个菜单项（禁用）"
+msgstr "第三个菜单项（禁用）"
+
+msgid "content.第三部分"
+msgstr "第三部分"
+
+msgid "content.第三面板"
+msgstr "第三面板"
+
+msgid "content.第二个菜单项"
+msgstr "第二个菜单项"
+
+msgid "content.第二段正在渲染"
+msgstr "第二段正在渲染"
+
+msgid "content.第二部分"
+msgstr "第二部分"
+
+msgid "content.第二面板"
+msgstr "第二面板"
+
+msgid "content.第五个菜单项"
+msgstr "第五个菜单项"
+
+msgid "content.第六个菜单项"
+msgstr "第六个菜单项"
+
+msgid "content.第四个菜单项"
+msgstr "第四个菜单项"
+
+msgid "content.等待"
+msgstr "等待"
+
+msgid "content.等待中"
+msgstr "等待中"
+
+msgid "content.等待很长时间"
+msgstr "等待很长时间"
+
+msgid "content.粗体"
+msgstr "粗体"
+
+msgid "content.组件"
+msgstr "组件"
+
+msgid "content.组合按钮"
+msgstr "组合按钮"
+
+msgid "content.自动"
+msgstr "自动"
+
+msgid "content.自动填充且不换行"
+msgstr "自动填充且不换行"
+
+msgid "content.行内代码"
+msgstr "行内代码"
+
+msgid "content.表格"
+msgstr "表格"
+
+msgid "content.表格和代码块"
+msgstr "表格和代码块"
+
+msgid "content.西湖"
+msgstr "西湖"
+
+msgid "content.计算中"
+msgstr "计算中"
+
+msgid "content.设置"
+msgstr "设置"
+
+msgid "content.请输入内容"
+msgstr "请输入内容"
+
+msgid "content.请选择"
+msgstr "请选择"
+
+msgid "content.请选择地址"
+msgstr "请选择地址"
+
+msgid "content.调整浏览器窗口大小以更新当前生效的断点"
+msgstr "调整浏览器窗口大小以更新当前生效的断点"
+
+msgid "content.账单"
+msgstr "账单"
+
+msgid "content.资源"
+msgstr "资源"
+
+msgid "content.输入内容"
+msgstr "输入内容"
+
+msgid "content.运行 `uv add dash-antd-components`。"
+msgstr "运行 `uv add dash-antd-components`。"
+
+msgid "content.这是内容"
+msgstr "这是内容"
+
+msgid "content.这是步骤 1"
+msgstr "这是步骤 1"
+
+msgid "content.这是步骤 2"
+msgstr "这是步骤 2"
+
+msgid "content.这是步骤 3"
+msgstr "这是步骤 3"
+
+msgid "content.这是步骤 4"
+msgstr "这是步骤 4"
+
+msgid "content.这是步骤 5"
+msgstr "这是步骤 5"
+
+#, python-brace-format
+msgid "content.这是步骤 {index}"
+msgstr "这是步骤 {index}"
+
+msgid "content.这是由 Button 触发并通过 Dash 浏览器端回调控制的模态框"
+msgstr "这是由 Button 触发并通过 Dash 浏览器端回调控制的模态框"
+
+msgid "content.这是由 Button 触发并通过 Dash 浏览器端回调控制的模态框。"
+msgstr "这是由 Button 触发并通过 Dash 浏览器端回调控制的模态框。"
+
+msgid "content.进行中"
+msgstr "进行中"
+
+msgid "content.退出登录"
+msgstr "退出登录"
+
+msgid "content.选择主轴对齐方式："
+msgstr "选择主轴对齐方式："
+
+msgid "content.选择交叉轴对齐方式："
+msgstr "选择交叉轴对齐方式："
+
+msgid "content.选择周"
+msgstr "选择周"
+
+msgid "content.选择季度"
+msgstr "选择季度"
+
+msgid "content.选择年份"
+msgstr "选择年份"
+
+msgid "content.选择日期"
+msgstr "选择日期"
+
+msgid "content.选择月份"
+msgstr "选择月份"
+
+msgid "content.选择："
+msgstr "选择："
+
+msgid "content.选项"
+msgstr "选项"
+
+msgid "content.选项 1"
+msgstr "选项 1"
+
+msgid "content.选项 1-1"
+msgstr "选项 1-1"
+
+msgid "content.选项 1-2"
+msgstr "选项 1-2"
+
+msgid "content.选项 2"
+msgstr "选项 2"
+
+msgid "content.选项 2-1"
+msgstr "选项 2-1"
+
+msgid "content.选项 2-2"
+msgstr "选项 2-2"
+
+msgid "content.选项 3"
+msgstr "选项 3"
+
+msgid "content.选项 4"
+msgstr "选项 4"
+
+msgid "content.选项 5"
+msgstr "选项 5"
+
+msgid "content.选项 6"
+msgstr "选项 6"
+
+msgid "content.选项 7"
+msgstr "选项 7"
+
+msgid "content.选项 8"
+msgstr "选项 8"
+
+msgid "content.选项一"
+msgstr "选项一"
+
+msgid "content.选项七"
+msgstr "选项七"
+
+msgid "content.选项三"
+msgstr "选项三"
+
+msgid "content.选项九"
+msgstr "选项九"
+
+msgid "content.选项二"
+msgstr "选项二"
+
+msgid "content.选项五"
+msgstr "选项五"
+
+msgid "content.选项八"
+msgstr "选项八"
+
+msgid "content.选项六"
+msgstr "选项六"
+
+msgid "content.选项十"
+msgstr "选项十"
+
+msgid "content.选项十一"
+msgstr "选项十一"
+
+msgid "content.选项十三"
+msgstr "选项十三"
+
+msgid "content.选项十二"
+msgstr "选项十二"
+
+msgid "content.选项十四"
+msgstr "选项十四"
+
+msgid "content.选项四"
+msgstr "选项四"
+
+msgid "content.通用"
+msgstr "通用"
+
+msgid "content.邮箱"
+msgstr "邮箱"
+
+msgid "content.重新加载"
+msgstr "重新加载"
+
+msgid "content.重新渲染"
+msgstr "重新渲染"
+
+msgid "content.重置"
+msgstr "重置"
+
+msgid "content.链接"
+msgstr "链接"
+
+msgid "content.静态位置"
+msgstr "静态位置"
+
+msgid "content.面包屑"
+msgstr "面包屑"
+
+msgid "content.面板 1"
+msgstr "面板 1"
+
+msgid "content.面板 2"
+msgstr "面板 2"
+
+msgid "content.面板 3"
+msgstr "面板 3"
+
+msgid "content.页签点击次数"
+msgstr "页签点击次数"
+
+msgid "content.顶部"
+msgstr "顶部"
+
+msgid "content.顶部对齐"
+msgstr "顶部对齐"
+
+msgid "content.项目一"
+msgstr "项目一"
+
+msgid "content.项目二"
+msgstr "项目二"
+
+msgid "content.额外的页脚内容"
+msgstr "额外的页脚内容"
+
+msgid "content.首页"
+msgstr "首页"
+
+msgid "content.验证"
+msgstr "验证"
+
+msgid "content.默认"
+msgstr "默认"
+
+msgid "content.鼠标移入"
+msgstr "鼠标移入"
+
+msgid "content.鼠标移入并点击菜单项"
+msgstr "鼠标移入并点击菜单项"
+
+msgid "demo.anchor-basic.description"
+msgstr "最简单的锚点导航用法"
+
+msgid "demo.anchor-basic.title"
+msgstr "基本"
+
+msgid "demo.anchor-custom-highlight.description"
+msgstr "使用命名 JavaScript 函数引用决定高亮链接"
+
+msgid "demo.anchor-custom-highlight.title"
+msgstr "自定义锚点高亮"
+
+msgid "demo.anchor-horizontal.description"
+msgstr "使用 direction 设置横向导航"
+
+msgid "demo.anchor-horizontal.title"
+msgstr "横向 Anchor"
+
+msgid "demo.anchor-on-change.description"
+msgstr "onChange 使用命名 JavaScript 函数引用，同时 activeLink 和 n_changes 可用于 Dash 回调"
+
+msgid "demo.anchor-on-change.title"
+msgstr "监听锚点链接改变"
+
+msgid "demo.anchor-on-click.description"
+msgstr "命名 JavaScript 函数阻止历史记录更新，但保留 Anchor 内部滚动，同时上报点击状态"
+
+msgid "demo.anchor-on-click.title"
+msgstr "自定义 onClick 事件"
+
+msgid "demo.anchor-replace.description"
+msgstr "使用 replace 更新当前历史记录，而不是新增记录"
+
+msgid "demo.anchor-replace.title"
+msgstr "替换历史中的 href"
+
+msgid "demo.anchor-static.description"
+msgstr "关闭 affix，并显示静态位置指示器"
+
+msgid "demo.anchor-static.title"
+msgstr "静态位置"
+
+msgid "demo.anchor-style-class.description"
+msgstr "classNames 支持对象，styles 支持对象或命名函数引用"
+
+msgid "demo.anchor-style-class.title"
+msgstr "自定义语义结构的样式和类"
+
+msgid "demo.anchor-target-offset.description"
+msgstr "targetOffset 与固定顶部区域高度保持一致"
+
+msgid "demo.anchor-target-offset.title"
+msgstr "设置锚点滚动偏移量"
+
+msgid "demo.breadcrumb-basic.description"
+msgstr "最简单的面包屑用法"
+
+msgid "demo.breadcrumb-basic.title"
+msgstr "基本"
+
+msgid "demo.breadcrumb-click-state.description"
+msgstr "通过 activeKey 和 n_clicks 在 Dash 回调中读取点击状态"
+
+msgid "demo.breadcrumb-click-state.title"
+msgstr "Dash 点击状态"
+
+msgid "demo.breadcrumb-dropdown.description"
+msgstr "面包屑项目可以配置下拉菜单"
+
+msgid "demo.breadcrumb-dropdown.title"
+msgstr "带下拉菜单"
+
+msgid "demo.breadcrumb-icon.description"
+msgstr "图标可出现在面包屑项目中"
+
+msgid "demo.breadcrumb-icon.title"
+msgstr "带有图标"
+
+msgid "demo.breadcrumb-params.description"
+msgstr "通过 params 替换路径参数"
+
+msgid "demo.breadcrumb-params.title"
+msgstr "带有参数"
+
+msgid "demo.breadcrumb-separator-item.description"
+msgstr "在 items 中使用 type='separator' 配置单独的分隔符"
+
+msgid "demo.breadcrumb-separator-item.title"
+msgstr "独立的分隔符"
+
+msgid "demo.breadcrumb-separator.description"
+msgstr "使用 separator 自定义分隔符"
+
+msgid "demo.breadcrumb-separator.title"
+msgstr "分隔符"
+
+msgid "demo.breadcrumb-style-class.description"
+msgstr "classNames 支持对象，styles 支持对象或命名函数引用"
+
+msgid "demo.breadcrumb-style-class.title"
+msgstr "自定义语义结构的样式和类"
+
+msgid "demo.browser-action.description"
+msgstr "直接执行浏览器端操作。"
+
+msgid "demo.browser-action.title"
+msgstr "Button onClick 高级用法"
+
+msgid "demo.button-block.description"
+msgstr "按钮填满父容器。"
+
+msgid "demo.button-block.title"
+msgstr "Block 按钮"
+
+msgid "demo.button-chinese-space.description"
+msgstr "控制两个汉字之间的空格。"
+
+msgid "demo.button-chinese-space.title"
+msgstr "移除汉字间距"
+
+msgid "demo.button-color-variant.description"
+msgstr "组合 color 和 variant。"
+
+msgid "demo.button-color-variant.title"
+msgstr "颜色与变体"
+
+msgid "demo.button-danger.description"
+msgstr "危险操作样式。"
+
+msgid "demo.button-danger.title"
+msgstr "危险按钮"
+
+msgid "demo.button-debounce.description"
+msgstr "快速连续点击只会在 500ms 防抖周期结束后更新一次 n_clicks。"
+
+msgid "demo.button-debounce.title"
+msgstr "点击防抖"
+
+msgid "demo.button-disabled-background.description"
+msgstr "通过组件 Token 定制。"
+
+msgid "demo.button-disabled-background.title"
+msgstr "自定义禁用背景"
+
+msgid "demo.button-disabled.description"
+msgstr "disabled 禁用按钮。"
+
+msgid "demo.button-disabled.title"
+msgstr "不可用状态"
+
+msgid "demo.button-ghost.description"
+msgstr "透明背景按钮。"
+
+msgid "demo.button-ghost.title"
+msgstr "幽灵按钮"
+
+msgid "demo.button-gradient.description"
+msgstr "使用语义类名定制按钮。"
+
+msgid "demo.button-gradient.title"
+msgstr "渐变按钮"
+
+msgid "demo.button-icon-placement.description"
+msgstr "切换图标位置。"
+
+msgid "demo.button-icon-placement.title"
+msgstr "按钮图标位置"
+
+msgid "demo.button-icon.description"
+msgstr "通过 icon 添加图标。"
+
+msgid "demo.button-icon.title"
+msgstr "按钮图标"
+
+msgid "demo.button-loading.description"
+msgstr "展示静态加载状态和点击触发的加载状态。"
+
+msgid "demo.button-loading.title"
+msgstr "加载中状态"
+
+msgid "demo.button-multiple.description"
+msgstr "组合按钮与下拉菜单。"
+
+msgid "demo.button-multiple.title"
+msgstr "多个按钮组合"
+
+msgid "demo.button-semantic.description"
+msgstr "定制 root、icon 和 content。"
+
+msgid "demo.button-semantic.title"
+msgstr "自定义语义样式"
+
+msgid "demo.button-size.description"
+msgstr "支持 large、medium 和 small。"
+
+msgid "demo.button-size.title"
+msgstr "按钮尺寸"
+
+msgid "demo.button-wave.description"
+msgstr "ConfigProvider 与 HappyProvider 交互效果。"
+
+msgid "demo.button-wave.title"
+msgstr "自定义按钮波纹"
+
+msgid "demo.button.description"
+msgstr "通过 type 使用预设按钮样式。"
+
+msgid "demo.button.title"
+msgstr "语法糖"
+
+msgid "demo.config-provider-custom-locale.description"
+msgstr "可以传入自定义 Ant Design locale 配置字典"
+
+msgid "demo.config-provider-custom-locale.title"
+msgstr "自定义 locale"
+
+msgid "demo.config-provider-direction.description"
+msgstr "统一设置子组件的布局方向"
+
+msgid "demo.config-provider-direction.title"
+msgstr "方向"
+
+msgid "demo.config-provider-locale.description"
+msgstr "通过 locale 为子组件统一设置语言包"
+
+msgid "demo.config-provider-locale.title"
+msgstr "国际化"
+
+msgid "demo.config-provider-size.description"
+msgstr "统一设置子组件尺寸和禁用状态"
+
+msgid "demo.config-provider-size.title"
+msgstr "组件尺寸"
+
+msgid "demo.config-provider-theme-token.description"
+msgstr "通过 tokenKeys 仅向 Dash 回传需要的 Design Token，并监听当前主题变化"
+
+msgid "demo.config-provider-theme-token.title"
+msgstr "读取主题 Token"
+
+msgid "demo.config-provider-theme.description"
+msgstr "使用 Design Token、组件 Token 和组件算法定制主题"
+
+msgid "demo.config-provider-theme.title"
+msgstr "主题"
+
+msgid "demo.config-provider-wave.description"
+msgstr "配置默认波纹、自定义浏览器端效果和 HappyProvider"
+
+msgid "demo.config-provider-wave.title"
+msgstr "自定义波纹"
+
+msgid "demo.date-footer.description"
+msgstr "通过函数引用渲染扩展内容。"
+
+msgid "demo.date-footer.title"
+msgstr "额外页脚"
+
+msgid "demo.date-format.description"
+msgstr "字符串、列表和函数格式。"
+
+msgid "demo.date-format.title"
+msgstr "日期格式"
+
+msgid "demo.date-locale.description"
+msgstr "默认简体中文，ConfigProvider 可覆盖。"
+
+msgid "demo.date-locale.title"
+msgstr "全局语言"
+
+msgid "demo.date-picker.description"
+msgstr "通过 picker 切换选择器类型。"
+
+msgid "demo.date-picker.title"
+msgstr "选择器类型"
+
+msgid "demo.date-range.description"
+msgstr "RangePicker 同样支持 picker。"
+
+msgid "demo.date-range.title"
+msgstr "日期范围"
+
+msgid "demo.divider-component-token.description"
+msgstr "通过 ConfigProvider 定制组件 Token"
+
+msgid "demo.divider-component-token.title"
+msgstr "组件 Token"
+
+msgid "demo.divider-customize-style.description"
+msgstr "通过 style 自定义线宽、颜色和高度"
+
+msgid "demo.divider-customize-style.title"
+msgstr "样式自定义"
+
+msgid "demo.divider-horizontal.description"
+msgstr "默认为水平分割线，可设置虚线样式"
+
+msgid "demo.divider-horizontal.title"
+msgstr "水平分割线"
+
+msgid "demo.divider-plain.description"
+msgstr "使用 plain 显示普通正文样式"
+
+msgid "demo.divider-plain.title"
+msgstr "分割文字使用正文样式"
+
+msgid "demo.divider-semantic-style.description"
+msgstr "classNames 和 styles 支持对象与命名函数引用"
+
+msgid "demo.divider-semantic-style.title"
+msgstr "自定义语义结构的样式和类"
+
+msgid "demo.divider-size.description"
+msgstr "水平分割线支持三种间距大小"
+
+msgid "demo.divider-size.title"
+msgstr "设置分割线的间距大小"
+
+msgid "demo.divider-variant.description"
+msgstr "展示实线、点线和虚线变体"
+
+msgid "demo.divider-variant.title"
+msgstr "变体"
+
+msgid "demo.divider-vertical.description"
+msgstr "使用 orientation 或 vertical 显示垂直分割线"
+
+msgid "demo.divider-vertical.title"
+msgstr "垂直分割线"
+
+msgid "demo.divider-with-text.description"
+msgstr "使用标题位置和语义样式调整文字"
+
+msgid "demo.divider-with-text.title"
+msgstr "带文字的分割线"
+
+msgid "demo.dnd-kit-basic.description"
+msgstr "使用 DragDropProvider 组合 Draggable、Droppable 和 DragOverlay"
+
+msgid "demo.dnd-kit-basic.title"
+msgstr "拖动与放置"
+
+msgid "demo.dnd-kit-sortable.description"
+msgstr "使用拖拽手柄调整 5 个列表项的顺序，并监听 dragEvent"
+
+msgid "demo.dnd-kit-sortable.title"
+msgstr "可排序元素"
+
+msgid "demo.dropdown-arrow-center.description"
+msgstr "让箭头指向目标元素的中心"
+
+msgid "demo.dropdown-arrow-center.title"
+msgstr "箭头指向"
+
+msgid "demo.dropdown-arrow.description"
+msgstr "显示下拉菜单箭头"
+
+msgid "demo.dropdown-arrow.title"
+msgstr "箭头"
+
+msgid "demo.dropdown-basic.description"
+msgstr "最简单的下拉菜单"
+
+msgid "demo.dropdown-basic.title"
+msgstr "基本"
+
+msgid "demo.dropdown-button.description"
+msgstr "组合按钮和相关功能菜单"
+
+msgid "demo.dropdown-button.title"
+msgstr "带下拉框的按钮"
+
+msgid "demo.dropdown-context-menu.description"
+msgstr "使用鼠标右键触发菜单"
+
+msgid "demo.dropdown-context-menu.title"
+msgstr "右键菜单"
+
+msgid "demo.dropdown-controlled.description"
+msgstr "通过 open 控制点击菜单项后的隐藏行为"
+
+msgid "demo.dropdown-controlled.title"
+msgstr "菜单隐藏方式"
+
+msgid "demo.dropdown-custom.description"
+msgstr "使用 popupRender 扩展菜单内容"
+
+msgid "demo.dropdown-custom.title"
+msgstr "扩展菜单"
+
+msgid "demo.dropdown-event.description"
+msgstr "通过 activeKey 和 n_clicks 响应菜单项点击"
+
+msgid "demo.dropdown-event.title"
+msgstr "触发事件"
+
+msgid "demo.dropdown-extra.description"
+msgstr "带有快捷方式的下拉菜单"
+
+msgid "demo.dropdown-extra.title"
+msgstr "额外节点"
+
+msgid "demo.dropdown-item.description"
+msgstr "分割线和不可用菜单项"
+
+msgid "demo.dropdown-item.title"
+msgstr "其他元素"
+
+msgid "demo.dropdown-loading.description"
+msgstr "组合加载状态按钮与下拉菜单"
+
+msgid "demo.dropdown-loading.title"
+msgstr "加载中状态"
+
+msgid "demo.dropdown-placement.description"
+msgstr "支持 12 个弹出位置"
+
+msgid "demo.dropdown-placement.title"
+msgstr "弹出位置"
+
+msgid "demo.dropdown-selectable.description"
+msgstr "在 menu 中启用 selectable，并通过 selectedKeys 监听选择结果"
+
+msgid "demo.dropdown-selectable.title"
+msgstr "菜单可选选择"
+
+msgid "demo.dropdown-style-class.description"
+msgstr "classNames 支持对象，styles 支持对象或命名函数引用"
+
+msgid "demo.dropdown-style-class.title"
+msgstr "自定义语义结构的样式和类"
+
+msgid "demo.dropdown-sub-menu.description"
+msgstr "菜单支持多个层级"
+
+msgid "demo.dropdown-sub-menu.title"
+msgstr "多级菜单"
+
+msgid "demo.dropdown-trigger.description"
+msgstr "将默认移入触发改为点击触发"
+
+msgid "demo.dropdown-trigger.title"
+msgstr "触发方式"
+
+msgid "demo.flex-align.description"
+msgstr "设置主轴与交叉轴方向的对齐方式"
+
+msgid "demo.flex-align.title"
+msgstr "对齐方式"
+
+msgid "demo.flex-basic.description"
+msgstr "通过 vertical 设置主轴方向"
+
+msgid "demo.flex-basic.title"
+msgstr "基本布局"
+
+msgid "demo.flex-combination.description"
+msgstr "组合 Card、图片、排版和按钮构建内容布局"
+
+msgid "demo.flex-combination.title"
+msgstr "组合使用"
+
+msgid "demo.flex-gap.description"
+msgstr "使用预设尺寸或数值设置元素间隙"
+
+msgid "demo.flex-gap.title"
+msgstr "设置间隙"
+
+msgid "demo.flex-wrap.description"
+msgstr "设置 wrap 后元素超出容器时自动换行"
+
+msgid "demo.flex-wrap.title"
+msgstr "自动换行"
+
+msgid "demo.float-button-back-top.description"
+msgstr "滚动示例区域后，使用 BackTop 返回区域顶部。"
+
+msgid "demo.float-button-back-top.title"
+msgstr "返回顶部"
+
+msgid "demo.float-button-badge.description"
+msgstr "为悬浮按钮附加数字或圆点徽标。"
+
+msgid "demo.float-button-badge.title"
+msgstr "徽标数"
+
+msgid "demo.float-button-basic.description"
+msgstr "最简单的用法，并通过 n_clicks 监听点击。"
+
+msgid "demo.float-button-basic.title"
+msgstr "基本"
+
+msgid "demo.float-button-content.description"
+msgstr "通过 content 设置文字内容，仅在 shape='square' 时支持。"
+
+msgid "demo.float-button-content.title"
+msgstr "含有文字的悬浮按钮"
+
+msgid "demo.float-button-controlled.description"
+msgstr "open 需要与 trigger 配合，通过 Dash 回调控制展开状态。"
+
+msgid "demo.float-button-controlled.title"
+msgstr "受控模式"
+
+msgid "demo.float-button-debounce.description"
+msgstr "快速连续点击只会在 500ms 防抖周期结束后更新一次 n_clicks。"
+
+msgid "demo.float-button-debounce.title"
+msgstr "点击防抖"
+
+msgid "demo.float-button-group-menu.description"
+msgstr "trigger 支持 click 和 hover，并可通过 open 监听展开状态。"
+
+msgid "demo.float-button-group-menu.title"
+msgstr "菜单模式"
+
+msgid "demo.float-button-group.description"
+msgstr "使用 FloatButtonGroup 组合多个按钮。"
+
+msgid "demo.float-button-group.title"
+msgstr "悬浮按钮组"
+
+msgid "demo.float-button-placement.description"
+msgstr "placement 支持 top、right、bottom 和 left。"
+
+msgid "demo.float-button-placement.title"
+msgstr "弹出方向"
+
+msgid "demo.float-button-shape.description"
+msgstr "通过 shape 设置不同的形状。"
+
+msgid "demo.float-button-shape.title"
+msgstr "形状"
+
+msgid "demo.float-button-tooltip.description"
+msgstr "通过 tooltip 显示气泡卡片。"
+
+msgid "demo.float-button-tooltip.title"
+msgstr "气泡卡片"
+
+msgid "demo.float-button-type.description"
+msgstr "通过 type 改变悬浮按钮的类型。"
+
+msgid "demo.float-button-type.title"
+msgstr "类型"
+
+msgid "demo.grid-basic.description"
+msgstr "从堆叠到水平排列的基础网格布局"
+
+msgid "demo.grid-basic.title"
+msgstr "基础栅格"
+
+msgid "demo.grid-flex-align.description"
+msgstr "使用 align 设置列在交叉轴上的对齐方式"
+
+msgid "demo.grid-flex-align.title"
+msgstr "对齐"
+
+msgid "demo.grid-flex-order.description"
+msgstr "使用 order 和响应式 order 调整列顺序"
+
+msgid "demo.grid-flex-order.title"
+msgstr "排序"
+
+msgid "demo.grid-flex-stretch.description"
+msgstr "使用 flex 设置列的填充和固定宽度"
+
+msgid "demo.grid-flex-stretch.title"
+msgstr "Flex 填充"
+
+msgid "demo.grid-flex.description"
+msgstr "使用 justify 设置列在主轴上的排列方式"
+
+msgid "demo.grid-flex.title"
+msgstr "排版"
+
+msgid "demo.grid-gutter.description"
+msgstr "使用 gutter 设置水平、垂直和响应式间隔"
+
+msgid "demo.grid-gutter.title"
+msgstr "区块间隔"
+
+msgid "demo.grid-offset.description"
+msgstr "使用 offset 将列向右偏移"
+
+msgid "demo.grid-offset.title"
+msgstr "左右偏移"
+
+msgid "demo.grid-playground.description"
+msgstr "调整间隔和列数并通过 Dash 回调更新栅格"
+
+msgid "demo.grid-playground.title"
+msgstr "栅格配置器"
+
+msgid "demo.grid-responsive-flex.description"
+msgstr "按断点设置 flex 百分比实现响应式布局"
+
+msgid "demo.grid-responsive-flex.title"
+msgstr "Flex 响应式布局"
+
+msgid "demo.grid-responsive-more.description"
+msgstr "span 和 offset 均支持响应式对象"
+
+msgid "demo.grid-responsive-more.title"
+msgstr "其他属性的响应式"
+
+msgid "demo.grid-responsive.description"
+msgstr "按断点设置列占据的栅格数"
+
+msgid "demo.grid-responsive.title"
+msgstr "响应式布局"
+
+msgid "demo.grid-sort.description"
+msgstr "使用 push 和 pull 改变列的视觉顺序"
+
+msgid "demo.grid-sort.title"
+msgstr "栅格排序"
+
+msgid "demo.grid-use-breakpoint.description"
+msgstr "GridBreakpoint 将当前断点状态暴露给 Dash 回调"
+
+msgid "demo.grid-use-breakpoint.title"
+msgstr "useBreakpoint Hook"
+
+msgid "demo.icon-basic.description"
+msgstr "通过 icon 指定图标名称；名称后缀区分主题，并支持旋转和旋转动画。"
+
+msgid "demo.icon-basic.title"
+msgstr "基本用法"
+
+msgid "demo.icon-iconfont-multiple.description"
+msgstr "scriptUrl 支持多个资源，重名图标按照资源顺序覆盖。"
+
+msgid "demo.icon-iconfont-multiple.title"
+msgstr "使用 iconfont.cn 的多个资源"
+
+msgid "demo.icon-iconfont.description"
+msgstr "通过 IconFont 的 scriptUrl 和 type 使用 iconfont.cn 项目图标。"
+
+msgid "demo.icon-iconfont.title"
+msgstr "使用 iconfont.cn"
+
+msgid "demo.icon-style.description"
+msgstr "通过 style 设置图标大小和颜色，通过 ariaLabel 补充可访问名称。"
+
+msgid "demo.icon-style.title"
+msgstr "图标样式"
+
+msgid "demo.icon-two-tone.description"
+msgstr "双色图标通过 twoToneColor 设置主色，或同时设置主色和次色。"
+
+msgid "demo.icon-two-tone.title"
+msgstr "多色图标"
+
+msgid "demo.layout-basic.description"
+msgstr "典型的页面布局结构"
+
+msgid "demo.layout-basic.title"
+msgstr "基本结构"
+
+msgid "demo.layout-collapsible-overlay.description"
+msgstr "侧边栏以覆盖方式展开，collapsedWidth=0 时显示特殊触发器"
+
+msgid "demo.layout-collapsible-overlay.title"
+msgstr "折叠覆盖布局"
+
+msgid "demo.layout-custom-trigger.description"
+msgstr "设置 trigger=None 隐藏默认触发器并自行控制折叠状态"
+
+msgid "demo.layout-custom-trigger.title"
+msgstr "自定义触发器"
+
+msgid "demo.layout-fixed-header.description"
+msgstr "滚动内容时固定 Header"
+
+msgid "demo.layout-fixed-header.title"
+msgstr "固定头部"
+
+msgid "demo.layout-fixed-sider.description"
+msgstr "滚动内容时固定 Sider"
+
+msgid "demo.layout-fixed-sider.title"
+msgstr "固定侧边栏"
+
+msgid "demo.layout-responsive.description"
+msgstr "设置 breakpoint 后在断点变化时折叠侧边栏并更新 Dash 回调属性"
+
+msgid "demo.layout-responsive.title"
+msgstr "响应式布局"
+
+msgid "demo.layout-side.description"
+msgstr "可折叠的两栏式侧边布局"
+
+msgid "demo.layout-side.title"
+msgstr "侧边布局"
+
+msgid "demo.layout-top-side-full.description"
+msgstr "顶部导航与侧边栏通栏展示"
+
+msgid "demo.layout-top-side-full.title"
+msgstr "顶部-侧边布局-通栏"
+
+msgid "demo.layout-top-side.description"
+msgstr "拥有顶部导航及侧边栏的页面布局"
+
+msgid "demo.layout-top-side.title"
+msgstr "顶部-侧边布局"
+
+msgid "demo.layout-top.description"
+msgstr "最基本的上中下布局"
+
+msgid "demo.layout-top.title"
+msgstr "上中下布局"
+
+msgid "demo.loading.description"
+msgstr "回调运行期间切换 loading。"
+
+msgid "demo.loading.title"
+msgstr "Button 自动加载状态"
+
+msgid "demo.markdown-basic.description"
+msgstr "渲染标题、列表、表格和代码块"
+
+msgid "demo.markdown-basic.title"
+msgstr "基本用法"
+
+msgid "demo.markdown-sse.description"
+msgstr "使用 EventSource 接收服务端事件，并在浏览器端持续更新 Markdown"
+
+msgid "demo.markdown-sse.title"
+msgstr "SSE 流式渲染"
+
+msgid "demo.markdown-streaming-syntax.description"
+msgstr "使用 SSE 逐块传输 Markdown，并展示未完成语法的占位渲染"
+
+msgid "demo.markdown-streaming-syntax.title"
+msgstr "流式语法处理"
+
+msgid "demo.markdown-theme.description"
+msgstr "切换内置亮色与暗色主题样式"
+
+msgid "demo.markdown-theme.title"
+msgstr "主题切换"
+
+msgid "demo.masonry-basic.description"
+msgstr "通过 columns 设置列数，gutter 设置间距"
+
+msgid "demo.masonry-basic.title"
+msgstr "基础用法"
+
+msgid "demo.masonry-dynamic.description"
+msgstr "通过 Dash 回调局部增删项目，并显示 layout 与 n_layout_changes 的变化"
+
+msgid "demo.masonry-dynamic.title"
+msgstr "动态更新"
+
+msgid "demo.masonry-image.description"
+msgstr "图片加载后动态调整项目位置"
+
+msgid "demo.masonry-image.title"
+msgstr "图片"
+
+msgid "demo.masonry-responsive.description"
+msgstr "按断点设置列数和间距"
+
+msgid "demo.masonry-responsive.title"
+msgstr "响应式"
+
+msgid "demo.masonry-style-class.description"
+msgstr "classNames 和 styles 支持对象及命名函数引用"
+
+msgid "demo.masonry-style-class.title"
+msgstr "自定义语义结构的样式和类"
+
+msgid "demo.menu-custom-popup.description"
+msgstr "使用 popupRender 自定义子菜单弹出内容"
+
+msgid "demo.menu-custom-popup.title"
+msgstr "自定义弹出框"
+
+msgid "demo.menu-dash-state.description"
+msgstr "监听点击、选择和子菜单展开状态"
+
+msgid "demo.menu-dash-state.title"
+msgstr "Dash 状态监听"
+
+msgid "demo.menu-horizontal.description"
+msgstr "水平的顶部导航菜单"
+
+msgid "demo.menu-horizontal.title"
+msgstr "顶部导航"
+
+msgid "demo.menu-inline-collapsed.description"
+msgstr "使用 inlineCollapsed 收起菜单"
+
+msgid "demo.menu-inline-collapsed.title"
+msgstr "缩起内嵌菜单"
+
+msgid "demo.menu-inline.description"
+msgstr "垂直内嵌的多级菜单"
+
+msgid "demo.menu-inline.title"
+msgstr "内嵌菜单"
+
+msgid "demo.menu-single-parent.description"
+msgstr "通过 openKeys 保持同一级只展开一个子菜单"
+
+msgid "demo.menu-single-parent.title"
+msgstr "只展开当前父级菜单"
+
+msgid "demo.menu-style-class.description"
+msgstr "classNames 支持对象，styles 支持对象或命名函数引用"
+
+msgid "demo.menu-style-class.title"
+msgstr "自定义语义结构的样式和类"
+
+msgid "demo.menu-submenu-theme.description"
+msgstr "单独设置弹出子菜单的主题"
+
+msgid "demo.menu-submenu-theme.title"
+msgstr "子菜单主题"
+
+msgid "demo.menu-switch-mode.description"
+msgstr "动态切换菜单模式和主题"
+
+msgid "demo.menu-switch-mode.title"
+msgstr "切换菜单类型"
+
+msgid "demo.menu-theme.description"
+msgstr "切换菜单的浅色与深色主题"
+
+msgid "demo.menu-theme.title"
+msgstr "主题"
+
+msgid "demo.menu-tooltip.description"
+msgstr "配置内嵌菜单收起时的 Tooltip"
+
+msgid "demo.menu-tooltip.title"
+msgstr "菜单项提示"
+
+msgid "demo.menu-vertical.description"
+msgstr "子菜单以弹出层显示"
+
+msgid "demo.menu-vertical.title"
+msgstr "垂直菜单"
+
+msgid "demo.modal.description"
+msgstr "使用浏览器端回调控制 Modal。"
+
+msgid "demo.modal.title"
+msgstr "Button 打开模态框"
+
+msgid "demo.pagination-align.description"
+msgstr "设置分页器的对齐位置"
+
+msgid "demo.pagination-align.title"
+msgstr "对齐"
+
+msgid "demo.pagination-all.description"
+msgstr "展示分页器的全部功能"
+
+msgid "demo.pagination-all.title"
+msgstr "全部展示"
+
+msgid "demo.pagination-basic.description"
+msgstr "基础分页器"
+
+msgid "demo.pagination-basic.title"
+msgstr "基本"
+
+msgid "demo.pagination-changer.description"
+msgstr "切换每页显示的条目数"
+
+msgid "demo.pagination-changer.title"
+msgstr "改变每页条目数"
+
+msgid "demo.pagination-controlled.description"
+msgstr "使用 current 控制当前页"
+
+msgid "demo.pagination-controlled.title"
+msgstr "受控"
+
+msgid "demo.pagination-dash-state.description"
+msgstr "监听当前页、每页条目数及对应的变化次数"
+
+msgid "demo.pagination-dash-state.title"
+msgstr "Dash 状态回调"
+
+msgid "demo.pagination-item-render.description"
+msgstr "通过 itemRender 自定义页项内容"
+
+msgid "demo.pagination-item-render.title"
+msgstr "自定义上一页和下一页"
+
+msgid "demo.pagination-jumper.description"
+msgstr "快速跳转到指定页面"
+
+msgid "demo.pagination-jumper.title"
+msgstr "快速跳转"
+
+msgid "demo.pagination-more.description"
+msgstr "展示更多页码"
+
+msgid "demo.pagination-more.title"
+msgstr "更多"
+
+msgid "demo.pagination-simple.description"
+msgstr "使用简洁分页模式"
+
+msgid "demo.pagination-simple.title"
+msgstr "简洁"
+
+msgid "demo.pagination-size.description"
+msgstr "使用小尺寸或大尺寸分页器"
+
+msgid "demo.pagination-size.title"
+msgstr "尺寸"
+
+msgid "demo.pagination-style-class.description"
+msgstr "classNames 支持对象，styles 支持对象或命名函数引用"
+
+msgid "demo.pagination-style-class.title"
+msgstr "自定义语义结构的样式和类"
+
+msgid "demo.pagination-total.description"
+msgstr "通过 showTotal 显示数据总量和当前范围"
+
+msgid "demo.pagination-total.title"
+msgstr "总数"
+
+msgid "demo.skeleton-active.description"
+msgstr "显示加载中的动画效果"
+
+msgid "demo.skeleton-active.title"
+msgstr "动画效果"
+
+msgid "demo.skeleton-basic.description"
+msgstr "最简单的占位效果"
+
+msgid "demo.skeleton-basic.title"
+msgstr "基本"
+
+msgid "demo.skeleton-children.description"
+msgstr "通过 loading 在骨架屏和真实内容之间切换"
+
+msgid "demo.skeleton-children.title"
+msgstr "包含子内容"
+
+msgid "demo.skeleton-complex.description"
+msgstr "组合头像、标题和多行段落"
+
+msgid "demo.skeleton-complex.title"
+msgstr "复杂组合"
+
+msgid "demo.skeleton-element.description"
+msgstr "使用独立的骨架元素"
+
+msgid "demo.skeleton-element.title"
+msgstr "按钮、头像、输入框和节点"
+
+msgid "demo.skeleton-list.description"
+msgstr "在列表加载期间显示头像和段落骨架"
+
+msgid "demo.skeleton-list.title"
+msgstr "列表"
+
+msgid "demo.skeleton-style-class.description"
+msgstr "通过 classNames 和 styles 定制语义结构"
+
+msgid "demo.skeleton-style-class.title"
+msgstr "自定义语义结构的样式和类"
+
+msgid "demo.space-align.description"
+msgstr "配置行内元素的垂直对齐方式"
+
+msgid "demo.space-align.title"
+msgstr "对齐"
+
+msgid "demo.space-base.description"
+msgstr "相邻组件保持统一间距"
+
+msgid "demo.space-base.title"
+msgstr "基本用法"
+
+msgid "demo.space-compact-buttons.description"
+msgstr "紧密连接一组按钮"
+
+msgid "demo.space-compact-buttons.title"
+msgstr "Button 紧凑布局"
+
+msgid "demo.space-compact-vertical.description"
+msgstr "垂直连接不同类型的按钮"
+
+msgid "demo.space-compact-vertical.title"
+msgstr "垂直方向紧凑布局"
+
+msgid "demo.space-compact.description"
+msgstr "合并表单控件边框并支持 AddonSpace"
+
+msgid "demo.space-compact.title"
+msgstr "紧凑布局组合"
+
+msgid "demo.space-separator.description"
+msgstr "使用 separator 在相邻项目之间插入内容"
+
+msgid "demo.space-separator.title"
+msgstr "分隔符"
+
+msgid "demo.space-size.description"
+msgstr "使用预设值或数值动态设置间距"
+
+msgid "demo.space-size.title"
+msgstr "间距大小"
+
+msgid "demo.space-style-class.description"
+msgstr "classNames 和 styles 支持对象及命名函数引用"
+
+msgid "demo.space-style-class.title"
+msgstr "自定义语义结构的样式和类"
+
+msgid "demo.space-vertical.description"
+msgstr "使用 orientation 设置垂直排列"
+
+msgid "demo.space-vertical.title"
+msgstr "垂直间距"
+
+msgid "demo.space-wrap.description"
+msgstr "水平空间不足时自动换行"
+
+msgid "demo.space-wrap.title"
+msgstr "自动换行"
+
+msgid "demo.splitter-basic.description"
+msgstr "使用 defaultSize、min 和 max 设置面板尺寸"
+
+msgid "demo.splitter-basic.title"
+msgstr "基本用法"
+
+msgid "demo.splitter-collapsible-icon.description"
+msgstr "配置折叠图标的显示模式"
+
+msgid "demo.splitter-collapsible-icon.title"
+msgstr "可折叠图标显示"
+
+msgid "demo.splitter-collapsible.description"
+msgstr "配置折叠按钮和折叠动画"
+
+msgid "demo.splitter-collapsible.title"
+msgstr "可折叠"
+
+msgid "demo.splitter-control.description"
+msgstr "通过 sizes 回调同步面板尺寸并控制是否可拖拽"
+
+msgid "demo.splitter-control.title"
+msgstr "受控模式"
+
+msgid "demo.splitter-customize.description"
+msgstr "通过组件 Token、图标和样式自定义拖拽条"
+
+msgid "demo.splitter-customize.title"
+msgstr "自定义样式"
+
+msgid "demo.splitter-events.description"
+msgstr "读取尺寸、折叠状态和拖拽事件计数"
+
+msgid "demo.splitter-events.title"
+msgstr "Dash 回调事件"
+
+msgid "demo.splitter-group.description"
+msgstr "嵌套水平与垂直 Splitter"
+
+msgid "demo.splitter-group.title"
+msgstr "复杂组合"
+
+msgid "demo.splitter-lazy.description"
+msgstr "拖动时延迟更新面板内容"
+
+msgid "demo.splitter-lazy.title"
+msgstr "延迟渲染模式"
+
+msgid "demo.splitter-multiple.description"
+msgstr "在一个 Splitter 中放置多个面板"
+
+msgid "demo.splitter-multiple.title"
+msgstr "多面板"
+
+msgid "demo.splitter-reset.description"
+msgstr "双击拖拽条恢复默认面板尺寸"
+
+msgid "demo.splitter-reset.title"
+msgstr "双击重置"
+
+msgid "demo.splitter-style-class.description"
+msgstr "styles 支持对象和命名函数引用"
+
+msgid "demo.splitter-style-class.title"
+msgstr "自定义语义结构的样式和类"
+
+msgid "demo.splitter-vertical.description"
+msgstr "垂直分隔两个面板"
+
+msgid "demo.splitter-vertical.title"
+msgstr "垂直方向"
+
+msgid "demo.steps-basic.description"
+msgstr "使用 variant 设置样式，并通过 size 控制大小"
+
+msgid "demo.steps-basic.title"
+msgstr "基本用法"
+
+msgid "demo.steps-clickable.description"
+msgstr "设置 clickable 后可以点击切换当前步骤"
+
+msgid "demo.steps-clickable.title"
+msgstr "可点击"
+
+msgid "demo.steps-custom-progress-dot.description"
+msgstr "通过 type='dot' 和 iconRender 函数引用自定义步骤点"
+
+msgid "demo.steps-custom-progress-dot.title"
+msgstr "自定义点状步骤条"
+
+msgid "demo.steps-dash-state.description"
+msgstr "监听 current 和 n_changes"
+
+msgid "demo.steps-dash-state.title"
+msgstr "Dash 状态回调"
+
+msgid "demo.steps-error.description"
+msgstr "使用 status 指定当前步骤的错误状态"
+
+msgid "demo.steps-error.title"
+msgstr "步骤运行错误"
+
+msgid "demo.steps-icon.description"
+msgstr "通过 items 的 icon 设置自定义图标"
+
+msgid "demo.steps-icon.title"
+msgstr "带图标的步骤条"
+
+msgid "demo.steps-inline-variant.description"
+msgstr "修改内联步骤条样式，并通过 offset 对齐"
+
+msgid "demo.steps-inline-variant.title"
+msgstr "内联样式组合"
+
+msgid "demo.steps-inline.description"
+msgstr "在列表内容中展示对象当前所在的流程"
+
+msgid "demo.steps-inline.title"
+msgstr "内联步骤"
+
+msgid "demo.steps-max-count.description"
+msgstr "通过 maxCount 聚合超出数量的步骤"
+
+msgid "demo.steps-max-count.title"
+msgstr "限量展示"
+
+msgid "demo.steps-navigation.description"
+msgstr "导航类型的步骤条"
+
+msgid "demo.steps-navigation.title"
+msgstr "导航步骤"
+
+msgid "demo.steps-panel.description"
+msgstr "面板类型的步骤条"
+
+msgid "demo.steps-panel.title"
+msgstr "面板式步骤"
+
+msgid "demo.steps-progress-dot.description"
+msgstr "使用 type='dot' 显示点状步骤条"
+
+msgid "demo.steps-progress-dot.title"
+msgstr "点状步骤条"
+
+msgid "demo.steps-style-class.description"
+msgstr "classNames 支持对象，styles 支持对象或命名函数引用"
+
+msgid "demo.steps-style-class.title"
+msgstr "自定义语义结构的样式和类"
+
+msgid "demo.steps-title-placement.description"
+msgstr "使用 titlePlacement 设置标签位置，通过 percent 显示进度"
+
+msgid "demo.steps-title-placement.title"
+msgstr "标签放置位置与进度"
+
+msgid "demo.steps-vertical.description"
+msgstr "使用 orientation 设置竖直步骤条"
+
+msgid "demo.steps-vertical.title"
+msgstr "竖直方向的步骤条"
+
+msgid "content.也可以指定附加内容的位置，或同时显示在两侧"
+msgstr "也可以指定附加内容的位置，或同时显示在两侧"
+
+msgid "content.右侧"
+msgstr "右侧"
+
+msgid "content.右侧附加操作"
+msgstr "右侧附加操作"
+
+msgid "content.居中"
+msgstr "居中"
+
+msgid "content.新标签页"
+msgstr "新标签页"
+
+msgid "content.新标签页的内容"
+msgstr "新标签页的内容"
+
+msgid "content.新增"
+msgstr "新增"
+
+msgid "content.末尾"
+msgstr "末尾"
+
+msgid "content.标签页"
+msgstr "标签页"
+
+msgid "content.标签页 1"
+msgstr "标签页 1"
+
+msgid "content.标签页 1 的内容"
+msgstr "标签页 1 的内容"
+
+msgid "content.标签页 2"
+msgstr "标签页 2"
+
+msgid "content.标签页 2 的内容"
+msgstr "标签页 2 的内容"
+
+msgid "content.标签页 3"
+msgstr "标签页 3"
+
+msgid "content.标签页 3 的内容"
+msgstr "标签页 3 的内容"
+
+msgid "content.标签页内容"
+msgstr "标签页内容"
+
+msgid "content.横向"
+msgstr "横向"
+
+msgid "content.纵向"
+msgstr "纵向"
+
+msgid "content.结束侧"
+msgstr "结束侧"
+
+msgid "content.起始"
+msgstr "起始"
+
+msgid "content.起始侧"
+msgstr "起始侧"
+
+msgid "content.附加操作"
+msgstr "附加操作"
+
+msgid "content.左侧附加操作"
+msgstr "左侧附加操作"
+
+msgid "content.页签位置："
+msgstr "页签位置："
+
+msgid "demo.tabs-basic.description"
+msgstr "默认选中第一项"
+
+msgid "demo.tabs-basic.title"
+msgstr "基本"
+
+msgid "demo.tabs-card.description"
+msgstr "卡片式页签用于容器顶部"
+
+msgid "demo.tabs-card.title"
+msgstr "卡片式页签"
+
+msgid "demo.tabs-centered.description"
+msgstr "标签居中展示"
+
+msgid "demo.tabs-centered.title"
+msgstr "居中"
+
+msgid "demo.tabs-custom-add.description"
+msgstr "隐藏默认新增按钮并使用自定义触发器"
+
+msgid "demo.tabs-custom-add.title"
+msgstr "自定义新增页签触发器"
+
+msgid "demo.tabs-custom-tab-bar.description"
+msgstr "通过 renderTabBar 自定义吸顶页签头"
+
+msgid "demo.tabs-custom-tab-bar.title"
+msgstr "自定义页签头"
+
+msgid "demo.tabs-dash-state.description"
+msgstr "区分活动页签变化和页签点击事件"
+
+msgid "demo.tabs-dash-state.title"
+msgstr "Dash 状态回调"
+
+msgid "demo.tabs-disabled.description"
+msgstr "禁用某一项"
+
+msgid "demo.tabs-disabled.title"
+msgstr "禁用"
+
+msgid "demo.tabs-draggable.description"
+msgstr "结合 DndKit 的 Sortable 拖拽调整页签顺序"
+
+msgid "demo.tabs-draggable.title"
+msgstr "可拖拽标签"
+
+msgid "demo.tabs-editable.description"
+msgstr "动态新增和关闭页签"
+
+msgid "demo.tabs-editable.title"
+msgstr "新增和关闭页签"
+
+msgid "demo.tabs-extra.description"
+msgstr "在页签两边添加附加操作"
+
+msgid "demo.tabs-extra.title"
+msgstr "附加内容"
+
+msgid "demo.tabs-icon.description"
+msgstr "有图标的标签"
+
+msgid "demo.tabs-icon.title"
+msgstr "图标"
+
+msgid "demo.tabs-indicator.description"
+msgstr "通过 indicator 自定义指示条宽度和对齐方式"
+
+msgid "demo.tabs-indicator.title"
+msgstr "指示条"
+
+msgid "demo.tabs-placement.description"
+msgstr "设置页签的位置"
+
+msgid "demo.tabs-placement.title"
+msgstr "位置"
+
+msgid "demo.tabs-size.description"
+msgstr "展示三种尺寸和页签类型"
+
+msgid "demo.tabs-size.title"
+msgstr "大小"
+
+msgid "demo.tabs-slide.description"
+msgstr "可以左右、上下滑动，容纳更多标签"
+
+msgid "demo.tabs-slide.title"
+msgstr "滑动"
+
+msgid "demo.tabs-style-class.description"
+msgstr "classNames 和 styles 支持对象或命名函数引用"
+
+msgid "demo.tabs-style-class.title"
+msgstr "自定义语义结构的样式和类"
+
+msgid "demo.typography-basic.description"
+msgstr "文本、标题、段落和链接的组合用法。"
+
+msgid "demo.typography-basic.title"
+msgstr "基础"
+
+msgid "demo.typography-copyable.description"
+msgstr "通过 copyable 配置复制文本、图标、提示和异步文本。"
+
+msgid "demo.typography-copyable.title"
+msgstr "可复制"
+
+msgid "demo.typography-editable.description"
+msgstr "通过 editable 配置编辑触发方式，并在浏览器端同步文本。"
+
+msgid "demo.typography-editable.title"
+msgstr "可编辑"
+
+msgid "demo.typography-ellipsis-controlled.description"
+msgstr "通过开关和滑块控制展开状态及省略行数。"
+
+msgid "demo.typography-ellipsis-controlled.title"
+msgstr "受控省略"
+
+msgid "demo.typography-ellipsis-middle.description"
+msgstr "使用 suffix 保留文本末尾的重要信息。"
+
+msgid "demo.typography-ellipsis-middle.title"
+msgstr "中间省略"
+
+msgid "demo.typography-ellipsis.description"
+msgstr "多行段落和固定宽度文本支持省略及提示。"
+
+msgid "demo.typography-ellipsis.title"
+msgstr "省略文本"
+
+msgid "demo.typography-suffix.description"
+msgstr "多行省略时始终保留指定后缀。"
+
+msgid "demo.typography-suffix.title"
+msgstr "后缀"
+
+msgid "demo.typography-table.description"
+msgstr "在表格场景中组合排版组件。"
+
+msgid "demo.typography-table.title"
+msgstr "表格内使用"
+
+msgid "demo.typography-text.description"
+msgstr "展示文本的状态、装饰和链接样式。"
+
+msgid "demo.typography-text.title"
+msgstr "文本与链接"
+
+msgid "demo.typography-title.description"
+msgstr "展示 h1 到 h5 五个级别的标题。"
+
+msgid "demo.typography-title.title"
+msgstr "标题组件"
+
+msgid "document.anchor.block-1"
+msgstr ""
+"用于跳转到页面指定位置，并显示当前浏览位置对应的锚点。\n"
+"\n"
+"## 何时使用\n"
+"\n"
+"- 当页面需要展示可供跳转的锚点链接时。\n"
+"- 当用户需要在同一页面的多个内容区域之间快速跳转，并识别当前浏览位置时。"
+
+msgid "document.anchor.block-2"
+msgstr ""
+"<h3 id=\"anchor-item\">AnchorItem</h3>\n"
+"\n"
+"`items` 中的每一项支持以下字段：\n"
+"\n"
+"| 参数         | 说明                                             | 类型"
+"             | 默认值 | 版本  |\n"
+"| ------------ | ------------------------------------------------ | "
+"---------------- | ------ | ----- |\n"
+"| key          | 唯一标识                                         | string "
+"\\| number | -      | -     |\n"
+"| href         | 锚点链接                                         | string"
+"           | -      | -     |\n"
+"| target       | 链接资源的显示位置                               | string"
+"           | -      | -     |\n"
+"| title        | 链接标题，支持 Dash 组件                         | component"
+"        | -      | -     |\n"
+"| children     | 嵌套的 AnchorItem；横向模式不支持                | AnchorItem[]"
+"     | -      | -     |\n"
+"| replace      | 是否替换浏览器历史记录中的 href                  | boolean          |"
+" false  | 5.7.0 |\n"
+"| targetOffset | 单个锚点的滚动偏移量，优先于 Anchor.targetOffset | number           | "
+"-      | 6.4.0 |\n"
+"\n"
+"### Dash 适配\n"
+"\n"
+"- React 的 `getContainer` 使用 `targetContainer` CSS 选择器表示，默认滚动容器为 `window`。"
+"\n"
+"- `getCurrentAnchor`、`onClick`、`onChange` 通过 `{function, options}` 引用 "
+"`window.dashAntdFunctions` 下的命名函数。\n"
+"- 点击链接会更新 `clickedLink` 和 `n_clicks`；当前高亮链接变化会更新 `activeLink` 和 "
+"`n_changes`。\n"
+"- `classNames` 与 `styles` 支持语义结构 "
+"`root`、`item`、`itemTitle`、`indicator`，也支持命名函数引用。"
+
+msgid "document.breadcrumb.block-1"
+msgstr ""
+"显示当前页面在系统层级结构中的位置，并能向上返回。\n"
+"\n"
+"## 何时使用\n"
+"\n"
+"- 当系统拥有超过两级的层级结构时。\n"
+"- 当需要告知用户当前所在位置时。\n"
+"- 当用户可能需要返回更高层级时。"
+
+msgid "document.breadcrumb.block-2"
+msgstr ""
+"<h3 id=\"item-type\">ItemType</h3>\n"
+"\n"
+"`items` 接收由 `RouteItemType` 与 `SeparatorType` 组成的数组。推荐使用 `items`；`routes`"
+" 仅用于兼容旧版路由配置。\n"
+"\n"
+"<h4 id=\"route-item-type\">RouteItemType</h4>\n"
+"\n"
+"| 参数 | 说明 | 类型 | 默认值 |\n"
+"| --- | --- | --- | --- |\n"
+"| key | 项目的唯一标识；同时用于更新 `activeKey` | string \\| number | - |\n"
+"| title | 项目标题，可传文本或 Dash 组件 | ReactNode | - |\n"
+"| href | 链接地址；不能与 `path` 同时使用 | string | - |\n"
+"| target | 链接打开位置 | `_self` \\| `_blank` \\| `_parent` \\| `_top` | - |\n"
+"| refresh | 内部链接是否强制整页刷新 | boolean | `False` |\n"
+"| path | 与前级路径拼接的路由片段；不能与 `href` 同时使用 | string | - |\n"
+"| menu | 下拉菜单配置，常用字段见下方说明 | object | - |\n"
+"| dropdownProps | 下拉菜单的 Dropdown 属性 | object | - |\n"
+"| dropdownIcon | 自定义下拉箭头，可传 Dash 组件 | ReactNode | - |\n"
+"| onClick | 项目点击时调用的命名 JavaScript 函数引用 | FunctionReference | - |\n"
+"| className | 项目 CSS class | string | - |\n"
+"| style | 项目行内样式 | dict | - |\n"
+"| children | 旧版 `routes` 的嵌套路由；在 `items` 中请使用 `menu` | RouteItemType[] | "
+"- |\n"
+"\n"
+"`menu` 支持 `items`、`selectable`、`selectedKeys`、`defaultSelectedKeys` 和 "
+"`onClick`。菜单项遵循 `Menu` 的数据结构，其中 `label`、`icon` 和 `extra` 可传 Dash "
+"组件，`href`、`target` 与 `refresh` 使用 Dash 客户端导航。\n"
+"\n"
+"<h4 id=\"separator-type\">SeparatorType</h4>\n"
+"\n"
+"| 参数 | 说明 | 类型 | 默认值 |\n"
+"| --- | --- | --- | --- |\n"
+"| type | 固定为 `separator`，将当前项标记为独立分隔符 | `'separator'` | - |\n"
+"| separator | 自定义分隔符，可传文本或 Dash 组件 | ReactNode | `'/'` |\n"
+"\n"
+"### Dash 适配\n"
+"\n"
+"- Dash 中导出的组件为 `dac.Breadcrumb`；`RouteItemType` 和 `SeparatorType` 是 "
+"`items` 使用的数据结构，不是独立组件。\n"
+"- `title`、`separator`、`dropdownIcon` 以及菜单项的 `label`、`icon`、`extra` 都支持 "
+"Dash 组件。\n"
+"- `params` 会替换字符串 `title`、`href`、`path` 和 `breadcrumbName` 中的 "
+"`:参数名`，无需手动使用 `dac.Link`。例如 `href=\"/users/:id\"` 与 `params={\"id\": 1}` "
+"会生成内部链接 `/users/1`。\n"
+"- 带 `href` 的项目使用 Dash 客户端路由语义；设置 `refresh=True` 可强制整页刷新，设置非 `_self` 的 "
+"`target` 使用浏览器原生导航。\n"
+"- 点击面包屑或其下拉菜单后，`activeKey` 与 `n_clicks` 可作为 Dash 回调输入。\n"
+"- `itemRender`、项目或菜单的 `onClick`、`classNames` 和 `styles` 支持 `{function, "
+"options}` 函数引用。`function` 是 `window.dashAntdFunctions` 下的安全路径，`options` "
+"必须可由 JSON 序列化。\n"
+"- `classNames` 和 `styles` 支持 `root`、`item`、`separator` 三个语义结构。\n"
+"- `routes` 与 `breadcrumbName` 仅用于兼容旧版 Ant Design API；新代码应使用 `items` 与 "
+"`title`。"
+
+msgid "document.button.block-1"
+msgstr ""
+"按钮用于标记一个操作或一组操作。用户点击按钮后，会触发相应的业务逻辑。\n"
+"\n"
+"## 何时使用\n"
+"\n"
+"- 主按钮用于主要操作，同一操作区域最多保留一个主按钮。\n"
+"- 默认按钮用于没有优先级差异的一组操作；虚线按钮常用于添加操作。\n"
+"- 文本按钮用于次要操作；链接按钮用于导航到其他位置。\n"
+"- 危险按钮用于删除、移动或修改权限等高风险操作，通常需要二次确认。\n"
+"- 幽灵按钮适合复杂背景；禁用状态用于不可执行的操作；加载状态用于异步等待并避免重复提交。"
+
+msgid "document.button.block-2"
+msgstr ""
+"## Dash 适配\n"
+"\n"
+"- `children`、`icon` 和 `loading.icon` 可传入文本或 Dash 组件。\n"
+"- React 的点击函数使用 `onClick={\"function\": \"...\", \"options\": ...}` "
+"命名函数引用表示，不能直接传入 JavaScript 函数。\n"
+"- 点击会更新 `n_clicks`；`debounce=True` 使用 300ms 防抖，也可直接传入毫秒数。\n"
+"- `classNames` 和 `styles` 可按 `root`、`icon`、`content` 设置，也可使用 "
+"`FunctionReference`。\n"
+"- `loading` 的字典形式支持 `delay` 和 `icon`；函数引用中的 `options` 必须可由 JSON 序列化。"
+
+msgid "document.config-provider.block-1"
+msgstr ""
+"ConfigProvider 使用 React Context 为子组件提供统一配置。在 Dash 中同样只需要包裹需要应用配置的组件树。\n"
+"\n"
+"```python\n"
+"import dash_antd_components as dac\n"
+"\n"
+"dac.ConfigProvider(\n"
+"    dac.Button(\"按钮\"),\n"
+"    direction=\"rtl\",\n"
+")\n"
+"```\n"
+"\n"
+"### 国际化\n"
+"\n"
+"`locale` 可设置为 Ant Design 官方内置的语言名称，例如 `\"en_US\"`、`\"fr_FR\"`、`\"ja_JP\"`"
+" 或\n"
+"`\"zh_CN\"`。组件已内置 Ant Design 列出的全部语言包；名称不区分大小写，并同时支持连字符和下划线。\n"
+"`\"en-us\"`、`\"zh-cn\"`、`\"en\"` 和 `\"zh\"` 等别名继续可用，也可以传入自定义 Ant Design\n"
+"locale 配置字典。\n"
+"\n"
+"简体中文、美国英语及对应的 Day.js 数据会同步包含在主包中；其余全部 Ant Design 语言包和匹配的\n"
+"Day.js locale 会统一合并到 `async-locale.js`，在首次选择任一其他语言时按需加载并缓存。DatePicker、\n"
+"DateRangePicker、TimePicker 和 Calendar 无需额外调用\n"
+"`dayjs.locale(...)`。ConfigProvider 不会翻译用户自行传入的文本。\n"
+"\n"
+"主题配置与 Ant Design 的 `ThemeConfig` 保持一致。由于 JavaScript 主题算法函数不能通过 Dash JSON\n"
+"序列化，`algorithm` 使用 `\"default\"`、`\"dark\"`、`\"compact\"` 或这些名称组成的列表表示：\n"
+"\n"
+"```python\n"
+"dac.ConfigProvider(\n"
+"    app_layout,\n"
+"    theme={\"algorithm\": [\"dark\", \"compact\"]},\n"
+")\n"
+"```\n"
+"\n"
+"`theme` 不提供 `mode` 参数。跟随系统、亮色和暗色等应用偏好应由应用状态管理，再转换为对应的\n"
+"`theme.algorithm`。\n"
+"\n"
+"### 内容安全策略（CSP）\n"
+"\n"
+"部分组件使用动态样式实现波纹效果。启用 Content Security Policy 时，可以通过 `csp` 设置 nonce：\n"
+"\n"
+"```python\n"
+"dac.ConfigProvider(\n"
+"    app_layout,\n"
+"    csp={\"nonce\": \"YourNonceCode\"},\n"
+")\n"
+"```"
+
+msgid "document.config-provider.block-2"
+msgstr ""
+"### 函数属性\n"
+"\n"
+"`getPopupContainer`、`getTargetContainer` 和 `renderEmpty` 在 React "
+"中接收函数。Dash 中使用安全的命名函数引用：\n"
+"\n"
+"```python\n"
+"dac.ConfigProvider(\n"
+"    app_layout,\n"
+"    getPopupContainer={\"function\": "
+"\"configProvider.getPopupContainer\"},\n"
+")\n"
+"```\n"
+"\n"
+"函数应注册在 `window.dashAntdFunctions` 下。ConfigProvider 的 React 静态方法 "
+"`config()` 和\n"
+"Hook `useConfig()` 不属于可序列化组件属性，因此不作为 Dash 组件参数导出。"
+
+msgid "document.divider.block-1"
+msgstr ""
+"分割线用于区隔内容，使页面结构更清晰。\n"
+"\n"
+"## 何时使用\n"
+"\n"
+"- 对文章或页面中的不同章节进行分隔。\n"
+"- 对行内文本或链接进行分隔，例如表格操作列中的多个操作。"
+
+msgid "document.divider.block-2"
+msgstr ""
+"## Dash 适配\n"
+"\n"
+"- `children` 是分割线标题，可传文本或 Dash 组件。\n"
+"- 推荐使用 `orientation` 替代 `type`，使用 `titlePlacement` 替代旧版标题位置参数。\n"
+"- `vertical` 是便于 Dash 使用的布尔别名；同时设置时以 `orientation` 为准。\n"
+"- `orientationMargin` 已弃用，请通过 `styles={\"content\": {\"margin\": ...}}` "
+"设置标题边距。\n"
+"- `classNames` 和 `styles` 支持 `root`、`rail`、`content` 语义结构，也支持 "
+"`FunctionReference`。\n"
+"- 函数引用使用 `{function, options}`，其中 `function` 是 `window.dashAntdFunctions`"
+" 下的安全路径，`options` 必须可由 JSON 序列化。"
+
+msgid "document.dnd-kit.block-1"
+msgstr ""
+"基于 `@dnd-kit/react` 的 Dash 拖拽组件。\n"
+"\n"
+"## 何时使用\n"
+"\n"
+"适用于拖放目标、可排序列表和拖动浮层等交互。\n"
+"\n"
+"原始浏览器事件、DOM 引用和 DndKit 管理器不会传递给 Dash。`DragDropProvider` 会将必要的拖拽生命周期转换为 "
+"JSON 安全的 `dragEvent`，并通过 `activeId`、`overId` 和计数属性支持 Dash 回调。React Hooks "
+"依赖组件渲染生命周期，因此不作为独立 Dash 组件导出；`Draggable`、`Droppable` 和 `Sortable` 分别封装对应 "
+"Hook。"
+
+msgid "document.dropdown.block-1"
+msgstr ""
+"向下弹出的命令列表。适合在操作较多时收纳一组命令；需要选择一个值时应优先使用 Select。\n"
+"\n"
+"## 何时使用\n"
+"\n"
+"- 当页面上的操作命令较多，需要收纳为一组时。\n"
+"- 用户点击、悬停或右键触发元素后，显示菜单并执行相应命令。\n"
+"- Dropdown 用于命令集合；需要从一组值中选择数据时应使用 Select。"
+
+msgid "document.dropdown.block-2"
+msgstr ""
+"<h3 id=\"dropdown-menu\">DropdownMenu</h3>\n"
+"\n"
+"`menu` 使用与 `Menu` 相同的数据配置方式，常用字段如下：\n"
+"\n"
+"| 参数 | 说明 | 类型 | 默认值 |\n"
+"| --- | --- | --- | --- |\n"
+"| items | 菜单项数据 | DropdownMenuItem[] | - |\n"
+"| selectable | 是否允许选择菜单项 | boolean | `False` |\n"
+"| multiple | 是否允许多选 | boolean | `False` |\n"
+"| defaultSelectedKeys | 初始选中的菜单项 key | string[] | - |\n"
+"| selectedKeys | 当前选中的菜单项 key；也可使用 Dropdown 顶层同名属性 | string[] | - |\n"
+"| defaultOpenKeys | 初始展开的子菜单 key | string[] | - |\n"
+"| openKeys | 当前展开的子菜单 key | string[] | - |\n"
+"| theme | 菜单主题 | `'light'` \\| `'dark'` | `'light'` |\n"
+"| triggerSubMenuAction | 展开子菜单的触发方式 | `'hover'` \\| `'click'` | `'hover'`"
+" |\n"
+"| onClick | 菜单项点击时调用的命名 JavaScript 函数引用 | FunctionReference | - |\n"
+"| onSelect | 选择菜单项时调用的命名 JavaScript 函数引用 | FunctionReference | - |\n"
+"| onDeselect | 取消选择菜单项时调用的命名 JavaScript 函数引用 | FunctionReference | - |\n"
+"\n"
+"<h3 id=\"dropdown-menu-item\">DropdownMenuItem</h3>\n"
+"\n"
+"`items` 中的每一项支持以下字段：\n"
+"\n"
+"| 参数 | 说明 | 类型 | 默认值 |\n"
+"| --- | --- | --- | --- |\n"
+"| key | 菜单项唯一标识 | string \\| number | - |\n"
+"| label | 菜单项内容，支持 Dash 组件 | ReactNode | - |\n"
+"| icon | 菜单项图标，支持 Dash 组件 | ReactNode | - |\n"
+"| extra | 菜单项尾部附加内容，支持 Dash 组件 | ReactNode | - |\n"
+"| disabled | 是否禁用菜单项 | boolean | `False` |\n"
+"| danger | 是否显示危险样式 | boolean | `False` |\n"
+"| type | 菜单项类型 | `'item'` \\| `'submenu'` \\| `'group'` \\| `'divider'` |"
+" `'item'` |\n"
+"| children | 子菜单或分组中的菜单项 | DropdownMenuItem[] | - |\n"
+"| href | 点击后打开的内部或外部链接 | string | - |\n"
+"| target | 链接资源的显示位置 | string | - |\n"
+"| refresh | 内部链接是否强制整页刷新 | boolean | `False` |\n"
+"| dashed | `type='divider'` 时是否使用虚线 | boolean | `False` |\n"
+"\n"
+"<h3 id=\"popup-render\">PopupRender</h3>\n"
+"\n"
+"Dash 使用声明式对象代替 React 的 `popupRender` 函数：\n"
+"\n"
+"| 参数 | 说明 | 类型 | 默认值 |\n"
+"| --- | --- | --- | --- |\n"
+"| children | 追加到原菜单后的内容，支持 Dash 组件 | ReactNode | - |\n"
+"| classNames.menu | 原菜单的 CSS class | string | - |\n"
+"| classNames.content | 扩展内容容器的 CSS class | string | - |\n"
+"| styles.menu | 原菜单的行内样式 | dict | - |\n"
+"| styles.content | 扩展内容容器的行内样式 | dict | - |\n"
+"\n"
+"### Dash 适配\n"
+"\n"
+"- Dash 中导出的组件为 `dac.Dropdown`；`DropdownMenu`、`DropdownMenuItem` 和 "
+"`PopupRender` 是属性使用的数据结构，不是独立组件。\n"
+"- `menu.items` 的 `label`、`icon` 和 `extra` 支持 Dash 组件；`href` 使用 Dash "
+"客户端路由，`refresh=True` 或非 `_self` 的 `target` 使用浏览器原生导航。\n"
+"- 菜单点击更新 `activeKey` 和 `n_clicks`；菜单选择更新 `selectedKeys` 和 "
+"`n_selects`；显示状态变化更新 `open`、`openChangeSource` 和 `n_open_changes`。\n"
+"- "
+"`onOpenChange`、`menu.onClick`、`menu.onSelect`、`menu.onDeselect`、`classNames`"
+" 和 `styles` 支持 `{function, options}` 函数引用。`function` 是 "
+"`window.dashAntdFunctions` 下的安全路径，`options` 必须可由 JSON 序列化。\n"
+"- `classNames` 和 `styles` 支持 "
+"`root`、`item`、`itemTitle`、`itemIcon`、`itemContent` 五个语义结构。\n"
+"- React 的 `getPopupContainer` 使用 `popupContainer` CSS 选择器表示，默认将菜单渲染到 "
+"`document.body`。\n"
+"- Ant Design 6 的带下拉框按钮由 `Button`、`CompactSpace` 和 `Dropdown` 组合，不存在单独的 "
+"Dash 组件。"
+
+msgid "document.flex.block-1"
+msgstr ""
+"Flex 用于基于 CSS Flexbox 对块级元素进行水平或垂直布局。\n"
+"\n"
+"## 何时使用\n"
+"\n"
+"- 适合设置元素之间的间距，以及各种水平、垂直对齐方式。\n"
+"- 需要控制主轴方向、换行、对齐或伸缩比例时使用。\n"
+"- Flex 不会为每个子元素增加包裹节点；仅需为内联元素提供等距排列时可使用 Space。"
+
+msgid "document.flex.block-2"
+msgstr ""
+"## Dash 适配\n"
+"\n"
+"- 布局元素直接通过 `children` 传入，可使用任意 Dash 组件。\n"
+"- `component` 是根节点 HTML 标签名称，例如 `\"div\"`、`\"section\"`，不是 React 组件或函数。\n"
+"- `gap` 支持数值、CSS 长度字符串以及 `small`、`middle`、`large` 预设值。\n"
+"- `justify`、`align` 和 `flex` 对应 CSS 属性值，使用 JSON 可序列化的字符串或数值。\n"
+"- `vertical` 是布尔快捷方式；同时设置时以 `orientation` 为准。"
+
+msgid "document.float-button.block-1"
+msgstr ""
+"悬浮按钮固定在页面上方，用于提供始终可访问的全局操作。\n"
+"\n"
+"## 何时使用\n"
+"\n"
+"- 用于网站或应用中的全局功能。\n"
+"- 用于用户浏览到任意位置时都需要保持可见的操作。\n"
+"- 多个相关操作可以使用 `FloatButtonGroup` 收纳；返回页面顶部使用 `BackTop`。"
+
+msgid "document.float-button.block-2"
+msgstr ""
+"## Dash 适配\n"
+"\n"
+"- `icon`、`content`、`tooltip` 和 `closeIcon` 支持 Dash 组件。\n"
+"- `FloatButtonGroup.open` 是可由 Dash 回调读写的受控属性；需要同时设置 `trigger`。\n"
+"- `FloatButton` 和 `BackTop` 的点击会更新 `n_clicks`，并支持布尔值或毫秒数形式的 `debounce`。\n"
+"- `BackTop.target` 使用 CSS 选择器指定滚动容器，代替 React 的 DOM 查询函数；默认容器为 `window`。\n"
+"- `classNames` 与 `styles` 使用 JSON 对象设置语义结构，不能直接传入 React 函数。\n"
+"- `badge` 使用 JSON 字典配置，支持 "
+"`count`、`showZero`、`overflowCount`、`dot`、`color`、`size`、`offset`、`classNames`"
+" 和 `styles`，不支持 `status` 等状态类参数。"
+
+msgid "document.grid.block-1"
+msgstr ""
+"Grid 使用 24 栅格系统，通过 Row 和 Col 构建稳定、响应式的信息区块布局。\n"
+"\n"
+"## 何时使用\n"
+"\n"
+"- 当页面需要按照统一栅格划分内容区域时。\n"
+"- 当列宽、间距、偏移、顺序或对齐方式需要随断点响应式变化时。\n"
+"- 内容应放置在 Col 中，且 Row 的直接子元素应为 Col；一行总栅格数超过 24 时会自动换行。"
+
+msgid "document.grid.block-2"
+msgstr ""
+"## Dash 适配\n"
+"\n"
+"- `Row.children` 通常传入 `Col`，`Col.children` 可传任意 Dash 组件。\n"
+"- `Row.gutter` 支持单值、响应式对象，或 `[水平间距, 垂直间距]`；数组在 Python 中可使用 list 或 tuple。\n"
+"- `Row.align` 和 `Row.justify` 支持单值或响应式对象。\n"
+"- `Col.xs` 至 `Col.xxxl` 可传栅格数，也可传 `ColSize` 字典。\n"
+"- `GridBreakpoint` 不渲染可见内容，通过 `screens`、`activeBreakpoints` 和 `n_changes`"
+" 向 Dash 回调暴露当前断点状态。\n"
+"- 响应式对象使用 `xs`、`sm`、`md`、`lg`、`xl`、`xxl`、`xxxl` 键；Col 配置字典支持 "
+"`flex`、`span`、`order`、`offset`、`push` 和 `pull`。"
+
+msgid "document.icon.block-1"
+msgstr ""
+"图标是用于表达操作、状态和对象含义的语义化矢量图形。\n"
+"\n"
+"## 何时使用\n"
+"\n"
+"- 当界面需要用简洁、可缩放的图形辅助识别操作或状态时。\n"
+"- 当需要使用 Ant Design 图标的线框、实底或双色主题时。\n"
+"- 当项目需要接入 iconfont.cn 等外部图标资源时使用 `IconFont`。"
+
+msgid "document.icon.block-2"
+msgstr ""
+"## Dash 适配\n"
+"\n"
+"- `Icon.icon` 使用完整图标名称字符串，例如 `HomeOutlined`、`SmileFilled` 或 "
+"`HeartTwoTone`；图标资源按主题异步加载。\n"
+"- React 的自定义 `component` 函数不能通过 Dash JSON 序列化，因此不作为 `Icon` 参数导出。\n"
+"- `twoToneColor` 可传单个颜色字符串，也可传 `[主色, 次色]` 两个颜色。\n"
+"- `IconFont.scriptUrl` 可传单个 URL 或按覆盖优先级排列的 URL 列表。\n"
+"- `IconFont.extraCommonProps` 必须是 JSON 可序列化的 SVG 属性字典，不能包含函数。"
+
+msgid "document.input-number.block-1"
+msgstr ""
+"## Dash 适配\n"
+"\n"
+"Ant Design 的 `InputNumber` 在 Dash 中保持原名，导出为 `dac.InputNumber`。"
+
+msgid "document.input.block-1"
+msgstr ""
+"## Dash 适配\n"
+"\n"
+"Ant Design 的 `Input.Password`、`Input.Search`、`Input.TextArea` 和 "
+"`Input.OTP` 在 Dash 中分别导出为\n"
+"`dac.PasswordInput`、`dac.SearchInput`、`dac.TextAreaInput` 和 "
+"`dac.OTPInput`。这些名称采用“语义在前、基础组件在后”的顺序，所有组件都直接从 `dac` 命名空间访问。"
+
+msgid "document.layout.block-1"
+msgstr ""
+"Layout 用于组织页面级整体结构，可组合顶部、侧边、内容和底部区域。\n"
+"\n"
+"## 何时使用\n"
+"\n"
+"- 当应用需要统一的页面框架或后台管理布局时。\n"
+"- 顶部区域使用 Header，侧边导航使用 Sider，主体使用 Content，底部信息使用 Footer。\n"
+"- Layout 可以嵌套 Layout；Header、Sider、Content 和 Footer 应放置在 Layout 中。"
+
+msgid "document.layout.block-2"
+msgstr ""
+"## Dash 适配\n"
+"\n"
+"- `Layout`、`Header`、`Content`、`Footer` 和 `Sider` 通过 `children` 组合，子节点可为任意"
+" Dash 组件。\n"
+"- `Layout.hasSider` 通常会自动推断；动态生成 Sider 或需要避免首屏样式闪动时可显式设置。\n"
+"- `Sider.collapsed` 是可由 Dash 回调读写和持久化的受控属性。\n"
+"- 折叠变化会更新 `collapseType`、`n_collapses`；响应式断点变化会更新 "
+"`breakpointBroken`、`n_breakpoints`。\n"
+"- `trigger` 支持 Dash 组件，设置为 `None` 可隐藏默认触发器。\n"
+"- `classNames` 和 `styles` 支持 `root`、`body` 语义结构，也支持 `FunctionReference`。\n"
+"- 默认持久化属性为 `persisted_props=[\"collapsed\"]`，可通过 `persistence` 和 "
+"`persistence_type` 配置存储。"
+
+msgid "document.markdown.block-1"
+msgstr ""
+"基于 `@ant-design/x-markdown` 的安全 Markdown 渲染组件，支持流式内容、主题样式和命名 JavaScript "
+"函数引用。"
+
+msgid "document.markdown.block-2"
+msgstr ""
+"### streaming\n"
+"\n"
+"| 参数 | 说明 | 类型 | 默认值 |\n"
+"| --- | --- | --- | --- |\n"
+"| hasNextChunk | 是否还有后续 chunk；设为 `false` 时刷新缓存并完成渲染 | boolean | false |\n"
+"| incompleteMarkdownComponentMap | 未完成语法到自定义组件标签的映射 | "
+"Partial\\<Record\\<StreamCacheTokenType, string\\>\\> | {} |\n"
+"| enableAnimation | 是否为块级元素启用淡入动画 | boolean | false |\n"
+"| animationConfig | 淡入动画参数 | AnimationConfig | { fadeDuration: 200, "
+"easing: 'ease-in-out' } |\n"
+"| tail | 是否显示尾部指示器，或传入自定义配置 | boolean \\| TailConfig | false |\n"
+"\n"
+"### TailConfig\n"
+"\n"
+"| 属性 | 说明 | 类型 | 默认值 |\n"
+"| --- | --- | --- | --- |\n"
+"| content | 尾部显示的内容 | string | '▋' |\n"
+"| component | 自定义尾部组件函数引用，优先级高于 content | FunctionReference | - |\n"
+"\n"
+"### AnimationConfig\n"
+"\n"
+"| 属性 | 说明 | 类型 | 默认值 |\n"
+"| --- | --- | --- | --- |\n"
+"| fadeDuration | 动画时长（毫秒） | number | 200 |\n"
+"| easing | CSS 缓动函数 | string | 'ease-in-out' |"
+
+msgid "document.masonry.block-1"
+msgstr ""
+"Masonry 将不同高度的内容按列紧凑排列，形成瀑布流布局。\n"
+"\n"
+"## 何时使用\n"
+"\n"
+"- 展示高度不规则的图片或卡片时。\n"
+"- 需要按照列数均匀分布内容时。\n"
+"- 需要根据屏幕宽度响应式调整列数时。"
+
+msgid "document.masonry.block-2"
+msgstr ""
+"## Dash 适配\n"
+"\n"
+"- `items` 推荐传入 `MasonryItem` 组件列表，每项结构与 React 的 `MasonryItemType` 对齐。\n"
+"- `MasonryItem.children` 优先于 `itemRender`，适合直接使用 Dash 组件定义单项内容。\n"
+"- React 的 `itemRender` 函数使用 `{function, options}` 命名函数引用；函数接收当前项数据及 "
+"`index`。\n"
+"- `columns` 和 `gutter` 支持 Grid 相同的 `xs` 至 `xxxl` 响应式对象；`gutter` 还支持 "
+"`[水平间距, 垂直间距]`。\n"
+"- 布局变化会更新只包含 `key`、`column` 的 `layout` 列表和 `n_layout_changes`，可直接作为 Dash "
+"回调输入。\n"
+"- `classNames` 与 `styles` 支持 `root`、`item` 语义结构，也支持命名函数引用。\n"
+"- `MasonryItem` 是单独导出的 Dash 组件，其完整属性见上方 API 表；函数引用路径从 "
+"`window.dashAntdFunctions` 解析。"
+
+msgid "document.menu.block-1"
+msgstr ""
+"为页面和功能提供导航的菜单列表。\n"
+"\n"
+"## 何时使用\n"
+"\n"
+"导航是网站和应用的重要组成部分，用户依赖它在不同页面和功能之间移动。\n"
+"\n"
+"- 顶部导航用于提供全局类别和功能。\n"
+"- 侧边导航用于通过多级结构收纳和排列页面架构。\n"
+"- 需要组合导航与页面框架时，可参考 Layout 组件。"
+
+msgid "document.menu.block-2"
+msgstr ""
+"<h3 id=\"item-type\">ItemType</h3>\n"
+"\n"
+"`items` 接收由 `MenuItemType`、`SubMenuType`、`MenuItemGroupType` 与 "
+"`MenuDividerType` 组成的数组。\n"
+"\n"
+"<h4 id=\"menu-item-type\">MenuItemType</h4>\n"
+"\n"
+"| 参数 | 说明 | 类型 | 默认值 |\n"
+"| --- | --- | --- | --- |\n"
+"| key | 菜单项唯一标识 | string \\| number | - |\n"
+"| label | 菜单项标题，可传 Dash 组件 | ReactNode | - |\n"
+"| icon | 菜单项图标，可传 Dash 组件 | ReactNode | - |\n"
+"| extra | 菜单项尾部附加内容，可传 Dash 组件 | ReactNode | - |\n"
+"| danger | 是否展示危险状态样式 | boolean | `False` |\n"
+"| disabled | 是否禁用菜单项 | boolean | `False` |\n"
+"| title | 菜单收起时展示的悬浮标题 | string | - |\n"
+"| href | 点击后打开的内部或外部链接 | string | - |\n"
+"| target | 链接资源的显示位置 | string | - |\n"
+"| refresh | 内部链接是否强制整页刷新 | boolean | `False` |\n"
+"\n"
+"<h4 id=\"sub-menu-type\">SubMenuType</h4>\n"
+"\n"
+"| 参数 | 说明 | 类型 | 默认值 |\n"
+"| --- | --- | --- | --- |\n"
+"| key | 子菜单唯一标识 | string | - |\n"
+"| label | 子菜单标题，可传 Dash 组件 | ReactNode | - |\n"
+"| icon | 子菜单图标，可传 Dash 组件 | ReactNode | - |\n"
+"| children | 子菜单项目 | ItemType[] | - |\n"
+"| disabled | 是否禁用子菜单 | boolean | `False` |\n"
+"| popupClassName | 弹出子菜单的 CSS class；`mode='inline'` 时无效 | string | - |\n"
+"| popupOffset | 弹出子菜单偏移量；`mode='inline'` 时无效 | [number, number] | - |\n"
+"| popupStyle | 弹出子菜单的行内样式；`mode='inline'` 时无效 | dict | - |\n"
+"| theme | 子菜单主题，默认继承 Menu | `'light'` \\| `'dark'` | - |\n"
+"| onTitleClick | 点击子菜单标题时调用的命名 JavaScript 函数引用 | FunctionReference | - |\n"
+"| popupRender | 自定义当前子菜单弹出框的命名 JavaScript 函数引用 | FunctionReference | - |\n"
+"\n"
+"<h4 id=\"menu-item-group-type\">MenuItemGroupType</h4>\n"
+"\n"
+"设置 `type='group'` 后作为菜单分组：\n"
+"\n"
+"| 参数 | 说明 | 类型 | 默认值 |\n"
+"| --- | --- | --- | --- |\n"
+"| type | 固定为 `group` | `'group'` | - |\n"
+"| label | 分组标题，可传 Dash 组件 | ReactNode | - |\n"
+"| children | 分组中的菜单项 | ItemType[] | - |\n"
+"\n"
+"<h4 id=\"menu-divider-type\">MenuDividerType</h4>\n"
+"\n"
+"设置 `type='divider'` 后作为分割线，仅在弹出菜单中使用：\n"
+"\n"
+"| 参数 | 说明 | 类型 | 默认值 |\n"
+"| --- | --- | --- | --- |\n"
+"| type | 固定为 `divider` | `'divider'` | - |\n"
+"| dashed | 是否使用虚线 | boolean | `False` |\n"
+"\n"
+"### Dash 适配\n"
+"\n"
+"- Dash 中导出的组件为 "
+"`dac.Menu`、`dac.MenuItem`、`dac.MenuDivider`、`dac.MenuItemGroup` 与 "
+"`dac.SubMenu`。推荐使用 `dac.Menu(items=[...])`；其余组件用于兼容 React children 写法。\n"
+"- `items` 中的 `label`、`icon` 和 `extra` 支持 Dash 组件。带 `href` 的项目使用 Dash "
+"客户端路由；设置 `refresh=True` 或非 `_self` 的 `target` 时使用浏览器原生导航。\n"
+"- 点击菜单项会更新 `activeKey` 和 `n_clicks`；选择或取消选择会更新 `selectedKeys` 和 "
+"`n_selects`；展开状态变化会更新 `openKeys` 和 `n_open_changes`。\n"
+"- "
+"`onClick`、`onSelect`、`onDeselect`、`onOpenChange`、`expandIcon`、`popupRender`、项目中的"
+" `onTitleClick` 与 `popupRender`，以及 `classNames`、`styles` 均支持 `{function, "
+"options}` 函数引用。\n"
+"- `function` 是 `window.dashAntdFunctions` 下的安全路径，`options` 必须可由 JSON "
+"序列化。事件函数仍会保留 Menu 原有的选择、展开与链接跳转逻辑。\n"
+"- `classNames` 和 `styles` 支持 "
+"`root`、`itemTitle`、`list`、`item`、`itemIcon`、`itemContent`、`popup.root`，以及"
+" `subMenu` 下的 `itemTitle`、`list`、`item`、`itemIcon`、`itemContent`。\n"
+"- React 的 `getPopupContainer` 使用 `popupContainer` CSS 选择器表示，默认将弹出子菜单渲染到 "
+"`document.body`。"
+
+msgid "document.pagination.block-1"
+msgstr ""
+"采用分页的形式分隔长列表，每次只加载一个页面。\n"
+"\n"
+"## 何时使用\n"
+"\n"
+"- 当加载或渲染所有数据需要较长时间时。\n"
+"- 当需要通过页码浏览数据时。"
+
+msgid "document.pagination.block-2"
+msgstr ""
+"### Dash 适配\n"
+"\n"
+"- Dash 中导出的组件为 `dac.Pagination`。\n"
+"- `current` 和 `pageSize` 是可读写的受控属性。用户切换页码或每页条目数后，组件会直接更新这两个属性，可作为 Dash "
+"回调的输入或输出。\n"
+"- 页码或每页条目数变化会更新 `n_changes`；每页条目数变化还会更新 `n_page_size_changes`。\n"
+"- `defaultCurrent` 与 `defaultPageSize` 仅设置初始状态。需要由 Dash 回调持续控制状态时，请使用 "
+"`current` 与 `pageSize`。\n"
+"- `itemRender`、`showTotal`、`classNames` 和 `styles` 支持 `{function, "
+"options}` 命名 JavaScript 函数引用。`function` 是 `window.dashAntdFunctions` "
+"下的安全路径，`options` 必须可由 JSON 序列化。\n"
+"- `showQuickJumper` 可以是布尔值，也可以通过 `{\"goButton\": ...}` 配置跳转按钮；`goButton` "
+"支持 Dash 组件。\n"
+"- `showSizeChanger` 可以是布尔值或 Select 属性字典；默认在 `total` 大于 "
+"`totalBoundaryShowSizeChanger` 时显示。\n"
+"- `classNames` 和 `styles` 支持 `root` 与 `item` 两个语义结构。\n"
+"- `size` 支持 `\"small\"`、`\"medium\"` 和 `\"large\"`，默认值为 `\"medium\"`。"
+
+msgid "document.skeleton.block-1"
+msgstr ""
+"在需要等待内容加载时，提供一个占位图形组合。\n"
+"\n"
+"## 何时使用\n"
+"\n"
+"- 网络较慢，需要较长时间等待加载数据时。\n"
+"- 图文信息内容较多，加载过程中又不希望只显示空白页面时。\n"
+"- 只在首次加载数据时使用；数据由旧状态更新为新状态时，使用 Spin 或其他轻量反馈更合适。"
+
+msgid "document.skeleton.block-2"
+msgstr ""
+"### Dash 适配\n"
+"\n"
+"- Dash 中导出的组件为 "
+"`dac.Skeleton`、`dac.SkeletonAvatar`、`dac.SkeletonButton`、`dac.SkeletonImage`、`dac.SkeletonInput`"
+" 和 `dac.SkeletonNode`。\n"
+"- Ant Design 的 "
+"`Skeleton.Avatar`、`Skeleton.Button`、`Skeleton.Image`、`Skeleton.Input` 和 "
+"`Skeleton.Node` 在 Dash 中使用语义明确的顶层组件名导出。\n"
+"- `avatar`、`title` 和 `paragraph` 可传入布尔值或配置字典；`paragraph.rows` "
+"设置段落行数，`paragraph.width` 支持单个宽度或宽度数组。\n"
+"- `loading=True` 时显示骨架屏；设为 `False` 时渲染 `children`。\n"
+"- `classNames` 和 `styles` 支持 `root`、`header`、`section`、`avatar`、`title` 和"
+" `paragraph` 语义结构，也支持 `{function, options}` 命名 JavaScript 函数引用。"
+
+msgid "document.space.block-1"
+msgstr ""
+"Space 为一组组件提供统一间距，避免相邻元素紧贴。\n"
+"\n"
+"## 何时使用\n"
+"\n"
+"- 适合设置内联元素之间的水平或垂直间距。\n"
+"- 需要简单地排列多个子元素并设置对齐方式时。\n"
+"- 表单组件需要紧凑连接并合并边框时使用 `CompactSpace`。\n"
+"- 需要更灵活的块级布局、换行和伸缩控制时使用 Flex。"
+
+msgid "document.space.block-2"
+msgstr ""
+"## Dash 适配\n"
+"\n"
+"- Ant Design 的 `Space.Compact` 和 `Space.Addon` 在 Dash 中分别导出为 "
+"`dac.CompactSpace` 和 `dac.AddonSpace`。\n"
+"- `Space.children` 和 `CompactSpace.children` 接受 Dash 组件列表；`AddonSpace` "
+"用于在紧凑组合中声明附加内容。\n"
+"- `Space.size` 支持预设值、数值或 `[水平间距, 垂直间距]`；Python 中可使用 list 或 tuple。\n"
+"- 推荐使用 `orientation` 替代已弃用的 `direction`；`vertical` 是布尔快捷方式，`orientation` "
+"优先。\n"
+"- 推荐使用 `separator` 替代已弃用的 `split`，两者都支持文本或 Dash 组件。\n"
+"- `Space.classNames` 和 `styles` 支持 `root`、`item`、`separator` 语义结构，也支持 "
+"`FunctionReference`。\n"
+"- `CompactSpace` 只负责组合样式，不会自动同步子组件值；输入控件仍通过各自属性参与 Dash 回调。"
+
+msgid "document.splitter.block-1"
+msgstr ""
+"Splitter 将容器划分为可调整大小的面板区域。\n"
+"\n"
+"## 何时使用\n"
+"\n"
+"- 需要水平或垂直分隔内容区域时。\n"
+"- 需要通过拖拽自由调整各区域大小时。\n"
+"- 需要为区域指定最小、最大或受控尺寸时。"
+
+msgid "document.splitter.block-2"
+msgstr ""
+"## Dash 适配\n"
+"\n"
+"- `Splitter.children` 仅支持 `Panel` 组件；每个 `Panel.children` 可包含任意 Dash 组件。\n"
+"- `sizes` 是受控面板尺寸列表，拖拽结束或折叠后会更新，可作为 Dash 回调输入和输出。\n"
+"- 折叠会更新 `collapsed` 和 `n_collapses`；拖拽更新 `n_resizes`；双击拖拽条更新 "
+"`draggerDoubleClickIndex` 和 `n_dragger_double_clicks`。\n"
+"- `draggerIcon`、`collapsible.icon.start` 和 `collapsible.icon.end` 支持 Dash"
+" 组件。\n"
+"- `classNames` 与 `styles` 支持 `root`、`panel`、`dragger` 语义结构，也支持 "
+"`FunctionReference`；`dragger` 可进一步区分 `default` 和 `active`。\n"
+"- 推荐使用 `orientation` 替代 `layout`，使用 `collapsible.icon` 替代 "
+"`collapsibleIcon`。\n"
+"- `Splitter.collapsible` 字典支持 `motion` 及 "
+"`icon.start`、`icon.end`；`Panel.collapsible` 字典支持 "
+"`start`、`end`、`showCollapsibleIcon`。"
+
+msgid "document.steps.block-1"
+msgstr ""
+"引导用户按照流程完成任务的导航条。\n"
+"\n"
+"## 何时使用\n"
+"\n"
+"当任务复杂或者存在先后关系时，将其分解成一系列步骤，从而简化任务。"
+
+msgid "document.steps.block-2"
+msgstr ""
+"### StepItem\n"
+"\n"
+"`items` 中的每一项支持以下字段：\n"
+"\n"
+"- `key`：步骤项的唯一标识，类型为字符串或数字。\n"
+"- `title`：步骤标题，支持字符串、数字或 Dash 组件。\n"
+"- `content`：步骤详情，支持字符串、数字或 Dash 组件。\n"
+"- `description`：`content` 的旧版别名，已废弃。\n"
+"- `subTitle`：步骤副标题，支持字符串、数字或 Dash 组件。\n"
+"- `icon`：自定义步骤图标，支持 Dash 组件。\n"
+"- `status`：步骤状态，可选 `\"wait\"`、`\"process\"`、`\"finish\"` 或 `\"error\"`。\n"
+"- `disabled`：是否禁用点击。\n"
+"- `className`、`style`：步骤项根元素的类名和行内样式。\n"
+"- `classNames`、`styles`：步骤项语义结构的类名和行内样式。\n"
+"\n"
+"### Dash 适配\n"
+"\n"
+"- Dash 中导出的组件为 `dac.Steps`。\n"
+"- Ant Design 通过 `onChange` 使步骤条可点击；Dash 使用 `clickable=True` 启用相同行为。点击后 "
+"`current` 和 `n_changes` 会直接更新，可作为 Dash 回调的输入或输出。\n"
+"- `items` 是推荐的数据驱动配置方式。`title`、`content`、`subTitle` 和 `icon` 均支持 Dash 组件。"
+"\n"
+"- `progressDot`、`iconRender`、`classNames` 和 `styles` 支持 `{function, "
+"options}` 命名 JavaScript 函数引用。`function` 是 `window.dashAntdFunctions` "
+"下的安全路径，`options` 必须可由 JSON 序列化。\n"
+"- `classNames` 和 `styles` 支持 "
+"`root`、`item`、`itemWrapper`、`itemIcon`、`itemSection`、`itemHeader`、`itemTitle`、`itemSubtitle`、`itemContent`"
+" 和 `itemRail`。\n"
+"- `direction`、`labelPlacement` 和 `progressDot` 是 Ant Design "
+"的已废弃属性；新代码分别使用 `orientation`、`titlePlacement` 和 `type=\"dot\"`。\n"
+"- `size` 支持 `\"medium\"` 和 `\"small\"`，默认值为 `\"medium\"`。"
+
+msgid "document.tabs.block-1"
+msgstr ""
+"选项卡切换组件。\n"
+"\n"
+"## 何时使用\n"
+"\n"
+"提供平级的区域将大块内容进行收纳和展现，保持界面整洁。\n"
+"\n"
+"Ant Design 依次提供了三级选项卡，分别用于不同的场景：\n"
+"\n"
+"- 卡片式页签提供可关闭的样式，常用于容器顶部。\n"
+"- 线条式页签既可用于容器顶部，也可用于容器内部，是最通用的 Tabs。\n"
+"- `RadioButton` 可作为更次级的页签使用。"
+
+msgid "document.tabs.block-2"
+msgstr ""
+"### TabItem\n"
+"\n"
+"`items` 中的每一项支持以下字段：\n"
+"\n"
+"- `key`：页签的唯一字符串标识，对应 `activeKey`。\n"
+"- `label`：页签标题，支持字符串、数字或 Dash 组件。\n"
+"- `children`：页签内容，支持字符串、数字或 Dash 组件。\n"
+"- `icon`：页签标题图标，支持 Dash 组件。\n"
+"- `disabled`：是否禁用页签。\n"
+"- `forceRender`：是否在页签隐藏时仍提前渲染内容。\n"
+"- `destroyOnHidden`：页签隐藏时是否销毁内容。\n"
+"- `closable`：在 `type=\"editable-card\"` 时是否显示关闭按钮。\n"
+"- `closeIcon`：自定义关闭图标，支持 Dash 组件。\n"
+"- `className`、`style`：页签内容根元素的类名和行内样式。\n"
+"\n"
+"### MoreProps\n"
+"\n"
+"`more` 支持以下字段：\n"
+"\n"
+"- `icon`：自定义折叠菜单图标，支持 Dash 组件。\n"
+"- `trigger`：折叠菜单触发方式，可选 `\"hover\"` 或 `\"click\"`。\n"
+"\n"
+"### Dash 适配\n"
+"\n"
+"- Dash 中导出的组件为 `dac.Tabs` 和 `dac.TabPane`。自定义页签头示例通过 `renderTabBar` "
+"浏览器函数中的 CSS `position: sticky` 实现吸顶，不需要额外组件。\n"
+"- 推荐使用 `items` 配置页签。`dac.TabPane` 用于兼容复合子组件写法，新代码优先使用 `items`。\n"
+"- Ant Design 的 `onChange`、`onTabClick`、`onEdit` 和 `onTabScroll` 在 Dash "
+"中分别映射为 "
+"`activeKey/n_changes`、`clickedKey/n_clicks`、`editAction/editedKey/n_edits`"
+" 和 `scrollDirection/n_scrolls`。\n"
+"- 设置 `defaultActiveKey` 后，Dash 会用它初始化 `activeKey`，且不会增加 "
+"`n_changes`。点击当前活动页签只更新 `clickedKey/n_clicks`；切换到其他页签会同时更新 "
+"`activeKey/n_changes` 和 `clickedKey/n_clicks`。\n"
+"- `renderTabBar`、`classNames`、`styles` 以及 `indicator.size` 支持 `{function,"
+" options}` 命名 JavaScript 函数引用。`function` 是 `window.dashAntdFunctions` "
+"下的安全路径，`options` 必须可由 JSON 序列化。\n"
+"- `tabBarExtraContent` 使用包含 `left`、`right` 的对象；只需一侧内容时仅设置对应字段。\n"
+"- `classNames` 和 `styles` 支持 "
+"`root`、`header`、`item`、`remove`、`indicator`、`body`、`content` 和 "
+"`popup.root` 语义结构。\n"
+"- `tabPosition`、`destroyInactiveTabPane` 和 `popupClassName` 已废弃；新代码分别使用 "
+"`tabPlacement`、`destroyOnHidden` 和 `classNames.popup.root`。\n"
+"- `size` 支持 `\"small\"`、`\"medium\"` 和 `\"large\"`，默认值为 `\"medium\"`。"
+
+msgid "document.typography.block-1"
+msgstr ""
+"排版组件用于统一标题、正文、段落和链接的文本层级与样式。\n"
+"\n"
+"## 何时使用\n"
+"\n"
+"- 当需要展示标题、段落或列表内容时，例如文章、博客和日志。\n"
+"- 当文本需要复制、编辑或溢出省略等基础操作时。"
+
+msgid "document.typography.block-2"
+msgstr ""
+"## Dash 适配\n"
+"\n"
+"- `editable`、`copyable` 和 `ellipsis` 均支持布尔值或下列配置字典；嵌套事件必须使用 "
+"`FunctionReference`。\n"
+"- 配置中的 `icon`、`tooltip` 和 `ellipsis.tooltip` 可传入 Dash 组件。\n"
+"- `Title`、`Text`、`Paragraph` 和 `Link` 点击时更新 `n_clicks`。\n"
+"- `classNames` 与 `styles` 支持 `root`、`actions`、`action`、`textarea` "
+"语义结构，也支持命名函数引用。\n"
+"- `Link.refresh=False` 时内部链接使用 Dash 客户端导航；设置为 `True` 时执行浏览器完整刷新。\n"
+"- `editable` 字典可配置文本、编辑状态、图标、提示、输入限制和命名事件函数；`copyable` 字典可配置复制文本、图标、提示和 "
+"`onCopy`。\n"
+"- `ellipsis` 字典可配置行数、展开状态、后缀、提示和命名事件函数；`Text` 不支持 "
+"`rows`、`expandable`、`onExpand`，`Link.ellipsis` 仅支持布尔值。"
+
+msgid "page.affix.title"
+msgstr "Affix 固钉"
+
+msgid "page.alert.title"
+msgstr "Alert 警告提示"
+
+msgid "page.anchor.title"
+msgstr "Anchor 锚点"
+
+msgid "page.app.title"
+msgstr "App 包裹组件"
+
+msgid "page.auto-complete.title"
+msgstr "AutoComplete 自动完成"
+
+msgid "page.avatar.title"
+msgstr "Avatar 头像"
+
+msgid "page.badge.title"
+msgstr "Badge 徽标数"
+
+msgid "page.border-beam.title"
+msgstr "BorderBeam 流光边框"
+
+msgid "page.breadcrumb.title"
+msgstr "Breadcrumb 面包屑"
+
+msgid "page.button.title"
+msgstr "Button 按钮"
+
+msgid "page.calendar.title"
+msgstr "Calendar 日历"
+
+msgid "page.card.title"
+msgstr "Card 卡片"
+
+msgid "page.carousel.title"
+msgstr "Carousel 走马灯"
+
+msgid "page.cascader.title"
+msgstr "Cascader 级联选择"
+
+msgid "page.checkbox.title"
+msgstr "Checkbox 多选框"
+
+msgid "page.collapse.title"
+msgstr "Collapse 折叠面板"
+
+msgid "page.color-picker.title"
+msgstr "ColorPicker 颜色选择器"
+
+msgid "page.config-provider.title"
+msgstr "ConfigProvider 全局化配置"
+
+msgid "page.date-picker.title"
+msgstr "DatePicker 日期选择器"
+
+msgid "page.descriptions.title"
+msgstr "Descriptions 描述列表"
+
+msgid "page.divider.title"
+msgstr "Divider 分割线"
+
+msgid "page.dnd-kit.title"
+msgstr "DndKit 拖拽排序"
+
+msgid "page.drawer.title"
+msgstr "Drawer 抽屉"
+
+msgid "page.dropdown.title"
+msgstr "Dropdown 下拉菜单"
+
+msgid "page.empty.title"
+msgstr "Empty 空状态"
+
+msgid "page.event-source.title"
+msgstr "EventSource 服务端事件"
+
+msgid "page.flex.title"
+msgstr "Flex 弹性布局"
+
+msgid "page.float-button.title"
+msgstr "FloatButton 悬浮按钮"
+
+msgid "page.form.title"
+msgstr "Form 表单"
+
+msgid "page.fragment.title"
+msgstr "Fragment 片段"
+
+msgid "page.grid.title"
+msgstr "Grid 栅格"
+
+msgid "page.happy-provider.title"
+msgstr "HappyProvider 交互特效"
+
+msgid "page.icon.title"
+msgstr "Icon 图标"
+
+msgid "page.image.title"
+msgstr "Image 图片"
+
+msgid "page.input-number.title"
+msgstr "InputNumber 数字输入框"
+
+msgid "page.input.title"
+msgstr "Input 输入框"
+
+msgid "page.layout.title"
+msgstr "Layout 布局"
+
+msgid "page.markdown.title"
+msgstr "Markdown 文档渲染"
+
+msgid "page.masonry.title"
+msgstr "Masonry 瀑布流"
+
+msgid "page.mentions.title"
+msgstr "Mentions 提及"
+
+msgid "page.menu.title"
+msgstr "Menu 导航菜单"
+
+msgid "page.message.title"
+msgstr "Message 全局提示"
+
+msgid "page.modal.title"
+msgstr "Modal 对话框"
+
+msgid "page.notification.title"
+msgstr "Notification 通知提醒框"
+
+msgid "page.pagination.title"
+msgstr "Pagination 分页"
+
+msgid "page.popconfirm.title"
+msgstr "Popconfirm 气泡确认框"
+
+msgid "page.popover.title"
+msgstr "Popover 气泡卡片"
+
+msgid "page.prism.title"
+msgstr "Prism 代码高亮"
+
+msgid "page.progress.title"
+msgstr "Progress 进度条"
+
+msgid "page.qr-code.title"
+msgstr "QRCode 二维码"
+
+msgid "page.radio.title"
+msgstr "Radio 单选框"
+
+msgid "page.rate.title"
+msgstr "Rate 评分"
+
+msgid "page.result.title"
+msgstr "Result 结果"
+
+msgid "page.segmented.title"
+msgstr "Segmented 分段控制器"
+
+msgid "page.select.title"
+msgstr "Select 选择器"
+
+msgid "page.skeleton.title"
+msgstr "Skeleton 骨架屏"
+
+msgid "page.slider.title"
+msgstr "Slider 滑动输入条"
+
+msgid "page.space.title"
+msgstr "Space 间距"
+
+msgid "page.spin.title"
+msgstr "Spin 加载中"
+
+msgid "page.splitter.title"
+msgstr "Splitter 分隔面板"
+
+msgid "page.statistic.title"
+msgstr "Statistic 统计数值"
+
+msgid "page.steps.title"
+msgstr "Steps 步骤条"
+
+msgid "page.style-provider.title"
+msgstr "StyleProvider 样式配置"
+
+msgid "page.switch.title"
+msgstr "Switch 开关"
+
+msgid "page.table.title"
+msgstr "Table 表格"
+
+msgid "page.tabs.title"
+msgstr "Tabs 标签页"
+
+msgid "page.tag.title"
+msgstr "Tag 标签"
+
+msgid "page.time-picker.title"
+msgstr "TimePicker 时间选择器"
+
+msgid "page.timeline.title"
+msgstr "Timeline 时间轴"
+
+msgid "page.tooltip.title"
+msgstr "Tooltip 文字提示"
+
+msgid "page.top-progress.title"
+msgstr "TopProgress 顶部进度条"
+
+msgid "page.tour.title"
+msgstr "Tour 漫游式引导"
+
+msgid "page.transfer.title"
+msgstr "Transfer 穿梭框"
+
+msgid "page.tree-select.title"
+msgstr "TreeSelect 树选择"
+
+msgid "page.tree.title"
+msgstr "Tree 树形控件"
+
+msgid "page.typography.title"
+msgstr "Typography 排版"
+
+msgid "page.upload.title"
+msgstr "Upload 上传"
+
+msgid "page.watermark.title"
+msgstr "Watermark 水印"
+
+msgid "ui.back_home"
+msgstr "返回Dash Ant Design首页"
+
+msgid "ui.code_title"
+msgstr "示例代码"
+
+msgid "ui.collapse_menu"
+msgstr "展开/收起菜单"
+
+msgid "ui.compact_theme"
+msgstr "紧凑主题"
+
+msgid "ui.dark_theme"
+msgstr "暗黑主题"
+
+msgid "ui.dash"
+msgstr "Dash"
+
+msgid "ui.dash_specific"
+msgstr "Dash 专属"
+
+msgid "ui.default"
+msgstr "默认值"
+
+msgid "ui.demo_pending"
+msgstr "示例整理中"
+
+msgid "ui.description"
+msgstr "说明"
+
+msgid "ui.direction_ltr_tooltip"
+msgstr "LTR"
+
+msgid "ui.direction_rtl_tooltip"
+msgstr "RTL"
+
+msgid "ui.document_title"
+msgstr "Dash Ant Design 组件文档"
+
+msgid "ui.effective_default"
+msgstr "有效默认值"
+
+msgid "ui.global_config"
+msgstr "全局配置"
+
+msgid "ui.happy_theme"
+msgstr "快乐工作特效"
+
+msgid "ui.language_tooltip"
+msgstr "中文 / English"
+
+msgid "ui.light_theme"
+msgstr "浅色主题"
+
+msgid "ui.more_actions"
+msgstr "更多操作"
+
+msgid "ui.not_found"
+msgstr "你访问的页面貌似不存在？"
+
+msgid "ui.open_demo"
+msgstr "新窗口打开示例"
+
+msgid "ui.overview"
+msgstr "概览"
+
+msgid "ui.overview_callbacks"
+msgstr "参与回调"
+
+msgid "ui.overview_callbacks_description"
+msgstr "使用 n_clicks、value、checked 等组件属性作为 Dash 回调的输入或输出。"
+
+msgid "ui.overview_common_patterns"
+msgstr "通用写法"
+
+msgid "ui.overview_components_link"
+msgstr "查看 Button 组件"
+
+msgid "ui.overview_composition"
+msgstr "组合组件"
+
+msgid "ui.overview_composition_description"
+msgstr "通过 children 组合布局和内容，组件可以直接嵌套。"
+
+msgid "ui.overview_config_link"
+msgstr "查看 ConfigProvider"
+
+msgid "ui.overview_dash_recommended"
+msgstr "推荐 Dash >= 3.0.3"
+
+msgid "ui.overview_description"
+msgstr ""
+"dash-antd-components 是基于 React Ant Design 组件库实现的 Dash 组件库，让 Dash 应用可以直接使用"
+" Ant Design 的组件与设计能力。"
+
+msgid "ui.overview_global_config"
+msgstr "全局配置"
+
+msgid "ui.overview_global_config_description"
+msgstr "在应用根节点使用 ConfigProvider 统一设置主题、语言、尺寸和组件级配置。"
+
+msgid "ui.overview_import"
+msgstr "导入"
+
+msgid "ui.overview_import_description"
+msgstr "推荐统一使用 dac 别名，后续所有组件均从该命名空间访问。"
+
+msgid "ui.overview_install"
+msgstr "安装"
+
+msgid "ui.overview_install_description"
+msgstr "从 PyPI 安装 Python 包。组件所需的 JavaScript 和 CSS 资源已包含在包中。"
+
+msgid "ui.overview_markdown_link"
+msgstr "查看 Markdown 组件"
+
+msgid "ui.overview_naming"
+msgstr "组件命名"
+
+msgid "ui.overview_naming_description"
+msgstr ""
+"Ant Design 通过 Input.Search、Typography.Title、Layout.Header 等属性访问子组件，并通过 "
+"createFromIconfontCN 等函数创建特定组件。Dash 的 Python 组件均从 dac 命名空间直接导出，不模拟 "
+"JavaScript 的属性访问或工厂调用。"
+
+msgid "ui.overview_naming_map"
+msgstr "Ant Design 与 Dash 命名映射"
+
+msgid "ui.overview_naming_note"
+msgstr ""
+"导出名称整体采用语义优先规则：语义名称已足够明确时省略父组件前缀，例如 Title、Header 和 "
+"Panel；需要保留基础组件语境时将其置于名称末尾，例如 SearchInput 和 CompactSpace。InputNumber "
+"是独立组件，保持与 Ant Design 相同的名称。"
+
+msgid "ui.overview_next_steps"
+msgstr "继续浏览"
+
+msgid "ui.overview_quick_start"
+msgstr "最小应用"
+
+msgid "ui.overview_quick_start_description"
+msgstr "以下示例包含组件布局、点击事件和 Dash 回调，可直接保存并运行。"
+
+msgid "ui.overview_requirements"
+msgstr "运行要求"
+
+msgid "ui.overview_requirements_description"
+msgstr "需要 Python 3.10 或更高版本；Dash 最低版本为 2.0.0，推荐使用 Dash 3.0.3 或更高版本。"
+
+msgid "ui.overview_startup_plugin"
+msgstr "推荐搭配"
+
+msgid "ui.overview_startup_plugin_description"
+msgstr ""
+"建议在 Dash 3.0.3 或更高版本中安装 dash-startup-loading-plugin。它会在 Dash 和 React "
+"完成首屏挂载前显示匹配亮暗主题的全屏加载层，并在实际内容就绪、异步组件占位符消失后平滑退出，从而减少启动阶段的空白和闪烁。"
+
+msgid "ui.overview_startup_plugin_note"
+msgstr "插件通过 Dash Hooks 自动发现，安装后默认无需显式导入，也不需要修改应用布局或回调。"
+
+msgid "ui.property"
+msgstr "属性"
+
+msgid "ui.python_type"
+msgstr "Python 类型"
+
+msgid "ui.search_back"
+msgstr "返回上一级"
+
+msgid "ui.search_close"
+msgstr "关闭面板"
+
+msgid "ui.search_empty"
+msgstr "没有找到匹配结果"
+
+msgid "ui.search_move"
+msgstr "上下切换"
+
+msgid "ui.search_placeholder"
+msgstr "输入组件名称搜索..."
+
+msgid "ui.search_select"
+msgstr "选择"
+
+msgid "ui.search_short"
+msgstr "Ctrl+K"
+
+msgid "ui.search_title"
+msgstr "搜索文档"
+
+msgid "ui.search_tooltip"
+msgstr "唤出搜索面板"
+
+msgid "ui.system_theme"
+msgstr "跟随系统"
+
+msgid "ui.type"
+msgstr "类型"
+
+msgid "ui.version"
+msgstr "版本"
+
+msgid "ui.view_code"
+msgstr "查看示例代码"
+
+msgid "content.阿拉伯语（埃及） · ar_EG"
+msgstr "阿拉伯语（埃及） · ar_EG"
+
+msgid "content.阿塞拜疆语 · az_AZ"
+msgstr "阿塞拜疆语 · az_AZ"
+
+msgid "content.保加利亚语 · bg_BG"
+msgstr "保加利亚语 · bg_BG"
+
+msgid "content.孟加拉语（孟加拉国） · bn_BD"
+msgstr "孟加拉语（孟加拉国） · bn_BD"
+
+msgid "content.白俄罗斯语 · by_BY"
+msgstr "白俄罗斯语 · by_BY"
+
+msgid "content.加泰罗尼亚语 · ca_ES"
+msgstr "加泰罗尼亚语 · ca_ES"
+
+msgid "content.捷克语 · cs_CZ"
+msgstr "捷克语 · cs_CZ"
+
+msgid "content.丹麦语 · da_DK"
+msgstr "丹麦语 · da_DK"
+
+msgid "content.德语 · de_DE"
+msgstr "德语 · de_DE"
+
+msgid "content.希腊语 · el_GR"
+msgstr "希腊语 · el_GR"
+
+msgid "content.英语（英国） · en_GB"
+msgstr "英语（英国） · en_GB"
+
+msgid "content.英语（美国） · en_US"
+msgstr "英语（美国） · en_US"
+
+msgid "content.西班牙语 · es_ES"
+msgstr "西班牙语 · es_ES"
+
+msgid "content.爱沙尼亚语 · et_EE"
+msgstr "爱沙尼亚语 · et_EE"
+
+msgid "content.巴斯克语 · eu_ES"
+msgstr "巴斯克语 · eu_ES"
+
+msgid "content.波斯语 · fa_IR"
+msgstr "波斯语 · fa_IR"
+
+msgid "content.芬兰语 · fi_FI"
+msgstr "芬兰语 · fi_FI"
+
+msgid "content.法语（比利时） · fr_BE"
+msgstr "法语（比利时） · fr_BE"
+
+msgid "content.法语（加拿大） · fr_CA"
+msgstr "法语（加拿大） · fr_CA"
+
+msgid "content.法语（法国） · fr_FR"
+msgstr "法语（法国） · fr_FR"
+
+msgid "content.爱尔兰语 · ga_IE"
+msgstr "爱尔兰语 · ga_IE"
+
+msgid "content.加利西亚语 · gl_ES"
+msgstr "加利西亚语 · gl_ES"
+
+msgid "content.希伯来语 · he_IL"
+msgstr "希伯来语 · he_IL"
+
+msgid "content.印地语 · hi_IN"
+msgstr "印地语 · hi_IN"
+
+msgid "content.克罗地亚语 · hr_HR"
+msgstr "克罗地亚语 · hr_HR"
+
+msgid "content.匈牙利语 · hu_HU"
+msgstr "匈牙利语 · hu_HU"
+
+msgid "content.亚美尼亚语 · hy_AM"
+msgstr "亚美尼亚语 · hy_AM"
+
+msgid "content.印度尼西亚语 · id_ID"
+msgstr "印度尼西亚语 · id_ID"
+
+msgid "content.冰岛语 · is_IS"
+msgstr "冰岛语 · is_IS"
+
+msgid "content.意大利语 · it_IT"
+msgstr "意大利语 · it_IT"
+
+msgid "content.日语 · ja_JP"
+msgstr "日语 · ja_JP"
+
+msgid "content.格鲁吉亚语 · ka_GE"
+msgstr "格鲁吉亚语 · ka_GE"
+
+msgid "content.哈萨克语 · kk_KZ"
+msgstr "哈萨克语 · kk_KZ"
+
+msgid "content.高棉语 · km_KH"
+msgstr "高棉语 · km_KH"
+
+msgid "content.库尔德语（库尔曼吉） · kmr_IQ"
+msgstr "库尔德语（库尔曼吉） · kmr_IQ"
+
+msgid "content.卡纳达语 · kn_IN"
+msgstr "卡纳达语 · kn_IN"
+
+msgid "content.韩语 · ko_KR"
+msgstr "韩语 · ko_KR"
+
+msgid "content.立陶宛语 · lt_LT"
+msgstr "立陶宛语 · lt_LT"
+
+msgid "content.拉脱维亚语 · lv_LV"
+msgstr "拉脱维亚语 · lv_LV"
+
+msgid "content.马其顿语 · mk_MK"
+msgstr "马其顿语 · mk_MK"
+
+msgid "content.马拉雅拉姆语 · ml_IN"
+msgstr "马拉雅拉姆语 · ml_IN"
+
+msgid "content.蒙古语 · mn_MN"
+msgstr "蒙古语 · mn_MN"
+
+msgid "content.马拉地语 · mr_IN"
+msgstr "马拉地语 · mr_IN"
+
+msgid "content.马来语 · ms_MY"
+msgstr "马来语 · ms_MY"
+
+msgid "content.缅甸语 · my_MM"
+msgstr "缅甸语 · my_MM"
+
+msgid "content.挪威博克马尔语 · nb_NO"
+msgstr "挪威博克马尔语 · nb_NO"
+
+msgid "content.尼泊尔语 · ne_NP"
+msgstr "尼泊尔语 · ne_NP"
+
+msgid "content.荷兰语（比利时） · nl_BE"
+msgstr "荷兰语（比利时） · nl_BE"
+
+msgid "content.荷兰语（荷兰） · nl_NL"
+msgstr "荷兰语（荷兰） · nl_NL"
+
+msgid "content.波兰语 · pl_PL"
+msgstr "波兰语 · pl_PL"
+
+msgid "content.葡萄牙语（巴西） · pt_BR"
+msgstr "葡萄牙语（巴西） · pt_BR"
+
+msgid "content.葡萄牙语（葡萄牙） · pt_PT"
+msgstr "葡萄牙语（葡萄牙） · pt_PT"
+
+msgid "content.罗马尼亚语 · ro_RO"
+msgstr "罗马尼亚语 · ro_RO"
+
+msgid "content.俄语 · ru_RU"
+msgstr "俄语 · ru_RU"
+
+msgid "content.僧伽罗语 · si_LK"
+msgstr "僧伽罗语 · si_LK"
+
+msgid "content.斯洛伐克语 · sk_SK"
+msgstr "斯洛伐克语 · sk_SK"
+
+msgid "content.斯洛文尼亚语 · sl_SI"
+msgstr "斯洛文尼亚语 · sl_SI"
+
+msgid "content.塞尔维亚语 · sr_RS"
+msgstr "塞尔维亚语 · sr_RS"
+
+msgid "content.瑞典语 · sv_SE"
+msgstr "瑞典语 · sv_SE"
+
+msgid "content.泰米尔语 · ta_IN"
+msgstr "泰米尔语 · ta_IN"
+
+msgid "content.泰语 · th_TH"
+msgstr "泰语 · th_TH"
+
+msgid "content.土库曼语 · tk_TK"
+msgstr "土库曼语 · tk_TK"
+
+msgid "content.土耳其语 · tr_TR"
+msgstr "土耳其语 · tr_TR"
+
+msgid "content.乌克兰语 · uk_UA"
+msgstr "乌克兰语 · uk_UA"
+
+msgid "content.乌尔都语 · ur_PK"
+msgstr "乌尔都语 · ur_PK"
+
+msgid "content.乌兹别克语（拉丁字母） · uz_UZ"
+msgstr "乌兹别克语（拉丁字母） · uz_UZ"
+
+msgid "content.越南语 · vi_VN"
+msgstr "越南语 · vi_VN"
+
+msgid "content.简体中文 · zh_CN"
+msgstr "简体中文 · zh_CN"
+
+msgid "content.繁体中文（中国香港） · zh_HK"
+msgstr "繁体中文（中国香港） · zh_HK"
+
+msgid "content.繁体中文（中国台湾） · zh_TW"
+msgstr "繁体中文（中国台湾） · zh_TW"
+
+msgid "content.运行中..."
+msgstr "运行中..."

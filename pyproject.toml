@@ -29,6 +29,7 @@ dash_antd_components = ["*.map"]
 
 [dependency-groups]
 dev = [
+    "babel>=2.17.0",
     "dash-startup-loading-plugin>=0.3.0",
     "dash[testing]>=4.4.1",
     "detect-secrets>=1.5.0",

@@ -13,11 +13,11 @@ import dash_antd_components as dac
 from .catalog import CATEGORY_TITLES, PAGES_BY_KEY
 from .docgen import API_PATH, DOCS_ROOT
 from .examples import DEMOS
-from .i18n import category_title, component_api_description, demo_text, normalize_locale, page_title, text
+from .i18n import category_title, component_api_description, demo_text, document_text, page_title, text
 
 FRONTMATTER = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 DIRECTIVE = re.compile(r"<!--\s*(demo|api):([^>]+?)\s*-->|<!--\s*empty-demo\s*-->")
-LOCALE_BLOCK = re.compile(r"<!--\s*locale:(zh-cn|en-us)\s*-->(.*?)<!--\s*/locale\s*-->", re.DOTALL)
+I18N_DIRECTIVE = re.compile(r"<!--\s*i18n:([^>]+?)\s*-->")
 
 
 @lru_cache(maxsize=1)
@@ -48,16 +48,33 @@ def load_document(key: str):
 
 
 def localize_markdown(markdown: str, locale="zh-cn") -> str:
-    """Keep only the localized prose blocks for the requested document locale."""
-    requested_locale = normalize_locale(locale)
-    return LOCALE_BLOCK.sub(
-        lambda match: match.group(2) if match.group(1) == requested_locale else "",
+    """Resolve localized Markdown blocks from the compiled gettext catalog."""
+    return I18N_DIRECTIVE.sub(
+        lambda match: document_text(match.group(1).strip(), locale),
         markdown,
     )
 
 
-def demo_card(demo, get_relative_path, locale="zh-cn"):
+def demo_card(demo, get_relative_path, locale="zh-cn", standalone=False):
     title, description = demo_text(demo, locale)
+    menu_items = [
+        {
+            "key": "code",
+            "icon": dac.Icon(icon="CodeOutlined"),
+            "label": text("view_code", locale),
+        }
+    ]
+    if not standalone:
+        menu_items.insert(
+            0,
+            {
+                "key": "open",
+                "icon": dac.Icon(icon="ExportOutlined"),
+                "label": text("open_demo", locale),
+                "href": get_relative_path(f"/examples/{demo.id}"),
+                "target": "_blank",
+            },
+        )
     card = html.Section(
         [
             html.Div(
@@ -74,20 +91,7 @@ def demo_card(demo, get_relative_path, locale="zh-cn"):
                         id={"type": "usage-demo-more", "index": demo.id},
                         menu={
                             "selectable": True,
-                            "items": [
-                                {
-                                    "key": "open",
-                                    "icon": dac.Icon(icon="ExportOutlined"),
-                                    "label": text("open_demo", locale),
-                                    "href": get_relative_path(f"/examples/{demo.id}"),
-                                    "target": "_blank",
-                                },
-                                {
-                                    "key": "code",
-                                    "icon": dac.Icon(icon="CodeOutlined"),
-                                    "label": text("view_code", locale),
-                                },
-                            ],
+                            "items": menu_items,
                         },
                         trigger=["click"],
                         placement="bottomRight",
@@ -166,24 +170,17 @@ def _api_table(component_name: str, locale="zh-cn"):
     )
 
 
-def _demo_columns(left_cards, right_cards):
-    return html.Div(
-        [
-            html.Div(left_cards, className="flex min-w-0 flex-col gap-5"),
-            html.Div(right_cards, className="flex min-w-0 flex-col gap-5"),
-        ],
-        className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2",
-    )
-
-
 def _demo_grid(entries):
     if not entries:
         return None
 
-    cards = [card for _, card in entries]
-    left_cards = cards[::2]
-    right_cards = cards[1::2]
-    return _demo_columns(left_cards, right_cards)
+    return html.Div(
+        [
+            html.Div(card, className="mb-5 inline-block w-full break-inside-avoid")
+            for _, card in entries
+        ],
+        className="columns-1 gap-5 xl:columns-2",
+    )
 
 
 def render_document(key: str, get_relative_path, locale="zh-cn", theme="light"):

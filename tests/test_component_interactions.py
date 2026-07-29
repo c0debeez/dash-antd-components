@@ -27,6 +27,85 @@ def assert_no_browser_errors(dash_duo, ignored_network_hosts=()):
     assert logs == []
 
 
+def test_config_provider_switches_builtin_locale_and_dayjs_calendar_data(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.RadioGroup(
+                id="tested-locale-control",
+                options=[
+                    {"label": "Français", "value": "fr_FR"},
+                    {"label": "日本語", "value": "ja_JP"},
+                ],
+                value="fr_FR",
+            ),
+            dac.ConfigProvider(
+                [
+                    dac.DatePicker(id="tested-locale-placeholder"),
+                    dac.DatePicker(id="tested-locale-calendar", value="2026-07-29"),
+                ],
+                id="tested-locale-provider",
+                locale="fr_FR",
+            ),
+        ]
+    )
+
+    @app.callback(
+        Output("tested-locale-provider", "locale"),
+        Input("tested-locale-control", "value"),
+    )
+    def change_locale(locale):
+        return locale
+
+    dash_duo.start_server(app)
+    placeholder = dash_duo.wait_for_element("#tested-locale-placeholder")
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda _: placeholder.get_attribute("placeholder") == "Sélectionner une date"
+    )
+    loaded_resources = dash_duo.driver.execute_script(
+        "return performance.getEntriesByType('resource').map((entry) => entry.name);"
+    )
+    assert sum("async-locale.js" in resource for resource in loaded_resources) == 1
+    assert not any("async-locale-" in resource for resource in loaded_resources)
+    assert not any(
+        "antd-locale-" in resource or "dayjs-locale-" in resource
+        for resource in loaded_resources
+    )
+
+    dash_duo.driver.execute_script(
+        "window.dash_clientside.set_props('tested-locale-control', {value: 'ja_JP'});"
+    )
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda _: placeholder.get_attribute("placeholder") == "日付を選択"
+    )
+
+    dash_duo.find_element("#tested-locale-calendar").click()
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda _: "7月" in dash_duo.find_element(".ant-picker-header-view").text
+    )
+    loaded_resources = dash_duo.driver.execute_script(
+        "return performance.getEntriesByType('resource').map((entry) => entry.name);"
+    )
+    assert sum("async-locale.js" in resource for resource in loaded_resources) == 1
+    assert not any("async-locale-" in resource for resource in loaded_resources)
+    assert_no_browser_errors(dash_duo)
+
+
+def test_config_provider_accepts_json_serializable_custom_locale(dash_duo):
+    app = Dash(__name__)
+    app.layout = dac.ConfigProvider(
+        dac.Empty(),
+        locale={
+            "locale": "cy",
+            "Empty": {"description": "Dim data"},
+        },
+    )
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_contains_text(".ant-empty-description", "Dim data")
+    assert_no_browser_errors(dash_duo)
+
+
 def test_global_on_error_displays_bounded_messages_through_fragment(dash_duo):
     max_count = 2
 
@@ -299,6 +378,27 @@ def test_usage_language_switch_updates_all_document_chrome(dash_duo):
         "设置按钮颜色；variant='solid' 时默认为 primary。",
     )
     assert dash_duo.driver.execute_script("return document.documentElement.lang") == "zh-cn"
+    assert_no_browser_errors(dash_duo)
+
+
+def test_usage_skeleton_examples_render_and_toggle_loaded_content(dash_duo):
+    app = create_usage_app()
+    dash_duo.start_server(app)
+    dash_duo.driver.get(f"{dash_duo.server_url.rstrip('/')}/components/skeleton")
+
+    dash_duo.wait_for_contains_text("#usage-content", "骨架屏", timeout=30)
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda _: len(dash_duo.find_elements("#usage-content [data-usage-demo-id]")) == 7
+    )
+    assert dash_duo.find_elements("#skeleton-basic .ant-skeleton")
+    assert dash_duo.find_elements("#skeleton-element .ant-skeleton-button")
+    assert dash_duo.find_elements("#skeleton-element .ant-skeleton-avatar")
+    assert dash_duo.find_elements("#skeleton-element .ant-skeleton-input")
+    assert dash_duo.find_elements("#skeleton-element .ant-skeleton-image")
+
+    dash_duo.find_element("#skeleton-children-toggle").click()
+    dash_duo.wait_for_contains_text("#skeleton-children", "Ant Design，设计语言", timeout=10)
+    assert not dash_duo.find_elements("#skeleton-children-content.ant-skeleton")
     assert_no_browser_errors(dash_duo)
 
 
@@ -1337,7 +1437,57 @@ def test_usage_steps_examples_render_and_report_state(dash_duo):
     max_count_demo = dash_duo.find_element('[data-usage-demo-id="steps-max-count"]')
     max_count_demo.find_element(By.CSS_SELECTOR, "#steps-max-count-prev").click()
     WebDriverWait(dash_duo.driver, 10).until(
-        lambda _: "Step 3" in max_count_demo.find_element(By.CSS_SELECTOR, ".ant-steps-item-process").text
+        lambda _: "步骤 3" in max_count_demo.find_element(By.CSS_SELECTOR, ".ant-steps-item-process").text
+    )
+
+    clickable_demo = dash_duo.find_element('[data-usage-demo-id="steps-clickable"]')
+    clickable_step = clickable_demo.find_elements(
+        By.CSS_SELECTOR,
+        "#steps-clickable-horizontal .ant-steps-item",
+    )[1]
+    dash_duo.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", clickable_step)
+    clickable_step.click()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: (
+            "步骤 2"
+            in clickable_demo.find_element(
+                By.CSS_SELECTOR,
+                "#steps-clickable-vertical .ant-steps-item-process",
+            ).text
+        )
+    )
+
+    panel_demo = dash_duo.find_element('[data-usage-demo-id="steps-panel"]')
+    panel_step = panel_demo.find_elements(By.CSS_SELECTOR, "#steps-panel-outlined .ant-steps-item")[2]
+    dash_duo.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", panel_step)
+    panel_step.click()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: (
+            "步骤 3"
+            in panel_demo.find_element(
+                By.CSS_SELECTOR,
+                "#steps-panel-filled .ant-steps-item-process",
+            ).text
+        )
+    )
+
+    navigation_demo = dash_duo.find_element('[data-usage-demo-id="steps-navigation"]')
+    navigation_step = navigation_demo.find_elements(
+        By.CSS_SELECTOR,
+        "#steps-navigation-default .ant-steps-item",
+    )[2]
+    dash_duo.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", navigation_step)
+    navigation_step.click()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: all(
+            "步骤 3" in navigation_demo.find_element(By.CSS_SELECTOR, f"#{steps_id} .ant-steps-item-active").text
+            or "当前处理" in navigation_demo.find_element(By.CSS_SELECTOR, f"#{steps_id} .ant-steps-item-active").text
+            for steps_id in (
+                "steps-navigation-small",
+                "steps-navigation-default",
+                "steps-navigation-disabled",
+            )
+        )
     )
 
     state_card = dash_duo.find_element('[data-usage-demo-id="steps-dash-state"]')
@@ -1400,18 +1550,18 @@ def test_usage_tabs_examples_render_and_report_state(dash_duo):
 
     draggable_demo = dash_duo.find_element('[data-usage-demo-id="tabs-draggable"]')
     draggable_tabs = draggable_demo.find_elements(By.CSS_SELECTOR, "[data-dnd-sortable]")
-    assert [tab.text for tab in draggable_tabs] == ["Tab 1", "Tab 2", "Tab 3"]
+    assert [tab.text for tab in draggable_tabs] == ["标签页 1", "标签页 2", "标签页 3"]
     assert all("ant-tabs-tab" in tab.get_attribute("class").split() for tab in draggable_tabs)
     ActionChains(dash_duo.driver).move_to_element(draggable_tabs[1]).click_and_hold().pause(0.3).release().perform()
     WebDriverWait(dash_duo.driver, 10).until(
         lambda _: (
-            draggable_demo.find_element(By.CSS_SELECTOR, ".ant-tabs-tab-active").text == "Tab 2"
-            and "Content of Tab Pane 2" in draggable_demo.text
+            draggable_demo.find_element(By.CSS_SELECTOR, ".ant-tabs-tab-active").text == "标签页 2"
+            and "标签页 2 的内容" in draggable_demo.text
         )
     )
     draggable_tabs[0].click()
     WebDriverWait(dash_duo.driver, 10).until(
-        lambda _: draggable_demo.find_element(By.CSS_SELECTOR, ".ant-tabs-tab-active").text == "Tab 1"
+        lambda _: draggable_demo.find_element(By.CSS_SELECTOR, ".ant-tabs-tab-active").text == "标签页 1"
     )
     dash_duo.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", draggable_tabs[0])
     (
@@ -1429,25 +1579,17 @@ def test_usage_tabs_examples_render_and_report_state(dash_duo):
     WebDriverWait(dash_duo.driver, 10).until(
         lambda _: (
             [tab.text for tab in draggable_demo.find_elements(By.CSS_SELECTOR, "[data-dnd-sortable]")]
-            == ["Tab 2", "Tab 3", "Tab 1"]
+            == ["标签页 2", "标签页 3", "标签页 1"]
         )
     )
     draggable_tabs = draggable_demo.find_elements(By.CSS_SELECTOR, "[data-dnd-sortable]")
     draggable_bar = draggable_demo.find_element(By.CSS_SELECTOR, ".ant-tabs-ink-bar")
-    active_draggable_tab = next(
-        tab for tab in draggable_tabs if "ant-tabs-tab-active" in tab.get_attribute("class").split()
-    )
+    active_draggable_tab = next(tab for tab in draggable_tabs if "ant-tabs-tab-active" in tab.get_attribute("class").split())
     WebDriverWait(dash_duo.driver, 10).until(
         lambda _: (
             abs(
-                (
-                    active_draggable_tab.rect["x"]
-                    + active_draggable_tab.rect["width"] / 2
-                )
-                - (
-                    draggable_bar.rect["x"]
-                    + draggable_bar.rect["width"] / 2
-                )
+                (active_draggable_tab.rect["x"] + active_draggable_tab.rect["width"] / 2)
+                - (draggable_bar.rect["x"] + draggable_bar.rect["width"] / 2)
             )
             <= 1
         )
@@ -1455,8 +1597,8 @@ def test_usage_tabs_examples_render_and_report_state(dash_duo):
     draggable_tabs[0].click()
     WebDriverWait(dash_duo.driver, 10).until(
         lambda _: (
-            draggable_demo.find_element(By.CSS_SELECTOR, ".ant-tabs-tab-active").text == "Tab 2"
-            and "Content of Tab Pane 2" in draggable_demo.text
+            draggable_demo.find_element(By.CSS_SELECTOR, ".ant-tabs-tab-active").text == "标签页 2"
+            and "标签页 2 的内容" in draggable_demo.text
         )
     )
 
@@ -1566,9 +1708,17 @@ def test_usage_markdown_example_streams_sse_content(dash_duo):
     sse_button = dash_duo.find_element("#markdown-sse-start")
     dash_duo.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", sse_button)
     sse_button.click()
+    WebDriverWait(dash_duo.driver, 5).until(
+        lambda _: "ant-btn-loading" in sse_button.get_attribute("class")
+    )
+    dash_duo.wait_for_contains_text("#markdown-sse-start", "运行中...", timeout=5)
     dash_duo.wait_for_text_to_equal("#markdown-sse-output h1", "SSE 流式 Markdown", timeout=15)
     dash_duo.wait_for_contains_text("#markdown-sse-output", "第二段正在渲染", timeout=15)
     dash_duo.wait_for_contains_text("#markdown-sse-output pre code", "dac.EventSource", timeout=15)
+    WebDriverWait(dash_duo.driver, 5).until(
+        lambda _: "ant-btn-loading" not in sse_button.get_attribute("class")
+    )
+    dash_duo.wait_for_text_to_equal("#markdown-sse-start", "开始", timeout=5)
     assert dash_duo.driver.execute_script(
         """
         const style = getComputedStyle(
@@ -1578,6 +1728,108 @@ def test_usage_markdown_example_streams_sse_content(dash_duo):
         """
     ) == ["12px", "16px"]
     assert dash_duo.find_elements("#markdown-sse-output pre code .token.string")
+
+    dash_duo.find_element("#usage-language-trigger").click()
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda _: dash_duo.find_element("#usage-language-trigger").get_attribute("aria-label")
+        == "English / 中文"
+    )
+    english_sse_button = dash_duo.wait_for_element("#markdown-sse-start")
+    dash_duo.wait_for_text_to_equal("#markdown-sse-start", "Start", timeout=10)
+    dash_duo.driver.execute_script(
+        "arguments[0].scrollIntoView({block: 'center'});",
+        english_sse_button,
+    )
+    english_sse_button.click()
+    dash_duo.wait_for_contains_text("#markdown-sse-start", "Running...", timeout=5)
+    dash_duo.wait_for_text_to_equal(
+        "#markdown-sse-output h1",
+        "SSE streaming Markdown",
+        timeout=15,
+    )
+    dash_duo.wait_for_text_to_equal("#markdown-sse-start", "Start", timeout=5)
+
+    dash_duo.driver.execute_script(
+        """
+        const preferences = JSON.parse(
+            localStorage.getItem("usage-preferences") || "{}"
+        );
+        localStorage.setItem(
+            "usage-preferences",
+            JSON.stringify({...preferences, theme: "dark", systemDark: true})
+        );
+        """
+    )
+    dash_duo.driver.get(
+        f"{dash_duo.server_url.rstrip('/')}/examples/markdown-sse"
+    )
+    standalone_output = dash_duo.wait_for_element(
+        "#markdown-sse-output > .x-markdown",
+        timeout=30,
+    )
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: dash_duo.driver.execute_script(
+            "return document.documentElement.classList.contains('dark');"
+        )
+    )
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: "x-markdown-dark" in standalone_output.get_attribute("class")
+    )
+    standalone_theme = dash_duo.driver.execute_script(
+        """
+        const style = getComputedStyle(arguments[0]);
+        return {
+            className: arguments[0].className,
+            color: style.color,
+            backgroundColor: style.backgroundColor,
+            textColor: style.getPropertyValue("--text-color")
+        };
+        """,
+        standalone_output,
+    )
+    assert standalone_theme["color"] == "rgba(255, 255, 255, 0.85)", standalone_theme
+    assert standalone_theme["backgroundColor"] == "rgb(20, 20, 20)", standalone_theme
+
+    dash_duo.driver.get(
+        f"{dash_duo.server_url.rstrip('/')}/examples/markdown-theme"
+    )
+    theme_segmented = dash_duo.wait_for_element("#markdown-theme-mode", timeout=30)
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: dash_duo.find_elements(
+            "#markdown-theme-mode .ant-segmented-item:nth-child(2).ant-segmented-item-selected"
+        )
+    )
+    assert dash_duo.find_elements("#markdown-theme-output .x-markdown-dark")
+    segmented_width, parent_width = dash_duo.driver.execute_script(
+        """
+        return [
+            arguments[0].getBoundingClientRect().width,
+            arguments[0].parentElement.getBoundingClientRect().width
+        ];
+        """,
+        theme_segmented,
+    )
+    assert segmented_width < parent_width
+
+    dash_duo.driver.get(
+        f"{dash_duo.server_url.rstrip('/')}/examples/markdown-streaming-syntax"
+    )
+    syntax_output = dash_duo.wait_for_element(
+        "#markdown-syntax-output > .x-markdown",
+        timeout=30,
+    )
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: "x-markdown-dark" in syntax_output.get_attribute("class")
+    )
+    dash_duo.wait_for_contains_text(
+        "#markdown-syntax-output",
+        "Dash Ant Design",
+        timeout=15,
+    )
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: "ant-btn-loading"
+        not in dash_duo.find_element("#markdown-syntax-rerender").get_attribute("class")
+    )
 
     assert_no_browser_errors(dash_duo)
 

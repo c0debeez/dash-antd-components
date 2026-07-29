@@ -29,18 +29,18 @@ dacfuncs.steps.semanticStyles = function (info) {
 };"""
 
 BASIC_ITEMS = [
-    {"title": "Finished", "content": "This is a content."},
-    {"title": "In Progress", "content": "This is a content.", "subTitle": "Left 00:00:08"},
-    {"title": "Waiting", "content": "This is a content."},
+    {"title": "已完成", "content": "这是内容"},
+    {"title": "进行中", "content": "这是内容", "subTitle": "剩余 00:00:08"},
+    {"title": "等待中", "content": "这是内容"},
 ]
 
 STEP_ITEMS = [
-    {"title": "Step 1", "content": "This is a content."},
-    {"title": "Step 2", "content": "This is a content."},
-    {"title": "Step 3", "content": "This is a content."},
+    {"title": "步骤 1", "content": "这是内容"},
+    {"title": "步骤 2", "content": "这是内容"},
+    {"title": "步骤 3", "content": "这是内容"},
 ]
 
-INLINE_ITEMS = [{"title": f"Step {index}", "subTitle": "Sub Title", "content": f"This is Step {index}"} for index in range(1, 6)]
+INLINE_ITEMS = [{"title": f"步骤 {index}", "subTitle": "副标题", "content": f"这是步骤 {index}"} for index in range(1, 6)]
 
 
 def basic():
@@ -77,9 +77,15 @@ def vertical():
 def clickable():
     return dac.Flex(
         [
-            dac.Steps(current=0, clickable=True, items=STEP_ITEMS),
+            dac.Steps(
+                id="steps-clickable-horizontal",
+                current=0,
+                clickable=True,
+                items=STEP_ITEMS,
+            ),
             dac.Divider(),
             dac.Steps(
+                id="steps-clickable-vertical",
                 current=0,
                 clickable=True,
                 orientation="vertical",
@@ -98,15 +104,20 @@ def panel():
         "current": 0,
         "clickable": True,
         "items": [
-            {"title": "Step 1", "subTitle": "00:00", "content": "This is a content."},
-            {"title": "Step 2", "content": "This is a content.", "status": "error"},
-            {"title": "Step 3", "content": "This is a content."},
+            {"title": "步骤 1", "subTitle": "00:00", "content": "这是内容"},
+            {"title": "步骤 2", "content": "这是内容", "status": "error"},
+            {"title": "步骤 3", "content": "这是内容"},
         ],
     }
     return dac.Flex(
         [
-            dac.Steps(**shared),
-            dac.Steps(**shared, size="small", variant="outlined"),
+            dac.Steps(id="steps-panel-filled", **shared),
+            dac.Steps(
+                id="steps-panel-outlined",
+                **shared,
+                size="small",
+                variant="outlined",
+            ),
         ],
         vertical=True,
         gap="medium",
@@ -116,10 +127,10 @@ def panel():
 def icon():
     return dac.Steps(
         items=[
-            {"title": "Login", "status": "finish", "icon": dac.Icon(icon="UserOutlined")},
-            {"title": "Verification", "status": "finish", "icon": dac.Icon(icon="SolutionOutlined")},
-            {"title": "Pay", "status": "process", "icon": dac.Icon(icon="LoadingOutlined")},
-            {"title": "Done", "status": "wait", "icon": dac.Icon(icon="SmileOutlined")},
+            {"title": "登入", "status": "finish", "icon": dac.Icon(icon="UserOutlined")},
+            {"title": "验证", "status": "finish", "icon": dac.Icon(icon="SolutionOutlined")},
+            {"title": "支付", "status": "process", "icon": dac.Icon(icon="LoadingOutlined")},
+            {"title": "完成", "status": "wait", "icon": dac.Icon(icon="SmileOutlined")},
         ]
     )
 
@@ -139,12 +150,12 @@ def title_placement():
 def max_count():
     return dac.Flex(
         [
-            dac.Title("Number of Steps", level=5, style={"margin": 0}),
+            dac.Title("步骤数量", level=5, style={"margin": 0}),
             dac.Steps(
                 id="steps-max-count-steps",
                 current=3,
                 maxCount=5,
-                items=[{"title": f"Step {index}"} for index in range(1, 8)],
+                items=[{"title": f"步骤 {index}"} for index in range(1, 8)],
             ),
             dac.Flex(
                 [
@@ -158,7 +169,7 @@ def max_count():
                         max=7,
                         value=7,
                         style={"width": 120},
-                        **{"aria-label": "Number of Steps"},
+                        **{"aria-label": "步骤数量"},
                     ),
                     dac.Button(
                         icon=dac.Icon(icon="RightOutlined"),
@@ -204,12 +215,13 @@ def progress_dot():
 def custom_progress_dot():
     return dac.Steps(
         current=1,
-        progressDot={"function": "steps.customDot"},
+        type="dot",
+        iconRender={"function": "steps.customDot"},
         items=[
-            {"title": "Finished", "content": "You can hover on the dot."},
-            {"title": "In Progress", "content": "You can hover on the dot."},
-            {"title": "Waiting", "content": "You can hover on the dot."},
-            {"title": "Waiting", "content": "You can hover on the dot."},
+            {"title": "已完成", "content": "可以将鼠标移到步骤点上"},
+            {"title": "进行中", "content": "可以将鼠标移到步骤点上"},
+            {"title": "等待中", "content": "可以将鼠标移到步骤点上"},
+            {"title": "等待中", "content": "可以将鼠标移到步骤点上"},
         ],
     )
 
@@ -218,47 +230,55 @@ def navigation():
     return dac.Flex(
         [
             dac.Steps(
+                id="steps-navigation-small",
                 type="navigation",
                 size="small",
                 current=0,
                 clickable=True,
                 items=[
                     {
-                        "title": "Step 1",
+                        "title": "步骤 1",
                         "subTitle": "00:00:05",
                         "status": "finish",
-                        "content": "This is a content.",
+                        "content": "这是内容",
                     },
                     {
-                        "title": "Step 2",
+                        "title": "步骤 2",
                         "subTitle": "00:01:02",
                         "status": "process",
-                        "content": "This is a content.",
+                        "content": "这是内容",
                     },
                     {
-                        "title": "Step 3",
-                        "subTitle": "waiting for longlong time",
+                        "title": "步骤 3",
+                        "subTitle": "等待很长时间",
                         "status": "wait",
-                        "content": "This is a content.",
+                        "content": "这是内容",
                     },
                 ],
             ),
             dac.Steps(
+                id="steps-navigation-default",
                 type="navigation",
-                current=1,
-                clickable=True,
-                items=[{"title": f"Step {index}"} for index in range(1, 5)],
-            ),
-            dac.Steps(
-                type="navigation",
-                size="small",
-                current=2,
+                current=0,
                 clickable=True,
                 items=[
-                    {"status": "finish", "title": "finish 1"},
-                    {"status": "finish", "title": "finish 2"},
-                    {"status": "process", "title": "current process"},
-                    {"status": "wait", "title": "wait", "disabled": True},
+                    {"status": "finish", "title": "步骤 1"},
+                    {"status": "process", "title": "步骤 2"},
+                    {"status": "wait", "title": "步骤 3"},
+                    {"status": "wait", "title": "步骤 4"},
+                ],
+            ),
+            dac.Steps(
+                id="steps-navigation-disabled",
+                type="navigation",
+                size="small",
+                current=0,
+                clickable=True,
+                items=[
+                    {"status": "finish", "title": "完成 1"},
+                    {"status": "finish", "title": "完成 2"},
+                    {"status": "process", "title": "当前处理"},
+                    {"status": "wait", "title": "等待", "disabled": True},
                 ],
             ),
         ],
@@ -269,23 +289,25 @@ def navigation():
 
 def inline():
     records = [
-        ("Ant Design Title 1", 0, None),
-        ("Ant Design Title 2", 1, "error"),
-        ("Ant Design Title 3", 2, None),
-        ("Ant Design Title 4", 1, None),
+        ("Ant Design 标题 1", 0, None),
+        ("Ant Design 标题 2", 1, "error"),
+        ("Ant Design 标题 3", 2, None),
+        ("Ant Design 标题 4", 1, None),
     ]
-    return dac.Flex(
+    return html.Div(
         [
             html.Div(
                 [
                     dac.Flex(
                         [
-                            dac.Avatar(str(index + 1)),
+                            dac.Avatar(
+                                src=f"https://api.dicebear.com/10.x/lorelei/svg?seed={index}",
+                            ),
                             dac.Flex(
                                 [
                                     dac.Link(title, href="https://ant.design", target="_blank"),
                                     dac.Text(
-                                        "Ant Design, a design language for background applications",
+                                        "Ant Design 是一套面向企业级后台应用的设计语言，由蚂蚁用户体验技术部打磨",
                                         type="secondary",
                                     ),
                                 ],
@@ -302,14 +324,16 @@ def inline():
                         current=current,
                         status=status,
                         items=STEP_ITEMS,
-                        style={"flex": 1},
+                        style={"flex": 1, "marginTop": 8},
                     ),
                 ],
-                className="flex flex-col gap-4 border-b border-solid border-gray-200 py-4 lg:flex-row lg:items-center",
+                className=(
+                    "flex flex-col gap-4 border-b border-solid border-[var(--ant-color-split)] "
+                    "py-4 lg:flex-row lg:items-center lg:justify-between"
+                ),
             )
             for index, (title, current, status) in enumerate(records)
-        ],
-        vertical=True,
+        ]
     )
 
 
@@ -323,9 +347,9 @@ def inline_variant():
                 items=INLINE_ITEMS,
                 status="finish",
                 styles={
-                    "itemTitle": {"color": "#1677ff"},
-                    "itemSubtitle": {"color": "#0958d9"},
-                    "itemRail": {"background": "rgba(0, 0, 0, 0.25)"},
+                    "itemTitle": {"color": "var(--ant-color-primary-text)"},
+                    "itemSubtitle": {"color": "var(--ant-color-primary-text-active)"},
+                    "itemRail": {"background": "var(--ant-color-text-disabled)"},
                 },
             ),
             dac.Steps(type="inline", current=1, items=INLINE_ITEMS[2:], offset=2),
@@ -338,7 +362,12 @@ def semantic_style():
     shared = {
         "items": BASIC_ITEMS,
         "current": 1,
-        "classNames": {"root": "border-2 border-dashed rounded-md p-4"},
+        "classNames": {
+            "root": (
+                "rounded-[var(--ant-border-radius)] border-2 border-dashed "
+                "border-[var(--ant-color-border)] p-[var(--ant-padding)]"
+            )
+        },
     }
     return dac.Flex(
         [
@@ -406,8 +435,53 @@ def update_max_count(count, _prev_clicks, _next_clicks, current):
     else:
         current = (count - 1) // 2
 
-    items = [{"title": f"Step {index}"} for index in range(1, count + 1)]
+    items = [{"title": f"步骤 {index}"} for index in range(1, count + 1)]
     return items, current, current <= 0, current >= count - 1
+"""
+
+CLICKABLE_CALLBACK = """
+@app.callback(
+    Output("steps-clickable-horizontal", "current"),
+    Output("steps-clickable-vertical", "current"),
+    Input("steps-clickable-horizontal", "current"),
+    Input("steps-clickable-vertical", "current"),
+    prevent_initial_call=True,
+)
+def sync_clickable_steps(horizontal, vertical):
+    current = horizontal if ctx.triggered_id == "steps-clickable-horizontal" else vertical
+    return current, current
+"""
+
+PANEL_CALLBACK = """
+@app.callback(
+    Output("steps-panel-filled", "current"),
+    Output("steps-panel-outlined", "current"),
+    Input("steps-panel-filled", "current"),
+    Input("steps-panel-outlined", "current"),
+    prevent_initial_call=True,
+)
+def sync_panel_steps(filled, outlined):
+    current = filled if ctx.triggered_id == "steps-panel-filled" else outlined
+    return current, current
+"""
+
+NAVIGATION_CALLBACK = """
+@app.callback(
+    Output("steps-navigation-small", "current"),
+    Output("steps-navigation-default", "current"),
+    Output("steps-navigation-disabled", "current"),
+    Input("steps-navigation-small", "current"),
+    Input("steps-navigation-default", "current"),
+    Input("steps-navigation-disabled", "current"),
+    prevent_initial_call=True,
+)
+def sync_navigation_steps(small, default, disabled):
+    current = {
+        "steps-navigation-small": small,
+        "steps-navigation-default": default,
+        "steps-navigation-disabled": disabled,
+    }[ctx.triggered_id]
+    return current, current, current
 """
 
 
@@ -415,8 +489,22 @@ DEMOS = (
     DemoSpec("steps-basic", "steps", "基本用法", "使用 variant 设置样式，并通过 size 控制大小", basic),
     DemoSpec("steps-error", "steps", "步骤运行错误", "使用 status 指定当前步骤的错误状态", error),
     DemoSpec("steps-vertical", "steps", "竖直方向的步骤条", "使用 orientation 设置竖直步骤条", vertical),
-    DemoSpec("steps-clickable", "steps", "可点击", "设置 clickable 后可以点击切换当前步骤", clickable),
-    DemoSpec("steps-panel", "steps", "面板式步骤", "面板类型的步骤条", panel),
+    DemoSpec(
+        "steps-clickable",
+        "steps",
+        "可点击",
+        "设置 clickable 后可以点击切换当前步骤",
+        clickable,
+        python_callback=CLICKABLE_CALLBACK,
+    ),
+    DemoSpec(
+        "steps-panel",
+        "steps",
+        "面板式步骤",
+        "面板类型的步骤条",
+        panel,
+        python_callback=PANEL_CALLBACK,
+    ),
     DemoSpec("steps-icon", "steps", "带图标的步骤条", "通过 items 的 icon 设置自定义图标", icon),
     DemoSpec(
         "steps-title-placement",
@@ -438,11 +526,18 @@ DEMOS = (
         "steps-custom-progress-dot",
         "steps",
         "自定义点状步骤条",
-        "通过命名 JavaScript 函数引用自定义步骤点",
+        "通过 type='dot' 和 iconRender 函数引用自定义步骤点",
         custom_progress_dot,
         javascript=STEPS_JS,
     ),
-    DemoSpec("steps-navigation", "steps", "导航步骤", "导航类型的步骤条", navigation),
+    DemoSpec(
+        "steps-navigation",
+        "steps",
+        "导航步骤",
+        "导航类型的步骤条",
+        navigation,
+        python_callback=NAVIGATION_CALLBACK,
+    ),
     DemoSpec("steps-inline", "steps", "内联步骤", "在列表内容中展示对象当前所在的流程", inline, wide=True),
     DemoSpec(
         "steps-inline-variant",
@@ -491,8 +586,47 @@ def register_callbacks(app):
         else:
             current = (count - 1) // 2
 
-        items = [{"title": f"Step {index}"} for index in range(1, count + 1)]
+        items = [{"title": f"步骤 {index}"} for index in range(1, count + 1)]
         return items, current, current <= 0, current >= count - 1
+
+    @app.callback(
+        Output("steps-clickable-horizontal", "current"),
+        Output("steps-clickable-vertical", "current"),
+        Input("steps-clickable-horizontal", "current"),
+        Input("steps-clickable-vertical", "current"),
+        prevent_initial_call=True,
+    )
+    def sync_clickable_steps(horizontal, vertical):
+        current = horizontal if ctx.triggered_id == "steps-clickable-horizontal" else vertical
+        return current, current
+
+    @app.callback(
+        Output("steps-panel-filled", "current"),
+        Output("steps-panel-outlined", "current"),
+        Input("steps-panel-filled", "current"),
+        Input("steps-panel-outlined", "current"),
+        prevent_initial_call=True,
+    )
+    def sync_panel_steps(filled, outlined):
+        current = filled if ctx.triggered_id == "steps-panel-filled" else outlined
+        return current, current
+
+    @app.callback(
+        Output("steps-navigation-small", "current"),
+        Output("steps-navigation-default", "current"),
+        Output("steps-navigation-disabled", "current"),
+        Input("steps-navigation-small", "current"),
+        Input("steps-navigation-default", "current"),
+        Input("steps-navigation-disabled", "current"),
+        prevent_initial_call=True,
+    )
+    def sync_navigation_steps(small, default, disabled):
+        current = {
+            "steps-navigation-small": small,
+            "steps-navigation-default": default,
+            "steps-navigation-disabled": disabled,
+        }[ctx.triggered_id]
+        return current, current, current
 
     @app.callback(
         Output("steps-state-output", "children"),

@@ -84,7 +84,9 @@ PAGES = (
     page("cascader", "Cascader 级联选择", "data-entry", 20, ["Cascader", "CascaderPanel"]),
     page("checkbox", "Checkbox 多选框", "data-entry", 30, ["Checkbox", "CheckboxGroup"]),
     page("color-picker", "ColorPicker 颜色选择器", "data-entry", 40, ["ColorPicker"]),
-    page("date-picker", "DatePicker 日期选择器", "data-entry", 50, ["DatePicker", "DateRangePicker"], "CalendarOutlined"),
+    page(
+        "date-picker", "DatePicker 日期选择器", "data-entry", 50, ["DatePicker", "DateRangePicker"], "CalendarOutlined"
+    ),
     page("form", "Form 表单", "data-entry", 60, ["Form", "FormItem", "FormList", "FormProvider", "FormErrorList"]),
     page(
         "input",

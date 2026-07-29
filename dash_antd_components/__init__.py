@@ -36,6 +36,7 @@ async_resources = [
     'markdown',
     'prism',
     'shared',
+    'locale'
 ]
 async_chunks = [f'async-{async_resource}' for async_resource in async_resources]
 

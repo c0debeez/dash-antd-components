@@ -1,9 +1,9 @@
 import React from "react";
 import AntdConfigProvider from "antd/es/config-provider";
 import antdTheme from "antd/es/theme";
-import zhCN from "antd/locale/zh_CN";
 import { ConfigProviderProps } from "props/antd";
-import { normalizeAntdLocale, renderDashSlot, resolveAntdProps } from "utils/antd";
+import { renderDashSlot, resolveAntdProps, useAntdLocale } from "utils/antd";
+import { DEFAULT_ANTD_LOCALE } from "utils/locales";
 
 const normalizeTheme = (theme: unknown) => {
     if (!theme || typeof theme !== "object") {
@@ -45,11 +45,12 @@ const ConfigProvider = (props: ConfigProviderProps) => {
     delete providerProps.id;
     const Component = AntdConfigProvider as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const resolvedProps = resolveAntdProps(providerProps as unknown as Record<string, unknown>);
+    const locale = useAntdLocale(props.locale) || DEFAULT_ANTD_LOCALE;
 
     return (
         <Component
             {...resolvedProps}
-            locale={normalizeAntdLocale(resolvedProps.locale) || zhCN}
+            locale={locale}
             theme={normalizeTheme(resolvedProps.theme)}
             button={normalizeButtonConfig(resolvedProps.button)}
         >

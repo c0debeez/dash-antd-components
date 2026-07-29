@@ -488,31 +488,36 @@
     dacfuncs.tabs.draggableTabBar = function (props, DefaultTabBar, options) {
         var Sortable = window.dash_antd_components.Sortable;
         return React.createElement(
-            DefaultTabBar,
-            Object.assign({}, props, {
-                key: "tabs-draggable-" + options.keys.join("-"),
-            }),
-            function (node) {
-                var tabKey = node.props["data-node-key"];
-                return React.createElement(
-                    Sortable,
-                    {
-                        key: tabKey,
-                        sortableId: options.idPrefix + tabKey,
-                        index: options.keys.indexOf(tabKey),
-                        group: options.group,
-                        asChild: true,
-                        className:
-                            "data-[dnd-state=dragging]:text-[var(--ant-color-primary)] " +
-                            "data-[dnd-state=dragging]:opacity-70",
-                        style: {
-                            cursor: "move",
-                            touchAction: "none",
-                        },
-                    },
-                    node
-                );
-            }
+            React.Fragment,
+            { key: "tabs-draggable-" + options.keys.join("-") },
+            React.createElement(
+                DefaultTabBar,
+                props,
+                function (node) {
+                    var tabKey = node.props["data-node-key"];
+                    return React.createElement(
+                        React.Fragment,
+                        { key: tabKey },
+                        React.createElement(
+                            Sortable,
+                            {
+                                sortableId: options.idPrefix + tabKey,
+                                index: options.keys.indexOf(tabKey),
+                                group: options.group,
+                                asChild: true,
+                                className:
+                                    "data-[dnd-state=dragging]:text-[var(--ant-color-primary)] " +
+                                    "data-[dnd-state=dragging]:opacity-70",
+                                style: {
+                                    cursor: "move",
+                                    touchAction: "none",
+                                },
+                            },
+                            node
+                        )
+                    );
+                }
+            )
         );
     };
 
@@ -884,5 +889,21 @@
                 props["data-description"]
             )
         );
+    };
+
+    dacfuncs.skeleton = dacfuncs.skeleton || {};
+
+    dacfuncs.skeleton.semanticStyles = function (info) {
+        if (info && info.props && info.props.active) {
+            return {
+                root: {
+                    border: "1px solid var(--ant-color-primary-border)",
+                    borderRadius: "var(--ant-border-radius)",
+                    padding: 16,
+                },
+                avatar: { backgroundColor: "var(--ant-color-primary-bg)" },
+            };
+        }
+        return {};
     };
 })();

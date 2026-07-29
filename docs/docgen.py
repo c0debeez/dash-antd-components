@@ -142,6 +142,31 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "destroyOnHidden": "False",
         "closable": "True",
     },
+    "Skeleton": {
+        "active": "False",
+        "avatar": "False",
+        "paragraph": "True",
+        "round": "False",
+        "title": "True",
+    },
+    "SkeletonAvatar": {
+        "active": "False",
+        "shape": "'circle'",
+        "size": "'medium'",
+    },
+    "SkeletonButton": {
+        "active": "False",
+        "block": "False",
+        "shape": "'default'",
+        "size": "'medium'",
+    },
+    "SkeletonInput": {
+        "active": "False",
+        "block": "False",
+        "size": "'medium'",
+    },
+    "SkeletonImage": {"active": "False"},
+    "SkeletonNode": {"active": "False"},
     "Button": {
         "autoInsertSpace": "True",
         "block": "False",

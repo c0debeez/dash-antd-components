@@ -4,6 +4,8 @@ from .data_entry.date_picker import DEMOS as DATE_PICKER_DEMOS
 from .extensions.dnd_kit import DEMOS as DND_KIT_DEMOS
 from .extensions.markdown import DEMOS as MARKDOWN_DEMOS
 from .feedback.actions import DEMOS as FEEDBACK_DEMOS
+from .feedback.skeleton import DEMOS as SKELETON_DEMOS
+from .feedback.skeleton import register_callbacks as register_skeleton
 from .general.button import DEMOS as BUTTON_DEMOS
 from .general.float_button import DEMOS as FLOAT_BUTTON_DEMOS
 from .general.icon import DEMOS as ICON_DEMOS
@@ -49,6 +51,7 @@ DEMOS = {
         *DND_KIT_DEMOS,
         *MARKDOWN_DEMOS,
         *FEEDBACK_DEMOS,
+        *SKELETON_DEMOS,
         *CONFIG_PROVIDER_DEMOS,
     )
 }
@@ -96,6 +99,7 @@ def register_callbacks(app):
     register_dnd_kit(app)
     register_markdown(app)
     register_feedback(app)
+    register_skeleton(app)
     register_config_provider(app)
 
 

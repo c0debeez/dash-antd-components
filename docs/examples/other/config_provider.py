@@ -111,37 +111,123 @@ TOKEN_OPTIONS = [
     "borderRadius",
 ]
 
+LOCALE_OPTIONS = [
+    {"label": "阿拉伯语（埃及） · ar_EG", "value": "ar_EG"},
+    {"label": "阿塞拜疆语 · az_AZ", "value": "az_AZ"},
+    {"label": "保加利亚语 · bg_BG", "value": "bg_BG"},
+    {"label": "孟加拉语（孟加拉国） · bn_BD", "value": "bn_BD"},
+    {"label": "白俄罗斯语 · by_BY", "value": "by_BY"},
+    {"label": "加泰罗尼亚语 · ca_ES", "value": "ca_ES"},
+    {"label": "捷克语 · cs_CZ", "value": "cs_CZ"},
+    {"label": "丹麦语 · da_DK", "value": "da_DK"},
+    {"label": "德语 · de_DE", "value": "de_DE"},
+    {"label": "希腊语 · el_GR", "value": "el_GR"},
+    {"label": "英语（英国） · en_GB", "value": "en_GB"},
+    {"label": "英语（美国） · en_US", "value": "en_US"},
+    {"label": "西班牙语 · es_ES", "value": "es_ES"},
+    {"label": "爱沙尼亚语 · et_EE", "value": "et_EE"},
+    {"label": "巴斯克语 · eu_ES", "value": "eu_ES"},
+    {"label": "波斯语 · fa_IR", "value": "fa_IR"},
+    {"label": "芬兰语 · fi_FI", "value": "fi_FI"},
+    {"label": "法语（比利时） · fr_BE", "value": "fr_BE"},
+    {"label": "法语（加拿大） · fr_CA", "value": "fr_CA"},
+    {"label": "法语（法国） · fr_FR", "value": "fr_FR"},
+    {"label": "爱尔兰语 · ga_IE", "value": "ga_IE"},
+    {"label": "加利西亚语 · gl_ES", "value": "gl_ES"},
+    {"label": "希伯来语 · he_IL", "value": "he_IL"},
+    {"label": "印地语 · hi_IN", "value": "hi_IN"},
+    {"label": "克罗地亚语 · hr_HR", "value": "hr_HR"},
+    {"label": "匈牙利语 · hu_HU", "value": "hu_HU"},
+    {"label": "亚美尼亚语 · hy_AM", "value": "hy_AM"},
+    {"label": "印度尼西亚语 · id_ID", "value": "id_ID"},
+    {"label": "冰岛语 · is_IS", "value": "is_IS"},
+    {"label": "意大利语 · it_IT", "value": "it_IT"},
+    {"label": "日语 · ja_JP", "value": "ja_JP"},
+    {"label": "格鲁吉亚语 · ka_GE", "value": "ka_GE"},
+    {"label": "哈萨克语 · kk_KZ", "value": "kk_KZ"},
+    {"label": "高棉语 · km_KH", "value": "km_KH"},
+    {"label": "库尔德语（库尔曼吉） · kmr_IQ", "value": "kmr_IQ"},
+    {"label": "卡纳达语 · kn_IN", "value": "kn_IN"},
+    {"label": "韩语 · ko_KR", "value": "ko_KR"},
+    {"label": "立陶宛语 · lt_LT", "value": "lt_LT"},
+    {"label": "拉脱维亚语 · lv_LV", "value": "lv_LV"},
+    {"label": "马其顿语 · mk_MK", "value": "mk_MK"},
+    {"label": "马拉雅拉姆语 · ml_IN", "value": "ml_IN"},
+    {"label": "蒙古语 · mn_MN", "value": "mn_MN"},
+    {"label": "马拉地语 · mr_IN", "value": "mr_IN"},
+    {"label": "马来语 · ms_MY", "value": "ms_MY"},
+    {"label": "缅甸语 · my_MM", "value": "my_MM"},
+    {"label": "挪威博克马尔语 · nb_NO", "value": "nb_NO"},
+    {"label": "尼泊尔语 · ne_NP", "value": "ne_NP"},
+    {"label": "荷兰语（比利时） · nl_BE", "value": "nl_BE"},
+    {"label": "荷兰语（荷兰） · nl_NL", "value": "nl_NL"},
+    {"label": "波兰语 · pl_PL", "value": "pl_PL"},
+    {"label": "葡萄牙语（巴西） · pt_BR", "value": "pt_BR"},
+    {"label": "葡萄牙语（葡萄牙） · pt_PT", "value": "pt_PT"},
+    {"label": "罗马尼亚语 · ro_RO", "value": "ro_RO"},
+    {"label": "俄语 · ru_RU", "value": "ru_RU"},
+    {"label": "僧伽罗语 · si_LK", "value": "si_LK"},
+    {"label": "斯洛伐克语 · sk_SK", "value": "sk_SK"},
+    {"label": "斯洛文尼亚语 · sl_SI", "value": "sl_SI"},
+    {"label": "塞尔维亚语 · sr_RS", "value": "sr_RS"},
+    {"label": "瑞典语 · sv_SE", "value": "sv_SE"},
+    {"label": "泰米尔语 · ta_IN", "value": "ta_IN"},
+    {"label": "泰语 · th_TH", "value": "th_TH"},
+    {"label": "土库曼语 · tk_TK", "value": "tk_TK"},
+    {"label": "土耳其语 · tr_TR", "value": "tr_TR"},
+    {"label": "乌克兰语 · uk_UA", "value": "uk_UA"},
+    {"label": "乌尔都语 · ur_PK", "value": "ur_PK"},
+    {"label": "乌兹别克语（拉丁字母） · uz_UZ", "value": "uz_UZ"},
+    {"label": "越南语 · vi_VN", "value": "vi_VN"},
+    {"label": "简体中文 · zh_CN", "value": "zh_CN"},
+    {"label": "繁体中文（中国香港） · zh_HK", "value": "zh_HK"},
+    {"label": "繁体中文（中国台湾） · zh_TW", "value": "zh_TW"},
+]
+
+CUSTOM_LOCALE = {
+    "locale": "cy",
+    "Empty": {
+        "description": "Dim data",
+    },
+}
+
 
 def locale():
     return html.Div(
         [
-            dac.RadioGroup(
+            dac.Select(
                 id="config-provider-locale-control",
-                options=[
-                    {"label": "中文", "value": "zh-cn"},
-                    {"label": "English", "value": "en-us"},
-                ],
-                value="zh-cn",
-                optionType="button",
-                buttonStyle="solid",
+                options=LOCALE_OPTIONS,
+                value="zh_CN",
+                showSearch=True,
+                optionFilterProp="label",
+                className="w-full max-w-96",
             ),
             dac.ConfigProvider(
                 dac.Flex(
                     [
                         dac.Pagination(defaultCurrent=1, total=50, showSizeChanger=True),
                         dac.DatePicker(),
+                        dac.DateRangePicker(),
                         dac.TimePicker(),
-                        dac.Popconfirm(dac.Button("点击确认"), title="确定执行此操作吗？"),
+                        dac.Popconfirm(dac.Button("Popconfirm"), title="Locale"),
                     ],
                     gap="middle",
                     wrap=True,
                     align="center",
                 ),
                 id="config-provider-locale",
-                locale="zh-cn",
+                locale="zh_CN",
             ),
         ],
         className="flex flex-col gap-4",
+    )
+
+
+def custom_locale():
+    return dac.ConfigProvider(
+        dac.Empty(),
+        locale=CUSTOM_LOCALE,
     )
 
 
@@ -308,7 +394,9 @@ def theme_token():
             html.Pre(
                 "{}",
                 id="config-provider-theme-token-output",
-                className=("m-0 min-h-36 overflow-auto whitespace-pre-wrap rounded-md bg-slate-50 p-4 text-sm dark:bg-[#1f1f1f]"),
+                className=(
+                    "m-0 min-h-36 overflow-auto whitespace-pre-wrap rounded-md bg-slate-50 p-4 text-sm dark:bg-[#1f1f1f]"
+                ),
             ),
         ],
         className="flex flex-col gap-4",
@@ -323,6 +411,13 @@ DEMOS = (
         "通过 locale 为子组件统一设置语言包",
         locale,
         python_callback=LOCALE_CALLBACK,
+    ),
+    DemoSpec(
+        "config-provider-custom-locale",
+        "config-provider",
+        "自定义 locale",
+        "可以传入自定义 Ant Design locale 配置字典",
+        custom_locale,
     ),
     DemoSpec(
         "config-provider-direction",

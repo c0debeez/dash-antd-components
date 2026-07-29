@@ -1,5 +1,6 @@
 import inspect
 import json
+import re
 from pathlib import Path
 from typing import Literal, get_args, get_origin
 
@@ -34,6 +35,26 @@ def test_javascript_bundle_externalizes_react_jsx_runtime():
     assert "ReactJSXRuntime" in bundle
     assert "node_modules/react/cjs/react" not in bundle
     assert "node_modules/react-dom/cjs/react-dom-client" not in bundle
+
+
+def test_non_main_javascript_resources_use_lowercase_kebab_case_names():
+    package_path = Path(__file__).parents[1] / "dash_antd_components"
+    packaged_paths = {path.name for path in package_path.glob("*.js")}
+    resource_paths = {
+        resource["relative_package_path"]
+        for resource in dac._js_dist
+        if "relative_package_path" in resource
+    }
+
+    assert "dash_antd_components.js" in resource_paths
+    for paths in (packaged_paths, resource_paths):
+        assert all(
+            re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*\.js", path)
+            for path in paths - {"dash_antd_components.js"}
+        )
+        assert {path for path in paths if path.startswith("async-locale")} == {
+            "async-locale.js"
+        }
 
 
 def test_generated_proptypes_quotes_wildcard_property_names():
@@ -318,6 +339,10 @@ def test_config_provider_theme_supports_dash_persistence():
         },
         componentSize="medium",
         csp={"nonce": "test-nonce"},
+        locale={
+            "locale": "cy",
+            "Empty": {"description": "Dim data"},
+        },
         list={"itemPadding": "8px"},
         popupMatchSelectWidth=False,
         warning={"strict": False},
@@ -329,6 +354,10 @@ def test_config_provider_theme_supports_dash_persistence():
     assert props["theme"]["algorithm"] == ["dark", "compact"]
     assert props["theme"]["cssVar"] == {"prefix": "demo", "key": "theme-provider"}
     assert props["componentSize"] == "medium"
+    assert props["locale"] == {
+        "locale": "cy",
+        "Empty": {"description": "Dim data"},
+    }
     assert props["list"] == {"itemPadding": "8px"}
     assert props["popupMatchSelectWidth"] is False
     assert props["persistence"] is True
@@ -337,6 +366,13 @@ def test_config_provider_theme_supports_dash_persistence():
 
     deprecated_size = dac.ConfigProvider("Content", componentSize="middle").to_plotly_json()["props"]
     assert deprecated_size["componentSize"] == "middle"
+
+    metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text())
+    provider_metadata = next(value for value in metadata.values() if value["displayName"] == "ConfigProvider")
+    assert {member["name"] for member in provider_metadata["props"]["locale"]["type"]["value"]} == {
+        "string",
+        "object",
+    }
 
 
 @pytest.mark.parametrize("picker", DATE_PICKER_TYPES)
