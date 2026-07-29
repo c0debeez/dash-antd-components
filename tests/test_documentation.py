@@ -2,7 +2,17 @@ import json
 
 import dash_antd_components as dac
 from docs import create_app
-from docs.app import FONT_FAMILY, _breadcrumb, _not_found, _overview, _sidebar_items
+from docs.app import (
+    ERROR_FRAGMENT_ID,
+    ERROR_MESSAGE_MAX_COUNT,
+    ERROR_MESSAGE_MAX_LENGTH,
+    FONT_FAMILY,
+    _breadcrumb,
+    _handle_callback_error,
+    _not_found,
+    _overview,
+    _sidebar_items,
+)
 from docs.catalog import COMPONENT_TO_PAGE, PAGES
 from docs.docgen import API_PATH, DOCS_ROOT, METADATA_PATH, check
 from docs.documents import (
@@ -16,6 +26,7 @@ from docs.documents import (
     render_document,
 )
 from docs.examples import DEMOS
+from docs.examples.spec import FUNCTION_REFERENCE, JAVASCRIPT_ASSIGNMENT
 from docs.i18n import (
     ANCHOR_API_DESCRIPTIONS,
     BREADCRUMB_API_DESCRIPTIONS,
@@ -32,8 +43,12 @@ from docs.i18n import (
     MARKDOWN_API_DESCRIPTIONS,
     MASONRY_API_DESCRIPTIONS,
     MENU_API_DESCRIPTIONS,
+    PAGINATION_API_DESCRIPTIONS,
     SPACE_API_DESCRIPTIONS,
     SPLITTER_API_DESCRIPTIONS,
+    STEPS_API_DESCRIPTIONS,
+    TAB_PANE_API_DESCRIPTIONS,
+    TABS_API_DESCRIPTIONS,
     TYPOGRAPHY_API_DESCRIPTIONS,
     normalize_locale,
     text,
@@ -261,7 +276,7 @@ def test_dropdown_examples_and_api_match_the_official_component_sections():
     assert '"extra": "⌘P"' in DEMOS["dropdown-extra"].python_source
     assert '"leftTop"' in DEMOS["dropdown-placement"].python_source
     assert 'arrow={"pointAtCenter": True}' in DEMOS["dropdown-arrow-center"].python_source
-    assert "dac.SpaceCompact(" in DEMOS["dropdown-button"].python_source
+    assert "dac.CompactSpace(" in DEMOS["dropdown-button"].python_source
     assert '"children": [' in DEMOS["dropdown-custom"].python_source
     assert '"type": "group"' in DEMOS["dropdown-sub-menu"].python_source
     assert 'trigger=["contextMenu"]' in DEMOS["dropdown-context-menu"].python_source
@@ -271,6 +286,9 @@ def test_dropdown_examples_and_api_match_the_official_component_sections():
     assert '"selectable": True' in DEMOS["dropdown-selectable"].python_source
     assert 'selectedKeys=["3"]' in DEMOS["dropdown-selectable"].python_source
     assert 'align="flex-start"' in DEMOS["dropdown-selectable"].python_source
+    assert "def _trigger(text):" in DEMOS["dropdown-selectable"].python_source
+    assert '_trigger("可选择菜单")' in DEMOS["dropdown-selectable"].python_source
+    assert "def basic():" not in DEMOS["dropdown-selectable"].python_source
     assert 'Input("dropdown-selectable-demo", "selectedKeys")' in DEMOS["dropdown-selectable"].python_callback
     assert '"function": "dropdown.semanticStyles"' in DEMOS["dropdown-style-class"].python_source
     assert 'Input("dropdown-event-demo", "activeKey")' in DEMOS["dropdown-event"].python_callback
@@ -322,6 +340,9 @@ def test_menu_examples_and_api_match_the_official_component_sections():
     bundle = (DOCS_ROOT.parent / "assets" / "bundle.js").read_text(encoding="utf-8")
     assert "dacfuncs.menu.semanticStyles" in bundle
     assert "dacfuncs.menu.popupRender" in bundle
+    assert '"data-menu-navigation-popup": true' in bundle
+    assert 'gridTemplateColumns: "repeat(2, minmax(0, 1fr))"' in bundle
+    assert '"label": menu_item("模板", "可直接使用的模板设计")' in DEMOS["menu-custom-popup"].python_source
     assert menu_props["tooltip"]["version"] == "6.3.0"
     assert menu_props["classNames"]["global_config"] == "ConfigProvider.menu.classNames"
     assert menu_props["styles"]["global_config"] == "ConfigProvider.menu.styles"
@@ -335,6 +356,203 @@ def test_menu_examples_and_api_match_the_official_component_sections():
     assert '"function": "menu.semanticStyles"' in DEMOS["menu-style-class"].python_source
     assert '"function": "menu.popupRender"' in DEMOS["menu-custom-popup"].python_source
     assert 'Input("menu-state-demo", "selectedKeys")' in DEMOS["menu-dash-state"].python_callback
+
+
+def test_pagination_examples_and_api_match_the_official_component_sections():
+    expected_demo_ids = [
+        "pagination-basic",
+        "pagination-align",
+        "pagination-more",
+        "pagination-changer",
+        "pagination-jumper",
+        "pagination-size",
+        "pagination-simple",
+        "pagination-controlled",
+        "pagination-total",
+        "pagination-all",
+        "pagination-item-render",
+        "pagination-style-class",
+        "pagination-dash-state",
+    ]
+    _, markdown = load_document("pagination")
+    documented_demo_ids = [match.group(2).strip() for match in DIRECTIVE.finditer(markdown) if match.group(1) == "demo"]
+
+    assert documented_demo_ids == expected_demo_ids
+    assert all(demo_id in DEMOS and demo_id in DEMO_TEXT_EN for demo_id in expected_demo_ids)
+
+    chinese = localize_markdown(markdown, "zh-cn")
+    english = localize_markdown(markdown, "en-us")
+    assert "Dash 中导出的组件为 `dac.Pagination`" in chinese
+    assert "The exported Dash component is `dac.Pagination`" not in chinese
+    assert "The exported Dash component is `dac.Pagination`" in english
+    assert "Dash 中导出的组件为 `dac.Pagination`" not in english
+
+    generated = json.loads(API_PATH.read_text(encoding="utf-8"))["components"]
+    pagination_props = {row["property"]: row for row in generated["Pagination"]["props"]}
+    assert set(pagination_props) == set(PAGINATION_API_DESCRIPTIONS)
+    assert pagination_props["defaultCurrent"]["effective_default"] == "1"
+    assert pagination_props["defaultPageSize"]["effective_default"] == "10"
+    assert pagination_props["pageSizeOptions"]["react_type"] == "number[]"
+    assert pagination_props["pageSizeOptions"]["effective_default"] == "[10, 20, 50, 100]"
+    assert pagination_props["size"]["react_type"] == '"small" | "medium" | "large"'
+    assert pagination_props["size"]["effective_default"] == "'medium'"
+    assert pagination_props["disabled"]["effective_default"] == "-"
+    assert pagination_props["responsive"]["effective_default"] == "-"
+    assert pagination_props["showSizeChanger"]["effective_default"] == "-"
+    assert pagination_props["simple"]["effective_default"] == "-"
+    assert pagination_props["totalBoundaryShowSizeChanger"]["effective_default"] == "50"
+    assert pagination_props["showSizeChanger"]["version"] == "SelectProps: 5.21.0"
+    assert pagination_props["classNames"]["global_config"] == "6.0.0"
+    assert pagination_props["styles"]["global_config"] == "6.0.0"
+    assert pagination_props["totalBoundaryShowSizeChanger"]["global_config"] == "6.2.0"
+
+    bundle = (DOCS_ROOT.parent / "assets" / "bundle.js").read_text(encoding="utf-8")
+    assert "dacfuncs.pagination.totalItems" in bundle
+    assert "dacfuncs.pagination.itemRender" in bundle
+    assert "dacfuncs.pagination.semanticStyles" in bundle
+    assert '"function": "pagination.rangeItems"' in DEMOS["pagination-total"].python_source
+    assert '"function": "pagination.itemRender"' in DEMOS["pagination-item-render"].python_source
+    assert '"function": "pagination.semanticStyles"' in DEMOS["pagination-style-class"].python_source
+    assert 'Input("pagination-state-demo", "pageSize")' in DEMOS["pagination-dash-state"].python_callback
+
+
+def test_steps_examples_and_api_match_the_official_component_sections():
+    expected_demo_ids = [
+        "steps-basic",
+        "steps-error",
+        "steps-vertical",
+        "steps-clickable",
+        "steps-panel",
+        "steps-icon",
+        "steps-title-placement",
+        "steps-max-count",
+        "steps-progress-dot",
+        "steps-custom-progress-dot",
+        "steps-navigation",
+        "steps-inline",
+        "steps-inline-variant",
+        "steps-style-class",
+        "steps-dash-state",
+    ]
+    _, markdown = load_document("steps")
+    documented_demo_ids = [match.group(2).strip() for match in DIRECTIVE.finditer(markdown) if match.group(1) == "demo"]
+
+    assert documented_demo_ids == expected_demo_ids
+    assert all(demo_id in DEMOS and demo_id in DEMO_TEXT_EN for demo_id in expected_demo_ids)
+
+    chinese = localize_markdown(markdown, "zh-cn")
+    english = localize_markdown(markdown, "en-us")
+    assert "Dash 中导出的组件为 `dac.Steps`" in chinese
+    assert "The exported Dash component is `dac.Steps`" not in chinese
+    assert "The exported Dash component is `dac.Steps`" in english
+    assert "Dash 中导出的组件为 `dac.Steps`" not in english
+    assert "Each item in `items` supports the following fields" in english
+
+    generated = json.loads(API_PATH.read_text(encoding="utf-8"))["components"]
+    steps_props = {row["property"]: row for row in generated["Steps"]["props"]}
+    assert set(steps_props) == set(STEPS_API_DESCRIPTIONS)
+    assert steps_props["current"]["effective_default"] == "0"
+    assert steps_props["initial"]["effective_default"] == "0"
+    assert steps_props["items"]["effective_default"] == "[]"
+    assert steps_props["size"]["react_type"] == '"small" | "medium"'
+    assert steps_props["size"]["effective_default"] == "'medium'"
+    assert steps_props["orientation"]["effective_default"] == "'horizontal'"
+    assert steps_props["titlePlacement"]["effective_default"] == "'horizontal'"
+    assert steps_props["variant"]["effective_default"] == "'filled'"
+    assert steps_props["responsive"]["effective_default"] == "True"
+    assert steps_props["direction"]["deprecated"] is True
+    assert steps_props["labelPlacement"]["deprecated"] is True
+    assert steps_props["progressDot"]["deprecated"] is True
+    assert steps_props["classNames"]["global_config"] == "ConfigProvider.steps.classNames"
+    assert steps_props["styles"]["global_config"] == "ConfigProvider.steps.styles"
+
+    bundle = (DOCS_ROOT.parent / "assets" / "bundle.js").read_text(encoding="utf-8")
+    assert "dacfuncs.steps.customDot" in bundle
+    assert "dacfuncs.steps.semanticStyles" in bundle
+    assert '"function": "steps.customDot"' in DEMOS["steps-custom-progress-dot"].python_source
+    assert '"function": "steps.semanticStyles"' in DEMOS["steps-style-class"].python_source
+    assert 'Input("steps-state-demo", "n_changes")' in DEMOS["steps-dash-state"].python_callback
+
+
+def test_tabs_examples_and_api_match_the_official_component_sections():
+    expected_demo_ids = [
+        "tabs-basic",
+        "tabs-disabled",
+        "tabs-centered",
+        "tabs-icon",
+        "tabs-indicator",
+        "tabs-slide",
+        "tabs-extra",
+        "tabs-size",
+        "tabs-placement",
+        "tabs-card",
+        "tabs-editable",
+        "tabs-custom-add",
+        "tabs-custom-tab-bar",
+        "tabs-draggable",
+        "tabs-style-class",
+        "tabs-dash-state",
+    ]
+    _, markdown = load_document("tabs")
+    documented_demo_ids = [match.group(2).strip() for match in DIRECTIVE.finditer(markdown) if match.group(1) == "demo"]
+
+    assert documented_demo_ids == expected_demo_ids
+    assert all(demo_id in DEMOS and demo_id in DEMO_TEXT_EN for demo_id in expected_demo_ids)
+
+    chinese = localize_markdown(markdown, "zh-cn")
+    english = localize_markdown(markdown, "en-us")
+    assert "Dash 中导出的组件为 `dac.Tabs` 和 `dac.TabPane`" in chinese
+    assert "The exported Dash components are `dac.Tabs` and `dac.TabPane`" not in chinese
+    assert "The exported Dash components are `dac.Tabs` and `dac.TabPane`" in english
+    assert "Dash 中导出的组件为 `dac.Tabs` 和 `dac.TabPane`" not in english
+    assert "Each item in `items` supports the following fields" in english
+
+    generated = json.loads(API_PATH.read_text(encoding="utf-8"))["components"]
+    tabs_props = {row["property"]: row for row in generated["Tabs"]["props"]}
+    pane_props = {row["property"]: row for row in generated["TabPane"]["props"]}
+    assert set(tabs_props) == set(TABS_API_DESCRIPTIONS)
+    assert set(pane_props) == set(TAB_PANE_API_DESCRIPTIONS)
+    assert tabs_props["items"]["effective_default"] == "[]"
+    assert tabs_props["type"]["effective_default"] == "'line'"
+    assert tabs_props["size"]["react_type"] == '"small" | "medium" | "large"'
+    assert tabs_props["size"]["effective_default"] == "'medium'"
+    assert tabs_props["centered"]["effective_default"] == "False"
+    assert tabs_props["tabPlacement"]["effective_default"] == "'top'"
+    assert tabs_props["animated"]["effective_default"] == "{'inkBar': True, 'tabPane': False}"
+    assert tabs_props["destroyOnHidden"]["effective_default"] == "False"
+    assert tabs_props["tabPosition"]["deprecated"] is True
+    assert tabs_props["destroyInactiveTabPane"]["deprecated"] is True
+    assert tabs_props["popupClassName"]["deprecated"] is True
+    assert tabs_props["classNames"]["global_config"] == "ConfigProvider.tabs.classNames"
+    assert tabs_props["styles"]["global_config"] == "ConfigProvider.tabs.styles"
+    assert tabs_props["addIcon"]["global_config"] == "ConfigProvider.tabs.addIcon"
+    assert tabs_props["removeIcon"]["global_config"] == "ConfigProvider.tabs.removeIcon"
+
+    bundle = (DOCS_ROOT.parent / "assets" / "bundle.js").read_text(encoding="utf-8")
+    assert "dacfuncs.tabs.indicatorSize" in bundle
+    assert "dacfuncs.tabs.stickyTabBar" in bundle
+    assert "dacfuncs.tabs.draggableTabBar" in bundle
+    assert "dacfuncs.tabs.semanticStyles" in bundle
+    assert '"function": "tabs.indicatorSize"' in DEMOS["tabs-indicator"].python_source
+    assert '"function": "tabs.stickyTabBar"' in DEMOS["tabs-custom-tab-bar"].python_source
+    assert '"offsetTop": 64' in DEMOS["tabs-custom-tab-bar"].python_source
+    assert '"offsetBottom": 20' in DEMOS["tabs-custom-tab-bar"].python_source
+    assert '"function": "tabs.semanticStyles"' in DEMOS["tabs-style-class"].python_source
+    assert "dac.DragDropProvider(" in DEMOS["tabs-draggable"].python_source
+    assert '"function": "tabs.draggableTabBar"' in DEMOS["tabs-draggable"].python_source
+    assert "window.dash_antd_components.Sortable" in DEMOS["tabs-draggable"].javascript_source
+    assert "asChild: true" in DEMOS["tabs-draggable"].javascript_source
+    assert 'Input("tabs-draggable-provider", "dragEvent")' in DEMOS["tabs-draggable"].python_callback
+    assert 'source.get("initialIndex")' in DEMOS["tabs-draggable"].python_callback
+    assert 'Output("tabs-draggable-demo", "renderTabBar")' in DEMOS["tabs-draggable"].python_callback
+    assert 'Input("tabs-state-demo", "activeKey")' in DEMOS["tabs-dash-state"].python_callback
+    assert 'defaultActiveKey="1"' in DEMOS["tabs-dash-state"].python_source
+    assert "点击当前页签也会变化" in DEMOS["tabs-dash-state"].python_callback
+
+    tabs_source = (DOCS_ROOT.parent / "src" / "components" / "fragments" / "Tabs.tsx").read_text(encoding="utf-8")
+    for dash_only_prop in ("clickedKey", "editAction", "editedKey", "scrollDirection"):
+        assert f'"{dash_only_prop}"' in tabs_source
+    assert "DASH_ONLY_PROPS.forEach((prop) => delete cleaned[prop])" in tabs_source
 
 
 def test_target_component_markdown_has_bilingual_dash_adaptation_sections():
@@ -379,7 +597,9 @@ def test_target_component_markdown_has_bilingual_dash_adaptation_sections():
 
     for page in pages:
         _, markdown = load_document(page)
-        assert len(LOCALE_BLOCK.findall(markdown)) == 2
+        locale_blocks = LOCALE_BLOCK.findall(markdown)
+        assert {locale for locale, _ in locale_blocks} == {"zh-cn", "en-us"}
+        assert sum(locale == "zh-cn" for locale, _ in locale_blocks) == sum(locale == "en-us" for locale, _ in locale_blocks)
 
         chinese = localize_markdown(markdown, "zh-cn")
         english = localize_markdown(markdown, "en-us")
@@ -396,6 +616,36 @@ def test_target_component_markdown_has_bilingual_dash_adaptation_sections():
     assert "Dash 适配" not in english_button
     assert "Dash 适配" in chinese_button
     assert "Dash adaptation" not in chinese_button
+
+
+def test_target_component_markdown_has_localized_when_to_use_sections():
+    pages = (
+        "button",
+        "float-button",
+        "icon",
+        "typography",
+        "divider",
+        "flex",
+        "grid",
+        "layout",
+        "masonry",
+        "space",
+        "splitter",
+        "anchor",
+        "breadcrumb",
+        "dropdown",
+        "menu",
+    )
+
+    for page in pages:
+        _, markdown = load_document(page)
+        chinese = localize_markdown(markdown, "zh-cn")
+        english = localize_markdown(markdown, "en-us")
+
+        assert "## 何时使用" in chinese
+        assert "## When to use" not in chinese
+        assert "## When to use" in english
+        assert "## 何时使用" not in english
 
 
 def test_config_provider_docs_match_react_api_and_dash_serializable_adaptations():
@@ -479,10 +729,17 @@ def test_masonry_space_and_splitter_docs_match_generated_apis():
         assert set(component_descriptions) == set(generated_by_name)
 
     masonry = {row["property"]: row for row in generated["Masonry"]["props"]}
+    space = {row["property"]: row for row in generated["Space"]["props"]}
+    space_compact = {row["property"]: row for row in generated["CompactSpace"]["props"]}
     splitter = {row["property"]: row for row in generated["Splitter"]["props"]}
     panel = {row["property"]: row for row in generated["Panel"]["props"]}
     assert masonry["columns"]["effective_default"] == "3"
     assert masonry["fresh"]["effective_default"] == "False"
+    assert space["size"]["react_type"] == 'number | "small" | "medium" | "large" | (number | "small" | "medium" | "large")[]'
+    assert "'middle'" not in space["size"]["python_type"]
+    assert space_compact["size"]["react_type"] == '"small" | "medium" | "large"'
+    assert "'middle'" not in space_compact["size"]["python_type"]
+    assert space_compact["size"]["effective_default"] == "'medium'"
     assert splitter["orientation"]["effective_default"] == "'horizontal'"
     assert splitter["lazy"]["effective_default"] == "False"
     assert panel["resizable"]["effective_default"] == "True"
@@ -513,6 +770,8 @@ def test_masonry_space_and_splitter_docs_match_generated_apis():
     assert 'classNames={"root": "shadow-lg"}' in DEMOS["splitter-style-class"].python_source
     assert 'info.props.orientation === "horizontal"' in DEMOS["splitter-style-class"].javascript_source
     assert 'Input("splitter-events", "n_dragger_double_clicks")' in DEMOS["splitter-events"].python_source
+    assert 'gap="medium"' in DEMOS["splitter-collapsible"].python_source
+    assert 'gap="middle"' not in DEMOS["splitter-collapsible"].python_source
     splitter_source = DEMOS["splitter-basic"].python_source
     assert splitter_source.count("SPLITTER_STYLE =") == 1
     assert 'SPLITTER_STYLE = {"height": 200, "boxShadow": "0 0 10px rgba(0,0,0,.1)"}' in splitter_source
@@ -614,8 +873,7 @@ def test_generated_api_is_current_and_compact():
     assert len(generated["metadata_sha256"]) == 64
     omitted_props = {"tabIndex", "role", "dir", "lang", "hidden"}
     assert all(
-        omitted_props.isdisjoint(row["property"] for row in component["props"])
-        for component in generated["components"].values()
+        omitted_props.isdisjoint(row["property"] for row in component["props"]) for component in generated["components"].values()
     )
     button_props = {row["property"]: row for row in generated["components"]["Button"]["props"]}
     assert button_props["loadingIcon"]["global_config"] == "ConfigProvider.button.loadingIcon"
@@ -654,13 +912,9 @@ def test_button_api_table_combines_metadata_with_bilingual_official_descriptions
     ]
     assert [column["title"] for column in chinese_table.columns] == ["属性", "说明", "类型", "默认值", "全局配置"]
     assert set(BUTTON_API_DESCRIPTIONS) == set(generated_by_name)
-    assert english_by_name["color"]["description"] == (
-        "Set the button color; defaults to primary when variant='solid'."
-    )
+    assert english_by_name["color"]["description"] == ("Set the button color; defaults to primary when variant='solid'.")
     assert chinese_by_name["color"]["description"] == "设置按钮颜色；variant='solid' 时默认为 primary。"
-    assert chinese_by_name["loadingIcon"]["description"] == (
-        "设置 ConfigProvider 下所有 Button 的加载图标，仅支持全局配置。"
-    )
+    assert chinese_by_name["loadingIcon"]["description"] == ("设置 ConfigProvider 下所有 Button 的加载图标，仅支持全局配置。")
     for property_name, generated_row in generated_by_name.items():
         assert english_by_name[property_name]["type"] == generated_row["python_type"]
         assert english_by_name[property_name]["default"] == generated_row["effective_default"]
@@ -702,12 +956,8 @@ def test_float_button_examples_and_api_match_the_official_component_sections():
         assert english_by_name["n_clicks"]["description"].startswith("Number of component clicks")
         assert chinese_by_name["n_clicks"]["description"].startswith("组件被点击的次数")
 
-    float_button_defaults = {
-        row["property"]: row["effective_default"] for row in generated_components["FloatButton"]["props"]
-    }
-    group_defaults = {
-        row["property"]: row["effective_default"] for row in generated_components["FloatButtonGroup"]["props"]
-    }
+    float_button_defaults = {row["property"]: row["effective_default"] for row in generated_components["FloatButton"]["props"]}
+    group_defaults = {row["property"]: row["effective_default"] for row in generated_components["FloatButtonGroup"]["props"]}
     back_top_defaults = {row["property"]: row["effective_default"] for row in generated_components["BackTop"]["props"]}
     assert float_button_defaults["shape"] == "'circle'"
     assert float_button_defaults["type"] == "'default'"
@@ -1104,13 +1354,8 @@ def test_markdown_api_has_complete_bilingual_descriptions():
     chinese_rows = chinese_table.children[1].dataSource
     english_rows = english_table.children[1].dataSource
 
-    assert (
-        next(row for row in chinese_rows if row["property"] == "content")["description"] == "需要渲染的 Markdown 内容"
-    )
-    assert (
-        next(row for row in english_rows if row["property"] == "content")["description"]
-        == "Markdown content to render."
-    )
+    assert next(row for row in chinese_rows if row["property"] == "content")["description"] == "需要渲染的 Markdown 内容"
+    assert next(row for row in english_rows if row["property"] == "content")["description"] == "Markdown content to render."
     assert all(row["description"] != generated_by_name[row["property"]]["description"] for row in chinese_rows)
 
 
@@ -1122,6 +1367,9 @@ def test_usage_app_is_thin_and_registers_document_routes():
     layout = app.layout() if callable(app.layout) else app.layout
     serialized_layout = str(layout.to_plotly_json())
     assert "usage-content" in serialized_layout
+    assert ERROR_FRAGMENT_ID in serialized_layout
+    assert f"'maxCount': {ERROR_MESSAGE_MAX_COUNT}" in serialized_layout
+    assert app._on_error is _handle_callback_error
     assert "usage-top-progress" in serialized_layout
     assert "usage-route-progress-target" not in serialized_layout
     assert "usage-demo-code-prism" in serialized_layout
@@ -1132,8 +1380,8 @@ def test_usage_app_is_thin_and_registers_document_routes():
     assert "usage-search-modal" not in serialized_layout
     assert "usage-search-container" in serialized_layout
     assert "usage-search-results-panel" in serialized_layout
-    assert "Input(" in serialized_layout
-    assert "InputSearch" not in serialized_layout
+    assert "Input(id='usage-search-query'" in serialized_layout
+    assert "SearchInput(id='usage-search-query'" not in serialized_layout
     assert "usage-search-button-mobile" in serialized_layout
     assert "usage-search-tooltip" in serialized_layout
     assert "输入组件名称搜索..." in serialized_layout
@@ -1148,16 +1396,21 @@ def test_usage_app_is_thin_and_registers_document_routes():
     assert "推荐 Dash >= 3.0.3" in serialized_layout
     assert "data-search-key" in serialized_layout
     assert "usage-theme-menu" in serialized_layout
-    assert "darkItemBg" in serialized_layout
-    assert "darkPopupBg" in serialized_layout
+    assert "usage-theme-menu-label-text" in serialized_layout
+    assert "theme-system" in serialized_layout
+    assert "'overflowX': 'hidden'" in serialized_layout
     assert "#111d35" in serialized_layout
-    assert "#0c172b" in serialized_layout
+    assert "![scrollbar-width:none]" in serialized_layout
+    assert "[&::-webkit-scrollbar]:!hidden" in serialized_layout
+    assert "usage-glass-header" in serialized_layout
     assert "usage-language-trigger" in serialized_layout
     assert "usage-language-tooltip" in serialized_layout
     assert "btn-inner" in serialized_layout
     assert "TranslationOutlined" not in serialized_layout
     assert "usage-help-button" not in serialized_layout
     assert "usage-user-menu" not in serialized_layout
+    assert "Sider(" in serialized_layout
+    assert "width=280" in serialized_layout
     index = app.server.test_client().get("/").get_data(as_text=True)
     assert "data-dash-startup-loading" in index
     assert 'data-dash-startup-loading-resource="style"' in index
@@ -1193,6 +1446,27 @@ def test_usage_app_is_thin_and_registers_document_routes():
     assert "dacfuncs.wave.showShakeEffect" in config_provider_wave.javascript_source
     assert "dacfuncs.wave.showInsetEffect" in bundle
     assert "dacfuncs.wave.showShakeEffect" in bundle
+
+
+def test_global_callback_error_handler_outputs_a_bounded_message(monkeypatch):
+    updates = []
+    monkeypatch.setattr("docs.app.set_props", lambda component_id, props: updates.append((component_id, props)))
+    error = ValueError("  Invalid value\n" + "x" * (ERROR_MESSAGE_MAX_LENGTH + 20))
+
+    assert _handle_callback_error(error) is None
+    assert len(updates) == 1
+    component_id, props = updates[0]
+    message = props["children"]
+
+    assert component_id == ERROR_FRAGMENT_ID
+    assert isinstance(message, dac.Message)
+    assert message.type == "error"
+    assert message.maxCount == ERROR_MESSAGE_MAX_COUNT
+    assert message.n_messages == 1
+    assert message.messageKey.startswith("usage-callback-error-")
+    assert message.content.startswith("操作失败：Invalid value ")
+    assert len(message.content) <= len("操作失败：") + ERROR_MESSAGE_MAX_LENGTH
+    assert message.content.endswith("…")
 
 
 def test_example_route_includes_the_navigation_shell_in_initial_dash_layout():
@@ -1255,10 +1529,23 @@ def test_english_locale_covers_navigation_documents_demos_and_search():
     assert "Recommended companion" in english_overview
     assert "Dash Hooks discovers the plugin automatically" in english_overview
     assert "import dash_antd_components as dac" in english_overview
+    assert "Component naming" in english_overview
+    assert "Input.Search   -> dac.SearchInput" in english_overview
+    assert "TimePicker.RangePicker -> dac.TimeRangePicker" in english_overview
+    assert "DatePicker.RangePicker -> dac.DateRangePicker" in english_overview
+    assert "Space.Compact  -> dac.CompactSpace" in english_overview
+    assert "FloatButton.BackTop       -> dac.BackTop" in english_overview
+    assert "createFromIconfontCN       -> dac.IconFont" in english_overview
+    assert "Typography.Title          -> dac.Title" in english_overview
+    assert "Layout.Header             -> dac.Header" in english_overview
+    assert "Splitter.Panel            -> dac.Panel" in english_overview
     assert "Minimal application" in english_overview
     assert "Common patterns" in english_overview
     assert english_overview.index("Minimal application") < english_overview.index("Recommended companion")
     assert "最小应用" in chinese_overview
+    assert "组件命名" in chinese_overview
+    assert "导出名称整体采用语义优先规则" in chinese_overview
+    assert "语义名称已足够明确时省略父组件前缀" in chinese_overview
     assert "通用写法" in chinese_overview
     assert "推荐搭配" in chinese_overview
     assert "Dash Hooks 自动发现" in chinese_overview
@@ -1289,6 +1576,39 @@ def test_english_locale_covers_navigation_documents_demos_and_search():
     assert "处理Medium" not in loading_source
 
 
+def test_public_component_names_follow_the_documented_dash_convention():
+    current_names = {
+        "CompactSpace",
+        "AddonSpace",
+        "SearchInput",
+        "PasswordInput",
+        "TextAreaInput",
+        "OTPInput",
+        "InputNumber",
+    }
+    legacy_names = {
+        "SpaceCompact",
+        "SpaceAddon",
+        "InputSearch",
+        "InputPassword",
+        "InputTextArea",
+        "InputOTP",
+        "NumberInput",
+    }
+
+    assert all(hasattr(dac, name) for name in current_names)
+    assert all(not hasattr(dac, name) for name in legacy_names)
+    assert current_names <= set(COMPONENT_TO_PAGE)
+    assert legacy_names.isdisjoint(COMPONENT_TO_PAGE)
+
+    _, input_markdown = load_document("input")
+    _, number_input_markdown = load_document("input-number")
+    assert "`dac.SearchInput`" in localize_markdown(input_markdown, "zh-cn")
+    assert "`dac.TextAreaInput`" in localize_markdown(input_markdown, "en-us")
+    assert "`dac.InputNumber`" in localize_markdown(number_input_markdown, "zh-cn")
+    assert "retains its original name" in localize_markdown(number_input_markdown, "en-us")
+
+
 def test_dash_specific_demos_are_explicitly_marked():
     dash_demo_ids = {
         "anchor-on-change",
@@ -1300,6 +1620,8 @@ def test_dash_specific_demos_are_explicitly_marked():
         "dropdown-event",
         "dropdown-loading",
         "dropdown-selectable",
+        "dnd-kit-basic",
+        "dnd-kit-sortable",
         "float-button-debounce",
         "grid-use-breakpoint",
         "masonry-dynamic",
@@ -1311,6 +1633,10 @@ def test_dash_specific_demos_are_explicitly_marked():
         "menu-switch-mode",
         "menu-theme",
         "menu-tooltip",
+        "pagination-dash-state",
+        "steps-dash-state",
+        "tabs-draggable",
+        "tabs-dash-state",
         "splitter-events",
         "loading",
         "browser-action",
@@ -1318,11 +1644,39 @@ def test_dash_specific_demos_are_explicitly_marked():
     assert all(DEMOS[demo_id].source == "dash" for demo_id in dash_demo_ids)
     assert all(demo.source == "antd" for demo_id, demo in DEMOS.items() if demo_id not in dash_demo_ids)
 
+
+def test_named_function_demo_sources_only_show_referenced_javascript():
+    checked = 0
+    for demo in DEMOS.values():
+        references = {match.group("reference") for match in FUNCTION_REFERENCE.finditer(demo.python_source)}
+        available = {match.group("reference") for match in JAVASCRIPT_ASSIGNMENT.finditer(demo.javascript)}
+        expected = references & available
+        if not expected:
+            continue
+
+        shown = {
+            match.group("reference")
+            for match in JAVASCRIPT_ASSIGNMENT.finditer(demo.javascript_source)
+        }
+        assert shown == expected, demo.id
+        checked += 1
+
+    assert checked >= 30
+
     def card_id(card):
         return card.children.id if getattr(card, "text", None) == "Dash" else card.id
 
+    def demo_columns(document):
+        return next(
+            child.children
+            for child in document.children
+            if isinstance(getattr(child, "children", None), list)
+            and len(child.children) == 2
+            and all(isinstance(getattr(column, "children", None), list) for column in child.children)
+        )
+
     def row_order(document):
-        left_column, right_column = document.children[0].children
+        left_column, right_column = demo_columns(document)
         cards = []
         for index in range(max(len(left_column.children), len(right_column.children))):
             if index < len(left_column.children):
@@ -1332,7 +1686,7 @@ def test_dash_specific_demos_are_explicitly_marked():
         return cards
 
     document = render_document("button", lambda path: path)
-    left_column, right_column = document.children[0].children
+    left_column, right_column = demo_columns(document)
     assert row_order(document)[-3:] == ["button-debounce", "loading", "browser-action"]
     assert [card.children.id for card in left_column.children if getattr(card, "text", None) == "Dash"] == [
         "button-debounce",

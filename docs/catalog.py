@@ -71,7 +71,7 @@ PAGES = (
     page("grid", "Grid 栅格", "layout", 30, ["Row", "Col", "GridBreakpoint"]),
     page("layout", "Layout 布局", "layout", 40, ["Layout", "Header", "Sider", "Content", "Footer"]),
     page("masonry", "Masonry 瀑布流", "layout", 50, ["Masonry", "MasonryItem"]),
-    page("space", "Space 间距", "layout", 60, ["Space", "SpaceCompact", "SpaceAddon"]),
+    page("space", "Space 间距", "layout", 60, ["Space", "CompactSpace", "AddonSpace"]),
     page("splitter", "Splitter 分隔面板", "layout", 70, ["Splitter", "Panel"]),
     page("anchor", "Anchor 锚点", "navigation", 10, ["Anchor"]),
     page("breadcrumb", "Breadcrumb 面包屑", "navigation", 20, ["Breadcrumb"]),
@@ -91,7 +91,7 @@ PAGES = (
         "Input 输入框",
         "data-entry",
         70,
-        ["Input", "InputPassword", "InputSearch", "InputTextArea", "InputOTP"],
+        ["Input", "PasswordInput", "SearchInput", "TextAreaInput", "OTPInput"],
     ),
     page("input-number", "InputNumber 数字输入框", "data-entry", 80, ["InputNumber"]),
     page("mentions", "Mentions 提及", "data-entry", 90, ["Mentions", "MentionsOption"]),
@@ -157,6 +157,14 @@ PAGES = (
     page("prism", "Prism 代码高亮", "extensions", 30, ["Prism"]),
     page("top-progress", "TopProgress 顶部进度条", "extensions", 40, ["TopProgress"]),
     page("markdown", "Markdown 文档渲染", "extensions", 50, ["Markdown"], "FileMarkdownOutlined"),
+    page(
+        "dnd-kit",
+        "DndKit 拖拽排序",
+        "extensions",
+        60,
+        ["DragDropProvider", "Draggable", "Droppable", "Sortable", "DragOverlay"],
+        "DragOutlined",
+    ),
 )
 
 PAGES_BY_KEY = {item.key: item for item in PAGES}

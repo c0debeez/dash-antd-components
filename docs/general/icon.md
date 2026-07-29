@@ -7,6 +7,26 @@ icon: SmileOutlined
 components: [Icon, IconFont]
 ---
 
+<!-- locale:zh-cn -->
+图标是用于表达操作、状态和对象含义的语义化矢量图形。
+
+## 何时使用
+
+- 当界面需要用简洁、可缩放的图形辅助识别操作或状态时。
+- 当需要使用 Ant Design 图标的线框、实底或双色主题时。
+- 当项目需要接入 iconfont.cn 等外部图标资源时使用 `IconFont`。
+<!-- /locale -->
+
+<!-- locale:en-us -->
+Icons are semantic vector graphics used to communicate actions, states, and objects.
+
+## When to use
+
+- Use icons when a concise, scalable graphic helps users recognize an action or state.
+- Use the outlined, filled, or two-tone Ant Design icon themes as appropriate.
+- Use `IconFont` when the application needs external icon resources such as iconfont.cn.
+<!-- /locale -->
+
 <!-- demo:icon-basic -->
 
 <!-- demo:icon-two-tone -->

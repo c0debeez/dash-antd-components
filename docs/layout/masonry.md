@@ -7,6 +7,26 @@ icon: AppstoreOutlined
 components: [Masonry, MasonryItem]
 ---
 
+<!-- locale:zh-cn -->
+Masonry 将不同高度的内容按列紧凑排列，形成瀑布流布局。
+
+## 何时使用
+
+- 展示高度不规则的图片或卡片时。
+- 需要按照列数均匀分布内容时。
+- 需要根据屏幕宽度响应式调整列数时。
+<!-- /locale -->
+
+<!-- locale:en-us -->
+Masonry arranges content of different heights into compact columns.
+
+## When to use
+
+- Use it when displaying images or cards with irregular heights.
+- Use it when content should be evenly distributed across columns.
+- Use it when the number of columns must adapt responsively to screen width.
+<!-- /locale -->
+
 <!-- demo:masonry-basic -->
 
 <!-- demo:masonry-responsive -->

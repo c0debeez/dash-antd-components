@@ -150,14 +150,14 @@ def compact():
     ]
     return dac.Space(
         [
-            dac.SpaceCompact(
+            dac.CompactSpace(
                 [
                     dac.Input(value="0571", style={"width": "20%"}),
                     dac.Input(value="26888888", style={"width": "30%"}),
                 ],
                 block=True,
             ),
-            dac.SpaceCompact(
+            dac.CompactSpace(
                 [
                     dac.Input(value="https://ant.design", style={"width": "calc(100% - 200px)"}),
                     dac.Button("提交", type="primary"),
@@ -165,14 +165,14 @@ def compact():
                 block=True,
                 size="small",
             ),
-            dac.SpaceCompact(
+            dac.CompactSpace(
                 [
                     dac.Input(value="https://ant.design", style={"width": "calc(100% - 200px)"}),
                     dac.Button("提交", type="primary"),
                 ],
                 block=True,
             ),
-            dac.SpaceCompact(
+            dac.CompactSpace(
                 [
                     dac.Input(
                         value="git@github.com:ant-design/ant-design.git",
@@ -185,7 +185,7 @@ def compact():
                 ],
                 block=True,
             ),
-            dac.SpaceCompact(
+            dac.CompactSpace(
                 [
                     dac.Select(
                         value="Zhejiang",
@@ -196,7 +196,7 @@ def compact():
                 ],
                 block=True,
             ),
-            dac.SpaceCompact(
+            dac.CompactSpace(
                 [
                     dac.Select(
                         value=["Zhejiang"],
@@ -209,15 +209,15 @@ def compact():
                 ],
                 block=True,
             ),
-            dac.SpaceCompact(
+            dac.CompactSpace(
                 [
-                    dac.InputSearch(value="0571", style={"width": "30%"}),
-                    dac.InputSearch(value="26888888", allowClear=True, style={"width": "50%"}),
-                    dac.InputSearch(value="+1", style={"width": "20%"}),
+                    dac.SearchInput(value="0571", style={"width": "30%"}),
+                    dac.SearchInput(value="26888888", allowClear=True, style={"width": "50%"}),
+                    dac.SearchInput(value="+1", style={"width": "20%"}),
                 ],
                 block=True,
             ),
-            dac.SpaceCompact(
+            dac.CompactSpace(
                 [
                     dac.Select(
                         value="Option1",
@@ -231,14 +231,14 @@ def compact():
                 ],
                 block=True,
             ),
-            dac.SpaceCompact(
+            dac.CompactSpace(
                 [
                     dac.Input(value="输入内容", style={"width": "50%"}),
                     dac.DatePicker(style={"width": "50%"}),
                 ],
                 block=True,
             ),
-            dac.SpaceCompact(
+            dac.CompactSpace(
                 [
                     dac.DateRangePicker(style={"width": "70%"}),
                     dac.Input(value="输入内容", style={"width": "30%"}),
@@ -246,14 +246,14 @@ def compact():
                 ],
                 block=True,
             ),
-            dac.SpaceCompact(
+            dac.CompactSpace(
                 [
                     dac.Input(value="输入内容", style={"width": "30%"}),
                     dac.DateRangePicker(style={"width": "70%"}),
                 ],
                 block=True,
             ),
-            dac.SpaceCompact(
+            dac.CompactSpace(
                 [
                     dac.Select(
                         value="Option1-1",
@@ -272,7 +272,7 @@ def compact():
                 ],
                 block=True,
             ),
-            dac.SpaceCompact(
+            dac.CompactSpace(
                 [
                     dac.Select(
                         value="1",
@@ -301,7 +301,7 @@ def compact():
                 ],
                 block=True,
             ),
-            dac.SpaceCompact(
+            dac.CompactSpace(
                 [
                     dac.Select(
                         value="Sign Up",
@@ -322,7 +322,7 @@ def compact():
                 ],
                 block=True,
             ),
-            dac.SpaceCompact(
+            dac.CompactSpace(
                 [
                     dac.TimePicker(style={"width": "70%"}),
                     dac.Cascader(
@@ -333,7 +333,7 @@ def compact():
                 ],
                 block=True,
             ),
-            dac.SpaceCompact(
+            dac.CompactSpace(
                 [
                     dac.TimeRangePicker(),
                     dac.TreeSelect(
@@ -370,21 +370,21 @@ def compact():
                 ],
                 block=True,
             ),
-            dac.SpaceCompact(
+            dac.CompactSpace(
                 [
                     dac.Input(placeholder="请输入内容"),
-                    dac.SpaceAddon("$"),
+                    dac.AddonSpace("$"),
                     dac.InputNumber(placeholder="另一个输入框", style={"width": "100%"}),
                     dac.InputNumber(placeholder="另一个输入框", style={"width": "100%"}),
-                    dac.SpaceAddon("$"),
+                    dac.AddonSpace("$"),
                 ]
             ),
-            dac.SpaceCompact([dac.Input(placeholder="请输入内容"), dac.ColorPicker()]),
-            dac.SpaceCompact(
+            dac.CompactSpace([dac.Input(placeholder="请输入内容"), dac.ColorPicker()]),
+            dac.CompactSpace(
                 [
                     dac.Button("组合按钮", type="primary"),
                     dac.Input(placeholder="请输入内容"),
-                    dac.SpaceAddon("$"),
+                    dac.AddonSpace("$"),
                 ]
             ),
         ],
@@ -405,7 +405,7 @@ def compact_buttons():
     )
     return dac.Space(
         [
-            dac.SpaceCompact(
+            dac.CompactSpace(
                 [
                     dac.Tooltip(
                         dac.Button(icon=dac.Icon(icon=icon)),
@@ -441,7 +441,7 @@ def compact_buttons():
                 ],
                 block=True,
             ),
-            dac.SpaceCompact(
+            dac.CompactSpace(
                 [dac.Button(f"Button {index}", type="primary") for index in range(1, 5)]
                 + [
                     dac.Tooltip(
@@ -459,7 +459,7 @@ def compact_buttons():
                 ],
                 block=True,
             ),
-            dac.SpaceCompact(
+            dac.CompactSpace(
                 [dac.Button(f"Button {index}") for index in range(1, 4)]
                 + [
                     dac.Tooltip(
@@ -496,7 +496,7 @@ def compact_buttons():
 def compact_vertical():
     return dac.Space(
         [
-            dac.SpaceCompact(
+            dac.CompactSpace(
                 [dac.Button(f"Button {index}", **props) for index in range(1, 4)],
                 orientation="vertical",
             )
@@ -603,7 +603,7 @@ DEMOS = (
     DemoSpec("space-align", "space", "对齐", "配置行内元素的垂直对齐方式", align, wide=True),
     DemoSpec("space-wrap", "space", "自动换行", "水平空间不足时自动换行", wrap),
     DemoSpec("space-separator", "space", "分隔符", "使用 separator 在相邻项目之间插入内容", separator),
-    DemoSpec("space-compact", "space", "紧凑布局组合", "合并表单控件边框并支持 SpaceAddon", compact, wide=True),
+    DemoSpec("space-compact", "space", "紧凑布局组合", "合并表单控件边框并支持 AddonSpace", compact, wide=True),
     DemoSpec("space-compact-buttons", "space", "Button 紧凑布局", "紧密连接一组按钮", compact_buttons, wide=True),
     DemoSpec("space-compact-vertical", "space", "垂直方向紧凑布局", "垂直连接不同类型的按钮", compact_vertical),
     DemoSpec(

@@ -89,6 +89,8 @@
         "@ant-design/happy-work-theme": "^2.0.0",
         "@ant-design/icons": "^6.3.2",
         "@ant-design/x-markdown": "^2.8.0",
+        "@dnd-kit/dom": "^0.5.0",
+        "@dnd-kit/react": "^0.5.0",
         "@reactuses/core": "^6.4.0",
         "@types/lodash": "^4.17.24",
         "ahooks": "^3.9.7",

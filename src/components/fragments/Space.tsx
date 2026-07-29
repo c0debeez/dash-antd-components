@@ -7,7 +7,15 @@ import { getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 
 /** Space */
-const Space = ({ children, size = "small", wrap = false, classNames, styles, loading_state, ...others }: SpaceProps) => {
+const Space = ({
+    children,
+    size = "small",
+    wrap = false,
+    classNames,
+    styles,
+    loading_state,
+    ...others
+}: SpaceProps) => {
     const propInfo = { props: { ...others, size, wrap } };
 
     return (

@@ -359,7 +359,7 @@ def multiple():
         [
             dac.Button("primary", id="button-multiple-primary", type="primary"),
             dac.Button("secondary", id="button-multiple-secondary"),
-            dac.SpaceCompact(
+            dac.CompactSpace(
                 [
                     dac.Button("Actions", id="button-multiple-actions"),
                     dac.Dropdown(

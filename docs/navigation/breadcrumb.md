@@ -12,9 +12,9 @@ components: [Breadcrumb]
 
 ## 何时使用
 
-- 当系统拥有超过两级以上的层级结构时。
-- 当需要告知用户“你在哪里”时。
-- 当需要向上导航时。
+- 当系统拥有超过两级的层级结构时。
+- 当需要告知用户当前所在位置时。
+- 当用户可能需要返回更高层级时。
 <!-- /locale -->
 
 <!-- locale:en-us -->
@@ -22,9 +22,9 @@ Displays the current page's location within a hierarchy and allows users to navi
 
 ## When to use
 
-- When the application has more than two levels of hierarchy.
-- When users need to know where they are.
-- When upward navigation is required.
+- When the system has more than two levels in its hierarchy.
+- When users need to know their current location.
+- When users may need to navigate back to a higher level.
 <!-- /locale -->
 
 <!-- demo:breadcrumb-basic -->

@@ -7,6 +7,24 @@ icon: AppstoreOutlined
 components: [Divider]
 ---
 
+<!-- locale:zh-cn -->
+分割线用于区隔内容，使页面结构更清晰。
+
+## 何时使用
+
+- 对文章或页面中的不同章节进行分隔。
+- 对行内文本或链接进行分隔，例如表格操作列中的多个操作。
+<!-- /locale -->
+
+<!-- locale:en-us -->
+A divider separates content and makes the page structure easier to scan.
+
+## When to use
+
+- Use it to divide sections of an article or page.
+- Use a vertical divider between inline text or links, such as actions in a table column.
+<!-- /locale -->
+
 <!-- demo:divider-horizontal -->
 
 <!-- demo:divider-with-text -->

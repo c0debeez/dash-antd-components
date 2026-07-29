@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ast
 import inspect
+import re
 import textwrap
 from dataclasses import dataclass
 from typing import Callable, Literal
@@ -9,6 +10,14 @@ from typing import Callable, Literal
 from dash.development.base_component import Component
 
 from ..i18n import demo_text, localize_component, localize_source
+
+FUNCTION_REFERENCE = re.compile(
+    r"""(?:["']function["']|\bfunction)\s*:\s*["'](?P<reference>[^"']+)["']"""
+)
+JAVASCRIPT_ASSIGNMENT = re.compile(
+    r"""(?m)^[ \t]*(?:dacfuncs|window\.dashAntdFunctions)\."""
+    r"""(?P<reference>[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+)[ \t]*="""
+)
 
 
 def _dedent_statement(source: str, statement: ast.stmt) -> str:
@@ -29,11 +38,18 @@ def _assigned_names(statement: ast.stmt) -> set[str]:
     return set()
 
 
+def _defined_names(statement: ast.stmt) -> set[str]:
+    names = _assigned_names(statement)
+    if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        names.add(statement.name)
+    return names
+
+
 def _referenced_names(node: ast.AST) -> set[str]:
     return {child.id for child in ast.walk(node) if isinstance(child, ast.Name) and isinstance(child.ctx, ast.Load)}
 
 
-def _module_constant_source(layout: Callable[[], Component], function: ast.AST) -> str:
+def _module_dependency_source(layout: Callable[[], Component], function: ast.AST) -> str:
     module = inspect.getmodule(layout)
     if module is None:
         return ""
@@ -43,17 +59,18 @@ def _module_constant_source(layout: Callable[[], Component], function: ast.AST) 
     except (OSError, TypeError):
         return ""
 
-    assignments: dict[str, ast.stmt] = {}
+    definitions: dict[str, ast.stmt] = {}
     module_tree = ast.parse(module_source)
     for statement in module_tree.body:
-        for name in _assigned_names(statement):
-            assignments[name] = statement
+        for name in _defined_names(statement):
+            definitions[name] = statement
+    definitions.pop(layout.__name__, None)
 
-    required = _referenced_names(function) & assignments.keys()
+    required = _referenced_names(function) & definitions.keys()
     pending = list(required)
     while pending:
         name = pending.pop()
-        dependencies = _referenced_names(assignments[name]) & assignments.keys()
+        dependencies = _referenced_names(definitions[name]) & definitions.keys()
         for dependency in dependencies - required:
             required.add(dependency)
             pending.append(dependency)
@@ -61,11 +78,32 @@ def _module_constant_source(layout: Callable[[], Component], function: ast.AST) 
     statements = []
     included: set[int] = set()
     for statement in module_tree.body:
-        if id(statement) in included or not (_assigned_names(statement) & required):
+        if id(statement) in included or not (_defined_names(statement) & required):
             continue
         included.add(id(statement))
         statements.append(_dedent_statement(module_source, statement))
     return "\n".join(statements)
+
+
+def _focused_javascript_source(javascript: str, python_source: str) -> str:
+    """Keep only named browser functions referenced by one Dash example."""
+    references = {match.group("reference") for match in FUNCTION_REFERENCE.finditer(python_source)}
+    assignments = list(JAVASCRIPT_ASSIGNMENT.finditer(javascript))
+    if not references or not assignments:
+        return javascript
+
+    available = {match.group("reference") for match in assignments}
+    selected = references & available
+    if not selected:
+        return javascript
+
+    parts = [javascript[: assignments[0].start()].rstrip()]
+    for index, match in enumerate(assignments):
+        if match.group("reference") not in selected:
+            continue
+        end = assignments[index + 1].start() if index + 1 < len(assignments) else len(javascript)
+        parts.append(javascript[match.start() : end].strip())
+    return "\n\n".join(part for part in parts if part)
 
 
 @dataclass(frozen=True)
@@ -106,7 +144,7 @@ class DemoSpec:
         """Return source-formatted layout code and its Dash callback."""
         source = textwrap.dedent(inspect.getsource(self.layout))
         function = ast.parse(source).body[0]
-        constants_source = _module_constant_source(self.layout, function)
+        dependencies_source = _module_dependency_source(self.layout, function)
         if not isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef)):
             layout_source = source.strip()
         else:
@@ -123,10 +161,13 @@ class DemoSpec:
                     rendered.append(_dedent_statement(source, statement))
             layout_source = "\n".join(rendered)
         return "\n\n".join(
-            textwrap.dedent(part).strip() for part in (constants_source, layout_source, self.python_callback) if part.strip()
+            textwrap.dedent(part).strip()
+            for part in (dependencies_source, layout_source, self.python_callback)
+            if part.strip()
         )
 
     @property
     def javascript_source(self) -> str:
         """Return JavaScript without string-literal indentation or blank edges."""
-        return textwrap.dedent(self.javascript).strip()
+        source = textwrap.dedent(self.javascript).strip()
+        return _focused_javascript_source(source, self.python_source)

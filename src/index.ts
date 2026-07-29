@@ -31,6 +31,10 @@ import DateRangePicker from "components/core/dataEntry/DateRangePicker";
 import Descriptions from "components/core/dataDisplay/Descriptions";
 import Divider from "components/core/layout/Divider";
 import Drawer from "components/core/feedback/Drawer";
+import DragDropProvider from "components/extensions/DragDropProvider";
+import DragOverlay from "components/extensions/DragOverlay";
+import Draggable from "components/extensions/Draggable";
+import Droppable from "components/extensions/Droppable";
 import Dropdown from "components/core/navigation/Dropdown";
 import Empty from "components/core/dataDisplay/Empty";
 import EventSource from "components/extensions/EventSource";
@@ -51,10 +55,10 @@ import IconFont from "components/core/general/IconFont";
 import Image from "components/core/dataDisplay/Image";
 import ImagePreviewGroup from "components/core/dataDisplay/ImagePreviewGroup";
 import Input from "components/core/dataEntry/Input";
-import InputOTP from "components/core/dataEntry/InputOTP";
-import InputPassword from "components/core/dataEntry/InputPassword";
-import InputSearch from "components/core/dataEntry/InputSearch";
-import InputTextArea from "components/core/dataEntry/InputTextArea";
+import OTPInput from "components/core/dataEntry/OTPInput";
+import PasswordInput from "components/core/dataEntry/PasswordInput";
+import SearchInput from "components/core/dataEntry/SearchInput";
+import TextAreaInput from "components/core/dataEntry/TextAreaInput";
 import InputNumber from "components/core/dataEntry/InputNumber";
 import Layout from "components/core/layout/Layout";
 import Link from "components/core/general/Link";
@@ -100,10 +104,11 @@ import SkeletonInput from "components/core/feedback/SkeletonInput";
 import SkeletonNode from "components/core/feedback/SkeletonNode";
 import Slider from "components/core/dataEntry/Slider";
 import Space from "components/core/layout/Space";
-import SpaceCompact from "components/core/layout/SpaceCompact";
-import SpaceAddon from "components/core/layout/SpaceAddon";
+import CompactSpace from "components/core/layout/CompactSpace";
+import AddonSpace from "components/core/layout/AddonSpace";
 import Spin from "components/core/feedback/Spin";
 import Splitter from "components/core/layout/Splitter";
+import Sortable from "components/extensions/Sortable";
 import Statistic from "components/core/dataDisplay/Statistic";
 import StatisticTimer from "components/core/dataDisplay/StatisticTimer";
 import StyleProvider from "components/core/other/StyleProvider";
@@ -173,6 +178,10 @@ export {
     DateRangePicker,
     Descriptions,
     Divider,
+    DragDropProvider,
+    DragOverlay,
+    Draggable,
+    Droppable,
     Drawer,
     Dropdown,
     Empty,
@@ -195,10 +204,10 @@ export {
     Image,
     ImagePreviewGroup,
     Input,
-    InputOTP,
-    InputPassword,
-    InputSearch,
-    InputTextArea,
+    OTPInput,
+    PasswordInput,
+    SearchInput,
+    TextAreaInput,
     InputNumber,
     Layout,
     Link,
@@ -242,10 +251,11 @@ export {
     SkeletonNode,
     Slider,
     Space,
-    SpaceAddon,
-    SpaceCompact,
+    AddonSpace,
+    CompactSpace,
     Spin,
     Splitter,
+    Sortable,
     Statistic,
     StatisticTimer,
     StyleProvider,

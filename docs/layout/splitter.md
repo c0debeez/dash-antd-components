@@ -7,6 +7,26 @@ icon: AppstoreOutlined
 components: [Splitter, Panel]
 ---
 
+<!-- locale:zh-cn -->
+Splitter 将容器划分为可调整大小的面板区域。
+
+## 何时使用
+
+- 需要水平或垂直分隔内容区域时。
+- 需要通过拖拽自由调整各区域大小时。
+- 需要为区域指定最小、最大或受控尺寸时。
+<!-- /locale -->
+
+<!-- locale:en-us -->
+Splitter divides a container into resizable panel areas.
+
+## When to use
+
+- Use it to separate content areas horizontally or vertically.
+- Use it when users need to resize areas freely by dragging.
+- Use it when an area needs minimum, maximum, or controlled dimensions.
+<!-- /locale -->
+
 <!-- demo:splitter-basic -->
 
 <!-- demo:splitter-control -->

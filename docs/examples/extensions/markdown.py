@@ -417,12 +417,7 @@ def sse_streaming():
                 autoReconnect=False,
                 streamDataThrottle=50,
             ),
-            dac.Button(
-                "开始 SSE 流式渲染",
-                id="markdown-sse-start",
-                type="primary",
-                icon=dac.Icon(icon="PlayCircleOutlined"),
-            ),
+            dac.Button("开始", id="markdown-sse-start", type="primary", autoInsertSpace=False),
             dac.Markdown(
                 id="markdown-sse-output",
                 content=STREAM_PLACEHOLDER,
@@ -431,7 +426,9 @@ def sse_streaming():
                     "enableAnimation": True,
                     "tail": False,
                 },
-                className=("x-markdown-light min-h-56 rounded-md border border-solid border-slate-200 p-4 dark:border-[#303030]"),
+                className=(
+                    "x-markdown-light min-h-56 rounded-md border border-solid border-slate-200 p-4 dark:border-[#303030]"
+                ),
             ),
         ],
         vertical=True,

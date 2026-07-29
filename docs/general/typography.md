@@ -7,6 +7,24 @@ icon: FontSizeOutlined
 components: [Typography, Title, Text, Paragraph, Link]
 ---
 
+<!-- locale:zh-cn -->
+排版组件用于统一标题、正文、段落和链接的文本层级与样式。
+
+## 何时使用
+
+- 当需要展示标题、段落或列表内容时，例如文章、博客和日志。
+- 当文本需要复制、编辑或溢出省略等基础操作时。
+<!-- /locale -->
+
+<!-- locale:en-us -->
+Typography components provide consistent hierarchy and styling for titles, text, paragraphs, and links.
+
+## When to use
+
+- Use them to display titles, paragraphs, or list content in articles, blogs, and notes.
+- Use them when text needs copy, edit, or ellipsis behavior.
+<!-- /locale -->
+
 <!-- demo:typography-basic -->
 
 <!-- demo:typography-title -->

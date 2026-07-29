@@ -1,6 +1,9 @@
 import React from "react";
 import { CommonProps } from "props/common";
+import { FunctionReference } from "props/compound";
 import { DashBaseProps, DashStyle } from "props/dash";
+
+export type PaginationSemanticDOM = "root" | "item";
 
 export interface PaginationProps extends DashBaseProps, CommonProps {
     /** Current page number. */
@@ -13,6 +16,8 @@ export interface PaginationProps extends DashBaseProps, CommonProps {
     defaultPageSize?: number;
     /** Total number of data items. */
     total?: number;
+    /** Threshold above which the page-size selector is shown by default. */
+    totalBoundaryShowSizeChanger?: number;
     /** Whether pagination is disabled. */
     disabled?: boolean;
     /** Hide pagination when there is only one page. */
@@ -24,23 +29,25 @@ export interface PaginationProps extends DashBaseProps, CommonProps {
     /** Show the page-size selector. */
     showSizeChanger?: boolean | Record<string, unknown>;
     /** Available page sizes. */
-    pageSizeOptions?: Array<string | number>;
+    pageSizeOptions?: number[];
+    /** Named function reference used to customize pagination items. */
+    itemRender?: FunctionReference;
+    /** Named function reference used to display the total and current range. */
+    showTotal?: FunctionReference;
     /** Compact pagination mode. */
     simple?: boolean | { readOnly?: boolean };
     /** Pagination size. */
-    size?: "small" | "middle" | "large";
+    size?: "small" | "medium" | "large";
     /** Adapt size to screen width. */
     responsive?: boolean;
     /** Show native title tooltips. */
     showTitle?: boolean;
     /** Horizontal alignment. */
     align?: "start" | "center" | "end";
-    /** Locale configuration. */
-    locale?: Record<string, unknown>;
-    /** Semantic DOM class names. */
-    classNames?: Record<string, unknown>;
-    /** Semantic DOM styles. */
-    styles?: Record<string, DashStyle>;
+    /** Semantic DOM class names or a named function reference. */
+    classNames?: Partial<Record<PaginationSemanticDOM, string>> | FunctionReference;
+    /** Semantic DOM styles or a named function reference. */
+    styles?: Partial<Record<PaginationSemanticDOM, DashStyle>> | FunctionReference;
     /** Number of times page or page size changed. */
     n_changes?: number;
     /** Number of times page size changed. */
@@ -50,6 +57,7 @@ export interface PaginationProps extends DashBaseProps, CommonProps {
 export interface StepItem {
     key?: string | number;
     title?: React.ReactNode;
+    /** @deprecated Use content instead. */
     description?: React.ReactNode;
     content?: React.ReactNode;
     icon?: React.ReactNode;
@@ -57,14 +65,27 @@ export interface StepItem {
     status?: "wait" | "process" | "finish" | "error";
     disabled?: boolean;
     className?: string;
-    style?: Record<string, unknown>;
-    classNames?: Record<string, string>;
-    styles?: Record<string, Record<string, unknown>>;
+    style?: DashStyle;
+    classNames?: Partial<Record<StepItemSemanticDOM, string>>;
+    styles?: Partial<Record<StepItemSemanticDOM, DashStyle>>;
 }
 
+export type StepsSemanticDOM =
+    | "root"
+    | "item"
+    | "itemWrapper"
+    | "itemIcon"
+    | "itemSection"
+    | "itemHeader"
+    | "itemTitle"
+    | "itemSubtitle"
+    | "itemContent"
+    | "itemRail";
+
+export type StepItemSemanticDOM =
+    "root" | "wrapper" | "icon" | "section" | "header" | "title" | "subtitle" | "content" | "rail";
+
 export interface StepsProps extends DashBaseProps, CommonProps {
-    /** The children of the component. */
-    children?: React.ReactNode;
     /** Whether users can click a step to change current. Defaults to false. */
     clickable?: boolean;
     /** Step item definitions. */
@@ -82,17 +103,19 @@ export interface StepsProps extends DashBaseProps, CommonProps {
     /** Visual variant for applicable step types. */
     variant?: "filled" | "outlined";
     /** Step size. */
-    size?: "small" | "default" | "medium";
+    size?: "small" | "medium";
     /** Steps orientation. */
     orientation?: "horizontal" | "vertical";
-    /** Legacy alias for orientation; use orientation for new code. */
+    /** Legacy steps orientation. @deprecated Use orientation instead. */
     direction?: "horizontal" | "vertical";
     /** Position of titles relative to step icons. */
     titlePlacement?: "horizontal" | "vertical";
-    /** Legacy alias for titlePlacement; use titlePlacement for new code. */
+    /** Legacy title position relative to step icons. @deprecated Use titlePlacement instead. */
     labelPlacement?: "horizontal" | "vertical";
-    /** Whether to render progress dots. */
-    progressDot?: boolean;
+    /** Legacy dot display configuration; accepts a named function reference for custom dots. @deprecated Use type="dot" instead. */
+    progressDot?: boolean | FunctionReference;
+    /** Named function reference used to customize step icons. */
+    iconRender?: FunctionReference;
     /** Whether to switch orientation responsively. */
     responsive?: boolean;
     /** Whether to collapse overflowing step labels. */
@@ -101,10 +124,10 @@ export interface StepsProps extends DashBaseProps, CommonProps {
     maxCount?: number;
     /** Visible item offset in inline mode. */
     offset?: number;
-    /** Semantic DOM class names. */
-    classNames?: Record<string, unknown>;
-    /** Semantic DOM styles. */
-    styles?: Record<string, Record<string, unknown>>;
+    /** Semantic DOM class names or a named function reference. */
+    classNames?: Partial<Record<StepsSemanticDOM, string>> | FunctionReference;
+    /** Semantic DOM styles or a named function reference. */
+    styles?: Partial<Record<StepsSemanticDOM, DashStyle>> | FunctionReference;
     /** Number of times the current step changed. */
     n_changes?: number;
 }
@@ -123,6 +146,13 @@ export interface TabItem {
     style?: DashStyle;
 }
 
+export interface TabsMoreProps {
+    /** Custom overflow menu icon. */
+    icon?: React.ReactNode;
+    /** Overflow menu trigger action. */
+    trigger?: "hover" | "click";
+}
+
 export interface TabBarExtraContent {
     /** Content displayed before the tab list. */
     left?: React.ReactNode;
@@ -130,8 +160,37 @@ export interface TabBarExtraContent {
     right?: React.ReactNode;
 }
 
+export interface TabsIndicator {
+    /** Indicator width or a named function reference derived from the original width. */
+    size?: number | FunctionReference;
+    /** Indicator alignment. */
+    align?: "start" | "center" | "end";
+}
+
+export interface TabsSemanticClassNames {
+    root?: string;
+    header?: string;
+    item?: string;
+    remove?: string;
+    indicator?: string;
+    body?: string;
+    content?: string;
+    popup?: { root?: string };
+}
+
+export interface TabsSemanticStyles {
+    root?: DashStyle;
+    header?: DashStyle;
+    item?: DashStyle;
+    remove?: DashStyle;
+    indicator?: DashStyle;
+    body?: DashStyle;
+    content?: DashStyle;
+    popup?: { root?: DashStyle };
+}
+
 export interface TabsProps extends DashBaseProps, CommonProps {
-    /** The children of the component. */
+    /** Legacy compound TabPane children. Prefer items for new code. */
     children?: React.ReactNode;
     /** Tab item definitions. */
     items?: TabItem[];
@@ -142,19 +201,28 @@ export interface TabsProps extends DashBaseProps, CommonProps {
     /** Tabs visual type. */
     type?: "line" | "card" | "editable-card";
     /** Tabs size. */
-    size?: "small" | "middle" | "large";
+    size?: "small" | "medium" | "large";
     /** Whether the tab bar is centered. */
     centered?: boolean;
     /** Logical tab bar placement. */
     tabPlacement?: "top" | "end" | "bottom" | "start";
-    /** Legacy alias for tabPlacement; use tabPlacement for new code. */
+    /** Legacy physical tab position. @deprecated Use tabPlacement instead. */
     tabPosition?: "top" | "right" | "bottom" | "left";
     /** Whether tab ink bar and panes are animated. */
     animated?: boolean | { inkBar?: boolean; tabPane?: boolean };
     /** Destroy hidden tab panes. */
     destroyOnHidden?: boolean;
+    /** Legacy hidden-pane cleanup option. @deprecated Use destroyOnHidden instead. */
+    destroyInactiveTabPane?: boolean;
     /** Extra content displayed in the tab bar. */
-    tabBarExtraContent?: TabBarExtraContent;
+    tabBarExtraContent?:
+        | string
+        | number
+        | boolean
+        | {
+              left?: React.ReactNode;
+              right?: React.ReactNode;
+          };
     /** Gap between tab headers. */
     tabBarGutter?: number;
     /** Inline style for the tab bar. */
@@ -163,18 +231,22 @@ export interface TabsProps extends DashBaseProps, CommonProps {
     addIcon?: React.ReactNode;
     /** Icon for removing an editable tab. */
     removeIcon?: React.ReactNode;
-    /** Icon for the overflow menu. */
+    /** Legacy direct overflow icon. Prefer more.icon for new code. */
     moreIcon?: React.ReactNode;
     /** Overflow menu configuration. */
-    more?: Record<string, unknown>;
+    more?: TabsMoreProps;
     /** Whether to hide the editable-card add button. */
     hideAdd?: boolean;
     /** Ink bar alignment configuration. */
-    indicator?: { align?: "start" | "center" | "end" };
-    /** Semantic DOM class names. */
-    classNames?: Record<string, unknown>;
-    /** Semantic DOM styles. */
-    styles?: Record<string, DashStyle | Record<string, DashStyle>>;
+    indicator?: TabsIndicator;
+    /** Named function reference used to customize the tab bar. */
+    renderTabBar?: FunctionReference;
+    /** Legacy overflow popup class name. @deprecated Use classNames.popup.root instead. */
+    popupClassName?: string;
+    /** Semantic DOM class names or a named function reference. */
+    classNames?: TabsSemanticClassNames | FunctionReference;
+    /** Semantic DOM styles or a named function reference. */
+    styles?: TabsSemanticStyles | FunctionReference;
     /** Number of times the active tab changed. */
     n_changes?: number;
     /** Last clicked tab key. */
@@ -187,4 +259,8 @@ export interface TabsProps extends DashBaseProps, CommonProps {
     editedKey?: string;
     /** Number of editable-card actions. */
     n_edits?: number;
+    /** Last tab-bar scroll direction. */
+    scrollDirection?: "left" | "right" | "top" | "bottom";
+    /** Number of tab-bar scroll events. */
+    n_scrolls?: number;
 }

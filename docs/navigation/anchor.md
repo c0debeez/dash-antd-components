@@ -9,10 +9,20 @@ components: [Anchor]
 
 <!-- locale:zh-cn -->
 用于跳转到页面指定位置，并显示当前浏览位置对应的锚点。
+
+## 何时使用
+
+- 当页面需要展示可供跳转的锚点链接时。
+- 当用户需要在同一页面的多个内容区域之间快速跳转，并识别当前浏览位置时。
 <!-- /locale -->
 
 <!-- locale:en-us -->
 Anchor navigation scrolls to a specified position and highlights the section currently in view.
+
+## When to use
+
+- Use it to display anchor links for sections on the current page.
+- Use it when users need to jump quickly between sections and identify the section currently in view.
 <!-- /locale -->
 
 <!-- demo:anchor-basic -->

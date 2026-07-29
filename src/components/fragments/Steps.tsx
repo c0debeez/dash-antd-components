@@ -3,10 +3,22 @@ import AntdSteps from "antd/es/steps";
 import { StepsProps } from "props/navigation";
 import { cleanAntdProps, normalizeItemSlots } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
+import { resolveProp } from "utils/funcs";
 
 /** Steps */
 const Steps = (props: StepsProps) => {
-    const { children, clickable = false, items, loading_state, n_changes, setProps, ...antdProps } = props;
+    const {
+        clickable = false,
+        items,
+        iconRender,
+        progressDot,
+        classNames,
+        styles,
+        loading_state,
+        n_changes,
+        setProps,
+        ...antdProps
+    } = props;
     const componentPath = getContextPath();
     const normalizedItems = normalizeItemSlots(
         items,
@@ -14,6 +26,21 @@ const Steps = (props: StepsProps) => {
         [...componentPath, "props", "items"]
     );
     const Component = AntdSteps as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const functionContext = {
+        component: "Steps",
+        id: antdProps.id,
+        props: antdProps,
+    };
+    const resolvedIconRender = resolveProp(iconRender, functionContext) as React.ComponentProps<
+        typeof AntdSteps
+    >["iconRender"];
+    const resolvedProgressDot = resolveProp(progressDot, functionContext) as React.ComponentProps<
+        typeof AntdSteps
+    >["progressDot"];
+    const resolvedClassNames = resolveProp(classNames, functionContext) as React.ComponentProps<
+        typeof AntdSteps
+    >["classNames"];
+    const resolvedStyles = resolveProp(styles, functionContext) as React.ComponentProps<typeof AntdSteps>["styles"];
     const onChange = useCallback(
         (current: number) => setProps?.({ current, n_changes: (n_changes || 0) + 1 }),
         [n_changes, setProps]
@@ -23,11 +50,13 @@ const Steps = (props: StepsProps) => {
         <Component
             {...cleanAntdProps(antdProps as unknown as Record<string, unknown>)}
             items={normalizedItems}
+            iconRender={resolvedIconRender}
+            progressDot={resolvedProgressDot}
+            classNames={resolvedClassNames}
+            styles={resolvedStyles}
             onChange={clickable ? onChange : undefined}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-        >
-            {children}
-        </Component>
+        />
     );
 };
 

@@ -7,6 +7,26 @@ icon: RadiusSettingOutlined
 components: [FloatButton, FloatButtonGroup, BackTop]
 ---
 
+<!-- locale:zh-cn -->
+悬浮按钮固定在页面上方，用于提供始终可访问的全局操作。
+
+## 何时使用
+
+- 用于网站或应用中的全局功能。
+- 用于用户浏览到任意位置时都需要保持可见的操作。
+- 多个相关操作可以使用 `FloatButtonGroup` 收纳；返回页面顶部使用 `BackTop`。
+<!-- /locale -->
+
+<!-- locale:en-us -->
+Float buttons stay above page content and provide globally available actions.
+
+## When to use
+
+- Use them for global functionality in a site or application.
+- Use them for actions that must remain visible wherever the user browses.
+- Group related actions with `FloatButtonGroup`, and use `BackTop` to return to the top of a page.
+<!-- /locale -->
+
 <!-- demo:float-button-basic -->
 
 <!-- demo:float-button-type -->

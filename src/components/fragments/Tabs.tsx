@@ -1,12 +1,46 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useEffect } from "react";
 import AntdTabs from "antd/es/tabs";
+import theme from "antd/es/theme";
 import { TabsProps } from "props/navigation";
 import { cleanAntdProps, normalizeItemSlots, renderDashSlotAtPath } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
+import { isPlainObject, resolveProp } from "utils/funcs";
+
+const { useToken } = theme;
+
+const DASH_ONLY_PROPS = ["clickedKey", "editAction", "editedKey", "scrollDirection"] as const;
+
+const cleanTabsProps = (props: Record<string, unknown>) => {
+    const cleaned = cleanAntdProps(props);
+    DASH_ONLY_PROPS.forEach((prop) => delete cleaned[prop]);
+    return cleaned;
+};
 
 /** Tabs */
 const Tabs = (props: TabsProps) => {
-    const { children, items, loading_state, n_changes, n_clicks, n_edits, setProps } = props;
+    const { token } = useToken();
+    const {
+        children,
+        items,
+        addIcon,
+        removeIcon,
+        moreIcon,
+        more,
+        tabBarExtraContent: rawTabBarExtraContent,
+        indicator,
+        renderTabBar,
+        classNames,
+        styles,
+        activeKey,
+        defaultActiveKey,
+        loading_state,
+        n_changes,
+        n_clicks,
+        n_edits,
+        n_scrolls,
+        setProps,
+        ...antdProps
+    } = props;
     const componentPath = getContextPath();
     const normalizedItems = normalizeItemSlots(
         items,
@@ -14,6 +48,12 @@ const Tabs = (props: TabsProps) => {
         [...componentPath, "props", "items"]
     );
     const Component = AntdTabs as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const effectiveActiveKey = activeKey ?? defaultActiveKey;
+    useEffect(() => {
+        if (activeKey === undefined && defaultActiveKey !== undefined) {
+            setProps?.({ activeKey: defaultActiveKey });
+        }
+    }, [activeKey, defaultActiveKey, setProps]);
     const onChange = useCallback(
         (activeKey: string) => setProps?.({ activeKey, n_changes: (n_changes || 0) + 1 }),
         [n_changes, setProps]
@@ -31,42 +71,67 @@ const Tabs = (props: TabsProps) => {
             }),
         [n_edits, setProps]
     );
+    const onTabScroll = useCallback(
+        ({ direction }: { direction: "left" | "right" | "top" | "bottom" }) =>
+            setProps?.({ scrollDirection: direction, n_scrolls: (n_scrolls || 0) + 1 }),
+        [n_scrolls, setProps]
+    );
     const tabBarExtraContent =
-        props.tabBarExtraContent &&
-        typeof props.tabBarExtraContent === "object" &&
-        !Array.isArray(props.tabBarExtraContent) &&
-        !("namespace" in props.tabBarExtraContent && "type" in props.tabBarExtraContent)
+        isPlainObject(rawTabBarExtraContent) &&
+        !("namespace" in rawTabBarExtraContent && "type" in rawTabBarExtraContent)
             ? {
-                  left: renderDashSlotAtPath(props.tabBarExtraContent.left, [
+                  left: renderDashSlotAtPath(rawTabBarExtraContent.left as React.ReactNode, [
                       ...componentPath,
                       "props",
                       "tabBarExtraContent",
                       "left",
                   ]),
-                  right: renderDashSlotAtPath(props.tabBarExtraContent.right, [
+                  right: renderDashSlotAtPath(rawTabBarExtraContent.right as React.ReactNode, [
                       ...componentPath,
                       "props",
                       "tabBarExtraContent",
                       "right",
                   ]),
               }
-            : renderDashSlotAtPath(props.tabBarExtraContent as React.ReactNode, [
+            : renderDashSlotAtPath(rawTabBarExtraContent as React.ReactNode, [
                   ...componentPath,
                   "props",
                   "tabBarExtraContent",
               ]);
+    const resolvedMore = more
+        ? {
+              ...more,
+              icon: renderDashSlotAtPath(more.icon, [...componentPath, "props", "more", "icon"]),
+          }
+        : undefined;
+    const functionContext = {
+        component: "Tabs",
+        id: antdProps.id,
+        props: { ...antdProps, activeKey, defaultActiveKey, items },
+        token,
+    };
 
     return (
         <Component
-            {...cleanAntdProps(props as unknown as Record<string, unknown>)}
+            {...cleanTabsProps(antdProps as unknown as Record<string, unknown>)}
+            activeKey={effectiveActiveKey}
             items={normalizedItems}
+            addIcon={renderDashSlotAtPath(addIcon, [...componentPath, "props", "addIcon"])}
+            removeIcon={renderDashSlotAtPath(removeIcon, [...componentPath, "props", "removeIcon"])}
+            moreIcon={renderDashSlotAtPath(moreIcon, [...componentPath, "props", "moreIcon"])}
+            more={resolvedMore}
             tabBarExtraContent={tabBarExtraContent}
+            indicator={resolveProp(indicator, functionContext)}
+            renderTabBar={resolveProp(renderTabBar, functionContext)}
+            classNames={resolveProp(classNames, functionContext)}
+            styles={resolveProp(styles, functionContext)}
             onChange={onChange}
             onTabClick={onTabClick}
             onEdit={onEdit}
+            onTabScroll={onTabScroll}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
-            {children}
+            {items ? undefined : children}
         </Component>
     );
 };

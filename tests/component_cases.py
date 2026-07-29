@@ -35,7 +35,11 @@ SPECIAL_PROPS: dict[str, dict[str, Any]] = {
     "DateRangePicker": {"value": ["2026-07-17", "2026-07-18"]},
     "Descriptions": {"items": [{"key": "one", "label": "Label", "children": "Value"}]},
     "DirectoryTree": {"treeData": [{"key": "one", "title": "Node"}]},
+    "DragDropProvider": {"eventTypes": ["dragStart", "dragEnd"]},
+    "DragOverlay": {"children": "Dragging"},
+    "Draggable": {"dragId": "draggable-one"},
     "Drawer": {"open": False, "title": "Drawer"},
+    "Droppable": {"dropId": "droppable-one"},
     "Dropdown": {"menu": {"items": [{"key": "one", "label": "One"}]}},
     "EventSource": {"url": "/test-events", "immediate": False},
     "FloatButton": {"style": {"position": "static"}},
@@ -44,10 +48,10 @@ SPECIAL_PROPS: dict[str, dict[str, Any]] = {
     "Image": {"src": IMAGE_DATA_URI, "width": 24},
     "Input": {"value": "Input"},
     "InputNumber": {"value": 1},
-    "InputOTP": {"value": "123456"},
-    "InputPassword": {"value": "secret"},
-    "InputSearch": {"value": "search"},
-    "InputTextArea": {"value": "textarea"},
+    "OTPInput": {"value": "123456"},
+    "PasswordInput": {"value": "secret"},
+    "SearchInput": {"value": "search"},
+    "TextAreaInput": {"value": "textarea"},
     "Markdown": {"content": "# Markdown"},
     "Masonry": {
         "columns": 2,
@@ -85,6 +89,7 @@ SPECIAL_PROPS: dict[str, dict[str, Any]] = {
     "Select": {"options": [{"label": "One", "value": "one"}], "value": "one", "style": {"width": 160}},
     "Slider": {"value": 30},
     "Splitter": {"style": {"height": 80, "width": 260}},
+    "Sortable": {"sortableId": "sortable-one", "index": 0},
     "Statistic": {"value": 42},
     "StatisticTimer": {"type": "countdown", "value": int(time.time() * 1000) + 60_000},
     "Steps": {"current": 0, "items": [{"title": "One"}, {"title": "Two"}]},
@@ -107,6 +112,8 @@ SPECIAL_PROPS: dict[str, dict[str, Any]] = {
 
 
 REQUIRED_PROPS: dict[str, dict[str, Any]] = {
+    "Draggable": {"dragId": "draggable-one"},
+    "Droppable": {"dropId": "droppable-one"},
     "EventSource": {"url": "/test-events", "immediate": False},
     "MasonryItem": {"data": 30},
     "FormList": {"name": "users", "render": {"function": "testFormList"}},
@@ -116,6 +123,7 @@ REQUIRED_PROPS: dict[str, dict[str, Any]] = {
     "QRCode": {"value": "Dash"},
     "Segmented": {"options": ["One"]},
     "StatisticTimer": {"type": "countdown"},
+    "Sortable": {"sortableId": "sortable-one", "index": 0},
 }
 
 
@@ -136,7 +144,11 @@ CHILDREN_COMPONENTS = {
     "ConfigProvider",
     "Content",
     "Divider",
+    "DragDropProvider",
+    "DragOverlay",
+    "Draggable",
     "Drawer",
+    "Droppable",
     "Dropdown",
     "Empty",
     "Flex",
@@ -164,10 +176,11 @@ CHILDREN_COMPONENTS = {
     "Sider",
     "Skeleton",
     "Space",
-    "SpaceAddon",
-    "SpaceCompact",
+    "AddonSpace",
+    "CompactSpace",
     "Spin",
     "Splitter",
+    "Sortable",
     "SubMenu",
     "TabPane",
     "Tag",
@@ -253,7 +266,7 @@ def wrap_target(name: str, target):  # noqa: C901
         return dac.Menu(target)
     if name == "TabPane":
         return dac.Tabs(target)
-    if name == "SpaceAddon":
+    if name == "AddonSpace":
         return dac.Space(target)
     if name == "ThemeToken":
         return dac.ConfigProvider(target)

@@ -106,7 +106,7 @@ def collapsible():
             ),
         ],
         vertical=True,
-        gap="middle",
+        gap="medium",
     )
 
 

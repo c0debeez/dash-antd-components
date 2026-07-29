@@ -1,9 +1,9 @@
 import React from "react";
 import AntdInput from "antd/es/input";
-import { InputPasswordProps } from "props/compound";
+import { PasswordInputProps } from "props/compound";
 import { resolveAntdProps, useAntdDashEventProps } from "utils/antd";
 /** Input.Password */
-const InputPassword = (props: InputPasswordProps) => {
+const PasswordInput = (props: PasswordInputProps) => {
     const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
     const visibilityToggle =
         props.visibilityToggle && typeof props.visibilityToggle === "object"
@@ -21,4 +21,4 @@ const InputPassword = (props: InputPasswordProps) => {
         />
     );
 };
-export default InputPassword;
+export default PasswordInput;

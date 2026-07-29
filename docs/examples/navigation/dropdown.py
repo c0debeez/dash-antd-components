@@ -181,7 +181,7 @@ def dropdown_button():
     items[3].update({"danger": True, "disabled": True})
 
     def compact(label, icon="EllipsisOutlined", **button_props):
-        return dac.SpaceCompact(
+        return dac.CompactSpace(
             [
                 dac.Button(label, **button_props),
                 dac.Dropdown(
@@ -197,7 +197,7 @@ def dropdown_button():
             compact("Dropdown"),
             compact("Dropdown", "UserOutlined"),
             compact("Dropdown", disabled=True),
-            dac.SpaceCompact(
+            dac.CompactSpace(
                 [
                     dac.Tooltip(dac.Button("With Tooltip"), title="tooltip"),
                     dac.Dropdown(dac.Button(loading=True), menu={"items": items}, placement="bottomRight"),
@@ -310,7 +310,7 @@ def loading():
     items = [{"label": "提交并继续", "key": "1"}]
 
     def compact(button, icon):
-        return dac.SpaceCompact([button, dac.Dropdown(dac.Button(icon=icon), menu={"items": items})])
+        return dac.CompactSpace([button, dac.Dropdown(dac.Button(icon=icon), menu={"items": items})])
 
     return dac.Space(
         [

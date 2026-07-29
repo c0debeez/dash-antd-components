@@ -279,7 +279,7 @@ export interface SpaceProps extends DashBaseProps, CommonProps {
     /** The children of this component */
     children?: React.ReactNode;
     /** The space size */
-    size?: number | "small" | "middle" | "medium" | "large" | (number | "small" | "middle" | "medium" | "large")[];
+    size?: number | "small" | "medium" | "large" | (number | "small" | "medium" | "large")[];
     /** Set vertical layout */
     vertical?: AntdSpaceProps["vertical"];
     /** Space direction. Deprecated by Ant Design; use orientation instead. */
@@ -300,7 +300,7 @@ export interface SpaceProps extends DashBaseProps, CommonProps {
     styles?: Partial<Record<"root" | "item" | "separator", React.CSSProperties>> | FunctionReference;
 }
 
-export interface SpaceCompactProps extends DashBaseProps, CommonProps {
+export interface CompactSpaceProps extends DashBaseProps, CommonProps {
     /** The children of this component */
     children?: React.ReactNode;
     /** Compact block mode */
@@ -312,7 +312,7 @@ export interface SpaceCompactProps extends DashBaseProps, CommonProps {
     /** Set vertical layout */
     vertical?: AntdSpaceCompactProps["vertical"];
     /** Child component size */
-    size?: AntdSpaceCompactProps["size"];
+    size?: "small" | "medium" | "large";
 }
 
 export interface SplitterProps extends DashBaseProps, CommonProps {

@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import base64
 import json
+import logging
 from pathlib import Path
+from uuid import uuid4
 
-from dash import ALL, Dash, Input, Output, State, ctx, dcc, html, no_update
+from dash import ALL, Dash, Input, Output, State, ctx, dcc, html, no_update, set_props
 
 import dash_antd_components as dac
 
@@ -16,6 +18,10 @@ from .examples import DEMOS, register_callbacks
 from .i18n import category_title, normalize_locale, page_title, text
 
 ROOT = Path(__file__).resolve().parents[1]
+LOGGER = logging.getLogger(__name__)
+ERROR_FRAGMENT_ID = "usage-error-messages"
+ERROR_MESSAGE_MAX_COUNT = 3
+ERROR_MESSAGE_MAX_LENGTH = 240
 
 FONT_FAMILY = (
     "AlibabaSans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, "
@@ -28,6 +34,33 @@ THEME_SWITCH_SVG = """<svg width="1em" height="1em" viewBox="0 0 24 24" fill="cu
 THEME_SWITCH_MASK = "data:image/svg+xml;base64," + base64.b64encode(THEME_SWITCH_SVG.encode()).decode()
 DIRECTION_SWITCH_SVG = """<svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="m14.6961816 11.6470802.0841184.0726198 2 2c.2662727.2662727.2904793.682876.0726198.9764816l-.0726198.0841184-2 2c-.2929.2929-.7677.2929-1.0606 0-.2662727-.2662727-.2904793-.682876-.0726198-.9764816l.0726198-.0841184.7196-.7197h-10.6893c-.41421 0-.75-.3358-.75-.75 0-.3796833.28215688-.6934889.64823019-.7431531l.10176981-.0068469h10.6893l-.7196-.7197c-.2929-.2929-.2929-.7677 0-1.0606.2662727-.2662727.682876-.2904793.9764816-.0726198zm-8.1961616-8.6470802c.30667 0 .58246.18671.69635.47146l3.00003 7.50004c.1538.3845-.0333.821-.41784.9749-.38459.1538-.82107-.0333-.9749-.4179l-.81142-2.0285h-2.98445l-.81142 2.0285c-.15383.3846-.59031.5717-.9749.4179-.38458-.1539-.57165-.5904-.41781-.9749l3-7.50004c.1139-.28475.38968-.47146.69636-.47146zm8.1961616 1.14705264.0841184.07261736 2 2c.2662727.26626364.2904793.68293223.0726198.97654222l-.0726198.08411778-2 2c-.2929.29289-.7677.29289-1.0606 0-.2662727-.26626364-.2904793-.68293223-.0726198-.97654222l.0726198-.08411778.7196-.7196675h-3.6893c-.4142 0-.75-.3357925-.75-.7500025 0-.3796925.2821653-.69348832.6482323-.74315087l.1017677-.00684663h3.6893l-.7196-.7196725c-.2929-.29289-.2929-.76777 0-1.06066.2662727-.26626364.682876-.29046942.9764816-.07261736zm-8.1961616 1.62238736-.89223 2.23056h1.78445z"></path></svg>"""
 DIRECTION_SWITCH_MASK = "data:image/svg+xml;base64," + base64.b64encode(DIRECTION_SWITCH_SVG.encode()).decode()
+
+
+def _callback_error_content(error):
+    detail = " ".join(str(error).split()) or error.__class__.__name__
+    if len(detail) > ERROR_MESSAGE_MAX_LENGTH:
+        detail = f"{detail[: ERROR_MESSAGE_MAX_LENGTH - 1]}…"
+    return f"操作失败：{detail}"
+
+
+def _handle_callback_error(error):
+    LOGGER.error(
+        "Unhandled Dash callback error",
+        exc_info=(type(error), error, error.__traceback__),
+    )
+    set_props(
+        ERROR_FRAGMENT_ID,
+        {
+            "children": dac.Message(
+                content=_callback_error_content(error),
+                type="error",
+                duration=6,
+                maxCount=ERROR_MESSAGE_MAX_COUNT,
+                messageKey=f"usage-callback-error-{uuid4().hex}",
+                n_messages=1,
+            )
+        },
+    )
 
 
 def _language_switch_icon(locale="zh-cn"):
@@ -184,9 +217,7 @@ def _sidebar_items(app, locale="zh-cn"):
 def _search_items(app, locale="zh-cn", query=""):
     normalized_query = query.strip().lower()
     search_index = document_search_index(app.get_relative_path, locale)
-    matches = {
-        item["key"]: item for item in search_index if not normalized_query or normalized_query in item["keywords"]
-    }
+    matches = {item["key"]: item for item in search_index if not normalized_query or normalized_query in item["keywords"]}
     groups = []
     for category in CATEGORY_TITLES:
         children = [
@@ -298,8 +329,7 @@ def _overview_code(
         else html.Pre(
             html.Code(code),
             className=(
-                "m-0 overflow-x-auto bg-white p-4 font-mono text-sm leading-6 text-gray-900 "
-                "dark:bg-[#141414] dark:text-gray-100"
+                "m-0 overflow-x-auto bg-white p-4 font-mono text-sm leading-6 text-gray-900 dark:bg-[#141414] dark:text-gray-100"
             ),
         )
     )
@@ -376,6 +406,39 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme="
             ),
             html.Section(
                 [
+                    dac.Title(text("overview_naming", locale), level=3, className="mb-2"),
+                    dac.Paragraph(text("overview_naming_description", locale), type="secondary"),
+                    dac.Paragraph(text("overview_naming_note", locale), type="secondary"),
+                    _overview_code(
+                        text("overview_naming_map", locale),
+                        "\n".join(
+                            [
+                                "Input.Search   -> dac.SearchInput",
+                                "Input.Password -> dac.PasswordInput",
+                                "Input.TextArea -> dac.TextAreaInput",
+                                "Input.OTP      -> dac.OTPInput",
+                                "TimePicker.RangePicker -> dac.TimeRangePicker",
+                                "DatePicker.RangePicker -> dac.DateRangePicker",
+                                "Space.Compact  -> dac.CompactSpace",
+                                "Space.Addon    -> dac.AddonSpace",
+                                "FloatButton.BackTop       -> dac.BackTop",
+                                "createFromIconfontCN       -> dac.IconFont",
+                                "Typography.Text           -> dac.Text",
+                                "Typography.Title          -> dac.Title",
+                                "Typography.Paragraph      -> dac.Paragraph",
+                                "Layout.Sider              -> dac.Sider",
+                                "Layout.Header             -> dac.Header",
+                                "Layout.Content            -> dac.Content",
+                                "Layout.Footer             -> dac.Footer",
+                                "Splitter.Panel            -> dac.Panel",
+                            ]
+                        ),
+                    ),
+                ],
+                className="mb-12",
+            ),
+            html.Section(
+                [
                     dac.Title(text("overview_quick_start", locale), level=3, className="mb-2"),
                     dac.Paragraph(text("overview_quick_start_description", locale), type="secondary"),
                     _overview_code(
@@ -393,10 +456,7 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme="
                 [
                     dac.Title(text("overview_startup_plugin", locale), level=3, className="mb-2"),
                     dac.Paragraph(
-                        (
-                            f"{text('overview_startup_plugin_description', locale)} "
-                            f"{text('overview_startup_plugin_note', locale)}"
-                        ),
+                        (f"{text('overview_startup_plugin_description', locale)} {text('overview_startup_plugin_note', locale)}"),
                         type="secondary",
                     ),
                     _overview_code(
@@ -551,6 +611,7 @@ def create_app():
         update_title="",
         suppress_callback_exceptions=True,
         title="Dash Ant Design 组件文档",
+        on_error=_handle_callback_error,
     )
     app.index_string = _index_string()
     app.layout = dac.StyleProvider(
@@ -558,289 +619,297 @@ def create_app():
             [
                 dac.TopProgress(id="usage-top-progress"),
                 dac.ConfigProvider(
-                    dac.Layout(
-                        [
-                            dcc.Location(id="usage-location", refresh="callback-nav"),
-                            dcc.Store(
-                                id="usage-preferences",
-                                data={
-                                    "theme": "light",
-                                    "compact": False,
-                                    "happy": False,
-                                    "locale": "zh-cn",
-                                    "direction": "ltr",
-                                },
-                                storage_type="local",
-                            ),
-                            dac.Sider(
-                                html.Div(
-                                    [
-                                        html.Div(
-                                            [
-                                                html.Img(
-                                                    src=app.get_asset_url("dash-ant-design-logo.svg"),
-                                                    className="size-10 shrink-0",
-                                                ),
-                                                html.Div(
-                                                    [
-                                                        html.Span("Dash", className="font-bold text-white"),
-                                                        html.Span("Ant Design", className="font-medium text-blue-300"),
-                                                    ],
-                                                    className=(
-                                                        "flex items-baseline gap-1.5 whitespace-nowrap "
-                                                        "[.ant-layout-sider-collapsed_&]:hidden"
-                                                    ),
-                                                ),
-                                            ],
-                                            className="flex h-16 items-center gap-3 px-5",
-                                        ),
-                                        dac.Menu(
-                                            id="usage-sidebar-menu",
-                                            items=_sidebar_items(app, "zh-cn"),
-                                            mode="inline",
-                                            theme="dark",
-                                            defaultSelectedKeys=["overview"],
-                                            defaultOpenKeys=[],
-                                            triggerSubMenuAction="click",
-                                            className=(
-                                                "min-h-0 flex-1 overflow-x-hidden overflow-y-auto border-0 "
-                                                "bg-transparent px-2 pb-16"
-                                            ),
-                                        ),
-                                        html.Div(
-                                            dac.Tooltip(
-                                                dac.Button(
-                                                    id="usage-sider-trigger",
-                                                    type="text",
-                                                    block=True,
-                                                    icon=dac.Icon(icon="MenuFoldOutlined"),
-                                                    onClick={"function": "layout.toggleSider"},
-                                                    className=(
-                                                        "h-12 justify-center bg-transparent text-slate-400 hover:text-white ml-4"
-                                                    ),
-                                                ),
-                                                id="usage-sider-tooltip",
-                                                title=text("collapse_menu", "zh-cn"),
-                                                placement="right",
-                                            ),
-                                            className=(
-                                                "absolute bottom-0 left-0 w-full border-0 border-t border-solid "
-                                                "border-white/10 bg-[#111d35] p-2"
-                                            ),
-                                        ),
-                                    ],
-                                    className="relative flex h-screen min-h-0 flex-col overflow-hidden",
+                    dac.App(
+                        dac.Layout(
+                            [
+                                dcc.Location(id="usage-location", refresh="callback-nav"),
+                                dcc.Store(
+                                    id="usage-preferences",
+                                    data={
+                                        "theme": "light",
+                                        "compact": False,
+                                        "happy": False,
+                                        "locale": "zh-cn",
+                                        "direction": "ltr",
+                                    },
+                                    storage_type="local",
                                 ),
-                                id="usage-sider",
-                                width=250,
-                                collapsedWidth=80,
-                                collapsed=False,
-                                collapsible=True,
-                                trigger=None,
-                                persistence=True,
-                                persisted_props=["collapsed"],
-                                persistence_type="local",
-                                className="h-screen overflow-hidden",
-                                style={"background": "#111d35"},
-                            ),
-                            dac.Layout(
-                                [
-                                    dac.Header(
+                                dac.Sider(
+                                    html.Div(
                                         [
-                                            dac.Breadcrumb(
-                                                id="page-header",
-                                                items=_breadcrumb(app, locale="zh-cn"),
+                                            html.Div(
+                                                [
+                                                    html.Img(
+                                                        src=app.get_asset_url("dash-ant-design-logo.svg"),
+                                                        className="size-10 shrink-0",
+                                                    ),
+                                                    html.Div(
+                                                        [
+                                                            html.Span("Dash", className="font-bold text-white"),
+                                                            html.Span("Ant Design", className="font-medium text-blue-300"),
+                                                        ],
+                                                        className=(
+                                                            "flex items-baseline gap-1.5 whitespace-nowrap "
+                                                            "[.ant-layout-sider-collapsed_&]:hidden"
+                                                        ),
+                                                    ),
+                                                ],
+                                                className="flex h-16 items-center gap-3 px-5",
+                                            ),
+                                            dac.Menu(
+                                                id="usage-sidebar-menu",
+                                                items=_sidebar_items(app, "zh-cn"),
+                                                mode="inline",
+                                                theme="dark",
+                                                defaultSelectedKeys=["overview"],
+                                                defaultOpenKeys=[],
+                                                triggerSubMenuAction="click",
                                                 className=(
-                                                    "min-w-0 flex-1 overflow-hidden whitespace-nowrap "
-                                                    "[&_ol]:!flex-nowrap [&_ol]:overflow-hidden "
-                                                    "[&_ol>li]:min-w-0 "
-                                                    "[&_.ant-breadcrumb-link]:block "
-                                                    "[&_.ant-breadcrumb-link]:truncate"
+                                                    "min-h-0 flex-1 overflow-x-hidden overflow-y-auto border-0 "
+                                                    "bg-transparent px-2 pb-16 ![scrollbar-width:none] "
+                                                    "[&::-webkit-scrollbar]:!hidden"
                                                 ),
                                             ),
                                             html.Div(
-                                                [
-                                                    dac.Input(
-                                                        id="usage-search-query",
-                                                        value="",
-                                                        placeholder=text("search_placeholder", "zh-cn"),
-                                                        allowClear=True,
-                                                        autoFocus=False,
-                                                        debounce=150,
-                                                        prefix=dac.Icon(
-                                                            id="usage-search-input-icon",
-                                                            icon="SearchOutlined",
-                                                            className="max-md:hidden",
-                                                            style={"fontSize": 16, "width": 16, "height": 16},
-                                                        ),
-                                                        className="w-full",
-                                                    ),
-                                                    html.Div(
-                                                        dac.Menu(
-                                                            id="usage-search-results",
-                                                            items=_search_items(app, "zh-cn"),
-                                                            activeKey="button",
-                                                            selectedKeys=["button"],
-                                                            selectable=True,
-                                                            className=(
-                                                                "max-h-[360px] overflow-x-hidden overflow-y-auto "
-                                                                "border-0 px-2 py-2 "
-                                                                "[&_.ant-menu-item]:!my-0.5 "
-                                                                "[&_.ant-menu-item]:!h-10 "
-                                                                "[&_.ant-menu-item]:!leading-10"
-                                                            ),
-                                                        ),
-                                                        id="usage-search-results-panel",
-                                                        hidden=True,
+                                                dac.Tooltip(
+                                                    dac.Button(
+                                                        id="usage-sider-trigger",
+                                                        type="text",
+                                                        block=True,
+                                                        icon=dac.Icon(icon="MenuFoldOutlined"),
+                                                        onClick={"function": "layout.toggleSider"},
                                                         className=(
-                                                            "absolute left-0 right-0 top-[calc(100%+8px)] "
-                                                            "z-[1300] overflow-hidden rounded-lg border "
-                                                            "border-solid border-slate-200 bg-white shadow-xl "
-                                                            "dark:border-[#303030] dark:bg-[#141414]"
+                                                            "h-12 justify-center bg-transparent text-slate-400 hover:text-white ml-4"
                                                         ),
                                                     ),
-                                                ],
-                                                id="usage-search-container",
+                                                    id="usage-sider-tooltip",
+                                                    title=text("collapse_menu", "zh-cn"),
+                                                    placement="right",
+                                                ),
                                                 className=(
-                                                    "relative z-10 hidden min-w-0 flex-1 "
-                                                    "md:absolute md:left-1/2 md:top-1/2 md:block "
-                                                    "md:w-[min(34rem,38vw)] md:-translate-x-1/2 "
-                                                    "md:-translate-y-1/2"
+                                                    "absolute bottom-0 left-0 w-full border-0 border-t border-solid "
+                                                    "border-white/10 bg-[#111d35] p-2"
                                                 ),
                                             ),
-                                            dac.Space(
-                                                [
-                                                    dac.Tooltip(
-                                                        dac.Button(
-                                                            id="usage-search-button-mobile",
-                                                            icon=dac.Icon(
+                                        ],
+                                        className="relative flex h-screen min-h-0 flex-col overflow-hidden",
+                                    ),
+                                    id="usage-sider",
+                                    width=280,
+                                    collapsedWidth=80,
+                                    collapsed=False,
+                                    collapsible=True,
+                                    trigger=None,
+                                    persistence=True,
+                                    persisted_props=["collapsed"],
+                                    persistence_type="local",
+                                    className="h-screen overflow-hidden",
+                                    style={"background": "#111d35"},
+                                ),
+                                dac.Layout(
+                                    [
+                                        dac.Header(
+                                            [
+                                                dac.Breadcrumb(
+                                                    id="page-header",
+                                                    items=_breadcrumb(app, locale="zh-cn"),
+                                                    className=(
+                                                        "min-w-0 flex-1 overflow-hidden whitespace-nowrap "
+                                                        "[&_ol]:!flex-nowrap [&_ol]:overflow-hidden "
+                                                        "[&_ol>li]:min-w-0 "
+                                                        "[&_.ant-breadcrumb-link]:block "
+                                                        "[&_.ant-breadcrumb-link]:truncate"
+                                                    ),
+                                                ),
+                                                html.Div(
+                                                    [
+                                                        dac.Input(
+                                                            id="usage-search-query",
+                                                            value="",
+                                                            placeholder=text("search_placeholder", "zh-cn"),
+                                                            allowClear=True,
+                                                            autoFocus=False,
+                                                            debounce=150,
+                                                            prefix=dac.Icon(
+                                                                id="usage-search-input-icon",
                                                                 icon="SearchOutlined",
+                                                                className="max-md:hidden",
                                                                 style={"fontSize": 16, "width": 16, "height": 16},
                                                             ),
-                                                            type="text",
-                                                            onClick={"function": "search.toggleMobile"},
-                                                            className=(
-                                                                "!inline-flex !h-8 !w-8 !items-center !justify-center "
-                                                                "!-translate-y-[3px] !p-0"
+                                                            className="w-full",
+                                                        ),
+                                                        html.Div(
+                                                            dac.Menu(
+                                                                id="usage-search-results",
+                                                                items=_search_items(app, "zh-cn"),
+                                                                activeKey="button",
+                                                                selectedKeys=["button"],
+                                                                selectable=True,
+                                                                className=(
+                                                                    "max-h-[360px] overflow-x-hidden overflow-y-auto "
+                                                                    "border-0 px-2 py-2 "
+                                                                    "[&_.ant-menu-item]:!my-0.5 "
+                                                                    "[&_.ant-menu-item]:!h-10 "
+                                                                    "[&_.ant-menu-item]:!leading-10"
+                                                                ),
                                                             ),
-                                                            **{
-                                                                "aria-label": text("search_tooltip", "zh-cn"),
-                                                                "aria-controls": "usage-search-container",
-                                                                "aria-expanded": False,
-                                                            },
+                                                            id="usage-search-results-panel",
+                                                            hidden=True,
+                                                            className=(
+                                                                "absolute left-0 right-0 top-[calc(100%+8px)] "
+                                                                "z-[1300] overflow-hidden rounded-lg border "
+                                                                "border-solid border-slate-200 bg-white shadow-xl "
+                                                                "dark:border-[#303030] dark:bg-[#141414]"
+                                                            ),
                                                         ),
-                                                        id="usage-search-tooltip",
-                                                        title=text("search_tooltip", "zh-cn"),
+                                                    ],
+                                                    id="usage-search-container",
+                                                    className=(
+                                                        "relative z-10 hidden min-w-0 flex-1 "
+                                                        "md:absolute md:left-1/2 md:top-1/2 md:block "
+                                                        "md:w-[min(34rem,38vw)] md:-translate-x-1/2 "
+                                                        "md:-translate-y-1/2"
                                                     ),
-                                                    dac.Tooltip(
-                                                        dac.Button(
-                                                            id="usage-language-trigger",
-                                                            icon=_language_switch_icon(),
-                                                            type="text",
-                                                            className="!h-8 !w-8 !px-[15px] !py-0",
-                                                        ),
-                                                        id="usage-language-tooltip",
-                                                        title=text("language_tooltip", "zh-cn"),
-                                                    ),
-                                                    dac.Tooltip(
-                                                        dac.Button(
-                                                            id="usage-direction-trigger",
-                                                            icon=_direction_switch_icon(),
-                                                            type="text",
-                                                            className="!h-8 !w-8 !px-[15px] !py-0",
-                                                        ),
-                                                        id="usage-direction-tooltip",
-                                                        title=text("direction_ltr_tooltip", "zh-cn"),
-                                                    ),
-                                                    dac.Dropdown(
-                                                        dac.Button(
-                                                            id="usage-theme-trigger",
-                                                            icon=_theme_switch_icon(),
-                                                            type="text",
-                                                            className="!h-8 !w-8 !px-[15px] !py-0",
-                                                        ),
-                                                        id="usage-theme-menu",
-                                                        menu=_theme_menu("zh-cn", "light"),
-                                                        placement="bottomRight",
-                                                        trigger=["hover"],
-                                                    ),
-                                                ],
-                                                align="center",
-                                                className=(
-                                                    "shrink-0 "
-                                                    "[&_.ant-space-item]:flex "
-                                                    "[&_.ant-space-item]:h-8 "
-                                                    "[&_.ant-space-item]:items-center "
-                                                    "md:[&_#usage-search-button-mobile]:!hidden "
-                                                    "[&_.ant-btn]:!inline-flex "
-                                                    "[&_.ant-btn]:!h-8 "
-                                                    "[&_.ant-btn]:!w-8 "
-                                                    "[&_.ant-btn]:!items-center "
-                                                    "[&_.ant-btn]:!justify-center "
-                                                    "[&_.ant-btn]:!p-0"
                                                 ),
+                                                dac.Space(
+                                                    [
+                                                        dac.Tooltip(
+                                                            dac.Button(
+                                                                id="usage-search-button-mobile",
+                                                                icon=dac.Icon(
+                                                                    icon="SearchOutlined",
+                                                                    style={"fontSize": 16, "width": 16, "height": 16},
+                                                                ),
+                                                                type="text",
+                                                                onClick={"function": "search.toggleMobile"},
+                                                                className=(
+                                                                    "!inline-flex !h-8 !w-8 !items-center !justify-center "
+                                                                    "!-translate-y-[3px] !p-0"
+                                                                ),
+                                                                **{
+                                                                    "aria-label": text("search_tooltip", "zh-cn"),
+                                                                    "aria-controls": "usage-search-container",
+                                                                    "aria-expanded": False,
+                                                                },
+                                                            ),
+                                                            id="usage-search-tooltip",
+                                                            title=text("search_tooltip", "zh-cn"),
+                                                        ),
+                                                        dac.Tooltip(
+                                                            dac.Button(
+                                                                id="usage-language-trigger",
+                                                                icon=_language_switch_icon(),
+                                                                type="text",
+                                                                className="!h-8 !w-8 !px-[15px] !py-0",
+                                                            ),
+                                                            id="usage-language-tooltip",
+                                                            title=text("language_tooltip", "zh-cn"),
+                                                        ),
+                                                        dac.Tooltip(
+                                                            dac.Button(
+                                                                id="usage-direction-trigger",
+                                                                icon=_direction_switch_icon(),
+                                                                type="text",
+                                                                className="!h-8 !w-8 !px-[15px] !py-0",
+                                                            ),
+                                                            id="usage-direction-tooltip",
+                                                            title=text("direction_ltr_tooltip", "zh-cn"),
+                                                        ),
+                                                        dac.Dropdown(
+                                                            dac.Button(
+                                                                id="usage-theme-trigger",
+                                                                icon=_theme_switch_icon(),
+                                                                type="text",
+                                                                className="!h-8 !w-8 !px-[15px] !py-0",
+                                                            ),
+                                                            id="usage-theme-menu",
+                                                            menu=_theme_menu("zh-cn", "light"),
+                                                            placement="bottomRight",
+                                                            trigger=["hover"],
+                                                        ),
+                                                    ],
+                                                    align="center",
+                                                    className=(
+                                                        "shrink-0 "
+                                                        "[&_.ant-space-item]:flex "
+                                                        "[&_.ant-space-item]:h-8 "
+                                                        "[&_.ant-space-item]:items-center "
+                                                        "md:[&_#usage-search-button-mobile]:!hidden "
+                                                        "[&_.ant-btn]:!inline-flex "
+                                                        "[&_.ant-btn]:!h-8 "
+                                                        "[&_.ant-btn]:!w-8 "
+                                                        "[&_.ant-btn]:!items-center "
+                                                        "[&_.ant-btn]:!justify-center "
+                                                        "[&_.ant-btn]:!p-0"
+                                                    ),
+                                                ),
+                                            ],
+                                            id="usage-header",
+                                            className=(
+                                                "usage-glass-header absolute inset-x-0 top-0 z-[1200] "
+                                                "flex h-16 shrink-0 items-center "
+                                                "justify-between border-0 border-b "
+                                                "border-solid border-slate-200 bg-white/70 px-3 shadow-sm md:px-5 "
+                                                "dark:border-[#303030] dark:bg-[#141414]/70"
                                             ),
-                                        ],
-                                        id="usage-header",
-                                        className=(
-                                            "relative z-[1200] flex h-16 shrink-0 items-center "
-                                            "justify-between border-0 border-b "
-                                            "border-solid border-slate-200 bg-white/70 px-3 shadow-sm md:px-5 "
-                                            "backdrop-blur-xl backdrop-saturate-150 "
-                                            "dark:border-[#303030] dark:bg-[#141414]/70"
                                         ),
-                                    ),
-                                    dac.Content(
-                                        dac.HappyProvider(
-                                            html.Main(
-                                                id="usage-content",
-                                                children=_overview(get_relative_path=app.get_relative_path),
+                                        dac.Content(
+                                            dac.HappyProvider(
+                                                html.Main(
+                                                    id="usage-content",
+                                                    children=_overview(get_relative_path=app.get_relative_path),
+                                                ),
+                                                id="usage-happy-provider",
+                                                disabled=True,
                                             ),
-                                            id="usage-happy-provider",
-                                            disabled=True,
-                                        ),
-                                        id="usage-content-scroll",
-                                        className=(
-                                            "min-h-0 flex-1 overflow-y-auto bg-slate-50 p-5 md:p-8 dark:bg-[#0f0f0f]"
-                                        ),
-                                    ),
-                                ],
-                                className="relative h-screen min-w-0",
-                            ),
-                            dac.Modal(
-                                [
-                                    dac.Title("Python", level=5),
-                                    dac.Prism(
-                                        id="usage-demo-code-prism",
-                                        language="python",
-                                        code="",
-                                        showLineNumbers=True,
-                                        copyable=True,
-                                        wrapLongLines=True,
-                                    ),
-                                    html.Div(
-                                        [
-                                            dac.Title("JavaScript", level=5),
-                                            dac.Prism(
-                                                id="usage-demo-js-prism",
-                                                language="javascript",
-                                                code="",
-                                                showLineNumbers=True,
-                                                copyable=True,
+                                            id="usage-content-scroll",
+                                            className=(
+                                                "min-h-0 flex-1 overflow-y-auto bg-slate-50 "
+                                                "p-5 pt-[84px] md:p-8 md:pt-24 dark:bg-[#0f0f0f]"
                                             ),
-                                        ],
-                                        id="usage-demo-js-section",
-                                        hidden=True,
-                                    ),
-                                ],
-                                id="usage-demo-code-modal",
-                                title=text("code_title", "zh-cn"),
-                                open=False,
-                                footer=None,
-                                width=900,
-                            ),
-                        ],
-                        className="h-screen overflow-hidden",
+                                        ),
+                                    ],
+                                    className="relative h-screen min-w-0",
+                                ),
+                                dac.Modal(
+                                    [
+                                        dac.Title("Python", level=5),
+                                        dac.Prism(
+                                            id="usage-demo-code-prism",
+                                            language="python",
+                                            code="",
+                                            showLineNumbers=True,
+                                            copyable=True,
+                                            wrapLongLines=True,
+                                        ),
+                                        html.Div(
+                                            [
+                                                dac.Title("JavaScript", level=5),
+                                                dac.Prism(
+                                                    id="usage-demo-js-prism",
+                                                    language="javascript",
+                                                    code="",
+                                                    showLineNumbers=True,
+                                                    copyable=True,
+                                                ),
+                                            ],
+                                            id="usage-demo-js-section",
+                                            hidden=True,
+                                        ),
+                                    ],
+                                    id="usage-demo-code-modal",
+                                    title=text("code_title", "zh-cn"),
+                                    open=False,
+                                    footer=None,
+                                    width=900,
+                                ),
+                                dac.Fragment(id=ERROR_FRAGMENT_ID),
+                            ],
+                            className="h-screen overflow-hidden",
+                        ),
+                        component="div",
+                        className="contents",
+                        message={"maxCount": ERROR_MESSAGE_MAX_COUNT},
                     ),
                     id="usage-config-provider",
                     direction="ltr",

@@ -7,6 +7,26 @@ icon: AppstoreOutlined
 components: [Row, Col, GridBreakpoint]
 ---
 
+<!-- locale:zh-cn -->
+Grid 使用 24 栅格系统，通过 Row 和 Col 构建稳定、响应式的信息区块布局。
+
+## 何时使用
+
+- 当页面需要按照统一栅格划分内容区域时。
+- 当列宽、间距、偏移、顺序或对齐方式需要随断点响应式变化时。
+- 内容应放置在 Col 中，且 Row 的直接子元素应为 Col；一行总栅格数超过 24 时会自动换行。
+<!-- /locale -->
+
+<!-- locale:en-us -->
+Grid uses a 24-column system with Row and Col to build stable, responsive content layouts.
+
+## When to use
+
+- Use it when a page needs content areas aligned to a consistent grid.
+- Use it when column width, gutter, offset, order, or alignment must change responsively.
+- Place content inside Col components and use Col as the direct child of Row; columns wrap when their total span exceeds 24.
+<!-- /locale -->
+
 <!-- demo:grid-basic -->
 
 <!-- demo:grid-gutter -->

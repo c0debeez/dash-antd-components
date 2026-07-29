@@ -7,6 +7,26 @@ icon: AppstoreOutlined
 components: [Flex]
 ---
 
+<!-- locale:zh-cn -->
+Flex 用于基于 CSS Flexbox 对块级元素进行水平或垂直布局。
+
+## 何时使用
+
+- 适合设置元素之间的间距，以及各种水平、垂直对齐方式。
+- 需要控制主轴方向、换行、对齐或伸缩比例时使用。
+- Flex 不会为每个子元素增加包裹节点；仅需为内联元素提供等距排列时可使用 Space。
+<!-- /locale -->
+
+<!-- locale:en-us -->
+Flex lays out block-level elements horizontally or vertically with CSS Flexbox.
+
+## When to use
+
+- Use it to set spacing and horizontal or vertical alignment between elements.
+- Use it when the layout needs control over direction, wrapping, alignment, or flex ratios.
+- Flex does not add a wrapper around every child; use Space for simple, evenly spaced inline elements.
+<!-- /locale -->
+
 <!-- demo:flex-basic -->
 
 <!-- demo:flex-align -->

@@ -7,6 +7,30 @@ icon: ControlOutlined
 components: [Button]
 ---
 
+<!-- locale:zh-cn -->
+按钮用于标记一个操作或一组操作。用户点击按钮后，会触发相应的业务逻辑。
+
+## 何时使用
+
+- 主按钮用于主要操作，同一操作区域最多保留一个主按钮。
+- 默认按钮用于没有优先级差异的一组操作；虚线按钮常用于添加操作。
+- 文本按钮用于次要操作；链接按钮用于导航到其他位置。
+- 危险按钮用于删除、移动或修改权限等高风险操作，通常需要二次确认。
+- 幽灵按钮适合复杂背景；禁用状态用于不可执行的操作；加载状态用于异步等待并避免重复提交。
+<!-- /locale -->
+
+<!-- locale:en-us -->
+A button represents an operation or a series of operations. Clicking it triggers the corresponding business logic.
+
+## When to use
+
+- Use a primary button for the main action, with at most one primary button in an action area.
+- Use default buttons for actions without priority and dashed buttons for actions such as adding an item.
+- Use text buttons for secondary actions and link buttons for navigation.
+- Use danger buttons for risky actions such as deleting, moving, or changing permissions, usually with confirmation.
+- Use ghost buttons on complex backgrounds, disabled buttons for unavailable actions, and loading buttons for asynchronous feedback and duplicate-submit prevention.
+<!-- /locale -->
+
 <!-- demo:button -->
 
 <!-- demo:button-color-variant -->

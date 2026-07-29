@@ -70,9 +70,7 @@ def test_breadcrumb_serializes_structured_items_and_function_options():
     assert props["styles"]["separator"]["color"] == "#1677ff"
 
     proptypes = (Path(__file__).parents[1] / "dash_antd_components" / "proptypes.js").read_text()
-    breadcrumb_proptypes = proptypes.split("pk.Breadcrumb.propTypes =", 1)[1].split(
-        "pk.Dropdown.propTypes =", 1
-    )[0]
+    breadcrumb_proptypes = proptypes.split("pk.Breadcrumb.propTypes =", 1)[1].split("pk.Dropdown.propTypes =", 1)[0]
     assert "params:pt.any" in breadcrumb_proptypes
     assert "classNames:pt.any" in breadcrumb_proptypes
     assert "styles:pt.any" in breadcrumb_proptypes
@@ -209,6 +207,66 @@ def test_markdown_registers_its_async_javascript_chunk():
 
     assert markdown_chunk["async"] is True
     assert markdown_chunk["namespace"] == "dash_antd_components"
+
+
+def test_dnd_kit_serializes_json_safe_props_and_registers_async_chunk():
+    provider = dac.DragDropProvider(
+        [
+            dac.Draggable(
+                "Drag",
+                dragId="card-1",
+                type="card",
+                data={"nested": {"value": 1}},
+            ),
+            dac.Droppable(
+                "Drop",
+                dropId="target-1",
+                accept=["card", 2],
+            ),
+            dac.Sortable(
+                "Sort",
+                sortableId="sort-1",
+                index=0,
+                group="cards",
+                data={"order": [1, 2]},
+                asChild=True,
+                handle=dac.Icon(icon="HolderOutlined"),
+                handleAriaLabel="Move card",
+            ),
+            dac.DragOverlay("Overlay", dropAnimation={"duration": 120}),
+        ],
+        eventTypes=["dragStart", "dragEnd"],
+        dragMoveThrottle=80,
+        pointerActivationDistance=10,
+    )
+    props = provider.to_plotly_json()["props"]
+
+    assert props["children"][0].data == {"nested": {"value": 1}}
+    assert props["children"][1].accept == ["card", 2]
+    assert props["children"][2].data == {"order": [1, 2]}
+    assert props["children"][2].asChild is True
+    assert props["children"][2].handle.icon == "HolderOutlined"
+    assert props["children"][2].handleAriaLabel == "Move card"
+    assert props["children"][3].dropAnimation == {"duration": 120}
+    assert props["eventTypes"] == ["dragStart", "dragEnd"]
+    assert props["pointerActivationDistance"] == 10
+
+    resources = dac.DragDropProvider._js_dist
+    dnd_chunk = next(resource for resource in resources if resource.get("relative_package_path") == "async-dnd-kit.js")
+    assert dnd_chunk["async"] is True
+    assert dnd_chunk["namespace"] == "dash_antd_components"
+
+    metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text())
+    draggable = next(value for value in metadata.values() if value["displayName"] == "Draggable")
+    droppable = next(value for value in metadata.values() if value["displayName"] == "Droppable")
+    sortable = next(value for value in metadata.values() if value["displayName"] == "Sortable")
+    provider_metadata = next(value for value in metadata.values() if value["displayName"] == "DragDropProvider")
+    assert draggable["props"]["data"]["type"]["name"] == "objectOf"
+    assert draggable["props"]["data"]["type"]["value"]["name"] == "any"
+    assert any(member["name"] == "arrayOf" for member in droppable["props"]["accept"]["type"]["value"])
+    assert sortable["props"]["asChild"]["type"]["name"] == "bool"
+    assert sortable["props"]["handle"]["type"]["name"] == "node"
+    assert provider_metadata["props"]["pointerActivationDistance"]["type"]["name"] == "number"
 
 
 def test_markdown_lazy_content_does_not_block_startup_shell():
@@ -427,7 +485,8 @@ def test_flex_python_api_matches_ant_design_and_serializes_css_values():
     parameters = signature.parameters
 
     assert "str" in str(parameters["gap"].annotation)
-    assert "Literal['horizontal', 'vertical']" in str(parameters["orientation"].annotation)
+    orientation_literal = next(item for item in get_args(parameters["orientation"].annotation) if get_origin(item) is Literal)
+    assert set(get_args(orientation_literal)) == {"horizontal", "vertical"}
 
     props = dac.Flex(
         ["One", "Two"],

@@ -1,19 +1,19 @@
 import React from "react";
 import AntdSpace from "antd/es/space";
 import { omit } from "ramda";
-import { SpaceCompactProps } from "props/layout";
+import { CompactSpaceProps } from "props/layout";
 import { getLoadingState } from "utils/dash3";
 
-/** SpaceCompact */
-const SpaceCompact = ({
+/** CompactSpace */
+const CompactSpace = ({
     children,
-    size = "middle",
+    size = "medium",
     orientation = "horizontal",
     vertical = false,
     block = false,
     loading_state,
     ...others
-}: SpaceCompactProps) => {
+}: CompactSpaceProps) => {
     return (
         <AntdSpace.Compact
             size={size}
@@ -28,4 +28,4 @@ const SpaceCompact = ({
     );
 };
 
-export default SpaceCompact;
+export default CompactSpace;

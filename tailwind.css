@@ -30,3 +30,18 @@
       "Noto Color Emoji";
   }
 }
+
+.usage-glass-header {
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+}
+
+#usage-header[hidden] + #usage-content-scroll {
+  padding-top: 1.25rem !important;
+}
+
+@media (min-width: 48rem) {
+  #usage-header[hidden] + #usage-content-scroll {
+    padding-top: 2rem !important;
+  }
+}

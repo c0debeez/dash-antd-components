@@ -13,6 +13,7 @@ const FloatButtonGroup = ({
     open,
     closeIcon = <CloseOutlined />,
     placement = "top",
+    trigger,
     n_clicks = 0,
     debounce = false,
     loading_state,
@@ -27,15 +28,15 @@ const FloatButtonGroup = ({
     const onOpenChange = (open: boolean) => {
         setProps?.({ open: open });
     };
+    const menuProps = trigger ? { trigger, open, onOpenChange } : {};
 
     return (
         <AntdFloatButton.Group
             onClick={onClick}
             shape={shape}
-            open={open}
             closeIcon={renderDashSlot(closeIcon)}
             placement={placement}
-            onOpenChange={onOpenChange}
+            {...menuProps}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...others}
         >

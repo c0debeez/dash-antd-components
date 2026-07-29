@@ -9,10 +9,22 @@ components: [Dropdown]
 
 <!-- locale:zh-cn -->
 向下弹出的命令列表。适合在操作较多时收纳一组命令；需要选择一个值时应优先使用 Select。
+
+## 何时使用
+
+- 当页面上的操作命令较多，需要收纳为一组时。
+- 用户点击、悬停或右键触发元素后，显示菜单并执行相应命令。
+- Dropdown 用于命令集合；需要从一组值中选择数据时应使用 Select。
 <!-- /locale -->
 
 <!-- locale:en-us -->
 A command list that opens from a trigger. Use Dropdown to collect actions; use Select when the user needs to choose a value.
+
+## When to use
+
+- Use it when a page has more than a few commands and they should be collected into one menu.
+- Show the menu after the user clicks, hovers over, or context-clicks a trigger, then execute the selected command.
+- Dropdown is a collection of commands; use Select when the user needs to choose a data value.
 <!-- /locale -->
 
 <!-- demo:dropdown-basic -->
@@ -112,7 +124,7 @@ Dash 使用声明式对象代替 React 的 `popupRender` 函数：
 - `onOpenChange`、`menu.onClick`、`menu.onSelect`、`menu.onDeselect`、`classNames` 和 `styles` 支持 `{function, options}` 函数引用。`function` 是 `window.dashAntdFunctions` 下的安全路径，`options` 必须可由 JSON 序列化。
 - `classNames` 和 `styles` 支持 `root`、`item`、`itemTitle`、`itemIcon`、`itemContent` 五个语义结构。
 - React 的 `getPopupContainer` 使用 `popupContainer` CSS 选择器表示，默认将菜单渲染到 `document.body`。
-- Ant Design 6 的带下拉框按钮由 `Button`、`SpaceCompact` 和 `Dropdown` 组合，不存在单独的 Dash 组件。
+- Ant Design 6 的带下拉框按钮由 `Button`、`CompactSpace` 和 `Dropdown` 组合，不存在单独的 Dash 组件。
 <!-- /locale -->
 
 <!-- locale:en-us -->
@@ -174,5 +186,5 @@ Dash uses a declarative object instead of React's `popupRender` function:
 - `onOpenChange`, `menu.onClick`, `menu.onSelect`, `menu.onDeselect`, `classNames`, and `styles` accept `{function, options}` references. `function` is a safe path under `window.dashAntdFunctions`, and `options` must be JSON serializable.
 - `classNames` and `styles` support the `root`, `item`, `itemTitle`, `itemIcon`, and `itemContent` semantic elements.
 - Represent React's `getPopupContainer` with the `popupContainer` CSS selector. Menus render into `document.body` by default.
-- In Ant Design 6, a dropdown button is composed from `Button`, `SpaceCompact`, and `Dropdown`; there is no separate Dash component.
+- In Ant Design 6, a dropdown button is composed from `Button`, `CompactSpace`, and `Dropdown`; there is no separate Dash component.
 <!-- /locale -->

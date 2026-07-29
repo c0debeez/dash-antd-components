@@ -23,41 +23,29 @@ mapping_prop = _static_type("typing.Dict[str, typing.Any]")
 bool_or_mapping_prop = _static_type("typing.Union[bool, typing.Dict[str, typing.Any]]")
 function_reference_prop = _static_type("typing.Dict[str, typing.Any]")
 function_or_bool_prop = _static_type("typing.Union[bool, typing.Dict[str, typing.Any]]")
-json_value_prop = _static_type(
-    "typing.Union[str, NumberType, bool, typing.Dict[str, typing.Any], typing.Sequence[typing.Any]]"
-)
+json_value_prop = _static_type("typing.Union[str, NumberType, bool, typing.Dict[str, typing.Any], typing.Sequence[typing.Any]]")
 json_sequence_prop = _static_type("typing.Sequence[typing.Any]")
 item_sequence_prop = _static_type("typing.Sequence[typing.Dict[str, typing.Any]]")
-masonry_item_sequence_prop = _static_type(
-    "typing.Sequence[typing.Union[ComponentType, typing.Dict[str, typing.Any]]]"
-)
-option_sequence_prop = _static_type(
-    "typing.Sequence[typing.Union[str, NumberType, typing.Dict[str, typing.Any]]]"
-)
+masonry_item_sequence_prop = _static_type("typing.Sequence[typing.Union[ComponentType, typing.Dict[str, typing.Any]]]")
+option_sequence_prop = _static_type("typing.Sequence[typing.Union[str, NumberType, typing.Dict[str, typing.Any]]]")
 key_sequence_prop = _static_type("typing.Sequence[typing.Union[str, NumberType]]")
 string_sequence_prop = _static_type("typing.Sequence[str]")
 number_sequence_prop = _static_type("typing.Sequence[NumberType]")
 string_or_number_prop = _static_type("typing.Union[str, NumberType]")
 string_or_string_sequence_prop = _static_type("typing.Union[str, typing.Sequence[str]]")
 bool_or_string_sequence_prop = _static_type("typing.Union[bool, typing.Sequence[str]]")
-string_or_key_sequence_prop = _static_type(
-    "typing.Union[str, NumberType, typing.Sequence[typing.Union[str, NumberType]]]"
-)
+string_or_key_sequence_prop = _static_type("typing.Union[str, NumberType, typing.Sequence[typing.Union[str, NumberType]]]")
 component_sequence_prop = _static_type("typing.Sequence[ComponentType]")
-component_or_mapping_prop = _static_type(
-    "typing.Union[ComponentType, typing.Dict[str, typing.Any]]"
-)
-component_or_string_sequence_prop = _static_type(
-    "typing.Union[ComponentType, str, typing.Sequence[str]]"
-)
-number_or_breakpoint_mapping_prop = _static_type(
-    "typing.Union[NumberType, typing.Dict[str, NumberType]]"
-)
+component_or_mapping_prop = _static_type("typing.Union[ComponentType, typing.Dict[str, typing.Any]]")
+react_node_or_mapping_prop = _static_type("typing.Union[ComponentType, str, NumberType, bool, typing.Dict[str, typing.Any]]")
+component_or_string_sequence_prop = _static_type("typing.Union[ComponentType, str, typing.Sequence[str]]")
+number_or_breakpoint_mapping_prop = _static_type("typing.Union[NumberType, typing.Dict[str, NumberType]]")
 string_or_string_mapping_prop = _static_type("typing.Union[str, typing.Dict[str, str]]")
 string_or_mapping_prop = _static_type("typing.Union[str, typing.Dict[str, typing.Any]]")
 
+
 def space_size_prop(type_info: TypeInfo, component_name: str, prop_name: str) -> str:
-    value = "typing.Union[typing.Literal['small', 'middle', 'medium', 'large'], NumberType]"
+    value = "typing.Union[typing.Literal['small', 'medium', 'large'], NumberType]"
     return f"typing.Union[{value}, typing.Tuple[{value}, {value}]]"
 
 
@@ -94,10 +82,10 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "parser": function_reference_prop,
         }
     ),
-    "InputOTP": _with_style({"value": json_value_prop}),
-    "InputPassword": _with_style({"value": json_value_prop}),
-    "InputSearch": _with_style({"value": json_value_prop}),
-    "InputTextArea": _with_style({"value": json_value_prop}),
+    "OTPInput": _with_style({"value": json_value_prop}),
+    "PasswordInput": _with_style({"value": json_value_prop}),
+    "SearchInput": _with_style({"value": json_value_prop}),
+    "TextAreaInput": _with_style({"value": json_value_prop}),
     "Paragraph": _with_semantic_styles({}),
     "Text": _with_semantic_styles({}),
     "Title": _with_semantic_styles({}),
@@ -116,6 +104,15 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
         }
     ),
     "Menu": _with_semantic_styles({"items": item_sequence_prop}),
+    "Tabs": _with_semantic_styles(
+        {
+            "items": item_sequence_prop,
+            "addIcon": react_node_or_mapping_prop,
+            "removeIcon": react_node_or_mapping_prop,
+            "moreIcon": react_node_or_mapping_prop,
+            "tabBarExtraContent": json_value_prop,
+        }
+    ),
     "Space": _with_style({"size": space_size_prop}),
     "AutoComplete": _with_semantic_styles(
         {
@@ -343,6 +340,26 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "body": json_value_prop,
         }
     ),
+    "DragDropProvider": _with_style(
+        {
+            "dragEvent": mapping_prop,
+            "eventTypes": string_sequence_prop,
+        }
+    ),
+    "Draggable": _with_style({"data": mapping_prop}),
+    "Droppable": _with_style(
+        {
+            "data": mapping_prop,
+            "accept": string_or_key_sequence_prop,
+        }
+    ),
+    "Sortable": _with_style(
+        {
+            "data": mapping_prop,
+            "accept": string_or_key_sequence_prop,
+        }
+    ),
+    "DragOverlay": _with_style({"dropAnimation": mapping_prop}),
 }
 
 

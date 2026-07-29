@@ -150,34 +150,63 @@ dacfuncs.menu.semanticStyles = function (info) {
 
 dacfuncs.menu.popupRender = function (node, info) {
     var item = info && info.item || {};
-    var isDark = document.documentElement.classList.contains("dark");
+    var children = React.Children.map(item.children, function (child) {
+        if (!React.isValidElement(child)) {
+            return null;
+        }
+        return React.createElement(
+            "div",
+            { key: child.key, style: { minWidth: 0 } },
+            child
+        );
+    });
     return React.createElement(
         "div",
         {
+            "data-menu-navigation-popup": true,
+            "className": (
+                "bg-white text-black/[0.88] "
+                "dark:bg-[#1f1f1f] dark:text-white/[0.88]"
+            ),
             style: {
-                minWidth: 360,
+                display: "flex",
+                flexDirection: "column",
+                gap: 16,
+                minWidth: 480,
                 padding: 16,
-                background: isDark ? "#1f1f1f" : "#ffffff",
                 borderRadius: 8,
-                boxShadow: isDark
-                    ? "0 6px 16px 0 rgba(0, 0, 0, 0.32)"
-                    : "0 6px 16px 0 rgba(0, 0, 0, 0.08)"
+                boxShadow: "0 6px 16px 0 rgba(0, 0, 0, 0.08)"
             }
         },
         React.createElement(
             "h3",
             {
+                "className": (
+                    "border-b border-solid border-black/[0.06] text-inherit "
+                    "dark:border-white/[0.12]"
+                ),
                 style: {
-                    margin: "0 0 12px",
+                    margin: 0,
                     paddingBottom: 8,
-                    borderBottom: isDark
-                        ? "1px solid rgba(253, 253, 253, 0.12)"
-                        : "1px solid rgba(5, 5, 5, 0.06)"
+                    fontSize: 24,
+                    fontWeight: 600,
+                    lineHeight: 1.333
                 }
             },
             item.title || item.label || "Menu"
         ),
-        node
+        React.createElement(
+            "div",
+            {
+                "data-menu-navigation-grid": true,
+                style: {
+                    display: "grid",
+                    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                    columnGap: 16
+                }
+            },
+            children
+        )
     );
 };"""
 
@@ -416,6 +445,23 @@ def semantic_style():
 
 
 def custom_popup():
+    def menu_item(title, description):
+        return html.Div(
+            dac.Space(
+                [
+                    dac.Title(title, level=5, style={"margin": 0}),
+                    dac.Paragraph(description, type="secondary", style={"margin": 0}),
+                ],
+                vertical=True,
+                size=4,
+                className="p-3",
+            ),
+            className=(
+                "cursor-pointer rounded-md transition-all duration-300 "
+                "hover:bg-black/[0.02] dark:hover:bg-white/[0.04]"
+            ),
+        )
+
     menu_items = [
         {"key": "home", "label": "首页"},
         {
@@ -424,11 +470,15 @@ def custom_popup():
             "children": [
                 {
                     "key": "getting-started",
-                    "label": html.Div([html.Strong("快速开始"), html.Div("快速了解基础用法。")]),
+                    "label": menu_item("快速开始", "快速了解基础用法"),
                 },
                 {
                     "key": "components",
-                    "label": html.Div([html.Strong("组件"), html.Div("浏览组件库。")]),
+                    "label": menu_item("组件", "浏览组件库"),
+                },
+                {
+                    "key": "templates",
+                    "label": menu_item("模板", "可直接使用的模板设计"),
                 },
             ],
         },
@@ -436,16 +486,31 @@ def custom_popup():
             "key": "resources",
             "label": "资源",
             "children": [
-                {"key": "blog", "label": html.Div([html.Strong("博客"), html.Div("查看最新文章。")])},
-                {"key": "community", "label": html.Div([html.Strong("社区"), html.Div("加入开发者社区。")])},
+                {"key": "blog", "label": menu_item("博客", "查看最新文章")},
+                {"key": "community", "label": menu_item("社区", "加入开发者社区")},
             ],
         },
     ]
-    return dac.Menu(
-        mode="horizontal",
-        items=menu_items,
-        popupRender={"function": "menu.popupRender"},
-        forceSubMenuRender=True,
+    return dac.ConfigProvider(
+        dac.Menu(
+            mode="horizontal",
+            items=menu_items,
+            popupRender={"function": "menu.popupRender"},
+            forceSubMenuRender=True,
+        ),
+        theme={
+            "components": {
+                "Menu": {
+                    "popupBg": "transparent",
+                    "horizontalItemSelectedColor": "#1677ff",
+                    "horizontalItemHoverColor": "#1677ff",
+                },
+                "Typography": {
+                    "titleMarginBottom": 0,
+                    "titleMarginTop": 0,
+                },
+            }
+        },
     )
 
 

@@ -1,6 +1,7 @@
 """Executable examples used by the Markdown documentation."""
 
 from .data_entry.date_picker import DEMOS as DATE_PICKER_DEMOS
+from .extensions.dnd_kit import DEMOS as DND_KIT_DEMOS
 from .extensions.markdown import DEMOS as MARKDOWN_DEMOS
 from .feedback.actions import DEMOS as FEEDBACK_DEMOS
 from .general.button import DEMOS as BUTTON_DEMOS
@@ -18,6 +19,9 @@ from .navigation.anchor import DEMOS as ANCHOR_DEMOS
 from .navigation.breadcrumb import DEMOS as BREADCRUMB_DEMOS
 from .navigation.dropdown import DEMOS as DROPDOWN_DEMOS
 from .navigation.menu import DEMOS as MENU_DEMOS
+from .navigation.pagination import DEMOS as PAGINATION_DEMOS
+from .navigation.steps import DEMOS as STEPS_DEMOS
+from .navigation.tabs import DEMOS as TABS_DEMOS
 from .other.config_provider import DEMOS as CONFIG_PROVIDER_DEMOS
 
 DEMOS = {
@@ -38,7 +42,11 @@ DEMOS = {
         *BREADCRUMB_DEMOS,
         *DROPDOWN_DEMOS,
         *MENU_DEMOS,
+        *PAGINATION_DEMOS,
+        *STEPS_DEMOS,
+        *TABS_DEMOS,
         *DATE_PICKER_DEMOS,
+        *DND_KIT_DEMOS,
         *MARKDOWN_DEMOS,
         *FEEDBACK_DEMOS,
         *CONFIG_PROVIDER_DEMOS,
@@ -48,6 +56,7 @@ DEMOS = {
 
 def register_callbacks(app):
     """Register callbacks owned by example modules exactly once."""
+    from .extensions.dnd_kit import register_callbacks as register_dnd_kit
     from .extensions.markdown import register_callbacks as register_markdown
     from .feedback.actions import register_callbacks as register_feedback
     from .general.button import register_callbacks as register_button
@@ -63,6 +72,9 @@ def register_callbacks(app):
     from .navigation.breadcrumb import register_callbacks as register_breadcrumb
     from .navigation.dropdown import register_callbacks as register_dropdown
     from .navigation.menu import register_callbacks as register_menu
+    from .navigation.pagination import register_callbacks as register_pagination
+    from .navigation.steps import register_callbacks as register_steps
+    from .navigation.tabs import register_callbacks as register_tabs
     from .other.config_provider import register_callbacks as register_config_provider
 
     register_button(app)
@@ -78,6 +90,10 @@ def register_callbacks(app):
     register_breadcrumb(app)
     register_dropdown(app)
     register_menu(app)
+    register_pagination(app)
+    register_steps(app)
+    register_tabs(app)
+    register_dnd_kit(app)
     register_markdown(app)
     register_feedback(app)
     register_config_provider(app)

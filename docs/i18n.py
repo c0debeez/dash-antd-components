@@ -28,6 +28,18 @@ UI_TEXT = {
         ),
         "overview_import": "导入",
         "overview_import_description": "推荐统一使用 dac 别名，后续所有组件均从该命名空间访问。",
+        "overview_naming": "组件命名",
+        "overview_naming_description": (
+            "Ant Design 通过 Input.Search、Typography.Title、Layout.Header 等属性访问子组件，"
+            "并通过 createFromIconfontCN 等函数创建特定组件。Dash 的 Python 组件均从 dac 命名空间直接导出，"
+            "不模拟 JavaScript 的属性访问或工厂调用。"
+        ),
+        "overview_naming_note": (
+            "导出名称整体采用语义优先规则：语义名称已足够明确时省略父组件前缀，例如 Title、Header 和 Panel；"
+            "需要保留基础组件语境时将其置于名称末尾，例如 SearchInput 和 CompactSpace。"
+            "InputNumber 是独立组件，保持与 Ant Design 相同的名称。"
+        ),
+        "overview_naming_map": "Ant Design 与 Dash 命名映射",
         "overview_quick_start": "最小应用",
         "overview_quick_start_description": "以下示例包含组件布局、点击事件和 Dash 回调，可直接保存并运行。",
         "overview_common_patterns": "通用写法",
@@ -101,6 +113,19 @@ UI_TEXT = {
         ),
         "overview_import": "Import",
         "overview_import_description": "Use the dac alias consistently and access every component from that namespace.",
+        "overview_naming": "Component naming",
+        "overview_naming_description": (
+            "Ant Design exposes subcomponents through properties such as Input.Search, Typography.Title, and "
+            "Layout.Header, and creates some components through functions such as createFromIconfontCN. Dash Python "
+            "components are exported directly from the dac namespace without emulating JavaScript property access or "
+            "factory calls."
+        ),
+        "overview_naming_note": (
+            "Exports follow a semantic-first convention: omit the parent prefix when the semantic name is already "
+            "clear, as with Title, Header, and Panel; otherwise place the base component last, as with SearchInput "
+            "and CompactSpace. InputNumber is a standalone component and retains its Ant Design name."
+        ),
+        "overview_naming_map": "Ant Design to Dash naming map",
         "overview_quick_start": "Minimal application",
         "overview_quick_start_description": (
             "This runnable example includes a component layout, a click event, and a Dash callback."
@@ -171,6 +196,14 @@ CATEGORY_TITLES_EN = {
 }
 
 DEMO_TEXT_EN = {
+    "dnd-kit-basic": (
+        "Drag and drop",
+        "Compose Draggable, Droppable, and DragOverlay inside DragDropProvider.",
+    ),
+    "dnd-kit-sortable": (
+        "Sortable elements",
+        "Reorder five list items with dedicated drag handles and observe dragEvent.",
+    ),
     "anchor-basic": ("Basic", "The most basic anchor navigation usage."),
     "anchor-horizontal": ("Horizontal Anchor", "Set direction to display horizontal navigation."),
     "anchor-static": ("Static position", "Disable affix and display the static-position indicator."),
@@ -263,6 +296,89 @@ DEMO_TEXT_EN = {
     "menu-dash-state": (
         "Dash state callbacks",
         "Observe click, selection, and submenu expansion state.",
+    ),
+    "pagination-basic": ("Basic", "Basic pagination."),
+    "pagination-align": ("Align", "Set the pagination alignment."),
+    "pagination-more": ("More", "Display more pages."),
+    "pagination-changer": ("Changer", "Change the number of items per page."),
+    "pagination-jumper": ("Jumper", "Jump directly to a specific page."),
+    "pagination-size": ("Size", "Use small or large pagination."),
+    "pagination-simple": ("Simple mode", "Use compact pagination mode."),
+    "pagination-controlled": ("Controlled", "Control the current page with current."),
+    "pagination-total": ("Total number", "Display the total and current range with showTotal."),
+    "pagination-all": ("All features", "Display all pagination features."),
+    "pagination-item-render": (
+        "Previous and next",
+        "Customize pagination item content with itemRender.",
+    ),
+    "pagination-style-class": (
+        "Custom semantic styles and classes",
+        "classNames accepts an object; styles accepts an object or named function reference.",
+    ),
+    "pagination-dash-state": (
+        "Dash state callbacks",
+        "Observe the current page, page size, and their change counters.",
+    ),
+    "steps-basic": ("Basic", "Set visual styles with variant and control the size with size."),
+    "steps-error": ("Error status", "Use status to mark the current step as an error."),
+    "steps-vertical": ("Vertical", "Set a vertical step bar with orientation."),
+    "steps-clickable": ("Clickable", "Set clickable to allow users to change the current step."),
+    "steps-panel": ("Panel Steps", "Display steps with the panel type."),
+    "steps-icon": ("With icon", "Set custom icons through each item's icon field."),
+    "steps-title-placement": (
+        "Title placement and progress",
+        "Set title placement with titlePlacement and display progress with percent.",
+    ),
+    "steps-max-count": ("Maximum visible count", "Collapse extra steps with maxCount."),
+    "steps-progress-dot": ("Dot Steps", "Display dot-style steps with type='dot'."),
+    "steps-custom-progress-dot": (
+        "Custom dot Steps",
+        "Customize step dots with a named JavaScript function reference.",
+    ),
+    "steps-navigation": ("Navigation Steps", "Display steps with the navigation type."),
+    "steps-inline": ("Inline Steps", "Display an object's process and current state inside list content."),
+    "steps-inline-variant": (
+        "Inline style combination",
+        "Customize inline step styles and align them with offset.",
+    ),
+    "steps-style-class": (
+        "Custom semantic styles and classes",
+        "classNames accepts an object; styles accepts an object or named function reference.",
+    ),
+    "steps-dash-state": ("Dash state callback", "Observe current and n_changes."),
+    "tabs-basic": ("Basic", "Select the first tab by default."),
+    "tabs-disabled": ("Disabled", "Disable an individual tab."),
+    "tabs-centered": ("Centered", "Center the tab labels."),
+    "tabs-icon": ("Icon", "Display icons in tab labels."),
+    "tabs-indicator": (
+        "Indicator",
+        "Customize the indicator width and alignment with indicator.",
+    ),
+    "tabs-slide": ("Slide", "Scroll horizontally or vertically to accommodate more tabs."),
+    "tabs-extra": ("Extra content", "Add extra actions to either side of the tab bar."),
+    "tabs-size": ("Size", "Display all three sizes and tab types."),
+    "tabs-placement": ("Placement", "Set the tab placement."),
+    "tabs-card": ("Card tabs", "Use card tabs at the top of a container."),
+    "tabs-editable": ("Add and close tabs", "Dynamically add and close tabs."),
+    "tabs-custom-add": (
+        "Custom add trigger",
+        "Hide the default add button and use a custom trigger.",
+    ),
+    "tabs-custom-tab-bar": (
+        "Custom tab bar",
+        "Customize a sticky tab bar with renderTabBar.",
+    ),
+    "tabs-draggable": (
+        "Draggable tabs",
+        "Combine Tabs with DndKit sortable elements to reorder tab labels.",
+    ),
+    "tabs-style-class": (
+        "Custom semantic styles and classes",
+        "classNames and styles accept objects or named function references.",
+    ),
+    "tabs-dash-state": (
+        "Dash state callback",
+        "Observe activeKey, clickedKey, and their change counters.",
     ),
     "button": ("Type presets", "Use type to apply preset button styles."),
     "button-color-variant": ("Colors and variants", "Combine color and variant."),
@@ -422,7 +538,7 @@ DEMO_TEXT_EN = {
     "space-align": ("Alignment", "Configure vertical alignment for inline elements"),
     "space-wrap": ("Wrap", "Wrap items when horizontal space is insufficient"),
     "space-separator": ("Separator", "Insert content between adjacent items with separator"),
-    "space-compact": ("Compact controls", "Merge form-control borders and compose controls with SpaceAddon"),
+    "space-compact": ("Compact controls", "Merge form-control borders and compose controls with AddonSpace"),
     "space-compact-buttons": ("Compact buttons", "Connect a group of buttons"),
     "space-compact-vertical": ("Vertical compact layout", "Connect different button types vertically"),
     "space-style-class": (
@@ -561,7 +677,7 @@ Used to show **theme switching** and `CSS variable` customization.
     "快速连续点击": "Click rapidly",
     "计算中": "Calculating",
     "下载浏览器端生成的文本": "Download browser-generated text",
-    "开始 SSE 流式渲染": "Start SSE streaming",
+    "开始": "Start",
     "亮色": "Light",
     "暗色": "Dark",
     "混合语法": "Mixed syntax",
@@ -572,6 +688,14 @@ Used to show **theme switching** and `CSS variable` customization.
     "行内代码": "Inline code",
     "Markdown 源码": "Markdown source",
     "渲染结果": "Rendered output",
+    "拖动我": "Drag me",
+    "拖动源": "Drag source",
+    "拖动排序": "Drag to sort",
+    "排序项 ": "Item ",
+    "放置区 ": "Drop zone ",
+    "放置区 A": "Drop zone A",
+    "放置区 B": "Drop zone B",
+    "放置区 C": "Drop zone C",
     "重新渲染": "Re-render",
     "点击按钮开始接收流式 Markdown 内容。": "Click the button to start receiving streaming Markdown.",
     "/markdown-sse?locale=zh-cn": "/markdown-sse?locale=en-us",
@@ -585,7 +709,7 @@ Used to show **theme switching** and `CSS variable` customization.
     "斜体": "italic",
     "与行内代码": "and inline code",
     "表格和代码块": "Tables and code blocks",
-    "组件": "Component",
+    "组件": "Components",
     "用途": "Purpose",
     "渲染文档内容": "Render document content",
     "接收 SSE 流": "Receive an SSE stream",
@@ -744,7 +868,6 @@ Used to show **theme switching** and `CSS variable` customization.
     "点击后仍不关闭菜单": "Clicking me will not close the menu either.",
     "点击后关闭菜单": "Clicking me will close the menu.",
     "在此处点击鼠标右键": "Right click here",
-    "提交": "Submit",
     "提交并继续": "Submit and continue",
     "可选择菜单": "Selectable",
     "对象样式": "Object Style",
@@ -777,17 +900,22 @@ Used to show **theme switching** and `CSS variable` customization.
     "浅色": "Light",
     "切换菜单类型": "Change Mode",
     "切换主题": "Change Theme",
-    "首页": "Home",
-    "功能": "Features",
     "快速开始": "Getting Started",
-    "快速了解基础用法。": "Quick start guide and learn the basics.",
-    "组件": "Components",
-    "浏览组件库。": "Explore the component library.",
+    "快速了解基础用法": "Quick start guide and learn the basics",
+    "浏览组件库": "Explore the component library",
+    "模板": "Templates",
+    "可直接使用的模板设计": "Ready-to-use template designs",
     "资源": "Resources",
     "博客": "Blog",
-    "查看最新文章。": "Read the latest updates and articles.",
+    "查看最新文章": "Read the latest updates and articles",
     "社区": "Community",
-    "加入开发者社区。": "Join the developer community.",
+    "加入开发者社区": "Join the developer community",
+    "小尺寸": "Small",
+    "大尺寸": "Large",
+    "总计": "Total",
+    "条数据": "items",
+    "上一页": "Previous",
+    "下一页": "Next",
     "点击：": "Clicked: ",
     "选择：": "Selected: ",
     "展开：": "Open: ",
@@ -919,7 +1047,10 @@ _MENU_COMMON_API_DESCRIPTIONS = {
 
 MENU_API_DESCRIPTIONS = {
     "Menu": {
-        "children": ("兼容 MenuItem、SubMenu 等子组件写法的内容", "Content for the legacy MenuItem/SubMenu children form."),
+        "children": (
+            "兼容 MenuItem、SubMenu 等子组件写法的内容",
+            "Content for the legacy MenuItem/SubMenu children form.",
+        ),
         "theme": ("菜单主题颜色", "Menu color theme."),
         "inlineIndent": ("inline 模式下每一级菜单的缩进宽度", "Indent for each menu level in inline mode."),
         "items": (
@@ -959,14 +1090,26 @@ MENU_API_DESCRIPTIONS = {
         "defaultMotions": ("不同菜单模式的默认动画配置", "Default motion configuration for each menu mode."),
         "subMenuOpenDelay": ("鼠标进入后打开子菜单的延迟秒数", "Delay in seconds before opening a submenu."),
         "subMenuCloseDelay": ("鼠标离开后关闭子菜单的延迟秒数", "Delay in seconds before closing a submenu."),
-        "forceSubMenuRender": ("是否在展示前将子菜单渲染进 DOM", "Whether to render submenus into the DOM before display."),
+        "forceSubMenuRender": (
+            "是否在展示前将子菜单渲染进 DOM",
+            "Whether to render submenus into the DOM before display.",
+        ),
         "triggerSubMenuAction": ("展开或关闭子菜单的触发行为", "Action that opens or closes a submenu."),
         "builtinPlacements": ("弹出子菜单的底层位置配置", "Low-level popup submenu placement configuration."),
         "itemIcon": ("自定义菜单项图标或命名函数引用", "Custom item icon or named function reference."),
         "expandIcon": ("自定义展开图标或命名函数引用", "Custom expand icon or named function reference."),
-        "overflowedIndicator": ("水平空间不足时的省略图标", "Overflow indicator used when horizontal space is insufficient."),
-        "disabledOverflow": ("是否禁用水平菜单的自适应溢出", "Whether responsive overflow is disabled for horizontal menus."),
-        "tooltip": ("inline 菜单收起时的 MenuItem 悬浮提示配置", "Tooltip configuration for collapsed inline menu items."),
+        "overflowedIndicator": (
+            "水平空间不足时的省略图标",
+            "Overflow indicator used when horizontal space is insufficient.",
+        ),
+        "disabledOverflow": (
+            "是否禁用水平菜单的自适应溢出",
+            "Whether responsive overflow is disabled for horizontal menus.",
+        ),
+        "tooltip": (
+            "inline 菜单收起时的 MenuItem 悬浮提示配置",
+            "Tooltip configuration for collapsed inline menu items.",
+        ),
         "onClick": (
             "菜单项点击时调用的命名 JavaScript 函数引用",
             "Named JavaScript function reference invoked when an item is clicked.",
@@ -1610,7 +1753,7 @@ SPACE_API_DESCRIPTIONS = {
         ),
         **_LAYOUT_COMMON_API_DESCRIPTIONS,
     },
-    "SpaceCompact": {
+    "CompactSpace": {
         "children": ("紧凑连接的控件", "Controls connected in a compact group."),
         "block": ("是否占满父元素宽度", "Whether to fill the parent width."),
         "direction": ("已弃用，请使用 orientation", "Deprecated. Use orientation instead."),
@@ -1619,7 +1762,7 @@ SPACE_API_DESCRIPTIONS = {
         "size": ("紧凑控件尺寸", "Size of compact controls."),
         **_LAYOUT_COMMON_API_DESCRIPTIONS,
     },
-    "SpaceAddon": {
+    "AddonSpace": {
         "children": ("紧凑布局中的附加内容", "Addon content inside a compact group."),
         **_LAYOUT_COMMON_API_DESCRIPTIONS,
     },
@@ -1852,11 +1995,225 @@ MARKDOWN_API_DESCRIPTIONS = {
     "key": ("React 渲染列表时使用的唯一标识", "Unique identifier used by React when rendering lists."),
 }
 
+PAGINATION_API_DESCRIPTIONS = {
+    "current": (
+        "当前页码，同时作为 Dash 回调输入或输出",
+        "Current page number, also usable as a Dash callback input or output.",
+    ),
+    "defaultCurrent": ("初始页码", "Initial page number."),
+    "pageSize": (
+        "每页条目数，同时作为 Dash 回调输入或输出",
+        "Number of items per page, also usable as a Dash callback input or output.",
+    ),
+    "defaultPageSize": ("初始每页条目数", "Initial number of items per page."),
+    "total": ("数据总数", "Total number of data items."),
+    "totalBoundaryShowSizeChanger": (
+        "当 total 大于该值时，showSizeChanger 默认为 True",
+        "Threshold above which showSizeChanger defaults to True.",
+    ),
+    "disabled": ("是否禁用分页器", "Whether pagination is disabled."),
+    "hideOnSinglePage": ("只有一页时是否隐藏分页器", "Whether to hide pagination on a single page."),
+    "showLessItems": ("是否显示较少的页码按钮", "Whether to show fewer page buttons."),
+    "showQuickJumper": (
+        "是否显示快速跳转，或配置跳转按钮",
+        "Whether to show quick jump controls, or configure the go button.",
+    ),
+    "showSizeChanger": (
+        "是否显示每页条目数选择器，或配置 Select 属性",
+        "Whether to show the page-size selector, or configure its Select properties.",
+    ),
+    "pageSizeOptions": ("可选的每页条目数", "Available page sizes."),
+    "itemRender": (
+        "自定义页项内容的命名 JavaScript 函数引用",
+        "Named JavaScript function reference used to customize pagination items.",
+    ),
+    "showTotal": (
+        "显示数据总量和当前范围的命名 JavaScript 函数引用",
+        "Named JavaScript function reference used to display the total and current range.",
+    ),
+    "simple": ("是否使用简洁分页模式", "Whether to use compact pagination mode."),
+    "size": ("分页器尺寸", "Pagination size."),
+    "responsive": ("未指定 size 时是否根据屏幕宽度自动调整", "Whether to adapt to screen width when size is unset."),
+    "showTitle": ("是否显示原生页码提示", "Whether to show native page title tooltips."),
+    "align": ("分页器的水平对齐方式", "Horizontal pagination alignment."),
+    "classNames": (
+        "自定义 root 和 item 语义结构的 class，支持对象或函数引用",
+        "Customize root and item semantic classes with an object or function reference.",
+    ),
+    "styles": (
+        "自定义 root 和 item 语义结构的行内样式，支持对象或函数引用",
+        "Customize root and item semantic inline styles with an object or function reference.",
+    ),
+    "n_changes": ("页码或每页条目数变化次数", "Number of page or page-size changes."),
+    "n_page_size_changes": ("每页条目数变化次数", "Number of page-size changes."),
+    "id": ("用于 Dash 回调识别组件的唯一 ID", "Unique ID used to identify the component in Dash callbacks."),
+    "key": ("React 渲染列表时使用的唯一标识", "Unique identifier used by React when rendering lists."),
+    "style": ("分页器根元素的行内样式", "Inline styles for the pagination root."),
+    "className": ("分页器根元素的 CSS class", "CSS class for the pagination root."),
+    "autoFocus": ("挂载后是否自动获取焦点", "Whether to receive focus after mounting."),
+    "prefixCls": ("设置组件 CSS 类名前缀", "Set the component CSS class prefix."),
+    "rootClassName": ("设置根元素附加 CSS class", "Set an additional CSS class on the root element."),
+}
+
+STEPS_API_DESCRIPTIONS = {
+    "clickable": (
+        "是否允许点击步骤切换 current，默认为 False",
+        "Whether clicking a step changes current; defaults to False.",
+    ),
+    "items": ("步骤项配置数组", "Step item configuration array."),
+    "current": (
+        "当前步骤索引，从 0 开始，同时作为 Dash 回调输入或输出",
+        "Current zero-based step index, also usable as a Dash callback input or output.",
+    ),
+    "initial": ("起始序号，从 0 开始", "Initial step number, starting from 0."),
+    "status": ("当前步骤状态", "Status of the current step."),
+    "percent": ("当前 process 步骤的进度百分比", "Progress percentage of the current process step."),
+    "type": ("步骤条类型", "Step-bar type."),
+    "variant": ("步骤条样式变体", "Visual variant of the step bar."),
+    "size": ("步骤条尺寸", "Step-bar size."),
+    "orientation": ("步骤条方向", "Step-bar orientation."),
+    "direction": (
+        "步骤条方向的旧版属性，请使用 orientation",
+        "Deprecated step-bar direction property; use orientation.",
+    ),
+    "titlePlacement": ("标题与内容的放置方向", "Placement direction for titles and content."),
+    "labelPlacement": (
+        "标题放置位置的旧版属性，请使用 titlePlacement",
+        "Deprecated title-placement property; use titlePlacement.",
+    ),
+    "progressDot": (
+        "旧版点状步骤配置；支持布尔值或命名 JavaScript 函数引用，请优先使用 type='dot'",
+        "Legacy dot-step configuration accepting a boolean or named JavaScript function reference; prefer type='dot'.",
+    ),
+    "iconRender": (
+        "自定义步骤图标的命名 JavaScript 函数引用",
+        "Named JavaScript function reference used to customize step icons.",
+    ),
+    "responsive": ("小屏幕下是否自动切换为竖直方向", "Whether to switch to vertical orientation on small screens."),
+    "ellipsis": ("是否折叠溢出的步骤标题", "Whether to collapse overflowing step titles."),
+    "maxCount": ("最大可见步骤项数量，至少为 3", "Maximum number of visible step items, with a minimum of 3."),
+    "offset": ("内联模式下的起始偏移量", "Starting offset used in inline mode."),
+    "classNames": (
+        "自定义 Steps 语义结构的 class，支持对象或函数引用",
+        "Customize Steps semantic classes with an object or function reference.",
+    ),
+    "styles": (
+        "自定义 Steps 语义结构的行内样式，支持对象或函数引用",
+        "Customize Steps semantic inline styles with an object or function reference.",
+    ),
+    "n_changes": ("当前步骤变化次数", "Number of current-step changes."),
+    "id": ("用于 Dash 回调识别组件的唯一 ID", "Unique ID used to identify the component in Dash callbacks."),
+    "key": ("React 渲染列表时使用的唯一标识", "Unique identifier used by React when rendering lists."),
+    "style": ("步骤条根元素的行内样式", "Inline styles for the Steps root."),
+    "className": ("步骤条根元素的 CSS class", "CSS class for the Steps root."),
+    "autoFocus": ("挂载后是否自动获取焦点", "Whether to receive focus after mounting."),
+    "prefixCls": ("设置组件 CSS 类名前缀", "Set the component CSS class prefix."),
+    "rootClassName": ("设置根元素附加 CSS class", "Set an additional CSS class on the root element."),
+}
+
+TABS_API_DESCRIPTIONS = {
+    "children": (
+        "旧版 TabPane 子组件内容，新代码请使用 items",
+        "Legacy TabPane child content; use items for new code.",
+    ),
+    "items": ("页签配置数组", "Tab item configuration array."),
+    "activeKey": (
+        "当前激活页签的 key，同时作为 Dash 回调输入或输出",
+        "Key of the active tab, also usable as a Dash callback input or output.",
+    ),
+    "defaultActiveKey": ("初始激活页签的 key", "Key of the initially active tab."),
+    "type": ("页签样式类型", "Visual tab type."),
+    "size": ("页签尺寸", "Tab size."),
+    "centered": ("是否居中展示页签", "Whether to center the tab labels."),
+    "tabPlacement": ("页签的逻辑位置", "Logical placement of the tab bar."),
+    "tabPosition": (
+        "页签物理位置的旧版属性，请使用 tabPlacement",
+        "Deprecated physical tab-position property; use tabPlacement.",
+    ),
+    "animated": ("是否启用指示条或内容切换动画", "Whether to animate the indicator or tab panels."),
+    "destroyOnHidden": ("隐藏页签时是否销毁内容", "Whether to destroy tab content when hidden."),
+    "destroyInactiveTabPane": (
+        "销毁隐藏页签的旧版属性，请使用 destroyOnHidden",
+        "Deprecated hidden-tab cleanup property; use destroyOnHidden.",
+    ),
+    "tabBarExtraContent": (
+        "页签栏附加内容，支持单个组件或 left/right 插槽",
+        "Extra tab-bar content, as one component or left/right slots.",
+    ),
+    "tabBarGutter": ("页签之间的间距", "Gap between tab labels."),
+    "tabBarStyle": ("页签栏的行内样式", "Inline styles for the tab bar."),
+    "addIcon": ("可编辑页签的新增图标", "Add icon for editable tabs."),
+    "removeIcon": ("可编辑页签的删除图标", "Remove icon for editable tabs."),
+    "moreIcon": ("折叠菜单的直接图标配置", "Direct icon configuration for the overflow menu."),
+    "more": ("折叠菜单属性", "Overflow-menu properties."),
+    "hideAdd": ("是否隐藏可编辑页签的新增按钮", "Whether to hide the editable-tab add button."),
+    "indicator": (
+        "指示条宽度与对齐配置，size 支持命名函数引用",
+        "Indicator width and alignment; size accepts a named function reference.",
+    ),
+    "renderTabBar": (
+        "自定义页签栏的命名 JavaScript 函数引用",
+        "Named JavaScript function reference used to customize the tab bar.",
+    ),
+    "popupClassName": (
+        "折叠菜单类名的旧版属性，请使用 classNames.popup.root",
+        "Deprecated overflow popup class; use classNames.popup.root.",
+    ),
+    "classNames": (
+        "自定义 Tabs 语义结构的 class，支持对象或函数引用",
+        "Customize Tabs semantic classes with an object or function reference.",
+    ),
+    "styles": (
+        "自定义 Tabs 语义结构的行内样式，支持对象或函数引用",
+        "Customize Tabs semantic inline styles with an object or function reference.",
+    ),
+    "n_changes": ("激活页签变化次数", "Number of active-tab changes."),
+    "clickedKey": ("最近点击的页签 key", "Key of the most recently clicked tab."),
+    "n_clicks": ("页签点击次数", "Number of tab clicks."),
+    "editAction": ("最近的新增或删除操作", "Most recent add or remove action."),
+    "editedKey": ("最近删除的页签 key", "Key of the most recently removed tab."),
+    "n_edits": ("新增或删除页签的操作次数", "Number of add or remove actions."),
+    "scrollDirection": ("最近一次页签栏滚动方向", "Most recent tab-bar scroll direction."),
+    "n_scrolls": ("页签栏滚动事件次数", "Number of tab-bar scroll events."),
+    "id": ("用于 Dash 回调识别组件的唯一 ID", "Unique ID used to identify the component in Dash callbacks."),
+    "key": ("React 渲染列表时使用的唯一标识", "Unique identifier used by React when rendering lists."),
+    "style": ("Tabs 根元素的行内样式", "Inline styles for the Tabs root."),
+    "className": ("Tabs 根元素的 CSS class", "CSS class for the Tabs root."),
+    "autoFocus": ("挂载后是否自动获取焦点", "Whether to receive focus after mounting."),
+    "prefixCls": ("设置组件 CSS 类名前缀", "Set the component CSS class prefix."),
+    "rootClassName": ("设置根元素附加 CSS class", "Set an additional CSS class on the root element."),
+}
+
+TAB_PANE_API_DESCRIPTIONS = {
+    "tab": ("页签标题内容", "Tab label content."),
+    "icon": ("页签标题图标", "Icon rendered before the tab label."),
+    "forceRender": ("隐藏时是否仍提前渲染内容", "Whether to render content before activation."),
+    "destroyOnHidden": ("隐藏页签时是否销毁内容", "Whether to destroy tab content when hidden."),
+    "closable": ("是否显示关闭按钮", "Whether to show the close button."),
+    "closeIcon": ("自定义关闭图标", "Custom close icon."),
+    "children": ("页签内容", "Tab content."),
+    "title": ("原生 title 属性", "Native title attribute."),
+    "classNames": ("语义结构类名", "Semantic element class names."),
+    "styles": ("语义结构行内样式", "Semantic element inline styles."),
+    "disabled": ("是否禁用页签", "Whether the tab is disabled."),
+    "id": ("用于 Dash 回调识别组件的唯一 ID", "Unique ID used to identify the component in Dash callbacks."),
+    "key": ("页签唯一标识", "Unique tab identifier."),
+    "style": ("页签内容的行内样式", "Inline styles for tab content."),
+    "className": ("页签内容的 CSS class", "CSS class for tab content."),
+    "autoFocus": ("挂载后是否自动获取焦点", "Whether to receive focus after mounting."),
+    "prefixCls": ("设置组件 CSS 类名前缀", "Set the component CSS class prefix."),
+    "rootClassName": ("设置根元素附加 CSS class", "Set an additional CSS class on the root element."),
+}
+
 COMPONENT_API_DESCRIPTIONS = {
     "Anchor": ANCHOR_API_DESCRIPTIONS,
     "Breadcrumb": BREADCRUMB_API_DESCRIPTIONS,
     "Dropdown": DROP_DOWN_API_DESCRIPTIONS,
     **MENU_API_DESCRIPTIONS,
+    "Pagination": PAGINATION_API_DESCRIPTIONS,
+    "Steps": STEPS_API_DESCRIPTIONS,
+    "Tabs": TABS_API_DESCRIPTIONS,
+    "TabPane": TAB_PANE_API_DESCRIPTIONS,
     "Button": BUTTON_API_DESCRIPTIONS,
     **FLOAT_BUTTON_API_DESCRIPTIONS,
     **ICON_API_DESCRIPTIONS,

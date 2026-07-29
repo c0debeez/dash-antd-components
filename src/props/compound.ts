@@ -32,7 +32,7 @@ export interface ControlledCompoundProps extends CompoundProps, PersistenceProps
     n_changes?: number;
 }
 
-export interface SpaceAddonProps extends DashBaseProps, CommonProps {
+export interface AddonSpaceProps extends DashBaseProps, CommonProps {
     /** Custom content rendered as a compact-layout cell. */
     children?: React.ReactNode;
 }
@@ -154,7 +154,7 @@ export interface FormProviderProps extends CompoundProps {
     n_form_finishes?: number;
 }
 
-export interface InputTextAreaProps extends ControlledCompoundProps {
+export interface TextAreaInputProps extends ControlledCompoundProps {
     /** Placeholder text. */
     placeholder?: string;
     /** Number of visible rows. */
@@ -173,7 +173,7 @@ export interface InputTextAreaProps extends ControlledCompoundProps {
     status?: "error" | "warning";
 }
 
-export interface InputSearchProps extends ControlledCompoundProps {
+export interface SearchInputProps extends ControlledCompoundProps {
     /** Placeholder text. */
     placeholder?: string;
     /** Search button content. */
@@ -192,7 +192,7 @@ export interface InputSearchProps extends ControlledCompoundProps {
     n_searches?: number;
 }
 
-export interface InputPasswordProps extends ControlledCompoundProps {
+export interface PasswordInputProps extends ControlledCompoundProps {
     /** Placeholder text. */
     placeholder?: string;
     /** Visibility-toggle configuration. */
@@ -207,7 +207,7 @@ export interface InputPasswordProps extends ControlledCompoundProps {
     n_visible_changes?: number;
 }
 
-export interface InputOTPProps extends ControlledCompoundProps {
+export interface OTPInputProps extends ControlledCompoundProps {
     /** Number of OTP cells. */
     length?: number;
     /** Mask configuration. */
@@ -311,8 +311,12 @@ export interface MenuItemGroupProps extends CompoundProps {
 export interface TabPaneProps extends CompoundProps {
     /** Tab header content. */
     tab?: React.ReactNode;
+    /** Icon rendered before the tab label. */
+    icon?: React.ReactNode;
     /** Force rendering of the tab content when it is inactive. */
     forceRender?: boolean;
+    /** Destroy the tab content when it becomes inactive. */
+    destroyOnHidden?: boolean;
     /** Whether the tab can be closed. */
     closable?: boolean;
     /** Custom close icon. */

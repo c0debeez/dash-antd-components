@@ -357,35 +357,178 @@
 
     dacfuncs.menu.popupRender = function (node, info) {
         var item = (info && info.item) || {};
-        var isDark = document.documentElement.classList.contains("dark");
+        var children = React.Children.map(item.children, function (child) {
+            if (!React.isValidElement(child)) {
+                return null;
+            }
+            return React.createElement("div", { key: child.key, style: { minWidth: 0 } }, child);
+        });
         return React.createElement(
             "div",
             {
+                "data-menu-navigation-popup": true,
+                className: "bg-white text-black/[0.88] dark:bg-[#1f1f1f] dark:text-white/[0.88]",
                 style: {
-                    minWidth: 360,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 16,
+                    minWidth: 480,
                     padding: 16,
-                    background: isDark ? "#1f1f1f" : "#ffffff",
                     borderRadius: 8,
-                    boxShadow: isDark
-                        ? "0 6px 16px 0 rgba(0, 0, 0, 0.32)"
-                        : "0 6px 16px 0 rgba(0, 0, 0, 0.08)",
+                    boxShadow: "0 6px 16px 0 rgba(0, 0, 0, 0.08)",
                 },
             },
             React.createElement(
                 "h3",
                 {
+                    className: "border-b border-solid border-black/[0.06] text-inherit dark:border-white/[0.12]",
                     style: {
-                        margin: "0 0 12px",
+                        margin: 0,
                         paddingBottom: 8,
-                        borderBottom: isDark
-                            ? "1px solid rgba(253, 253, 253, 0.12)"
-                            : "1px solid rgba(5, 5, 5, 0.06)",
+                        fontSize: 24,
+                        fontWeight: 600,
+                        lineHeight: 1.333,
                     },
                 },
                 item.title || item.label || "Menu"
             ),
-            node
+            React.createElement(
+                "div",
+                {
+                    "data-menu-navigation-grid": true,
+                    style: {
+                        display: "grid",
+                        gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                        columnGap: 16,
+                    },
+                },
+                children
+            )
         );
+    };
+
+    dacfuncs.pagination = dacfuncs.pagination || {};
+
+    dacfuncs.pagination.totalItems = function (total, _range, options) {
+        return options.prefix + " " + total + " " + options.suffix;
+    };
+
+    dacfuncs.pagination.rangeItems = function (total, range, options) {
+        return range[0] + "-" + range[1] + " / " + total + " " + options.suffix;
+    };
+
+    dacfuncs.pagination.itemRender = function (_page, type, originalElement, options) {
+        if (type === "prev") {
+            return React.createElement("a", null, options.previous);
+        }
+        if (type === "next") {
+            return React.createElement("a", null, options.next);
+        }
+        return originalElement;
+    };
+
+    dacfuncs.pagination.semanticStyles = function (info) {
+        if (info && info.props && info.props.size === "small") {
+            return {
+                item: {
+                    backgroundColor: "rgba(200, 200, 200, 0.3)",
+                    marginInlineEnd: 4,
+                },
+            };
+        }
+        return {};
+    };
+
+    dacfuncs.steps = dacfuncs.steps || {};
+
+    dacfuncs.steps.customDot = function (dot, info) {
+        return React.createElement("span", { title: "step " + info.index + " status: " + info.status }, dot);
+    };
+
+    dacfuncs.steps.semanticStyles = function (info) {
+        if (info && info.props && info.props.type === "navigation") {
+            return {
+                root: {
+                    borderColor: "#1890ff",
+                },
+            };
+        }
+        return {};
+    };
+
+    dacfuncs.tabs = dacfuncs.tabs || {};
+
+    dacfuncs.tabs.indicatorSize = function (origin, options) {
+        return Math.max(origin - options.subtract, 0);
+    };
+
+    dacfuncs.tabs.stickyTabBar = function (props, DefaultTabBar, options, context) {
+        return React.createElement(
+            "div",
+            {
+                style: {
+                    position: "sticky",
+                    top: options.offsetTop,
+                    bottom: options.offsetBottom,
+                    zIndex: 1,
+                },
+            },
+            React.createElement(
+                DefaultTabBar,
+                Object.assign({}, props, {
+                    style: Object.assign({}, props.style, {
+                        marginBottom: 0,
+                        background: context.token.colorBgContainer,
+                    }),
+                })
+            )
+        );
+    };
+
+    dacfuncs.tabs.draggableTabBar = function (props, DefaultTabBar, options) {
+        var Sortable = window.dash_antd_components.Sortable;
+        return React.createElement(
+            DefaultTabBar,
+            Object.assign({}, props, {
+                key: "tabs-draggable-" + options.keys.join("-"),
+            }),
+            function (node) {
+                var tabKey = node.props["data-node-key"];
+                return React.createElement(
+                    Sortable,
+                    {
+                        key: tabKey,
+                        sortableId: options.idPrefix + tabKey,
+                        index: options.keys.indexOf(tabKey),
+                        group: options.group,
+                        asChild: true,
+                        className:
+                            "data-[dnd-state=dragging]:text-[var(--ant-color-primary)] " +
+                            "data-[dnd-state=dragging]:opacity-70",
+                        style: {
+                            cursor: "move",
+                            touchAction: "none",
+                        },
+                    },
+                    node
+                );
+            }
+        );
+    };
+
+    dacfuncs.tabs.semanticStyles = function (info, options, context) {
+        if (info && info.props && info.props.type === "card") {
+            return {
+                root: {
+                    backgroundColor: context.token.colorFillQuaternary,
+                    borderColor: context.token.colorBorder,
+                },
+                header: {
+                    textAlign: "start",
+                },
+            };
+        }
+        return {};
     };
 
     dacfuncs.theme.toggleUsage = function (payload) {
@@ -393,33 +536,33 @@
         document.documentElement.dataset.usageTheme = isDark ? "dark" : "light";
         var style = isDark
             ? {
-                "--usage-bg": "#141414",
-                "--usage-text": "rgba(255, 255, 255, 0.88)",
-                "--usage-border": "#303030",
-                "--usage-card-bg": "#1f1f1f",
-                "--usage-preview-bg": "#262626",
-                "--usage-code-bg": "#1f1f1f",
-                "--usage-icon-invert": "1",
-                backgroundColor: "var(--usage-bg)",
-                color: "var(--usage-text)",
-                minHeight: "100vh",
-            }
+                  "--usage-bg": "#141414",
+                  "--usage-text": "rgba(255, 255, 255, 0.88)",
+                  "--usage-border": "#303030",
+                  "--usage-card-bg": "#1f1f1f",
+                  "--usage-preview-bg": "#262626",
+                  "--usage-code-bg": "#1f1f1f",
+                  "--usage-icon-invert": "1",
+                  backgroundColor: "var(--usage-bg)",
+                  color: "var(--usage-text)",
+                  minHeight: "100vh",
+              }
             : {
-                "--usage-bg": "#ffffff",
-                "--usage-text": "rgba(0, 0, 0, 0.88)",
-                "--usage-border": "#f0f0f0",
-                "--usage-card-bg": "#ffffff",
-                "--usage-preview-bg": "#fafafa",
-                "--usage-code-bg": "#f5f5f5",
-                "--usage-icon-invert": "0",
-                backgroundColor: "var(--usage-bg)",
-                color: "var(--usage-text)",
-                minHeight: "100vh",
-            };
+                  "--usage-bg": "#ffffff",
+                  "--usage-text": "rgba(0, 0, 0, 0.88)",
+                  "--usage-border": "#f0f0f0",
+                  "--usage-card-bg": "#ffffff",
+                  "--usage-preview-bg": "#fafafa",
+                  "--usage-code-bg": "#f5f5f5",
+                  "--usage-icon-invert": "0",
+                  backgroundColor: "var(--usage-bg)",
+                  color: "var(--usage-text)",
+                  minHeight: "100vh",
+              };
 
         window.dash_clientside.set_props("usage-config-provider", {
             theme: {
-                algorithm: isDark ? "dark" : "default"
+                algorithm: isDark ? "dark" : "default",
             },
         });
         window.dash_clientside.set_props("usage-page", {
@@ -437,7 +580,6 @@
             title: isDark ? "切换亮色主题" : "切换暗色主题",
         });
     };
-
 
     dacfuncs.datePicker.customFormat = function (value) {
         return "custom format: " + value.format("YYYY/MM/DD");
@@ -459,7 +601,7 @@
             ant.Text,
             {
                 type: "secondary",
-                setProps: function () { },
+                setProps: function () {},
             },
             preferences && preferences.locale === "en-us" ? "Extra footer content" : "额外的页脚内容"
         );
@@ -658,8 +800,7 @@
     dacfuncs.space.semanticStyles = function (info) {
         return {
             root: {
-                backgroundColor:
-                    info.props.size === "large" ? "rgba(22,119,255,.08)" : "rgba(250,140,22,.08)",
+                backgroundColor: info.props.size === "large" ? "rgba(22,119,255,.08)" : "rgba(250,140,22,.08)",
                 border: "1px solid #1677ff",
                 padding: 8,
             },

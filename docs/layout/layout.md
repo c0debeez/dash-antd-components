@@ -7,6 +7,26 @@ icon: AppstoreOutlined
 components: [Layout, Header, Sider, Content, Footer]
 ---
 
+<!-- locale:zh-cn -->
+Layout 用于组织页面级整体结构，可组合顶部、侧边、内容和底部区域。
+
+## 何时使用
+
+- 当应用需要统一的页面框架或后台管理布局时。
+- 顶部区域使用 Header，侧边导航使用 Sider，主体使用 Content，底部信息使用 Footer。
+- Layout 可以嵌套 Layout；Header、Sider、Content 和 Footer 应放置在 Layout 中。
+<!-- /locale -->
+
+<!-- locale:en-us -->
+Layout organizes the overall page structure by composing header, sidebar, content, and footer areas.
+
+## When to use
+
+- Use it when an application needs a consistent page shell or administration layout.
+- Use Header for the top area, Sider for side navigation, Content for the main area, and Footer for footer information.
+- Layout may nest another Layout; Header, Sider, Content, and Footer should be placed inside Layout.
+<!-- /locale -->
+
 <!-- demo:layout-basic -->
 
 <!-- demo:layout-top -->

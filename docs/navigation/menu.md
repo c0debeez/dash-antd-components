@@ -12,7 +12,11 @@ components: [Menu, MenuItem, MenuDivider, MenuItemGroup, SubMenu]
 
 ## 何时使用
 
-导航菜单通常分为顶部导航和侧边导航。顶部导航承载全局类别与功能，侧边导航使用多级结构组织页面和功能。
+导航是网站和应用的重要组成部分，用户依赖它在不同页面和功能之间移动。
+
+- 顶部导航用于提供全局类别和功能。
+- 侧边导航用于通过多级结构收纳和排列页面架构。
+- 需要组合导航与页面框架时，可参考 Layout 组件。
 <!-- /locale -->
 
 <!-- locale:en-us -->
@@ -20,7 +24,11 @@ A menu provides navigation for pages and application features.
 
 ## When to use
 
-Menus are commonly used as top navigation or side navigation. Top navigation exposes global categories and actions, while side navigation organizes pages and features into multiple levels.
+Navigation is an important part of a site or application because users rely on it to move between pages and features.
+
+- Use top navigation to expose global categories and functions.
+- Use side navigation to organize the page structure into multiple levels.
+- Combine Menu with Layout when building a complete navigation shell.
 <!-- /locale -->
 
 <!-- demo:menu-horizontal -->
