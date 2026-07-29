@@ -441,8 +441,29 @@
 
     dacfuncs.steps = dacfuncs.steps || {};
 
-    dacfuncs.steps.customDot = function (dot, info) {
-        return React.createElement("span", { title: "step " + info.index + " status: " + info.status }, dot);
+    dacfuncs.steps.customDot = function (dot, info, options, context) {
+        var item = info && info.item ? info.item : {};
+        var props = context && context.props ? context.props : {};
+        var index = info && typeof info.index === "number" ? info.index : 0;
+        var current = typeof props.current === "number" ? props.current : 0;
+        var initial = typeof props.initial === "number" ? props.initial : 0;
+        var stepIndex = initial + index;
+        var status = item.status || (info && info.status);
+        if (!status) {
+            status =
+                stepIndex < current
+                    ? "finish"
+                    : stepIndex === current
+                        ? props.status || "process"
+                        : "wait";
+        }
+        return React.createElement(
+            context.components.Tooltip,
+            {
+                title: "step " + index + " status: " + status,
+            },
+            dot
+        );
     };
 
     dacfuncs.steps.semanticStyles = function (info) {
@@ -541,29 +562,29 @@
         document.documentElement.dataset.usageTheme = isDark ? "dark" : "light";
         var style = isDark
             ? {
-                  "--usage-bg": "#141414",
-                  "--usage-text": "rgba(255, 255, 255, 0.88)",
-                  "--usage-border": "#303030",
-                  "--usage-card-bg": "#1f1f1f",
-                  "--usage-preview-bg": "#262626",
-                  "--usage-code-bg": "#1f1f1f",
-                  "--usage-icon-invert": "1",
-                  backgroundColor: "var(--usage-bg)",
-                  color: "var(--usage-text)",
-                  minHeight: "100vh",
-              }
+                "--usage-bg": "#141414",
+                "--usage-text": "rgba(255, 255, 255, 0.88)",
+                "--usage-border": "#303030",
+                "--usage-card-bg": "#1f1f1f",
+                "--usage-preview-bg": "#262626",
+                "--usage-code-bg": "#1f1f1f",
+                "--usage-icon-invert": "1",
+                backgroundColor: "var(--usage-bg)",
+                color: "var(--usage-text)",
+                minHeight: "100vh",
+            }
             : {
-                  "--usage-bg": "#ffffff",
-                  "--usage-text": "rgba(0, 0, 0, 0.88)",
-                  "--usage-border": "#f0f0f0",
-                  "--usage-card-bg": "#ffffff",
-                  "--usage-preview-bg": "#fafafa",
-                  "--usage-code-bg": "#f5f5f5",
-                  "--usage-icon-invert": "0",
-                  backgroundColor: "var(--usage-bg)",
-                  color: "var(--usage-text)",
-                  minHeight: "100vh",
-              };
+                "--usage-bg": "#ffffff",
+                "--usage-text": "rgba(0, 0, 0, 0.88)",
+                "--usage-border": "#f0f0f0",
+                "--usage-card-bg": "#ffffff",
+                "--usage-preview-bg": "#fafafa",
+                "--usage-code-bg": "#f5f5f5",
+                "--usage-icon-invert": "0",
+                backgroundColor: "var(--usage-bg)",
+                color: "var(--usage-text)",
+                minHeight: "100vh",
+            };
 
         window.dash_clientside.set_props("usage-config-provider", {
             theme: {
@@ -605,8 +626,7 @@
         return React.createElement(
             ant.Text,
             {
-                type: "secondary",
-                setProps: function () {},
+                type: "secondary"
             },
             preferences && preferences.locale === "en-us" ? "Extra footer content" : "额外的页脚内容"
         );

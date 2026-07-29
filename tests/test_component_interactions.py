@@ -1428,14 +1428,26 @@ def test_usage_steps_examples_render_and_report_state(dash_duo):
     assert len(dash_duo.find_elements("#usage-content [data-usage-demo-id]")) == 15
 
     custom_dot_demo = dash_duo.find_element('[data-usage-demo-id="steps-custom-progress-dot"]')
-    assert custom_dot_demo.find_element(By.CSS_SELECTOR, '[title^="step 0 status:"]') is not None
+    custom_dots = custom_dot_demo.find_elements(By.CSS_SELECTOR, ".ant-steps-item-icon")
+    expected_statuses = ["finish", "process", "wait", "wait"]
+    assert len(custom_dots) == len(expected_statuses)
+    for index, (custom_dot, status) in enumerate(zip(custom_dots, expected_statuses, strict=True)):
+        ActionChains(dash_duo.driver).move_to_element(custom_dot).perform()
+        WebDriverWait(dash_duo.driver, 10).until(
+            lambda _: dash_duo.find_element(
+                ".ant-tooltip:not(.ant-tooltip-hidden) .ant-tooltip-container"
+            ).text
+            == f"step {index} status: {status}"
+        )
 
     semantic_demo = dash_duo.find_element('[data-usage-demo-id="steps-style-class"]')
     navigation_root = semantic_demo.find_element(By.CSS_SELECTOR, ".ant-steps-navigation")
     assert navigation_root.value_of_css_property("border-top-color") == "rgba(24, 144, 255, 1)"
 
     max_count_demo = dash_duo.find_element('[data-usage-demo-id="steps-max-count"]')
-    max_count_demo.find_element(By.CSS_SELECTOR, "#steps-max-count-prev").click()
+    max_count_prev = max_count_demo.find_element(By.CSS_SELECTOR, "#steps-max-count-prev")
+    dash_duo.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", max_count_prev)
+    max_count_prev.click()
     WebDriverWait(dash_duo.driver, 10).until(
         lambda _: "步骤 3" in max_count_demo.find_element(By.CSS_SELECTOR, ".ant-steps-item-process").text
     )

@@ -9,10 +9,26 @@ from ..spec import DemoSpec
 STEPS_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.steps = dacfuncs.steps || {};
 
-dacfuncs.steps.customDot = function (dot, info) {
+dacfuncs.steps.customDot = function (dot, info, options, context) {
+    var item = info && info.item ? info.item : {};
+    var props = context && context.props ? context.props : {};
+    var index = info && typeof info.index === "number" ? info.index : 0;
+    var current = typeof props.current === "number" ? props.current : 0;
+    var initial = typeof props.initial === "number" ? props.initial : 0;
+    var stepIndex = initial + index;
+    var status = item.status || (info && info.status);
+    if (!status) {
+        status = stepIndex < current
+            ? "finish"
+            : stepIndex === current
+                ? (props.status || "process")
+                : "wait";
+    }
     return React.createElement(
-        "span",
-        { title: "step " + info.index + " status: " + info.status },
+        context.components.Tooltip,
+        {
+            title: "step " + index + " status: " + status
+        },
         dot
     );
 };
@@ -40,7 +56,9 @@ STEP_ITEMS = [
     {"title": "步骤 3", "content": "这是内容"},
 ]
 
-INLINE_ITEMS = [{"title": f"步骤 {index}", "subTitle": "副标题", "content": f"这是步骤 {index}"} for index in range(1, 6)]
+INLINE_ITEMS = [
+    {"title": f"步骤 {index}", "subTitle": "副标题", "content": f"这是步骤 {index}"} for index in range(1, 6)
+]
 
 
 def basic():
@@ -218,10 +236,10 @@ def custom_progress_dot():
         type="dot",
         iconRender={"function": "steps.customDot"},
         items=[
-            {"title": "已完成", "content": "可以将鼠标移到步骤点上"},
-            {"title": "进行中", "content": "可以将鼠标移到步骤点上"},
-            {"title": "等待中", "content": "可以将鼠标移到步骤点上"},
-            {"title": "等待中", "content": "可以将鼠标移到步骤点上"},
+            {"title": "已完成"},
+            {"title": "进行中"},
+            {"title": "等待中"},
+            {"title": "等待中"},
         ],
     )
 

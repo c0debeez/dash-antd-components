@@ -80,13 +80,12 @@ const Markdown = (props: MarkdownProps) => {
         lang,
         loading_state,
         role,
-        setProps: _setProps,
+        setProps,
         streaming,
         tabIndex,
         ...markdownProps
     } = props;
     void _key;
-    void _setProps;
 
     const { attributes, markdownProps: resolvedMarkdownProps } = splitWildcardAttributes(
         markdownProps as Record<string, unknown>

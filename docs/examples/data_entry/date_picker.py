@@ -93,7 +93,7 @@ dacfuncs.datePicker.renderExtraFooter = () => {
     const preferences = JSON.parse(localStorage.getItem("usage-preferences") || "null");
     return React.createElement(
         window.dash_antd_components.Text,
-        { type: "secondary", setProps: () => {} },
+        { type: "secondary" },
         preferences?.locale === "en-us" ? "Extra footer content" : "额外的页脚内容",
     );
 };"""

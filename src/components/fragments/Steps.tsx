@@ -1,5 +1,6 @@
 import React, { useCallback } from "react";
 import AntdSteps from "antd/es/steps";
+import AntdTooltip from "antd/es/tooltip";
 import { StepsProps } from "props/navigation";
 import { cleanAntdProps, normalizeItemSlots } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
@@ -30,6 +31,9 @@ const Steps = (props: StepsProps) => {
         component: "Steps",
         id: antdProps.id,
         props: antdProps,
+        components: {
+            Tooltip: AntdTooltip,
+        },
     };
     const resolvedIconRender = resolveProp(iconRender, functionContext) as React.ComponentProps<
         typeof AntdSteps
