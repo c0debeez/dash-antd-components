@@ -68,15 +68,15 @@ STREAM_DEMOS = {
 | @ant-design/x-markdown | Streaming Markdown |
 
 <welcome
-  data-icon="/assets/dash-ant-design-logo.svg"
+  data-icon="/assets/logo.svg"
   title="你好，我是 Dash Ant Design"
   data-description="基于 Ant Design 的 Dash 组件库"
 ></welcome>
 """,
     "link": "了解更多：[Dash Ant Design](https://github.com/ant-design/ant-design)",
-    "image": "![Dash Ant Design](/assets/dash-ant-design-logo.svg)",
+    "image": "![Dash Ant Design](/assets/logo.svg)",
     "html": (
-        '<welcome data-icon="/assets/dash-ant-design-logo.svg" title="你好，我是 Dash Ant Design" '
+        '<welcome data-icon="/assets/logo.svg" title="你好，我是 Dash Ant Design" '
         'data-description="基于 Ant Design 的 Dash 组件库"></welcome>'
     ),
     "table": """| Package | Description |
@@ -106,15 +106,15 @@ See the [Markdown documentation](/components/markdown).
 | @ant-design/x-markdown | Streaming Markdown |
 
 <welcome
-  data-icon="/assets/dash-ant-design-logo.svg"
+  data-icon="/assets/logo.svg"
   title="Hello, I'm Dash Ant Design"
   data-description="Dash components based on Ant Design"
 ></welcome>
 """,
     "link": "Learn more: [Dash Ant Design](https://github.com/ant-design/ant-design).",
-    "image": "![Dash Ant Design](/assets/dash-ant-design-logo.svg)",
+    "image": "![Dash Ant Design](/assets/logo.svg)",
     "html": (
-        '<welcome data-icon="/assets/dash-ant-design-logo.svg" title="Hello, I\'m Dash Ant Design" '
+        '<welcome data-icon="/assets/logo.svg" title="Hello, I\'m Dash Ant Design" '
         'data-description="Dash components based on Ant Design"></welcome>'
     ),
     "table": """| Package | Description |
@@ -269,7 +269,11 @@ STREAM_RENDER_JS = """function (content, status, url, preferences) {
             ? (english ? "Running..." : "运行中...")
             : (english ? "Start" : "开始"),
         streaming,
-        `${dark ? "x-markdown-dark" : "x-markdown-light"} min-h-56 rounded-md border border-solid border-slate-200 bg-white p-4 dark:border-[#303030] dark:bg-[#141414]`
+        [
+            dark ? "x-markdown-dark" : "x-markdown-light",
+            "min-h-56 rounded-md border border-solid border-slate-200",
+            "bg-white p-4 dark:border-[#303030] dark:bg-[#141414]"
+        ].join(" ")
     ];
 }"""
 

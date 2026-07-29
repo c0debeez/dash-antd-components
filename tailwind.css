@@ -4,7 +4,7 @@
 
 @font-face {
   font-family: "AlibabaSans";
-  src: url("./AlibabaSans-Regular.woff2") format("woff2");
+  src: url("./alibaba-sans.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -36,12 +36,12 @@
   backdrop-filter: blur(24px) saturate(150%);
 }
 
-#usage-header[hidden] + #usage-content-scroll {
+#usage-header[hidden]+#usage-content-scroll {
   padding-top: 1.25rem !important;
 }
 
 @media (min-width: 48rem) {
-  #usage-header[hidden] + #usage-content-scroll {
+  #usage-header[hidden]+#usage-content-scroll {
     padding-top: 2rem !important;
   }
 }

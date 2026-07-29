@@ -22,7 +22,10 @@ def assert_no_browser_errors(dash_duo, ignored_network_hosts=()):
         logs = [
             entry
             for entry in logs
-            if not (entry.get("source") == "network" and any(host in entry.get("message", "") for host in ignored_network_hosts))
+            if not (
+                entry.get("source") == "network"
+                and any(host in entry.get("message", "") for host in ignored_network_hosts)
+            )
         ]
     assert logs == []
 
@@ -67,22 +70,13 @@ def test_config_provider_switches_builtin_locale_and_dayjs_calendar_data(dash_du
     )
     assert sum("async-locale.js" in resource for resource in loaded_resources) == 1
     assert not any("async-locale-" in resource for resource in loaded_resources)
-    assert not any(
-        "antd-locale-" in resource or "dayjs-locale-" in resource
-        for resource in loaded_resources
-    )
+    assert not any("antd-locale-" in resource or "dayjs-locale-" in resource for resource in loaded_resources)
 
-    dash_duo.driver.execute_script(
-        "window.dash_clientside.set_props('tested-locale-control', {value: 'ja_JP'});"
-    )
-    WebDriverWait(dash_duo.driver, 30).until(
-        lambda _: placeholder.get_attribute("placeholder") == "日付を選択"
-    )
+    dash_duo.driver.execute_script("window.dash_clientside.set_props('tested-locale-control', {value: 'ja_JP'});")
+    WebDriverWait(dash_duo.driver, 30).until(lambda _: placeholder.get_attribute("placeholder") == "日付を選択")
 
     dash_duo.find_element("#tested-locale-calendar").click()
-    WebDriverWait(dash_duo.driver, 30).until(
-        lambda _: "7月" in dash_duo.find_element(".ant-picker-header-view").text
-    )
+    WebDriverWait(dash_duo.driver, 30).until(lambda _: "7月" in dash_duo.find_element(".ant-picker-header-view").text)
     loaded_resources = dash_duo.driver.execute_script(
         "return performance.getEntriesByType('resource').map((entry) => entry.name);"
     )
@@ -210,7 +204,9 @@ def test_dnd_kit_reports_drag_end_without_dom_prop_warnings(dash_duo):
         .release()
         .perform()
     )
-    WebDriverWait(dash_duo.driver, 10).until(lambda _: dash_duo.find_elements("#dnd-basic-target-content #dnd-basic-card"))
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: dash_duo.find_elements("#dnd-basic-target-content #dnd-basic-card")
+    )
 
     assert not dash_duo.find_elements("#dnd-basic-source #dnd-basic-card")
     assert dash_duo.find_element("#dnd-basic-target-content #dnd-basic-card").text == "拖动我"
@@ -252,7 +248,9 @@ def test_dnd_kit_reports_drag_end_without_dom_prop_warnings(dash_duo):
         .perform()
     )
     WebDriverWait(dash_duo.driver, 10).until(
-        lambda _: [item.text for item in dash_duo.find_elements("#dnd-sortable-list [data-dnd-sortable]")][:2] == ["2", "1"]
+        lambda _: (
+            [item.text for item in dash_duo.find_elements("#dnd-sortable-list [data-dnd-sortable]")][:2] == ["2", "1"]
+        )
     )
     assert '"type": "dragEnd"' in dash_duo.find_element("#dnd-sortable-event").text
 
@@ -515,7 +513,12 @@ def test_usage_theme_dropdown_uses_official_trigger_and_marks_current_theme(dash
     assert items[2].find_elements(By.CSS_SELECTOR, ".anticon-moon")
     assert items[3].find_elements(By.CSS_SELECTOR, ".anticon-compress")
     assert items[4].find_elements(By.CSS_SELECTOR, ".anticon-smile")
-    assert len([divider for divider in dash_duo.find_elements(".ant-dropdown-menu-item-divider") if divider.is_displayed()]) == 2
+    assert (
+        len(
+            [divider for divider in dash_duo.find_elements(".ant-dropdown-menu-item-divider") if divider.is_displayed()]
+        )
+        == 2
+    )
     assert not items[0].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
     assert items[1].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
     assert not items[3].find_elements(By.CSS_SELECTOR, ".ant-badge-status-processing")
@@ -895,7 +898,9 @@ def test_usage_top_progress_only_tracks_route_loading(dash_duo):
 
     dash_duo.find_element('#usage-sidebar-menu a[href$="/components/float-button"]').click()
     dash_duo.wait_for_contains_text("#usage-content", "悬浮按钮", timeout=10)
-    WebDriverWait(dash_duo.driver, 5).until(lambda _: dash_duo.driver.execute_script("return window.__usageProgressMounts") > 0)
+    WebDriverWait(dash_duo.driver, 5).until(
+        lambda _: dash_duo.driver.execute_script("return window.__usageProgressMounts") > 0
+    )
     dash_duo.driver.execute_script("window.__usageProgressObserver.disconnect()")
     assert_no_browser_errors(dash_duo)
 
@@ -965,7 +970,9 @@ def test_usage_float_button_examples_render_and_report_dash_state(dash_duo):
 
     controlled_switch = dash_duo.find_element("#float-button-controlled-switch")
     controlled_switch.click()
-    WebDriverWait(dash_duo.driver, 10).until(lambda _: "ant-switch-checked" not in controlled_switch.get_attribute("class"))
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: "ant-switch-checked" not in controlled_switch.get_attribute("class")
+    )
 
     scroll_area = dash_duo.find_element("#float-button-back-top-scroll")
     dash_duo.driver.execute_script(
@@ -981,7 +988,10 @@ def test_usage_float_button_examples_render_and_report_dash_state(dash_duo):
     )
     dash_duo.driver.execute_script("arguments[0].click();", back_top)
     WebDriverWait(dash_duo.driver, 10).until(
-        lambda _: dash_duo.driver.execute_script("return document.getElementById('float-button-back-top-scroll').scrollTop") == 0
+        lambda _: (
+            dash_duo.driver.execute_script("return document.getElementById('float-button-back-top-scroll').scrollTop")
+            == 0
+        )
     )
     dash_duo.wait_for_text_to_equal("#float-button-back-top-output", "n_clicks: 1")
     assert_no_browser_errors(dash_duo)
@@ -1004,7 +1014,9 @@ def test_usage_flex_examples_render_and_update_layout_props(dash_duo):
     justify_options = dash_duo.find_elements("#flex-align-justify .ant-segmented-item")
     justify_options[3].click()
     WebDriverWait(dash_duo.driver, 5).until(
-        lambda _: "ant-flex-justify-space-between" in dash_duo.find_element("#flex-align-preview").get_attribute("class")
+        lambda _: (
+            "ant-flex-justify-space-between" in dash_duo.find_element("#flex-align-preview").get_attribute("class")
+        )
     )
 
     gap_options = dash_duo.find_elements("#flex-gap-size .ant-radio-wrapper")
@@ -1039,13 +1051,22 @@ def test_usage_grid_examples_render_and_update_responsive_state(dash_duo):
     )
     dash_duo.wait_for_text_to_equal("#grid-playground-horizontal-value", "32")
     dash_duo.wait_for_text_to_equal("#grid-playground-vertical-value", "24")
-    WebDriverWait(dash_duo.driver, 5).until(lambda _: len(dash_duo.find_elements("#grid-playground-row > .ant-col")) == 6)
-    WebDriverWait(dash_duo.driver, 5).until(lambda _: len(dash_duo.find_elements("#grid-playground-another-row > .ant-col")) == 3)
+    WebDriverWait(dash_duo.driver, 5).until(
+        lambda _: len(dash_duo.find_elements("#grid-playground-row > .ant-col")) == 6
+    )
+    WebDriverWait(dash_duo.driver, 5).until(
+        lambda _: len(dash_duo.find_elements("#grid-playground-another-row > .ant-col")) == 3
+    )
     assert "gutter=[32, 24]" in dash_duo.find_element("#grid-playground-code").text
     assert dash_duo.find_element("#grid-playground-code").text.count("dac.Col(span=8)") == 6
     assert dash_duo.find_element("#grid-playground-another-code").text.count("dac.Col(span=8)") == 3
-    WebDriverWait(dash_duo.driver, 5).until(lambda _: len(dash_duo.find_elements("#grid-breakpoint-output .ant-tag")) == 7)
-    assert any("ant-tag-blue" in tag.get_attribute("class") for tag in dash_duo.find_elements("#grid-breakpoint-output .ant-tag"))
+    WebDriverWait(dash_duo.driver, 5).until(
+        lambda _: len(dash_duo.find_elements("#grid-breakpoint-output .ant-tag")) == 7
+    )
+    assert any(
+        "ant-tag-blue" in tag.get_attribute("class")
+        for tag in dash_duo.find_elements("#grid-breakpoint-output .ant-tag")
+    )
     dash_duo.driver.execute_script(
         """
         window.dash_clientside.set_props("usage-preferences", {
@@ -1099,7 +1120,9 @@ def test_usage_anchor_examples_render_and_report_dash_state(dash_duo):
 
     api_link = dash_duo.find_element('[data-usage-demo-id="anchor-static"] a[href="#api"]')
     dash_duo.driver.execute_script("arguments[0].click();", api_link)
-    WebDriverWait(dash_duo.driver, 10).until(lambda _: dash_duo.driver.execute_script("return window.location.hash") == "#api")
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: dash_duo.driver.execute_script("return window.location.hash") == "#api"
+    )
     WebDriverWait(dash_duo.driver, 10).until(lambda _: target_is_visible("api"))
 
     static_link = dash_duo.find_element('[data-usage-demo-id="anchor-static"] a[href="#anchor-static"]')
@@ -1110,11 +1133,15 @@ def test_usage_anchor_examples_render_and_report_dash_state(dash_duo):
     WebDriverWait(dash_duo.driver, 10).until(lambda _: target_is_visible("anchor-static"))
 
     highlighted = dash_duo.find_element('[data-usage-demo-id="anchor-custom-highlight"] a[href="#anchor-static"]')
-    WebDriverWait(dash_duo.driver, 10).until(lambda _: "ant-anchor-link-title-active" in highlighted.get_attribute("class"))
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: "ant-anchor-link-title-active" in highlighted.get_attribute("class")
+    )
 
     highlight_api_link = dash_duo.find_element('[data-usage-demo-id="anchor-custom-highlight"] a[href="#api"]')
     dash_duo.driver.execute_script("arguments[0].click();", highlight_api_link)
-    WebDriverWait(dash_duo.driver, 10).until(lambda _: dash_duo.driver.execute_script("return window.location.hash") == "#api")
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: dash_duo.driver.execute_script("return window.location.hash") == "#api"
+    )
     WebDriverWait(dash_duo.driver, 10).until(lambda _: target_is_visible("api"))
     assert "ant-anchor-link-title-active" in highlighted.get_attribute("class")
 
@@ -1171,7 +1198,9 @@ def test_usage_breadcrumb_examples_render_and_report_dash_state(dash_duo):
     dropdown_item = dash_duo.find_elements('[data-usage-demo-id="breadcrumb-dropdown"] .ant-breadcrumb-link')[2]
     ActionChains(dash_duo.driver).move_to_element(dropdown_item).perform()
     WebDriverWait(dash_duo.driver, 5).until(
-        lambda driver: any(element.is_displayed() for element in driver.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu"))
+        lambda driver: any(
+            element.is_displayed() for element in driver.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu")
+        )
     )
     assert_no_browser_errors(dash_duo)
 
@@ -1183,8 +1212,14 @@ def test_usage_dropdown_examples_render_without_browser_errors(dash_duo):
 
     dash_duo.wait_for_contains_text("#usage-content", "最简单的下拉菜单", timeout=30)
     assert len(dash_duo.find_elements("#usage-content [data-usage-demo-id]")) == 16
-    assert len(dash_duo.find_elements('[data-usage-demo-id="dropdown-placement"] > .ant-space .ant-dropdown-trigger')) == 12
-    assert len(dash_duo.find_elements('[data-usage-demo-id="dropdown-arrow-center"] > .ant-space .ant-dropdown-trigger')) == 6
+    assert (
+        len(dash_duo.find_elements('[data-usage-demo-id="dropdown-placement"] > .ant-space .ant-dropdown-trigger'))
+        == 12
+    )
+    assert (
+        len(dash_duo.find_elements('[data-usage-demo-id="dropdown-arrow-center"] > .ant-space .ant-dropdown-trigger'))
+        == 6
+    )
     assert dash_duo.find_elements('[data-usage-demo-id="dropdown-button"] .ant-space-compact')
     context_target = dash_duo.find_element("#dropdown-context-target")
     context_widths = dash_duo.driver.execute_script(
@@ -1265,7 +1300,9 @@ def test_dropdown_reports_open_click_and_selection_state(dash_duo):
     dash_duo.start_server(app)
     dash_duo.find_element("#tested-dropdown-trigger").click()
     menu_items = WebDriverWait(dash_duo.driver, 5).until(
-        lambda driver: [item for item in driver.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu-item") if item.is_displayed()]
+        lambda driver: [
+            item for item in driver.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu-item") if item.is_displayed()
+        ]
     )
     menu_items[1].click()
     dash_duo.wait_for_text_to_equal("#tested-dropdown-output", "2:1:2:1:False:2:menu")
@@ -1434,10 +1471,10 @@ def test_usage_steps_examples_render_and_report_state(dash_duo):
     for index, (custom_dot, status) in enumerate(zip(custom_dots, expected_statuses, strict=True)):
         ActionChains(dash_duo.driver).move_to_element(custom_dot).perform()
         WebDriverWait(dash_duo.driver, 10).until(
-            lambda _: dash_duo.find_element(
-                ".ant-tooltip:not(.ant-tooltip-hidden) .ant-tooltip-container"
-            ).text
-            == f"step {index} status: {status}"
+            lambda _, index=index, status=status: (
+                dash_duo.find_element(".ant-tooltip:not(.ant-tooltip-hidden) .ant-tooltip-container").text
+                == f"step {index} status: {status}"
+            )
         )
 
     semantic_demo = dash_duo.find_element('[data-usage-demo-id="steps-style-class"]')
@@ -1545,19 +1582,28 @@ def test_usage_tabs_examples_render_and_report_state(dash_duo):
 
     editable_demo = dash_duo.find_element('[data-usage-demo-id="tabs-editable"]')
     editable_demo.find_element(By.CSS_SELECTOR, ".ant-tabs-nav-add").click()
-    WebDriverWait(dash_duo.driver, 10).until(lambda _: len(editable_demo.find_elements(By.CSS_SELECTOR, ".ant-tabs-tab")) == 4)
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: len(editable_demo.find_elements(By.CSS_SELECTOR, ".ant-tabs-tab")) == 4
+    )
     editable_demo.find_elements(By.CSS_SELECTOR, ".ant-tabs-tab-remove")[-1].click()
-    WebDriverWait(dash_duo.driver, 10).until(lambda _: len(editable_demo.find_elements(By.CSS_SELECTOR, ".ant-tabs-tab")) == 3)
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: len(editable_demo.find_elements(By.CSS_SELECTOR, ".ant-tabs-tab")) == 3
+    )
 
     custom_add_demo = dash_duo.find_element('[data-usage-demo-id="tabs-custom-add"]')
     custom_add_demo.find_element(By.CSS_SELECTOR, "#tabs-custom-add-button").click()
-    WebDriverWait(dash_duo.driver, 10).until(lambda _: len(custom_add_demo.find_elements(By.CSS_SELECTOR, ".ant-tabs-tab")) == 3)
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: len(custom_add_demo.find_elements(By.CSS_SELECTOR, ".ant-tabs-tab")) == 3
+    )
 
     sticky_demo = dash_duo.find_element('[data-usage-demo-id="tabs-custom-tab-bar"]')
     sticky_nav = sticky_demo.find_element(By.CSS_SELECTOR, ".ant-tabs-nav")
     sticky_box = sticky_nav.find_element(By.XPATH, "..")
     WebDriverWait(dash_duo.driver, 10).until(
-        lambda _: sticky_box.value_of_css_property("position") == "sticky" and sticky_box.value_of_css_property("top") == "64px"
+        lambda _: (
+            sticky_box.value_of_css_property("position") == "sticky"
+            and sticky_box.value_of_css_property("top") == "64px"
+        )
     )
 
     draggable_demo = dash_duo.find_element('[data-usage-demo-id="tabs-draggable"]')
@@ -1596,7 +1642,9 @@ def test_usage_tabs_examples_render_and_report_state(dash_duo):
     )
     draggable_tabs = draggable_demo.find_elements(By.CSS_SELECTOR, "[data-dnd-sortable]")
     draggable_bar = draggable_demo.find_element(By.CSS_SELECTOR, ".ant-tabs-ink-bar")
-    active_draggable_tab = next(tab for tab in draggable_tabs if "ant-tabs-tab-active" in tab.get_attribute("class").split())
+    active_draggable_tab = next(
+        tab for tab in draggable_tabs if "ant-tabs-tab-active" in tab.get_attribute("class").split()
+    )
     WebDriverWait(dash_duo.driver, 10).until(
         lambda _: (
             abs(
@@ -1683,7 +1731,9 @@ def test_usage_overview_sections_have_vertical_spacing(dash_duo):
     dash_duo.wait_for_contains_text("#usage-content", "pip install dash-ant-design", timeout=30)
 
     assert (
-        dash_duo.driver.execute_script("return getComputedStyle(document.querySelector('#usage-content section')).marginBottom")
+        dash_duo.driver.execute_script(
+            "return getComputedStyle(document.querySelector('#usage-content section')).marginBottom"
+        )
         == "48px"
     )
     assert_no_browser_errors(dash_duo)
@@ -1700,7 +1750,9 @@ def test_usage_markdown_example_streams_sse_content(dash_duo):
     assert dash_duo.find_elements("#markdown-basic-output .x-markdown-light")
 
     dash_duo.find_element("#markdown-theme-mode .ant-segmented-item:nth-child(2)").click()
-    WebDriverWait(dash_duo.driver, 10).until(lambda _: dash_duo.find_elements("#markdown-theme-output .x-markdown-dark"))
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _: dash_duo.find_elements("#markdown-theme-output .x-markdown-dark")
+    )
 
     dash_duo.wait_for_contains_text("#markdown-syntax-source", "dash-antd-components", timeout=15)
     dash_duo.wait_for_text_to_equal("#markdown-syntax-output h2", "Dash Ant Design", timeout=15)
@@ -1708,7 +1760,7 @@ def test_usage_markdown_example_streams_sse_content(dash_duo):
 
     dash_duo.driver.execute_script('window.dash_clientside.set_props("markdown-syntax-demo", {value: "image"});')
     WebDriverWait(dash_duo.driver, 10).until(
-        lambda _: dash_duo.find_elements('#markdown-syntax-output img[src="/assets/dash-ant-design-logo.svg"]')
+        lambda _: dash_duo.find_elements('#markdown-syntax-output img[src="/assets/logo.svg"]')
     )
 
     dash_duo.driver.execute_script('window.dash_clientside.set_props("markdown-syntax-demo", {value: "emphasis"});')
@@ -1720,16 +1772,12 @@ def test_usage_markdown_example_streams_sse_content(dash_duo):
     sse_button = dash_duo.find_element("#markdown-sse-start")
     dash_duo.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", sse_button)
     sse_button.click()
-    WebDriverWait(dash_duo.driver, 5).until(
-        lambda _: "ant-btn-loading" in sse_button.get_attribute("class")
-    )
+    WebDriverWait(dash_duo.driver, 5).until(lambda _: "ant-btn-loading" in sse_button.get_attribute("class"))
     dash_duo.wait_for_contains_text("#markdown-sse-start", "运行中...", timeout=5)
     dash_duo.wait_for_text_to_equal("#markdown-sse-output h1", "SSE 流式 Markdown", timeout=15)
     dash_duo.wait_for_contains_text("#markdown-sse-output", "第二段正在渲染", timeout=15)
     dash_duo.wait_for_contains_text("#markdown-sse-output pre code", "dac.EventSource", timeout=15)
-    WebDriverWait(dash_duo.driver, 5).until(
-        lambda _: "ant-btn-loading" not in sse_button.get_attribute("class")
-    )
+    WebDriverWait(dash_duo.driver, 5).until(lambda _: "ant-btn-loading" not in sse_button.get_attribute("class"))
     dash_duo.wait_for_text_to_equal("#markdown-sse-start", "开始", timeout=5)
     assert dash_duo.driver.execute_script(
         """
@@ -1743,8 +1791,7 @@ def test_usage_markdown_example_streams_sse_content(dash_duo):
 
     dash_duo.find_element("#usage-language-trigger").click()
     WebDriverWait(dash_duo.driver, 30).until(
-        lambda _: dash_duo.find_element("#usage-language-trigger").get_attribute("aria-label")
-        == "English / 中文"
+        lambda _: dash_duo.find_element("#usage-language-trigger").get_attribute("aria-label") == "English / 中文"
     )
     english_sse_button = dash_duo.wait_for_element("#markdown-sse-start")
     dash_duo.wait_for_text_to_equal("#markdown-sse-start", "Start", timeout=10)
@@ -1772,21 +1819,15 @@ def test_usage_markdown_example_streams_sse_content(dash_duo):
         );
         """
     )
-    dash_duo.driver.get(
-        f"{dash_duo.server_url.rstrip('/')}/examples/markdown-sse"
-    )
+    dash_duo.driver.get(f"{dash_duo.server_url.rstrip('/')}/examples/markdown-sse")
     standalone_output = dash_duo.wait_for_element(
         "#markdown-sse-output > .x-markdown",
         timeout=30,
     )
     WebDriverWait(dash_duo.driver, 10).until(
-        lambda _: dash_duo.driver.execute_script(
-            "return document.documentElement.classList.contains('dark');"
-        )
+        lambda _: dash_duo.driver.execute_script("return document.documentElement.classList.contains('dark');")
     )
-    WebDriverWait(dash_duo.driver, 10).until(
-        lambda _: "x-markdown-dark" in standalone_output.get_attribute("class")
-    )
+    WebDriverWait(dash_duo.driver, 10).until(lambda _: "x-markdown-dark" in standalone_output.get_attribute("class"))
     standalone_theme = dash_duo.driver.execute_script(
         """
         const style = getComputedStyle(arguments[0]);
@@ -1802,9 +1843,7 @@ def test_usage_markdown_example_streams_sse_content(dash_duo):
     assert standalone_theme["color"] == "rgba(255, 255, 255, 0.85)", standalone_theme
     assert standalone_theme["backgroundColor"] == "rgb(20, 20, 20)", standalone_theme
 
-    dash_duo.driver.get(
-        f"{dash_duo.server_url.rstrip('/')}/examples/markdown-theme"
-    )
+    dash_duo.driver.get(f"{dash_duo.server_url.rstrip('/')}/examples/markdown-theme")
     theme_segmented = dash_duo.wait_for_element("#markdown-theme-mode", timeout=30)
     WebDriverWait(dash_duo.driver, 10).until(
         lambda _: dash_duo.find_elements(
@@ -1823,24 +1862,19 @@ def test_usage_markdown_example_streams_sse_content(dash_duo):
     )
     assert segmented_width < parent_width
 
-    dash_duo.driver.get(
-        f"{dash_duo.server_url.rstrip('/')}/examples/markdown-streaming-syntax"
-    )
+    dash_duo.driver.get(f"{dash_duo.server_url.rstrip('/')}/examples/markdown-streaming-syntax")
     syntax_output = dash_duo.wait_for_element(
         "#markdown-syntax-output > .x-markdown",
         timeout=30,
     )
-    WebDriverWait(dash_duo.driver, 10).until(
-        lambda _: "x-markdown-dark" in syntax_output.get_attribute("class")
-    )
+    WebDriverWait(dash_duo.driver, 10).until(lambda _: "x-markdown-dark" in syntax_output.get_attribute("class"))
     dash_duo.wait_for_contains_text(
         "#markdown-syntax-output",
         "Dash Ant Design",
         timeout=15,
     )
     WebDriverWait(dash_duo.driver, 10).until(
-        lambda _: "ant-btn-loading"
-        not in dash_duo.find_element("#markdown-syntax-rerender").get_attribute("class")
+        lambda _: "ant-btn-loading" not in dash_duo.find_element("#markdown-syntax-rerender").get_attribute("class")
     )
 
     assert_no_browser_errors(dash_duo)
@@ -1869,7 +1903,8 @@ def test_usage_masonry_space_and_splitter_examples(dash_duo):
     )
     WebDriverWait(dash_duo.driver, 10).until(
         lambda _: (
-            json.loads(dash_duo.find_element("#masonry-layout-output").text)["n_layout_changes"] == initial_layout_changes + 1
+            json.loads(dash_duo.find_element("#masonry-layout-output").text)["n_layout_changes"]
+            == initial_layout_changes + 1
         )
     )
     dash_duo.find_element("#masonry-add-item").click()
@@ -1878,7 +1913,8 @@ def test_usage_masonry_space_and_splitter_examples(dash_duo):
     )
     WebDriverWait(dash_duo.driver, 10).until(
         lambda _: (
-            json.loads(dash_duo.find_element("#masonry-layout-output").text)["n_layout_changes"] == initial_layout_changes + 2
+            json.loads(dash_duo.find_element("#masonry-layout-output").text)["n_layout_changes"]
+            == initial_layout_changes + 2
         )
     )
     for expected_items in (initial_items + 1, initial_items):
@@ -1889,7 +1925,9 @@ def test_usage_masonry_space_and_splitter_examples(dash_duo):
         )
         remove_button.click()
         WebDriverWait(dash_duo.driver, 10).until(
-            lambda _, expected=expected_items: len(dash_duo.find_elements(f"{dynamic_selector} .ant-masonry-item")) == expected
+            lambda _, expected=expected_items: (
+                len(dash_duo.find_elements(f"{dynamic_selector} .ant-masonry-item")) == expected
+            )
         )
     dash_duo.wait_for_contains_text("#masonry-layout-output", '"layout"')
     assert_no_browser_errors(dash_duo, ignored_network_hosts=("images.unsplash.com",))
@@ -2224,7 +2262,11 @@ def test_navigation_items_use_dash_client_side_routing(dash_duo):
     dash_duo.find_element("#navigation-dropdown-trigger").click()
     dropdown_link = WebDriverWait(dash_duo.driver, 5).until(
         lambda driver: next(
-            (element for element in driver.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu-item") if element.is_displayed()),
+            (
+                element
+                for element in driver.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu-item")
+                if element.is_displayed()
+            ),
             False,
         )
     )
@@ -2269,7 +2311,11 @@ def test_react_runtime_overlays_slider_and_carousel(dash_duo):
     select.click()
     select_popup = WebDriverWait(dash_duo.driver, 5).until(
         lambda driver: next(
-            (element for element in driver.find_elements(By.CSS_SELECTOR, ".ant-select-dropdown") if element.is_displayed()),
+            (
+                element
+                for element in driver.find_elements(By.CSS_SELECTOR, ".ant-select-dropdown")
+                if element.is_displayed()
+            ),
             False,
         ),
     )
@@ -2295,7 +2341,11 @@ def test_react_runtime_overlays_slider_and_carousel(dash_duo):
     date_picker.click()
     date_popup = WebDriverWait(dash_duo.driver, 5).until(
         lambda driver: next(
-            (element for element in driver.find_elements(By.CSS_SELECTOR, ".ant-picker-dropdown") if element.is_displayed()),
+            (
+                element
+                for element in driver.find_elements(By.CSS_SELECTOR, ".ant-picker-dropdown")
+                if element.is_displayed()
+            ),
             False,
         ),
     )

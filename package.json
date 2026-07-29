@@ -36,7 +36,7 @@
         "i18n:check": "python -m docs.i18n_catalog check",
         "build:docs": "pnpm run i18n:compile && python -m docs.docgen generate",
         "check:docs": "pnpm run i18n:check && python -m docs.docgen check",
-        "build": "pnpm run build:backends && pnpm run build:docs && pnpm run build:js",
+        "build": "pnpm run build:backends && pnpm run build:docs && pnpm run build:css && pnpm run build:js",
         "build:css": "npx @tailwindcss/cli -i tailwind.css -o assets/bundle.css --minify",
         "watch": "pnpm run build:js::dev --watch",
         "watch:css": "npx @tailwindcss/cli -i tailwind.css -o assets/bundle.css --watch",

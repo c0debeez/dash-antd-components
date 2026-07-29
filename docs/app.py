@@ -654,7 +654,7 @@ def create_app():
                                             html.Div(
                                                 [
                                                     html.Img(
-                                                        src=app.get_asset_url("dash-ant-design-logo.svg"),
+                                                        src=app.get_asset_url("logo.svg"),
                                                         className="size-10 shrink-0",
                                                     ),
                                                     html.Div(

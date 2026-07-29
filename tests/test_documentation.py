@@ -124,13 +124,13 @@ def test_docs_config_provider_uses_bundled_alibaba_sans():
     root = DOCS_ROOT.parent
     app_source = (root / "docs" / "app.py").read_text(encoding="utf-8")
     css_source = (root / "tailwind.css").read_text(encoding="utf-8")
-    font_path = root / "assets" / "AlibabaSans-Regular.woff2"
+    font_path = root / "assets" / "alibaba-sans.woff2"
 
     assert FONT_FAMILY == expected
     assert '"fontFamily": FONT_FAMILY' in app_source
     assert "token: {fontFamily: __FONT_FAMILY__}" in app_source
     assert 'font-family: "AlibabaSans"' in css_source
-    assert 'url("./AlibabaSans-Regular.woff2") format("woff2")' in css_source
+    assert 'url("./alibaba-sans.woff2") format("woff2")' in css_source
     assert font_path.read_bytes()[:4] == b"wOF2"
 
 
@@ -1857,6 +1857,7 @@ def test_dash_specific_demos_are_explicitly_marked():
         "grid-use-breakpoint",
         "masonry-dynamic",
         "markdown-sse",
+        "markdown-streaming-syntax",
         "menu-dash-state",
         "menu-inline-collapsed",
         "menu-single-parent",
@@ -1868,10 +1869,10 @@ def test_dash_specific_demos_are_explicitly_marked():
         "steps-dash-state",
         "tabs-draggable",
         "tabs-dash-state",
-            "splitter-events",
-            "skeleton-children",
-            "skeleton-list",
-            "loading",
+        "splitter-events",
+        "skeleton-children",
+        "skeleton-list",
+        "loading",
         "browser-action",
     }
     assert all(DEMOS[demo_id].source == "dash" for demo_id in dash_demo_ids)
