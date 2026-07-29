@@ -1655,7 +1655,10 @@ def test_usage_masonry_space_and_splitter_examples(dash_duo):
     dash_duo.driver.get(f"{base_url}/components/splitter")
     dash_duo.wait_for_contains_text("#usage-content", "基本用法", timeout=30)
     assert len(dash_duo.find_elements("#usage-content [data-usage-demo-id]")) == 12
-    dash_duo.wait_for_contains_text("#splitter-events-output", '"sizes"')
+    dash_duo.wait_for_contains_text("#splitter-events-output", '"sizes": [')
+    dash_duo.wait_for_contains_text("#splitter-events-output", '"50%"')
+    dash_duo.wait_for_contains_text("#splitter-events-output", '"collapsed": [')
+    dash_duo.wait_for_contains_text("#splitter-events-output", '"resizes": 0')
     assert len(dash_duo.find_elements("#splitter-events .ant-splitter-panel")) == 2
     assert len(dash_duo.find_elements("#splitter-icon-mode .ant-radio-button-wrapper")) == 3
     assert dash_duo.find_elements("#splitter-customize .ant-splitter-bar-dragger-customize")

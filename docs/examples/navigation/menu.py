@@ -96,10 +96,7 @@ SINGLE_PARENT_ITEMS = [
         "key": str(section),
         "icon": _icon(icon),
         "label": f"导航 {section}",
-        "children": [
-            {"key": f"{section}{index}", "label": f"选项 {index}"}
-            for index in range(1, 5)
-        ],
+        "children": [{"key": f"{section}{index}", "label": f"选项 {index}"} for index in range(1, 5)],
     }
     for section, icon in ((1, "MailOutlined"), (2, "AppstoreOutlined"), (3, "SettingOutlined"))
 ]
@@ -456,10 +453,7 @@ def custom_popup():
                 size=4,
                 className="p-3",
             ),
-            className=(
-                "cursor-pointer rounded-md transition-all duration-300 "
-                "hover:bg-black/[0.02] dark:hover:bg-white/[0.04]"
-            ),
+            className=("cursor-pointer rounded-md transition-all duration-300 hover:bg-black/[0.02] dark:hover:bg-white/[0.04]"),
         )
 
     menu_items = [

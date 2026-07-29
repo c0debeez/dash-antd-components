@@ -132,7 +132,10 @@ def collapsible_icon():
                 align="center",
             ),
             dac.Splitter(
-                [dac.Panel(_description(label), collapsible=panel_props) for label in ("第一面板", "第二面板", "第三面板")],
+                [
+                    dac.Panel(_description(label), collapsible=panel_props)
+                    for label in ("第一面板", "第二面板", "第三面板")
+                ],
                 id="splitter-icon-display",
                 style=SPLITTER_STYLE,
             ),
@@ -320,6 +323,8 @@ def events():
                     dac.Panel(_description("第二面板"), collapsible=True),
                 ],
                 id="splitter-events",
+                sizes=["50%", "50%"],
+                collapsed=[False, False],
                 style=SPLITTER_STYLE,
             ),
             html.Pre(id="splitter-events-output", className="whitespace-pre-wrap"),
@@ -447,7 +452,9 @@ DEMOS = (
     DemoSpec("splitter-multiple", "splitter", "多面板", "在一个 Splitter 中放置多个面板", multiple, wide=True),
     DemoSpec("splitter-group", "splitter", "复杂组合", "嵌套水平与垂直 Splitter", group, wide=True),
     DemoSpec("splitter-lazy", "splitter", "延迟渲染模式", "拖动时延迟更新面板内容", lazy, wide=True),
-    DemoSpec("splitter-customize", "splitter", "自定义样式", "通过组件 Token、图标和样式自定义拖拽条", customize, wide=True),
+    DemoSpec(
+        "splitter-customize", "splitter", "自定义样式", "通过组件 Token、图标和样式自定义拖拽条", customize, wide=True
+    ),
     DemoSpec(
         "splitter-style-class",
         "splitter",

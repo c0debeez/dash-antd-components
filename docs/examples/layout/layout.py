@@ -153,9 +153,7 @@ def top():
             ),
             dac.Content(
                 [
-                    dac.Breadcrumb(
-                        items=[{"title": "首页"}, {"title": "列表"}, {"title": "应用"}], style={"margin": "16px 0"}
-                    ),
+                    dac.Breadcrumb(items=[{"title": "首页"}, {"title": "列表"}, {"title": "应用"}], style={"margin": "16px 0"}),
                     html.Div(
                         "Content",
                         style={"minHeight": 280, "padding": 24, "borderRadius": 8},
@@ -183,9 +181,7 @@ def top_side():
                 "key": f"sub{section}",
                 "icon": dac.Icon(icon=icon),
                 "label": f"subnav {section}",
-                "children": [
-                    {"key": str(index * 4 + item + 1), "label": f"option{index * 4 + item + 1}"} for item in range(4)
-                ],
+                "children": [{"key": str(index * 4 + item + 1), "label": f"option{index * 4 + item + 1}"} for item in range(4)],
             }
         )
     current_year = datetime.now().year
@@ -206,9 +202,7 @@ def top_side():
             ),
             html.Div(
                 [
-                    dac.Breadcrumb(
-                        items=[{"title": "首页"}, {"title": "列表"}, {"title": "应用"}], style={"margin": "16px 0"}
-                    ),
+                    dac.Breadcrumb(items=[{"title": "首页"}, {"title": "列表"}, {"title": "应用"}], style={"margin": "16px 0"}),
                     dac.Layout(
                         [
                             dac.Sider(
@@ -253,9 +247,7 @@ def top_side_full():
                 "key": f"sub{section}",
                 "icon": dac.Icon(icon=icon),
                 "label": f"subnav {section}",
-                "children": [
-                    {"key": str(index * 4 + item + 1), "label": f"option{index * 4 + item + 1}"} for item in range(4)
-                ],
+                "children": [{"key": str(index * 4 + item + 1), "label": f"option{index * 4 + item + 1}"} for item in range(4)],
             }
         )
     return dac.Layout(
@@ -438,9 +430,7 @@ def custom_trigger():
 def collapsible_overlay():
     current_year = datetime.now().year
     icons = ("PieChartOutlined", "DesktopOutlined", "TeamOutlined", "FileOutlined")
-    items = [
-        {"key": str(index), "icon": dac.Icon(icon=icon), "label": f"nav {index}"} for index, icon in enumerate(icons, 1)
-    ]
+    items = [{"key": str(index), "icon": dac.Icon(icon=icon), "label": f"nav {index}"} for index, icon in enumerate(icons, 1)]
     return dac.Layout(
         [
             dac.Sider(
@@ -495,9 +485,7 @@ def collapsible_overlay():
 def responsive():
     current_year = datetime.now().year
     icons = ("UserOutlined", "VideoCameraOutlined", "UploadOutlined", "UserOutlined")
-    items = [
-        {"key": str(index), "icon": dac.Icon(icon=icon), "label": f"nav {index}"} for index, icon in enumerate(icons, 1)
-    ]
+    items = [{"key": str(index), "icon": dac.Icon(icon=icon), "label": f"nav {index}"} for index, icon in enumerate(icons, 1)]
     return dac.Layout(
         [
             dac.Sider(
@@ -606,9 +594,7 @@ def fixed_sider():
         "TeamOutlined",
         "ShopOutlined",
     )
-    items = [
-        {"key": str(index), "icon": dac.Icon(icon=icon), "label": f"nav {index}"} for index, icon in enumerate(icons, 1)
-    ]
+    items = [{"key": str(index), "icon": dac.Icon(icon=icon), "label": f"nav {index}"} for index, icon in enumerate(icons, 1)]
     long_content = [html.P("long content")]
     for index in range(100):
         long_content.extend(["more" if index % 20 == 0 and index else "...", html.Br()])
@@ -667,9 +653,7 @@ DEMOS = (
     DemoSpec("layout-basic", "layout", "基本结构", "典型的页面布局结构", basic, wide=True),
     DemoSpec("layout-top", "layout", "上中下布局", "最基本的上中下布局", top, wide=True),
     DemoSpec("layout-top-side", "layout", "顶部-侧边布局", "拥有顶部导航及侧边栏的页面布局", top_side, wide=True),
-    DemoSpec(
-        "layout-top-side-full", "layout", "顶部-侧边布局-通栏", "顶部导航与侧边栏通栏展示", top_side_full, wide=True
-    ),
+    DemoSpec("layout-top-side-full", "layout", "顶部-侧边布局-通栏", "顶部导航与侧边栏通栏展示", top_side_full, wide=True),
     DemoSpec("layout-side", "layout", "侧边布局", "可折叠的两栏式侧边布局", side, wide=True),
     DemoSpec(
         "layout-custom-trigger",

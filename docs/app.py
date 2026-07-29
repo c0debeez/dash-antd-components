@@ -6,6 +6,7 @@ import base64
 import json
 import logging
 from pathlib import Path
+from typing import Any, Literal, TypeAlias
 from uuid import uuid4
 
 from dash import ALL, Dash, Input, Output, State, ctx, dcc, html, no_update, set_props
@@ -22,18 +23,25 @@ LOGGER = logging.getLogger(__name__)
 ERROR_FRAGMENT_ID = "usage-error-messages"
 ERROR_MESSAGE_MAX_COUNT = 3
 ERROR_MESSAGE_MAX_LENGTH = 240
+PrismTheme: TypeAlias = Literal["light", "dark"]
 
 FONT_FAMILY = (
     "AlibabaSans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, "
     "'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', "
     "'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'"
 )
-
-
 THEME_SWITCH_SVG = """<svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><g fill-rule="evenodd"><g fill-rule="nonzero"><path d="M7.02 3.635l12.518 12.518a1.863 1.863 0 010 2.635l-1.317 1.318a1.863 1.863 0 01-2.635 0L3.068 7.588A2.795 2.795 0 117.02 3.635zm2.09 14.428a.932.932 0 110 1.864.932.932 0 010-1.864zm-.043-9.747L7.75 9.635l9.154 9.153 1.318-1.317-9.154-9.155zM3.52 12.473c.514 0 .931.417.931.931v.932h.932a.932.932 0 110 1.864h-.932v.931a.932.932 0 01-1.863 0l-.001-.931h-.93a.932.932 0 010-1.864h.93v-.932c0-.514.418-.931.933-.931zm15.374-3.727a1.398 1.398 0 110 2.795 1.398 1.398 0 010-2.795zM4.385 4.953a.932.932 0 000 1.317l2.046 2.047L7.75 7 5.703 4.953a.932.932 0 00-1.318 0zM14.701.36a.932.932 0 01.931.932v.931h.932a.932.932 0 010 1.864h-.933l.001.932a.932.932 0 11-1.863 0l-.001-.932h-.93a.932.932 0 110-1.864h.93v-.931a.932.932 0 01.933-.932z"></path></g></g></svg>"""
 THEME_SWITCH_MASK = "data:image/svg+xml;base64," + base64.b64encode(THEME_SWITCH_SVG.encode()).decode()
 DIRECTION_SWITCH_SVG = """<svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="m14.6961816 11.6470802.0841184.0726198 2 2c.2662727.2662727.2904793.682876.0726198.9764816l-.0726198.0841184-2 2c-.2929.2929-.7677.2929-1.0606 0-.2662727-.2662727-.2904793-.682876-.0726198-.9764816l.0726198-.0841184.7196-.7197h-10.6893c-.41421 0-.75-.3358-.75-.75 0-.3796833.28215688-.6934889.64823019-.7431531l.10176981-.0068469h10.6893l-.7196-.7197c-.2929-.2929-.2929-.7677 0-1.0606.2662727-.2662727.682876-.2904793.9764816-.0726198zm-8.1961616-8.6470802c.30667 0 .58246.18671.69635.47146l3.00003 7.50004c.1538.3845-.0333.821-.41784.9749-.38459.1538-.82107-.0333-.9749-.4179l-.81142-2.0285h-2.98445l-.81142 2.0285c-.15383.3846-.59031.5717-.9749.4179-.38458-.1539-.57165-.5904-.41781-.9749l3-7.50004c.1139-.28475.38968-.47146.69636-.47146zm8.1961616 1.14705264.0841184.07261736 2 2c.2662727.26626364.2904793.68293223.0726198.97654222l-.0726198.08411778-2 2c-.2929.29289-.7677.29289-1.0606 0-.2662727-.26626364-.2904793-.68293223-.0726198-.97654222l.0726198-.08411778.7196-.7196675h-3.6893c-.4142 0-.75-.3357925-.75-.7500025 0-.3796925.2821653-.69348832.6482323-.74315087l.1017677-.00684663h3.6893l-.7196-.7196725c-.2929-.29289-.2929-.76777 0-1.06066.2662727-.26626364.682876-.29046942.9764816-.07261736zm-8.1961616 1.62238736-.89223 2.23056h1.78445z"></path></svg>"""
 DIRECTION_SWITCH_MASK = "data:image/svg+xml;base64," + base64.b64encode(DIRECTION_SWITCH_SVG.encode()).decode()
+
+
+def _aria(**attributes: Any) -> dict[str, Any]:
+    return {f"aria-{name.replace('_', '-')}": value for name, value in attributes.items()}
+
+
+def _data(**attributes: Any) -> dict[str, Any]:
+    return {f"data-{name.replace('_', '-')}": value for name, value in attributes.items()}
 
 
 def _callback_error_content(error):
@@ -92,19 +100,17 @@ def _theme_switch_icon():
     mask = f"url('{THEME_SWITCH_MASK}')"
     return html.Span(
         className="block size-4 bg-current",
-        **{
-            "aria-hidden": "true",
-            "style": {
-                "WebkitMaskImage": mask,
-                "maskImage": mask,
-                "WebkitMaskPosition": "center",
-                "maskPosition": "center",
-                "WebkitMaskRepeat": "no-repeat",
-                "maskRepeat": "no-repeat",
-                "WebkitMaskSize": "contain",
-                "maskSize": "contain",
-            },
+        style={
+            "WebkitMaskImage": mask,
+            "maskImage": mask,
+            "WebkitMaskPosition": "center",
+            "maskPosition": "center",
+            "WebkitMaskRepeat": "no-repeat",
+            "maskRepeat": "no-repeat",
+            "WebkitMaskSize": "contain",
+            "maskSize": "contain",
         },
+        **_aria(hidden=True),
     )
 
 
@@ -112,20 +118,18 @@ def _direction_switch_icon(direction="ltr"):
     mask = f"url('{DIRECTION_SWITCH_MASK}')"
     return html.Span(
         className="block size-4 bg-current",
-        **{
-            "aria-hidden": "true",
-            "style": {
-                "WebkitMaskImage": mask,
-                "maskImage": mask,
-                "WebkitMaskPosition": "center",
-                "maskPosition": "center",
-                "WebkitMaskRepeat": "no-repeat",
-                "maskRepeat": "no-repeat",
-                "WebkitMaskSize": "contain",
-                "maskSize": "contain",
-                "transform": "scaleX(-1)" if direction == "rtl" else "scaleX(1)",
-            },
+        style={
+            "WebkitMaskImage": mask,
+            "maskImage": mask,
+            "WebkitMaskPosition": "center",
+            "maskPosition": "center",
+            "WebkitMaskRepeat": "no-repeat",
+            "maskRepeat": "no-repeat",
+            "WebkitMaskSize": "contain",
+            "maskSize": "contain",
+            "transform": "scaleX(-1)" if direction == "rtl" else "scaleX(1)",
         },
+        **_aria(hidden=True),
     )
 
 
@@ -217,7 +221,9 @@ def _sidebar_items(app, locale="zh-cn"):
 def _search_items(app, locale="zh-cn", query=""):
     normalized_query = query.strip().lower()
     search_index = document_search_index(app.get_relative_path, locale)
-    matches = {item["key"]: item for item in search_index if not normalized_query or normalized_query in item["keywords"]}
+    matches = {
+        item["key"]: item for item in search_index if not normalized_query or normalized_query in item["keywords"]
+    }
     groups = []
     for category in CATEGORY_TITLES:
         children = [
@@ -225,7 +231,7 @@ def _search_items(app, locale="zh-cn", query=""):
                 "key": page.key,
                 "label": html.Span(
                     page_title(page, locale),
-                    **{"data-search-key": page.key},
+                    **_data(search_key=page.key),
                 ),
                 "extra": category_title(category, locale, CATEGORY_TITLES),
             }
@@ -314,7 +320,7 @@ def _overview_code(
     language=None,
     copyable=False,
     show_line_numbers=False,
-    theme="light",
+    theme: PrismTheme = "light",
 ):
     content = (
         dac.Prism(
@@ -349,7 +355,7 @@ def _overview_code(
     )
 
 
-def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme="light"):
+def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: PrismTheme = "light"):
     return html.Div(
         [
             html.Header(
@@ -456,7 +462,9 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme="
                 [
                     dac.Title(text("overview_startup_plugin", locale), level=3, className="mb-2"),
                     dac.Paragraph(
-                        (f"{text('overview_startup_plugin_description', locale)} {text('overview_startup_plugin_note', locale)}"),
+                        (
+                            f"{text('overview_startup_plugin_description', locale)} {text('overview_startup_plugin_note', locale)}"
+                        ),
                         type="secondary",
                     ),
                     _overview_code(
@@ -595,12 +603,11 @@ def _index_string():
         } catch (_) {}
       })();
     </script>
-    <style>
-      :root{--scroll:#eaeaea;--usage-layout-bg:#f5f5f5} :root.dark{--scroll:#424242;--usage-layout-bg:#000} *{scrollbar-width:thin;scrollbar-color:var(--scroll) transparent;overscroll-behavior-x:contain} html,body{height:100%;overflow:hidden;background:var(--usage-layout-bg)} :root .ant-layout{--ant-layout-body-bg:var(--usage-layout-bg);background:var(--usage-layout-bg)}
-    </style>
+    <style>:root{--scroll:#eaeaea;--usage-layout-bg:#f5f5f5} :root.dark{--scroll:#424242;--usage-layout-bg:#000} *{scrollbar-width:thin;scrollbar-color:var(--scroll) transparent;overscroll-behavior-x:contain} html,body{height:100%;overflow:hidden;background:var(--usage-layout-bg)} :root .ant-layout{--ant-layout-body-bg:var(--usage-layout-bg);background:var(--usage-layout-bg)}</style>
   </head>
-  <body>{%app_entry%}
-    <footer>{%config%}{%scripts%}{%renderer%}</footer></body>
+  <body>
+  {%app_entry%}
+   <footer>{%config%}{%scripts%}{%renderer%}</footer></body>
 </html>"""
 
 
@@ -646,7 +653,9 @@ def create_app():
                                                     html.Div(
                                                         [
                                                             html.Span("Dash", className="font-bold text-white"),
-                                                            html.Span("Ant Design", className="font-medium text-blue-300"),
+                                                            html.Span(
+                                                                "Ant Design", className="font-medium text-blue-300"
+                                                            ),
                                                         ],
                                                         className=(
                                                             "flex items-baseline gap-1.5 whitespace-nowrap "
@@ -786,11 +795,11 @@ def create_app():
                                                                     "!inline-flex !h-8 !w-8 !items-center !justify-center "
                                                                     "!-translate-y-[3px] !p-0"
                                                                 ),
-                                                                **{
-                                                                    "aria-label": text("search_tooltip", "zh-cn"),
-                                                                    "aria-controls": "usage-search-container",
-                                                                    "aria-expanded": False,
-                                                                },
+                                                                **_aria(
+                                                                    label=text("search_tooltip", "zh-cn"),
+                                                                    controls="usage-search-container",
+                                                                    expanded=False,
+                                                                ),
                                                             ),
                                                             id="usage-search-tooltip",
                                                             title=text("search_tooltip", "zh-cn"),

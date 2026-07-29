@@ -84,10 +84,7 @@ def placement():
     return dac.Space(
         [
             dac.Space(
-                [
-                    dac.Dropdown(dac.Button(value), menu={"items": BASE_ITEMS}, placement=value)
-                    for value in row
-                ],
+                [dac.Dropdown(dac.Button(value), menu={"items": BASE_ITEMS}, placement=value) for value in row],
                 wrap=True,
             )
             for row in placements
@@ -101,10 +98,7 @@ def arrow():
     return dac.Space(
         [
             dac.Space(
-                [
-                    dac.Dropdown(dac.Button(value), menu={"items": BASE_ITEMS}, placement=value, arrow=True)
-                    for value in row
-                ],
+                [dac.Dropdown(dac.Button(value), menu={"items": BASE_ITEMS}, placement=value, arrow=True) for value in row],
                 wrap=True,
             )
             for row in placements
@@ -173,10 +167,7 @@ def event():
 
 
 def dropdown_button():
-    items = [
-        {"key": str(index), "label": f"第 {index} 个菜单项", "icon": dac.Icon(icon="UserOutlined")}
-        for index in range(1, 5)
-    ]
+    items = [{"key": str(index), "label": f"第 {index} 个菜单项", "icon": dac.Icon(icon="UserOutlined")} for index in range(1, 5)]
     items[2]["danger"] = True
     items[3].update({"danger": True, "disabled": True})
 
@@ -360,9 +351,7 @@ def semantic_style():
         {"type": "divider"},
         {"key": "3", "label": "退出登录", "icon": dac.Icon(icon="LogoutOutlined"), "danger": True},
     ]
-    class_names = {
-        "root": "border border-solid border-gray-300 bg-white dark:border-gray-600 dark:bg-gray-900"
-    }
+    class_names = {"root": "border border-solid border-gray-300 bg-white dark:border-gray-600 dark:bg-gray-900"}
     object_styles = {
         "root": {"borderRadius": 4},
         "item": {"padding": "8px 12px", "fontSize": 14},

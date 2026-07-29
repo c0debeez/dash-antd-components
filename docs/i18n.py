@@ -23,9 +23,7 @@ UI_TEXT = {
             "它会在 Dash 和 React 完成首屏挂载前显示匹配亮暗主题的全屏加载层，"
             "并在实际内容就绪、异步组件占位符消失后平滑退出，从而减少启动阶段的空白和闪烁。"
         ),
-        "overview_startup_plugin_note": (
-            "插件通过 Dash Hooks 自动发现，安装后默认无需显式导入，也不需要修改应用布局或回调。"
-        ),
+        "overview_startup_plugin_note": ("插件通过 Dash Hooks 自动发现，安装后默认无需显式导入，也不需要修改应用布局或回调。"),
         "overview_import": "导入",
         "overview_import_description": "推荐统一使用 dac 别名，后续所有组件均从该命名空间访问。",
         "overview_naming": "组件命名",
@@ -700,9 +698,7 @@ Used to show **theme switching** and `CSS variable` customization.
     "点击按钮开始接收流式 Markdown 内容。": "Click the button to start receiving streaming Markdown.",
     "/markdown-sse?locale=zh-cn": "/markdown-sse?locale=en-us",
     "Markdown 示例": "Markdown example",
-    "支持常用 Markdown 语法，并会对原始 HTML 进行安全处理": (
-        "supports common Markdown syntax and safely handles raw HTML"
-    ),
+    "支持常用 Markdown 语法，并会对原始 HTML 进行安全处理": ("supports common Markdown syntax and safely handles raw HTML"),
     "功能": "Features",
     "标题、列表和引用": "Headings, lists, and blockquotes",
     "粗体": "bold",
@@ -1492,9 +1488,7 @@ _TYPOGRAPHY_BLOCK_API_DESCRIPTIONS = {
 TYPOGRAPHY_API_DESCRIPTIONS = {
     "Typography": dict(_TYPOGRAPHY_ROOT_API_DESCRIPTIONS),
     "Title": {
-        **{
-            key: value for key, value in _TYPOGRAPHY_BLOCK_API_DESCRIPTIONS.items() if key not in {"strong", "keyboard"}
-        },
+        **{key: value for key, value in _TYPOGRAPHY_BLOCK_API_DESCRIPTIONS.items() if key not in {"strong", "keyboard"}},
         "level": ("设置标题级别，对应 h1 到 h5", "Set the heading level, corresponding to h1 through h5."),
     },
     "Text": dict(_TYPOGRAPHY_BLOCK_API_DESCRIPTIONS),

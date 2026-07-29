@@ -23,7 +23,9 @@ mapping_prop = _static_type("typing.Dict[str, typing.Any]")
 bool_or_mapping_prop = _static_type("typing.Union[bool, typing.Dict[str, typing.Any]]")
 function_reference_prop = _static_type("typing.Dict[str, typing.Any]")
 function_or_bool_prop = _static_type("typing.Union[bool, typing.Dict[str, typing.Any]]")
-json_value_prop = _static_type("typing.Union[str, NumberType, bool, typing.Dict[str, typing.Any], typing.Sequence[typing.Any]]")
+json_value_prop = _static_type(
+    "typing.Union[str, NumberType, bool, typing.Dict[str, typing.Any], typing.Sequence[typing.Any]]"
+)
 json_sequence_prop = _static_type("typing.Sequence[typing.Any]")
 item_sequence_prop = _static_type("typing.Sequence[typing.Dict[str, typing.Any]]")
 masonry_item_sequence_prop = _static_type("typing.Sequence[typing.Union[ComponentType, typing.Dict[str, typing.Any]]]")
@@ -34,10 +36,14 @@ number_sequence_prop = _static_type("typing.Sequence[NumberType]")
 string_or_number_prop = _static_type("typing.Union[str, NumberType]")
 string_or_string_sequence_prop = _static_type("typing.Union[str, typing.Sequence[str]]")
 bool_or_string_sequence_prop = _static_type("typing.Union[bool, typing.Sequence[str]]")
-string_or_key_sequence_prop = _static_type("typing.Union[str, NumberType, typing.Sequence[typing.Union[str, NumberType]]]")
+string_or_key_sequence_prop = _static_type(
+    "typing.Union[str, NumberType, typing.Sequence[typing.Union[str, NumberType]]]"
+)
 component_sequence_prop = _static_type("typing.Sequence[ComponentType]")
 component_or_mapping_prop = _static_type("typing.Union[ComponentType, typing.Dict[str, typing.Any]]")
-react_node_or_mapping_prop = _static_type("typing.Union[ComponentType, str, NumberType, bool, typing.Dict[str, typing.Any]]")
+react_node_or_mapping_prop = _static_type(
+    "typing.Union[ComponentType, str, NumberType, bool, typing.Dict[str, typing.Any]]"
+)
 component_or_string_sequence_prop = _static_type("typing.Union[ComponentType, str, typing.Sequence[str]]")
 number_or_breakpoint_mapping_prop = _static_type("typing.Union[NumberType, typing.Dict[str, NumberType]]")
 string_or_string_mapping_prop = _static_type("typing.Union[str, typing.Dict[str, str]]")

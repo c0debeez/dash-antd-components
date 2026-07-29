@@ -293,7 +293,4 @@ def register_callbacks(app):
         Input("pagination-state-demo", "n_page_size_changes"),
     )
     def show_pagination_state(current, page_size, changes, size_changes):
-        return (
-            f"current={current}, pageSize={page_size}, "
-            f"n_changes={changes or 0}, n_page_size_changes={size_changes or 0}"
-        )
+        return f"current={current}, pageSize={page_size}, n_changes={changes or 0}, n_page_size_changes={size_changes or 0}"

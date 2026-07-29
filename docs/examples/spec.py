@@ -11,9 +11,7 @@ from dash.development.base_component import Component
 
 from ..i18n import demo_text, localize_component, localize_source
 
-FUNCTION_REFERENCE = re.compile(
-    r"""(?:["']function["']|\bfunction)\s*:\s*["'](?P<reference>[^"']+)["']"""
-)
+FUNCTION_REFERENCE = re.compile(r"""(?:["']function["']|\bfunction)\s*:\s*["'](?P<reference>[^"']+)["']""")
 JAVASCRIPT_ASSIGNMENT = re.compile(
     r"""(?m)^[ \t]*(?:dacfuncs|window\.dashAntdFunctions)\."""
     r"""(?P<reference>[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+)[ \t]*="""
@@ -161,9 +159,7 @@ class DemoSpec:
                     rendered.append(_dedent_statement(source, statement))
             layout_source = "\n".join(rendered)
         return "\n\n".join(
-            textwrap.dedent(part).strip()
-            for part in (dependencies_source, layout_source, self.python_callback)
-            if part.strip()
+            textwrap.dedent(part).strip() for part in (dependencies_source, layout_source, self.python_callback) if part.strip()
         )
 
     @property

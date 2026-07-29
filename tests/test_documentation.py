@@ -8,10 +8,12 @@ from docs.app import (
     ERROR_MESSAGE_MAX_LENGTH,
     FONT_FAMILY,
     _breadcrumb,
+    _direction_switch_icon,
     _handle_callback_error,
     _not_found,
     _overview,
     _sidebar_items,
+    _theme_switch_icon,
 )
 from docs.catalog import COMPONENT_TO_PAGE, PAGES
 from docs.docgen import API_PATH, DOCS_ROOT, METADATA_PATH, check
@@ -72,6 +74,16 @@ def test_docs_config_provider_uses_bundled_alibaba_sans():
     assert 'font-family: "AlibabaSans"' in css_source
     assert 'url("./AlibabaSans-Regular.woff2") format("woff2")' in css_source
     assert font_path.read_bytes()[:4] == b"wOF2"
+
+
+def test_header_switch_icons_serialize_typed_aria_and_mask_styles():
+    theme_props = _theme_switch_icon().to_plotly_json()["props"]
+    direction_props = _direction_switch_icon("rtl").to_plotly_json()["props"]
+
+    assert theme_props["aria-hidden"] is True
+    assert theme_props["style"]["maskImage"].startswith("url('data:image/svg+xml;base64,")
+    assert direction_props["aria-hidden"] is True
+    assert direction_props["style"]["transform"] == "scaleX(-1)"
 
 
 def test_not_found_page_links_back_to_the_documentation_home():
@@ -770,6 +782,8 @@ def test_masonry_space_and_splitter_docs_match_generated_apis():
     assert 'classNames={"root": "shadow-lg"}' in DEMOS["splitter-style-class"].python_source
     assert 'info.props.orientation === "horizontal"' in DEMOS["splitter-style-class"].javascript_source
     assert 'Input("splitter-events", "n_dragger_double_clicks")' in DEMOS["splitter-events"].python_source
+    assert 'sizes=["50%", "50%"]' in DEMOS["splitter-events"].python_source
+    assert "collapsed=[False, False]" in DEMOS["splitter-events"].python_source
     assert 'gap="medium"' in DEMOS["splitter-collapsible"].python_source
     assert 'gap="middle"' not in DEMOS["splitter-collapsible"].python_source
     splitter_source = DEMOS["splitter-basic"].python_source
