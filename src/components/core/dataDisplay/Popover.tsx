@@ -1,9 +1,18 @@
 import React from "react";
 import { PopoverProps } from "props/dataDisplay";
+import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
-import PopoverComponent from "../../fragments/Popover";
+const LazyPopover = React.lazy(() => import(/* webpackChunkName: "async-overlay" */ "../../fragments/Popover"));
 
 /** Popover */
-const Popover = (props: PopoverProps) => <PopoverComponent {...props} />;
+const Popover = (props: PopoverProps) => (
+    <AsyncBoundary
+        componentName="Popover"
+        group="data-display"
+        componentProps={props as unknown as Record<string, unknown>}
+    >
+        <LazyPopover {...props} />
+    </AsyncBoundary>
+);
 
 export default Popover;

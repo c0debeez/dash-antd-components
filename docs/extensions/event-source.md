@@ -7,7 +7,11 @@ icon: AppstoreOutlined
 components: [EventSource]
 ---
 
-<!-- empty-demo -->
+<!-- i18n:document.event-source.block-1 -->
+
+<!-- demo:event-source-get -->
+
+<!-- demo:event-source-post -->
 
 ## API
 

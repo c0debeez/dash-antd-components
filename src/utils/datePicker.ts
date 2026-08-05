@@ -25,7 +25,7 @@ const DEFAULT_FORMATS: Record<DatePickerType, string> = {
     year: "YYYY",
 };
 
-const isFunctionReference = (value: unknown): value is { function: string } =>
+const isFunctionProps = (value: unknown): value is { function: string } =>
     Boolean(value && typeof value === "object" && "function" in value);
 
 const getStringFormats = (format: unknown, picker: DatePickerType): string[] => {
@@ -99,8 +99,7 @@ export const serializeDatePickerValue = (
     format: unknown,
     showTime = false
 ): string | string[] => {
-    const hasFunctionFormat =
-        isFunctionReference(format) || (Array.isArray(format) && format.some(isFunctionReference));
+    const hasFunctionFormat = isFunctionProps(format) || (Array.isArray(format) && format.some(isFunctionProps));
     if (!hasFunctionFormat) return dateString;
 
     const serialize = (item: unknown) => {

@@ -1,6 +1,6 @@
 import { CloseOutlined } from "@ant-design/icons";
 import AntdFloatButton from "antd/es/float-button";
-import React from "react";
+import React, { useRef } from "react";
 import { FloatButtonGroupProps } from "props/button";
 import { getLoadingState } from "utils/dash3";
 import { renderDashSlot } from "utils/antd";
@@ -20,6 +20,8 @@ const FloatButtonGroup = ({
     setProps,
     ...others
 }: FloatButtonGroupProps) => {
+    // Keep the initial mode stable after an uncontrolled group reports its open state to Dash.
+    const isControlled = useRef(open !== undefined).current;
     const debounceWait = debounce === true ? 300 : typeof debounce === "number" ? debounce : 0;
     const { run } = useDebounceFn(() => setProps?.({ n_clicks: n_clicks + 1 }), { wait: debounceWait, leading: false });
     const onClick = () => {
@@ -28,7 +30,7 @@ const FloatButtonGroup = ({
     const onOpenChange = (open: boolean) => {
         setProps?.({ open: open });
     };
-    const menuProps = trigger ? { trigger, open, onOpenChange } : {};
+    const menuProps = trigger ? (isControlled ? { trigger, open } : { trigger, onOpenChange }) : {};
 
     return (
         <AntdFloatButton.Group

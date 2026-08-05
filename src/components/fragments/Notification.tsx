@@ -1,5 +1,4 @@
-import { useContext, useEffect, useMemo, useRef } from "react";
-import AntdAppContext from "antd/es/app/context";
+import { useEffect, useMemo, useRef } from "react";
 import useNotification from "antd/es/notification/useNotification";
 import { NotificationProps } from "props/antd";
 import { renderDashSlot } from "utils/antd";
@@ -22,7 +21,7 @@ const Notification = (props: NotificationProps) => {
         n_closes,
         n_notifications,
         notificationKey,
-        operation = "open",
+        operation,
         pauseOnHover,
         placement,
         role,
@@ -36,7 +35,6 @@ const Notification = (props: NotificationProps) => {
         top,
         type = "info",
     } = props;
-    const app = useContext(AntdAppContext);
     const resolvedClassNames = useMemo(
         () => resolveProp(classNames, { props }),
         // Dash output counters must not recreate the holder and reopen a notice.
@@ -47,6 +45,11 @@ const Notification = (props: NotificationProps) => {
         () => resolveProp(styles, { props }),
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [styles]
+    );
+    const resolvedClosable = useMemo(
+        () => resolveProp(closable, { props }),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [closable]
     );
     const config = useMemo(
         () => ({
@@ -63,8 +66,8 @@ const Notification = (props: NotificationProps) => {
         [bottom, maxCount, pauseOnHover, placement, resolvedClassNames, resolvedStyles, rtl, stack, top]
     );
     const [localApi, contextHolder] = useNotification(config);
-    const api = typeof app.notification?.open === "function" ? app.notification : localApi;
     const counters = useRef({ clicks: n_clicks || 0, closes: n_closes || 0 });
+    const lastNotificationCount = useRef(0);
 
     useEffect(() => {
         counters.current.clicks = Math.max(counters.current.clicks, n_clicks || 0);
@@ -73,11 +76,17 @@ const Notification = (props: NotificationProps) => {
 
     useEffect(() => {
         if (operation === "destroy") {
-            api.destroy(notificationKey);
+            localApi.destroy(notificationKey);
             return;
         }
         if (title === undefined || title === null) return;
-        api.open({
+        if (n_notifications !== undefined) {
+            if (n_notifications <= lastNotificationCount.current) return;
+            lastNotificationCount.current = n_notifications;
+        } else if (operation !== "open") {
+            return;
+        }
+        localApi.open({
             title: renderDashSlot(title),
             description: renderDashSlot(description),
             actions: renderDashSlot(actions),
@@ -87,7 +96,7 @@ const Notification = (props: NotificationProps) => {
             placement,
             icon: renderDashSlot(icon),
             closeIcon: renderDashSlot(closeIcon),
-            closable,
+            closable: resolvedClosable ?? true,
             showProgress,
             pauseOnHover,
             role,
@@ -106,13 +115,12 @@ const Notification = (props: NotificationProps) => {
         });
     }, [
         actions,
-        api,
         className,
-        closable,
         closeIcon,
         description,
         duration,
         icon,
+        localApi,
         n_notifications,
         notificationKey,
         operation,
@@ -123,6 +131,7 @@ const Notification = (props: NotificationProps) => {
         showProgress,
         style,
         resolvedClassNames,
+        resolvedClosable,
         resolvedStyles,
         title,
         type,

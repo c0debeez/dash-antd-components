@@ -296,6 +296,7 @@ Project.toml
 
 # dash-ant-design artifacts
 dash_antd_components/*
+!docs/locales/docs.pot
 !dash_antd_components/__init__.py
 
 # IDE files

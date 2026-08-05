@@ -1,9 +1,14 @@
 import React from "react";
 import AntdUpload from "antd/es/upload";
 import { UploadDraggerProps } from "props/compound";
-import { Compound } from "../../Compound";
+import { UploadAdapter } from "../../Upload";
+
 /** Upload.Dragger */
 const UploadDragger = (props: UploadDraggerProps) => (
-    <Compound component={AntdUpload.Dragger} dashProps={props} eventMode="upload" />
+    <UploadAdapter
+        component={AntdUpload.Dragger as React.ComponentType<any>} // eslint-disable-line @typescript-eslint/no-explicit-any
+        dashProps={props as Parameters<typeof UploadAdapter>[0]["dashProps"]}
+    />
 );
+
 export default UploadDragger;

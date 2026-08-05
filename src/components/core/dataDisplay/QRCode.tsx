@@ -3,7 +3,7 @@ import { QRCodeProps } from "props/dataDisplay";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyQRCode = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/QRCode")
+    () => import(/* webpackChunkName: "async-media" */ "../../fragments/async/dataDisplay/QRCode")
 );
 
 /** QRCode */

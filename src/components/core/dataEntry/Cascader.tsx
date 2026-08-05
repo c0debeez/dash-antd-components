@@ -3,7 +3,7 @@ import { CascaderProps } from "props/antd";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyCascader = React.lazy(
-    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/Cascader")
+    () => import(/* webpackChunkName: "async-cascader" */ "../../fragments/async/dataEntry/Cascader")
 );
 
 /** Cascader */

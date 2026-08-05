@@ -1,8 +1,18 @@
 import React from "react";
 import { TabsProps } from "props/navigation";
-import TabsComponent from "../../fragments/Tabs";
+import { AsyncBoundary } from "../../fragments/AsyncBoundary";
+
+const LazyTabs = React.lazy(() => import(/* webpackChunkName: "async-tabs" */ "../../fragments/Tabs"));
 
 /** Tabs */
-const Tabs = (props: TabsProps) => <TabsComponent {...props} />;
+const Tabs = (props: TabsProps) => (
+    <AsyncBoundary
+        componentName="Tabs"
+        group="data-display"
+        componentProps={props as unknown as Record<string, unknown>}
+    >
+        <LazyTabs {...props} />
+    </AsyncBoundary>
+);
 
 export default Tabs;

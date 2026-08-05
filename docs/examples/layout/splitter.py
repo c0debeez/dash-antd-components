@@ -28,8 +28,8 @@ def _description(text, style=None):
 def basic():
     return dac.Splitter(
         [
-            dac.Panel(_description("第一面板"), defaultSize="40%", min="20%", max="70%"),
-            dac.Panel(_description("第二面板")),
+            dac.SplitterPanel(_description("第一面板"), defaultSize="40%", min="20%", max="70%"),
+            dac.SplitterPanel(_description("第二面板")),
         ],
         style=SPLITTER_STYLE,
     )
@@ -40,8 +40,10 @@ def controlled():
         [
             dac.Splitter(
                 [
-                    dac.Panel(_description("第一面板"), id="splitter-control-first", size="50%", resizable=True),
-                    dac.Panel(_description("第二面板"), id="splitter-control-second", size="50%"),
+                    dac.SplitterPanel(
+                        _description("第一面板"), id="splitter-control-first", size="50%", resizable=True
+                    ),
+                    dac.SplitterPanel(_description("第二面板"), id="splitter-control-second", size="50%"),
                 ],
                 id="splitter-control",
                 sizes=["50%", "50%"],
@@ -68,7 +70,7 @@ def controlled():
 
 def vertical():
     return dac.Splitter(
-        [dac.Panel(_description("第一面板")), dac.Panel(_description("第二面板"))],
+        [dac.SplitterPanel(_description("第一面板")), dac.SplitterPanel(_description("第二面板"))],
         orientation="vertical",
         style={**SPLITTER_STYLE, "height": 300},
     )
@@ -76,8 +78,8 @@ def vertical():
 
 def collapsible():
     panels = [
-        dac.Panel(_description("第一面板"), collapsible=True, min="20%"),
-        dac.Panel(_description("第二面板"), collapsible=True),
+        dac.SplitterPanel(_description("第一面板"), collapsible=True, min="20%"),
+        dac.SplitterPanel(_description("第二面板"), collapsible=True),
     ]
     return dac.Flex(
         [
@@ -96,8 +98,8 @@ def collapsible():
             ),
             dac.Splitter(
                 [
-                    dac.Panel(_description("第一面板"), collapsible=True, min="20%"),
-                    dac.Panel(_description("第二面板"), collapsible=True),
+                    dac.SplitterPanel(_description("第一面板"), collapsible=True, min="20%"),
+                    dac.SplitterPanel(_description("第二面板"), collapsible=True),
                 ],
                 id="splitter-motion-vertical",
                 orientation="vertical",
@@ -133,7 +135,7 @@ def collapsible_icon():
             ),
             dac.Splitter(
                 [
-                    dac.Panel(_description(label), collapsible=panel_props)
+                    dac.SplitterPanel(_description(label), collapsible=panel_props)
                     for label in ("第一面板", "第二面板", "第三面板")
                 ],
                 id="splitter-icon-display",
@@ -148,9 +150,9 @@ def collapsible_icon():
 def multiple():
     return dac.Splitter(
         [
-            dac.Panel(_description("面板 1"), collapsible=True),
-            dac.Panel(_description("面板 2"), collapsible={"start": True}),
-            dac.Panel(_description("面板 3")),
+            dac.SplitterPanel(_description("面板 1"), collapsible=True),
+            dac.SplitterPanel(_description("面板 2"), collapsible={"start": True}),
+            dac.SplitterPanel(_description("面板 3")),
         ],
         style=SPLITTER_STYLE,
     )
@@ -159,10 +161,10 @@ def multiple():
 def group():
     return dac.Splitter(
         [
-            dac.Panel(_description("左侧"), collapsible=True),
-            dac.Panel(
+            dac.SplitterPanel(_description("左侧"), collapsible=True),
+            dac.SplitterPanel(
                 dac.Splitter(
-                    [dac.Panel(_description("顶部")), dac.Panel(_description("底部"))],
+                    [dac.SplitterPanel(_description("顶部")), dac.SplitterPanel(_description("底部"))],
                     orientation="vertical",
                 )
             ),
@@ -176,16 +178,16 @@ def lazy():
         [
             dac.Splitter(
                 [
-                    dac.Panel(_description("第一面板"), defaultSize="40%", min="20%", max="70%"),
-                    dac.Panel(_description("第二面板")),
+                    dac.SplitterPanel(_description("第一面板"), defaultSize="40%", min="20%", max="70%"),
+                    dac.SplitterPanel(_description("第二面板")),
                 ],
                 lazy=True,
                 style=SPLITTER_STYLE,
             ),
             dac.Splitter(
                 [
-                    dac.Panel(_description("第一面板"), defaultSize="40%", min="30%", max="70%"),
-                    dac.Panel(_description("第二面板")),
+                    dac.SplitterPanel(_description("第一面板"), defaultSize="40%", min="30%", max="70%"),
+                    dac.SplitterPanel(_description("第二面板")),
                 ],
                 lazy=True,
                 orientation="vertical",
@@ -203,9 +205,15 @@ def customize():
             [
                 dac.Splitter(
                     [
-                        dac.Panel(_description("面板 1"), defaultSize="40%", min="20%", max="70%", collapsible=True),
-                        dac.Panel(_description("面板 2"), collapsible=True),
-                        dac.Panel(_description("面板 3"), resizable=False),
+                        dac.SplitterPanel(
+                            _description("面板 1"),
+                            defaultSize="40%",
+                            min="20%",
+                            max="70%",
+                            collapsible=True,
+                        ),
+                        dac.SplitterPanel(_description("面板 2"), collapsible=True),
+                        dac.SplitterPanel(_description("面板 3"), resizable=False),
                     ],
                     classNames={
                         "dragger": {
@@ -238,8 +246,14 @@ def customize():
                 dac.Divider(),
                 dac.Splitter(
                     [
-                        dac.Panel(_description("第一面板"), defaultSize="40%", min="30%", max="70%", collapsible=True),
-                        dac.Panel(_description("第二面板"), collapsible=True),
+                        dac.SplitterPanel(
+                            _description("第一面板"),
+                            defaultSize="40%",
+                            min="30%",
+                            max="70%",
+                            collapsible=True,
+                        ),
+                        dac.SplitterPanel(_description("第二面板"), collapsible=True),
                     ],
                     orientation="vertical",
                     classNames={
@@ -279,8 +293,8 @@ def semantic_style():
         [
             dac.Splitter(
                 [
-                    dac.Panel(_description("第一面板", {"color": "#000"})),
-                    dac.Panel(_description("第二面板", {"color": "#000"})),
+                    dac.SplitterPanel(_description("第一面板", {"color": "#000"})),
+                    dac.SplitterPanel(_description("第二面板", {"color": "#000"})),
                 ],
                 classNames={"root": "shadow-lg"},
                 styles={
@@ -290,7 +304,7 @@ def semantic_style():
                 style=SPLITTER_STYLE,
             ),
             dac.Splitter(
-                [dac.Panel(_description("第一面板")), dac.Panel(_description("第二面板"))],
+                [dac.SplitterPanel(_description("第一面板")), dac.SplitterPanel(_description("第二面板"))],
                 classNames={"root": "shadow-lg"},
                 styles={"function": "splitter.semanticStyles"},
                 style=SPLITTER_STYLE,
@@ -304,9 +318,9 @@ def semantic_style():
 def reset():
     return dac.Splitter(
         [
-            dac.Panel(_description("面板 1"), id="splitter-reset-panel-1", size="30%"),
-            dac.Panel(_description("面板 2"), id="splitter-reset-panel-2", size="40%"),
-            dac.Panel(_description("面板 3"), id="splitter-reset-panel-3", size="30%"),
+            dac.SplitterPanel(_description("面板 1"), id="splitter-reset-panel-1", size="30%"),
+            dac.SplitterPanel(_description("面板 2"), id="splitter-reset-panel-2", size="40%"),
+            dac.SplitterPanel(_description("面板 3"), id="splitter-reset-panel-3", size="30%"),
         ],
         id="splitter-reset",
         sizes=["30%", "40%", "30%"],
@@ -319,15 +333,18 @@ def events():
         [
             dac.Splitter(
                 [
-                    dac.Panel(_description("第一面板"), collapsible=True),
-                    dac.Panel(_description("第二面板"), collapsible=True),
+                    dac.SplitterPanel(_description("第一面板"), collapsible=True),
+                    dac.SplitterPanel(_description("第二面板"), collapsible=True),
                 ],
                 id="splitter-events",
                 sizes=["50%", "50%"],
                 collapsed=[False, False],
+                persistence=True,
+                persisted_props=["sizes", "collapsed"],
+                persistence_type="local",
                 style=SPLITTER_STYLE,
             ),
-            html.Pre(id="splitter-events-output", className="whitespace-pre-wrap"),
+            dac.Prism(id="splitter-events-output", className="whitespace-pre-wrap", language="json", theme="system"),
         ],
         vertical=True,
         gap="small",
@@ -355,8 +372,8 @@ def control_splitter(enabled, _n_clicks, preferences):
     sizes = ["50%", "50%"] if ctx.triggered_id == "splitter-control-reset" else no_update
     labels = ("First", "Second") if (preferences or {}).get("locale") == "en-us" else ("第一面板", "第二面板")
     children = [
-        dac.Panel(_description(labels[0]), resizable=enabled),
-        dac.Panel(_description(labels[1]), resizable=enabled),
+        dac.SplitterPanel(_description(labels[0]), resizable=enabled),
+        dac.SplitterPanel(_description(labels[1]), resizable=enabled),
     ]
     return sizes, children
 """
@@ -381,7 +398,7 @@ ICON_CALLBACK = """
 def update_collapsible_icon(mode):
     value = {"start": True, "end": True, "showCollapsibleIcon": mode}
     return [
-        dac.Panel(_description(label), collapsible=value)
+        dac.SplitterPanel(_description(label), collapsible=value)
         for label in ("第一面板", "第二面板", "第三面板")
     ]
 """
@@ -399,7 +416,7 @@ app.clientside_callback(
 
 EVENT_CALLBACK = """
 @app.callback(
-    Output("splitter-events-output", "children"),
+    Output("splitter-events-output", "code"),
     Input("splitter-events", "sizes"),
     Input("splitter-events", "collapsed"),
     Input("splitter-events", "n_resizes"),
@@ -498,8 +515,8 @@ def register_callbacks(app):
         sizes = ["50%", "50%"] if ctx.triggered_id == "splitter-control-reset" else no_update
         labels = ("First", "Second") if (preferences or {}).get("locale") == "en-us" else ("第一面板", "第二面板")
         children = [
-            dac.Panel(_description(labels[0]), resizable=enabled),
-            dac.Panel(_description(labels[1]), resizable=enabled),
+            dac.SplitterPanel(_description(labels[0]), resizable=enabled),
+            dac.SplitterPanel(_description(labels[1]), resizable=enabled),
         ]
         return sizes, children
 
@@ -517,7 +534,9 @@ def register_callbacks(app):
     )
     def update_collapsible_icon(mode):
         value = {"start": True, "end": True, "showCollapsibleIcon": mode}
-        return [dac.Panel(_description(label), collapsible=value) for label in ("第一面板", "第二面板", "第三面板")]
+        return [
+            dac.SplitterPanel(_description(label), collapsible=value) for label in ("第一面板", "第二面板", "第三面板")
+        ]
 
     app.clientside_callback(
         "function () { return ['30%', '40%', '30%']; }",
@@ -527,7 +546,7 @@ def register_callbacks(app):
     )
 
     @app.callback(
-        Output("splitter-events-output", "children"),
+        Output("splitter-events-output", "code"),
         Input("splitter-events", "sizes"),
         Input("splitter-events", "collapsed"),
         Input("splitter-events", "n_resizes"),

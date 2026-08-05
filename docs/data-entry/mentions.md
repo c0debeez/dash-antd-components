@@ -4,11 +4,39 @@ title: Mentions 提及
 category: data-entry
 order: 90
 icon: AppstoreOutlined
-components: [Mentions, MentionsOption]
+components: [Mentions]
 ---
 
-<!-- empty-demo -->
+<!-- i18n:document.mentions.block-1 -->
 
-## API
+<!-- demo:mentions-basic -->
 
-<!-- api:Mentions,MentionsOption -->
+<!-- demo:mentions-size -->
+
+<!-- demo:mentions-variant -->
+
+<!-- demo:mentions-async -->
+
+<!-- demo:mentions-form -->
+
+<!-- demo:mentions-prefix -->
+
+<!-- demo:mentions-readonly -->
+
+<!-- demo:mentions-placement -->
+
+<!-- demo:mentions-clear -->
+
+<!-- demo:mentions-auto-size -->
+
+<!-- demo:mentions-status -->
+
+<!-- demo:mentions-style-class -->
+
+<!-- demo:mentions-dash-state -->
+
+<h2 id="api">API</h2>
+
+<!-- api:Mentions -->
+
+<!-- i18n:document.mentions.block-2 -->

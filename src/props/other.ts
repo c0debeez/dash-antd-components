@@ -1,1 +1,1 @@
-export type { AffixProps, AppProps, BorderBeamProps, ConfigProviderProps } from "props/antd";
+export type { AffixProps, AppProps, BorderBeamProps, ConfigProviderProps, ImgCropProps } from "props/antd";

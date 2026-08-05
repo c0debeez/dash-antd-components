@@ -1,8 +1,18 @@
 import React from "react";
-import BadgeComponent from "../../fragments/Badge";
 import { BadgeProps } from "props/badge";
+import { AsyncBoundary } from "../../fragments/AsyncBoundary";
+
+const LazyBadge = React.lazy(() => import(/* webpackChunkName: "async-display" */ "../../fragments/Badge"));
 
 /** Badge */
-const Badge = (props: BadgeProps) => <BadgeComponent {...props} />;
+const Badge = (props: BadgeProps) => (
+    <AsyncBoundary
+        componentName="Badge"
+        group="data-display"
+        componentProps={props as unknown as Record<string, unknown>}
+    >
+        <LazyBadge {...props} />
+    </AsyncBoundary>
+);
 
 export default Badge;

@@ -175,10 +175,7 @@ def _demo_grid(entries):
         return None
 
     return html.Div(
-        [
-            html.Div(card, className="mb-5 inline-block w-full break-inside-avoid")
-            for _, card in entries
-        ],
+        [html.Div(card, className="mb-5 inline-block w-full break-inside-avoid") for _, card in entries],
         className="columns-1 gap-5 xl:columns-2",
     )
 
@@ -186,7 +183,10 @@ def _demo_grid(entries):
 def render_document(key: str, get_relative_path, locale="zh-cn", theme="light"):
     _, markdown = load_document(key)
     markdown = localize_markdown(markdown, locale)
-    markdown_class_name = f"usage-markdown x-markdown-{'dark' if theme == 'dark' else 'light'}"
+    markdown_theme_class = (
+        "x-markdown-auto-theme" if theme == "system" else f"x-markdown-{'dark' if theme == 'dark' else 'light'}"
+    )
+    markdown_class_name = f"usage-markdown {markdown_theme_class}"
     children = []
     pending_cards = []
     cursor = 0

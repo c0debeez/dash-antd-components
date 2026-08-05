@@ -1,8 +1,8 @@
 import React from "react";
 import { CommonProps } from "props/common";
-import { DashBaseProps, DashStyle } from "props/dash";
+import { DashBaseProps, DashStyle, PersistenceProps } from "props/dash";
 import type { MenuTheme } from "antd";
-import type { FunctionReference } from "props/compound";
+import type { FunctionProps } from "props/compound";
 
 import {
     MenuDividerType as AntdMenuDividerType,
@@ -14,7 +14,7 @@ import {
 export type MenuMode = "horizontal" | "vertical" | "inline";
 export type TriggerSubMenuAction = "click" | "hover";
 export type BuiltinPlacements = Record<string, unknown>;
-export type RenderIconType = React.ReactNode | FunctionReference;
+export type RenderIconType = React.ReactNode | FunctionProps;
 export type MotionProps = Record<string, unknown>;
 export type MenuSemanticClassNames = {
     root?: string;
@@ -94,10 +94,8 @@ export interface SubMenuType<T extends MenuItemType = MenuItemType>
     popupStyle?: DashStyle;
     /** Color theme of the SubMenu (inherits from Menu by default) */
     theme?: "dark" | "light";
-    /** Named JavaScript function invoked when the submenu title is clicked. */
-    onTitleClick?: FunctionReference;
     /** Named JavaScript function used to customize this submenu popup. */
-    popupRender?: FunctionReference;
+    popupRender?: FunctionProps;
     /** Type of the sub menu */
     type?: "submenu";
 }
@@ -122,7 +120,7 @@ export interface MenuDividerType extends Omit<AntdMenuDividerType, "ref" | "styl
 export type ItemType<T extends MenuItemType = MenuItemType> =
     T | SubMenuType<T> | MenuItemGroupType<T> | MenuDividerType | null;
 
-export interface MenuProps extends DashBaseProps, CommonProps {
+export interface MenuProps extends DashBaseProps, CommonProps, PersistenceProps {
     /** The children of the component. */
     children?: React.ReactNode;
     /** Color theme of the menu */
@@ -183,22 +181,12 @@ export interface MenuProps extends DashBaseProps, CommonProps {
     disabledOverflow?: boolean;
     /** Tooltip configuration for collapsed items. */
     tooltip?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
-    /** Named JavaScript function invoked when a menu item is clicked. */
-    onClick?: FunctionReference;
-    /** Named JavaScript function invoked when a menu item is selected. */
-    onSelect?: FunctionReference;
-    /** Named JavaScript function invoked when a menu item is deselected. */
-    onDeselect?: FunctionReference;
-    /** Named JavaScript function invoked when submenu open keys change. */
-    onOpenChange?: FunctionReference;
     /** Named JavaScript function used to customize submenu popups. */
-    popupRender?: FunctionReference;
+    popupRender?: FunctionProps;
     /** CSS selector for the submenu popup container. Defaults to document.body. */
     popupContainer?: string;
     /** Number of times the selected keys changed. */
     n_selects?: number;
-    /** Number of times the open keys changed. */
-    n_open_changes?: number;
     /** Number of times a menu item was clicked. */
     n_clicks?: number;
 }

@@ -8,8 +8,8 @@ export interface PrismProps extends DashBaseProps {
     copyable?: boolean;
     /** Prism grammar name, for example python, javascript, json, css, or markup. */
     language?: string;
-    /** Highlight theme. */
-    theme?: "light" | "dark";
+    /** Highlight theme. System follows the active document theme and falls back to the browser color-scheme preference. */
+    theme?: "light" | "dark" | "system";
     /** Whether long lines wrap inside the code block. */
     wrapLongLines?: boolean;
     /** Whether to display line numbers. */

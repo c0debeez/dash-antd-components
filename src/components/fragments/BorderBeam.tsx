@@ -13,7 +13,12 @@ const BorderBeam = (props: BorderBeamProps) => {
 
     return (
         <Component {...resolved}>
-            <div data-dac-border-beam-host data-dash-is-loading={isLoading} style={{ position: "relative" }}>
+            <div
+                className="group"
+                data-dac-border-beam-host
+                data-dash-is-loading={isLoading}
+                style={{ position: "relative" }}
+            >
                 {renderDashSlot(children)}
             </div>
         </Component>

@@ -5,15 +5,20 @@ from __future__ import annotations
 import base64
 import json
 import logging
+import sys
 from pathlib import Path
 from typing import Any, Literal, TypeAlias
 from uuid import uuid4
 
-from dash import ALL, Dash, Input, Output, State, ctx, dcc, html, no_update, set_props
+from dash import ALL, ClientsideFunction, Dash, Input, Output, State, ctx, dcc, html, no_update, set_props
 
 import dash_antd_components as dac
 
-from .catalog import CATEGORY_ICONS, CATEGORY_TITLES, PAGES, PAGES_BY_KEY
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    __package__ = "docs"
+
+from .catalog import CATEGORY_ICONS, CATEGORY_TITLES, COMPONENT_NAME_MAPPINGS, PAGES, PAGES_BY_KEY
 from .documents import demo_card, document_search_index, render_document
 from .examples import DEMOS, register_callbacks
 from .i18n import category_title, normalize_locale, page_title, text
@@ -21,9 +26,11 @@ from .i18n import category_title, normalize_locale, page_title, text
 ROOT = Path(__file__).resolve().parents[1]
 LOGGER = logging.getLogger(__name__)
 ERROR_FRAGMENT_ID = "usage-error-messages"
+CLIENT_ERROR_STORE_ID = "usage-client-error"
+CLIENT_ERROR_SINK_ID = "usage-client-error-sink"
 ERROR_MESSAGE_MAX_COUNT = 3
 ERROR_MESSAGE_MAX_LENGTH = 240
-PrismTheme: TypeAlias = Literal["light", "dark"]
+PrismTheme: TypeAlias = Literal["light", "dark", "system"]
 
 FONT_FAMILY = (
     "AlibabaSans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, "
@@ -133,8 +140,8 @@ def _direction_switch_icon(direction="ltr"):
     )
 
 
-def _theme_menu(locale="zh-cn", theme="light", compact=False, happy=False):
-    current_theme = theme if theme in {"system", "light", "dark"} else "light"
+def _theme_menu(locale="zh-cn", theme="system", compact=False, happy=False):
+    current_theme = theme if theme in {"system", "light", "dark"} else "system"
     items = [
         ("theme-system", "SyncOutlined", "system_theme"),
         ("theme-light", "SunOutlined", "light_theme"),
@@ -200,7 +207,17 @@ def _sidebar_items(app, locale="zh-cn"):
                 "children": [
                     {
                         "key": page.key,
-                        "label": page_title(page, locale),
+                        "label": (
+                            dac.Space(
+                                [
+                                    page_title(page, locale),
+                                    dac.Tag(text("deprecated", locale), color="red"),
+                                ],
+                                size="small",
+                            )
+                            if page.key == "list"
+                            else page_title(page, locale)
+                        ),
                         "href": app.get_relative_path(f"/components/{page.key}"),
                     }
                     for page in pages
@@ -309,7 +326,53 @@ def show_clicks(n_clicks):
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+app.run(debug=True)
+"""
+
+FUNCTION_PROPS_BASIC_PYTHON_CODE = """dac.Statistic(
+    value=112893,
+    formatter={"function": "formatUsd"},
+)
+"""
+
+FUNCTION_PROPS_BASIC_JAVASCRIPT_CODE = """// assets/formatUsd.js
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+
+dacfuncs.formatUsd = function (value) {
+    return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+    }).format(value);
+};
+"""
+
+FUNCTION_PROPS_COMPONENT_PYTHON_CODE = """dac.Select(
+    mode="tags",
+    options=[
+        {"label": "Success", "value": "success"},
+        {"label": "Warning", "value": "warning"},
+    ],
+    tagRender={
+        "function": "tagRender",
+        "options": {"fallbackColor": "blue"},
+    },
+)
+"""
+
+FUNCTION_PROPS_COMPONENT_JAVASCRIPT_CODE = """// assets/functions.js
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+const dac = window.dash_antd_components;
+
+dacfuncs.tagRender = function (props, options) {
+    return React.createElement(
+        dac.Tag,
+        {
+            color: props.value || options.fallbackColor,
+            closable: Boolean(props.closable),
+        },
+        props.label,
+    );
+};
 """
 
 
@@ -329,13 +392,14 @@ def _overview_code(
             copyable=copyable,
             showLineNumbers=show_line_numbers,
             theme=theme,
-            className="rounded-none",
+            className="min-h-0 flex-1 rounded-none",
         )
         if language
         else html.Pre(
             html.Code(code),
             className=(
-                "m-0 overflow-x-auto bg-white p-4 font-mono text-sm leading-6 text-gray-900 dark:bg-[#141414] dark:text-gray-100"
+                "m-0 min-h-0 flex-1 overflow-x-auto bg-white p-4 font-mono text-sm leading-6 "
+                "text-gray-900 dark:bg-[#141414] dark:text-gray-100"
             ),
         )
     )
@@ -351,11 +415,41 @@ def _overview_code(
             ),
             content,
         ],
-        className="min-w-0 overflow-hidden rounded-md border border-solid border-gray-200 dark:border-[#303030]",
+        className=(
+            "flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-md border border-solid "
+            "border-gray-200 dark:border-[#303030]"
+        ),
     )
 
 
-def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: PrismTheme = "light"):
+def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: PrismTheme = "system"):
+    naming_rows = [
+        {
+            "key": dash_name,
+            "category": category,
+            "group": category_title(category, locale, CATEGORY_TITLES),
+            "react": react_name,
+            "dash": dash_name,
+        }
+        for category, react_name, dash_name in COMPONENT_NAME_MAPPINGS
+    ]
+    naming_group_options = [
+        {"label": text("overview_naming_all_groups", locale), "value": "all"},
+        *[
+            {
+                "label": category_title(category, locale, CATEGORY_TITLES),
+                "value": category,
+            }
+            for category in CATEGORY_TITLES
+        ],
+    ]
+    naming_page_size_options = [
+        {
+            "label": text("overview_naming_page_size_option", locale).replace("{size}", str(size)),
+            "value": size,
+        }
+        for size in (10, 20, 50, 100)
+    ]
     return html.Div(
         [
             html.Header(
@@ -364,7 +458,7 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: 
                     dac.Paragraph(
                         text("overview_description", locale),
                         type="secondary",
-                        className="mb-0 mt-2 max-w-3xl text-base",
+                        className="mb-0 mt-2 text-sm",
                     ),
                 ],
                 className="mb-8",
@@ -384,7 +478,7 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: 
                             dac.Paragraph(text("overview_install_description", locale), type="secondary"),
                             dac.Space(
                                 [
-                                    dac.Tag("Python >= 3.10", color="blue"),
+                                    dac.Tag("Python >= 3.9", color="blue"),
                                     dac.Tag("Dash >= 2.0.0", color="cyan"),
                                     dac.Tag(text("overview_dash_recommended", locale), color="green"),
                                 ],
@@ -422,30 +516,82 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: 
                     dac.Title(text("overview_naming", locale), level=3, className="mb-2"),
                     dac.Paragraph(text("overview_naming_description", locale), type="secondary"),
                     dac.Paragraph(text("overview_naming_note", locale), type="secondary"),
-                    _overview_code(
-                        text("overview_naming_map", locale),
-                        "\n".join(
-                            [
-                                "Input.Search   -> dac.SearchInput",
-                                "Input.Password -> dac.PasswordInput",
-                                "Input.TextArea -> dac.TextAreaInput",
-                                "Input.OTP      -> dac.OTPInput",
-                                "TimePicker.RangePicker -> dac.TimeRangePicker",
-                                "DatePicker.RangePicker -> dac.DateRangePicker",
-                                "Space.Compact  -> dac.CompactSpace",
-                                "Space.Addon    -> dac.AddonSpace",
-                                "FloatButton.BackTop       -> dac.BackTop",
-                                "createFromIconfontCN       -> dac.IconFont",
-                                "Typography.Text           -> dac.Text",
-                                "Typography.Title          -> dac.Title",
-                                "Typography.Paragraph      -> dac.Paragraph",
-                                "Layout.Sider              -> dac.Sider",
-                                "Layout.Header             -> dac.Header",
-                                "Layout.Content            -> dac.Content",
-                                "Layout.Footer             -> dac.Footer",
-                                "Splitter.Panel            -> dac.Panel",
-                            ]
-                        ),
+                    dcc.Store(
+                        id="overview-naming-map-data",
+                        data={
+                            "rows": naming_rows,
+                            "summaryTemplate": text("overview_naming_pagination_summary", locale),
+                            "emptySummary": text("overview_naming_no_results", locale),
+                        },
+                    ),
+                    html.Div(
+                        [
+                            dac.Select(
+                                id="overview-naming-group",
+                                value="all",
+                                options=naming_group_options,
+                                placeholder=text("overview_naming_group_placeholder", locale),
+                                className="w-full md:w-56",
+                            ),
+                            dac.Input(
+                                id="overview-naming-query",
+                                value="",
+                                allowClear=True,
+                                debounce=150,
+                                prefix=dac.Icon(icon="SearchOutlined"),
+                                placeholder=text("overview_naming_search_placeholder", locale),
+                                className="w-full md:max-w-md",
+                            ),
+                            dac.Select(
+                                id="overview-naming-page-size",
+                                value=20,
+                                options=naming_page_size_options,
+                                className="w-full md:ml-auto md:w-32",
+                            ),
+                        ],
+                        className="mb-4 flex flex-col gap-3 md:flex-row",
+                    ),
+                    dac.Table(
+                        id="overview-naming-table",
+                        columns=[
+                            {
+                                "title": text("overview_naming_group_column", locale),
+                                "dataIndex": "group",
+                                "key": "group",
+                                "width": 160,
+                            },
+                            {
+                                "title": text("overview_naming_react_column", locale),
+                                "dataIndex": "react",
+                                "key": "react",
+                            },
+                            {
+                                "title": text("overview_naming_dash_column", locale),
+                                "dataIndex": "dash",
+                                "key": "dash",
+                            },
+                        ],
+                        dataSource=naming_rows,
+                        pagination={
+                            "current": 1,
+                            "pageSize": 20,
+                            "showSizeChanger": False,
+                            "showQuickJumper": True,
+                            "hideOnSinglePage": False,
+                            "responsive": True,
+                        },
+                        paginationInfo={"current": 1, "pageSize": 20},
+                        scroll={"x": 720},
+                        size="small",
+                        bordered=True,
+                    ),
+                    html.Div(
+                        text("overview_naming_pagination_summary", locale)
+                        .replace("{start}", "1")
+                        .replace("{end}", str(min(20, len(naming_rows))))
+                        .replace("{total}", str(len(naming_rows))),
+                        id="overview-naming-pagination-summary",
+                        className="mt-3 text-right text-sm text-gray-500 dark:text-gray-400",
                     ),
                 ],
                 className="mb-12",
@@ -461,22 +607,6 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: 
                         copyable=True,
                         show_line_numbers=True,
                         theme=prism_theme,
-                    ),
-                ],
-                className="mb-12",
-            ),
-            html.Section(
-                [
-                    dac.Title(text("overview_startup_plugin", locale), level=3, className="mb-2"),
-                    dac.Paragraph(
-                        (
-                            f"{text('overview_startup_plugin_description', locale)} {text('overview_startup_plugin_note', locale)}"
-                        ),
-                        type="secondary",
-                    ),
-                    _overview_code(
-                        "pip",
-                        'pip install "dash-startup-loading-plugin>=0.3.0"',
                     ),
                 ],
                 className="mb-12",
@@ -524,6 +654,73 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: 
                             ),
                         ],
                         className="grid gap-4 md:grid-cols-3",
+                    ),
+                ],
+                className="mb-12",
+            ),
+            html.Section(
+                [
+                    dac.Title(text("overview_function_reference", locale), level=3, className="mb-2"),
+                    dac.Paragraph(
+                        text("overview_function_reference_description", locale),
+                        type="secondary",
+                    ),
+                    dac.Title(text("overview_function_props_how", locale), level=4, className="mb-2"),
+                    dac.Paragraph(
+                        text("overview_function_props_how_description", locale),
+                        type="secondary",
+                    ),
+                    html.Div(
+                        [
+                            _overview_code(
+                                "Python",
+                                FUNCTION_PROPS_BASIC_PYTHON_CODE,
+                                language="python",
+                                copyable=True,
+                                show_line_numbers=True,
+                                theme=prism_theme,
+                            ),
+                            _overview_code(
+                                "assets/formatUsd.js",
+                                FUNCTION_PROPS_BASIC_JAVASCRIPT_CODE,
+                                language="javascript",
+                                copyable=True,
+                                show_line_numbers=True,
+                                theme=prism_theme,
+                            ),
+                        ],
+                        className="grid min-w-0 items-stretch gap-4 lg:grid-cols-2",
+                    ),
+                    dac.Title(text("overview_function_props_options", locale), level=4, className="mb-2 mt-6"),
+                    dac.Paragraph(
+                        text("overview_function_props_options_description", locale),
+                        type="secondary",
+                    ),
+                    html.Div(
+                        [
+                            _overview_code(
+                                "Python",
+                                FUNCTION_PROPS_COMPONENT_PYTHON_CODE,
+                                language="python",
+                                copyable=True,
+                                show_line_numbers=True,
+                                theme=prism_theme,
+                            ),
+                            _overview_code(
+                                "assets/functions.js",
+                                FUNCTION_PROPS_COMPONENT_JAVASCRIPT_CODE,
+                                language="javascript",
+                                copyable=True,
+                                show_line_numbers=True,
+                                theme=prism_theme,
+                            ),
+                        ],
+                        className="grid min-w-0 items-stretch gap-4 lg:grid-cols-2",
+                    ),
+                    dac.Paragraph(
+                        text("overview_function_reference_note", locale),
+                        type="secondary",
+                        className="mb-0 mt-4 text-sm",
                     ),
                 ],
                 className="mb-12",
@@ -594,7 +791,7 @@ def _index_string():
       (() => {
         try {
           const value = JSON.parse(localStorage.getItem('usage-preferences') || 'null');
-          const selectedTheme = value?.theme || 'light';
+          const selectedTheme = value?.theme || 'system';
           const compact = Boolean(value?.compact);
           const happy = Boolean(value?.happy);
           const dark = selectedTheme === 'dark' || (
@@ -607,10 +804,14 @@ def _index_string():
           document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
           document.documentElement.lang = value?.locale === 'en-us' ? 'en-us' : 'zh-cn';
           document.documentElement.dir = value?.direction === 'rtl' ? 'rtl' : 'ltr';
+          document.documentElement.classList.toggle(
+            'usage-standalone',
+            window.location.pathname.includes('/examples/')
+          );
         } catch (_) {}
       })();
     </script>
-    <style>:root{--scroll:#eaeaea;--usage-layout-bg:#f5f5f5} :root.dark{--scroll:#424242;--usage-layout-bg:#000} *{scrollbar-width:thin;scrollbar-color:var(--scroll) transparent;overscroll-behavior-x:contain} html,body{height:100%;overflow:hidden;background:var(--usage-layout-bg)} :root .ant-layout{--ant-layout-body-bg:var(--usage-layout-bg);background:var(--usage-layout-bg)}</style>
+    <style>:root{--scroll:#eaeaea;--usage-layout-bg:#f5f5f5} :root.dark{--scroll:#424242;--usage-layout-bg:#000} *{scrollbar-width:thin;scrollbar-color:var(--scroll) transparent;overscroll-behavior-x:contain} html,body{height:100%;overflow:hidden;background:var(--usage-layout-bg)} :root .ant-layout{--ant-layout-body-bg:var(--usage-layout-bg);background:var(--usage-layout-bg)} :root.usage-standalone #usage-sider,:root.usage-standalone #usage-header{display:none!important} :root #usage-content[data-route-ready="false"]{visibility:hidden} :root.usage-standalone #usage-content-scroll{padding-top:1.25rem!important}</style>
   </head>
   <body>
   {%app_entry%}
@@ -626,6 +827,7 @@ def create_app():
         suppress_callback_exceptions=True,
         title="Dash Ant Design 组件文档",
         on_error=_handle_callback_error,
+        compress=True,
     )
     app.index_string = _index_string()
     app.layout = dac.StyleProvider(
@@ -640,7 +842,7 @@ def create_app():
                                 dcc.Store(
                                     id="usage-preferences",
                                     data={
-                                        "theme": "light",
+                                        "theme": "system",
                                         "compact": False,
                                         "happy": False,
                                         "locale": "zh-cn",
@@ -693,7 +895,6 @@ def create_app():
                                                         type="text",
                                                         block=True,
                                                         icon=dac.Icon(icon="MenuFoldOutlined"),
-                                                        onClick={"function": "layout.toggleSider"},
                                                         className=(
                                                             "h-12 justify-center bg-transparent text-slate-400 hover:text-white ml-4"
                                                         ),
@@ -797,7 +998,6 @@ def create_app():
                                                                     style={"fontSize": 16, "width": 16, "height": 16},
                                                                 ),
                                                                 type="text",
-                                                                onClick={"function": "search.toggleMobile"},
                                                                 className=(
                                                                     "!inline-flex !h-8 !w-8 !items-center !justify-center "
                                                                     "!-translate-y-[3px] !p-0"
@@ -839,7 +1039,7 @@ def create_app():
                                                                 className="!h-8 !w-8 !px-[15px] !py-0",
                                                             ),
                                                             id="usage-theme-menu",
-                                                            menu=_theme_menu("zh-cn", "light"),
+                                                            menu=_theme_menu("zh-cn", "system"),
                                                             placement="bottomRight",
                                                             trigger=["hover"],
                                                         ),
@@ -862,7 +1062,7 @@ def create_app():
                                             ],
                                             id="usage-header",
                                             className=(
-                                                "usage-glass-header absolute inset-x-0 top-0 z-[1200] "
+                                                "usage-glass-header relative z-[1200] "
                                                 "flex h-16 shrink-0 items-center "
                                                 "justify-between border-0 border-b "
                                                 "border-solid border-slate-200 bg-white/70 px-3 shadow-sm md:px-5 "
@@ -874,14 +1074,14 @@ def create_app():
                                                 html.Main(
                                                     id="usage-content",
                                                     children=_overview(get_relative_path=app.get_relative_path),
+                                                    **{"data-route-ready": "false"},
                                                 ),
                                                 id="usage-happy-provider",
                                                 disabled=True,
                                             ),
                                             id="usage-content-scroll",
                                             className=(
-                                                "min-h-0 flex-1 overflow-y-auto bg-slate-50 "
-                                                "p-5 pt-[84px] md:p-8 md:pt-24 dark:bg-[#0f0f0f]"
+                                                "min-h-0 flex-1 overflow-y-auto bg-slate-50 p-5 md:p-8 dark:bg-[#0f0f0f]"
                                             ),
                                         ),
                                     ],
@@ -897,6 +1097,7 @@ def create_app():
                                             showLineNumbers=True,
                                             copyable=True,
                                             wrapLongLines=True,
+                                            theme="system",
                                         ),
                                         html.Div(
                                             [
@@ -907,6 +1108,7 @@ def create_app():
                                                     code="",
                                                     showLineNumbers=True,
                                                     copyable=True,
+                                                    theme="system",
                                                 ),
                                             ],
                                             id="usage-demo-js-section",
@@ -918,7 +1120,31 @@ def create_app():
                                     open=False,
                                     footer=None,
                                     width=900,
+                                    rootClassName="usage-demo-code-modal",
+                                    style={"top": 0, "paddingBottom": 0},
+                                    styles={
+                                        "mask": {"top": "4rem"},
+                                        "wrapper": {
+                                            "top": "4rem",
+                                            "height": "calc(100vh - 4rem)",
+                                            "padding": "1.5rem 0",
+                                            "overflow": "hidden",
+                                            "boxSizing": "border-box",
+                                        },
+                                        "container": {
+                                            "display": "flex",
+                                            "maxHeight": "calc(100vh - 7rem)",
+                                            "flexDirection": "column",
+                                            "overflow": "hidden",
+                                        },
+                                        "body": {
+                                            "minHeight": 0,
+                                            "overflowY": "auto",
+                                        },
+                                    },
                                 ),
+                                dcc.Store(id=CLIENT_ERROR_STORE_ID),
+                                html.Div(id=CLIENT_ERROR_SINK_ID, hidden=True),
                                 dac.Fragment(id=ERROR_FRAGMENT_ID),
                             ],
                             className="h-screen overflow-hidden",
@@ -948,11 +1174,76 @@ def create_app():
 
 
 def _register_app_callbacks(app):  # noqa: C901
+    app.clientside_callback(
+        """function(group, query, selectedPageSize, catalog, paginationInfo) {
+            const payload = catalog && typeof catalog === 'object' ? catalog : {};
+            const rows = Array.isArray(payload.rows) ? payload.rows : [];
+            const selectedGroup = group || 'all';
+            const normalizedQuery = String(query || '').trim().toLowerCase();
+            const filteredRows = rows.filter(function(row) {
+                const groupMatches = selectedGroup === 'all' || row.category === selectedGroup;
+                const queryMatches = !normalizedQuery || [row.react, row.dash]
+                    .some(function(value) { return String(value || '').toLowerCase().includes(normalizedQuery); });
+                return groupMatches && queryMatches;
+            });
+            const pageInfo = paginationInfo && typeof paginationInfo === 'object' ? paginationInfo : {};
+            const pageSize = Math.max(1, Number(selectedPageSize) || 20);
+            const triggeredId = dash_clientside.callback_context.triggered_id;
+            const requestedPage = triggeredId === 'overview-naming-table' ? Number(pageInfo.current) || 1 : 1;
+            const pageCount = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+            const current = Math.min(Math.max(1, requestedPage), pageCount);
+            const start = filteredRows.length ? (current - 1) * pageSize + 1 : 0;
+            const end = Math.min(current * pageSize, filteredRows.length);
+            const summary = filteredRows.length
+                ? String(payload.summaryTemplate || '{start}-{end} / {total}')
+                    .replace('{start}', String(start))
+                    .replace('{end}', String(end))
+                    .replace('{total}', String(filteredRows.length))
+                : String(payload.emptySummary || 'No matching components');
+            return [
+                filteredRows,
+                {
+                    current: current,
+                    pageSize: pageSize,
+                    showSizeChanger: false,
+                    showQuickJumper: filteredRows.length > pageSize,
+                    hideOnSinglePage: false,
+                    responsive: true
+                },
+                summary
+            ];
+        }""",
+        Output("overview-naming-table", "dataSource"),
+        Output("overview-naming-table", "pagination"),
+        Output("overview-naming-pagination-summary", "children"),
+        Input("overview-naming-group", "value"),
+        Input("overview-naming-query", "value"),
+        Input("overview-naming-page-size", "value"),
+        Input("overview-naming-map-data", "data"),
+        Input("overview-naming-table", "paginationInfo"),
+    )
+
+    @app.callback(
+        Output(CLIENT_ERROR_SINK_ID, "children"),
+        Input(CLIENT_ERROR_STORE_ID, "data"),
+        prevent_initial_call=True,
+    )
+    def report_client_error(payload):
+        if not isinstance(payload, dict):
+            raise RuntimeError("Unknown dash-antd-components client error")
+
+        message = str(payload.get("message") or "Unknown dash-antd-components client error")
+        function_name = payload.get("functionName")
+        if function_name and str(function_name) not in message:
+            message = f'{message} Function reference: "{function_name}".'
+        raise RuntimeError(message)
+
     @app.callback(
         Output("usage-content", "children"),
         Output("usage-sider", "hidden"),
         Output("usage-header", "hidden"),
         Output("usage-location", "pathname"),
+        Output("usage-content", "data-route-ready"),
         Input("usage-location", "pathname"),
         Input("usage-location", "hash"),
         Input("usage-preferences", "data"),
@@ -961,22 +1252,17 @@ def _register_app_callbacks(app):  # noqa: C901
     def render_route(pathname, hash_value, preferences):
         path = (pathname or "/").rstrip("/") or "/"
         if set(ctx.triggered_prop_ids) == {"usage-location.hash"} and "/components/" in path:
-            return no_update, no_update, no_update, no_update
+            return no_update, no_update, no_update, no_update, no_update
 
         locale = normalize_locale(preferences)
-        selected_theme = preferences.get("theme", "light") if isinstance(preferences, dict) else "light"
-        markdown_theme = (
-            "dark"
-            if selected_theme == "dark"
-            or (selected_theme == "system" and isinstance(preferences, dict) and bool(preferences.get("systemDark")))
-            else "light"
-        )
+        selected_theme = preferences.get("theme", "system") if isinstance(preferences, dict) else "system"
         if path == "/":
             return (
-                _overview(locale, app.get_relative_path, markdown_theme),
+                _overview(locale, app.get_relative_path, selected_theme),
                 False,
                 False,
                 no_update,
+                "true",
             )
         if "/examples/" in path:
             demo_id = path.rsplit("/", 1)[-1]
@@ -990,26 +1276,35 @@ def _register_app_callbacks(app):  # noqa: C901
                     True,
                     True,
                     no_update,
+                    "true",
                 )
         if "/components/" in path:
             key = path.rsplit("/", 1)[-1]
             if key in PAGES_BY_KEY:
-                return render_document(key, app.get_relative_path, locale, markdown_theme), False, False, no_update
+                return (
+                    render_document(key, app.get_relative_path, locale, selected_theme),
+                    False,
+                    False,
+                    no_update,
+                    "true",
+                )
         if path.endswith("/components") and hash_value:
             legacy_key = hash_value.lstrip("#")
             page_key = DEMOS[legacy_key].page if legacy_key in DEMOS else legacy_key
             if page_key in PAGES_BY_KEY:
                 return (
-                    render_document(page_key, app.get_relative_path, locale, markdown_theme),
+                    render_document(page_key, app.get_relative_path, locale, selected_theme),
                     False,
                     False,
                     app.get_relative_path(f"/components/{page_key}"),
+                    "true",
                 )
         return (
             _not_found(locale, app.get_relative_path),
             False,
             False,
             no_update,
+            "true",
         )
 
     @app.callback(
@@ -1040,7 +1335,7 @@ def _register_app_callbacks(app):  # noqa: C901
     app.clientside_callback(
         """function(activeKey, themeClicks, languageClicks, directionClicks, current) {
             const value = Object.assign(
-                {theme:'light', compact:false, happy:false, locale:'zh-cn', direction:'ltr'},
+                {theme:'system', compact:false, happy:false, locale:'zh-cn', direction:'ltr'},
                 current || {}
             );
             const triggered = dash_clientside.callback_context.triggered_id;
@@ -1085,7 +1380,7 @@ def _register_app_callbacks(app):  # noqa: C901
     app.clientside_callback(
         """function(value) {
             value = Object.assign(
-                {theme:'light', compact:false, happy:false, locale:'zh-cn', direction:'ltr'},
+                {theme:'system', compact:false, happy:false, locale:'zh-cn', direction:'ltr'},
                 value || {}
             );
             const media = window.matchMedia('(prefers-color-scheme: dark)');
@@ -1153,7 +1448,7 @@ def _register_app_callbacks(app):  # noqa: C901
     )
     def localize_chrome(preferences):
         locale = normalize_locale(preferences)
-        selected_theme = preferences.get("theme", "light") if isinstance(preferences, dict) else "light"
+        selected_theme = preferences.get("theme", "system") if isinstance(preferences, dict) else "system"
         compact = bool(preferences.get("compact", False)) if isinstance(preferences, dict) else False
         happy = bool(preferences.get("happy", False)) if isinstance(preferences, dict) else False
         direction = preferences.get("direction", "ltr") if isinstance(preferences, dict) else "ltr"
@@ -1177,10 +1472,24 @@ def _register_app_callbacks(app):  # noqa: C901
         )
 
     app.clientside_callback(
+        ClientsideFunction(namespace="docs", function_name="toggleSider"),
+        Output("usage-sider", "collapsed"),
+        Input("usage-sider-trigger", "n_clicks"),
+        State("usage-sider", "collapsed"),
+        prevent_initial_call=True,
+    )
+
+    app.clientside_callback(
+        ClientsideFunction(namespace="docs", function_name="toggleMobileSearch"),
+        Output("usage-search-button-mobile", "aria-expanded"),
+        Input("usage-search-button-mobile", "n_clicks"),
+        State("usage-search-button-mobile", "aria-expanded"),
+        prevent_initial_call=True,
+    )
+
+    app.clientside_callback(
         """function(collapsed) {
-            return {namespace:'dash_antd_components',type:'Icon',props:{
-                icon: collapsed ? 'MenuUnfoldOutlined' : 'MenuFoldOutlined'
-            }};
+            return { namespace:'dash_antd_components',type:'Icon',props:{ icon: collapsed ? 'MenuUnfoldOutlined' : 'MenuFoldOutlined'}}
         }""",
         Output("usage-sider-trigger", "icon"),
         Input("usage-sider", "collapsed"),
@@ -1252,3 +1561,7 @@ def _register_app_callbacks(app):  # noqa: C901
             not bool(demo.javascript_source_for(locale)),
             [[] for _ in _selected_keys],
         )
+
+
+if __name__ == "__main__":
+    create_app().run(debug=True, dev_tools_ui=False, port=5000)

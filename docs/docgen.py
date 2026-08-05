@@ -13,12 +13,18 @@ from typing import Any
 import dash_antd_components as dac
 
 from .catalog import CATEGORY_TITLES, COMPONENT_TO_PAGE, PAGES
+from .persistence import PERSISTED_PROPS_BY_COMPONENT
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS_ROOT = Path(__file__).resolve().parent
 METADATA_PATH = ROOT / "dash_antd_components" / "metadata.json"
 API_PATH = DOCS_ROOT / "_generated" / "api.json"
+BUNDLE_PATH = ROOT / "assets" / "bundle.js"
 SCHEMA_VERSION = 2
+
+DEMO_FUNCTIONS_START = "/* BEGIN GENERATED DEMO FUNCTIONS */"
+DEMO_FUNCTIONS_END = "/* END GENERATED DEMO FUNCTIONS */"
+DEMO_FUNCTION_CATEGORIES = frozenset({"general", "data-entry", "data-display", "feedback", "other", "extensions"})
 
 INTERNAL_PROPS = {"setProps", "loading_state"}
 API_OMITTED_PROPS = {"dir", "hidden", "lang", "role", "tabIndex"}
@@ -30,6 +36,70 @@ DASH_PROPS = {
     "n_searches",
     "n_confirms",
     "n_cancels",
+    "n_clears",
+    "n_change_completes",
+    "n_deselects",
+    "n_downloads",
+    "n_finish_failed",
+    "n_focus",
+    "n_blur",
+    "n_submit",
+    "n_submits",
+    "n_steps",
+    "n_selects",
+    "n_popup_scrolls",
+    "n_previews",
+    "n_scrolls",
+    "n_selection_changes",
+    "n_form_changes",
+    "n_form_finishes",
+    "n_visible_changes",
+    "activeTabKey",
+    "affixed",
+    "confirmed",
+    "currentDataSource",
+    "drawerSize",
+    "dropInfo",
+    "eventKey",
+    "eventType",
+    "expandedRowKeys",
+    "filters",
+    "halfCheckedKeys",
+    "paginationInfo",
+    "previous",
+    "selectSource",
+    "selectedNodes",
+    "selectedRowKeys",
+    "selectedRows",
+    "sorter",
+    "clickedChecked",
+    "changedFile",
+    "changeEvent",
+    "changeExtra",
+    "completeValue",
+    "hoverValue",
+    "inputValues",
+    "resizeInfo",
+    "downloadFile",
+    "dropFiles",
+    "loadedNode",
+    "previewedFile",
+    "removedFile",
+    "scrollDirection",
+    "scrollPosition",
+    "searchDirection",
+    "searchPrefix",
+    "searchValue",
+    "selectedOption",
+    "selectedLabels",
+    "selectedNode",
+    "selectedPrefix",
+    "selectedValue",
+    "selectExtra",
+    "sourceSelectedKeys",
+    "stepInfo",
+    "stepValue",
+    "targetSelectedKeys",
     "persistence",
     "persisted_props",
     "persistence_type",
@@ -45,6 +115,428 @@ COMMON_PROPS = {
 }
 
 EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
+    "CountUp": {
+        "start": "0",
+        "duration": "2",
+        "decimals": "0",
+        "decimal": "'.'",
+        "separator": "','",
+        "useEasing": "True",
+        "useGrouping": "True",
+        "useIndianSeparators": "False",
+        "redraw": "False",
+        "startOnMount": "True",
+        "enableScrollSpy": "True",
+        "scrollSpyDelay": "0",
+        "scrollSpyOnce": "True",
+    },
+    "CountDown": {
+        "daysInHours": "False",
+        "zeroPadTime": "2",
+        "zeroPadDays": "2",
+        "controlled": "False",
+        "intervalDelay": "1000",
+        "precision": "0",
+        "autoStart": "True",
+        "overtime": "False",
+        "format": "'HH:mm:ss'",
+        "emitTicks": "False",
+    },
+    "AutoComplete": {
+        "allowClear": "False",
+        "backfill": "False",
+        "children": "dac.Input()",
+        "defaultActiveFirstOption": "True",
+        "disabled": "False",
+        "getPopupContainer": "document.body",
+        "popupMatchSelectWidth": "True",
+        "showSearch": "True",
+        "variant": "'outlined'",
+        "virtual": "True",
+        "n_changes": "0",
+        "n_searches": "0",
+        "n_selects": "0",
+    },
+    "Cascader": {
+        "allowClear": "True",
+        "changeOnSelect": "False",
+        "defaultValue": "[]",
+        "disabled": "False",
+        "displayRender": "labels => labels.join('/')",
+        "expandTrigger": "'click'",
+        "fieldNames": "{'label': 'label', 'value': 'value', 'children': 'children'}",
+        "getPopupContainer": "document.body",
+        "multiple": "False",
+        "notFoundContent": "'Not Found'",
+        "placement": "'bottomLeft'",
+        "showCheckedStrategy": "'SHOW_PARENT'",
+        "showSearch": "False",
+        "size": "'medium'",
+        "variant": "'outlined'",
+        "n_changes": "0",
+        "n_clears": "0",
+        "n_searches": "0",
+    },
+    "CascaderPanel": {
+        "disabled": "False",
+        "expandTrigger": "'click'",
+        "multiple": "False",
+        "n_changes": "0",
+    },
+    "Checkbox": {
+        "checked": "False",
+        "defaultChecked": "False",
+        "disabled": "False",
+        "indeterminate": "False",
+        "n_blur": "0",
+        "n_changes": "0",
+        "n_focus": "0",
+    },
+    "CheckboxGroup": {
+        "defaultValue": "[]",
+        "disabled": "False",
+        "options": "[]",
+        "value": "[]",
+        "n_changes": "0",
+    },
+    "ColorPicker": {
+        "allowClear": "False",
+        "arrow": "True",
+        "defaultFormat": "'hex'",
+        "disabled": "False",
+        "disabledAlpha": "False",
+        "disabledFormat": "False",
+        "destroyOnHidden": "False",
+        "mode": "'single'",
+        "open": "False",
+        "placement": "'bottomLeft'",
+        "showText": "False",
+        "size": "'medium'",
+        "trigger": "'click'",
+        "n_changes": "0",
+        "n_change_completes": "0",
+        "n_clears": "0",
+    },
+    "DatePicker": {
+        "allowClear": "True",
+        "autoFocus": "False",
+        "disabled": "False",
+        "inputReadOnly": "False",
+        "locale": "'zh-cn'",
+        "multiple": "False",
+        "order": "True",
+        "picker": "'date'",
+        "placement": "'bottomLeft'",
+        "preserveInvalidOnBlur": "False",
+        "showNow": "True",
+        "showWeek": "False",
+        "size": "'medium'",
+        "variant": "'outlined'",
+        "n_changes": "0",
+    },
+    "DateRangePicker": {
+        "allowClear": "True",
+        "allowEmpty": "[False, False]",
+        "disabled": "False",
+        "locale": "'zh-cn'",
+        "order": "True",
+        "picker": "'date'",
+        "placement": "'bottomLeft'",
+        "size": "'medium'",
+        "variant": "'outlined'",
+        "n_changes": "0",
+    },
+    "Form": {
+        "clearOnDestroy": "False",
+        "colon": "True",
+        "component": "'form'",
+        "disabled": "False",
+        "labelAlign": "'right'",
+        "labelWrap": "False",
+        "layout": "'horizontal'",
+        "preserve": "True",
+        "requiredMark": "True",
+        "size": "'medium'",
+        "validateTrigger": "'onChange'",
+        "variant": "'outlined'",
+        "n_finish_failed": "0",
+        "n_submits": "0",
+    },
+    "FormItem": {
+        "colon": "True",
+        "hidden": "False",
+        "labelAlign": "'right'",
+        "layout": "'horizontal'",
+        "noStyle": "False",
+        "preserve": "True",
+        "required": "False",
+        "trigger": "'onChange'",
+        "validateFirst": "False",
+        "validateTrigger": "'onChange'",
+    },
+    "FormErrorList": {"visible": "True", "n_visible_changes": "0"},
+    "FormProvider": {"n_form_changes": "0", "n_form_finishes": "0"},
+    "Input": {
+        "allowClear": "False",
+        "disabled": "False",
+        "readOnly": "False",
+        "showCount": "False",
+        "size": "'medium'",
+        "type": "'text'",
+        "variant": "'outlined'",
+        "n_blur": "0",
+        "n_changes": "0",
+        "n_clears": "0",
+        "n_submit": "0",
+    },
+    "SearchInput": {
+        "allowClear": "False",
+        "enterButton": "False",
+        "loading": "False",
+        "size": "'medium'",
+        "variant": "'outlined'",
+        "n_changes": "0",
+        "n_searches": "0",
+    },
+    "TextAreaInput": {
+        "allowClear": "False",
+        "readOnly": "False",
+        "showCount": "False",
+        "size": "'medium'",
+        "variant": "'outlined'",
+        "n_changes": "0",
+        "n_clears": "0",
+    },
+    "PasswordInput": {
+        "action": "'click'",
+        "visibilityToggle": "True",
+        "visible": "False",
+        "n_changes": "0",
+        "n_visible_changes": "0",
+    },
+    "OTPInput": {
+        "length": "6",
+        "mask": "False",
+        "size": "'medium'",
+        "variant": "'outlined'",
+        "n_changes": "0",
+    },
+    "InputNumber": {
+        "changeOnBlur": "True",
+        "changeOnWheel": "False",
+        "controls": "True",
+        "disabled": "False",
+        "keyboard": "True",
+        "mode": "'input'",
+        "size": "'medium'",
+        "step": "1",
+        "stringMode": "False",
+        "variant": "'outlined'",
+        "n_blur": "0",
+        "n_changes": "0",
+        "n_steps": "0",
+        "n_submit": "0",
+    },
+    "Mentions": {
+        "allowClear": "False",
+        "autoFocus": "False",
+        "disabled": "False",
+        "loading": "False",
+        "placement": "'bottom'",
+        "prefix": "'@'",
+        "readOnly": "False",
+        "rows": "1",
+        "size": "'medium'",
+        "split": "' '",
+        "variant": "'outlined'",
+        "n_changes": "0",
+        "n_clears": "0",
+        "n_searches": "0",
+        "n_selects": "0",
+    },
+    "Radio": {
+        "checked": "False",
+        "defaultChecked": "False",
+        "disabled": "False",
+        "n_changes": "0",
+    },
+    "RadioGroup": {
+        "block": "False",
+        "buttonStyle": "'outline'",
+        "disabled": "False",
+        "optionType": "'default'",
+        "orientation": "'horizontal'",
+        "size": "'medium'",
+        "n_changes": "0",
+    },
+    "Rate": {
+        "allowClear": "True",
+        "allowHalf": "False",
+        "autoFocus": "False",
+        "count": "5",
+        "defaultValue": "0",
+        "disabled": "False",
+        "hoverValue": "0",
+        "keyboard": "True",
+        "size": "'medium'",
+        "n_blur": "0",
+        "n_changes": "0",
+        "n_focus": "0",
+    },
+    "Select": {
+        "allowClear": "False",
+        "autoClearSearchValue": "True",
+        "defaultActiveFirstOption": "True",
+        "defaultOpen": "False",
+        "disabled": "False",
+        "labelInValue": "False",
+        "listHeight": "256",
+        "loading": "False",
+        "maxTagCount": "responsive",
+        "placement": "'bottomLeft'",
+        "popupMatchSelectWidth": "True",
+        "showSearch": "False",
+        "size": "'medium'",
+        "variant": "'outlined'",
+        "virtual": "True",
+        "n_changes": "0",
+        "n_clears": "0",
+        "n_deselects": "0",
+        "n_searches": "0",
+        "n_selects": "0",
+    },
+    "Slider": {
+        "disabled": "False",
+        "dots": "False",
+        "included": "True",
+        "keyboard": "True",
+        "max": "100",
+        "min": "0",
+        "orientation": "'horizontal'",
+        "range": "False",
+        "reverse": "False",
+        "step": "1",
+        "vertical": "False",
+        "n_change_completes": "0",
+        "n_changes": "0",
+    },
+    "Switch": {
+        "checked": "False",
+        "defaultChecked": "False",
+        "disabled": "False",
+        "loading": "False",
+        "size": "'medium'",
+        "n_blur": "0",
+        "n_changes": "0",
+        "n_clicks": "0",
+        "n_focus": "0",
+    },
+    "TimePicker": {
+        "allowClear": "True",
+        "changeOnScroll": "False",
+        "disabled": "False",
+        "hideDisabledOptions": "False",
+        "inputReadOnly": "False",
+        "needConfirm": "False",
+        "open": "False",
+        "placement": "'bottomLeft'",
+        "showNow": "True",
+        "size": "'medium'",
+        "use12Hours": "False",
+        "variant": "'outlined'",
+        "n_changes": "0",
+        "n_clears": "0",
+    },
+    "TimeRangePicker": {
+        "allowClear": "True",
+        "allowEmpty": "[False, False]",
+        "disabled": "False",
+        "order": "True",
+        "placement": "'bottomLeft'",
+        "size": "'medium'",
+        "use12Hours": "False",
+        "variant": "'outlined'",
+        "n_changes": "0",
+        "n_clears": "0",
+    },
+    "Transfer": {
+        "actions": "['>', '<']",
+        "dataSource": "[]",
+        "disabled": "False",
+        "oneWay": "False",
+        "pagination": "False",
+        "selectedKeys": "[]",
+        "showSearch": "False",
+        "showSelectAll": "True",
+        "targetKeys": "[]",
+        "n_changes": "0",
+        "n_scrolls": "0",
+        "n_searches": "0",
+        "n_selection_changes": "0",
+    },
+    "TreeSelect": {
+        "allowClear": "False",
+        "disabled": "False",
+        "listHeight": "256",
+        "multiple": "False",
+        "popupMatchSelectWidth": "True",
+        "showCheckedStrategy": "'SHOW_CHILD'",
+        "treeCheckable": "False",
+        "treeCheckStrictly": "False",
+        "treeData": "[]",
+        "treeDataSimpleMode": "False",
+        "treeDefaultExpandAll": "False",
+        "treeExpandAction": "False",
+        "treeIcon": "False",
+        "treeLine": "False",
+        "variant": "'outlined'",
+        "virtual": "True",
+        "n_changes": "0",
+        "n_clears": "0",
+        "n_expands": "0",
+        "n_loads": "0",
+        "n_popup_scrolls": "0",
+        "n_searches": "0",
+        "n_selects": "0",
+    },
+    "TreeSelectNode": {
+        "disableCheckbox": "False",
+        "disabled": "False",
+        "isLeaf": "False",
+        "selectable": "True",
+    },
+    "Upload": {
+        "directory": "False",
+        "disabled": "False",
+        "listType": "'text'",
+        "multiple": "False",
+        "name": "'file'",
+        "openFileDialogOnClick": "True",
+        "pastable": "False",
+        "showUploadList": "True",
+        "withCredentials": "False",
+        "n_changes": "0",
+        "n_downloads": "0",
+        "n_drops": "0",
+        "n_previews": "0",
+        "n_removes": "0",
+    },
+    "UploadDragger": {
+        "directory": "False",
+        "disabled": "False",
+        "listType": "'text'",
+        "multiple": "False",
+        "name": "'file'",
+        "openFileDialogOnClick": "True",
+        "pastable": "False",
+        "showUploadList": "True",
+        "withCredentials": "False",
+        "n_changes": "0",
+        "n_downloads": "0",
+        "n_drops": "0",
+        "n_previews": "0",
+        "n_removes": "0",
+    },
     "Anchor": {
         "affix": "True",
         "bounds": "5",
@@ -70,7 +562,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "mouseEnterDelay": "0.15",
         "mouseLeaveDelay": "0.1",
         "n_clicks": "0",
-        "n_open_changes": "0",
         "n_selects": "0",
     },
     "Menu": {
@@ -85,7 +576,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "triggerSubMenuAction": "'hover'",
         "popupContainer": "document.body",
         "n_clicks": "0",
-        "n_open_changes": "0",
         "n_selects": "0",
     },
     "MenuItem": {"danger": "False", "disabled": "False"},
@@ -206,8 +696,13 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "disabled": "False",
         "n_clicks": "0",
     },
-    "Icon": {"spin": "False"},
-    "IconFont": {"spin": "False", "extraCommonProps": "{}"},
+    "Icon": {"spin": "False", "n_clicks": "0", "debounce": "False"},
+    "IconFont": {
+        "spin": "False",
+        "extraCommonProps": "{}",
+        "n_clicks": "0",
+        "debounce": "False",
+    },
     "Typography": {"component": "'span'"},
     "Title": {
         "level": "1",
@@ -305,8 +800,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "width": "200",
         "n_collapses": "0",
         "n_breakpoints": "0",
-        "persisted_props": "['collapsed']",
-        "persistence_type": "'local'",
     },
     "Masonry": {
         "columns": "3",
@@ -341,12 +834,10 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "n_collapses": "0",
         "n_dragger_double_clicks": "0",
     },
-    "Panel": {
+    "SplitterPanel": {
         "collapsible": "False",
         "resizable": "True",
     },
-    "DatePicker": {"locale": "'zh-cn'"},
-    "DateRangePicker": {"locale": "'zh-cn'"},
     "ConfigProvider": {
         "prefixCls": "'ant'",
         "iconPrefixCls": "'anticon'",
@@ -354,12 +845,49 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "direction": "'ltr'",
         "virtual": "True",
         "popupOverflow": "'viewport'",
-        "persisted_props": "['theme']",
-        "persistence_type": "'local'",
     },
 }
 
 ANTD_VERSIONS = {
+    ("AutoComplete", "allowClear"): "object: 5.8.0",
+    ("AutoComplete", "classNames"): "6.0.0",
+    ("AutoComplete", "status"): "4.19.0",
+    ("AutoComplete", "styles"): "6.0.0",
+    ("AutoComplete", "variant"): "5.13.0",
+    ("AutoComplete", "virtual"): "4.1.0",
+    ("Cascader", "allowClear"): "object: 5.8.0",
+    ("Cascader", "classNames"): "5.25.0",
+    ("Cascader", "expandIcon"): "4.4.0",
+    ("Cascader", "loadingIcon"): "6.3.0",
+    ("Cascader", "maxTagCount"): "4.17.0",
+    ("Cascader", "maxTagPlaceholder"): "4.17.0",
+    ("Cascader", "maxTagTextLength"): "4.17.0",
+    ("Cascader", "multiple"): "4.17.0",
+    ("Cascader", "optionRender"): "5.16.0",
+    ("Cascader", "open"): "4.17.0",
+    ("Cascader", "placement"): "4.17.0",
+    ("Cascader", "prefix"): "5.22.0",
+    ("Cascader", "showCheckedStrategy"): "4.20.0",
+    ("Cascader", "status"): "4.19.0",
+    ("Cascader", "styles"): "5.25.0",
+    ("Cascader", "variant"): "5.13.0; underlined: 5.24.0",
+    ("Checkbox", "classNames"): "6.0.0",
+    ("Checkbox", "styles"): "6.0.0",
+    ("CheckboxGroup", "options"): "className: 5.25.0",
+    ("ColorPicker", "arrow"): "6.3.0",
+    ("ColorPicker", "classNames"): "6.0.0",
+    ("ColorPicker", "defaultFormat"): "5.9.0",
+    ("ColorPicker", "disabledAlpha"): "5.8.0",
+    ("ColorPicker", "disabledFormat"): "5.22.0",
+    ("ColorPicker", "destroyOnHidden"): "5.25.0",
+    ("ColorPicker", "destroyTooltipOnHide"): "deprecated",
+    ("ColorPicker", "mode"): "5.20.0",
+    ("ColorPicker", "onChangeComplete"): "5.7.0",
+    ("ColorPicker", "onClear"): "5.6.0",
+    ("ColorPicker", "panelRender"): "5.7.0",
+    ("ColorPicker", "showText"): "5.7.0",
+    ("ColorPicker", "size"): "5.7.0",
+    ("ColorPicker", "styles"): "6.0.0",
     ("Anchor", "affix"): "object: 5.19.0",
     ("Anchor", "classNames"): "6.0.0",
     ("Anchor", "direction"): "5.2.0",
@@ -455,8 +983,8 @@ ANTD_VERSIONS = {
     ("Splitter", "draggerDoubleClickIndex"): "6.3.0",
     ("Splitter", "lazy"): "5.23.0",
     ("Splitter", "styles"): "6.0.0",
-    ("Panel", "collapsible"): "showCollapsibleIcon: 5.27.0",
-    ("Panel", "destroyOnHidden"): "6.4.0",
+    ("SplitterPanel", "collapsible"): "showCollapsibleIcon: 5.27.0",
+    ("SplitterPanel", "destroyOnHidden"): "6.4.0",
     ("ConfigProvider", "componentDisabled"): "4.21.0",
     ("ConfigProvider", "getTargetContainer"): "4.2.0",
     ("ConfigProvider", "iconPrefixCls"): "4.11.0",
@@ -469,6 +997,31 @@ ANTD_VERSIONS = {
 }
 
 GLOBAL_CONFIG = {
+    ("AutoComplete", "classNames"): "ConfigProvider.autoComplete.classNames",
+    ("AutoComplete", "disabled"): "ConfigProvider.componentDisabled",
+    ("AutoComplete", "size"): "ConfigProvider.componentSize",
+    ("AutoComplete", "styles"): "ConfigProvider.autoComplete.styles",
+    ("AutoComplete", "virtual"): "ConfigProvider.virtual",
+    ("Cascader", "allowClear"): "ConfigProvider.cascader.clearIcon",
+    ("Cascader", "classNames"): "ConfigProvider.cascader.classNames",
+    ("Cascader", "disabled"): "ConfigProvider.componentDisabled",
+    ("Cascader", "expandIcon"): "ConfigProvider.cascader.expandIcon",
+    ("Cascader", "loadingIcon"): "ConfigProvider.cascader.loadingIcon",
+    ("Cascader", "removeIcon"): "ConfigProvider.cascader.removeIcon",
+    ("Cascader", "size"): "ConfigProvider.componentSize",
+    ("Cascader", "showSearch"): "ConfigProvider.cascader.searchIcon",
+    ("Cascader", "styles"): "ConfigProvider.cascader.styles",
+    ("Cascader", "suffixIcon"): "ConfigProvider.cascader.suffixIcon",
+    ("Cascader", "variant"): "ConfigProvider.variant",
+    ("Checkbox", "classNames"): "ConfigProvider.checkbox.classNames",
+    ("Checkbox", "disabled"): "ConfigProvider.componentDisabled",
+    ("Checkbox", "styles"): "ConfigProvider.checkbox.styles",
+    ("CheckboxGroup", "disabled"): "ConfigProvider.componentDisabled",
+    ("ColorPicker", "arrow"): "ConfigProvider.colorPicker.arrow",
+    ("ColorPicker", "classNames"): "ConfigProvider.colorPicker.classNames",
+    ("ColorPicker", "disabled"): "ConfigProvider.componentDisabled",
+    ("ColorPicker", "size"): "ConfigProvider.componentSize",
+    ("ColorPicker", "styles"): "ConfigProvider.colorPicker.styles",
     ("Anchor", "classNames"): "ConfigProvider.anchor.classNames",
     ("Anchor", "styles"): "ConfigProvider.anchor.styles",
     ("Breadcrumb", "classNames"): "ConfigProvider.breadcrumb.classNames",
@@ -515,9 +1068,12 @@ def _annotation_text(annotation: Any) -> str:
         "<class 'float'>": "float",
         "<class 'bool'>": "bool",
         "<class 'dict'>": "dict",
+        "Annotated[Union[SupportsFloat, SupportsInt, SupportsComplex], <class 'dash.types._NumberSchema'>]": "NumberType",
     }
     for source, target in replacements.items():
         text = text.replace(source, target)
+    text = re.sub(r"ForwardRef\(['\"]([^'\"]+)['\"]\)", r"\1", text)
+    text = re.sub(r"dash_antd_components\.[A-Za-z_][A-Za-z0-9_]*\.", "", text)
     return _canonicalize_union(text.replace("NoneType", "None"))
 
 
@@ -594,6 +1150,15 @@ def _insert_global_only_row(rows: list[dict[str, Any]], row: dict[str, Any]) -> 
     rows.insert(insert_at, row)
 
 
+def _effective_default(component_name: str, prop_name: str, metadata_default: str | None = None) -> str:
+    persisted_props = PERSISTED_PROPS_BY_COMPONENT.get(component_name)
+    if prop_name == "persisted_props" and persisted_props is not None:
+        return repr(list(persisted_props))
+    if prop_name == "persistence_type" and persisted_props is not None:
+        return "'local'"
+    return EFFECTIVE_DEFAULTS.get(component_name, {}).get(prop_name, metadata_default or "-")
+
+
 def build_api_index() -> dict[str, Any]:
     raw = METADATA_PATH.read_bytes()
     metadata = json.loads(raw)
@@ -622,7 +1187,7 @@ def build_api_index() -> dict[str, Any]:
                 continue
             parameter = parameters[prop_name]
             metadata_default = prop.get("defaultValue", {}).get("value")
-            effective_default = EFFECTIVE_DEFAULTS.get(component_name, {}).get(prop_name, metadata_default or "-")
+            effective_default = _effective_default(component_name, prop_name, metadata_default)
             constructor_default = "required" if parameter.default is inspect.Parameter.empty else repr(parameter.default)
             rows.append(
                 {
@@ -656,7 +1221,7 @@ def build_api_index() -> dict[str, Any]:
                     "react_type": prop.get("raw") or prop.get("name", "any"),
                     "required": bool(prop.get("required")),
                     "constructor_default": f"not a {component_name} argument",
-                    "effective_default": EFFECTIVE_DEFAULTS.get(component_name, {}).get(prop_name, "-"),
+                    "effective_default": _effective_default(component_name, prop_name),
                     "category": "config",
                     "version": ANTD_VERSIONS.get((component_name, prop_name), "-"),
                     "global_config": f"ConfigProvider.{config_name}.{prop_name}",
@@ -715,20 +1280,92 @@ def ensure_markdown_pages() -> list[Path]:
     return created
 
 
+def _bundle_without_demo_functions(source: str) -> str:
+    """Remove the generated registry while preserving the handwritten bundle."""
+    has_start = DEMO_FUNCTIONS_START in source
+    has_end = DEMO_FUNCTIONS_END in source
+    if has_start != has_end:
+        raise RuntimeError("assets/bundle.js has an incomplete generated demo function section")
+    if not has_start:
+        return source
+
+    before, remainder = source.split(DEMO_FUNCTIONS_START, 1)
+    _, after = remainder.split(DEMO_FUNCTIONS_END, 1)
+    return "\n".join(part for part in (before.rstrip(), after.lstrip()) if part).rstrip() + "\n"
+
+
+def _render_demo_function_bundle(source: str) -> str:
+    """Generate browser function registrations used by documentation examples."""
+    from .examples import DEMOS
+    from .examples.spec import (
+        FUNCTION_REFERENCE,
+        JAVASCRIPT_ASSIGNMENT,
+        _focused_javascript_source,
+        normalize_javascript_function_registrations,
+    )
+
+    base = normalize_javascript_function_registrations(_bundle_without_demo_functions(source))
+    registered = {match.group("reference") for match in JAVASCRIPT_ASSIGNMENT.finditer(base)}
+    page_categories = {page.key: page.category for page in PAGES}
+    target_demos = {
+        demo_id: demo for demo_id, demo in DEMOS.items() if page_categories.get(demo.page) in DEMO_FUNCTION_CATEGORIES
+    }
+    referenced = {
+        match.group("reference") for demo in target_demos.values() for match in FUNCTION_REFERENCE.finditer(demo.python_source)
+    }
+    missing = referenced - registered
+    emitted: set[str] = set()
+    sections = []
+
+    for demo_id, demo in sorted(target_demos.items()):
+        demo_references = {match.group("reference") for match in FUNCTION_REFERENCE.finditer(demo.python_source)}
+        selected = (demo_references & missing) - emitted
+        if not selected:
+            continue
+
+        synthetic_source = "\n".join(f'{{"function": "{reference}"}}' for reference in sorted(selected))
+        javascript = normalize_javascript_function_registrations(
+            _focused_javascript_source(demo.javascript_source, synthetic_source)
+        )
+        definitions = {match.group("reference") for match in JAVASCRIPT_ASSIGNMENT.finditer(javascript)}
+        unresolved = selected - definitions
+        if unresolved:
+            raise RuntimeError(f"{demo_id} references functions not defined in its JavaScript source: {sorted(unresolved)}")
+
+        emitted.update(definitions)
+        sections.append(f"// {demo_id}\n(function () {{\n{javascript}\n}})();")
+
+    unresolved = missing - emitted
+    if unresolved:
+        raise RuntimeError(f"Documentation functions are missing from assets/bundle.js: {sorted(unresolved)}")
+
+    generated = "\n\n".join(sections)
+    registry = f"{DEMO_FUNCTIONS_START}\n{generated}\n{DEMO_FUNCTIONS_END}"
+    return f"{registry}\n\n{base.lstrip()}"
+
+
+def generate_demo_functions() -> None:
+    source = BUNDLE_PATH.read_text(encoding="utf-8")
+    BUNDLE_PATH.write_text(_render_demo_function_bundle(source), encoding="utf-8")
+
+
 def generate() -> None:
     ensure_markdown_pages()
     API_PATH.parent.mkdir(parents=True, exist_ok=True)
+    api_index = build_api_index()
     API_PATH.write_text(
-        json.dumps(build_api_index(), ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        json.dumps(api_index, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
+    generate_demo_functions()
 
 
 def check() -> None:
     missing = [page.key for page in PAGES if not (DOCS_ROOT / page.category / f"{page.key}.md").exists()]
     if missing:
         raise RuntimeError(f"Missing Markdown pages: {missing}")
-    expected = json.dumps(build_api_index(), ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    api_index = build_api_index()
+    expected = json.dumps(api_index, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     actual = API_PATH.read_text(encoding="utf-8") if API_PATH.exists() else ""
     if actual != expected:
         actual_lines = actual.splitlines()
@@ -747,6 +1384,11 @@ def check() -> None:
             f"expected={expected_lines[mismatch - 1 : mismatch]!r}; "
             "run python -m docs.docgen generate"
         )
+
+    bundle = BUNDLE_PATH.read_text(encoding="utf-8")
+    expected_bundle = _render_demo_function_bundle(bundle)
+    if bundle != expected_bundle:
+        raise RuntimeError("assets/bundle.js demo function registry is stale; run python -m docs.docgen generate")
 
 
 def main() -> None:

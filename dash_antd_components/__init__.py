@@ -11,9 +11,7 @@ from ._imports_ import __all__
 
 if not hasattr(_dash, "__plotly_dash") and not hasattr(_dash, "development"):
     print(
-        "Dash was not successfully imported. "
-        "Make sure you don't have a file "
-        'named \n"dash.py" in your current directory.',
+        'Dash was not successfully imported. Make sure you don\'t have a file named \n"dash.py" in your current directory.',
         file=_sys.stderr,
     )
     _sys.exit(1)
@@ -27,18 +25,41 @@ npm_package_name = package["name"]
 package_name = __name__
 __version__ = package["version"]
 async_resources = [
-    'data-display',
-    'data-entry',
-    'dnd-kit',
-    'icon-filled',
-    'icon-outlined',
-    'icon-twotone',
-    'markdown',
-    'prism',
-    'shared',
-    'locale'
+    "anchor",
+    "breadcrumb",
+    "cascader",
+    "chart",
+    "controls",
+    "count",
+    "display",
+    "dnd",
+    "feedback",
+    "filled-icon",
+    "floating",
+    "form",
+    "input",
+    "layout",
+    "locale",
+    "lunar-calendar",
+    "markdown",
+    "media",
+    "mentions",
+    "menu",
+    "outlined-icon",
+    "overlay",
+    "pagination",
+    "picker",
+    "prism",
+    "select",
+    "steps",
+    "table",
+    "tabs",
+    "transfer",
+    "tree",
+    "twotone-icon",
+    "upload",
 ]
-async_chunks = [f'async-{async_resource}' for async_resource in async_resources]
+async_chunks = [f"async-{async_resource}" for async_resource in async_resources]
 
 shared_chunks = []
 
@@ -46,19 +67,19 @@ chunks = [__name__] + async_chunks + shared_chunks
 
 _js_dist = [
     {
-        'relative_package_path': f'{chunk}.js',
-        'external_url': f'https://unpkg.com/{npm_package_name}@{__version__}/{__name__}/{chunk}.js',
-        'namespace': package_name,
-        'async': chunk != __name__,
+        "relative_package_path": f"{chunk}.js",
+        "external_url": f"https://unpkg.com/{npm_package_name}@{__version__}/{__name__}/{chunk}.js",
+        "namespace": package_name,
+        "async": "lazy" if chunk != __name__ else False,
     }
     for chunk in chunks
 ]
 
 _js_dist.append(
     {
-        'dev_package_path': 'proptypes.js',
-        'dev_only': True,
-        'namespace': package_name,
+        "dev_package_path": "proptypes.js",
+        "dev_only": True,
+        "namespace": package_name,
     }
 )
 

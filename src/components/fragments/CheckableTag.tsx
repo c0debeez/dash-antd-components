@@ -1,12 +1,12 @@
 import React from "react";
 import AntdTag from "antd/es/tag";
 import { CheckableTagProps } from "props/dataDisplay";
-import { cleanAntdProps, renderDashSlot } from "utils/antd";
+import { renderDashSlot, resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 
 const CheckableTag = (props: CheckableTagProps) => (
     <AntdTag.CheckableTag
-        {...(cleanAntdProps(props as unknown as Record<string, unknown>) as unknown as React.ComponentProps<
+        {...(resolveAntdProps(props as unknown as Record<string, unknown>) as unknown as React.ComponentProps<
             typeof AntdTag.CheckableTag
         >)}
         checked={props.checked || false}

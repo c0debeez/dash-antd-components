@@ -25,6 +25,8 @@ const Paragraph = ({
     type,
     underline = false,
     n_clicks = 0,
+    editableText,
+    ellipsisExpanded,
     setProps,
     loading_state,
     ...others
@@ -32,6 +34,18 @@ const Paragraph = ({
     const onClick = useCallback(() => {
         if (!disabled) setProps?.({ n_clicks: n_clicks + 1 });
     }, [disabled, n_clicks, setProps]);
+    const onEditableChange = useCallback(
+        (value: string) => {
+            setProps?.({ editableText: value });
+        },
+        [setProps]
+    );
+    const onEllipsisExpand = useCallback(
+        (_event: React.MouseEvent<HTMLElement>, info: { expanded: boolean }) => {
+            setProps?.({ ellipsisExpanded: info.expanded });
+        },
+        [setProps]
+    );
     const Component = Typography.Paragraph as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     return (
         <Component
@@ -40,8 +54,16 @@ const Paragraph = ({
             copyable={normalizeTypographyCopyable(copyable, { component: "Paragraph" })}
             delete={isDelete}
             disabled={disabled}
-            editable={normalizeTypographyEditable(editable, { component: "Paragraph" })}
-            ellipsis={normalizeTypographyEllipsis(ellipsis, { component: "Paragraph" })}
+            editable={normalizeTypographyEditable(
+                editable,
+                { component: "Paragraph" },
+                { text: editableText, onChange: onEditableChange }
+            )}
+            ellipsis={normalizeTypographyEllipsis(
+                ellipsis,
+                { component: "Paragraph" },
+                { expanded: ellipsisExpanded, onExpand: onEllipsisExpand }
+            )}
             mark={mark}
             italic={italic}
             keyboard={keyboard}

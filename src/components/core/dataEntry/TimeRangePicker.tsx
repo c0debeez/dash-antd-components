@@ -3,7 +3,7 @@ import { TimeRangePickerProps } from "props/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyTimeRangePicker = React.lazy(
-    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/TimeRangePicker")
+    () => import(/* webpackChunkName: "async-picker" */ "../../fragments/async/dataEntry/TimeRangePicker")
 );
 
 /** TimePicker.RangePicker */

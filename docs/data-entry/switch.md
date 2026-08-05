@@ -7,8 +7,24 @@ icon: AppstoreOutlined
 components: [Switch]
 ---
 
-<!-- empty-demo -->
+<!-- i18n:document.switch.block-1 -->
 
-## API
+<!-- demo:switch-basic -->
+
+<!-- demo:switch-text-icon -->
+
+<!-- demo:switch-loading -->
+
+<!-- demo:switch-disabled -->
+
+<!-- demo:switch-size -->
+
+<!-- demo:switch-style-class -->
+
+<!-- demo:switch-dash-state -->
+
+<h2 id="api">API</h2>
 
 <!-- api:Switch -->
+
+<!-- i18n:document.switch.block-2 -->

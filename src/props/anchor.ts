@@ -1,5 +1,5 @@
 import React from "react";
-import type { FunctionReference } from "props/button";
+import type { FunctionProps } from "props/button";
 import { CommonProps } from "props/common";
 import { DashBaseProps } from "props/dash";
 
@@ -45,8 +45,6 @@ export interface AnchorProps extends CommonProps, DashBaseProps {
               rootClassName?: string;
               /** CSS class prefix of the Affix wrapper. */
               prefixCls?: string;
-              /** Named JavaScript callback invoked when the fixed state changes. */
-              onChange?: FunctionReference;
           };
     /** Whether show ink-square when affix={false} */
     showInkInFixed?: boolean;
@@ -59,11 +57,7 @@ export interface AnchorProps extends CommonProps, DashBaseProps {
     /** Replace items' href in browser history instead of pushing it */
     replace?: boolean;
     /** Customize the highlighted anchor with a named JavaScript function reference. */
-    getCurrentAnchor?: FunctionReference;
-    /** Named JavaScript callback invoked when an anchor is clicked. */
-    onClick?: FunctionReference;
-    /** Named JavaScript callback invoked when the active anchor changes. */
-    onChange?: FunctionReference;
+    getCurrentAnchor?: FunctionProps;
     /** Customize semantic DOM class names with an object or named JavaScript function reference. */
     classNames?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Customize semantic DOM inline styles with an object or named JavaScript function reference. */

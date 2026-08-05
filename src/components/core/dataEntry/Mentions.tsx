@@ -3,7 +3,7 @@ import { MentionsProps } from "props/antd";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyMentions = React.lazy(
-    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/Mentions")
+    () => import(/* webpackChunkName: "async-mentions" */ "../../fragments/async/dataEntry/Mentions")
 );
 
 /** Mentions */

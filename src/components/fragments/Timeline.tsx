@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import AntdTimeline from "antd/es/timeline";
 import { TimelineProps } from "props/dataDisplay";
-import { cleanAntdProps, normalizeItemSlots, renderDashSlotAtPath } from "utils/antd";
+import { cleanAntdProps, normalizeItemSlots, renderDashSlotAtPath, resolveAntdProps } from "utils/antd";
 import { getChildProps, getContextPath, getLoadingState } from "utils/dash3";
 
 type DashChild = React.ReactElement & {
@@ -49,10 +49,11 @@ const Timeline = (props: TimelineProps) => {
         [children, componentPath, items]
     );
     const Component = AntdTimeline as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
 
     return (
         <Component
-            {...cleanAntdProps(props as unknown as Record<string, unknown>)}
+            {...resolved}
             items={normalizedItems}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         />

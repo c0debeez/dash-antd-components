@@ -3,7 +3,7 @@ import { TagProps } from "props/dataDisplay";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyTag = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/Tag")
+    () => import(/* webpackChunkName: "async-display" */ "../../fragments/async/dataDisplay/Tag")
 );
 
 /** Tag */

@@ -7,8 +7,26 @@ icon: AppstoreOutlined
 components: [Checkbox, CheckboxGroup]
 ---
 
-<!-- empty-demo -->
+<!-- i18n:document.checkbox.block-1 -->
 
-## API
+<!-- demo:checkbox-basic -->
+
+<!-- demo:checkbox-controlled -->
+
+<!-- demo:checkbox-check-all -->
+
+<!-- demo:checkbox-style-class -->
+
+<!-- demo:checkbox-disabled -->
+
+<!-- demo:checkbox-group -->
+
+<!-- demo:checkbox-layout -->
+
+<!-- demo:checkbox-dash-state -->
+
+<h2 id="api">API</h2>
 
 <!-- api:Checkbox,CheckboxGroup -->
+
+<!-- i18n:document.checkbox.block-2 -->

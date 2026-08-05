@@ -43,6 +43,8 @@ components: [Button]
 
 <!-- demo:button-debounce -->
 
+<!-- demo:button-native-share -->
+
 <!-- demo:loading -->
 
 <!-- demo:browser-action -->

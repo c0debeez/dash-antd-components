@@ -105,7 +105,6 @@ def click_event():
                 id="anchor-click-demo",
                 affix=False,
                 targetContainer="#usage-content-scroll",
-                onClick={"function": "anchor.preventNavigation"},
                 items=ANCHOR_DOC_ITEMS,
             ),
             dac.Text("尚未点击", id="anchor-click-output", type="secondary"),
@@ -183,10 +182,9 @@ def change_event():
                 id="anchor-change-demo",
                 affix=False,
                 targetContainer="#usage-content-scroll",
-                onChange={"function": "anchor.trackChange"},
                 items=ANCHOR_DOC_ITEMS,
             ),
-            html.Pre(id="anchor-change-output", className="m-0 whitespace-pre-wrap text-sm"),
+            dac.Prism(id="anchor-change-output", className="m-0 whitespace-pre-wrap text-sm", language="json", theme="system"),
         ],
         vertical=True,
         gap=12,
@@ -263,14 +261,8 @@ def semantic_style():
 
 ANCHOR_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.anchor = dacfuncs.anchor || {};
-dacfuncs.anchor.preventNavigation = function (event) {
-    event.preventDefault();
-};
 dacfuncs.anchor.fixedHighlight = function (_activeLink, options) {
     return options.href;
-};
-dacfuncs.anchor.trackChange = function (link) {
-    window.__dashAntdAnchorActiveLink = link;
 };
 dacfuncs.anchor.semanticStyles = function (info) {
     return {
@@ -297,7 +289,7 @@ def show_clicked_anchor(clicked_link, count):
 
 CHANGE_CALLBACK = """
 @app.callback(
-    Output("anchor-change-output", "children"),
+    Output("anchor-change-output", "code"),
     Input("anchor-change-demo", "activeLink"),
     Input("anchor-change-demo", "n_changes"),
 )
@@ -313,10 +305,9 @@ DEMOS = (
     DemoSpec(
         "anchor-on-click",
         "anchor",
-        "自定义 onClick 事件",
-        "命名 JavaScript 函数阻止历史记录更新，但保留 Anchor 内部滚动，同时上报点击状态",
+        "监听锚点点击",
+        "通过 clickedLink 和 n_clicks 在 Dash 回调中读取点击链接和累计点击次数",
         click_event,
-        javascript=ANCHOR_JS,
         python_callback=CLICK_CALLBACK,
         source="dash",
     ),
@@ -340,7 +331,7 @@ DEMOS = (
         "anchor-on-change",
         "anchor",
         "监听锚点链接改变",
-        "onChange 使用命名 JavaScript 函数引用，同时 activeLink 和 n_changes 可用于 Dash 回调",
+        "通过 activeLink 和 n_changes 在 Dash 回调中读取当前高亮链接和累计变化次数",
         change_event,
         python_callback=CHANGE_CALLBACK,
         source="dash",
@@ -378,7 +369,7 @@ def register_callbacks(app):
         return f"clickedLink={clicked_link}, n_clicks={count}"
 
     @app.callback(
-        Output("anchor-change-output", "children"),
+        Output("anchor-change-output", "code"),
         Input("anchor-change-demo", "activeLink"),
         Input("anchor-change-demo", "n_changes"),
     )

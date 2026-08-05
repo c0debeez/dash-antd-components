@@ -3,7 +3,7 @@ import { TreeProps } from "props/dataDisplay";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyTree = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/Tree")
+    () => import(/* webpackChunkName: "async-tree" */ "../../fragments/async/dataDisplay/Tree")
 );
 
 /** Tree */

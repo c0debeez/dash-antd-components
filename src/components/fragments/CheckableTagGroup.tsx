@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import AntdTag from "antd/es/tag";
 import { CheckableTagGroupProps } from "props/dataDisplay";
-import { cleanAntdProps, normalizeItemSlots } from "utils/antd";
+import { normalizeItemSlots, resolveAntdProps } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
 
 const CheckableTagGroup = (props: CheckableTagGroupProps) => {
@@ -12,7 +12,7 @@ const CheckableTagGroup = (props: CheckableTagGroupProps) => {
     );
     return (
         <AntdTag.CheckableTagGroup
-            {...(cleanAntdProps(props as unknown as Record<string, unknown>) as React.ComponentProps<
+            {...(resolveAntdProps(props as unknown as Record<string, unknown>) as React.ComponentProps<
                 typeof AntdTag.CheckableTagGroup
             >)}
             options={options as React.ComponentProps<typeof AntdTag.CheckableTagGroup>["options"]}

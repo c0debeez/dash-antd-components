@@ -1,7 +1,7 @@
 import React, { useCallback } from "react";
 import AntdPagination from "antd/es/pagination";
 import { PaginationProps } from "props/navigation";
-import { cleanAntdProps } from "utils/antd";
+import { cleanAntdProps, renderDashSlotAtPath } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 
@@ -54,8 +54,21 @@ const Pagination = (props: PaginationProps) => {
     return (
         <Component
             {...cleanAntdProps(antdProps as unknown as Record<string, unknown>)}
-            itemRender={resolvedItemRender}
-            showTotal={resolvedShowTotal}
+            itemRender={
+                resolvedItemRender
+                    ? (page, type, originalElement) =>
+                          renderDashSlotAtPath(resolvedItemRender(page, type, originalElement), [
+                              "itemRender",
+                              type,
+                              page,
+                          ])
+                    : undefined
+            }
+            showTotal={
+                resolvedShowTotal
+                    ? (total, range) => renderDashSlotAtPath(resolvedShowTotal(total, range), ["showTotal"])
+                    : undefined
+            }
             classNames={resolvedClassNames}
             styles={resolvedStyles}
             onChange={onChange}

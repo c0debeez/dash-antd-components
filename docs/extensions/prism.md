@@ -7,7 +7,11 @@ icon: AppstoreOutlined
 components: [Prism]
 ---
 
-<!-- empty-demo -->
+<!-- i18n:document.prism.block-1 -->
+
+<!-- demo:prism-basic -->
+
+<!-- demo:prism-options -->
 
 ## API
 

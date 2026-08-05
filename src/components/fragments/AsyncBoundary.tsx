@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 
-type AsyncGroup = "data-entry" | "data-display";
+type AsyncGroup = "data-entry" | "data-display" | "feedback" | "other";
 
 interface AsyncBoundaryProps {
     children: React.ReactNode;
@@ -26,6 +26,8 @@ const INLINE_DISPLAY_COMPONENTS = new Set([
     "AvatarGroup",
     "CheckableTag",
     "CheckableTagGroup",
+    "CountDown",
+    "CountUp",
     "QRCode",
     "Segmented",
     "Statistic",
@@ -34,7 +36,9 @@ const INLINE_DISPLAY_COMPONENTS = new Set([
 ]);
 
 const DATA_DISPLAY_HEIGHTS: Record<string, number> = {
+    Chart: 450,
     Calendar: 256,
+    LunarCalendar: 384,
     Card: 96,
     CardGrid: 96,
     Carousel: 160,
@@ -54,6 +58,11 @@ const getStyleObject = (value: unknown): React.CSSProperties =>
 
 const AsyncPlaceholder = ({ componentName, group, componentProps = {} }: Omit<AsyncBoundaryProps, "children">) => {
     const sourceStyle = getStyleObject(componentProps.style);
+    const forwardedAttributes = Object.fromEntries(
+        Object.entries(componentProps).filter(
+            ([name, value]) => (name.startsWith("data-") || name.startsWith("aria-")) && value != null
+        )
+    );
     const isZeroHeight = ZERO_HEIGHT_COMPONENTS.has(componentName);
     const isInline =
         group === "data-entry"
@@ -62,6 +71,7 @@ const AsyncPlaceholder = ({ componentName, group, componentProps = {} }: Omit<As
     const defaultHeight = group === "data-display" ? (DATA_DISPLAY_HEIGHTS[componentName] ?? 40) : 32;
 
     return React.createElement(isInline ? "span" : "div", {
+        ...forwardedAttributes,
         "aria-hidden": true,
         "data-dac-async-placeholder": componentName,
         style: {
@@ -76,17 +86,37 @@ const AsyncPlaceholder = ({ componentName, group, componentProps = {} }: Omit<As
     });
 };
 
+const AsyncFallback = ({ children, retry }: { children: React.ReactNode; retry: () => void }) => {
+    useEffect(() => {
+        let attempts = 0;
+        const timer = window.setInterval(() => {
+            retry();
+            attempts += 1;
+            if (attempts >= 100) {
+                window.clearInterval(timer);
+            }
+        }, 50);
+
+        return () => window.clearInterval(timer);
+    }, [retry]);
+
+    return children;
+};
+
 /** Keep lazy component positions stable while their shared chunk is loading. */
-export const AsyncBoundary = ({ children, componentName, group, componentProps, fallback }: AsyncBoundaryProps) => (
-    <React.Suspense
-        fallback={
-            fallback === undefined ? (
-                <AsyncPlaceholder componentName={componentName} group={group} componentProps={componentProps} />
-            ) : (
-                fallback
-            )
-        }
-    >
-        {children}
-    </React.Suspense>
-);
+export const AsyncBoundary = ({ children, componentName, group, componentProps, fallback }: AsyncBoundaryProps) => {
+    const [, setRevision] = useState(0);
+    const retry = React.useCallback(() => setRevision((revision) => revision + 1), []);
+    const placeholder =
+        fallback === undefined ? (
+            <AsyncPlaceholder componentName={componentName} group={group} componentProps={componentProps} />
+        ) : (
+            fallback
+        );
+
+    return (
+        <React.Suspense fallback={<AsyncFallback retry={retry}>{placeholder}</AsyncFallback>}>
+            {children}
+        </React.Suspense>
+    );
+};

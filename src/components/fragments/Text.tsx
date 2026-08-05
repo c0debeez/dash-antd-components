@@ -23,6 +23,7 @@ const Text = ({
     type,
     underline = false,
     n_clicks = 0,
+    editableText,
     keyboard = false,
     strong = false,
     loading_state,
@@ -32,6 +33,12 @@ const Text = ({
     const onClick = useCallback(() => {
         if (!disabled) setProps?.({ n_clicks: n_clicks + 1 });
     }, [disabled, n_clicks, setProps]);
+    const onEditableChange = useCallback(
+        (value: string) => {
+            setProps?.({ editableText: value });
+        },
+        [setProps]
+    );
     const Component = Typography.Text as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     return (
         <Component
@@ -40,7 +47,11 @@ const Text = ({
             copyable={normalizeTypographyCopyable(copyable, { component: "Text" })}
             delete={isDelete}
             disabled={disabled}
-            editable={normalizeTypographyEditable(editable, { component: "Text" })}
+            editable={normalizeTypographyEditable(
+                editable,
+                { component: "Text" },
+                { text: editableText, onChange: onEditableChange }
+            )}
             ellipsis={normalizeTypographyEllipsis(ellipsis, { component: "Text" })}
             mark={mark}
             italic={italic}

@@ -7,7 +7,18 @@ icon: AppstoreOutlined
 components: [Avatar, AvatarGroup]
 ---
 
-<!-- empty-demo -->
+<!-- i18n:document.avatar.block-1 -->
+
+<!-- demo:avatar-basic -->
+<!-- demo:avatar-type -->
+<!-- demo:avatar-dynamic -->
+<!-- demo:avatar-fallback -->
+<!-- demo:avatar-badge -->
+<!-- demo:avatar-group -->
+<!-- demo:avatar-responsive -->
+<!-- demo:avatar-dash-state -->
+
+<!-- i18n:document.avatar.block-2 -->
 
 ## API
 

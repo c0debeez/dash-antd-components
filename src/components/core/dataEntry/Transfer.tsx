@@ -3,7 +3,7 @@ import { TransferProps } from "props/antd";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyTransfer = React.lazy(
-    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/Transfer")
+    () => import(/* webpackChunkName: "async-transfer" */ "../../fragments/async/dataEntry/Transfer")
 );
 
 /** Transfer */

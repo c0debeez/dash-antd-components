@@ -9,6 +9,14 @@ export interface CommonProps {
     rootClassName?: string;
 }
 
+/** JSON-safe Function Props configuration for a clientside function registered by the Dash app. */
+export interface FunctionProps {
+    /** Own-property function path below window.dashAntdFunctions. */
+    function: string;
+    /** JSON-safe options passed to the function. */
+    options?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+}
+
 export type InvalidHtmlProps =
     | "dangerouslySetInnerHTML"
     | "defaultChecked"

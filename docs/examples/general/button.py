@@ -1,11 +1,27 @@
 from __future__ import annotations
 
-from dash import ALL, Input, Output, State, ctx, html
+import time
+
+from dash import ALL, MATCH, Input, Output, State, ctx, html
 from dash.development.base_component import Component
 
 import dash_antd_components as dac
 
+from ..other.config_provider import CONFIG_WAVE_JS
 from ..spec import DemoSpec
+
+BUTTON_SEMANTIC_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.button = dacfuncs.button || {};
+
+dacfuncs.button.semanticStyles = function (info) {
+    return {
+        root: {
+            boxShadow: info && info.props && info.props.type === "primary"
+                ? "0 2px 8px rgba(22, 119, 255, 0.35)"
+                : "none"
+        }
+    };
+};"""
 
 ICON_PLACEMENT_CALLBACK = """app.clientside_callback(
     "function(value, ids) { return (ids || []).map(() => value); }",
@@ -21,20 +37,21 @@ SIZE_CALLBACK = """app.clientside_callback(
     State({"type": "button-size-demo", "index": ALL}, "id"),
 )"""
 
-LOADING_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.button = dacfuncs.button || {};
+LOADING_CALLBACK = """import time
 
-dacfuncs.button.showLoading = function (_payload, options) {
-    var id = options && options.id;
-    if (!id || !window.dash_clientside || !window.dash_clientside.set_props) {
-        return;
-    }
-
-    window.dash_clientside.set_props(id, { loading: true });
-    window.setTimeout(function () {
-        window.dash_clientside.set_props(id, { loading: false });
-    }, 3000);
-};"""
+@app.callback(
+    Input({"type": "button-loading-trigger", "index": MATCH}, "n_clicks"),
+    running=[
+        (
+            Output({"type": "button-loading-trigger", "index": MATCH}, "loading"),
+            True,
+            False,
+        )
+    ],
+    prevent_initial_call=True,
+)
+def show_loading(_n_clicks):
+    time.sleep(3)"""
 
 MULTIPLE_CALLBACK = '''@app.callback(
     Output("button-multiple-output", "children"),
@@ -55,6 +72,36 @@ def show_multiple_click(_primary, _secondary, _actions, _menu, active_key):
         "button-multiple-actions": "Actions",
     }
     return f"Clicked: {labels[ctx.triggered_id]}"'''
+
+BUTTON_SHARE_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.button = dacfuncs.button || {};
+
+dacfuncs.button.shareCurrentPage = function (_payload, options) {
+    options = options || {};
+    var shareData = {
+        title: options.title || document.title,
+        text: options.text || "",
+        url: options.url || window.location.href
+    };
+
+    if (typeof navigator.share === "function") {
+        navigator.share(shareData).catch(function (error) {
+            if (!error || error.name !== "AbortError") {
+                console.warn("Unable to share the current page.", error);
+            }
+        });
+        return;
+    }
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(shareData.url).catch(function () {
+            window.prompt(options.copyPrompt || "Copy this link:", shareData.url);
+        });
+        return;
+    }
+
+    window.prompt(options.copyPrompt || "Copy this link:", shareData.url);
+};"""
 
 
 def basic():
@@ -292,6 +339,15 @@ def disabled():
     )
 
 
+def _loading_button(index, children=None, **props):
+    return dac.Button(
+        children,
+        id={"type": "button-loading-trigger", "index": index},
+        type="primary",
+        **props,
+    )
+
+
 def loading():
     return dac.Flex(
         [
@@ -308,41 +364,28 @@ def loading():
             ),
             dac.Flex(
                 [
-                    dac.Button(
+                    _loading_button(
+                        "start",
                         "Icon Start",
-                        id="button-loading-start",
-                        type="primary",
-                        onClick={"function": "button.showLoading", "options": {"id": "button-loading-start"}},
                     ),
-                    dac.Button(
+                    _loading_button(
+                        "end",
                         "Icon End",
-                        id="button-loading-end",
-                        type="primary",
                         iconPlacement="end",
-                        onClick={"function": "button.showLoading", "options": {"id": "button-loading-end"}},
                     ),
-                    dac.Button(
+                    _loading_button(
+                        "replace",
                         "Icon Replace",
-                        id="button-loading-replace",
-                        type="primary",
                         icon=dac.Icon(icon="PoweroffOutlined"),
-                        onClick={"function": "button.showLoading", "options": {"id": "button-loading-replace"}},
                     ),
-                    dac.Button(
-                        id="button-loading-icon-only",
-                        type="primary",
+                    _loading_button(
+                        "icon-only",
                         icon=dac.Icon(icon="PoweroffOutlined"),
-                        onClick={
-                            "function": "button.showLoading",
-                            "options": {"id": "button-loading-icon-only"},
-                        },
                     ),
-                    dac.Button(
+                    _loading_button(
+                        "custom",
                         "Loading Icon",
-                        id="button-loading-custom",
-                        type="primary",
                         icon=dac.Icon(icon="PoweroffOutlined"),
-                        onClick={"function": "button.showLoading", "options": {"id": "button-loading-custom"}},
                     ),
                 ],
                 gap="small",
@@ -527,6 +570,23 @@ def debounce():
     )
 
 
+def native_share():
+    return dac.Button(
+        "分享当前页面",
+        id="button-native-share",
+        type="primary",
+        icon=dac.Icon(icon="ShareAltOutlined"),
+        onClick={
+            "function": "button.shareCurrentPage",
+            "options": {
+                "title": "Dash Ant Design",
+                "text": "Dash components powered by Ant Design",
+                "copyPrompt": "Copy this link:",
+            },
+        },
+    )
+
+
 DEMOS = (
     DemoSpec("button", "button", "语法糖", "通过 type 使用预设按钮样式。", basic),
     DemoSpec("button-color-variant", "button", "颜色与变体", "组合 color 和 variant。", color_variant),
@@ -554,7 +614,7 @@ DEMOS = (
         "加载中状态",
         "展示静态加载状态和点击触发的加载状态。",
         loading,
-        javascript=LOADING_JS,
+        python_callback=LOADING_CALLBACK,
     ),
     DemoSpec(
         "button-multiple",
@@ -568,7 +628,14 @@ DEMOS = (
     DemoSpec("button-danger", "button", "危险按钮", "危险操作样式。", danger),
     DemoSpec("button-block", "button", "Block 按钮", "按钮填满父容器。", block, wide=True),
     DemoSpec("button-gradient", "button", "渐变按钮", "使用语义类名定制按钮。", gradient),
-    DemoSpec("button-wave", "button", "自定义按钮波纹", "ConfigProvider 与 HappyProvider 交互效果。", wave),
+    DemoSpec(
+        "button-wave",
+        "button",
+        "自定义按钮波纹",
+        "ConfigProvider 与 HappyProvider 交互效果。",
+        wave,
+        javascript=CONFIG_WAVE_JS,
+    ),
     DemoSpec(
         "button-chinese-space",
         "button",
@@ -579,7 +646,14 @@ DEMOS = (
         translate_python_source=False,
     ),
     DemoSpec("button-disabled-background", "button", "自定义禁用背景", "通过组件 Token 定制。", disabled_background),
-    DemoSpec("button-semantic", "button", "自定义语义样式", "定制 root、icon 和 content。", semantic),
+    DemoSpec(
+        "button-semantic",
+        "button",
+        "自定义语义样式",
+        "定制 root、icon 和 content。",
+        semantic,
+        javascript=BUTTON_SEMANTIC_JS,
+    ),
     DemoSpec(
         "button-debounce",
         "button",
@@ -594,6 +668,15 @@ DEMOS = (
 def show_debounced_clicks(n_clicks):
     return f"n_clicks: {n_clicks or 0}"
 """,
+        source="dash",
+    ),
+    DemoSpec(
+        "button-native-share",
+        "button",
+        "浏览器原生分享",
+        "Web Share API 需要在可信点击手势中同步调用，因此使用 onClick FunctionProps",
+        native_share,
+        javascript=BUTTON_SHARE_JS,
         source="dash",
     ),
 )
@@ -612,6 +695,20 @@ def register_callbacks(app):
         Input("button-size-control", "value"),
         State({"type": "button-size-demo", "index": ALL}, "id"),
     )
+
+    @app.callback(
+        Input({"type": "button-loading-trigger", "index": MATCH}, "n_clicks"),
+        running=[
+            (
+                Output({"type": "button-loading-trigger", "index": MATCH}, "loading"),
+                True,
+                False,
+            )
+        ],
+        prevent_initial_call=True,
+    )
+    def show_loading(_n_clicks):
+        time.sleep(3)
 
     @app.callback(
         Output("button-multiple-output", "children"),

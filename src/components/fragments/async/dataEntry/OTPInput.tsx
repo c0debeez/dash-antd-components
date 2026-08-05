@@ -1,15 +1,27 @@
 import React from "react";
 import AntdInput from "antd/es/input";
 import { OTPInputProps } from "props/compound";
-import { resolveAntdProps, useAntdDashEventProps } from "utils/antd";
+import { renderDashSlotAtPath, resolveAntdProps, useAntdDashEventProps } from "utils/antd";
 /** Input.OTP */
-const OTPInput = (props: OTPInputProps) => (
-    <AntdInput.OTP
-        {...(resolveAntdProps(props as unknown as Record<string, unknown>) as React.ComponentProps<
-            typeof AntdInput.OTP
-        >)}
-        {...useAntdDashEventProps(props as unknown as Record<string, unknown>)}
-        onInput={(inputValues) => props.setProps?.({ inputValues })}
-    />
-);
+const OTPInput = (props: OTPInputProps) => {
+    const resolvedProps = resolveAntdProps(props as unknown as Record<string, unknown>) as React.ComponentProps<
+        typeof AntdInput.OTP
+    >;
+    const separator =
+        typeof resolvedProps.separator === "function"
+            ? (...args: unknown[]) =>
+                  renderDashSlotAtPath((resolvedProps.separator as (...args: unknown[]) => React.ReactNode)(...args), [
+                      "separator",
+                  ])
+            : renderDashSlotAtPath(resolvedProps.separator, ["separator"]);
+
+    return (
+        <AntdInput.OTP
+            {...resolvedProps}
+            {...useAntdDashEventProps(props as unknown as Record<string, unknown>)}
+            separator={separator}
+            onInput={(inputValues) => props.setProps?.({ inputValues })}
+        />
+    );
+};
 export default OTPInput;

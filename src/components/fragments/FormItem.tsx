@@ -1,7 +1,7 @@
 import React from "react";
 import AntdForm from "antd/es/form";
 import { FormItemProps } from "props/antd";
-import { cleanAntdProps, withDefaultConfigProvider } from "utils/antd";
+import { resolveAntdProps, withDefaultConfigProvider } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 
 /** A named Ant Design form field that binds its child to a Form value. */
@@ -11,7 +11,7 @@ const FormItem = (props: FormItemProps) => {
 
     return withDefaultConfigProvider(
         <Component
-            {...cleanAntdProps(props as unknown as Record<string, unknown>)}
+            {...resolveAntdProps(props as unknown as Record<string, unknown>)}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
             {children}

@@ -1,11 +1,22 @@
 import React from "react";
-import AntdMenu from "antd/es/menu";
 import { MenuItemGroupProps } from "props/compound";
-import { Compound } from "../../fragments/Compound";
+import { AsyncBoundary } from "../../fragments/AsyncBoundary";
+
+const LazyMenuItemGroup = React.lazy(() =>
+    import(/* webpackChunkName: "async-menu" */ "../../fragments/async/navigation/MenuCompounds").then((module) => ({
+        default: module.MenuItemGroup,
+    }))
+);
 
 /** Menu.ItemGroup */
 const MenuItemGroup = (props: MenuItemGroupProps) => (
-    <Compound component={AntdMenu.ItemGroup} dashProps={props} eventMode="none" />
+    <AsyncBoundary
+        componentName="MenuItemGroup"
+        group="data-display"
+        componentProps={props as unknown as Record<string, unknown>}
+    >
+        <LazyMenuItemGroup {...props} />
+    </AsyncBoundary>
 );
 
 export default MenuItemGroup;

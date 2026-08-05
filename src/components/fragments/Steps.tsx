@@ -2,7 +2,7 @@ import React, { useCallback } from "react";
 import AntdSteps from "antd/es/steps";
 import AntdTooltip from "antd/es/tooltip";
 import { StepsProps } from "props/navigation";
-import { cleanAntdProps, normalizeItemSlots } from "utils/antd";
+import { cleanAntdProps, normalizeItemSlots, renderDashSlotAtPath } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 
@@ -54,8 +54,17 @@ const Steps = (props: StepsProps) => {
         <Component
             {...cleanAntdProps(antdProps as unknown as Record<string, unknown>)}
             items={normalizedItems}
-            iconRender={resolvedIconRender}
-            progressDot={resolvedProgressDot}
+            iconRender={
+                resolvedIconRender
+                    ? (index, info) => renderDashSlotAtPath(resolvedIconRender(index, info), ["iconRender", index])
+                    : undefined
+            }
+            progressDot={
+                typeof resolvedProgressDot === "function"
+                    ? (iconDot, info) =>
+                          renderDashSlotAtPath(resolvedProgressDot(iconDot, info), ["progressDot", info.index])
+                    : resolvedProgressDot
+            }
             classNames={resolvedClassNames}
             styles={resolvedStyles}
             onChange={clickable ? onChange : undefined}

@@ -1,6 +1,19 @@
 import React from "react";
 import { SkeletonImageProps } from "props/antd";
-import Component from "../../fragments/SkeletonImage";
+import { AsyncBoundary } from "../../fragments/AsyncBoundary";
+
+const LazySkeletonImage = React.lazy(
+    () => import(/* webpackChunkName: "async-feedback" */ "../../fragments/SkeletonImage")
+);
+
 /** Ant Design Skeleton.Image. */
-const SkeletonImage = (props: SkeletonImageProps) => <Component {...props} />;
+const SkeletonImage = (props: SkeletonImageProps) => (
+    <AsyncBoundary
+        componentName="SkeletonImage"
+        group="data-display"
+        componentProps={props as unknown as Record<string, unknown>}
+    >
+        <LazySkeletonImage {...props} />
+    </AsyncBoundary>
+);
 export default SkeletonImage;

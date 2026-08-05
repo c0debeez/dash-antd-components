@@ -51,21 +51,23 @@ const MAX_FUNCTION_PATH_DEPTH = 16;
 const MAX_OPTION_DEPTH = 32;
 const UNSAFE_OPTION_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
+type FunctionRegistry = Record<string, unknown>;
+
 function cloneSafeOptions(value: unknown, depth = 0): unknown {
-    if (depth > MAX_OPTION_DEPTH) throw new Error("Function reference options exceed the maximum depth.");
+    if (depth > MAX_OPTION_DEPTH) throw new Error("Function Props options exceed the maximum depth.");
     if (value === null || ["boolean", "number", "string"].includes(typeof value)) return value;
     if (Array.isArray(value)) return value.map((item) => cloneSafeOptions(item, depth + 1));
-    if (!isPlainObject(value)) throw new Error("Function reference options must contain JSON-safe values only.");
+    if (!isPlainObject(value)) throw new Error("Function Props options must contain JSON-safe values only.");
 
     return Object.fromEntries(
         Object.entries(value).map(([key, item]) => {
-            if (UNSAFE_OPTION_KEYS.has(key)) throw new Error("Function reference options contain an unsafe key.");
+            if (UNSAFE_OPTION_KEYS.has(key)) throw new Error("Function Props options contain an unsafe key.");
             return [key, cloneSafeOptions(item, depth + 1)];
         })
     );
 }
 
-function getRegisteredFunction(obj: Record<string, unknown>, desc: unknown): unknown {
+function getRegisteredFunction(root: unknown, desc: unknown): unknown {
     if (typeof desc !== "string" || !desc || desc.length > MAX_FUNCTION_PATH_LENGTH) return undefined;
     const segments = desc.split(".");
     if (
@@ -75,15 +77,10 @@ function getRegisteredFunction(obj: Record<string, unknown>, desc: unknown): unk
         return undefined;
     }
 
-    const rootDescriptor = Object.getOwnPropertyDescriptor(obj, "dashAntdFunctions");
-    // The registry itself must also be an own data property. This prevents a
-    // Window prototype property or getter from becoming an execution source.
-    if (!rootDescriptor || !("value" in rootDescriptor)) return undefined;
-
-    let current = rootDescriptor.value;
+    let current = root;
     for (const segment of segments) {
         if ((typeof current !== "object" && typeof current !== "function") || current === null) return undefined;
-        const descriptor = Object.getOwnPropertyDescriptor(current, segment);
+        const descriptor = Object.getOwnPropertyDescriptor(current as object, segment);
         // Accessors are deliberately excluded so resolution itself cannot execute code.
         if (!descriptor || !("value" in descriptor)) return undefined;
         current = descriptor.value;
@@ -91,11 +88,46 @@ function getRegisteredFunction(obj: Record<string, unknown>, desc: unknown): unk
     return current;
 }
 
+function getFunctionRegistry(): FunctionRegistry | undefined {
+    const descriptor = Object.getOwnPropertyDescriptor(window, "dashAntdFunctions");
+    // The registry itself must be an own data property. This prevents a Window
+    // prototype property or getter from becoming an execution source.
+    if (!descriptor || !("value" in descriptor) || !isPlainObject(descriptor.value)) return undefined;
+    return descriptor.value;
+}
+
+function reportMissingFunctionProps(functionName: unknown, error: Error): boolean {
+    const reporterDescriptor = Object.getOwnPropertyDescriptor(window, "dashAntdOnError");
+    if (!reporterDescriptor || !("value" in reporterDescriptor) || !isFunction(reporterDescriptor.value)) {
+        return false;
+    }
+
+    try {
+        reporterDescriptor.value({
+            code: "missing-function-reference",
+            functionName: typeof functionName === "string" ? functionName : null,
+            message: error.message,
+            source: "dash-antd-components",
+        });
+        return true;
+    } catch {
+        return false;
+    }
+}
+
 function resolveFunctionName(prop: Record<string, unknown>, context: Record<string, unknown> = {}): unknown {
     const options = cloneSafeOptions(prop.options ?? {});
-    const functionName = getRegisteredFunction(window as unknown as Record<string, unknown>, prop.function);
+    const registry = getFunctionRegistry();
+    const functionName = getRegisteredFunction(registry, prop.function);
     if (!isFunction(functionName)) {
-        throw new Error("Function reference must resolve to an own function in window.dashAntdFunctions.");
+        const reference = typeof prop.function === "string" ? ` "${prop.function}"` : "";
+        const error = new Error(
+            `FunctionProps${reference} must resolve to an own function in window.dashAntdFunctions.`
+        );
+        if (reportMissingFunctionProps(prop.function, error)) {
+            return () => undefined;
+        }
+        throw error;
     }
     return (...args: unknown[]) => functionName(...args, options, context);
 }
@@ -117,7 +149,7 @@ function isDashComponentDescriptor(value: unknown): value is Record<string, unkn
 }
 
 function resolvePropInternal(prop: unknown, context: Record<string, unknown>, visited: WeakSet<object>): unknown {
-    // If it's a function reference object
+    // If it is a Function Props object.
     if (isPlainObject(prop) && "function" in prop) {
         return resolveFunctionName(prop, context);
     }

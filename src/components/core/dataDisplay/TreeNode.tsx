@@ -3,7 +3,7 @@ import { TreeNodeProps } from "props/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyTreeNode = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/TreeNode")
+    () => import(/* webpackChunkName: "async-tree" */ "../../fragments/async/dataDisplay/TreeNode")
 );
 
 /** Tree.TreeNode */

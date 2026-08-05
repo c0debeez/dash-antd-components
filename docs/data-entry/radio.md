@@ -7,8 +7,34 @@ icon: AppstoreOutlined
 components: [Radio, RadioGroup, RadioButton]
 ---
 
-<!-- empty-demo -->
+<!-- i18n:document.radio.block-1 -->
 
-## API
+<!-- demo:radio-basic -->
+
+<!-- demo:radio-disabled -->
+
+<!-- demo:radio-group -->
+
+<!-- demo:radio-vertical -->
+
+<!-- demo:radio-block -->
+
+<!-- demo:radio-options -->
+
+<!-- demo:radio-button -->
+
+<!-- demo:radio-name -->
+
+<!-- demo:radio-size -->
+
+<!-- demo:radio-solid -->
+
+<!-- demo:radio-style-class -->
+
+<!-- demo:radio-dash-state -->
+
+<h2 id="api">API</h2>
 
 <!-- api:Radio,RadioGroup,RadioButton -->
+
+<!-- i18n:document.radio.block-2 -->

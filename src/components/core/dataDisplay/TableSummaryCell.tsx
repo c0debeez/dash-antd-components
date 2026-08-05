@@ -3,7 +3,7 @@ import { TableSummaryCellProps } from "props/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyTableSummaryCell = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/TableSummaryCell")
+    () => import(/* webpackChunkName: "async-table" */ "../../fragments/async/dataDisplay/TableSummaryCell")
 );
 
 /** Table.Summary.Cell */

@@ -3,7 +3,7 @@ import { RadioGroupProps } from "props/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyRadioGroup = React.lazy(
-    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/RadioGroup")
+    () => import(/* webpackChunkName: "async-controls" */ "../../fragments/async/dataEntry/RadioGroup")
 );
 
 /** Radio.Group */

@@ -1,14 +1,14 @@
 import React from "react";
 import AntdForm from "antd/es/form";
 import { FormListProps } from "props/compound";
-import { cleanAntdProps } from "utils/antd";
+import { resolveAntdProps } from "utils/antd";
 import { resolveProp } from "utils/funcs";
 /** Form.List using a named browser-side render function. */
 const FormList = (props: FormListProps) => {
     const render = resolveProp(props.render, { props });
     return (
         <AntdForm.List
-            {...(cleanAntdProps(props as unknown as Record<string, unknown>) as unknown as Omit<
+            {...(resolveAntdProps(props as unknown as Record<string, unknown>) as unknown as Omit<
                 React.ComponentProps<typeof AntdForm.List>,
                 "children"
             >)}

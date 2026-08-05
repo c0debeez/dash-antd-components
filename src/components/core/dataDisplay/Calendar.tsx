@@ -3,7 +3,7 @@ import { CalendarProps } from "props/dataDisplay";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyCalendar = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/Calendar")
+    () => import(/* webpackChunkName: "async-picker" */ "../../fragments/async/dataDisplay/Calendar")
 );
 
 /** Calendar */

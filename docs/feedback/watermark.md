@@ -7,8 +7,22 @@ icon: AppstoreOutlined
 components: [Watermark]
 ---
 
-<!-- empty-demo -->
+<!-- i18n:document.watermark.block-1 -->
+
+<!-- demo:watermark-basic -->
+
+<!-- demo:watermark-multiline -->
+
+<!-- demo:watermark-image -->
+
+<!-- demo:watermark-config -->
+
+<!-- demo:watermark-modal-drawer -->
+
+<!-- demo:watermark-dash-state -->
 
 ## API
 
 <!-- api:Watermark -->
+
+<!-- i18n:document.watermark.block-2 -->

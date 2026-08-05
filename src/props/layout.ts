@@ -12,13 +12,13 @@ import type {
 } from "antd";
 import type { SpaceCompactProps as AntdSpaceCompactProps } from "antd/es/space/Compact";
 import type { PanelProps as AntdPanelProps } from "antd/es/splitter/interface";
-import type { FunctionReference } from "props/button";
+import type { FunctionProps } from "props/button";
 
 export type DividerTitlePlacement = "start" | "end" | "center";
 export type DividerSize = "small" | "medium" | "large";
 export type DividerSemanticDOM = "root" | "rail" | "content";
-export type DividerClassNames = Partial<Record<DividerSemanticDOM, string>> | FunctionReference;
-export type DividerStyles = Partial<Record<DividerSemanticDOM, React.CSSProperties>> | FunctionReference;
+export type DividerClassNames = Partial<Record<DividerSemanticDOM, string>> | FunctionProps;
+export type DividerStyles = Partial<Record<DividerSemanticDOM, React.CSSProperties>> | FunctionProps;
 
 export interface DividerProps extends DashBaseProps, CommonProps {
     /** The wrapped title. */
@@ -235,8 +235,8 @@ export interface LayoutSectionProps extends DashBaseProps, CommonProps {
 }
 
 export type SiderSemanticDOM = "root" | "body";
-export type SiderClassNames = Partial<Record<SiderSemanticDOM, string>> | FunctionReference;
-export type SiderStyles = Partial<Record<SiderSemanticDOM, DashStyle>> | FunctionReference;
+export type SiderClassNames = Partial<Record<SiderSemanticDOM, string>> | FunctionProps;
+export type SiderStyles = Partial<Record<SiderSemanticDOM, DashStyle>> | FunctionProps;
 
 export interface SiderProps extends DashBaseProps, CommonProps, PersistenceProps {
     /** Content rendered inside the sidebar. */
@@ -295,9 +295,9 @@ export interface SpaceProps extends DashBaseProps, CommonProps {
     /** Auto wrap line, when horizontal effective */
     wrap?: AntdSpaceProps["wrap"];
     /** Semantic DOM classes supplied as an object or named function reference. */
-    classNames?: Partial<Record<"root" | "item" | "separator", string>> | FunctionReference;
+    classNames?: Partial<Record<"root" | "item" | "separator", string>> | FunctionProps;
     /** Semantic DOM styles supplied as an object or named function reference. */
-    styles?: Partial<Record<"root" | "item" | "separator", React.CSSProperties>> | FunctionReference;
+    styles?: Partial<Record<"root" | "item" | "separator", React.CSSProperties>> | FunctionProps;
 }
 
 export interface CompactSpaceProps extends DashBaseProps, CommonProps {
@@ -315,8 +315,8 @@ export interface CompactSpaceProps extends DashBaseProps, CommonProps {
     size?: "small" | "medium" | "large";
 }
 
-export interface SplitterProps extends DashBaseProps, CommonProps {
-    /** Panel children only. */
+export interface SplitterProps extends DashBaseProps, CommonProps, PersistenceProps {
+    /** SplitterPanel children only. */
     children?: React.ReactNode;
     /** Layout orientation. Deprecated by Ant Design; use orientation instead. Default: horizontal */
     layout?: AntdSplitterProps["layout"];
@@ -330,7 +330,7 @@ export interface SplitterProps extends DashBaseProps, CommonProps {
     collapsible?: AntdSplitterProps["collapsible"];
     /** Custom collapsible icon. Deprecated by Ant Design; use collapsible.icon instead. */
     collapsibleIcon?: AntdSplitterProps["collapsibleIcon"];
-    /** Whether to destroy all hidden panel content when its size is 0. Individual Panel values override this. Default: false */
+    /** Whether to destroy all hidden panel content when its size is 0. Individual SplitterPanel values override this. Default: false */
     destroyOnHidden?: AntdSplitterProps["destroyOnHidden"];
     /** Whether to defer panel rendering while dragging. Default: false */
     lazy?: AntdSplitterProps["lazy"];
@@ -347,13 +347,13 @@ export interface SplitterProps extends DashBaseProps, CommonProps {
     /** An integer that represents the number of times dragger was double clicked */
     n_dragger_double_clicks?: number;
     /** Semantic DOM classes supplied as an object or named function reference. */
-    classNames?: Record<string, unknown> | FunctionReference;
+    classNames?: Record<string, unknown> | FunctionProps;
     /** Semantic DOM styles supplied as an object or named function reference. */
-    styles?: Record<string, unknown> | FunctionReference;
+    styles?: Record<string, unknown> | FunctionProps;
 }
 
-export interface PanelProps extends DashBaseProps, CommonProps {
-    /** Panel content. */
+export interface SplitterPanelProps extends DashBaseProps, CommonProps {
+    /** Splitter panel content. */
     children?: React.ReactNode;
     /** Minimum panel size in pixels or as a percentage string. */
     min?: AntdPanelProps["min"];
@@ -374,10 +374,14 @@ export interface PanelProps extends DashBaseProps, CommonProps {
 export interface MasonryProps extends DashBaseProps, CommonProps {
     /** The children of this component */
     children?: React.ReactNode;
-    /** Masonry item definitions. */
+    /**
+     * Masonry item definitions. Calculated columns are synchronized into plain
+     * JSON items. For items containing Dash children, callbacks should return
+     * an explicit column together with the updated items array.
+     */
     items?: MasonryItemProps[];
     /** Named function used to render each masonry item. */
-    itemRender?: FunctionReference;
+    itemRender?: FunctionProps;
     /** Number of columns in the masonry grid layout */
     columns?:
         | number
@@ -419,13 +423,9 @@ export interface MasonryProps extends DashBaseProps, CommonProps {
     /** Whether to recalculate layout when item content resizes */
     fresh?: AntdMasonryProps["fresh"];
     /** Semantic DOM classes supplied as an object or named function reference. */
-    classNames?: Partial<Record<"root" | "item", string>> | FunctionReference;
+    classNames?: Partial<Record<"root" | "item", string>> | FunctionProps;
     /** Semantic DOM styles supplied as an object or named function reference. */
-    styles?: Partial<Record<"root" | "item", React.CSSProperties>> | FunctionReference;
-    /** Layout order emitted by Ant Design when item column placement changes */
-    layout?: Array<Record<string, unknown>>;
-    /** An integer that represents the number of times masonry layout changed */
-    n_layout_changes?: number;
+    styles?: Partial<Record<"root" | "item", React.CSSProperties>> | FunctionProps;
 }
 
 export interface MasonryItemProps extends DashBaseProps {

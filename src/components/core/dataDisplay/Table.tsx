@@ -3,7 +3,7 @@ import { TableProps } from "props/dataDisplay";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyTable = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/Table")
+    () => import(/* webpackChunkName: "async-table" */ "../../fragments/async/dataDisplay/Table")
 );
 
 /** Table */

@@ -14,8 +14,14 @@ from ..i18n import demo_text, localize_component, localize_source
 FUNCTION_REFERENCE = re.compile(r"""(?:["']function["']|\bfunction)\s*:\s*["'](?P<reference>[^"']+)["']""")
 JAVASCRIPT_ASSIGNMENT = re.compile(
     r"""(?m)^[ \t]*(?:dacfuncs|window\.dashAntdFunctions)\."""
-    r"""(?P<reference>[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+)[ \t]*="""
+    r"""(?P<reference>[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)[ \t]*=[ \t]*"""
+    r"""(?:function\b|(?:\([^\n;]*\)|[A-Za-z_$][\w$]*)[ \t]*=>)"""
 )
+
+
+def normalize_javascript_function_registrations(source: str) -> str:
+    """Keep DMC-style direct function-registry assignments unchanged."""
+    return source
 
 
 def _dedent_statement(source: str, statement: ast.stmt) -> str:

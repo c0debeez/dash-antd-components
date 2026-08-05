@@ -1,9 +1,20 @@
 import React from "react";
-import AntdTabs from "antd/es/tabs";
 import { TabPaneProps } from "props/compound";
-import { Compound } from "../../fragments/Compound";
+import { AsyncBoundary } from "../../fragments/AsyncBoundary";
+
+const LazyTabPane = React.lazy(
+    () => import(/* webpackChunkName: "async-tabs" */ "../../fragments/async/navigation/TabPane")
+);
 
 /** Tabs.TabPane */
-const TabPane = (props: TabPaneProps) => <Compound component={AntdTabs.TabPane} dashProps={props} eventMode="none" />;
+const TabPane = (props: TabPaneProps) => (
+    <AsyncBoundary
+        componentName="TabPane"
+        group="data-display"
+        componentProps={props as unknown as Record<string, unknown>}
+    >
+        <LazyTabPane {...props} />
+    </AsyncBoundary>
+);
 
 export default TabPane;

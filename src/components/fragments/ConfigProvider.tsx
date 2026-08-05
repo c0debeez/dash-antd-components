@@ -2,7 +2,7 @@ import React from "react";
 import AntdConfigProvider from "antd/es/config-provider";
 import antdTheme from "antd/es/theme";
 import { ConfigProviderProps } from "props/antd";
-import { renderDashSlot, resolveAntdProps, useAntdLocale } from "utils/antd";
+import { normalizeRenderProp, renderDashSlot, resolveAntdProps, useAntdLocale } from "utils/antd";
 import { DEFAULT_ANTD_LOCALE } from "utils/locales";
 
 const normalizeTheme = (theme: unknown) => {
@@ -45,6 +45,7 @@ const ConfigProvider = (props: ConfigProviderProps) => {
     delete providerProps.id;
     const Component = AntdConfigProvider as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const resolvedProps = resolveAntdProps(providerProps as unknown as Record<string, unknown>);
+    resolvedProps.renderEmpty = normalizeRenderProp(resolvedProps.renderEmpty, ["props", "renderEmpty"], true);
     const locale = useAntdLocale(props.locale) || DEFAULT_ANTD_LOCALE;
 
     return (

@@ -8,10 +8,29 @@ import { resolveAntdProps } from "utils/antd";
 const QRCode = (props: QRCodeProps) => {
     const { loading_state, n_refreshes, setProps } = props;
     const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
+    const refresh = () => setProps?.({ n_refreshes: (n_refreshes || 0) + 1 });
+    const isCustomRefresh = (target: EventTarget | null) =>
+        (target as HTMLElement | null)?.closest?.(".dac-qr-code-status-refresh");
+
+    const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+        if (isCustomRefresh(event.target)) {
+            refresh();
+        }
+    };
+
+    const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+        if (isCustomRefresh(event.target) && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            refresh();
+        }
+    };
+
     return (
         <AntdQRCode
             {...(resolved as unknown as React.ComponentProps<typeof AntdQRCode>)}
-            onRefresh={() => setProps?.({ n_refreshes: (n_refreshes || 0) + 1 })}
+            onClick={handleClick}
+            onKeyDown={handleKeyDown}
+            onRefresh={refresh}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         />
     );

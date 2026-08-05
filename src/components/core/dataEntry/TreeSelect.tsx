@@ -3,7 +3,7 @@ import { TreeSelectProps } from "props/antd";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyTreeSelect = React.lazy(
-    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/TreeSelect")
+    () => import(/* webpackChunkName: "async-tree" */ "../../fragments/async/dataEntry/TreeSelect")
 );
 
 /** TreeSelect */

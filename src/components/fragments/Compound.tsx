@@ -44,17 +44,7 @@ interface PickerAdapterProps extends CompoundProps {
 
 /** Convert Dash date/time strings to Dayjs values and serialize changes back to strings. */
 export const PickerAdapter = ({ component: Component, dashProps, formatFallback }: PickerAdapterProps) => {
-    const {
-        children,
-        format,
-        loading_state,
-        n_changes,
-        n_open_changes,
-        picker = "date",
-        setProps,
-        showTime,
-        value,
-    } = dashProps;
+    const { children, format, loading_state, n_changes, picker = "date", setProps, showTime, value } = dashProps;
     const valueFormat = format ?? formatFallback;
     const pickerValue = useMemo(() => {
         const convert = (item: unknown) => parseDatePickerValue(item, picker as DatePickerType, valueFormat);
@@ -74,7 +64,7 @@ export const PickerAdapter = ({ component: Component, dashProps, formatFallback 
             {...resolveAntdProps(dashProps)}
             value={pickerValue}
             onChange={onChange}
-            onOpenChange={(open: boolean) => setProps?.({ open, n_open_changes: (n_open_changes || 0) + 1 })}
+            onOpenChange={(open: boolean) => setProps?.({ open })}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
             {renderDashSlot(children)}

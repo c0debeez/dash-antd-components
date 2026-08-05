@@ -22,6 +22,7 @@ SPECIAL_PROPS: dict[str, dict[str, Any]] = {
     "BackTop": {"visibilityHeight": 0, "style": {"position": "static"}},
     "Breadcrumb": {"items": [{"title": "Home"}, {"title": "Current"}]},
     "Calendar": {"fullscreen": False},
+    "Chart": {"style": {"height": 180}},
     "Carousel": {"dotPlacement": "bottom"},
     "Cascader": {"options": [{"value": "a", "label": "A"}], "style": {"width": 160}},
     "CascaderPanel": {"options": [{"value": "a", "label": "A"}]},
@@ -45,7 +46,11 @@ SPECIAL_PROPS: dict[str, dict[str, Any]] = {
     "FloatButton": {"style": {"position": "static"}},
     "Icon": {"icon": "SmileOutlined"},
     "IconFont": {"scriptUrl": [], "type": "icon-test"},
+    "ImgCrop": {"children": dac.Upload("Upload", beforeUpload={"function": "testBeforeUpload"})},
     "Image": {"src": IMAGE_DATA_URI, "width": 24},
+    "List": {"children": dac.ListItem("List item")},
+    "ListItem": {"children": "List item"},
+    "ListItemMeta": {"title": "List item"},
     "Input": {"value": "Input"},
     "InputNumber": {"value": 1},
     "OTPInput": {"value": "123456"},
@@ -82,7 +87,7 @@ SPECIAL_PROPS: dict[str, dict[str, Any]] = {
     "Prism": {"code": "print('hello')", "language": "python"},
     "Progress": {"percent": 50},
     "QRCode": {"value": "https://dash.plotly.com"},
-    "Radio": {"options": [{"label": "One", "value": "one"}], "value": "one"},
+    "Radio": {"checked": False, "value": "one"},
     "RadioGroup": {"options": [{"label": "One", "value": "one"}], "value": "one"},
     "Rate": {"value": 3},
     "Segmented": {"options": ["One", "Two"], "value": "One"},
@@ -112,6 +117,15 @@ SPECIAL_PROPS: dict[str, dict[str, Any]] = {
 
 
 REQUIRED_PROPS: dict[str, dict[str, Any]] = {
+    "Chart": {
+        "figure": {
+            "type": "interval",
+            "data": [{"category": "A", "value": 1}, {"category": "B", "value": 2}],
+            "encode": {"x": "category", "y": "value"},
+        }
+    },
+    "CountUp": {"end": 100},
+    "CountDown": {"date": int(time.time() * 1000) + 60_000},
     "Draggable": {"dragId": "draggable-one"},
     "Droppable": {"dropId": "droppable-one"},
     "EventSource": {"url": "/test-events", "immediate": False},
@@ -119,7 +133,7 @@ REQUIRED_PROPS: dict[str, dict[str, Any]] = {
     "FormList": {"name": "users", "render": {"function": "testFormList"}},
     "Icon": {"icon": "SmileOutlined"},
     "IconFont": {"scriptUrl": [], "type": "icon-test"},
-    "MentionsOption": {"value": "ant"},
+    "ImgCrop": {"children": dac.Upload("Upload", beforeUpload={"function": "testBeforeUpload"})},
     "QRCode": {"value": "Dash"},
     "Segmented": {"options": ["One"]},
     "StatisticTimer": {"type": "countdown"},
@@ -159,13 +173,15 @@ CHILDREN_COMPONENTS = {
     "FormItem",
     "Header",
     "HappyProvider",
+    "ImgCrop",
     "Layout",
     "Link",
+    "List",
+    "ListItem",
     "MenuItem",
     "MenuItemGroup",
-    "MentionsOption",
     "Modal",
-    "Panel",
+    "SplitterPanel",
     "Paragraph",
     "Popconfirm",
     "Popover",
@@ -244,7 +260,7 @@ def wrap_target(name: str, target):  # noqa: C901
         return dac.Row(target)
     if name in {"Header", "Content", "Footer", "Sider"}:
         return dac.Layout(target)
-    if name == "Panel":
+    if name == "SplitterPanel":
         return dac.Splitter(target, style={"height": 80})
     if name in {"CardGrid", "CardMeta"}:
         return dac.Card(target)
@@ -256,8 +272,6 @@ def wrap_target(name: str, target):  # noqa: C901
         return dac.Tree(target)
     if name == "TreeSelectNode":
         return dac.TreeSelect(target, style={"width": 160})
-    if name == "MentionsOption":
-        return dac.Mentions(target)
     if name == "RadioButton":
         return dac.RadioGroup(target)
     if name in {"FormItem", "FormList", "FormErrorList"}:

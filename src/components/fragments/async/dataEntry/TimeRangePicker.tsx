@@ -1,9 +1,49 @@
-import React from "react";
+import React, { useCallback, useMemo } from "react";
 import AntdTimePicker from "antd/es/time-picker";
 import { TimeRangePickerProps } from "props/compound";
-import { PickerAdapter } from "../../Compound";
+import { renderDashSlot, resolveAntdProps, withDefaultConfigProvider } from "utils/antd";
+import { getLoadingState } from "utils/dash3";
+import { getTimePickerFormat, normalizeTimePickerProps, parseTimePickerValue } from "../../TimePickerShared";
+
 /** TimePicker.RangePicker */
-const TimeRangePicker = (props: TimeRangePickerProps) => (
-    <PickerAdapter component={AntdTimePicker.RangePicker} dashProps={props} formatFallback="HH:mm:ss" />
-);
+const TimeRangePicker = (props: TimeRangePickerProps) => {
+    const { children, format, loading_state, n_changes, setProps, use12Hours, value } = props;
+    const dashProps = props as TimeRangePickerProps & { n_clears?: number };
+    const timeFormat = getTimePickerFormat(format, use12Hours);
+    const resolvedProps = normalizeTimePickerProps(
+        resolveAntdProps(props as unknown as Record<string, unknown>),
+        timeFormat
+    );
+    const resolvedOnClear = resolvedProps.onClear as (() => void) | undefined;
+    const pickerValue = useMemo(() => {
+        if (!Array.isArray(value)) {
+            return null;
+        }
+        return value.map((item) => parseTimePickerValue(item, timeFormat));
+    }, [timeFormat, value]);
+    const onChange = useCallback(
+        (_time: unknown, timeString: [string, string]) =>
+            setProps?.({ value: timeString, n_changes: (n_changes || 0) + 1 }),
+        [n_changes, setProps]
+    );
+    const onClear = useCallback(() => {
+        resolvedOnClear?.();
+        setProps?.({ n_clears: (dashProps.n_clears || 0) + 1 });
+    }, [dashProps.n_clears, resolvedOnClear, setProps]);
+
+    return withDefaultConfigProvider(
+        <AntdTimePicker.RangePicker
+            {...resolvedProps}
+            value={pickerValue as React.ComponentProps<typeof AntdTimePicker.RangePicker>["value"]}
+            onChange={onChange}
+            onClear={onClear}
+            onOpenChange={(open) => setProps?.({ open })}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
+        >
+            {renderDashSlot(children)}
+        </AntdTimePicker.RangePicker>,
+        props as unknown as Parameters<typeof withDefaultConfigProvider>[1]
+    );
+};
+
 export default TimeRangePicker;

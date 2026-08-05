@@ -1,21 +1,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
-import { DashBaseProps } from "props/dash";
+import { DashBaseProps, PersistenceProps } from "props/dash";
 import type { DirectionType } from "antd/es/config-provider";
 import type { BaseType } from "antd/es/typography/Base";
-import { CommonProps } from "props/common";
+import { CommonProps, FunctionProps } from "props/common";
 
 export interface AutoSizeType {
     minRows?: number;
     maxRows?: number;
 }
 
-export interface TypographyFunctionReference {
-    /** Function name registered on window.dashAntdFunctions */
-    function: string;
-    /** JSON-safe options passed to the function */
-    options?: any;
-}
+export type TypographyFunctionProps = FunctionProps;
 
 export interface TypographySemanticClassNames {
     root?: string;
@@ -39,9 +34,9 @@ export interface TypographyProps extends DashBaseProps, CommonProps {
     /** HTML element rendered by the Typography root */
     component?: string;
     /** Semantic DOM class names, or a named function reference */
-    classNames?: TypographySemanticClassNames | TypographyFunctionReference;
+    classNames?: TypographySemanticClassNames | TypographyFunctionProps;
     /** Semantic DOM inline styles, or a named function reference */
-    styles?: TypographySemanticStyles | TypographyFunctionReference;
+    styles?: TypographySemanticStyles | TypographyFunctionProps;
 }
 
 export interface EditConfig {
@@ -63,14 +58,6 @@ export interface EditConfig {
     enterIcon?: React.ReactNode;
     /** Set tabIndex of the edit button */
     tabIndex?: number;
-    /** Named function reference called when editing starts */
-    onStart?: TypographyFunctionReference;
-    /** Named function reference called with the edited text */
-    onChange?: TypographyFunctionReference;
-    /** Named function reference called when editing is cancelled */
-    onCancel?: TypographyFunctionReference;
-    /** Named function reference called when editing ends */
-    onEnd?: TypographyFunctionReference;
 }
 
 export interface EllipsisConfig {
@@ -81,32 +68,26 @@ export interface EllipsisConfig {
     /** Suffix of ellipsis content */
     suffix?: string;
     /** Custom description of ellipsis */
-    symbol?: string | { function: string; options?: any };
+    symbol?: string | TypographyFunctionProps;
     /** Default expand or collapse */
     defaultExpanded?: boolean;
     /** Expand or Collapse */
     expanded?: boolean;
     /** Show tooltip when ellipsis */
     tooltip?: React.ReactNode;
-    /** Named function reference called when expanded state changes */
-    onExpand?: TypographyFunctionReference;
-    /** Named function reference called when ellipsis state changes */
-    onEllipsis?: TypographyFunctionReference;
 }
 
 export interface CopyConfig {
     /** The text to copy */
-    text?: string | { function: string; options?: any };
+    text?: string | TypographyFunctionProps;
     /** Custom copy icon: [copyIcon, copiedIcon] */
     icon?: React.ReactNode[];
     /** Custom tooltip text, hide when it is false */
-    tooltips?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    tooltips?: any;
     /** The Mime Type of the text */
     format?: "text/plain" | "text/html";
     /** Set tabIndex of the copy button */
     tabIndex?: number;
-    /** Named function reference called after copying */
-    onCopy?: TypographyFunctionReference;
 }
 
 export interface TypographyActionsConfig {
@@ -114,7 +95,7 @@ export interface TypographyActionsConfig {
     placement?: "start" | "end";
 }
 
-export interface BlockProps extends TypographyProps {
+export interface BlockProps extends TypographyProps, PersistenceProps {
     /** The children of this component */
     children?: React.ReactNode;
     /** Set the title of typography. */
@@ -141,21 +122,13 @@ export interface BlockProps extends TypographyProps {
               enterIcon?: React.ReactNode;
               /** Set tabIndex of the edit button */
               tabIndex?: number;
-              /** Named function reference called when editing starts */
-              onStart?: { function: string; options?: any };
-              /** Named function reference called with the edited text */
-              onChange?: { function: string; options?: any };
-              /** Named function reference called when editing is cancelled */
-              onCancel?: { function: string; options?: any };
-              /** Named function reference called when editing ends */
-              onEnd?: { function: string; options?: any };
           };
     /** Whether to be copyable, customize it via setting an object. */
     copyable?:
         | boolean
         | {
               /** The text to copy */
-              text?: string | { function: string; options?: any };
+              text?: string | TypographyFunctionProps;
               /** Custom copy icon: [copyIcon, copiedIcon] */
               icon?: React.ReactNode[];
               /** Custom tooltip text, hide when it is false */
@@ -164,8 +137,6 @@ export interface BlockProps extends TypographyProps {
               format?: "text/plain" | "text/html";
               /** Set tabIndex of the copy button */
               tabIndex?: number;
-              /** Named function reference called after copying */
-              onCopy?: { function: string; options?: any };
           };
     /** Typography action placement config. */
     actions?: TypographyActionsConfig;
@@ -184,17 +155,13 @@ export interface BlockProps extends TypographyProps {
               /** Suffix of ellipsis content */
               suffix?: string;
               /** Custom description of ellipsis */
-              symbol?: string | { function: string; options?: any };
+              symbol?: string | TypographyFunctionProps;
               /** Default expand or collapse */
               defaultExpanded?: boolean;
               /** Expand or Collapse */
               expanded?: boolean;
               /** Show tooltip when ellipsis */
               tooltip?: React.ReactNode;
-              /** Named function reference called when expanded state changes */
-              onExpand?: { function: string; options?: any };
-              /** Named function reference called when ellipsis state changes */
-              onEllipsis?: { function: string; options?: any };
           };
     /** code style */
     code?: boolean;
@@ -212,6 +179,10 @@ export interface BlockProps extends TypographyProps {
     italic?: boolean;
     /** An integer that represents the number of times that this element has been clicked. */
     n_clicks?: number;
+    /** Current text emitted after the editable content changes. */
+    editableText?: string;
+    /** Current expanded state emitted when expandable ellipsis changes. */
+    ellipsisExpanded?: boolean;
 }
 
 export interface TitleProps extends Omit<BlockProps, "strong" | "keyboard"> {
@@ -219,7 +190,7 @@ export interface TitleProps extends Omit<BlockProps, "strong" | "keyboard"> {
     level?: 1 | 2 | 3 | 4 | 5;
 }
 
-export interface TextProps extends BlockProps {
+export interface TextProps extends Omit<BlockProps, "ellipsisExpanded"> {
     /** Display ellipsis when text overflows, can't configure expandable、rows and onExpand by using object. Diff with Typography.Paragraph, Text do not have 100% width style which means it will fix width on the first ellipsis. If you want to have responsive ellipsis, please set width manually. */
     ellipsis?:
         | boolean
@@ -227,19 +198,17 @@ export interface TextProps extends BlockProps {
               /** Suffix of ellipsis content */
               suffix?: string;
               /** Custom description of ellipsis */
-              symbol?: string | { function: string; options?: any };
+              symbol?: string | TypographyFunctionProps;
               /** Default expand or collapse */
               defaultExpanded?: boolean;
               /** Expand or Collapse */
               expanded?: boolean;
               /** Show tooltip when ellipsis */
               tooltip?: React.ReactNode;
-              /** Named function reference called when ellipsis state changes */
-              onEllipsis?: { function: string; options?: any };
           };
 }
 
-export interface LinkProps extends BlockProps {
+export interface LinkProps extends Omit<BlockProps, "ellipsisExpanded"> {
     /** Display ellipsis when text overflows, can't configure expandable、rows and onExpand by using object. Diff with Typography.Paragraph, Text do not have 100% width style which means it will fix width on the first ellipsis. If you want to have responsive ellipsis, please set width manually. */
     ellipsis?: boolean;
     /** Set the target of hyperlink */

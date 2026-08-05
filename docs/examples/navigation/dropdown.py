@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import time
 
-from dash import Input, Output, State, html
+from dash import Input, Output, html
 
 import dash_antd_components as dac
 
@@ -323,7 +323,7 @@ def selectable():
     return dac.Flex(
         [
             dac.Dropdown(
-                _trigger("可选择菜单"),
+                _trigger("可选菜单"),
                 id="dropdown-selectable-demo",
                 menu={
                     "items": [
@@ -333,10 +333,9 @@ def selectable():
                     ],
                     "selectable": True,
                 },
-                selectedKeys=["3"],
                 trigger=["click"],
             ),
-            dac.Text("当前选择：3", id="dropdown-selectable-output", type="secondary"),
+            dac.Text(id="dropdown-selectable-output", type="secondary"),
         ],
         vertical=True,
         align="flex-start",
@@ -397,12 +396,11 @@ def show_dropdown_click(active_key, count):
 CONTROLLED_CALLBACK = """
 @app.callback(
     Output("dropdown-controlled-demo", "open"),
-    Input("dropdown-controlled-demo", "n_open_changes"),
+    Input("dropdown-controlled-demo", "open"),
     Input("dropdown-controlled-demo", "activeKey"),
     Input("dropdown-controlled-demo", "openChangeSource"),
-    State("dropdown-controlled-demo", "open"),
 )
-def control_dropdown_open(_changes, active_key, source, open_):
+def control_dropdown_open(open_, active_key, source):
     if source == "menu":
         return active_key != "3"
     return open_
@@ -500,7 +498,7 @@ DEMOS = (
     DemoSpec(
         "dropdown-selectable",
         "dropdown",
-        "菜单可选选择",
+        "菜单选择",
         "在 menu 中启用 selectable，并通过 selectedKeys 监听选择结果",
         selectable,
         python_callback=SELECTABLE_CALLBACK,
@@ -530,12 +528,11 @@ def register_callbacks(app):
 
     @app.callback(
         Output("dropdown-controlled-demo", "open"),
-        Input("dropdown-controlled-demo", "n_open_changes"),
+        Input("dropdown-controlled-demo", "open"),
         Input("dropdown-controlled-demo", "activeKey"),
         Input("dropdown-controlled-demo", "openChangeSource"),
-        State("dropdown-controlled-demo", "open"),
     )
-    def control_dropdown_open(_changes, active_key, source, open_):
+    def control_dropdown_open(open_, active_key, source):
         if source == "menu":
             return active_key != "3"
         return open_

@@ -16,8 +16,6 @@ const Anchor = ({
     showInkInFixed = false,
     targetContainer,
     getCurrentAnchor,
-    onClick,
-    onChange,
     classNames,
     styles,
     n_clicks,
@@ -35,10 +33,6 @@ const Anchor = ({
     const functionContext = { component: "Anchor", id: others.id, props: { ...others, items } };
     const resolvedGetCurrentAnchor = resolveProp(getCurrentAnchor, functionContext) as
         ((activeLink: string) => string) | undefined;
-    const resolvedOnClick = resolveProp(onClick, functionContext) as
-        ((event: React.MouseEvent<Element>, link: { title: React.ReactNode; href: string }) => void) | undefined;
-    const resolvedOnChange = resolveProp(onChange, functionContext) as
-        ((currentActiveLink: string) => void) | undefined;
     const resolvedClassNames = resolveProp(classNames, functionContext) as React.ComponentProps<
         typeof AntdAnchor
     >["classNames"];
@@ -55,14 +49,12 @@ const Anchor = ({
             replace={replace}
             showInkInFixed={showInkInFixed}
             onClick={(e: React.MouseEvent, link: { title: React.ReactNode; href: string }) => {
-                resolvedOnClick?.(e, link);
                 setProps?.({ clickedLink: link.href, n_clicks: (n_clicks || 0) + 1 });
             }}
             onChange={(currentActiveLink: string) => {
                 if (currentActiveLink === activeLink) {
                     return;
                 }
-                resolvedOnChange?.(currentActiveLink);
                 setProps?.({ activeLink: currentActiveLink, n_changes: (n_changes || 0) + 1 });
             }}
             getCurrentAnchor={resolvedGetCurrentAnchor}

@@ -7,7 +7,11 @@ icon: AppstoreOutlined
 components: [StyleProvider]
 ---
 
-<!-- empty-demo -->
+<!-- i18n:document.style-provider.block-1 -->
+
+<!-- demo:style-provider-layer -->
+
+<!-- demo:style-provider-transformers -->
 
 ## API
 

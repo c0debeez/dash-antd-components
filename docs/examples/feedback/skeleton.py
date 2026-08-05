@@ -26,26 +26,103 @@ def elements():
         [
             dac.Flex(
                 [
-                    dac.SkeletonButton(active=True),
-                    dac.SkeletonAvatar(active=True, size="large"),
-                    dac.SkeletonInput(active=True),
+                    dac.SkeletonButton(id="skeleton-element-button-inline"),
+                    dac.SkeletonAvatar(id="skeleton-element-avatar"),
+                    dac.SkeletonInput(id="skeleton-element-input-inline"),
                 ],
                 wrap=True,
                 gap="medium",
                 align="center",
             ),
-            dac.SkeletonButton(active=True, block=True),
-            dac.SkeletonInput(active=True, block=True),
+            dac.SkeletonButton(id="skeleton-element-button-block"),
+            dac.SkeletonInput(id="skeleton-element-input-block"),
             dac.Flex(
                 [
-                    dac.SkeletonImage(active=True),
+                    dac.SkeletonImage(id="skeleton-element-image"),
+                    dac.SkeletonNode(id="skeleton-element-node-empty", style={"width": 160}),
                     dac.SkeletonNode(
                         dac.Icon(icon="DotChartOutlined", style={"fontSize": 40, "color": "#bfbfbf"}),
-                        active=True,
+                        id="skeleton-element-node-custom",
                     ),
                 ],
                 wrap=True,
                 gap="medium",
+                align="center",
+            ),
+            dac.Divider(),
+            dac.Flex(
+                [
+                    dac.Flex(
+                        [dac.Text("动画"), dac.Switch(id="skeleton-element-active", checked=False)],
+                        align="center",
+                        gap="small",
+                    ),
+                    dac.Flex(
+                        [
+                            dac.Text("按钮和输入框占满宽度"),
+                            dac.Switch(id="skeleton-element-block", checked=False),
+                        ],
+                        align="center",
+                        gap="small",
+                    ),
+                    dac.Flex(
+                        [
+                            dac.Text("尺寸"),
+                            dac.RadioGroup(
+                                id="skeleton-element-size",
+                                value="medium",
+                                optionType="button",
+                                buttonStyle="solid",
+                                style={"width": "fit-content"},
+                                options=[
+                                    {"label": "大", "value": "large"},
+                                    {"label": "中", "value": "medium"},
+                                    {"label": "小", "value": "small"},
+                                ],
+                            ),
+                        ],
+                        align="center",
+                        gap="small",
+                    ),
+                    dac.Flex(
+                        [
+                            dac.Text("按钮形状"),
+                            dac.RadioGroup(
+                                id="skeleton-element-button-shape",
+                                value="default",
+                                optionType="button",
+                                style={"width": "fit-content"},
+                                options=[
+                                    {"label": "默认", "value": "default"},
+                                    {"label": "方形", "value": "square"},
+                                    {"label": "圆角", "value": "round"},
+                                    {"label": "圆形", "value": "circle"},
+                                ],
+                            ),
+                        ],
+                        align="center",
+                        gap="small",
+                    ),
+                    dac.Flex(
+                        [
+                            dac.Text("头像形状"),
+                            dac.RadioGroup(
+                                id="skeleton-element-avatar-shape",
+                                value="circle",
+                                optionType="button",
+                                style={"width": "fit-content"},
+                                options=[
+                                    {"label": "方形", "value": "square"},
+                                    {"label": "圆形", "value": "circle"},
+                                ],
+                            ),
+                        ],
+                        align="center",
+                        gap="small",
+                    ),
+                ],
+                wrap=True,
+                gap="middle",
                 align="center",
             ),
         ],
@@ -82,6 +159,7 @@ def list_skeleton():
                 checked=False,
                 checkedChildren="显示骨架",
                 unCheckedChildren="显示内容",
+                style={"width": "fit-content"},
             ),
             html.Div(
                 [
@@ -180,11 +258,56 @@ def toggle_skeleton_list(loading):
     return [loading] * 3
 """
 
+ELEMENT_CALLBACK = """@app.callback(
+    Output("skeleton-element-button-inline", "active"),
+    Output("skeleton-element-avatar", "active"),
+    Output("skeleton-element-input-inline", "active"),
+    Output("skeleton-element-button-block", "active"),
+    Output("skeleton-element-input-block", "active"),
+    Output("skeleton-element-image", "active"),
+    Output("skeleton-element-node-empty", "active"),
+    Output("skeleton-element-node-custom", "active"),
+    Output("skeleton-element-button-inline", "size"),
+    Output("skeleton-element-avatar", "size"),
+    Output("skeleton-element-input-inline", "size"),
+    Output("skeleton-element-button-block", "size"),
+    Output("skeleton-element-input-block", "size"),
+    Output("skeleton-element-button-inline", "shape"),
+    Output("skeleton-element-button-block", "shape"),
+    Output("skeleton-element-avatar", "shape"),
+    Output("skeleton-element-button-block", "block"),
+    Output("skeleton-element-input-block", "block"),
+    Input("skeleton-element-active", "checked"),
+    Input("skeleton-element-block", "checked"),
+    Input("skeleton-element-size", "value"),
+    Input("skeleton-element-button-shape", "value"),
+    Input("skeleton-element-avatar-shape", "value"),
+)
+def configure_skeleton_elements(active, block, size, button_shape, avatar_shape):
+    return (
+        *([active] * 8),
+        *([size] * 5),
+        button_shape,
+        button_shape,
+        avatar_shape,
+        block,
+        block,
+    )
+"""
+
 DEMOS = (
     DemoSpec("skeleton-basic", "skeleton", "基本", "最简单的占位效果", basic),
     DemoSpec("skeleton-complex", "skeleton", "复杂组合", "组合头像、标题和多行段落", complex_skeleton),
     DemoSpec("skeleton-active", "skeleton", "动画效果", "显示加载中的动画效果", active),
-    DemoSpec("skeleton-element", "skeleton", "按钮、头像、输入框和节点", "使用独立的骨架元素", elements),
+    DemoSpec(
+        "skeleton-element",
+        "skeleton",
+        "按钮、头像、输入框、图像和自定义节点",
+        "交互控制独立骨架元素的动画、尺寸、形状和块级布局",
+        elements,
+        python_callback=ELEMENT_CALLBACK,
+        source="dash",
+    ),
     DemoSpec(
         "skeleton-children",
         "skeleton",
@@ -215,6 +338,42 @@ DEMOS = (
 
 
 def register_callbacks(app):
+    @app.callback(
+        Output("skeleton-element-button-inline", "active"),
+        Output("skeleton-element-avatar", "active"),
+        Output("skeleton-element-input-inline", "active"),
+        Output("skeleton-element-button-block", "active"),
+        Output("skeleton-element-input-block", "active"),
+        Output("skeleton-element-image", "active"),
+        Output("skeleton-element-node-empty", "active"),
+        Output("skeleton-element-node-custom", "active"),
+        Output("skeleton-element-button-inline", "size"),
+        Output("skeleton-element-avatar", "size"),
+        Output("skeleton-element-input-inline", "size"),
+        Output("skeleton-element-button-block", "size"),
+        Output("skeleton-element-input-block", "size"),
+        Output("skeleton-element-button-inline", "shape"),
+        Output("skeleton-element-button-block", "shape"),
+        Output("skeleton-element-avatar", "shape"),
+        Output("skeleton-element-button-block", "block"),
+        Output("skeleton-element-input-block", "block"),
+        Input("skeleton-element-active", "checked"),
+        Input("skeleton-element-block", "checked"),
+        Input("skeleton-element-size", "value"),
+        Input("skeleton-element-button-shape", "value"),
+        Input("skeleton-element-avatar-shape", "value"),
+    )
+    def configure_skeleton_elements(active, block, size, button_shape, avatar_shape):
+        return (
+            *([active] * 8),
+            *([size] * 5),
+            button_shape,
+            button_shape,
+            avatar_shape,
+            block,
+            block,
+        )
+
     @app.callback(
         Output("skeleton-children-content", "loading"),
         Output("skeleton-children-toggle", "children"),

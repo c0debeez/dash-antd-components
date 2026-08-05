@@ -3,23 +3,47 @@ import AntdCalendar from "antd/es/calendar";
 import dayjs from "dayjs";
 import { CalendarProps } from "props/dataDisplay";
 import { getLoadingState } from "utils/dash3";
-import { resolveAntdProps, withDefaultConfigProvider } from "utils/antd";
+import { cleanAntdProps, renderDashSlot, withDefaultConfigProvider } from "utils/antd";
+import { resolveProp } from "utils/funcs";
 
 /** Calendar with ISO-string values for Dash callbacks. */
 const Calendar = (props: CalendarProps) => {
     const { loading_state, n_changes, n_panel_changes, n_selects, setProps, validRange, value } = props;
-    const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
+    const antdProps = cleanAntdProps(props as unknown as Record<string, unknown>);
+    const resolved = resolveProp(antdProps, {
+        component: "Calendar",
+        id: props.id,
+        props: antdProps,
+    }) as Record<string, unknown>;
+    const defaultValue = resolved.defaultValue;
     const calendarValue = useMemo(() => (value ? dayjs(value) : undefined), [value]);
+    const calendarDefaultValue = useMemo(
+        () => (typeof defaultValue === "string" ? dayjs(defaultValue) : undefined),
+        [defaultValue]
+    );
     const calendarRange = useMemo(
         () => (validRange ? ([dayjs(validRange[0]), dayjs(validRange[1])] as [dayjs.Dayjs, dayjs.Dayjs]) : undefined),
         [validRange]
     );
+    const wrapCellRenderer = (renderer: unknown) =>
+        typeof renderer === "function"
+            ? (current: dayjs.Dayjs, info: { type?: string }) => renderDashSlot(renderer(current, info))
+            : undefined;
+    const resolvedHeaderRender = resolved.headerRender;
+    const headerRender =
+        typeof resolvedHeaderRender === "function"
+            ? (...args: unknown[]) => renderDashSlot(resolvedHeaderRender(...args))
+            : undefined;
 
     return withDefaultConfigProvider(
         <AntdCalendar
             {...(resolved as React.ComponentProps<typeof AntdCalendar>)}
             value={calendarValue}
+            defaultValue={calendarDefaultValue}
             validRange={calendarRange}
+            cellRender={wrapCellRenderer(resolved.cellRender)}
+            fullCellRender={wrapCellRenderer(resolved.fullCellRender)}
+            headerRender={headerRender as React.ComponentProps<typeof AntdCalendar>["headerRender"]}
             onChange={(date) =>
                 setProps?.({ value: date?.format("YYYY-MM-DD") || null, n_changes: (n_changes || 0) + 1 })
             }

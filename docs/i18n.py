@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import json
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -11,6 +12,8 @@ from babel.messages.mofile import read_mo
 from babel.support import Translations
 from dash.development.base_component import Component
 
+from .persistence import PERSISTED_PROPS_BY_COMPONENT
+
 DEFAULT_LOCALE = "zh-cn"
 ENGLISH_LOCALE = "en-us"
 DOMAIN = "docs"
@@ -18,6 +21,333 @@ LOCALE_DIR = Path(__file__).with_name("locales")
 LOCALE_NAMES = {
     DEFAULT_LOCALE: "zh_CN",
     ENGLISH_LOCALE: "en_US",
+}
+
+PERSISTENCE_API_TRANSLATIONS = {
+    "zh-cn": {
+        "persistence": "是否启用用户交互状态持久化。",
+        "persisted_props": "需要持久化的受控属性列表，例如 value、checked 或 activeKey。",
+        "persistence_type": "持久化存储类型：local、session 或 memory，默认为 local。",
+    },
+    "en-us": {
+        "persistence": "Whether to enable persistence for user-controlled state.",
+        "persisted_props": "Controlled properties to persist, such as value, checked, or activeKey.",
+        "persistence_type": "Persistence storage type: local, session, or memory. Defaults to local.",
+    },
+}
+
+IMG_CROP_API_TRANSLATIONS = {
+    "children": "用于选择并上传图片的 Upload 子组件",
+    "quality": "裁切图片质量，取值范围为 0 到 1",
+    "fillColor": "裁切图片小于画布时使用的填充颜色",
+    "zoomSlider": "是否显示缩放滑杆",
+    "rotationSlider": "是否显示旋转滑杆",
+    "aspectSlider": "是否显示裁切比例滑杆",
+    "showReset": "是否显示缩放、旋转和裁切比例的重置按钮",
+    "resetText": "重置按钮文字",
+    "aspect": "裁切区域宽高比，按宽度除以高度计算",
+    "minZoom": "最小缩放倍数",
+    "maxZoom": "最大缩放倍数",
+    "minAspect": "最小裁切宽高比",
+    "maxAspect": "最大裁切宽高比",
+    "cropShape": "裁切区域形状",
+    "showGrid": "是否在裁切区域显示九宫格辅助线",
+    "cropperProps": "传递给 react-easy-crop 的额外 JSON 配置，不能覆盖受控属性",
+    "modalClassName": "裁切弹窗类名",
+    "modalTitle": "裁切弹窗标题",
+    "modalWidth": "裁切弹窗宽度",
+    "modalOk": "裁切弹窗确认按钮文字",
+    "modalCancel": "裁切弹窗取消按钮文字",
+    "modalProps": "传递给 Ant Design Modal 的额外 JSON 配置，不能覆盖受控属性",
+    "beforeCrop": "打开裁切弹窗前调用的命名函数引用，返回 false 可跳过裁切",
+    "n_modal_oks": "确认裁切的次数",
+    "n_modal_cancels": "取消裁切的次数",
+}
+
+COUNT_API_TRANSLATIONS = {
+    "CountUp": {
+        "end": ("动画结束值", "Final number of the animation"),
+        "start": ("动画起始值，默认为 0", "Initial number of the animation. Defaults to 0"),
+        "duration": ("动画时长，单位为秒，默认为 2", "Animation duration in seconds. Defaults to 2"),
+        "delay": ("开始动画前的延迟秒数", "Delay before starting in seconds"),
+        "decimals": ("小数位数，默认为 0", "Number of decimal places. Defaults to 0"),
+        "decimal": ("小数分隔符，默认为 .", 'Decimal separator. Defaults to "."'),
+        "separator": ("千位分隔符，默认为 ,", 'Thousands separator. Defaults to ","'),
+        "prefix": ("数值前缀文字", "Text prepended to the animated number"),
+        "suffix": ("数值后缀文字", "Text appended to the animated number"),
+        "useEasing": ("是否使用缓动动画，默认为 true", "Whether to animate with easing. Defaults to true"),
+        "useGrouping": ("是否使用千位分组，默认为 true", "Whether to group thousands. Defaults to true"),
+        "useIndianSeparators": ("是否使用印度数字分组", "Whether to use Indian digit grouping"),
+        "numerals": ("数字 0 到 9 的替代字形", "Numeral glyph substitutions for digits 0 through 9"),
+        "redraw": (
+            "属性变化时是否重新创建动画，默认为 false",
+            "Whether to recreate the animation when props change. Defaults to false",
+        ),
+        "preserveValue": ("组件重新挂载时是否保留当前值", "Whether to preserve the current value when remounted"),
+        "startOnMount": ("挂载时是否开始动画，默认为 true", "Whether to start on mount. Defaults to true"),
+        "enableScrollSpy": (
+            "是否在组件进入视口后开始动画，默认为 true",
+            "Whether to start when the component enters the viewport. Defaults to true",
+        ),
+        "scrollSpyDelay": (
+            "进入视口后开始动画的延迟毫秒数，默认为 0",
+            "Viewport-triggered animation delay in milliseconds. Defaults to 0",
+        ),
+        "scrollSpyOnce": (
+            "进入视口触发的动画是否只运行一次，默认为 true",
+            "Whether viewport-triggered animation runs only once. Defaults to true",
+        ),
+        "operation": ("Dash 回调请求执行的操作", "Operation requested by a Dash callback"),
+        "updateValue": ("update 操作使用的新结束值", "New end value used by the update operation"),
+        "n_starts": ("动画开始次数", "Number of animation start events"),
+        "n_ends": ("动画完成次数", "Number of completed animations"),
+        "n_pause_resumes": ("暂停或继续操作次数", "Number of pause or resume operations"),
+        "n_resets": ("重置操作次数", "Number of reset operations"),
+        "n_updates": ("更新操作次数", "Number of update operations"),
+        "id": ("用于 Dash 回调识别组件的唯一 ID", "Unique ID used to identify the component in Dash callbacks"),
+        "key": ("用于 React 列表渲染的唯一键", "Unique key used by React list rendering"),
+        "style": ("根元素内联样式", "Inline style of the root element"),
+        "className": ("根元素 CSS 类名", "CSS class name of the root element"),
+    },
+    "CountDown": {
+        "date": (
+            "目标时间戳、ISO 日期字符串，受控模式下也可传剩余毫秒数",
+            "Target timestamp, ISO date string, or remaining milliseconds in controlled mode",
+        ),
+        "daysInHours": ("是否将天数折算为小时", "Whether to display days as additional hours"),
+        "zeroPadTime": ("时、分、秒的最少位数，默认为 2", "Minimum digits for hours, minutes, and seconds. Defaults to 2"),
+        "zeroPadDays": ("天数的最少位数，默认为 2", "Minimum digits for days. Defaults to 2"),
+        "controlled": ("是否将 date 作为剩余时长处理", "Whether date is treated as a remaining duration"),
+        "intervalDelay": ("计时器更新间隔毫秒数，默认为 1000", "Timer interval in milliseconds. Defaults to 1000"),
+        "precision": ("计时精度毫秒数，默认为 0", "Timer precision in milliseconds. Defaults to 0"),
+        "autoStart": ("挂载时是否自动开始，默认为 true", "Whether to start automatically on mount. Defaults to true"),
+        "overtime": ("到达目标时间后是否继续计时", "Whether to continue after reaching the target"),
+        "format": (
+            "使用 D、DD、H、HH、m、mm、s、ss、S、SS 或 SSS 的显示格式",
+            "Display format using D, DD, H, HH, m, mm, s, ss, S, SS, or SSS tokens",
+        ),
+        "completedContent": ("完成后显示的文字", "Text displayed after completion"),
+        "emitTicks": ("是否向 Dash 同步每次 tick，默认为 false", "Whether to send every tick to Dash. Defaults to false"),
+        "operation": ("Dash 回调请求执行的操作", "Operation requested by a Dash callback"),
+        "status": ("当前生命周期状态", "Current lifecycle status"),
+        "total": ("最近一次状态事件的剩余总毫秒数", "Remaining total milliseconds from the latest state event"),
+        "days": ("最近一次状态事件的剩余整天数", "Remaining whole days from the latest state event"),
+        "hours": ("最近一次状态事件的剩余小时数", "Remaining hours from the latest state event"),
+        "minutes": ("最近一次状态事件的剩余分钟数", "Remaining minutes from the latest state event"),
+        "seconds": ("最近一次状态事件的剩余秒数", "Remaining seconds from the latest state event"),
+        "milliseconds": ("最近一次状态事件的剩余毫秒数", "Remaining milliseconds from the latest state event"),
+        "completed": ("倒计时是否已完成", "Whether the countdown has completed"),
+        "n_starts": ("开始事件次数", "Number of start events"),
+        "n_pauses": ("暂停事件次数", "Number of pause events"),
+        "n_stops": ("停止事件次数", "Number of stop events"),
+        "n_ticks": ("启用 emitTicks 后同步到 Dash 的 tick 次数", "Number of ticks sent to Dash when emitTicks is enabled"),
+        "n_completes": ("完成事件次数", "Number of completion events"),
+        "id": ("用于 Dash 回调识别组件的唯一 ID", "Unique ID used to identify the component in Dash callbacks"),
+        "key": ("用于 React 列表渲染的唯一键", "Unique key used by React list rendering"),
+        "style": ("根元素内联样式", "Inline style of the root element"),
+        "className": ("根元素 CSS 类名", "CSS class name of the root element"),
+    },
+}
+
+CHART_API_TRANSLATIONS = {
+    "figure": (
+        "G2 v5 声明式图表配置，嵌套函数可使用 FunctionProps；未设置 theme 时自动跟随系统亮暗色",
+        "G2 v5 declarative chart specification; nested functions may use FunctionProps. "
+        "The theme follows the system color scheme when omitted",
+    ),
+    "config": ("合并到 figure 之前的 JSON 安全 G2 全局配置", "JSON-safe global G2 options merged before figure"),
+    "responsive": (
+        "是否跟随容器尺寸，支持 true、false 或 auto，默认为 auto",
+        "Whether to follow the container size: true, false, or auto. Defaults to auto",
+    ),
+    "clickData": (
+        "最近一次 G2 图形元素点击事件数据；点击绘图区空白位置时清空，只读",
+        "Data from the latest G2 element click event; cleared by clicking the empty plot area. Read-only",
+    ),
+    "hoverData": ("最近一次 G2 图形元素悬停事件数据，只读", "Data from the latest G2 element hover event. Read-only"),
+    "clear_on_unhover": (
+        "指针离开图形元素时是否清空 hoverData，默认为 false",
+        "Whether to clear hoverData when the pointer leaves an element. Defaults to false",
+    ),
+    "selectedData": (
+        "最近一次 G2 元素或画刷选择事件数据，只读",
+        "Data from the latest G2 element or brush selection event. Read-only",
+    ),
+    "relayoutData": ("最近一次 G2 尺寸变化后的容器宽高，只读", "Container dimensions from the latest G2 size change. Read-only"),
+    "id": ("用于 Dash 回调识别组件的唯一 ID", "Unique ID used to identify the component in Dash callbacks"),
+    "key": ("用于 React 列表渲染的唯一键", "Unique key used by React list rendering"),
+    "style": ("图表根元素的内联样式", "Inline style of the chart root element"),
+    "className": ("图表根元素 CSS 类名", "CSS class name of the chart root element"),
+}
+
+COMMON_ADDITIONAL_API_TRANSLATIONS = {
+    "children": "组件的子节点内容",
+    "disabled": "是否禁用组件",
+    "id": "用于 Dash 回调识别组件的唯一 ID",
+    "key": "React 渲染列表时使用的唯一键",
+    "style": "组件根元素的内联样式",
+    "className": "组件根元素的 CSS 类名",
+}
+
+ADDITIONAL_API_TRANSLATIONS = {
+    "StyleProvider": {
+        **COMMON_ADDITIONAL_API_TRANSLATIONS,
+        "layer": "是否将 Ant Design 样式放入 CSS 级联层，以降低其样式优先级",
+        "hashPriority": "哈希选择器优先级；设为 high 时移除默认的 :where 降权处理",
+        "ssrInline": "服务端渲染降级时是否输出内联样式",
+        "transformers": "要启用的 CSS-in-JS 转换器，支持 legacyLogicalProperties、autoPrefix 和 px2rem",
+        "px2rem": "启用 px2rem 转换器时传入的配置",
+        "classNames": "语义化 DOM 的类名配置",
+        "styles": "语义化 DOM 的样式配置",
+        "autoFocus": "组件挂载后是否自动获取焦点，默认为 false",
+        "prefixCls": "组件 CSS 类名前缀",
+        "rootClassName": "组件根节点的 CSS 类名",
+    },
+    "HappyProvider": {
+        **COMMON_ADDITIONAL_API_TRANSLATIONS,
+        "children": "应用 happy-work 波纹交互效果的按钮及其他 Ant Design 控件",
+        "disabled": "是否禁用 happy-work 交互效果，默认为 false",
+    },
+    "EventSource": {
+        **COMMON_ADDITIONAL_API_TRANSLATIONS,
+        "url": "SSE 服务连接地址",
+        "events": "需要监听的服务端事件名称列表",
+        "headers": "请求附带的额外请求头",
+        "body": "fetch SSE 请求的请求体；对象和列表会自动编码为 JSON",
+        "withCredentials": "请求是否携带 Cookie、授权头等凭据",
+        "immediate": "组件挂载后是否立即建立连接",
+        "autoReconnect": "连接断开后是否自动重连",
+        "reconnectRetries": "最大重连次数",
+        "reconnectDelay": "重连前等待的毫秒数",
+        "method": "请求使用的 HTTP 方法，例如 GET 或 POST",
+        "operation": "通过 Dash 回调控制连接的操作",
+        "openWhenHidden": "页面不可见时是否保持连接",
+        "status": "当前连接状态",
+        "data": "最近一次接收的文本数据",
+        "streamData": "当前连接中累计接收的完整文本",
+        "streamDataThrottle": "streamData 两次更新之间的最小毫秒数，默认为 50",
+        "message": "最近一次接收的消息内容",
+        "lastEventId": "最近一次服务端事件 ID",
+        "event": "最近一次接收的事件名称",
+        "errorEvent": "最近一次连接错误信息",
+        "n_messages": "已接收的消息次数",
+        "n_errors": "已发生的连接错误次数",
+        "n_opens": "连接进入 CONNECTED 状态的次数",
+        "n_closes": "连接进入 DISCONNECTED 状态的次数",
+    },
+    "Fragment": {
+        **COMMON_ADDITIONAL_API_TRANSLATIONS,
+        "token": "当前 Ant Design 主题令牌",
+    },
+    "Prism": {
+        **COMMON_ADDITIONAL_API_TRANSLATIONS,
+        "code": "需要高亮显示的源代码",
+        "copyable": "是否显示复制源代码按钮",
+        "language": "Prism 语法名称，例如 python、javascript、json、css 或 markup",
+        "theme": "代码高亮主题；system 优先跟随当前页面主题，未指定时回退到浏览器颜色偏好",
+        "wrapLongLines": "代码块中的长行是否自动换行",
+        "showLineNumbers": "是否显示行号",
+        "ariaLabel": "代码高亮区域的无障碍标签",
+    },
+    "TopProgress": {
+        **COMMON_ADDITIONAL_API_TRANSLATIONS,
+        "children": "由顶部加载进度条包裹的内容",
+        "spinning": "是否显示不确定进度；Dash loading 状态也会启用进度条",
+        "progress": "0 到 1 之间的受控进度；小于 1 时显示，等于 1 时完成",
+        "delay": "进度条启用后延迟显示的毫秒数",
+        "finishDelay": "进度条停用后延迟完成的毫秒数",
+        "removeOnUnmount": "组件卸载时是否移除由其创建的进度条",
+        "minimum": "进度条启动时使用的最小进度值",
+        "easing": "进度过渡使用的 CSS 缓动函数",
+        "speed": "进度过渡时长，单位为毫秒",
+        "trickle": "是否启用自动递增进度",
+        "trickleRate": "每次自动递增的进度值",
+        "trickleSpeed": "自动递增的时间间隔，单位为毫秒",
+        "showSpinner": "是否在进度条旁显示旋转指示器",
+        "parent": "承载进度条标记的父元素 CSS 选择器",
+        "template": "自定义进度条标记，必须包含 barSelector 以及启用时的 spinnerSelector",
+        "barSelector": "在进度条模板中定位进度条元素的 CSS 选择器",
+        "spinnerSelector": "在进度条模板中定位旋转指示器的 CSS 选择器",
+        "positionUsing": "定位策略；空字符串表示由 NProgress 自动选择",
+        "color": "进度条、光晕和旋转指示器的颜色",
+        "height": "进度条高度，单位为像素",
+        "zIndex": "进度条和旋转指示器的 CSS 层叠顺序",
+    },
+    "DragDropProvider": {
+        **COMMON_ADDITIONAL_API_TRANSLATIONS,
+        "children": "参与当前拖拽上下文的组件",
+        "eventTypes": "发布到 dragEvent 的生命周期事件类型；默认不发布 dragMove，以避免每次指针移动都触发 Dash 更新",
+        "dragMoveThrottle": "两次 dragMove 更新之间的最小毫秒数",
+        "pointerActivationDistance": "开始拖拽前指针需要移动的像素距离；省略时使用 DndKit 默认约束",
+        "dragEvent": "最近一次可 JSON 序列化的拖拽生命周期事件",
+        "activeId": "当前拖拽项标识；空闲时为 null",
+        "overId": "当前放置目标标识；没有目标时为 null",
+        "status": "当前拖拽上下文状态",
+        "n_events": "已发布的拖拽生命周期事件总数",
+        "n_drag_starts": "已发布的拖拽开始事件次数",
+        "n_drag_moves": "已发布的拖拽移动事件次数",
+        "n_drag_overs": "已发布的拖拽经过事件次数",
+        "n_drag_ends": "已发布的拖拽结束事件次数",
+        "n_collisions": "已发布的碰撞事件次数",
+    },
+    "Draggable": {
+        **COMMON_ADDITIONAL_API_TRANSLATIONS,
+        "dragId": "在最近一层 DragDropProvider 中唯一的拖拽项标识",
+        "alignment": "拖拽浮层的水平和垂直对齐方式",
+        "isDragging": "当前实体是否正在被拖拽",
+        "isDropping": "当前实体是否正在播放放置动画",
+        "isDragSource": "当前实体是否为活动拖拽源",
+        "children": "拖拽项内容",
+        "tag": "包装器渲染的 HTML 元素标签",
+        "data": "附加到拖拽实体的可 JSON 序列化数据",
+        "type": "供放置目标 accept 规则使用的实体类型",
+    },
+    "Droppable": {
+        **COMMON_ADDITIONAL_API_TRANSLATIONS,
+        "dropId": "在最近一层 DragDropProvider 中唯一的放置目标标识",
+        "accept": "当前放置目标接受的拖拽项类型",
+        "collisionPriority": "碰撞优先级；目标重叠时数值较高者优先",
+        "isDropTarget": "当前实体是否为活动放置目标",
+        "children": "放置目标内容",
+        "tag": "包装器渲染的 HTML 元素标签",
+        "data": "附加到拖拽实体的可 JSON 序列化数据",
+        "type": "供放置目标 accept 规则使用的实体类型",
+    },
+    "Sortable": {
+        **COMMON_ADDITIONAL_API_TRANSLATIONS,
+        "sortableId": "在最近一层 DragDropProvider 中唯一的排序项标识",
+        "index": "排序项在当前分组中的零基索引",
+        "asChild": "是否克隆唯一 React 子节点并直接附加排序行为，而不渲染包装元素",
+        "handle": "专用拖拽手柄按钮内容；省略时可从整个排序项开始拖拽",
+        "handleAriaLabel": "生成的拖拽手柄按钮的无障碍标签",
+        "handleClassName": "生成的拖拽手柄按钮 CSS 类名",
+        "handleStyle": "生成的拖拽手柄按钮内联样式",
+        "group": "可选的排序分组标识",
+        "accept": "当前排序目标接受的拖拽项类型",
+        "disabled": "禁用拖拽和放置角色，或分别禁用其中一种角色",
+        "collisionPriority": "碰撞优先级；目标重叠时数值较高者优先",
+        "transition": "排序动画配置；设为 null 可禁用过渡",
+        "alignment": "拖拽浮层的水平和垂直对齐方式",
+        "isDragging": "当前实体是否正在被拖拽",
+        "isDropping": "当前实体是否正在播放放置动画",
+        "isDragSource": "当前实体是否为活动拖拽源",
+        "isDropTarget": "当前实体是否为活动放置目标",
+        "data": "附加到拖拽实体的可 JSON 序列化数据",
+        "children": "排序项内容",
+        "tag": "包装器渲染的 HTML 元素标签",
+        "type": "供放置目标 accept 规则使用的实体类型",
+    },
+    "DragOverlay": {
+        **COMMON_ADDITIONAL_API_TRANSLATIONS,
+        "children": "仅在拖拽操作进行时渲染的浮层内容",
+        "tag": "拖拽浮层渲染的 HTML 元素标签",
+        "dropAnimation": "放置动画配置；设为 null 可禁用动画",
+        "style": "拖拽浮层元素的内联样式",
+    },
+    "ImgCrop": {
+        **COMMON_ADDITIONAL_API_TRANSLATIONS,
+        **IMG_CROP_API_TRANSLATIONS,
+    },
 }
 
 
@@ -53,9 +383,7 @@ def _catalog_messages(locale: str) -> dict[str, str]:
     }
 
 
-TRANSLATIONS = {
-    locale: _load_translation(locale) for locale in (DEFAULT_LOCALE, ENGLISH_LOCALE)
-}
+TRANSLATIONS = {locale: _load_translation(locale) for locale in (DEFAULT_LOCALE, ENGLISH_LOCALE)}
 
 
 def _gettext(message_id: str, locale=DEFAULT_LOCALE, fallback: str | None = None) -> str:
@@ -96,7 +424,31 @@ def component_api_description(
     fallback: str,
     locale=DEFAULT_LOCALE,
 ) -> str:
-    return _gettext(f"api.{component_name}.{property_name}", locale, fallback)
+    normalized = normalize_locale(locale)
+    additional_translation = ADDITIONAL_API_TRANSLATIONS.get(component_name, {}).get(property_name)
+    if additional_translation and normalized == DEFAULT_LOCALE:
+        return additional_translation.rstrip("。.")
+    count_translation = COUNT_API_TRANSLATIONS.get(component_name, {}).get(property_name)
+    if count_translation:
+        return count_translation[0 if normalized == DEFAULT_LOCALE else 1]
+    chart_translation = CHART_API_TRANSLATIONS.get(property_name) if component_name == "Chart" else None
+    if chart_translation:
+        return chart_translation[0 if normalized == DEFAULT_LOCALE else 1]
+    if component_name == "ImgCrop" and normalized == DEFAULT_LOCALE:
+        translated = IMG_CROP_API_TRANSLATIONS.get(property_name)
+        if translated:
+            return translated
+    if property_name == "persisted_props" and component_name in PERSISTED_PROPS_BY_COMPONENT:
+        persisted_props = ", ".join(PERSISTED_PROPS_BY_COMPONENT[component_name])
+        if normalized == DEFAULT_LOCALE:
+            return f"用户交互后需要持久化的受控属性列表，默认为 {persisted_props}"
+        return f"Controlled properties persisted after user interaction. Defaults to {persisted_props}."
+    if property_name in PERSISTENCE_API_TRANSLATIONS[normalized]:
+        return PERSISTENCE_API_TRANSLATIONS[normalized][property_name].rstrip("。.")
+    description = _gettext(f"api.{component_name}.{property_name}", locale, fallback)
+    if normalized == DEFAULT_LOCALE:
+        return description.rstrip().rstrip("。")
+    return description
 
 
 def button_api_description(property_name: str, fallback: str, locale=DEFAULT_LOCALE) -> str:
@@ -108,14 +460,22 @@ def document_text(message_id: str, locale=DEFAULT_LOCALE) -> str:
 
 
 def _messages_with_prefix(locale: str, prefix: str) -> dict[str, str]:
-    return {
-        key.removeprefix(prefix): value
-        for key, value in _catalog_messages(locale).items()
-        if key.startswith(prefix)
-    }
+    return {key.removeprefix(prefix): value for key, value in _catalog_messages(locale).items() if key.startswith(prefix)}
 
 
 CONTENT_EN = _messages_with_prefix(ENGLISH_LOCALE, "content.")
+
+
+def _content_pattern() -> re.Pattern[str]:
+    alternatives = []
+    for chinese in sorted(CONTENT_EN, key=len, reverse=True):
+        prefix = r"(?<![\u3400-\u9fff])" if re.match(r"[\u3400-\u9fff]", chinese) else ""
+        suffix = r"(?![\u3400-\u9fff])" if re.search(r"[\u3400-\u9fff]$", chinese) else ""
+        alternatives.append(f"{prefix}{re.escape(chinese)}{suffix}")
+    return re.compile("|".join(alternatives)) if alternatives else re.compile(r"(?!x)x")
+
+
+CONTENT_PATTERN = _content_pattern()
 DEMO_TEXT_EN = {
     demo_id: (
         _gettext(f"demo.{demo_id}.title", ENGLISH_LOCALE),
@@ -129,17 +489,58 @@ DEMO_TEXT_EN = {
 }
 
 
+@lru_cache(maxsize=1)
+def _component_prop_names() -> dict[str, set[str]]:
+    metadata_path = Path(__file__).parents[1] / "dash_antd_components" / "metadata.json"
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    names = {component["displayName"]: set(component.get("props", {})) for component in metadata.values()}
+
+    api_path = Path(__file__).with_name("_generated") / "api.json"
+    if api_path.exists():
+        components = json.loads(api_path.read_text(encoding="utf-8")).get("components", {})
+        for component_name, component in components.items():
+            names.setdefault(component_name, set()).update(
+                prop["property"] for prop in component.get("props", []) if prop.get("global_config")
+            )
+    return names
+
+
+@lru_cache(maxsize=1)
+def _api_fallback_descriptions() -> dict[str, dict[str, str]]:
+    api_path = Path(__file__).with_name("_generated") / "api.json"
+    if not api_path.exists():
+        return {}
+    components = json.loads(api_path.read_text(encoding="utf-8")).get("components", {})
+    return {
+        component_name: {prop["property"]: prop.get("description", "") for prop in component.get("props", [])}
+        for component_name, component in components.items()
+    }
+
+
 def _api_descriptions(component_name: str) -> dict[str, tuple[str, str]]:
     prefix = f"api.{component_name}."
-    properties = {
-        key.removeprefix(prefix)
-        for key in _catalog_messages(DEFAULT_LOCALE)
-        if key.startswith(prefix)
-    }
+    properties = {key.removeprefix(prefix) for key in _catalog_messages(DEFAULT_LOCALE) if key.startswith(prefix)}
+    properties.intersection_update(_component_prop_names().get(component_name, properties))
+    properties.update(COUNT_API_TRANSLATIONS.get(component_name, {}))
+    properties.update(ADDITIONAL_API_TRANSLATIONS.get(component_name, {}))
+    if component_name == "Chart":
+        properties.update(CHART_API_TRANSLATIONS)
+    if component_name in PERSISTED_PROPS_BY_COMPONENT:
+        properties.update(PERSISTENCE_API_TRANSLATIONS[DEFAULT_LOCALE])
     return {
         property_name: (
-            _gettext(f"{prefix}{property_name}", DEFAULT_LOCALE),
-            _gettext(f"{prefix}{property_name}", ENGLISH_LOCALE),
+            component_api_description(
+                component_name,
+                property_name,
+                _api_fallback_descriptions().get(component_name, {}).get(property_name, ""),
+                DEFAULT_LOCALE,
+            ),
+            component_api_description(
+                component_name,
+                property_name,
+                _api_fallback_descriptions().get(component_name, {}).get(property_name, ""),
+                ENGLISH_LOCALE,
+            ),
         )
         for property_name in properties
     }
@@ -150,6 +551,52 @@ def _api_group(*component_names: str) -> dict[str, dict[str, tuple[str, str]]]:
 
 
 ANCHOR_API_DESCRIPTIONS = _api_descriptions("Anchor")
+AUTO_COMPLETE_API_DESCRIPTIONS = _api_descriptions("AutoComplete")
+CASCADER_API_DESCRIPTIONS = _api_group("Cascader", "CascaderPanel")
+CHECKBOX_API_DESCRIPTIONS = _api_group("Checkbox", "CheckboxGroup")
+COLOR_PICKER_API_DESCRIPTIONS = _api_descriptions("ColorPicker")
+DATE_PICKER_API_DESCRIPTIONS = _api_group("DatePicker", "DateRangePicker")
+FORM_API_DESCRIPTIONS = _api_group("Form", "FormItem", "FormList", "FormProvider", "FormErrorList")
+INPUT_API_DESCRIPTIONS = _api_group("Input", "PasswordInput", "SearchInput", "TextAreaInput", "OTPInput")
+INPUT_NUMBER_API_DESCRIPTIONS = _api_descriptions("InputNumber")
+MENTIONS_API_DESCRIPTIONS = _api_group("Mentions")
+RADIO_API_DESCRIPTIONS = _api_group("Radio", "RadioGroup", "RadioButton")
+RATE_API_DESCRIPTIONS = _api_descriptions("Rate")
+SELECT_API_DESCRIPTIONS = _api_descriptions("Select")
+SLIDER_API_DESCRIPTIONS = _api_descriptions("Slider")
+SWITCH_API_DESCRIPTIONS = _api_descriptions("Switch")
+TIME_PICKER_API_DESCRIPTIONS = _api_group("TimePicker", "TimeRangePicker")
+TRANSFER_API_DESCRIPTIONS = _api_descriptions("Transfer")
+TREE_SELECT_API_DESCRIPTIONS = _api_group("TreeSelect", "TreeSelectNode")
+UPLOAD_API_DESCRIPTIONS = _api_group("Upload", "UploadDragger")
+AVATAR_API_DESCRIPTIONS = _api_group("Avatar", "AvatarGroup")
+BADGE_API_DESCRIPTIONS = _api_group("Badge", "Ribbon")
+CALENDAR_API_DESCRIPTIONS = _api_descriptions("Calendar")
+LUNAR_CALENDAR_API_DESCRIPTIONS = _api_descriptions("LunarCalendar")
+CARD_API_DESCRIPTIONS = _api_group("Card", "CardGrid", "CardMeta")
+CAROUSEL_API_DESCRIPTIONS = _api_descriptions("Carousel")
+COLLAPSE_API_DESCRIPTIONS = _api_group("Collapse", "CollapsePanel")
+DESCRIPTIONS_API_DESCRIPTIONS = _api_descriptions("Descriptions")
+EMPTY_API_DESCRIPTIONS = _api_descriptions("Empty")
+IMAGE_API_DESCRIPTIONS = _api_group("Image", "ImagePreviewGroup")
+LIST_API_DESCRIPTIONS = _api_group("List", "ListItem", "ListItemMeta")
+POPOVER_API_DESCRIPTIONS = _api_descriptions("Popover")
+QR_CODE_API_DESCRIPTIONS = _api_descriptions("QRCode")
+SEGMENTED_API_DESCRIPTIONS = _api_descriptions("Segmented")
+STATISTIC_API_DESCRIPTIONS = _api_group("Statistic", "StatisticTimer")
+TABLE_API_DESCRIPTIONS = _api_group(
+    "Table",
+    "TableColumn",
+    "TableColumnGroup",
+    "TableSummary",
+    "TableSummaryRow",
+    "TableSummaryCell",
+)
+TAG_API_DESCRIPTIONS = _api_group("Tag", "CheckableTag", "CheckableTagGroup")
+TIMELINE_API_DESCRIPTIONS = _api_group("Timeline", "TimelineItem")
+TOOLTIP_API_DESCRIPTIONS = _api_descriptions("Tooltip")
+TOUR_API_DESCRIPTIONS = _api_descriptions("Tour")
+TREE_API_DESCRIPTIONS = _api_group("Tree", "TreeNode", "DirectoryTree")
 BREADCRUMB_API_DESCRIPTIONS = _api_descriptions("Breadcrumb")
 DROP_DOWN_API_DESCRIPTIONS = _api_descriptions("Dropdown")
 MENU_API_DESCRIPTIONS = _api_group("Menu", "MenuItem", "MenuDivider", "MenuItemGroup", "SubMenu")
@@ -157,6 +604,14 @@ PAGINATION_API_DESCRIPTIONS = _api_descriptions("Pagination")
 STEPS_API_DESCRIPTIONS = _api_descriptions("Steps")
 TABS_API_DESCRIPTIONS = _api_descriptions("Tabs")
 TAB_PANE_API_DESCRIPTIONS = _api_descriptions("TabPane")
+ALERT_API_DESCRIPTIONS = _api_group("Alert", "AlertErrorBoundary")
+DRAWER_API_DESCRIPTIONS = _api_descriptions("Drawer")
+MESSAGE_API_DESCRIPTIONS = _api_descriptions("Message")
+MODAL_API_DESCRIPTIONS = _api_group("Modal", "ModalConfirm")
+NOTIFICATION_API_DESCRIPTIONS = _api_descriptions("Notification")
+POPCONFIRM_API_DESCRIPTIONS = _api_descriptions("Popconfirm")
+PROGRESS_API_DESCRIPTIONS = _api_descriptions("Progress")
+RESULT_API_DESCRIPTIONS = _api_descriptions("Result")
 SKELETON_API_DESCRIPTIONS = _api_group(
     "Skeleton",
     "SkeletonAvatar",
@@ -165,6 +620,8 @@ SKELETON_API_DESCRIPTIONS = _api_group(
     "SkeletonInput",
     "SkeletonNode",
 )
+SPIN_API_DESCRIPTIONS = _api_descriptions("Spin")
+WATERMARK_API_DESCRIPTIONS = _api_descriptions("Watermark")
 BUTTON_API_DESCRIPTIONS = _api_descriptions("Button")
 FLOAT_BUTTON_API_DESCRIPTIONS = _api_group("FloatButton", "FloatButtonGroup", "BackTop")
 ICON_API_DESCRIPTIONS = _api_group("Icon", "IconFont")
@@ -175,12 +632,71 @@ GRID_API_DESCRIPTIONS = _api_group("Row", "Col", "GridBreakpoint")
 LAYOUT_API_DESCRIPTIONS = _api_group("Layout", "Header", "Sider", "Content", "Footer")
 MASONRY_API_DESCRIPTIONS = _api_group("Masonry", "MasonryItem")
 SPACE_API_DESCRIPTIONS = _api_group("Space", "CompactSpace", "AddonSpace")
-SPLITTER_API_DESCRIPTIONS = _api_group("Splitter", "Panel")
+SPLITTER_API_DESCRIPTIONS = _api_group("Splitter", "SplitterPanel")
+AFFIX_API_DESCRIPTIONS = _api_descriptions("Affix")
+APP_API_DESCRIPTIONS = _api_descriptions("App")
+BORDER_BEAM_API_DESCRIPTIONS = _api_descriptions("BorderBeam")
 CONFIG_PROVIDER_API_DESCRIPTIONS = _api_descriptions("ConfigProvider")
+STYLE_PROVIDER_API_DESCRIPTIONS = _api_descriptions("StyleProvider")
+HAPPY_PROVIDER_API_DESCRIPTIONS = _api_descriptions("HappyProvider")
+EXTENSION_API_DESCRIPTIONS = _api_group(
+    "EventSource",
+    "Fragment",
+    "Prism",
+    "TopProgress",
+    "DragDropProvider",
+    "Draggable",
+    "Droppable",
+    "Sortable",
+    "DragOverlay",
+    "ImgCrop",
+)
 MARKDOWN_API_DESCRIPTIONS = _api_descriptions("Markdown")
+COUNT_UP_API_DESCRIPTIONS = _api_descriptions("CountUp")
+COUNTDOWN_API_DESCRIPTIONS = _api_descriptions("CountDown")
+CHART_API_DESCRIPTIONS = _api_descriptions("Chart")
 
 COMPONENT_API_DESCRIPTIONS = {
     "Anchor": ANCHOR_API_DESCRIPTIONS,
+    "AutoComplete": AUTO_COMPLETE_API_DESCRIPTIONS,
+    **CASCADER_API_DESCRIPTIONS,
+    **CHECKBOX_API_DESCRIPTIONS,
+    "ColorPicker": COLOR_PICKER_API_DESCRIPTIONS,
+    **DATE_PICKER_API_DESCRIPTIONS,
+    **FORM_API_DESCRIPTIONS,
+    **INPUT_API_DESCRIPTIONS,
+    "InputNumber": INPUT_NUMBER_API_DESCRIPTIONS,
+    **MENTIONS_API_DESCRIPTIONS,
+    **RADIO_API_DESCRIPTIONS,
+    "Rate": RATE_API_DESCRIPTIONS,
+    "Select": SELECT_API_DESCRIPTIONS,
+    "Slider": SLIDER_API_DESCRIPTIONS,
+    "Switch": SWITCH_API_DESCRIPTIONS,
+    **TIME_PICKER_API_DESCRIPTIONS,
+    "Transfer": TRANSFER_API_DESCRIPTIONS,
+    **TREE_SELECT_API_DESCRIPTIONS,
+    **UPLOAD_API_DESCRIPTIONS,
+    **AVATAR_API_DESCRIPTIONS,
+    **BADGE_API_DESCRIPTIONS,
+    "Calendar": CALENDAR_API_DESCRIPTIONS,
+    "LunarCalendar": LUNAR_CALENDAR_API_DESCRIPTIONS,
+    **CARD_API_DESCRIPTIONS,
+    "Carousel": CAROUSEL_API_DESCRIPTIONS,
+    **COLLAPSE_API_DESCRIPTIONS,
+    "Descriptions": DESCRIPTIONS_API_DESCRIPTIONS,
+    "Empty": EMPTY_API_DESCRIPTIONS,
+    **IMAGE_API_DESCRIPTIONS,
+    **LIST_API_DESCRIPTIONS,
+    "Popover": POPOVER_API_DESCRIPTIONS,
+    "QRCode": QR_CODE_API_DESCRIPTIONS,
+    "Segmented": SEGMENTED_API_DESCRIPTIONS,
+    **STATISTIC_API_DESCRIPTIONS,
+    **TABLE_API_DESCRIPTIONS,
+    **TAG_API_DESCRIPTIONS,
+    **TIMELINE_API_DESCRIPTIONS,
+    "Tooltip": TOOLTIP_API_DESCRIPTIONS,
+    "Tour": TOUR_API_DESCRIPTIONS,
+    **TREE_API_DESCRIPTIONS,
     "Breadcrumb": BREADCRUMB_API_DESCRIPTIONS,
     "Dropdown": DROP_DOWN_API_DESCRIPTIONS,
     **MENU_API_DESCRIPTIONS,
@@ -188,7 +704,17 @@ COMPONENT_API_DESCRIPTIONS = {
     "Steps": STEPS_API_DESCRIPTIONS,
     "Tabs": TABS_API_DESCRIPTIONS,
     "TabPane": TAB_PANE_API_DESCRIPTIONS,
+    **ALERT_API_DESCRIPTIONS,
+    "Drawer": DRAWER_API_DESCRIPTIONS,
+    "Message": MESSAGE_API_DESCRIPTIONS,
+    **MODAL_API_DESCRIPTIONS,
+    "Notification": NOTIFICATION_API_DESCRIPTIONS,
+    "Popconfirm": POPCONFIRM_API_DESCRIPTIONS,
+    "Progress": PROGRESS_API_DESCRIPTIONS,
+    "Result": RESULT_API_DESCRIPTIONS,
     **SKELETON_API_DESCRIPTIONS,
+    "Spin": SPIN_API_DESCRIPTIONS,
+    "Watermark": WATERMARK_API_DESCRIPTIONS,
     "Button": BUTTON_API_DESCRIPTIONS,
     **FLOAT_BUTTON_API_DESCRIPTIONS,
     **ICON_API_DESCRIPTIONS,
@@ -200,24 +726,24 @@ COMPONENT_API_DESCRIPTIONS = {
     **MASONRY_API_DESCRIPTIONS,
     **SPACE_API_DESCRIPTIONS,
     **SPLITTER_API_DESCRIPTIONS,
+    "Affix": AFFIX_API_DESCRIPTIONS,
+    "App": APP_API_DESCRIPTIONS,
+    "BorderBeam": BORDER_BEAM_API_DESCRIPTIONS,
     "ConfigProvider": CONFIG_PROVIDER_API_DESCRIPTIONS,
+    "StyleProvider": STYLE_PROVIDER_API_DESCRIPTIONS,
+    "HappyProvider": HAPPY_PROVIDER_API_DESCRIPTIONS,
+    **EXTENSION_API_DESCRIPTIONS,
     "Markdown": MARKDOWN_API_DESCRIPTIONS,
+    "CountUp": COUNT_UP_API_DESCRIPTIONS,
+    "CountDown": COUNTDOWN_API_DESCRIPTIONS,
+    "Chart": CHART_API_DESCRIPTIONS,
 }
 
 
 def localize_source(source: str, locale=DEFAULT_LOCALE) -> str:
     if normalize_locale(locale) != ENGLISH_LOCALE:
         return source
-    for chinese in sorted(CONTENT_EN, key=len, reverse=True):
-        english = CONTENT_EN[chinese]
-        prefix = r"(?<![\u3400-\u9fff])" if re.match(r"[\u3400-\u9fff]", chinese) else ""
-        suffix = r"(?![\u3400-\u9fff])" if re.search(r"[\u3400-\u9fff]$", chinese) else ""
-        source = re.sub(
-            prefix + re.escape(chinese) + suffix,
-            lambda _, replacement=english: replacement,
-            source,
-        )
-    return source
+    return CONTENT_PATTERN.sub(lambda match: CONTENT_EN[match.group(0)], source)
 
 
 def localize_component(value, locale=DEFAULT_LOCALE):
@@ -240,4 +766,9 @@ def _localize_component(value, locale):
         for prop_name in value._prop_names:
             if hasattr(value, prop_name):
                 setattr(value, prop_name, _localize_component(getattr(value, prop_name), locale))
+        wildcard_props = (
+            prop_name for prop_name in vars(value) if not prop_name.startswith("_") and prop_name not in value._prop_names
+        )
+        for prop_name in wildcard_props:
+            setattr(value, prop_name, _localize_component(getattr(value, prop_name), locale))
     return value

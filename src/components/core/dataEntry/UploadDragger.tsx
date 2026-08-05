@@ -3,7 +3,7 @@ import { UploadDraggerProps } from "props/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyUploadDragger = React.lazy(
-    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/UploadDragger")
+    () => import(/* webpackChunkName: "async-upload" */ "../../fragments/async/dataEntry/UploadDragger")
 );
 
 /** Upload.Dragger */

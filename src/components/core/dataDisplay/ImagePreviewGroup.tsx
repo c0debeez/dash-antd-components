@@ -3,7 +3,7 @@ import { ImagePreviewGroupProps } from "props/dataDisplay";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyImagePreviewGroup = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/ImagePreviewGroup")
+    () => import(/* webpackChunkName: "async-media" */ "../../fragments/async/dataDisplay/ImagePreviewGroup")
 );
 
 /** Coordinates previews for multiple Image children. */

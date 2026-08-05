@@ -1,21 +1,22 @@
 import React from "react";
 import AntdBadge from "antd/es/badge";
 import { BadgeProps } from "props/badge";
-import { omit } from "ramda";
 import { getLoadingState } from "utils/dash3";
-import { renderRefableChild } from "utils/antd";
+import { renderRefableChild, resolveAntdProps } from "utils/antd";
 
 /** Badge */
 const Badge = (props: BadgeProps) => {
-    const { children, loading_state, dot = false, overflowCount = 99, showZero = false, ...others } = props;
+    const { children, loading_state } = props;
+    const resolvedProps = resolveAntdProps({
+        dot: false,
+        overflowCount: 99,
+        showZero: false,
+        ...props,
+        children: undefined,
+    }) as React.ComponentProps<typeof AntdBadge>;
+
     return (
-        <AntdBadge
-            data-dash-is-loading={getLoadingState(loading_state) || undefined}
-            dot={dot}
-            overflowCount={overflowCount}
-            showZero={showZero}
-            {...(omit(["setProps"], others) as unknown as React.ComponentProps<typeof AntdBadge>)}
-        >
+        <AntdBadge {...resolvedProps} data-dash-is-loading={getLoadingState(loading_state) || undefined}>
             {children == null ? null : renderRefableChild(children)}
         </AntdBadge>
     );

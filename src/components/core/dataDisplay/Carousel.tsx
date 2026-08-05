@@ -3,7 +3,7 @@ import { CarouselProps } from "props/dataDisplay";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyCarousel = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/Carousel")
+    () => import(/* webpackChunkName: "async-media" */ "../../fragments/async/dataDisplay/Carousel")
 );
 
 /** Carousel */

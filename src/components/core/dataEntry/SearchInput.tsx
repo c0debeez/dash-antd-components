@@ -3,7 +3,7 @@ import { SearchInputProps } from "props/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazySearchInput = React.lazy(
-    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/SearchInput")
+    () => import(/* webpackChunkName: "async-input" */ "../../fragments/async/dataEntry/SearchInput")
 );
 
 /** Input.Search */

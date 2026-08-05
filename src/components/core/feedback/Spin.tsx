@@ -1,9 +1,18 @@
 import React from "react";
 import { SpinProps } from "props/antd";
+import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
-import SpinComponent from "../../fragments/Spin";
+const LazySpin = React.lazy(() => import(/* webpackChunkName: "async-feedback" */ "../../fragments/Spin"));
 
 /** Spin */
-const Spin = (props: SpinProps) => <SpinComponent {...props} />;
+const Spin = (props: SpinProps) => (
+    <AsyncBoundary
+        componentName="Spin"
+        group="data-display"
+        componentProps={props as unknown as Record<string, unknown>}
+    >
+        <LazySpin {...props} />
+    </AsyncBoundary>
+);
 
 export default Spin;

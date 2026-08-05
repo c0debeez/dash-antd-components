@@ -155,7 +155,7 @@ STREAM_SYNTAX_REQUEST_JS = """function (demo, rerender, preferences) {
 
 STREAM_SYNTAX_RENDER_JS = """function (content, status, preferences) {
     const selected = preferences?.theme || "light";
-    const dark = selected === "dark" || (
+    const dark = document.documentElement.classList.contains("dark") || selected === "dark" || (
         selected === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches
     );
     const streaming = status === "CONNECTING" || status === "CONNECTED";
@@ -179,7 +179,7 @@ STREAM_SYNTAX_RENDER_JS = """function (content, status, preferences) {
             tail: streaming
         },
         streaming,
-        dark ? "x-markdown-dark" : "x-markdown-light"
+        `x-markdown-auto-theme ${dark ? "x-markdown-dark" : "x-markdown-light"}`
     ];
 }"""
 
@@ -255,7 +255,7 @@ STREAM_RENDER_JS = """function (content, status, url, preferences) {
     const streaming = status === "CONNECTING" || status === "CONNECTED";
     const english = url?.includes("locale=en-us");
     const selected = preferences?.theme || "light";
-    const dark = selected === "dark" || (
+    const dark = document.documentElement.classList.contains("dark") || selected === "dark" || (
         selected === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches
     );
     return [
@@ -270,6 +270,7 @@ STREAM_RENDER_JS = """function (content, status, url, preferences) {
             : (english ? "Start" : "开始"),
         streaming,
         [
+            "x-markdown-auto-theme",
             dark ? "x-markdown-dark" : "x-markdown-light",
             "min-h-56 rounded-md border border-solid border-slate-200",
             "bg-white p-4 dark:border-[#303030] dark:bg-[#141414]"
@@ -287,7 +288,7 @@ SYNTAX_CALLBACKS = f'''app.clientside_callback(
 
 app.clientside_callback(
     """{STREAM_SYNTAX_RENDER_JS}""",
-    Output("markdown-syntax-source", "children"),
+    Output("markdown-syntax-source", "code"),
     Output("markdown-syntax-output", "content"),
     Output("markdown-syntax-output", "streaming"),
     Output("markdown-syntax-rerender", "loading"),
@@ -368,7 +369,7 @@ def basic():
     return dac.Markdown(
         content=BASIC_CONTENT,
         id="markdown-basic-output",
-        className="x-markdown-light",
+        className="x-markdown-auto-theme",
         openLinksInNewTab=True,
     )
 
@@ -440,10 +441,12 @@ def streaming_syntax():
             html.Div(
                 [
                     dac.Card(
-                        html.Pre(
+                        dac.Prism(
                             "",
                             id="markdown-syntax-source",
                             className="m-0 h-full overflow-auto whitespace-pre-wrap break-words text-xs",
+                            language="markdown",
+                            theme="system",
                         ),
                         title="Markdown 源码",
                         size="small",
@@ -454,7 +457,7 @@ def streaming_syntax():
                         dac.Markdown(
                             id="markdown-syntax-output",
                             content="",
-                            className="x-markdown-light",
+                            className="x-markdown-auto-theme x-markdown-light",
                             paragraphTag="div",
                             openLinksInNewTab=True,
                             dompurifyConfig={"ADD_ATTR": ["icon", "description"]},
@@ -501,7 +504,7 @@ def sse_streaming():
                     "tail": False,
                 },
                 className=(
-                    "x-markdown-light min-h-56 rounded-md border border-solid border-slate-200 "
+                    "x-markdown-auto-theme x-markdown-light min-h-56 rounded-md border border-solid border-slate-200 "
                     "bg-white p-4 dark:border-[#303030] dark:bg-[#141414]"
                 ),
             ),
@@ -643,7 +646,7 @@ def register_callbacks(app):
     )
     app.clientside_callback(
         STREAM_SYNTAX_RENDER_JS,
-        Output("markdown-syntax-source", "children"),
+        Output("markdown-syntax-source", "code"),
         Output("markdown-syntax-output", "content"),
         Output("markdown-syntax-output", "streaming"),
         Output("markdown-syntax-rerender", "loading"),
@@ -673,10 +676,12 @@ def register_callbacks(app):
 
     app.clientside_callback(
         """function (preferences) {
-            const selected = preferences?.theme || "light";
-            const dark = selected === "dark" || (selected === "system" && preferences?.systemDark);
+            const selected = preferences?.theme || "system";
+            const dark = selected === "dark" || (
+                selected === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches
+            );
             const themeClass = dark ? "x-markdown-dark" : "x-markdown-light";
-            return themeClass;
+            return `x-markdown-auto-theme ${themeClass}`;
         }""",
         Output("markdown-basic-output", "className"),
         Input("usage-preferences", "data"),

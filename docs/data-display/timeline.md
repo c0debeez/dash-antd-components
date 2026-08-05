@@ -7,7 +7,22 @@ icon: AppstoreOutlined
 components: [Timeline, TimelineItem]
 ---
 
-<!-- empty-demo -->
+<!-- i18n:document.timeline.block-1 -->
+
+<!-- demo:timeline-basic -->
+<!-- demo:timeline-variant -->
+<!-- demo:timeline-pending-reverse -->
+<!-- demo:timeline-alternate -->
+<!-- demo:timeline-horizontal -->
+<!-- demo:timeline-custom-icon -->
+<!-- demo:timeline-mode-end -->
+<!-- demo:timeline-title -->
+<!-- demo:timeline-title-span -->
+<!-- demo:timeline-semantic-items -->
+<!-- demo:timeline-style-class -->
+<!-- demo:timeline-dash-state -->
+
+<!-- i18n:document.timeline.block-2 -->
 
 ## API
 

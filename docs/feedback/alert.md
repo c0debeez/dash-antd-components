@@ -7,8 +7,36 @@ icon: AppstoreOutlined
 components: [Alert, AlertErrorBoundary]
 ---
 
-<!-- empty-demo -->
+<!-- i18n:document.alert.block-1 -->
+
+<!-- demo:alert-basic -->
+
+<!-- demo:alert-style -->
+
+<!-- demo:alert-filled -->
+
+<!-- demo:alert-closable -->
+
+<!-- demo:alert-description -->
+
+<!-- demo:alert-icon -->
+
+<!-- demo:alert-banner -->
+
+<!-- demo:alert-custom-icon -->
+
+<!-- demo:alert-action -->
+
+<!-- demo:alert-title-alignment -->
+
+<!-- demo:alert-error-boundary -->
+
+<!-- demo:alert-style-class -->
+
+<!-- demo:alert-dash-state -->
 
 ## API
 
 <!-- api:Alert,AlertErrorBoundary -->
+
+<!-- i18n:document.alert.block-2 -->

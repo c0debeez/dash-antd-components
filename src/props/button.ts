@@ -5,14 +5,9 @@ import type {
     FloatButtonProps as AntdFloatButtonProps,
     FloatButtonGroupProps as AntdFloatButtonGroupProps,
 } from "antd";
-import { CommonProps } from "props/common";
+import { CommonProps, FunctionProps } from "props/common";
 
-export interface FunctionReference {
-    /** Safe own-property path under window.dashAntdFunctions, for example "button.safeNotify". Prototype-chain and accessor paths are rejected. */
-    function: string;
-    /** JSON-safe options passed to the JavaScript function. */
-    options?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
-}
+export type { FunctionProps } from "props/common";
 
 export type ButtonPresetColor =
     | "blue"
@@ -34,8 +29,8 @@ export type ButtonShape = "default" | "circle" | "round";
 export type ButtonSize = "small" | "medium" | "large";
 export type ButtonVariant = "outlined" | "dashed" | "solid" | "filled" | "text" | "link";
 export type ButtonSemanticDOM = "root" | "icon" | "content";
-export type ButtonClassNames = Partial<Record<ButtonSemanticDOM, string>> | FunctionReference;
-export type ButtonStyles = Partial<Record<ButtonSemanticDOM, Record<string, unknown>>> | FunctionReference;
+export type ButtonClassNames = Partial<Record<ButtonSemanticDOM, string>> | FunctionProps;
+export type ButtonStyles = Partial<Record<ButtonSemanticDOM, Record<string, unknown>>> | FunctionProps;
 
 export interface ButtonConfigProps {
     /** Class name applied to every Button under this provider. */
@@ -127,7 +122,7 @@ export interface ButtonProps extends DashBaseProps, CommonProps {
     /** Debounce property for the onClick event. If boolean true, uses default 300ms debounce time. If number, uses the provided number as debounce time in milliseconds. */
     debounce?: boolean | number;
     /** Named JavaScript function reference for the click event. The function is resolved from window.dashAntdFunctions and receives (payload, options, context). */
-    onClick?: FunctionReference;
+    onClick?: FunctionProps;
 }
 
 export interface FloatButtonProps extends DashBaseProps, CommonProps {

@@ -3,7 +3,7 @@ import { StatisticTimerProps } from "props/dataDisplay";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyStatisticTimer = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/StatisticTimer")
+    () => import(/* webpackChunkName: "async-display" */ "../../fragments/async/dataDisplay/StatisticTimer")
 );
 
 /** Count-up or countdown statistic timer. */

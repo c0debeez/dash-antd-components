@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import AntdDescriptions from "antd/es/descriptions";
 import { DescriptionsProps } from "props/dataDisplay";
-import { cleanAntdProps, normalizeItemSlots, renderDashSlot } from "utils/antd";
+import { normalizeItemSlots, renderDashSlot, resolveAntdProps } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
 
 /** Descriptions */
@@ -16,7 +16,7 @@ const Descriptions = (props: DescriptionsProps) => {
 
     return (
         <Component
-            {...cleanAntdProps(props as unknown as Record<string, unknown>)}
+            {...resolveAntdProps(props as unknown as Record<string, unknown>)}
             items={normalizedItems}
             title={renderDashSlot(title)}
             extra={renderDashSlot(extra)}

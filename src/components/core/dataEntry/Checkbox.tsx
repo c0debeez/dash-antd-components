@@ -3,7 +3,7 @@ import { CheckboxProps } from "props/antd";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyCheckbox = React.lazy(
-    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/Checkbox")
+    () => import(/* webpackChunkName: "async-controls" */ "../../fragments/async/dataEntry/Checkbox")
 );
 
 /** Checkbox */

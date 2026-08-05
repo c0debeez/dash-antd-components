@@ -3,7 +3,7 @@ import { DescriptionsProps } from "props/dataDisplay";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyDescriptions = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/Descriptions")
+    () => import(/* webpackChunkName: "async-display" */ "../../fragments/async/dataDisplay/Descriptions")
 );
 
 /** Descriptions */

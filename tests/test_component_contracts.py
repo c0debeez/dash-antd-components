@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Literal, get_args, get_origin
 
 import pytest
+from typing_extensions import Literal as ExtensionsLiteral
 
 import dash_antd_components as dac
 from dash_antd_components import _imports_
@@ -12,6 +13,7 @@ from dash_antd_components import _imports_
 from .component_cases import collect_component_types, make_case, make_target
 
 DATE_PICKER_TYPES = ["date", "month", "week", "year", "quarter"]
+LITERAL_ORIGINS = {Literal, ExtensionsLiteral}
 
 
 @pytest.mark.parametrize("component_name", dac.__all__)
@@ -40,21 +42,15 @@ def test_javascript_bundle_externalizes_react_jsx_runtime():
 def test_non_main_javascript_resources_use_lowercase_kebab_case_names():
     package_path = Path(__file__).parents[1] / "dash_antd_components"
     packaged_paths = {path.name for path in package_path.glob("*.js")}
-    resource_paths = {
-        resource["relative_package_path"]
-        for resource in dac._js_dist
-        if "relative_package_path" in resource
-    }
+    resource_paths = {resource["relative_package_path"] for resource in dac._js_dist if "relative_package_path" in resource}
 
     assert "dash_antd_components.js" in resource_paths
+    assert {path for path in packaged_paths if path.startswith("async-")} == {
+        path for path in resource_paths if path.startswith("async-")
+    }
     for paths in (packaged_paths, resource_paths):
-        assert all(
-            re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*\.js", path)
-            for path in paths - {"dash_antd_components.js"}
-        )
-        assert {path for path in paths if path.startswith("async-locale")} == {
-            "async-locale.js"
-        }
+        assert all(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*\.js", path) for path in paths - {"dash_antd_components.js"})
+        assert {path for path in paths if path.startswith("async-locale")} == {"async-locale.js"}
 
 
 def test_generated_proptypes_quotes_wildcard_property_names():
@@ -66,7 +62,140 @@ def test_generated_proptypes_quotes_wildcard_property_names():
     assert "\n aria-*:" not in source
 
 
-def test_breadcrumb_serializes_structured_items_and_function_options():
+def test_auto_complete_serializes_state_and_named_function_references():
+    props = dac.AutoComplete(
+        dac.TextAreaInput(placeholder="Input here"),
+        options=[
+            {"value": "Burns Bay Road", "label": dac.Text("Burns Bay Road")},
+            {
+                "label": "Addresses",
+                "options": [{"value": "Downing Street", "disabled": True}],
+            },
+        ],
+        showSearch={
+            "filterOption": {
+                "function": "autoComplete.caseInsensitive",
+                "options": {"caseSensitive": False},
+            }
+        },
+        popupRender={"function": "autoComplete.popup", "options": {"footer": True}},
+        getPopupContainer={"function": "autoComplete.container"},
+        classNames={"popup": {"root": "auto-complete-popup"}},
+        styles={"function": "autoComplete.styles", "options": {"compact": True}},
+        size="medium",
+        virtual=False,
+        value="",
+        searchValue="",
+        selectedValue=None,
+        n_changes=0,
+        n_searches=0,
+        n_selects=0,
+    ).to_plotly_json()["props"]
+
+    assert props["options"][0]["label"].to_plotly_json()["type"] == "Text"
+    assert props["options"][1]["options"][0]["disabled"] is True
+    assert props["showSearch"]["filterOption"]["options"] == {"caseSensitive": False}
+    assert props["popupRender"]["options"] == {"footer": True}
+    assert props["styles"]["options"] == {"compact": True}
+    assert props["size"] == "medium"
+    assert props["virtual"] is False
+
+    proptypes = (Path(__file__).parents[1] / "dash_antd_components" / "proptypes.js").read_text()
+    auto_complete_proptypes = proptypes.split("pk.AutoComplete.propTypes =", 1)[1].split("pk.Avatar.propTypes =", 1)[0]
+    assert "showSearch:pt.oneOfType([pt.bool,pt.shape({filterOption:pt.any})])" in auto_complete_proptypes
+    assert "popupRender:pt.shape({function:pt.string,options:pt.any})" in (auto_complete_proptypes)
+    assert "getPopupContainer:pt.shape({function:pt.string,options:pt.any})" in (auto_complete_proptypes)
+    assert "filterOption:" not in auto_complete_proptypes.split("showSearch:", 1)[0]
+
+    search_input = dac.SearchInput(enterButton=True).to_plotly_json()["props"]
+    search_input_proptypes = proptypes.split("pk.SearchInput.propTypes =", 1)[1].split("pk.Select.propTypes =", 1)[0]
+    assert search_input["enterButton"] is True
+    assert "enterButton:pt.any" in search_input_proptypes
+
+
+def test_cascader_show_search_accepts_configuration_objects():
+    metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text(encoding="utf-8"))
+    cascader = next(value for value in metadata.values() if value["displayName"] == "Cascader")
+    show_search_types = cascader["props"]["showSearch"]["type"]["value"]
+
+    assert {item["name"] for item in show_search_types} == {"bool", "shape"}
+    shape = next(item for item in show_search_types if item["name"] == "shape")
+    assert {
+        "autoClearSearchValue",
+        "filter",
+        "limit",
+        "matchInputWidth",
+        "render",
+        "searchIcon",
+        "searchValue",
+        "sort",
+    } <= set(shape["value"])
+
+    props = dac.Cascader(
+        options=[{"value": "zhejiang", "label": "Zhejiang"}],
+        showSearch={"filter": {"function": "cascader.filter"}},
+        selectedOptions=[
+            [
+                {"value": "zhejiang", "label": "Zhejiang"},
+                {"value": "hangzhou", "label": "Hangzhou"},
+            ]
+        ],
+    ).to_plotly_json()["props"]
+    assert props["showSearch"]["filter"]["function"] == "cascader.filter"
+    assert props["selectedOptions"][0][1]["value"] == "hangzhou"
+
+    proptypes = (Path(__file__).parents[1] / "dash_antd_components" / "proptypes.js").read_text()
+    cascader_proptypes = proptypes.split("pk.Cascader.propTypes =", 1)[1].split("pk.CascaderPanel.propTypes =", 1)[0]
+    cascader_panel_proptypes = proptypes.split("pk.CascaderPanel.propTypes =", 1)[1].split("pk.Checkbox.propTypes =", 1)[0]
+    assert "selectedOptions:pt.any" in cascader_proptypes
+    assert "selectedOptions:pt.any" in cascader_panel_proptypes
+
+
+def test_color_picker_serializes_gradient_state_and_named_function_references():
+    gradient = [
+        {"color": "rgb(16, 142, 233)", "percent": 0},
+        {"color": "rgb(135, 208, 104)", "percent": 100},
+    ]
+    props = dac.ColorPicker(
+        dac.Button("Open"),
+        value=gradient,
+        defaultFormat="rgb",
+        format="hex",
+        mode=["single", "gradient"],
+        showText={"function": "colorPicker.customText"},
+        arrow={"pointAtCenter": True},
+        presets=[{"label": "Recommended", "colors": ["#1677ff", gradient]}],
+        panelRender={"function": "colorPicker.titlePanelRender"},
+        classNames={"function": "colorPicker.semanticClassNames"},
+        styles={"function": "colorPicker.semanticStyles"},
+        size="medium",
+        completeValue="#1677ff",
+        n_changes=0,
+        n_change_completes=0,
+        n_clears=0,
+    ).to_plotly_json()["props"]
+
+    assert props["children"].to_plotly_json()["type"] == "Button"
+    assert props["value"][1] == {"color": "rgb(135, 208, 104)", "percent": 100}
+    assert props["mode"] == ["single", "gradient"]
+    assert props["showText"]["function"] == "colorPicker.customText"
+    assert props["arrow"] == {"pointAtCenter": True}
+    assert props["presets"][0]["colors"][1] == gradient
+    assert props["panelRender"]["function"] == "colorPicker.titlePanelRender"
+    assert props["size"] == "medium"
+
+    proptypes = (Path(__file__).parents[1] / "dash_antd_components" / "proptypes.js").read_text()
+    color_picker_proptypes = proptypes.split("pk.ColorPicker.propTypes =", 1)[1].split("pk.DatePicker.propTypes =", 1)[0]
+    assert "size:pt.oneOf(['small','medium','large'])" in color_picker_proptypes
+    assert "showText:pt.oneOfType([pt.bool,pt.shape({function:pt.string,options:pt.any})])" in color_picker_proptypes
+    assert "mode:pt.oneOfType([pt.oneOf([\"single\"]),pt.oneOf([\"gradient\"]),pt.arrayOf(pt.oneOf(['single','gradient']))])" in (
+        color_picker_proptypes
+    )
+    assert "value:pt.any" in color_picker_proptypes
+    assert "defaultValue:pt.any" in color_picker_proptypes
+
+
+def test_breadcrumb_serializes_structured_items_and_dash_state():
     props = dac.Breadcrumb(
         params={"id": 1},
         items=[
@@ -75,7 +204,6 @@ def test_breadcrumb_serializes_structured_items_and_function_options():
                 "title": dac.Icon(icon="HomeOutlined"),
                 "menu": {
                     "items": [{"key": "button", "label": "Button", "href": "/components/button"}],
-                    "onClick": {"function": "breadcrumb.menuClick", "options": {"source": "docs"}},
                 },
             },
             {"type": "separator", "separator": ">"},
@@ -85,7 +213,7 @@ def test_breadcrumb_serializes_structured_items_and_function_options():
     ).to_plotly_json()["props"]
 
     assert props["params"] == {"id": 1}
-    assert props["items"][0]["menu"]["onClick"]["options"] == {"source": "docs"}
+    assert props["items"][0]["menu"]["items"][0]["key"] == "button"
     assert props["items"][1] == {"type": "separator", "separator": ">"}
     assert props["classNames"]["item"] == "breadcrumb-item"
     assert props["styles"]["separator"]["color"] == "#1677ff"
@@ -96,12 +224,12 @@ def test_breadcrumb_serializes_structured_items_and_function_options():
     assert "classNames:pt.any" in breadcrumb_proptypes
     assert "styles:pt.any" in breadcrumb_proptypes
     assert "onClick:pt.shape({})" not in breadcrumb_proptypes
-    assert "label:pt.node" not in breadcrumb_proptypes
-    assert "icon:pt.node" not in breadcrumb_proptypes
-    assert "extra:pt.node" not in breadcrumb_proptypes
+    assert "label:pt.any" in breadcrumb_proptypes
+    assert "icon:pt.any" in breadcrumb_proptypes
+    assert "extra:pt.any" in breadcrumb_proptypes
 
 
-def test_dropdown_serializes_structured_menu_and_function_options():
+def test_dropdown_serializes_structured_menu_and_dash_state():
     props = dac.Dropdown(
         dac.Button("Open"),
         arrow={"pointAtCenter": True},
@@ -116,18 +244,20 @@ def test_dropdown_serializes_structured_menu_and_function_options():
                 }
             ],
             "selectable": True,
-            "onClick": {"function": "dropdown.clicked", "options": {"source": "contract"}},
         },
         classNames={"root": "dropdown-root"},
         styles={"function": "dropdown.styles", "options": {"rounded": True}},
-        onOpenChange={"function": "dropdown.open", "options": {"source": "contract"}},
+        open=True,
+        activeKey="settings",
+        selectedKeys=["settings"],
     ).to_plotly_json()["props"]
 
     assert props["arrow"] == {"pointAtCenter": True}
     assert props["menu"]["items"][0]["extra"] == "⌘S"
-    assert props["menu"]["onClick"]["options"] == {"source": "contract"}
     assert props["styles"]["options"] == {"rounded": True}
-    assert props["onOpenChange"]["options"] == {"source": "contract"}
+    assert props["open"] is True
+    assert props["activeKey"] == "settings"
+    assert props["selectedKeys"] == ["settings"]
 
     metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text())
     dropdown = next(value for value in metadata.values() if value["displayName"] == "Dropdown")
@@ -136,16 +266,12 @@ def test_dropdown_serializes_structured_menu_and_function_options():
     assert dropdown["props"]["classNames"]["type"]["name"] == "any"
     assert dropdown["props"]["styles"]["type"]["name"] == "any"
     assert dropdown["props"]["menu"]["type"]["value"]["items"]["value"]["value"]["label"]["name"] == "any"
-    for path in (("onOpenChange",), ("menu", "onClick"), ("menu", "onSelect"), ("menu", "onDeselect")):
-        prop = dropdown["props"][path[0]]["type"]
-        if len(path) == 2:
-            prop = prop["value"][path[1]]
-        options = prop["value"]["options"]
-        assert options["name"] == "objectOf"
-        assert options["value"]["name"] == "any"
+    assert "onOpenChange" not in dropdown["props"]
+    for event_name in ("onClick", "onSelect", "onDeselect"):
+        assert event_name not in dropdown["props"]["menu"]["type"]["value"]
 
 
-def test_menu_serializes_items_semantics_and_function_options():
+def test_menu_serializes_items_semantics_and_dash_state():
     props = dac.Menu(
         items=[
             {
@@ -158,17 +284,19 @@ def test_menu_serializes_items_semantics_and_function_options():
         ],
         classNames={"root": "menu-root", "subMenu": {"item": "submenu-item"}},
         styles={"function": "menu.styles", "options": {"compact": True}},
-        onClick={"function": "menu.clicked", "options": {"source": "contract"}},
         popupRender={"function": "menu.popup", "options": {"columns": 2}},
         popupContainer="#menu-container",
+        activeKey="settings",
+        selectedKeys=["settings"],
     ).to_plotly_json()["props"]
 
     assert props["items"][0]["popupRender"]["options"] == {"width": 320}
     assert props["classNames"]["subMenu"]["item"] == "submenu-item"
     assert props["styles"]["options"] == {"compact": True}
-    assert props["onClick"]["options"] == {"source": "contract"}
     assert props["popupRender"]["options"] == {"columns": 2}
     assert props["popupContainer"] == "#menu-container"
+    assert props["activeKey"] == "settings"
+    assert props["selectedKeys"] == ["settings"]
 
     metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text())
     menu = next(value for value in metadata.values() if value["displayName"] == "Menu")
@@ -176,10 +304,10 @@ def test_menu_serializes_items_semantics_and_function_options():
     assert menu["props"]["items"]["type"]["value"]["name"] == "any"
     assert menu["props"]["classNames"]["type"]["name"] == "any"
     assert menu["props"]["styles"]["type"]["name"] == "any"
-    for prop_name in ("onClick", "onSelect", "onDeselect", "onOpenChange", "popupRender"):
-        options = menu["props"][prop_name]["type"]["value"]["options"]
-        assert options["name"] == "objectOf"
-        assert options["value"]["name"] == "any"
+    for prop_name in ("onClick", "onSelect", "onDeselect", "onOpenChange"):
+        assert prop_name not in menu["props"]
+    options = menu["props"]["popupRender"]["type"]["value"]["options"]
+    assert options["name"] == "any"
 
 
 def test_space_size_accepts_horizontal_and_vertical_gap_pair():
@@ -226,7 +354,7 @@ def test_markdown_registers_its_async_javascript_chunk():
     resources = dac.Markdown._js_dist
     markdown_chunk = next(resource for resource in resources if resource.get("relative_package_path") == "async-markdown.js")
 
-    assert markdown_chunk["async"] is True
+    assert markdown_chunk["async"] == "lazy"
     assert markdown_chunk["namespace"] == "dash_antd_components"
 
 
@@ -273,8 +401,8 @@ def test_dnd_kit_serializes_json_safe_props_and_registers_async_chunk():
     assert props["pointerActivationDistance"] == 10
 
     resources = dac.DragDropProvider._js_dist
-    dnd_chunk = next(resource for resource in resources if resource.get("relative_package_path") == "async-dnd-kit.js")
-    assert dnd_chunk["async"] is True
+    dnd_chunk = next(resource for resource in resources if resource.get("relative_package_path") == "async-dnd.js")
+    assert dnd_chunk["async"] == "lazy"
     assert dnd_chunk["namespace"] == "dash_antd_components"
 
     metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text())
@@ -493,10 +621,13 @@ def test_divider_python_api_matches_ant_design_and_serializes_semantic_props():
     parameters = signature.parameters
 
     title_placement = next(
-        argument for argument in get_args(parameters["titlePlacement"].annotation) if get_origin(argument) is Literal
+        argument for argument in get_args(parameters["titlePlacement"].annotation) if get_origin(argument) in LITERAL_ORIGINS
     )
     assert set(get_args(title_placement)) == {"center", "end", "start"}
-    assert "Literal['small', 'medium', 'large']" in str(parameters["size"].annotation)
+    size_literal = next(
+        argument for argument in get_args(parameters["size"].annotation) if get_origin(argument) in LITERAL_ORIGINS
+    )
+    assert set(get_args(size_literal)) == {"small", "medium", "large"}
 
     props = dac.Divider(
         "Section",
@@ -521,7 +652,9 @@ def test_flex_python_api_matches_ant_design_and_serializes_css_values():
     parameters = signature.parameters
 
     assert "str" in str(parameters["gap"].annotation)
-    orientation_literal = next(item for item in get_args(parameters["orientation"].annotation) if get_origin(item) is Literal)
+    orientation_literal = next(
+        item for item in get_args(parameters["orientation"].annotation) if get_origin(item) in LITERAL_ORIGINS
+    )
     assert set(get_args(orientation_literal)) == {"horizontal", "vertical"}
 
     props = dac.Flex(
@@ -614,12 +747,12 @@ def test_masonry_generated_metadata_preserves_responsive_runtime_types():
 
 def test_anchor_generated_metadata_accepts_complete_api_shapes():
     props = dac.Anchor(
-        affix={"offsetTop": 16, "onChange": {"function": "anchor.affixChanged", "options": {"source": "test"}}},
+        affix={"offsetTop": 16},
         classNames={"root": "anchor-root", "itemTitle": "anchor-title"},
         styles={"function": "anchor.semanticStyles", "options": {"color": "#1677ff"}},
         getCurrentAnchor={"function": "anchor.current", "options": {"href": "#part-2"}},
-        onClick={"function": "anchor.clicked", "options": "click"},
-        onChange={"function": "anchor.changed", "options": 2},
+        clickedLink="#part-2",
+        activeLink="#part-2",
         items=[
             {
                 "key": "part-1",
@@ -647,9 +780,10 @@ def test_anchor_generated_metadata_accepts_complete_api_shapes():
     assert anchor["props"]["styles"]["type"]["name"] == "any"
     assert anchor["props"]["items"]["type"]["value"]["value"]["targetOffset"]["name"] == "number"
     assert anchor["props"]["items"]["type"]["value"]["value"]["children"]["name"] == "arrayOf"
-    for prop_name in ("getCurrentAnchor", "onClick", "onChange"):
-        options_type = anchor["props"][prop_name]["type"]["value"]["options"]
-        assert options_type["name"] == "any"
+    options_type = anchor["props"]["getCurrentAnchor"]["type"]["value"]["options"]
+    assert options_type["name"] == "any"
+    assert "onClick" not in anchor["props"]
+    assert "onChange" not in anchor["props"]
 
 
 def test_icon_generated_metadata_accepts_two_tone_color_pair():
@@ -668,13 +802,13 @@ def test_typography_generated_metadata_accepts_configuration_objects():
         editable={
             "text": "Typography",
             "triggerType": ["icon", "text"],
-            "onChange": {"function": "typography.updateText", "options": {"id": "typography-editable"}},
         },
+        editableText="Typography",
         ellipsis={
             "rows": 2,
             "expandable": "collapsible",
-            "onExpand": {"function": "typography.syncExpanded", "options": {"id": "typography-switch"}},
         },
+        ellipsisExpanded=False,
     ).to_plotly_json()["props"]
     metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text())
     components = {
@@ -686,14 +820,22 @@ def test_typography_generated_metadata_accepts_configuration_objects():
     assert paragraph_props["ellipsis"] == {
         "rows": 2,
         "expandable": "collapsible",
-        "onExpand": {"function": "typography.syncExpanded", "options": {"id": "typography-switch"}},
     }
+    assert paragraph_props["editableText"] == "Typography"
+    assert paragraph_props["ellipsisExpanded"] is False
     for component in components.values():
         for prop_name in ("copyable", "editable", "ellipsis"):
             value_types = {value["name"] for value in component["props"][prop_name]["type"]["value"]}
             assert {"bool", "shape"} <= value_types
 
+        assert "editableText" in component["props"]
+        editable_shape = next(value for value in component["props"]["editable"]["type"]["value"] if value["name"] == "shape")
+        assert "onChange" not in editable_shape["value"]
+
     paragraph_ellipsis = next(
         value for value in components["Paragraph"]["props"]["ellipsis"]["type"]["value"] if value["name"] == "shape"
     )
-    assert paragraph_ellipsis["value"]["onExpand"]["value"]["options"]["name"] == "any"
+    assert "onExpand" not in paragraph_ellipsis["value"]
+    assert "ellipsisExpanded" in components["Paragraph"]["props"]
+    assert "ellipsisExpanded" in components["Title"]["props"]
+    assert "ellipsisExpanded" not in components["Text"]["props"]

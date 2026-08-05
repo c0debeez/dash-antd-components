@@ -3,7 +3,7 @@ import { SegmentedProps } from "props/dataDisplay";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazySegmented = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/Segmented")
+    () => import(/* webpackChunkName: "async-display" */ "../../fragments/async/dataDisplay/Segmented")
 );
 
 /** Segmented */

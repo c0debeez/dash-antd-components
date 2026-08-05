@@ -3,7 +3,7 @@ import { CheckboxGroupProps } from "props/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyCheckboxGroup = React.lazy(
-    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/CheckboxGroup")
+    () => import(/* webpackChunkName: "async-controls" */ "../../fragments/async/dataEntry/CheckboxGroup")
 );
 
 /** Checkbox.Group */

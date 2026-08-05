@@ -2,7 +2,7 @@ import React from "react";
 import type { DragDropProviderProps } from "props/dndkit";
 
 const LazyDragDropProvider = React.lazy(() =>
-    import(/* webpackChunkName: "async-dnd-kit" */ "../fragments/DndKit").then((module) => ({
+    import(/* webpackChunkName: "async-dnd" */ "../fragments/DndKit").then((module) => ({
         default: module.DragDropProvider,
     }))
 );

@@ -36,6 +36,7 @@ const Splitter = ({
     n_collapses = 0,
     n_dragger_double_clicks = 0,
     sizes,
+    collapsed,
     setProps,
     ...others
 }: SplitterProps) => {
@@ -73,11 +74,11 @@ const Splitter = ({
     );
 
     const onResize = useCallback((sizes: number[]) => {
-        eventCounts.current.resizes += 1;
         setLocalSizes(sizes);
     }, []);
     const onResizeEnd = useCallback(
         (sizes: number[]) => {
+            eventCounts.current.resizes += 1;
             setLocalSizes(sizes);
             setProps?.({
                 sizes,
@@ -120,6 +121,9 @@ const Splitter = ({
                     "setProps",
                     "sizes",
                     "collapsed",
+                    "persistence",
+                    "persisted_props",
+                    "persistence_type",
                     "draggerDoubleClickIndex",
                     "n_resizes",
                     "n_collapses",
@@ -132,8 +136,9 @@ const Splitter = ({
                 if (React.isValidElement(child)) {
                     const childProps = getPanelProps(child);
                     const renderedProps = renderDashComponents(omit(["children"], childProps), []);
-                    if (localSizes?.[index] !== undefined) {
-                        renderedProps.size = localSizes[index];
+                    const effectiveSize = collapsed?.[index] ? 0 : localSizes?.[index];
+                    if (effectiveSize !== undefined) {
+                        renderedProps.size = effectiveSize;
                     }
                     return (
                         <AntdSplitter.Panel {...renderedProps} key={index}>

@@ -1,7 +1,7 @@
 import React from "react";
 import AntdEmpty from "antd/es/empty";
 import { EmptyProps } from "props/dataDisplay";
-import { cleanAntdProps, renderDashSlot } from "utils/antd";
+import { renderDashSlot, resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 
 /** Empty */
@@ -11,7 +11,7 @@ const Empty = (props: EmptyProps) => {
 
     return (
         <Component
-            {...cleanAntdProps(props as unknown as Record<string, unknown>)}
+            {...resolveAntdProps(props as unknown as Record<string, unknown>)}
             description={renderDashSlot(description)}
             image={
                 image === "simple"

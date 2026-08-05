@@ -1,17 +1,13 @@
 import React from "react";
-import { CommonProps } from "props/common";
+import { CommonProps, FunctionProps } from "props/common";
+
+export type { FunctionProps } from "props/common";
 import { DashBaseProps, PersistenceProps } from "props/dash";
 
 export type Key = string | number;
 export type JSONValue = any; // eslint-disable-line @typescript-eslint/no-explicit-any
-export type FunctionReference = {
-    /** Name registered below window.dashAntdFunctions. */
-    function: string;
-    /** Extra JSON-safe options passed to the named function. */
-    options?: Record<string, JSONValue>;
-};
-export type SemanticClassNames = Record<string, JSONValue> | FunctionReference;
-export type SemanticStyles = Record<string, JSONValue> | FunctionReference;
+export type SemanticClassNames = Record<string, JSONValue> | FunctionProps;
+export type SemanticStyles = Record<string, JSONValue> | FunctionProps;
 export type Placement =
     | "top"
     | "topLeft"
@@ -40,8 +36,6 @@ export interface DataDisplayBaseProps extends DashBaseProps, CommonProps {
 export interface OpenStateProps extends PersistenceProps {
     /** Controlled popup or overlay state. */
     open?: boolean;
-    /** Number of open-state changes. */
-    n_open_changes?: number;
 }
 
 export interface AvatarProps extends DataDisplayBaseProps {
@@ -49,7 +43,7 @@ export interface AvatarProps extends DataDisplayBaseProps {
     alt?: string;
     /** Ant Design crossOrigin configuration. */
     crossOrigin?: "anonymous" | "use-credentials" | "";
-    /** Ant Design draggable configuration. */
+    /** Whether the avatar image can be dragged. */
     draggable?: boolean | "true" | "false";
     /** Ant Design gap configuration. */
     gap?: number;
@@ -58,7 +52,13 @@ export interface AvatarProps extends DataDisplayBaseProps {
     /** Ant Design shape configuration. */
     shape?: "circle" | "square";
     /** Component size. */
-    size?: number | "small" | "default" | "large" | Record<string, number>;
+    size?:
+        | number
+        | "small"
+        | "medium"
+        | "default"
+        | "large"
+        | { xs?: number; sm?: number; md?: number; lg?: number; xl?: number; xxl?: number };
     /** Ant Design src configuration. */
     src?: string | React.ReactNode;
     /** Ant Design srcSet configuration. */
@@ -75,7 +75,13 @@ export interface AvatarGroupProps extends DataDisplayBaseProps {
     /** Ant Design shape configuration. */
     shape?: "circle" | "square";
     /** Component size. */
-    size?: number | "small" | "default" | "large" | Record<string, number>;
+    size?:
+        | number
+        | "small"
+        | "medium"
+        | "default"
+        | "large"
+        | { xs?: number; sm?: number; md?: number; lg?: number; xl?: number; xxl?: number };
 }
 
 export interface BadgeProps extends DataDisplayBaseProps {
@@ -114,21 +120,23 @@ export interface RibbonProps extends DataDisplayBaseProps {
 
 export interface CalendarProps extends DataDisplayBaseProps, PersistenceProps {
     /** Ant Design cellRender configuration. */
-    cellRender?: FunctionReference;
+    cellRender?: FunctionProps;
     /** Ant Design disabledDate configuration. */
-    disabledDate?: FunctionReference;
+    disabledDate?: FunctionProps;
     /** Ant Design fullCellRender configuration. */
-    fullCellRender?: FunctionReference;
+    fullCellRender?: FunctionProps;
     /** Ant Design fullscreen configuration. */
     fullscreen?: boolean;
     /** Ant Design headerRender configuration. */
-    headerRender?: FunctionReference;
+    headerRender?: FunctionProps;
     /** Ant Design locale configuration. */
     locale?: Record<string, JSONValue>;
     /** Ant Design mode configuration. */
     mode?: "month" | "year";
     /** Ant Design showWeek configuration. */
     showWeek?: boolean;
+    /** ISO date string. */
+    defaultValue?: string | null;
     /** ISO date string. */
     value?: string | null;
     /** Inclusive ISO date range. */
@@ -143,7 +151,7 @@ export interface CalendarProps extends DataDisplayBaseProps, PersistenceProps {
     n_selects?: number;
 }
 
-export interface CardProps extends DataDisplayBaseProps {
+export interface CardProps extends DataDisplayBaseProps, PersistenceProps {
     /** Card action nodes. A Python list of Dash components is accepted. */
     actions?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Ant Design activeTabKey configuration. */
@@ -196,7 +204,7 @@ export interface CarouselProps extends DataDisplayBaseProps {
     /** Ant Design adaptiveHeight configuration. */
     adaptiveHeight?: boolean;
     /** Named function used to append carousel dots. */
-    appendDots?: FunctionReference;
+    appendDots?: FunctionProps;
     /** Ant Design arrows configuration. */
     arrows?: boolean;
     /** Ant Design autoplay configuration. */
@@ -210,7 +218,7 @@ export interface CarouselProps extends DataDisplayBaseProps {
     /** Ant Design cssEase configuration. */
     cssEase?: string;
     /** Named function used to render paging controls. */
-    customPaging?: FunctionReference;
+    customPaging?: FunctionProps;
     /** Ant Design dotPlacement configuration. */
     dotPlacement?: "top" | "bottom" | "start" | "end";
     /** Ant Design dots configuration. */
@@ -294,14 +302,16 @@ export interface CollapseProps extends DataDisplayBaseProps, PersistenceProps {
     accordion?: boolean;
     /** Ant Design activeKey configuration. */
     activeKey?: JSONValue;
+    /** Initial uncontrolled active key. */
+    defaultActiveKey?: JSONValue;
     /** Ant Design bordered configuration. */
     bordered?: boolean;
     /** Ant Design collapsible configuration. */
     collapsible?: "header" | "icon" | "disabled";
     /** Ant Design destroyOnHidden configuration. */
     destroyOnHidden?: boolean;
-    /** Ant Design expandIcon configuration. */
-    expandIcon?: FunctionReference;
+    /** Fixed expand icon or a named render function reference. */
+    expandIcon?: React.ReactNode | FunctionProps;
     /** Ant Design expandIconPlacement configuration. */
     expandIconPlacement?: "start" | "end";
     /** Ant Design ghost configuration. */
@@ -347,8 +357,8 @@ export interface ImageProps extends DataDisplayBaseProps, OpenStateProps {
     fallback?: string;
     /** Ant Design height configuration. */
     height?: string | number;
-    /** Ant Design placeholder configuration. */
-    placeholder?: React.ReactNode | { progress?: boolean | Record<string, JSONValue> };
+    /** Ant Design placeholder content. */
+    placeholder?: React.ReactNode;
     /** Ant Design preview configuration. */
     preview?: boolean | Record<string, JSONValue>;
     /** Ant Design src configuration. */
@@ -392,7 +402,7 @@ export interface TooltipBaseProps extends DataDisplayBaseProps, OpenStateProps {
     /** Ant Design fresh configuration. */
     fresh?: boolean;
     /** Ant Design getPopupContainer configuration. */
-    getPopupContainer?: FunctionReference;
+    getPopupContainer?: FunctionProps;
     /** Ant Design mouseEnterDelay configuration. */
     mouseEnterDelay?: number;
     /** Ant Design mouseLeaveDelay configuration. */
@@ -418,6 +428,8 @@ export interface PopoverProps extends TooltipBaseProps {
 }
 
 export interface QRCodeProps extends DataDisplayBaseProps {
+    /** Render QR modules with boosted error correction when possible. */
+    boostLevel?: boolean;
     /** Ant Design bgColor configuration. */
     bgColor?: string;
     /** Ant Design bordered configuration. */
@@ -438,12 +450,12 @@ export interface QRCodeProps extends DataDisplayBaseProps {
     size?: number;
     /** Component status. */
     status?: "active" | "expired" | "loading" | "scanned";
-    /** Ant Design statusRender configuration. */
-    statusRender?: FunctionReference;
+    /** Fixed status content or a named render function reference. */
+    statusRender?: React.ReactNode | FunctionProps;
     /** Component type. */
     type?: "canvas" | "svg";
     /** Controlled component value. */
-    value: string;
+    value: string | string[];
     /** Number of refreshes events. */
     n_refreshes?: number;
 }
@@ -455,8 +467,10 @@ export interface SegmentedProps extends DataDisplayBaseProps, PersistenceProps {
     defaultValue?: Key;
     /** Whether the component is disabled. */
     disabled?: boolean;
+    /** Native name shared by the generated radio inputs. */
+    name?: string;
     /** Component option definitions. */
-    options: Array<Key | Record<string, JSONValue>>;
+    options?: Array<Key | Record<string, JSONValue>>;
     /** Ant Design orientation configuration. */
     orientation?: "horizontal" | "vertical";
     /** Ant Design shape configuration. */
@@ -475,7 +489,7 @@ export interface StatisticProps extends DataDisplayBaseProps {
     /** Ant Design decimalSeparator configuration. */
     decimalSeparator?: string;
     /** Ant Design formatter configuration. */
-    formatter?: FunctionReference;
+    formatter?: FunctionProps;
     /** Ant Design groupSeparator configuration. */
     groupSeparator?: string;
     /** Whether to show a loading state. */
@@ -488,10 +502,10 @@ export interface StatisticProps extends DataDisplayBaseProps {
     suffix?: React.ReactNode;
     /** Title content. */
     title?: React.ReactNode;
-    /** Controlled component value. */
-    value?: string | number;
+    /** Displayed value. Accepts a number, string, or Dash component. */
+    value?: React.ReactNode;
     /** Ant Design valueRender configuration. */
-    valueRender?: FunctionReference;
+    valueRender?: FunctionProps;
 }
 
 export interface StatisticTimerProps extends StatisticProps {
@@ -501,23 +515,36 @@ export interface StatisticTimerProps extends StatisticProps {
     type: "countdown" | "countup";
     /** Number of finishes events. */
     n_finishes?: number;
-    /** Number of changes events. */
-    n_changes?: number;
+    /** Target timestamp in milliseconds. */
+    value?: string | number;
+}
+
+export interface TableSorterResult {
+    /** Sorted column definition. */
+    column?: Record<string, JSONValue>;
+    /** Active sort direction. */
+    order?: "ascend" | "descend" | null;
+    /** Data field used for sorting. */
+    field?: Key | Key[];
+    /** Stable key of the sorted column. */
+    columnKey?: Key;
 }
 
 export interface TableProps extends DataDisplayBaseProps, PersistenceProps {
     /** Ant Design bordered configuration. */
     bordered?: boolean;
-    /** Table column definitions. */
+    /** Table column definitions. Set `searchable: true` for a built-in search filter dropdown or `editable: true` for an inline editable cell. */
     columns?: JSONValue[];
+    /** Default configuration applied to every column. */
+    column?: Record<string, JSONValue>;
     /** Ant Design components configuration. */
     components?: Record<string, JSONValue>;
     /** Table row data. */
     dataSource?: JSONValue[];
     /** Ant Design expandable configuration. */
     expandable?: Record<string, JSONValue>;
-    /** Ant Design footer configuration. */
-    footer?: FunctionReference;
+    /** Fixed footer content or a named render function reference. */
+    footer?: React.ReactNode | FunctionProps;
     /** Whether to show a loading state. */
     loading?: boolean | Record<string, JSONValue>;
     /** Ant Design locale configuration. */
@@ -525,9 +552,11 @@ export interface TableProps extends DataDisplayBaseProps, PersistenceProps {
     /** Ant Design pagination configuration. */
     pagination?: boolean | Record<string, JSONValue>;
     /** Ant Design rowClassName configuration. */
-    rowClassName?: string | FunctionReference;
+    rowClassName?: string | FunctionProps;
     /** Ant Design rowKey configuration. */
-    rowKey?: string | FunctionReference;
+    rowKey?: string | FunctionProps;
+    /** Whether table rows highlight on hover. */
+    rowHoverable?: boolean;
     /** Ant Design rowSelection configuration. */
     rowSelection?: Record<string, JSONValue>;
     /** Ant Design scroll configuration. */
@@ -546,16 +575,16 @@ export interface TableProps extends DataDisplayBaseProps, PersistenceProps {
     sticky?: boolean | Record<string, JSONValue>;
     /** Ant Design tableLayout configuration. */
     tableLayout?: "auto" | "fixed";
-    /** Title content. */
-    title?: FunctionReference;
+    /** Fixed title content or a named render function reference. */
+    title?: React.ReactNode | FunctionProps;
     /** Ant Design virtual configuration. */
     virtual?: boolean;
     /** Ant Design paginationInfo configuration. */
     paginationInfo?: Record<string, JSONValue>;
     /** Ant Design filters configuration. */
     filters?: Record<string, JSONValue>;
-    /** Ant Design sorter configuration. */
-    sorter?: Record<string, JSONValue> | Array<Record<string, JSONValue>>;
+    /** Current sorter result. Multiple-column sorting returns an array. */
+    sorter?: TableSorterResult | TableSorterResult[];
     /** Ant Design currentDataSource configuration. */
     currentDataSource?: Array<Record<string, JSONValue>>;
     /** Ant Design selectedRowKeys configuration. */
@@ -638,7 +667,7 @@ export interface TimelineProps extends DataDisplayBaseProps {
 
 export interface TourProps extends DataDisplayBaseProps, OpenStateProps, PersistenceProps {
     /** Ant Design actionsRender configuration. */
-    actionsRender?: FunctionReference;
+    actionsRender?: FunctionProps;
     /** Ant Design arrow configuration. */
     arrow?: boolean | { pointAtCenter?: boolean };
     /** Ant Design closeIcon configuration. */
@@ -650,7 +679,7 @@ export interface TourProps extends DataDisplayBaseProps, OpenStateProps, Persist
     /** Ant Design gap configuration. */
     gap?: { offset?: number | number[]; radius?: number };
     /** Ant Design indicatorsRender configuration. */
-    indicatorsRender?: FunctionReference;
+    indicatorsRender?: FunctionProps;
     /** Ant Design keyboard configuration. */
     keyboard?: boolean;
     /** Ant Design mask configuration. */
@@ -675,7 +704,7 @@ export interface TourProps extends DataDisplayBaseProps, OpenStateProps, Persist
 
 export interface TreeProps extends DataDisplayBaseProps, PersistenceProps {
     /** Ant Design allowDrop configuration. */
-    allowDrop?: FunctionReference;
+    allowDrop?: FunctionProps;
     /** Ant Design autoExpandParent configuration. */
     autoExpandParent?: boolean;
     /** Ant Design blockNode configuration. */
@@ -705,17 +734,17 @@ export interface TreeProps extends DataDisplayBaseProps, PersistenceProps {
     /** Ant Design fieldNames configuration. */
     fieldNames?: { title?: string; key?: string; children?: string };
     /** Ant Design filterTreeNode configuration. */
-    filterTreeNode?: FunctionReference;
+    filterTreeNode?: FunctionProps;
     /** Ant Design height configuration. */
     height?: number;
     /** Icon content. */
-    icon?: React.ReactNode | FunctionReference;
+    icon?: React.ReactNode | FunctionProps;
     /** Controlled loaded keys. */
     loadedKeys?: Key[];
-    /** Ant Design loadData configuration. */
-    loadData?: FunctionReference;
+    /** Enable Dash async-load events, or provide a named browser loader for synchronous Ant Design integration. */
+    loadData?: boolean | FunctionProps;
     /** Ant Design loadingIcon configuration. */
-    loadingIcon?: React.ReactNode | FunctionReference;
+    loadingIcon?: React.ReactNode | FunctionProps;
     /** Ant Design multiple configuration. */
     multiple?: boolean;
     /** Ant Design rootStyle configuration. */
@@ -727,11 +756,11 @@ export interface TreeProps extends DataDisplayBaseProps, PersistenceProps {
     /** Ant Design showIcon configuration. */
     showIcon?: boolean;
     /** Ant Design showLine configuration. */
-    showLine?: boolean | { showLeafIcon?: boolean | React.ReactNode | FunctionReference };
+    showLine?: boolean | { showLeafIcon?: boolean | React.ReactNode | FunctionProps };
     /** Ant Design switcherIcon configuration. */
-    switcherIcon?: React.ReactNode | FunctionReference;
+    switcherIcon?: React.ReactNode | FunctionProps;
     /** Ant Design titleRender configuration. */
-    titleRender?: FunctionReference;
+    titleRender?: FunctionProps;
     /** Tree node definitions. */
     treeData?: JSONValue[];
     /** Ant Design virtual configuration. */
@@ -748,6 +777,8 @@ export interface TreeProps extends DataDisplayBaseProps, PersistenceProps {
     eventType?: string;
     /** Ant Design dropInfo configuration. */
     dropInfo?: Record<string, JSONValue>;
+    /** Most recently requested async tree node. */
+    loadedNode?: Record<string, JSONValue>;
     /** Number of selects events. */
     n_selects?: number;
     /** Number of checks events. */

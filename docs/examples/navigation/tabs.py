@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 from dash import Input, Output, State, ctx, html
 from dash.exceptions import PreventUpdate
 
@@ -15,7 +17,12 @@ dacfuncs.tabs.indicatorSize = function (origin, options) {
     return Math.max(origin - options.subtract, 0);
 };
 
-dacfuncs.tabs.stickyTabBar = function (props, DefaultTabBar, options, context) {
+dacfuncs.tabs.stickyTabBar = function (props, DefaultTabBar, options) {
+    var tabBar = React.createElement(DefaultTabBar, Object.assign({}, props, {
+        style: Object.assign({}, props.style, {
+            background: "var(--ant-color-bg-container)"
+        })
+    }));
     return React.createElement(
         "div",
         {
@@ -26,12 +33,7 @@ dacfuncs.tabs.stickyTabBar = function (props, DefaultTabBar, options, context) {
                 zIndex: 1
             }
         },
-        React.createElement(DefaultTabBar, Object.assign({}, props, {
-            style: Object.assign({}, props.style, {
-                marginBottom: 0,
-                background: context.token.colorBgContainer
-            })
-        }))
+        tabBar
     );
 };
 
@@ -72,12 +74,12 @@ dacfuncs.tabs.draggableTabBar = function (props, DefaultTabBar, options) {
     );
 };
 
-dacfuncs.tabs.semanticStyles = function (info, options, context) {
+dacfuncs.tabs.semanticStyles = function (info) {
     if (info && info.props && info.props.type === "card") {
         return {
             root: {
-                backgroundColor: context.token.colorFillQuaternary,
-                borderColor: context.token.colorBorder
+                backgroundColor: "var(--ant-color-fill-quaternary)",
+                borderColor: "var(--ant-color-border)"
             },
             header: {
                 textAlign: "start"
@@ -430,25 +432,25 @@ def dash_state():
             dac.Tabs(
                 id="tabs-state-demo",
                 defaultActiveKey="1",
+                persistence=True,
+                persisted_props=["activeKey"],
+                persistence_type="local",
                 items=BASE_ITEMS,
             ),
             dac.Text(
                 "先点击当前的标签页 1，再点击标签页 2；前者只记录点击，后者同时记录点击和切换",
                 type="secondary",
             ),
-            html.Pre(
-                [
-                    "activeKey=1     ",
-                    "当前活动页签（由 defaultActiveKey 初始化）",
-                    "\nclickedKey=None ",
-                    "尚未点击任何页签",
-                    "\nn_changes=0    ",
-                    "活动页签切换次数",
-                    "\nn_clicks=0     ",
-                    "页签点击次数",
-                ],
+            dac.Prism(
+                json.dumps(
+                    {"activeKey": "1", "clickedKey": None, "n_changes": 0, "n_clicks": 0},
+                    ensure_ascii=False,
+                    indent=2,
+                ),
                 id="tabs-state-output",
                 className=("m-0 whitespace-pre-wrap rounded-md bg-slate-50 p-4 text-sm dark:bg-[#1f1f1f]"),
+                language="json",
+                theme="system",
             ),
         ],
         vertical=True,
@@ -593,23 +595,23 @@ def reorder_tabs(event, items):
 
 STATE_CALLBACK = """
 @app.callback(
-    Output("tabs-state-output", "children"),
+    Output("tabs-state-output", "code"),
     Input("tabs-state-demo", "activeKey"),
     Input("tabs-state-demo", "clickedKey"),
     Input("tabs-state-demo", "n_changes"),
     Input("tabs-state-demo", "n_clicks"),
 )
 def show_tabs_state(active_key, clicked_key, changes, clicks):
-    return [
-        f"activeKey={active_key}     ",
-        "当前活动页签（仅切换时变化）",
-        f"\\nclickedKey={clicked_key} ",
-        "最近点击页签（点击当前页签也会变化）",
-        f"\\nn_changes={changes or 0}    ",
-        "活动页签切换次数",
-        f"\\nn_clicks={clicks or 0}     ",
-        "页签点击次数",
-    ]
+    return json.dumps(
+        {
+            "activeKey": active_key,
+            "clickedKey": clicked_key,
+            "n_changes": changes or 0,
+            "n_clicks": clicks or 0,
+        },
+        ensure_ascii=False,
+        indent=2,
+    )
 """
 
 
@@ -883,22 +885,20 @@ def register_callbacks(app):  # noqa: C901
         }
 
     @app.callback(
-        Output("tabs-state-output", "children"),
+        Output("tabs-state-output", "code"),
         Input("tabs-state-demo", "activeKey"),
         Input("tabs-state-demo", "clickedKey"),
         Input("tabs-state-demo", "n_changes"),
         Input("tabs-state-demo", "n_clicks"),
-        State("usage-preferences", "data"),
     )
-    def show_tabs_state(active_key, clicked_key, changes, clicks, preferences):
-        locale = normalize_locale(preferences)
-        return [
-            f"activeKey={active_key}     ",
-            localize_component("当前活动页签（仅切换时变化）", locale),
-            f"\nclickedKey={clicked_key} ",
-            localize_component("最近点击页签（点击当前页签也会变化）", locale),
-            f"\nn_changes={changes or 0}    ",
-            localize_component("活动页签切换次数", locale),
-            f"\nn_clicks={clicks or 0}     ",
-            localize_component("页签点击次数", locale),
-        ]
+    def show_tabs_state(active_key, clicked_key, changes, clicks):
+        return json.dumps(
+            {
+                "activeKey": active_key,
+                "clickedKey": clicked_key,
+                "n_changes": changes or 0,
+                "n_clicks": clicks or 0,
+            },
+            ensure_ascii=False,
+            indent=2,
+        )

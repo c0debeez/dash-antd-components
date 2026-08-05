@@ -1,9 +1,18 @@
 import React from "react";
 import { ResultProps } from "props/antd";
+import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
-import ResultComponent from "../../fragments/Result";
+const LazyResult = React.lazy(() => import(/* webpackChunkName: "async-feedback" */ "../../fragments/Result"));
 
 /** Result */
-const Result = (props: ResultProps) => <ResultComponent {...props} />;
+const Result = (props: ResultProps) => (
+    <AsyncBoundary
+        componentName="Result"
+        group="data-display"
+        componentProps={props as unknown as Record<string, unknown>}
+    >
+        <LazyResult {...props} />
+    </AsyncBoundary>
+);
 
 export default Result;

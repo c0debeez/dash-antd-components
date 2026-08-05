@@ -7,7 +7,11 @@ icon: AppstoreOutlined
 components: [TopProgress]
 ---
 
-<!-- empty-demo -->
+<!-- i18n:document.top-progress.block-1 -->
+
+<!-- demo:top-progress-basic -->
+
+<!-- demo:top-progress-custom -->
 
 ## API
 

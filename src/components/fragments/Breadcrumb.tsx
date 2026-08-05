@@ -1,16 +1,15 @@
 import React from "react";
 import AntdBreadcrumb from "antd/es/breadcrumb";
 import { BreadcrumbItemType, BreadcrumbProps } from "props/breadcrumb";
-import { cleanAntdProps, normalizeItemSlots, normalizeMenuItems } from "utils/antd";
+import { cleanAntdProps, normalizeItemSlots, normalizeMenuItems, renderDashSlotAtPath } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 import { NavigationLink } from "utils/links";
 
-type ResolvedBreadcrumbItem = Omit<BreadcrumbItemType, "menu" | "onClick"> & {
-    menu?: Omit<NonNullable<BreadcrumbItemType["menu"]>, "onClick"> & {
+type ResolvedBreadcrumbItem = Omit<BreadcrumbItemType, "menu"> & {
+    menu?: NonNullable<BreadcrumbItemType["menu"]> & {
         onClick?: (info: { key: React.Key }) => void;
     };
-    onClick?: (event: React.MouseEvent) => void;
 };
 
 /** Breadcrumb */
@@ -77,11 +76,9 @@ const Breadcrumb = (props: BreadcrumbProps) => {
                       breadcrumbName: _breadcrumbName,
                       target,
                       refresh,
-                      onClick,
                       menu,
                       ...itemProps
                   } = item;
-                  const menuOnClick = menu?.onClick;
                   void _href;
                   void _path;
                   void _breadcrumbName;
@@ -113,7 +110,6 @@ const Breadcrumb = (props: BreadcrumbProps) => {
                                         "items",
                                     ]),
                                     onClick: (info: { key: React.Key }) => {
-                                        menuOnClick?.(info);
                                         setProps?.({
                                             activeKey: String(info.key),
                                             n_clicks: (n_clicks || 0) + 1,
@@ -122,8 +118,7 @@ const Breadcrumb = (props: BreadcrumbProps) => {
                                 },
                             }
                           : {
-                                onClick: (event: React.MouseEvent) => {
-                                    onClick?.(event);
+                                onClick: () => {
                                     setProps?.({
                                         activeKey: String(itemKey),
                                         n_clicks: (n_clicks || 0) + 1,
@@ -152,7 +147,17 @@ const Breadcrumb = (props: BreadcrumbProps) => {
             {...cleanAntdProps(antdProps as unknown as Record<string, unknown>)}
             items={itemsWithMenus}
             routes={routesWithMenus}
-            itemRender={resolvedItemRender}
+            itemRender={
+                resolvedItemRender
+                    ? (route, params, routes, paths) =>
+                          renderDashSlotAtPath(resolvedItemRender(route, params, routes, paths), [
+                              ...componentPath,
+                              "props",
+                              "itemRender",
+                              route?.path ?? route?.breadcrumbName ?? "item",
+                          ])
+                    : undefined
+            }
             params={params}
             classNames={resolvedClassNames}
             styles={resolvedStyles}

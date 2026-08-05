@@ -6,26 +6,26 @@ import { getLoadingState } from "utils/dash3";
 
 /** Image */
 const Image = (props: ImageProps) => {
-    const { loading_state, n_errors, n_loads, n_open_changes, open, placeholder, preview, setProps } = props;
+    const { loading_state, n_errors, n_loads, open, placeholder, preview, setProps } = props;
+    const antdProps = cleanAntdProps(props as unknown as Record<string, unknown>);
+    delete (antdProps as Record<string, unknown>).open;
     const previewConfig = useMemo(() => {
         if (typeof preview !== "object" || preview === null) return preview;
         const resolved = resolveAntdProps({ preview } as Record<string, unknown>).preview as Record<string, unknown>;
         return {
             ...resolved,
-            open,
-            onOpenChange: (nextOpen: boolean) =>
-                setProps?.({ open: nextOpen, n_open_changes: (n_open_changes || 0) + 1 }),
+            ...(open === undefined ? {} : { open }),
+            onOpenChange: (nextOpen: boolean) => setProps?.({ open: nextOpen }),
         };
-    }, [n_open_changes, open, preview, setProps]);
+    }, [open, preview, setProps]);
     return (
         <AntdImage
-            {...(cleanAntdProps(props as unknown as Record<string, unknown>) as React.ComponentProps<typeof AntdImage>)}
+            {...(antdProps as React.ComponentProps<typeof AntdImage>)}
             preview={
                 preview === true && open !== undefined
                     ? {
                           open,
-                          onOpenChange: (nextOpen) =>
-                              setProps?.({ open: nextOpen, n_open_changes: (n_open_changes || 0) + 1 }),
+                          onOpenChange: (nextOpen) => setProps?.({ open: nextOpen }),
                       }
                     : previewConfig
             }

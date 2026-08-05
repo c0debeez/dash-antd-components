@@ -3,7 +3,7 @@ import { ImageProps } from "props/dataDisplay";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyImage = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/Image")
+    () => import(/* webpackChunkName: "async-media" */ "../../fragments/async/dataDisplay/Image")
 );
 
 /** Image */

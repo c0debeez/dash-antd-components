@@ -8,6 +8,10 @@ export interface IconBaseProps extends DashBaseProps {
     rotate?: number;
     /** Accessible label for the icon */
     ariaLabel?: React.AriaAttributes["aria-label"];
+    /** An integer that represents the number of times that this icon has been clicked. */
+    n_clicks?: number;
+    /** Debounce the click event. True uses 300ms; a number sets the delay in milliseconds. */
+    debounce?: boolean | number;
 }
 
 export interface CustomIconComponentProps {

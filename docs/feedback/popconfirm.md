@@ -7,8 +7,28 @@ icon: AppstoreOutlined
 components: [Popconfirm]
 ---
 
-<!-- empty-demo -->
+<!-- i18n:document.popconfirm.block-1 -->
+
+<!-- demo:popconfirm-basic -->
+
+<!-- demo:popconfirm-locale -->
+
+<!-- demo:popconfirm-placement -->
+
+<!-- demo:popconfirm-conditional -->
+
+<!-- demo:popconfirm-custom-icon -->
+
+<!-- demo:popconfirm-async -->
+
+<!-- demo:popconfirm-trigger -->
+
+<!-- demo:popconfirm-semantic-style -->
+
+<!-- demo:popconfirm-dash-state -->
 
 ## API
 
 <!-- api:Popconfirm -->
+
+<!-- i18n:document.popconfirm.block-2 -->

@@ -3,7 +3,7 @@ import { AvatarGroupProps } from "props/dataDisplay";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyAvatarGroup = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/AvatarGroup")
+    () => import(/* webpackChunkName: "async-display" */ "../../fragments/async/dataDisplay/AvatarGroup")
 );
 
 /** Groups avatars and collapses overflow using the max configuration. */

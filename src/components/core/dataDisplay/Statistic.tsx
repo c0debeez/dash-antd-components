@@ -3,7 +3,7 @@ import { StatisticProps } from "props/dataDisplay";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyStatistic = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/Statistic")
+    () => import(/* webpackChunkName: "async-display" */ "../../fragments/async/dataDisplay/Statistic")
 );
 
 /** Statistic */

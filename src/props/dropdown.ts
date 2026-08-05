@@ -1,6 +1,6 @@
 import React from "react";
 import { CommonProps } from "props/common";
-import { FunctionReference } from "props/compound";
+import { FunctionProps } from "props/compound";
 import { DashBaseProps, DashStyle } from "props/dash";
 import { DropdownProps as AntdDropdownProps } from "antd";
 
@@ -58,19 +58,13 @@ export interface DropdownMenu {
     forceSubMenuRender?: boolean;
     /** Action that opens a submenu. */
     triggerSubMenuAction?: "click" | "hover";
-    /** Menu-item click handler registered under window.dashAntdFunctions. */
-    onClick?: FunctionReference;
-    /** Menu-item selection handler registered under window.dashAntdFunctions. */
-    onSelect?: FunctionReference;
-    /** Menu-item deselection handler registered under window.dashAntdFunctions. */
-    onDeselect?: FunctionReference;
 }
 
 export type DropdownSemanticDOM = "root" | "item" | "itemTitle" | "itemIcon" | "itemContent";
 
-export type DropdownClassNames = Partial<Record<DropdownSemanticDOM, string>> | FunctionReference;
+export type DropdownClassNames = Partial<Record<DropdownSemanticDOM, string>> | FunctionProps;
 
-export type DropdownStyles = Partial<Record<DropdownSemanticDOM, DashStyle>> | FunctionReference;
+export type DropdownStyles = Partial<Record<DropdownSemanticDOM, DashStyle>> | FunctionProps;
 
 export interface PopupRenderProps {
     /** The children of the component. */
@@ -123,12 +117,8 @@ export interface DropdownProps extends DashBaseProps, CommonProps {
     styles?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Whether the dropdown menu is currently open. */
     open?: boolean;
-    /** Named function invoked when the dropdown open state changes. */
-    onOpenChange?: FunctionReference;
     /** Source of the most recent dropdown open-state change. */
     openChangeSource?: "trigger" | "menu";
-    /** Number of times the dropdown open state changed. */
-    n_open_changes?: number;
     /** Set the align type of the dropdown. */
     align?: Omit<AntdDropdownProps["align"], "_experimental">;
     /** Set the transition name of the dropdown. */

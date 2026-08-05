@@ -7,9 +7,10 @@ import { getLoadingState } from "utils/dash3";
 
 /** Alert */
 const Alert = (props: AlertProps) => {
-    const { action, closable, description, icon, loading_state, n_after_closes, n_closes, setProps, title } = props;
+    const { action, description, icon, loading_state, n_after_closes, n_closes, setProps, title } = props;
     const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
-    const closeConfig = isPlainObject(closable) ? closable : {};
+    const resolvedClosable = resolved.closable;
+    const closeConfig = isPlainObject(resolvedClosable) ? resolvedClosable : {};
     const Component = AntdAlert as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
     return (
@@ -20,14 +21,14 @@ const Alert = (props: AlertProps) => {
             action={renderDashSlot(action)}
             icon={renderDashSlot(icon)}
             closable={
-                isPlainObject(closable)
+                isPlainObject(resolvedClosable)
                     ? {
                           ...closeConfig,
                           closeIcon: renderDashSlot(closeConfig.closeIcon as React.ReactNode),
                           onClose: () => setProps?.({ n_closes: (n_closes || 0) + 1 }),
                           afterClose: () => setProps?.({ n_after_closes: (n_after_closes || 0) + 1 }),
                       }
-                    : closable
+                    : resolvedClosable
                       ? {
                             onClose: () => setProps?.({ n_closes: (n_closes || 0) + 1 }),
                             afterClose: () => setProps?.({ n_after_closes: (n_after_closes || 0) + 1 }),

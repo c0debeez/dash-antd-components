@@ -1,0 +1,6 @@
+[data-dac-chart-theme="dark"] .g2-tooltip,
+[data-dac-chart-theme="dark"] .g2-tooltip-title,
+[data-dac-chart-theme="dark"] .g2-tooltip-list-item-name-label,
+[data-dac-chart-theme="dark"] .g2-tooltip-list-item-value {
+    color: #fff !important;
+}

@@ -1,12 +1,46 @@
-import React from "react";
+import React, { useCallback, useMemo } from "react";
 import AntdDatePicker from "antd/es/date-picker";
 import { DateRangePickerProps } from "props/compound";
-import { withDefaultConfigProvider } from "utils/antd";
-import { PickerAdapter } from "../../Compound";
+import { renderDashSlot, resolveAntdProps, withDefaultConfigProvider } from "utils/antd";
+import { DatePickerType, parseDatePickerValue, serializeDatePickerValue } from "utils/datePicker";
+import { getLoadingState } from "utils/dash3";
+import { normalizeDatePickerProps } from "../../DatePickerShared";
+
 /** DatePicker.RangePicker */
-const DateRangePicker = (props: DateRangePickerProps) =>
-    withDefaultConfigProvider(
-        <PickerAdapter component={AntdDatePicker.RangePicker} dashProps={props} />,
+const DateRangePicker = (props: DateRangePickerProps) => {
+    const { children, format, loading_state, n_changes, picker = "date", setProps, showTime, value } = props;
+    const resolvedProps = normalizeDatePickerProps(
+        resolveAntdProps(props as unknown as Record<string, unknown>),
+        picker as DatePickerType,
+        format
+    );
+    const pickerValue = useMemo(() => {
+        if (!Array.isArray(value)) {
+            return null;
+        }
+        return value.map((item) => parseDatePickerValue(item, picker as DatePickerType, format));
+    }, [format, picker, value]);
+    const onChange = useCallback(
+        (date: unknown, dateString: string | string[]) =>
+            setProps?.({
+                value: serializeDatePickerValue(date, dateString, format, Boolean(showTime)),
+                n_changes: (n_changes || 0) + 1,
+            }),
+        [format, n_changes, setProps, showTime]
+    );
+
+    return withDefaultConfigProvider(
+        <AntdDatePicker.RangePicker
+            {...resolvedProps}
+            value={pickerValue as React.ComponentProps<typeof AntdDatePicker.RangePicker>["value"]}
+            onChange={onChange}
+            onOpenChange={(open) => setProps?.({ open })}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
+        >
+            {renderDashSlot(children)}
+        </AntdDatePicker.RangePicker>,
         props as unknown as Parameters<typeof withDefaultConfigProvider>[1]
     );
+};
+
 export default DateRangePicker;

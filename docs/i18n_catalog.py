@@ -70,11 +70,7 @@ def _validate_locale(
         ("empty", sorted(key for key, value in messages.items() if not value)),
         (
             "fuzzy",
-            sorted(
-                str(message.id)
-                for message in catalog
-                if message.id and "fuzzy" in message.flags
-            ),
+            sorted(str(message.id) for message in catalog if message.id and "fuzzy" in message.flags),
         ),
     )
     errors.extend(f"{locale}: {label} {values}" for label, values in differences if values)
@@ -116,14 +112,8 @@ def validate_catalogs() -> list[str]:
             f"extra={sorted(markdown_keys - document_keys)}"
         )
 
-    chinese_content = {
-        value
-        for key, value in locale_messages.get("zh_CN", {}).items()
-        if key.startswith("content.") and value
-    }
-    if len(chinese_content) != sum(
-        key.startswith("content.") for key in template_keys
-    ):
+    chinese_content = {value for key, value in locale_messages.get("zh_CN", {}).items() if key.startswith("content.") and value}
+    if len(chinese_content) != sum(key.startswith("content.") for key in template_keys):
         errors.append("zh_CN content translations must be unique")
     return errors
 

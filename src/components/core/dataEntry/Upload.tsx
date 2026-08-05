@@ -3,7 +3,7 @@ import { UploadProps } from "props/antd";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyUpload = React.lazy(
-    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/Upload")
+    () => import(/* webpackChunkName: "async-upload" */ "../../fragments/async/dataEntry/Upload")
 );
 
 /** Upload */

@@ -3,7 +3,7 @@ import { CollapsePanelProps } from "props/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyCollapsePanel = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/CollapsePanel")
+    () => import(/* webpackChunkName: "async-display" */ "../../fragments/async/dataDisplay/CollapsePanel")
 );
 
 /** Collapse.Panel */

@@ -7,18 +7,7 @@ import { resolveProp } from "utils/funcs";
 
 /** Tour */
 const Tour = (props: TourProps) => {
-    const {
-        closeIcon,
-        current,
-        loading_state,
-        n_changes,
-        n_closes,
-        n_finishes,
-        n_open_changes,
-        open,
-        setProps,
-        steps,
-    } = props;
+    const { closeIcon, current, loading_state, n_changes, n_closes, n_finishes, open, setProps, steps } = props;
     const componentPath = getContextPath();
     const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
     const normalizedSteps = useMemo(() => {
@@ -47,14 +36,11 @@ const Tour = (props: TourProps) => {
             open={open}
             steps={normalizedSteps as React.ComponentProps<typeof AntdTour>["steps"]}
             onChange={(nextCurrent) => setProps?.({ current: nextCurrent, n_changes: (n_changes || 0) + 1 })}
-            onClose={() =>
-                setProps?.({ open: false, n_closes: (n_closes || 0) + 1, n_open_changes: (n_open_changes || 0) + 1 })
-            }
+            onClose={() => setProps?.({ open: false, n_closes: (n_closes || 0) + 1 })}
             onFinish={() =>
                 setProps?.({
                     open: false,
                     n_finishes: (n_finishes || 0) + 1,
-                    n_open_changes: (n_open_changes || 0) + 1,
                 })
             }
             data-dash-is-loading={getLoadingState(loading_state) || undefined}

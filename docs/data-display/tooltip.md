@@ -7,7 +7,20 @@ icon: AppstoreOutlined
 components: [Tooltip]
 ---
 
-<!-- empty-demo -->
+<!-- i18n:document.tooltip.block-1 -->
+
+<!-- demo:tooltip-basic -->
+<!-- demo:tooltip-unique -->
+<!-- demo:tooltip-placement -->
+<!-- demo:tooltip-arrow -->
+<!-- demo:tooltip-auto-adjust -->
+<!-- demo:tooltip-colorful -->
+<!-- demo:tooltip-disabled -->
+<!-- demo:tooltip-custom-child -->
+<!-- demo:tooltip-style-class -->
+<!-- demo:tooltip-dash-state -->
+
+<!-- i18n:document.tooltip.block-2 -->
 
 ## API
 

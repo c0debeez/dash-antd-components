@@ -24,6 +24,8 @@ const Title = ({
     type,
     underline = false,
     n_clicks = 0,
+    editableText,
+    ellipsisExpanded,
     loading_state,
     setProps,
     ...others
@@ -31,6 +33,18 @@ const Title = ({
     const onClick = useCallback(() => {
         if (!disabled) setProps?.({ n_clicks: n_clicks + 1 });
     }, [disabled, n_clicks, setProps]);
+    const onEditableChange = useCallback(
+        (value: string) => {
+            setProps?.({ editableText: value });
+        },
+        [setProps]
+    );
+    const onEllipsisExpand = useCallback(
+        (_event: React.MouseEvent<HTMLElement>, info: { expanded: boolean }) => {
+            setProps?.({ ellipsisExpanded: info.expanded });
+        },
+        [setProps]
+    );
     const Component = Typography.Title as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     return (
         <Component
@@ -39,8 +53,16 @@ const Title = ({
             copyable={normalizeTypographyCopyable(copyable, { component: "Title" })}
             delete={isDelete}
             disabled={disabled}
-            editable={normalizeTypographyEditable(editable, { component: "Title" })}
-            ellipsis={normalizeTypographyEllipsis(ellipsis, { component: "Title" })}
+            editable={normalizeTypographyEditable(
+                editable,
+                { component: "Title" },
+                { text: editableText, onChange: onEditableChange }
+            )}
+            ellipsis={normalizeTypographyEllipsis(
+                ellipsis,
+                { component: "Title" },
+                { expanded: ellipsisExpanded, onExpand: onEllipsisExpand }
+            )}
             level={level}
             mark={mark}
             italic={italic}

@@ -3,7 +3,7 @@ import { AvatarProps } from "props/dataDisplay";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyAvatar = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/Avatar")
+    () => import(/* webpackChunkName: "async-display" */ "../../fragments/async/dataDisplay/Avatar")
 );
 
 /** Avatar */

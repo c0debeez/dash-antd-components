@@ -1,5 +1,5 @@
 import type React from "react";
-import type { FunctionReference } from "props/compound";
+import type { FunctionProps } from "props/compound";
 import type { DashBaseProps, DashStyle } from "props/dash";
 
 export type MarkdownDefaultStyleTag = "p" | "ul" | "ol" | "li" | "pre" | "code" | "table" | "th" | "td" | "img" | "hr";
@@ -15,7 +15,7 @@ export interface MarkdownTailConfig {
     /** Content displayed by the streaming tail. Default: ▋ */
     content?: string;
     /** Named component function registered below window.dashAntdFunctions. Takes precedence over content. */
-    component?: FunctionReference;
+    component?: FunctionProps;
 }
 
 export interface MarkdownStreamingConfig {
@@ -37,11 +37,11 @@ export interface MarkdownProps extends DashBaseProps {
     /** Markdown content to render. */
     content?: string;
     /** HTML tag replacements. Values may be intrinsic tag names or named component functions. */
-    components?: Record<string, string | FunctionReference>;
+    components?: Record<string, string | FunctionProps>;
     /** Streaming rendering configuration. */
     streaming?: MarkdownStreamingConfig;
     /** Marked configuration. Nested JavaScript functions use named function references. */
-    config?: Record<string, unknown> | FunctionReference;
+    config?: Record<string, unknown> | FunctionProps;
     /** Additional class name applied to the XMarkdown root. */
     rootClassName?: string;
     /** Class name applied to the XMarkdown root. */

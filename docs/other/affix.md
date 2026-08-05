@@ -7,8 +7,18 @@ icon: AppstoreOutlined
 components: [Affix]
 ---
 
-<!-- empty-demo -->
+<!-- i18n:document.affix.block-1 -->
+
+<!-- demo:affix-basic -->
+
+<!-- demo:affix-change -->
+
+<!-- demo:affix-container -->
+
+<!-- demo:affix-dynamic-offset -->
 
 ## API
 
 <!-- api:Affix -->
+
+<!-- i18n:document.affix.block-2 -->

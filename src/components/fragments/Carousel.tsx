@@ -23,7 +23,8 @@ const Carousel = (props: CarouselProps) => {
         <AntdCarousel
             ref={ref}
             {...(resolved as React.ComponentProps<typeof AntdCarousel>)}
-            beforeChange={(previous, next) => setProps?.({ previous, current: next, n_changes: (n_changes || 0) + 1 })}
+            beforeChange={(previous) => setProps?.({ previous })}
+            afterChange={(current) => setProps?.({ current, n_changes: (n_changes || 0) + 1 })}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
             {slides}

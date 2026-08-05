@@ -1,6 +1,6 @@
 import React from "react";
 import { CommonProps } from "props/common";
-import { FunctionReference, JSONValue } from "props/compound";
+import { FunctionProps, JSONValue } from "props/compound";
 import { DashBaseProps, DashStyle } from "props/dash";
 
 export type BreadcrumbSemanticDOM = "root" | "item" | "separator";
@@ -23,15 +23,15 @@ export interface BreadcrumbStyleMap {
     separator?: DashStyle;
 }
 
-export type BreadcrumbClassNames = BreadcrumbClassNameMap | FunctionReference;
-export type BreadcrumbStyles = BreadcrumbStyleMap | FunctionReference;
+export type BreadcrumbClassNames = BreadcrumbClassNameMap | FunctionProps;
+export type BreadcrumbStyles = BreadcrumbStyleMap | FunctionProps;
 
 export interface BreadcrumbMenuItem {
     /** Unique menu item key. */
     key: string | number;
-    /** Menu item label. */
+    /** Menu item label. Dash components and JSON values are accepted. */
     label?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
-    /** Menu item icon. */
+    /** Menu item icon. Dash components and JSON values are accepted. */
     icon?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Extra content displayed at the end of the menu item. */
     extra?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -73,8 +73,6 @@ export interface BreadcrumbMenu {
     selectedKeys?: (string | number)[];
     /** Initially selected menu item keys. */
     defaultSelectedKeys?: (string | number)[];
-    /** Named function invoked when a menu item is clicked. */
-    onClick?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
 }
 
 export interface BreadcrumbItemType {
@@ -100,8 +98,6 @@ export interface BreadcrumbItemType {
     dropdownProps?: Record<string, JSONValue>;
     /** Custom dropdown arrow icon for this item. */
     dropdownIcon?: React.ReactNode;
-    /** Named function invoked when this breadcrumb item is clicked. */
-    onClick?: FunctionReference;
     /** Custom separator used when type is separator. */
     separator?: React.ReactNode;
     /** CSS class name of the item. */
@@ -122,7 +118,7 @@ export interface BreadcrumbProps extends DashBaseProps, CommonProps {
     /** Deprecated routing stack; use items instead. */
     routes?: BreadcrumbItemType[];
     /** Named function used to render route items. */
-    itemRender?: FunctionReference;
+    itemRender?: FunctionProps;
     /** Custom separator */
     separator?: React.ReactNode;
     /** Dropdown arrow icon. */

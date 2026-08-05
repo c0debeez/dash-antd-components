@@ -3,7 +3,7 @@ import { TimePickerProps } from "props/antd";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyTimePicker = React.lazy(
-    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/TimePicker")
+    () => import(/* webpackChunkName: "async-picker" */ "../../fragments/async/dataEntry/TimePicker")
 );
 
 /** TimePicker */

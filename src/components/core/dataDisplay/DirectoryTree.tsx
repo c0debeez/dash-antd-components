@@ -3,7 +3,7 @@ import { DirectoryTreeProps } from "props/dataDisplay";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyDirectoryTree = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/DirectoryTree")
+    () => import(/* webpackChunkName: "async-tree" */ "../../fragments/async/dataDisplay/DirectoryTree")
 );
 
 /** File-system-style tree with click or double-click expansion. */

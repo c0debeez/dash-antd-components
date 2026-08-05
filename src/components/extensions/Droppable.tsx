@@ -2,7 +2,7 @@ import React from "react";
 import type { DroppableProps } from "props/dndkit";
 
 const LazyDroppable = React.lazy(() =>
-    import(/* webpackChunkName: "async-dnd-kit" */ "../fragments/DndKit").then((module) => ({
+    import(/* webpackChunkName: "async-dnd" */ "../fragments/DndKit").then((module) => ({
         default: module.Droppable,
     }))
 );

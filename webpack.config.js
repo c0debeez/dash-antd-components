@@ -7,14 +7,14 @@ const packagejson = require("./package.json");
 const dashLibraryName = "dash_antd_components";
 const antDesignIconModules = path.join(path.dirname(require.resolve("@ant-design/icons/package.json")), "es/icons");
 
-class NormalizeGeneratedPropTypesPlugin {
+class CleanAsyncChunksPlugin {
     apply(compiler) {
-        compiler.hooks.afterEmit.tapPromise("NormalizeGeneratedPropTypesPlugin", async () => {
-            const target = path.join(compiler.options.output.path, "proptypes.js");
-            let source;
+        const clean = async () => {
+            const outputPath = compiler.options.output.path;
+            let entries;
 
             try {
-                source = await fs.readFile(target, "utf8");
+                entries = await fs.readdir(outputPath, { withFileTypes: true });
             } catch (error) {
                 if (error.code === "ENOENT") {
                     return;
@@ -22,11 +22,15 @@ class NormalizeGeneratedPropTypesPlugin {
                 throw error;
             }
 
-            const normalized = source.replace(/\b(data-\*|aria-\*):/g, '"$1":');
-            if (normalized !== source) {
-                await fs.writeFile(target, normalized);
-            }
-        });
+            await Promise.all(
+                entries
+                    .filter((entry) => entry.isFile() && /^async-[a-z0-9-]+\.js(?:\.map)?$/.test(entry.name))
+                    .map((entry) => fs.unlink(path.join(outputPath, entry.name)))
+            );
+        };
+
+        compiler.hooks.beforeRun.tapPromise("CleanAsyncChunksPlugin", clean);
+        compiler.hooks.watchRun.tapPromise("CleanAsyncChunksPlugin", clean);
     }
 }
 
@@ -151,19 +155,10 @@ module.exports = (env = {}) => {
                 cacheGroups: {
                     default: false,
                     defaultVendors: false,
-                    asyncShared: {
-                        name: "async-shared",
-                        chunks: (chunk) => ["async-data-entry", "async-data-display"].includes(chunk.name),
-                        minChunks: 2,
-                        minSize: 10000,
-                        priority: 20,
-                        reuseExistingChunk: true,
-                        enforce: true,
-                    },
                 },
             },
         },
-        plugins: [new WebpackDashDynamicImport(), new NormalizeGeneratedPropTypesPlugin()],
+        plugins: [new CleanAsyncChunksPlugin(), new WebpackDashDynamicImport()],
         module: {
             rules: [
                 {

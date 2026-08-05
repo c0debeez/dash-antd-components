@@ -16,6 +16,7 @@ import Card from "components/core/dataDisplay/Card";
 import CardGrid from "components/core/dataDisplay/CardGrid";
 import CardMeta from "components/core/dataDisplay/CardMeta";
 import Carousel from "components/core/dataDisplay/Carousel";
+import Chart from "components/extensions/Chart";
 import Cascader from "components/core/dataEntry/Cascader";
 import CascaderPanel from "components/core/dataEntry/CascaderPanel";
 import Checkbox from "components/core/dataEntry/Checkbox";
@@ -26,6 +27,8 @@ import CollapsePanel from "components/core/dataDisplay/CollapsePanel";
 import ColorPicker from "components/core/dataEntry/ColorPicker";
 import ConfigProvider from "components/core/other/ConfigProvider";
 import Content from "components/core/layout/Content";
+import CountDown from "components/extensions/CountDown";
+import CountUp from "components/extensions/CountUp";
 import DatePicker from "components/core/dataEntry/DatePicker";
 import DateRangePicker from "components/core/dataEntry/DateRangePicker";
 import Descriptions from "components/core/dataDisplay/Descriptions";
@@ -54,6 +57,10 @@ import Icon from "components/core/general/Icon";
 import IconFont from "components/core/general/IconFont";
 import Image from "components/core/dataDisplay/Image";
 import ImagePreviewGroup from "components/core/dataDisplay/ImagePreviewGroup";
+import ImgCrop from "components/core/other/ImgCrop";
+import List from "components/core/dataDisplay/List";
+import ListItem from "components/core/dataDisplay/ListItem";
+import ListItemMeta from "components/core/dataDisplay/ListItemMeta";
 import Input from "components/core/dataEntry/Input";
 import OTPInput from "components/core/dataEntry/OTPInput";
 import PasswordInput from "components/core/dataEntry/PasswordInput";
@@ -65,9 +72,9 @@ import Link from "components/core/general/Link";
 import Masonry from "components/core/layout/Masonry";
 import MasonryItem from "components/core/layout/MasonryItem";
 import Markdown from "components/extensions/Markdown";
+import LunarCalendar from "components/extensions/LunarCalendar";
 import GridBreakpoint from "components/core/layout/GridBreakpoint";
 import Mentions from "components/core/dataEntry/Mentions";
-import MentionsOption from "components/core/dataEntry/MentionsOption";
 import Menu from "components/core/navigation/Menu";
 import MenuDivider from "components/core/navigation/MenuDivider";
 import MenuItem from "components/core/navigation/MenuItem";
@@ -79,7 +86,7 @@ import ModalConfirm from "components/core/feedback/ModalConfirm";
 import Notification from "components/core/feedback/Notification";
 import TopProgress from "components/extensions/TopProgress";
 import Pagination from "components/core/navigation/Pagination";
-import Panel from "components/core/layout/Panel";
+import SplitterPanel from "components/core/layout/SplitterPanel";
 import Paragraph from "components/core/general/Paragraph";
 import Prism from "components/core/general/Prism";
 import Popconfirm from "components/core/feedback/Popconfirm";
@@ -144,6 +151,64 @@ import Upload from "components/core/dataEntry/Upload";
 import UploadDragger from "components/core/dataEntry/UploadDragger";
 import Watermark from "components/core/feedback/Watermark";
 import ThemeToken from "components/core/other/ThemeToken";
+import { setPersistence } from "utils/dash3";
+
+setPersistence(AutoComplete, ["value"]);
+setPersistence(Calendar, ["value"]);
+setPersistence(Card, ["activeTabKey"]);
+setPersistence(Cascader, ["value"]);
+setPersistence(CascaderPanel, ["value"]);
+setPersistence(CheckableTag, ["checked"]);
+setPersistence(CheckableTagGroup, ["value"]);
+setPersistence(Checkbox, ["checked"]);
+setPersistence(CheckboxGroup, ["value"]);
+setPersistence(Collapse, ["activeKey"]);
+setPersistence(ColorPicker, ["value"]);
+setPersistence(ConfigProvider, ["theme"]);
+setPersistence(DatePicker, ["value"]);
+setPersistence(DateRangePicker, ["value"]);
+setPersistence(DirectoryTree, ["selectedKeys", "checkedKeys", "expandedKeys"]);
+setPersistence(Drawer, ["open"]);
+setPersistence(Image, ["open"]);
+setPersistence(ImagePreviewGroup, ["open", "current"]);
+setPersistence(Input, ["value"]);
+setPersistence(InputNumber, ["value"]);
+setPersistence(Link, ["editableText"]);
+setPersistence(LunarCalendar, ["value"]);
+setPersistence(Mentions, ["value"]);
+setPersistence(Menu, ["selectedKeys", "openKeys"]);
+setPersistence(Modal, ["open"]);
+setPersistence(OTPInput, ["value"]);
+setPersistence(Pagination, ["current", "pageSize"]);
+setPersistence(Paragraph, ["editableText"]);
+setPersistence(PasswordInput, ["value"]);
+setPersistence(Popconfirm, ["open"]);
+setPersistence(Popover, ["open"]);
+setPersistence(Radio, ["checked"]);
+setPersistence(RadioGroup, ["value"]);
+setPersistence(Rate, ["value"]);
+setPersistence(SearchInput, ["value"]);
+setPersistence(Segmented, ["value"]);
+setPersistence(Select, ["value"]);
+setPersistence(Sider, ["collapsed"]);
+setPersistence(Slider, ["value"]);
+setPersistence(Splitter, ["sizes", "collapsed"]);
+setPersistence(Steps, ["current"]);
+setPersistence(Switch, ["checked"]);
+setPersistence(Table, ["selectedRowKeys", "expandedRowKeys"]);
+setPersistence(Tabs, ["activeKey"]);
+setPersistence(Text, ["editableText"]);
+setPersistence(TextAreaInput, ["value"]);
+setPersistence(TimePicker, ["value"]);
+setPersistence(TimeRangePicker, ["value"]);
+setPersistence(Title, ["editableText"]);
+setPersistence(Tooltip, ["open"]);
+setPersistence(Tour, ["open", "current"]);
+setPersistence(Transfer, ["targetKeys"]);
+setPersistence(Tree, ["selectedKeys", "checkedKeys", "expandedKeys"]);
+setPersistence(TreeSelect, ["value"]);
+setPersistence(Upload, ["fileList"]);
+setPersistence(UploadDragger, ["fileList"]);
 
 export {
     Affix,
@@ -164,6 +229,7 @@ export {
     CardGrid,
     CardMeta,
     Carousel,
+    Chart,
     Cascader,
     CascaderPanel,
     Checkbox,
@@ -174,6 +240,8 @@ export {
     ColorPicker,
     ConfigProvider,
     Content,
+    CountDown,
+    CountUp,
     DatePicker,
     DateRangePicker,
     Descriptions,
@@ -203,6 +271,10 @@ export {
     IconFont,
     Image,
     ImagePreviewGroup,
+    ImgCrop,
+    List,
+    ListItem,
+    ListItemMeta,
     Input,
     OTPInput,
     PasswordInput,
@@ -214,8 +286,8 @@ export {
     Masonry,
     MasonryItem,
     Markdown,
+    LunarCalendar,
     Mentions,
-    MentionsOption,
     Menu,
     MenuDivider,
     MenuItem,
@@ -226,7 +298,7 @@ export {
     Notification,
     TopProgress,
     Pagination,
-    Panel,
+    SplitterPanel,
     Paragraph,
     Prism,
     Popconfirm,

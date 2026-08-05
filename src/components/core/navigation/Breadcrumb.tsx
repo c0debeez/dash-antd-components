@@ -1,9 +1,20 @@
 import React from "react";
 import { BreadcrumbProps } from "props/breadcrumb";
+import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
-import BreadcrumbComponent from "../../fragments/Breadcrumb";
+const LazyBreadcrumb = React.lazy(
+    () => import(/* webpackChunkName: "async-breadcrumb" */ "../../fragments/Breadcrumb")
+);
 
 /** Breadcrumb */
-const Breadcrumb = (props: BreadcrumbProps) => <BreadcrumbComponent {...props} />;
+const Breadcrumb = (props: BreadcrumbProps) => (
+    <AsyncBoundary
+        componentName="Breadcrumb"
+        group="data-display"
+        componentProps={props as unknown as Record<string, unknown>}
+    >
+        <LazyBreadcrumb {...props} />
+    </AsyncBoundary>
+);
 
 export default Breadcrumb;

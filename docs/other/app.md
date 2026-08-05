@@ -7,7 +7,19 @@ icon: AppstoreOutlined
 components: [App]
 ---
 
-<!-- empty-demo -->
+<!-- i18n:document.app.block-1 -->
+
+<!-- demo:app-basic -->
+
+<!-- demo:app-hooks-config -->
+
+<!-- demo:app-config-provider-order -->
+
+<!-- demo:app-nested -->
+
+<!-- demo:app-dash-config -->
+
+<!-- i18n:document.app.block-2 -->
 
 ## API
 

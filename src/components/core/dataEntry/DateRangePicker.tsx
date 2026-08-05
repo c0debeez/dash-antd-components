@@ -3,7 +3,7 @@ import { DateRangePickerProps } from "props/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyDateRangePicker = React.lazy(
-    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/DateRangePicker")
+    () => import(/* webpackChunkName: "async-picker" */ "../../fragments/async/dataEntry/DateRangePicker")
 );
 
 /** DatePicker.RangePicker */

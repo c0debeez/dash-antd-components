@@ -3,7 +3,7 @@ import { AutoCompleteProps } from "props/antd";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyAutoComplete = React.lazy(
-    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/AutoComplete")
+    () => import(/* webpackChunkName: "async-select" */ "../../fragments/async/dataEntry/AutoComplete")
 );
 
 /** AutoComplete */

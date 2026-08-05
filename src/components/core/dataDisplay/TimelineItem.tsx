@@ -3,7 +3,7 @@ import { TimelineItemProps } from "props/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyTimelineItem = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/TimelineItem")
+    () => import(/* webpackChunkName: "async-display" */ "../../fragments/async/dataDisplay/TimelineItem")
 );
 
 /** Timeline.Item */

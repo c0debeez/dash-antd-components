@@ -1,9 +1,18 @@
 import React from "react";
 import { TooltipProps } from "props/dataDisplay";
+import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
-import TooltipComponent from "../../fragments/Tooltip";
+const LazyTooltip = React.lazy(() => import(/* webpackChunkName: "async-overlay" */ "../../fragments/Tooltip"));
 
 /** Tooltip */
-const Tooltip = (props: TooltipProps) => <TooltipComponent {...props} />;
+const Tooltip = (props: TooltipProps) => (
+    <AsyncBoundary
+        componentName="Tooltip"
+        group="data-display"
+        componentProps={props as unknown as Record<string, unknown>}
+    >
+        <LazyTooltip {...props} />
+    </AsyncBoundary>
+);
 
 export default Tooltip;

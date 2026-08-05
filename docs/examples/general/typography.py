@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dash import Input, Output, html
+from dash import Input, Output, ctx, html
 
 import dash_antd_components as dac
 
@@ -9,27 +9,15 @@ from ..spec import DemoSpec
 TYPOGRAPHY_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.typography = dacfuncs.typography || {};
 
-dacfuncs.typography.updateText = function (value, options) {
-    if (options && options.id && window.dash_clientside) {
-        window.dash_clientside.set_props(options.id, { children: value });
-    }
-};
-
 dacfuncs.typography.requestCopyText = function () {
     return new Promise(function (resolve) {
         window.setTimeout(function () { resolve("Request text"); }, 500);
     });
-};
-
-dacfuncs.typography.syncExpanded = function (_event, info, options) {
-    if (info && options && options.id && window.dash_clientside) {
-        window.dash_clientside.set_props(options.id, { checked: info.expanded });
-    }
 };"""
 
 EDITABLE_CALLBACK = '''@app.callback(
     Output("typography-editable-output", "children"),
-    Input("typography-editable-basic", "children"),
+    Input("typography-editable-basic", "editableText"),
     prevent_initial_call=True,
 )
 def show_edited_text(value):
@@ -58,22 +46,23 @@ ELLIPSIS_CALLBACK = '''app.clientside_callback(
     Input("typography-ellipsis-switch", "checked"),
 )'''
 
-CONTROLLED_ELLIPSIS_CALLBACK = '''app.clientside_callback(
-    """function (expanded, rows) {
-        return {
-            rows: rows,
-            expandable: "collapsible",
-            expanded: expanded,
-            onExpand: {
-                function: "typography.syncExpanded",
-                options: { id: "typography-controlled-switch" }
-            }
-        };
-    }""",
+CONTROLLED_ELLIPSIS_CALLBACK = """@app.callback(
     Output("typography-controlled-paragraph", "ellipsis"),
+    Output("typography-controlled-paragraph", "ellipsisExpanded"),
+    Output("typography-controlled-switch", "checked"),
     Input("typography-controlled-switch", "checked"),
     Input("typography-controlled-rows", "value"),
-)'''
+    Input("typography-controlled-paragraph", "ellipsisExpanded"),
+)
+def control_ellipsis(checked, rows, expanded):
+    if ctx.triggered_id == "typography-controlled-paragraph":
+        checked = bool(expanded)
+    expanded = bool(checked)
+    return {
+        "rows": rows,
+        "expandable": "collapsible",
+        "expanded": expanded,
+    }, expanded, expanded"""
 
 SUFFIX_CALLBACK = '''app.clientside_callback(
     """function (rows) {
@@ -159,12 +148,10 @@ def editable():
             dac.Paragraph(
                 "This is an editable text.",
                 id="typography-editable-basic",
-                editable={
-                    "onChange": {
-                        "function": "typography.updateText",
-                        "options": {"id": "typography-editable-basic"},
-                    }
-                },
+                editable=True,
+                persistence=True,
+                persisted_props=["editableText"],
+                persistence_type="local",
             ),
             dac.Text(
                 "Current text: This is an editable text.",
@@ -174,13 +161,10 @@ def editable():
             dac.Paragraph(
                 "Edit me by clicking the text.",
                 id="typography-editable-trigger",
-                editable={
-                    "triggerType": ["text"],
-                    "onChange": {
-                        "function": "typography.updateText",
-                        "options": {"id": "typography-editable-trigger"},
-                    },
-                },
+                editable={"triggerType": ["text"]},
+                persistence=True,
+                persisted_props=["editableText"],
+                persistence_type="local",
             ),
             dac.Title(
                 "Custom editable icon, tooltip and maximum length.",
@@ -191,11 +175,10 @@ def editable():
                     "tooltip": "click to edit text",
                     "maxLength": 50,
                     "autoSize": {"maxRows": 2},
-                    "onChange": {
-                        "function": "typography.updateText",
-                        "options": {"id": "typography-editable-custom"},
-                    },
                 },
+                persistence=True,
+                persisted_props=["editableText"],
+                persistence_type="local",
             ),
         ],
         vertical=True,
@@ -298,10 +281,6 @@ def ellipsis_controlled():
                     "rows": 2,
                     "expandable": "collapsible",
                     "expanded": False,
-                    "onExpand": {
-                        "function": "typography.syncExpanded",
-                        "options": {"id": "typography-controlled-switch"},
-                    },
                 },
                 copyable=True,
             ),
@@ -379,9 +358,8 @@ DEMOS = (
         "typography-editable",
         "typography",
         "可编辑",
-        "通过 editable 配置编辑触发方式，并在浏览器端同步文本。",
+        "通过 editable 配置编辑触发方式，并使用 editableText 响应编辑结果。",
         editable,
-        javascript=TYPOGRAPHY_JS,
         python_callback=EDITABLE_CALLBACK,
     ),
     DemoSpec(
@@ -407,7 +385,6 @@ DEMOS = (
         "通过开关和滑块控制展开状态及省略行数。",
         ellipsis_controlled,
         python_callback=CONTROLLED_ELLIPSIS_CALLBACK,
-        javascript=TYPOGRAPHY_JS,
     ),
     DemoSpec(
         "typography-ellipsis-middle",
@@ -431,7 +408,7 @@ DEMOS = (
 def register_callbacks(app):
     @app.callback(
         Output("typography-editable-output", "children"),
-        Input("typography-editable-basic", "children"),
+        Input("typography-editable-basic", "editableText"),
         prevent_initial_call=True,
     )
     def show_edited_text(value):
@@ -459,22 +436,29 @@ def register_callbacks(app):
         Output("typography-ellipsis-code", "style"),
         Input("typography-ellipsis-switch", "checked"),
     )
-    app.clientside_callback(
-        """function (expanded, rows) {
-            return {
-                rows: rows,
-                expandable: "collapsible",
-                expanded: expanded,
-                onExpand: {
-                    function: "typography.syncExpanded",
-                    options: {id: "typography-controlled-switch"}
-                }
-            };
-        }""",
+
+    @app.callback(
         Output("typography-controlled-paragraph", "ellipsis"),
+        Output("typography-controlled-paragraph", "ellipsisExpanded"),
+        Output("typography-controlled-switch", "checked"),
         Input("typography-controlled-switch", "checked"),
         Input("typography-controlled-rows", "value"),
+        Input("typography-controlled-paragraph", "ellipsisExpanded"),
     )
+    def control_ellipsis(checked, rows, expanded):
+        if ctx.triggered_id == "typography-controlled-paragraph":
+            checked = bool(expanded)
+        expanded = bool(checked)
+        return (
+            {
+                "rows": rows,
+                "expandable": "collapsible",
+                "expanded": expanded,
+            },
+            expanded,
+            expanded,
+        )
+
     app.clientside_callback(
         """function (rows) {
             return {rows: rows, expandable: true, suffix: "--William Shakespeare"};

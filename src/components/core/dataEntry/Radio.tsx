@@ -3,7 +3,7 @@ import { RadioProps } from "props/antd";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyRadio = React.lazy(
-    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/Radio")
+    () => import(/* webpackChunkName: "async-controls" */ "../../fragments/async/dataEntry/Radio")
 );
 
 /** Radio */

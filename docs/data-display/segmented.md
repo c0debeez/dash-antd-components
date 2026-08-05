@@ -7,7 +7,24 @@ icon: AppstoreOutlined
 components: [Segmented]
 ---
 
-<!-- empty-demo -->
+<!-- i18n:document.segmented.block-1 -->
+
+<!-- demo:segmented-basic -->
+<!-- demo:segmented-vertical -->
+<!-- demo:segmented-block -->
+<!-- demo:segmented-shape -->
+<!-- demo:segmented-disabled -->
+<!-- demo:segmented-controlled -->
+<!-- demo:segmented-custom -->
+<!-- demo:segmented-dynamic -->
+<!-- demo:segmented-size -->
+<!-- demo:segmented-with-icon -->
+<!-- demo:segmented-icon-only -->
+<!-- demo:segmented-with-name -->
+<!-- demo:segmented-style-class -->
+<!-- demo:segmented-dash-state -->
+
+<!-- i18n:document.segmented.block-2 -->
 
 ## API
 

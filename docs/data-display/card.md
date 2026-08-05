@@ -7,8 +7,23 @@ icon: AppstoreOutlined
 components: [Card, CardGrid, CardMeta]
 ---
 
-<!-- empty-demo -->
+<!-- i18n:document.card.block-1 -->
+
+<!-- demo:card-simple -->
+<!-- demo:card-size -->
+<!-- demo:card-borderless -->
+<!-- demo:card-flexible -->
+<!-- demo:card-grid -->
+<!-- demo:card-column -->
+<!-- demo:card-inner -->
+<!-- demo:card-loading -->
+<!-- demo:card-meta -->
+<!-- demo:card-tabs -->
+<!-- demo:card-style-class -->
+<!-- demo:card-dash-state -->
 
 ## API
 
 <!-- api:Card,CardGrid,CardMeta -->
+
+<!-- i18n:document.card.block-2 -->

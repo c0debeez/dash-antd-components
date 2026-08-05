@@ -3,7 +3,7 @@ import { TableColumnProps } from "props/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyTableColumn = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/TableColumn")
+    () => import(/* webpackChunkName: "async-table" */ "../../fragments/async/dataDisplay/TableColumn")
 );
 
 /** Table.Column */

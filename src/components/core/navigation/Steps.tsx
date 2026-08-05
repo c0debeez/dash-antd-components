@@ -1,9 +1,18 @@
 import React from "react";
 import { StepsProps } from "props/navigation";
+import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
-import StepsComponent from "../../fragments/Steps";
+const LazySteps = React.lazy(() => import(/* webpackChunkName: "async-steps" */ "../../fragments/Steps"));
 
 /** Steps */
-const Steps = (props: StepsProps) => <StepsComponent {...props} />;
+const Steps = (props: StepsProps) => (
+    <AsyncBoundary
+        componentName="Steps"
+        group="data-display"
+        componentProps={props as unknown as Record<string, unknown>}
+    >
+        <LazySteps {...props} />
+    </AsyncBoundary>
+);
 
 export default Steps;

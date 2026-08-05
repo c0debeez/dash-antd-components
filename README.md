@@ -22,14 +22,14 @@ The documentation source is split by responsibility:
 - `docs/examples/` contains executable Dash layouts and callbacks.
 - `docs/*.py` contains the documentation application, localization, and API generation modules.
 - `docs/_generated/api.json` is generated from component metadata and Python signatures.
-- `usage.py` is the thin application entry point.
+- `docs/app.py` is the documentation application entry point.
 
 Regenerate and validate the API documentation after changing component metadata:
 
 ```bash
 pnpm run build:docs
 pnpm run check:docs
-uv run python usage.py
+uv run python -m docs
 ```
 
 Component pages use `/components/<component>` and standalone demos use `/examples/<demo-id>`.

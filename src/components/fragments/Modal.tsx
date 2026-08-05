@@ -15,7 +15,6 @@ const Modal = (props: ModalProps) => {
         n_after_closes,
         n_cancels,
         n_confirms,
-        n_open_changes,
         okText,
         open,
         setProps,
@@ -34,12 +33,10 @@ const Modal = (props: ModalProps) => {
             cancelText={renderDashSlot(cancelText)}
             closeIcon={renderDashSlot(closeIcon)}
             onOk={() => setProps?.({ n_confirms: (n_confirms || 0) + 1 })}
-            onCancel={() =>
-                setProps?.({ open: false, n_cancels: (n_cancels || 0) + 1, n_open_changes: (n_open_changes || 0) + 1 })
-            }
+            onCancel={() => setProps?.({ open: false, n_cancels: (n_cancels || 0) + 1 })}
             afterClose={() => setProps?.({ n_after_closes: (n_after_closes || 0) + 1 })}
             afterOpenChange={(nextOpen: boolean) => {
-                if (nextOpen !== open) setProps?.({ open: nextOpen, n_open_changes: (n_open_changes || 0) + 1 });
+                if (nextOpen !== open) setProps?.({ open: nextOpen });
             }}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >

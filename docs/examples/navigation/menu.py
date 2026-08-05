@@ -147,22 +147,15 @@ dacfuncs.menu.semanticStyles = function (info) {
 
 dacfuncs.menu.popupRender = function (node, info) {
     var item = info && info.item || {};
-    var children = React.Children.map(item.children, function (child) {
-        if (!React.isValidElement(child)) {
-            return null;
-        }
-        return React.createElement(
-            "div",
-            { key: child.key, style: { minWidth: 0 } },
-            child
-        );
+    var children = (item.children || []).map(function (child) {
+        return React.createElement("div", { key: child.key, style: { minWidth: 0 } }, child);
     });
     return React.createElement(
         "div",
         {
-            "data-menu-navigation-popup": true,
-            "className": (
-                "bg-white text-black/[0.88] "
+        "data-menu-navigation-popup": true,
+        "className": (
+                "bg-white text-black/[0.88] " +
                 "dark:bg-[#1f1f1f] dark:text-white/[0.88]"
             ),
             style: {
@@ -179,7 +172,7 @@ dacfuncs.menu.popupRender = function (node, info) {
             "h3",
             {
                 "className": (
-                    "border-b border-solid border-black/[0.06] text-inherit "
+                    "border-b border-solid border-black/[0.06] text-inherit " +
                     "dark:border-white/[0.12]"
                 ),
                 style: {
@@ -515,6 +508,9 @@ def dash_state():
                 id="menu-state-demo",
                 mode="inline",
                 multiple=True,
+                persistence=True,
+                persisted_props=["selectedKeys", "openKeys"],
+                persistence_type="local",
                 openKeys=["sub1"],
                 selectedKeys=["1"],
                 items=INLINE_ITEMS[:2],
@@ -558,11 +554,10 @@ SINGLE_PARENT_CALLBACK = """
 @app.callback(
     Output("menu-single-parent-demo", "openKeys"),
     Output("menu-single-parent-previous", "data"),
-    Input("menu-single-parent-demo", "n_open_changes"),
-    State("menu-single-parent-demo", "openKeys"),
+    Input("menu-single-parent-demo", "openKeys"),
     State("menu-single-parent-previous", "data"),
 )
-def keep_one_parent_open(_changes, open_keys, previous):
+def keep_one_parent_open(open_keys, previous):
     open_keys = open_keys or []
     previous = previous or []
     current = next((key for key in open_keys if key not in previous), None)
@@ -726,11 +721,10 @@ def register_callbacks(app):
     @app.callback(
         Output("menu-single-parent-demo", "openKeys"),
         Output("menu-single-parent-previous", "data"),
-        Input("menu-single-parent-demo", "n_open_changes"),
-        State("menu-single-parent-demo", "openKeys"),
+        Input("menu-single-parent-demo", "openKeys"),
         State("menu-single-parent-previous", "data"),
     )
-    def keep_one_parent_open(_changes, open_keys, previous):
+    def keep_one_parent_open(open_keys, previous):
         open_keys = open_keys or []
         previous = previous or []
         current = next((key for key in open_keys if key not in previous), None)

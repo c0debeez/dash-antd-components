@@ -7,8 +7,32 @@ icon: AppstoreOutlined
 components: [Transfer]
 ---
 
-<!-- empty-demo -->
+<!-- i18n:document.transfer.block-1 -->
 
-## API
+<!-- demo:transfer-basic -->
+
+<!-- demo:transfer-one-way -->
+
+<!-- demo:transfer-search -->
+
+<!-- demo:transfer-advanced -->
+
+<!-- demo:transfer-custom-item -->
+
+<!-- demo:transfer-actions -->
+
+<!-- demo:transfer-pagination -->
+
+<!-- demo:transfer-select-all-labels -->
+
+<!-- demo:transfer-status -->
+
+<!-- demo:transfer-style-class -->
+
+<!-- demo:transfer-dash-state -->
+
+<h2 id="api">API</h2>
 
 <!-- api:Transfer -->
+
+<!-- i18n:document.transfer.block-2 -->

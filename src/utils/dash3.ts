@@ -111,7 +111,6 @@ export const renderDashComponent = (component: unknown, index: number | null = n
         return component as React.ReactNode;
     }
 
-    const element = resolveDashComponent(component);
     const props = { ...(component.props || {}) };
     const children = renderDashComponent(props.children);
     delete props.children;
@@ -124,12 +123,13 @@ export const renderDashComponent = (component: unknown, index: number | null = n
         ...props,
         loading_state: { is_loading: false },
         setProps: () => null,
-        key: index ?? undefined,
     };
+    const element = resolveDashComponent(component) as React.ComponentType<typeof allProps>;
 
-    return Array.isArray(children)
+    const rendered = Array.isArray(children)
         ? createElement(element, allProps, ...children)
         : createElement(element, allProps, children);
+    return index === null ? rendered : createElement(React.Fragment, { key: index }, rendered);
 };
 
 export const renderDashComponents = (
@@ -139,7 +139,7 @@ export const renderDashComponents = (
     for (let i = 0; i < propsToRender.length; i++) {
         const key = propsToRender[i];
         if (Object.prototype.hasOwnProperty.call(props, key)) {
-            props[key] = renderDashComponent(props[key], i);
+            props[key] = renderDashComponent(props[key]);
         }
     }
 
@@ -170,10 +170,14 @@ export const newRenderDashComponent = (
     const allProps = {
         component,
         componentPath: [...(basePath || [])],
-        key: index ?? 0,
     };
     // Render the component.
-    return createElement((window as unknown as WindowWithDash).dash_component_api.ExternalWrapper, allProps);
+    const ExternalWrapper = (window as unknown as WindowWithDash).dash_component_api
+        .ExternalWrapper as React.ComponentType<typeof allProps>;
+    const rendered = createElement(ExternalWrapper, allProps);
+    return index === null || index === undefined
+        ? rendered
+        : createElement(React.Fragment, { key: index }, rendered);
 };
 
 export const newRenderDashComponents = (
@@ -188,15 +192,15 @@ export const newRenderDashComponents = (
     for (let i = 0; i < propsToRender.length; i++) {
         const key = propsToRender[i];
         if (Object.prototype.hasOwnProperty.call(newProps, key)) {
-            newProps[key] = newRenderDashComponent(newProps[key], i, [...basePath, "props", key]);
+            newProps[key] = newRenderDashComponent(newProps[key], null, [...basePath, "props", key]);
         }
     }
     return newProps;
 };
 
 /** Apply persistence settings based on React version */
-export const setPersistence = (
-    Component: React.ComponentType<unknown> & { defaultProps?: unknown; dashPersistence?: unknown },
+export const setPersistence = <P>(
+    Component: React.ComponentType<P> & { defaultProps?: unknown; dashPersistence?: unknown },
     props: string[] = ["value"]
 ): void => {
     const persistence = { persisted_props: props, persistence_type: "local" };

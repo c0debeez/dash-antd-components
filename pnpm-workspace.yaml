@@ -1,6 +1,6 @@
 allowBuilds:
   '@parcel/watcher': true
 minimumReleaseAgeExclude:
-  - antd@6.5.2
+  - antd@6.5.3
 overrides:
   use-sync-external-store: ^1.6.0

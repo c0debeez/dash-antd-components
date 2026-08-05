@@ -3,7 +3,7 @@ import { CardGridProps } from "props/dataDisplay";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyCardGrid = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/CardGrid")
+    () => import(/* webpackChunkName: "async-display" */ "../../fragments/async/dataDisplay/CardGrid")
 );
 
 /** Grid cell used inside Card. */

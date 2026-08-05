@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import AntdTabs from "antd/es/tabs";
 import theme from "antd/es/theme";
 import { TabsProps } from "props/navigation";
@@ -110,6 +110,21 @@ const Tabs = (props: TabsProps) => {
         props: { ...antdProps, activeKey, defaultActiveKey, items },
         token,
     };
+    const resolvedRenderTabBar = resolveProp(renderTabBar, functionContext) as
+        ((tabBarProps: unknown, DefaultTabBar: React.ComponentType<any>) => React.ReactNode) | undefined; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const componentPathRef = useRef(componentPath);
+    componentPathRef.current = componentPath;
+    const renderTabBarRef = useRef(resolvedRenderTabBar);
+    renderTabBarRef.current = resolvedRenderTabBar;
+    const renderTabBarHandler = useCallback((tabBarProps: unknown, DefaultTabBar: React.ComponentType<any>) => {
+        const renderer = renderTabBarRef.current;
+        if (typeof renderer !== "function") return undefined;
+        return renderDashSlotAtPath(renderer(tabBarProps, DefaultTabBar), [
+            ...componentPathRef.current,
+            "props",
+            "renderTabBar",
+        ]);
+    }, []); // eslint-disable-line @typescript-eslint/no-explicit-any
 
     return (
         <Component
@@ -122,7 +137,7 @@ const Tabs = (props: TabsProps) => {
             more={resolvedMore}
             tabBarExtraContent={tabBarExtraContent}
             indicator={resolveProp(indicator, functionContext)}
-            renderTabBar={resolveProp(renderTabBar, functionContext)}
+            renderTabBar={typeof resolvedRenderTabBar === "function" ? renderTabBarHandler : undefined}
             classNames={resolveProp(classNames, functionContext)}
             styles={resolveProp(styles, functionContext)}
             onChange={onChange}

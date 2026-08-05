@@ -3,7 +3,7 @@ import { EmptyProps } from "props/dataDisplay";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyEmpty = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/Empty")
+    () => import(/* webpackChunkName: "async-display" */ "../../fragments/async/dataDisplay/Empty")
 );
 
 /** Empty */

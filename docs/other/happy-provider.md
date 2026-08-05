@@ -7,7 +7,11 @@ icon: AppstoreOutlined
 components: [HappyProvider]
 ---
 
-<!-- empty-demo -->
+<!-- i18n:document.happy-provider.block-1 -->
+
+<!-- demo:happy-provider-basic -->
+
+<!-- demo:happy-provider-controlled -->
 
 ## API
 

@@ -189,7 +189,7 @@ def sortable():
                     id="dnd-sortable-list",
                     style=SORTABLE_LIST_STYLE,
                 ),
-                html.Pre(
+                dac.Prism(
                     "拖动列表项以查看 dragEvent",
                     id="dnd-sortable-event",
                     className=(
@@ -197,6 +197,8 @@ def sortable():
                         "border border-[var(--ant-color-border-secondary)] "
                         "bg-[var(--ant-color-fill-quaternary)] p-4 text-sm"
                     ),
+                    language="json",
+                    theme="system",
                 ),
             ],
             vertical=True,
@@ -210,7 +212,7 @@ def sortable():
 SORTABLE_CALLBACK = """
 @app.callback(
     Output("dnd-sortable-list", "children"),
-    Output("dnd-sortable-event", "children"),
+    Output("dnd-sortable-event", "code"),
     Input("dnd-sortable-provider", "dragEvent"),
     State("dnd-sortable-list", "children"),
     prevent_initial_call=True,
@@ -292,7 +294,7 @@ def register_callbacks(app):
 
     @app.callback(
         Output("dnd-sortable-list", "children"),
-        Output("dnd-sortable-event", "children"),
+        Output("dnd-sortable-event", "code"),
         Input("dnd-sortable-provider", "dragEvent"),
         State("dnd-sortable-list", "children"),
         prevent_initial_call=True,

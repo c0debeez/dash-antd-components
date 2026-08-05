@@ -3,7 +3,7 @@ import { InputProps } from "props/antd";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyInput = React.lazy(
-    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/Input")
+    () => import(/* webpackChunkName: "async-input" */ "../../fragments/async/dataEntry/Input")
 );
 
 /** Input */

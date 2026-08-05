@@ -391,12 +391,12 @@ def theme_token():
                 id="config-provider-theme-token-state",
                 tokenKeys=default_token_keys,
             ),
-            html.Pre(
+            dac.Prism(
                 "{}",
                 id="config-provider-theme-token-output",
-                className=(
-                    "m-0 min-h-36 overflow-auto whitespace-pre-wrap rounded-md bg-slate-50 p-4 text-sm dark:bg-[#1f1f1f]"
-                ),
+                className=("m-0 min-h-36 overflow-auto whitespace-pre-wrap rounded-md bg-slate-50 p-4 text-sm dark:bg-[#1f1f1f]"),
+                language="json",
+                theme="system",
             ),
         ],
         className="flex flex-col gap-4",
@@ -467,7 +467,7 @@ def select_theme_tokens(token_keys):
 
 
 @app.callback(
-    Output("config-provider-theme-token-output", "children"),
+    Output("config-provider-theme-token-output", "code"),
     Input("config-provider-theme-token-state", "token"),
 )
 def show_theme_tokens(token):
@@ -527,7 +527,7 @@ def register_callbacks(app):
         return token_keys or []
 
     @app.callback(
-        Output("config-provider-theme-token-output", "children"),
+        Output("config-provider-theme-token-output", "code"),
         Input("config-provider-theme-token-state", "token"),
     )
     def show_theme_tokens(token):

@@ -3,7 +3,7 @@ import { CardMetaProps } from "props/dataDisplay";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyCardMeta = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/CardMeta")
+    () => import(/* webpackChunkName: "async-display" */ "../../fragments/async/dataDisplay/CardMeta")
 );
 
 /** Card metadata block. */

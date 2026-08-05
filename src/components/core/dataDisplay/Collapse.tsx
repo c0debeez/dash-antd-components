@@ -3,7 +3,7 @@ import { CollapseProps } from "props/dataDisplay";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyCollapse = React.lazy(
-    () => import(/* webpackChunkName: "async-data-display" */ "../../fragments/async/dataDisplay/Collapse")
+    () => import(/* webpackChunkName: "async-display" */ "../../fragments/async/dataDisplay/Collapse")
 );
 
 /** Collapse */

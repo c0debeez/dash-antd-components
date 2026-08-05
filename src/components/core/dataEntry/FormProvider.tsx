@@ -3,7 +3,7 @@ import { FormProviderProps } from "props/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyFormProvider = React.lazy(
-    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/FormProvider")
+    () => import(/* webpackChunkName: "async-form" */ "../../fragments/async/dataEntry/FormProvider")
 );
 
 /** Form.Provider */

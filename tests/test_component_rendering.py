@@ -157,9 +157,9 @@ def test_icon_variants_load_independent_async_chunks(dash_duo):
     initial_resources = dash_duo.driver.execute_script(
         "return performance.getEntriesByType('resource').map((entry) => entry.name);"
     )
-    assert any("async-icon-outlined.js" in name for name in initial_resources)
-    assert all("async-icon-filled.js" not in name for name in initial_resources)
-    assert all("async-icon-twotone.js" not in name for name in initial_resources)
+    assert any("async-outlined-icon.js" in name for name in initial_resources)
+    assert all("async-filled-icon.js" not in name for name in initial_resources)
+    assert all("async-twotone-icon.js" not in name for name in initial_resources)
     assert all(not name.endswith("/async-icon.js") for name in initial_resources)
 
     dash_duo.find_element("#load-icon-variants").click()
@@ -170,8 +170,8 @@ def test_icon_variants_load_independent_async_chunks(dash_duo):
     loaded_resources = dash_duo.driver.execute_script(
         "return performance.getEntriesByType('resource').map((entry) => entry.name);"
     )
-    assert any("async-icon-filled.js" in name for name in loaded_resources)
-    assert any("async-icon-twotone.js" in name for name in loaded_resources)
+    assert any("async-filled-icon.js" in name for name in loaded_resources)
+    assert any("async-twotone-icon.js" in name for name in loaded_resources)
     assert dash_duo.get_logs() == []
 
 
@@ -317,6 +317,307 @@ def test_date_picker_locale_defaults_and_config_provider_override(dash_duo):
     assert dash_duo.get_logs() == []
 
 
+def test_auto_complete_named_functions_and_boolean_search_button_render(dash_duo):
+    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "assets"))
+    app.layout = html.Div(
+        [
+            dac.AutoComplete(
+                id="named-filter-auto-complete",
+                options=[
+                    {"value": "Burns Bay Road"},
+                    {"value": "Downing Street"},
+                ],
+                showSearch={"filterOption": {"function": "autoComplete.caseInsensitive"}},
+                styles={"function": "autoComplete.semanticStyles"},
+                variant="filled",
+                style={"width": 200},
+            ),
+            dac.SearchInput(id="boolean-search-button", enterButton=True),
+            dac.AutoComplete(
+                dac.TextAreaInput(
+                    id="custom-auto-complete-textarea",
+                    className="custom",
+                    placeholder="input here",
+                    style={"height": 50},
+                ),
+                id="custom-auto-complete",
+                options=[],
+                style={"width": 200},
+            ),
+            dac.AutoComplete(
+                dac.SearchInput(
+                    id="certain-category-input",
+                    size="large",
+                    placeholder="input here",
+                ),
+                id="certain-category-auto-complete",
+                options=[
+                    {
+                        "label": "Libraries",
+                        "options": [
+                            {"value": "AntDesign", "label": "AntDesign"},
+                            {"value": "AntDesign UI", "label": "AntDesign UI"},
+                        ],
+                    }
+                ],
+                popupMatchSelectWidth=500,
+                style={"width": 250},
+            ),
+            dac.AutoComplete(
+                dac.SearchInput(
+                    id="matching-popup-input",
+                    size="large",
+                    placeholder="input here",
+                ),
+                id="matching-popup-auto-complete",
+                options=[{"value": "matching width", "label": "matching width"}],
+                popupMatchSelectWidth=True,
+                style={"width": 300, "maxWidth": "100%"},
+            ),
+        ]
+    )
+
+    @app.callback(
+        Output("certain-category-input", "value"),
+        Input("certain-category-auto-complete", "selectedValue"),
+        prevent_initial_call=True,
+    )
+    def sync_certain_category_value(selected_value):
+        return selected_value
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_element("#react-entry-point", timeout=30)
+    time.sleep(1)
+    browser_logs = dash_duo.get_logs()
+    assert browser_logs == [], "\n".join(log["message"] for log in browser_logs)
+
+    dash_duo.wait_for_element("#boolean-search-button", timeout=30)
+    custom_textarea = dash_duo.wait_for_element("#custom-auto-complete-textarea", timeout=30)
+    custom_textarea.click()
+    custom_input_styles = dash_duo.driver.execute_script(
+        """
+        const textarea = arguments[0];
+        const select = textarea.closest(".ant-select");
+        return {
+            textareaRect: textarea.getBoundingClientRect().toJSON(),
+            selectRect: select.getBoundingClientRect().toJSON(),
+            selectBoxShadow: getComputedStyle(select).boxShadow,
+        };
+        """,
+        custom_textarea,
+    )
+    assert custom_input_styles["textareaRect"]["width"] == custom_input_styles["selectRect"]["width"] == 200
+    assert custom_input_styles["textareaRect"]["height"] == custom_input_styles["selectRect"]["height"] == 50
+    assert custom_input_styles["selectBoxShadow"] == "none"
+
+    dash_duo.find_element("#named-filter-auto-complete").send_keys("burns")
+    WebDriverWait(dash_duo.driver, 5).until(
+        lambda driver: any(
+            "Burns Bay Road" in element.text for element in driver.find_elements(By.CSS_SELECTOR, ".ant-select-item-option")
+        ),
+    )
+
+    certain_input = dash_duo.find_element("#certain-category-input")
+    certain_input.click()
+    certain_option = WebDriverWait(dash_duo.driver, 5).until(
+        lambda driver: next(
+            (
+                element
+                for element in driver.find_elements(By.CSS_SELECTOR, ".ant-select-item-option")
+                if element.is_displayed() and element.text == "AntDesign"
+            ),
+            False,
+        ),
+    )
+    certain_option.click()
+    WebDriverWait(dash_duo.driver, 5).until(
+        lambda _driver: dash_duo.find_element("#certain-category-input").get_attribute("value") == "AntDesign",
+    )
+
+    matching_input = dash_duo.find_element("#matching-popup-input")
+    matching_input.click()
+    matching_popup = WebDriverWait(dash_duo.driver, 5).until(
+        lambda driver: next(
+            (
+                element
+                for element in driver.find_elements(By.CSS_SELECTOR, ".ant-select-dropdown")
+                if element.is_displayed() and "matching width" in element.text
+            ),
+            False,
+        ),
+    )
+    matching_widths = dash_duo.driver.execute_script(
+        """
+        return [
+            arguments[0].closest(".ant-input-search").getBoundingClientRect().width,
+            arguments[1].getBoundingClientRect().width,
+        ];
+        """,
+        matching_input,
+        matching_popup,
+    )
+    assert abs(matching_widths[0] - matching_widths[1]) <= 1
+    assert dash_duo.get_logs() == []
+
+
+def test_cascader_named_functions_custom_trigger_and_dash_state(dash_duo):
+    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "assets"))
+    options = [
+        {
+            "value": "zhejiang",
+            "label": "Zhejiang",
+            "children": [
+                {
+                    "value": "hangzhou",
+                    "label": "Hangzhou",
+                    "children": [{"value": "xihu", "label": "West Lake"}],
+                }
+            ],
+        }
+    ]
+    app.layout = html.Div(
+        [
+            dac.Cascader(
+                id="function-cascader",
+                options=options,
+                allowClear={"clearIcon": dac.Icon(icon="CloseCircleOutlined")},
+                showSearch={
+                    "filter": {"function": "cascader.filter"},
+                    "searchIcon": dac.Icon(icon="SearchOutlined"),
+                },
+                styles={"function": "cascader.semanticStyles"},
+                variant="filled",
+                searchValue="",
+                selectedOptions=[],
+                n_changes=0,
+                n_searches=0,
+                style={"width": 240},
+            ),
+            dac.Cascader(
+                dac.Link("Change city", id="custom-cascader-trigger-link"),
+                id="custom-cascader-trigger",
+                options=[{**options[0], "label": dac.Text("Zhejiang")}],
+                selectedOptions=[],
+            ),
+            dac.Cascader(
+                id="multiple-cascader",
+                options=options,
+                multiple=True,
+                showSearch=True,
+                selectedOptions=[],
+                style={"width": 240},
+            ),
+            html.Div(
+                dac.CascaderPanel(
+                    id="multiple-cascader-panel",
+                    options=options,
+                    multiple=True,
+                    selectedOptions=[],
+                ),
+                id="multiple-cascader-panel-container",
+            ),
+            html.Pre(id="cascader-render-state"),
+            html.Pre(id="multiple-cascader-render-state"),
+            html.Pre(id="multiple-cascader-panel-render-state"),
+        ]
+    )
+
+    @app.callback(
+        Output("cascader-render-state", "children"),
+        Input("function-cascader", "value"),
+        Input("function-cascader", "selectedOptions"),
+        Input("function-cascader", "n_changes"),
+    )
+    def show_state(value, selected_options, n_changes):
+        return json.dumps(
+            {
+                "value": value,
+                "selectedOptions": selected_options,
+                "n_changes": n_changes,
+            }
+        )
+
+    @app.callback(
+        Output("multiple-cascader-render-state", "children"),
+        Input("multiple-cascader", "selectedOptions"),
+    )
+    def show_multiple_state(selected_options):
+        return json.dumps(selected_options)
+
+    @app.callback(
+        Output("multiple-cascader-panel-render-state", "children"),
+        Input("multiple-cascader-panel", "selectedOptions"),
+    )
+    def show_multiple_panel_state(selected_options):
+        return json.dumps(selected_options)
+
+    dash_duo.start_server(app)
+    cascader = dash_duo.wait_for_element("#function-cascader", timeout=30)
+    cascader.click()
+    cascader.send_keys("west")
+    option = WebDriverWait(dash_duo.driver, 5).until(
+        lambda driver: next(
+            (
+                element
+                for element in driver.find_elements(By.CSS_SELECTOR, ".ant-cascader-menu-item")
+                if element.is_displayed() and "West Lake" in element.text
+            ),
+            False,
+        )
+    )
+    option.click()
+
+    WebDriverWait(dash_duo.driver, 5).until(
+        lambda driver: '"value": ["zhejiang", "hangzhou", "xihu"]' in driver.find_element(By.ID, "cascader-render-state").text
+    )
+    state = json.loads(dash_duo.find_element("#cascader-render-state").text)
+    assert state["n_changes"] == 1
+    assert [option["value"] for option in state["selectedOptions"]] == [
+        "zhejiang",
+        "hangzhou",
+        "xihu",
+    ]
+
+    multiple_cascader = dash_duo.find_element("#multiple-cascader")
+    multiple_cascader.click()
+    multiple_cascader.send_keys("west")
+    multiple_option = WebDriverWait(dash_duo.driver, 5).until(
+        lambda driver: next(
+            (
+                element
+                for element in driver.find_elements(By.CSS_SELECTOR, ".ant-cascader-menu-item")
+                if element.is_displayed() and "West Lake" in element.text
+            ),
+            False,
+        )
+    )
+    multiple_option.find_element(By.CSS_SELECTOR, ".ant-cascader-checkbox").click()
+
+    WebDriverWait(dash_duo.driver, 5).until(
+        lambda driver: driver.find_element(By.ID, "multiple-cascader-render-state").text not in {"", "[]"}
+    )
+    multiple_state = json.loads(dash_duo.find_element("#multiple-cascader-render-state").text)
+    assert [[option["value"] for option in path] for path in multiple_state] == [["zhejiang"]]
+
+    panel = dash_duo.find_element("#multiple-cascader-panel-container")
+    panel.find_element(By.CSS_SELECTOR, ".ant-cascader-checkbox").click()
+    WebDriverWait(dash_duo.driver, 5).until(
+        lambda driver: driver.find_element(By.ID, "multiple-cascader-panel-render-state").text not in {"", "[]"}
+    )
+    panel_state = json.loads(dash_duo.find_element("#multiple-cascader-panel-render-state").text)
+    assert [[option["value"] for option in path] for path in panel_state] == [["zhejiang"]]
+
+    dash_duo.find_element("#custom-cascader-trigger-link").click()
+    browser_logs = dash_duo.get_logs()
+    assert browser_logs == [], "\n".join(log["message"] for log in browser_logs)
+    WebDriverWait(dash_duo.driver, 5).until(
+        lambda driver: any(
+            element.is_displayed() and "Zhejiang" in element.text
+            for element in driver.find_elements(By.CSS_SELECTOR, ".ant-cascader-menus")
+        )
+    )
+
+
 def test_date_picker_function_format_and_extra_footer(dash_duo):
     app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "assets"))
     app.layout = html.Div(
@@ -331,6 +632,34 @@ def test_date_picker_function_format_and_extra_footer(dash_duo):
                 id="format-list-date",
                 value="01/01/2015",
                 format=["DD/MM/YYYY", "DD/MM/YY", "DD-MM-YYYY", "DD-MM-YY"],
+            ),
+            html.Div(
+                [
+                    dac.DatePicker(
+                        disabledDate={"function": "datePicker.disablePastDate"},
+                        disabledTime={"function": "datePicker.disabledDateTime"},
+                    ),
+                    dac.DatePicker(
+                        picker="month",
+                        disabledDate={"function": "datePicker.disablePastMonth"},
+                    ),
+                    dac.DateRangePicker(
+                        disabledDate={"function": "datePicker.disablePastDate"},
+                        disabledTime={"function": "datePicker.disabledRangeTime"},
+                    ),
+                    dac.DateRangePicker(
+                        disabledDate={"function": "datePicker.disabled7Days"},
+                    ),
+                    dac.DateRangePicker(
+                        picker="month",
+                        disabledDate={"function": "datePicker.disabled6Months"},
+                    ),
+                    dac.DatePicker(
+                        classNames={"function": "datePicker.semanticClassNames"},
+                        styles={"function": "datePicker.semanticStyles"},
+                    ),
+                ],
+                style={"display": "none"},
             ),
             html.Pre(id="custom-format-value"),
         ]
@@ -606,5 +935,196 @@ def test_button_named_onclick_function_can_download_browser_content(dash_duo):
             driver.execute_script("return window.__dashAntdDownload && window.__dashAntdDownload.filename;")
             == "browser-example.txt"
         )
+    )
+    assert dash_duo.get_logs() == []
+
+
+def test_button_named_onclick_function_can_open_native_share(dash_duo):
+    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "assets"))
+    app.layout = html.Div(
+        [
+            dac.Button(
+                "Share",
+                id="js-share-trigger",
+                onClick={
+                    "function": "button.shareCurrentPage",
+                    "options": {
+                        "title": "Dash Ant Design",
+                        "text": "Dash components powered by Ant Design",
+                    },
+                },
+            ),
+            html.Div(id="js-share-click-count"),
+        ]
+    )
+
+    @app.callback(Output("js-share-click-count", "children"), Input("js-share-trigger", "n_clicks"))
+    def show_share_clicks(n_clicks):
+        return str(n_clicks or 0)
+
+    dash_duo.start_server(app)
+    dash_duo.driver.execute_script(
+        """
+        window.__dashAntdShare = null;
+        Object.defineProperty(window.navigator, "share", {
+            configurable: true,
+            value: function (data) {
+                window.__dashAntdShare = data;
+                return Promise.resolve();
+            }
+        });
+        """
+    )
+    dash_duo.wait_for_element("#js-share-trigger", timeout=30).click()
+    dash_duo.wait_for_text_to_equal("#js-share-click-count", "1", timeout=3)
+    WebDriverWait(dash_duo.driver, 3).until(
+        lambda driver: (
+            driver.execute_script("return window.__dashAntdShare && window.__dashAntdShare.title;") == "Dash Ant Design"
+        )
+    )
+    shared = dash_duo.driver.execute_script("return window.__dashAntdShare;")
+    assert shared["text"] == "Dash components powered by Ant Design"
+    assert shared["url"].startswith("http://localhost:")
+    assert dash_duo.get_logs() == []
+
+
+def test_color_picker_switching_to_gradient_keeps_structured_dash_value(dash_duo):
+    app = Dash(__name__)
+    gradient = [
+        {"color": "rgb(16, 142, 233)", "percent": 0},
+        {"color": "rgb(135, 208, 104)", "percent": 100},
+    ]
+    app.layout = html.Div(
+        [
+            dac.ColorPicker(
+                id="color-picker-gradient-mode",
+                defaultValue=gradient,
+                mode=["single", "gradient"],
+                allowClear=True,
+                showText=True,
+            ),
+            html.Pre(id="color-picker-gradient-value"),
+        ]
+    )
+
+    @app.callback(
+        Output("color-picker-gradient-value", "children"),
+        Input("color-picker-gradient-mode", "value"),
+    )
+    def show_gradient_value(value):
+        return json.dumps(value)
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_element("#color-picker-gradient-mode", timeout=30).click()
+    dash_duo.wait_for_element(".ant-segmented-item", timeout=10)
+    mode_items = dash_duo.find_elements(".ant-segmented-item")
+    assert len(mode_items) == 2
+    mode_items[0].click()
+    dash_duo.wait_for_contains_text("#color-picker-gradient-value", "rgb")
+    mode_items = dash_duo.find_elements(".ant-segmented-item")
+    mode_items[-1].click()
+    dash_duo.wait_for_contains_text("#color-picker-gradient-value", '"percent": 100')
+    value = json.loads(dash_duo.wait_for_element("#color-picker-gradient-value").text)
+    assert value == [
+        {"color": "rgb(16,142,233)", "percent": 0},
+        {"color": "rgb(135,208,104)", "percent": 100},
+    ]
+    assert dash_duo.get_logs() == []
+
+
+def test_color_picker_clear_emits_none_instead_of_transparent_black(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.ColorPicker(id="color-picker-clear-value", value="#1677ff", allowClear=True),
+            html.Pre(id="color-picker-cleared-output"),
+        ]
+    )
+
+    @app.callback(
+        Output("color-picker-cleared-output", "children"),
+        Input("color-picker-clear-value", "value"),
+    )
+    def show_cleared_value(value):
+        return json.dumps(value)
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_element("#color-picker-clear-value", timeout=30).click()
+    dash_duo.wait_for_element('[aria-label="Clear color"]', timeout=10).click()
+    dash_duo.wait_for_text_to_equal("#color-picker-cleared-output", "null")
+    assert dash_duo.get_logs() == []
+
+
+def test_color_picker_named_renderers_and_dash_state_events(dash_duo):
+    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "assets"))
+    app.layout = html.Div(
+        [
+            dac.ColorPicker(
+                id="color-picker-events",
+                value="#1677ff",
+                open=False,
+                showText={"function": "colorPicker.customText"},
+                panelRender={"function": "colorPicker.titlePanelRender"},
+                presets=[{"label": "Recommended", "colors": ["#52c41a"]}],
+                completeValue="#1677ff",
+                n_changes=0,
+                n_change_completes=0,
+            ),
+            dac.ColorPicker(
+                id="color-picker-horizontal-panel",
+                defaultValue="#1677ff",
+                styles={"popupOverlayInner": {"width": 480}},
+                presets=[
+                    {"label": "primary", "key": "primary", "colors": ["#1677ff"]},
+                    {"label": "red", "key": "red", "colors": ["#f5222d"]},
+                ],
+                panelRender={"function": "colorPicker.horizontalPanelRender"},
+            ),
+            html.Pre(id="color-picker-events-output"),
+        ]
+    )
+
+    @app.callback(
+        Output("color-picker-events-output", "children"),
+        Input("color-picker-events", "value"),
+        Input("color-picker-events", "completeValue"),
+        Input("color-picker-events", "open"),
+        Input("color-picker-events", "n_changes"),
+        Input("color-picker-events", "n_change_completes"),
+    )
+    def show_color_picker_events(value, complete_value, open_, n_changes, n_change_completes):
+        return json.dumps(
+            {
+                "value": value,
+                "completeValue": complete_value,
+                "open": open_,
+                "n_changes": n_changes,
+                "n_change_completes": n_change_completes,
+            }
+        )
+
+    dash_duo.start_server(app)
+    trigger = dash_duo.wait_for_element("#color-picker-events", timeout=30)
+    assert "自定义文本" in trigger.text
+    trigger.click()
+    dash_duo.wait_for_contains_text("#color-picker-events-output", '"open": true')
+    dash_duo.wait_for_contains_text("body", "颜色选择器")
+    dash_duo.wait_for_element(".ant-color-picker-presets-color", timeout=10).click()
+    dash_duo.wait_for_contains_text("#color-picker-events-output", '"value": "rgb(82,196,26)"')
+    dash_duo.wait_for_contains_text("#color-picker-events-output", '"n_change_completes": 1')
+    dash_duo.wait_for_element("#color-picker-horizontal-panel", timeout=10).click()
+    dash_duo.wait_for_contains_text("body", "primary")
+    dash_duo.wait_for_contains_text("body", "red")
+    dash_duo.wait_for_element('[role="separator"]', timeout=10)
+    assert dash_duo.driver.execute_script(
+        """
+        let node = document.querySelector('[role="separator"]');
+        let maxWidth = 0;
+        while (node && node !== document.body) {
+            maxWidth = Math.max(maxWidth, node.getBoundingClientRect().width);
+            node = node.parentElement;
+        }
+        return maxWidth > 400;
+        """
     )
     assert dash_duo.get_logs() == []

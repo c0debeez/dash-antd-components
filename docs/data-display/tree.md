@@ -7,7 +7,35 @@ icon: AppstoreOutlined
 components: [Tree, TreeNode, DirectoryTree]
 ---
 
-<!-- empty-demo -->
+<!-- i18n:document.tree.block-1 -->
+
+<!-- demo:tree-basic -->
+
+<!-- demo:tree-controlled -->
+
+<!-- demo:tree-draggable -->
+
+<!-- demo:tree-async -->
+
+<!-- demo:tree-search -->
+
+<!-- demo:tree-line -->
+
+<!-- demo:tree-icon -->
+
+<!-- demo:tree-directory -->
+
+<!-- demo:tree-switcher-icon -->
+
+<!-- demo:tree-virtual -->
+
+<!-- demo:tree-block-node -->
+
+<!-- demo:tree-style-class -->
+
+<!-- demo:tree-dash-state -->
+
+<!-- i18n:document.tree.block-2 -->
 
 ## API
 

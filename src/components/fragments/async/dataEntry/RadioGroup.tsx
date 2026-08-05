@@ -1,7 +1,25 @@
 import React from "react";
 import AntdRadio from "antd/es/radio";
 import { RadioGroupProps } from "props/compound";
-import { Compound } from "../../Compound";
+import { normalizeOptions, renderDashSlot, resolveAntdProps, useAntdDashEventProps } from "utils/antd";
+import { getLoadingState } from "utils/dash3";
+
+type AntdRadioGroupProps = React.ComponentProps<typeof AntdRadio.Group>;
+
 /** Radio.Group */
-const RadioGroup = (props: RadioGroupProps) => <Compound component={AntdRadio.Group} dashProps={props} />;
+const RadioGroup = (props: RadioGroupProps) => {
+    const { children, loading_state, options } = props;
+
+    return (
+        <AntdRadio.Group
+            {...resolveAntdProps(props as unknown as Record<string, unknown>)}
+            {...useAntdDashEventProps(props as unknown as Record<string, unknown>)}
+            {...(options === undefined ? {} : { options: normalizeOptions(options) as AntdRadioGroupProps["options"] })}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
+        >
+            {renderDashSlot(children)}
+        </AntdRadio.Group>
+    );
+};
+
 export default RadioGroup;

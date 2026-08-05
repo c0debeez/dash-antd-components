@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 
-from dash import Input, Output, Patch, State, ctx, dcc, html, no_update
+from dash import ALL, Input, Output, State, ctx, html, no_update
 
 import dash_antd_components as dac
 
@@ -16,13 +16,14 @@ def _dynamic_card(key: int, height: int):
         [
             str(key + 1),
             dac.Button(
+                id={"type": "masonry-remove-item", "index": key},
                 size="small",
+                type="text",
                 icon=dac.Icon(icon="CloseOutlined"),
-                onClick={"function": "masonry.removeItem", "options": {"key": key}},
                 style={
                     "position": "absolute",
-                    "insetBlockStart": 12,
-                    "insetInlineEnd": 12,
+                    "insetBlockStart": 8,
+                    "insetInlineEnd": 8,
                 },
             ),
         ],
@@ -53,6 +54,25 @@ def _item_props(item):
     if isinstance(item, dict):
         return item.get("props", item)
     return {}
+
+
+def _item_state(item):
+    props = _item_props(item)
+    return {key: props[key] for key in ("key", "column", "data", "height") if key in props}
+
+
+def _next_masonry_column(items, columns=4, gutter=16):
+    column_heights = [0] * columns
+    for item in items:
+        props = _item_props(item)
+        column = props.get("column")
+        if not isinstance(column, int) or not 0 <= column < columns:
+            column = min(range(columns), key=column_heights.__getitem__)
+        height = props.get("height", props.get("data", 0))
+        if not isinstance(height, (int, float)):
+            height = 0
+        column_heights[column] += height + (gutter if column_heights[column] else 0)
+    return min(range(columns), key=column_heights.__getitem__)
 
 
 def basic():
@@ -117,7 +137,6 @@ def images():
 def dynamic():
     return dac.Flex(
         [
-            dcc.Store(id="masonry-remove-item"),
             dac.Masonry(
                 id="masonry-dynamic",
                 columns=4,
@@ -125,7 +144,7 @@ def dynamic():
                 items=_dynamic_items(),
             ),
             dac.Button("添加项目", id="masonry-add-item", block=True),
-            html.Pre(id="masonry-layout-output", className="whitespace-pre-wrap"),
+            dac.Prism(id="masonry-items-output", className="whitespace-pre-wrap", language="json", theme="system"),
         ],
         vertical=True,
         gap=16,
@@ -197,21 +216,7 @@ MASONRY_IMAGE_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdF
 dacfuncs.masonry = dacfuncs.masonry || {};
 dacfuncs.masonry.renderImage = function ({ data }) {
     return React.createElement("img", {
-        src: `${data}?w=523&auto=format`,
-        alt: "sample",
-        style: { width: "100%" }
-    });
-};"""
-
-
-MASONRY_DYNAMIC_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.masonry = dacfuncs.masonry || {};
-dacfuncs.masonry.removeItem = function (_event, options) {
-    if (!window.dash_clientside || !window.dash_clientside.set_props) {
-        return;
-    }
-    window.dash_clientside.set_props("masonry-remove-item", {
-        data: { key: options.key, timestamp: Date.now() }
+        src: `${data}?w=523&auto=format`, alt: "sample", style: { width: "100%" }
     });
 };"""
 
@@ -236,46 +241,62 @@ dacfuncs.masonry.semanticStyles = function (info) {
 
 
 DYNAMIC_CALLBACK = """
+def _next_masonry_column(items, columns=4, gutter=16):
+    column_heights = [0] * columns
+    for item in items:
+        props = _item_props(item)
+        column = props.get("column")
+        if not isinstance(column, int) or not 0 <= column < columns:
+            column = min(range(columns), key=column_heights.__getitem__)
+        height = props.get("height", props.get("data", 0))
+        if not isinstance(height, (int, float)):
+            height = 0
+        column_heights[column] += height + (gutter if column_heights[column] else 0)
+    return min(range(columns), key=column_heights.__getitem__)
+
+
 @app.callback(
     Output("masonry-dynamic", "items"),
     Input("masonry-add-item", "n_clicks"),
-    Input("masonry-remove-item", "data"),
+    Input({"type": "masonry-remove-item", "index": ALL}, "n_clicks"),
     State("masonry-dynamic", "items"),
     prevent_initial_call=True,
 )
-def update_masonry_items(_, remove_item, items):
+def update_masonry_items(_, _remove_clicks, items):
     items = items or []
-    patched_items = Patch()
 
     if ctx.triggered_id == "masonry-add-item":
         key = max((_item_props(item)["key"] for item in items), default=-1) + 1
         height = 50 + (key * 37) % 100
-        patched_items.append(
-            dac.MasonryItem(key=key, data=height, children=_dynamic_card(key, height))
-        )
-        return patched_items
+        column = _next_masonry_column(items)
+        return [
+            *items,
+            dac.MasonryItem(
+                key=key,
+                column=column,
+                data=height,
+                children=_dynamic_card(key, height),
+            ),
+        ]
 
-    if remove_item:
-        remove_key = remove_item["key"]
-        remove_index = next(
-            (index for index, item in enumerate(items) if _item_props(item)["key"] == remove_key),
-            None,
-        )
-        if remove_index is not None:
-            del patched_items[remove_index]
-            return patched_items
+    triggered_id = ctx.triggered_id
+    if (
+        isinstance(triggered_id, dict)
+        and triggered_id.get("type") == "masonry-remove-item"
+    ):
+        remove_key = triggered_id["index"]
+        return [item for item in items if _item_props(item)["key"] != remove_key]
 
     return no_update
 
 
 @app.callback(
-    Output("masonry-layout-output", "children"),
-    Input("masonry-dynamic", "layout"),
-    Input("masonry-dynamic", "n_layout_changes"),
+    Output("masonry-items-output", "code"),
+    Input("masonry-dynamic", "items"),
 )
-def show_masonry_layout(layout, count):
+def show_masonry_items(items):
     return json.dumps(
-        {"n_layout_changes": count or 0, "layout": layout or []},
+        {"items": [_item_state(item) for item in (items or [])]},
         ensure_ascii=False,
         indent=2,
     )
@@ -314,10 +335,9 @@ DEMOS = (
         "masonry-dynamic",
         "masonry",
         "动态更新",
-        "通过 Dash 回调局部增删项目，并显示 layout 与 n_layout_changes 的变化",
+        "通过 Dash 回调增删项目，并同步显示更新后的 items",
         dynamic,
         python_callback=DYNAMIC_CALLBACK,
-        javascript=MASONRY_DYNAMIC_JS,
         source="dash",
         wide=True,
     ),
@@ -337,46 +357,41 @@ def register_callbacks(app):
     @app.callback(
         Output("masonry-dynamic", "items"),
         Input("masonry-add-item", "n_clicks"),
-        Input("masonry-remove-item", "data"),
+        Input({"type": "masonry-remove-item", "index": ALL}, "n_clicks"),
         State("masonry-dynamic", "items"),
         prevent_initial_call=True,
     )
-    def update_masonry_items(_, remove_item, items):
+    def update_masonry_items(_, _remove_clicks, items):
         items = items or []
-        patched_items = Patch()
 
         if ctx.triggered_id == "masonry-add-item":
             key = max((_item_props(item)["key"] for item in items), default=-1) + 1
             height = 50 + (key * 37) % 100
-            patched_items.append(
+            column = _next_masonry_column(items)
+            return [
+                *items,
                 dac.MasonryItem(
                     key=key,
+                    column=column,
                     data=height,
                     children=_dynamic_card(key, height),
-                )
-            )
-            return patched_items
+                ),
+            ]
 
-        if remove_item:
-            remove_key = remove_item["key"]
-            remove_index = next(
-                (index for index, item in enumerate(items) if _item_props(item)["key"] == remove_key),
-                None,
-            )
-            if remove_index is not None:
-                del patched_items[remove_index]
-                return patched_items
+        triggered_id = ctx.triggered_id
+        if isinstance(triggered_id, dict) and triggered_id.get("type") == "masonry-remove-item":
+            remove_key = triggered_id["index"]
+            return [item for item in items if _item_props(item)["key"] != remove_key]
 
         return no_update
 
     @app.callback(
-        Output("masonry-layout-output", "children"),
-        Input("masonry-dynamic", "layout"),
-        Input("masonry-dynamic", "n_layout_changes"),
+        Output("masonry-items-output", "code"),
+        Input("masonry-dynamic", "items"),
     )
-    def show_masonry_layout(layout, count):
+    def show_masonry_items(items):
         return json.dumps(
-            {"n_layout_changes": count or 0, "layout": layout or []},
+            {"items": [_item_state(item) for item in (items or [])]},
             ensure_ascii=False,
             indent=2,
         )

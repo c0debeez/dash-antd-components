@@ -4,7 +4,7 @@ title: Splitter 分隔面板
 category: layout
 order: 70
 icon: AppstoreOutlined
-components: [Splitter, Panel]
+components: [Splitter, SplitterPanel]
 ---
 
 <!-- i18n:document.splitter.block-1 -->
@@ -35,6 +35,6 @@ components: [Splitter, Panel]
 
 ## API
 
-<!-- api:Splitter,Panel -->
+<!-- api:Splitter,SplitterPanel -->
 
 <!-- i18n:document.splitter.block-2 -->

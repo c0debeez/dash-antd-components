@@ -3,7 +3,7 @@ import { SelectProps } from "props/antd";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazySelect = React.lazy(
-    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/Select")
+    () => import(/* webpackChunkName: "async-select" */ "../../fragments/async/dataEntry/Select")
 );
 
 /** Select */

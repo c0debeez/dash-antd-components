@@ -13,6 +13,7 @@ export { normalizeAntdLocale, useAntdLocale } from "utils/locales";
 export type AntdOption = Record<string, unknown>;
 
 const DASH_ONLY_PROPS = [
+    "key",
     "setProps",
     "loading_state",
     "componentPath",
@@ -21,6 +22,7 @@ const DASH_ONLY_PROPS = [
     "persisted_props",
     "persistence_type",
     "n_changes",
+    "n_focus",
     "n_clicks",
     "n_messages",
     "n_notifications",
@@ -31,8 +33,13 @@ const DASH_ONLY_PROPS = [
     "n_resize_ends",
     "n_dragger_double_clicks",
     "n_layout_changes",
-    "n_open_changes",
     "n_selects",
+    "n_deselects",
+    "n_popup_scrolls",
+    "n_scrolls",
+    "n_steps",
+    "n_previews",
+    "n_downloads",
     "n_page_size_changes",
     "n_edits",
     "n_blur",
@@ -46,7 +53,6 @@ const DASH_ONLY_PROPS = [
     "collapseType",
     "sizes",
     "draggerDoubleClickIndex",
-    "layout",
     "activeLink",
     "clickedLink",
     "clickedKey",
@@ -95,8 +101,33 @@ const DASH_ONLY_PROPS = [
     "operation",
     "render",
     "selectedOptions",
+    "selectedOption",
+    "selectedValue",
+    "sourceSelectedKeys",
+    "targetSelectedKeys",
     "searchValue",
     "searchSource",
+    "searchDirection",
+    "scrollDirection",
+    "scrollPosition",
+    "clickedChecked",
+    "hoverValue",
+    "stepValue",
+    "stepInfo",
+    "resizeInfo",
+    "searchPrefix",
+    "selectedPrefix",
+    "selectedLabels",
+    "selectedNode",
+    "selectExtra",
+    "changeExtra",
+    "loadedNode",
+    "changedFile",
+    "changeEvent",
+    "previewedFile",
+    "downloadFile",
+    "removedFile",
+    "dropFiles",
     "inputValues",
     "visible",
     "changedForm",
@@ -112,6 +143,11 @@ const DASH_ONLY_PROPS = [
     "n_drops",
     "n_form_changes",
     "n_form_finishes",
+    "n_change_completes",
+    "n_clears",
+    "completeValue",
+    "editableText",
+    "ellipsisExpanded",
 ];
 
 export const cleanAntdProps = <T extends Record<string, unknown>>(props: T): Omit<T, keyof DashBaseProps> => {
@@ -120,7 +156,55 @@ export const cleanAntdProps = <T extends Record<string, unknown>>(props: T): Omi
 
 /** Resolve named function references after removing Dash-only state props. */
 export const resolveAntdProps = <T extends Record<string, unknown>>(props: T): Record<string, unknown> => {
-    return resolveProp(cleanAntdProps(props), { props }) as Record<string, unknown>;
+    const resolved = resolveProp(cleanAntdProps(props), { props }) as Record<string, unknown>;
+    const renderProps = [
+        "appendDots",
+        "actionsRender",
+        "cellRender",
+        "customPaging",
+        "displayRender",
+        "expandIcon",
+        "footer",
+        "formatter",
+        "fullCellRender",
+        "headerRender",
+        "iconRender",
+        "indicatorsRender",
+        "itemRender",
+        "labelRender",
+        "maxTagPlaceholder",
+        "optionRender",
+        "panelRender",
+        "popupRender",
+        "progressDot",
+        "renderExtraFooter",
+        "renderItem",
+        "showTotal",
+        "statusRender",
+        "tagRender",
+        "titleRender",
+        "valueRender",
+    ];
+    renderProps.forEach((key) => {
+        if (!Object.prototype.hasOwnProperty.call(resolved, key)) return;
+        resolved[key] = normalizeRenderProp(
+            resolved[key],
+            ["props", key],
+            key === "renderExtraFooter" || key === "statusRender"
+        );
+    });
+    return resolved;
+};
+
+/** Resolve a render callback result, optionally treating a fixed ReactNode as a constant renderer. */
+export const normalizeRenderProp = (renderer: unknown, path: unknown[], allowStaticNode = false): unknown => {
+    if (typeof renderer === "function") {
+        return (...args: unknown[]) => renderDashSlotAtPath(renderer(...args) as React.ReactNode, path);
+    }
+    if (allowStaticNode && renderer !== undefined && renderer !== null) {
+        return () => renderDashSlotAtPath(renderer as React.ReactNode, path);
+    }
+    return renderer;
 };
 
 /** Convert event payloads to bounded JSON-safe data before calling setProps. */
@@ -389,12 +473,12 @@ export const getOptionLabel = (item: AntdOption): unknown => {
     return item.label ?? item.title ?? item.children ?? item.value ?? item.key;
 };
 
-export const normalizeOptions = (options: unknown): unknown => {
+export const normalizeOptions = (options: unknown, basePath?: unknown[]): unknown => {
     if (!Array.isArray(options)) {
         return options;
     }
 
-    return options.map((item) => {
+    return options.map((item, index) => {
         if (!item || typeof item !== "object") {
             return item;
         }
@@ -402,13 +486,22 @@ export const normalizeOptions = (options: unknown): unknown => {
         const option = item as AntdOption;
         const normalized: AntdOption = {
             ...option,
-            label: getOptionLabel(option),
+            label: renderDashSlotAtPath(
+                getOptionLabel(option) as React.ReactNode,
+                basePath ? [...basePath, index, "label"] : [index, "label"]
+            ),
         };
         if (Object.prototype.hasOwnProperty.call(option, "options")) {
-            normalized.options = normalizeOptions(option.options);
+            normalized.options = normalizeOptions(
+                option.options,
+                basePath ? [...basePath, index, "options"] : [index, "options"]
+            );
         }
         if (Object.prototype.hasOwnProperty.call(option, "children")) {
-            normalized.children = normalizeOptions(option.children);
+            normalized.children = normalizeOptions(
+                option.children,
+                basePath ? [...basePath, index, "children"] : [index, "children"]
+            );
         }
         return normalized;
     });
@@ -558,6 +651,12 @@ export const normalizeMenuItems = <T,>(items: T, basePath?: unknown[]): T => {
         const option = item as AntdOption;
         const normalized: AntdOption = { ...option };
 
+        if (typeof normalized.popupRender === "function") {
+            const popupRenderer = normalized.popupRender as (...args: unknown[]) => React.ReactNode;
+            normalized.popupRender = (...args: unknown[]) =>
+                renderDashSlotAtPath(popupRenderer(...args), itemPath ? [...itemPath, "popupRender"] : undefined);
+        }
+
         MENU_ITEM_SLOT_PROPS.forEach((prop) => {
             if (Object.prototype.hasOwnProperty.call(normalized, prop)) {
                 const slot = renderDashSlotAtPath(
@@ -651,12 +750,33 @@ export const normalizeTypographyCopyable = (copyable: unknown, context: Record<s
     return normalized;
 };
 
-export const normalizeTypographyEditable = (editable: unknown, context: Record<string, unknown> = {}): unknown => {
+interface TypographyEditableState {
+    text?: string;
+    onChange?: (value: string) => void;
+}
+
+export const normalizeTypographyEditable = (
+    editable: unknown,
+    context: Record<string, unknown> = {},
+    state: TypographyEditableState = {}
+): unknown => {
     if (!isPlainObject(editable)) {
-        return editable;
+        if (!editable || (!state.onChange && state.text === undefined)) {
+            return editable;
+        }
+        return {
+            ...(state.text === undefined ? {} : { text: state.text }),
+            ...(state.onChange ? { onChange: state.onChange } : {}),
+        };
     }
 
     const normalized = resolveProp(editable, context) as Record<string, unknown>;
+    if (state.text !== undefined) {
+        normalized.text = state.text;
+    }
+    if (state.onChange) {
+        normalized.onChange = state.onChange;
+    }
 
     if (Object.prototype.hasOwnProperty.call(normalized, "icon")) {
         normalized.icon = renderDashSlotAtPath(normalized.icon as React.ReactNode, ["editable", "icon"]);
@@ -671,12 +791,33 @@ export const normalizeTypographyEditable = (editable: unknown, context: Record<s
     return normalized;
 };
 
-export const normalizeTypographyEllipsis = (ellipsis: unknown, context: Record<string, unknown> = {}): unknown => {
+interface TypographyEllipsisState {
+    expanded?: boolean;
+    onExpand?: (_event: React.MouseEvent<HTMLElement>, info: { expanded: boolean }) => void;
+}
+
+export const normalizeTypographyEllipsis = (
+    ellipsis: unknown,
+    context: Record<string, unknown> = {},
+    state: TypographyEllipsisState = {}
+): unknown => {
     if (!isPlainObject(ellipsis)) {
-        return ellipsis;
+        if (!ellipsis || (!state.onExpand && state.expanded === undefined)) {
+            return ellipsis;
+        }
+        return {
+            ...(state.expanded === undefined ? {} : { expanded: state.expanded }),
+            ...(state.onExpand ? { onExpand: state.onExpand } : {}),
+        };
     }
 
     const normalized = resolveProp(ellipsis, context) as Record<string, unknown>;
+    if (state.expanded !== undefined) {
+        normalized.expanded = state.expanded;
+    }
+    if (state.onExpand) {
+        normalized.onExpand = state.onExpand;
+    }
 
     if (Object.prototype.hasOwnProperty.call(normalized, "symbol")) {
         normalized.symbol = renderDashSlotAtPath(normalized.symbol as React.ReactNode, ["ellipsis", "symbol"]);

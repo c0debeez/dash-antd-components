@@ -7,7 +7,45 @@ icon: AppstoreOutlined
 components: [Form, FormItem, FormList, FormProvider, FormErrorList]
 ---
 
-<!-- empty-demo -->
+<!-- i18n:document.form.block-1 -->
+
+<!-- demo:form-basic -->
+
+<!-- demo:form-layout -->
+
+<!-- demo:form-mixed-layout -->
+
+<!-- demo:form-disabled -->
+
+<!-- demo:form-variant -->
+
+<!-- demo:form-required-mark -->
+
+<!-- demo:form-size -->
+
+<!-- demo:form-label-wrap -->
+
+<!-- demo:form-validation -->
+
+<!-- demo:form-validate-messages -->
+
+<!-- demo:form-dependencies -->
+
+<!-- demo:form-normalize -->
+
+<!-- demo:form-status -->
+
+<!-- demo:form-list -->
+
+<!-- demo:form-error-list -->
+
+<!-- demo:form-provider -->
+
+<!-- demo:form-inline-login -->
+
+<!-- demo:form-style-class -->
+
+<!-- i18n:document.form.block-2 -->
 
 ## API
 

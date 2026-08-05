@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import CheckOutlined from "@ant-design/icons/CheckOutlined";
 import CopyOutlined from "@ant-design/icons/CopyOutlined";
 import PrismJS from "prismjs";
@@ -15,6 +15,21 @@ import { omit } from "ramda";
 import { PrismProps } from "props/prism";
 import { getLoadingState } from "utils/dash3";
 
+type ResolvedPrismTheme = "light" | "dark";
+
+const getSystemTheme = (): ResolvedPrismTheme => {
+    if (typeof window === "undefined" || typeof document === "undefined") return "light";
+    const root = document.documentElement;
+    const usageTheme = root.dataset.usageTheme ?? root.dataset.theme;
+    if (usageTheme === "dark" || root.classList.contains("dark")) return "dark";
+    if (usageTheme === "light" || root.classList.contains("light")) return "light";
+
+    const colorScheme = window.getComputedStyle(root).colorScheme;
+    if (colorScheme === "dark") return "dark";
+    if (colorScheme === "light") return "light";
+    return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+};
+
 /** PrismJS code highlighter. */
 const Prism = ({
     ariaLabel,
@@ -29,6 +44,24 @@ const Prism = ({
     ...others
 }: PrismProps) => {
     const [copied, setCopied] = useState(false);
+    const [systemTheme, setSystemTheme] = useState<ResolvedPrismTheme>(getSystemTheme);
+    useEffect(() => {
+        if (theme !== "system" || typeof window === "undefined" || !window.matchMedia) return;
+        const media = window.matchMedia("(prefers-color-scheme: dark)");
+        const updateTheme = () => setSystemTheme(getSystemTheme());
+        const observer = new MutationObserver(updateTheme);
+        observer.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ["class", "style", "data-theme", "data-usage-theme"],
+        });
+        updateTheme();
+        media.addEventListener("change", updateTheme);
+        return () => {
+            observer.disconnect();
+            media.removeEventListener("change", updateTheme);
+        };
+    }, [theme]);
+    const resolvedTheme = theme === "system" ? systemTheme : theme;
     const normalizedLanguage = language.toLowerCase();
     const highlightedCode = useMemo(() => {
         const grammar = PrismJS.languages[normalizedLanguage] || PrismJS.languages.plain;
@@ -60,7 +93,8 @@ const Prism = ({
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
             data-copyable={copyable || undefined}
             data-line-numbers={showLineNumbers || undefined}
-            data-theme={theme}
+            data-theme={resolvedTheme}
+            data-theme-preference={theme}
             dir={dir}
         >
             {copyable && (

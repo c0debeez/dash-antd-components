@@ -2,13 +2,13 @@ import React from "react";
 import { IconProps } from "props/icon";
 
 const OutlinedIcon = React.lazy(
-    () => import(/* webpackChunkName: "async-icon-outlined" */ "../../fragments/icons/IconOutlined")
+    () => import(/* webpackChunkName: "async-outlined-icon" */ "../../fragments/icons/IconOutlined")
 );
 const FilledIcon = React.lazy(
-    () => import(/* webpackChunkName: "async-icon-filled" */ "../../fragments/icons/IconFilled")
+    () => import(/* webpackChunkName: "async-filled-icon" */ "../../fragments/icons/IconFilled")
 );
 const TwoToneIcon = React.lazy(
-    () => import(/* webpackChunkName: "async-icon-twotone" */ "../../fragments/icons/IconTwoTone")
+    () => import(/* webpackChunkName: "async-twotone-icon" */ "../../fragments/icons/IconTwoTone")
 );
 
 const placeholder = (

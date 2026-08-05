@@ -1,11 +1,11 @@
 import React from "react";
 import { CommonProps } from "props/common";
-import { FunctionReference } from "props/compound";
-import { DashBaseProps, DashStyle } from "props/dash";
+import { FunctionProps } from "props/compound";
+import { DashBaseProps, DashStyle, PersistenceProps } from "props/dash";
 
 export type PaginationSemanticDOM = "root" | "item";
 
-export interface PaginationProps extends DashBaseProps, CommonProps {
+export interface PaginationProps extends DashBaseProps, CommonProps, PersistenceProps {
     /** Current page number. */
     current?: number;
     /** Initial page number. */
@@ -31,9 +31,9 @@ export interface PaginationProps extends DashBaseProps, CommonProps {
     /** Available page sizes. */
     pageSizeOptions?: number[];
     /** Named function reference used to customize pagination items. */
-    itemRender?: FunctionReference;
+    itemRender?: FunctionProps;
     /** Named function reference used to display the total and current range. */
-    showTotal?: FunctionReference;
+    showTotal?: FunctionProps;
     /** Compact pagination mode. */
     simple?: boolean | { readOnly?: boolean };
     /** Pagination size. */
@@ -45,9 +45,9 @@ export interface PaginationProps extends DashBaseProps, CommonProps {
     /** Horizontal alignment. */
     align?: "start" | "center" | "end";
     /** Semantic DOM class names or a named function reference. */
-    classNames?: Partial<Record<PaginationSemanticDOM, string>> | FunctionReference;
+    classNames?: Partial<Record<PaginationSemanticDOM, string>> | FunctionProps;
     /** Semantic DOM styles or a named function reference. */
-    styles?: Partial<Record<PaginationSemanticDOM, DashStyle>> | FunctionReference;
+    styles?: Partial<Record<PaginationSemanticDOM, DashStyle>> | FunctionProps;
     /** Number of times page or page size changed. */
     n_changes?: number;
     /** Number of times page size changed. */
@@ -85,7 +85,7 @@ export type StepsSemanticDOM =
 export type StepItemSemanticDOM =
     "root" | "wrapper" | "icon" | "section" | "header" | "title" | "subtitle" | "content" | "rail";
 
-export interface StepsProps extends DashBaseProps, CommonProps {
+export interface StepsProps extends DashBaseProps, CommonProps, PersistenceProps {
     /** Whether users can click a step to change current. Defaults to false. */
     clickable?: boolean;
     /** Step item definitions. */
@@ -113,9 +113,9 @@ export interface StepsProps extends DashBaseProps, CommonProps {
     /** Legacy title position relative to step icons. @deprecated Use titlePlacement instead. */
     labelPlacement?: "horizontal" | "vertical";
     /** Legacy dot display configuration; accepts a named function reference for custom dots. @deprecated Use type="dot" instead. */
-    progressDot?: boolean | FunctionReference;
+    progressDot?: boolean | FunctionProps;
     /** Named function reference used to customize step icons. */
-    iconRender?: FunctionReference;
+    iconRender?: FunctionProps;
     /** Whether to switch orientation responsively. */
     responsive?: boolean;
     /** Whether to collapse overflowing step labels. */
@@ -125,9 +125,9 @@ export interface StepsProps extends DashBaseProps, CommonProps {
     /** Visible item offset in inline mode. */
     offset?: number;
     /** Semantic DOM class names or a named function reference. */
-    classNames?: Partial<Record<StepsSemanticDOM, string>> | FunctionReference;
+    classNames?: Partial<Record<StepsSemanticDOM, string>> | FunctionProps;
     /** Semantic DOM styles or a named function reference. */
-    styles?: Partial<Record<StepsSemanticDOM, DashStyle>> | FunctionReference;
+    styles?: Partial<Record<StepsSemanticDOM, DashStyle>> | FunctionProps;
     /** Number of times the current step changed. */
     n_changes?: number;
 }
@@ -162,7 +162,7 @@ export interface TabBarExtraContent {
 
 export interface TabsIndicator {
     /** Indicator width or a named function reference derived from the original width. */
-    size?: number | FunctionReference;
+    size?: number | FunctionProps;
     /** Indicator alignment. */
     align?: "start" | "center" | "end";
 }
@@ -189,7 +189,7 @@ export interface TabsSemanticStyles {
     popup?: { root?: DashStyle };
 }
 
-export interface TabsProps extends DashBaseProps, CommonProps {
+export interface TabsProps extends DashBaseProps, CommonProps, PersistenceProps {
     /** Legacy compound TabPane children. Prefer items for new code. */
     children?: React.ReactNode;
     /** Tab item definitions. */
@@ -239,14 +239,14 @@ export interface TabsProps extends DashBaseProps, CommonProps {
     hideAdd?: boolean;
     /** Ink bar alignment configuration. */
     indicator?: TabsIndicator;
-    /** Named function reference used to customize the tab bar. */
-    renderTabBar?: FunctionReference;
+    /** Named function reference used to customize the tab bar and return a ReactNode. */
+    renderTabBar?: FunctionProps;
     /** Legacy overflow popup class name. @deprecated Use classNames.popup.root instead. */
     popupClassName?: string;
     /** Semantic DOM class names or a named function reference. */
-    classNames?: TabsSemanticClassNames | FunctionReference;
+    classNames?: TabsSemanticClassNames | FunctionProps;
     /** Semantic DOM styles or a named function reference. */
-    styles?: TabsSemanticStyles | FunctionReference;
+    styles?: TabsSemanticStyles | FunctionProps;
     /** Number of times the active tab changed. */
     n_changes?: number;
     /** Last clicked tab key. */

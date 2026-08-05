@@ -7,7 +7,11 @@ icon: AppstoreOutlined
 components: [Fragment]
 ---
 
-<!-- empty-demo -->
+<!-- i18n:document.fragment.block-1 -->
+
+<!-- demo:fragment-basic -->
+
+<!-- demo:fragment-theme-token -->
 
 ## API
 

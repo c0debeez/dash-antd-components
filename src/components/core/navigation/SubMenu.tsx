@@ -1,9 +1,22 @@
 import React from "react";
-import AntdMenu from "antd/es/menu";
 import { SubMenuProps } from "props/compound";
-import { Compound } from "../../fragments/Compound";
+import { AsyncBoundary } from "../../fragments/AsyncBoundary";
+
+const LazySubMenu = React.lazy(() =>
+    import(/* webpackChunkName: "async-menu" */ "../../fragments/async/navigation/MenuCompounds").then((module) => ({
+        default: module.SubMenu,
+    }))
+);
 
 /** Menu.SubMenu */
-const SubMenu = (props: SubMenuProps) => <Compound component={AntdMenu.SubMenu} dashProps={props} eventMode="none" />;
+const SubMenu = (props: SubMenuProps) => (
+    <AsyncBoundary
+        componentName="SubMenu"
+        group="data-display"
+        componentProps={props as unknown as Record<string, unknown>}
+    >
+        <LazySubMenu {...props} />
+    </AsyncBoundary>
+);
 
 export default SubMenu;

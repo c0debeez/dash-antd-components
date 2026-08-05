@@ -12,7 +12,7 @@ import "prismjs/components/prism-markup";
 import "prismjs/components/prism-python";
 import "prismjs/components/prism-tsx";
 import "prismjs/components/prism-typescript";
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import type { MarkdownProps } from "props/markdown";
 import { getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
@@ -80,7 +80,6 @@ const Markdown = (props: MarkdownProps) => {
         lang,
         loading_state,
         role,
-        setProps,
         streaming,
         tabIndex,
         ...markdownProps
@@ -104,6 +103,28 @@ const Markdown = (props: MarkdownProps) => {
         () => resolveProp(streaming, functionContext) as XMarkdownProps["streaming"],
         [streaming, functionContext]
     );
+    const sourceClassName = String(resolvedMarkdownProps.className || "");
+    const autoTheme = sourceClassName.split(/\s+/).includes("x-markdown-auto-theme");
+    const [rootDark, setRootDark] = useState(() => document.documentElement.classList.contains("dark"));
+
+    useEffect(() => {
+        if (!autoTheme) return undefined;
+        const root = document.documentElement;
+        const syncTheme = () => setRootDark(root.classList.contains("dark"));
+        syncTheme();
+        const observer = new MutationObserver(syncTheme);
+        observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+        return () => observer.disconnect();
+    }, [autoTheme]);
+
+    const resolvedClassName = autoTheme
+        ? sourceClassName
+              .replace(/\bx-markdown-(?:light|dark)\b/g, "")
+              .replace(/\s+/g, " ")
+              .trim()
+              .concat(rootDark ? " x-markdown-dark" : " x-markdown-light")
+              .trim()
+        : sourceClassName;
 
     return (
         <div
@@ -120,6 +141,7 @@ const Markdown = (props: MarkdownProps) => {
             <XMarkdown
                 {...(resolvedMarkdownProps as XMarkdownProps)}
                 components={mergedComponents}
+                className={resolvedClassName || undefined}
                 config={resolvedConfig}
                 content={content}
                 streaming={resolvedStreaming}

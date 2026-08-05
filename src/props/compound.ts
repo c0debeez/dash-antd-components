@@ -1,16 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-empty-object-type */
 import React from "react";
-import { CommonProps } from "props/common";
+import { CommonProps, FunctionProps } from "props/common";
+
+export type { FunctionProps } from "props/common";
 import { DashBaseProps, DebounceProps, PersistenceProps } from "props/dash";
 
 export type JSONValue = any;
-
-export interface FunctionReference {
-    /** Name registered below window.dashAntdFunctions. */
-    function: string;
-    /** Extra JSON-safe options passed to the named function. */
-    options?: Record<string, JSONValue>;
-}
 
 export interface CompoundProps extends DashBaseProps, CommonProps {
     /** Component content. */
@@ -18,9 +13,9 @@ export interface CompoundProps extends DashBaseProps, CommonProps {
     /** Root title or component title content. */
     title?: React.ReactNode;
     /** Semantic DOM class names or a named function reference. */
-    classNames?: Record<string, JSONValue> | FunctionReference;
+    classNames?: Record<string, JSONValue> | FunctionProps;
     /** Semantic DOM styles or a named function reference. */
-    styles?: Record<string, JSONValue> | FunctionReference;
+    styles?: Record<string, JSONValue> | FunctionProps;
     /** Whether the component is disabled. */
     disabled?: boolean;
 }
@@ -46,17 +41,32 @@ export interface CascaderPanelProps extends ControlledCompoundProps {
     expandTrigger?: "click" | "hover";
     /** Field-name mapping. */
     fieldNames?: Record<string, string>;
-    /** Named function used to lazily load options. */
-    loadData?: FunctionReference;
+    /** Enable Dash async-load events, or provide a named browser loader. */
+    loadData?: boolean | FunctionProps;
     /** Named option rendering function. */
-    optionRender?: FunctionReference;
-    /** Selected options emitted after a change. */
-    selectedOptions?: Array<Record<string, JSONValue>>;
+    optionRender?: FunctionProps;
+    /** Selected option paths emitted after a change. Multiple mode returns one option-object array per path. */
+    selectedOptions?: Array<Record<string, JSONValue>> | Array<Array<Record<string, JSONValue>>>;
 }
 
 export interface CheckboxGroupProps extends ControlledCompoundProps {
     /** Checkbox option definitions. */
-    options?: Array<string | number | Record<string, JSONValue>>;
+    options?: Array<
+        | string
+        | number
+        | {
+              label?: React.ReactNode;
+              value: string | number | boolean;
+              disabled?: boolean;
+              title?: string;
+              className?: string;
+              style?: Record<string, JSONValue>;
+          }
+    >;
+    /** Initial selected values when the group is uncontrolled. */
+    defaultValue?: Array<string | number | boolean>;
+    /** Controlled selected values. */
+    value?: Array<string | number | boolean>;
     /** Native input name shared by the checkboxes. */
     name?: string;
 }
@@ -66,16 +76,28 @@ export interface DatePickerCompoundProps extends ControlledCompoundProps {
     picker?: "date" | "week" | "month" | "quarter" | "year";
     /** Display and parsing format. */
     format?: JSONValue;
-    /** Named function reference that renders additional content at the bottom of the picker panel. */
-    renderExtraFooter?: FunctionReference;
+    /** Additional picker footer content or a named render function reference. */
+    renderExtraFooter?: React.ReactNode | FunctionProps;
     /** Placeholder text. */
     placeholder?: JSONValue;
     /** Whether the picker may be cleared. */
     allowClear?: boolean | Record<string, JSONValue>;
+    /** Initial uncontrolled selected value. */
+    defaultValue?: JSONValue;
+    /** Initial calendar panel value. */
+    defaultPickerValue?: JSONValue;
+    /** Controlled calendar panel value. */
+    pickerValue?: JSONValue;
+    /** Keep invalid input text when the field loses focus. */
+    preserveInvalidOnBlur?: boolean;
+    /** Controlled panel mode. */
+    mode?: "time" | "date" | "week" | "month" | "quarter" | "year" | "decade";
+    /** Preview value displayed while navigating the panel. */
+    previewValue?: JSONValue;
     /** Whether the popup is open. */
     open?: boolean;
     /** Picker size. */
-    size?: "small" | "middle" | "large";
+    size?: "small" | "medium" | "middle" | "large";
     /** Visual variant. */
     variant?: "outlined" | "filled" | "borderless" | "underlined";
     /** Validation status. */
@@ -85,19 +107,34 @@ export interface DatePickerCompoundProps extends ControlledCompoundProps {
     /** Latest selectable date. */
     maxDate?: string;
     /** Named disabled-date function. */
-    disabledDate?: FunctionReference;
+    disabledDate?: FunctionProps;
     /** Named disabled-time function. */
-    disabledTime?: FunctionReference;
-    /** Preset date definitions. */
-    presets?: Array<Record<string, JSONValue>>;
+    disabledTime?: FunctionProps;
+    /** Preset date or date-range definitions. */
+    presets?: Array<{
+        /** Preset label. */
+        label: React.ReactNode;
+        /** Preset date or date-range value, or a named function that returns it. */
+        value: JSONValue | FunctionProps;
+    }>;
     /** Whether to show time selection. */
     showTime?: boolean | Record<string, JSONValue>;
     /** Popup placement. */
     placement?: "bottomLeft" | "bottomRight" | "topLeft" | "topRight";
     /** Whether a confirmation action is required. */
     needConfirm?: boolean;
-    /** Number of popup open-state changes. */
-    n_open_changes?: number;
+    /** Content rendered before the date input. */
+    prefix?: React.ReactNode;
+    /** Custom suffix icon. */
+    suffixIcon?: React.ReactNode;
+    /** Named cell rendering function. */
+    cellRender?: FunctionProps;
+    /** Named panel rendering function. */
+    panelRender?: FunctionProps;
+    /** Named tag rendering function used by multiple selection. */
+    tagRender?: FunctionProps;
+    /** Panel component overrides. */
+    components?: Record<string, JSONValue>;
 }
 
 export interface DateRangePickerProps extends DatePickerCompoundProps {
@@ -117,7 +154,7 @@ export interface FormListProps extends CompoundProps {
     /** Validation rules. */
     rules?: Array<Record<string, JSONValue>>;
     /** Named render function receiving fields, operations and metadata. */
-    render: FunctionReference;
+    render: FunctionProps;
 }
 
 export interface FormErrorListProps extends CompoundProps {
@@ -160,30 +197,62 @@ export interface TextAreaInputProps extends ControlledCompoundProps {
     /** Number of visible rows. */
     rows?: number;
     /** Auto-size configuration. */
-    autoSize?: boolean | Record<string, number>;
+    autoSize?: boolean | { minRows?: number; maxRows?: number };
+    /** Whether the input may be cleared. */
+    allowClear?: boolean | Record<string, JSONValue>;
+    /** Initial uncontrolled value. */
+    defaultValue?: string;
     /** Maximum character count. */
     maxLength?: number;
     /** Show character count. */
     showCount?: boolean | Record<string, JSONValue>;
+    /** Character-count configuration. */
+    count?: Record<string, JSONValue>;
     /** Whether the input is read-only. */
     readOnly?: boolean;
     /** Visual variant. */
     variant?: "outlined" | "filled" | "borderless" | "underlined";
     /** Validation status. */
     status?: "error" | "warning";
+    /** Input size. */
+    size?: "small" | "medium" | "middle" | "large";
+    /** Number of clear actions. */
+    n_clears?: number;
 }
 
 export interface SearchInputProps extends ControlledCompoundProps {
     /** Placeholder text. */
     placeholder?: string;
-    /** Search button content. */
-    enterButton?: boolean | React.ReactNode;
+    /** Input size. */
+    size?: "small" | "medium" | "large";
+    /** Search button content. `true` renders the default search button. */
+    enterButton?: any;
     /** Search icon. */
     searchIcon?: React.ReactNode;
     /** Whether search is loading. */
     loading?: boolean;
     /** Whether the input may be cleared. */
     allowClear?: boolean | Record<string, JSONValue>;
+    /** Browser autocomplete behavior. */
+    autoComplete?: string;
+    /** Character-count configuration. */
+    count?: Record<string, JSONValue>;
+    /** Initial uncontrolled value. */
+    defaultValue?: string;
+    /** Maximum character count. */
+    maxLength?: number;
+    /** Content rendered before the input. */
+    prefix?: React.ReactNode;
+    /** Content rendered after the input. */
+    suffix?: React.ReactNode;
+    /** Whether the input is read-only. */
+    readOnly?: boolean;
+    /** Whether to show the character count. */
+    showCount?: boolean | Record<string, JSONValue>;
+    /** Validation status. */
+    status?: "error" | "warning";
+    /** Input appearance variant. */
+    variant?: "outlined" | "borderless" | "filled" | "underlined";
     /** Last submitted search value. */
     searchValue?: string;
     /** Search trigger source. */
@@ -200,11 +269,31 @@ export interface PasswordInputProps extends ControlledCompoundProps {
     /** Toggle action. */
     action?: "click" | "hover";
     /** Named icon rendering function. */
-    iconRender?: FunctionReference;
+    iconRender?: FunctionProps;
     /** Current password visibility. */
     visible?: boolean;
     /** Number of visibility changes. */
     n_visible_changes?: number;
+    /** Whether the input may be cleared. */
+    allowClear?: boolean | Record<string, JSONValue>;
+    /** Character-count configuration. */
+    count?: Record<string, JSONValue>;
+    /** Initial uncontrolled value. */
+    defaultValue?: string;
+    /** Maximum character count. */
+    maxLength?: number;
+    /** Content rendered before the input. */
+    prefix?: React.ReactNode;
+    /** Content rendered after the input. */
+    suffix?: React.ReactNode;
+    /** Input size. */
+    size?: "small" | "medium" | "middle" | "large";
+    /** Validation status. */
+    status?: "error" | "warning";
+    /** Input appearance variant. */
+    variant?: "outlined" | "borderless" | "filled" | "underlined";
+    /** Number of clear actions. */
+    n_clears?: number;
 }
 
 export interface OTPInputProps extends ControlledCompoundProps {
@@ -212,21 +301,24 @@ export interface OTPInputProps extends ControlledCompoundProps {
     length?: number;
     /** Mask configuration. */
     mask?: boolean | string;
-    /** Separator node or named renderer. */
-    separator?: React.ReactNode | FunctionReference;
+    /** Separator node or named render function receiving the cell index. */
+    separator?: React.ReactNode | FunctionProps;
     /** Named formatter. */
-    formatter?: FunctionReference;
+    formatter?: FunctionProps;
     /** HTML input type. */
     type?: string;
     /** Browser autocomplete hint. */
     autoComplete?: string;
     /** Current individual input values. */
     inputValues?: string[];
-}
-
-export interface MentionsOptionProps extends CompoundProps {
-    /** Mention value. */
-    value: string;
+    /** Initial uncontrolled value. */
+    defaultValue?: string;
+    /** Input size. */
+    size?: "small" | "medium" | "middle" | "large";
+    /** Validation status. */
+    status?: "error" | "warning";
+    /** Input appearance variant. */
+    variant?: "outlined" | "borderless" | "filled" | "underlined";
 }
 
 export interface RadioGroupProps extends ControlledCompoundProps {
@@ -237,11 +329,17 @@ export interface RadioGroupProps extends ControlledCompoundProps {
     /** Button style. */
     buttonStyle?: "outline" | "solid";
     /** Group size. */
-    size?: "small" | "middle" | "large";
+    size?: "small" | "medium" | "middle" | "large";
     /** Native input name. */
     name?: string;
     /** Fill the available width. */
     block?: boolean;
+    /** Initial uncontrolled selected value. */
+    defaultValue?: JSONValue;
+    /** Group direction. */
+    orientation?: "horizontal" | "vertical";
+    /** Whether options are arranged vertically. */
+    vertical?: boolean;
 }
 
 export interface RadioButtonProps extends CompoundProps {
@@ -249,6 +347,10 @@ export interface RadioButtonProps extends CompoundProps {
     value?: JSONValue;
     /** Whether the radio is checked. */
     checked?: boolean;
+    /** Initial uncontrolled checked state. */
+    defaultChecked?: boolean;
+    /** Native radio input name. */
+    name?: string;
     /** Number of changes. */
     n_changes?: number;
 }
@@ -262,27 +364,96 @@ export interface TimeRangePickerProps extends DateRangePickerProps {
     minuteStep?: number;
     /** Second step. */
     secondStep?: number;
+    /** Initial uncontrolled selected range. */
+    defaultValue?: JSONValue;
+    /** Initial values shown when the time panel opens. */
+    defaultOpenValue?: JSONValue;
+    /** Controlled panel range value. */
+    pickerValue?: JSONValue;
+    /** Preview value displayed while navigating the panel. */
+    previewValue?: JSONValue;
+    /** Preset time-range definitions. */
+    presets?: Array<{
+        /** Preset label. */
+        label: React.ReactNode;
+        /** Preset time-range value, or a named function that returns it. */
+        value: JSONValue | FunctionProps;
+    }>;
+    /** Update selected times while scrolling columns. */
+    changeOnScroll?: boolean;
+    /** Hide disabled time options. */
+    hideDisabledOptions?: boolean;
+    /** Disable direct text entry. */
+    inputReadOnly?: boolean;
+    /** Content rendered before the time input. */
+    prefix?: React.ReactNode;
+    /** Custom suffix icon. */
+    suffixIcon?: React.ReactNode;
+    /** Additional panel footer content or a named render function reference. */
+    renderExtraFooter?: React.ReactNode | FunctionProps;
+    /** Number of clear actions. */
+    n_clears?: number;
 }
 
-export interface UploadDraggerProps extends CompoundProps {
+export interface UploadDraggerProps extends CompoundProps, PersistenceProps {
     /** Upload endpoint. */
-    action?: string | FunctionReference;
+    action?: string | FunctionProps;
     /** Accepted file types. */
-    accept?: string;
+    accept?: string | { format?: string; filter?: string };
     /** Current files. */
     fileList?: Array<Record<string, JSONValue>>;
+    /** Initial uncontrolled files. */
+    defaultFileList?: Array<Record<string, JSONValue>>;
     /** Allow multiple files. */
     multiple?: boolean;
+    /** Upload field name. */
+    name?: string;
+    /** Whether directory selection is enabled. */
+    directory?: boolean;
+    /** Upload list presentation. */
+    listType?: "text" | "picture" | "picture-card" | "picture-circle";
     /** Maximum file count. */
     maxCount?: number;
     /** Request method. */
     method?: "POST" | "PUT" | "PATCH" | "post" | "put" | "patch";
     /** Request headers. */
     headers?: Record<string, string>;
-    /** Named pre-upload hook. */
-    beforeUpload?: FunctionReference;
+    /** Named pre-upload hook. Runtime functions are accepted for wrapper integrations. */
+    beforeUpload?: FunctionProps | ((file: unknown, fileList: unknown[]) => unknown);
     /** Named custom request function. */
-    customRequest?: FunctionReference;
+    customRequest?: FunctionProps;
+    /** Additional request data or named function. */
+    data?: Record<string, JSONValue> | FunctionProps;
+    /** Whether the upload list is displayed, or its icon configuration. */
+    showUploadList?: boolean | Record<string, JSONValue>;
+    /** Upload progress configuration. */
+    progress?: Record<string, JSONValue>;
+    /** Named function used to generate a local preview. */
+    previewFile?: FunctionProps;
+    /** Whether files can be pasted from the clipboard. */
+    pastable?: boolean;
+    /** Whether clicking opens the file dialog. */
+    openFileDialogOnClick?: boolean;
+    /** Whether requests include credentials. */
+    withCredentials?: boolean;
+    /** File emitted by the latest change event. */
+    changedFile?: Record<string, JSONValue>;
+    /** JSON-safe details from the latest change event. */
+    changeEvent?: Record<string, JSONValue>;
+    /** File emitted by the latest preview event. */
+    previewedFile?: Record<string, JSONValue>;
+    /** File emitted by the latest download event. */
+    downloadFile?: Record<string, JSONValue>;
+    /** File emitted by the latest remove event. */
+    removedFile?: Record<string, JSONValue>;
+    /** Files emitted by the latest drop event. */
+    dropFiles?: Array<Record<string, JSONValue>>;
+    /** Number of preview actions. */
+    n_previews?: number;
+    /** Number of download actions. */
+    n_downloads?: number;
+    /** Number of remove actions. */
+    n_removes?: number;
     /** Number of file-list changes. */
     n_changes?: number;
     /** Number of drop events. */
@@ -346,9 +517,9 @@ export interface TableColumnProps extends CompoundProps {
     /** Fix the column to the left or right edge. */
     fixed?: boolean | "left" | "right";
     /** Named browser function used to render cell content. */
-    render?: FunctionReference;
+    render?: FunctionProps;
     /** Enable default sorting or provide a named comparator function. */
-    sorter?: boolean | FunctionReference;
+    sorter?: boolean | FunctionProps;
     /** Available filter menu entries. */
     filters?: Array<Record<string, JSONValue>>;
 }
@@ -400,6 +571,8 @@ export interface TreeNodeProps extends CompoundProps {
 export interface TreeSelectNodeProps extends TreeNodeProps {
     /** Value represented by the tree-select node. */
     value?: JSONValue;
+    /** Whether the node checkbox is disabled. */
+    disableCheckbox?: boolean;
 }
 
 export interface GridBreakpointProps extends DashBaseProps {

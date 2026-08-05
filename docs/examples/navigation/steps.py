@@ -7,6 +7,7 @@ import dash_antd_components as dac
 from ..spec import DemoSpec
 
 STEPS_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+var dac = window.dash_antd_components;
 dacfuncs.steps = dacfuncs.steps || {};
 
 dacfuncs.steps.customDot = function (dot, info, options, context) {
@@ -25,10 +26,8 @@ dacfuncs.steps.customDot = function (dot, info, options, context) {
                 : "wait";
     }
     return React.createElement(
-        context.components.Tooltip,
-        {
-            title: "step " + index + " status: " + status
-        },
+        dac.Tooltip,
+        { title: "step " + index + " status: " + status },
         dot
     );
 };
@@ -56,9 +55,7 @@ STEP_ITEMS = [
     {"title": "步骤 3", "content": "这是内容"},
 ]
 
-INLINE_ITEMS = [
-    {"title": f"步骤 {index}", "subTitle": "副标题", "content": f"这是步骤 {index}"} for index in range(1, 6)
-]
+INLINE_ITEMS = [{"title": f"步骤 {index}", "subTitle": "副标题", "content": f"这是步骤 {index}"} for index in range(1, 6)]
 
 
 def basic():
@@ -413,6 +410,9 @@ def dash_state():
             dac.Steps(
                 id="steps-state-demo",
                 current=0,
+                persistence=True,
+                persisted_props=["current"],
+                persistence_type="local",
                 clickable=True,
                 items=STEP_ITEMS,
             ),

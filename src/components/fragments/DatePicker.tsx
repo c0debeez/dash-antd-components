@@ -4,11 +4,16 @@ import { DatePickerProps } from "props/antd";
 import { resolveAntdProps, withDefaultConfigProvider } from "utils/antd";
 import { DatePickerType, parseDatePickerValue, serializeDatePickerValue } from "utils/datePicker";
 import { getLoadingState } from "utils/dash3";
+import { normalizeDatePickerProps } from "./DatePickerShared";
 
 /** DatePicker */
 const DatePicker = (props: DatePickerProps) => {
     const { children, format, loading_state, n_changes, picker = "date", setProps, showTime, value } = props;
-    const resolvedProps = resolveAntdProps(props as unknown as Record<string, unknown>);
+    const resolvedProps = normalizeDatePickerProps(
+        resolveAntdProps(props as unknown as Record<string, unknown>),
+        picker as DatePickerType,
+        format
+    );
     const pickerValue = useMemo(() => {
         if (Array.isArray(value)) {
             return value.map((item) => parseDatePickerValue(item, picker as DatePickerType, format));
@@ -29,6 +34,7 @@ const DatePicker = (props: DatePickerProps) => {
             {...resolvedProps}
             value={pickerValue as React.ComponentProps<typeof AntdDatePicker>["value"]}
             onChange={onChange}
+            onOpenChange={(open) => setProps?.({ open })}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
             {children}

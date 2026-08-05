@@ -17,7 +17,7 @@ const Avatar = (props: AvatarProps) => {
             onClick={() => setProps?.({ n_clicks: (n_clicks || 0) + 1 })}
             onError={() => {
                 setProps?.({ n_errors: (n_errors || 0) + 1 });
-                return false;
+                return true;
             }}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
