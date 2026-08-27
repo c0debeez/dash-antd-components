@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-empty-object-type */
 import React from "react";
-import { CommonProps, FunctionProps } from "props/common";
+import { CommonProps, DashNode, FunctionProps, SemanticDOMProps } from "props/common";
 
 export type { FunctionProps } from "props/common";
 import { DashBaseProps, DebounceProps, PersistenceProps } from "props/dash";
@@ -12,10 +12,6 @@ export interface CompoundProps extends DashBaseProps, CommonProps {
     children?: React.ReactNode;
     /** Root title or component title content. */
     title?: React.ReactNode;
-    /** Semantic DOM class names or a named function reference. */
-    classNames?: Record<string, JSONValue> | FunctionProps;
-    /** Semantic DOM styles or a named function reference. */
-    styles?: Record<string, JSONValue> | FunctionProps;
     /** Whether the component is disabled. */
     disabled?: boolean;
 }
@@ -23,8 +19,6 @@ export interface CompoundProps extends DashBaseProps, CommonProps {
 export interface ControlledCompoundProps extends CompoundProps, PersistenceProps, DebounceProps {
     /** Controlled value. */
     value?: JSONValue;
-    /** Number of value changes. */
-    n_changes?: number;
 }
 
 export interface AddonSpaceProps extends DashBaseProps, CommonProps {
@@ -55,13 +49,13 @@ export interface CheckboxGroupProps extends ControlledCompoundProps {
         | string
         | number
         | {
-              label?: React.ReactNode;
-              value: string | number | boolean;
-              disabled?: boolean;
-              title?: string;
-              className?: string;
-              style?: Record<string, JSONValue>;
-          }
+            label?: React.ReactNode;
+            value: string | number | boolean;
+            disabled?: boolean;
+            title?: string;
+            className?: string;
+            style?: Record<string, JSONValue>;
+        }
     >;
     /** Initial selected values when the group is uncontrolled. */
     defaultValue?: Array<string | number | boolean>;
@@ -71,17 +65,23 @@ export interface CheckboxGroupProps extends ControlledCompoundProps {
     name?: string;
 }
 
-export interface DatePickerCompoundProps extends ControlledCompoundProps {
+export interface DatePickerCompoundProps extends ControlledCompoundProps, SemanticDOMProps {
     /** Picker type. */
     picker?: "date" | "week" | "month" | "quarter" | "year";
     /** Display and parsing format. */
     format?: JSONValue;
     /** Additional picker footer content or a named render function reference. */
-    renderExtraFooter?: React.ReactNode | FunctionProps;
+    renderExtraFooter?: DashNode | FunctionProps;
     /** Placeholder text. */
     placeholder?: JSONValue;
     /** Whether the picker may be cleared. */
     allowClear?: boolean | Record<string, JSONValue>;
+    /** Whether the picker popup is initially open. */
+    defaultOpen?: boolean;
+    /** Named function reference returning the popup container element. */
+    getPopupContainer?: FunctionProps;
+    /** Component-level picker locale configuration. */
+    locale?: Record<string, JSONValue>;
     /** Initial uncontrolled selected value. */
     defaultValue?: JSONValue;
     /** Initial calendar panel value. */
@@ -170,8 +170,6 @@ export interface FormErrorListProps extends CompoundProps {
     warnings?: React.ReactNode[];
     /** Current visibility. */
     visible?: boolean;
-    /** Number of visibility changes. */
-    n_visible_changes?: number;
 }
 
 export interface FormProviderProps extends CompoundProps {
@@ -185,13 +183,9 @@ export interface FormProviderProps extends CompoundProps {
     finishedForm?: string;
     /** Last finished values. */
     finishedValues?: Record<string, JSONValue>;
-    /** Number of form change events. */
-    n_form_changes?: number;
-    /** Number of form finish events. */
-    n_form_finishes?: number;
 }
 
-export interface TextAreaInputProps extends ControlledCompoundProps {
+export interface TextAreaInputProps extends ControlledCompoundProps, SemanticDOMProps {
     /** Placeholder text. */
     placeholder?: string;
     /** Number of visible rows. */
@@ -216,11 +210,9 @@ export interface TextAreaInputProps extends ControlledCompoundProps {
     status?: "error" | "warning";
     /** Input size. */
     size?: "small" | "medium" | "middle" | "large";
-    /** Number of clear actions. */
-    n_clears?: number;
 }
 
-export interface SearchInputProps extends ControlledCompoundProps {
+export interface SearchInputProps extends ControlledCompoundProps, SemanticDOMProps {
     /** Placeholder text. */
     placeholder?: string;
     /** Input size. */
@@ -257,11 +249,9 @@ export interface SearchInputProps extends ControlledCompoundProps {
     searchValue?: string;
     /** Search trigger source. */
     searchSource?: "clear" | "input";
-    /** Number of search actions. */
-    n_searches?: number;
 }
 
-export interface PasswordInputProps extends ControlledCompoundProps {
+export interface PasswordInputProps extends ControlledCompoundProps, SemanticDOMProps {
     /** Placeholder text. */
     placeholder?: string;
     /** Visibility-toggle configuration. */
@@ -272,8 +262,6 @@ export interface PasswordInputProps extends ControlledCompoundProps {
     iconRender?: FunctionProps;
     /** Current password visibility. */
     visible?: boolean;
-    /** Number of visibility changes. */
-    n_visible_changes?: number;
     /** Whether the input may be cleared. */
     allowClear?: boolean | Record<string, JSONValue>;
     /** Character-count configuration. */
@@ -292,11 +280,9 @@ export interface PasswordInputProps extends ControlledCompoundProps {
     status?: "error" | "warning";
     /** Input appearance variant. */
     variant?: "outlined" | "borderless" | "filled" | "underlined";
-    /** Number of clear actions. */
-    n_clears?: number;
 }
 
-export interface OTPInputProps extends ControlledCompoundProps {
+export interface OTPInputProps extends ControlledCompoundProps, SemanticDOMProps {
     /** Number of OTP cells. */
     length?: number;
     /** Mask configuration. */
@@ -351,8 +337,6 @@ export interface RadioButtonProps extends CompoundProps {
     defaultChecked?: boolean;
     /** Native radio input name. */
     name?: string;
-    /** Number of changes. */
-    n_changes?: number;
 }
 
 export interface TimeRangePickerProps extends DateRangePickerProps {
@@ -390,12 +374,10 @@ export interface TimeRangePickerProps extends DateRangePickerProps {
     /** Custom suffix icon. */
     suffixIcon?: React.ReactNode;
     /** Additional panel footer content or a named render function reference. */
-    renderExtraFooter?: React.ReactNode | FunctionProps;
-    /** Number of clear actions. */
-    n_clears?: number;
+    renderExtraFooter?: DashNode | FunctionProps;
 }
 
-export interface UploadDraggerProps extends CompoundProps, PersistenceProps {
+export interface UploadDraggerProps extends CompoundProps, PersistenceProps, SemanticDOMProps {
     /** Upload endpoint. */
     action?: string | FunctionProps;
     /** Accepted file types. */
@@ -448,16 +430,6 @@ export interface UploadDraggerProps extends CompoundProps, PersistenceProps {
     removedFile?: Record<string, JSONValue>;
     /** Files emitted by the latest drop event. */
     dropFiles?: Array<Record<string, JSONValue>>;
-    /** Number of preview actions. */
-    n_previews?: number;
-    /** Number of download actions. */
-    n_downloads?: number;
-    /** Number of remove actions. */
-    n_removes?: number;
-    /** Number of file-list changes. */
-    n_changes?: number;
-    /** Number of drop events. */
-    n_drops?: number;
 }
 
 export interface MenuItemProps extends CompoundProps {
@@ -505,23 +477,75 @@ export interface CollapsePanelProps extends CompoundProps {
     /** Force rendering of panel content while collapsed. */
     forceRender?: boolean;
 }
-export interface TableColumnProps extends CompoundProps {
+export interface TableColumnProps extends Omit<CompoundProps, "title"> {
     /** Column header content. */
-    title?: React.ReactNode;
+    title?: React.ReactNode | FunctionProps;
     /** Record field path used by the column. */
     dataIndex?: string | string[];
+    /** Number of header columns spanned by this column. */
+    colSpan?: number;
     /** Column width. */
     width?: number | string;
+    /** Minimum column width when tableLayout is auto. */
+    minWidth?: number;
     /** Cell text alignment. */
     align?: "left" | "right" | "center";
     /** Fix the column to the left or right edge. */
-    fixed?: boolean | "left" | "right";
+    fixed?: boolean | "start" | "end";
+    /** Whether this column is hidden. */
+    hidden?: boolean;
+    /** Truncate overflowing cell content. */
+    ellipsis?: boolean | { showTitle?: boolean };
+    /** Responsive breakpoints at which this column is displayed. */
+    responsive?: Array<"xs" | "sm" | "md" | "lg" | "xl" | "xxl">;
+    /** Scope attribute applied to cells in this column. */
+    rowScope?: "row" | "rowgroup";
     /** Named browser function used to render cell content. */
     render?: FunctionProps;
     /** Enable default sorting or provide a named comparator function. */
-    sorter?: boolean | FunctionProps;
+    sorter?: boolean | FunctionProps | { compare?: FunctionProps; multiple?: number };
+    /** Initial sort order. */
+    defaultSortOrder?: "ascend" | "descend";
+    /** Controlled sort order. */
+    sortOrder?: "ascend" | "descend" | null;
+    /** Supported sort directions. */
+    sortDirections?: Array<"ascend" | "descend">;
+    /** Named render function for the custom sort icon. */
+    sortIcon?: FunctionProps;
+    /** Whether to show the next-sort tooltip, or its Tooltip configuration. */
+    showSorterTooltip?: boolean | Record<string, JSONValue>;
     /** Available filter menu entries. */
     filters?: Array<Record<string, JSONValue>>;
+    /** Initial filter values. */
+    defaultFilteredValue?: JSONValue[];
+    /** Controlled filter values. */
+    filteredValue?: JSONValue[];
+    /** Whether the filter icon is highlighted. */
+    filtered?: boolean;
+    /** Restore defaultFilteredValue when resetting filters. */
+    filterResetToDefaultFilteredValue?: boolean;
+    /** Trigger filtering when the filter menu closes. */
+    filterOnClose?: boolean;
+    /** Whether multiple filter values may be selected. */
+    filterMultiple?: boolean;
+    /** Filter menu presentation. */
+    filterMode?: "menu" | "tree";
+    /** Enable filter search or provide a named predicate. */
+    filterSearch?: boolean | FunctionProps;
+    /** Custom filter dropdown content or named render function. */
+    filterDropdown?: React.ReactNode | FunctionProps;
+    /** Additional Dropdown props for the filter popup. */
+    filterDropdownProps?: Record<string, JSONValue>;
+    /** Custom filter icon or named render function. */
+    filterIcon?: React.ReactNode | FunctionProps;
+    /** Named predicate that determines whether a record matches a filter. */
+    onFilter?: FunctionProps;
+    /** Named function returning attributes for a body cell. */
+    onCell?: FunctionProps;
+    /** Named function returning attributes for a header cell. */
+    onHeaderCell?: FunctionProps;
+    /** Named predicate controlling whether a cell should rerender. */
+    shouldCellUpdate?: FunctionProps;
 }
 export interface TableColumnGroupProps extends CompoundProps {
     /** Column-group header content. */
@@ -531,7 +555,7 @@ export interface TableSummaryProps extends CompoundProps {
     /** Fix the summary to the top or bottom of the table. */
     fixed?: boolean | "top" | "bottom";
 }
-export interface TableSummaryRowProps extends CompoundProps {}
+export interface TableSummaryRowProps extends CompoundProps { }
 export interface TableSummaryCellProps extends CompoundProps {
     /** Column index occupied by this summary cell. */
     index?: number;
@@ -542,7 +566,7 @@ export interface TableSummaryCellProps extends CompoundProps {
     /** Cell text alignment. */
     align?: "left" | "right" | "center";
 }
-export interface TimelineItemProps extends CompoundProps {
+export interface TimelineItemProps extends CompoundProps, SemanticDOMProps {
     /** Timeline marker color. */
     color?: string;
     /** Side on which the item is placed. */
@@ -561,6 +585,8 @@ export interface TreeNodeProps extends CompoundProps {
     nodeKey?: string | number;
     /** Whether the node can be checked. */
     checkable?: boolean;
+    /** Whether the node checkbox is disabled. */
+    disableCheckbox?: boolean;
     /** Whether the node can be selected. */
     selectable?: boolean;
     /** Custom node icon. */
@@ -582,8 +608,6 @@ export interface GridBreakpointProps extends DashBaseProps {
     screens?: Record<string, boolean>;
     /** Active breakpoint names. */
     activeBreakpoints?: string[];
-    /** Number of responsive-state changes. */
-    n_changes?: number;
 }
 
 export interface ThemeTokenProps extends DashBaseProps {
@@ -593,6 +617,4 @@ export interface ThemeTokenProps extends DashBaseProps {
     token?: Record<string, JSONValue>;
     /** Current CSS-in-JS hash identifier. */
     hashId?: string;
-    /** Number of token changes. */
-    n_changes?: number;
 }

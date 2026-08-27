@@ -1,5 +1,5 @@
 import React from "react";
-import { TableProps } from "props/dataDisplay";
+import { TableProps } from "props/dataDisplay/Table";
 import TableComponent from "../../Table";
 
 /** Table */

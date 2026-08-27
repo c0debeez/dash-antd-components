@@ -32,7 +32,18 @@ def controls():
                 ],
                 wrap=True,
             ),
-            dac.Prism(id="countdown-output", language="json", theme="system"),
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(id="countdown-output", language="json", theme="system"),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
+            ),
         ],
         vertical=True,
         gap="medium",
@@ -173,13 +184,13 @@ def control_countdown(_, __, ___):
     Output("countdown-output", "code"),
     Input("countdown-control", "status"),
     Input("countdown-control", "total"),
-    Input("countdown-control", "n_completes"),
+    Input("countdown-control", "n_complete"),
 )
 def show_countdown_state(status, total, completes):
     return (
         f"status={status or 'idle'}\n"
         f"total={total}\n"
-        f"n_completes={completes or 0}"
+        f"n_complete={completes or 0}"
     )
 """
 
@@ -216,7 +227,7 @@ DEMOS = (
 )
 
 
-def register_callbacks(app):
+def register_callbacks(app):  # noqa: C901
     @app.callback(
         Output("countdown-ten-second", "date"),
         Output("countdown-ten-second", "operation"),
@@ -298,23 +309,30 @@ def register_callbacks(app):
 
     @app.callback(
         Output("countdown-control", "operation"),
-        Input("countdown-start", "n_clicks"),
-        Input("countdown-pause", "n_clicks"),
-        Input("countdown-stop", "n_clicks"),
         prevent_initial_call=True,
+        inputs={
+            "_": Input("countdown-start", "n_clicks"),
+            "__": Input("countdown-pause", "n_clicks"),
+            "___": Input("countdown-stop", "n_clicks"),
+        },
     )
     def control_countdown(_, __, ___):
+        triggered_id = ctx.triggered_id
+        if not isinstance(triggered_id, str):
+            return no_update
         return {
             "countdown-start": "start",
             "countdown-pause": "pause",
             "countdown-stop": "stop",
-        }[ctx.triggered_id]
+        }[triggered_id]
 
     @app.callback(
         Output("countdown-output", "code"),
-        Input("countdown-control", "status"),
-        Input("countdown-control", "total"),
-        Input("countdown-control", "n_completes"),
+        inputs={
+            "status": Input("countdown-control", "status"),
+            "total": Input("countdown-control", "total"),
+            "completes": Input("countdown-control", "n_complete"),
+        },
     )
     def show_countdown_state(status, total, completes):
-        return f"status={status or 'idle'}\ntotal={total}\nn_completes={completes or 0}"
+        return f"status={status or 'idle'}\ntotal={total}\nn_complete={completes or 0}"

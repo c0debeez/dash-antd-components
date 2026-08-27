@@ -1,5 +1,5 @@
 import React from "react";
-import { TableProps } from "props/dataDisplay";
+import { TableProps } from "props/dataDisplay/Table";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyTable = React.lazy(

@@ -4,7 +4,7 @@ import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyMessage = React.lazy(() => import(/* webpackChunkName: "async-overlay" */ "../../fragments/Message"));
 
-/** Message */
+/** Global feedback message backed by the nearest Ant Design App message instance. */
 const Message = (props: MessageProps) => (
     <AsyncBoundary
         componentName="Message"

@@ -92,7 +92,7 @@ def icon_slider():
         [
             dac.Icon(
                 id="slider-icon-low",
-                icon="FrownOutlined",
+                icon="frown-outlined",
                 style={"color": "var(--ant-color-primary)", "fontSize": 18},
             ),
             dac.Slider(
@@ -104,7 +104,7 @@ def icon_slider():
             ),
             dac.Icon(
                 id="slider-icon-high",
-                icon="SmileOutlined",
+                icon="smile-outlined",
                 style={"color": "var(--ant-color-text-quaternary)", "fontSize": 18},
             ),
         ],
@@ -140,12 +140,23 @@ def events():
                 persistence_type="local",
                 completeValue=30,
             ),
-            dac.Prism(
-                "value=30\ncompleteValue=30\nn_changes=0\nn_change_completes=0",
-                id="slider-events-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "value=30\ncompleteValue=30\nn_changes=0\nn_change_completes=0",
+                            id="slider-events-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -362,15 +373,15 @@ EVENT_CALLBACK = """
     Output("slider-events-output", "code"),
     Input("slider-events", "value"),
     Input("slider-events", "completeValue"),
-    Input("slider-events", "n_changes"),
-    Input("slider-events", "n_change_completes"),
+    Input("slider-events", "value"),
+    Input("slider-events", "completeValue"),
 )
-def show_slider_events(value, complete_value, n_changes, n_change_completes):
+def show_slider_events(value, complete_value, value, completeValue):
     return (
         f"value={value!r}\\n"
         f"completeValue={complete_value!r}\\n"
-        f"n_changes={n_changes}\\n"
-        f"n_change_completes={n_change_completes}"
+        f"value={value}\\n"
+        f"completeValue={completeValue}"
     )
 """
 
@@ -532,15 +543,15 @@ def register_callbacks(app):
 
     @app.callback(
         Output("slider-events-output", "code"),
-        Input("slider-events", "value"),
-        Input("slider-events", "completeValue"),
-        Input("slider-events", "n_changes"),
-        Input("slider-events", "n_change_completes"),
+        inputs={
+            "value": Input("slider-events", "value"),
+            "complete_value": Input("slider-events", "completeValue"),
+            "value_2": Input("slider-events", "value"),
+            "completeValue": Input("slider-events", "completeValue"),
+        },
     )
-    def show_slider_events(value, complete_value, n_changes, n_change_completes):
-        return (
-            f"value={value!r}\ncompleteValue={complete_value!r}\nn_changes={n_changes}\nn_change_completes={n_change_completes}"
-        )
+    def show_slider_events(value, complete_value, value_2, completeValue):
+        return f"value={value!r}\ncompleteValue={complete_value!r}\nn_changes={value}\nn_change_completes={completeValue}"
 
     @app.callback(
         Output("slider-reverse-single", "reverse"),

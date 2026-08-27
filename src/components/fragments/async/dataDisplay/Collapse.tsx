@@ -1,5 +1,5 @@
 import React from "react";
-import { CollapseProps } from "props/dataDisplay";
+import { CollapseProps } from "props/dataDisplay/Collapse";
 
 import CollapseComponent from "../../Collapse";
 

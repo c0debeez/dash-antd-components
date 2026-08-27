@@ -20,7 +20,6 @@ const cleanTabsProps = (props: Record<string, unknown>) => {
 const Tabs = (props: TabsProps) => {
     const { token } = useToken();
     const {
-        children,
         items,
         addIcon,
         removeIcon,
@@ -34,10 +33,7 @@ const Tabs = (props: TabsProps) => {
         activeKey,
         defaultActiveKey,
         loading_state,
-        n_changes,
         n_clicks,
-        n_edits,
-        n_scrolls,
         setProps,
         ...antdProps
     } = props;
@@ -54,10 +50,7 @@ const Tabs = (props: TabsProps) => {
             setProps?.({ activeKey: defaultActiveKey });
         }
     }, [activeKey, defaultActiveKey, setProps]);
-    const onChange = useCallback(
-        (activeKey: string) => setProps?.({ activeKey, n_changes: (n_changes || 0) + 1 }),
-        [n_changes, setProps]
-    );
+    const onChange = useCallback((activeKey: string) => setProps?.({ activeKey }), [setProps]);
     const onTabClick = useCallback(
         (clickedKey: string) => setProps?.({ clickedKey, n_clicks: (n_clicks || 0) + 1 }),
         [n_clicks, setProps]
@@ -67,14 +60,13 @@ const Tabs = (props: TabsProps) => {
             setProps?.({
                 editAction,
                 editedKey: typeof editedKey === "string" ? editedKey : undefined,
-                n_edits: (n_edits || 0) + 1,
             }),
-        [n_edits, setProps]
+        [setProps]
     );
     const onTabScroll = useCallback(
         ({ direction }: { direction: "left" | "right" | "top" | "bottom" }) =>
-            setProps?.({ scrollDirection: direction, n_scrolls: (n_scrolls || 0) + 1 }),
-        [n_scrolls, setProps]
+            setProps?.({ scrollDirection: direction }),
+        [setProps]
     );
     const tabBarExtraContent =
         isPlainObject(rawTabBarExtraContent) &&
@@ -98,25 +90,25 @@ const Tabs = (props: TabsProps) => {
                   "props",
                   "tabBarExtraContent",
               ]);
-    const resolvedMore = more
-        ? {
-              ...more,
-              icon: renderDashSlotAtPath(more.icon, [...componentPath, "props", "more", "icon"]),
-          }
-        : undefined;
     const functionContext = {
         component: "Tabs",
         id: antdProps.id,
         props: { ...antdProps, activeKey, defaultActiveKey, items },
         token,
     };
+    const resolvedMore = more
+        ? {
+              ...(resolveProp(more, functionContext) as TabsProps["more"]),
+              icon: renderDashSlotAtPath(more.icon, [...componentPath, "props", "more", "icon"]),
+          }
+        : undefined;
     const resolvedRenderTabBar = resolveProp(renderTabBar, functionContext) as
-        ((tabBarProps: unknown, DefaultTabBar: React.ComponentType<any>) => React.ReactNode) | undefined; // eslint-disable-line @typescript-eslint/no-explicit-any
+        ((tabBarProps: unknown, DefaultTabBar: React.ComponentType<object>) => React.ReactNode) | undefined;
     const componentPathRef = useRef(componentPath);
     componentPathRef.current = componentPath;
     const renderTabBarRef = useRef(resolvedRenderTabBar);
     renderTabBarRef.current = resolvedRenderTabBar;
-    const renderTabBarHandler = useCallback((tabBarProps: unknown, DefaultTabBar: React.ComponentType<any>) => {
+    const renderTabBarHandler = useCallback((tabBarProps: unknown, DefaultTabBar: React.ComponentType<object>) => {
         const renderer = renderTabBarRef.current;
         if (typeof renderer !== "function") return undefined;
         return renderDashSlotAtPath(renderer(tabBarProps, DefaultTabBar), [
@@ -124,7 +116,7 @@ const Tabs = (props: TabsProps) => {
             "props",
             "renderTabBar",
         ]);
-    }, []); // eslint-disable-line @typescript-eslint/no-explicit-any
+    }, []);
 
     return (
         <Component
@@ -145,9 +137,7 @@ const Tabs = (props: TabsProps) => {
             onEdit={onEdit}
             onTabScroll={onTabScroll}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-        >
-            {items ? undefined : children}
-        </Component>
+        ></Component>
     );
 };
 

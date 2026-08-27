@@ -1,5 +1,5 @@
 import React from "react";
-import { TourProps } from "props/dataDisplay";
+import { TourProps } from "props/dataDisplay/Tour";
 
 import TourComponent from "../../Tour";
 

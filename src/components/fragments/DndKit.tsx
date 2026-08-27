@@ -155,15 +155,15 @@ const serializeEvent = (type: DndEventType, value: unknown, operationValue?: unk
 const counterProp = (type: DndEventType) => {
     switch (type) {
         case "collision":
-            return "n_collisions";
+            return "n_collision";
         case "dragStart":
-            return "n_drag_starts";
+            return "n_drag_start";
         case "dragMove":
-            return "n_drag_moves";
+            return "n_drag_move";
         case "dragOver":
-            return "n_drag_overs";
+            return "n_drag_over";
         case "dragEnd":
-            return "n_drag_ends";
+            return "n_drag_end";
         default:
             return null;
     }
@@ -175,12 +175,11 @@ export const DragDropProvider = ({
     eventTypes = DEFAULT_EVENT_TYPES,
     dragMoveThrottle = 100,
     pointerActivationDistance,
-    n_events = 0,
-    n_drag_starts = 0,
-    n_drag_moves = 0,
-    n_drag_overs = 0,
-    n_drag_ends = 0,
-    n_collisions = 0,
+    n_drag_start = 0,
+    n_drag_move = 0,
+    n_drag_over = 0,
+    n_drag_end = 0,
+    n_collision = 0,
     setProps,
 }: DragDropProviderProps) => {
     const setPropsRef = useRef(setProps);
@@ -189,12 +188,11 @@ export const DragDropProvider = ({
     const moveTimerRef = useRef<number | null>(null);
     const pendingMoveRef = useRef<unknown>(null);
     const countersRef = useRef({
-        n_events,
-        n_drag_starts,
-        n_drag_moves,
-        n_drag_overs,
-        n_drag_ends,
-        n_collisions,
+        n_drag_start,
+        n_drag_move,
+        n_drag_over,
+        n_drag_end,
+        n_collision,
     });
     const eventTypesKey = useMemo(() => eventTypes.join("\u0000"), [eventTypes]);
     const sensors = useMemo(
@@ -227,13 +225,12 @@ export const DragDropProvider = ({
     }, [dragMoveThrottle]);
 
     useEffect(() => {
-        countersRef.current.n_events = Math.max(countersRef.current.n_events, n_events);
-        countersRef.current.n_drag_starts = Math.max(countersRef.current.n_drag_starts, n_drag_starts);
-        countersRef.current.n_drag_moves = Math.max(countersRef.current.n_drag_moves, n_drag_moves);
-        countersRef.current.n_drag_overs = Math.max(countersRef.current.n_drag_overs, n_drag_overs);
-        countersRef.current.n_drag_ends = Math.max(countersRef.current.n_drag_ends, n_drag_ends);
-        countersRef.current.n_collisions = Math.max(countersRef.current.n_collisions, n_collisions);
-    }, [n_events, n_drag_starts, n_drag_moves, n_drag_overs, n_drag_ends, n_collisions]);
+        countersRef.current.n_drag_start = Math.max(countersRef.current.n_drag_start, n_drag_start);
+        countersRef.current.n_drag_move = Math.max(countersRef.current.n_drag_move, n_drag_move);
+        countersRef.current.n_drag_over = Math.max(countersRef.current.n_drag_over, n_drag_over);
+        countersRef.current.n_drag_end = Math.max(countersRef.current.n_drag_end, n_drag_end);
+        countersRef.current.n_collision = Math.max(countersRef.current.n_collision, n_collision);
+    }, [n_drag_start, n_drag_move, n_drag_over, n_drag_end, n_collision]);
 
     const publish = useCallback((type: DndEventType, value: unknown, operation?: unknown) => {
         if (!enabledEventsRef.current.has(type)) {
@@ -241,10 +238,8 @@ export const DragDropProvider = ({
         }
         const dragEvent = serializeEvent(type, value, operation);
         const counter = counterProp(type);
-        countersRef.current.n_events += 1;
         const updates: UnknownRecord = {
             dragEvent,
-            n_events: countersRef.current.n_events,
         };
         if (counter) {
             countersRef.current[counter] += 1;
@@ -340,6 +335,17 @@ const elementStyle = (style: React.CSSProperties | undefined, disabled: boolean,
     touchAction: "none",
     ...style,
 });
+
+const resolveSortableElement = (element: Element | null): Element | null => {
+    if (!element) {
+        return null;
+    }
+    const cell = element.closest("td, th");
+    if (cell?.tagName === "TD") {
+        return cell.closest("tr") ?? element;
+    }
+    return cell ?? element;
+};
 
 /** Draggable runtime implementation. */
 export const Draggable = ({
@@ -467,6 +473,7 @@ export const Sortable = ({
     void previousDragSource;
     void previousDropTarget;
     const hasHandle = handle !== undefined && handle !== null;
+    const [renderedElement, setRenderedElement] = useState<Element | null>(null);
     const [element, setElement] = useState<Element | null>(null);
     const handleRef = useRef<HTMLButtonElement | null>(null);
     const { isDragging, isDropping, isDragSource, isDropTarget } = useSortable({
@@ -489,9 +496,28 @@ export const Sortable = ({
         sortableStyle.cursor = "default";
     }
     usePublishElementState(setProps, { isDragging, isDropping, isDragSource, isDropTarget });
+    const setSortableElement = useCallback((node: Element | null) => {
+        setRenderedElement(node);
+        setElement(resolveSortableElement(node));
+    }, []);
+    useEffect(() => {
+        if (!(element instanceof HTMLElement) || element === renderedElement) {
+            return;
+        }
+        const previousCursor = element.style.cursor;
+        const previousTouchAction = element.style.touchAction;
+        if (!hasHandle) {
+            element.style.cursor = fullyDisabled ? "not-allowed" : isDragging ? "grabbing" : "move";
+        }
+        element.style.touchAction = "none";
+        return () => {
+            element.style.cursor = previousCursor;
+            element.style.touchAction = previousTouchAction;
+        };
+    }, [element, fullyDisabled, hasHandle, isDragging, renderedElement]);
     const elementProps = {
         ...htmlProps,
-        ref: setElement,
+        ref: setSortableElement,
         className,
         style: sortableStyle,
         tabIndex: hasHandle || fullyDisabled ? tabIndex : (tabIndex ?? 0),

@@ -11,16 +11,32 @@ dacfuncs.divider = dacfuncs.divider || {};
 
 dacfuncs.divider.classNames = function (info) {
     if (info && info.props && info.props.titlePlacement === "start") {
-        return { root: "!border-blue-500" };
+        return {
+            root: "divider-function-root",
+            rail: "!border-blue-500",
+            content: "text-blue-600"
+        };
     }
-    return { root: "!border-slate-400" };
+    return {
+        root: "divider-function-root",
+        rail: "!border-slate-400",
+        content: "text-slate-600"
+    };
 };
 
 dacfuncs.divider.styles = function (info) {
     if (info && info.props && info.props.size === "small") {
-        return { root: { opacity: 0.6, cursor: "default" } };
+        return {
+            root: { opacity: 0.6, cursor: "default" },
+            rail: { borderColor: "#1677ff" },
+            content: { color: "#1677ff" }
+        };
     }
-    return { root: { backgroundColor: "#fafafa", borderColor: "#d9d9d9" } };
+    return {
+        root: { backgroundColor: "#fafafa" },
+        rail: { borderColor: "#d9d9d9" },
+        content: { color: "#595959" }
+    };
 };"""
 
 
@@ -188,7 +204,7 @@ def variant():
             html.P(text),
             dac.Divider("Dotted", variant="dotted", style={"borderColor": "#7cb305"}),
             html.P(text),
-            dac.Divider("Dashed", variant="dashed", dashed=True, style={"borderColor": "#7cb305"}),
+            dac.Divider("Dashed", variant="dashed", style={"borderColor": "#7cb305"}),
             html.P(text),
         ]
     )
@@ -199,7 +215,7 @@ def semantic_style():
         [
             dac.Divider(
                 "classNames Object",
-                classNames={"root": "!border-blue-500", "content": "italic", "rail": "opacity-80"},
+                classNames={"root": "bg-blue-50", "rail": "!border-blue-500", "content": "italic text-blue-600"},
             ),
             dac.Divider(
                 "classNames Function",
@@ -209,9 +225,9 @@ def semantic_style():
             dac.Divider(
                 "styles Object",
                 styles={
-                    "root": {"borderWidth": 2, "borderStyle": "dashed"},
-                    "content": {"fontStyle": "italic"},
-                    "rail": {"opacity": 0.85},
+                    "root": {"backgroundColor": "#fafafa"},
+                    "rail": {"borderColor": "#7cb305", "borderWidth": 2},
+                    "content": {"color": "#389e0d", "fontStyle": "italic"},
                 },
             ),
             dac.Divider("styles Function", size="small", styles={"function": "divider.styles"}),

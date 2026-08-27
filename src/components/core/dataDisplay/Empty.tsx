@@ -1,5 +1,5 @@
 import React from "react";
-import { EmptyProps } from "props/dataDisplay";
+import { EmptyProps } from "props/dataDisplay/Empty";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyEmpty = React.lazy(

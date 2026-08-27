@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dash import Input, Output, html
+from dash import Input, Output
 
 import dash_antd_components as dac
 
@@ -43,16 +43,27 @@ def closable():
                 id="alert-closable",
                 type="warning",
                 closable={
-                    "closeIcon": dac.Icon(icon="CloseOutlined"),
+                    "closeIcon": dac.Icon(icon="close-outlined"),
                     "aria-label": "关闭",
                 },
             ),
-            dac.Prism(
-                "n_closes=0\nn_after_closes=0",
-                id="alert-closable-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "n_close=0\nn_after_close=0",
+                            id="alert-closable-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ]
     )
@@ -114,7 +125,7 @@ def banner():
 
 
 def custom_icon():
-    icon = dac.Icon(icon="SmileOutlined")
+    icon = dac.Icon(icon="smile-outlined")
     return _stack(
         [
             dac.Alert(icon=icon, title="showIcon=False", type="success"),
@@ -240,18 +251,29 @@ def dash_state():
         [
             dac.Alert(
                 title="关闭后查看 Dash 状态",
-                description="n_closes 在触发关闭时更新，n_after_closes 在关闭动画结束后更新。",
+                description="n_close 在触发关闭时更新，n_after_close 在关闭动画结束后更新。",
                 id="alert-state",
                 type="warning",
                 showIcon=True,
                 closable=True,
             ),
-            dac.Prism(
-                "n_closes=0\nn_after_closes=0",
-                id="alert-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "n_close=0\nn_after_close=0",
+                            id="alert-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ]
     )
@@ -279,21 +301,21 @@ dacfuncs.alert.semanticStyles = function (info) {
 CLOSABLE_CALLBACK = """
 @app.callback(
     Output("alert-closable-output", "code"),
-    Input("alert-closable", "n_closes"),
-    Input("alert-closable", "n_after_closes"),
+    Input("alert-closable", "n_close"),
+    Input("alert-closable", "n_after_close"),
 )
-def show_alert_close_state(n_closes, n_after_closes):
-    return f"n_closes={n_closes}\\nn_after_closes={n_after_closes}"
+def show_alert_close_state(n_close, n_after_close):
+    return f"n_close={n_close}\\nn_after_close={n_after_close}"
 """
 
 STATE_CALLBACK = """
 @app.callback(
     Output("alert-state-output", "code"),
-    Input("alert-state", "n_closes"),
-    Input("alert-state", "n_after_closes"),
+    Input("alert-state", "n_close"),
+    Input("alert-state", "n_after_close"),
 )
-def show_alert_state(n_closes, n_after_closes):
-    return f"n_closes={n_closes}\\nn_after_closes={n_after_closes}"
+def show_alert_state(n_close, n_after_close):
+    return f"n_close={n_close}\\nn_after_close={n_after_close}"
 """
 
 
@@ -352,16 +374,16 @@ DEMOS = (
 def register_callbacks(app):
     @app.callback(
         Output("alert-closable-output", "code"),
-        Input("alert-closable", "n_closes"),
-        Input("alert-closable", "n_after_closes"),
+        Input("alert-closable", "n_close"),
+        Input("alert-closable", "n_after_close"),
     )
-    def show_alert_close_state(n_closes, n_after_closes):
-        return f"n_closes={n_closes}\nn_after_closes={n_after_closes}"
+    def show_alert_close_state(n_close, n_after_close):
+        return f"n_close={n_close}\nn_after_close={n_after_close}"
 
     @app.callback(
         Output("alert-state-output", "code"),
-        Input("alert-state", "n_closes"),
-        Input("alert-state", "n_after_closes"),
+        Input("alert-state", "n_close"),
+        Input("alert-state", "n_after_close"),
     )
-    def show_alert_state(n_closes, n_after_closes):
-        return f"n_closes={n_closes}\nn_after_closes={n_after_closes}"
+    def show_alert_state(n_close, n_after_close):
+        return f"n_close={n_close}\nn_after_close={n_after_close}"

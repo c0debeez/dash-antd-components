@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 from dash import Input, Output, State, html
 
 import dash_antd_components as dac
@@ -65,12 +67,23 @@ def change_on_wheel():
                 value=3,
                 changeOnWheel=True,
             ),
-            dac.Prism(
-                "value=3\nstepInfo=None",
-                id="input-number-wheel-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "value=3\nstepInfo=None",
+                            id="input-number-wheel-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -80,7 +93,7 @@ def change_on_wheel():
 
 
 def spinner():
-    shared = {
+    shared: dict[str, Any] = {
         "mode": "spinner",
         "min": 1,
         "max": 10,
@@ -103,7 +116,7 @@ def prefix_suffix():
             dac.InputNumber(prefix="￥", style={"width": "100%"}),
             dac.CompactSpace(
                 [
-                    dac.AddonSpace(dac.Icon(icon="UserOutlined")),
+                    dac.AddonSpace(dac.Icon(icon="user-outlined")),
                     dac.InputNumber(prefix="￥", style={"width": "100%"}),
                 ],
                 block=True,
@@ -120,8 +133,8 @@ def prefix_suffix():
 def custom_controls():
     return dac.InputNumber(
         controls={
-            "upIcon": dac.Icon(icon="ArrowUpOutlined"),
-            "downIcon": dac.Icon(icon="ArrowDownOutlined"),
+            "upIcon": dac.Icon(icon="arrow-up-outlined"),
+            "downIcon": dac.Icon(icon="arrow-down-outlined"),
         }
     )
 
@@ -229,12 +242,12 @@ def status():
             dac.InputNumber(status="warning", style={"width": "100%"}),
             dac.InputNumber(
                 status="error",
-                prefix=dac.Icon(icon="ClockCircleOutlined"),
+                prefix=dac.Icon(icon="clock-circle-outlined"),
                 style={"width": "100%"},
             ),
             dac.InputNumber(
                 status="warning",
-                prefix=dac.Icon(icon="ClockCircleOutlined"),
+                prefix=dac.Icon(icon="clock-circle-outlined"),
                 style={"width": "100%"},
             ),
         ],
@@ -244,7 +257,7 @@ def status():
 
 
 def semantic_style():
-    shared = {"classNames": {"root": "w-[200px]"}}
+    shared: dict[str, Any] = {"classNames": {"root": "w-[200px]"}}
     return dac.Flex(
         [
             dac.InputNumber(
@@ -278,12 +291,23 @@ def dash_state():
                 stepValue=None,
                 stepInfo=None,
             ),
-            dac.Prism(
-                "value=3\nn_changes=0\nn_submit=0\nn_blur=0\nn_steps=0\nstepValue=None\nstepInfo=None",
-                id="input-number-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "value=3\nn_changes=0\nn_submit=0\nn_blur=0\nn_steps=0\nstepValue=None\nstepInfo=None",
+                            id="input-number-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -410,20 +434,20 @@ STATE_CALLBACK = """
 @app.callback(
     Output("input-number-state-output", "code"),
     Input("input-number-state", "value"),
-    Input("input-number-state", "n_changes"),
+    Input("input-number-state", "value"),
     Input("input-number-state", "n_submit"),
     Input("input-number-state", "n_blur"),
-    Input("input-number-state", "n_steps"),
+    Input("input-number-state", "stepInfo"),
     Input("input-number-state", "stepValue"),
     Input("input-number-state", "stepInfo"),
 )
-def show_input_number_state(value, n_changes, n_submit, n_blur, n_steps, step_value, step_info):
+def show_input_number_state(value, value, n_submit, n_blur, stepInfo, step_value, step_info):
     return (
         f"value={value!r}\\n"
-        f"n_changes={n_changes}\\n"
+        f"value={value}\\n"
         f"n_submit={n_submit}\\n"
         f"n_blur={n_blur}\\n"
-        f"n_steps={n_steps}\\n"
+        f"stepInfo={stepInfo}\\n"
         f"stepValue={step_value!r}\\n"
         f"stepInfo={step_info!r}"
     )
@@ -594,10 +618,7 @@ def register_callbacks(app):
         prevent_initial_call=True,
     )
 
-    @app.callback(
-        Output("input-number-keyboard", "keyboard"),
-        Input("input-number-keyboard-toggle", "checked"),
-    )
+    @app.callback(Output("input-number-keyboard", "keyboard"), Input("input-number-keyboard-toggle", "checked"))
     def toggle_input_number_keyboard(checked):
         return checked
 
@@ -611,21 +632,23 @@ def register_callbacks(app):
 
     @app.callback(
         Output("input-number-state-output", "code"),
-        Input("input-number-state", "value"),
-        Input("input-number-state", "n_changes"),
-        Input("input-number-state", "n_submit"),
-        Input("input-number-state", "n_blur"),
-        Input("input-number-state", "n_steps"),
-        Input("input-number-state", "stepValue"),
-        Input("input-number-state", "stepInfo"),
+        inputs={
+            "value": Input("input-number-state", "value"),
+            "value_2": Input("input-number-state", "value"),
+            "n_submit": Input("input-number-state", "n_submit"),
+            "n_blur": Input("input-number-state", "n_blur"),
+            "stepInfo": Input("input-number-state", "stepInfo"),
+            "step_value": Input("input-number-state", "stepValue"),
+            "step_info": Input("input-number-state", "stepInfo"),
+        },
     )
-    def show_input_number_state(value, n_changes, n_submit, n_blur, n_steps, step_value, step_info):
+    def show_input_number_state(value, value_2, n_submit, n_blur, stepInfo, step_value, step_info):
         return (
             f"value={value!r}\n"
-            f"n_changes={n_changes}\n"
+            f"value={value}\n"
             f"n_submit={n_submit}\n"
             f"n_blur={n_blur}\n"
-            f"n_steps={n_steps}\n"
+            f"stepInfo={stepInfo}\n"
             f"stepValue={step_value!r}\n"
             f"stepInfo={step_info!r}"
         )

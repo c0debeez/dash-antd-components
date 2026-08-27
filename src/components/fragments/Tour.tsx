@@ -1,15 +1,17 @@
 import React, { useMemo } from "react";
 import AntdTour from "antd/es/tour";
-import { TourProps } from "props/dataDisplay";
+import { TourProps } from "props/dataDisplay/Tour";
 import { normalizeItemSlots, renderDashSlot, resolveAntdProps } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 
 /** Tour */
 const Tour = (props: TourProps) => {
-    const { closeIcon, current, loading_state, n_changes, n_closes, n_finishes, open, setProps, steps } = props;
+    const { closeIcon, current, loading_state, n_close, n_finish, open, setProps, steps } = props;
     const componentPath = getContextPath();
     const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
+    delete resolved.n_close;
+    delete resolved.n_finish;
     const normalizedSteps = useMemo(() => {
         const functionSteps = resolveProp(steps, { props });
         const rendered = normalizeItemSlots(
@@ -35,14 +37,16 @@ const Tour = (props: TourProps) => {
             current={current}
             open={open}
             steps={normalizedSteps as React.ComponentProps<typeof AntdTour>["steps"]}
-            onChange={(nextCurrent) => setProps?.({ current: nextCurrent, n_changes: (n_changes || 0) + 1 })}
-            onClose={() => setProps?.({ open: false, n_closes: (n_closes || 0) + 1 })}
-            onFinish={() =>
+            onChange={(nextCurrent) => setProps?.({ current: nextCurrent })}
+            onClose={() => {
+                setProps?.({ open: false, n_close: (n_close || 0) + 1 });
+            }}
+            onFinish={() => {
                 setProps?.({
                     open: false,
-                    n_finishes: (n_finishes || 0) + 1,
-                })
-            }
+                    n_finish: (n_finish || 0) + 1,
+                });
+            }}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         />
     );

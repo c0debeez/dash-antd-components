@@ -1,5 +1,5 @@
 import React from "react";
-import { ColorPickerProps } from "props/antd";
+import { ColorPickerProps } from "props/dataEntry/ColorPicker";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyColorPicker = React.lazy(

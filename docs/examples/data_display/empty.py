@@ -1,10 +1,18 @@
 from __future__ import annotations
 
+from typing import TypedDict
+
 from dash import Input, Output, html
 
 import dash_antd_components as dac
 
 from ..spec import DemoSpec
+
+
+class SharedEmptyProps(TypedDict):
+    image: str
+    children: dac.Button
+    classNames: dict[str, str]
 
 
 def basic():
@@ -46,7 +54,7 @@ def image_aliases():
 
 
 def semantic_style():
-    shared = {
+    shared: SharedEmptyProps = {
         "image": "simple",
         "children": dac.Button("立即创建", type="primary"),
         "classNames": {"root": "border border-dashed border-[var(--ant-color-border)] p-4"},
@@ -84,7 +92,7 @@ def global_config():
     field_style = {"width": 200}
     custom_empty = html.Div(
         [
-            dac.Icon(icon="SmileOutlined", style={"fontSize": 20}),
+            dac.Icon(icon="smile-outlined", style={"fontSize": 20}),
             html.P("Data Not Found"),
         ],
         style={"textAlign": "center"},
@@ -167,7 +175,7 @@ def toggle_global_empty(customize):
         return None
     return html.Div(
         [
-            dac.Icon(icon="SmileOutlined", style={"fontSize": 20}),
+            dac.Icon(icon="smile-outlined", style={"fontSize": 20}),
             html.P("Data Not Found"),
         ],
         style={"textAlign": "center"},
@@ -237,7 +245,7 @@ def register_callbacks(app):
             return None
         return html.Div(
             [
-                dac.Icon(icon="SmileOutlined", style={"fontSize": 20}),
+                dac.Icon(icon="smile-outlined", style={"fontSize": 20}),
                 html.P("Data Not Found"),
             ],
             style={"textAlign": "center"},

@@ -15,9 +15,7 @@ type ResolvedBreadcrumbItem = Omit<BreadcrumbItemType, "menu"> & {
 /** Breadcrumb */
 const Breadcrumb = (props: BreadcrumbProps) => {
     const {
-        children,
         items,
-        routes,
         params,
         itemRender,
         classNames,
@@ -33,7 +31,7 @@ const Breadcrumb = (props: BreadcrumbProps) => {
     const functionContext = {
         component: "Breadcrumb",
         id: antdProps.id,
-        props: { ...antdProps, items, routes, params },
+        props: { ...antdProps, items, params },
     };
     const interpolateParams = (value: unknown) => {
         if (typeof value !== "string" || !params || typeof params !== "object") {
@@ -46,11 +44,11 @@ const Breadcrumb = (props: BreadcrumbProps) => {
                 : String(replacement);
         });
     };
-    const normalizeItems = (source: BreadcrumbItemType[] | undefined, propName: "items" | "routes") => {
+    const normalizeItems = (source: BreadcrumbItemType[] | undefined) => {
         const normalizedItems = normalizeItemSlots(
             source,
             ["title", "separator", "dropdownIcon"],
-            [...componentPath, "props", propName]
+            [...componentPath, "props", "items"]
         );
 
         return Array.isArray(normalizedItems)
@@ -68,31 +66,20 @@ const Breadcrumb = (props: BreadcrumbProps) => {
                   const title = interpolateParams(item.title) as React.ReactNode;
                   const href = interpolateParams(item.href) as string | undefined;
                   const path = interpolateParams(item.path) as string | undefined;
-                  const breadcrumbName = interpolateParams(item.breadcrumbName) as string | undefined;
                   const itemKey = item.key ?? href ?? path ?? String(index);
-                  const {
-                      href: _href,
-                      path: _path,
-                      breadcrumbName: _breadcrumbName,
-                      target,
-                      refresh,
-                      menu,
-                      ...itemProps
-                  } = item;
+                  const { href: _href, path: _path, target, refresh, menu, ...itemProps } = item;
                   void _href;
                   void _path;
-                  void _breadcrumbName;
 
                   return {
                       ...itemProps,
                       ...(path !== undefined ? { path } : {}),
-                      ...(breadcrumbName !== undefined ? { breadcrumbName } : {}),
                       ...(title !== undefined ? { title } : {}),
                       ...(href
                           ? {
                                 title: (
                                     <NavigationLink href={href} target={target} refresh={refresh}>
-                                        {title ?? breadcrumbName}
+                                        {title}
                                     </NavigationLink>
                                 ),
                             }
@@ -104,7 +91,7 @@ const Breadcrumb = (props: BreadcrumbProps) => {
                                     items: normalizeMenuItems(menu.items, [
                                         ...componentPath,
                                         "props",
-                                        propName,
+                                        "items",
                                         index,
                                         "menu",
                                         "items",
@@ -129,8 +116,7 @@ const Breadcrumb = (props: BreadcrumbProps) => {
               })
             : normalizedItems;
     };
-    const itemsWithMenus = normalizeItems(items, "items");
-    const routesWithMenus = normalizeItems(routes, "routes");
+    const itemsWithMenus = normalizeItems(items);
     const resolvedItemRender = resolveProp(itemRender, functionContext) as React.ComponentProps<
         typeof AntdBreadcrumb
     >["itemRender"];
@@ -146,7 +132,6 @@ const Breadcrumb = (props: BreadcrumbProps) => {
         <Component
             {...cleanAntdProps(antdProps as unknown as Record<string, unknown>)}
             items={itemsWithMenus}
-            routes={routesWithMenus}
             itemRender={
                 resolvedItemRender
                     ? (route, params, routes, paths) =>
@@ -154,7 +139,7 @@ const Breadcrumb = (props: BreadcrumbProps) => {
                               ...componentPath,
                               "props",
                               "itemRender",
-                              route?.path ?? route?.breadcrumbName ?? "item",
+                              route?.path ?? "item",
                           ])
                     : undefined
             }
@@ -162,9 +147,7 @@ const Breadcrumb = (props: BreadcrumbProps) => {
             classNames={resolvedClassNames}
             styles={resolvedStyles}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-        >
-            {children}
-        </Component>
+        />
     );
 };
 

@@ -1,6 +1,6 @@
 import React from "react";
 import AntdTree from "antd/es/tree";
-import { DirectoryTreeProps } from "props/dataDisplay";
+import { DirectoryTreeProps } from "props/dataDisplay/DirectoryTree";
 import { useTreeProps } from "./Tree";
 import { getLoadingState } from "utils/dash3";
 

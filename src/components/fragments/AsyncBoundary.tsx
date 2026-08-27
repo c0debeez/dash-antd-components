@@ -36,7 +36,10 @@ const INLINE_DISPLAY_COMPONENTS = new Set([
 ]);
 
 const DATA_DISPLAY_HEIGHTS: Record<string, number> = {
-    Chart: 450,
+    ECharts: 450,
+    G2: 450,
+    Infographic: 450,
+    S2: 450,
     Calendar: 256,
     LunarCalendar: 384,
     Card: 96,
@@ -48,6 +51,7 @@ const DATA_DISPLAY_HEIGHTS: Record<string, number> = {
     Empty: 96,
     Image: 96,
     ImagePreviewGroup: 96,
+    Listy: 160,
     Table: 144,
     Timeline: 96,
     Tree: 96,

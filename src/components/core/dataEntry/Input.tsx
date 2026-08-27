@@ -1,5 +1,5 @@
 import React from "react";
-import { InputProps } from "props/antd";
+import { InputProps } from "props/dataEntry/Input";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyInput = React.lazy(

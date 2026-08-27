@@ -79,17 +79,39 @@ def resizable():
                 style={"width": "fit-content"},
             ),
             _open_button("drawer-resizable-open", "打开可调整大小的抽屉"),
-            dac.Prism(
-                "drawerSize=None\nn_resizes=0\nn_resize_starts=0\nn_resize_ends=0",
-                id="drawer-resizable-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "drawerSize=None\nn_resize_start=0\nn_resize_end=0",
+                            id="drawer-resizable-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
             dac.Drawer(
                 [
                     dac.Paragraph("拖动抽屉边缘调整大小。"),
-                    dac.Prism(id="drawer-resizable-inner", language="json", theme="system"),
+                    dac.Collapse(
+                        items=[
+                            {
+                                "key": "callback-output",
+                                "label": "回调输出",
+                                "forceRender": True,
+                                "children": dac.Prism(id="drawer-resizable-inner", language="json", theme="system"),
+                            }
+                        ],
+                        bordered=False,
+                        expandIconPlacement="end",
+                    ),
                 ],
                 id="drawer-resizable",
                 title="可调整大小",
@@ -188,7 +210,7 @@ def form_in_drawer():
                 "新建账户",
                 id="drawer-form-open",
                 type="primary",
-                icon=dac.Icon(icon="PlusOutlined"),
+                icon=dac.Icon(icon="plus-outlined"),
             ),
             dac.Drawer(
                 dac.Form(
@@ -374,7 +396,7 @@ def closable_placement():
                 title="关闭按钮位置",
                 closable={
                     "placement": "end",
-                    "closeIcon": dac.Icon(icon="CloseOutlined"),
+                    "closeIcon": dac.Icon(icon="close-outlined"),
                 },
                 open=False,
             ),
@@ -430,12 +452,23 @@ def dash_state():
     return dac.Flex(
         [
             _open_button("drawer-state-open", "打开并调整大小"),
-            dac.Prism(
-                "open=False\nn_closes=0\ndrawerSize=None\nn_resize_ends=0",
-                id="drawer-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "open=False\nn_close=0\ndrawerSize=None\nn_resize_end=0",
+                            id="drawer-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
             dac.Drawer(
                 _content(),
@@ -522,16 +555,14 @@ def update_resizable_drawer_placement(value):
     Output("drawer-resizable-output", "code"),
     Output("drawer-resizable-inner", "code"),
     Input("drawer-resizable", "drawerSize"),
-    Input("drawer-resizable", "n_resizes"),
-    Input("drawer-resizable", "n_resize_starts"),
-    Input("drawer-resizable", "n_resize_ends"),
+    Input("drawer-resizable", "n_resize_start"),
+    Input("drawer-resizable", "n_resize_end"),
 )
-def show_resize_state(size, resizes, starts, ends):
+def show_resize_state(size, starts, ends):
     text = (
         f"drawerSize={size!r}\\n"
-        f"n_resizes={resizes}\\n"
-        f"n_resize_starts={starts}\\n"
-        f"n_resize_ends={ends}"
+        f"n_resize_start={starts}\\n"
+        f"n_resize_end={ends}"
     )
     return text, f"当前尺寸：{size!r}"
 """
@@ -582,16 +613,16 @@ STATE_CALLBACK = """
 @app.callback(
     Output("drawer-state-output", "code"),
     Input("drawer-state", "open"),
-    Input("drawer-state", "n_closes"),
+    Input("drawer-state", "n_close"),
     Input("drawer-state", "drawerSize"),
-    Input("drawer-state", "n_resize_ends"),
+    Input("drawer-state", "n_resize_end"),
 )
 def show_drawer_state(opened, closes, size, ends):
     return (
         f"open={opened!r}\\n"
-        f"n_closes={closes}\\n"
+        f"n_close={closes}\\n"
         f"drawerSize={size!r}\\n"
-        f"n_resize_ends={ends}"
+        f"n_resize_end={ends}"
     )
 """
 
@@ -757,72 +788,67 @@ def register_callbacks(app):
             prevent_initial_call=True,
         )
 
-    @app.callback(
-        Output("drawer-placement", "placement"),
-        Input("drawer-placement-control", "value"),
-    )
+    @app.callback(Output("drawer-placement", "placement"), Input("drawer-placement-control", "value"))
     def update_drawer_placement(value):
         return value
 
-    @app.callback(
-        Output("drawer-resizable", "placement"),
-        Input("drawer-resizable-placement", "value"),
-    )
+    @app.callback(Output("drawer-resizable", "placement"), Input("drawer-resizable-placement", "value"))
     def update_resizable_drawer_placement(value):
         return value
 
     @app.callback(
         Output("drawer-resizable-output", "code"),
         Output("drawer-resizable-inner", "code"),
-        Input("drawer-resizable", "drawerSize"),
-        Input("drawer-resizable", "n_resizes"),
-        Input("drawer-resizable", "n_resize_starts"),
-        Input("drawer-resizable", "n_resize_ends"),
+        inputs={
+            "size": Input("drawer-resizable", "drawerSize"),
+            "starts": Input("drawer-resizable", "n_resize_start"),
+            "ends": Input("drawer-resizable", "n_resize_end"),
+        },
     )
-    def show_resize_state(size, resizes, starts, ends):
-        text = f"drawerSize={size!r}\nn_resizes={resizes}\nn_resize_starts={starts}\nn_resize_ends={ends}"
+    def show_resize_state(size, starts, ends):
+        text = f"drawerSize={size!r}\nn_resize_start={starts}\nn_resize_end={ends}"
         return text, f"当前尺寸：{size!r}"
 
-    @app.callback(
-        Output("drawer-loading", "loading"),
-        Input("drawer-loading-control", "checked"),
-    )
+    @app.callback(Output("drawer-loading", "loading"), Input("drawer-loading-control", "checked"))
     def update_drawer_loading(loading):
         return loading
 
     @app.callback(
         Output("drawer-extra", "open"),
-        Input("drawer-extra-open", "n_clicks"),
-        Input("drawer-extra-cancel", "n_clicks"),
-        Input("drawer-extra-ok", "n_clicks"),
         prevent_initial_call=True,
+        inputs={
+            "_open": Input("drawer-extra-open", "n_clicks"),
+            "_cancel": Input("drawer-extra-cancel", "n_clicks"),
+            "_ok": Input("drawer-extra-ok", "n_clicks"),
+        },
     )
     def control_extra_drawer(_open, _cancel, _ok):
         return ctx.triggered_id == "drawer-extra-open"
 
     @app.callback(
         Output("drawer-form", "open"),
-        Input("drawer-form-open", "n_clicks"),
-        Input("drawer-form-cancel", "n_clicks"),
-        Input("drawer-form-submit", "n_clicks"),
         prevent_initial_call=True,
+        inputs={
+            "_open": Input("drawer-form-open", "n_clicks"),
+            "_cancel": Input("drawer-form-cancel", "n_clicks"),
+            "_submit": Input("drawer-form-submit", "n_clicks"),
+        },
     )
     def control_form_drawer(_open, _cancel, _submit):
         return ctx.triggered_id == "drawer-form-open"
 
-    @app.callback(
-        Output("drawer-size", "size"),
-        Input("drawer-size-control", "value"),
-    )
+    @app.callback(Output("drawer-size", "size"), Input("drawer-size-control", "value"))
     def update_drawer_size(value):
         return value
 
     @app.callback(
         Output("drawer-state-output", "code"),
-        Input("drawer-state", "open"),
-        Input("drawer-state", "n_closes"),
-        Input("drawer-state", "drawerSize"),
-        Input("drawer-state", "n_resize_ends"),
+        inputs={
+            "opened": Input("drawer-state", "open"),
+            "closes": Input("drawer-state", "n_close"),
+            "size": Input("drawer-state", "drawerSize"),
+            "ends": Input("drawer-state", "n_resize_end"),
+        },
     )
     def show_drawer_state(opened, closes, size, ends):
-        return f"open={opened!r}\nn_closes={closes}\ndrawerSize={size!r}\nn_resize_ends={ends}"
+        return f"open={opened!r}\nn_close={closes}\ndrawerSize={size!r}\nn_resize_end={ends}"

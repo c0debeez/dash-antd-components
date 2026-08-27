@@ -1,6 +1,6 @@
 import React from "react";
 import AntdAvatar from "antd/es/avatar";
-import { AvatarGroupProps } from "props/dataDisplay";
+import { AvatarGroupProps } from "props/dataDisplay/AvatarGroup";
 import { renderDashSlot, resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 

@@ -1,7 +1,8 @@
 import React from "react";
-import type { FunctionProps } from "props/button";
-import { CommonProps } from "props/common";
+import { CommonProps, FunctionProps } from "props/common";
 import { DashBaseProps } from "props/dash";
+
+export type AnchorSemanticDOM = "root" | "item" | "itemTitle" | "indicator";
 
 export interface AnchorLinkItemProps {
     /** The unique identifier of the Anchor Link */
@@ -59,17 +60,15 @@ export interface AnchorProps extends CommonProps, DashBaseProps {
     /** Customize the highlighted anchor with a named JavaScript function reference. */
     getCurrentAnchor?: FunctionProps;
     /** Customize semantic DOM class names with an object or named JavaScript function reference. */
-    classNames?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    classNames?: FunctionProps | Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Customize semantic DOM inline styles with an object or named JavaScript function reference. */
-    styles?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    styles?: FunctionProps | Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Listen to the props of the clicked link */
     clickedLink?: string;
     /** The currently active anchor link href. */
     activeLink?: string;
     /** Number of times an anchor link was clicked. */
     n_clicks?: number;
-    /** Number of times the active anchor link changed. */
-    n_changes?: number;
     /** Target container of scrolling, can be a selector, default to window */
     targetContainer?: string;
 }

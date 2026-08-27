@@ -1,6 +1,6 @@
 import React, { useMemo, useRef } from "react";
 import AntdTree from "antd/es/tree";
-import { TreeProps } from "props/dataDisplay";
+import { TreeProps } from "props/dataDisplay/Tree";
 import { normalizeItemSlots, renderDashSlotAtPath, resolveAntdProps, sanitizeForDash } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
@@ -10,24 +10,17 @@ export const useTreeProps = (props: TreeProps): React.ComponentProps<typeof Antd
         checkable,
         checkedKeys,
         expandedKeys,
-        loadingIcon,
         loadData: loadDataProp,
         loadedKeys,
-        n_checks,
-        n_drops,
-        n_expands,
-        n_loads,
-        n_right_clicks,
-        n_selects,
         selectedKeys,
         setProps,
         showLine,
+        switcherLoadingIcon,
         treeData,
     } = props;
     const componentPath = getContextPath();
     const requestedLoadKeys = useRef(new Set<React.Key>());
     const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
-    delete resolved.loadingIcon;
     delete resolved.loadData;
     const resolvedLoadData = resolveProp(loadDataProp, { props });
     const normalizedTreeData = useMemo(() => {
@@ -53,11 +46,7 @@ export const useTreeProps = (props: TreeProps): React.ComponentProps<typeof Antd
     const normalizedSwitcherIcon =
         typeof resolvedSwitcherIcon === "function"
             ? (nodeProps: unknown) =>
-                  renderDashSlotAtPath(resolvedSwitcherIcon(nodeProps), [
-                      ...componentPath,
-                      "props",
-                      "switcherIcon",
-                  ])
+                  renderDashSlotAtPath(resolvedSwitcherIcon(nodeProps), [...componentPath, "props", "switcherIcon"])
             : renderDashSlotAtPath(resolvedSwitcherIcon as React.ReactNode, [
                   ...componentPath,
                   "props",
@@ -87,10 +76,10 @@ export const useTreeProps = (props: TreeProps): React.ComponentProps<typeof Antd
               }
             : showLine) as React.ComponentProps<typeof AntdTree>["showLine"],
         switcherIcon: normalizedSwitcherIcon as React.ComponentProps<typeof AntdTree>["switcherIcon"],
-        switcherLoadingIcon: renderDashSlotAtPath(resolveProp(loadingIcon, { props }) as React.ReactNode, [
+        switcherLoadingIcon: renderDashSlotAtPath(resolveProp(switcherLoadingIcon, { props }) as React.ReactNode, [
             ...componentPath,
             "props",
-            "loadingIcon",
+            "switcherLoadingIcon",
         ]),
         titleRender: titleRender as React.ComponentProps<typeof AntdTree>["titleRender"],
         selectedKeys,
@@ -103,7 +92,6 @@ export const useTreeProps = (props: TreeProps): React.ComponentProps<typeof Antd
                 selectedNodes: sanitizeForDash(info.selectedNodes),
                 eventKey: info.node?.key,
                 eventType: "select",
-                n_selects: (n_selects || 0) + 1,
             }),
         onCheck: (keys, info) =>
             setProps?.({
@@ -112,15 +100,8 @@ export const useTreeProps = (props: TreeProps): React.ComponentProps<typeof Antd
                 halfCheckedKeys: sanitizeForDash(info.halfCheckedKeys),
                 eventKey: info.node?.key,
                 eventType: "check",
-                n_checks: (n_checks || 0) + 1,
             }),
-        onExpand: (keys, info) =>
-            setProps?.({
-                expandedKeys: keys,
-                eventKey: info.node?.key,
-                eventType: info.expanded ? "expand" : "collapse",
-                n_expands: (n_expands || 0) + 1,
-            }),
+        onExpand: (keys, info) => setProps?.({ expandedKeys: keys, eventKey: info.node?.key, eventType: "expand" }),
         loadData:
             resolvedLoadData === undefined
                 ? undefined
@@ -137,32 +118,11 @@ export const useTreeProps = (props: TreeProps): React.ComponentProps<typeof Antd
                               throw error;
                           }
                       }
-                      setProps?.({
-                          loadedNode: sanitizeForDash(node),
-                          eventKey: node?.key,
-                          eventType: "load",
-                          n_loads: (n_loads || 0) + 1,
-                      });
+                      setProps?.({ loadedNode: sanitizeForDash(node), eventKey: node.key, eventType: "load" });
                   },
-        onLoad: (keys, info) =>
-            setProps?.({
-                loadedKeys: keys,
-                eventKey: info.node?.key,
-                eventType: "load",
-            }),
-        onRightClick: (info) =>
-            setProps?.({
-                eventKey: info.node?.key,
-                eventType: "rightClick",
-                n_right_clicks: (n_right_clicks || 0) + 1,
-            }),
-        onDrop: (info) =>
-            setProps?.({
-                eventKey: info.node?.key,
-                eventType: "drop",
-                dropInfo: sanitizeForDash(info),
-                n_drops: (n_drops || 0) + 1,
-            }),
+        onLoad: (keys, info) => setProps?.({ loadedKeys: keys, eventKey: info.node?.key, eventType: "load" }),
+        onRightClick: (info) => setProps?.({ eventKey: info.node?.key, eventType: "rightClick" }),
+        onDrop: (info) => setProps?.({ eventKey: info.node?.key, eventType: "drop", dropInfo: sanitizeForDash(info) }),
     };
 };
 

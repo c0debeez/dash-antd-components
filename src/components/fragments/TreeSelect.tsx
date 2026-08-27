@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useRef } from "react";
 import AntdTreeSelect from "antd/es/tree-select";
-import { TreeSelectProps } from "props/antd";
+import { TreeSelectProps } from "props/dataEntry/TreeSelect";
 import {
     cleanAntdProps,
     normalizeItemSlots,
@@ -15,13 +15,6 @@ import { isPlainObject, resolveProp } from "utils/funcs";
 type TreeSelectDashProps = TreeSelectProps & {
     changeExtra?: unknown;
     loadedNode?: unknown;
-    n_clears?: number;
-    n_expands?: number;
-    n_focus?: number;
-    n_loads?: number;
-    n_popup_scrolls?: number;
-    n_searches?: number;
-    n_selects?: number;
     searchValue?: string;
     selectExtra?: unknown;
     selectedLabels?: unknown;
@@ -37,13 +30,6 @@ const TreeSelect = (props: TreeSelectProps) => {
         children,
         loadedNode: _loadedNode,
         loading_state,
-        n_clears,
-        n_expands,
-        n_focus,
-        n_loads,
-        n_popup_scrolls,
-        n_searches,
-        n_selects,
         searchValue,
         selectExtra: _selectExtra,
         selectedLabels: _selectedLabels,
@@ -77,7 +63,10 @@ const TreeSelect = (props: TreeSelectProps) => {
             ),
         [componentPath, resolvedTreeData]
     );
-    const dashEventProps = useAntdDashEventProps(props as unknown as Record<string, unknown>);
+    const dashEventProps = useAntdDashEventProps({
+        ...(props as unknown as Record<string, unknown>),
+        value: props.value,
+    });
     const resolvedShowSearch = resolvedAntdProps.showSearch;
     const showSearchConfig = useMemo(
         () => (isPlainObject(resolvedShowSearch) ? resolvedShowSearch : {}),
@@ -86,12 +75,6 @@ const TreeSelect = (props: TreeSelectProps) => {
     const resolvedAllowClear = resolvedAntdProps.allowClear;
     const resolvedLoadData = resolvedAntdProps.loadData;
 
-    const updateCounter = useCallback(
-        (name: keyof TreeSelectDashProps, count: number | undefined, state: Record<string, unknown> = {}) => {
-            setProps?.({ ...state, [name]: (count || 0) + 1 });
-        },
-        [setProps]
-    );
     const onChange = useCallback(
         (value: unknown, labels: unknown, extra: unknown) => {
             if (typeof dashEventProps.onChange === "function") {
@@ -109,68 +92,66 @@ const TreeSelect = (props: TreeSelectProps) => {
             if (typeof showSearchConfig.onSearch === "function") {
                 showSearchConfig.onSearch(nextSearchValue);
             }
-            updateCounter("n_searches", n_searches, { searchValue: nextSearchValue });
+            setProps?.({ searchValue: nextSearchValue });
         },
-        [n_searches, showSearchConfig, updateCounter]
+        [setProps, showSearchConfig]
     );
     const onSelect = useCallback(
         (value: unknown, node: unknown, extra: unknown) => {
             if (typeof resolvedAntdProps.onSelect === "function") {
                 resolvedAntdProps.onSelect(value, node, extra);
             }
-            updateCounter("n_selects", n_selects, {
+            setProps?.({
                 selectedValue: sanitizeForDash(value),
                 selectedNode: sanitizeForDash(node),
                 selectExtra: sanitizeForDash(extra),
             });
         },
-        [n_selects, resolvedAntdProps, updateCounter]
+        [resolvedAntdProps, setProps]
     );
     const onClear = useCallback(() => {
         if (typeof resolvedAntdProps.onClear === "function") {
             resolvedAntdProps.onClear();
         }
-        updateCounter("n_clears", n_clears, {
+        setProps?.({
             selectedLabels: [],
             changeExtra: null,
         });
-    }, [n_clears, resolvedAntdProps, updateCounter]);
+    }, [resolvedAntdProps, setProps]);
     const onFocus = useCallback(() => {
         if (typeof resolvedAntdProps.onFocus === "function") {
             resolvedAntdProps.onFocus();
         }
-        updateCounter("n_focus", n_focus);
-    }, [n_focus, resolvedAntdProps, updateCounter]);
+    }, [resolvedAntdProps]);
     const onPopupScroll = useCallback(
         (event: unknown) => {
             if (typeof resolvedAntdProps.onPopupScroll === "function") {
                 resolvedAntdProps.onPopupScroll(event);
             }
-            updateCounter("n_popup_scrolls", n_popup_scrolls);
         },
-        [n_popup_scrolls, resolvedAntdProps, updateCounter]
+        [resolvedAntdProps]
     );
     const onTreeExpand = useCallback(
         (keys: unknown) => {
             if (typeof resolvedAntdProps.onTreeExpand === "function") {
                 resolvedAntdProps.onTreeExpand(keys);
             }
-            updateCounter("n_expands", n_expands, {
+            setProps?.({
                 treeExpandedKeys: sanitizeForDash(keys),
             });
         },
-        [n_expands, resolvedAntdProps, updateCounter]
+        [resolvedAntdProps, setProps]
     );
     const loadData = useCallback(
         async (node: unknown) => {
             if (typeof resolvedLoadData === "function") {
                 await resolvedLoadData(node);
             }
-            updateCounter("n_loads", n_loads, {
+            setProps?.({
                 loadedNode: sanitizeForDash(node),
             });
         },
-        [n_loads, resolvedLoadData, updateCounter]
+        [resolvedLoadData, setProps]
     );
     const onOpenChange = useCallback(
         (open: boolean) => {

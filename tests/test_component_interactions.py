@@ -1,9 +1,10 @@
 import json
 import os
 import time
+import uuid
 from pathlib import Path
 
-from dash import Dash, Input, Output, State, ctx, dcc, html, set_props
+from dash import Dash, Input, Output, Patch, State, ctx, dcc, html, set_props
 from flask import Response
 from selenium.webdriver import ActionChains
 from selenium.webdriver.common.by import By
@@ -11,8 +12,11 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 
 import dash_antd_components as dac
+from docs.examples.extensions.infographic import SWOT_SYNTAX
+from docs.examples.extensions.s2 import mini_chart as s2_mini_chart
+from docs.examples.general.float_button import basic as float_button_basic
 
-from .component_cases import ASSETS_FOLDER
+from .component_cases import ASSETS_FOLDER, IMAGE_DATA_URI
 
 
 def assert_no_browser_errors(dash_duo, ignored_network_hosts=()):
@@ -25,6 +29,544 @@ def assert_no_browser_errors(dash_duo, ignored_network_hosts=()):
             if not (entry.get("source") == "network" and any(host in entry.get("message", "") for host in ignored_network_hosts))
         ]
     assert logs == []
+
+
+def test_echarts_click_data_and_empty_plot_clear(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.ECharts(
+                id="tested-echarts",
+                options={
+                    "animation": False,
+                    "grid": {"left": 40, "right": 20, "top": 20, "bottom": 30},
+                    "xAxis": {"type": "category", "data": ["A", "B"]},
+                    "yAxis": {"type": "value", "min": 0, "max": 10},
+                    "series": [{"type": "bar", "data": [4, 8]}],
+                },
+                responsive=False,
+                style={"width": 480, "height": 300},
+            ),
+            html.Div(id="tested-echarts-output"),
+        ]
+    )
+
+    @app.callback(Output("tested-echarts-output", "children"), Input("tested-echarts", "clickData"))
+    def show_click_data(click_data):
+        return "none" if click_data is None else json.dumps(click_data, sort_keys=True)
+
+    dash_duo.start_server(app)
+    canvas = dash_duo.wait_for_element("#tested-echarts canvas", timeout=30)
+    dash_duo.wait_for_text_to_equal("#tested-echarts-output", "none", timeout=30)
+
+    ActionChains(dash_duo.driver).move_to_element_with_offset(canvas, 145, 220).click().perform()
+    WebDriverWait(dash_duo.driver, 30).until(lambda _: '"name": "A"' in dash_duo.find_element("#tested-echarts-output").text)
+
+    ActionChains(dash_duo.driver).move_to_element_with_offset(canvas, 5, 5).click().perform()
+    dash_duo.wait_for_text_to_equal("#tested-echarts-output", "none", timeout=30)
+
+    resources = dash_duo.driver.execute_script("return performance.getEntriesByType('resource').map((entry) => entry.name);")
+    assert any("async-echarts.js" in resource for resource in resources)
+    assert_no_browser_errors(dash_duo)
+
+
+def test_echarts_auto_theme_tracks_config_provider(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.Button("Dark", id="echarts-theme-button"),
+            dac.ConfigProvider(
+                dac.ECharts(
+                    id="echarts-auto-theme",
+                    options={
+                        "animation": False,
+                        "xAxis": {"type": "category", "data": ["A"]},
+                        "yAxis": {"type": "value"},
+                        "series": [{"type": "bar", "data": [1]}],
+                    },
+                    responsive=False,
+                    style={"height": 240},
+                ),
+                id="echarts-theme-provider",
+                theme={"algorithm": "default"},
+            ),
+        ]
+    )
+
+    @app.callback(
+        Output("echarts-theme-provider", "theme"),
+        Input("echarts-theme-button", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def use_dark_theme(_):
+        return {"algorithm": "dark"}
+
+    dash_duo.start_server(app)
+    chart = dash_duo.wait_for_element("#echarts-auto-theme", timeout=30)
+    dash_duo.wait_for_element("#echarts-auto-theme canvas", timeout=30)
+    assert chart.get_attribute("data-dac-echarts-theme") == "light"
+
+    dash_duo.find_element("#echarts-theme-button").click()
+    WebDriverWait(dash_duo.driver, 10).until(lambda _driver: chart.get_attribute("data-dac-echarts-theme") == "dark")
+    dash_duo.wait_for_element("#echarts-auto-theme canvas", timeout=30)
+    assert_no_browser_errors(dash_duo)
+
+
+def test_g2_data_patch_keeps_continuous_update_animation(dash_duo):
+    def data(start):
+        return [{"time": index, "value": 20 + index % 4} for index in range(start, start + 8)]
+
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.Button("Update", id="tested-g2-update"),
+            dac.G2(
+                id="tested-g2",
+                options={
+                    "type": "line",
+                    "data": data(0),
+                    "encode": {
+                        "x": "time",
+                        "y": "value",
+                        "key": "tested-series",
+                        "updateDuration": 1000,
+                        "updateEasing": "linear",
+                    },
+                },
+                style={"height": 300},
+            ),
+            html.Div(id="tested-g2-status"),
+        ]
+    )
+
+    @app.callback(
+        Output("tested-g2", "options"),
+        Output("tested-g2-status", "children"),
+        Input("tested-g2-update", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def update_g2(_):
+        options = Patch()
+        options["data"] = data(1)
+        return options, "updated"
+
+    dash_duo.start_server(app)
+    canvas = dash_duo.wait_for_element("#tested-g2 canvas", timeout=30)
+    dash_duo.find_element("#tested-g2-update").click()
+    dash_duo.wait_for_text_to_equal("#tested-g2-status", "updated", timeout=30)
+
+    time.sleep(0.45)
+    middle_frame = dash_duo.driver.execute_script("return arguments[0].toDataURL();", canvas)
+    time.sleep(0.3)
+    late_frame = dash_duo.driver.execute_script("return arguments[0].toDataURL();", canvas)
+
+    assert middle_frame != late_frame
+    assert_no_browser_errors(dash_duo)
+
+
+def test_infographic_async_render_and_lifecycle_event(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            html.Button("Update", id="tested-infographic-update"),
+            dac.Infographic(
+                id="tested-infographic",
+                options="""
+infographic list-row-simple-horizontal-arrow
+data
+  lists
+    - label One
+      desc First step
+    - label Two
+      desc Second step
+""".strip(),
+                style={"height": 300},
+            ),
+            dac.Infographic(
+                id="tested-infographic-json",
+                options={
+                    "template": "list-row-simple-horizontal-arrow",
+                    "data": {
+                        "lists": [
+                            {"label": "JSON One", "desc": "First step"},
+                            {"label": "JSON Two", "desc": "Second step"},
+                        ]
+                    },
+                },
+                config={"padding": 16},
+                style={"height": 300},
+            ),
+            dac.Infographic(
+                id="tested-infographic-swot",
+                options=SWOT_SYNTAX,
+                style={"height": 560},
+            ),
+            dac.ConfigProvider(
+                dac.Infographic(
+                    id="tested-infographic-dark",
+                    options="""
+infographic list-row-simple-horizontal-arrow
+data
+  lists
+    - label Dark Label
+      desc Dark description
+""".strip(),
+                    style={"height": 240},
+                ),
+                theme={"algorithm": "dark"},
+            ),
+            html.Div(id="tested-infographic-event"),
+        ]
+    )
+
+    @app.callback(
+        Output("tested-infographic-event", "children"),
+        Input("tested-infographic", "n_rendered"),
+        Input("tested-infographic", "n_loaded"),
+    )
+    def show_infographic_event(n_rendered, n_loaded):
+        return "rendered" if n_rendered else ("loaded" if n_loaded else "none")
+
+    @app.callback(
+        Output("tested-infographic", "options"),
+        Input("tested-infographic-update", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def update_infographic(_):
+        return """
+infographic list-row-simple-horizontal-arrow
+data
+  lists
+    - label Updated
+      desc Updated from Dash
+""".strip()
+
+    dash_duo.start_server(app)
+    svg = dash_duo.wait_for_element("#tested-infographic svg", timeout=30)
+    assert "One" in svg.text
+    json_svg = dash_duo.wait_for_element("#tested-infographic-json svg", timeout=30)
+    assert "JSON One" in json_svg.text
+    swot_svg = dash_duo.wait_for_element("#tested-infographic-swot svg", timeout=30)
+    swot_text = set(swot_svg.text.splitlines())
+    assert {"S", "W", "O", "T", "SWOT分析"} <= swot_text
+    swot_content = swot_svg.text.replace("\n", "")
+    assert "领先的技术研发能力" in swot_content
+    assert "宏观经济不确定性" in swot_content
+    dash_duo.wait_for_element("#tested-infographic-dark svg", timeout=30)
+    dark_text_fills = dash_duo.driver.execute_script(
+        """
+        return Array.from(document.querySelectorAll('#tested-infographic-dark svg text')).map((node) => ({
+            text: node.textContent,
+            fill: getComputedStyle(node).fill,
+        }));
+        """
+    )
+    visible_dark_text = [item for item in dark_text_fills if item["text"].strip()]
+    assert visible_dark_text
+    assert all(item["fill"] == "rgb(255, 255, 255)" for item in visible_dark_text), visible_dark_text
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda _: dash_duo.find_element("#tested-infographic-event").text in {"rendered", "loaded"}
+    )
+    dash_duo.find_element("#tested-infographic-update").click()
+    WebDriverWait(dash_duo.driver, 30).until(lambda _: "Updated" in dash_duo.find_element("#tested-infographic svg").text)
+
+    resources = dash_duo.driver.execute_script("return performance.getEntriesByType('resource').map((entry) => entry.name);")
+    assert any("async-infographic.js" in resource for resource in resources)
+    assert_no_browser_errors(dash_duo)
+
+
+def test_infographic_swot_tracks_config_provider_theme(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            html.Button("Dark", id="tested-infographic-swot-theme"),
+            dac.ConfigProvider(
+                dac.Infographic(
+                    id="tested-infographic-swot-themed",
+                    options=SWOT_SYNTAX,
+                    style={"height": 560},
+                ),
+                id="tested-infographic-swot-provider",
+                theme={"algorithm": "default"},
+            ),
+        ]
+    )
+
+    @app.callback(
+        Output("tested-infographic-swot-provider", "theme"),
+        Input("tested-infographic-swot-theme", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def use_dark_theme(_):
+        return {"algorithm": "dark"}
+
+    dash_duo.start_server(app)
+    svg = dash_duo.wait_for_element("#tested-infographic-swot-themed svg", timeout=30)
+    assert "SWOT分析" in svg.text
+    initial_svg = svg.get_attribute("outerHTML")
+    initial_text_fills = dash_duo.driver.execute_script(
+        """
+        return Array.from(document.querySelectorAll('#tested-infographic-swot-themed svg *'))
+            .filter((node) => node.children.length === 0 && node.textContent.trim())
+            .map((node) => {
+                const style = getComputedStyle(node);
+                return [style.color, style.fill, style.backgroundColor];
+            });
+        """
+    )
+
+    dash_duo.find_element("#tested-infographic-swot-theme").click()
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda _driver: dash_duo.find_element("#tested-infographic-swot-themed svg").get_attribute("outerHTML") != initial_svg
+    )
+    themed_svg = dash_duo.find_element("#tested-infographic-swot-themed svg")
+    themed_text_fills = dash_duo.driver.execute_script(
+        """
+        return Array.from(document.querySelectorAll('#tested-infographic-swot-themed svg *'))
+            .filter((node) => node.children.length === 0 && node.textContent.trim())
+            .map((node) => {
+                const style = getComputedStyle(node);
+                return [style.color, style.fill, style.backgroundColor];
+            });
+        """
+    )
+    assert "SWOT分析" in themed_svg.text
+    assert initial_text_fills
+    assert themed_text_fills
+    assert themed_text_fills != initial_text_fills
+    assert_no_browser_errors(dash_duo)
+
+
+def test_s2_async_render_update_event_and_dark_theme(dash_duo):
+    def data_cfg(value=100):
+        return {
+            "fields": {"rows": ["region"], "columns": ["category"], "values": ["sales"]},
+            "data": [{"region": "East", "category": "Office", "sales": value}],
+        }
+
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            html.Button("Update", id="tested-s2-update"),
+            dac.S2(id="tested-s2", dataCfg=data_cfg(), style={"width": 640, "height": 320}),
+            dac.ConfigProvider(
+                dac.S2(id="tested-s2-dark", dataCfg=data_cfg(), style={"width": 640, "height": 260}),
+                theme={"algorithm": "dark"},
+            ),
+            html.Div(id="tested-s2-event"),
+            html.Pre(id="tested-s2-click-data"),
+        ]
+    )
+
+    @app.callback(
+        Output("tested-s2-event", "children"),
+        Input("tested-s2", "n_rendered"),
+        Input("tested-s2", "n_selection"),
+    )
+    def show_s2_event(n_rendered, n_selection):
+        return "selection" if n_selection else ("rendered" if n_rendered else "none")
+
+    @app.callback(Output("tested-s2-click-data", "children"), Input("tested-s2", "cellClickData"))
+    def show_s2_click_data(cell_click_data):
+        return json.dumps(cell_click_data) if cell_click_data else ""
+
+    @app.callback(
+        Output("tested-s2", "dataCfg"),
+        Output("tested-s2", "options"),
+        Input("tested-s2-update", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def update_s2(_):
+        return data_cfg(200), {"showSeriesNumber": True}
+
+    dash_duo.start_server(app)
+    canvas = dash_duo.wait_for_element("#tested-s2 canvas", timeout=30)
+    dash_duo.wait_for_element("#tested-s2-dark canvas", timeout=30)
+    dash_duo.wait_for_text_to_equal("#tested-s2-event", "rendered", timeout=30)
+    assert dash_duo.find_element("#tested-s2-dark").get_attribute("data-dac-s2-theme") == "dark"
+
+    ActionChains(dash_duo.driver).move_to_element_with_offset(canvas, 320, 160).click().perform()
+    dash_duo.wait_for_text_to_equal("#tested-s2-event", "selection", timeout=30)
+    cell_position = dash_duo.driver.execute_script(
+        """
+        const sheet = document.querySelector('#tested-s2 canvas').__s2_instance__;
+        const meta = sheet.facet.getDataCells()[0].getMeta();
+        return {x: meta.x + meta.width / 2, y: meta.y + meta.height / 2};
+        """
+    )
+    ActionChains(dash_duo.driver).move_to_element_with_offset(
+        canvas,
+        cell_position["x"],
+        cell_position["y"],
+    ).click().perform()
+    WebDriverWait(dash_duo.driver, 30).until(lambda driver: driver.find_element(By.ID, "tested-s2-click-data").text)
+    click_data = json.loads(dash_duo.find_element("#tested-s2-click-data").text)
+    assert "cellType" in click_data
+    assert "meta" not in click_data
+    assert "spreadsheet" not in click_data
+    assert set(click_data) <= {
+        "cellType",
+        "rowIndex",
+        "colIndex",
+        "field",
+        "value",
+        "label",
+        "rowQuery",
+        "colQuery",
+        "isTotals",
+    }
+
+    dash_duo.find_element("#tested-s2-update").click()
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda driver: driver.execute_script(
+            """
+            const sheet = document.querySelector('#tested-s2 canvas').__s2_instance__;
+            return sheet.dataCfg.data[0].sales === 200 && sheet.options.showSeriesNumber === true;
+            """
+        )
+    )
+    resources = dash_duo.driver.execute_script("return performance.getEntriesByType('resource').map((entry) => entry.name);")
+    assert any("async-s2.js" in resource for resource in resources)
+    assert_no_browser_errors(dash_duo)
+
+
+def test_s2_mini_chart_colors_track_config_provider_theme(dash_duo):
+    app = Dash(__name__, assets_folder=ASSETS_FOLDER)
+    app.layout = html.Div(
+        [
+            dac.Button("Dark", id="tested-s2-mini-theme-button"),
+            dac.ConfigProvider(
+                s2_mini_chart(),
+                id="tested-s2-mini-theme-provider",
+                theme={"algorithm": "default"},
+            ),
+        ]
+    )
+
+    @app.callback(
+        Output("tested-s2-mini-theme-provider", "theme"),
+        Input("tested-s2-mini-theme-button", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def use_dark_theme(_):
+        return {"algorithm": "dark"}
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_element("div#s2-mini-chart[data-dac-s2-theme] canvas", timeout=30)
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda driver: driver.execute_script(
+            """
+            const sheet = document.querySelector(
+                'div#s2-mini-chart[data-dac-s2-theme] canvas'
+            ).__s2_instance__;
+            const layout = sheet && sheet.facet && sheet.facet.layoutResult;
+            return layout && layout.colNodes.length >= 4 && layout.rowNodes.length >= 8
+                && sheet.facet.getDataCells().length >= 20;
+            """
+        )
+    )
+
+    def mapped_text_color():
+        return dash_duo.driver.execute_script(
+            """
+            const sheet = document.querySelector(
+                'div#s2-mini-chart[data-dac-s2-theme] canvas'
+            ).__s2_instance__;
+            const mapping = sheet.options.conditions.text[0].mapping;
+            return mapping(0, { colIndex: 0, meta: { fieldValue: 'measure-a' } }, null).fill;
+            """
+        )
+
+    light_text_color = mapped_text_color()
+    assert light_text_color
+
+    dash_duo.find_element("#tested-s2-mini-theme-button").click()
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda driver: (
+            driver.find_element(By.CSS_SELECTOR, "div#s2-mini-chart[data-dac-s2-theme]").get_attribute("data-dac-s2-theme")
+            == "dark"
+        )
+    )
+    dash_duo.wait_for_element("div#s2-mini-chart[data-dac-s2-theme] canvas", timeout=30)
+    dark_text_color = mapped_text_color()
+
+    assert dark_text_color
+    assert dark_text_color != light_text_color
+    assert dark_text_color.lower() not in {"#000", "#000000", "black"}
+    assert_no_browser_errors(dash_duo)
+
+
+def test_g2_options_theme_supports_category_colors(dash_duo):
+    app = Dash(__name__)
+    app.layout = dac.G2(
+        id="tested-g2-theme",
+        options={
+            "type": "interval",
+            "theme": {"type": "classicDark", "view": {"viewFill": "#1f1f1f"}},
+            "data": [
+                {"category": "A", "value": 80},
+                {"category": "B", "value": 60},
+            ],
+            "encode": {"x": "category", "y": "value", "color": "category"},
+            "scale": {"y": {"domain": [0, 100]}},
+        },
+        style={"height": 300},
+    )
+
+    dash_duo.start_server(app)
+    canvas = dash_duo.wait_for_element("#tested-g2-theme canvas", timeout=30)
+
+    ActionChains(dash_duo.driver).move_to_element_with_offset(canvas, 200, 150).perform()
+    tooltip = dash_duo.wait_for_element("#tested-g2-theme .g2-tooltip", timeout=10)
+    tooltip_styles = dash_duo.driver.execute_script(
+        """
+        const tooltip = arguments[0];
+        const style = getComputedStyle(tooltip);
+        const readColor = (selector) => getComputedStyle(tooltip.querySelector(selector)).color;
+        return {
+            background: style.backgroundColor,
+            color: style.color,
+            title: readColor('.g2-tooltip-title'),
+            name: readColor('.g2-tooltip-list-item-name-label'),
+            value: readColor('.g2-tooltip-list-item-value'),
+        };
+        """,
+        tooltip,
+    )
+    assert tooltip_styles == {
+        "background": "rgb(31, 31, 31)",
+        "color": "rgba(0, 0, 0, 0.65)",
+        "title": "rgb(166, 166, 166)",
+        "name": "rgb(166, 166, 166)",
+        "value": "rgb(166, 166, 166)",
+    }
+    assert_no_browser_errors(dash_duo)
+
+
+def test_g2_default_theme_follows_config_provider(dash_duo):
+    app = Dash(__name__)
+    app.layout = dac.ConfigProvider(
+        dac.G2(
+            id="tested-g2-follow-theme",
+            options={
+                "type": "interval",
+                "data": [
+                    {"category": "A", "value": 80},
+                    {"category": "B", "value": 60},
+                ],
+                "encode": {"x": "category", "y": "value", "color": "category"},
+            },
+            style={"height": 300},
+        ),
+        theme={"algorithm": "dark"},
+    )
+
+    dash_duo.start_server(app)
+    canvas = dash_duo.wait_for_element("#tested-g2-follow-theme canvas", timeout=30)
+    ActionChains(dash_duo.driver).move_to_element_with_offset(canvas, 200, 150).perform()
+    tooltip = dash_duo.wait_for_element("#tested-g2-follow-theme .g2-tooltip", timeout=10)
+    assert tooltip.value_of_css_property("background-color") == "rgba(31, 31, 31, 1)"
+    assert_no_browser_errors(dash_duo)
 
 
 def test_config_provider_switches_builtin_locale_and_dayjs_calendar_data(dash_duo):
@@ -106,9 +648,8 @@ def test_global_on_error_displays_bounded_messages_through_fragment(dash_duo):
                     content=str(error),
                     type="error",
                     duration=30,
-                    maxCount=max_count,
-                    messageKey=f"tested-error-{time.time_ns()}",
-                    n_messages=1,
+                    config={"maxCount": max_count},
+                    key=str(uuid.uuid4()),
                 )
             },
         )
@@ -117,12 +658,30 @@ def test_global_on_error_displays_bounded_messages_through_fragment(dash_duo):
     app.layout = dac.App(
         [
             dac.Button("Raise error", id="tested-error-trigger"),
+            dac.Button("Show message", id="tested-regular-message-trigger"),
             html.Div("Ready", id="tested-error-output"),
+            dac.Fragment(id="tested-regular-messages"),
             dac.Fragment(id="tested-error-messages"),
         ],
         component=False,
-        message={"maxCount": max_count},
     )
+
+    @app.callback(
+        Output("tested-regular-messages", "children"),
+        Input("tested-regular-message-trigger", "n_clicks"),
+        State("tested-regular-messages", "children"),
+        prevent_initial_call=True,
+    )
+    def show_regular_message(n_clicks, children):
+        notices = children if isinstance(children, list) else ([] if children is None else [children])
+        return [
+            *notices,
+            dac.Message(
+                f"Regular message {n_clicks}",
+                duration=30,
+                key=str(uuid.uuid4()),
+            ),
+        ]
 
     @app.callback(
         Output("tested-error-output", "children"),
@@ -140,21 +699,20 @@ def test_global_on_error_displays_bounded_messages_through_fragment(dash_duo):
 
     assert dash_duo.find_element("#tested-error-output").text == "Ready"
     assert 1 <= len(dash_duo.find_elements(".ant-message-notice")) <= max_count
+
+    regular_trigger = dash_duo.find_element("#tested-regular-message-trigger")
+    for click_count in range(1, 5):
+        dash_duo.driver.execute_script("arguments[0].click()", regular_trigger)
+        WebDriverWait(dash_duo.driver, 10).until(
+            lambda driver, click_count=click_count: any(
+                f"Regular message {click_count}" in element.text
+                for element in driver.find_elements(By.CSS_SELECTOR, ".ant-message")
+            )
+        )
+
+    message_text = "\n".join(element.text for element in dash_duo.find_elements(".ant-message"))
+    assert all(f"Regular message {click_count}" in message_text for click_count in range(1, 5))
     assert_no_browser_errors(dash_duo)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 def test_layout_sider_reports_collapse_state_to_dash(dash_duo):
@@ -176,50 +734,21 @@ def test_layout_sider_reports_collapse_state_to_dash(dash_duo):
         Output("tested-layout-sider-output", "children"),
         Input("tested-layout-sider", "collapsed"),
         Input("tested-layout-sider", "collapseType"),
-        Input("tested-layout-sider", "n_collapses"),
     )
-    def show_collapse_state(collapsed, collapse_type, n_collapses):
-        return f"{collapsed}:{collapse_type}:{n_collapses}"
+    def show_collapse_state(collapsed, collapse_type):
+        return f"{collapsed}:{collapse_type}"
 
     dash_duo.start_server(app)
-    dash_duo.wait_for_text_to_equal("#tested-layout-sider-output", "False:None:None", timeout=30)
+    dash_duo.wait_for_text_to_equal("#tested-layout-sider-output", "False:None", timeout=30)
     dash_duo.find_element(".ant-layout-sider-trigger").click()
     dash_duo.wait_for_text_to_equal(
         "#tested-layout-sider-output",
-        "True:clickTrigger:1",
+        "True:clickTrigger",
         timeout=30,
     )
 
     assert "ant-layout-sider-collapsed" in dash_duo.find_element("#tested-layout-sider").get_attribute("class")
     assert_no_browser_errors(dash_duo)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 def test_button_running_outputs_provide_auto_loading_state(dash_duo):
@@ -264,13 +793,24 @@ def test_typography_edit_and_ellipsis_events_publish_dash_state(dash_duo):
                 "This is editable.",
                 id="typography-edit-state",
                 editable=True,
+                editing=False,
             ),
             html.Pre(id="typography-edit-output"),
+            dac.Text(
+                "Actions at the start",
+                id="typography-actions-start",
+                copyable=True,
+                actions={"placement": "start"},
+            ),
+            dac.Paragraph("Copy through Dash", id="typography-copy-state", copyable=True),
+            html.Pre(id="typography-copy-output"),
+            dac.Switch(id="typography-ellipsis-toggle", checked=True),
             dac.Paragraph(
                 "Ant Design typography " * 20,
                 id="typography-ellipsis-state",
                 ellipsis={"rows": 1, "expandable": "collapsible"},
                 ellipsisExpanded=False,
+                ellipsisVisible=False,
                 style={"width": 240},
             ),
             html.Pre(id="typography-ellipsis-output"),
@@ -278,44 +818,118 @@ def test_typography_edit_and_ellipsis_events_publish_dash_state(dash_duo):
     )
 
     @app.callback(
+        Output("typography-ellipsis-state", "ellipsis"),
+        Input("typography-ellipsis-toggle", "checked"),
+    )
+    def toggle_ellipsis(enabled):
+        return {"rows": 1, "expandable": "collapsible"} if enabled else False
+
+    @app.callback(
         Output("typography-edit-output", "children"),
+        Input("typography-edit-state", "editing"),
         Input("typography-edit-state", "editableText"),
         prevent_initial_call=True,
     )
-    def show_edited_text(value):
-        return value
+    def show_edit_state(editing, editable_text):
+        return json.dumps({"editing": editing, "editableText": editable_text}, sort_keys=True)
+
+    @app.callback(
+        Output("typography-copy-output", "children"),
+        Input("typography-copy-state", "n_copy"),
+        prevent_initial_call=True,
+    )
+    def show_copy_event(n_copy):
+        return json.dumps({"type": "copy", "count": n_copy}, sort_keys=True)
 
     @app.callback(
         Output("typography-ellipsis-output", "children"),
         Input("typography-ellipsis-state", "ellipsisExpanded"),
+        Input("typography-ellipsis-state", "ellipsisVisible"),
         prevent_initial_call=True,
     )
-    def show_ellipsis_state(expanded):
-        return json.dumps(expanded)
+    def show_ellipsis_state(expanded, visible):
+        return json.dumps({"ellipsisExpanded": expanded, "ellipsisVisible": visible}, sort_keys=True)
 
     dash_duo.start_server(app)
+    assert "ant-typography-actions-start" in dash_duo.find_element(
+        "#typography-actions-start .ant-typography-actions"
+    ).get_attribute("class")
     dash_duo.find_element("#typography-edit-state .ant-typography-edit").click()
+    dash_duo.wait_for_contains_text("#typography-edit-output", '"editing": true')
     editor = dash_duo.wait_for_element(".ant-typography-edit-content textarea")
     editor.send_keys(Keys.CONTROL, "a")
     editor.send_keys("Edited through Dash")
     editor.send_keys(Keys.ENTER)
-    dash_duo.wait_for_text_to_equal("#typography-edit-output", "Edited through Dash")
+    dash_duo.wait_for_contains_text("#typography-edit-output", '"editing": false')
+    dash_duo.wait_for_contains_text("#typography-edit-output", '"editableText": "Edited through Dash"')
+
+    dash_duo.find_element("#typography-edit-state .ant-typography-edit").click()
+    dash_duo.wait_for_contains_text("#typography-edit-output", '"editing": true')
+    dash_duo.wait_for_element(".ant-typography-edit-content textarea").send_keys(Keys.ESCAPE)
+    dash_duo.wait_for_contains_text("#typography-edit-output", '"editing": false')
+
+    dash_duo.find_element("#typography-copy-state .ant-typography-copy").click()
+    dash_duo.wait_for_contains_text("#typography-copy-output", '"type": "copy"')
 
     dash_duo.find_element("#typography-ellipsis-state .ant-typography-expand").click()
-    dash_duo.wait_for_text_to_equal("#typography-ellipsis-output", "true")
+    dash_duo.wait_for_contains_text("#typography-ellipsis-output", '"ellipsisExpanded": true')
+    dash_duo.find_element("#typography-ellipsis-toggle").click()
+    dash_duo.wait_for_contains_text("#typography-ellipsis-output", '"ellipsisExpanded": false')
+    dash_duo.wait_for_contains_text("#typography-ellipsis-output", '"ellipsisVisible": false')
+    dash_duo.find_element("#typography-ellipsis-toggle").click()
+    dash_duo.wait_for_contains_text("#typography-ellipsis-output", '"ellipsisVisible": true')
     assert_no_browser_errors(dash_duo)
 
 
+def test_image_preview_is_controlled_by_dash_open_state(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.Button("Open preview", id="controlled-image-button"),
+            dac.Image(
+                id="controlled-image",
+                src=IMAGE_DATA_URI,
+                alt="Controlled preview",
+                open=False,
+                style={"display": "none"},
+            ),
+            html.Div(id="controlled-image-output"),
+        ]
+    )
 
+    @app.callback(
+        Output("controlled-image", "open"),
+        Input("controlled-image-button", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def open_preview(_):
+        return True
 
+    @app.callback(Output("controlled-image-output", "children"), Input("controlled-image", "open"))
+    def show_preview_state(opened):
+        return f"open: {bool(opened)}"
 
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#controlled-image-output", "open: False")
+    assert not [
+        element
+        for element in dash_duo.driver.find_elements(By.CSS_SELECTOR, ".ant-image-preview-wrap")
+        if element.is_displayed()
+    ]
 
-
-
-
-
-
-
+    dash_duo.find_element("#controlled-image-button").click()
+    dash_duo.wait_for_text_to_equal("#controlled-image-output", "open: True")
+    dash_duo.wait_for_element(".ant-image-preview-wrap")
+    dash_duo.find_element(".ant-image-preview-close").click()
+    dash_duo.wait_for_text_to_equal("#controlled-image-output", "open: False")
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: not [
+            element
+            for element in driver.find_elements(By.CSS_SELECTOR, ".ant-image-preview-wrap")
+            if element.is_displayed()
+        ]
+    )
+    assert_no_browser_errors(dash_duo)
 
 
 def test_dropdown_reports_open_click_and_selection_state(dash_duo):
@@ -344,17 +958,15 @@ def test_dropdown_reports_open_click_and_selection_state(dash_duo):
         Input("tested-dropdown", "activeKey"),
         Input("tested-dropdown", "n_clicks"),
         Input("tested-dropdown", "selectedKeys"),
-        Input("tested-dropdown", "n_selects"),
         Input("tested-dropdown", "open"),
         Input("tested-dropdown", "openChangeSource"),
     )
-    def show_dropdown_state(active_key, clicks, selected_keys, selects, open_, source):
+    def show_dropdown_state(active_key, clicks, selected_keys, open_, source):
         return ":".join(
             [
                 str(active_key),
                 str(clicks),
                 ",".join(selected_keys or []),
-                str(selects),
                 str(open_),
                 str(source),
             ]
@@ -363,106 +975,20 @@ def test_dropdown_reports_open_click_and_selection_state(dash_duo):
     dash_duo.start_server(app)
     dash_duo.find_element("#tested-dropdown-trigger").click()
     menu_items = WebDriverWait(dash_duo.driver, 5).until(
-        lambda driver: [item for item in driver.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu-item") if item.is_displayed()]
+        lambda driver: (
+            items
+            if len(
+                items := [
+                    item for item in driver.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu-item") if item.is_displayed()
+                ]
+            )
+            == 2
+            else False
+        )
     )
     menu_items[1].click()
-    dash_duo.wait_for_text_to_equal("#tested-dropdown-output", "2:1:2:1:False:menu")
+    dash_duo.wait_for_text_to_equal("#tested-dropdown-output", "2:1:2:False:menu")
     assert_no_browser_errors(dash_duo)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-def test_button_on_click_rejects_prototype_paths_and_unsafe_options(dash_duo):
-    app = Dash(__name__)
-    app.layout = html.Div(
-        [
-            dac.Button(
-                "Inherited function",
-                id="unsafe-function-button",
-                onClick={"function": "inheritedClick"},
-            ),
-            dac.Button(
-                "Unsafe options",
-                id="unsafe-options-button",
-                onClick={
-                    "function": "security.capture",
-                    "options": {"__proto__": {"polluted": True}},
-                },
-            ),
-            dac.Button(
-                "Registered function",
-                id="safe-function-button",
-                onClick={
-                    "function": "security.safeCapture",
-                    "options": {"source": "test"},
-                },
-            ),
-            html.Pre(id="safe-click-count"),
-        ]
-    )
-
-    @app.callback(
-        Output("safe-click-count", "children"),
-        Input("unsafe-function-button", "n_clicks"),
-        Input("unsafe-options-button", "n_clicks"),
-        Input("safe-function-button", "n_clicks"),
-    )
-    def show_clicks(inherited_clicks, options_clicks, safe_clicks):
-        return f"{inherited_clicks or 0}:{options_clicks or 0}:{safe_clicks or 0}"
-
-    dash_duo.start_server(app)
-    dash_duo.driver.execute_script(
-        """
-        window.__unsafeFunctionCalled = false;
-        window.__unsafeOptionsCalled = false;
-        window.__safeFunctionCalled = false;
-        Object.defineProperty(Object.prototype, "inheritedClick", {
-            configurable: true,
-            enumerable: false,
-            value: function () { window.__unsafeFunctionCalled = true; }
-        });
-        window.dashAntdFunctions = window.dashAntdFunctions || {};
-        window.dashAntdFunctions.security = {
-            capture: function () { window.__unsafeOptionsCalled = true; },
-            safeCapture: function (payload, options, context) {
-                window.__safeFunctionCalled =
-                    payload.id === "safe-function-button" &&
-                    payload.n_clicks === 1 &&
-                    options.source === "test" &&
-                    context.component === "Button" &&
-                    context.id === "safe-function-button";
-            }
-        };
-        """
-    )
-
-    dash_duo.find_element("#unsafe-function-button").click()
-    dash_duo.find_element("#unsafe-options-button").click()
-    dash_duo.find_element("#safe-function-button").click()
-    dash_duo.wait_for_text_to_equal("#safe-click-count", "1:1:1")
-
-    assert dash_duo.driver.execute_script("return window.__unsafeFunctionCalled") is False
-    assert dash_duo.driver.execute_script("return window.__unsafeOptionsCalled") is False
-    assert dash_duo.driver.execute_script("return window.__safeFunctionCalled") is True
-    dash_duo.driver.execute_script("delete Object.prototype.inheritedClick")
 
 
 def test_float_button_group_reports_controlled_open_state(dash_duo):
@@ -474,8 +1000,8 @@ def test_float_button_group_reports_controlled_open_state(dash_duo):
             html.Div("Outside", id="float-button-outside-target", style={"width": 120, "height": 80}),
             dac.FloatButtonGroup(
                 [
-                    dac.FloatButton(icon=dac.Icon(icon="QuestionOutlined")),
-                    dac.FloatButton(icon=dac.Icon(icon="SettingOutlined")),
+                    dac.FloatButton(icon=dac.Icon(icon="question-outlined")),
+                    dac.FloatButton(icon=dac.Icon(icon="setting-outlined")),
                 ],
                 id="float-button-open-group",
                 trigger="click",
@@ -485,8 +1011,8 @@ def test_float_button_group_reports_controlled_open_state(dash_duo):
             ),
             dac.FloatButtonGroup(
                 [
-                    dac.FloatButton(icon=dac.Icon(icon="QuestionOutlined")),
-                    dac.FloatButton(icon=dac.Icon(icon="SettingOutlined")),
+                    dac.FloatButton(icon=dac.Icon(icon="question-outlined")),
+                    dac.FloatButton(icon=dac.Icon(icon="setting-outlined")),
                 ],
                 id="float-button-uncontrolled-group",
                 trigger="click",
@@ -537,6 +1063,12 @@ def test_float_button_group_reports_controlled_open_state(dash_duo):
 
     dash_duo.find_element("#float-button-open-control").click()
     dash_duo.wait_for_text_to_equal("#float-button-open-output", "open: False")
+    WebDriverWait(dash_duo.driver, 10).until(lambda _driver: len(group.find_elements(By.CSS_SELECTOR, ".ant-float-btn")) == 1)
+
+    trigger.click()
+    dash_duo.wait_for_text_to_equal("#float-button-open-output", "open: False")
+    dash_duo.find_element("#float-button-outside-target").click()
+    dash_duo.wait_for_text_to_equal("#float-button-open-output", "open: False")
 
     uncontrolled_trigger = dash_duo.find_element("#float-button-uncontrolled-group")
     dash_duo.wait_for_text_to_equal("#float-button-uncontrolled-output", "uncontrolled open: False")
@@ -544,6 +1076,167 @@ def test_float_button_group_reports_controlled_open_state(dash_duo):
     dash_duo.wait_for_text_to_equal("#float-button-uncontrolled-output", "uncontrolled open: True")
     uncontrolled_trigger.click()
     dash_duo.wait_for_text_to_equal("#float-button-uncontrolled-output", "uncontrolled open: False")
+    assert_no_browser_errors(dash_duo)
+
+
+def test_float_button_basic_example_opens_message(dash_duo):
+    app = Dash(__name__)
+    app.layout = dac.App(float_button_basic())
+
+    @app.callback(
+        Output("float-button-basic-output", "children"),
+        Input("float-button-basic-trigger", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def show_basic_clicks(n_clicks):
+        return dac.Message(f"n_clicks: {n_clicks or 0}", type="success")
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_element("#float-button-basic-trigger", timeout=30).click()
+    dash_duo.wait_for_contains_text(".ant-message-notice-title", "n_clicks: 1", timeout=30)
+    assert_no_browser_errors(dash_duo)
+
+
+def test_message_uses_shared_app_instance_for_update_limits_and_destroy(dash_duo):
+    app = Dash(__name__)
+    app.layout = dac.App(
+        [
+            dac.Button("A", id="message-test-a"),
+            dac.Button("B", id="message-test-b"),
+            dac.Button("C", id="message-test-c"),
+            dac.Button("Update B", id="message-test-update"),
+            dac.Button("Destroy B", id="message-test-destroy-one"),
+            dac.Button("Destroy all", id="message-test-destroy-all"),
+            dac.Fragment(id="message-test-notices"),
+            dac.Fragment(id="message-test-command"),
+        ],
+        message={"maxCount": 2},
+    )
+
+    @app.callback(
+        Output("message-test-notices", "children"),
+        Input("message-test-a", "n_clicks"),
+        Input("message-test-b", "n_clicks"),
+        Input("message-test-c", "n_clicks"),
+        Input("message-test-update", "n_clicks"),
+        State("message-test-notices", "children"),
+        prevent_initial_call=True,
+    )
+    def open_or_update_message(_a, _b, _c, _update, children):
+        notices = children if isinstance(children, list) else ([] if children is None else [children])
+        configs = {
+            "message-test-a": ("Message A", "a"),
+            "message-test-b": ("Message B", "b"),
+            "message-test-c": ("Message C", "c"),
+            "message-test-update": ("Message B updated", "b"),
+        }
+        triggered_id = ctx.triggered_id
+        assert isinstance(triggered_id, str)
+        content, message_key = configs[triggered_id]
+        remaining = [notice for notice in notices if notice.get("props", {}).get("key") != message_key]
+        return [*remaining, dac.Message(content, duration=0, key=message_key)]
+
+    @app.callback(
+        Output("message-test-command", "children"),
+        Input("message-test-destroy-one", "n_clicks"),
+        Input("message-test-destroy-all", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def destroy_message(one_clicks, all_clicks):
+        message_key = "b" if ctx.triggered_id == "message-test-destroy-one" else None
+        return dac.Message(operation="destroy", key=message_key) if message_key else dac.Message(operation="destroy")
+
+    dash_duo.start_server(app)
+    dash_duo.find_element("#message-test-a").click()
+    dash_duo.wait_for_contains_text(".ant-message-notice-title", "Message A")
+    assert dash_duo.driver.find_elements(By.CSS_SELECTOR, ".ant-message-notice-icon") == []
+
+    dash_duo.find_element("#message-test-b").click()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: len(driver.find_elements(By.CSS_SELECTOR, ".ant-message-notice")) == 2
+    )
+    dash_duo.find_element("#message-test-c").click()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: "Message A" not in driver.find_element(By.CSS_SELECTOR, ".ant-message").text
+    )
+    assert "Message B" in dash_duo.find_element(".ant-message").text
+    assert "Message C" in dash_duo.find_element(".ant-message").text
+
+    dash_duo.find_element("#message-test-update").click()
+    dash_duo.wait_for_contains_text(".ant-message", "Message B updated")
+    assert len(dash_duo.driver.find_elements(By.CSS_SELECTOR, ".ant-message-notice")) == 2
+
+    dash_duo.find_element("#message-test-destroy-one").click()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: "Message B updated" not in driver.find_element(By.CSS_SELECTOR, ".ant-message").text
+    )
+    dash_duo.driver.execute_script("arguments[0].click()", dash_duo.find_element("#message-test-destroy-all"))
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: len(driver.find_elements(By.CSS_SELECTOR, ".ant-message-notice")) == 0
+    )
+    assert_no_browser_errors(dash_duo)
+
+
+def test_message_config_uses_a_dedicated_configured_instance(dash_duo):
+    app = Dash(__name__)
+    app.layout = dac.App(
+        [
+            dac.Button("Open", id="message-config-test-open"),
+            dac.Message(
+                id="message-config-test-notice",
+                duration=0,
+                config={"maxCount": 2, "rtl": True, "stack": False, "top": 72},
+            ),
+        ]
+    )
+
+    @app.callback(
+        Output("message-config-test-notice", "content"),
+        Input("message-config-test-open", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def open_configured_message(n_clicks):
+        return f"Configured {n_clicks}"
+
+    dash_duo.start_server(app)
+    trigger = dash_duo.wait_for_element("#message-config-test-open")
+    for click_count in range(1, 4):
+        trigger.click()
+        dash_duo.wait_for_contains_text(".ant-message", f"Configured {click_count}")
+
+    notices = dash_duo.find_elements(".ant-message-notice")
+    assert len(notices) == 2
+    assert "Configured 1" not in dash_duo.find_element(".ant-message").text
+    holder = dash_duo.find_element(".ant-message")
+    assert "ant-message-rtl" in holder.get_attribute("class").split()
+    assert holder.value_of_css_property("top") == "72px"
+    assert_no_browser_errors(dash_duo)
+
+
+def test_message_renders_all_status_types(dash_duo):
+    message_types = ("success", "error", "warning", "info")
+    app = Dash(__name__)
+    app.layout = dac.App(
+        [
+            dac.Message(
+                message_type,
+                type=message_type,
+                duration=30,
+                key=str(uuid.uuid4()),
+            )
+            for message_type in message_types
+        ]
+    )
+
+    dash_duo.start_server(app)
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: len(driver.find_elements(By.CSS_SELECTOR, ".ant-message-notice")) == len(message_types)
+    )
+    for message_type in message_types:
+        assert dash_duo.driver.find_elements(
+            By.CSS_SELECTOR,
+            f".ant-message-notice-icon-{message_type}",
+        )
     assert_no_browser_errors(dash_duo)
 
 
@@ -576,6 +1269,43 @@ def test_float_button_debounces_rapid_clicks(dash_duo):
     dash_duo.wait_for_text_to_equal("#debounced-float-button-output", "1")
     time.sleep(0.3)
     dash_duo.wait_for_text_to_equal("#debounced-float-button-output", "1")
+    assert_no_browser_errors(dash_duo)
+
+
+def test_float_button_components_report_clicks_without_function_props(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.FloatButton(id="plain-float-button", style={"position": "static"}),
+            dac.FloatButtonGroup(
+                [dac.FloatButton(), dac.FloatButton()],
+                id="plain-float-button-group",
+                trigger="click",
+                style={"position": "static"},
+            ),
+            dac.BackTop(
+                id="plain-back-top",
+                visibilityHeight=0,
+                style={"position": "static"},
+            ),
+            html.Div(id="plain-float-buttons-output"),
+        ]
+    )
+
+    @app.callback(
+        Output("plain-float-buttons-output", "children"),
+        Input("plain-float-button", "n_clicks"),
+        Input("plain-float-button-group", "n_clicks"),
+        Input("plain-back-top", "n_clicks"),
+    )
+    def show_clicks(float_clicks, group_clicks, back_top_clicks):
+        return f"{float_clicks or 0}:{group_clicks or 0}:{back_top_clicks or 0}"
+
+    dash_duo.start_server(app)
+    dash_duo.find_element("#plain-float-button").click()
+    dash_duo.find_element("#plain-float-button-group").click()
+    dash_duo.find_element("#plain-back-top").click()
+    dash_duo.wait_for_text_to_equal("#plain-float-buttons-output", "1:1:1")
     assert_no_browser_errors(dash_duo)
 
 
@@ -841,14 +1571,13 @@ def test_data_entry_components_emit_callback_values(dash_duo):
 
 
 def test_checkbox_group_options_and_children_emit_array_values(dash_duo):
-    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "assets"))
+    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "docs" / "assets"))
     app.layout = html.Div(
         [
             dac.CheckboxGroup(
                 id="checkbox-options-group",
                 options=["Apple", "Pear", "Orange"],
                 value=["Apple"],
-                n_changes=0,
             ),
             dac.CheckboxGroup(
                 [
@@ -858,7 +1587,6 @@ def test_checkbox_group_options_and_children_emit_array_values(dash_duo):
                 ],
                 id="checkbox-children-group",
                 value=[],
-                n_changes=0,
             ),
             dac.Checkbox(
                 "Semantic",
@@ -1026,13 +1754,22 @@ def test_feedback_component_callbacks(dash_duo):
         Output("feedback-drawer", "open"),
         Input("open-modal", "n_clicks"),
         Input("open-drawer", "n_clicks"),
-        Input("feedback-modal", "n_confirms"),
-        Input("feedback-drawer", "n_closes"),
+        Input("feedback-modal", "n_confirm"),
+        Input("feedback-modal", "n_cancel"),
+        Input("feedback-drawer", "n_close"),
         State("feedback-modal", "open"),
         State("feedback-drawer", "open"),
         prevent_initial_call=True,
     )
-    def control_overlays(_modal_clicks, _drawer_clicks, _confirms, _closes, modal_open, drawer_open):
+    def control_overlays(
+        _modal_clicks,
+        _drawer_clicks,
+        _modal_confirm,
+        _modal_cancel,
+        _drawer_close,
+        modal_open,
+        drawer_open,
+    ):
         if ctx.triggered_id == "open-modal":
             return True, drawer_open
         if ctx.triggered_id == "open-drawer":
@@ -1045,16 +1782,36 @@ def test_feedback_component_callbacks(dash_duo):
 
     @app.callback(
         Output("feedback-state", "children"),
-        Input("feedback-modal", "n_confirms"),
-        Input("feedback-drawer", "n_closes"),
-        Input("feedback-popconfirm", "n_confirms"),
+        Input("feedback-modal", "n_confirm"),
+        Input("feedback-modal", "n_cancel"),
+        Input("feedback-modal", "n_after_close"),
+        Input("feedback-drawer", "n_close"),
+        Input("feedback-popconfirm", "n_confirm"),
+        Input("feedback-popconfirm", "n_cancel"),
+        Input("feedback-popconfirm", "n_popup_clicks"),
     )
-    def show_feedback_state(modal_confirms, closes, popconfirm_confirms):
+    def show_feedback_state(
+        modal_confirm,
+        modal_cancel,
+        modal_after_close,
+        drawer_close,
+        n_confirm,
+        n_cancel,
+        n_popup_clicks,
+    ):
         return json.dumps(
             {
-                "modalConfirms": modal_confirms,
-                "closes": closes,
-                "popconfirmConfirms": popconfirm_confirms,
+                "modal": {
+                    "n_confirm": modal_confirm,
+                    "n_cancel": modal_cancel,
+                    "n_after_close": modal_after_close,
+                },
+                "drawer": {"n_close": drawer_close},
+                "popconfirm": {
+                    "n_confirm": n_confirm,
+                    "n_cancel": n_cancel,
+                    "n_popup_clicks": n_popup_clicks,
+                },
             },
             sort_keys=True,
         )
@@ -1063,18 +1820,25 @@ def test_feedback_component_callbacks(dash_duo):
     dash_duo.find_element("#open-modal").click()
     dash_duo.wait_for_text_to_equal(".ant-modal-title", "Modal title")
     dash_duo.find_element(".ant-modal .ant-btn-primary").click()
-    dash_duo.wait_for_contains_text("#feedback-state", '"modalConfirms": 1')
+    dash_duo.wait_for_contains_text("#feedback-state", '"n_after_close": 1')
 
     dash_duo.find_element("#open-drawer").click()
     dash_duo.wait_for_text_to_equal(".ant-drawer-title", "Drawer title")
     drawer_close = dash_duo.find_element(".ant-drawer-close")
     dash_duo.driver.execute_script("arguments[0].click()", drawer_close)
-    dash_duo.wait_for_contains_text("#feedback-state", '"closes": 1')
+    dash_duo.wait_for_contains_text("#feedback-state", '"n_close": 1')
 
     dash_duo.find_element("#popconfirm-trigger").click()
     dash_duo.wait_for_text_to_equal(".ant-popconfirm-title", "Confirm deletion?")
     dash_duo.find_element(".ant-popconfirm .ant-btn-primary").click()
-    dash_duo.wait_for_contains_text("#feedback-state", '"popconfirmConfirms": 1')
+    dash_duo.wait_for_contains_text("#feedback-state", '"n_confirm": 1')
+    dash_duo.wait_for_contains_text("#feedback-state", '"n_popup_clicks": 1')
+
+    dash_duo.find_element("#popconfirm-trigger").click()
+    dash_duo.wait_for_text_to_equal(".ant-popconfirm-title", "Confirm deletion?")
+    dash_duo.find_element(".ant-popconfirm .ant-btn-default").click()
+    dash_duo.wait_for_contains_text("#feedback-state", '"n_cancel": 1')
+    dash_duo.wait_for_contains_text("#feedback-state", '"n_popup_clicks": 2')
     assert_no_browser_errors(dash_duo)
 
 
@@ -1122,15 +1886,15 @@ def test_event_source_fast_stream_and_top_progress(dash_duo):
     @app.callback(
         Output("stream-state", "children"),
         Input("stream", "streamData"),
-        Input("stream", "n_messages"),
+        Input("stream", "message"),
         Input("progress", "spinning"),
     )
-    def show_stream_state(stream_data, messages, spinning):
-        return json.dumps({"data": stream_data, "messages": messages, "spinning": spinning}, sort_keys=True)
+    def show_stream_state(stream_data, message, spinning):
+        return json.dumps({"data": stream_data, "message": message, "spinning": spinning}, sort_keys=True)
 
     dash_duo.start_server(app)
     dash_duo.find_element("#start-stream").click()
-    dash_duo.wait_for_contains_text("#stream-state", '"messages": 5', timeout=10)
+    dash_duo.wait_for_contains_text("#stream-state", '"data": "token-4"', timeout=10)
     dash_duo.wait_for_contains_text(
         "#stream-state",
         '"data": "token-0token-1token-2token-3token-4"',

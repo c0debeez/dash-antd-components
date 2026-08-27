@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useRef } from "react";
 import AntdSelect from "antd/es/select";
-import { SelectProps } from "props/antd";
+import { SelectProps } from "props/dataEntry/Select";
 import {
     cleanAntdProps,
     normalizeOptions,
@@ -15,12 +15,6 @@ import { isPlainObject, resolveProp } from "utils/funcs";
 type SelectDashProps = SelectProps & {
     labelRender?: unknown;
     loadingIcon?: React.ReactNode;
-    n_clears?: number;
-    n_deselects?: number;
-    n_focus?: number;
-    n_popup_scrolls?: number;
-    n_searches?: number;
-    n_selects?: number;
     removeIcon?: React.ReactNode;
     selectedOption?: unknown;
     selectedValue?: unknown;
@@ -35,12 +29,6 @@ const Select = (props: SelectProps) => {
         filterOption,
         filterSort,
         loading_state,
-        n_clears,
-        n_deselects,
-        n_focus,
-        n_popup_scrolls,
-        n_searches,
-        n_selects,
         optionFilterProp,
         options,
         searchValue,
@@ -60,7 +48,10 @@ const Select = (props: SelectProps) => {
     const resolvedOptions = resolveProp(options, functionContext);
     const Component = AntdSelect as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const normalizedOptions = useMemo(() => normalizeOptions(resolvedOptions), [resolvedOptions]);
-    const dashEventProps = useAntdDashEventProps(props as unknown as Record<string, unknown>);
+    const dashEventProps = useAntdDashEventProps({
+        ...(props as unknown as Record<string, unknown>),
+        value: props.value,
+    });
     const resolvedShowSearch = resolvedAntdProps.showSearch;
     const showSearchConfig = useMemo(
         () => (isPlainObject(resolvedShowSearch) ? resolvedShowSearch : {}),
@@ -77,30 +68,14 @@ const Select = (props: SelectProps) => {
         functionContext
     ) as Record<string, unknown>;
 
-    const updateOptionalCounter = useCallback(
-        (name: keyof SelectDashProps, count: number | undefined, state: Record<string, unknown> = {}) => {
-            if (!setProps) {
-                return;
-            }
-            const nextState = {
-                ...state,
-                ...(Object.prototype.hasOwnProperty.call(props, name) ? { [name]: (count || 0) + 1 } : {}),
-            };
-            if (Object.keys(nextState).length > 0) {
-                setProps(nextState);
-            }
-        },
-        [props, setProps]
-    );
-
     const onSearch = useCallback(
         (nextSearchValue: string) => {
             if (typeof showSearchConfig.onSearch === "function") {
                 showSearchConfig.onSearch(nextSearchValue);
             }
-            updateOptionalCounter("n_searches", n_searches, { searchValue: nextSearchValue });
+            setProps?.({ searchValue: nextSearchValue });
         },
-        [n_searches, showSearchConfig, updateOptionalCounter]
+        [setProps, showSearchConfig]
     );
     const onChange = useCallback(
         (value: unknown, selectedOption: unknown) => {
@@ -118,7 +93,7 @@ const Select = (props: SelectProps) => {
             if (typeof resolvedAntdProps.onSelect === "function") {
                 resolvedAntdProps.onSelect(selectedValue, selectedOption);
             }
-            updateOptionalCounter("n_selects", n_selects, {
+            setProps?.({
                 ...(Object.prototype.hasOwnProperty.call(props, "selectedValue")
                     ? { selectedValue: sanitizeForDash(selectedValue) }
                     : {}),
@@ -127,14 +102,14 @@ const Select = (props: SelectProps) => {
                     : {}),
             });
         },
-        [n_selects, props, resolvedAntdProps, updateOptionalCounter]
+        [props, resolvedAntdProps, setProps]
     );
     const onDeselect = useCallback(
         (selectedValue: unknown, selectedOption: unknown) => {
             if (typeof resolvedAntdProps.onDeselect === "function") {
                 resolvedAntdProps.onDeselect(selectedValue, selectedOption);
             }
-            updateOptionalCounter("n_deselects", n_deselects, {
+            setProps?.({
                 ...(Object.prototype.hasOwnProperty.call(props, "selectedValue")
                     ? { selectedValue: sanitizeForDash(selectedValue) }
                     : {}),
@@ -143,20 +118,18 @@ const Select = (props: SelectProps) => {
                     : {}),
             });
         },
-        [n_deselects, props, resolvedAntdProps, updateOptionalCounter]
+        [props, resolvedAntdProps, setProps]
     );
     const onClear = useCallback(() => {
         if (typeof resolvedAntdProps.onClear === "function") {
             resolvedAntdProps.onClear();
         }
-        updateOptionalCounter("n_clears", n_clears);
-    }, [n_clears, resolvedAntdProps, updateOptionalCounter]);
+    }, [resolvedAntdProps]);
     const onFocus = useCallback(() => {
         if (typeof resolvedAntdProps.onFocus === "function") {
             resolvedAntdProps.onFocus();
         }
-        updateOptionalCounter("n_focus", n_focus);
-    }, [n_focus, resolvedAntdProps, updateOptionalCounter]);
+    }, [resolvedAntdProps]);
     const onBlur = useCallback(() => {
         if (typeof dashEventProps.onBlur === "function") {
             dashEventProps.onBlur();
@@ -168,8 +141,7 @@ const Select = (props: SelectProps) => {
         if (typeof resolvedAntdProps.onPopupScroll === "function") {
             resolvedAntdProps.onPopupScroll();
         }
-        updateOptionalCounter("n_popup_scrolls", n_popup_scrolls);
-    }, [n_popup_scrolls, resolvedAntdProps, updateOptionalCounter]);
+    }, [resolvedAntdProps]);
     const onOpenChange = useCallback(
         (open: boolean) => {
             if (typeof resolvedAntdProps.onOpenChange === "function") {

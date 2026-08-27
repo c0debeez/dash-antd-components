@@ -45,12 +45,23 @@ def basic():
                 autoComplete="off",
                 style={"maxWidth": 600},
             ),
-            dac.Prism(
-                "等待提交",
-                id="form-basic-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "等待提交",
+                            id="form-basic-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -572,12 +583,23 @@ def provider():
                 ],
                 id="form-provider-demo",
             ),
-            dac.Prism(
-                "等待表单事件",
-                id="form-provider-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "等待表单事件",
+                            id="form-provider-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -589,12 +611,12 @@ def inline_login():
     return dac.Form(
         [
             dac.FormItem(
-                dac.Input(prefix=dac.Icon(icon="UserOutlined"), placeholder="用户名"),
+                dac.Input(prefix=dac.Icon(icon="user-outlined"), placeholder="用户名"),
                 name="username",
                 rules=[{"required": True, "message": "请输入用户名！"}],
             ),
             dac.FormItem(
-                dac.Input(prefix=dac.Icon(icon="LockOutlined"), placeholder="密码", type="password"),
+                dac.Input(prefix=dac.Icon(icon="lock-outlined"), placeholder="密码", type="password"),
                 name="password",
                 rules=[{"required": True, "message": "请输入密码！"}],
             ),
@@ -699,15 +721,15 @@ def update_passengers(_, __, passenger_ids):
 BASIC_CALLBACK = """
 @app.callback(
     Output("form-basic-output", "code"),
-    Input("form-basic", "n_submits"),
+    Input("form-basic", "n_submit"),
     Input("form-basic", "n_finish_failed"),
     State("form-basic", "values"),
     State("form-basic", "errorFields"),
 )
-def show_form_result(n_submits, n_finish_failed, values, error_fields):
+def show_form_result(n_submit, n_finish_failed, values, error_fields):
     return json.dumps(
         {
-            "n_submits": n_submits,
+            "n_submit": n_submit,
             "n_finish_failed": n_finish_failed,
             "values": values,
             "errorFields": error_fields,
@@ -766,8 +788,8 @@ def set_form_size(size):
 PROVIDER_CALLBACK = """
 @app.callback(
     Output("form-provider-output", "code"),
-    Input("form-provider-demo", "n_form_changes"),
-    Input("form-provider-demo", "n_form_finishes"),
+    Input("form-provider-demo", "changedFields"),
+    Input("form-provider-demo", "finishedForm"),
     State("form-provider-demo", "changedForm"),
     State("form-provider-demo", "changedFields"),
     State("form-provider-demo", "finishedForm"),
@@ -776,10 +798,10 @@ PROVIDER_CALLBACK = """
 def show_provider_event(changes, finishes, changed_form, changed_fields, finished_form, finished_values):
     return json.dumps(
         {
-            "n_form_changes": changes,
+            "changedFields": changes,
             "changedForm": changed_form,
             "changedFields": changed_fields,
-            "n_form_finishes": finishes,
+            "finishedForm": finishes,
             "finishedForm": finished_form,
             "finishedValues": finished_values,
         },
@@ -911,15 +933,17 @@ DEMOS = (
 def register_callbacks(app):  # noqa: C901
     @app.callback(
         Output("form-basic-output", "code"),
-        Input("form-basic", "n_submits"),
-        Input("form-basic", "n_finish_failed"),
-        State("form-basic", "values"),
-        State("form-basic", "errorFields"),
+        inputs={
+            "n_submit": Input("form-basic", "n_submit"),
+            "n_finish_failed": Input("form-basic", "n_finish_failed"),
+            "values": State("form-basic", "values"),
+            "error_fields": State("form-basic", "errorFields"),
+        },
     )
-    def show_form_result(n_submits, n_finish_failed, values, error_fields):
+    def show_form_result(n_submit, n_finish_failed, values, error_fields):
         return json.dumps(
             {
-                "n_submits": n_submits,
+                "n_submit": n_submit,
                 "n_finish_failed": n_finish_failed,
                 "values": values,
                 "errorFields": error_fields,
@@ -957,10 +981,12 @@ def register_callbacks(app):  # noqa: C901
         Output("form-passenger-list", "children"),
         Output("form-passenger-errors", "children"),
         Output("form-passenger-submit", "disabled"),
-        Input("form-passenger-add", "n_clicks"),
-        Input({"type": "form-passenger-remove", "index": ALL}, "n_clicks"),
-        State("form-passenger-ids", "data"),
         prevent_initial_call=True,
+        inputs={
+            "_": Input("form-passenger-add", "n_clicks"),
+            "__": Input({"type": "form-passenger-remove", "index": ALL}, "n_clicks"),
+            "passenger_ids": State("form-passenger-ids", "data"),
+        },
     )
     def update_passengers(_, __, passenger_ids):
         passenger_ids = list(passenger_ids or [])
@@ -995,21 +1021,19 @@ def register_callbacks(app):  # noqa: C901
 
     @app.callback(
         Output("form-provider-output", "code"),
-        Input("form-provider-demo", "n_form_changes"),
-        Input("form-provider-demo", "n_form_finishes"),
-        State("form-provider-demo", "changedForm"),
-        State("form-provider-demo", "changedFields"),
-        State("form-provider-demo", "finishedForm"),
-        State("form-provider-demo", "finishedValues"),
+        inputs={
+            "changes": Input("form-provider-demo", "changedFields"),
+            "finishes": Input("form-provider-demo", "finishedForm"),
+            "changed_form": State("form-provider-demo", "changedForm"),
+            "finished_values": State("form-provider-demo", "finishedValues"),
+        },
     )
-    def show_provider_event(changes, finishes, changed_form, changed_fields, finished_form, finished_values):
+    def show_provider_event(changes, finishes, changed_form, finished_values):
         return json.dumps(
             {
-                "n_form_changes": changes,
+                "changedFields": changes,
                 "changedForm": changed_form,
-                "changedFields": changed_fields,
-                "n_form_finishes": finishes,
-                "finishedForm": finished_form,
+                "finishedForm": finishes,
                 "finishedValues": finished_values,
             },
             ensure_ascii=False,

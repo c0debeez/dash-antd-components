@@ -19,7 +19,6 @@ const Anchor = ({
     classNames,
     styles,
     n_clicks,
-    n_changes,
     activeLink,
     clickedLink,
     loading_state,
@@ -55,7 +54,7 @@ const Anchor = ({
                 if (currentActiveLink === activeLink) {
                     return;
                 }
-                setProps?.({ activeLink: currentActiveLink, n_changes: (n_changes || 0) + 1 });
+                setProps?.({ activeLink: currentActiveLink });
             }}
             getCurrentAnchor={resolvedGetCurrentAnchor}
             classNames={resolvedClassNames}

@@ -32,9 +32,9 @@ const Splitter = ({
     classNames,
     styles,
     loading_state,
-    n_resizes = 0,
-    n_collapses = 0,
-    n_dragger_double_clicks = 0,
+    n_resize_end = 0,
+    n_collapse = 0,
+    n_dragger_double_click = 0,
     sizes,
     collapsed,
     setProps,
@@ -48,20 +48,19 @@ const Splitter = ({
         sizes || (childSizes.some((size) => size !== undefined) ? childSizes : undefined)
     );
     const eventCounts = useRef({
-        resizes: n_resizes,
-        collapses: n_collapses,
-        draggerDoubleClicks: n_dragger_double_clicks,
+        resizes: n_resize_end,
+        collapses: n_collapse,
+        draggerDoubleClicks: n_dragger_double_click,
     });
 
     useEffect(() => {
-        eventCounts.current.resizes = Math.max(eventCounts.current.resizes, n_resizes);
-        eventCounts.current.collapses = Math.max(eventCounts.current.collapses, n_collapses);
+        eventCounts.current.resizes = Math.max(eventCounts.current.resizes, n_resize_end);
+        eventCounts.current.collapses = Math.max(eventCounts.current.collapses, n_collapse);
         eventCounts.current.draggerDoubleClicks = Math.max(
             eventCounts.current.draggerDoubleClicks,
-            n_dragger_double_clicks
+            n_dragger_double_click
         );
-    }, [n_collapses, n_dragger_double_clicks, n_resizes]);
-
+    }, [n_collapse, n_dragger_double_click, n_resize_end]);
     useEffect(() => {
         if (sizes) {
             setLocalSizes(sizes);
@@ -82,7 +81,7 @@ const Splitter = ({
             setLocalSizes(sizes);
             setProps?.({
                 sizes,
-                n_resizes: eventCounts.current.resizes,
+                n_resize_end: eventCounts.current.resizes,
             });
         },
         [setProps]
@@ -91,7 +90,7 @@ const Splitter = ({
         (collapsed: boolean[], sizes: number[]) => {
             eventCounts.current.collapses += 1;
             setLocalSizes(sizes);
-            setProps?.({ collapsed, sizes, n_collapses: eventCounts.current.collapses });
+            setProps?.({ collapsed, sizes, n_collapse: eventCounts.current.collapses });
         },
         [setProps]
     );
@@ -100,7 +99,7 @@ const Splitter = ({
             eventCounts.current.draggerDoubleClicks += 1;
             setProps?.({
                 draggerDoubleClickIndex: index,
-                n_dragger_double_clicks: eventCounts.current.draggerDoubleClicks,
+                n_dragger_double_click: eventCounts.current.draggerDoubleClicks,
             });
         },
         [setProps]
@@ -125,9 +124,9 @@ const Splitter = ({
                     "persisted_props",
                     "persistence_type",
                     "draggerDoubleClickIndex",
-                    "n_resizes",
-                    "n_collapses",
-                    "n_dragger_double_clicks",
+                    "n_resize_end",
+                    "n_collapse",
+                    "n_dragger_double_click",
                 ],
                 others as Record<string, unknown>
             )}

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dash import Input, Output, State, ctx, html
+from dash import Input, Output, State, ctx
 
 import dash_antd_components as dac
 
@@ -91,7 +91,7 @@ def disabled():
 
 
 def group():
-    object_options = [
+    object_options: list[dac.CheckboxGroup.Options] = [
         {"label": "Apple", "value": "Apple"},
         {"label": "Pear", "value": "Pear"},
         {"label": "Orange", "value": "Orange"},
@@ -136,12 +136,23 @@ def dash_state():
                 persisted_props=["checked"],
                 persistence_type="local",
             ),
-            dac.Prism(
-                "checked=False\nn_changes=0\nn_focus=0\nn_blur=0",
-                id="checkbox-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "checked=False\nn_changes=0\nn_focus=0\nn_blur=0",
+                            id="checkbox-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -174,7 +185,7 @@ CONTROLLED_CALLBACK = """
     Output("checkbox-controlled", "children"),
     Output("checkbox-toggle-checked", "children"),
     Output("checkbox-toggle-disabled", "children"),
-    Input("checkbox-controlled", "n_changes"),
+    Input("checkbox-controlled", "value"),
     Input("checkbox-toggle-checked", "n_clicks"),
     Input("checkbox-toggle-disabled", "n_clicks"),
     State("checkbox-controlled", "checked"),
@@ -204,8 +215,8 @@ CHECK_ALL_CALLBACK = """
     Output("checkbox-check-all", "checked"),
     Output("checkbox-check-all", "indeterminate"),
     Output("checkbox-check-all-group", "value"),
-    Input("checkbox-check-all", "n_changes"),
-    Input("checkbox-check-all-group", "n_changes"),
+    Input("checkbox-check-all", "value"),
+    Input("checkbox-check-all-group", "value"),
     State("checkbox-check-all", "checked"),
     State("checkbox-check-all-group", "value"),
     prevent_initial_call=True,
@@ -221,15 +232,15 @@ STATE_CALLBACK = """
 @app.callback(
     Output("checkbox-state-output", "code"),
     Input("checkbox-state", "checked"),
-    Input("checkbox-state", "n_changes"),
-    Input("checkbox-state", "n_focus"),
+    Input("checkbox-state", "value"),
+    Input("checkbox-state", "n_blur"),
     Input("checkbox-state", "n_blur"),
 )
-def show_checkbox_state(checked, n_changes, n_focus, n_blur):
+def show_checkbox_state(checked, value, n_blur, n_blur):
     return (
         f"checked={checked!r}\\n"
-        f"n_changes={n_changes}\\n"
-        f"n_focus={n_focus}\\n"
+        f"value={value}\\n"
+        f"n_blur={n_blur}\\n"
         f"n_blur={n_blur}"
     )
 """
@@ -282,13 +293,15 @@ def register_callbacks(app):
         Output("checkbox-controlled", "children"),
         Output("checkbox-toggle-checked", "children"),
         Output("checkbox-toggle-disabled", "children"),
-        Input("checkbox-controlled", "n_changes"),
-        Input("checkbox-toggle-checked", "n_clicks"),
-        Input("checkbox-toggle-disabled", "n_clicks"),
-        State("checkbox-controlled", "checked"),
-        State("checkbox-controlled", "disabled"),
-        State("usage-preferences", "data"),
         prevent_initial_call=True,
+        inputs={
+            "_": Input("checkbox-controlled", "checked"),
+            "__": Input("checkbox-toggle-checked", "n_clicks"),
+            "___": Input("checkbox-toggle-disabled", "n_clicks"),
+            "checked": State("checkbox-controlled", "checked"),
+            "disabled": State("checkbox-controlled", "disabled"),
+            "preferences": State("usage-preferences", "data"),
+        },
     )
     def update_controlled_checkbox(_, __, ___, checked, disabled, preferences):
         if ctx.triggered_id == "checkbox-toggle-checked":
@@ -310,11 +323,13 @@ def register_callbacks(app):
         Output("checkbox-check-all", "checked"),
         Output("checkbox-check-all", "indeterminate"),
         Output("checkbox-check-all-group", "value"),
-        Input("checkbox-check-all", "n_changes"),
-        Input("checkbox-check-all-group", "n_changes"),
-        State("checkbox-check-all", "checked"),
-        State("checkbox-check-all-group", "value"),
         prevent_initial_call=True,
+        inputs={
+            "_": Input("checkbox-check-all", "checked"),
+            "__": Input("checkbox-check-all-group", "value"),
+            "check_all": State("checkbox-check-all", "checked"),
+            "values": State("checkbox-check-all-group", "value"),
+        },
     )
     def synchronize_checkboxes(_, __, check_all, values):
         if ctx.triggered_id == "checkbox-check-all":
@@ -325,10 +340,12 @@ def register_callbacks(app):
 
     @app.callback(
         Output("checkbox-state-output", "code"),
-        Input("checkbox-state", "checked"),
-        Input("checkbox-state", "n_changes"),
-        Input("checkbox-state", "n_focus"),
-        Input("checkbox-state", "n_blur"),
+        inputs={
+            "checked": Input("checkbox-state", "checked"),
+            "value": Input("checkbox-state", "checked"),
+            "n_blur": Input("checkbox-state", "n_blur"),
+            "blur_2": Input("checkbox-state", "n_blur"),
+        },
     )
-    def show_checkbox_state(checked, n_changes, n_focus, n_blur):
-        return f"checked={checked!r}\nn_changes={n_changes}\nn_focus={n_focus}\nn_blur={n_blur}"
+    def show_checkbox_state(checked, value, n_blur, blur_2):
+        return f"checked={checked!r}\nn_changes={value}\nn_focus={n_blur}\nn_blur={n_blur}"

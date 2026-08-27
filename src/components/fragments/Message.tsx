@@ -1,8 +1,9 @@
-import { useContext, useEffect, useMemo, useRef } from "react";
-import AntdAppContext from "antd/es/app/context";
-import useMessage from "antd/es/message/useMessage";
+import { useEffect, useMemo, useRef } from "react";
+import { App as AntdApp, message as AntdMessage } from "antd";
+import type { ConfigOptions as MessageConfigOptions } from "antd/es/message/interface";
 import { MessageProps } from "props/antd";
 import { renderDashSlot } from "utils/antd";
+import { getContextPath, getLayoutProps } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 
 /** Message */
@@ -10,44 +11,56 @@ const Message = (props: MessageProps) => {
     const {
         className,
         classNames,
+        config,
         content,
         duration,
         icon,
-        maxCount,
-        messageKey,
+        n_close,
         n_clicks,
-        n_closes,
-        n_messages,
-        operation = "open",
+        operation,
         pauseOnHover,
-        rtl,
         setProps,
-        stack,
         style,
         styles,
-        top,
-        type = "info",
+        type,
     } = props;
-    const app = useContext(AntdAppContext);
+    const componentPath = getContextPath();
+    const layoutProps = getLayoutProps(
+        componentPath,
+        (props as MessageProps & { _dashprivate_layout?: { props?: Record<string, unknown> } })._dashprivate_layout
+    );
+    const noticeKey = layoutProps.key as string | number | undefined;
+    const appApi = AntdApp.useApp();
+    const resolvedConfig = useMemo<MessageConfigOptions | undefined>(() => {
+        if (config === undefined) return undefined;
+        const value = resolveProp(config, { props }) as typeof config;
+        if (typeof value?.getContainer !== "string") return value as unknown as MessageConfigOptions;
+        const selector = value.getContainer;
+        return {
+            ...value,
+            getContainer: () => document.querySelector<HTMLElement>(selector) ?? document.body,
+        } as MessageConfigOptions;
+        // Dash output counters must not recreate the configured holder and reopen a notice.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [config]);
+    const [localApi, contextHolder] = AntdMessage.useMessage(resolvedConfig);
+    const hasAppMessage = typeof appApi.message?.open === "function";
+    const useLocalApi = config !== undefined || !hasAppMessage;
+    const api = useLocalApi ? localApi : appApi.message;
     const resolvedClassNames = useMemo(
-        () => resolveProp(classNames, { props }),
-        // Dash output counters must not recreate the holder and reopen a notice.
+        () => resolveProp(classNames, { props }) as typeof classNames,
+        // Dash output counters must not recreate a function prop and reopen a notice.
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [classNames]
     );
     const resolvedStyles = useMemo(
-        () => resolveProp(styles, { props }),
+        () => resolveProp(styles, { props }) as typeof styles,
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [styles]
     );
-    const config = useMemo(
-        () => ({ top, maxCount, rtl, stack, pauseOnHover, classNames: resolvedClassNames, styles: resolvedStyles }),
-        [maxCount, pauseOnHover, resolvedClassNames, resolvedStyles, rtl, stack, top]
-    );
-    const [localApi, contextHolder] = useMessage(config);
-    const api = typeof app.message?.open === "function" ? app.message : localApi;
-    const counters = useRef({ clicks: n_clicks || 0, closes: n_closes || 0 });
+    const counters = useRef({ clicks: n_clicks || 0, closes: n_close || 0 });
     const setPropsRef = useRef(setProps);
+    const lastNoticeRef = useRef<readonly unknown[] | null>(null);
 
     useEffect(() => {
         setPropsRef.current = setProps;
@@ -55,19 +68,39 @@ const Message = (props: MessageProps) => {
 
     useEffect(() => {
         counters.current.clicks = Math.max(counters.current.clicks, n_clicks || 0);
-        counters.current.closes = Math.max(counters.current.closes, n_closes || 0);
-    }, [n_clicks, n_closes]);
+        counters.current.closes = Math.max(counters.current.closes, n_close || 0);
+    }, [n_clicks, n_close]);
 
     useEffect(() => {
+        if (operation !== "destroy") return;
+        setPropsRef.current?.({ operation: null });
+        api.destroy(noticeKey);
+    }, [api, noticeKey, operation]);
+
+    useEffect(() => {
+        if (content === undefined || content === null) return;
+        const notice = [
+            content,
+            type,
+            noticeKey,
+            duration,
+            icon,
+            pauseOnHover,
+            className,
+            style,
+            resolvedClassNames,
+            resolvedStyles,
+        ] as const;
         if (operation === "destroy") {
-            api.destroy(messageKey);
+            lastNoticeRef.current = notice;
             return;
         }
-        if (content === undefined || content === null) return;
+        if (lastNoticeRef.current?.every((value, index) => Object.is(value, notice[index]))) return;
+        lastNoticeRef.current = notice;
         api.open({
             content: renderDashSlot(content),
             type,
-            key: messageKey,
+            key: noticeKey,
             duration,
             icon: renderDashSlot(icon),
             pauseOnHover,
@@ -81,7 +114,7 @@ const Message = (props: MessageProps) => {
             },
             onClose: () => {
                 counters.current.closes += 1;
-                setPropsRef.current?.({ n_closes: counters.current.closes });
+                setPropsRef.current?.({ n_close: counters.current.closes });
             },
         });
     }, [
@@ -90,8 +123,7 @@ const Message = (props: MessageProps) => {
         content,
         duration,
         icon,
-        messageKey,
-        n_messages,
+        noticeKey,
         operation,
         pauseOnHover,
         style,
@@ -100,7 +132,7 @@ const Message = (props: MessageProps) => {
         type,
     ]);
 
-    return contextHolder;
+    return useLocalApi ? contextHolder : null;
 };
 
 export default Message;

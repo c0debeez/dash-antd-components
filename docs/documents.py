@@ -7,13 +7,14 @@ import re
 from functools import lru_cache
 
 from dash import html
+from dash.development.base_component import Component
 
 import dash_antd_components as dac
 
 from .catalog import CATEGORY_TITLES, PAGES_BY_KEY
-from .docgen import API_PATH, DOCS_ROOT
 from .examples import DEMOS
 from .i18n import category_title, component_api_description, demo_text, document_text, page_title, text
+from .paths import API_PATH, MARKDOWN_PATH
 
 FRONTMATTER = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 DIRECTIVE = re.compile(r"<!--\s*(demo|api):([^>]+?)\s*-->|<!--\s*empty-demo\s*-->")
@@ -28,7 +29,7 @@ def api_index():
 @lru_cache(maxsize=None)
 def load_document(key: str):
     page = PAGES_BY_KEY[key]
-    path = DOCS_ROOT / page.category / f"{key}.md"
+    path = MARKDOWN_PATH / page.category / f"{key}.md"
     source = path.read_text(encoding="utf-8")
     match = FRONTMATTER.match(source)
     if not match:
@@ -60,7 +61,7 @@ def demo_card(demo, get_relative_path, locale="zh-cn", standalone=False):
     menu_items = [
         {
             "key": "code",
-            "icon": dac.Icon(icon="CodeOutlined"),
+            "icon": dac.Icon(icon="code-outlined"),
             "label": text("view_code", locale),
         }
     ]
@@ -69,7 +70,7 @@ def demo_card(demo, get_relative_path, locale="zh-cn", standalone=False):
             0,
             {
                 "key": "open",
-                "icon": dac.Icon(icon="ExportOutlined"),
+                "icon": dac.Icon(icon="export-outlined"),
                 "label": text("open_demo", locale),
                 "href": get_relative_path(f"/examples/{demo.id}"),
                 "target": "_blank",
@@ -87,7 +88,7 @@ def demo_card(demo, get_relative_path, locale="zh-cn", standalone=False):
                         className="min-w-0",
                     ),
                     dac.Dropdown(
-                        dac.Button(icon=dac.Icon(icon="MoreOutlined"), type="text", shape="circle"),
+                        dac.Button(icon=dac.Icon(icon="more-outlined"), type="text", shape="circle"),
                         id={"type": "usage-demo-more", "index": demo.id},
                         menu={
                             "selectable": True,
@@ -115,6 +116,10 @@ def demo_card(demo, get_relative_path, locale="zh-cn", standalone=False):
 
 def _api_table(component_name: str, locale="zh-cn"):
     component = api_index()[component_name]
+    cell_display = {
+        "ellipsis": {"showTitle": False},
+        "render": {"function": "docs.apiTableCell"},
+    }
     columns = [
         {
             "title": text("property", locale),
@@ -122,20 +127,35 @@ def _api_table(component_name: str, locale="zh-cn"):
             "key": "property",
             "width": 180,
             "fixed": "left",
+            **cell_display,
         },
-        {"title": text("description", locale), "dataIndex": "description", "key": "description", "width": 420},
-        {"title": text("type", locale), "dataIndex": "type", "key": "type", "width": 420},
+        {
+            "title": text("description", locale),
+            "dataIndex": "description",
+            "key": "description",
+            "width": 420,
+            **cell_display,
+        },
+        {
+            "title": text("type", locale),
+            "dataIndex": "type",
+            "key": "type",
+            "width": 420,
+            **cell_display,
+        },
         {
             "title": text("default", locale),
             "dataIndex": "default",
             "key": "default",
             "width": 180,
+            **cell_display,
         },
         {
             "title": text("global_config", locale),
             "dataIndex": "global_config",
             "key": "global_config",
             "width": 200,
+            **cell_display,
         },
     ]
     rows = [
@@ -158,12 +178,14 @@ def _api_table(component_name: str, locale="zh-cn"):
             dac.Title(component_name, level=4),
             dac.Table(
                 id={"type": "usage-api-table", "index": component_name},
+                className="[&_[data-dac-ref-target]]:!block [&_[data-dac-ref-target]]:!w-full",
                 columns=columns,
                 dataSource=rows,
                 pagination=False,
                 rowKey="property",
                 size="small",
                 scroll={"x": 1500},
+                tableLayout="fixed",
             ),
         ],
         className="mb-8",
@@ -183,11 +205,8 @@ def _demo_grid(entries):
 def render_document(key: str, get_relative_path, locale="zh-cn", theme="light"):
     _, markdown = load_document(key)
     markdown = localize_markdown(markdown, locale)
-    markdown_theme_class = (
-        "x-markdown-auto-theme" if theme == "system" else f"x-markdown-{'dark' if theme == 'dark' else 'light'}"
-    )
-    markdown_class_name = f"usage-markdown {markdown_theme_class}"
-    children = []
+    markdown_class_name = "usage-markdown x-markdown-auto-theme"
+    children: list[Component] = []
     pending_cards = []
     cursor = 0
 

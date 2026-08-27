@@ -44,15 +44,15 @@ export interface CountUpProps extends DashBaseProps {
     /** New end value used by the update operation. */
     updateValue?: number;
     /** Number of animation start events. */
-    n_starts?: number;
+    n_start?: number;
     /** Number of completed animations. */
-    n_ends?: number;
+    n_end?: number;
     /** Number of pause or resume operations. */
-    n_pause_resumes?: number;
+    n_pause_resume?: number;
     /** Number of reset operations. */
-    n_resets?: number;
+    n_reset?: number;
     /** Number of update operations. */
-    n_updates?: number;
+    n_update?: number;
 }
 
 export type CountDownStatus = "idle" | "started" | "paused" | "stopped" | "completed";
@@ -101,13 +101,13 @@ export interface CountDownProps extends DashBaseProps {
     /** Whether the countdown has completed. */
     completed?: boolean;
     /** Number of start events. */
-    n_starts?: number;
+    n_start?: number;
     /** Number of pause events. */
-    n_pauses?: number;
+    n_pause?: number;
     /** Number of stop events. */
-    n_stops?: number;
+    n_stop?: number;
     /** Number of tick events sent to Dash when emitTicks is true. */
-    n_ticks?: number;
+    n_tick?: number;
     /** Number of completion events. */
-    n_completes?: number;
+    n_complete?: number;
 }

@@ -1,5 +1,5 @@
 import React from "react";
-import { CalendarProps } from "props/dataDisplay";
+import { CalendarProps } from "props/dataDisplay/Calendar";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyCalendar = React.lazy(

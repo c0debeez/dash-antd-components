@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import AntdAutoComplete from "antd/es/auto-complete";
-import { AutoCompleteProps } from "props/antd";
+import { AutoCompleteProps } from "props/dataEntry/AutoComplete";
 import {
     cleanAntdProps,
     normalizeAutoCompleteOptions,
@@ -16,8 +16,6 @@ const AutoComplete = (props: AutoCompleteProps) => {
     const {
         children,
         loading_state,
-        n_searches,
-        n_selects,
         options,
         searchValue: _searchValue,
         selectedValue: _selectedValue,
@@ -59,15 +57,12 @@ const AutoComplete = (props: AutoCompleteProps) => {
         (searchValue: string) => {
             if (searchValue !== lastSearchValue.current) {
                 lastSearchValue.current = searchValue;
-                setProps?.({ searchValue, n_searches: (n_searches || 0) + 1 });
+                setProps?.({ searchValue });
             }
         },
-        [n_searches, setProps]
+        [setProps]
     );
-    const onSelect = useCallback(
-        (value: unknown) => setProps?.({ value, selectedValue: value, n_selects: (n_selects || 0) + 1 }),
-        [n_selects, setProps]
-    );
+    const onSelect = useCallback((value: unknown) => setProps?.({ value, selectedValue: value }), [setProps]);
     const showSearch = isPlainObject(resolvedAntdProps.showSearch)
         ? { ...resolvedAntdProps.showSearch, onSearch }
         : resolvedAntdProps.showSearch === false
@@ -81,7 +76,7 @@ const AutoComplete = (props: AutoCompleteProps) => {
             options={normalizedOptions}
             showSearch={showSearch}
             onSelect={onSelect}
-            {...useAntdDashEventProps(props as unknown as Record<string, unknown>)}
+            {...useAntdDashEventProps({ ...(props as unknown as Record<string, unknown>), value: props.value })}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
             {renderedChildren}

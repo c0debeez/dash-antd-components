@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo } from "react";
 import AntdMentions from "antd/es/mentions";
-import { MentionsProps } from "props/antd";
+import { MentionsProps } from "props/dataEntry/Mentions";
 import {
     cleanAntdProps,
     normalizeOptions,
@@ -13,12 +13,6 @@ import { getLoadingState } from "utils/dash3";
 import { isPlainObject, resolveProp } from "utils/funcs";
 
 type MentionsDashProps = MentionsProps & {
-    n_clears?: number;
-    n_focus?: number;
-    n_popup_scrolls?: number;
-    n_resizes?: number;
-    n_searches?: number;
-    n_selects?: number;
     resizeInfo?: {
         height?: number;
         width?: number;
@@ -46,12 +40,6 @@ const Mentions = (props: MentionsProps) => {
     const {
         children: _children,
         loading_state,
-        n_clears,
-        n_focus,
-        n_popup_scrolls,
-        n_resizes,
-        n_searches,
-        n_selects,
         options,
         resizeInfo: _resizeInfo,
         searchPrefix: _searchPrefix,
@@ -75,7 +63,15 @@ const Mentions = (props: MentionsProps) => {
     ) as Record<string, unknown>;
     const resolvedOptions = resolveProp(options, functionContext);
     const normalizedOptions = useMemo(() => normalizeOptions(resolvedOptions), [resolvedOptions]);
-    const dashEventProps = useAntdDashEventProps(props as unknown as Record<string, unknown>);
+    const resolvedPopupRender = resolvedAntdProps.popupRender;
+    const popupRender =
+        typeof resolvedPopupRender === "function"
+            ? (menu: React.ReactElement) => renderDashSlotAtPath(resolvedPopupRender(menu), ["popupRender"])
+            : resolvedPopupRender;
+    const dashEventProps = useAntdDashEventProps({
+        ...(props as unknown as Record<string, unknown>),
+        value: props.value,
+    });
     const commonOnBlur = dashEventProps.onBlur as (() => void) | undefined;
     const resolvedAllowClear = resolvedAntdProps.allowClear;
     const allowClear = isPlainObject(resolvedAllowClear)
@@ -97,33 +93,24 @@ const Mentions = (props: MentionsProps) => {
             setProps?.({
                 searchValue,
                 searchPrefix,
-                n_searches: (n_searches || 0) + 1,
             }),
-        [n_searches, setProps]
+        [setProps]
     );
     const onSelect = useCallback(
         (selectedOption: unknown, selectedPrefix: string) =>
             setProps?.({
                 selectedOption: serializeMentionOption(selectedOption),
                 selectedPrefix,
-                n_selects: (n_selects || 0) + 1,
             }),
-        [n_selects, setProps]
+        [setProps]
     );
-    const onClear = useCallback(() => setProps?.({ n_clears: (n_clears || 0) + 1 }), [n_clears, setProps]);
-    const onFocus = useCallback(() => setProps?.({ n_focus: (n_focus || 0) + 1 }), [n_focus, setProps]);
     const onBlur = useCallback(() => commonOnBlur?.(), [commonOnBlur]);
-    const onPopupScroll = useCallback(
-        () => setProps?.({ n_popup_scrolls: (n_popup_scrolls || 0) + 1 }),
-        [n_popup_scrolls, setProps]
-    );
     const onResize = useCallback(
         (resizeInfo: { height?: number; width?: number }) =>
             setProps?.({
                 resizeInfo,
-                n_resizes: (n_resizes || 0) + 1,
             }),
-        [n_resizes, setProps]
+        [setProps]
     );
 
     return withDefaultConfigProvider(
@@ -132,12 +119,10 @@ const Mentions = (props: MentionsProps) => {
             {...dashEventProps}
             allowClear={allowClear}
             options={normalizedOptions}
+            popupRender={popupRender}
             onSearch={onSearch}
             onSelect={onSelect}
-            onClear={onClear}
-            onFocus={onFocus}
             onBlur={onBlur}
-            onPopupScroll={onPopupScroll}
             onResize={onResize}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         />,

@@ -1,5 +1,5 @@
 import React from "react";
-import { AutoCompleteProps } from "props/antd";
+import { AutoCompleteProps } from "props/dataEntry/AutoComplete";
 
 import AutoCompleteComponent from "../../AutoComplete";
 

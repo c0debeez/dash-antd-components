@@ -16,7 +16,9 @@ import Card from "components/core/dataDisplay/Card";
 import CardGrid from "components/core/dataDisplay/CardGrid";
 import CardMeta from "components/core/dataDisplay/CardMeta";
 import Carousel from "components/core/dataDisplay/Carousel";
-import Chart from "components/extensions/Chart";
+import G2 from "components/extensions/G2";
+import Infographic from "components/extensions/Infographic";
+import S2 from "components/extensions/S2";
 import Cascader from "components/core/dataEntry/Cascader";
 import CascaderPanel from "components/core/dataEntry/CascaderPanel";
 import Checkbox from "components/core/dataEntry/Checkbox";
@@ -40,6 +42,7 @@ import Draggable from "components/extensions/Draggable";
 import Droppable from "components/extensions/Droppable";
 import Dropdown from "components/core/navigation/Dropdown";
 import Empty from "components/core/dataDisplay/Empty";
+import ECharts from "components/extensions/ECharts";
 import EventSource from "components/extensions/EventSource";
 import Flex from "components/core/layout/Flex";
 import FloatButton from "components/core/general/FloatButton";
@@ -58,9 +61,6 @@ import IconFont from "components/core/general/IconFont";
 import Image from "components/core/dataDisplay/Image";
 import ImagePreviewGroup from "components/core/dataDisplay/ImagePreviewGroup";
 import ImgCrop from "components/core/other/ImgCrop";
-import List from "components/core/dataDisplay/List";
-import ListItem from "components/core/dataDisplay/ListItem";
-import ListItemMeta from "components/core/dataDisplay/ListItemMeta";
 import Input from "components/core/dataEntry/Input";
 import OTPInput from "components/core/dataEntry/OTPInput";
 import PasswordInput from "components/core/dataEntry/PasswordInput";
@@ -69,8 +69,8 @@ import TextAreaInput from "components/core/dataEntry/TextAreaInput";
 import InputNumber from "components/core/dataEntry/InputNumber";
 import Layout from "components/core/layout/Layout";
 import Link from "components/core/general/Link";
+import Listy from "components/core/dataDisplay/Listy";
 import Masonry from "components/core/layout/Masonry";
-import MasonryItem from "components/core/layout/MasonryItem";
 import Markdown from "components/extensions/Markdown";
 import LunarCalendar from "components/extensions/LunarCalendar";
 import GridBreakpoint from "components/core/layout/GridBreakpoint";
@@ -229,7 +229,9 @@ export {
     CardGrid,
     CardMeta,
     Carousel,
-    Chart,
+    G2,
+    Infographic,
+    S2,
     Cascader,
     CascaderPanel,
     Checkbox,
@@ -253,6 +255,7 @@ export {
     Drawer,
     Dropdown,
     Empty,
+    ECharts,
     EventSource,
     Flex,
     FloatButton,
@@ -272,9 +275,6 @@ export {
     Image,
     ImagePreviewGroup,
     ImgCrop,
-    List,
-    ListItem,
-    ListItemMeta,
     Input,
     OTPInput,
     PasswordInput,
@@ -283,8 +283,8 @@ export {
     InputNumber,
     Layout,
     Link,
+    Listy,
     Masonry,
-    MasonryItem,
     Markdown,
     LunarCalendar,
     Mentions,

@@ -1,5 +1,5 @@
 import React from "react";
-import { SelectProps } from "props/antd";
+import { SelectProps } from "props/dataEntry/Select";
 
 import SelectComponent from "../../Select";
 

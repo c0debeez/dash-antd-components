@@ -34,9 +34,9 @@ export interface TypographyProps extends DashBaseProps, CommonProps {
     /** HTML element rendered by the Typography root */
     component?: string;
     /** Semantic DOM class names, or a named function reference */
-    classNames?: TypographySemanticClassNames | TypographyFunctionProps;
+    classNames?: Record<string, any> | TypographyFunctionProps;
     /** Semantic DOM inline styles, or a named function reference */
-    styles?: TypographySemanticStyles | TypographyFunctionProps;
+    styles?: Record<string, any> | TypographyFunctionProps;
 }
 
 export interface EditConfig {
@@ -67,14 +67,14 @@ export interface EllipsisConfig {
     expandable?: boolean | "collapsible";
     /** Suffix of ellipsis content */
     suffix?: string;
-    /** Custom description of ellipsis */
-    symbol?: string | TypographyFunctionProps;
+    /** Custom expand/collapse description or a named render function. */
+    symbol?: React.ReactNode | TypographyFunctionProps;
     /** Default expand or collapse */
     defaultExpanded?: boolean;
     /** Expand or Collapse */
     expanded?: boolean;
-    /** Show tooltip when ellipsis */
-    tooltip?: React.ReactNode;
+    /** Show tooltip when ellipsis. Accepts content or an Ant Design Tooltip configuration object. */
+    tooltip?: React.ReactNode | Record<string, any>;
 }
 
 export interface CopyConfig {
@@ -154,14 +154,14 @@ export interface BlockProps extends TypographyProps, PersistenceProps {
               expandable?: boolean | "collapsible";
               /** Suffix of ellipsis content */
               suffix?: string;
-              /** Custom description of ellipsis */
-              symbol?: string | TypographyFunctionProps;
+              /** Custom expand/collapse description or a named render function. */
+              symbol?: React.ReactNode | TypographyFunctionProps;
               /** Default expand or collapse */
               defaultExpanded?: boolean;
               /** Expand or Collapse */
               expanded?: boolean;
-              /** Show tooltip when ellipsis */
-              tooltip?: React.ReactNode;
+              /** Show tooltip when ellipsis. Accepts content or an Ant Design Tooltip configuration object. */
+              tooltip?: React.ReactNode | Record<string, any>;
           };
     /** code style */
     code?: boolean;
@@ -179,7 +179,13 @@ export interface BlockProps extends TypographyProps, PersistenceProps {
     italic?: boolean;
     /** An integer that represents the number of times that this element has been clicked. */
     n_clicks?: number;
-    /** Current text emitted after the editable content changes. */
+    /** Number of times the content has been copied. Read-only. */
+    n_copy?: number;
+    /** Whether the component is currently being edited. Read-only. */
+    editing?: boolean;
+    /** Whether the content is currently visually truncated by ellipsis. */
+    ellipsisVisible?: boolean;
+    /** Current text emitted after editing is committed. */
     editableText?: string;
     /** Current expanded state emitted when expandable ellipsis changes. */
     ellipsisExpanded?: boolean;
@@ -197,18 +203,18 @@ export interface TextProps extends Omit<BlockProps, "ellipsisExpanded"> {
         | {
               /** Suffix of ellipsis content */
               suffix?: string;
-              /** Custom description of ellipsis */
-              symbol?: string | TypographyFunctionProps;
+              /** Custom expand/collapse description or a named render function. */
+              symbol?: React.ReactNode | TypographyFunctionProps;
               /** Default expand or collapse */
               defaultExpanded?: boolean;
               /** Expand or Collapse */
               expanded?: boolean;
-              /** Show tooltip when ellipsis */
-              tooltip?: React.ReactNode;
+              /** Show tooltip when ellipsis. Accepts content or an Ant Design Tooltip configuration object. */
+              tooltip?: React.ReactNode | Record<string, any>;
           };
 }
 
-export interface LinkProps extends Omit<BlockProps, "ellipsisExpanded"> {
+export interface LinkProps extends Omit<BlockProps, "ellipsisExpanded" | "ellipsisVisible"> {
     /** Display ellipsis when text overflows, can't configure expandable、rows and onExpand by using object. Diff with Typography.Paragraph, Text do not have 100% width style which means it will fix width on the first ellipsis. If you want to have responsive ellipsis, please set width manually. */
     ellipsis?: boolean;
     /** Set the target of hyperlink */

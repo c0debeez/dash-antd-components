@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import time
 
-from dash import Input, Output, State, ctx, html, no_update
+from dash import Input, Output, State, ctx, no_update
 
 import dash_antd_components as dac
 
@@ -90,7 +90,7 @@ def custom_icon():
         dac.Button("删除"),
         title="删除任务",
         description="此操作无法撤销。",
-        icon=dac.Icon(icon="QuestionCircleOutlined", style={"color": "var(--ant-color-danger)"}),
+        icon=dac.Icon(icon="question-circle-outlined", style={"color": "var(--ant-color-danger)"}),
     )
 
 
@@ -169,12 +169,23 @@ def dash_state():
                 open=False,
                 persistence=True,
             ),
-            dac.Prism(
-                "open=False\nn_confirms=0\nn_cancels=0\nn_popup_clicks=0",
-                id="popconfirm-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "open=False\nn_confirm=0\nn_cancel=0\nn_popup_clicks=0",
+                            id="popconfirm-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -214,7 +225,7 @@ def set_direct_execution(direct):
 @app.callback(
     Output("popconfirm-condition-output", "children"),
     Input("popconfirm-condition-button", "n_clicks"),
-    Input("popconfirm-condition", "n_confirms"),
+    Input("popconfirm-condition", "n_confirm"),
     State("popconfirm-condition-switch", "checked"),
     prevent_initial_call=True,
 )
@@ -229,7 +240,7 @@ def show_conditional_result(_, confirms, direct):
 ASYNC_CALLBACK = """@app.callback(
     Output("popconfirm-async", "open"),
     Output("popconfirm-async-output", "children"),
-    Input("popconfirm-async", "n_confirms"),
+    Input("popconfirm-async", "n_confirm"),
     prevent_initial_call=True,
     running=[
         (Output("popconfirm-async", "okButtonProps"), {"loading": True}, {"loading": False}),
@@ -243,15 +254,15 @@ def submit_popconfirm(_):
 STATE_CALLBACK = """@app.callback(
     Output("popconfirm-state-output", "code"),
     Input("popconfirm-state", "open"),
-    Input("popconfirm-state", "n_confirms"),
-    Input("popconfirm-state", "n_cancels"),
+    Input("popconfirm-state", "n_confirm"),
+    Input("popconfirm-state", "n_cancel"),
     Input("popconfirm-state", "n_popup_clicks"),
 )
 def show_popconfirm_state(opened, confirms, cancels, popup_clicks):
     return (
         f"open={opened!r}\\n"
-        f"n_confirms={confirms or 0}\\n"
-        f"n_cancels={cancels or 0}\\n"
+        f"n_confirm={confirms or 0}\\n"
+        f"n_cancel={cancels or 0}\\n"
         f"n_popup_clicks={popup_clicks or 0}"
     )
 """
@@ -332,17 +343,14 @@ DEMOS = (
 
 
 def register_callbacks(app):
-    @app.callback(
-        Output("popconfirm-condition", "disabled"),
-        Input("popconfirm-condition-switch", "checked"),
-    )
+    @app.callback(Output("popconfirm-condition", "disabled"), Input("popconfirm-condition-switch", "checked"))
     def set_direct_execution(direct):
         return direct
 
     @app.callback(
         Output("popconfirm-condition-output", "children"),
         Input("popconfirm-condition-button", "n_clicks"),
-        Input("popconfirm-condition", "n_confirms"),
+        Input("popconfirm-condition", "n_confirm"),
         State("popconfirm-condition-switch", "checked"),
         prevent_initial_call=True,
     )
@@ -356,11 +364,9 @@ def register_callbacks(app):
     @app.callback(
         Output("popconfirm-async", "open"),
         Output("popconfirm-async-output", "children"),
-        Input("popconfirm-async", "n_confirms"),
+        Input("popconfirm-async", "n_confirm"),
         prevent_initial_call=True,
-        running=[
-            (Output("popconfirm-async", "okButtonProps"), {"loading": True}, {"loading": False}),
-        ],
+        running=[(Output("popconfirm-async", "okButtonProps"), {"loading": True}, {"loading": False})],
     )
     def submit_popconfirm(_):
         time.sleep(1)
@@ -369,9 +375,9 @@ def register_callbacks(app):
     @app.callback(
         Output("popconfirm-state-output", "code"),
         Input("popconfirm-state", "open"),
-        Input("popconfirm-state", "n_confirms"),
-        Input("popconfirm-state", "n_cancels"),
+        Input("popconfirm-state", "n_confirm"),
+        Input("popconfirm-state", "n_cancel"),
         Input("popconfirm-state", "n_popup_clicks"),
     )
     def show_popconfirm_state(opened, confirms, cancels, popup_clicks):
-        return f"open={opened!r}\nn_confirms={confirms or 0}\nn_cancels={cancels or 0}\nn_popup_clicks={popup_clicks or 0}"
+        return f"open={opened!r}\nn_confirm={confirms or 0}\nn_cancel={cancels or 0}\nn_popup_clicks={popup_clicks or 0}"

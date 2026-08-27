@@ -8,7 +8,7 @@ import { normalizeDatePickerProps } from "../../DatePickerShared";
 
 /** DatePicker.RangePicker */
 const DateRangePicker = (props: DateRangePickerProps) => {
-    const { children, format, loading_state, n_changes, picker = "date", setProps, showTime, value } = props;
+    const { children, format, loading_state, picker = "date", setProps, showTime, value } = props;
     const resolvedProps = normalizeDatePickerProps(
         resolveAntdProps(props as unknown as Record<string, unknown>),
         picker as DatePickerType,
@@ -24,9 +24,8 @@ const DateRangePicker = (props: DateRangePickerProps) => {
         (date: unknown, dateString: string | string[]) =>
             setProps?.({
                 value: serializeDatePickerValue(date, dateString, format, Boolean(showTime)),
-                n_changes: (n_changes || 0) + 1,
             }),
-        [format, n_changes, setProps, showTime]
+        [format, setProps, showTime]
     );
 
     return withDefaultConfigProvider(

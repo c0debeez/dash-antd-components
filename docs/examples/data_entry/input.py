@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import json
+from typing import Any
 
-from dash import Input, Output, State, ctx, html
+from dash import Input, Output, State, ctx, html, no_update
 
 import dash_antd_components as dac
 
@@ -15,7 +16,7 @@ def basic():
 
 
 def sizes():
-    icon = dac.Icon(icon="UserOutlined")
+    icon = dac.Icon(icon="user-outlined")
     return dac.Flex(
         [
             dac.Input(size="large", placeholder="大尺寸", prefix=icon),
@@ -76,7 +77,7 @@ def compact():
             ),
             dac.CompactSpace(
                 [
-                    dac.AddonSpace(dac.Icon(icon="SearchOutlined")),
+                    dac.AddonSpace(dac.Icon(icon="search-outlined")),
                     dac.Input(placeholder="大尺寸"),
                     dac.Input(placeholder="另一个输入框"),
                 ],
@@ -130,12 +131,23 @@ def search():
                 size="large",
                 value="",
             ),
-            dac.Prism(
-                "searchValue=None\nsearchSource=None\nn_searches=0",
-                id="input-search-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "searchValue=None\nsearchSource=None\nn_searches=0",
+                            id="input-search-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -196,7 +208,7 @@ def auto_size_text_area():
 
 
 def otp():
-    shared = {"value": "", "n_changes": 0}
+    shared: dict[str, Any] = {"value": ""}
     return dac.Flex(
         [
             dac.Title("格式化为大写", level=5),
@@ -241,9 +253,9 @@ def prefix_suffix():
         [
             dac.Input(
                 placeholder="请输入用户名",
-                prefix=dac.Icon(icon="UserOutlined", className="text-[var(--ant-color-text-disabled)]"),
+                prefix=dac.Icon(icon="user-outlined", className="text-[var(--ant-color-text-disabled)]"),
                 suffix=dac.Tooltip(
-                    dac.Icon(icon="InfoCircleOutlined", className="text-[var(--ant-color-text-secondary)]"),
+                    dac.Icon(icon="info-circle-outlined", className="text-[var(--ant-color-text-secondary)]"),
                     title="补充信息",
                 ),
             ),
@@ -251,7 +263,7 @@ def prefix_suffix():
             dac.Input(prefix="￥", suffix="RMB", disabled=True),
             dac.PasswordInput(
                 placeholder="支持后缀图标的密码框",
-                suffix=dac.Icon(icon="LockOutlined"),
+                suffix=dac.Icon(icon="lock-outlined"),
                 value="",
             ),
         ],
@@ -369,7 +381,7 @@ def advanced_count():
 
 
 def statuses():
-    clock = dac.Icon(icon="ClockCircleOutlined")
+    clock = dac.Icon(icon="clock-circle-outlined")
     return dac.Space(
         [
             dac.Input(status="error", placeholder="错误"),
@@ -383,6 +395,7 @@ def statuses():
 
 
 def focus():
+    data_props: dict[str, Any] = {"data-focus-action": "idle"}
     return dac.Space(
         [
             dac.Space(
@@ -397,7 +410,7 @@ def focus():
             dac.Input(
                 id="input-focus-target",
                 defaultValue="Ant Design love you!",
-                **{"data-focus-action": "idle"},
+                **data_props,
             ),
         ],
         vertical=True,
@@ -466,24 +479,33 @@ def dash_state():
                 inputValues=[],
                 length=4,
             ),
-            dac.Prism(
-                json.dumps(
+            dac.Collapse(
+                items=[
                     {
-                        "value": "",
-                        "n_changes": 0,
-                        "n_submit": 0,
-                        "n_blur": 0,
-                        "otpValue": "",
-                        "inputValues": [],
-                        "otpChanges": 0,
-                    },
-                    ensure_ascii=False,
-                    indent=2,
-                ),
-                id="input-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            json.dumps(
+                                {
+                                    "value": "",
+                                    "n_submit": 0,
+                                    "n_blur": 0,
+                                    "otpValue": "",
+                                    "inputValues": [],
+                                },
+                                ensure_ascii=False,
+                                indent=2,
+                            ),
+                            id="input-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -560,11 +582,11 @@ dacfuncs.input.searchStyles = function () {
 SEARCH_CALLBACK = """
 @app.callback(
     Output("input-search-output", "code"),
-    Input("input-search-basic", "n_searches"),
-    Input("input-search-clear", "n_searches"),
-    Input("input-search-addon", "n_searches"),
-    Input("input-search-button", "n_searches"),
-    Input("input-search-large", "n_searches"),
+    Input("input-search-basic", "searchValue"),
+    Input("input-search-clear", "searchValue"),
+    Input("input-search-addon", "searchValue"),
+    Input("input-search-button", "searchValue"),
+    Input("input-search-large", "searchValue"),
     State("input-search-basic", "searchValue"),
     State("input-search-basic", "searchSource"),
     State("input-search-clear", "searchValue"),
@@ -590,7 +612,7 @@ def show_search_state(*values):
     return (
         f"searchValue={search_value!r}\\n"
         f"searchSource={source!r}\\n"
-        f"n_searches={searches}"
+        f"searchValue={searches}"
     )
 """
 
@@ -612,7 +634,7 @@ VISIBILITY_CALLBACK = """
 @app.callback(
     Output("input-password-controlled", "visible"),
     Output("input-password-toggle", "children"),
-    Input("input-password-controlled", "n_visible_changes"),
+    Input("input-password-controlled", "visible"),
     Input("input-password-toggle", "n_clicks"),
     State("input-password-controlled", "visible"),
     State("usage-preferences", "data"),
@@ -665,18 +687,18 @@ STATE_CALLBACK = """
 @app.callback(
     Output("input-state-output", "code"),
     Input("input-state-basic", "value"),
-    Input("input-state-basic", "n_changes"),
+    Input("input-state-basic", "value"),
     Input("input-state-basic", "n_submit"),
     Input("input-state-basic", "n_blur"),
     Input("input-state-otp", "value"),
     Input("input-state-otp", "inputValues"),
-    Input("input-state-otp", "n_changes"),
+    Input("input-state-otp", "value"),
 )
-def show_input_state(value, n_changes, n_submit, n_blur, otp_value, input_values, otp_changes):
+def show_input_state(value, value, n_submit, n_blur, otp_value, input_values, otp_changes):
     return json.dumps(
         {
             "value": value,
-            "n_changes": n_changes,
+            "value": value,
             "n_submit": n_submit,
             "n_blur": n_blur,
             "otpValue": otp_value,
@@ -697,7 +719,7 @@ DEMOS = (
         "input-search",
         "input",
         "搜索框",
-        "搜索动作通过 searchValue、searchSource 和 n_searches 暴露给 Dash。",
+        "搜索动作通过 searchValue、searchSource 和 searchValue 暴露给 Dash。",
         search,
         python_callback=SEARCH_CALLBACK,
         wide=True,
@@ -783,39 +805,63 @@ DEMOS = (
 def register_callbacks(app):
     @app.callback(
         Output("input-search-output", "code"),
-        Input("input-search-basic", "n_searches"),
-        Input("input-search-clear", "n_searches"),
-        Input("input-search-addon", "n_searches"),
-        Input("input-search-button", "n_searches"),
-        Input("input-search-large", "n_searches"),
-        State("input-search-basic", "searchValue"),
-        State("input-search-basic", "searchSource"),
-        State("input-search-clear", "searchValue"),
-        State("input-search-clear", "searchSource"),
-        State("input-search-addon", "searchValue"),
-        State("input-search-addon", "searchSource"),
-        State("input-search-button", "searchValue"),
-        State("input-search-button", "searchSource"),
-        State("input-search-large", "searchValue"),
-        State("input-search-large", "searchSource"),
         prevent_initial_call=True,
+        inputs={
+            "basic_searches": Input("input-search-basic", "searchValue"),
+            "clear_searches": Input("input-search-clear", "searchValue"),
+            "addon_searches": Input("input-search-addon", "searchValue"),
+            "button_searches": Input("input-search-button", "searchValue"),
+            "large_searches": Input("input-search-large", "searchValue"),
+            "basic_value": State("input-search-basic", "searchValue"),
+            "basic_source": State("input-search-basic", "searchSource"),
+            "clear_value": State("input-search-clear", "searchValue"),
+            "clear_source": State("input-search-clear", "searchSource"),
+            "addon_value": State("input-search-addon", "searchValue"),
+            "addon_source": State("input-search-addon", "searchSource"),
+            "button_value": State("input-search-button", "searchValue"),
+            "button_source": State("input-search-button", "searchSource"),
+            "large_value": State("input-search-large", "searchValue"),
+            "large_source": State("input-search-large", "searchSource"),
+        },
     )
-    def show_search_state(*values):
+    def show_search_state(
+        basic_searches,
+        clear_searches,
+        addon_searches,
+        button_searches,
+        large_searches,
+        basic_value,
+        basic_source,
+        clear_value,
+        clear_source,
+        addon_value,
+        addon_source,
+        button_value,
+        button_source,
+        large_value,
+        large_source,
+    ):
+        triggered_id = ctx.triggered_id
+        if not isinstance(triggered_id, str):
+            return no_update
         index = {
             "input-search-basic": 0,
             "input-search-clear": 1,
             "input-search-addon": 2,
             "input-search-button": 3,
             "input-search-large": 4,
-        }[ctx.triggered_id]
-        searches = values[index]
-        search_value, source = values[5 + index * 2 : 7 + index * 2]
+        }[triggered_id]
+        searches = [basic_searches, clear_searches, addon_searches, button_searches, large_searches][index]
+        search_value, source = [
+            (basic_value, basic_source),
+            (clear_value, clear_source),
+            (addon_value, addon_source),
+            (button_value, button_source),
+            (large_value, large_source),
+        ][index]
         return f"searchValue={search_value!r}\nsearchSource={source!r}\nn_searches={searches}"
 
-    @app.callback(
-        Output("input-numeric-tooltip-popup", "title"),
-        Input("input-numeric-tooltip", "value"),
-    )
+    @app.callback(Output("input-numeric-tooltip-popup", "title"), Input("input-numeric-tooltip", "value"))
     def format_numeric_tooltip(value):
         if value in (None, ""):
             return "请输入数字"
@@ -827,11 +873,13 @@ def register_callbacks(app):
     @app.callback(
         Output("input-password-controlled", "visible"),
         Output("input-password-toggle", "children"),
-        Input("input-password-controlled", "n_visible_changes"),
-        Input("input-password-toggle", "n_clicks"),
-        State("input-password-controlled", "visible"),
-        State("usage-preferences", "data"),
         prevent_initial_call=True,
+        inputs={
+            "_": Input("input-password-controlled", "visible"),
+            "__": Input("input-password-toggle", "n_clicks"),
+            "visible": State("input-password-controlled", "visible"),
+            "preferences": State("usage-preferences", "data"),
+        },
     )
     def control_password_visibility(_, __, visible, preferences):
         if ctx.triggered_id == "input-password-toggle":
@@ -875,24 +923,22 @@ def register_callbacks(app):
 
     @app.callback(
         Output("input-state-output", "code"),
-        Input("input-state-basic", "value"),
-        Input("input-state-basic", "n_changes"),
-        Input("input-state-basic", "n_submit"),
-        Input("input-state-basic", "n_blur"),
-        Input("input-state-otp", "value"),
-        Input("input-state-otp", "inputValues"),
-        Input("input-state-otp", "n_changes"),
+        inputs={
+            "value": Input("input-state-basic", "value"),
+            "n_submit": Input("input-state-basic", "n_submit"),
+            "n_blur": Input("input-state-basic", "n_blur"),
+            "otp_value": Input("input-state-otp", "value"),
+            "input_values": Input("input-state-otp", "inputValues"),
+        },
     )
-    def show_input_state(value, n_changes, n_submit, n_blur, otp_value, input_values, otp_changes):
+    def show_input_state(value, n_submit, n_blur, otp_value, input_values):
         return json.dumps(
             {
                 "value": value,
-                "n_changes": n_changes,
                 "n_submit": n_submit,
                 "n_blur": n_blur,
                 "otpValue": otp_value,
                 "inputValues": input_values,
-                "otpChanges": otp_changes,
             },
             ensure_ascii=False,
             indent=2,

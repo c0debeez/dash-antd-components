@@ -1,5 +1,5 @@
 import React from "react";
-import { SegmentedProps } from "props/dataDisplay";
+import { SegmentedProps } from "props/dataDisplay/Segmented";
 
 import SegmentedComponent from "../../Segmented";
 

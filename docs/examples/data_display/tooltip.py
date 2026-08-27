@@ -1,12 +1,28 @@
 from __future__ import annotations
 
+from typing import Literal
+
 from dash import Input, Output, html
 
 import dash_antd_components as dac
 
 from ..spec import DemoSpec
 
-PLACEMENTS = [
+TooltipPlacement = Literal[
+    "top",
+    "bottom",
+    "topLeft",
+    "topRight",
+    "bottomLeft",
+    "bottomRight",
+    "left",
+    "leftTop",
+    "leftBottom",
+    "right",
+    "rightTop",
+    "rightBottom",
+]
+PLACEMENTS: tuple[TooltipPlacement, ...] = (
     "topLeft",
     "top",
     "topRight",
@@ -19,7 +35,7 @@ PLACEMENTS = [
     "bottomLeft",
     "bottom",
     "bottomRight",
-]
+)
 PRESET_COLORS = [
     "pink",
     "red",
@@ -231,12 +247,23 @@ def dash_state():
                 trigger="click",
                 open=False,
             ),
-            dac.Prism(
-                "open=False",
-                id="tooltip-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "open=False",
+                            id="tooltip-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -353,10 +380,7 @@ DEMOS = (
 
 
 def register_callbacks(app):
-    @app.callback(
-        Output("tooltip-arrow", "arrow"),
-        Input("tooltip-arrow-control", "value"),
-    )
+    @app.callback(Output("tooltip-arrow", "arrow"), Input("tooltip-arrow-control", "value"))
     def update_tooltip_arrow(value):
         if value == "hide":
             return False

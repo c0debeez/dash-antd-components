@@ -1,4 +1,4 @@
-from dash import Input, Output, ctx, html
+from dash import Input, Output, ctx, no_update
 
 import dash_antd_components as dac
 
@@ -54,7 +54,18 @@ def controls():
                 ],
                 wrap=True,
             ),
-            dac.Prism(id="count-up-output", language="json", theme="system"),
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(id="count-up-output", language="json", theme="system"),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
+            ),
         ],
         vertical=True,
         gap="medium",
@@ -79,17 +90,17 @@ def control_count_up(_, __, ___):
 
 @app.callback(
     Output("count-up-output", "code"),
-    Input("count-up-control", "n_starts"),
-    Input("count-up-control", "n_ends"),
-    Input("count-up-control", "n_pause_resumes"),
-    Input("count-up-control", "n_resets"),
+    Input("count-up-control", "n_start"),
+    Input("count-up-control", "n_end"),
+    Input("count-up-control", "n_pause_resume"),
+    Input("count-up-control", "n_reset"),
 )
 def show_count_up_state(starts, ends, pauses, resets):
     return (
-        f"n_starts={starts or 0}\n"
-        f"n_ends={ends or 0}\n"
-        f"n_pause_resumes={pauses or 0}\n"
-        f"n_resets={resets or 0}"
+        f"n_start={starts or 0}\n"
+        f"n_end={ends or 0}\n"
+        f"n_pause_resume={pauses or 0}\n"
+        f"n_reset={resets or 0}"
     )
 """
 
@@ -131,24 +142,31 @@ DEMOS = (
 def register_callbacks(app):
     @app.callback(
         Output("count-up-control", "operation"),
-        Input("count-up-start", "n_clicks"),
-        Input("count-up-pause", "n_clicks"),
-        Input("count-up-reset", "n_clicks"),
         prevent_initial_call=True,
+        inputs={
+            "_": Input("count-up-start", "n_clicks"),
+            "__": Input("count-up-pause", "n_clicks"),
+            "___": Input("count-up-reset", "n_clicks"),
+        },
     )
     def control_count_up(_, __, ___):
+        triggered_id = ctx.triggered_id
+        if not isinstance(triggered_id, str):
+            return no_update
         return {
             "count-up-start": "start",
             "count-up-pause": "pauseResume",
             "count-up-reset": "reset",
-        }[ctx.triggered_id]
+        }[triggered_id]
 
     @app.callback(
         Output("count-up-output", "code"),
-        Input("count-up-control", "n_starts"),
-        Input("count-up-control", "n_ends"),
-        Input("count-up-control", "n_pause_resumes"),
-        Input("count-up-control", "n_resets"),
+        inputs={
+            "starts": Input("count-up-control", "n_start"),
+            "ends": Input("count-up-control", "n_end"),
+            "pauses": Input("count-up-control", "n_pause_resume"),
+            "resets": Input("count-up-control", "n_reset"),
+        },
     )
     def show_count_up_state(starts, ends, pauses, resets):
-        return f"n_starts={starts or 0}\nn_ends={ends or 0}\nn_pause_resumes={pauses or 0}\nn_resets={resets or 0}"
+        return f"n_start={starts or 0}\nn_end={ends or 0}\nn_pause_resume={pauses or 0}\nn_reset={resets or 0}"

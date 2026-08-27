@@ -169,11 +169,22 @@ def lunar_dash_state():
                 value="2026-08-02",
                 persistence=True,
             ),
-            dac.Prism(
-                id="calendar-lunar-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            id="calendar-lunar-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -222,12 +233,23 @@ def dash_state():
                 value="2026-07-15",
                 mode="month",
             ),
-            dac.Prism(
-                "value='2026-07-15'\nmode='month'\nselectSource=None\nn_changes=0\nn_panel_changes=0\nn_selects=0",
-                id="calendar-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "value='2026-07-15'\nmode='month'\nselectSource=None",
+                            id="calendar-state-output",
+                            className="m-0 rounded bg-(--ant-color-fill-quaternary) p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -441,18 +463,12 @@ STATE_CALLBACK = """
     Input("calendar-state", "value"),
     Input("calendar-state", "mode"),
     Input("calendar-state", "selectSource"),
-    Input("calendar-state", "n_changes"),
-    Input("calendar-state", "n_panel_changes"),
-    Input("calendar-state", "n_selects"),
 )
-def show_calendar_state(value, mode, source, n_changes, n_panel_changes, n_selects):
+def show_calendar_state(value, mode, source):
     return (
         f"value={value!r}\\n"
         f"mode={mode!r}\\n"
-        f"selectSource={source!r}\\n"
-        f"n_changes={n_changes}\\n"
-        f"n_panel_changes={n_panel_changes}\\n"
-        f"n_selects={n_selects}"
+        f"selectSource={source!r}"
     )
 """
 
@@ -462,18 +478,12 @@ LUNAR_STATE_CALLBACK = """
     Input("calendar-lunar-state", "value"),
     Input("calendar-lunar-state", "mode"),
     Input("calendar-lunar-state", "selectSource"),
-    Input("calendar-lunar-state", "n_changes"),
-    Input("calendar-lunar-state", "n_panel_changes"),
-    Input("calendar-lunar-state", "n_selects"),
 )
-def show_lunar_calendar_state(value, mode, source, changes, panel_changes, selects):
+def show_lunar_calendar_state(value, mode, source):
     return (
         f"value={value!r}\\n"
         f"mode={mode!r}\\n"
-        f"selectSource={source!r}\\n"
-        f"n_changes={changes or 0}\\n"
-        f"n_panel_changes={panel_changes or 0}\\n"
-        f"n_selects={selects or 0}"
+        f"selectSource={source!r}"
     )
 """
 
@@ -563,9 +573,11 @@ DEMOS = (
 def register_callbacks(app):
     @app.callback(
         Output("calendar-select-alert", "title"),
-        Input("calendar-select", "value"),
-        Input("calendar-select", "selectSource"),
-        State("usage-preferences", "data"),
+        inputs={
+            "value": Input("calendar-select", "value"),
+            "source": Input("calendar-select", "selectSource"),
+            "preferences": State("usage-preferences", "data"),
+        },
     )
     def show_calendar_selection(value, source, preferences):
         english = normalize_locale(preferences) == "en-us"
@@ -575,38 +587,22 @@ def register_callbacks(app):
 
     @app.callback(
         Output("calendar-state-output", "code"),
-        Input("calendar-state", "value"),
-        Input("calendar-state", "mode"),
-        Input("calendar-state", "selectSource"),
-        Input("calendar-state", "n_changes"),
-        Input("calendar-state", "n_panel_changes"),
-        Input("calendar-state", "n_selects"),
+        inputs={
+            "value": Input("calendar-state", "value"),
+            "mode": Input("calendar-state", "mode"),
+            "source": Input("calendar-state", "selectSource"),
+        },
     )
-    def show_calendar_state(value, mode, source, n_changes, n_panel_changes, n_selects):
-        return (
-            f"value={value!r}\n"
-            f"mode={mode!r}\n"
-            f"selectSource={source!r}\n"
-            f"n_changes={n_changes}\n"
-            f"n_panel_changes={n_panel_changes}\n"
-            f"n_selects={n_selects}"
-        )
+    def show_calendar_state(value, mode, source):
+        return f"value={value!r}\nmode={mode!r}\nselectSource={source!r}"
 
     @app.callback(
         Output("calendar-lunar-state-output", "code"),
-        Input("calendar-lunar-state", "value"),
-        Input("calendar-lunar-state", "mode"),
-        Input("calendar-lunar-state", "selectSource"),
-        Input("calendar-lunar-state", "n_changes"),
-        Input("calendar-lunar-state", "n_panel_changes"),
-        Input("calendar-lunar-state", "n_selects"),
+        inputs={
+            "value": Input("calendar-lunar-state", "value"),
+            "mode": Input("calendar-lunar-state", "mode"),
+            "source": Input("calendar-lunar-state", "selectSource"),
+        },
     )
-    def show_lunar_calendar_state(value, mode, source, changes, panel_changes, selects):
-        return (
-            f"value={value!r}\n"
-            f"mode={mode!r}\n"
-            f"selectSource={source!r}\n"
-            f"n_changes={changes or 0}\n"
-            f"n_panel_changes={panel_changes or 0}\n"
-            f"n_selects={selects or 0}"
-        )
+    def show_lunar_calendar_state(value, mode, source):
+        return f"value={value!r}\nmode={mode!r}\nselectSource={source!r}"

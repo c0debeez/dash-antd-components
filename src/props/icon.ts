@@ -8,39 +8,30 @@ export interface IconBaseProps extends DashBaseProps {
     rotate?: number;
     /** Accessible label for the icon */
     ariaLabel?: React.AriaAttributes["aria-label"];
-    /** An integer that represents the number of times that this icon has been clicked. */
+    /**
+     * An integer that represents the number of times that this icon has been clicked.
+     * Enabling click tracking does not change the cursor; wrap the icon in an interactive
+     * component such as Button or provide an explicit cursor style when needed.
+     */
     n_clicks?: number;
     /** Debounce the click event. True uses 300ms; a number sets the delay in milliseconds. */
     debounce?: boolean | number;
 }
 
-export interface CustomIconComponentProps {
-    /**  The width of the icon */
-    width: string | number;
-    /**  The height of the icon */
-    height: string | number;
-    /**  The fill color of the icon */
-    fill?: string;
-    /** The viewBox of the icon */
-    viewBox?: string;
-    /** Additional class names for the icon */
-    className?: string;
-    /** Additional styles for the icon */
-    style?: React.CSSProperties;
-}
-
-export interface IconComponentProps extends IconBaseProps {
-    /** The viewBox of the icon */
-    viewBox?: string;
-    /** Custom SVG component */
-    component?:
-        | React.ComponentType<CustomIconComponentProps | React.SVGProps<SVGSVGElement>>
-        | React.ForwardRefExoticComponent<CustomIconComponentProps>;
-}
-
 export interface IconProps extends IconBaseProps {
-    /** The name of the icon */
-    icon: string;
+    /**
+     * Custom icon content. This takes precedence over icon. For an SVG asset,
+     * pass `html.Img(src=get_asset_url("icon.svg"))` as the child. The image is
+     * rendered inside Ant Design's icon wrapper, so size, rotation, spin,
+     * accessibility, and click tracking remain available on Icon. CSS `color`
+     * does not recolor an external SVG image; encode colors in the asset itself.
+     */
+    children?: React.ReactNode;
+    /**
+     * Built-in icon name in kebab-case with its theme suffix, such as
+     * `home-outlined`, `twitter-square-filled`, or `api-twotone`.
+     */
+    icon?: string;
     /** Primary color, or primary and secondary colors, for a two-tone icon */
     twoToneColor?: string | string[];
 }

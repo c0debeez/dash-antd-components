@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dash import Input, Output, State, html
+from dash import Input, Output, State
 
 import dash_antd_components as dac
 
@@ -17,19 +17,19 @@ def text_and_icon():
             dac.Switch(checkedChildren="开启", unCheckedChildren="关闭", defaultChecked=True),
             dac.Switch(checkedChildren=1, unCheckedChildren=0, defaultChecked=True),
             dac.Switch(
-                checkedChildren=dac.Icon(icon="CheckOutlined"),
-                unCheckedChildren=dac.Icon(icon="CloseOutlined"),
+                checkedChildren=dac.Icon(icon="check-outlined"),
+                unCheckedChildren=dac.Icon(icon="close-outlined"),
                 defaultChecked=True,
             ),
             dac.Switch(
                 checkedChildren=dac.Flex(
-                    [dac.Icon(icon="SmileOutlined"), "开心"],
+                    [dac.Icon(icon="smile-outlined"), "开心"],
                     gap=4,
                     justify="flex-start",
                     align="center",
                 ),
                 unCheckedChildren=dac.Flex(
-                    [dac.Icon(icon="FrownOutlined"), "难过"],
+                    [dac.Icon(icon="frown-outlined"), "难过"],
                     gap=4,
                     justify="flex-start",
                     align="center",
@@ -126,12 +126,23 @@ def dash_state():
                 checkedChildren="开启",
                 unCheckedChildren="关闭",
             ),
-            dac.Prism(
-                "checked=True\nn_changes=0",
-                id="switch-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "checked=True\nn_changes=0",
+                            id="switch-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -177,10 +188,10 @@ STATE_CALLBACK = """
 @app.callback(
     Output("switch-state-output", "code"),
     Input("switch-state", "checked"),
-    Input("switch-state", "n_changes"),
+    Input("switch-state", "value"),
 )
-def show_switch_state(checked, n_changes):
-    return f"checked={checked!r}\\nn_changes={n_changes}"
+def show_switch_state(checked, value):
+    return f"checked={checked!r}\\nn_changes={value}"
 """
 
 DEMOS = (
@@ -214,7 +225,7 @@ DEMOS = (
         "switch-dash-state",
         "switch",
         "Dash 状态回调",
-        "通过 checked 获取当前状态，使用 n_changes 区分状态变化次数",
+        "通过 checked 获取当前状态，使用 value 区分状态变化次数",
         dash_state,
         python_callback=STATE_CALLBACK,
         source="dash",
@@ -235,7 +246,7 @@ def register_callbacks(app):
     @app.callback(
         Output("switch-state-output", "code"),
         Input("switch-state", "checked"),
-        Input("switch-state", "n_changes"),
+        Input("switch-state", "checked"),
     )
-    def show_switch_state(checked, n_changes):
-        return f"checked={checked!r}\nn_changes={n_changes}"
+    def show_switch_state(checked, value):
+        return f"checked={checked!r}\nn_changes={value}"

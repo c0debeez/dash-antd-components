@@ -7,7 +7,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Dash Ant Design Documentation 0.0.1\n"
+"Project-Id-Version: Dash Ant Design Documentation 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-08-01 12:52+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -54,9 +54,6 @@ msgstr ""
 msgid "api.Affix.className"
 msgstr ""
 
-msgid "api.Affix.classNames"
-msgstr ""
-
 msgid "api.Affix.disabled"
 msgstr ""
 
@@ -64,9 +61,6 @@ msgid "api.Affix.id"
 msgstr ""
 
 msgid "api.Affix.key"
-msgstr ""
-
-msgid "api.Affix.n_changes"
 msgstr ""
 
 msgid "api.Affix.offsetBottom"
@@ -82,9 +76,6 @@ msgid "api.Affix.rootClassName"
 msgstr ""
 
 msgid "api.Affix.style"
-msgstr ""
-
-msgid "api.Affix.styles"
 msgstr ""
 
 msgid "api.Affix.target"
@@ -124,12 +115,6 @@ msgid "api.Alert.id"
 msgstr ""
 
 msgid "api.Alert.key"
-msgstr ""
-
-msgid "api.Alert.n_after_closes"
-msgstr ""
-
-msgid "api.Alert.n_closes"
 msgstr ""
 
 msgid "api.Alert.prefixCls"
@@ -231,19 +216,10 @@ msgstr ""
 msgid "api.Anchor.key"
 msgstr ""
 
-msgid "api.Anchor.n_changes"
-msgstr ""
-
 msgid "api.Anchor.n_clicks"
 msgstr ""
 
 msgid "api.Anchor.offsetTop"
-msgstr ""
-
-msgid "api.Anchor.onChange"
-msgstr ""
-
-msgid "api.Anchor.onClick"
 msgstr ""
 
 msgid "api.Anchor.prefixCls"
@@ -279,9 +255,6 @@ msgstr ""
 msgid "api.App.className"
 msgstr ""
 
-msgid "api.App.classNames"
-msgstr ""
-
 msgid "api.App.component"
 msgstr ""
 
@@ -307,9 +280,6 @@ msgid "api.App.rootClassName"
 msgstr ""
 
 msgid "api.App.style"
-msgstr ""
-
-msgid "api.App.styles"
 msgstr ""
 
 msgid "api.AutoComplete.allowClear"
@@ -355,15 +325,6 @@ msgid "api.AutoComplete.key"
 msgstr ""
 
 msgid "api.AutoComplete.n_blur"
-msgstr ""
-
-msgid "api.AutoComplete.n_changes"
-msgstr ""
-
-msgid "api.AutoComplete.n_searches"
-msgstr ""
-
-msgid "api.AutoComplete.n_selects"
 msgstr ""
 
 msgid "api.AutoComplete.n_submit"
@@ -444,9 +405,6 @@ msgstr ""
 msgid "api.Avatar.className"
 msgstr ""
 
-msgid "api.Avatar.classNames"
-msgstr ""
-
 msgid "api.Avatar.crossOrigin"
 msgstr ""
 
@@ -466,9 +424,6 @@ msgid "api.Avatar.key"
 msgstr ""
 
 msgid "api.Avatar.n_clicks"
-msgstr ""
-
-msgid "api.Avatar.n_errors"
 msgstr ""
 
 msgid "api.Avatar.prefixCls"
@@ -492,9 +447,6 @@ msgstr ""
 msgid "api.Avatar.style"
 msgstr ""
 
-msgid "api.Avatar.styles"
-msgstr ""
-
 msgid "api.AvatarGroup.autoFocus"
 msgstr ""
 
@@ -502,9 +454,6 @@ msgid "api.AvatarGroup.children"
 msgstr ""
 
 msgid "api.AvatarGroup.className"
-msgstr ""
-
-msgid "api.AvatarGroup.classNames"
 msgstr ""
 
 msgid "api.AvatarGroup.id"
@@ -531,9 +480,6 @@ msgstr ""
 msgid "api.AvatarGroup.style"
 msgstr ""
 
-msgid "api.AvatarGroup.styles"
-msgstr ""
-
 msgid "api.BackTop.autoFocus"
 msgstr ""
 
@@ -553,9 +499,6 @@ msgid "api.BackTop.content"
 msgstr ""
 
 msgid "api.BackTop.debounce"
-msgstr ""
-
-msgid "api.BackTop.description"
 msgstr ""
 
 msgid "api.BackTop.disabled"
@@ -681,9 +624,6 @@ msgstr ""
 msgid "api.BorderBeam.className"
 msgstr ""
 
-msgid "api.BorderBeam.classNames"
-msgstr ""
-
 msgid "api.BorderBeam.color"
 msgstr ""
 
@@ -717,16 +657,10 @@ msgstr ""
 msgid "api.BorderBeam.style"
 msgstr ""
 
-msgid "api.BorderBeam.styles"
-msgstr ""
-
 msgid "api.Breadcrumb.activeKey"
 msgstr ""
 
 msgid "api.Breadcrumb.autoFocus"
-msgstr ""
-
-msgid "api.Breadcrumb.children"
 msgstr ""
 
 msgid "api.Breadcrumb.className"
@@ -760,9 +694,6 @@ msgid "api.Breadcrumb.prefixCls"
 msgstr ""
 
 msgid "api.Breadcrumb.rootClassName"
-msgstr ""
-
-msgid "api.Breadcrumb.routes"
 msgstr ""
 
 msgid "api.Breadcrumb.separator"
@@ -819,9 +750,6 @@ msgstr ""
 msgid "api.Button.iconPlacement"
 msgstr ""
 
-msgid "api.Button.iconPosition"
-msgstr ""
-
 msgid "api.Button.id"
 msgstr ""
 
@@ -835,9 +763,6 @@ msgid "api.Button.loadingIcon"
 msgstr ""
 
 msgid "api.Button.n_clicks"
-msgstr ""
-
-msgid "api.Button.onClick"
 msgstr ""
 
 msgid "api.Button.prefixCls"
@@ -909,15 +834,6 @@ msgstr ""
 msgid "api.Calendar.mode"
 msgstr ""
 
-msgid "api.Calendar.n_changes"
-msgstr ""
-
-msgid "api.Calendar.n_panel_changes"
-msgstr ""
-
-msgid "api.Calendar.n_selects"
-msgstr ""
-
 msgid "api.Calendar.persisted_props"
 msgstr ""
 
@@ -949,75 +865,6 @@ msgid "api.Calendar.validRange"
 msgstr ""
 
 msgid "api.Calendar.value"
-msgstr ""
-
-msgid "api.LunarCalendar.autoFocus"
-msgstr ""
-
-msgid "api.LunarCalendar.children"
-msgstr ""
-
-msgid "api.LunarCalendar.className"
-msgstr ""
-
-msgid "api.LunarCalendar.classNames"
-msgstr ""
-
-msgid "api.LunarCalendar.defaultValue"
-msgstr ""
-
-msgid "api.LunarCalendar.fullscreen"
-msgstr ""
-
-msgid "api.LunarCalendar.id"
-msgstr ""
-
-msgid "api.LunarCalendar.key"
-msgstr ""
-
-msgid "api.LunarCalendar.locale"
-msgstr ""
-
-msgid "api.LunarCalendar.mode"
-msgstr ""
-
-msgid "api.LunarCalendar.n_changes"
-msgstr ""
-
-msgid "api.LunarCalendar.n_panel_changes"
-msgstr ""
-
-msgid "api.LunarCalendar.n_selects"
-msgstr ""
-
-msgid "api.LunarCalendar.persisted_props"
-msgstr ""
-
-msgid "api.LunarCalendar.persistence"
-msgstr ""
-
-msgid "api.LunarCalendar.persistence_type"
-msgstr ""
-
-msgid "api.LunarCalendar.prefixCls"
-msgstr ""
-
-msgid "api.LunarCalendar.rootClassName"
-msgstr ""
-
-msgid "api.LunarCalendar.selectSource"
-msgstr ""
-
-msgid "api.LunarCalendar.style"
-msgstr ""
-
-msgid "api.LunarCalendar.styles"
-msgstr ""
-
-msgid "api.LunarCalendar.validRange"
-msgstr ""
-
-msgid "api.LunarCalendar.value"
 msgstr ""
 
 msgid "api.Card.actions"
@@ -1059,7 +906,13 @@ msgstr ""
 msgid "api.Card.loading"
 msgstr ""
 
-msgid "api.Card.n_tab_changes"
+msgid "api.Card.persisted_props"
+msgstr ""
+
+msgid "api.Card.persistence"
+msgstr ""
+
+msgid "api.Card.persistence_type"
 msgstr ""
 
 msgid "api.Card.prefixCls"
@@ -1104,9 +957,6 @@ msgstr ""
 msgid "api.CardGrid.className"
 msgstr ""
 
-msgid "api.CardGrid.classNames"
-msgstr ""
-
 msgid "api.CardGrid.hoverable"
 msgstr ""
 
@@ -1123,9 +973,6 @@ msgid "api.CardGrid.rootClassName"
 msgstr ""
 
 msgid "api.CardGrid.style"
-msgstr ""
-
-msgid "api.CardGrid.styles"
 msgstr ""
 
 msgid "api.CardMeta.autoFocus"
@@ -1200,9 +1047,6 @@ msgstr ""
 msgid "api.Carousel.className"
 msgstr ""
 
-msgid "api.Carousel.classNames"
-msgstr ""
-
 msgid "api.Carousel.cssEase"
 msgstr ""
 
@@ -1249,9 +1093,6 @@ msgid "api.Carousel.key"
 msgstr ""
 
 msgid "api.Carousel.lazyLoad"
-msgstr ""
-
-msgid "api.Carousel.n_changes"
 msgstr ""
 
 msgid "api.Carousel.nextArrow"
@@ -1306,9 +1147,6 @@ msgid "api.Carousel.speed"
 msgstr ""
 
 msgid "api.Carousel.style"
-msgstr ""
-
-msgid "api.Carousel.styles"
 msgstr ""
 
 msgid "api.Carousel.swipe"
@@ -1416,18 +1254,6 @@ msgstr ""
 msgid "api.Cascader.n_blur"
 msgstr ""
 
-msgid "api.Cascader.n_changes"
-msgstr ""
-
-msgid "api.Cascader.n_clears"
-msgstr ""
-
-msgid "api.Cascader.n_loads"
-msgstr ""
-
-msgid "api.Cascader.n_searches"
-msgstr ""
-
 msgid "api.Cascader.n_submit"
 msgstr ""
 
@@ -1518,9 +1344,6 @@ msgstr ""
 msgid "api.CascaderPanel.className"
 msgstr ""
 
-msgid "api.CascaderPanel.classNames"
-msgstr ""
-
 msgid "api.CascaderPanel.debounce"
 msgstr ""
 
@@ -1546,9 +1369,6 @@ msgid "api.CascaderPanel.multiple"
 msgstr ""
 
 msgid "api.CascaderPanel.n_blur"
-msgstr ""
-
-msgid "api.CascaderPanel.n_changes"
 msgstr ""
 
 msgid "api.CascaderPanel.n_submit"
@@ -1581,9 +1401,6 @@ msgstr ""
 msgid "api.CascaderPanel.style"
 msgstr ""
 
-msgid "api.CascaderPanel.styles"
-msgstr ""
-
 msgid "api.CascaderPanel.title"
 msgstr ""
 
@@ -1602,9 +1419,6 @@ msgstr ""
 msgid "api.CheckableTag.className"
 msgstr ""
 
-msgid "api.CheckableTag.classNames"
-msgstr ""
-
 msgid "api.CheckableTag.disabled"
 msgstr ""
 
@@ -1615,9 +1429,6 @@ msgid "api.CheckableTag.id"
 msgstr ""
 
 msgid "api.CheckableTag.key"
-msgstr ""
-
-msgid "api.CheckableTag.n_changes"
 msgstr ""
 
 msgid "api.CheckableTag.persisted_props"
@@ -1636,9 +1447,6 @@ msgid "api.CheckableTag.rootClassName"
 msgstr ""
 
 msgid "api.CheckableTag.style"
-msgstr ""
-
-msgid "api.CheckableTag.styles"
 msgstr ""
 
 msgid "api.CheckableTag.value"
@@ -1669,9 +1477,6 @@ msgid "api.CheckableTagGroup.key"
 msgstr ""
 
 msgid "api.CheckableTagGroup.multiple"
-msgstr ""
-
-msgid "api.CheckableTagGroup.n_changes"
 msgstr ""
 
 msgid "api.CheckableTagGroup.options"
@@ -1734,12 +1539,6 @@ msgstr ""
 msgid "api.Checkbox.n_blur"
 msgstr ""
 
-msgid "api.Checkbox.n_changes"
-msgstr ""
-
-msgid "api.Checkbox.n_focus"
-msgstr ""
-
 msgid "api.Checkbox.persisted_props"
 msgstr ""
 
@@ -1773,9 +1572,6 @@ msgstr ""
 msgid "api.CheckboxGroup.className"
 msgstr ""
 
-msgid "api.CheckboxGroup.classNames"
-msgstr ""
-
 msgid "api.CheckboxGroup.debounce"
 msgstr ""
 
@@ -1792,9 +1588,6 @@ msgid "api.CheckboxGroup.key"
 msgstr ""
 
 msgid "api.CheckboxGroup.n_blur"
-msgstr ""
-
-msgid "api.CheckboxGroup.n_changes"
 msgstr ""
 
 msgid "api.CheckboxGroup.n_submit"
@@ -1822,9 +1615,6 @@ msgid "api.CheckboxGroup.rootClassName"
 msgstr ""
 
 msgid "api.CheckboxGroup.style"
-msgstr ""
-
-msgid "api.CheckboxGroup.styles"
 msgstr ""
 
 msgid "api.CheckboxGroup.title"
@@ -1944,9 +1734,6 @@ msgstr ""
 msgid "api.Collapse.key"
 msgstr ""
 
-msgid "api.Collapse.n_changes"
-msgstr ""
-
 msgid "api.Collapse.persisted_props"
 msgstr ""
 
@@ -1978,9 +1765,6 @@ msgid "api.CollapsePanel.children"
 msgstr ""
 
 msgid "api.CollapsePanel.className"
-msgstr ""
-
-msgid "api.CollapsePanel.classNames"
 msgstr ""
 
 msgid "api.CollapsePanel.collapsible"
@@ -2016,9 +1800,6 @@ msgstr ""
 msgid "api.CollapsePanel.style"
 msgstr ""
 
-msgid "api.CollapsePanel.styles"
-msgstr ""
-
 msgid "api.CollapsePanel.title"
 msgstr ""
 
@@ -2052,9 +1833,6 @@ msgstr ""
 msgid "api.ColorPicker.destroyOnHidden"
 msgstr ""
 
-msgid "api.ColorPicker.destroyTooltipOnHide"
-msgstr ""
-
 msgid "api.ColorPicker.disabled"
 msgstr ""
 
@@ -2074,30 +1852,6 @@ msgid "api.ColorPicker.key"
 msgstr ""
 
 msgid "api.ColorPicker.mode"
-msgstr ""
-
-msgid "api.ColorPicker.n_change_completes"
-msgstr ""
-
-msgid "api.ColorPicker.n_changes"
-msgstr ""
-
-msgid "api.ColorPicker.n_clears"
-msgstr ""
-
-msgid "api.ColorPicker.onChange"
-msgstr ""
-
-msgid "api.ColorPicker.onChangeComplete"
-msgstr ""
-
-msgid "api.ColorPicker.onClear"
-msgstr ""
-
-msgid "api.ColorPicker.onFormatChange"
-msgstr ""
-
-msgid "api.ColorPicker.onOpenChange"
 msgstr ""
 
 msgid "api.ColorPicker.open"
@@ -2160,9 +1914,6 @@ msgstr ""
 msgid "api.CompactSpace.className"
 msgstr ""
 
-msgid "api.CompactSpace.direction"
-msgstr ""
-
 msgid "api.CompactSpace.id"
 msgstr ""
 
@@ -2197,9 +1948,6 @@ msgid "api.ConfigProvider.anchor"
 msgstr ""
 
 msgid "api.ConfigProvider.app"
-msgstr ""
-
-msgid "api.ConfigProvider.autoInsertSpaceInButton"
 msgstr ""
 
 msgid "api.ConfigProvider.avatar"
@@ -2269,9 +2017,6 @@ msgid "api.ConfigProvider.drawer"
 msgstr ""
 
 msgid "api.ConfigProvider.dropdown"
-msgstr ""
-
-msgid "api.ConfigProvider.dropdownMatchSelectWidth"
 msgstr ""
 
 msgid "api.ConfigProvider.empty"
@@ -2511,6 +2256,156 @@ msgstr ""
 msgid "api.Content.style"
 msgstr ""
 
+msgid "api.CountDown.autoStart"
+msgstr ""
+
+msgid "api.CountDown.className"
+msgstr ""
+
+msgid "api.CountDown.completed"
+msgstr ""
+
+msgid "api.CountDown.completedContent"
+msgstr ""
+
+msgid "api.CountDown.controlled"
+msgstr ""
+
+msgid "api.CountDown.date"
+msgstr ""
+
+msgid "api.CountDown.days"
+msgstr ""
+
+msgid "api.CountDown.daysInHours"
+msgstr ""
+
+msgid "api.CountDown.emitTicks"
+msgstr ""
+
+msgid "api.CountDown.format"
+msgstr ""
+
+msgid "api.CountDown.hours"
+msgstr ""
+
+msgid "api.CountDown.id"
+msgstr ""
+
+msgid "api.CountDown.intervalDelay"
+msgstr ""
+
+msgid "api.CountDown.key"
+msgstr ""
+
+msgid "api.CountDown.milliseconds"
+msgstr ""
+
+msgid "api.CountDown.minutes"
+msgstr ""
+
+msgid "api.CountDown.operation"
+msgstr ""
+
+msgid "api.CountDown.overtime"
+msgstr ""
+
+msgid "api.CountDown.precision"
+msgstr ""
+
+msgid "api.CountDown.seconds"
+msgstr ""
+
+msgid "api.CountDown.status"
+msgstr ""
+
+msgid "api.CountDown.style"
+msgstr ""
+
+msgid "api.CountDown.total"
+msgstr ""
+
+msgid "api.CountDown.zeroPadDays"
+msgstr ""
+
+msgid "api.CountDown.zeroPadTime"
+msgstr ""
+
+msgid "api.CountUp.className"
+msgstr ""
+
+msgid "api.CountUp.decimal"
+msgstr ""
+
+msgid "api.CountUp.decimals"
+msgstr ""
+
+msgid "api.CountUp.delay"
+msgstr ""
+
+msgid "api.CountUp.duration"
+msgstr ""
+
+msgid "api.CountUp.enableScrollSpy"
+msgstr ""
+
+msgid "api.CountUp.end"
+msgstr ""
+
+msgid "api.CountUp.id"
+msgstr ""
+
+msgid "api.CountUp.key"
+msgstr ""
+
+msgid "api.CountUp.numerals"
+msgstr ""
+
+msgid "api.CountUp.operation"
+msgstr ""
+
+msgid "api.CountUp.prefix"
+msgstr ""
+
+msgid "api.CountUp.preserveValue"
+msgstr ""
+
+msgid "api.CountUp.redraw"
+msgstr ""
+
+msgid "api.CountUp.scrollSpyDelay"
+msgstr ""
+
+msgid "api.CountUp.scrollSpyOnce"
+msgstr ""
+
+msgid "api.CountUp.separator"
+msgstr ""
+
+msgid "api.CountUp.start"
+msgstr ""
+
+msgid "api.CountUp.startOnMount"
+msgstr ""
+
+msgid "api.CountUp.style"
+msgstr ""
+
+msgid "api.CountUp.suffix"
+msgstr ""
+
+msgid "api.CountUp.updateValue"
+msgstr ""
+
+msgid "api.CountUp.useEasing"
+msgstr ""
+
+msgid "api.CountUp.useGrouping"
+msgstr ""
+
+msgid "api.CountUp.useIndianSeparators"
+msgstr ""
+
 msgid "api.DatePicker.allowClear"
 msgstr ""
 
@@ -2575,9 +2470,6 @@ msgid "api.DatePicker.multiple"
 msgstr ""
 
 msgid "api.DatePicker.n_blur"
-msgstr ""
-
-msgid "api.DatePicker.n_changes"
 msgstr ""
 
 msgid "api.DatePicker.n_submit"
@@ -2743,9 +2635,6 @@ msgid "api.DateRangePicker.mode"
 msgstr ""
 
 msgid "api.DateRangePicker.n_blur"
-msgstr ""
-
-msgid "api.DateRangePicker.n_changes"
 msgstr ""
 
 msgid "api.DateRangePicker.n_submit"
@@ -2988,28 +2877,10 @@ msgstr ""
 msgid "api.DirectoryTree.loadedKeys"
 msgstr ""
 
-msgid "api.DirectoryTree.loadingIcon"
+msgid "api.DirectoryTree.loadedNode"
 msgstr ""
 
 msgid "api.DirectoryTree.multiple"
-msgstr ""
-
-msgid "api.DirectoryTree.n_checks"
-msgstr ""
-
-msgid "api.DirectoryTree.n_drops"
-msgstr ""
-
-msgid "api.DirectoryTree.n_expands"
-msgstr ""
-
-msgid "api.DirectoryTree.n_loads"
-msgstr ""
-
-msgid "api.DirectoryTree.n_right_clicks"
-msgstr ""
-
-msgid "api.DirectoryTree.n_selects"
 msgstr ""
 
 msgid "api.DirectoryTree.persisted_props"
@@ -3025,9 +2896,6 @@ msgid "api.DirectoryTree.prefixCls"
 msgstr ""
 
 msgid "api.DirectoryTree.rootClassName"
-msgstr ""
-
-msgid "api.DirectoryTree.rootStyle"
 msgstr ""
 
 msgid "api.DirectoryTree.selectable"
@@ -3120,6 +2988,108 @@ msgstr ""
 msgid "api.Divider.vertical"
 msgstr ""
 
+msgid "api.DragDropProvider.activeId"
+msgstr ""
+
+msgid "api.DragDropProvider.children"
+msgstr ""
+
+msgid "api.DragDropProvider.className"
+msgstr ""
+
+msgid "api.DragDropProvider.dragEvent"
+msgstr ""
+
+msgid "api.DragDropProvider.dragMoveThrottle"
+msgstr ""
+
+msgid "api.DragDropProvider.eventTypes"
+msgstr ""
+
+msgid "api.DragDropProvider.id"
+msgstr ""
+
+msgid "api.DragDropProvider.key"
+msgstr ""
+
+msgid "api.DragDropProvider.overId"
+msgstr ""
+
+msgid "api.DragDropProvider.pointerActivationDistance"
+msgstr ""
+
+msgid "api.DragDropProvider.status"
+msgstr ""
+
+msgid "api.DragDropProvider.style"
+msgstr ""
+
+msgid "api.DragOverlay.children"
+msgstr ""
+
+msgid "api.DragOverlay.className"
+msgstr ""
+
+msgid "api.DragOverlay.disabled"
+msgstr ""
+
+msgid "api.DragOverlay.dropAnimation"
+msgstr ""
+
+msgid "api.DragOverlay.id"
+msgstr ""
+
+msgid "api.DragOverlay.key"
+msgstr ""
+
+msgid "api.DragOverlay.style"
+msgstr ""
+
+msgid "api.DragOverlay.tag"
+msgstr ""
+
+msgid "api.Draggable.alignment"
+msgstr ""
+
+msgid "api.Draggable.children"
+msgstr ""
+
+msgid "api.Draggable.className"
+msgstr ""
+
+msgid "api.Draggable.data"
+msgstr ""
+
+msgid "api.Draggable.disabled"
+msgstr ""
+
+msgid "api.Draggable.dragId"
+msgstr ""
+
+msgid "api.Draggable.id"
+msgstr ""
+
+msgid "api.Draggable.isDragSource"
+msgstr ""
+
+msgid "api.Draggable.isDragging"
+msgstr ""
+
+msgid "api.Draggable.isDropping"
+msgstr ""
+
+msgid "api.Draggable.key"
+msgstr ""
+
+msgid "api.Draggable.style"
+msgstr ""
+
+msgid "api.Draggable.tag"
+msgstr ""
+
+msgid "api.Draggable.type"
+msgstr ""
+
 msgid "api.Drawer.autoFocus"
 msgstr ""
 
@@ -3184,18 +3154,6 @@ msgid "api.Drawer.mask"
 msgstr ""
 
 msgid "api.Drawer.maxSize"
-msgstr ""
-
-msgid "api.Drawer.n_closes"
-msgstr ""
-
-msgid "api.Drawer.n_resize_ends"
-msgstr ""
-
-msgid "api.Drawer.n_resize_starts"
-msgstr ""
-
-msgid "api.Drawer.n_resizes"
 msgstr ""
 
 msgid "api.Drawer.open"
@@ -3294,12 +3252,6 @@ msgstr ""
 msgid "api.Dropdown.n_clicks"
 msgstr ""
 
-msgid "api.Dropdown.n_selects"
-msgstr ""
-
-msgid "api.Dropdown.onOpenChange"
-msgstr ""
-
 msgid "api.Dropdown.open"
 msgstr ""
 
@@ -3307,12 +3259,6 @@ msgid "api.Dropdown.openChangeSource"
 msgstr ""
 
 msgid "api.Dropdown.openClassName"
-msgstr ""
-
-msgid "api.Dropdown.overlayClassName"
-msgstr ""
-
-msgid "api.Dropdown.overlayStyle"
 msgstr ""
 
 msgid "api.Dropdown.placement"
@@ -3343,6 +3289,81 @@ msgid "api.Dropdown.transitionName"
 msgstr ""
 
 msgid "api.Dropdown.trigger"
+msgstr ""
+
+msgid "api.Droppable.accept"
+msgstr ""
+
+msgid "api.Droppable.children"
+msgstr ""
+
+msgid "api.Droppable.className"
+msgstr ""
+
+msgid "api.Droppable.collisionPriority"
+msgstr ""
+
+msgid "api.Droppable.data"
+msgstr ""
+
+msgid "api.Droppable.disabled"
+msgstr ""
+
+msgid "api.Droppable.dropId"
+msgstr ""
+
+msgid "api.Droppable.id"
+msgstr ""
+
+msgid "api.Droppable.isDropTarget"
+msgstr ""
+
+msgid "api.Droppable.key"
+msgstr ""
+
+msgid "api.Droppable.style"
+msgstr ""
+
+msgid "api.Droppable.tag"
+msgstr ""
+
+msgid "api.Droppable.type"
+msgstr ""
+
+msgid "api.ECharts.className"
+msgstr ""
+
+msgid "api.ECharts.clear_on_unhover"
+msgstr ""
+
+msgid "api.ECharts.clickData"
+msgstr ""
+
+msgid "api.ECharts.config"
+msgstr ""
+
+msgid "api.ECharts.hoverData"
+msgstr ""
+
+msgid "api.ECharts.id"
+msgstr ""
+
+msgid "api.ECharts.key"
+msgstr ""
+
+msgid "api.ECharts.options"
+msgstr ""
+
+msgid "api.ECharts.relayoutData"
+msgstr ""
+
+msgid "api.ECharts.responsive"
+msgstr ""
+
+msgid "api.ECharts.selectedData"
+msgstr ""
+
+msgid "api.ECharts.style"
 msgstr ""
 
 msgid "api.Empty.autoFocus"
@@ -3379,6 +3400,78 @@ msgid "api.Empty.style"
 msgstr ""
 
 msgid "api.Empty.styles"
+msgstr ""
+
+msgid "api.EventSource.autoReconnect"
+msgstr ""
+
+msgid "api.EventSource.body"
+msgstr ""
+
+msgid "api.EventSource.className"
+msgstr ""
+
+msgid "api.EventSource.data"
+msgstr ""
+
+msgid "api.EventSource.errorEvent"
+msgstr ""
+
+msgid "api.EventSource.event"
+msgstr ""
+
+msgid "api.EventSource.events"
+msgstr ""
+
+msgid "api.EventSource.headers"
+msgstr ""
+
+msgid "api.EventSource.id"
+msgstr ""
+
+msgid "api.EventSource.immediate"
+msgstr ""
+
+msgid "api.EventSource.key"
+msgstr ""
+
+msgid "api.EventSource.lastEventId"
+msgstr ""
+
+msgid "api.EventSource.message"
+msgstr ""
+
+msgid "api.EventSource.method"
+msgstr ""
+
+msgid "api.EventSource.openWhenHidden"
+msgstr ""
+
+msgid "api.EventSource.operation"
+msgstr ""
+
+msgid "api.EventSource.reconnectDelay"
+msgstr ""
+
+msgid "api.EventSource.reconnectRetries"
+msgstr ""
+
+msgid "api.EventSource.status"
+msgstr ""
+
+msgid "api.EventSource.streamData"
+msgstr ""
+
+msgid "api.EventSource.streamDataThrottle"
+msgstr ""
+
+msgid "api.EventSource.style"
+msgstr ""
+
+msgid "api.EventSource.url"
+msgstr ""
+
+msgid "api.EventSource.withCredentials"
 msgstr ""
 
 msgid "api.Flex.align"
@@ -3450,9 +3543,6 @@ msgstr ""
 msgid "api.FloatButton.debounce"
 msgstr ""
 
-msgid "api.FloatButton.description"
-msgstr ""
-
 msgid "api.FloatButton.disabled"
 msgstr ""
 
@@ -3520,9 +3610,6 @@ msgid "api.FloatButtonGroup.content"
 msgstr ""
 
 msgid "api.FloatButtonGroup.debounce"
-msgstr ""
-
-msgid "api.FloatButtonGroup.description"
 msgstr ""
 
 msgid "api.FloatButtonGroup.disabled"
@@ -3657,10 +3744,7 @@ msgstr ""
 msgid "api.Form.layout"
 msgstr ""
 
-msgid "api.Form.n_finish_failed"
-msgstr ""
-
-msgid "api.Form.n_submits"
+msgid "api.Form.n_submit"
 msgstr ""
 
 msgid "api.Form.name"
@@ -3714,9 +3798,6 @@ msgstr ""
 msgid "api.FormErrorList.className"
 msgstr ""
 
-msgid "api.FormErrorList.classNames"
-msgstr ""
-
 msgid "api.FormErrorList.disabled"
 msgstr ""
 
@@ -3738,9 +3819,6 @@ msgstr ""
 msgid "api.FormErrorList.key"
 msgstr ""
 
-msgid "api.FormErrorList.n_visible_changes"
-msgstr ""
-
 msgid "api.FormErrorList.prefixCls"
 msgstr ""
 
@@ -3748,9 +3826,6 @@ msgid "api.FormErrorList.rootClassName"
 msgstr ""
 
 msgid "api.FormErrorList.style"
-msgstr ""
-
-msgid "api.FormErrorList.styles"
 msgstr ""
 
 msgid "api.FormErrorList.title"
@@ -3769,9 +3844,6 @@ msgid "api.FormItem.children"
 msgstr ""
 
 msgid "api.FormItem.className"
-msgstr ""
-
-msgid "api.FormItem.classNames"
 msgstr ""
 
 msgid "api.FormItem.colon"
@@ -3855,9 +3927,6 @@ msgstr ""
 msgid "api.FormItem.style"
 msgstr ""
 
-msgid "api.FormItem.styles"
-msgstr ""
-
 msgid "api.FormItem.tooltip"
 msgstr ""
 
@@ -3891,9 +3960,6 @@ msgstr ""
 msgid "api.FormList.className"
 msgstr ""
 
-msgid "api.FormList.classNames"
-msgstr ""
-
 msgid "api.FormList.disabled"
 msgstr ""
 
@@ -3924,9 +3990,6 @@ msgstr ""
 msgid "api.FormList.style"
 msgstr ""
 
-msgid "api.FormList.styles"
-msgstr ""
-
 msgid "api.FormList.title"
 msgstr ""
 
@@ -3945,9 +4008,6 @@ msgstr ""
 msgid "api.FormProvider.className"
 msgstr ""
 
-msgid "api.FormProvider.classNames"
-msgstr ""
-
 msgid "api.FormProvider.disabled"
 msgstr ""
 
@@ -3963,12 +4023,6 @@ msgstr ""
 msgid "api.FormProvider.key"
 msgstr ""
 
-msgid "api.FormProvider.n_form_changes"
-msgstr ""
-
-msgid "api.FormProvider.n_form_finishes"
-msgstr ""
-
 msgid "api.FormProvider.prefixCls"
 msgstr ""
 
@@ -3978,13 +4032,64 @@ msgstr ""
 msgid "api.FormProvider.style"
 msgstr ""
 
-msgid "api.FormProvider.styles"
-msgstr ""
-
 msgid "api.FormProvider.title"
 msgstr ""
 
 msgid "api.FormProvider.validateMessages"
+msgstr ""
+
+msgid "api.Fragment.children"
+msgstr ""
+
+msgid "api.Fragment.className"
+msgstr ""
+
+msgid "api.Fragment.id"
+msgstr ""
+
+msgid "api.Fragment.key"
+msgstr ""
+
+msgid "api.Fragment.style"
+msgstr ""
+
+msgid "api.Fragment.token"
+msgstr ""
+
+msgid "api.G2.className"
+msgstr ""
+
+msgid "api.G2.clear_on_unhover"
+msgstr ""
+
+msgid "api.G2.clickData"
+msgstr ""
+
+msgid "api.G2.config"
+msgstr ""
+
+msgid "api.G2.hoverData"
+msgstr ""
+
+msgid "api.G2.id"
+msgstr ""
+
+msgid "api.G2.key"
+msgstr ""
+
+msgid "api.G2.options"
+msgstr ""
+
+msgid "api.G2.relayoutData"
+msgstr ""
+
+msgid "api.G2.responsive"
+msgstr ""
+
+msgid "api.G2.selectedData"
+msgstr ""
+
+msgid "api.G2.style"
 msgstr ""
 
 msgid "api.GridBreakpoint.activeBreakpoints"
@@ -3999,9 +4104,6 @@ msgstr ""
 msgid "api.GridBreakpoint.key"
 msgstr ""
 
-msgid "api.GridBreakpoint.n_changes"
-msgstr ""
-
 msgid "api.GridBreakpoint.refreshOnChange"
 msgstr ""
 
@@ -4009,6 +4111,24 @@ msgid "api.GridBreakpoint.screens"
 msgstr ""
 
 msgid "api.GridBreakpoint.style"
+msgstr ""
+
+msgid "api.HappyProvider.children"
+msgstr ""
+
+msgid "api.HappyProvider.className"
+msgstr ""
+
+msgid "api.HappyProvider.disabled"
+msgstr ""
+
+msgid "api.HappyProvider.id"
+msgstr ""
+
+msgid "api.HappyProvider.key"
+msgstr ""
+
+msgid "api.HappyProvider.style"
 msgstr ""
 
 msgid "api.Header.autoFocus"
@@ -4033,39 +4153,6 @@ msgid "api.Header.rootClassName"
 msgstr ""
 
 msgid "api.Header.style"
-msgstr ""
-
-msgid "api.Icon.ariaLabel"
-msgstr ""
-
-msgid "api.Icon.className"
-msgstr ""
-
-msgid "api.Icon.debounce"
-msgstr ""
-
-msgid "api.Icon.icon"
-msgstr ""
-
-msgid "api.Icon.id"
-msgstr ""
-
-msgid "api.Icon.key"
-msgstr ""
-
-msgid "api.Icon.n_clicks"
-msgstr ""
-
-msgid "api.Icon.rotate"
-msgstr ""
-
-msgid "api.Icon.spin"
-msgstr ""
-
-msgid "api.Icon.style"
-msgstr ""
-
-msgid "api.Icon.twoToneColor"
 msgstr ""
 
 msgid "api.IconFont.ariaLabel"
@@ -4129,12 +4216,6 @@ msgid "api.Image.id"
 msgstr ""
 
 msgid "api.Image.key"
-msgstr ""
-
-msgid "api.Image.n_errors"
-msgstr ""
-
-msgid "api.Image.n_loads"
 msgstr ""
 
 msgid "api.Image.open"
@@ -4203,9 +4284,6 @@ msgstr ""
 msgid "api.ImagePreviewGroup.key"
 msgstr ""
 
-msgid "api.ImagePreviewGroup.n_changes"
-msgstr ""
-
 msgid "api.ImagePreviewGroup.open"
 msgstr ""
 
@@ -4231,6 +4309,87 @@ msgid "api.ImagePreviewGroup.style"
 msgstr ""
 
 msgid "api.ImagePreviewGroup.styles"
+msgstr ""
+
+msgid "api.ImgCrop.aspect"
+msgstr ""
+
+msgid "api.ImgCrop.aspectSlider"
+msgstr ""
+
+msgid "api.ImgCrop.beforeCrop"
+msgstr ""
+
+msgid "api.ImgCrop.children"
+msgstr ""
+
+msgid "api.ImgCrop.className"
+msgstr ""
+
+msgid "api.ImgCrop.cropShape"
+msgstr ""
+
+msgid "api.ImgCrop.cropperProps"
+msgstr ""
+
+msgid "api.ImgCrop.fillColor"
+msgstr ""
+
+msgid "api.ImgCrop.id"
+msgstr ""
+
+msgid "api.ImgCrop.key"
+msgstr ""
+
+msgid "api.ImgCrop.maxAspect"
+msgstr ""
+
+msgid "api.ImgCrop.maxZoom"
+msgstr ""
+
+msgid "api.ImgCrop.minAspect"
+msgstr ""
+
+msgid "api.ImgCrop.minZoom"
+msgstr ""
+
+msgid "api.ImgCrop.modalCancel"
+msgstr ""
+
+msgid "api.ImgCrop.modalClassName"
+msgstr ""
+
+msgid "api.ImgCrop.modalOk"
+msgstr ""
+
+msgid "api.ImgCrop.modalProps"
+msgstr ""
+
+msgid "api.ImgCrop.modalTitle"
+msgstr ""
+
+msgid "api.ImgCrop.modalWidth"
+msgstr ""
+
+msgid "api.ImgCrop.quality"
+msgstr ""
+
+msgid "api.ImgCrop.resetText"
+msgstr ""
+
+msgid "api.ImgCrop.rotationSlider"
+msgstr ""
+
+msgid "api.ImgCrop.showGrid"
+msgstr ""
+
+msgid "api.ImgCrop.showReset"
+msgstr ""
+
+msgid "api.ImgCrop.style"
+msgstr ""
+
+msgid "api.ImgCrop.zoomSlider"
 msgstr ""
 
 msgid "api.Input.allowClear"
@@ -4273,12 +4432,6 @@ msgid "api.Input.maxLength"
 msgstr ""
 
 msgid "api.Input.n_blur"
-msgstr ""
-
-msgid "api.Input.n_changes"
-msgstr ""
-
-msgid "api.Input.n_clears"
 msgstr ""
 
 msgid "api.Input.n_submit"
@@ -4390,12 +4543,6 @@ msgid "api.InputNumber.mode"
 msgstr ""
 
 msgid "api.InputNumber.n_blur"
-msgstr ""
-
-msgid "api.InputNumber.n_changes"
-msgstr ""
-
-msgid "api.InputNumber.n_steps"
 msgstr ""
 
 msgid "api.InputNumber.n_submit"
@@ -4554,6 +4701,15 @@ msgstr ""
 msgid "api.Link.n_clicks"
 msgstr ""
 
+msgid "api.Link.persisted_props"
+msgstr ""
+
+msgid "api.Link.persistence"
+msgstr ""
+
+msgid "api.Link.persistence_type"
+msgstr ""
+
 msgid "api.Link.prefixCls"
 msgstr ""
 
@@ -4584,166 +4740,61 @@ msgstr ""
 msgid "api.Link.underline"
 msgstr ""
 
-msgid "api.List.autoFocus"
+msgid "api.LunarCalendar.autoFocus"
 msgstr ""
 
-msgid "api.List.bordered"
+msgid "api.LunarCalendar.children"
 msgstr ""
 
-msgid "api.List.children"
+msgid "api.LunarCalendar.className"
 msgstr ""
 
-msgid "api.List.className"
+msgid "api.LunarCalendar.classNames"
 msgstr ""
 
-msgid "api.List.classNames"
+msgid "api.LunarCalendar.defaultValue"
 msgstr ""
 
-msgid "api.List.current"
+msgid "api.LunarCalendar.fullscreen"
 msgstr ""
 
-msgid "api.List.dataSource"
+msgid "api.LunarCalendar.id"
 msgstr ""
 
-msgid "api.List.extra"
+msgid "api.LunarCalendar.key"
 msgstr ""
 
-msgid "api.List.footer"
+msgid "api.LunarCalendar.mode"
 msgstr ""
 
-msgid "api.List.grid"
+msgid "api.LunarCalendar.persisted_props"
 msgstr ""
 
-msgid "api.List.header"
+msgid "api.LunarCalendar.persistence"
 msgstr ""
 
-msgid "api.List.id"
+msgid "api.LunarCalendar.persistence_type"
 msgstr ""
 
-msgid "api.List.itemLayout"
+msgid "api.LunarCalendar.prefixCls"
 msgstr ""
 
-msgid "api.List.key"
+msgid "api.LunarCalendar.rootClassName"
 msgstr ""
 
-msgid "api.List.loadMore"
+msgid "api.LunarCalendar.selectSource"
 msgstr ""
 
-msgid "api.List.loading"
+msgid "api.LunarCalendar.style"
 msgstr ""
 
-msgid "api.List.locale"
+msgid "api.LunarCalendar.styles"
 msgstr ""
 
-msgid "api.List.n_changes"
+msgid "api.LunarCalendar.validRange"
 msgstr ""
 
-msgid "api.List.pageSize"
-msgstr ""
-
-msgid "api.List.pagination"
-msgstr ""
-
-msgid "api.List.prefixCls"
-msgstr ""
-
-msgid "api.List.renderItem"
-msgstr ""
-
-msgid "api.List.rootClassName"
-msgstr ""
-
-msgid "api.List.rowKey"
-msgstr ""
-
-msgid "api.List.size"
-msgstr ""
-
-msgid "api.List.split"
-msgstr ""
-
-msgid "api.List.style"
-msgstr ""
-
-msgid "api.List.styles"
-msgstr ""
-
-msgid "api.ListItem.actions"
-msgstr ""
-
-msgid "api.ListItem.autoFocus"
-msgstr ""
-
-msgid "api.ListItem.children"
-msgstr ""
-
-msgid "api.ListItem.className"
-msgstr ""
-
-msgid "api.ListItem.classNames"
-msgstr ""
-
-msgid "api.ListItem.extra"
-msgstr ""
-
-msgid "api.ListItem.id"
-msgstr ""
-
-msgid "api.ListItem.key"
-msgstr ""
-
-msgid "api.ListItem.n_clicks"
-msgstr ""
-
-msgid "api.ListItem.prefixCls"
-msgstr ""
-
-msgid "api.ListItem.rootClassName"
-msgstr ""
-
-msgid "api.ListItem.style"
-msgstr ""
-
-msgid "api.ListItem.styles"
-msgstr ""
-
-msgid "api.ListItemMeta.autoFocus"
-msgstr ""
-
-msgid "api.ListItemMeta.avatar"
-msgstr ""
-
-msgid "api.ListItemMeta.children"
-msgstr ""
-
-msgid "api.ListItemMeta.className"
-msgstr ""
-
-msgid "api.ListItemMeta.classNames"
-msgstr ""
-
-msgid "api.ListItemMeta.description"
-msgstr ""
-
-msgid "api.ListItemMeta.id"
-msgstr ""
-
-msgid "api.ListItemMeta.key"
-msgstr ""
-
-msgid "api.ListItemMeta.prefixCls"
-msgstr ""
-
-msgid "api.ListItemMeta.rootClassName"
-msgstr ""
-
-msgid "api.ListItemMeta.style"
-msgstr ""
-
-msgid "api.ListItemMeta.styles"
-msgstr ""
-
-msgid "api.ListItemMeta.title"
+msgid "api.LunarCalendar.value"
 msgstr ""
 
 msgid "api.Markdown.ariaLabel"
@@ -4836,6 +4887,9 @@ msgstr ""
 msgid "api.Masonry.items"
 msgstr ""
 
+msgid "api.Masonry.layoutItems"
+msgstr ""
+
 msgid "api.Masonry.key"
 msgstr ""
 
@@ -4849,30 +4903,6 @@ msgid "api.Masonry.style"
 msgstr ""
 
 msgid "api.Masonry.styles"
-msgstr ""
-
-msgid "api.MasonryItem.children"
-msgstr ""
-
-msgid "api.MasonryItem.className"
-msgstr ""
-
-msgid "api.MasonryItem.column"
-msgstr ""
-
-msgid "api.MasonryItem.data"
-msgstr ""
-
-msgid "api.MasonryItem.height"
-msgstr ""
-
-msgid "api.MasonryItem.id"
-msgstr ""
-
-msgid "api.MasonryItem.key"
-msgstr ""
-
-msgid "api.MasonryItem.style"
 msgstr ""
 
 msgid "api.Mentions.allowClear"
@@ -4918,27 +4948,6 @@ msgid "api.Mentions.loading"
 msgstr ""
 
 msgid "api.Mentions.n_blur"
-msgstr ""
-
-msgid "api.Mentions.n_changes"
-msgstr ""
-
-msgid "api.Mentions.n_clears"
-msgstr ""
-
-msgid "api.Mentions.n_focus"
-msgstr ""
-
-msgid "api.Mentions.n_popup_scrolls"
-msgstr ""
-
-msgid "api.Mentions.n_resizes"
-msgstr ""
-
-msgid "api.Mentions.n_searches"
-msgstr ""
-
-msgid "api.Mentions.n_selects"
 msgstr ""
 
 msgid "api.Mentions.n_submit"
@@ -5094,25 +5103,19 @@ msgstr ""
 msgid "api.Menu.n_clicks"
 msgstr ""
 
-msgid "api.Menu.n_selects"
-msgstr ""
-
-msgid "api.Menu.onClick"
-msgstr ""
-
-msgid "api.Menu.onDeselect"
-msgstr ""
-
-msgid "api.Menu.onOpenChange"
-msgstr ""
-
-msgid "api.Menu.onSelect"
-msgstr ""
-
 msgid "api.Menu.openKeys"
 msgstr ""
 
 msgid "api.Menu.overflowedIndicator"
+msgstr ""
+
+msgid "api.Menu.persisted_props"
+msgstr ""
+
+msgid "api.Menu.persistence"
+msgstr ""
+
+msgid "api.Menu.persistence_type"
 msgstr ""
 
 msgid "api.Menu.popupContainer"
@@ -5163,9 +5166,6 @@ msgstr ""
 msgid "api.MenuDivider.className"
 msgstr ""
 
-msgid "api.MenuDivider.classNames"
-msgstr ""
-
 msgid "api.MenuDivider.dashed"
 msgstr ""
 
@@ -5187,9 +5187,6 @@ msgstr ""
 msgid "api.MenuDivider.style"
 msgstr ""
 
-msgid "api.MenuDivider.styles"
-msgstr ""
-
 msgid "api.MenuDivider.title"
 msgstr ""
 
@@ -5200,9 +5197,6 @@ msgid "api.MenuItem.children"
 msgstr ""
 
 msgid "api.MenuItem.className"
-msgstr ""
-
-msgid "api.MenuItem.classNames"
 msgstr ""
 
 msgid "api.MenuItem.danger"
@@ -5235,9 +5229,6 @@ msgstr ""
 msgid "api.MenuItem.style"
 msgstr ""
 
-msgid "api.MenuItem.styles"
-msgstr ""
-
 msgid "api.MenuItem.title"
 msgstr ""
 
@@ -5248,9 +5239,6 @@ msgid "api.MenuItemGroup.children"
 msgstr ""
 
 msgid "api.MenuItemGroup.className"
-msgstr ""
-
-msgid "api.MenuItemGroup.classNames"
 msgstr ""
 
 msgid "api.MenuItemGroup.disabled"
@@ -5269,9 +5257,6 @@ msgid "api.MenuItemGroup.rootClassName"
 msgstr ""
 
 msgid "api.MenuItemGroup.style"
-msgstr ""
-
-msgid "api.MenuItemGroup.styles"
 msgstr ""
 
 msgid "api.MenuItemGroup.title"
@@ -5304,16 +5289,7 @@ msgstr ""
 msgid "api.Message.maxCount"
 msgstr ""
 
-msgid "api.Message.messageKey"
-msgstr ""
-
 msgid "api.Message.n_clicks"
-msgstr ""
-
-msgid "api.Message.n_closes"
-msgstr ""
-
-msgid "api.Message.n_messages"
 msgstr ""
 
 msgid "api.Message.operation"
@@ -5407,15 +5383,6 @@ msgid "api.Modal.mask"
 msgstr ""
 
 msgid "api.Modal.modalRender"
-msgstr ""
-
-msgid "api.Modal.n_after_closes"
-msgstr ""
-
-msgid "api.Modal.n_cancels"
-msgstr ""
-
-msgid "api.Modal.n_confirms"
 msgstr ""
 
 msgid "api.Modal.okButtonProps"
@@ -5520,15 +5487,6 @@ msgstr ""
 msgid "api.ModalConfirm.mask"
 msgstr ""
 
-msgid "api.ModalConfirm.n_cancels"
-msgstr ""
-
-msgid "api.ModalConfirm.n_confirms"
-msgstr ""
-
-msgid "api.ModalConfirm.n_modals"
-msgstr ""
-
 msgid "api.ModalConfirm.okButtonProps"
 msgstr ""
 
@@ -5539,6 +5497,9 @@ msgid "api.ModalConfirm.okText"
 msgstr ""
 
 msgid "api.ModalConfirm.okType"
+msgstr ""
+
+msgid "api.ModalConfirm.open"
 msgstr ""
 
 msgid "api.ModalConfirm.prefixCls"
@@ -5605,12 +5566,6 @@ msgid "api.Notification.maxCount"
 msgstr ""
 
 msgid "api.Notification.n_clicks"
-msgstr ""
-
-msgid "api.Notification.n_closes"
-msgstr ""
-
-msgid "api.Notification.n_notifications"
 msgstr ""
 
 msgid "api.Notification.notificationKey"
@@ -5697,9 +5652,6 @@ msgstr ""
 msgid "api.OTPInput.n_blur"
 msgstr ""
 
-msgid "api.OTPInput.n_changes"
-msgstr ""
-
 msgid "api.OTPInput.n_submit"
 msgstr ""
 
@@ -5781,16 +5733,19 @@ msgstr ""
 msgid "api.Pagination.key"
 msgstr ""
 
-msgid "api.Pagination.n_changes"
-msgstr ""
-
-msgid "api.Pagination.n_page_size_changes"
-msgstr ""
-
 msgid "api.Pagination.pageSize"
 msgstr ""
 
 msgid "api.Pagination.pageSizeOptions"
+msgstr ""
+
+msgid "api.Pagination.persisted_props"
+msgstr ""
+
+msgid "api.Pagination.persistence"
+msgstr ""
+
+msgid "api.Pagination.persistence_type"
 msgstr ""
 
 msgid "api.Pagination.prefixCls"
@@ -5880,6 +5835,9 @@ msgstr ""
 msgid "api.Paragraph.ellipsisExpanded"
 msgstr ""
 
+msgid "api.Paragraph.ellipsisVisible"
+msgstr ""
+
 msgid "api.Paragraph.id"
 msgstr ""
 
@@ -5896,6 +5854,15 @@ msgid "api.Paragraph.mark"
 msgstr ""
 
 msgid "api.Paragraph.n_clicks"
+msgstr ""
+
+msgid "api.Paragraph.persisted_props"
+msgstr ""
+
+msgid "api.Paragraph.persistence"
+msgstr ""
+
+msgid "api.Paragraph.persistence_type"
 msgstr ""
 
 msgid "api.Paragraph.prefixCls"
@@ -5967,16 +5934,7 @@ msgstr ""
 msgid "api.PasswordInput.n_blur"
 msgstr ""
 
-msgid "api.PasswordInput.n_changes"
-msgstr ""
-
-msgid "api.PasswordInput.n_clears"
-msgstr ""
-
 msgid "api.PasswordInput.n_submit"
-msgstr ""
-
-msgid "api.PasswordInput.n_visible_changes"
 msgstr ""
 
 msgid "api.PasswordInput.persisted_props"
@@ -6072,6 +6030,15 @@ msgstr ""
 msgid "api.Popconfirm.disabled"
 msgstr ""
 
+msgid "api.Popconfirm.n_cancel"
+msgstr ""
+
+msgid "api.Popconfirm.n_confirm"
+msgstr ""
+
+msgid "api.Popconfirm.n_popup_clicks"
+msgstr ""
+
 msgid "api.Popconfirm.fresh"
 msgstr ""
 
@@ -6091,15 +6058,6 @@ msgid "api.Popconfirm.mouseEnterDelay"
 msgstr ""
 
 msgid "api.Popconfirm.mouseLeaveDelay"
-msgstr ""
-
-msgid "api.Popconfirm.n_cancels"
-msgstr ""
-
-msgid "api.Popconfirm.n_confirms"
-msgstr ""
-
-msgid "api.Popconfirm.n_popup_clicks"
 msgstr ""
 
 msgid "api.Popconfirm.okButtonProps"
@@ -6237,6 +6195,39 @@ msgstr ""
 msgid "api.Popover.zIndex"
 msgstr ""
 
+msgid "api.Prism.ariaLabel"
+msgstr ""
+
+msgid "api.Prism.className"
+msgstr ""
+
+msgid "api.Prism.code"
+msgstr ""
+
+msgid "api.Prism.copyable"
+msgstr ""
+
+msgid "api.Prism.id"
+msgstr ""
+
+msgid "api.Prism.key"
+msgstr ""
+
+msgid "api.Prism.language"
+msgstr ""
+
+msgid "api.Prism.showLineNumbers"
+msgstr ""
+
+msgid "api.Prism.style"
+msgstr ""
+
+msgid "api.Prism.theme"
+msgstr ""
+
+msgid "api.Prism.wrapLongLines"
+msgstr ""
+
 msgid "api.Progress.autoFocus"
 msgstr ""
 
@@ -6363,9 +6354,6 @@ msgstr ""
 msgid "api.QRCode.marginSize"
 msgstr ""
 
-msgid "api.QRCode.n_refreshes"
-msgstr ""
-
 msgid "api.QRCode.prefixCls"
 msgstr ""
 
@@ -6423,12 +6411,6 @@ msgstr ""
 msgid "api.Radio.n_blur"
 msgstr ""
 
-msgid "api.Radio.n_changes"
-msgstr ""
-
-msgid "api.Radio.n_focus"
-msgstr ""
-
 msgid "api.Radio.name"
 msgstr ""
 
@@ -6468,9 +6450,6 @@ msgstr ""
 msgid "api.RadioButton.className"
 msgstr ""
 
-msgid "api.RadioButton.classNames"
-msgstr ""
-
 msgid "api.RadioButton.defaultChecked"
 msgstr ""
 
@@ -6483,9 +6462,6 @@ msgstr ""
 msgid "api.RadioButton.key"
 msgstr ""
 
-msgid "api.RadioButton.n_changes"
-msgstr ""
-
 msgid "api.RadioButton.name"
 msgstr ""
 
@@ -6496,9 +6472,6 @@ msgid "api.RadioButton.rootClassName"
 msgstr ""
 
 msgid "api.RadioButton.style"
-msgstr ""
-
-msgid "api.RadioButton.styles"
 msgstr ""
 
 msgid "api.RadioButton.title"
@@ -6522,9 +6495,6 @@ msgstr ""
 msgid "api.RadioGroup.className"
 msgstr ""
 
-msgid "api.RadioGroup.classNames"
-msgstr ""
-
 msgid "api.RadioGroup.debounce"
 msgstr ""
 
@@ -6541,9 +6511,6 @@ msgid "api.RadioGroup.key"
 msgstr ""
 
 msgid "api.RadioGroup.n_blur"
-msgstr ""
-
-msgid "api.RadioGroup.n_changes"
 msgstr ""
 
 msgid "api.RadioGroup.n_submit"
@@ -6582,9 +6549,6 @@ msgstr ""
 msgid "api.RadioGroup.style"
 msgstr ""
 
-msgid "api.RadioGroup.styles"
-msgstr ""
-
 msgid "api.RadioGroup.title"
 msgstr ""
 
@@ -6615,9 +6579,6 @@ msgstr ""
 msgid "api.Rate.className"
 msgstr ""
 
-msgid "api.Rate.classNames"
-msgstr ""
-
 msgid "api.Rate.count"
 msgstr ""
 
@@ -6642,12 +6603,6 @@ msgstr ""
 msgid "api.Rate.n_blur"
 msgstr ""
 
-msgid "api.Rate.n_changes"
-msgstr ""
-
-msgid "api.Rate.n_focus"
-msgstr ""
-
 msgid "api.Rate.persisted_props"
 msgstr ""
 
@@ -6667,9 +6622,6 @@ msgid "api.Rate.size"
 msgstr ""
 
 msgid "api.Rate.style"
-msgstr ""
-
-msgid "api.Rate.styles"
 msgstr ""
 
 msgid "api.Rate.tooltips"
@@ -6849,12 +6801,6 @@ msgstr ""
 msgid "api.SearchInput.n_blur"
 msgstr ""
 
-msgid "api.SearchInput.n_changes"
-msgstr ""
-
-msgid "api.SearchInput.n_searches"
-msgstr ""
-
 msgid "api.SearchInput.n_submit"
 msgstr ""
 
@@ -6943,9 +6889,6 @@ msgid "api.Segmented.id"
 msgstr ""
 
 msgid "api.Segmented.key"
-msgstr ""
-
-msgid "api.Segmented.n_changes"
 msgstr ""
 
 msgid "api.Segmented.name"
@@ -7077,27 +7020,6 @@ msgstr ""
 msgid "api.Select.n_blur"
 msgstr ""
 
-msgid "api.Select.n_changes"
-msgstr ""
-
-msgid "api.Select.n_clears"
-msgstr ""
-
-msgid "api.Select.n_deselects"
-msgstr ""
-
-msgid "api.Select.n_focus"
-msgstr ""
-
-msgid "api.Select.n_popup_scrolls"
-msgstr ""
-
-msgid "api.Select.n_searches"
-msgstr ""
-
-msgid "api.Select.n_selects"
-msgstr ""
-
 msgid "api.Select.n_submit"
 msgstr ""
 
@@ -7159,9 +7081,6 @@ msgid "api.Select.selectedOption"
 msgstr ""
 
 msgid "api.Select.selectedValue"
-msgstr ""
-
-msgid "api.Select.showArrow"
 msgstr ""
 
 msgid "api.Select.showSearch"
@@ -7234,12 +7153,6 @@ msgid "api.Sider.id"
 msgstr ""
 
 msgid "api.Sider.key"
-msgstr ""
-
-msgid "api.Sider.n_breakpoints"
-msgstr ""
-
-msgid "api.Sider.n_collapses"
 msgstr ""
 
 msgid "api.Sider.persisted_props"
@@ -7545,12 +7458,6 @@ msgstr ""
 msgid "api.Slider.min"
 msgstr ""
 
-msgid "api.Slider.n_change_completes"
-msgstr ""
-
-msgid "api.Slider.n_changes"
-msgstr ""
-
 msgid "api.Slider.orientation"
 msgstr ""
 
@@ -7593,6 +7500,81 @@ msgstr ""
 msgid "api.Slider.vertical"
 msgstr ""
 
+msgid "api.Sortable.accept"
+msgstr ""
+
+msgid "api.Sortable.alignment"
+msgstr ""
+
+msgid "api.Sortable.asChild"
+msgstr ""
+
+msgid "api.Sortable.children"
+msgstr ""
+
+msgid "api.Sortable.className"
+msgstr ""
+
+msgid "api.Sortable.collisionPriority"
+msgstr ""
+
+msgid "api.Sortable.data"
+msgstr ""
+
+msgid "api.Sortable.disabled"
+msgstr ""
+
+msgid "api.Sortable.group"
+msgstr ""
+
+msgid "api.Sortable.handle"
+msgstr ""
+
+msgid "api.Sortable.handleAriaLabel"
+msgstr ""
+
+msgid "api.Sortable.handleClassName"
+msgstr ""
+
+msgid "api.Sortable.handleStyle"
+msgstr ""
+
+msgid "api.Sortable.id"
+msgstr ""
+
+msgid "api.Sortable.index"
+msgstr ""
+
+msgid "api.Sortable.isDragSource"
+msgstr ""
+
+msgid "api.Sortable.isDragging"
+msgstr ""
+
+msgid "api.Sortable.isDropTarget"
+msgstr ""
+
+msgid "api.Sortable.isDropping"
+msgstr ""
+
+msgid "api.Sortable.key"
+msgstr ""
+
+msgid "api.Sortable.sortableId"
+msgstr ""
+
+msgid "api.Sortable.style"
+msgstr ""
+
+msgid "api.Sortable.tag"
+msgstr ""
+
+msgid "api.Sortable.transition"
+msgstr ""
+
+msgid "api.Sortable.type"
+msgstr ""
+
 msgid "api.Space.align"
 msgstr ""
 
@@ -7606,9 +7588,6 @@ msgid "api.Space.className"
 msgstr ""
 
 msgid "api.Space.classNames"
-msgstr ""
-
-msgid "api.Space.direction"
 msgstr ""
 
 msgid "api.Space.id"
@@ -7630,9 +7609,6 @@ msgid "api.Space.separator"
 msgstr ""
 
 msgid "api.Space.size"
-msgstr ""
-
-msgid "api.Space.split"
 msgstr ""
 
 msgid "api.Space.style"
@@ -7719,9 +7695,6 @@ msgstr ""
 msgid "api.Splitter.collapsible"
 msgstr ""
 
-msgid "api.Splitter.collapsibleIcon"
-msgstr ""
-
 msgid "api.Splitter.destroyOnHidden"
 msgstr ""
 
@@ -7737,22 +7710,19 @@ msgstr ""
 msgid "api.Splitter.key"
 msgstr ""
 
-msgid "api.Splitter.layout"
-msgstr ""
-
 msgid "api.Splitter.lazy"
 msgstr ""
 
-msgid "api.Splitter.n_collapses"
-msgstr ""
-
-msgid "api.Splitter.n_dragger_double_clicks"
-msgstr ""
-
-msgid "api.Splitter.n_resizes"
-msgstr ""
-
 msgid "api.Splitter.orientation"
+msgstr ""
+
+msgid "api.Splitter.persisted_props"
+msgstr ""
+
+msgid "api.Splitter.persistence"
+msgstr ""
+
+msgid "api.Splitter.persistence_type"
 msgstr ""
 
 msgid "api.Splitter.prefixCls"
@@ -7911,12 +7881,6 @@ msgstr ""
 msgid "api.StatisticTimer.loading"
 msgstr ""
 
-msgid "api.StatisticTimer.n_changes"
-msgstr ""
-
-msgid "api.StatisticTimer.n_finishes"
-msgstr ""
-
 msgid "api.StatisticTimer.precision"
 msgstr ""
 
@@ -7965,9 +7929,6 @@ msgstr ""
 msgid "api.Steps.current"
 msgstr ""
 
-msgid "api.Steps.direction"
-msgstr ""
-
 msgid "api.Steps.ellipsis"
 msgstr ""
 
@@ -7986,13 +7947,7 @@ msgstr ""
 msgid "api.Steps.key"
 msgstr ""
 
-msgid "api.Steps.labelPlacement"
-msgstr ""
-
 msgid "api.Steps.maxCount"
-msgstr ""
-
-msgid "api.Steps.n_changes"
 msgstr ""
 
 msgid "api.Steps.offset"
@@ -8004,10 +7959,16 @@ msgstr ""
 msgid "api.Steps.percent"
 msgstr ""
 
-msgid "api.Steps.prefixCls"
+msgid "api.Steps.persisted_props"
 msgstr ""
 
-msgid "api.Steps.progressDot"
+msgid "api.Steps.persistence"
+msgstr ""
+
+msgid "api.Steps.persistence_type"
+msgstr ""
+
+msgid "api.Steps.prefixCls"
 msgstr ""
 
 msgid "api.Steps.responsive"
@@ -8037,6 +7998,48 @@ msgstr ""
 msgid "api.Steps.variant"
 msgstr ""
 
+msgid "api.StyleProvider.autoFocus"
+msgstr ""
+
+msgid "api.StyleProvider.children"
+msgstr ""
+
+msgid "api.StyleProvider.className"
+msgstr ""
+
+msgid "api.StyleProvider.disabled"
+msgstr ""
+
+msgid "api.StyleProvider.hashPriority"
+msgstr ""
+
+msgid "api.StyleProvider.id"
+msgstr ""
+
+msgid "api.StyleProvider.key"
+msgstr ""
+
+msgid "api.StyleProvider.layer"
+msgstr ""
+
+msgid "api.StyleProvider.prefixCls"
+msgstr ""
+
+msgid "api.StyleProvider.px2rem"
+msgstr ""
+
+msgid "api.StyleProvider.rootClassName"
+msgstr ""
+
+msgid "api.StyleProvider.ssrInline"
+msgstr ""
+
+msgid "api.StyleProvider.style"
+msgstr ""
+
+msgid "api.StyleProvider.transformers"
+msgstr ""
+
 msgid "api.SubMenu.autoFocus"
 msgstr ""
 
@@ -8044,9 +8047,6 @@ msgid "api.SubMenu.children"
 msgstr ""
 
 msgid "api.SubMenu.className"
-msgstr ""
-
-msgid "api.SubMenu.classNames"
 msgstr ""
 
 msgid "api.SubMenu.danger"
@@ -8077,9 +8077,6 @@ msgid "api.SubMenu.rootClassName"
 msgstr ""
 
 msgid "api.SubMenu.style"
-msgstr ""
-
-msgid "api.SubMenu.styles"
 msgstr ""
 
 msgid "api.SubMenu.title"
@@ -8127,13 +8124,7 @@ msgstr ""
 msgid "api.Switch.n_blur"
 msgstr ""
 
-msgid "api.Switch.n_changes"
-msgstr ""
-
 msgid "api.Switch.n_clicks"
-msgstr ""
-
-msgid "api.Switch.n_focus"
 msgstr ""
 
 msgid "api.Switch.persisted_props"
@@ -8175,9 +8166,6 @@ msgstr ""
 msgid "api.TabPane.className"
 msgstr ""
 
-msgid "api.TabPane.classNames"
-msgstr ""
-
 msgid "api.TabPane.closable"
 msgstr ""
 
@@ -8211,9 +8199,6 @@ msgstr ""
 msgid "api.TabPane.style"
 msgstr ""
 
-msgid "api.TabPane.styles"
-msgstr ""
-
 msgid "api.TabPane.tab"
 msgstr ""
 
@@ -8233,6 +8218,9 @@ msgid "api.Table.className"
 msgstr ""
 
 msgid "api.Table.classNames"
+msgstr ""
+
+msgid "api.Table.column"
 msgstr ""
 
 msgid "api.Table.columns"
@@ -8271,15 +8259,6 @@ msgstr ""
 msgid "api.Table.locale"
 msgstr ""
 
-msgid "api.Table.n_changes"
-msgstr ""
-
-msgid "api.Table.n_expand_changes"
-msgstr ""
-
-msgid "api.Table.n_selection_changes"
-msgstr ""
-
 msgid "api.Table.pagination"
 msgstr ""
 
@@ -8302,6 +8281,9 @@ msgid "api.Table.rootClassName"
 msgstr ""
 
 msgid "api.Table.rowClassName"
+msgstr ""
+
+msgid "api.Table.rowHoverable"
 msgstr ""
 
 msgid "api.Table.rowKey"
@@ -8367,9 +8349,6 @@ msgstr ""
 msgid "api.TableColumn.className"
 msgstr ""
 
-msgid "api.TableColumn.classNames"
-msgstr ""
-
 msgid "api.TableColumn.dataIndex"
 msgstr ""
 
@@ -8403,9 +8382,6 @@ msgstr ""
 msgid "api.TableColumn.style"
 msgstr ""
 
-msgid "api.TableColumn.styles"
-msgstr ""
-
 msgid "api.TableColumn.title"
 msgstr ""
 
@@ -8419,9 +8395,6 @@ msgid "api.TableColumnGroup.children"
 msgstr ""
 
 msgid "api.TableColumnGroup.className"
-msgstr ""
-
-msgid "api.TableColumnGroup.classNames"
 msgstr ""
 
 msgid "api.TableColumnGroup.disabled"
@@ -8442,9 +8415,6 @@ msgstr ""
 msgid "api.TableColumnGroup.style"
 msgstr ""
 
-msgid "api.TableColumnGroup.styles"
-msgstr ""
-
 msgid "api.TableColumnGroup.title"
 msgstr ""
 
@@ -8455,9 +8425,6 @@ msgid "api.TableSummary.children"
 msgstr ""
 
 msgid "api.TableSummary.className"
-msgstr ""
-
-msgid "api.TableSummary.classNames"
 msgstr ""
 
 msgid "api.TableSummary.disabled"
@@ -8481,9 +8448,6 @@ msgstr ""
 msgid "api.TableSummary.style"
 msgstr ""
 
-msgid "api.TableSummary.styles"
-msgstr ""
-
 msgid "api.TableSummary.title"
 msgstr ""
 
@@ -8497,9 +8461,6 @@ msgid "api.TableSummaryCell.children"
 msgstr ""
 
 msgid "api.TableSummaryCell.className"
-msgstr ""
-
-msgid "api.TableSummaryCell.classNames"
 msgstr ""
 
 msgid "api.TableSummaryCell.colSpan"
@@ -8529,9 +8490,6 @@ msgstr ""
 msgid "api.TableSummaryCell.style"
 msgstr ""
 
-msgid "api.TableSummaryCell.styles"
-msgstr ""
-
 msgid "api.TableSummaryCell.title"
 msgstr ""
 
@@ -8542,9 +8500,6 @@ msgid "api.TableSummaryRow.children"
 msgstr ""
 
 msgid "api.TableSummaryRow.className"
-msgstr ""
-
-msgid "api.TableSummaryRow.classNames"
 msgstr ""
 
 msgid "api.TableSummaryRow.disabled"
@@ -8565,9 +8520,6 @@ msgstr ""
 msgid "api.TableSummaryRow.style"
 msgstr ""
 
-msgid "api.TableSummaryRow.styles"
-msgstr ""
-
 msgid "api.TableSummaryRow.title"
 msgstr ""
 
@@ -8586,9 +8538,6 @@ msgstr ""
 msgid "api.Tabs.centered"
 msgstr ""
 
-msgid "api.Tabs.children"
-msgstr ""
-
 msgid "api.Tabs.className"
 msgstr ""
 
@@ -8599,9 +8548,6 @@ msgid "api.Tabs.clickedKey"
 msgstr ""
 
 msgid "api.Tabs.defaultActiveKey"
-msgstr ""
-
-msgid "api.Tabs.destroyInactiveTabPane"
 msgstr ""
 
 msgid "api.Tabs.destroyOnHidden"
@@ -8631,22 +8577,16 @@ msgstr ""
 msgid "api.Tabs.more"
 msgstr ""
 
-msgid "api.Tabs.moreIcon"
-msgstr ""
-
-msgid "api.Tabs.n_changes"
-msgstr ""
-
 msgid "api.Tabs.n_clicks"
 msgstr ""
 
-msgid "api.Tabs.n_edits"
+msgid "api.Tabs.persisted_props"
 msgstr ""
 
-msgid "api.Tabs.n_scrolls"
+msgid "api.Tabs.persistence"
 msgstr ""
 
-msgid "api.Tabs.popupClassName"
+msgid "api.Tabs.persistence_type"
 msgstr ""
 
 msgid "api.Tabs.prefixCls"
@@ -8683,9 +8623,6 @@ msgid "api.Tabs.tabBarStyle"
 msgstr ""
 
 msgid "api.Tabs.tabPlacement"
-msgstr ""
-
-msgid "api.Tabs.tabPosition"
 msgstr ""
 
 msgid "api.Tabs.type"
@@ -8725,9 +8662,6 @@ msgid "api.Tag.id"
 msgstr ""
 
 msgid "api.Tag.key"
-msgstr ""
-
-msgid "api.Tag.n_closes"
 msgstr ""
 
 msgid "api.Tag.prefixCls"
@@ -8790,6 +8724,9 @@ msgstr ""
 msgid "api.Text.ellipsis"
 msgstr ""
 
+msgid "api.Text.ellipsisVisible"
+msgstr ""
+
 msgid "api.Text.id"
 msgstr ""
 
@@ -8806,6 +8743,15 @@ msgid "api.Text.mark"
 msgstr ""
 
 msgid "api.Text.n_clicks"
+msgstr ""
+
+msgid "api.Text.persisted_props"
+msgstr ""
+
+msgid "api.Text.persistence"
+msgstr ""
+
+msgid "api.Text.persistence_type"
 msgstr ""
 
 msgid "api.Text.prefixCls"
@@ -8874,12 +8820,6 @@ msgstr ""
 msgid "api.TextAreaInput.n_blur"
 msgstr ""
 
-msgid "api.TextAreaInput.n_changes"
-msgstr ""
-
-msgid "api.TextAreaInput.n_clears"
-msgstr ""
-
 msgid "api.TextAreaInput.n_submit"
 msgstr ""
 
@@ -8929,6 +8869,27 @@ msgid "api.TextAreaInput.value"
 msgstr ""
 
 msgid "api.TextAreaInput.variant"
+msgstr ""
+
+msgid "api.ThemeToken.className"
+msgstr ""
+
+msgid "api.ThemeToken.hashId"
+msgstr ""
+
+msgid "api.ThemeToken.id"
+msgstr ""
+
+msgid "api.ThemeToken.key"
+msgstr ""
+
+msgid "api.ThemeToken.style"
+msgstr ""
+
+msgid "api.ThemeToken.token"
+msgstr ""
+
+msgid "api.ThemeToken.tokenKeys"
 msgstr ""
 
 msgid "api.TimePicker.allowClear"
@@ -8991,12 +8952,6 @@ msgstr ""
 msgid "api.TimePicker.n_blur"
 msgstr ""
 
-msgid "api.TimePicker.n_changes"
-msgstr ""
-
-msgid "api.TimePicker.n_clears"
-msgstr ""
-
 msgid "api.TimePicker.n_submit"
 msgstr ""
 
@@ -9028,6 +8983,9 @@ msgid "api.TimePicker.prefix"
 msgstr ""
 
 msgid "api.TimePicker.prefixCls"
+msgstr ""
+
+msgid "api.TimePicker.presets"
 msgstr ""
 
 msgid "api.TimePicker.previewValue"
@@ -9148,12 +9106,6 @@ msgid "api.TimeRangePicker.mode"
 msgstr ""
 
 msgid "api.TimeRangePicker.n_blur"
-msgstr ""
-
-msgid "api.TimeRangePicker.n_changes"
-msgstr ""
-
-msgid "api.TimeRangePicker.n_clears"
 msgstr ""
 
 msgid "api.TimeRangePicker.n_submit"
@@ -9396,6 +9348,9 @@ msgstr ""
 msgid "api.Title.ellipsisExpanded"
 msgstr ""
 
+msgid "api.Title.ellipsisVisible"
+msgstr ""
+
 msgid "api.Title.id"
 msgstr ""
 
@@ -9412,6 +9367,15 @@ msgid "api.Title.mark"
 msgstr ""
 
 msgid "api.Title.n_clicks"
+msgstr ""
+
+msgid "api.Title.persisted_props"
+msgstr ""
+
+msgid "api.Title.persistence"
+msgstr ""
+
+msgid "api.Title.persistence_type"
 msgstr ""
 
 msgid "api.Title.prefixCls"
@@ -9519,6 +9483,81 @@ msgstr ""
 msgid "api.Tooltip.zIndex"
 msgstr ""
 
+msgid "api.TopProgress.barSelector"
+msgstr ""
+
+msgid "api.TopProgress.children"
+msgstr ""
+
+msgid "api.TopProgress.className"
+msgstr ""
+
+msgid "api.TopProgress.color"
+msgstr ""
+
+msgid "api.TopProgress.delay"
+msgstr ""
+
+msgid "api.TopProgress.easing"
+msgstr ""
+
+msgid "api.TopProgress.finishDelay"
+msgstr ""
+
+msgid "api.TopProgress.height"
+msgstr ""
+
+msgid "api.TopProgress.id"
+msgstr ""
+
+msgid "api.TopProgress.key"
+msgstr ""
+
+msgid "api.TopProgress.minimum"
+msgstr ""
+
+msgid "api.TopProgress.parent"
+msgstr ""
+
+msgid "api.TopProgress.positionUsing"
+msgstr ""
+
+msgid "api.TopProgress.progress"
+msgstr ""
+
+msgid "api.TopProgress.removeOnUnmount"
+msgstr ""
+
+msgid "api.TopProgress.showSpinner"
+msgstr ""
+
+msgid "api.TopProgress.speed"
+msgstr ""
+
+msgid "api.TopProgress.spinnerSelector"
+msgstr ""
+
+msgid "api.TopProgress.spinning"
+msgstr ""
+
+msgid "api.TopProgress.style"
+msgstr ""
+
+msgid "api.TopProgress.template"
+msgstr ""
+
+msgid "api.TopProgress.trickle"
+msgstr ""
+
+msgid "api.TopProgress.trickleRate"
+msgstr ""
+
+msgid "api.TopProgress.trickleSpeed"
+msgstr ""
+
+msgid "api.TopProgress.zIndex"
+msgstr ""
+
 msgid "api.Tour.actionsRender"
 msgstr ""
 
@@ -9562,15 +9601,6 @@ msgid "api.Tour.keyboard"
 msgstr ""
 
 msgid "api.Tour.mask"
-msgstr ""
-
-msgid "api.Tour.n_changes"
-msgstr ""
-
-msgid "api.Tour.n_closes"
-msgstr ""
-
-msgid "api.Tour.n_finishes"
 msgstr ""
 
 msgid "api.Tour.open"
@@ -9654,22 +9684,19 @@ msgstr ""
 msgid "api.Transfer.moveKeys"
 msgstr ""
 
-msgid "api.Transfer.n_changes"
-msgstr ""
-
-msgid "api.Transfer.n_scrolls"
-msgstr ""
-
-msgid "api.Transfer.n_searches"
-msgstr ""
-
-msgid "api.Transfer.n_selection_changes"
-msgstr ""
-
 msgid "api.Transfer.oneWay"
 msgstr ""
 
 msgid "api.Transfer.pagination"
+msgstr ""
+
+msgid "api.Transfer.persisted_props"
+msgstr ""
+
+msgid "api.Transfer.persistence"
+msgstr ""
+
+msgid "api.Transfer.persistence_type"
 msgstr ""
 
 msgid "api.Transfer.prefixCls"
@@ -9828,28 +9855,7 @@ msgstr ""
 msgid "api.Tree.loadedNode"
 msgstr ""
 
-msgid "api.Tree.loadingIcon"
-msgstr ""
-
 msgid "api.Tree.multiple"
-msgstr ""
-
-msgid "api.Tree.n_checks"
-msgstr ""
-
-msgid "api.Tree.n_drops"
-msgstr ""
-
-msgid "api.Tree.n_expands"
-msgstr ""
-
-msgid "api.Tree.n_loads"
-msgstr ""
-
-msgid "api.Tree.n_right_clicks"
-msgstr ""
-
-msgid "api.Tree.n_selects"
 msgstr ""
 
 msgid "api.Tree.persisted_props"
@@ -9865,9 +9871,6 @@ msgid "api.Tree.prefixCls"
 msgstr ""
 
 msgid "api.Tree.rootClassName"
-msgstr ""
-
-msgid "api.Tree.rootStyle"
 msgstr ""
 
 msgid "api.Tree.selectable"
@@ -9915,9 +9918,6 @@ msgstr ""
 msgid "api.TreeNode.className"
 msgstr ""
 
-msgid "api.TreeNode.classNames"
-msgstr ""
-
 msgid "api.TreeNode.disabled"
 msgstr ""
 
@@ -9949,9 +9949,6 @@ msgid "api.TreeNode.selectable"
 msgstr ""
 
 msgid "api.TreeNode.style"
-msgstr ""
-
-msgid "api.TreeNode.styles"
 msgstr ""
 
 msgid "api.TreeNode.title"
@@ -10024,27 +10021,6 @@ msgid "api.TreeSelect.multiple"
 msgstr ""
 
 msgid "api.TreeSelect.n_blur"
-msgstr ""
-
-msgid "api.TreeSelect.n_changes"
-msgstr ""
-
-msgid "api.TreeSelect.n_clears"
-msgstr ""
-
-msgid "api.TreeSelect.n_expands"
-msgstr ""
-
-msgid "api.TreeSelect.n_loads"
-msgstr ""
-
-msgid "api.TreeSelect.n_popup_scrolls"
-msgstr ""
-
-msgid "api.TreeSelect.n_searches"
-msgstr ""
-
-msgid "api.TreeSelect.n_selects"
 msgstr ""
 
 msgid "api.TreeSelect.n_submit"
@@ -10191,9 +10167,6 @@ msgstr ""
 msgid "api.TreeSelectNode.className"
 msgstr ""
 
-msgid "api.TreeSelectNode.classNames"
-msgstr ""
-
 msgid "api.TreeSelectNode.disableCheckbox"
 msgstr ""
 
@@ -10228,9 +10201,6 @@ msgid "api.TreeSelectNode.selectable"
 msgstr ""
 
 msgid "api.TreeSelectNode.style"
-msgstr ""
-
-msgid "api.TreeSelectNode.styles"
 msgstr ""
 
 msgid "api.TreeSelectNode.title"
@@ -10362,21 +10332,6 @@ msgstr ""
 msgid "api.Upload.multiple"
 msgstr ""
 
-msgid "api.Upload.n_changes"
-msgstr ""
-
-msgid "api.Upload.n_downloads"
-msgstr ""
-
-msgid "api.Upload.n_drops"
-msgstr ""
-
-msgid "api.Upload.n_previews"
-msgstr ""
-
-msgid "api.Upload.n_removes"
-msgstr ""
-
 msgid "api.Upload.name"
 msgstr ""
 
@@ -10384,6 +10339,15 @@ msgid "api.Upload.openFileDialogOnClick"
 msgstr ""
 
 msgid "api.Upload.pastable"
+msgstr ""
+
+msgid "api.Upload.persisted_props"
+msgstr ""
+
+msgid "api.Upload.persistence"
+msgstr ""
+
+msgid "api.Upload.persistence_type"
 msgstr ""
 
 msgid "api.Upload.prefixCls"
@@ -10488,21 +10452,6 @@ msgstr ""
 msgid "api.UploadDragger.multiple"
 msgstr ""
 
-msgid "api.UploadDragger.n_changes"
-msgstr ""
-
-msgid "api.UploadDragger.n_downloads"
-msgstr ""
-
-msgid "api.UploadDragger.n_drops"
-msgstr ""
-
-msgid "api.UploadDragger.n_previews"
-msgstr ""
-
-msgid "api.UploadDragger.n_removes"
-msgstr ""
-
 msgid "api.UploadDragger.name"
 msgstr ""
 
@@ -10510,6 +10459,15 @@ msgid "api.UploadDragger.openFileDialogOnClick"
 msgstr ""
 
 msgid "api.UploadDragger.pastable"
+msgstr ""
+
+msgid "api.UploadDragger.persisted_props"
+msgstr ""
+
+msgid "api.UploadDragger.persistence"
+msgstr ""
+
+msgid "api.UploadDragger.persistence_type"
 msgstr ""
 
 msgid "api.UploadDragger.prefixCls"
@@ -10554,9 +10512,6 @@ msgstr ""
 msgid "api.Watermark.className"
 msgstr ""
 
-msgid "api.Watermark.classNames"
-msgstr ""
-
 msgid "api.Watermark.content"
 msgstr ""
 
@@ -10584,9 +10539,6 @@ msgstr ""
 msgid "api.Watermark.key"
 msgstr ""
 
-msgid "api.Watermark.n_removes"
-msgstr ""
-
 msgid "api.Watermark.offset"
 msgstr ""
 
@@ -10600,9 +10552,6 @@ msgid "api.Watermark.rotate"
 msgstr ""
 
 msgid "api.Watermark.style"
-msgstr ""
-
-msgid "api.Watermark.styles"
 msgstr ""
 
 msgid "api.Watermark.width"
@@ -10641,8 +10590,7 @@ msgid ""
 "        if (!nClicks) {\n"
 "            return dash_clientside.no_update;\n"
 "        }\n"
-"        const canvas = document.querySelector(\"#qr-code-download "
-"canvas\");\n"
+"        const canvas = document.querySelector(\"#qr-code-download canvas\");\n"
 "        if (!canvas) {\n"
 "            return \"未找到二维码画布\";\n"
 "        }\n"
@@ -10650,8 +10598,7 @@ msgid ""
 "        link.download = \"qr-code.png\";\n"
 "        link.href = canvas.toDataURL(\"image/png\");\n"
 "        link.click();\n"
-"        return document.documentElement.lang === \"en-us\" ? "
-"\"Downloaded\" : \"已下载\";\n"
+"        return document.documentElement.lang === \"en-us\" ? \"Downloaded\" : \"已下载\";\n"
 "    }\n"
 "    "
 msgstr ""
@@ -10659,6 +10606,9 @@ msgstr ""
 msgid ""
 "content. });\n"
 "    var lunarDay = formatter.format(current.toDate()).replace(/^.*?月/, "
+msgstr ""
+
+msgid "content. 上传失败："
 msgstr ""
 
 msgid "content. 中找到 "
@@ -10776,6 +10726,9 @@ msgstr ""
 msgid "content.**粗体**、*斜体*与***粗斜体***。"
 msgstr ""
 
+msgid "content.+ 上传"
+msgstr ""
+
 msgid "content....需要较长时间..."
 msgstr ""
 
@@ -10839,6 +10792,9 @@ msgstr ""
 msgid "content.Ant Design 标题 4"
 msgstr ""
 
+msgid "content.Ant Design 样式已放入 CSS cascade layer"
+msgstr ""
+
 msgid "content.Ant Design 设计语言"
 msgstr ""
 
@@ -10899,6 +10855,9 @@ msgstr ""
 msgid "content.Dash 状态图片"
 msgstr ""
 
+msgid "content.Dash(on_error=...) 中使用 set_props 返回 dac.Message(type=\"error\")。"
+msgstr ""
+
 msgid "content.Ellipsis"
 msgstr ""
 
@@ -10924,6 +10883,9 @@ msgid "content.Outlined 开始"
 msgstr ""
 
 msgid "content.Outlined 结束"
+msgstr ""
+
+msgid "content.Python 示例"
 msgstr ""
 
 msgid "content.SSE 流式 Markdown"
@@ -10969,6 +10931,9 @@ msgstr ""
 msgid "content.placement 由 App 的 notification 配置统一提供。"
 msgstr ""
 
+msgid "content.px2rem 转换"
+msgstr ""
+
 msgid ""
 "content.value='列表'\n"
 "n_changes=0"
@@ -10977,6 +10942,9 @@ msgstr ""
 msgid ""
 "content.value='地图'\n"
 "n_changes=0"
+msgstr ""
+
+msgid "content.一月"
 msgstr ""
 
 msgid "content.一月至三月"
@@ -10994,6 +10962,12 @@ msgstr ""
 msgid "content.七月至九月"
 msgstr ""
 
+msgid "content.万元"
+msgstr ""
+
+msgid "content.三月"
+msgstr ""
+
 msgid "content.上一页"
 msgstr ""
 
@@ -11003,13 +10977,16 @@ msgstr ""
 msgid "content.上传"
 msgstr ""
 
+msgid "content.上传到 Dash 服务端"
+msgstr ""
+
+msgid "content.上传接口返回错误"
+msgstr ""
+
 msgid "content.上传文件"
 msgstr ""
 
 msgid "content.上传文件夹"
-msgstr ""
-
-msgid "content.上传到 Dash 服务端"
 msgstr ""
 
 msgid "content.上传（最多 1 个）"
@@ -11066,6 +11043,9 @@ msgstr ""
 msgid "content.不自动关闭"
 msgstr ""
 
+msgid "content.与数据点交互"
+msgstr ""
+
 msgid "content.与行内代码"
 msgstr ""
 
@@ -11105,10 +11085,19 @@ msgstr ""
 msgid "content.乌尔都语 · ur_PK"
 msgstr ""
 
+msgid "content.乘客 "
+msgstr ""
+
+msgid "content.乘客 1"
+msgstr ""
+
 msgid "content.也可以指定附加内容的位置，或同时显示在两侧"
 msgstr ""
 
 msgid "content.了解更多：[Dash Ant Design](https://github.com/ant-design/ant-design)"
+msgstr ""
+
+msgid "content.二月"
 msgstr ""
 
 msgid "content.二级抽屉"
@@ -11124,6 +11113,9 @@ msgid "content.云数据库"
 msgstr ""
 
 msgid "content.云端"
+msgstr ""
+
+msgid "content.五月"
 msgstr ""
 
 msgid "content.亚美尼亚语 · hy_AM"
@@ -11210,6 +11202,9 @@ msgstr ""
 msgid "content.使用时间"
 msgstr ""
 
+msgid "content.使用裁切结果"
+msgstr ""
+
 msgid "content.俄语 · ru_RU"
 msgstr ""
 
@@ -11246,6 +11241,9 @@ msgstr ""
 msgid "content.借款"
 msgstr ""
 
+msgid "content.停止"
+msgstr ""
+
 msgid "content.停止输入 1 秒后校验"
 msgstr ""
 
@@ -11273,10 +11271,16 @@ msgstr ""
 msgid "content.公交"
 msgstr ""
 
+msgid "content.六月"
+msgstr ""
+
 msgid "content.共享集成后可通过 name 为内部 radio 指定原生表单名称。"
 msgstr ""
 
 msgid "content.关于此提示消息的进一步说明。"
+msgstr ""
+
+msgid "content.关系层级"
 msgstr ""
 
 msgid "content.关闭"
@@ -11400,6 +11404,9 @@ msgid "content.切换用户"
 msgstr ""
 
 msgid "content.切换禁用状态"
+msgstr ""
+
+msgid "content.切换自定义进度条"
 msgstr ""
 
 msgid "content.切换菜单类型"
@@ -11630,6 +11637,9 @@ msgstr ""
 msgid "content.取消"
 msgstr ""
 
+msgid "content.取消次数："
+msgstr ""
+
 msgid "content.取消选中"
 msgstr ""
 
@@ -11789,10 +11799,16 @@ msgstr ""
 msgid "content.响应式间隔"
 msgstr ""
 
+msgid "content.四月"
+msgstr ""
+
 msgid "content.四月至六月"
 msgstr ""
 
 msgid "content.回调会同步更新 duration、size 和 color。"
+msgstr ""
+
+msgid "content.回调输出"
 msgstr ""
 
 msgid "content.回退"
@@ -11864,6 +11880,9 @@ msgstr ""
 msgid "content.在此处点击鼠标右键"
 msgstr ""
 
+msgid "content.在绘图区拖拽"
+msgstr ""
+
 msgid "content.在这里查看其他可用操作。"
 msgstr ""
 
@@ -11930,6 +11949,9 @@ msgstr ""
 msgid "content.基础模态框"
 msgstr ""
 
+msgid "content.基础趋势"
+msgstr ""
+
 msgid "content.塞尔维亚语 · sr_RS"
 msgstr ""
 
@@ -11946,6 +11968,9 @@ msgid "content.填充搜索框"
 msgstr ""
 
 msgid "content.填充样式"
+msgstr ""
+
+msgid "content.增加 1,000"
 msgstr ""
 
 msgid "content.增加进度"
@@ -12044,6 +12069,9 @@ msgstr ""
 msgid "content.子元素环绕对齐"
 msgstr ""
 
+msgid "content.子弹图"
+msgstr ""
+
 msgid "content.子节点"
 msgstr ""
 
@@ -12105,6 +12133,9 @@ msgid "content.密码"
 msgstr ""
 
 msgid "content.富文本内容"
+msgstr ""
+
+msgid "content.对比构成"
 msgstr ""
 
 msgid "content.对象"
@@ -12176,6 +12207,9 @@ msgstr ""
 msgid "content.小尺寸卡片"
 msgstr ""
 
+msgid "content.小提琴图"
+msgstr ""
+
 msgid "content.尚未提交"
 msgstr ""
 
@@ -12198,6 +12232,9 @@ msgid "content.尺寸"
 msgstr ""
 
 msgid "content.尼泊尔语 · ne_NP"
+msgstr ""
+
+msgid "content.层叠层中的主按钮"
 msgstr ""
 
 msgid "content.居中"
@@ -12246,6 +12283,9 @@ msgid "content.左侧附加操作"
 msgstr ""
 
 msgid "content.已停止"
+msgstr ""
+
+msgid "content.已加载 "
 msgstr ""
 
 msgid "content.已加载节点 "
@@ -12664,6 +12704,9 @@ msgstr ""
 msgid "content.抖动"
 msgstr ""
 
+msgid "content.折线图"
+msgstr ""
+
 msgid "content.抱歉，您无权访问此页面。"
 msgstr ""
 
@@ -12857,6 +12900,9 @@ msgstr ""
 msgid "content.放置区 C"
 msgstr ""
 
+msgid "content.散点图"
+msgstr ""
+
 msgid "content.数字世界的高速迭代让产品日趋复杂，而人的意识和注意力资源始终有限。"
 msgstr ""
 
@@ -12875,6 +12921,9 @@ msgstr ""
 msgid "content.整体样式"
 msgstr ""
 
+msgid "content.文件 "
+msgstr ""
+
 msgid "content.文件已经准备好"
 msgstr ""
 
@@ -12887,6 +12936,9 @@ msgstr ""
 msgid "content.文本列表"
 msgstr ""
 
+msgid "content.文档应用的 Dash(on_error=...) 使用 set_props 返回 dac.Message(type=\"error\")。"
+msgstr ""
+
 msgid "content.文章"
 msgstr ""
 
@@ -12894,6 +12946,9 @@ msgid "content.文章内容"
 msgstr ""
 
 msgid "content.斜体"
+msgstr ""
+
+msgid "content.断开"
 msgstr ""
 
 msgid "content.斯洛伐克语 · sk_SK"
@@ -12932,6 +12987,9 @@ msgstr ""
 msgid "content.无遮罩"
 msgstr ""
 
+msgid "content.无额外 DOM 容器"
+msgstr ""
+
 msgid "content.日历"
 msgstr ""
 
@@ -12948,6 +13006,9 @@ msgid "content.日落"
 msgstr ""
 
 msgid "content.日语 · ja_JP"
+msgstr ""
+
+msgid "content.旭日图"
 msgstr ""
 
 msgid "content.时间"
@@ -13001,6 +13062,12 @@ msgstr ""
 msgid "content.普通遮罩"
 msgstr ""
 
+msgid "content.暂停"
+msgstr ""
+
+msgid "content.暂停 / 继续"
+msgstr ""
+
 msgid "content.暂无列表数据"
 msgstr ""
 
@@ -13017,6 +13084,9 @@ msgid "content.更多操作"
 msgstr ""
 
 msgid "content.更新内容"
+msgstr ""
+
+msgid "content.更新数据"
 msgstr ""
 
 msgid "content.更新通知内容"
@@ -13089,6 +13159,9 @@ msgid "content.末尾"
 msgstr ""
 
 msgid "content.李四"
+msgstr ""
+
+msgid "content.条形图"
 msgstr ""
 
 msgid "content.条数据"
@@ -13199,6 +13272,12 @@ msgstr ""
 msgid "content.校验失败："
 msgstr ""
 
+msgid "content.样式转换器"
+msgstr ""
+
+msgid "content.样本"
+msgstr ""
+
 msgid "content.核心开发者"
 msgstr ""
 
@@ -13233,6 +13312,9 @@ msgid "content.横向 Anchor"
 msgstr ""
 
 msgid "content.横向布局："
+msgstr ""
+
+msgid "content.横坐标"
 msgstr ""
 
 msgid "content.欧洲街头音乐"
@@ -13407,6 +13489,9 @@ msgstr ""
 msgid "content.混合语法"
 msgstr ""
 
+msgid "content.添加乘客"
+msgstr ""
+
 msgid "content.添加标题："
 msgstr ""
 
@@ -13467,6 +13552,9 @@ msgstr ""
 msgid "content.满意"
 msgstr ""
 
+msgid "content.漏斗图"
+msgstr ""
+
 msgid "content.澳大利亚人在内陆事故后步行 100 公里。"
 msgstr ""
 
@@ -13474,6 +13562,9 @@ msgid "content.灯光"
 msgstr ""
 
 msgid "content.点击"
+msgstr ""
+
+msgid "content.点击、悬停、画刷选择或缩放图表"
 msgstr ""
 
 msgid "content.点击上传"
@@ -13521,6 +13612,12 @@ msgstr ""
 msgid "content.点击文字或图标均可折叠此面板"
 msgstr ""
 
+msgid "content.点击查看特效"
+msgstr ""
+
+msgid "content.点击测试交互特效"
+msgstr ""
+
 msgid "content.点击确定、取消、遮罩或右上角关闭按钮均会更新受控状态。"
 msgstr ""
 
@@ -13543,6 +13640,9 @@ msgstr ""
 msgid "content.点击："
 msgstr ""
 
+msgid "content.热力图"
+msgstr ""
+
 msgid "content.爱尔兰语 · ga_IE"
 msgstr ""
 
@@ -13558,6 +13658,9 @@ msgstr ""
 msgid "content.父节点 1-1"
 msgstr ""
 
+msgid "content.特殊图表"
+msgstr ""
+
 msgid "content.状态"
 msgstr ""
 
@@ -13571,6 +13674,9 @@ msgid "content.玩具鱼"
 msgstr ""
 
 msgid "content.玩具鸟"
+msgstr ""
+
+msgid "content.玫瑰图"
 msgstr ""
 
 msgid "content.现在 ~ 今日结束"
@@ -13642,13 +13748,22 @@ msgstr ""
 msgid "content.监听状态"
 msgstr ""
 
+msgid "content.目标"
+msgstr ""
+
 msgid "content.目标列表"
 msgstr ""
 
 msgid "content.直接执行"
 msgstr ""
 
+msgid "content.直方图"
+msgstr ""
+
 msgid "content.相同 notificationKey 会更新现有通知，而不是创建新通知。"
+msgstr ""
+
+msgid "content.相邻子组件由 Fragment 直接返回。"
 msgstr ""
 
 msgid "content.看板"
@@ -13682,6 +13797,14 @@ msgid "content.确认密码"
 msgstr ""
 
 msgid "content.确认操作"
+msgstr ""
+
+msgid "content.确认次数："
+msgstr ""
+
+msgid ""
+"content.确认次数：0\n"
+"取消次数：0"
 msgstr ""
 
 msgid "content.示例"
@@ -13871,6 +13994,9 @@ msgstr ""
 msgid "content.箭头指向中心"
 msgstr ""
 
+msgid "content.箱线图"
+msgstr ""
+
 msgid "content.粗体"
 msgstr ""
 
@@ -13898,6 +14024,9 @@ msgstr ""
 msgid "content.纵向"
 msgstr ""
 
+msgid "content.纵坐标"
+msgstr ""
+
 msgid "content.组件"
 msgstr ""
 
@@ -13910,6 +14039,9 @@ msgstr ""
 msgid "content.组件渲染失败"
 msgstr ""
 
+msgid "content.组件生成的像素样式会按 rootValue 转换为 rem。"
+msgstr ""
+
 msgid "content.组合按钮"
 msgstr ""
 
@@ -13920,6 +14052,9 @@ msgid "content.结束"
 msgstr ""
 
 msgid "content.结束侧"
+msgstr ""
+
+msgid "content.统计分布"
 msgstr ""
 
 msgid "content.继续输入以超过 6 个字符"
@@ -14003,6 +14138,9 @@ msgstr ""
 msgid "content.缩略图"
 msgstr ""
 
+msgid "content.缺陷修复"
+msgstr ""
+
 msgid "content.网络问题正在解决"
 msgstr ""
 
@@ -14031,6 +14169,9 @@ msgid "content.聚焦到末尾"
 msgstr ""
 
 msgid "content.聚焦并全选"
+msgstr ""
+
+msgid "content.股票图"
 msgstr ""
 
 msgid "content.背景使用普通遮罩。"
@@ -14159,6 +14300,9 @@ msgstr ""
 msgid "content.至少需要两位乘客"
 msgstr ""
 
+msgid "content.色块图"
+msgstr ""
+
 msgid "content.芬兰语 · fi_FI"
 msgstr ""
 
@@ -14183,6 +14327,9 @@ msgstr ""
 msgid "content.蒙古语 · mn_MN"
 msgstr ""
 
+msgid "content.螺旋图"
+msgstr ""
+
 msgid "content.行内"
 msgstr ""
 
@@ -14202,6 +14349,9 @@ msgid "content.表格"
 msgstr ""
 
 msgid "content.表格和代码块"
+msgstr ""
+
+msgid "content.裁切上传图片"
 msgstr ""
 
 msgid "content.西湖"
@@ -14267,6 +14417,9 @@ msgstr ""
 msgid "content.评分"
 msgstr ""
 
+msgid "content.词云图"
+msgstr ""
+
 msgid "content.详情"
 msgstr ""
 
@@ -14301,6 +14454,9 @@ msgid "content.请输入"
 msgstr ""
 
 msgid "content.请输入个人简介"
+msgstr ""
+
+msgid "content.请输入乘客姓名"
 msgstr ""
 
 msgid "content.请输入内容"
@@ -14340,6 +14496,9 @@ msgid "content.请选择当前心情"
 msgstr ""
 
 msgid "content.请选择所有者"
+msgstr ""
+
+msgid "content.读取当前主题"
 msgstr ""
 
 msgid "content.调整控件后，Dash 回调会更新 App 的 message 和 notification 配置。"
@@ -14544,6 +14703,9 @@ msgstr ""
 msgid "content.这是较长的通常事件"
 msgstr ""
 
+msgid "content.这是较长的通常事件......"
+msgstr ""
+
 msgid "content.这是通常事件"
 msgstr ""
 
@@ -14551,6 +14713,18 @@ msgid "content.这是通知提醒框的内容。"
 msgstr ""
 
 msgid "content.这是错误事件"
+msgstr ""
+
+msgid "content.这是错误事件 1"
+msgstr ""
+
+msgid "content.这是错误事件 2"
+msgstr ""
+
+msgid "content.这是错误事件 3"
+msgstr ""
+
+msgid "content.这是错误事件 4"
 msgstr ""
 
 msgid "content.这是面板标题 "
@@ -14574,10 +14748,19 @@ msgstr ""
 msgid "content.进行中"
 msgstr ""
 
+msgid "content.连接"
+msgstr ""
+
+msgid "content.连接图"
+msgstr ""
+
 msgid "content.连续打开通知"
 msgstr ""
 
 msgid "content.连续添加提示"
+msgstr ""
+
+msgid "content.迷你图"
 msgstr ""
 
 msgid "content.退出登录"
@@ -14772,6 +14955,9 @@ msgstr ""
 msgid "content.链接内容"
 msgstr ""
 
+msgid "content.销售额"
+msgstr ""
+
 msgid "content.销毁通知"
 msgstr ""
 
@@ -14791,6 +14977,9 @@ msgid "content.错误通知"
 msgstr ""
 
 msgid "content.键盘可访问的确认框"
+msgstr ""
+
+msgid "content.镜像图"
 msgstr ""
 
 msgid "content.长文本"
@@ -14839,6 +15028,12 @@ msgid "content.面板 2"
 msgstr ""
 
 msgid "content.面板 3"
+msgstr ""
+
+msgid "content.面积图"
+msgstr ""
+
+msgid "content.韦恩图"
 msgstr ""
 
 msgid "content.韩语 · ko_KR"
@@ -14902,6 +15097,9 @@ msgid "content.颜色选择器"
 msgstr ""
 
 msgid "content.额外的页脚内容"
+msgstr ""
+
+msgid "content.饼图"
 msgstr ""
 
 msgid "content.首页"
@@ -15525,12 +15723,6 @@ msgstr ""
 msgid "demo.button-multiple.title"
 msgstr ""
 
-msgid "demo.button-native-share.description"
-msgstr ""
-
-msgid "demo.button-native-share.title"
-msgstr ""
-
 msgid "demo.button-semantic.description"
 msgstr ""
 
@@ -15585,13 +15777,13 @@ msgstr ""
 msgid "demo.calendar-event-range.title"
 msgstr ""
 
-msgid "demo.calendar-lunar.description"
-msgstr ""
-
 msgid "demo.calendar-lunar-state.description"
 msgstr ""
 
 msgid "demo.calendar-lunar-state.title"
+msgstr ""
+
+msgid "demo.calendar-lunar.description"
 msgstr ""
 
 msgid "demo.calendar-lunar.title"
@@ -16119,6 +16311,54 @@ msgstr ""
 msgid "demo.config-provider-wave.title"
 msgstr ""
 
+msgid "demo.count-up-basic.description"
+msgstr ""
+
+msgid "demo.count-up-basic.title"
+msgstr ""
+
+msgid "demo.count-up-controls.description"
+msgstr ""
+
+msgid "demo.count-up-controls.title"
+msgstr ""
+
+msgid "demo.count-up-duration.description"
+msgstr ""
+
+msgid "demo.count-up-duration.title"
+msgstr ""
+
+msgid "demo.count-up-formatting.description"
+msgstr ""
+
+msgid "demo.count-up-formatting.title"
+msgstr ""
+
+msgid "demo.countdown-basic.description"
+msgstr ""
+
+msgid "demo.countdown-basic.title"
+msgstr ""
+
+msgid "demo.countdown-controls.description"
+msgstr ""
+
+msgid "demo.countdown-controls.title"
+msgstr ""
+
+msgid "demo.countdown-notice.description"
+msgstr ""
+
+msgid "demo.countdown-notice.title"
+msgstr ""
+
+msgid "demo.countdown-ten-second.description"
+msgstr ""
+
+msgid "demo.countdown-ten-second.title"
+msgstr ""
+
 msgid "demo.date-picker-allow-empty.description"
 msgstr ""
 
@@ -16563,6 +16803,36 @@ msgstr ""
 msgid "demo.dropdown-trigger.title"
 msgstr ""
 
+msgid "demo.echarts-basic.description"
+msgstr ""
+
+msgid "demo.echarts-basic.title"
+msgstr ""
+
+msgid "demo.echarts-bloomberg.description"
+msgstr ""
+
+msgid "demo.echarts-bloomberg.title"
+msgstr ""
+
+msgid "demo.echarts-dynamic.description"
+msgstr ""
+
+msgid "demo.echarts-dynamic.title"
+msgstr ""
+
+msgid "demo.echarts-events.description"
+msgstr ""
+
+msgid "demo.echarts-events.title"
+msgstr ""
+
+msgid "demo.echarts-function-props.description"
+msgstr ""
+
+msgid "demo.echarts-function-props.title"
+msgstr ""
+
 msgid "demo.empty-basic.description"
 msgstr ""
 
@@ -16603,6 +16873,18 @@ msgid "demo.empty-style-class.description"
 msgstr ""
 
 msgid "demo.empty-style-class.title"
+msgstr ""
+
+msgid "demo.event-source-get.description"
+msgstr ""
+
+msgid "demo.event-source-get.title"
+msgstr ""
+
+msgid "demo.event-source-post.description"
+msgstr ""
+
+msgid "demo.event-source-post.title"
 msgstr ""
 
 msgid "demo.flex-align.description"
@@ -16815,6 +17097,60 @@ msgstr ""
 msgid "demo.form-variant.title"
 msgstr ""
 
+msgid "demo.fragment-basic.description"
+msgstr ""
+
+msgid "demo.fragment-basic.title"
+msgstr ""
+
+msgid "demo.fragment-theme-token.description"
+msgstr ""
+
+msgid "demo.fragment-theme-token.title"
+msgstr ""
+
+msgid "demo.g2-basic.description"
+msgstr ""
+
+msgid "demo.g2-basic.title"
+msgstr ""
+
+msgid "demo.g2-big-data-display.description"
+msgstr ""
+
+msgid "demo.g2-big-data-display.title"
+msgstr ""
+
+msgid "demo.g2-dynamic.description"
+msgstr ""
+
+msgid "demo.g2-dynamic.title"
+msgstr ""
+
+msgid "demo.g2-events.description"
+msgstr ""
+
+msgid "demo.g2-events.title"
+msgstr ""
+
+msgid "demo.g2-function-props.description"
+msgstr ""
+
+msgid "demo.g2-function-props.title"
+msgstr ""
+
+msgid "demo.g2-linked.description"
+msgstr ""
+
+msgid "demo.g2-linked.title"
+msgstr ""
+
+msgid "demo.g2-realtime.description"
+msgstr ""
+
+msgid "demo.g2-realtime.title"
+msgstr ""
+
 msgid "demo.grid-basic.description"
 msgstr ""
 
@@ -16893,10 +17229,34 @@ msgstr ""
 msgid "demo.grid-use-breakpoint.title"
 msgstr ""
 
+msgid "demo.happy-provider-basic.description"
+msgstr ""
+
+msgid "demo.happy-provider-basic.title"
+msgstr ""
+
+msgid "demo.happy-provider-controlled.description"
+msgstr ""
+
+msgid "demo.happy-provider-controlled.title"
+msgstr ""
+
 msgid "demo.icon-basic.description"
 msgstr ""
 
 msgid "demo.icon-basic.title"
+msgstr ""
+
+msgid "demo.icon-custom-svg.description"
+msgstr ""
+
+msgid "demo.icon-custom-svg.title"
+msgstr ""
+
+msgid "demo.icon-factories.description"
+msgstr ""
+
+msgid "demo.icon-factories.title"
 msgstr ""
 
 msgid "demo.icon-iconfont-multiple.description"
@@ -17277,66 +17637,6 @@ msgstr ""
 msgid "demo.layout-top.title"
 msgstr ""
 
-msgid "demo.list-basic.description"
-msgstr ""
-
-msgid "demo.list-basic.title"
-msgstr ""
-
-msgid "demo.list-dash-state.description"
-msgstr ""
-
-msgid "demo.list-dash-state.title"
-msgstr ""
-
-msgid "demo.list-empty.description"
-msgstr ""
-
-msgid "demo.list-empty.title"
-msgstr ""
-
-msgid "demo.list-grid.description"
-msgstr ""
-
-msgid "demo.list-grid.title"
-msgstr ""
-
-msgid "demo.list-load-more.description"
-msgstr ""
-
-msgid "demo.list-load-more.title"
-msgstr ""
-
-msgid "demo.list-pagination.description"
-msgstr ""
-
-msgid "demo.list-pagination.title"
-msgstr ""
-
-msgid "demo.list-responsive.description"
-msgstr ""
-
-msgid "demo.list-responsive.title"
-msgstr ""
-
-msgid "demo.list-simple.description"
-msgstr ""
-
-msgid "demo.list-simple.title"
-msgstr ""
-
-msgid "demo.list-style-class.description"
-msgstr ""
-
-msgid "demo.list-style-class.title"
-msgstr ""
-
-msgid "demo.list-vertical.description"
-msgstr ""
-
-msgid "demo.list-vertical.title"
-msgstr ""
-
 msgid "demo.loading.description"
 msgstr ""
 
@@ -17553,16 +17853,16 @@ msgstr ""
 msgid "demo.message-basic.title"
 msgstr ""
 
-msgid "demo.message-dash-state.description"
-msgstr ""
-
-msgid "demo.message-dash-state.title"
-msgstr ""
-
 msgid "demo.message-duration.description"
 msgstr ""
 
 msgid "demo.message-duration.title"
+msgstr ""
+
+msgid "demo.message-config.description"
+msgstr ""
+
+msgid "demo.message-config.title"
 msgstr ""
 
 msgid "demo.message-loading.description"
@@ -17575,6 +17875,12 @@ msgid "demo.message-semantic-style.description"
 msgstr ""
 
 msgid "demo.message-semantic-style.title"
+msgstr ""
+
+msgid "demo.message-sequence.description"
+msgstr ""
+
+msgid "demo.message-sequence.title"
 msgstr ""
 
 msgid "demo.message-stack.description"
@@ -17893,6 +18199,18 @@ msgid "demo.popover-trigger.description"
 msgstr ""
 
 msgid "demo.popover-trigger.title"
+msgstr ""
+
+msgid "demo.prism-basic.description"
+msgstr ""
+
+msgid "demo.prism-basic.title"
+msgstr ""
+
+msgid "demo.prism-options.description"
+msgstr ""
+
+msgid "demo.prism-options.title"
 msgstr ""
 
 msgid "demo.progress-basic.description"
@@ -18831,6 +19149,12 @@ msgstr ""
 msgid "demo.statistic-card.title"
 msgstr ""
 
+msgid "demo.statistic-component-token.description"
+msgstr ""
+
+msgid "demo.statistic-component-token.title"
+msgstr ""
+
 msgid "demo.statistic-dash-state.description"
 msgstr ""
 
@@ -18951,6 +19275,18 @@ msgstr ""
 msgid "demo.steps-vertical.title"
 msgstr ""
 
+msgid "demo.style-provider-layer.description"
+msgstr ""
+
+msgid "demo.style-provider-layer.title"
+msgstr ""
+
+msgid "demo.style-provider-transformers.description"
+msgstr ""
+
+msgid "demo.style-provider-transformers.title"
+msgstr ""
+
 msgid "demo.switch-basic.description"
 msgstr ""
 
@@ -18993,6 +19329,12 @@ msgstr ""
 msgid "demo.switch-text-icon.title"
 msgstr ""
 
+msgid "demo.table-auto-height.description"
+msgstr ""
+
+msgid "demo.table-auto-height.title"
+msgstr ""
+
 msgid "demo.table-basic.description"
 msgstr ""
 
@@ -19005,16 +19347,82 @@ msgstr ""
 msgid "demo.table-bordered.title"
 msgstr ""
 
+msgid "demo.table-column-config.description"
+msgstr ""
+
+msgid "demo.table-column-config.title"
+msgstr ""
+
+msgid "demo.table-column-drag-sort.description"
+msgstr ""
+
+msgid "demo.table-column-drag-sort.title"
+msgstr ""
+
+msgid "demo.table-controlled-filter-sorter.description"
+msgstr ""
+
+msgid "demo.table-controlled-filter-sorter.title"
+msgstr ""
+
+msgid "demo.table-custom-ellipsis.description"
+msgstr ""
+
+msgid "demo.table-custom-ellipsis.title"
+msgstr ""
+
 msgid "demo.table-custom-empty.description"
 msgstr ""
 
 msgid "demo.table-custom-empty.title"
 msgstr ""
 
+msgid "demo.table-custom-filter-dropdown.description"
+msgstr ""
+
+msgid "demo.table-custom-filter-dropdown.title"
+msgstr ""
+
+msgid "demo.table-custom-selection.description"
+msgstr ""
+
+msgid "demo.table-custom-selection.title"
+msgstr ""
+
 msgid "demo.table-dash-state.description"
 msgstr ""
 
 msgid "demo.table-dash-state.title"
+msgstr ""
+
+msgid "demo.table-drag-handle.description"
+msgstr ""
+
+msgid "demo.table-drag-handle.title"
+msgstr ""
+
+msgid "demo.table-drag-sort.description"
+msgstr ""
+
+msgid "demo.table-drag-sort.title"
+msgstr ""
+
+msgid "demo.table-dynamic-settings.description"
+msgstr ""
+
+msgid "demo.table-dynamic-settings.title"
+msgstr ""
+
+msgid "demo.table-editable-cell.description"
+msgstr ""
+
+msgid "demo.table-editable-cell.title"
+msgstr ""
+
+msgid "demo.table-editable-row.description"
+msgstr ""
+
+msgid "demo.table-editable-row.title"
 msgstr ""
 
 msgid "demo.table-ellipsis.description"
@@ -19029,6 +19437,12 @@ msgstr ""
 msgid "demo.table-expand.title"
 msgstr ""
 
+msgid "demo.table-filter-search.description"
+msgstr ""
+
+msgid "demo.table-filter-search.title"
+msgstr ""
+
 msgid "demo.table-filter-sorter.description"
 msgstr ""
 
@@ -19039,6 +19453,12 @@ msgid "demo.table-fixed-columns.description"
 msgstr ""
 
 msgid "demo.table-fixed-columns.title"
+msgstr ""
+
+msgid "demo.table-fixed-header-columns.description"
+msgstr ""
+
+msgid "demo.table-fixed-header-columns.title"
 msgstr ""
 
 msgid "demo.table-fixed-header.description"
@@ -19053,10 +19473,40 @@ msgstr ""
 msgid "demo.table-grouping-columns.title"
 msgstr ""
 
+msgid "demo.table-hidden-columns.description"
+msgstr ""
+
+msgid "demo.table-hidden-columns.title"
+msgstr ""
+
+msgid "demo.table-merged-cells.description"
+msgstr ""
+
+msgid "demo.table-merged-cells.title"
+msgstr ""
+
+msgid "demo.table-multiple-sorter.description"
+msgstr ""
+
+msgid "demo.table-multiple-sorter.title"
+msgstr ""
+
+msgid "demo.table-nested.description"
+msgstr ""
+
+msgid "demo.table-nested.title"
+msgstr ""
+
 msgid "demo.table-pagination.description"
 msgstr ""
 
 msgid "demo.table-pagination.title"
+msgstr ""
+
+msgid "demo.table-remote-data.description"
+msgstr ""
+
+msgid "demo.table-remote-data.title"
 msgstr ""
 
 msgid "demo.table-responsive.description"
@@ -19071,10 +19521,28 @@ msgstr ""
 msgid "demo.table-row-selection.title"
 msgstr ""
 
+msgid "demo.table-selection-actions.description"
+msgstr ""
+
+msgid "demo.table-selection-actions.title"
+msgstr ""
+
 msgid "demo.table-size.description"
 msgstr ""
 
 msgid "demo.table-size.title"
+msgstr ""
+
+msgid "demo.table-special-column-order.description"
+msgstr ""
+
+msgid "demo.table-special-column-order.title"
+msgstr ""
+
+msgid "demo.table-stacked-fixed-columns.description"
+msgstr ""
+
+msgid "demo.table-stacked-fixed-columns.title"
 msgstr ""
 
 msgid "demo.table-sticky.description"
@@ -19093,6 +19561,12 @@ msgid "demo.table-summary.description"
 msgstr ""
 
 msgid "demo.table-summary.title"
+msgstr ""
+
+msgid "demo.table-tree-filter.description"
+msgstr ""
+
+msgid "demo.table-tree-filter.title"
 msgstr ""
 
 msgid "demo.table-tree.description"
@@ -19503,6 +19977,18 @@ msgstr ""
 msgid "demo.tooltip-unique.title"
 msgstr ""
 
+msgid "demo.top-progress-basic.description"
+msgstr ""
+
+msgid "demo.top-progress-basic.title"
+msgstr ""
+
+msgid "demo.top-progress-custom.description"
+msgstr ""
+
+msgid "demo.top-progress-custom.title"
+msgstr ""
+
 msgid "demo.tour-actions.description"
 msgstr ""
 
@@ -19857,12 +20343,6 @@ msgstr ""
 msgid "demo.upload-controlled-file-list.title"
 msgstr ""
 
-msgid "demo.upload-sortable-list.description"
-msgstr ""
-
-msgid "demo.upload-sortable-list.title"
-msgstr ""
-
 msgid "demo.upload-custom-list.description"
 msgstr ""
 
@@ -19939,6 +20419,12 @@ msgid "demo.upload-server-route.description"
 msgstr ""
 
 msgid "demo.upload-server-route.title"
+msgstr ""
+
+msgid "demo.upload-sortable-list.description"
+msgstr ""
+
+msgid "demo.upload-sortable-list.title"
 msgstr ""
 
 msgid "demo.upload-style-class.description"
@@ -20091,6 +20577,12 @@ msgstr ""
 msgid "document.config-provider.block-2"
 msgstr ""
 
+msgid "document.count-up.block-1"
+msgstr ""
+
+msgid "document.countdown.block-1"
+msgstr ""
+
 msgid "document.date-picker.block-1"
 msgstr ""
 
@@ -20124,10 +20616,16 @@ msgstr ""
 msgid "document.dropdown.block-2"
 msgstr ""
 
+msgid "document.echarts.block-1"
+msgstr ""
+
 msgid "document.empty.block-1"
 msgstr ""
 
 msgid "document.empty.block-2"
+msgstr ""
+
+msgid "document.event-source.block-1"
 msgstr ""
 
 msgid "document.flex.block-1"
@@ -20148,10 +20646,19 @@ msgstr ""
 msgid "document.form.block-2"
 msgstr ""
 
+msgid "document.fragment.block-1"
+msgstr ""
+
+msgid "document.g2.block-1"
+msgstr ""
+
 msgid "document.grid.block-1"
 msgstr ""
 
 msgid "document.grid.block-2"
+msgstr ""
+
+msgid "document.happy-provider.block-1"
 msgstr ""
 
 msgid "document.icon.block-1"
@@ -20164,6 +20671,9 @@ msgid "document.image.block-1"
 msgstr ""
 
 msgid "document.image.block-2"
+msgstr ""
+
+msgid "document.img-crop.block-1"
 msgstr ""
 
 msgid "document.input-number.block-1"
@@ -20182,12 +20692,6 @@ msgid "document.layout.block-1"
 msgstr ""
 
 msgid "document.layout.block-2"
-msgstr ""
-
-msgid "document.list.block-1"
-msgstr ""
-
-msgid "document.list.block-2"
 msgstr ""
 
 msgid "document.markdown.block-1"
@@ -20248,6 +20752,9 @@ msgid "document.popover.block-1"
 msgstr ""
 
 msgid "document.popover.block-2"
+msgstr ""
+
+msgid "document.prism.block-1"
 msgstr ""
 
 msgid "document.progress.block-1"
@@ -20334,6 +20841,9 @@ msgstr ""
 msgid "document.steps.block-2"
 msgstr ""
 
+msgid "document.style-provider.block-1"
+msgstr ""
+
 msgid "document.switch.block-1"
 msgstr ""
 
@@ -20374,6 +20884,9 @@ msgid "document.tooltip.block-1"
 msgstr ""
 
 msgid "document.tooltip.block-2"
+msgstr ""
+
+msgid "document.top-progress.block-1"
 msgstr ""
 
 msgid "document.tour.block-1"
@@ -20472,6 +20985,12 @@ msgstr ""
 msgid "page.config-provider.title"
 msgstr ""
 
+msgid "page.count-up.title"
+msgstr ""
+
+msgid "page.countdown.title"
+msgstr ""
+
 msgid "page.date-picker.title"
 msgstr ""
 
@@ -20490,6 +21009,9 @@ msgstr ""
 msgid "page.dropdown.title"
 msgstr ""
 
+msgid "page.echarts.title"
+msgstr ""
+
 msgid "page.empty.title"
 msgstr ""
 
@@ -20506,6 +21028,9 @@ msgid "page.form.title"
 msgstr ""
 
 msgid "page.fragment.title"
+msgstr ""
+
+msgid "page.g2.title"
 msgstr ""
 
 msgid "page.grid.title"
@@ -20682,6 +21207,9 @@ msgstr ""
 msgid "ui.demo_pending"
 msgstr ""
 
+msgid "ui.deprecated"
+msgstr ""
+
 msgid "ui.description"
 msgstr ""
 
@@ -20748,16 +21276,7 @@ msgstr ""
 msgid "ui.overview_description"
 msgstr ""
 
-msgid "ui.overview_global_config"
-msgstr ""
-
-msgid "ui.overview_global_config_description"
-msgstr ""
-
-msgid "ui.overview_function_reference"
-msgstr ""
-
-msgid "ui.overview_function_reference_description"
+msgid "ui.overview_version_description"
 msgstr ""
 
 msgid "ui.overview_function_props_how"
@@ -20772,7 +21291,19 @@ msgstr ""
 msgid "ui.overview_function_props_options_description"
 msgstr ""
 
+msgid "ui.overview_function_reference"
+msgstr ""
+
+msgid "ui.overview_function_reference_description"
+msgstr ""
+
 msgid "ui.overview_function_reference_note"
+msgstr ""
+
+msgid "ui.overview_global_config"
+msgstr ""
+
+msgid "ui.overview_global_config_description"
 msgstr ""
 
 msgid "ui.overview_import"
@@ -20793,40 +21324,40 @@ msgstr ""
 msgid "ui.overview_naming"
 msgstr ""
 
-msgid "ui.overview_naming_description"
-msgstr ""
-
-msgid "ui.overview_naming_map"
-msgstr ""
-
 msgid "ui.overview_naming_all_groups"
-msgstr ""
-
-msgid "ui.overview_naming_group_placeholder"
-msgstr ""
-
-msgid "ui.overview_naming_search_placeholder"
-msgstr ""
-
-msgid "ui.overview_naming_group_column"
-msgstr ""
-
-msgid "ui.overview_naming_react_column"
 msgstr ""
 
 msgid "ui.overview_naming_dash_column"
 msgstr ""
 
-msgid "ui.overview_naming_pagination_summary"
+msgid "ui.overview_naming_description"
+msgstr ""
+
+msgid "ui.overview_naming_group_column"
+msgstr ""
+
+msgid "ui.overview_naming_group_placeholder"
+msgstr ""
+
+msgid "ui.overview_naming_map"
 msgstr ""
 
 msgid "ui.overview_naming_no_results"
 msgstr ""
 
+msgid "ui.overview_naming_note"
+msgstr ""
+
 msgid "ui.overview_naming_page_size_option"
 msgstr ""
 
-msgid "ui.overview_naming_note"
+msgid "ui.overview_naming_pagination_summary"
+msgstr ""
+
+msgid "ui.overview_naming_react_column"
+msgstr ""
+
+msgid "ui.overview_naming_search_placeholder"
 msgstr ""
 
 msgid "ui.overview_next_steps"
@@ -20889,565 +21420,539 @@ msgstr ""
 msgid "ui.view_code"
 msgstr ""
 
-msgid "ui.deprecated"
+msgid "api.Infographic.className"
 msgstr ""
-msgid "content.缺陷修复"
-msgstr ""
-
-msgid "content.这是较长的通常事件......"
-msgstr ""
-
-msgid "content.这是错误事件 1"
-msgstr ""
-
-msgid "content.这是错误事件 2"
-msgstr ""
-
-msgid "content.这是错误事件 3"
-msgstr ""
-
-msgid "content.这是错误事件 4"
-msgstr ""
-
-msgid "content.乘客 1"
-msgstr ""
-
-msgid "content.请输入乘客姓名"
-msgstr ""
 
-msgid "content.添加乘客"
+msgid "api.Infographic.config"
 msgstr ""
 
-msgid "content.+ 上传"
+msgid "api.Infographic.id"
 msgstr ""
 
-msgid "content.确认次数：0\n取消次数：0"
+msgid "api.Infographic.key"
 msgstr ""
 
-msgid "content.裁切上传图片"
+msgid "api.Infographic.options"
 msgstr ""
 
-msgid "content.使用裁切结果"
+msgid "api.Infographic.style"
 msgstr ""
 
-msgid "content.已加载 "
+msgid "demo.infographic-basic.description"
 msgstr ""
 
-msgid "content.乘客 "
+msgid "demo.infographic-basic.title"
 msgstr ""
 
-msgid "content.上传接口返回错误"
+msgid "demo.infographic-dynamic.description"
 msgstr ""
 
-msgid "content.文件 "
+msgid "demo.infographic-dynamic.title"
 msgstr ""
 
-msgid "content. 上传失败："
+msgid "demo.infographic-events.description"
 msgstr ""
 
-msgid "content.确认次数："
+msgid "demo.infographic-events.title"
 msgstr ""
 
-msgid "content.取消次数："
+msgid "demo.infographic-json-options.description"
 msgstr ""
 
-msgid "content.文档应用的 Dash(on_error=...) 使用 set_props 返回 dac.Message(type=\"error\")。"
+msgid "demo.infographic-json-options.title"
 msgstr ""
 
-msgid "content.Dash(on_error=...) 中使用 set_props 返回 dac.Message(type=\"error\")。"
+msgid "document.infographic.block-1"
 msgstr ""
 
-msgid "document.img-crop.block-1"
+msgid "page.infographic.title"
 msgstr ""
-msgid "page.list.title"
-msgstr ""
 
-msgid "demo.table-selection-actions.description"
+msgid "demo.s2-basic.description"
 msgstr ""
 
-msgid "demo.table-selection-actions.title"
+msgid "demo.s2-basic.title"
 msgstr ""
 
-msgid "demo.table-custom-selection.description"
+msgid "demo.s2-dynamic.description"
 msgstr ""
 
-msgid "demo.table-custom-selection.title"
+msgid "demo.s2-dynamic.title"
 msgstr ""
 
-msgid "demo.table-tree-filter.description"
+msgid "demo.s2-events.description"
 msgstr ""
 
-msgid "demo.table-tree-filter.title"
+msgid "demo.s2-events.title"
 msgstr ""
 
-msgid "demo.table-filter-search.description"
+msgid "demo.s2-table.description"
 msgstr ""
 
-msgid "demo.table-filter-search.title"
+msgid "demo.s2-table.title"
 msgstr ""
 
-msgid "demo.table-multiple-sorter.description"
+msgid "document.s2.block-1"
 msgstr ""
 
-msgid "demo.table-multiple-sorter.title"
+msgid "page.s2.title"
 msgstr ""
 
-msgid "demo.table-controlled-filter-sorter.description"
+msgid "api.Alert.n_close"
 msgstr ""
 
-msgid "demo.table-controlled-filter-sorter.title"
+msgid "api.Alert.n_after_close"
 msgstr ""
 
-msgid "demo.table-custom-filter-dropdown.description"
+msgid "api.Avatar.n_error"
 msgstr ""
 
-msgid "demo.table-custom-filter-dropdown.title"
+msgid "api.BackTop.showProgress"
 msgstr ""
 
-msgid "demo.table-remote-data.description"
+msgid "api.BorderBeam.count"
 msgstr ""
 
-msgid "demo.table-remote-data.title"
+msgid "api.Cascader.autoClearSearchValue"
 msgstr ""
 
-msgid "demo.table-special-column-order.description"
+msgid "api.Checkbox.name"
 msgstr ""
 
-msgid "demo.table-special-column-order.title"
+msgid "api.Checkbox.title"
 msgstr ""
 
-msgid "demo.table-merged-cells.description"
+msgid "api.Checkbox.required"
 msgstr ""
 
-msgid "demo.table-merged-cells.title"
+msgid "api.ConfigProvider.listy"
 msgstr ""
 
-msgid "demo.table-auto-height.description"
+msgid "api.CountDown.n_start"
 msgstr ""
 
-msgid "demo.table-auto-height.title"
+msgid "api.CountDown.n_pause"
 msgstr ""
 
-msgid "demo.table-stacked-fixed-columns.description"
+msgid "api.CountDown.n_stop"
 msgstr ""
 
-msgid "demo.table-stacked-fixed-columns.title"
+msgid "api.CountDown.n_tick"
 msgstr ""
 
-msgid "demo.table-fixed-header-columns.description"
+msgid "api.CountDown.n_complete"
 msgstr ""
 
-msgid "demo.table-fixed-header-columns.title"
+msgid "api.CountUp.n_start"
 msgstr ""
 
-msgid "demo.table-hidden-columns.description"
+msgid "api.CountUp.n_end"
 msgstr ""
 
-msgid "demo.table-hidden-columns.title"
+msgid "api.CountUp.n_pause_resume"
 msgstr ""
 
-msgid "demo.table-editable-cell.description"
+msgid "api.CountUp.n_reset"
 msgstr ""
 
-msgid "demo.table-editable-cell.title"
+msgid "api.CountUp.n_update"
 msgstr ""
 
-msgid "demo.table-editable-row.description"
+msgid "api.DatePicker.defaultOpen"
 msgstr ""
 
-msgid "demo.table-editable-row.title"
+msgid "api.DatePicker.getPopupContainer"
 msgstr ""
 
-msgid "demo.table-nested.description"
+msgid "api.DatePicker.locale"
 msgstr ""
 
-msgid "demo.table-nested.title"
+msgid "api.DateRangePicker.defaultOpen"
 msgstr ""
 
-msgid "demo.table-drag-sort.description"
+msgid "api.DateRangePicker.getPopupContainer"
 msgstr ""
 
-msgid "demo.table-drag-sort.title"
+msgid "api.DateRangePicker.locale"
 msgstr ""
 
-msgid "demo.table-column-drag-sort.description"
+msgid "api.DirectoryTree.switcherLoadingIcon"
 msgstr ""
 
-msgid "demo.table-column-drag-sort.title"
+msgid "api.DragDropProvider.n_drag_start"
 msgstr ""
 
-msgid "demo.table-drag-handle.description"
+msgid "api.DragDropProvider.n_drag_move"
 msgstr ""
 
-msgid "demo.table-drag-handle.title"
+msgid "api.DragDropProvider.n_drag_over"
 msgstr ""
 
-msgid "demo.table-column-config.description"
+msgid "api.DragDropProvider.n_drag_end"
 msgstr ""
 
-msgid "demo.table-column-config.title"
+msgid "api.DragDropProvider.n_collision"
 msgstr ""
 
-msgid "demo.table-custom-ellipsis.description"
+msgid "api.Drawer.n_close"
 msgstr ""
 
-msgid "demo.table-custom-ellipsis.title"
+msgid "api.Drawer.n_resize_start"
 msgstr ""
 
-msgid "demo.table-dynamic-settings.description"
+msgid "api.Drawer.n_resize_end"
 msgstr ""
 
-msgid "demo.table-dynamic-settings.title"
+msgid "api.Form.n_finish_failed"
 msgstr ""
-
 
-msgid "demo.style-provider-layer.title"
+msgid "api.Form.tooltip"
 msgstr ""
 
-msgid "demo.style-provider-layer.description"
+msgid "api.Icon.icon"
 msgstr ""
 
-msgid "demo.style-provider-transformers.title"
+msgid "api.Icon.children"
 msgstr ""
 
-msgid "demo.style-provider-transformers.description"
+msgid "api.Icon.twoToneColor"
 msgstr ""
 
-msgid "demo.happy-provider-basic.title"
+msgid "api.Icon.spin"
 msgstr ""
 
-msgid "demo.happy-provider-basic.description"
+msgid "api.Icon.rotate"
 msgstr ""
 
-msgid "demo.happy-provider-controlled.title"
+msgid "api.Icon.ariaLabel"
 msgstr ""
 
-msgid "demo.happy-provider-controlled.description"
+msgid "api.Icon.n_clicks"
 msgstr ""
 
-msgid "demo.event-source-get.title"
+msgid "api.Icon.debounce"
 msgstr ""
 
-msgid "demo.event-source-get.description"
+msgid "api.Icon.id"
 msgstr ""
 
-msgid "demo.event-source-post.title"
+msgid "api.Icon.key"
 msgstr ""
 
-msgid "demo.event-source-post.description"
+msgid "api.Icon.style"
 msgstr ""
 
-msgid "demo.fragment-basic.title"
+msgid "api.Icon.className"
 msgstr ""
 
-msgid "demo.fragment-basic.description"
+msgid "api.Image.n_load"
 msgstr ""
 
-msgid "demo.fragment-theme-token.title"
+msgid "api.Image.n_error"
 msgstr ""
 
-msgid "demo.fragment-theme-token.description"
+msgid "api.ImgCrop.n_modal_cancel"
 msgstr ""
 
-msgid "demo.prism-basic.title"
+msgid "api.ImgCrop.n_modal_ok"
 msgstr ""
 
-msgid "demo.prism-basic.description"
+msgid "api.Infographic.n_rendered"
 msgstr ""
 
-msgid "demo.prism-options.title"
+msgid "api.Infographic.n_loaded"
 msgstr ""
 
-msgid "demo.prism-options.description"
+msgid "api.Infographic.n_warning"
 msgstr ""
 
-msgid "demo.top-progress-basic.title"
+msgid "api.Infographic.n_error"
 msgstr ""
 
-msgid "demo.top-progress-basic.description"
+msgid "api.Infographic.warningData"
 msgstr ""
 
-msgid "demo.top-progress-custom.title"
+msgid "api.Infographic.errorData"
 msgstr ""
 
-msgid "demo.top-progress-custom.description"
+msgid "api.Link.n_copy"
 msgstr ""
 
-msgid "document.style-provider.block-1"
+msgid "api.Link.n_edit_start"
 msgstr ""
 
-msgid "document.happy-provider.block-1"
+msgid "api.Link.n_edit_change"
 msgstr ""
 
-msgid "document.event-source.block-1"
+msgid "api.Link.n_edit_cancel"
 msgstr ""
 
-msgid "document.fragment.block-1"
+msgid "api.Link.n_edit_end"
 msgstr ""
 
-msgid "document.prism.block-1"
+msgid "api.Listy.items"
 msgstr ""
 
-msgid "document.top-progress.block-1"
+msgid "api.Listy.height"
 msgstr ""
 
-msgid "content.连接"
+msgid "api.Listy.itemRender"
 msgstr ""
 
-msgid "content.断开"
+msgid "api.Listy.rowKey"
 msgstr ""
 
-msgid "content.无额外 DOM 容器"
+msgid "api.Listy.group"
 msgstr ""
 
-msgid "content.相邻子组件由 Fragment 直接返回。"
+msgid "api.Listy.sticky"
 msgstr ""
 
-msgid "content.读取当前主题"
+msgid "api.Listy.virtual"
 msgstr ""
 
-msgid "content.Python 示例"
+msgid "api.Listy.scrollPosition"
 msgstr ""
 
-msgid "content.切换自定义进度条"
+msgid "api.Listy.scrollTo"
 msgstr ""
 
-msgid "content.层叠层中的主按钮"
+msgid "api.Listy.classNames"
 msgstr ""
 
-msgid "content.Ant Design 样式已放入 CSS cascade layer"
+msgid "api.Listy.styles"
 msgstr ""
 
-msgid "content.px2rem 转换"
+msgid "api.Listy.children"
 msgstr ""
 
-msgid "content.组件生成的像素样式会按 rootValue 转换为 rem。"
+msgid "api.Listy.style"
 msgstr ""
 
-msgid "content.样式转换器"
+msgid "api.Listy.id"
 msgstr ""
 
-msgid "content.点击查看特效"
+msgid "api.Listy.key"
 msgstr ""
 
-msgid "content.点击测试交互特效"
+msgid "api.Listy.className"
 msgstr ""
 
-msgid "page.count-up.title"
+msgid "api.Listy.autoFocus"
 msgstr ""
 
-msgid "page.countdown.title"
+msgid "api.Listy.prefixCls"
 msgstr ""
 
-msgid "demo.statistic-component-token.title"
+msgid "api.Listy.rootClassName"
 msgstr ""
 
-msgid "demo.statistic-component-token.description"
+msgid "api.Mentions.popupRender"
 msgstr ""
 
-msgid "demo.count-up-basic.title"
+msgid "api.Message.n_close"
 msgstr ""
 
-msgid "demo.count-up-basic.description"
+msgid "api.Modal.n_confirm"
 msgstr ""
 
-msgid "demo.count-up-duration.title"
+msgid "api.Modal.n_cancel"
 msgstr ""
 
-msgid "demo.count-up-duration.description"
+msgid "api.Modal.n_after_close"
 msgstr ""
 
-msgid "demo.count-up-formatting.title"
+msgid "api.ModalConfirm.n_confirm"
 msgstr ""
 
-msgid "demo.count-up-formatting.description"
+msgid "api.ModalConfirm.n_cancel"
 msgstr ""
 
-msgid "demo.count-up-controls.title"
+msgid "api.Notification.n_close"
 msgstr ""
 
-msgid "demo.count-up-controls.description"
+msgid "api.Pagination.components"
 msgstr ""
 
-msgid "demo.countdown-basic.title"
+msgid "api.Paragraph.n_copy"
 msgstr ""
 
-msgid "demo.countdown-basic.description"
+msgid "api.Paragraph.n_edit_start"
 msgstr ""
 
-msgid "demo.countdown-ten-second.title"
+msgid "api.Paragraph.n_edit_change"
 msgstr ""
 
-msgid "demo.countdown-ten-second.description"
+msgid "api.Paragraph.n_edit_cancel"
 msgstr ""
 
-msgid "demo.countdown-notice.title"
+msgid "api.Paragraph.n_edit_end"
 msgstr ""
 
-msgid "demo.countdown-notice.description"
+msgid "api.Paragraph.n_ellipsis_change"
 msgstr ""
 
-msgid "demo.countdown-controls.title"
+msgid "api.Paragraph.n_ellipsis_expand"
 msgstr ""
 
-msgid "demo.countdown-controls.description"
+msgid "api.QRCode.n_refresh"
 msgstr ""
 
-msgid "document.count-up.block-1"
+msgid "api.S2.dataCfg"
 msgstr ""
 
-msgid "document.countdown.block-1"
+msgid "api.S2.options"
 msgstr ""
 
-msgid "content.暂停 / 继续"
+msgid "api.S2.sheetType"
 msgstr ""
 
-msgid "content.暂停"
+msgid "api.S2.themeCfg"
 msgstr ""
 
-msgid "content.停止"
+msgid "api.S2.n_cell_click"
 msgstr ""
 
-msgid "content.增加 1,000"
+msgid "api.S2.cellClickData"
 msgstr ""
 
-msgid "page.chart.title"
+msgid "api.S2.n_cell_double_click"
 msgstr ""
 
-msgid "demo.chart-basic.title"
+msgid "api.S2.cellDoubleClickData"
 msgstr ""
 
-msgid "demo.chart-basic.description"
+msgid "api.S2.n_selection"
 msgstr ""
 
-msgid "demo.chart-gallery.title"
+msgid "api.S2.selectionData"
 msgstr ""
 
-msgid "demo.chart-gallery.description"
+msgid "api.S2.n_sort"
 msgstr ""
 
-msgid "demo.chart-dynamic.title"
+msgid "api.S2.sortData"
 msgstr ""
 
-msgid "demo.chart-dynamic.description"
+msgid "api.S2.n_filter"
 msgstr ""
 
-msgid "demo.chart-events.title"
+msgid "api.S2.filterData"
 msgstr ""
 
-msgid "demo.chart-events.description"
+msgid "api.S2.n_rendered"
 msgstr ""
 
-msgid "demo.chart-linked.title"
+msgid "api.S2.n_error"
 msgstr ""
 
-msgid "demo.chart-linked.description"
+msgid "api.S2.errorData"
 msgstr ""
 
-msgid "demo.chart-brush.title"
+msgid "api.S2.id"
 msgstr ""
 
-msgid "demo.chart-brush.description"
+msgid "api.S2.key"
 msgstr ""
 
-msgid "demo.chart-function-props.title"
+msgid "api.S2.style"
 msgstr ""
 
-msgid "demo.chart-function-props.description"
+msgid "api.S2.className"
 msgstr ""
 
-msgid "document.chart.block-1"
+msgid "api.Splitter.n_resize_end"
 msgstr ""
 
-msgid "demo.chart-realtime.title"
+msgid "api.Splitter.n_collapse"
 msgstr ""
 
-msgid "demo.chart-realtime.description"
+msgid "api.Splitter.n_dragger_double_click"
 msgstr ""
 
-msgid "content.基础趋势"
+msgid "api.StatisticTimer.n_finish"
 msgstr ""
 
-msgid "content.条形图"
+msgid "api.Table.getPopupContainer"
 msgstr ""
 
-msgid "content.折线图"
+msgid "api.Tabs.moreIcon"
 msgstr ""
 
-msgid "content.散点图"
+msgid "api.Tag.n_close"
 msgstr ""
 
-msgid "content.面积图"
+msgid "api.Text.n_ellipsis_change"
 msgstr ""
 
-msgid "content.直方图"
+msgid "api.Text.n_copy"
 msgstr ""
 
-msgid "content.对比构成"
+msgid "api.Text.n_edit_start"
 msgstr ""
 
-msgid "content.色块图"
+msgid "api.Text.n_edit_change"
 msgstr ""
 
-msgid "content.饼图"
+msgid "api.Text.n_edit_cancel"
 msgstr ""
 
-msgid "content.玫瑰图"
+msgid "api.Text.n_edit_end"
 msgstr ""
 
-msgid "content.镜像图"
+msgid "api.TimePicker.getPopupContainer"
 msgstr ""
 
-msgid "content.股票图"
+msgid "api.TimeRangePicker.defaultOpen"
 msgstr ""
 
-msgid "content.统计分布"
+msgid "api.TimeRangePicker.getPopupContainer"
 msgstr ""
 
-msgid "content.箱线图"
+msgid "api.TimeRangePicker.locale"
 msgstr ""
 
-msgid "content.小提琴图"
+msgid "api.Title.n_ellipsis_change"
 msgstr ""
 
-msgid "content.热力图"
+msgid "api.Title.n_ellipsis_expand"
 msgstr ""
 
-msgid "content.关系层级"
+msgid "api.Title.n_copy"
 msgstr ""
 
-msgid "content.连接图"
+msgid "api.Title.n_edit_start"
 msgstr ""
 
-msgid "content.词云图"
+msgid "api.Title.n_edit_change"
 msgstr ""
 
-msgid "content.旭日图"
+msgid "api.Title.n_edit_cancel"
 msgstr ""
 
-msgid "content.韦恩图"
+msgid "api.Title.n_edit_end"
 msgstr ""
 
-msgid "content.特殊图表"
+msgid "api.Tour.getPopupContainer"
 msgstr ""
 
-msgid "content.漏斗图"
+msgid "api.Tour.n_close"
 msgstr ""
 
-msgid "content.子弹图"
+msgid "api.Tour.n_finish"
 msgstr ""
 
-msgid "content.迷你图"
+msgid "api.Tree.switcherLoadingIcon"
 msgstr ""
 
-msgid "content.螺旋图"
+msgid "api.TreeSelect.autoClearSearchValue"
 msgstr ""
 
-msgid "content.更新数据"
+msgid "api.TreeSelect.defaultOpen"
 msgstr ""
 
-msgid "content.与数据点交互"
+msgid "api.TreeSelect.getPopupContainer"
 msgstr ""
 
-msgid "content.在绘图区拖拽"
+msgid "api.Watermark.n_remove"
 msgstr ""

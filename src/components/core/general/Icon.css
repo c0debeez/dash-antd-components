@@ -1,0 +1,19 @@
+.dac-icon.anticon[tabindex] {
+    cursor: inherit;
+}
+
+.dac-icon-component {
+    align-items: center;
+    display: inline-flex;
+    height: 1em;
+    justify-content: center;
+    line-height: 1;
+    width: 1em;
+}
+
+.dac-icon-component svg,
+.dac-icon-component img {
+    display: block;
+    height: 100%;
+    width: 100%;
+}

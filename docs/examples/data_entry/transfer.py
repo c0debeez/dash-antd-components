@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from dash import Input, Output, html
+from typing import Any
+
+from dash import Input, Output
 
 import dash_antd_components as dac
 
@@ -140,7 +142,7 @@ def status():
 
 def semantic_style():
     data_source = _data_source()
-    shared = {
+    shared: dict[str, Any] = {
         "dataSource": data_source,
         "targetKeys": _initial_target_keys(data_source),
         "classNames": {
@@ -186,27 +188,38 @@ def dash_state():
                 showSearch=True,
                 styles={"section": {"width": 260}},
             ),
-            dac.Prism(
-                (
-                    f"targetKeys={initial_target_keys!r}\n"
-                    "selectedKeys=[]\n"
-                    "sourceSelectedKeys=[]\n"
-                    "targetSelectedKeys=[]\n"
-                    "direction=None\n"
-                    "moveKeys=[]\n"
-                    "searchDirection=None\n"
-                    "searchValue=None\n"
-                    "scrollDirection=None\n"
-                    "scrollPosition=None\n"
-                    "n_changes=0\n"
-                    "n_selection_changes=0\n"
-                    "n_searches=0\n"
-                    "n_scrolls=0"
-                ),
-                id="transfer-state-output",
-                className="m-0 max-h-72 overflow-auto rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            (
+                                f"targetKeys={initial_target_keys!r}\n"
+                                "selectedKeys=[]\n"
+                                "sourceSelectedKeys=[]\n"
+                                "targetSelectedKeys=[]\n"
+                                "direction=None\n"
+                                "moveKeys=[]\n"
+                                "searchDirection=None\n"
+                                "searchValue=None\n"
+                                "scrollDirection=None\n"
+                                "scrollPosition=None\n"
+                                "value=0\n"
+                                "selectedRowKeys=0\n"
+                                "searchValue=0\n"
+                                "scrollDirection=0"
+                            ),
+                            id="transfer-state-output",
+                            className="m-0 max-h-72 overflow-auto rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -291,17 +304,17 @@ STATE_CALLBACK = """
     Input("transfer-state", "searchValue"),
     Input("transfer-state", "scrollDirection"),
     Input("transfer-state", "scrollPosition"),
-    Input("transfer-state", "n_changes"),
-    Input("transfer-state", "n_selection_changes"),
-    Input("transfer-state", "n_searches"),
-    Input("transfer-state", "n_scrolls"),
+    Input("transfer-state", "value"),
+    Input("transfer-state", "selectedRowKeys"),
+    Input("transfer-state", "searchValue"),
+    Input("transfer-state", "scrollDirection"),
 )
 def show_transfer_state(*values):
     names = [
         "targetKeys", "selectedKeys", "sourceSelectedKeys", "targetSelectedKeys",
         "direction", "moveKeys", "searchDirection", "searchValue",
-        "scrollDirection", "scrollPosition", "n_changes",
-        "n_selection_changes", "n_searches", "n_scrolls",
+        "scrollDirection", "scrollPosition", "value",
+        "selectedRowKeys", "searchValue", "scrollDirection",
     ]
     return "\\n".join(f"{name}={value!r}" for name, value in zip(names, values))
 """
@@ -407,45 +420,28 @@ DEMOS = (
 
 
 def register_callbacks(app):
-    @app.callback(
-        Output("transfer-one-way", "disabled"),
-        Input("transfer-disabled-switch", "checked"),
-    )
+    @app.callback(Output("transfer-one-way", "disabled"), Input("transfer-disabled-switch", "checked"))
     def toggle_transfer_disabled(checked):
         return bool(checked)
 
     @app.callback(
         Output("transfer-state-output", "code"),
-        Input("transfer-state", "targetKeys"),
-        Input("transfer-state", "selectedKeys"),
-        Input("transfer-state", "sourceSelectedKeys"),
-        Input("transfer-state", "targetSelectedKeys"),
-        Input("transfer-state", "direction"),
-        Input("transfer-state", "moveKeys"),
-        Input("transfer-state", "searchDirection"),
-        Input("transfer-state", "searchValue"),
-        Input("transfer-state", "scrollDirection"),
-        Input("transfer-state", "scrollPosition"),
-        Input("transfer-state", "n_changes"),
-        Input("transfer-state", "n_selection_changes"),
-        Input("transfer-state", "n_searches"),
-        Input("transfer-state", "n_scrolls"),
+        inputs={
+            "target_keys": Input("transfer-state", "targetKeys"),
+            "selected_keys": Input("transfer-state", "selectedKeys"),
+            "source_selected_keys": Input("transfer-state", "sourceSelectedKeys"),
+            "target_selected_keys": Input("transfer-state", "targetSelectedKeys"),
+            "direction": Input("transfer-state", "direction"),
+            "move_keys": Input("transfer-state", "moveKeys"),
+            "search_direction": Input("transfer-state", "searchDirection"),
+            "search_value": Input("transfer-state", "searchValue"),
+            "scroll_direction": Input("transfer-state", "scrollDirection"),
+            "scroll_position": Input("transfer-state", "scrollPosition"),
+            "value": Input("transfer-state", "targetKeys"),
+            "selectedRowKeys": Input("transfer-state", "targetSelectedKeys"),
+            "searchValue": Input("transfer-state", "searchValue"),
+            "scrollDirection": Input("transfer-state", "scrollDirection"),
+        },
     )
-    def show_transfer_state(*values):
-        names = [
-            "targetKeys",
-            "selectedKeys",
-            "sourceSelectedKeys",
-            "targetSelectedKeys",
-            "direction",
-            "moveKeys",
-            "searchDirection",
-            "searchValue",
-            "scrollDirection",
-            "scrollPosition",
-            "n_changes",
-            "n_selection_changes",
-            "n_searches",
-            "n_scrolls",
-        ]
-        return "\n".join(f"{name}={value!r}" for name, value in zip(names, values))
+    def show_transfer_state(**values):
+        return "\n".join(f"{name}={value!r}" for name, value in values.items())

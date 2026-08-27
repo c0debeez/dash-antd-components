@@ -29,7 +29,6 @@ const Dropdown = ({
     mouseEnterDelay = 0.15,
     mouseLeaveDelay = 0.1,
     n_clicks,
-    n_selects,
     loading_state,
     setProps,
     ...others
@@ -81,15 +80,15 @@ const Dropdown = ({
     );
     const onSelect = useCallback(
         (info: MenuSelectInfo) => {
-            setProps?.({ selectedKeys: info.selectedKeys, n_selects: (n_selects || 0) + 1 });
+            setProps?.({ selectedKeys: info.selectedKeys });
         },
-        [n_selects, setProps]
+        [setProps]
     );
     const onDeselect = useCallback(
         (info: MenuSelectInfo) => {
-            setProps?.({ selectedKeys: info.selectedKeys, n_selects: (n_selects || 0) + 1 });
+            setProps?.({ selectedKeys: info.selectedKeys });
         },
-        [n_selects, setProps]
+        [setProps]
     );
     const { classNames: _classNames, styles: _styles, ...antdProps } = others;
     void _classNames;

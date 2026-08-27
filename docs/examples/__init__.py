@@ -18,8 +18,8 @@ from .data_display.empty import DEMOS as EMPTY_DEMOS
 from .data_display.empty import register_callbacks as register_empty
 from .data_display.image import DEMOS as IMAGE_DEMOS
 from .data_display.image import register_callbacks as register_image
-from .data_display.list import DEMOS as LIST_DEMOS
-from .data_display.list import register_callbacks as register_list
+from .data_display.listy import DEMOS as LISTY_DEMOS
+from .data_display.listy import register_callbacks as register_listy
 from .data_display.popover import DEMOS as POPOVER_DEMOS
 from .data_display.popover import register_callbacks as register_popover
 from .data_display.qr_code import DEMOS as QR_CODE_DEMOS
@@ -80,18 +80,24 @@ from .extensions.count_up import DEMOS as COUNT_UP_DEMOS
 from .extensions.count_up import register_callbacks as register_count_up
 from .extensions.countdown import DEMOS as COUNTDOWN_DEMOS
 from .extensions.countdown import register_callbacks as register_countdown
-from .extensions.chart import DEMOS as CHART_DEMOS
-from .extensions.chart import register_callbacks as register_chart
 from .extensions.dnd_kit import DEMOS as DND_KIT_DEMOS
+from .extensions.echarts import DEMOS as ECHARTS_DEMOS
+from .extensions.echarts import register_callbacks as register_echarts
 from .extensions.event_source import DEMOS as EVENT_SOURCE_DEMOS
 from .extensions.event_source import register_callbacks as register_event_source
 from .extensions.fragment import DEMOS as FRAGMENT_DEMOS
 from .extensions.fragment import register_callbacks as register_fragment
+from .extensions.g2 import DEMOS as G2_DEMOS
+from .extensions.g2 import register_callbacks as register_g2
 from .extensions.img_crop import DEMOS as IMG_CROP_DEMOS
 from .extensions.img_crop import register_callbacks as register_img_crop
+from .extensions.infographic import DEMOS as INFOGRAPHIC_DEMOS
+from .extensions.infographic import register_callbacks as register_infographic
 from .extensions.markdown import DEMOS as MARKDOWN_DEMOS
 from .extensions.prism import DEMOS as PRISM_DEMOS
 from .extensions.prism import register_callbacks as register_prism
+from .extensions.s2 import DEMOS as S2_DEMOS
+from .extensions.s2 import register_callbacks as register_s2
 from .extensions.top_progress import DEMOS as TOP_PROGRESS_DEMOS
 from .extensions.top_progress import register_callbacks as register_top_progress
 from .feedback.actions import DEMOS as FEEDBACK_DEMOS
@@ -194,7 +200,7 @@ DEMOS = {
         *DESCRIPTIONS_DEMOS,
         *EMPTY_DEMOS,
         *IMAGE_DEMOS,
-        *LIST_DEMOS,
+        *LISTY_DEMOS,
         *POPOVER_DEMOS,
         *QR_CODE_DEMOS,
         *SEGMENTED_DEMOS,
@@ -212,7 +218,10 @@ DEMOS = {
         *DND_KIT_DEMOS,
         *COUNT_UP_DEMOS,
         *COUNTDOWN_DEMOS,
-        *CHART_DEMOS,
+        *ECHARTS_DEMOS,
+        *G2_DEMOS,
+        *INFOGRAPHIC_DEMOS,
+        *S2_DEMOS,
         *MARKDOWN_DEMOS,
         *FEEDBACK_DEMOS,
         *ALERT_DEMOS,
@@ -303,7 +312,7 @@ def register_callbacks(app):
     register_descriptions(app)
     register_empty(app)
     register_image(app)
-    register_list(app)
+    register_listy(app)
     register_popover(app)
     register_qr_code(app)
     register_segmented(app)
@@ -321,7 +330,10 @@ def register_callbacks(app):
     register_dnd_kit(app)
     register_count_up(app)
     register_countdown(app)
-    register_chart(app)
+    register_echarts(app)
+    register_g2(app)
+    register_infographic(app)
+    register_s2(app)
     register_markdown(app)
     register_feedback(app)
     register_alert(app)

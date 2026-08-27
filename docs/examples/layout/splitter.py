@@ -40,9 +40,7 @@ def controlled():
         [
             dac.Splitter(
                 [
-                    dac.SplitterPanel(
-                        _description("第一面板"), id="splitter-control-first", size="50%", resizable=True
-                    ),
+                    dac.SplitterPanel(_description("第一面板"), id="splitter-control-first", size="50%", resizable=True),
                     dac.SplitterPanel(_description("第二面板"), id="splitter-control-second", size="50%"),
                 ],
                 id="splitter-control",
@@ -226,17 +224,17 @@ def customize():
                         }
                     },
                     draggerIcon=dac.Icon(
-                        icon="ColumnWidthOutlined",
+                        icon="column-width-outlined",
                         className="text-slate-500 hover:text-blue-500",
                     ),
                     collapsible={
                         "icon": {
                             "start": dac.Icon(
-                                icon="CaretLeftOutlined",
+                                icon="caret-left-outlined",
                                 className="text-base text-slate-500 hover:text-blue-500",
                             ),
                             "end": dac.Icon(
-                                icon="CaretRightOutlined",
+                                icon="caret-right-outlined",
                                 className="text-base text-slate-500 hover:text-blue-500",
                             ),
                         }
@@ -270,11 +268,11 @@ def customize():
                     collapsible={
                         "icon": {
                             "start": dac.Icon(
-                                icon="CaretUpOutlined",
+                                icon="caret-up-outlined",
                                 className="text-base text-slate-500 hover:text-blue-500",
                             ),
                             "end": dac.Icon(
-                                icon="CaretDownOutlined",
+                                icon="caret-down-outlined",
                                 className="text-base text-slate-500 hover:text-blue-500",
                             ),
                         }
@@ -344,7 +342,20 @@ def events():
                 persistence_type="local",
                 style=SPLITTER_STYLE,
             ),
-            dac.Prism(id="splitter-events-output", className="whitespace-pre-wrap", language="json", theme="system"),
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            id="splitter-events-output", className="whitespace-pre-wrap", language="json", theme="system"
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
+            ),
         ],
         vertical=True,
         gap="small",
@@ -408,7 +419,7 @@ RESET_CALLBACK = """
 app.clientside_callback(
     "function () { return ['30%', '40%', '30%']; }",
     Output("splitter-reset", "sizes"),
-    Input("splitter-reset", "n_dragger_double_clicks"),
+    Input("splitter-reset", "n_dragger_double_click"),
     prevent_initial_call=True,
 )
 """
@@ -419,10 +430,10 @@ EVENT_CALLBACK = """
     Output("splitter-events-output", "code"),
     Input("splitter-events", "sizes"),
     Input("splitter-events", "collapsed"),
-    Input("splitter-events", "n_resizes"),
-    Input("splitter-events", "n_collapses"),
+    Input("splitter-events", "n_resize_end"),
+    Input("splitter-events", "n_collapse"),
     Input("splitter-events", "draggerDoubleClickIndex"),
-    Input("splitter-events", "n_dragger_double_clicks"),
+    Input("splitter-events", "n_dragger_double_click"),
 )
 def show_splitter_events(sizes, collapsed, changes, collapses, index, double_clicks):
     return json.dumps({
@@ -469,9 +480,7 @@ DEMOS = (
     DemoSpec("splitter-multiple", "splitter", "多面板", "在一个 Splitter 中放置多个面板", multiple, wide=True),
     DemoSpec("splitter-group", "splitter", "复杂组合", "嵌套水平与垂直 Splitter", group, wide=True),
     DemoSpec("splitter-lazy", "splitter", "延迟渲染模式", "拖动时延迟更新面板内容", lazy, wide=True),
-    DemoSpec(
-        "splitter-customize", "splitter", "自定义样式", "通过组件 Token、图标和样式自定义拖拽条", customize, wide=True
-    ),
+    DemoSpec("splitter-customize", "splitter", "自定义样式", "通过组件 Token、图标和样式自定义拖拽条", customize, wide=True),
     DemoSpec(
         "splitter-style-class",
         "splitter",
@@ -507,9 +516,11 @@ def register_callbacks(app):
     @app.callback(
         Output("splitter-control", "sizes"),
         Output("splitter-control", "children"),
-        Input("splitter-control-enabled", "value"),
-        Input("splitter-control-reset", "n_clicks"),
-        Input("usage-preferences", "data"),
+        inputs={
+            "enabled": Input("splitter-control-enabled", "value"),
+            "_n_clicks": Input("splitter-control-reset", "n_clicks"),
+            "preferences": Input("usage-preferences", "data"),
+        },
     )
     def control_splitter(enabled, _n_clicks, preferences):
         sizes = ["50%", "50%"] if ctx.triggered_id == "splitter-control-reset" else no_update
@@ -528,31 +539,28 @@ def register_callbacks(app):
     def update_splitter_motion(motion):
         return {"motion": motion}, {"motion": motion}
 
-    @app.callback(
-        Output("splitter-icon-display", "children"),
-        Input("splitter-icon-mode", "value"),
-    )
+    @app.callback(Output("splitter-icon-display", "children"), Input("splitter-icon-mode", "value"))
     def update_collapsible_icon(mode):
         value = {"start": True, "end": True, "showCollapsibleIcon": mode}
-        return [
-            dac.SplitterPanel(_description(label), collapsible=value) for label in ("第一面板", "第二面板", "第三面板")
-        ]
+        return [dac.SplitterPanel(_description(label), collapsible=value) for label in ("第一面板", "第二面板", "第三面板")]
 
     app.clientside_callback(
         "function () { return ['30%', '40%', '30%']; }",
         Output("splitter-reset", "sizes"),
-        Input("splitter-reset", "n_dragger_double_clicks"),
+        Input("splitter-reset", "n_dragger_double_click"),
         prevent_initial_call=True,
     )
 
     @app.callback(
         Output("splitter-events-output", "code"),
-        Input("splitter-events", "sizes"),
-        Input("splitter-events", "collapsed"),
-        Input("splitter-events", "n_resizes"),
-        Input("splitter-events", "n_collapses"),
-        Input("splitter-events", "draggerDoubleClickIndex"),
-        Input("splitter-events", "n_dragger_double_clicks"),
+        inputs={
+            "sizes": Input("splitter-events", "sizes"),
+            "collapsed": Input("splitter-events", "collapsed"),
+            "changes": Input("splitter-events", "n_resize_end"),
+            "collapses": Input("splitter-events", "n_collapse"),
+            "index": Input("splitter-events", "draggerDoubleClickIndex"),
+            "double_clicks": Input("splitter-events", "n_dragger_double_click"),
+        },
     )
     def show_splitter_events(sizes, collapsed, changes, collapses, index, double_clicks):
         return json.dumps(

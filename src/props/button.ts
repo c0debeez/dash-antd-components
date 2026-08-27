@@ -4,6 +4,7 @@ import type {
     ButtonProps as AntdButtonProps,
     FloatButtonProps as AntdFloatButtonProps,
     FloatButtonGroupProps as AntdFloatButtonGroupProps,
+    TooltipProps as AntdTooltipProps,
 } from "antd";
 import { CommonProps, FunctionProps } from "props/common";
 
@@ -101,8 +102,6 @@ export interface ButtonProps extends DashBaseProps, CommonProps {
     icon?: React.ReactNode;
     /** Set the icon position. Default: start */
     iconPlacement?: "start" | "end";
-    /** Deprecated. Set the icon position of button, please use iconPlacement instead. */
-    iconPosition?: "start" | "end";
     /** Set the loading status of button. Default: false */
     loading?: boolean | { delay?: number; icon?: React.ReactNode };
     /** Set the button shape. Default: default */
@@ -121,8 +120,6 @@ export interface ButtonProps extends DashBaseProps, CommonProps {
     n_clicks?: number;
     /** Debounce property for the onClick event. If boolean true, uses default 300ms debounce time. If number, uses the provided number as debounce time in milliseconds. */
     debounce?: boolean | number;
-    /** Named JavaScript function reference for the click event. The function is resolved from window.dashAntdFunctions and receives (payload, options, context). */
-    onClick?: FunctionProps;
 }
 
 export interface FloatButtonProps extends DashBaseProps, CommonProps {
@@ -134,10 +131,8 @@ export interface FloatButtonProps extends DashBaseProps, CommonProps {
     classNames?: AntdFloatButtonProps["classNames"];
     /** Text and other */
     content?: React.ReactNode;
-    /** Deprecated. Please use content instead. */
-    description?: React.ReactNode;
-    /** The text show in the tooltip */
-    tooltip?: React.ReactNode;
+    /** Tooltip content or the Ant Design Tooltip configuration. */
+    tooltip?: React.ReactNode | AntdTooltipProps;
     /** Set button type */
     type?: AntdFloatButtonProps["type"];
     /** Set button shape */
@@ -160,8 +155,12 @@ export interface FloatButtonProps extends DashBaseProps, CommonProps {
     debounce?: boolean | number;
 }
 
-export interface FloatButtonGroupProps extends Omit<FloatButtonProps, "icon"> {
-    /** Whether the menu is visible or not, use it with trigger */
+export interface FloatButtonGroupProps extends Omit<FloatButtonProps, "icon" | "classNames" | "styles"> {
+    /** Customize classes for the semantic structures of the group. */
+    classNames?: AntdFloatButtonGroupProps["classNames"];
+    /** Customize styles for the semantic structures of the group. */
+    styles?: AntdFloatButtonGroupProps["styles"];
+    /** Controlled menu visibility, used with trigger. When supplied, only external Dash updates change the open state. */
     open?: boolean;
     /** Customize close button icon */
     closeIcon?: React.ReactNode;
@@ -182,4 +181,6 @@ export interface BackTopProps extends Omit<FloatButtonProps, "target">, CommonPr
     target?: string;
     /** Time to return to top（ms）*/
     duration?: number;
+    /** Show the current scroll progress ring around the button edge. Default: false */
+    showProgress?: boolean;
 }

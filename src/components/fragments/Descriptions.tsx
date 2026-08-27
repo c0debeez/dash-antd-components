@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import AntdDescriptions from "antd/es/descriptions";
-import { DescriptionsProps } from "props/dataDisplay";
+import { DescriptionsProps } from "props/dataDisplay/Descriptions";
 import { normalizeItemSlots, renderDashSlot, resolveAntdProps } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
 

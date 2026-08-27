@@ -1,6 +1,6 @@
 import React from "react";
 import AntdCard from "antd/es/card";
-import { CardMetaProps } from "props/dataDisplay";
+import { CardMetaProps } from "props/dataDisplay/CardMeta";
 import { renderDashSlot, resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 

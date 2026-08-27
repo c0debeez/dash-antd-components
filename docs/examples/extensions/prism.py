@@ -6,7 +6,6 @@ import dash_antd_components as dac
 
 from ..spec import DemoSpec
 
-
 PYTHON_CODE = """from dash import Dash, html
 
 app = Dash(__name__)
@@ -66,4 +65,7 @@ DEMOS = (
 
 
 def register_callbacks(app):
-    app.callback(Output("prism-options-code", "theme"), Input("prism-theme", "value"))(lambda theme: theme)
+    app.callback(
+        Output("prism-options-code", "theme"),
+        Input("prism-theme", "value"),
+    )(lambda theme: theme)

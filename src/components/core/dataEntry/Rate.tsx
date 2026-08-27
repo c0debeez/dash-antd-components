@@ -1,5 +1,5 @@
 import React from "react";
-import { RateProps } from "props/antd";
+import { RateProps } from "props/dataEntry/Rate";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyRate = React.lazy(

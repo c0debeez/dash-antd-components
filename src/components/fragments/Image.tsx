@@ -1,17 +1,23 @@
 import React, { useMemo } from "react";
 import AntdImage from "antd/es/image";
-import { ImageProps } from "props/dataDisplay";
+import { ImageProps } from "props/dataDisplay/Image";
 import { cleanAntdProps, renderDashSlot, resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 
 /** Image */
 const Image = (props: ImageProps) => {
-    const { loading_state, n_errors, n_loads, open, placeholder, preview, setProps } = props;
+    const { loading_state, n_error, n_load, open, placeholder, preview, setProps } = props;
     const antdProps = cleanAntdProps(props as unknown as Record<string, unknown>);
     delete (antdProps as Record<string, unknown>).open;
-    const previewConfig = useMemo(() => {
-        if (typeof preview !== "object" || preview === null) return preview;
-        const resolved = resolveAntdProps({ preview } as Record<string, unknown>).preview as Record<string, unknown>;
+    delete (antdProps as Record<string, unknown>).n_error;
+    delete (antdProps as Record<string, unknown>).n_load;
+    const resolvedPreview = useMemo(() => {
+        if (preview === false) return false;
+
+        const resolved =
+            typeof preview === "object" && preview !== null
+                ? (resolveAntdProps({ preview } as Record<string, unknown>).preview as Record<string, unknown>)
+                : {};
         return {
             ...resolved,
             ...(open === undefined ? {} : { open }),
@@ -21,19 +27,12 @@ const Image = (props: ImageProps) => {
     return (
         <AntdImage
             {...(antdProps as React.ComponentProps<typeof AntdImage>)}
-            preview={
-                preview === true && open !== undefined
-                    ? {
-                          open,
-                          onOpenChange: (nextOpen) => setProps?.({ open: nextOpen }),
-                      }
-                    : previewConfig
-            }
+            preview={resolvedPreview as React.ComponentProps<typeof AntdImage>["preview"]}
             placeholder={
                 renderDashSlot(placeholder as React.ReactNode) as React.ComponentProps<typeof AntdImage>["placeholder"]
             }
-            onError={() => setProps?.({ n_errors: (n_errors || 0) + 1 })}
-            onLoad={() => setProps?.({ n_loads: (n_loads || 0) + 1 })}
+            onError={() => setProps?.({ n_error: (n_error || 0) + 1 })}
+            onLoad={() => setProps?.({ n_load: (n_load || 0) + 1 })}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         />
     );

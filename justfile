@@ -6,7 +6,7 @@ _default:
 # Generate components and build the bundle
 build:
     uv run pnpm build
-    uv run ruff check --fix .
+    uv run ruff check dash_antd_components dash_prop_typing.py
 
 # Build the webpack bundle
 build-js:
@@ -17,9 +17,9 @@ generate:
     pnpm build:backends
 
 # Compile and validate documentation translations
-i18n:
-    uv run pnpm i18n:compile
-    uv run pnpm i18n:check
+translate:
+    uv run pnpm translate:compile
+    uv run pnpm translate:check
 
 # Rebuild the bundle on change
 watch:
@@ -37,6 +37,9 @@ fix:
 format:
     pnpm format
     uv run ruff check --fix .
+
+typecheck:
+    uv run pyright
 
 test:
     pnpm test

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dash import Input, Output, State, ctx, html, no_update
+from dash import Input, Output, ctx, no_update
 
 import dash_antd_components as dac
 
@@ -18,7 +18,7 @@ def basic():
                 ],
                 wrap=True,
             ),
-            dac.Message(id="app-basic-message-output"),
+            dac.Fragment(id="app-basic-message-output"),
             dac.Notification(
                 id="app-basic-notification-output",
                 title="来自 App 的通知",
@@ -46,7 +46,7 @@ def hooks_config():
                 ],
                 wrap=True,
             ),
-            dac.Message(id="app-config-message-output"),
+            dac.Fragment(id="app-config-message-output"),
             dac.Notification(
                 id="app-config-notification-output",
                 title="配置后的通知",
@@ -145,12 +145,23 @@ def dash_config():
                 message={"maxCount": 3},
                 notification={"placement": "topRight"},
             ),
-            dac.Prism(
-                "message.maxCount=3\nnotification.placement=topRight",
-                id="app-dash-state",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "message.maxCount=3\nnotification.placement=topRight",
+                            id="app-dash-state",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -161,45 +172,39 @@ def dash_config():
 
 BASIC_CALLBACK = """
 @app.callback(
-    Output("app-basic-message-output", "content"),
-    Output("app-basic-message-output", "n_messages"),
-    Output("app-basic-notification-output", "n_notifications"),
+    Output("app-basic-message-output", "children"),
+    Output("app-basic-notification-output", "operation"),
     Output("app-basic-modal-output", "open"),
     Input("app-basic-message", "n_clicks"),
     Input("app-basic-notification", "n_clicks"),
     Input("app-basic-modal", "n_clicks"),
-    Input("app-basic-modal-output", "n_confirms"),
-    Input("app-basic-modal-output", "n_cancels"),
-    State("app-basic-message-output", "n_messages"),
-    State("app-basic-notification-output", "n_notifications"),
+    Input("app-basic-modal-output", "n_confirm"),
+    Input("app-basic-modal-output", "n_cancel"),
     prevent_initial_call=True,
 )
-def show_app_feedback(_, __, ___, ____, _____, messages, notifications):
+def show_app_feedback(message_clicks, _, __, ___, ____):
     trigger = ctx.triggered_id
     if trigger == "app-basic-message":
-        return "Hello, Ant Design!", (messages or 0) + 1, no_update, no_update
+        return dac.Message("Hello, Ant Design!", key=message_clicks), no_update, no_update
     if trigger == "app-basic-notification":
-        return no_update, no_update, (notifications or 0) + 1, no_update
+        return no_update, "open", no_update
     if trigger == "app-basic-modal":
-        return no_update, no_update, no_update, True
-    return no_update, no_update, no_update, False
+        return no_update, no_update, True
+    return no_update, no_update, False
 """
 
 CONFIG_CALLBACK = """
 @app.callback(
-    Output("app-config-message-output", "content"),
-    Output("app-config-message-output", "n_messages"),
-    Output("app-config-notification-output", "n_notifications"),
+    Output("app-config-message-output", "children"),
+    Output("app-config-notification-output", "operation"),
     Input("app-config-message", "n_clicks"),
     Input("app-config-notification", "n_clicks"),
-    State("app-config-message-output", "n_messages"),
-    State("app-config-notification-output", "n_notifications"),
     prevent_initial_call=True,
 )
-def show_configured_feedback(_, __, messages, notifications):
+def show_configured_feedback(message_clicks, _):
     if ctx.triggered_id == "app-config-message":
-        return "App.message.maxCount = 1", (messages or 0) + 1, no_update
-    return no_update, no_update, (notifications or 0) + 1
+        return dac.Message("App.message.maxCount = 1", key=message_clicks), no_update
+    return no_update, "open"
 """
 
 DASH_CONFIG_CALLBACK = """
@@ -268,43 +273,37 @@ DEMOS = (
 
 def register_callbacks(app):
     @app.callback(
-        Output("app-basic-message-output", "content"),
-        Output("app-basic-message-output", "n_messages"),
-        Output("app-basic-notification-output", "n_notifications"),
+        Output("app-basic-message-output", "children"),
+        Output("app-basic-notification-output", "operation"),
         Output("app-basic-modal-output", "open"),
         Input("app-basic-message", "n_clicks"),
         Input("app-basic-notification", "n_clicks"),
         Input("app-basic-modal", "n_clicks"),
-        Input("app-basic-modal-output", "n_confirms"),
-        Input("app-basic-modal-output", "n_cancels"),
-        State("app-basic-message-output", "n_messages"),
-        State("app-basic-notification-output", "n_notifications"),
+        Input("app-basic-modal-output", "n_confirm"),
+        Input("app-basic-modal-output", "n_cancel"),
         prevent_initial_call=True,
     )
-    def show_app_feedback(_, __, ___, ____, _____, messages, notifications):
+    def show_app_feedback(message_clicks, _, __, ___, ____):
         trigger = ctx.triggered_id
         if trigger == "app-basic-message":
-            return "Hello, Ant Design!", (messages or 0) + 1, no_update, no_update
+            return dac.Message("Hello, Ant Design!", key=message_clicks), no_update, no_update
         if trigger == "app-basic-notification":
-            return no_update, no_update, (notifications or 0) + 1, no_update
+            return no_update, "open", no_update
         if trigger == "app-basic-modal":
-            return no_update, no_update, no_update, True
-        return no_update, no_update, no_update, False
+            return no_update, no_update, True
+        return no_update, no_update, False
 
     @app.callback(
-        Output("app-config-message-output", "content"),
-        Output("app-config-message-output", "n_messages"),
-        Output("app-config-notification-output", "n_notifications"),
+        Output("app-config-message-output", "children"),
+        Output("app-config-notification-output", "operation"),
         Input("app-config-message", "n_clicks"),
         Input("app-config-notification", "n_clicks"),
-        State("app-config-message-output", "n_messages"),
-        State("app-config-notification-output", "n_notifications"),
         prevent_initial_call=True,
     )
-    def show_configured_feedback(_, __, messages, notifications):
+    def show_configured_feedback(message_clicks, _):
         if ctx.triggered_id == "app-config-message":
-            return "App.message.maxCount = 1", (messages or 0) + 1, no_update
-        return no_update, no_update, (notifications or 0) + 1
+            return dac.Message("App.message.maxCount = 1", key=message_clicks), no_update
+        return no_update, "open"
 
     @app.callback(
         Output("app-dash-provider", "message"),

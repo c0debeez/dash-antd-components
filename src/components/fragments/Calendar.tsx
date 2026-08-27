@@ -1,14 +1,14 @@
 import React, { useMemo } from "react";
 import AntdCalendar from "antd/es/calendar";
 import dayjs from "dayjs";
-import { CalendarProps } from "props/dataDisplay";
+import { CalendarProps } from "props/dataDisplay/Calendar";
 import { getLoadingState } from "utils/dash3";
 import { cleanAntdProps, renderDashSlot, withDefaultConfigProvider } from "utils/antd";
 import { resolveProp } from "utils/funcs";
 
 /** Calendar with ISO-string values for Dash callbacks. */
 const Calendar = (props: CalendarProps) => {
-    const { loading_state, n_changes, n_panel_changes, n_selects, setProps, validRange, value } = props;
+    const { loading_state, setProps, validRange, value } = props;
     const antdProps = cleanAntdProps(props as unknown as Record<string, unknown>);
     const resolved = resolveProp(antdProps, {
         component: "Calendar",
@@ -44,21 +44,17 @@ const Calendar = (props: CalendarProps) => {
             cellRender={wrapCellRenderer(resolved.cellRender)}
             fullCellRender={wrapCellRenderer(resolved.fullCellRender)}
             headerRender={headerRender as React.ComponentProps<typeof AntdCalendar>["headerRender"]}
-            onChange={(date) =>
-                setProps?.({ value: date?.format("YYYY-MM-DD") || null, n_changes: (n_changes || 0) + 1 })
-            }
+            onChange={(date) => setProps?.({ value: date?.format("YYYY-MM-DD") || null })}
             onPanelChange={(date, mode) =>
                 setProps?.({
                     value: date?.format("YYYY-MM-DD") || null,
                     mode,
-                    n_panel_changes: (n_panel_changes || 0) + 1,
                 })
             }
             onSelect={(date, info) =>
                 setProps?.({
                     value: date?.format("YYYY-MM-DD") || null,
                     selectSource: info.source,
-                    n_selects: (n_selects || 0) + 1,
                 })
             }
             data-dash-is-loading={getLoadingState(loading_state) || undefined}

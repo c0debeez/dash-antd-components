@@ -1,5 +1,5 @@
 import React from "react";
-import { RadioProps } from "props/antd";
+import { RadioProps } from "props/dataEntry/Radio";
 
 import RadioComponent from "../../Radio";
 

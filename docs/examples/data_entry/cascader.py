@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import time
+from typing import Any
 
 from dash import Input, Output, State, html, no_update
 
@@ -8,7 +9,7 @@ import dash_antd_components as dac
 
 from ..spec import DemoSpec
 
-OPTIONS = [
+OPTIONS: list[dict[str, Any]] = [
     {
         "value": "zhejiang",
         "label": "浙江",
@@ -43,7 +44,7 @@ OPTIONS = [
     },
 ]
 
-MULTIPLE_OPTIONS = [
+MULTIPLE_OPTIONS: list[dict[str, Any]] = [
     {
         "label": "灯光",
         "value": "light",
@@ -319,19 +320,19 @@ def prefix_suffix():
     return dac.Flex(
         [
             dac.Cascader(
-                suffixIcon=dac.Icon(icon="SmileOutlined"),
+                suffixIcon=dac.Icon(icon="smile-outlined"),
                 options=OPTIONS,
                 placeholder="请选择",
             ),
             dac.Cascader(suffixIcon="ab", options=OPTIONS, placeholder="请选择"),
             dac.Cascader(
-                expandIcon=dac.Icon(icon="SmileOutlined"),
+                expandIcon=dac.Icon(icon="smile-outlined"),
                 options=OPTIONS,
                 placeholder="请选择",
             ),
             dac.Cascader(expandIcon="ab", options=OPTIONS, placeholder="请选择"),
             dac.Cascader(
-                prefix=dac.Icon(icon="SmileOutlined"),
+                prefix=dac.Icon(icon="smile-outlined"),
                 options=OPTIONS,
                 placeholder="请选择",
             ),
@@ -430,7 +431,7 @@ def semantic_style():
                     "prefix": {"color": "#cccccc"},
                     "suffix": {"color": "#cccccc"},
                 },
-                prefix=dac.Icon(icon="HomeOutlined"),
+                prefix=dac.Icon(icon="home-outlined"),
             ),
             dac.Cascader(
                 options=options,
@@ -438,7 +439,7 @@ def semantic_style():
                 variant="filled",
                 classNames={"root": "rounded-lg"},
                 styles={"function": "cascader.semanticStyles"},
-                prefix=dac.Icon(icon="CheckOutlined"),
+                prefix=dac.Icon(icon="check-outlined"),
             ),
         ],
         vertical=True,
@@ -489,11 +490,22 @@ def dash_state():
                 placeholder="请选择",
                 style={"width": 260},
             ),
-            dac.Prism(
-                id="cascader-state-output",
-                className="m-0 whitespace-pre-wrap rounded bg-[var(--ant-color-fill-quaternary)] p-4",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            id="cascader-state-output",
+                            className="m-0 whitespace-pre-wrap rounded bg-[var(--ant-color-fill-quaternary)] p-4",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -589,11 +601,11 @@ LAZY_CALLBACK = """import time
     Output("cascader-lazy", "options"),
     Output("cascader-lazy-output", "children"),
     Input("cascader-lazy", "loadedOptions"),
-    State("cascader-lazy", "n_loads"),
+    State("cascader-lazy", "loadedNode"),
     State("cascader-lazy", "options"),
     prevent_initial_call=True,
 )
-def load_cascader_options(selected_options, n_loads, options):
+def load_cascader_options(selected_options, loadedNode, options):
     if not selected_options:
         return no_update, no_update
     target = selected_options[-1]
@@ -608,7 +620,7 @@ def load_cascader_options(selected_options, n_loads, options):
                 {"label": f"{option['label']} 动态选项 1", "value": "dynamic1"},
                 {"label": f"{option['label']} 动态选项 2", "value": "dynamic2"},
             ]
-    return updated, f"已加载 {target.get('label')}，累计加载 {n_loads} 次"
+    return updated, f"已加载 {target.get('label')}，累计加载 {loadedNode} 次"
 """
 
 STATE_CALLBACK = """@app.callback(
@@ -617,25 +629,25 @@ STATE_CALLBACK = """@app.callback(
     Input("cascader-state", "selectedOptions"),
     Input("cascader-state", "searchValue"),
     Input("cascader-state", "open"),
-    Input("cascader-state", "n_changes"),
-    Input("cascader-state", "n_searches"),
-    Input("cascader-state", "n_clears"),
+    Input("cascader-state", "value"),
+    Input("cascader-state", "searchValue"),
+    Input("cascader-state", "value"),
 )
 def show_cascader_state(
     value,
     selected_options,
     search_value,
     open_,
-    n_changes,
-    n_searches,
-    n_clears,
+    value,
+    searchValue,
+    value,
 ):
     return (
         f"value={value!r}\\n"
         f"selectedOptions={selected_options!r}\\n"
-        f"searchValue={search_value!r}, n_searches={n_searches}\\n"
+        f"searchValue={search_value!r}, searchValue={searchValue}\\n"
         f"open={open_!r}\\n"
-        f"n_changes={n_changes}, n_clears={n_clears}"
+        f"value={value}, value={value}"
     )
 """
 
@@ -756,12 +768,14 @@ def _register_lazy_callback(app):
     @app.callback(
         Output("cascader-lazy", "options"),
         Output("cascader-lazy-output", "children"),
-        Input("cascader-lazy", "loadedOptions"),
-        State("cascader-lazy", "n_loads"),
-        State("cascader-lazy", "options"),
         prevent_initial_call=True,
+        inputs={
+            "selected_options": Input("cascader-lazy", "loadedOptions"),
+            "loadedNode": State("cascader-lazy", "loadedOptions"),
+            "options": State("cascader-lazy", "options"),
+        },
     )
-    def load_cascader_options(selected_options, n_loads, options):
+    def load_cascader_options(selected_options, loadedNode, options):
         if not selected_options:
             return no_update, no_update
         target = selected_options[-1]
@@ -776,7 +790,7 @@ def _register_lazy_callback(app):
                     {"label": f"{option['label']} 动态选项 1", "value": "dynamic1"},
                     {"label": f"{option['label']} 动态选项 2", "value": "dynamic2"},
                 ]
-        return updated, f"已加载 {target.get('label')}，累计加载 {n_loads} 次"
+        return updated, f"已加载 {target.get('label')}，累计加载 {loadedNode} 次"
 
 
 def register_callbacks(app):
@@ -791,10 +805,7 @@ def register_callbacks(app):
             return "未选择"
         return ", ".join(str(option.get("label", "")) for option in selected_options)
 
-    @app.callback(
-        Output("cascader-placement", "placement"),
-        Input("cascader-placement-control", "value"),
-    )
+    @app.callback(Output("cascader-placement", "placement"), Input("cascader-placement-control", "value"))
     def update_cascader_placement(value):
         return value
 
@@ -808,27 +819,12 @@ def register_callbacks(app):
 
     @app.callback(
         Output("cascader-state-output", "code"),
-        Input("cascader-state", "value"),
-        Input("cascader-state", "selectedOptions"),
-        Input("cascader-state", "searchValue"),
-        Input("cascader-state", "open"),
-        Input("cascader-state", "n_changes"),
-        Input("cascader-state", "n_searches"),
-        Input("cascader-state", "n_clears"),
+        inputs={
+            "value": Input("cascader-state", "value"),
+            "selected_options": Input("cascader-state", "selectedOptions"),
+            "search_value": Input("cascader-state", "searchValue"),
+            "open_": Input("cascader-state", "open"),
+        },
     )
-    def show_cascader_state(
-        value,
-        selected_options,
-        search_value,
-        open_,
-        n_changes,
-        n_searches,
-        n_clears,
-    ):
-        return (
-            f"value={value!r}\n"
-            f"selectedOptions={selected_options!r}\n"
-            f"searchValue={search_value!r}, n_searches={n_searches}\n"
-            f"open={open_!r}\n"
-            f"n_changes={n_changes}, n_clears={n_clears}"
-        )
+    def show_cascader_state(value, selected_options, search_value, open_):
+        return f"value={value!r}\nselectedOptions={selected_options!r}\nsearchValue={search_value!r}\nopen={open_!r}"

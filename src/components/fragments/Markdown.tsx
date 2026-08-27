@@ -2,6 +2,7 @@ import { XMarkdown } from "@ant-design/x-markdown";
 import type { ComponentProps, XMarkdownProps } from "@ant-design/x-markdown";
 import "@ant-design/x-markdown/themes/light.css";
 import "@ant-design/x-markdown/themes/dark.css";
+import { theme as antdTheme } from "antd";
 import PrismJS from "prismjs";
 import "prismjs/components/prism-bash";
 import "prismjs/components/prism-css";
@@ -12,10 +13,11 @@ import "prismjs/components/prism-markup";
 import "prismjs/components/prism-python";
 import "prismjs/components/prism-tsx";
 import "prismjs/components/prism-typescript";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import type { MarkdownProps } from "props/markdown";
 import { getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
+import { isDarkColor } from "utils/theme";
 import "./Prism.css";
 import "./Markdown.css";
 
@@ -67,6 +69,7 @@ const splitWildcardAttributes = (props: Record<string, unknown>) => {
 };
 
 const Markdown = (props: MarkdownProps) => {
+    const { token } = antdTheme.useToken();
     const {
         ariaLabel,
         children,
@@ -105,24 +108,14 @@ const Markdown = (props: MarkdownProps) => {
     );
     const sourceClassName = String(resolvedMarkdownProps.className || "");
     const autoTheme = sourceClassName.split(/\s+/).includes("x-markdown-auto-theme");
-    const [rootDark, setRootDark] = useState(() => document.documentElement.classList.contains("dark"));
-
-    useEffect(() => {
-        if (!autoTheme) return undefined;
-        const root = document.documentElement;
-        const syncTheme = () => setRootDark(root.classList.contains("dark"));
-        syncTheme();
-        const observer = new MutationObserver(syncTheme);
-        observer.observe(root, { attributes: true, attributeFilter: ["class"] });
-        return () => observer.disconnect();
-    }, [autoTheme]);
+    const tokenDark = isDarkColor(token.colorBgBase);
 
     const resolvedClassName = autoTheme
         ? sourceClassName
               .replace(/\bx-markdown-(?:light|dark)\b/g, "")
               .replace(/\s+/g, " ")
               .trim()
-              .concat(rootDark ? " x-markdown-dark" : " x-markdown-light")
+              .concat(tokenDark ? " x-markdown-dark" : " x-markdown-light")
               .trim()
         : sourceClassName;
 

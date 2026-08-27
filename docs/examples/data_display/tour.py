@@ -10,9 +10,9 @@ from ..spec import DemoSpec
 def _target_row(prefix: str):
     return dac.Flex(
         [
-            dac.Button("上传", id=f"{prefix}-upload", icon=dac.Icon(icon="UploadOutlined")),
-            dac.Button("保存", id=f"{prefix}-save", icon=dac.Icon(icon="SaveOutlined")),
-            dac.Button("更多", id=f"{prefix}-more", icon=dac.Icon(icon="EllipsisOutlined")),
+            dac.Button("上传", id=f"{prefix}-upload", icon=dac.Icon(icon="upload-outlined")),
+            dac.Button("保存", id=f"{prefix}-save", icon=dac.Icon(icon="save-outlined")),
+            dac.Button("更多", id=f"{prefix}-more", icon=dac.Icon(icon="ellipsis-outlined")),
         ],
         gap="small",
         wrap=True,
@@ -241,12 +241,23 @@ def dash_state():
                 current=0,
                 steps=_steps("tour-state"),
             ),
-            dac.Prism(
-                "open=False\ncurrent=0\nn_changes=0\nn_closes=0\nn_finishes=0",
-                id="tour-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "open=False\ncurrent=0\nn_close=0\nn_finish=0",
+                            id="tour-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -420,14 +431,13 @@ def open_state_tour(_):
     Output("tour-state-output", "code"),
     Input("tour-state", "open"),
     Input("tour-state", "current"),
-    Input("tour-state", "n_changes"),
-    Input("tour-state", "n_closes"),
-    Input("tour-state", "n_finishes"),
+    Input("tour-state", "n_close"),
+    Input("tour-state", "n_finish"),
 )
-def show_tour_state(opened, current, n_changes, n_closes, n_finishes):
+def show_tour_state(opened, current, n_close, n_finish):
     return (
-        f"open={opened!r}\\ncurrent={current!r}\\nn_changes={n_changes}\\n"
-        f"n_closes={n_closes}\\nn_finishes={n_finishes}"
+        f"open={opened!r}\\ncurrent={current!r}\\n"
+        f"n_close={n_close or 0}\\nn_finish={n_finish or 0}"
     )
 """
 
@@ -538,10 +548,12 @@ def register_callbacks(app):
         Output("tour-gap", "open"),
         Output("tour-gap", "current"),
         Output("tour-gap", "gap"),
-        Input("tour-gap-start", "n_clicks"),
-        Input("tour-gap-radius", "value"),
-        Input("tour-gap-offset", "value"),
         prevent_initial_call=True,
+        inputs={
+            "n_clicks": Input("tour-gap-start", "n_clicks"),
+            "radius": Input("tour-gap-radius", "value"),
+            "offset": Input("tour-gap-offset", "value"),
+        },
     )
     def update_gap_tour(n_clicks, radius, offset):
         return bool(n_clicks), 0, {"radius": radius, "offset": offset}
@@ -577,11 +589,12 @@ def register_callbacks(app):
 
     @app.callback(
         Output("tour-state-output", "code"),
-        Input("tour-state", "open"),
-        Input("tour-state", "current"),
-        Input("tour-state", "n_changes"),
-        Input("tour-state", "n_closes"),
-        Input("tour-state", "n_finishes"),
+        inputs={
+            "opened": Input("tour-state", "open"),
+            "current": Input("tour-state", "current"),
+            "n_close": Input("tour-state", "n_close"),
+            "n_finish": Input("tour-state", "n_finish"),
+        },
     )
-    def show_tour_state(opened, current, n_changes, n_closes, n_finishes):
-        return f"open={opened!r}\ncurrent={current!r}\nn_changes={n_changes}\nn_closes={n_closes}\nn_finishes={n_finishes}"
+    def show_tour_state(opened, current, n_close, n_finish):
+        return f"open={opened!r}\ncurrent={current!r}\nn_close={n_close or 0}\nn_finish={n_finish or 0}"

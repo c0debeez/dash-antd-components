@@ -1,9 +1,6 @@
 from __future__ import annotations
 
-import time
-
 from dash import Input, Output, html
-from flask import Response, request, stream_with_context
 
 import dash_antd_components as dac
 
@@ -125,27 +122,36 @@ See the [Markdown documentation](/components/markdown).
     "inline-code": "Run `uv add dash-antd-components`.",
 }
 
-THEME_CALLBACK_JS = """function (mode, preferences) {
+THEME_CALLBACK_JS = """function (mode, docsTheme) {
     const triggered = dash_clientside.callback_context.triggered_id;
-    const selected = preferences?.theme || "light";
-    const systemDark = selected === "system"
-        ? window.matchMedia("(prefers-color-scheme: dark)").matches
-        : selected === "dark";
-    const resolvedMode = !triggered || triggered === "usage-preferences"
-        ? (systemDark ? "dark" : "light")
-        : mode;
+    const configuredAlgorithms = Array.isArray(docsTheme?.algorithm)
+        ? docsTheme.algorithm
+        : [docsTheme?.algorithm];
+    const docsMode = configuredAlgorithms.includes("dark") ? "dark" : "light";
+    const resolvedMode = triggered === "markdown-theme-mode" && ["light", "dark"].includes(mode)
+        ? mode
+        : docsMode;
     const dark = resolvedMode === "dark";
     return [
-        dark ? "x-markdown-dark" : "x-markdown-light",
+        { algorithm: dark ? "dark" : "default" },
+        resolvedMode,
         {
             background: dark ? "#141414" : "#ffffff",
             border: dark ? "1px solid rgba(255, 255, 255, 0.14)" : "1px solid rgba(5, 5, 5, 0.06)",
             padding: 16,
             borderRadius: 6
-        },
-        resolvedMode
+        }
     ];
 }"""
+
+THEME_CALLBACK = f'''app.clientside_callback(
+    """{THEME_CALLBACK_JS}""",
+    Output("markdown-theme-provider", "theme"),
+    Output("markdown-theme-mode", "value"),
+    Output("markdown-theme-container", "style"),
+    Input("markdown-theme-mode", "value"),
+    Input("usage-config-provider", "theme"),
+)'''
 
 STREAM_SYNTAX_REQUEST_JS = """function (demo, rerender, preferences) {
     const locale = preferences?.locale === "en-us" ? "en-us" : "zh-cn";
@@ -153,11 +159,7 @@ STREAM_SYNTAX_REQUEST_JS = """function (demo, rerender, preferences) {
     return `/markdown-syntax-sse?demo=${encodeURIComponent(demo || "mixed")}&locale=${locale}&request=${requestId}`;
 }"""
 
-STREAM_SYNTAX_RENDER_JS = """function (content, status, preferences) {
-    const selected = preferences?.theme || "light";
-    const dark = document.documentElement.classList.contains("dark") || selected === "dark" || (
-        selected === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches
-    );
+STREAM_SYNTAX_RENDER_JS = """function (content, status) {
     const streaming = status === "CONNECTING" || status === "CONNECTED";
     const partial = content || "";
 
@@ -178,8 +180,7 @@ STREAM_SYNTAX_RENDER_JS = """function (content, status, preferences) {
             animationConfig: { fadeDuration: 200, easing: "ease-in-out" },
             tail: streaming
         },
-        streaming,
-        `x-markdown-auto-theme ${dark ? "x-markdown-dark" : "x-markdown-light"}`
+        streaming
     ];
 }"""
 
@@ -251,13 +252,9 @@ STREAM_START_JS = """function (nClicks) {
     return nClicks ? "open" : dash_clientside.no_update;
 }"""
 
-STREAM_RENDER_JS = """function (content, status, url, preferences) {
+STREAM_RENDER_JS = """function (content, status, url) {
     const streaming = status === "CONNECTING" || status === "CONNECTED";
     const english = url?.includes("locale=en-us");
-    const selected = preferences?.theme || "light";
-    const dark = document.documentElement.classList.contains("dark") || selected === "dark" || (
-        selected === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches
-    );
     return [
         content || dash_clientside.no_update,
         {
@@ -268,13 +265,7 @@ STREAM_RENDER_JS = """function (content, status, url, preferences) {
         streaming
             ? (english ? "Running..." : "运行中...")
             : (english ? "Start" : "开始"),
-        streaming,
-        [
-            "x-markdown-auto-theme",
-            dark ? "x-markdown-dark" : "x-markdown-light",
-            "min-h-56 rounded-md border border-solid border-slate-200",
-            "bg-white p-4 dark:border-[#303030] dark:bg-[#141414]"
-        ].join(" ")
+        streaming
     ];
 }"""
 
@@ -306,7 +297,7 @@ def markdown_syntax_sse():
         demo, STREAM_DEMOS["mixed"]
     )
 
-    def generate():
+    def generate() -> Iterator[str]:
         for index in range(0, len(content), 16):
             chunk = content[index : index + 16]
             data = "\\n".join(f"data: {{line}}" for line in chunk.split("\\n"))
@@ -314,9 +305,12 @@ def markdown_syntax_sse():
             time.sleep(0.06)
 
     return Response(
-        stream_with_context(generate()),
-        mimetype="text/event-stream",
-        headers={{"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}},
+        generate(),
+        headers={{
+            "Content-Type": "text/event-stream; charset=utf-8",
+            "Cache-Control": "no-cache, no-transform",
+            "X-Accel-Buffering": "no",
+        }},
     )'''
 
 STREAM_CALLBACKS = f'''app.clientside_callback(
@@ -352,16 +346,19 @@ def markdown_sse():
         "```\\n",
     ]
 
-    def generate():
+    def generate() -> Iterator[str]:
         for index, chunk in enumerate(chunks):
             data = "\\n".join(f"data: {{line}}" for line in chunk.split("\\n"))
             yield f"id: {{index}}\\n{{data}}\\n\\n"
             time.sleep(0.12)
 
     return Response(
-        stream_with_context(generate()),
-        mimetype="text/event-stream",
-        headers={{"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}},
+        generate(),
+        headers={{
+            "Content-Type": "text/event-stream; charset=utf-8",
+            "Cache-Control": "no-cache, no-transform",
+            "X-Accel-Buffering": "no",
+        }},
     )'''
 
 
@@ -385,19 +382,18 @@ def theme_switching():
                 ],
                 className="self-start",
             ),
-            html.Div(
-                dac.Markdown(
-                    id="markdown-theme-output",
-                    content=THEME_CONTENT,
-                    className="x-markdown-light",
+            dac.ConfigProvider(
+                html.Div(
+                    dac.Markdown(
+                        id="markdown-theme-output",
+                        content=THEME_CONTENT,
+                        className="x-markdown-auto-theme",
+                    ),
+                    id="markdown-theme-container",
+                    style={"padding": 16},
                 ),
-                id="markdown-theme-container",
-                style={
-                    "background": "#ffffff",
-                    "border": "1px solid rgba(5, 5, 5, 0.06)",
-                    "padding": 16,
-                    "borderRadius": 6,
-                },
+                id="markdown-theme-provider",
+                theme={"algorithm": "default"},
             ),
         ],
         vertical=True,
@@ -457,7 +453,7 @@ def streaming_syntax():
                         dac.Markdown(
                             id="markdown-syntax-output",
                             content="",
-                            className="x-markdown-auto-theme x-markdown-light",
+                            className="x-markdown-auto-theme",
                             paragraphTag="div",
                             openLinksInNewTab=True,
                             dompurifyConfig={"ADD_ATTR": ["icon", "description"]},
@@ -503,74 +499,11 @@ def sse_streaming():
                     "enableAnimation": True,
                     "tail": False,
                 },
-                className=(
-                    "x-markdown-auto-theme x-markdown-light min-h-56 rounded-md border border-solid border-slate-200 "
-                    "bg-white p-4 dark:border-[#303030] dark:bg-[#141414]"
-                ),
+                className="x-markdown-auto-theme min-h-56 rounded-md p-4",
             ),
         ],
         vertical=True,
         gap="medium",
-    )
-
-
-def _stream_chunks(locale: str):
-    if locale == "en-us":
-        return [
-            "# SSE streaming Markdown\n\n",
-            "Content is received chunk by chunk by `EventSource` and passed to `Markdown` in real time.\n\n",
-            "## Live content\n\n",
-            "- The first chunk has arrived\n",
-            "- The second chunk is rendering\n\n",
-            "```python\n",
-            "dac.EventSource(url='/markdown-sse')\n",
-            "```\n",
-        ]
-    return [
-        "# SSE 流式 Markdown\n\n",
-        "内容由 `EventSource` 逐块接收，并实时传递给 `Markdown`。\n\n",
-        "## 实时内容\n\n",
-        "- 第一段已经到达\n",
-        "- 第二段正在渲染\n\n",
-        "```python\n",
-        "dac.EventSource(url='/markdown-sse')\n",
-        "```\n",
-    ]
-
-
-def _markdown_sse_response():
-    chunks = _stream_chunks(request.args.get("locale", "zh-cn"))
-
-    def generate():
-        for index, chunk in enumerate(chunks):
-            data = "\n".join(f"data: {line}" for line in chunk.split("\n"))
-            yield f"id: {index}\n{data}\n\n"
-            time.sleep(0.12)
-
-    return Response(
-        stream_with_context(generate()),
-        mimetype="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
-    )
-
-
-def _markdown_syntax_sse_response():
-    demo = request.args.get("demo", "mixed")
-    locale = request.args.get("locale", "zh-cn")
-    demos = STREAM_DEMOS_EN if locale == "en-us" else STREAM_DEMOS
-    content = demos.get(demo, demos["mixed"])
-
-    def generate():
-        for index in range(0, len(content), 16):
-            chunk = content[index : index + 16]
-            data = "\n".join(f"data: {line}" for line in chunk.split("\n"))
-            yield f"id: {index // 16}\n{data}\n\n"
-            time.sleep(0.06)
-
-    return Response(
-        stream_with_context(generate()),
-        mimetype="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
 
 
@@ -590,6 +523,7 @@ DEMOS = (
         "切换内置亮色与暗色主题样式",
         theme_switching,
         javascript=THEME_CALLBACK_JS,
+        python_callback=THEME_CALLBACK,
         wide=True,
     ),
     DemoSpec(
@@ -617,25 +551,13 @@ DEMOS = (
 
 
 def register_callbacks(app):
-    endpoint = "markdown_sse"
-    if endpoint not in app.server.view_functions:
-        app.server.add_url_rule("/markdown-sse", endpoint, _markdown_sse_response, methods=["GET"])
-    syntax_endpoint = "markdown_syntax_sse"
-    if syntax_endpoint not in app.server.view_functions:
-        app.server.add_url_rule(
-            "/markdown-syntax-sse",
-            syntax_endpoint,
-            _markdown_syntax_sse_response,
-            methods=["GET"],
-        )
-
     app.clientside_callback(
         THEME_CALLBACK_JS,
-        Output("markdown-theme-output", "className"),
-        Output("markdown-theme-container", "style"),
+        Output("markdown-theme-provider", "theme"),
         Output("markdown-theme-mode", "value"),
+        Output("markdown-theme-container", "style"),
         Input("markdown-theme-mode", "value"),
-        Input("usage-preferences", "data"),
+        Input("usage-config-provider", "theme"),
     )
     app.clientside_callback(
         STREAM_SYNTAX_REQUEST_JS,
@@ -650,10 +572,8 @@ def register_callbacks(app):
         Output("markdown-syntax-output", "content"),
         Output("markdown-syntax-output", "streaming"),
         Output("markdown-syntax-rerender", "loading"),
-        Output("markdown-syntax-output", "className"),
         Input("markdown-syntax-event-source", "streamData"),
         Input("markdown-syntax-event-source", "status"),
-        Input("usage-preferences", "data"),
     )
     app.clientside_callback(
         STREAM_START_JS,
@@ -667,22 +587,7 @@ def register_callbacks(app):
         Output("markdown-sse-output", "streaming"),
         Output("markdown-sse-start", "children"),
         Output("markdown-sse-start", "loading"),
-        Output("markdown-sse-output", "className"),
         Input("markdown-sse-source", "streamData"),
         Input("markdown-sse-source", "status"),
         Input("markdown-sse-source", "url"),
-        Input("usage-preferences", "data"),
-    )
-
-    app.clientside_callback(
-        """function (preferences) {
-            const selected = preferences?.theme || "system";
-            const dark = selected === "dark" || (
-                selected === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches
-            );
-            const themeClass = dark ? "x-markdown-dark" : "x-markdown-light";
-            return `x-markdown-auto-theme ${themeClass}`;
-        }""",
-        Output("markdown-basic-output", "className"),
-        Input("usage-preferences", "data"),
     )

@@ -1,6 +1,6 @@
 import React from "react";
 import AntdEmpty from "antd/es/empty";
-import { EmptyProps } from "props/dataDisplay";
+import { EmptyProps } from "props/dataDisplay/Empty";
 import { renderDashSlot, resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 

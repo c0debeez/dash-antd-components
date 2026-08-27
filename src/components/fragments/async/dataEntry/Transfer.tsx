@@ -1,5 +1,5 @@
 import React from "react";
-import { TransferProps } from "props/antd";
+import { TransferProps } from "props/dataEntry/Transfer";
 
 import TransferComponent from "../../Transfer";
 

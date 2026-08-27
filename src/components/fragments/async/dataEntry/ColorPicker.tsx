@@ -1,5 +1,5 @@
 import React from "react";
-import { ColorPickerProps } from "props/antd";
+import { ColorPickerProps } from "props/dataEntry/ColorPicker";
 
 import ColorPickerComponent from "../../ColorPicker";
 

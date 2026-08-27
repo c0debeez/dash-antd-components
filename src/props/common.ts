@@ -17,6 +17,23 @@ export interface FunctionProps {
     options?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
 }
 
+/** Dash-serializable content accepted by component-valued render props. */
+export type DashNode =
+    | React.ReactElement
+    | Array<React.ReactElement | string | number | boolean | null>
+    | string
+    | number
+    | boolean
+    | null;
+
+/** JSON-safe Semantic DOM customization supported by Ant Design components. */
+export interface SemanticDOMProps {
+    /** Semantic DOM class names, supplied as an object or named function reference. */
+    classNames?: Record<string, any> | FunctionProps; // eslint-disable-line @typescript-eslint/no-explicit-any
+    /** Semantic DOM inline styles, supplied as an object or named function reference. */
+    styles?: Record<string, any> | FunctionProps; // eslint-disable-line @typescript-eslint/no-explicit-any
+}
+
 export type InvalidHtmlProps =
     | "dangerouslySetInnerHTML"
     | "defaultChecked"

@@ -1,5 +1,5 @@
 import React from "react";
-import { SelectProps } from "props/antd";
+import { SelectProps } from "props/dataEntry/Select";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazySelect = React.lazy(

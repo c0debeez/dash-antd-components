@@ -132,9 +132,9 @@ export interface MenuProps extends DashBaseProps, CommonProps, PersistenceProps 
     /** Whether the menu is disabled */
     disabled?: boolean;
     /** Semantic DOM class names or a named JavaScript function reference. */
-    classNames?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    classNames?: Record<string, any> | FunctionProps; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Semantic DOM styles or a named JavaScript function reference. */
-    styles?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    styles?: Record<string, any> | FunctionProps; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** direction of menu */
     direction?: "ltr" | "rtl";
     /** Menu display mode (e.g., horizontal, vertical, inline, etc.) */
@@ -185,8 +185,6 @@ export interface MenuProps extends DashBaseProps, CommonProps, PersistenceProps 
     popupRender?: FunctionProps;
     /** CSS selector for the submenu popup container. Defaults to document.body. */
     popupContainer?: string;
-    /** Number of times the selected keys changed. */
-    n_selects?: number;
     /** Number of times a menu item was clicked. */
     n_clicks?: number;
 }

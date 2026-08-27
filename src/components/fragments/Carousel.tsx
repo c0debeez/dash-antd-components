@@ -1,13 +1,13 @@
 import React, { useEffect, useRef } from "react";
 import AntdCarousel from "antd/es/carousel";
 import type { CarouselRef } from "antd/es/carousel";
-import { CarouselProps } from "props/dataDisplay";
+import { CarouselProps } from "props/dataDisplay/Carousel";
 import { renderDashSlot, resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 
 /** Carousel */
 const Carousel = (props: CarouselProps) => {
-    const { children, loading_state, n_changes, setProps, slickGoTo } = props;
+    const { children, loading_state, setProps, slickGoTo } = props;
     const ref = useRef<CarouselRef>(null);
     useEffect(() => {
         if (typeof slickGoTo === "number") ref.current?.goTo(slickGoTo, true);
@@ -24,7 +24,7 @@ const Carousel = (props: CarouselProps) => {
             ref={ref}
             {...(resolved as React.ComponentProps<typeof AntdCarousel>)}
             beforeChange={(previous) => setProps?.({ previous })}
-            afterChange={(current) => setProps?.({ current, n_changes: (n_changes || 0) + 1 })}
+            afterChange={(current) => setProps?.({ current })}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
             {slides}

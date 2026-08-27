@@ -75,7 +75,7 @@ def basic():
                 [
                     dac.TreeNode(
                         [
-                            dac.TreeNode("leaf", nodeKey="0-0-0-0"),
+                            dac.TreeNode("leaf", nodeKey="0-0-0-0", disableCheckbox=True),
                             dac.TreeNode("leaf", nodeKey="0-0-0-1", disabled=True),
                         ],
                         title="parent 1-0",
@@ -112,12 +112,23 @@ def controlled():
                 selectedKeys=[],
                 checkedKeys=[],
             ),
-            dac.Prism(
-                "expandedKeys=['0-0']\nselectedKeys=[]\ncheckedKeys=[]",
-                id="tree-controlled-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "expandedKeys=['0-0']\nselectedKeys=[]\ncheckedKeys=[]",
+                            id="tree-controlled-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -157,7 +168,6 @@ def async_load():
                     {"title": "树节点", "key": "2", "isLeaf": True},
                 ],
                 loadData=True,
-                loadedNode=None,
                 loadedKeys=[],
             ),
             html.Div(
@@ -219,17 +229,17 @@ def custom_icon():
             {
                 "title": "parent 1",
                 "key": "0-0",
-                "icon": dac.Icon(icon="SmileOutlined"),
+                "icon": dac.Icon(icon="smile-outlined"),
                 "children": [
                     {
                         "title": "leaf",
                         "key": "0-0-0",
-                        "icon": dac.Icon(icon="MehOutlined"),
+                        "icon": dac.Icon(icon="meh-outlined"),
                     },
                     {
                         "title": "leaf",
                         "key": "0-0-1",
-                        "icon": dac.Icon(icon="FrownOutlined"),
+                        "icon": dac.Icon(icon="frown-outlined"),
                     },
                 ],
             }
@@ -349,13 +359,23 @@ def dash_state():
                 selectedKeys=[],
                 checkedKeys=[],
             ),
-            dac.Prism(
-                "eventType=None\neventKey=None\nselectedKeys=[]\ncheckedKeys=[]\n"
-                "expandedKeys=['0-0']\nn_selects=0\nn_checks=0\nn_expands=0\nn_right_clicks=0",
-                id="tree-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "selectedKeys=[]\ncheckedKeys=[]\nexpandedKeys=['0-0']\neventKey=None",
+                            id="tree-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -380,7 +400,7 @@ dacfuncs.tree = dacfuncs.tree || {};
 
 dacfuncs.tree.switcherIcon = function (nodeProps) {
     return React.createElement(dac.Icon, {
-        icon: nodeProps && nodeProps.expanded ? "MinusSquareOutlined" : "PlusSquareOutlined"
+        icon: nodeProps && nodeProps.expanded ? "minus-square" : "plus-square"
     });
 };
 """
@@ -484,18 +504,17 @@ from dash import no_update
 @app.callback(
     Output("tree-draggable", "treeData"),
     Output("tree-draggable-output", "children"),
-    Input("tree-draggable", "n_drops"),
-    State("tree-draggable", "dropInfo"),
-    State("tree-draggable", "eventKey"),
+    Input("tree-draggable", "dropInfo"),
+    Input("tree-draggable", "eventKey"),
     State("tree-draggable", "treeData"),
     prevent_initial_call=True,
 )
-def reorder_tree(n_drops, drop_info, target_key, tree_data):
+def reorder_tree(drop_info, target_key, tree_data):
     if not drop_info or target_key is None:
         return no_update, no_update
     updated = _move_tree_node(tree_data, drop_info, target_key)
     drag_key = (drop_info.get("dragNode") or {}).get("key")
-    return updated, f"已将 {drag_key} 放置到 {target_key}，累计 {n_drops} 次"
+    return updated, f"已将 {drag_key} 放置到 {target_key}"
 """
 
 ASYNC_CALLBACK = """
@@ -506,11 +525,10 @@ from dash import no_update
     Output("tree-async", "treeData"),
     Output("tree-async-output", "children"),
     Input("tree-async", "loadedNode"),
-    State("tree-async", "n_loads"),
     State("tree-async", "treeData"),
     prevent_initial_call=True,
 )
-def append_async_nodes(node, n_loads, tree_data):
+def append_async_nodes(node, tree_data):
     if not node or node.get("isLeaf"):
         return no_update, no_update
     loaded_key = str(node.get("key"))
@@ -521,7 +539,7 @@ def append_async_nodes(node, n_loads, tree_data):
                 {"title": "子节点", "key": f"{loaded_key}-0", "isLeaf": True},
                 {"title": "子节点", "key": f"{loaded_key}-1", "isLeaf": True},
             ]
-    return updated, f"已加载节点 {loaded_key}，累计加载 {n_loads} 次"
+    return updated, f"已加载节点 {loaded_key}"
 """
 
 SEARCH_CALLBACK = """
@@ -551,31 +569,15 @@ def update_tree_line(show_line, show_leaf, show_icon):
 STATE_CALLBACK = """
 @app.callback(
     Output("tree-state-output", "code"),
-    Input("tree-state", "eventType"),
-    Input("tree-state", "eventKey"),
     Input("tree-state", "selectedKeys"),
     Input("tree-state", "checkedKeys"),
     Input("tree-state", "expandedKeys"),
-    Input("tree-state", "n_selects"),
-    Input("tree-state", "n_checks"),
-    Input("tree-state", "n_expands"),
-    Input("tree-state", "n_right_clicks"),
+    Input("tree-state", "eventKey"),
 )
-def show_tree_state(
-    event_type,
-    event_key,
-    selected,
-    checked,
-    expanded,
-    n_selects,
-    n_checks,
-    n_expands,
-    n_right_clicks,
-):
+def show_tree_state(selected, checked, expanded, event_key):
     return (
-        f"eventType={event_type!r}\\neventKey={event_key!r}\\nselectedKeys={selected!r}\\n"
-        f"checkedKeys={checked!r}\\nexpandedKeys={expanded!r}\\nn_selects={n_selects}\\n"
-        f"n_checks={n_checks}\\nn_expands={n_expands}\\nn_right_clicks={n_right_clicks}"
+        f"selectedKeys={selected!r}\\ncheckedKeys={checked!r}\\n"
+        f"expandedKeys={expanded!r}\\neventKey={event_key!r}"
     )
 """
 
@@ -660,7 +662,7 @@ DEMOS = (
         "tree-dash-state",
         "tree",
         "Dash 状态回调",
-        "区分选择、勾选、展开和右键事件及其累计次数。",
+        "同步选择、勾选和展开状态，并显示最近右键节点的 eventKey。",
         dash_state,
         python_callback=STATE_CALLBACK,
         source="dash",
@@ -686,9 +688,11 @@ def _register_controlled_callbacks(app):
 
     @app.callback(
         Output("tree-controlled-output", "code"),
-        Input("tree-controlled", "expandedKeys"),
-        Input("tree-controlled", "selectedKeys"),
-        Input("tree-controlled", "checkedKeys"),
+        inputs={
+            "expanded": Input("tree-controlled", "expandedKeys"),
+            "selected": Input("tree-controlled", "selectedKeys"),
+            "checked": Input("tree-controlled", "checkedKeys"),
+        },
     )
     def show_controlled_tree(expanded, selected, checked):
         return f"expandedKeys={expanded!r}\nselectedKeys={selected!r}\ncheckedKeys={checked!r}"
@@ -698,32 +702,34 @@ def _register_drag_callback(app):
     @app.callback(
         Output("tree-draggable", "treeData"),
         Output("tree-draggable-output", "children"),
-        Input("tree-draggable", "n_drops"),
-        State("tree-draggable", "dropInfo"),
-        State("tree-draggable", "eventKey"),
-        State("tree-draggable", "treeData"),
         prevent_initial_call=True,
+        inputs={
+            "drop_info": Input("tree-draggable", "dropInfo"),
+            "target_key": Input("tree-draggable", "eventKey"),
+            "tree_data": State("tree-draggable", "treeData"),
+        },
     )
-    def reorder_tree(n_drops, drop_info, target_key, tree_data):
+    def reorder_tree(drop_info, target_key, tree_data):
         from dash import no_update
 
         if not drop_info or target_key is None:
             return no_update, no_update
         updated = _move_tree_node(tree_data, drop_info, target_key)
         drag_key = (drop_info.get("dragNode") or {}).get("key")
-        return updated, f"已将 {drag_key} 放置到 {target_key}，累计 {n_drops} 次"
+        return updated, f"已将 {drag_key} 放置到 {target_key}"
 
 
 def _register_async_callback(app):
     @app.callback(
         Output("tree-async", "treeData"),
         Output("tree-async-output", "children"),
-        Input("tree-async", "loadedNode"),
-        State("tree-async", "n_loads"),
-        State("tree-async", "treeData"),
         prevent_initial_call=True,
+        inputs={
+            "node": Input("tree-async", "loadedNode"),
+            "tree_data": State("tree-async", "treeData"),
+        },
     )
-    def append_async_nodes(node, n_loads, tree_data):
+    def append_async_nodes(node, tree_data):
         from dash import no_update
 
         if not node or node.get("isLeaf"):
@@ -736,7 +742,7 @@ def _register_async_callback(app):
                     {"title": "子节点", "key": f"{loaded_key}-0", "isLeaf": True},
                     {"title": "子节点", "key": f"{loaded_key}-1", "isLeaf": True},
                 ]
-        return updated, f"已加载节点 {loaded_key}，累计加载 {n_loads} 次"
+        return updated, f"已加载节点 {loaded_key}"
 
 
 def _register_search_callback(app):
@@ -755,9 +761,11 @@ def _register_line_callback(app):
     @app.callback(
         Output("tree-line", "showLine"),
         Output("tree-line", "showIcon"),
-        Input("tree-line-enabled", "checked"),
-        Input("tree-line-leaf", "checked"),
-        Input("tree-line-icon", "checked"),
+        inputs={
+            "show_line": Input("tree-line-enabled", "checked"),
+            "show_leaf": Input("tree-line-leaf", "checked"),
+            "show_icon": Input("tree-line-icon", "checked"),
+        },
     )
     def update_tree_line(show_line, show_leaf, show_icon):
         return ({"showLeafIcon": show_leaf} if show_line else False), show_icon
@@ -766,32 +774,15 @@ def _register_line_callback(app):
 def _register_state_callback(app):
     @app.callback(
         Output("tree-state-output", "code"),
-        Input("tree-state", "eventType"),
-        Input("tree-state", "eventKey"),
-        Input("tree-state", "selectedKeys"),
-        Input("tree-state", "checkedKeys"),
-        Input("tree-state", "expandedKeys"),
-        Input("tree-state", "n_selects"),
-        Input("tree-state", "n_checks"),
-        Input("tree-state", "n_expands"),
-        Input("tree-state", "n_right_clicks"),
+        inputs={
+            "selected": Input("tree-state", "selectedKeys"),
+            "checked": Input("tree-state", "checkedKeys"),
+            "expanded": Input("tree-state", "expandedKeys"),
+            "event_key": Input("tree-state", "eventKey"),
+        },
     )
-    def show_tree_state(
-        event_type,
-        event_key,
-        selected,
-        checked,
-        expanded,
-        n_selects,
-        n_checks,
-        n_expands,
-        n_right_clicks,
-    ):
-        return (
-            f"eventType={event_type!r}\neventKey={event_key!r}\nselectedKeys={selected!r}\n"
-            f"checkedKeys={checked!r}\nexpandedKeys={expanded!r}\nn_selects={n_selects}\n"
-            f"n_checks={n_checks}\nn_expands={n_expands}\nn_right_clicks={n_right_clicks}"
-        )
+    def show_tree_state(selected, checked, expanded, event_key):
+        return f"selectedKeys={selected!r}\ncheckedKeys={checked!r}\nexpandedKeys={expanded!r}\neventKey={event_key!r}"
 
 
 def register_callbacks(app):

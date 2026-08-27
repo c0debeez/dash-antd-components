@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from dash_antd_components.Icon import IconName
+
 
 @dataclass(frozen=True)
 class PageSpec:
@@ -16,8 +18,9 @@ class PageSpec:
     title: str
     category: str
     order: int
-    icon: str
+    icon: IconName
     components: tuple[str, ...]
+    subgroup: str | None = None
 
 
 CATEGORY_TITLES = {
@@ -31,46 +34,53 @@ CATEGORY_TITLES = {
     "extensions": "扩展组件",
 }
 
-CATEGORY_ICONS = {
-    "general": "ProfileOutlined",
-    "layout": "LayoutOutlined",
-    "navigation": "CompassOutlined",
-    "data-entry": "FormOutlined",
-    "data-display": "FundProjectionScreenOutlined",
-    "feedback": "NotificationOutlined",
-    "other": "SettingOutlined",
-    "extensions": "ApiOutlined",
+CATEGORY_ICONS: dict[str, IconName] = {
+    "general": "profile-outlined",
+    "layout": "layout-outlined",
+    "navigation": "compass-outlined",
+    "data-entry": "form-outlined",
+    "data-display": "fund-projection-screen-outlined",
+    "feedback": "notification-outlined",
+    "other": "setting-outlined",
+    "extensions": "api-outlined",
 }
 
 
-def page(key, title, category, order, components, icon="AppstoreOutlined"):
-    return PageSpec(key, title, category, order, icon, tuple(components))
+def page(key, title, category, order, components, icon: IconName = "appstore-outlined", subgroup=None):
+    return PageSpec(key, title, category, order, icon, tuple(components), subgroup)
 
 
 PAGES = (
-    page("button", "Button 按钮", "general", 10, ["Button"], "ControlOutlined"),
+    page("button", "Button 按钮", "general", 10, ["Button"], "control-outlined"),
     page(
         "float-button",
         "FloatButton 悬浮按钮",
         "general",
         20,
         ["FloatButton", "FloatButtonGroup", "BackTop"],
-        "RadiusSettingOutlined",
+        "radius-setting-outlined",
     ),
-    page("icon", "Icon 图标", "general", 30, ["Icon", "IconFont"], "SmileOutlined"),
+    page(
+        "icon",
+        "Icon 图标",
+        "general",
+        30,
+        ["Icon", "IconFont"],
+        "smile-outlined",
+    ),
     page(
         "typography",
         "Typography 排版",
         "general",
         40,
         ["Typography", "Title", "Text", "Paragraph", "Link"],
-        "FontSizeOutlined",
+        "font-size-outlined",
     ),
     page("divider", "Divider 分割线", "layout", 10, ["Divider"]),
     page("flex", "Flex 弹性布局", "layout", 20, ["Flex"]),
     page("grid", "Grid 栅格", "layout", 30, ["Row", "Col", "GridBreakpoint"]),
     page("layout", "Layout 布局", "layout", 40, ["Layout", "Header", "Sider", "Content", "Footer"]),
-    page("masonry", "Masonry 瀑布流", "layout", 50, ["Masonry", "MasonryItem"]),
+    page("masonry", "Masonry 瀑布流", "layout", 50, ["Masonry"]),
     page("space", "Space 间距", "layout", 60, ["Space", "CompactSpace", "AddonSpace"]),
     page("splitter", "Splitter 分隔面板", "layout", 70, ["Splitter", "SplitterPanel"]),
     page("anchor", "Anchor 锚点", "navigation", 10, ["Anchor"]),
@@ -84,7 +94,14 @@ PAGES = (
     page("cascader", "Cascader 级联选择", "data-entry", 20, ["Cascader", "CascaderPanel"]),
     page("checkbox", "Checkbox 多选框", "data-entry", 30, ["Checkbox", "CheckboxGroup"]),
     page("color-picker", "ColorPicker 颜色选择器", "data-entry", 40, ["ColorPicker"]),
-    page("date-picker", "DatePicker 日期选择器", "data-entry", 50, ["DatePicker", "DateRangePicker"], "CalendarOutlined"),
+    page(
+        "date-picker",
+        "DatePicker 日期选择器",
+        "data-entry",
+        50,
+        ["DatePicker", "DateRangePicker"],
+        "calendar-outlined",
+    ),
     page("form", "Form 表单", "data-entry", 60, ["Form", "FormItem", "FormList", "FormProvider", "FormErrorList"]),
     page(
         "input",
@@ -113,7 +130,7 @@ PAGES = (
     page("descriptions", "Descriptions 描述列表", "data-display", 70, ["Descriptions"]),
     page("empty", "Empty 空状态", "data-display", 80, ["Empty"]),
     page("image", "Image 图片", "data-display", 90, ["Image", "ImagePreviewGroup"]),
-    page("list", "List 列表", "data-display", 100, ["List", "ListItem", "ListItemMeta"]),
+    page("listy", "Listy 虚拟列表", "data-display", 100, ["Listy"], "profile-outlined"),
     page("popover", "Popover 气泡卡片", "data-display", 110, ["Popover"]),
     page("qr-code", "QRCode 二维码", "data-display", 120, ["QRCode"]),
     page("segmented", "Segmented 分段控制器", "data-display", 130, ["Segmented"]),
@@ -153,23 +170,43 @@ PAGES = (
     page("config-provider", "ConfigProvider 全局化配置", "other", 40, ["ConfigProvider", "ThemeToken"]),
     page("style-provider", "StyleProvider 样式配置", "other", 50, ["StyleProvider"]),
     page("happy-provider", "HappyProvider 交互特效", "other", 60, ["HappyProvider"]),
-    page("event-source", "EventSource 服务端事件", "extensions", 10, ["EventSource"]),
-    page("fragment", "Fragment 片段", "extensions", 20, ["Fragment"]),
-    page("prism", "Prism 代码高亮", "extensions", 30, ["Prism"]),
-    page("top-progress", "TopProgress 顶部进度条", "extensions", 40, ["TopProgress"]),
-    page("markdown", "Markdown 文档渲染", "extensions", 50, ["Markdown"], "FileMarkdownOutlined"),
+    page("echarts", "ECharts 图表", "extensions", 10, ["ECharts"], "fund-projection-screen-outlined", "charts"),
+    page("g2", "G2 图表", "extensions", 20, ["G2"], "fund-projection-screen-outlined", "charts"),
+    page(
+        "infographic",
+        "Infographic 信息图",
+        "extensions",
+        30,
+        ["Infographic"],
+        "deployment-unit-outlined",
+        "charts",
+    ),
+    page("s2", "S2 多维表格", "extensions", 40, ["S2"], "table-outlined", "charts"),
+    page("fragment", "Fragment 片段", "extensions", 50, ["Fragment"], subgroup="content"),
+    page(
+        "markdown",
+        "Markdown 文档渲染",
+        "extensions",
+        60,
+        ["Markdown"],
+        "file-markdown-outlined",
+        "content",
+    ),
+    page("prism", "Prism 代码高亮", "extensions", 70, ["Prism"], subgroup="content"),
+    page("countdown", "CountDown 倒计时", "extensions", 90, ["CountDown"], "field-time-outlined", "tools"),
+    page("count-up", "CountUp 数字动画", "extensions", 100, ["CountUp"], "rise-outlined", "tools"),
     page(
         "dnd-kit",
         "DndKit 拖拽排序",
         "extensions",
-        60,
+        110,
         ["DragDropProvider", "Draggable", "Droppable", "Sortable", "DragOverlay"],
-        "DragOutlined",
+        "drag-outlined",
+        "tools",
     ),
-    page("img-crop", "ImgCrop 图片裁切", "extensions", 70, ["ImgCrop"], "CropOutlined"),
-    page("count-up", "CountUp 数字动画", "extensions", 80, ["CountUp"], "RiseOutlined"),
-    page("countdown", "CountDown 倒计时", "extensions", 90, ["CountDown"], "FieldTimeOutlined"),
-    page("chart", "Chart 图表", "extensions", 100, ["Chart"], "FundProjectionScreenOutlined"),
+    page("event-source", "EventSource 服务端事件", "extensions", 120, ["EventSource"], subgroup="tools"),
+    page("img-crop", "ImgCrop 图片裁切", "extensions", 130, ["ImgCrop"], "scissor-outlined", "tools"),
+    page("top-progress", "TopProgress 顶部进度条", "extensions", 140, ["TopProgress"], subgroup="tools"),
 )
 
 PAGES_BY_KEY = {item.key: item for item in PAGES}
@@ -180,9 +217,11 @@ COMPONENT_TO_PAGE = {component: item.key for item in PAGES for component in item
 # factories, and components sourced from companion React packages need an
 # explicit display name in the overview's naming map.
 REACT_COMPONENT_NAME_OVERRIDES = {
+    "ECharts": "echarts",
+    "S2": "@antv/s2",
     "FloatButtonGroup": "FloatButton.Group",
     "BackTop": "FloatButton.BackTop",
-    "Icon": "@ant-design/icons",
+    "Icon": "@ant-design/icons Icon",
     "IconFont": "createFromIconfontCN",
     "Title": "Typography.Title",
     "Text": "Typography.Text",
@@ -223,8 +262,6 @@ REACT_COMPONENT_NAME_OVERRIDES = {
     "CardMeta": "Card.Meta",
     "CollapsePanel": "Collapse.Panel",
     "ImagePreviewGroup": "Image.PreviewGroup",
-    "ListItem": "List.Item",
-    "ListItemMeta": "List.Item.Meta",
     "StatisticTimer": "Statistic.Timer",
     "TableColumn": "Table.Column",
     "TableColumnGroup": "Table.ColumnGroup",
@@ -260,7 +297,8 @@ REACT_COMPONENT_NAME_OVERRIDES = {
     "TopProgress": "nprogress",
     "Prism": "PrismJS",
     "Fragment": "React.Fragment",
-    "Chart": "@antv/g2.Chart",
+    "G2": "@antv/g2.Chart",
+    "Infographic": "@antv/infographic.Infographic",
 }
 
 COMPONENT_NAME_MAPPINGS = tuple(

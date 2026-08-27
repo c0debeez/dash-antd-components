@@ -2,6 +2,7 @@ import React from "react";
 import AntdInput from "antd/es/input";
 import { OTPInputProps } from "props/compound";
 import { renderDashSlotAtPath, resolveAntdProps, useAntdDashEventProps } from "utils/antd";
+
 /** Input.OTP */
 const OTPInput = (props: OTPInputProps) => {
     const resolvedProps = resolveAntdProps(props as unknown as Record<string, unknown>) as React.ComponentProps<
@@ -18,10 +19,11 @@ const OTPInput = (props: OTPInputProps) => {
     return (
         <AntdInput.OTP
             {...resolvedProps}
-            {...useAntdDashEventProps(props as unknown as Record<string, unknown>)}
+            {...useAntdDashEventProps({ ...(props as unknown as Record<string, unknown>), value: props.value })}
             separator={separator}
             onInput={(inputValues) => props.setProps?.({ inputValues })}
         />
     );
 };
+
 export default OTPInput;

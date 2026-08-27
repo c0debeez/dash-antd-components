@@ -1,4 +1,4 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import Typography from "antd/es/typography";
 import { BlockProps } from "props/typography";
 import { getLoadingState } from "utils/dash3";
@@ -25,44 +25,107 @@ const Paragraph = ({
     type,
     underline = false,
     n_clicks = 0,
+    n_copy = 0,
     editableText,
+    editing,
+    ellipsisVisible,
     ellipsisExpanded,
     setProps,
     loading_state,
     ...others
 }: BlockProps) => {
+    const counters = useRef({ n_copy });
+    const nextCount = useCallback((name: keyof typeof counters.current) => {
+        counters.current[name] += 1;
+        return counters.current[name];
+    }, []);
+    const editingRef = useRef(editing);
+    const ellipsisVisibleRef = useRef(ellipsisVisible);
+    const ellipsisExpandedRef = useRef(ellipsisExpanded);
+    useEffect(() => {
+        editingRef.current = editing;
+    }, [editing]);
+    useEffect(() => {
+        ellipsisVisibleRef.current = ellipsisVisible;
+    }, [ellipsisVisible]);
+    useEffect(() => {
+        ellipsisExpandedRef.current = ellipsisExpanded;
+    }, [ellipsisExpanded]);
+    useEffect(() => {
+        if (ellipsis) return;
+
+        const resetState: { ellipsisVisible?: false; ellipsisExpanded?: false } = {};
+        if (ellipsisVisibleRef.current) {
+            ellipsisVisibleRef.current = false;
+            resetState.ellipsisVisible = false;
+        }
+        if (ellipsisExpandedRef.current) {
+            ellipsisExpandedRef.current = false;
+            resetState.ellipsisExpanded = false;
+        }
+        if (Object.keys(resetState).length > 0) setProps?.(resetState);
+    }, [ellipsis, setProps]);
     const onClick = useCallback(() => {
         if (!disabled) setProps?.({ n_clicks: n_clicks + 1 });
     }, [disabled, n_clicks, setProps]);
     const onEditableChange = useCallback(
         (value: string) => {
-            setProps?.({ editableText: value });
+            editingRef.current = false;
+            setProps?.({ editableText: value, editing: false });
         },
         [setProps]
     );
+    const onCopy = useCallback(() => setProps?.({ n_copy: nextCount("n_copy") }), [nextCount, setProps]);
+    const setEditing = useCallback(
+        (value: boolean) => {
+            if (editingRef.current === value) return;
+            editingRef.current = value;
+            setProps?.({ editing: value });
+        },
+        [setProps]
+    );
+    const onEditStart = useCallback(() => setEditing(true), [setEditing]);
+    const onEditEnd = useCallback(() => setEditing(false), [setEditing]);
     const onEllipsisExpand = useCallback(
         (_event: React.MouseEvent<HTMLElement>, info: { expanded: boolean }) => {
+            if (ellipsisExpandedRef.current === info.expanded) return;
+            ellipsisExpandedRef.current = info.expanded;
             setProps?.({ ellipsisExpanded: info.expanded });
+        },
+        [setProps]
+    );
+    const onEllipsis = useCallback(
+        (visible: boolean) => {
+            if (ellipsisVisibleRef.current === visible) return;
+            ellipsisVisibleRef.current = visible;
+            setProps?.({ ellipsisVisible: visible });
         },
         [setProps]
     );
     const Component = Typography.Paragraph as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     return (
         <Component
-            onClick={onClick}
+            key={ellipsis ? "ellipsis-enabled" : "ellipsis-disabled"}
+            onClickCapture={onClick}
             code={code}
-            copyable={normalizeTypographyCopyable(copyable, { component: "Paragraph" })}
+            copyable={normalizeTypographyCopyable(copyable, { component: "Paragraph" }, { onCopy })}
             delete={isDelete}
             disabled={disabled}
             editable={normalizeTypographyEditable(
                 editable,
                 { component: "Paragraph" },
-                { text: editableText, onChange: onEditableChange }
+                {
+                    text: editableText,
+                    onChange: onEditableChange,
+                    onStart: onEditStart,
+                    onCancel: onEditEnd,
+                    onEnd: onEditEnd,
+                }
             )}
             ellipsis={normalizeTypographyEllipsis(
                 ellipsis,
                 { component: "Paragraph" },
-                { expanded: ellipsisExpanded, onExpand: onEllipsisExpand }
+                { expanded: ellipsisExpanded, onExpand: onEllipsisExpand, onEllipsis }
             )}
             mark={mark}
             italic={italic}

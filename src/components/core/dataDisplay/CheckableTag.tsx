@@ -1,5 +1,5 @@
 import React from "react";
-import { CheckableTagProps } from "props/dataDisplay";
+import { CheckableTagProps } from "props/dataDisplay/CheckableTag";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyCheckableTag = React.lazy(

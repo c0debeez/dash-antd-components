@@ -1,8 +1,9 @@
-import { DataDisplayBaseProps } from "props/dataDisplay";
+import { DataDisplayBaseProps } from "props/dataDisplay/common";
+import { SemanticDOMProps } from "props/common";
 import { PersistenceProps } from "props/dash";
 
 /** Properties for the lunar calendar extension. */
-export interface LunarCalendarProps extends DataDisplayBaseProps, PersistenceProps {
+export interface LunarCalendarProps extends DataDisplayBaseProps, PersistenceProps, SemanticDOMProps {
     /** Whether the calendar fills its container. Defaults to false. */
     fullscreen?: boolean;
     /** Controlled calendar panel mode. */
@@ -15,10 +16,4 @@ export interface LunarCalendarProps extends DataDisplayBaseProps, PersistencePro
     validRange?: string[];
     /** Source reported by Calendar onSelect. */
     selectSource?: "year" | "month" | "date" | "customize";
-    /** Number of value change events. */
-    n_changes?: number;
-    /** Number of panel change events. */
-    n_panel_changes?: number;
-    /** Number of date selection events. */
-    n_selects?: number;
 }

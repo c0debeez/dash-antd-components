@@ -1,6 +1,8 @@
 """Run the Dash Ant Design documentation application."""
 
-from .app import create_app
+from . import create_app
+from .paths import is_local_component_import
 
 if __name__ == "__main__":
-    create_app().run(debug=True, dev_tools_ui=False, port=5000)
+    server = create_app()
+    server.extensions["dash"].run(debug=is_local_component_import(), dev_tools_ui=False)

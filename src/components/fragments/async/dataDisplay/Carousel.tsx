@@ -1,5 +1,5 @@
 import React from "react";
-import { CarouselProps } from "props/dataDisplay";
+import { CarouselProps } from "props/dataDisplay/Carousel";
 
 import CarouselComponent from "../../Carousel";
 

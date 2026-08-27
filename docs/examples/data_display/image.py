@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dash import Input, Output, State, html
+from dash import Input, Output
 
 import dash_antd_components as dac
 
@@ -105,12 +105,23 @@ def gallery():
                 open=False,
                 current=0,
             ),
-            dac.Prism(
-                "open=False\ncurrent=0\nn_changes=0",
-                id="image-gallery-state",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "open=False\ncurrent=0",
+                            id="image-gallery-state",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -127,6 +138,17 @@ def custom_preview_src():
     )
 
 
+def wheel_zoom():
+    return dac.Flex(
+        [
+            dac.Image(width=160, src=PHOTO_URL, alt="启用滚轮缩放", preview={"wheel": True}),
+            dac.Image(width=160, src=IMAGE_URL, alt="禁用滚轮缩放", preview={"wheel": False}),
+        ],
+        gap="medium",
+        wrap=True,
+    )
+
+
 def controlled_preview():
     return dac.Flex(
         [
@@ -137,6 +159,7 @@ def controlled_preview():
                 src=PHOTO_URL,
                 alt="受控预览图片",
                 open=False,
+                style={"display": "none"},
             ),
         ],
         vertical=True,
@@ -152,19 +175,19 @@ def mask():
                 width=120,
                 src=PHOTO_URL,
                 alt="模糊遮罩",
-                preview={"mask": {"blur": True}, "cover": "模糊遮罩"},
+                preview={"mask": {"blur": True}},
             ),
             dac.Image(
                 width=120,
                 src=IMAGE_URL,
                 alt="半透明遮罩",
-                preview={"cover": "半透明遮罩"},
+                preview={"mask": "半透明遮罩"},
             ),
             dac.Image(
                 width=120,
                 src=IMAGE_URL,
                 alt="无遮罩",
-                preview={"mask": False, "cover": "无遮罩"},
+                preview={"mask": False},
             ),
         ],
         gap="medium",
@@ -205,12 +228,23 @@ def dash_state():
                 alt="Dash 状态图片",
                 open=False,
             ),
-            dac.Prism(
-                "open=False\nn_loads=0\nn_errors=0",
-                id="image-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "open=False\nn_load=0\nn_error=0",
+                            id="image-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -256,32 +290,30 @@ def open_image_gallery(_):
     Output("image-gallery-state", "code"),
     Input("image-gallery", "open"),
     Input("image-gallery", "current"),
-    Input("image-gallery", "n_changes"),
 )
-def show_image_gallery_state(opened, current, n_changes):
-    return f"open={opened}\\ncurrent={current}\\nn_changes={n_changes}"
+def show_image_gallery_state(opened, current):
+    return f"open={opened}\\ncurrent={current}"
 """
 
 CONTROLLED_CALLBACK = """
 @app.callback(
     Output("image-controlled", "open"),
     Input("image-controlled-button", "n_clicks"),
-    State("image-controlled", "open"),
     prevent_initial_call=True,
 )
-def toggle_image_preview(_, opened):
-    return not opened
+def open_image_preview(_):
+    return True
 """
 
 STATE_CALLBACK = """
 @app.callback(
     Output("image-state-output", "code"),
     Input("image-state", "open"),
-    Input("image-state", "n_loads"),
-    Input("image-state", "n_errors"),
+    Input("image-state", "n_load"),
+    Input("image-state", "n_error"),
 )
-def show_image_state(opened, n_loads, n_errors):
-    return f"open={opened}\\nn_loads={n_loads}\\nn_errors={n_errors}"
+def show_image_state(opened, n_load, n_error):
+    return f"open={opened}\\nn_load={n_load or 0}\\nn_error={n_error or 0}"
 """
 
 DEMOS = (
@@ -299,6 +331,13 @@ DEMOS = (
         source="dash",
     ),
     DemoSpec("image-preview-src", "image", "自定义预览图片", "缩略图与预览图可以使用不同地址。", custom_preview_src),
+    DemoSpec(
+        "image-preview-wheel",
+        "image",
+        "滚轮缩放",
+        "通过 preview.wheel 控制图片预览是否响应鼠标滚轮缩放。",
+        wheel_zoom,
+    ),
     DemoSpec(
         "image-controlled-preview",
         "image",
@@ -340,27 +379,29 @@ def register_callbacks(app):
 
     @app.callback(
         Output("image-gallery-state", "code"),
-        Input("image-gallery", "open"),
-        Input("image-gallery", "current"),
-        Input("image-gallery", "n_changes"),
+        inputs={
+            "opened": Input("image-gallery", "open"),
+            "current": Input("image-gallery", "current"),
+        },
     )
-    def show_image_gallery_state(opened, current, n_changes):
-        return f"open={opened}\ncurrent={current}\nn_changes={n_changes}"
+    def show_image_gallery_state(opened, current):
+        return f"open={opened}\ncurrent={current}"
 
     @app.callback(
         Output("image-controlled", "open"),
         Input("image-controlled-button", "n_clicks"),
-        State("image-controlled", "open"),
         prevent_initial_call=True,
     )
-    def toggle_image_preview(_, opened):
-        return not opened
+    def open_image_preview(_):
+        return True
 
     @app.callback(
         Output("image-state-output", "code"),
-        Input("image-state", "open"),
-        Input("image-state", "n_loads"),
-        Input("image-state", "n_errors"),
+        inputs={
+            "opened": Input("image-state", "open"),
+            "n_load": Input("image-state", "n_load"),
+            "n_error": Input("image-state", "n_error"),
+        },
     )
-    def show_image_state(opened, n_loads, n_errors):
-        return f"open={opened}\nn_loads={n_loads}\nn_errors={n_errors}"
+    def show_image_state(opened, n_load, n_error):
+        return f"open={opened}\nn_load={n_load or 0}\nn_error={n_error or 0}"

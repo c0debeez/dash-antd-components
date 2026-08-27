@@ -8,6 +8,18 @@ dacfuncs.testBeforeUpload = function () {
     return false;
 };
 
+dacfuncs.testListyItem = function (item) {
+    return item.content;
+};
+
+dacfuncs.testListyGroupKey = function (item) {
+    return item.group;
+};
+
+dacfuncs.testListyGroupTitle = function (groupKey, items) {
+    return `${groupKey} (${items.length})`;
+};
+
 dacfuncs.testButtonClassNames = function () {
     return {
         root: "test-button-function-root",

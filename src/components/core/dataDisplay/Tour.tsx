@@ -1,5 +1,5 @@
 import React from "react";
-import { TourProps } from "props/dataDisplay";
+import { TourProps } from "props/dataDisplay/Tour";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyTour = React.lazy(

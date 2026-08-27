@@ -1,0 +1,7 @@
+# Runtime dependencies when ``docs`` is the Vercel project root.
+dash-ant-design>=0.1.0
+dash>=4.4.1
+flask-babel>=4.0.0
+flask-compress>=1.24
+dash-startup-loading-plugin>=1.0.4
+orjson>=3.11.5

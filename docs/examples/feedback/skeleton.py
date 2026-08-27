@@ -41,7 +41,7 @@ def elements():
                     dac.SkeletonImage(id="skeleton-element-image"),
                     dac.SkeletonNode(id="skeleton-element-node-empty", style={"width": 160}),
                     dac.SkeletonNode(
-                        dac.Icon(icon="DotChartOutlined", style={"fontSize": 40, "color": "#bfbfbf"}),
+                        dac.Icon(icon="dot-chart-outlined", style={"fontSize": 40, "color": "#bfbfbf"}),
                         id="skeleton-element-node-custom",
                     ),
                 ],
@@ -357,11 +357,13 @@ def register_callbacks(app):
         Output("skeleton-element-avatar", "shape"),
         Output("skeleton-element-button-block", "block"),
         Output("skeleton-element-input-block", "block"),
-        Input("skeleton-element-active", "checked"),
-        Input("skeleton-element-block", "checked"),
-        Input("skeleton-element-size", "value"),
-        Input("skeleton-element-button-shape", "value"),
-        Input("skeleton-element-avatar-shape", "value"),
+        inputs={
+            "active": Input("skeleton-element-active", "checked"),
+            "block": Input("skeleton-element-block", "checked"),
+            "size": Input("skeleton-element-size", "value"),
+            "button_shape": Input("skeleton-element-button-shape", "value"),
+            "avatar_shape": Input("skeleton-element-avatar-shape", "value"),
+        },
     )
     def configure_skeleton_elements(active, block, size, button_shape, avatar_shape):
         return (

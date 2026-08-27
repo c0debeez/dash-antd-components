@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 from dash import Input, Output, State, html
 
 import dash_antd_components as dac
@@ -248,14 +250,14 @@ def max_count():
         treeCheckable=True,
         maxCount=3,
         showCheckedStrategy="SHOW_CHILD",
-        suffixIcon=html.Span(["1 / 3", dac.Icon(icon="DownOutlined")]),
+        suffixIcon=html.Span(["1 / 3", dac.Icon(icon="down-outlined")]),
         placeholder="请选择",
         style={"width": "100%"},
     )
 
 
 def prefix_suffix():
-    shared = {
+    shared: dict[str, Any] = {
         "value": None,
         "showSearch": True,
         "treeData": TREE_DATA,
@@ -266,7 +268,7 @@ def prefix_suffix():
     }
     return dac.Flex(
         [
-            dac.TreeSelect(**shared, suffixIcon=dac.Icon(icon="SmileOutlined")),
+            dac.TreeSelect(**shared, suffixIcon=dac.Icon(icon="smile-outlined")),
             dac.TreeSelect(**shared, prefix="前缀"),
         ],
         vertical=True,
@@ -276,7 +278,7 @@ def prefix_suffix():
 
 
 def semantic_style():
-    shared = {
+    shared: dict[str, Any] = {
         "value": None,
         "treeData": TREE_DATA,
         "classNames": {"root": "tree-select-semantic-root"},
@@ -326,7 +328,20 @@ def dash_state():
                 placeholder="搜索并选择",
                 style={"width": "100%"},
             ),
-            dac.Prism(id="tree-select-state-output", className="m-0 whitespace-pre-wrap", language="json", theme="system"),
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            id="tree-select-state-output", className="m-0 whitespace-pre-wrap", language="json", theme="system"
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
+            ),
         ],
         vertical=True,
         gap="medium",
@@ -362,7 +377,7 @@ LINE_CALLBACK = """@app.callback(
     Input("tree-select-show-leaf", "checked"),
 )
 def update_tree_line(show_icon, show_line, show_leaf_icon):
-    return (dac.Icon(icon="FileOutlined") if show_icon else None), ({"showLeafIcon": show_leaf_icon} if show_line else False)
+    return (dac.Icon(icon="file-outlined") if show_icon else None), ({"showLeafIcon": show_leaf_icon} if show_line else False)
 """
 
 PLACEMENT_CALLBACK = """@app.callback(
@@ -378,7 +393,7 @@ MAX_COUNT_CALLBACK = """@app.callback(
     Input("tree-select-max-count", "value"),
 )
 def update_tree_select_count(value):
-    return html.Span([f"{len(value or [])} / 3", dac.Icon(icon="DownOutlined")])
+    return html.Span([f"{len(value or [])} / 3", dac.Icon(icon="down-outlined")])
 """
 
 STATE_CALLBACK = """@app.callback(
@@ -387,17 +402,17 @@ STATE_CALLBACK = """@app.callback(
     Input("tree-select-state", "searchValue"),
     Input("tree-select-state", "selectedValue"),
     Input("tree-select-state", "treeExpandedKeys"),
-    Input("tree-select-state", "n_changes"),
-    Input("tree-select-state", "n_searches"),
-    Input("tree-select-state", "n_selects"),
-    Input("tree-select-state", "n_clears"),
+    Input("tree-select-state", "value"),
+    Input("tree-select-state", "searchValue"),
+    Input("tree-select-state", "selectedValue"),
+    Input("tree-select-state", "value"),
 )
 def show_tree_select_state(value, search, selected, expanded, changes, searches, selects, clears):
     return (
-        f"value={value!r}, n_changes={changes}\\n"
-        f"searchValue={search!r}, n_searches={searches}\\n"
-        f"selectedValue={selected!r}, n_selects={selects}\\n"
-        f"treeExpandedKeys={expanded!r}, n_clears={clears}"
+        f"value={value!r}, value={changes}\\n"
+        f"searchValue={search!r}, searchValue={searches}\\n"
+        f"selectedValue={selected!r}, selectedValue={selects}\\n"
+        f"treeExpandedKeys={expanded!r}, value={clears}"
     )
 """
 
@@ -498,12 +513,14 @@ def register_callbacks(app):
     @app.callback(
         Output("tree-select-line-target", "treeIcon"),
         Output("tree-select-line-target", "treeLine"),
-        Input("tree-select-show-icon", "checked"),
-        Input("tree-select-show-line", "checked"),
-        Input("tree-select-show-leaf", "checked"),
+        inputs={
+            "show_icon": Input("tree-select-show-icon", "checked"),
+            "show_line": Input("tree-select-show-line", "checked"),
+            "show_leaf_icon": Input("tree-select-show-leaf", "checked"),
+        },
     )
     def update_tree_line(show_icon, show_line, show_leaf_icon):
-        return (dac.Icon(icon="FileOutlined") if show_icon else None), ({"showLeafIcon": show_leaf_icon} if show_line else False)
+        return (dac.Icon(icon="file-outlined") if show_icon else None), ({"showLeafIcon": show_leaf_icon} if show_line else False)
 
     @app.callback(
         Output("tree-select-placement-target", "placement"),
@@ -512,28 +529,27 @@ def register_callbacks(app):
     def update_tree_select_placement(placement):
         return placement
 
-    @app.callback(
-        Output("tree-select-max-count", "suffixIcon"),
-        Input("tree-select-max-count", "value"),
-    )
+    @app.callback(Output("tree-select-max-count", "suffixIcon"), Input("tree-select-max-count", "value"))
     def update_tree_select_count(value):
-        return html.Span([f"{len(value or [])} / 3", dac.Icon(icon="DownOutlined")])
+        return html.Span([f"{len(value or [])} / 3", dac.Icon(icon="down-outlined")])
 
     @app.callback(
         Output("tree-select-state-output", "code"),
-        Input("tree-select-state", "value"),
-        Input("tree-select-state", "searchValue"),
-        Input("tree-select-state", "selectedValue"),
-        Input("tree-select-state", "treeExpandedKeys"),
-        Input("tree-select-state", "n_changes"),
-        Input("tree-select-state", "n_searches"),
-        Input("tree-select-state", "n_selects"),
-        Input("tree-select-state", "n_clears"),
+        inputs={
+            "value": Input("tree-select-state", "value"),
+            "search": Input("tree-select-state", "searchValue"),
+            "selected": Input("tree-select-state", "selectedValue"),
+            "expanded": Input("tree-select-state", "treeExpandedKeys"),
+            "changes": Input("tree-select-state", "value"),
+            "searches": Input("tree-select-state", "searchValue"),
+            "selects": Input("tree-select-state", "selectedValue"),
+            "clears": Input("tree-select-state", "value"),
+        },
     )
     def show_tree_select_state(value, search, selected, expanded, changes, searches, selects, clears):
         return (
-            f"value={value!r}, n_changes={changes}\n"
-            f"searchValue={search!r}, n_searches={searches}\n"
-            f"selectedValue={selected!r}, n_selects={selects}\n"
-            f"treeExpandedKeys={expanded!r}, n_clears={clears}"
+            f"value={value!r}, value={changes}\n"
+            f"searchValue={search!r}, searchValue={searches}\n"
+            f"selectedValue={selected!r}, selectedValue={selects}\n"
+            f"treeExpandedKeys={expanded!r}, value={clears}"
         )

@@ -31,7 +31,7 @@ export interface DividerProps extends DashBaseProps, CommonProps {
     vertical?: AntdDividerProps["vertical"];
     /** The placement of the title inside the divider. Default: center */
     titlePlacement?: DividerTitlePlacement;
-    /** Margin between the title and its nearest rail when titlePlacement is not center. Deprecated by Ant Design; use styles.content.margin instead. */
+    /** Margin between the title and its nearest rail. Deprecated by Ant Design; use styles.content.margin instead. */
     orientationMargin?: AntdDividerProps["orientationMargin"];
     /** Whether the line is dashed. Default: false */
     dashed?: AntdDividerProps["dashed"];
@@ -265,10 +265,6 @@ export interface SiderProps extends DashBaseProps, CommonProps, PersistenceProps
     breakpointBroken?: boolean;
     /** Collapse trigger type emitted by Ant Design. */
     collapseType?: "clickTrigger" | "responsive";
-    /** An integer that represents the number of times this sider collapsed state changed. */
-    n_collapses?: number;
-    /** An integer that represents the number of times this sider breakpoint state changed. */
-    n_breakpoints?: number;
     /** Classes for the root and body semantic elements, supplied as an object or named function reference. */
     classNames?: SiderClassNames;
     /** Inline styles for the root and body semantic elements, supplied as an object or named function reference. */
@@ -282,14 +278,10 @@ export interface SpaceProps extends DashBaseProps, CommonProps {
     size?: number | "small" | "medium" | "large" | (number | "small" | "medium" | "large")[];
     /** Set vertical layout */
     vertical?: AntdSpaceProps["vertical"];
-    /** Space direction. Deprecated by Ant Design; use orientation instead. */
-    direction?: AntdSpaceProps["direction"];
     /** Set orientation of layout */
     orientation?: AntdSpaceProps["orientation"];
     /** align items */
     align?: AntdSpaceProps["align"];
-    /** Set split element */
-    split?: React.ReactNode;
     /** Set separator element */
     separator?: React.ReactNode;
     /** Auto wrap line, when horizontal effective */
@@ -305,8 +297,6 @@ export interface CompactSpaceProps extends DashBaseProps, CommonProps {
     children?: React.ReactNode;
     /** Compact block mode */
     block?: AntdSpaceCompactProps["block"];
-    /** Compact direction. Deprecated by Ant Design; use orientation instead. */
-    direction?: AntdSpaceCompactProps["direction"];
     /** Set orientation of layout */
     orientation?: AntdSpaceCompactProps["orientation"];
     /** Set vertical layout */
@@ -318,8 +308,6 @@ export interface CompactSpaceProps extends DashBaseProps, CommonProps {
 export interface SplitterProps extends DashBaseProps, CommonProps, PersistenceProps {
     /** SplitterPanel children only. */
     children?: React.ReactNode;
-    /** Layout orientation. Deprecated by Ant Design; use orientation instead. Default: horizontal */
-    layout?: AntdSplitterProps["layout"];
     /** Layout orientation. Default: horizontal */
     orientation?: AntdSplitterProps["orientation"];
     /** Whether the layout is vertical. orientation takes precedence. Default: false */
@@ -328,8 +316,6 @@ export interface SplitterProps extends DashBaseProps, CommonProps, PersistencePr
     draggerIcon?: React.ReactNode;
     /** Global collapse motion and icon configuration. */
     collapsible?: AntdSplitterProps["collapsible"];
-    /** Custom collapsible icon. Deprecated by Ant Design; use collapsible.icon instead. */
-    collapsibleIcon?: AntdSplitterProps["collapsibleIcon"];
     /** Whether to destroy all hidden panel content when its size is 0. Individual SplitterPanel values override this. Default: false */
     destroyOnHidden?: AntdSplitterProps["destroyOnHidden"];
     /** Whether to defer panel rendering while dragging. Default: false */
@@ -341,15 +327,27 @@ export interface SplitterProps extends DashBaseProps, CommonProps, PersistencePr
     /** Dragger double-clicked panel index */
     draggerDoubleClickIndex?: number;
     /** An integer that represents the number of times panels resized */
-    n_resizes?: number;
+    n_resize_end?: number;
     /** An integer that represents the number of times panel collapse changed */
-    n_collapses?: number;
+    n_collapse?: number;
     /** An integer that represents the number of times dragger was double clicked */
-    n_dragger_double_clicks?: number;
+    n_dragger_double_click?: number;
     /** Semantic DOM classes supplied as an object or named function reference. */
-    classNames?: Record<string, unknown> | FunctionProps;
+    classNames?:
+        | {
+              root?: string;
+              panel?: string;
+              dragger?: string | { default?: string; active?: string };
+          }
+        | FunctionProps;
     /** Semantic DOM styles supplied as an object or named function reference. */
-    styles?: Record<string, unknown> | FunctionProps;
+    styles?:
+        | {
+              root?: DashStyle;
+              panel?: DashStyle;
+              dragger?: { default?: DashStyle; active?: DashStyle };
+          }
+        | FunctionProps;
 }
 
 export interface SplitterPanelProps extends DashBaseProps, CommonProps {
@@ -374,14 +372,12 @@ export interface SplitterPanelProps extends DashBaseProps, CommonProps {
 export interface MasonryProps extends DashBaseProps, CommonProps {
     /** The children of this component */
     children?: React.ReactNode;
-    /**
-     * Masonry item definitions. Calculated columns are synchronized into plain
-     * JSON items. For items containing Dash children, callbacks should return
-     * an explicit column together with the updated items array.
-     */
-    items?: MasonryItemProps[];
+    /** Masonry item definitions. */
+    items?: MasonryItemType[];
     /** Named function used to render each masonry item. */
     itemRender?: FunctionProps;
+    /** Original JSON-safe payload from the latest Ant Design onLayoutChange callback. Read-only. */
+    layoutItems?: { key: string | number; column: number }[];
     /** Number of columns in the masonry grid layout */
     columns?:
         | number
@@ -428,7 +424,9 @@ export interface MasonryProps extends DashBaseProps, CommonProps {
     styles?: Partial<Record<"root" | "item", React.CSSProperties>> | FunctionProps;
 }
 
-export interface MasonryItemProps extends DashBaseProps {
+export interface MasonryItemType {
+    /** Unique identifier for the item. */
+    key: string | number;
     /** Custom display content. Takes precedence over itemRender. */
     children?: React.ReactNode;
     /** Column to which the item is assigned. */

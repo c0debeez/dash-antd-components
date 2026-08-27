@@ -8,18 +8,7 @@ import { resolveProp } from "utils/funcs";
 
 /** Steps */
 const Steps = (props: StepsProps) => {
-    const {
-        clickable = false,
-        items,
-        iconRender,
-        progressDot,
-        classNames,
-        styles,
-        loading_state,
-        n_changes,
-        setProps,
-        ...antdProps
-    } = props;
+    const { clickable = false, items, iconRender, classNames, styles, loading_state, setProps, ...antdProps } = props;
     const componentPath = getContextPath();
     const normalizedItems = normalizeItemSlots(
         items,
@@ -38,17 +27,11 @@ const Steps = (props: StepsProps) => {
     const resolvedIconRender = resolveProp(iconRender, functionContext) as React.ComponentProps<
         typeof AntdSteps
     >["iconRender"];
-    const resolvedProgressDot = resolveProp(progressDot, functionContext) as React.ComponentProps<
-        typeof AntdSteps
-    >["progressDot"];
     const resolvedClassNames = resolveProp(classNames, functionContext) as React.ComponentProps<
         typeof AntdSteps
     >["classNames"];
     const resolvedStyles = resolveProp(styles, functionContext) as React.ComponentProps<typeof AntdSteps>["styles"];
-    const onChange = useCallback(
-        (current: number) => setProps?.({ current, n_changes: (n_changes || 0) + 1 }),
-        [n_changes, setProps]
-    );
+    const onChange = useCallback((current: number) => setProps?.({ current }), [setProps]);
 
     return (
         <Component
@@ -58,12 +41,6 @@ const Steps = (props: StepsProps) => {
                 resolvedIconRender
                     ? (index, info) => renderDashSlotAtPath(resolvedIconRender(index, info), ["iconRender", index])
                     : undefined
-            }
-            progressDot={
-                typeof resolvedProgressDot === "function"
-                    ? (iconDot, info) =>
-                          renderDashSlotAtPath(resolvedProgressDot(iconDot, info), ["progressDot", info.index])
-                    : resolvedProgressDot
             }
             classNames={resolvedClassNames}
             styles={resolvedStyles}

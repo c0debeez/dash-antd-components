@@ -2,7 +2,9 @@
     "compilerOptions": {
         "jsx": "react-jsx",
         "paths": {
-            "*": ["./src/*"]
+            "*": [
+                "./src/*"
+            ]
         },
         "inlineSources": false,
         "sourceMap": false,
@@ -11,5 +13,7 @@
         "skipLibCheck": true,
         "allowSyntheticDefaultImports": true
     },
-    "exclude": ["node_modules"]
+    "exclude": [
+        "node_modules"
+    ]
 }

@@ -7,12 +7,42 @@ import dash_antd_components as dac
 
 def test_icon_and_iconfont_publish_click_props():
     components = (
-        dac.Icon(icon="SmileOutlined"),
+        dac.Icon(icon="smile-outlined"),
+        dac.Icon(html.Img(src="/assets/heart.svg")),
         dac.IconFont(scriptUrl="/assets/iconfont.js", type="icon-example"),
     )
     for component in components:
         assert "n_clicks" in component._prop_names
         assert "debounce" in component._prop_names
+
+
+def test_asset_svg_icon_renders_and_publishes_clicks(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.Icon(
+                id="custom-svg-icon",
+                children=html.Img(src="/assets/heart.svg", alt=""),
+                rotate=90,
+                ariaLabel="custom circle",
+                style={"color": "rgb(22, 119, 255)", "fontSize": 32},
+            ),
+            html.Div(id="custom-svg-clicks"),
+        ]
+    )
+
+    @app.callback(Output("custom-svg-clicks", "children"), Input("custom-svg-icon", "n_clicks"))
+    def show_clicks(n_clicks):
+        return str(n_clicks or 0)
+
+    dash_duo.start_server(app)
+    icon = dash_duo.wait_for_element("#custom-svg-icon", timeout=30)
+    dash_duo.wait_for_element("#custom-svg-icon img", timeout=30)
+    assert icon.get_attribute("aria-label") == "custom circle"
+    assert icon.value_of_css_property("font-size") == "32px"
+    icon.click()
+    dash_duo.wait_for_text_to_equal("#custom-svg-clicks", "1")
+    assert dash_duo.get_logs() == []
 
 
 def test_icon_and_iconfont_debounce_rapid_clicks(dash_duo):
@@ -21,7 +51,7 @@ def test_icon_and_iconfont_debounce_rapid_clicks(dash_duo):
         [
             dac.Icon(
                 id="debounced-icon",
-                icon="SmileOutlined",
+                icon="smile-outlined",
                 debounce=150,
                 style={"fontSize": 24},
             ),

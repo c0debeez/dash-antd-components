@@ -18,11 +18,13 @@ import dash_antd_components as dac
 
 The documentation source is split by responsibility:
 
-- `docs/<category>/<component>.md` contains page prose and `demo`/`api` directives.
+- `docs/markdown/<category>/<component>.md` contains page prose and `demo`/`api` directives.
 - `docs/examples/` contains executable Dash layouts and callbacks.
-- `docs/*.py` contains the documentation application, localization, and API generation modules.
+- `docs/__init__.py` provides the Flask application factory.
+- `docs/extensions/` registers Dash and Flask-Babel with the Flask application.
+- `docs/*.py` contains localization, CLI, and API generation modules.
 - `docs/_generated/api.json` is generated from component metadata and Python signatures.
-- `docs/app.py` is the documentation application entry point.
+- `docs/app.py` configures the Dash layout and callbacks.
 
 Regenerate and validate the API documentation after changing component metadata:
 
@@ -32,35 +34,58 @@ pnpm run check:docs
 uv run python -m docs
 ```
 
+Translation catalogs are maintained through the Flask CLI:
+
+```bash
+uv run flask --app docs translate update
+uv run flask --app docs translate compile
+uv run flask --app docs translate check
+```
+
 Component pages use `/components/<component>` and standalone demos use `/examples/<demo-id>`.
 Legacy `/components#<demo-id>` links are normalized automatically.
 
-## Publishing
+## Documentation MCP server
 
-Build the JavaScript and generated Python components, then create the Python
-source and wheel distributions with uv:
+The deployed documentation application exposes a read-only Dash MCP server at
+`https://<documentation-host>/_mcp`. It provides version information, component
+and property discovery, localized API documentation, and runnable example source
+through the following tools:
 
-```bash
-pnpm run build
-pnpm run dist
-pnpm run publish:pypi:dry-run
-```
+- `dac_get_library_info`
+- `dac_list_components`
+- `dac_get_component`
+- `dac_search_props`
+- `dac_get_examples`
 
-Publish to PyPI with a project-scoped API token:
-
-```bash
-export UV_PUBLISH_TOKEN=pypi-...
-pnpm run publish:pypi
-```
-
-Publish the JavaScript package separately:
+Add the published documentation server to Codex:
 
 ```bash
-pnpm run publish:npm
+codex mcp add dash-antd-components-docs \
+  --url https://<documentation-host>/_mcp
 ```
 
-`just publish` builds the project and runs both publishing commands. Published
-versions are immutable, so update the version before invoking a real release.
+Or add it to Claude Code:
+
+```bash
+claude mcp add dash-antd-components-docs \
+  --transport http \
+  --scope user \
+  https://<documentation-host>/_mcp
+```
+
+Other Streamable HTTP MCP clients can use:
+
+```json
+{
+  "mcpServers": {
+    "dash-antd-components-docs": {
+      "type": "http",
+      "url": "https://<documentation-host>/_mcp"
+    }
+  }
+}
+```
 
 ## React compatibility
 

@@ -7,8 +7,7 @@ import { getTimePickerFormat, normalizeTimePickerProps, parseTimePickerValue } f
 
 /** TimePicker.RangePicker */
 const TimeRangePicker = (props: TimeRangePickerProps) => {
-    const { children, format, loading_state, n_changes, setProps, use12Hours, value } = props;
-    const dashProps = props as TimeRangePickerProps & { n_clears?: number };
+    const { children, format, loading_state, setProps, use12Hours, value } = props;
     const timeFormat = getTimePickerFormat(format, use12Hours);
     const resolvedProps = normalizeTimePickerProps(
         resolveAntdProps(props as unknown as Record<string, unknown>),
@@ -22,14 +21,13 @@ const TimeRangePicker = (props: TimeRangePickerProps) => {
         return value.map((item) => parseTimePickerValue(item, timeFormat));
     }, [timeFormat, value]);
     const onChange = useCallback(
-        (_time: unknown, timeString: [string, string]) =>
-            setProps?.({ value: timeString, n_changes: (n_changes || 0) + 1 }),
-        [n_changes, setProps]
+        (_time: unknown, timeString: [string, string]) => setProps?.({ value: timeString }),
+        [setProps]
     );
     const onClear = useCallback(() => {
         resolvedOnClear?.();
-        setProps?.({ n_clears: (dashProps.n_clears || 0) + 1 });
-    }, [dashProps.n_clears, resolvedOnClear, setProps]);
+        setProps?.({ value: null });
+    }, [resolvedOnClear, setProps]);
 
     return withDefaultConfigProvider(
         <AntdTimePicker.RangePicker

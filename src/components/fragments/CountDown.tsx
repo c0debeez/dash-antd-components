@@ -47,11 +47,11 @@ const CountDown = ({
     seconds: _seconds,
     milliseconds: _milliseconds,
     completed: _completed,
-    n_starts,
-    n_pauses,
-    n_stops,
-    n_ticks,
-    n_completes,
+    n_start,
+    n_pause,
+    n_stop,
+    n_tick,
+    n_complete,
     id,
     key: _key,
     setProps,
@@ -61,20 +61,20 @@ const CountDown = ({
     void [_status, _total, _days, _hours, _minutes, _seconds, _milliseconds, _completed, _key];
     const countdownRef = useRef<ReactCountdown>(null);
     const countersRef = useRef({
-        starts: n_starts || 0,
-        pauses: n_pauses || 0,
-        stops: n_stops || 0,
-        ticks: n_ticks || 0,
-        completes: n_completes || 0,
+        starts: n_start || 0,
+        pauses: n_pause || 0,
+        stops: n_stop || 0,
+        ticks: n_tick || 0,
+        completes: n_complete || 0,
     });
 
     useEffect(() => {
-        countersRef.current.starts = Math.max(countersRef.current.starts, n_starts || 0);
-        countersRef.current.pauses = Math.max(countersRef.current.pauses, n_pauses || 0);
-        countersRef.current.stops = Math.max(countersRef.current.stops, n_stops || 0);
-        countersRef.current.ticks = Math.max(countersRef.current.ticks, n_ticks || 0);
-        countersRef.current.completes = Math.max(countersRef.current.completes, n_completes || 0);
-    }, [n_completes, n_pauses, n_starts, n_stops, n_ticks]);
+        countersRef.current.starts = Math.max(countersRef.current.starts, n_start || 0);
+        countersRef.current.pauses = Math.max(countersRef.current.pauses, n_pause || 0);
+        countersRef.current.stops = Math.max(countersRef.current.stops, n_stop || 0);
+        countersRef.current.ticks = Math.max(countersRef.current.ticks, n_tick || 0);
+        countersRef.current.completes = Math.max(countersRef.current.completes, n_complete || 0);
+    }, [n_complete, n_pause, n_start, n_stop, n_tick]);
 
     const emit = (time: CountdownTimeDelta, status: CountDownStatus, counter?: keyof typeof countersRef.current) => {
         const updates: Record<string, unknown> = {
@@ -89,7 +89,7 @@ const CountDown = ({
         };
         if (counter) {
             countersRef.current[counter] += 1;
-            const propName = counter === "completes" ? "n_completes" : `n_${counter}`;
+            const propName = `n_${counter.replace(/s$/, "")}`;
             updates[propName] = countersRef.current[counter];
         }
         if (id) setProps?.(updates);

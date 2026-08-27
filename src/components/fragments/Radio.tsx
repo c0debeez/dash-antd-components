@@ -1,6 +1,6 @@
 import React from "react";
 import AntdRadio from "antd/es/radio";
-import { RadioProps } from "props/antd";
+import { RadioProps } from "props/dataEntry/Radio";
 import { renderDashSlot, resolveAntdProps, useAntdDashEventProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 
@@ -15,7 +15,7 @@ const Radio = (props: RadioProps) => {
     return (
         <AntdRadio
             {...radioProps}
-            {...useAntdDashEventProps(props as unknown as Record<string, unknown>)}
+            {...useAntdDashEventProps({ ...(props as unknown as Record<string, unknown>), checked: props.checked })}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
             {renderDashSlot(children)}

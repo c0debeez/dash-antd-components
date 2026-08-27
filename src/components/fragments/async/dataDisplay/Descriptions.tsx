@@ -1,5 +1,5 @@
 import React from "react";
-import { DescriptionsProps } from "props/dataDisplay";
+import { DescriptionsProps } from "props/dataDisplay/Descriptions";
 
 import DescriptionsComponent from "../../Descriptions";
 

@@ -17,7 +17,7 @@ const GridBreakpoint = (props: GridBreakpointProps) => {
     useEffect(() => {
         if (serialized !== previous.current) {
             previous.current = serialized;
-            props.setProps?.({ screens, activeBreakpoints, n_changes: (props.n_changes || 0) + 1 });
+            props.setProps?.({ screens, activeBreakpoints });
         }
     }, [activeBreakpoints, props, screens, serialized]);
     return null;

@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import CheckOutlined from "@ant-design/icons/CheckOutlined";
 import CopyOutlined from "@ant-design/icons/CopyOutlined";
+import { theme as antdTheme } from "antd";
 import PrismJS from "prismjs";
 import "prismjs/components/prism-bash";
 import "prismjs/components/prism-css";
@@ -14,21 +15,9 @@ import "./Prism.css";
 import { omit } from "ramda";
 import { PrismProps } from "props/prism";
 import { getLoadingState } from "utils/dash3";
+import { isDarkColor } from "utils/theme";
 
 type ResolvedPrismTheme = "light" | "dark";
-
-const getSystemTheme = (): ResolvedPrismTheme => {
-    if (typeof window === "undefined" || typeof document === "undefined") return "light";
-    const root = document.documentElement;
-    const usageTheme = root.dataset.usageTheme ?? root.dataset.theme;
-    if (usageTheme === "dark" || root.classList.contains("dark")) return "dark";
-    if (usageTheme === "light" || root.classList.contains("light")) return "light";
-
-    const colorScheme = window.getComputedStyle(root).colorScheme;
-    if (colorScheme === "dark") return "dark";
-    if (colorScheme === "light") return "light";
-    return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-};
 
 /** PrismJS code highlighter. */
 const Prism = ({
@@ -39,28 +28,13 @@ const Prism = ({
     language = "markup",
     loading_state,
     showLineNumbers = false,
-    theme = "light",
+    theme = "system",
     wrapLongLines = false,
     ...others
 }: PrismProps) => {
+    const { token } = antdTheme.useToken();
     const [copied, setCopied] = useState(false);
-    const [systemTheme, setSystemTheme] = useState<ResolvedPrismTheme>(getSystemTheme);
-    useEffect(() => {
-        if (theme !== "system" || typeof window === "undefined" || !window.matchMedia) return;
-        const media = window.matchMedia("(prefers-color-scheme: dark)");
-        const updateTheme = () => setSystemTheme(getSystemTheme());
-        const observer = new MutationObserver(updateTheme);
-        observer.observe(document.documentElement, {
-            attributes: true,
-            attributeFilter: ["class", "style", "data-theme", "data-usage-theme"],
-        });
-        updateTheme();
-        media.addEventListener("change", updateTheme);
-        return () => {
-            observer.disconnect();
-            media.removeEventListener("change", updateTheme);
-        };
-    }, [theme]);
+    const systemTheme: ResolvedPrismTheme = isDarkColor(token.colorBgBase) ? "dark" : "light";
     const resolvedTheme = theme === "system" ? systemTheme : theme;
     const normalizedLanguage = language.toLowerCase();
     const highlightedCode = useMemo(() => {

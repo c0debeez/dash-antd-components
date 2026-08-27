@@ -1,13 +1,16 @@
 from __future__ import annotations
 
+from typing import Any
+
 from dash import Input, Output, State, dcc, html
 
 import dash_antd_components as dac
+from dash_antd_components.Icon import IconName
 
 from ..spec import DemoSpec
 
 
-def _icon(name):
+def _icon(name: IconName):
     return dac.Icon(icon=name)
 
 
@@ -15,7 +18,7 @@ INLINE_ITEMS = [
     {
         "key": "sub1",
         "label": "导航一",
-        "icon": _icon("MailOutlined"),
+        "icon": _icon("mail-outlined"),
         "children": [
             {
                 "key": "g1",
@@ -34,7 +37,7 @@ INLINE_ITEMS = [
     {
         "key": "sub2",
         "label": "导航二",
-        "icon": _icon("AppstoreOutlined"),
+        "icon": _icon("appstore-outlined"),
         "children": [
             {"key": "5", "label": "选项五"},
             {"key": "6", "label": "选项六"},
@@ -49,7 +52,7 @@ INLINE_ITEMS = [
     {
         "key": "sub4",
         "label": "导航三",
-        "icon": _icon("SettingOutlined"),
+        "icon": _icon("setting-outlined"),
         "children": [
             {"key": "9", "label": "选项九"},
             {"key": "10", "label": "选项十"},
@@ -66,19 +69,19 @@ INLINE_ITEMS = [
 ]
 
 COLLAPSED_ITEMS = [
-    {"key": "1", "icon": _icon("PieChartOutlined"), "label": "选项一"},
-    {"key": "2", "icon": _icon("DesktopOutlined"), "label": "选项二"},
-    {"key": "3", "icon": _icon("ContainerOutlined"), "label": "选项三"},
+    {"key": "1", "icon": _icon("pie-chart-outlined"), "label": "选项一"},
+    {"key": "2", "icon": _icon("desktop-outlined"), "label": "选项二"},
+    {"key": "3", "icon": _icon("container-outlined"), "label": "选项三"},
     {
         "key": "sub1",
         "label": "导航一",
-        "icon": _icon("MailOutlined"),
+        "icon": _icon("mail-outlined"),
         "children": [{"key": str(index), "label": f"选项 {index}"} for index in range(5, 9)],
     },
     {
         "key": "sub2",
         "label": "导航二",
-        "icon": _icon("AppstoreOutlined"),
+        "icon": _icon("appstore-outlined"),
         "children": [
             {"key": "9", "label": "选项九"},
             {"key": "10", "label": "选项十"},
@@ -91,14 +94,20 @@ COLLAPSED_ITEMS = [
     },
 ]
 
-SINGLE_PARENT_ITEMS = [
+SINGLE_PARENT_SOURCES: tuple[tuple[int, IconName], ...] = (
+    (1, "mail-outlined"),
+    (2, "appstore-outlined"),
+    (3, "setting-outlined"),
+)
+
+SINGLE_PARENT_ITEMS: list[dict[str, Any]] = [
     {
         "key": str(section),
         "icon": _icon(icon),
         "label": f"导航 {section}",
         "children": [{"key": f"{section}{index}", "label": f"选项 {index}"} for index in range(1, 5)],
     }
-    for section, icon in ((1, "MailOutlined"), (2, "AppstoreOutlined"), (3, "SettingOutlined"))
+    for section, icon in SINGLE_PARENT_SOURCES
 ]
 SINGLE_PARENT_ITEMS[1]["children"][2] = {
     "key": "23",
@@ -109,12 +118,12 @@ SINGLE_PARENT_ITEMS[1]["children"][2] = {
 THEME_ITEMS = [item for item in INLINE_ITEMS if item and item.get("type") not in {"divider", "group"}]
 
 SWITCH_ITEMS = [
-    {"key": "1", "icon": _icon("MailOutlined"), "label": "导航一"},
-    {"key": "2", "icon": _icon("CalendarOutlined"), "label": "导航二"},
+    {"key": "1", "icon": _icon("mail-outlined"), "label": "导航一"},
+    {"key": "2", "icon": _icon("calendar-outlined"), "label": "导航二"},
     *THEME_ITEMS[1:],
     {
         "key": "link",
-        "icon": _icon("LinkOutlined"),
+        "icon": _icon("link-outlined"),
         "label": "Ant Design",
         "href": "https://ant.design",
         "target": "_blank",
@@ -124,7 +133,7 @@ SWITCH_ITEMS = [
 SUBMENU_THEME_ITEMS = [
     {
         "key": "sub1",
-        "icon": _icon("MailOutlined"),
+        "icon": _icon("mail-outlined"),
         "label": "导航一",
         "theme": "light",
         "children": [{"key": str(index), "label": f"选项 {index}"} for index in range(1, 4)],
@@ -203,12 +212,12 @@ dacfuncs.menu.popupRender = function (node, info) {
 
 def horizontal():
     items = [
-        {"label": "导航一", "key": "mail", "icon": _icon("MailOutlined")},
-        {"label": "导航二", "key": "app", "icon": _icon("AppstoreOutlined"), "disabled": True},
+        {"label": "导航一", "key": "mail", "icon": _icon("mail-outlined")},
+        {"label": "导航二", "key": "app", "icon": _icon("appstore-outlined"), "disabled": True},
         {
             "label": "导航三 - 子菜单",
             "key": "SubMenu",
-            "icon": _icon("SettingOutlined"),
+            "icon": _icon("setting-outlined"),
             "children": [
                 {
                     "type": "group",
@@ -243,7 +252,7 @@ def inline_collapsed():
             dac.Button(
                 id="menu-collapse-button",
                 type="primary",
-                icon=_icon("MenuFoldOutlined"),
+                icon=_icon("menu-fold-outlined"),
                 className="mb-4",
             ),
             dac.Menu(
@@ -268,7 +277,7 @@ def tooltip():
                     dac.Button(
                         id="menu-tooltip-collapse-button",
                         type="primary",
-                        icon=_icon("MenuFoldOutlined"),
+                        icon=_icon("menu-fold-outlined"),
                     ),
                     dac.Switch(
                         id="menu-tooltip-switch",
@@ -531,7 +540,7 @@ COLLAPSE_CALLBACK = """
 )
 def toggle_menu_collapsed(clicks):
     collapsed = bool((clicks or 0) % 2)
-    icon = "MenuUnfoldOutlined" if collapsed else "MenuFoldOutlined"
+    icon = "menu-unfold-outlined" if collapsed else "menu-fold-outlined"
     return collapsed, dac.Icon(icon=icon)
 """
 
@@ -545,7 +554,7 @@ TOOLTIP_CALLBACK = """
 )
 def configure_menu_tooltip(clicks, tooltip_enabled):
     collapsed = bool((clicks or 0) % 2)
-    icon = "MenuUnfoldOutlined" if collapsed else "MenuFoldOutlined"
+    icon = "menu-unfold-outlined" if collapsed else "menu-fold-outlined"
     tooltip = {"placement": "left"} if tooltip_enabled else False
     return collapsed, tooltip, dac.Icon(icon=icon)
 """
@@ -702,8 +711,8 @@ def register_callbacks(app):
     )
     def toggle_menu_collapsed(clicks):
         collapsed = bool((clicks or 0) % 2)
-        icon = "MenuUnfoldOutlined" if collapsed else "MenuFoldOutlined"
-        return collapsed, dac.Icon(icon=icon)
+        icon = "menu-unfold" if collapsed else "menu-fold"
+        return collapsed, dac.Icon(icon=(icon) + "-outlined")
 
     @app.callback(
         Output("menu-tooltip-demo", "inlineCollapsed"),
@@ -714,9 +723,9 @@ def register_callbacks(app):
     )
     def configure_menu_tooltip(clicks, tooltip_enabled):
         collapsed = bool((clicks or 0) % 2)
-        icon = "MenuUnfoldOutlined" if collapsed else "MenuFoldOutlined"
+        icon = "menu-unfold" if collapsed else "menu-fold"
         tooltip_config = {"placement": "left"} if tooltip_enabled else False
-        return collapsed, tooltip_config, dac.Icon(icon=icon)
+        return collapsed, tooltip_config, dac.Icon(icon=(icon) + "-outlined")
 
     @app.callback(
         Output("menu-single-parent-demo", "openKeys"),
@@ -735,9 +744,10 @@ def register_callbacks(app):
         filtered = [key for key in open_keys if key == current or levels.get(key, 1) < current_level]
         return filtered, filtered
 
-    app.callback(Output("menu-theme-demo", "theme"), Input("menu-theme-switch", "checked"))(
-        lambda checked: "dark" if checked else "light"
-    )
+    app.callback(
+        Output("menu-theme-demo", "theme"),
+        Input("menu-theme-switch", "checked"),
+    )(lambda checked: "dark" if checked else "light")
 
     @app.callback(Output("menu-submenu-theme-demo", "items"), Input("menu-submenu-theme-switch", "checked"))
     def change_submenu_theme(checked):
@@ -756,9 +766,11 @@ def register_callbacks(app):
 
     @app.callback(
         Output("menu-state-output", "children"),
-        Input("menu-state-demo", "activeKey"),
-        Input("menu-state-demo", "selectedKeys"),
-        Input("menu-state-demo", "openKeys"),
+        inputs={
+            "active_key": Input("menu-state-demo", "activeKey"),
+            "selected_keys": Input("menu-state-demo", "selectedKeys"),
+            "open_keys": Input("menu-state-demo", "openKeys"),
+        },
     )
     def show_menu_state(active_key, selected_keys, open_keys):
         return f"点击：{active_key or '-'}；选择：{selected_keys or []}；展开：{open_keys or []}"

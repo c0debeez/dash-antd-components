@@ -1,5 +1,5 @@
 import React from "react";
-import { TreeProps } from "props/dataDisplay";
+import { TreeProps } from "props/dataDisplay/Tree";
 
 import TreeComponent from "../../Tree";
 

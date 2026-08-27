@@ -1,5 +1,5 @@
 import React from "react";
-import { AvatarProps } from "props/dataDisplay";
+import { AvatarProps } from "props/dataDisplay/Avatar";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyAvatar = React.lazy(

@@ -1,5 +1,5 @@
 import React from "react";
-import { CardMetaProps } from "props/dataDisplay";
+import { CardMetaProps } from "props/dataDisplay/CardMeta";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyCardMeta = React.lazy(

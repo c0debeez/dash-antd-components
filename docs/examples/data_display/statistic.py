@@ -1,12 +1,18 @@
 from __future__ import annotations
 
 import time
+from typing import TypedDict
 
-from dash import Input, Output, html
+from dash import Input, Output
 
 import dash_antd_components as dac
 
 from ..spec import DemoSpec
+
+
+class SharedStatisticProps(TypedDict):
+    classNames: dict[str, str]
+    prefix: dac.Icon
 
 
 def basic():
@@ -40,7 +46,7 @@ def unit():
                 dac.Statistic(
                     title="反馈",
                     value=1128,
-                    prefix=dac.Icon(icon="LikeOutlined"),
+                    prefix=dac.Icon(icon="like-outlined"),
                 ),
                 span=12,
             ),
@@ -96,7 +102,7 @@ def in_card():
                         value=11.28,
                         precision=2,
                         styles={"content": {"color": "#3f8600"}},
-                        prefix=dac.Icon(icon="ArrowUpOutlined"),
+                        prefix=dac.Icon(icon="arrow-up-outlined"),
                         suffix="%",
                     ),
                     variant="borderless",
@@ -110,7 +116,7 @@ def in_card():
                         value=9.3,
                         precision=2,
                         styles={"content": {"color": "#cf1322"}},
-                        prefix=dac.Icon(icon="ArrowDownOutlined"),
+                        prefix=dac.Icon(icon="arrow-down-outlined"),
                         suffix="%",
                     ),
                     variant="borderless",
@@ -143,10 +149,35 @@ def timer():
                 span=12,
             ),
             dac.Col(
-                dac.StatisticTimer(
-                    type="countdown",
-                    title="倒计时",
-                    value=ten_seconds_later,
+                dac.Flex(
+                    [
+                        dac.StatisticTimer(
+                            id="statistic-timer-finish",
+                            type="countdown",
+                            title="倒计时",
+                            value=ten_seconds_later,
+                        ),
+                        dac.Collapse(
+                            items=[
+                                {
+                                    "key": "callback-output",
+                                    "label": "回调输出",
+                                    "forceRender": True,
+                                    "children": dac.Prism(
+                                        "n_finish=0",
+                                        id="statistic-timer-finish-output",
+                                        className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                                        language="json",
+                                        theme="system",
+                                    ),
+                                }
+                            ],
+                            bordered=False,
+                            expandIconPlacement="end",
+                        ),
+                    ],
+                    vertical=True,
+                    gap="small",
                 ),
                 span=12,
             ),
@@ -211,9 +242,9 @@ def component_token():
 
 
 def semantic_style():
-    shared = {
+    shared: SharedStatisticProps = {
         "classNames": {"root": "statistic-semantic-root"},
-        "prefix": dac.Icon(icon="ArrowUpOutlined"),
+        "prefix": dac.Icon(icon="arrow-up-outlined"),
     }
     return dac.Flex(
         [
@@ -266,12 +297,23 @@ def dash_state():
                 prefix="¥",
             ),
             dac.Button("增加 1,000", id="statistic-state-increase", type="primary"),
-            dac.Prism(
-                "value=112893",
-                id="statistic-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "value=112893",
+                            id="statistic-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -331,6 +373,15 @@ def update_statistic_value(n_clicks):
     return value, f"value={value}"
 """
 
+TIMER_FINISH_CALLBACK = """
+@app.callback(
+    Output("statistic-timer-finish-output", "code"),
+    Input("statistic-timer-finish", "n_finish"),
+)
+def show_timer_finish(n_finish):
+    return f"n_finish={n_finish or 0}"
+"""
+
 DEMOS = (
     DemoSpec("statistic-basic", "statistic", "基本", "展示基本数值、精度和加载状态。", basic),
     DemoSpec("statistic-unit", "statistic", "单位", "通过前缀和后缀展示数值单位。", unit),
@@ -350,7 +401,16 @@ DEMOS = (
         advanced_formatter,
         javascript=STATISTIC_FORMATTER_JS,
     ),
-    DemoSpec("statistic-timer", "statistic", "计时器", "展示倒计时、正计时和自定义格式。", timer, wide=True),
+    DemoSpec(
+        "statistic-timer",
+        "statistic",
+        "计时器",
+        "展示倒计时、正计时、自定义格式和完成次数。",
+        timer,
+        python_callback=TIMER_FINISH_CALLBACK,
+        source="dash",
+        wide=True,
+    ),
     DemoSpec(
         "statistic-component-token",
         "statistic",
@@ -379,6 +439,13 @@ DEMOS = (
 
 
 def register_callbacks(app):
+    @app.callback(
+        Output("statistic-timer-finish-output", "code"),
+        Input("statistic-timer-finish", "n_finish"),
+    )
+    def show_timer_finish(n_finish):
+        return f"n_finish={n_finish or 0}"
+
     @app.callback(
         Output("statistic-state", "value"),
         Output("statistic-state-output", "code"),

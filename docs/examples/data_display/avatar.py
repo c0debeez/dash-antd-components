@@ -17,11 +17,11 @@ def basic():
         [
             dac.Flex(
                 [
-                    dac.Avatar(size=64, icon=dac.Icon(icon="UserOutlined")),
-                    dac.Avatar(size="large", icon=dac.Icon(icon="UserOutlined")),
-                    dac.Avatar(icon=dac.Icon(icon="UserOutlined")),
-                    dac.Avatar(size="small", icon=dac.Icon(icon="UserOutlined")),
-                    dac.Avatar(size=14, icon=dac.Icon(icon="UserOutlined")),
+                    dac.Avatar(size=64, icon=dac.Icon(icon="user-outlined")),
+                    dac.Avatar(size="large", icon=dac.Icon(icon="user-outlined")),
+                    dac.Avatar(icon=dac.Icon(icon="user-outlined")),
+                    dac.Avatar(size="small", icon=dac.Icon(icon="user-outlined")),
+                    dac.Avatar(size=14, icon=dac.Icon(icon="user-outlined")),
                 ],
                 wrap=True,
                 gap="medium",
@@ -29,11 +29,11 @@ def basic():
             ),
             dac.Flex(
                 [
-                    dac.Avatar(shape="square", size=64, icon=dac.Icon(icon="UserOutlined")),
-                    dac.Avatar(shape="square", size="large", icon=dac.Icon(icon="UserOutlined")),
-                    dac.Avatar(shape="square", icon=dac.Icon(icon="UserOutlined")),
-                    dac.Avatar(shape="square", size="small", icon=dac.Icon(icon="UserOutlined")),
-                    dac.Avatar(shape="square", size=14, icon=dac.Icon(icon="UserOutlined")),
+                    dac.Avatar(shape="square", size=64, icon=dac.Icon(icon="user-outlined")),
+                    dac.Avatar(shape="square", size="large", icon=dac.Icon(icon="user-outlined")),
+                    dac.Avatar(shape="square", icon=dac.Icon(icon="user-outlined")),
+                    dac.Avatar(shape="square", size="small", icon=dac.Icon(icon="user-outlined")),
+                    dac.Avatar(shape="square", size=14, icon=dac.Icon(icon="user-outlined")),
                 ],
                 wrap=True,
                 gap="medium",
@@ -48,7 +48,7 @@ def basic():
 def types():
     return dac.Flex(
         [
-            dac.Avatar(icon=dac.Icon(icon="UserOutlined")),
+            dac.Avatar(icon=dac.Icon(icon="user-outlined")),
             dac.Avatar("U"),
             dac.Avatar("USER", size=40),
             dac.Avatar(src=AVATAR_URL),
@@ -58,7 +58,7 @@ def types():
                 style={"backgroundColor": "#fde3cf", "color": "#f56a00"},
             ),
             dac.Avatar(
-                icon=dac.Icon(icon="UserOutlined"),
+                icon=dac.Icon(icon="user-outlined"),
                 style={"backgroundColor": "#87d068"},
             ),
         ],
@@ -101,11 +101,11 @@ def with_badge():
     return dac.Flex(
         [
             dac.Badge(
-                dac.Avatar(shape="square", icon=dac.Icon(icon="UserOutlined")),
+                dac.Avatar(shape="square", icon=dac.Icon(icon="user-outlined")),
                 count=1,
             ),
             dac.Badge(
-                dac.Avatar(shape="square", icon=dac.Icon(icon="UserOutlined")),
+                dac.Avatar(shape="square", icon=dac.Icon(icon="user-outlined")),
                 dot=True,
             ),
         ],
@@ -124,14 +124,14 @@ def group():
         ),
         dac.Tooltip(
             dac.Avatar(
-                icon=dac.Icon(icon="UserOutlined"),
+                icon=dac.Icon(icon="user-outlined"),
                 style={"backgroundColor": "#87d068"},
             ),
             title="Ant 用户",
             placement="top",
         ),
         dac.Avatar(
-            icon=dac.Icon(icon="AntDesignOutlined"),
+            icon=dac.Icon(icon="ant-design-outlined"),
             style={"backgroundColor": "#1677ff"},
         ),
     ]
@@ -158,11 +158,11 @@ def group():
                     dac.Avatar("A", style={"backgroundColor": "#fde3cf", "color": "#f56a00"}),
                     dac.Avatar("K", style={"backgroundColor": "#f56a00"}),
                     dac.Avatar(
-                        icon=dac.Icon(icon="UserOutlined"),
+                        icon=dac.Icon(icon="user-outlined"),
                         style={"backgroundColor": "#87d068"},
                     ),
                     dac.Avatar(
-                        icon=dac.Icon(icon="AntDesignOutlined"),
+                        icon=dac.Icon(icon="ant-design-outlined"),
                         style={"backgroundColor": "#1677ff"},
                     ),
                 ],
@@ -177,7 +177,7 @@ def group():
 def responsive():
     return dac.Avatar(
         size={"xs": 24, "sm": 32, "md": 40, "lg": 64, "xl": 80, "xxl": 100},
-        icon=dac.Icon(icon="AntDesignOutlined"),
+        icon=dac.Icon(icon="ant-design-outlined"),
     )
 
 
@@ -191,12 +191,23 @@ def dash_state():
                 size=64,
                 style={"backgroundColor": "var(--ant-color-primary)", "cursor": "pointer"},
             ),
-            dac.Prism(
-                "n_clicks=0\nn_errors=0",
-                id="avatar-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "n_clicks=0\nn_error=0",
+                            id="avatar-state-output",
+                            className="m-0 rounded bg-(--ant-color-fill-quaternary) p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -231,10 +242,10 @@ STATE_CALLBACK = """
 @app.callback(
     Output("avatar-state-output", "code"),
     Input("avatar-state", "n_clicks"),
-    Input("avatar-state", "n_errors"),
+    Input("avatar-state", "n_error"),
 )
-def show_avatar_state(n_clicks, n_errors):
-    return f"n_clicks={n_clicks or 0}\\nn_errors={n_errors or 0}"
+def show_avatar_state(n_clicks, n_error):
+    return f"n_clicks={n_clicks or 0}\\nn_error={n_error or 0}"
 """
 
 DEMOS = (
@@ -270,12 +281,14 @@ def register_callbacks(app):
         Output("avatar-dynamic", "children"),
         Output("avatar-dynamic", "style"),
         Output("avatar-dynamic", "gap"),
-        Input("avatar-change-user", "n_clicks"),
-        Input("avatar-change-gap", "n_clicks"),
-        State("avatar-dynamic", "children"),
-        State("avatar-dynamic", "style"),
-        State("avatar-dynamic", "gap"),
         prevent_initial_call=True,
+        inputs={
+            "_": Input("avatar-change-user", "n_clicks"),
+            "__": Input("avatar-change-gap", "n_clicks"),
+            "user": State("avatar-dynamic", "children"),
+            "style": State("avatar-dynamic", "style"),
+            "gap": State("avatar-dynamic", "gap"),
+        },
     )
     def change_avatar(_, __, user, style, gap):
         style = dict(style or {})
@@ -289,7 +302,7 @@ def register_callbacks(app):
     @app.callback(
         Output("avatar-state-output", "code"),
         Input("avatar-state", "n_clicks"),
-        Input("avatar-state", "n_errors"),
+        Input("avatar-state", "n_error"),
     )
-    def show_avatar_state(n_clicks, n_errors):
-        return f"n_clicks={n_clicks or 0}\nn_errors={n_errors or 0}"
+    def show_avatar_state(n_clicks, n_error):
+        return f"n_clicks={n_clicks or 0}\nn_error={n_error or 0}"

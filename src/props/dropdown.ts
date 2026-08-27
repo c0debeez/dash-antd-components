@@ -112,9 +112,9 @@ export interface DropdownProps extends DashBaseProps, CommonProps {
     /** The menu props */
     menu?: DropdownMenu;
     /** Semantic DOM class names, supplied as an object or named function reference. */
-    classNames?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    classNames?: Record<string, any> | FunctionProps; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Semantic DOM styles, supplied as an object or named function reference. */
-    styles?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    styles?: Record<string, any> | FunctionProps; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Whether the dropdown menu is currently open. */
     open?: boolean;
     /** Source of the most recent dropdown open-state change. */
@@ -137,10 +137,6 @@ export interface DropdownProps extends DashBaseProps, CommonProps {
         | "right"
         | "rightTop"
         | "rightBottom";
-    /** Deprecated: use classNames.root instead. */
-    overlayClassName?: string;
-    /** Deprecated: use styles.root instead. */
-    overlayStyle?: DashStyle;
     /** The popup container which the dropdown menu is rendered to, default to body, use querySelector to pass the selector of the container */
     popupContainer?: string;
     /** Get the current selected key of the dropdown menu. */
@@ -155,6 +151,4 @@ export interface DropdownProps extends DashBaseProps, CommonProps {
     openClassName?: string;
     /** An integer that represents the number of times that this element has been clicked. */
     n_clicks?: number;
-    /** Number of times a menu item was selected. */
-    n_selects?: number;
 }

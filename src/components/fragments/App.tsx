@@ -8,6 +8,14 @@ import { getLoadingState } from "utils/dash3";
 const App = (props: AppProps) => {
     const { children, loading_state } = props;
     const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
+    const message = resolved.message as Record<string, unknown> | undefined;
+    if (typeof message?.getContainer === "string") {
+        const selector = message.getContainer;
+        resolved.message = {
+            ...message,
+            getContainer: () => document.querySelector<HTMLElement>(selector) ?? document.body,
+        };
+    }
     const Component = AntdApp as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
     return (

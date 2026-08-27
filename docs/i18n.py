@@ -1,23 +1,28 @@
-"""Babel gettext helpers for the documentation application."""
+"""Flask-Babel gettext helpers for the documentation application."""
 
 from __future__ import annotations
 
 import copy
+import gettext
 import json
 import re
 from functools import lru_cache
 from pathlib import Path
 
-from babel.messages.mofile import read_mo
-from babel.support import Translations
 from dash.development.base_component import Component
+from flask import has_app_context
+from flask_babel import force_locale
+from flask_babel import gettext as flask_gettext
 
+from .component_metadata import component_api_metadata
+from .paths import SEMANTIC_DOM_PATH
 from .persistence import PERSISTED_PROPS_BY_COMPONENT
 
 DEFAULT_LOCALE = "zh-cn"
 ENGLISH_LOCALE = "en-us"
 DOMAIN = "docs"
 LOCALE_DIR = Path(__file__).with_name("locales")
+SEMANTIC_DOM = json.loads(SEMANTIC_DOM_PATH.read_text(encoding="utf-8"))
 LOCALE_NAMES = {
     DEFAULT_LOCALE: "zh_CN",
     ENGLISH_LOCALE: "en_US",
@@ -60,8 +65,6 @@ IMG_CROP_API_TRANSLATIONS = {
     "modalCancel": "裁切弹窗取消按钮文字",
     "modalProps": "传递给 Ant Design Modal 的额外 JSON 配置，不能覆盖受控属性",
     "beforeCrop": "打开裁切弹窗前调用的命名函数引用，返回 false 可跳过裁切",
-    "n_modal_oks": "确认裁切的次数",
-    "n_modal_cancels": "取消裁切的次数",
 }
 
 COUNT_API_TRANSLATIONS = {
@@ -99,11 +102,6 @@ COUNT_API_TRANSLATIONS = {
         ),
         "operation": ("Dash 回调请求执行的操作", "Operation requested by a Dash callback"),
         "updateValue": ("update 操作使用的新结束值", "New end value used by the update operation"),
-        "n_starts": ("动画开始次数", "Number of animation start events"),
-        "n_ends": ("动画完成次数", "Number of completed animations"),
-        "n_pause_resumes": ("暂停或继续操作次数", "Number of pause or resume operations"),
-        "n_resets": ("重置操作次数", "Number of reset operations"),
-        "n_updates": ("更新操作次数", "Number of update operations"),
         "id": ("用于 Dash 回调识别组件的唯一 ID", "Unique ID used to identify the component in Dash callbacks"),
         "key": ("用于 React 列表渲染的唯一键", "Unique key used by React list rendering"),
         "style": ("根元素内联样式", "Inline style of the root element"),
@@ -137,11 +135,6 @@ COUNT_API_TRANSLATIONS = {
         "seconds": ("最近一次状态事件的剩余秒数", "Remaining seconds from the latest state event"),
         "milliseconds": ("最近一次状态事件的剩余毫秒数", "Remaining milliseconds from the latest state event"),
         "completed": ("倒计时是否已完成", "Whether the countdown has completed"),
-        "n_starts": ("开始事件次数", "Number of start events"),
-        "n_pauses": ("暂停事件次数", "Number of pause events"),
-        "n_stops": ("停止事件次数", "Number of stop events"),
-        "n_ticks": ("启用 emitTicks 后同步到 Dash 的 tick 次数", "Number of ticks sent to Dash when emitTicks is enabled"),
-        "n_completes": ("完成事件次数", "Number of completion events"),
         "id": ("用于 Dash 回调识别组件的唯一 ID", "Unique ID used to identify the component in Dash callbacks"),
         "key": ("用于 React 列表渲染的唯一键", "Unique key used by React list rendering"),
         "style": ("根元素内联样式", "Inline style of the root element"),
@@ -149,13 +142,13 @@ COUNT_API_TRANSLATIONS = {
     },
 }
 
-CHART_API_TRANSLATIONS = {
-    "figure": (
-        "G2 v5 声明式图表配置，嵌套函数可使用 FunctionProps；未设置 theme 时自动跟随系统亮暗色",
+G2_API_TRANSLATIONS = {
+    "options": (
+        "G2 v5 声明式图表配置，嵌套函数可使用 FunctionProps；options.theme 优先，否则主题跟随 ConfigProvider",
         "G2 v5 declarative chart specification; nested functions may use FunctionProps. "
-        "The theme follows the system color scheme when omitted",
+        "options.theme takes precedence; otherwise the theme follows ConfigProvider",
     ),
-    "config": ("合并到 figure 之前的 JSON 安全 G2 全局配置", "JSON-safe global G2 options merged before figure"),
+    "config": ("合并到 options 之前的 JSON 安全 G2 全局配置", "JSON-safe global G2 configuration merged before options"),
     "responsive": (
         "是否跟随容器尺寸，支持 true、false 或 auto，默认为 auto",
         "Whether to follow the container size: true, false, or auto. Defaults to auto",
@@ -180,6 +173,117 @@ CHART_API_TRANSLATIONS = {
     "className": ("图表根元素 CSS 类名", "CSS class name of the chart root element"),
 }
 
+ECHARTS_API_TRANSLATIONS = {
+    "options": (
+        "Apache ECharts 声明式图表配置，嵌套函数可使用 FunctionProps",
+        "Declarative Apache ECharts options; nested functions may use FunctionProps",
+    ),
+    "config": (
+        "ECharts 初始化配置，支持 theme、renderer、devicePixelRatio、locale、useDirtyRect 和 ssr；"
+        "theme=auto 时跟随当前 ConfigProvider 主题",
+        "ECharts initialization configuration for theme, renderer, devicePixelRatio, locale, "
+        "useDirtyRect, and ssr; theme=auto follows the current ConfigProvider theme",
+    ),
+    "responsive": ("是否跟随容器尺寸，默认为 true", "Whether to resize with the container. Defaults to true"),
+    "clickData": (
+        "最近一次 ECharts 图形元素点击事件数据；点击绘图区空白位置时清空，只读",
+        "Data from the latest ECharts series click event; cleared by clicking the empty plot area. Read-only",
+    ),
+    "hoverData": (
+        "最近一次 ECharts 图形元素悬停事件数据，只读",
+        "Data from the latest ECharts series hover event. Read-only",
+    ),
+    "clear_on_unhover": (
+        "指针离开图形元素时是否清空 hoverData，默认为 false",
+        "Whether to clear hoverData when the pointer leaves an element. Defaults to false",
+    ),
+    "selectedData": (
+        "最近一次 ECharts 画刷或系列选择事件数据，只读",
+        "Data from the latest ECharts brush or series selection event. Read-only",
+    ),
+    "relayoutData": (
+        "最近一次 ECharts 缩放、漫游或容器尺寸变化事件数据，只读",
+        "Data from the latest ECharts zoom, roam, or container resize event. Read-only",
+    ),
+    "id": ("用于 Dash 回调识别组件的唯一 ID", "Unique ID used to identify the component in Dash callbacks"),
+    "key": ("用于 React 列表渲染的唯一键", "Unique key used by React list rendering"),
+    "style": ("图表根元素的内联样式", "Inline style of the chart root element"),
+    "className": ("图表根元素 CSS 类名", "CSS class name of the chart root element"),
+}
+
+INFOGRAPHIC_API_TRANSLATIONS = {
+    "options": (
+        "AntV Infographic 语法字符串或 JSON 安全的渲染配置",
+        "AntV Infographic syntax string or JSON-safe render options",
+    ),
+    "config": (
+        "信息图初始化配置，支持 width、height、padding、template、theme、design、themeConfig、svg 和 editable；"
+        "container 由组件管理，theme 默认跟随 ConfigProvider",
+        "Infographic initialization settings for width, height, padding, template, theme, design, themeConfig, "
+        "svg, and editable; container is managed by the component and theme follows ConfigProvider by default",
+    ),
+    "n_rendered": ("rendered 生命周期事件触发次数，只读", "Number of rendered lifecycle events. Read-only"),
+    "n_loaded": ("loaded 生命周期事件触发次数，只读", "Number of loaded lifecycle events. Read-only"),
+    "n_warning": ("warning 生命周期事件触发次数，只读", "Number of warning lifecycle events. Read-only"),
+    "warningData": ("最近一次 warning 事件的 JSON 安全载荷，只读", "Latest JSON-safe warning payload. Read-only"),
+    "n_error": ("error 生命周期事件触发次数，只读", "Number of error lifecycle events. Read-only"),
+    "errorData": ("最近一次 error 事件的 JSON 安全载荷，只读", "Latest JSON-safe error payload. Read-only"),
+    "id": ("用于 Dash 回调识别组件的唯一 ID", "Unique ID used to identify the component in Dash callbacks"),
+    "key": ("用于 React 列表渲染的唯一键", "Unique key used by React list rendering"),
+    "style": ("信息图根元素的内联样式", "Inline style of the infographic root element"),
+    "className": ("信息图根元素 CSS 类名", "CSS class name of the infographic root element"),
+}
+
+S2_API_TRANSLATIONS = {
+    "dataCfg": (
+        "S2 数据配置，包含 fields、data，以及可选的 meta、sortParams 和 filterParams；嵌套回调支持命名 FunctionProps 引用",
+        "S2 data configuration containing fields, data, and optional meta, sortParams, and filterParams; "
+        "nested callbacks support named FunctionProps references",
+    ),
+    "options": (
+        "S2 表格配置；嵌套回调支持命名 FunctionProps 引用，自定义单元格函数可从上下文读取 "
+        "DataCell、Line 和 Rect；组件根据容器自动管理 width 和 height",
+        "S2 sheet options; nested callbacks support named FunctionProps references, custom cell functions receive "
+        "DataCell, Line, and Rect in their context, and width and height are managed automatically from the component container",
+    ),
+    "sheetType": (
+        "表格类型：pivot、table 或 strategy；strategy 模式支持层级 KPI 单元格和内置 mini 图表，默认为 pivot",
+        "Sheet type: pivot, table, or strategy. Strategy mode supports hierarchical KPI cells and built-in mini charts. "
+        "Defaults to pivot",
+    ),
+    "themeCfg": (
+        "S2 主题配置；未指定 name 时自动跟随 ConfigProvider 亮暗主题",
+        "S2 theme configuration; when name is omitted, it follows the ConfigProvider light or dark theme",
+    ),
+    "n_cell_click": ("单元格点击次数，只读", "Number of cell clicks. Read-only"),
+    "cellClickData": (
+        "最近一次单元格点击的紧凑业务数据，包含单元格类型、值和行列查询条件，不包含内部布局元数据，只读",
+        "Compact business data from the latest cell click, including the cell type, value, and row/column queries; "
+        "internal layout metadata is omitted. Read-only",
+    ),
+    "n_cell_double_click": ("单元格双击次数，只读", "Number of cell double-clicks. Read-only"),
+    "cellDoubleClickData": (
+        "最近一次单元格双击的紧凑业务数据，不包含内部布局元数据，只读",
+        "Compact business data from the latest cell double-click; internal layout metadata is omitted. Read-only",
+    ),
+    "n_selection": ("选择变化次数，只读", "Number of selection changes. Read-only"),
+    "selectionData": (
+        "最近一次选择中各单元格的紧凑业务数据，只读",
+        "Compact business data for the cells in the latest selection. Read-only",
+    ),
+    "n_sort": ("排序操作次数，只读", "Number of sort operations. Read-only"),
+    "sortData": ("最近一次排序操作的载荷，只读", "Payload from the latest sort operation. Read-only"),
+    "n_filter": ("筛选操作次数，只读", "Number of filter operations. Read-only"),
+    "filterData": ("最近一次筛选操作的载荷，只读", "Payload from the latest filter operation. Read-only"),
+    "n_rendered": ("布局渲染完成次数，只读", "Number of completed layout renders. Read-only"),
+    "n_error": ("渲染错误次数，只读", "Number of rendering errors. Read-only"),
+    "errorData": ("最近一次渲染错误的载荷，只读", "Payload from the latest rendering error. Read-only"),
+    "id": ("用于 Dash 回调识别组件的唯一 ID", "Unique ID used to identify the component in Dash callbacks"),
+    "key": ("用于 React 列表渲染的唯一键", "Unique key used by React list rendering"),
+    "style": ("表格根元素的内联样式", "Inline style of the sheet root element"),
+    "className": ("表格根元素 CSS 类名", "CSS class name of the sheet root element"),
+}
+
 COMMON_ADDITIONAL_API_TRANSLATIONS = {
     "children": "组件的子节点内容",
     "disabled": "是否禁用组件",
@@ -189,7 +293,118 @@ COMMON_ADDITIONAL_API_TRANSLATIONS = {
     "className": "组件根元素的 CSS 类名",
 }
 
+TYPOGRAPHY_INTERACTION_API_TRANSLATIONS = {
+    "n_copy": "内容复制次数，只读",
+    "editing": "当前是否处于编辑状态，只读",
+    "editableText": "最近一次编辑提交后的文本，只读",
+}
+
+TYPOGRAPHY_ELLIPSIS_API_TRANSLATIONS = {
+    "ellipsisVisible": "当前内容是否因溢出而显示省略",
+    "ellipsisExpanded": "当前可展开省略内容是否已展开",
+}
+
+EVENT_COUNTER_API_TRANSLATIONS = {
+    "n_error": ("错误事件触发次数，只读", "Number of error events. Read-only"),
+    "n_load": ("加载完成次数，只读", "Number of completed loads. Read-only"),
+    "n_refresh": ("刷新操作次数，只读", "Number of refresh operations. Read-only"),
+    "n_close": ("关闭事件触发次数，只读", "Number of close events. Read-only"),
+    "n_after_close": ("关闭动画完成次数，只读", "Number of completed close animations. Read-only"),
+    "n_finish": ("完成事件触发次数，只读", "Number of finish events. Read-only"),
+    "n_confirm": ("确认操作次数，只读", "Number of confirm operations. Read-only"),
+    "n_cancel": ("取消操作次数，只读", "Number of cancel operations. Read-only"),
+    "n_resize_start": ("开始调整尺寸次数，只读", "Number of resize starts. Read-only"),
+    "n_resize_end": ("完成调整尺寸次数，只读", "Number of resize completions. Read-only"),
+    "n_finish_failed": ("表单提交失败次数，只读", "Number of failed form submissions. Read-only"),
+    "n_modal_ok": ("裁切弹窗确认次数，只读", "Number of crop modal confirmations. Read-only"),
+    "n_modal_cancel": ("裁切弹窗取消次数，只读", "Number of crop modal cancellations. Read-only"),
+    "n_remove": ("移除事件触发次数，只读", "Number of remove events. Read-only"),
+    "n_start": ("开始事件触发次数，只读", "Number of start events. Read-only"),
+    "n_end": ("结束事件触发次数，只读", "Number of end events. Read-only"),
+    "n_pause": ("暂停事件触发次数，只读", "Number of pause events. Read-only"),
+    "n_pause_resume": ("暂停或继续操作次数，只读", "Number of pause or resume operations. Read-only"),
+    "n_stop": ("停止事件触发次数，只读", "Number of stop events. Read-only"),
+    "n_tick": ("计时更新次数，只读", "Number of timer ticks. Read-only"),
+    "n_complete": ("完成事件触发次数，只读", "Number of completion events. Read-only"),
+    "n_reset": ("重置操作次数，只读", "Number of reset operations. Read-only"),
+    "n_update": ("更新操作次数，只读", "Number of update operations. Read-only"),
+    "n_collapse": ("折叠状态变化次数，只读", "Number of collapse-state changes. Read-only"),
+    "n_dragger_double_click": ("拖拽条双击次数，只读", "Number of dragger double-clicks. Read-only"),
+    "n_drag_start": ("拖拽开始次数，只读", "Number of drag-start events. Read-only"),
+    "n_drag_move": ("拖拽移动次数，只读", "Number of drag-move events. Read-only"),
+    "n_drag_over": ("拖拽进入目标次数，只读", "Number of drag-over events. Read-only"),
+    "n_drag_end": ("拖拽结束次数，只读", "Number of drag-end events. Read-only"),
+    "n_collision": ("碰撞检测事件次数，只读", "Number of collision events. Read-only"),
+}
+
 ADDITIONAL_API_TRANSLATIONS = {
+    "Message": {
+        **COMMON_ADDITIONAL_API_TRANSLATIONS,
+        "content": "消息内容；组件挂载后立即调用共享 Message 实例显示",
+        "config": (
+            "Message 实例配置；支持 duration、getContainer、maxCount、prefixCls、rtl、stack 和 top。"
+            "传入后使用该组件专属的配置实例"
+        ),
+        "type": "消息类型，支持 success、info、warning、error 和 loading；省略时不显示状态图标",
+        "key": "Ant Design 消息唯一键；使用相同值可原位更新已有消息，也用于 React 列表标识",
+        "duration": "自动关闭前等待的秒数，默认为 3；设为 0 时不自动关闭",
+        "icon": "自定义消息图标",
+        "pauseOnHover": "鼠标悬停时是否暂停自动关闭计时，默认为 true",
+        "classNames": "消息语义 DOM 类名，可传对象或命名函数引用",
+        "styles": "消息语义 DOM 内联样式，可传对象或命名函数引用",
+        "operation": "销毁命令；设为 destroy 时关闭 key 指定的消息，省略 key 时关闭全部消息",
+        "n_clicks": "消息被点击的次数，对应 Ant Design onClick，只读",
+        "n_close": "消息关闭的次数，对应 Ant Design onClose，只读",
+    },
+    "Popconfirm": {
+        **COMMON_ADDITIONAL_API_TRANSLATIONS,
+        "n_confirm": "确认按钮被触发的次数，只读",
+        "n_cancel": "取消按钮被触发的次数，只读",
+        "n_popup_clicks": "气泡内容被点击的次数，只读",
+    },
+    "Icon": {
+        **COMMON_ADDITIONAL_API_TRANSLATIONS,
+        "icon": "带主题后缀的内置图标名称，使用 kebab-case，例如 home-outlined、twitter-square-filled 或 api-twotone",
+        "twoToneColor": "双色图标的主色，或由主色和次色组成的两个颜色值",
+        "children": (
+            "自定义图标内容，优先于 icon；SVG 资源建议通过 children 传入 "
+            "html.Img(src=get_asset_url('icon.svg'))。"
+            "资源会显示在 Ant Design 图标容器中，因此 Icon 的尺寸、旋转、旋转动画、无障碍名称和点击计数仍然有效；"
+            "外部 SVG 图片不会继承 CSS color，请在资源文件中设置颜色"
+        ),
+        "spin": "是否旋转图标",
+        "rotate": "图标旋转角度",
+        "ariaLabel": "图标的无障碍名称",
+        "n_clicks": "图标被点击的次数",
+        "debounce": "点击事件防抖；true 使用 300ms，也可传入毫秒数",
+    },
+    "Listy": {
+        **COMMON_ADDITIONAL_API_TRANSLATIONS,
+        "items": "列表数据源；每项可在 children 或 itemRender 指定字段中直接携带 Dash 子组件，默认为空列表",
+        "height": "滚动容器高度；启用虚拟滚动时必须设置",
+        "itemRender": "列表项内容字段名或命名渲染函数；省略时渲染每项的 children 字段",
+        "rowKey": "数据唯一键的字段名或返回唯一键的命名函数",
+        "group": "分组配置，包含返回分组键的 key 函数和渲染标题的 title 函数",
+        "sticky": "滚动时是否吸顶显示当前分组标题，默认为 false",
+        "virtual": "是否仅渲染可视区域，默认为 false；需要同时设置 height",
+        "onScroll": "滚动容器的命名原生滚动事件处理函数",
+        "scrollTo": "命令式滚动请求；支持像素位置、数据项 key 或分组 groupKey",
+    },
+    "Text": {
+        **TYPOGRAPHY_INTERACTION_API_TRANSLATIONS,
+        **TYPOGRAPHY_ELLIPSIS_API_TRANSLATIONS,
+    },
+    "Title": {
+        **TYPOGRAPHY_INTERACTION_API_TRANSLATIONS,
+        **TYPOGRAPHY_ELLIPSIS_API_TRANSLATIONS,
+    },
+    "Paragraph": {
+        **TYPOGRAPHY_INTERACTION_API_TRANSLATIONS,
+        **TYPOGRAPHY_ELLIPSIS_API_TRANSLATIONS,
+    },
+    "Link": {
+        **TYPOGRAPHY_INTERACTION_API_TRANSLATIONS,
+    },
     "StyleProvider": {
         **COMMON_ADDITIONAL_API_TRANSLATIONS,
         "layer": "是否将 Ant Design 样式放入 CSS 级联层，以降低其样式优先级",
@@ -197,8 +412,6 @@ ADDITIONAL_API_TRANSLATIONS = {
         "ssrInline": "服务端渲染降级时是否输出内联样式",
         "transformers": "要启用的 CSS-in-JS 转换器，支持 legacyLogicalProperties、autoPrefix 和 px2rem",
         "px2rem": "启用 px2rem 转换器时传入的配置",
-        "classNames": "语义化 DOM 的类名配置",
-        "styles": "语义化 DOM 的样式配置",
         "autoFocus": "组件挂载后是否自动获取焦点，默认为 false",
         "prefixCls": "组件 CSS 类名前缀",
         "rootClassName": "组件根节点的 CSS 类名",
@@ -230,10 +443,6 @@ ADDITIONAL_API_TRANSLATIONS = {
         "lastEventId": "最近一次服务端事件 ID",
         "event": "最近一次接收的事件名称",
         "errorEvent": "最近一次连接错误信息",
-        "n_messages": "已接收的消息次数",
-        "n_errors": "已发生的连接错误次数",
-        "n_opens": "连接进入 CONNECTED 状态的次数",
-        "n_closes": "连接进入 DISCONNECTED 状态的次数",
     },
     "Fragment": {
         **COMMON_ADDITIONAL_API_TRANSLATIONS,
@@ -244,7 +453,7 @@ ADDITIONAL_API_TRANSLATIONS = {
         "code": "需要高亮显示的源代码",
         "copyable": "是否显示复制源代码按钮",
         "language": "Prism 语法名称，例如 python、javascript、json、css 或 markup",
-        "theme": "代码高亮主题；system 优先跟随当前页面主题，未指定时回退到浏览器颜色偏好",
+        "theme": "代码高亮主题，默认为 system；根据当前 Ant Design ConfigProvider 主题自动适配",
         "wrapLongLines": "代码块中的长行是否自动换行",
         "showLineNumbers": "是否显示行号",
         "ariaLabel": "代码高亮区域的无障碍标签",
@@ -283,12 +492,40 @@ ADDITIONAL_API_TRANSLATIONS = {
         "activeId": "当前拖拽项标识；空闲时为 null",
         "overId": "当前放置目标标识；没有目标时为 null",
         "status": "当前拖拽上下文状态",
-        "n_events": "已发布的拖拽生命周期事件总数",
-        "n_drag_starts": "已发布的拖拽开始事件次数",
-        "n_drag_moves": "已发布的拖拽移动事件次数",
-        "n_drag_overs": "已发布的拖拽经过事件次数",
-        "n_drag_ends": "已发布的拖拽结束事件次数",
-        "n_collisions": "已发布的碰撞事件次数",
+    },
+    "Tree": {
+        "selectedNodes": "最近一次选择操作涉及的节点数据，只读",
+        "checkedNodes": "最近一次勾选操作涉及的节点数据，只读",
+        "halfCheckedKeys": "最近一次勾选操作产生的半选节点键，只读",
+        "eventKey": "最近一次树交互涉及的节点键，只读",
+        "eventType": "最近一次树交互类型，只读",
+        "loadedNode": "最近一次异步加载的节点数据，只读",
+        "dropInfo": "最近一次拖放操作的详细数据，只读",
+    },
+    "DirectoryTree": {
+        "selectedNodes": "最近一次选择操作涉及的节点数据，只读",
+        "checkedNodes": "最近一次勾选操作涉及的节点数据，只读",
+        "halfCheckedKeys": "最近一次勾选操作产生的半选节点键，只读",
+        "eventKey": "最近一次树交互涉及的节点键，只读",
+        "eventType": "最近一次树交互类型，只读",
+        "loadedNode": "最近一次异步加载的节点数据，只读",
+        "dropInfo": "最近一次拖放操作的详细数据，只读",
+    },
+    "Upload": {
+        "changedFile": "最近一次 onChange 对应的文件数据，只读",
+        "changeEvent": "最近一次上传进度事件数据，只读",
+        "previewedFile": "最近一次请求预览的文件数据，只读",
+        "downloadFile": "最近一次请求下载的文件数据，只读",
+        "removedFile": "最近一次请求移除的文件数据，只读",
+        "dropFiles": "最近一次拖放到上传区域的文件数据，只读",
+    },
+    "UploadDragger": {
+        "changedFile": "最近一次 onChange 对应的文件数据，只读",
+        "changeEvent": "最近一次上传进度事件数据，只读",
+        "previewedFile": "最近一次请求预览的文件数据，只读",
+        "downloadFile": "最近一次请求下载的文件数据，只读",
+        "removedFile": "最近一次请求移除的文件数据，只读",
+        "dropFiles": "最近一次拖放到上传区域的文件数据，只读",
     },
     "Draggable": {
         **COMMON_ADDITIONAL_API_TRANSLATIONS,
@@ -358,28 +595,22 @@ def normalize_locale(value) -> str:
 
 
 @lru_cache(maxsize=None)
-def _load_translation(locale: str) -> Translations:
+def _load_translation(locale: str) -> gettext.GNUTranslations:
     normalized = normalize_locale(locale)
-    translation = Translations.load(
-        dirname=LOCALE_DIR,
-        locales=[LOCALE_NAMES[normalized]],
-        domain=DOMAIN,
-    )
-    if not isinstance(translation, Translations):
-        raise RuntimeError(f"Missing compiled translation catalog for {normalized}")
-    return translation
+    path = LOCALE_DIR / LOCALE_NAMES[normalized] / "LC_MESSAGES" / f"{DOMAIN}.mo"
+    with path.open("rb") as stream:
+        return gettext.GNUTranslations(stream)
 
 
 @lru_cache(maxsize=None)
 def _catalog_messages(locale: str) -> dict[str, str]:
-    normalized = normalize_locale(locale)
-    path = LOCALE_DIR / LOCALE_NAMES[normalized] / "LC_MESSAGES" / f"{DOMAIN}.mo"
-    with path.open("rb") as stream:
-        catalog = read_mo(stream)
+    catalog = vars(_load_translation(locale)).get("_catalog")
+    if not isinstance(catalog, dict):
+        raise RuntimeError(f"Invalid compiled translation catalog for {normalize_locale(locale)}")
     return {
-        str(message.id): str(message.string)
-        for message in catalog
-        if message.id and isinstance(message.id, str) and isinstance(message.string, str)
+        message_id: message
+        for message_id, message in catalog.items()
+        if message_id and isinstance(message_id, str) and isinstance(message, str)
     }
 
 
@@ -388,7 +619,11 @@ TRANSLATIONS = {locale: _load_translation(locale) for locale in (DEFAULT_LOCALE,
 
 def _gettext(message_id: str, locale=DEFAULT_LOCALE, fallback: str | None = None) -> str:
     normalized = normalize_locale(locale)
-    translated = TRANSLATIONS[normalized].gettext(message_id)
+    if has_app_context():
+        with force_locale(LOCALE_NAMES[normalized]):
+            translated = flask_gettext(message_id)
+    else:
+        translated = TRANSLATIONS[normalized].gettext(message_id)
     if translated != message_id:
         return translated
     chinese = TRANSLATIONS[DEFAULT_LOCALE].gettext(message_id)
@@ -418,22 +653,57 @@ def demo_text(demo, locale=DEFAULT_LOCALE) -> tuple[str, str]:
     return title, description.rstrip().rstrip("。.")
 
 
-def component_api_description(
+def _semantic_slot_paths(shape: dict, prefix: str = "") -> list[str]:
+    paths: list[str] = []
+    if prefix and (shape.get("$string") or shape.get("$style")):
+        paths.append(prefix)
+    for key, nested_shape in shape.items():
+        if key.startswith("$"):
+            continue
+        path = f"{prefix}.{key}" if prefix else key
+        if nested_shape is None:
+            paths.append(path)
+        else:
+            paths.extend(_semantic_slot_paths(nested_shape, path))
+    return paths
+
+
+def component_api_description(  # noqa: C901
     component_name: str,
     property_name: str,
     fallback: str,
     locale=DEFAULT_LOCALE,
 ) -> str:
     normalized = normalize_locale(locale)
+    semantic_definition = SEMANTIC_DOM.get(component_name, {}).get(property_name)
+    if semantic_definition is not None:
+        slots = ", ".join(_semantic_slot_paths(semantic_definition))
+        if normalized == DEFAULT_LOCALE:
+            kind = "CSS 类名" if property_name == "classNames" else "内联样式"
+            return f"语义化 DOM {kind}配置，支持对象或命名函数引用。可配置节点：{slots}"
+        kind = "CSS class name" if property_name == "classNames" else "inline style"
+        return f"Semantic DOM {kind} configuration as an object or named function reference. Slots: {slots}."
     additional_translation = ADDITIONAL_API_TRANSLATIONS.get(component_name, {}).get(property_name)
     if additional_translation and normalized == DEFAULT_LOCALE:
         return additional_translation.rstrip("。.")
+    event_counter_translation = EVENT_COUNTER_API_TRANSLATIONS.get(property_name)
+    if event_counter_translation:
+        return event_counter_translation[0 if normalized == DEFAULT_LOCALE else 1]
     count_translation = COUNT_API_TRANSLATIONS.get(component_name, {}).get(property_name)
     if count_translation:
         return count_translation[0 if normalized == DEFAULT_LOCALE else 1]
-    chart_translation = CHART_API_TRANSLATIONS.get(property_name) if component_name == "Chart" else None
-    if chart_translation:
-        return chart_translation[0 if normalized == DEFAULT_LOCALE else 1]
+    g2_translation = G2_API_TRANSLATIONS.get(property_name) if component_name == "G2" else None
+    if g2_translation:
+        return g2_translation[0 if normalized == DEFAULT_LOCALE else 1]
+    echarts_translation = ECHARTS_API_TRANSLATIONS.get(property_name) if component_name == "ECharts" else None
+    if echarts_translation:
+        return echarts_translation[0 if normalized == DEFAULT_LOCALE else 1]
+    infographic_translation = INFOGRAPHIC_API_TRANSLATIONS.get(property_name) if component_name == "Infographic" else None
+    if infographic_translation:
+        return infographic_translation[0 if normalized == DEFAULT_LOCALE else 1]
+    s2_translation = S2_API_TRANSLATIONS.get(property_name) if component_name == "S2" else None
+    if s2_translation:
+        return s2_translation[0 if normalized == DEFAULT_LOCALE else 1]
     if component_name == "ImgCrop" and normalized == DEFAULT_LOCALE:
         translated = IMG_CROP_API_TRANSLATIONS.get(property_name)
         if translated:
@@ -491,8 +761,7 @@ DEMO_TEXT_EN = {
 
 @lru_cache(maxsize=1)
 def _component_prop_names() -> dict[str, set[str]]:
-    metadata_path = Path(__file__).parents[1] / "dash_antd_components" / "metadata.json"
-    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    metadata = component_api_metadata()
     names = {component["displayName"]: set(component.get("props", {})) for component in metadata.values()}
 
     api_path = Path(__file__).with_name("_generated") / "api.json"
@@ -523,8 +792,12 @@ def _api_descriptions(component_name: str) -> dict[str, tuple[str, str]]:
     properties.intersection_update(_component_prop_names().get(component_name, properties))
     properties.update(COUNT_API_TRANSLATIONS.get(component_name, {}))
     properties.update(ADDITIONAL_API_TRANSLATIONS.get(component_name, {}))
-    if component_name == "Chart":
-        properties.update(CHART_API_TRANSLATIONS)
+    if component_name == "G2":
+        properties.update(G2_API_TRANSLATIONS)
+    if component_name == "ECharts":
+        properties.update(ECHARTS_API_TRANSLATIONS)
+    if component_name == "Infographic":
+        properties.update(INFOGRAPHIC_API_TRANSLATIONS)
     if component_name in PERSISTED_PROPS_BY_COMPONENT:
         properties.update(PERSISTENCE_API_TRANSLATIONS[DEFAULT_LOCALE])
     return {
@@ -579,7 +852,7 @@ COLLAPSE_API_DESCRIPTIONS = _api_group("Collapse", "CollapsePanel")
 DESCRIPTIONS_API_DESCRIPTIONS = _api_descriptions("Descriptions")
 EMPTY_API_DESCRIPTIONS = _api_descriptions("Empty")
 IMAGE_API_DESCRIPTIONS = _api_group("Image", "ImagePreviewGroup")
-LIST_API_DESCRIPTIONS = _api_group("List", "ListItem", "ListItemMeta")
+LISTY_API_DESCRIPTIONS = _api_descriptions("Listy")
 POPOVER_API_DESCRIPTIONS = _api_descriptions("Popover")
 QR_CODE_API_DESCRIPTIONS = _api_descriptions("QRCode")
 SEGMENTED_API_DESCRIPTIONS = _api_descriptions("Segmented")
@@ -630,7 +903,7 @@ DIVIDER_API_DESCRIPTIONS = _api_descriptions("Divider")
 FLEX_API_DESCRIPTIONS = _api_descriptions("Flex")
 GRID_API_DESCRIPTIONS = _api_group("Row", "Col", "GridBreakpoint")
 LAYOUT_API_DESCRIPTIONS = _api_group("Layout", "Header", "Sider", "Content", "Footer")
-MASONRY_API_DESCRIPTIONS = _api_group("Masonry", "MasonryItem")
+MASONRY_API_DESCRIPTIONS = _api_descriptions("Masonry")
 SPACE_API_DESCRIPTIONS = _api_group("Space", "CompactSpace", "AddonSpace")
 SPLITTER_API_DESCRIPTIONS = _api_group("Splitter", "SplitterPanel")
 AFFIX_API_DESCRIPTIONS = _api_descriptions("Affix")
@@ -654,7 +927,10 @@ EXTENSION_API_DESCRIPTIONS = _api_group(
 MARKDOWN_API_DESCRIPTIONS = _api_descriptions("Markdown")
 COUNT_UP_API_DESCRIPTIONS = _api_descriptions("CountUp")
 COUNTDOWN_API_DESCRIPTIONS = _api_descriptions("CountDown")
-CHART_API_DESCRIPTIONS = _api_descriptions("Chart")
+G2_API_DESCRIPTIONS = _api_descriptions("G2")
+ECHARTS_API_DESCRIPTIONS = _api_descriptions("ECharts")
+INFOGRAPHIC_API_DESCRIPTIONS = _api_descriptions("Infographic")
+S2_API_DESCRIPTIONS = _api_descriptions("S2")
 
 COMPONENT_API_DESCRIPTIONS = {
     "Anchor": ANCHOR_API_DESCRIPTIONS,
@@ -686,7 +962,7 @@ COMPONENT_API_DESCRIPTIONS = {
     "Descriptions": DESCRIPTIONS_API_DESCRIPTIONS,
     "Empty": EMPTY_API_DESCRIPTIONS,
     **IMAGE_API_DESCRIPTIONS,
-    **LIST_API_DESCRIPTIONS,
+    "Listy": LISTY_API_DESCRIPTIONS,
     "Popover": POPOVER_API_DESCRIPTIONS,
     "QRCode": QR_CODE_API_DESCRIPTIONS,
     "Segmented": SEGMENTED_API_DESCRIPTIONS,
@@ -736,7 +1012,10 @@ COMPONENT_API_DESCRIPTIONS = {
     "Markdown": MARKDOWN_API_DESCRIPTIONS,
     "CountUp": COUNT_UP_API_DESCRIPTIONS,
     "CountDown": COUNTDOWN_API_DESCRIPTIONS,
-    "Chart": CHART_API_DESCRIPTIONS,
+    "G2": G2_API_DESCRIPTIONS,
+    "ECharts": ECHARTS_API_DESCRIPTIONS,
+    "Infographic": INFOGRAPHIC_API_DESCRIPTIONS,
+    "S2": S2_API_DESCRIPTIONS,
 }
 
 

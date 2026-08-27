@@ -1,3 +1,5 @@
+from typing import Literal
+
 from dash import Input, Output, html
 
 import dash_antd_components as dac
@@ -8,7 +10,7 @@ from ..spec import DemoSpec
 def basic():
     return html.Div(
         [
-            dac.Text("n_clicks: 0", id="float-button-basic-output", type="secondary"),
+            dac.Fragment(id="float-button-basic-output"),
             dac.FloatButton(
                 id="float-button-basic-trigger",
                 style={"position": "absolute", "insetInlineEnd": 24, "bottom": 24},
@@ -43,16 +45,25 @@ def debounce():
     )
 
 
+DEBOUNCE_CALLBACK_JS = "function (nClicks) { return `n_clicks: ${nClicks || 0}`; }"
+
+DEBOUNCE_CALLBACK = f'''app.clientside_callback(
+    """{DEBOUNCE_CALLBACK_JS}""",
+    Output("float-button-debounce-output", "children"),
+    Input("float-button-debounce-trigger", "n_clicks"),
+)'''
+
+
 def button_type():
     return html.Div(
         [
             dac.FloatButton(
-                icon=dac.Icon(icon="QuestionCircleOutlined"),
+                icon=dac.Icon(icon="question-circle-outlined"),
                 type="primary",
                 style={"position": "absolute", "insetInlineEnd": 24, "bottom": 24},
             ),
             dac.FloatButton(
-                icon=dac.Icon(icon="QuestionCircleOutlined"),
+                icon=dac.Icon(icon="question-circle-outlined"),
                 type="default",
                 style={"position": "absolute", "insetInlineEnd": 94, "bottom": 24},
             ),
@@ -70,13 +81,13 @@ def shape():
             dac.FloatButton(
                 shape="circle",
                 type="primary",
-                icon=dac.Icon(icon="CustomerServiceOutlined"),
+                icon=dac.Icon(icon="customer-service-outlined"),
                 style={"position": "absolute", "insetInlineEnd": 94, "bottom": 24},
             ),
             dac.FloatButton(
                 shape="square",
                 type="primary",
-                icon=dac.Icon(icon="CustomerServiceOutlined"),
+                icon=dac.Icon(icon="customer-service-outlined"),
                 style={"position": "absolute", "insetInlineEnd": 24, "bottom": 24},
             ),
         ],
@@ -91,7 +102,7 @@ def content():
     return html.Div(
         [
             dac.FloatButton(
-                icon=dac.Icon(icon="FileTextOutlined"),
+                icon=dac.Icon(icon="file-text-outlined"),
                 content="HELP INFO",
                 shape="square",
                 style={"position": "absolute", "insetInlineEnd": 24, "bottom": 24},
@@ -102,7 +113,7 @@ def content():
                 style={"position": "absolute", "insetInlineEnd": 94, "bottom": 24},
             ),
             dac.FloatButton(
-                icon=dac.Icon(icon="FileTextOutlined"),
+                icon=dac.Icon(icon="file-text-outlined"),
                 content="HELP",
                 shape="square",
                 style={"position": "absolute", "insetInlineEnd": 164, "bottom": 24},
@@ -123,7 +134,7 @@ def tooltip():
                 style={"position": "absolute", "insetInlineEnd": 24, "bottom": 108},
             ),
             dac.FloatButton(
-                tooltip=html.Div("Documents"),
+                tooltip={"title": "Documents", "placement": "left", "color": "#1677ff"},
                 style={"position": "absolute", "insetInlineEnd": 24, "bottom": 24},
             ),
         ],
@@ -139,7 +150,7 @@ def group():
         [
             dac.FloatButtonGroup(
                 [
-                    dac.FloatButton(icon=dac.Icon(icon="QuestionCircleOutlined")),
+                    dac.FloatButton(icon=dac.Icon(icon="question-circle-outlined")),
                     dac.FloatButton(),
                     dac.BackTop(visibilityHeight=0),
                 ],
@@ -148,9 +159,9 @@ def group():
             ),
             dac.FloatButtonGroup(
                 [
-                    dac.FloatButton(icon=dac.Icon(icon="QuestionCircleOutlined")),
+                    dac.FloatButton(icon=dac.Icon(icon="question-circle-outlined")),
                     dac.FloatButton(),
-                    dac.FloatButton(icon=dac.Icon(icon="SyncOutlined")),
+                    dac.FloatButton(icon=dac.Icon(icon="sync-outlined")),
                     dac.BackTop(visibilityHeight=0),
                 ],
                 shape="square",
@@ -169,15 +180,23 @@ def group_menu():
         [
             dac.Space(
                 [
-                    dac.Text("click open: False", id="float-button-menu-output", type="secondary"),
-                    dac.Text("hover open: False", id="float-button-menu-hover-output", type="secondary"),
+                    dac.Text(
+                        "click open: False",
+                        id="float-button-menu-output",
+                        type="secondary",
+                    ),
+                    dac.Text(
+                        "hover open: False",
+                        id="float-button-menu-hover-output",
+                        type="secondary",
+                    ),
                 ],
                 wrap=True,
             ),
             dac.FloatButtonGroup(
                 [
                     dac.FloatButton(),
-                    dac.FloatButton(icon=dac.Icon(icon="CommentOutlined")),
+                    dac.FloatButton(icon=dac.Icon(icon="comment-outlined")),
                 ],
                 id="float-button-menu-click",
                 trigger="click",
@@ -187,7 +206,7 @@ def group_menu():
             dac.FloatButtonGroup(
                 [
                     dac.FloatButton(),
-                    dac.FloatButton(icon=dac.Icon(icon="CommentOutlined")),
+                    dac.FloatButton(icon=dac.Icon(icon="comment-outlined")),
                 ],
                 id="float-button-menu-hover",
                 trigger="hover",
@@ -207,14 +226,14 @@ def controlled():
         [
             dac.Switch(id="float-button-controlled-switch", checked=True, checkedChildren="open"),
             dac.FloatButtonGroup(
-                [dac.FloatButton(), dac.FloatButton(), dac.FloatButton(icon=dac.Icon(icon="CommentOutlined"))],
+                [dac.FloatButton(), dac.FloatButton(), dac.FloatButton(icon=dac.Icon(icon="comment-outlined"))],
                 id="float-button-controlled-circle",
                 open=True,
                 trigger="click",
                 style={"position": "absolute", "insetInlineEnd": 24, "bottom": 24},
             ),
             dac.FloatButtonGroup(
-                [dac.FloatButton(), dac.FloatButton(), dac.FloatButton(icon=dac.Icon(icon="CommentOutlined"))],
+                [dac.FloatButton(), dac.FloatButton(), dac.FloatButton(icon=dac.Icon(icon="comment-outlined"))],
                 id="float-button-controlled-square",
                 open=True,
                 shape="square",
@@ -230,7 +249,7 @@ def controlled():
 
 
 def placement():
-    placements = (
+    placements: tuple[tuple[Literal["top", "right", "bottom", "left"], str, int], ...] = (
         ("top", "25%", 40),
         ("right", "40%", 105),
         ("bottom", "60%", 170),
@@ -239,7 +258,7 @@ def placement():
     return html.Div(
         [
             dac.FloatButtonGroup(
-                [dac.FloatButton(), dac.FloatButton(icon=dac.Icon(icon="CommentOutlined"))],
+                [dac.FloatButton(), dac.FloatButton(icon=dac.Icon(icon="comment-outlined"))],
                 trigger="click",
                 placement=placement_name,
                 tooltip=placement_name,
@@ -276,7 +295,7 @@ def badge():
             ),
             dac.FloatButtonGroup(
                 [
-                    dac.FloatButton(badge={"count": 12}, icon=dac.Icon(icon="QuestionCircleOutlined")),
+                    dac.FloatButton(badge={"count": 12}, icon=dac.Icon(icon="question-circle-outlined")),
                     dac.FloatButton(badge={"count": 123, "overflowCount": 999}),
                     dac.BackTop(visibilityHeight=0),
                 ],
@@ -301,13 +320,13 @@ def back_top():
                         id="float-button-back-top-trigger",
                         target="#float-button-back-top-scroll",
                         visibilityHeight=80,
+                        showProgress=True,
                         style={"position": "absolute", "insetInlineEnd": 24, "bottom": 24},
                     ),
                 ],
                 id="float-button-back-top-scroll",
                 className="h-64 overflow-y-auto p-4",
-            ),
-            dac.Text("n_clicks: 0", id="float-button-back-top-output", type="secondary"),
+            )
         ],
         className=(
             "relative overflow-hidden rounded-lg border border-solid border-slate-200 "
@@ -327,9 +346,10 @@ DEMOS = (
 @app.callback(
     Output("float-button-basic-output", "children"),
     Input("float-button-basic-trigger", "n_clicks"),
+    prevent_initial_call=True,
 )
 def show_basic_clicks(n_clicks):
-    return f"n_clicks: {n_clicks or 0}"
+    return dac.Message(f"n_clicks: {n_clicks or 0}", type="success")
 """,
     ),
     DemoSpec("float-button-type", "float-button", "类型", "通过 type 改变悬浮按钮的类型。", button_type),
@@ -347,7 +367,7 @@ def show_basic_clicks(n_clicks):
         "float-button-group-menu",
         "float-button",
         "菜单模式",
-        "trigger 支持 click 和 hover，并可通过 open 监听展开状态。",
+        "trigger 支持 click 和 hover；open 返回展开状态。",
         group_menu,
         python_callback="""
 @app.callback(
@@ -357,14 +377,17 @@ def show_basic_clicks(n_clicks):
     Input("float-button-menu-hover", "open"),
 )
 def show_menu_open(click_open, hover_open):
-    return f"click open: {bool(click_open)}", f"hover open: {bool(hover_open)}"
+    return (
+        f"click open: {bool(click_open)}",
+        f"hover open: {bool(hover_open)}",
+    )
 """,
     ),
     DemoSpec(
         "float-button-controlled",
         "float-button",
         "受控模式",
-        "open 需要与 trigger 配合，通过 Dash 回调控制展开状态。",
+        "open 需要与 trigger 配合",
         controlled,
         python_callback="""
 @app.callback(
@@ -388,16 +411,9 @@ def control_groups(is_open):
         "float-button-back-top",
         "float-button",
         "返回顶部",
-        "滚动示例区域后，使用 BackTop 返回区域顶部。",
+        "滚动示例区域后，BackTop 在按钮边缘显示滚动进度并返回区域顶部。",
         back_top,
-        python_callback="""
-@app.callback(
-    Output("float-button-back-top-output", "children"),
-    Input("float-button-back-top-trigger", "n_clicks"),
-)
-def show_back_top_clicks(n_clicks):
-    return f"n_clicks: {n_clicks or 0}"
-""",
+        source="dash",
     ),
     DemoSpec(
         "float-button-debounce",
@@ -405,14 +421,7 @@ def show_back_top_clicks(n_clicks):
         "点击防抖",
         "快速连续点击只会在 500ms 防抖周期结束后更新一次 n_clicks。",
         debounce,
-        python_callback="""
-@app.callback(
-    Output("float-button-debounce-output", "children"),
-    Input("float-button-debounce-trigger", "n_clicks"),
-)
-def show_debounced_clicks(n_clicks):
-    return f"n_clicks: {n_clicks or 0}"
-""",
+        python_callback=DEBOUNCE_CALLBACK,
         source="dash",
     ),
 )
@@ -422,9 +431,10 @@ def register_callbacks(app):
     @app.callback(
         Output("float-button-basic-output", "children"),
         Input("float-button-basic-trigger", "n_clicks"),
+        prevent_initial_call=True,
     )
     def show_basic_clicks(n_clicks):
-        return f"n_clicks: {n_clicks or 0}"
+        return dac.Message(f"n_clicks: {n_clicks or 0}", type="success")
 
     @app.callback(
         Output("float-button-menu-output", "children"),
@@ -433,7 +443,10 @@ def register_callbacks(app):
         Input("float-button-menu-hover", "open"),
     )
     def show_menu_open(click_open, hover_open):
-        return f"click open: {bool(click_open)}", f"hover open: {bool(hover_open)}"
+        return (
+            f"click open: {bool(click_open)}",
+            f"hover open: {bool(hover_open)}",
+        )
 
     @app.callback(
         Output("float-button-controlled-circle", "open"),
@@ -443,16 +456,8 @@ def register_callbacks(app):
     def control_groups(is_open):
         return is_open, is_open
 
-    @app.callback(
-        Output("float-button-back-top-output", "children"),
-        Input("float-button-back-top-trigger", "n_clicks"),
-    )
-    def show_back_top_clicks(n_clicks):
-        return f"n_clicks: {n_clicks or 0}"
-
-    @app.callback(
+    app.clientside_callback(
+        DEBOUNCE_CALLBACK_JS,
         Output("float-button-debounce-output", "children"),
         Input("float-button-debounce-trigger", "n_clicks"),
     )
-    def show_debounced_clicks(n_clicks):
-        return f"n_clicks: {n_clicks or 0}"

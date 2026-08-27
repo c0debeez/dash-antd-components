@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any, TypedDict
+
 from dash import Input, Output, State, ctx, html
 from dash.exceptions import PreventUpdate
 
@@ -7,7 +9,16 @@ import dash_antd_components as dac
 
 from ..spec import DemoSpec
 
-DATA = [
+
+class TableRow(TypedDict):
+    key: str
+    name: str
+    age: int
+    address: str
+    tags: list[str]
+
+
+DATA: list[TableRow] = [
     {
         "key": str(index),
         "name": name,
@@ -34,7 +45,7 @@ BASIC_COLUMNS = [
     {"title": "住址", "dataIndex": "address", "key": "address"},
 ]
 
-FULL_COLUMNS = [
+FULL_COLUMNS: list[dict[str, Any]] = [
     {"title": "姓名", "dataIndex": "name", "key": "name", "width": 140},
     {
         "title": "年龄",
@@ -126,11 +137,15 @@ dacfuncs.table.semanticStyles = function (info) {
             overflow: "hidden"
         },
         header: {
-            background: bordered
-                ? "var(--ant-color-primary-bg)"
-                : "var(--ant-color-fill-alter)"
+            cell: {
+                background: bordered
+                    ? "var(--ant-color-primary-bg)"
+                    : "var(--ant-color-fill-alter)"
+            }
         },
-        body: { background: "var(--ant-color-bg-container)" }
+        body: {
+            wrapper: { background: "var(--ant-color-bg-container)" }
+        }
     };
 };
 """
@@ -229,7 +244,7 @@ dacfuncs.table.renderTooltip = function (value) {
 
 dacfuncs.table.renderDragHandle = function () {
     return React.createElement(dac.Icon, {
-        icon: "HolderOutlined",
+        icon: "holder",
         style: { color: "var(--ant-color-text-tertiary)" }
     });
 };
@@ -332,6 +347,31 @@ def basic():
     )
 
 
+def column_components():
+    return dac.Table(
+        [
+            dac.TableColumn(title="姓名", dataIndex="name", key="name", width=140),
+            dac.TableColumn(
+                title="年龄",
+                dataIndex="age",
+                key="age",
+                sorter={"function": "table.compareAge"},
+                defaultSortOrder="ascend",
+                sortDirections=["ascend", "descend"],
+            ),
+            dac.TableColumn(
+                title="住址",
+                dataIndex="address",
+                key="address",
+                ellipsis={"showTitle": True},
+                responsive=["md", "lg", "xl", "xxl"],
+            ),
+        ],
+        dataSource=DATA[:4],
+        pagination=False,
+    )
+
+
 def row_selection():
     return dac.Flex(
         [
@@ -350,12 +390,23 @@ def row_selection():
                 selectedRowKeys=[],
                 pagination=False,
             ),
-            dac.Prism(
-                "selectedRowKeys=[]\nn_selection_changes=0",
-                id="table-selection-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "selectedRowKeys=[]\nselectedRows=[]",
+                            id="table-selection-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -506,7 +557,7 @@ def custom_filter_dropdown():
 def remote_data():
     return dac.Flex(
         [
-            dac.Button("重新加载", id="table-remote-reload", icon=dac.Icon(icon="ReloadOutlined")),
+            dac.Button("重新加载", id="table-remote-reload", icon=dac.Icon(icon="reload-outlined")),
             dac.Table(
                 id="table-remote",
                 columns=REMOTE_COLUMNS,
@@ -551,6 +602,7 @@ def expandable():
         dataSource=DATA[:4],
         expandable={
             "expandedRowRender": {"function": "table.expandedRow"},
+            "forceRender": True,
             "rowExpandable": {
                 "function": "table.rowExpandable",
             },
@@ -562,11 +614,16 @@ def expandable():
 
 def special_column_order():
     return dac.Table(
-        columns=BASIC_COLUMNS,
+        columns=[
+            {"type": "expand"},
+            BASIC_COLUMNS[0],
+            {"type": "selection"},
+            *BASIC_COLUMNS[1:],
+        ],
         dataSource=DATA[:4],
-        rowSelection={"type": "checkbox", "columnIndex": 1},
+        rowSelection={"type": "checkbox"},
         selectedRowKeys=[],
-        expandable={"expandedRowRender": {"function": "table.expandedRow"}, "columnIndex": 0},
+        expandable={"expandedRowRender": {"function": "table.expandedRow"}},
         expandedRowKeys=[],
         pagination=False,
     )
@@ -699,9 +756,21 @@ def stacked_fixed_columns():
             }
             for index in range(1, 13)
         ],
-        {"title": "操作 1", "key": "action-1", "fixed": "end", "width": 100, "render": {"function": "table.renderAction"}},
+        {
+            "title": "操作 1",
+            "key": "action-1",
+            "fixed": "end",
+            "width": 100,
+            "render": {"function": "table.renderAction"},
+        },
         {"title": "操作 2", "key": "action-2", "width": 100, "render": {"function": "table.renderAction"}},
-        {"title": "操作 3", "key": "action-3", "fixed": "end", "width": 100, "render": {"function": "table.renderAction"}},
+        {
+            "title": "操作 3",
+            "key": "action-3",
+            "fixed": "end",
+            "width": 100,
+            "render": {"function": "table.renderAction"},
+        },
     ]
     return dac.Table(bordered=True, columns=columns, dataSource=DATA, scroll={"x": "max-content"}, pagination=False)
 
@@ -715,7 +784,13 @@ def fixed_header_columns():
             {"title": f"住址 {index}", "dataIndex": "address", "key": f"fixed-both-{index}", "width": 180}
             for index in range(1, 5)
         ],
-        {"title": "操作", "key": "action", "fixed": "right", "width": 100, "render": {"function": "table.renderAction"}},
+        {
+            "title": "操作",
+            "key": "action",
+            "fixed": "right",
+            "width": 100,
+            "render": {"function": "table.renderAction"},
+        },
     ]
     return dac.Table(columns=columns, dataSource=rows, scroll={"x": "max-content", "y": 275}, pagination=False)
 
@@ -880,7 +955,7 @@ def drag_handle_rows():
                 index=index,
                 group="table-drag-handle",
                 data={"key": row["key"]},
-                handle=dac.Icon(icon="HolderOutlined", style={"color": "var(--ant-color-text-tertiary)"}),
+                handle=dac.Icon(icon="holder-outlined", style={"color": "var(--ant-color-text-tertiary)"}),
                 handleAriaLabel="拖拽排序",
                 handleStyle={"border": 0, "background": "transparent", "padding": 0},
                 style={"minHeight": 24, "width": "100%"},
@@ -1071,7 +1146,8 @@ def semantic_style():
         dataSource=DATA[:3],
         classNames={
             "root": "table-semantic-root",
-            "cell": "table-semantic-cell",
+            "header": {"cell": "table-semantic-cell"},
+            "body": {"cell": "table-semantic-cell"},
         },
         styles={"function": "table.semanticStyles"},
         pagination=False,
@@ -1092,12 +1168,23 @@ def dash_state():
                 selectedRowKeys=[],
                 pagination={"pageSize": 3},
             ),
-            dac.Prism(
-                "paginationInfo=None\nfilters=None\nsorter=None\nselectedRowKeys=[]\nn_changes=0\nn_selection_changes=0",
-                id="table-state-output",
-                className="m-0 overflow-auto rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "paginationInfo=None\nfilters=None\nsorter=None\nselectedRowKeys=[]",
+                            id="table-state-output",
+                            className="m-0 overflow-auto rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -1119,14 +1206,9 @@ SELECTION_CALLBACK = """
     Output("table-selection-output", "code"),
     Input("table-selection", "selectedRowKeys"),
     Input("table-selection", "selectedRows"),
-    Input("table-selection", "n_selection_changes"),
 )
-def show_table_selection(keys, rows, n_changes):
-    return (
-        f"selectedRowKeys={keys!r}\\n"
-        f"selectedRows={rows!r}\\n"
-        f"n_selection_changes={n_changes}"
-    )
+def show_table_selection(keys, rows):
+    return f"selectedRowKeys={keys!r}\\nselectedRows={rows!r}"
 """
 
 STATE_CALLBACK = """
@@ -1136,17 +1218,13 @@ STATE_CALLBACK = """
     Input("table-state", "filters"),
     Input("table-state", "sorter"),
     Input("table-state", "selectedRowKeys"),
-    Input("table-state", "n_changes"),
-    Input("table-state", "n_selection_changes"),
 )
-def show_table_state(pagination, filters, sorter, keys, n_changes, n_selections):
+def show_table_state(pagination, filters, sorter, keys):
     return (
         f"paginationInfo={pagination!r}\\n"
         f"filters={filters!r}\\n"
         f"sorter={sorter!r}\\n"
-        f"selectedRowKeys={keys!r}\\n"
-        f"n_changes={n_changes}\\n"
-        f"n_selection_changes={n_selections}"
+        f"selectedRowKeys={keys!r}"
     )
 """
 
@@ -1249,12 +1327,14 @@ def reorder_table_rows(event, rows):
     if not event or event.get("type") != "dragEnd" or event.get("canceled"):
         raise PreventUpdate
     source = event.get("source") or {}
-    source_index = source.get("initialIndex")
+    source_key = (source.get("data") or {}).get("key", source.get("id"))
     target_index = source.get("index")
-    if not isinstance(source_index, int) or not isinstance(target_index, int):
-        raise PreventUpdate
     reordered = list(rows or [])
-    if not (0 <= source_index < len(reordered) and 0 <= target_index < len(reordered)):
+    source_index = next(
+        (index for index, row in enumerate(reordered) if str(row.get("key")) == str(source_key)),
+        None,
+    )
+    if source_index is None or not isinstance(target_index, int) or not (0 <= target_index < len(reordered)):
         raise PreventUpdate
     reordered.insert(target_index, reordered.pop(source_index))
     for index, row in enumerate(reordered):
@@ -1275,12 +1355,14 @@ def reorder_table_columns(event, columns):
     if not event or event.get("type") != "dragEnd" or event.get("canceled"):
         raise PreventUpdate
     source = event.get("source") or {}
-    source_index = source.get("initialIndex")
+    source_key = (source.get("data") or {}).get("key", source.get("id"))
     target_index = source.get("index")
-    if not isinstance(source_index, int) or not isinstance(target_index, int):
-        raise PreventUpdate
     reordered = [dict(column) for column in (columns or [])]
-    if not (0 <= source_index < len(reordered) and 0 <= target_index < len(reordered)):
+    source_index = next(
+        (index for index, column in enumerate(reordered) if str(column.get("key")) == str(source_key)),
+        None,
+    )
+    if source_index is None or not isinstance(target_index, int) or not (0 <= target_index < len(reordered)):
         raise PreventUpdate
     reordered.insert(target_index, reordered.pop(source_index))
     for index, column in enumerate(reordered):
@@ -1301,12 +1383,14 @@ def reorder_table_rows_with_handle(event, rows):
     if not event or event.get("type") != "dragEnd" or event.get("canceled"):
         raise PreventUpdate
     source = event.get("source") or {}
-    source_index = source.get("initialIndex")
+    source_key = (source.get("data") or {}).get("key", source.get("id"))
     target_index = source.get("index")
-    if not isinstance(source_index, int) or not isinstance(target_index, int):
-        raise PreventUpdate
     reordered = list(rows or [])
-    if not (0 <= source_index < len(reordered) and 0 <= target_index < len(reordered)):
+    source_index = next(
+        (index for index, row in enumerate(reordered) if str(row.get("key")) == str(source_key)),
+        None,
+    )
+    if source_index is None or not isinstance(target_index, int) or not (0 <= target_index < len(reordered)):
         raise PreventUpdate
     reordered.insert(target_index, reordered.pop(source_index))
     for index, row in enumerate(reordered):
@@ -1358,6 +1442,14 @@ def update_dynamic_table(bordered, loading, show_header, selection, y_scroll, ha
 
 DEMOS = (
     DemoSpec("table-basic", "table", "基本用法", "简单的表格，最后一列展示操作。", basic, javascript=TABLE_RENDER_JS),
+    DemoSpec(
+        "table-column-components",
+        "table",
+        "声明式列组件",
+        "使用 TableColumn 子组件配置排序、省略和响应式列。",
+        column_components,
+        javascript=TABLE_COMPARE_JS,
+    ),
     DemoSpec(
         "table-row-selection",
         "table",
@@ -1460,7 +1552,7 @@ DEMOS = (
         "table-expand",
         "table",
         "可展开",
-        "展开行内容由浏览器命名函数渲染，并同步 expandedRowKeys。",
+        "展开行内容由浏览器命名函数渲染，forceRender 会在首次展开前完成渲染，并同步 expandedRowKeys。",
         expandable,
         javascript=TABLE_EXPAND_JS,
     ),
@@ -1468,7 +1560,7 @@ DEMOS = (
         "table-special-column-order",
         "table",
         "特殊列排序",
-        "控制展开列与选择列的显示顺序。",
+        "使用 type='expand' 和 type='selection' 控制展开列与选择列的显示顺序。",
         special_column_order,
         javascript=TABLE_EXPAND_JS,
     ),
@@ -1577,7 +1669,13 @@ DEMOS = (
         wide=True,
     ),
     DemoSpec("table-ellipsis", "table", "单元格自动省略", "固定布局下省略超出列宽的文本。", ellipsis),
-    DemoSpec("table-column-config", "table", "统一列配置", "通过 Table.column 统一设置列对齐和省略属性。", unified_column_config),
+    DemoSpec(
+        "table-column-config",
+        "table",
+        "统一列配置",
+        "通过 Table.column 统一设置列对齐和省略属性。",
+        unified_column_config,
+    ),
     DemoSpec(
         "table-custom-ellipsis",
         "table",
@@ -1634,15 +1732,14 @@ def _reorder_from_drag_event(event, items):
     if not event or event.get("type") != "dragEnd" or event.get("canceled"):
         raise PreventUpdate
     source = event.get("source") or {}
-    source_index = source.get("initialIndex")
+    source_key = (source.get("data") or {}).get("key", source.get("id"))
     target_index = source.get("index")
     reordered = list(items or [])
-    if (
-        not isinstance(source_index, int)
-        or not isinstance(target_index, int)
-        or not (0 <= source_index < len(reordered))
-        or not (0 <= target_index < len(reordered))
-    ):
+    source_index = next(
+        (index for index, item in enumerate(reordered) if str(item.get("key")) == str(source_key)),
+        None,
+    )
+    if source_index is None or not isinstance(target_index, int) or not (0 <= target_index < len(reordered)):
         raise PreventUpdate
     reordered.insert(target_index, reordered.pop(source_index))
     return reordered
@@ -1656,22 +1753,20 @@ def _update_row_sortable_indices(rows):
     return rows
 
 
-def register_callbacks(app):
-    @app.callback(
-        Output("table-selection", "rowSelection"),
-        Input("table-selection-type", "value"),
-    )
+def register_callbacks(app):  # noqa: C901
+    @app.callback(Output("table-selection", "rowSelection"), Input("table-selection-type", "value"))
     def update_table_selection_type(selection_type):
         return {"type": selection_type}
 
     @app.callback(
         Output("table-selection-output", "code"),
-        Input("table-selection", "selectedRowKeys"),
-        Input("table-selection", "selectedRows"),
-        Input("table-selection", "n_selection_changes"),
+        inputs={
+            "keys": Input("table-selection", "selectedRowKeys"),
+            "rows": Input("table-selection", "selectedRows"),
+        },
     )
-    def show_table_selection(keys, rows, n_changes):
-        return f"selectedRowKeys={keys!r}\nselectedRows={rows!r}\nn_selection_changes={n_changes}"
+    def show_table_selection(keys, rows):
+        return f"selectedRowKeys={keys!r}\nselectedRows={rows!r}"
 
     @app.callback(
         Output("table-selection-action-status", "children"),
@@ -1691,9 +1786,11 @@ def register_callbacks(app):
 
     @app.callback(
         Output("table-controlled", "columns"),
-        Input("table-controlled-sort", "n_clicks"),
-        Input("table-controlled-filter", "n_clicks"),
-        Input("table-controlled-clear", "n_clicks"),
+        inputs={
+            "_": Input("table-controlled-sort", "n_clicks"),
+            "__": Input("table-controlled-filter", "n_clicks"),
+            "___": Input("table-controlled-clear", "n_clicks"),
+        },
     )
     def control_table_filter_sorter(_, __, ___):
         columns = [dict(column) for column in FULL_COLUMNS]
@@ -1714,7 +1811,10 @@ def register_callbacks(app):
         start = (current - 1) * page_size
         return [{**DATA[index % len(DATA)], "key": str(index + 1)} for index in range(start, start + page_size)]
 
-    @app.callback(Output("table-tree-data", "rowSelection"), Input("table-tree-check-strictly", "checked"))
+    @app.callback(
+        Output("table-tree-data", "rowSelection"),
+        Input("table-tree-check-strictly", "checked"),
+    )
     def update_tree_selection(check_strictly):
         return {"type": "checkbox", "checkStrictly": check_strictly}
 
@@ -1726,10 +1826,12 @@ def register_callbacks(app):
     @app.callback(
         Output("table-edit-row-name", "value"),
         Output("table-editable-row", "dataSource"),
-        Input("table-edit-row-key", "value"),
-        Input("table-edit-row-save", "n_clicks"),
-        State("table-edit-row-name", "value"),
-        State("table-editable-row", "dataSource"),
+        inputs={
+            "row_key": Input("table-edit-row-key", "value"),
+            "_": Input("table-edit-row-save", "n_clicks"),
+            "name": State("table-edit-row-name", "value"),
+            "rows": State("table-editable-row", "dataSource"),
+        },
     )
     def update_editable_row(row_key, _, name, rows):
         rows = rows or []
@@ -1787,13 +1889,15 @@ def register_callbacks(app):
         Output("table-dynamic", "scroll"),
         Output("table-dynamic", "dataSource"),
         Output("table-dynamic", "size"),
-        Input("table-dynamic-bordered", "checked"),
-        Input("table-dynamic-loading", "checked"),
-        Input("table-dynamic-header", "checked"),
-        Input("table-dynamic-selection", "checked"),
-        Input("table-dynamic-scroll", "checked"),
-        Input("table-dynamic-data", "checked"),
-        Input("table-dynamic-size", "value"),
+        inputs={
+            "bordered": Input("table-dynamic-bordered", "checked"),
+            "loading": Input("table-dynamic-loading", "checked"),
+            "show_header": Input("table-dynamic-header", "checked"),
+            "selection": Input("table-dynamic-selection", "checked"),
+            "y_scroll": Input("table-dynamic-scroll", "checked"),
+            "has_data": Input("table-dynamic-data", "checked"),
+            "size": Input("table-dynamic-size", "value"),
+        },
     )
     def update_dynamic_table(bordered, loading, show_header, selection, y_scroll, has_data, size):
         return (
@@ -1808,19 +1912,12 @@ def register_callbacks(app):
 
     @app.callback(
         Output("table-state-output", "code"),
-        Input("table-state", "paginationInfo"),
-        Input("table-state", "filters"),
-        Input("table-state", "sorter"),
-        Input("table-state", "selectedRowKeys"),
-        Input("table-state", "n_changes"),
-        Input("table-state", "n_selection_changes"),
+        inputs={
+            "pagination": Input("table-state", "paginationInfo"),
+            "filters": Input("table-state", "filters"),
+            "sorter": Input("table-state", "sorter"),
+            "keys": Input("table-state", "selectedRowKeys"),
+        },
     )
-    def show_table_state(pagination, filters, sorter, keys, n_changes, n_selections):
-        return (
-            f"paginationInfo={pagination!r}\n"
-            f"filters={filters!r}\n"
-            f"sorter={sorter!r}\n"
-            f"selectedRowKeys={keys!r}\n"
-            f"n_changes={n_changes}\n"
-            f"n_selection_changes={n_selections}"
-        )
+    def show_table_state(pagination, filters, sorter, keys):
+        return f"paginationInfo={pagination!r}\nfilters={filters!r}\nsorter={sorter!r}\nselectedRowKeys={keys!r}"

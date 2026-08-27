@@ -247,8 +247,8 @@ def direction():
             dac.ConfigProvider(
                 dac.Flex(
                     [
-                        dac.Button("后退", icon=dac.Icon(icon="LeftOutlined")),
-                        dac.Button("前进", icon=dac.Icon(icon="RightOutlined"), iconPlacement="end"),
+                        dac.Button("后退", icon=dac.Icon(icon="left-outlined")),
+                        dac.Button("前进", icon=dac.Icon(icon="right-outlined"), iconPlacement="end"),
                         dac.Input(placeholder="请输入内容", className="max-w-56"),
                         dac.Pagination(current=2, total=50),
                     ],
@@ -355,6 +355,31 @@ def theme():
     )
 
 
+def component_config():
+    return dac.ConfigProvider(
+        dac.Flex(
+            [
+                dac.SearchInput(placeholder="全局 filled Search", className="max-w-64"),
+                dac.PasswordInput(placeholder="全局 filled Password", className="max-w-64"),
+                dac.OTPInput(length=4),
+                dac.Tooltip(dac.Button("Tooltip"), title="统一延迟"),
+                dac.Popover(dac.Button("Popover"), title="标题", content="统一延迟"),
+                dac.Popconfirm(dac.Button("Popconfirm"), title="确认操作？"),
+            ],
+            gap="middle",
+            wrap=True,
+            align="center",
+        ),
+        inputSearch={"variant": "filled"},
+        inputPassword={"variant": "filled"},
+        otp={"variant": "filled"},
+        tooltip={"mouseEnterDelay": 0.4, "mouseLeaveDelay": 0.2},
+        popover={"mouseEnterDelay": 0.4, "mouseLeaveDelay": 0.2},
+        popconfirm={"mouseEnterDelay": 0.4, "mouseLeaveDelay": 0.2},
+        theme={"token": {"focusOutline": True}},
+    )
+
+
 def wave():
     return dac.Flex(
         [
@@ -391,12 +416,26 @@ def theme_token():
                 id="config-provider-theme-token-state",
                 tokenKeys=default_token_keys,
             ),
-            dac.Prism(
-                "{}",
-                id="config-provider-theme-token-output",
-                className=("m-0 min-h-36 overflow-auto whitespace-pre-wrap rounded-md bg-slate-50 p-4 text-sm dark:bg-[#1f1f1f]"),
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "{}",
+                            id="config-provider-theme-token-output",
+                            className=(
+                                "m-0 min-h-36 overflow-auto whitespace-pre-wrap rounded-md "
+                                "bg-slate-50 p-4 text-sm dark:bg-[#1f1f1f]"
+                            ),
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         className="flex flex-col gap-4",
@@ -442,6 +481,13 @@ DEMOS = (
         "使用 Design Token、组件 Token 和组件算法定制主题",
         theme,
         python_callback=THEME_CALLBACK,
+    ),
+    DemoSpec(
+        "config-provider-component-config",
+        "config-provider",
+        "组件级全局配置",
+        "统一配置输入组件 variant、浮层延迟和 focusOutline Token",
+        component_config,
     ),
     DemoSpec(
         "config-provider-wave",
@@ -501,9 +547,11 @@ def register_callbacks(app):
 
     @app.callback(
         Output("config-provider-theme", "theme"),
-        Input("config-provider-primary-color", "value"),
-        Input("config-provider-border-radius", "value"),
-        Input("config-provider-button-algorithm", "value"),
+        inputs={
+            "color_primary": Input("config-provider-primary-color", "value"),
+            "border_radius": Input("config-provider-border-radius", "value"),
+            "button_algorithm": Input("config-provider-button-algorithm", "value"),
+        },
     )
     def change_theme(color_primary, border_radius, button_algorithm):
         return {

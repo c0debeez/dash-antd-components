@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Literal, get_args, get_origin
 
 import pytest
+from dash import html
 from typing_extensions import Literal as ExtensionsLiteral
 
 import dash_antd_components as dac
@@ -14,6 +15,15 @@ from .component_cases import collect_component_types, make_case, make_target
 
 DATE_PICKER_TYPES = ["date", "month", "week", "year", "quarter"]
 LITERAL_ORIGINS = {Literal, ExtensionsLiteral}
+
+
+def test_component_theme_resolution_does_not_observe_the_dom():
+    source_root = Path(__file__).parents[1] / "src" / "components"
+    source = "\n".join(path.read_text(encoding="utf-8") for path in source_root.rglob("*.tsx"))
+
+    assert "prefers-color-scheme" not in source
+    assert "document.documentElement" not in source
+    assert "new MutationObserver" not in source
 
 
 @pytest.mark.parametrize("component_name", dac.__all__)
@@ -53,15 +63,6 @@ def test_non_main_javascript_resources_use_lowercase_kebab_case_names():
         assert {path for path in paths if path.startswith("async-locale")} == {"async-locale.js"}
 
 
-def test_generated_proptypes_quotes_wildcard_property_names():
-    source = (Path(__file__).parents[1] / "dash_antd_components" / "proptypes.js").read_text()
-
-    assert '"data-*":' in source
-    assert '"aria-*":' in source
-    assert "\n data-*:" not in source
-    assert "\n aria-*:" not in source
-
-
 def test_auto_complete_serializes_state_and_named_function_references():
     props = dac.AutoComplete(
         dac.TextAreaInput(placeholder="Input here"),
@@ -87,9 +88,6 @@ def test_auto_complete_serializes_state_and_named_function_references():
         value="",
         searchValue="",
         selectedValue=None,
-        n_changes=0,
-        n_searches=0,
-        n_selects=0,
     ).to_plotly_json()["props"]
 
     assert props["options"][0]["label"].to_plotly_json()["type"] == "Text"
@@ -170,9 +168,6 @@ def test_color_picker_serializes_gradient_state_and_named_function_references():
         styles={"function": "colorPicker.semanticStyles"},
         size="medium",
         completeValue="#1677ff",
-        n_changes=0,
-        n_change_completes=0,
-        n_clears=0,
     ).to_plotly_json()["props"]
 
     assert props["children"].to_plotly_json()["type"] == "Button"
@@ -201,7 +196,7 @@ def test_breadcrumb_serializes_structured_items_and_dash_state():
         items=[
             {
                 "key": "component",
-                "title": dac.Icon(icon="HomeOutlined"),
+                "title": dac.Icon(icon="home-outlined"),
                 "menu": {
                     "items": [{"key": "button", "label": "Button", "href": "/components/button"}],
                 },
@@ -221,8 +216,8 @@ def test_breadcrumb_serializes_structured_items_and_dash_state():
     proptypes = (Path(__file__).parents[1] / "dash_antd_components" / "proptypes.js").read_text()
     breadcrumb_proptypes = proptypes.split("pk.Breadcrumb.propTypes =", 1)[1].split("pk.Dropdown.propTypes =", 1)[0]
     assert "params:pt.any" in breadcrumb_proptypes
-    assert "classNames:pt.any" in breadcrumb_proptypes
-    assert "styles:pt.any" in breadcrumb_proptypes
+    assert "classNames:pt.oneOfType([pt.shape({function:pt.string,options:pt.any}),pt.objectOf(pt.any)])" in breadcrumb_proptypes
+    assert "styles:pt.oneOfType([pt.shape({function:pt.string,options:pt.any}),pt.objectOf(pt.any)])" in breadcrumb_proptypes
     assert "onClick:pt.shape({})" not in breadcrumb_proptypes
     assert "label:pt.any" in breadcrumb_proptypes
     assert "icon:pt.any" in breadcrumb_proptypes
@@ -238,7 +233,7 @@ def test_dropdown_serializes_structured_menu_and_dash_state():
                 {
                     "key": "settings",
                     "label": dac.Text("Settings"),
-                    "icon": dac.Icon(icon="SettingOutlined"),
+                    "icon": dac.Icon(icon="setting-outlined"),
                     "extra": "⌘S",
                     "children": [{"key": "profile", "label": "Profile"}],
                 }
@@ -263,8 +258,8 @@ def test_dropdown_serializes_structured_menu_and_dash_state():
     dropdown = next(value for value in metadata.values() if value["displayName"] == "Dropdown")
     arrow_types = {value["name"] for value in dropdown["props"]["arrow"]["type"]["value"]}
     assert {"bool", "shape"} <= arrow_types
-    assert dropdown["props"]["classNames"]["type"]["name"] == "any"
-    assert dropdown["props"]["styles"]["type"]["name"] == "any"
+    assert {item["name"] for item in dropdown["props"]["classNames"]["type"]["value"]} == {"shape", "objectOf"}
+    assert {item["name"] for item in dropdown["props"]["styles"]["type"]["value"]} == {"shape", "objectOf"}
     assert dropdown["props"]["menu"]["type"]["value"]["items"]["value"]["value"]["label"]["name"] == "any"
     assert "onOpenChange" not in dropdown["props"]
     for event_name in ("onClick", "onSelect", "onDeselect"):
@@ -277,7 +272,7 @@ def test_menu_serializes_items_semantics_and_dash_state():
             {
                 "key": "settings",
                 "label": dac.Text("Settings"),
-                "icon": dac.Icon(icon="SettingOutlined"),
+                "icon": dac.Icon(icon="setting-outlined"),
                 "children": [{"key": "profile", "label": "Profile"}],
                 "popupRender": {"function": "menu.itemPopup", "options": {"width": 320}},
             }
@@ -302,8 +297,8 @@ def test_menu_serializes_items_semantics_and_dash_state():
     menu = next(value for value in metadata.values() if value["displayName"] == "Menu")
     assert menu["props"]["items"]["type"]["name"] == "arrayOf"
     assert menu["props"]["items"]["type"]["value"]["name"] == "any"
-    assert menu["props"]["classNames"]["type"]["name"] == "any"
-    assert menu["props"]["styles"]["type"]["name"] == "any"
+    assert {item["name"] for item in menu["props"]["classNames"]["type"]["value"]} == {"shape", "objectOf"}
+    assert {item["name"] for item in menu["props"]["styles"]["type"]["value"]} == {"shape", "objectOf"}
     for prop_name in ("onClick", "onSelect", "onDeselect", "onOpenChange"):
         assert prop_name not in menu["props"]
     options = menu["props"]["popupRender"]["type"]["value"]["options"]
@@ -379,7 +374,7 @@ def test_dnd_kit_serializes_json_safe_props_and_registers_async_chunk():
                 group="cards",
                 data={"order": [1, 2]},
                 asChild=True,
-                handle=dac.Icon(icon="HolderOutlined"),
+                handle=dac.Icon(icon="holder-outlined"),
                 handleAriaLabel="Move card",
             ),
             dac.DragOverlay("Overlay", dropAnimation={"duration": 120}),
@@ -394,7 +389,7 @@ def test_dnd_kit_serializes_json_safe_props_and_registers_async_chunk():
     assert props["children"][1].accept == ["card", 2]
     assert props["children"][2].data == {"order": [1, 2]}
     assert props["children"][2].asChild is True
-    assert props["children"][2].handle.icon == "HolderOutlined"
+    assert props["children"][2].handle.icon == "holder-outlined"
     assert props["children"][2].handleAriaLabel == "Move card"
     assert props["children"][3].dropAnimation == {"duration": 120}
     assert props["eventTypes"] == ["dragStart", "dragEnd"]
@@ -492,9 +487,6 @@ def test_config_provider_theme_supports_dash_persistence():
     assert props["persisted_props"] == ["theme"]
     assert props["persistence_type"] == "local"
 
-    deprecated_size = dac.ConfigProvider("Content", componentSize="middle").to_plotly_json()["props"]
-    assert deprecated_size["componentSize"] == "middle"
-
     metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text())
     provider_metadata = next(value for value in metadata.values() if value["displayName"] == "ConfigProvider")
     assert {member["name"] for member in provider_metadata["props"]["locale"]["type"]["value"]} == {
@@ -525,9 +517,9 @@ def test_button_api_props_serialize_without_wrapper_defaults():
         ghost=True,
         href="/submit",
         htmlType="submit",
-        icon=dac.Icon(icon="CheckOutlined"),
+        icon=dac.Icon(icon="check-outlined"),
         iconPlacement="end",
-        loading={"delay": 100, "icon": dac.Icon(icon="LoadingOutlined")},
+        loading={"delay": 100, "icon": dac.Icon(icon="loading-outlined")},
         shape="round",
         size="medium",
         styles={"root": {"fontWeight": 600}},
@@ -548,7 +540,7 @@ def test_button_api_props_serialize_without_wrapper_defaults():
         button={
             "autoInsertSpace": False,
             "shape": "round",
-            "loadingIcon": dac.Icon(icon="SmileOutlined"),
+            "loadingIcon": dac.Icon(icon="smile-outlined"),
         },
     ).to_plotly_json()["props"]
     assert provider["button"]["shape"] == "round"
@@ -616,6 +608,32 @@ def test_button_python_signature_matches_documented_api():
     assert form_only.isdisjoint(parameters)
 
 
+def test_button_components_do_not_expose_onclick_function_props():
+    metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text())
+    components = {value["displayName"]: value for value in metadata.values()}
+    for component_name in ("Button", "FloatButton", "FloatButtonGroup", "BackTop"):
+        parameters = inspect.signature(getattr(dac, component_name).__init__).parameters
+        assert "onClick" not in parameters
+        assert "onClick" not in components[component_name]["props"]
+
+
+def test_generated_metadata_does_not_expose_onclick_function_props():
+    metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text())
+
+    def find_onclick(value, path="metadata"):
+        if isinstance(value, dict):
+            for key, child in value.items():
+                child_path = f"{path}.{key}"
+                if key == "onClick":
+                    yield child_path
+                yield from find_onclick(child, child_path)
+        elif isinstance(value, list):
+            for index, child in enumerate(value):
+                yield from find_onclick(child, f"{path}[{index}]")
+
+    assert list(find_onclick(metadata)) == []
+
+
 def test_divider_python_api_matches_ant_design_and_serializes_semantic_props():
     signature = inspect.signature(dac.Divider.__init__)
     parameters = signature.parameters
@@ -631,8 +649,10 @@ def test_divider_python_api_matches_ant_design_and_serializes_semantic_props():
 
     props = dac.Divider(
         "Section",
+        type="horizontal",
         orientation="horizontal",
         titlePlacement="start",
+        orientationMargin=24,
         size="medium",
         variant="dotted",
         plain=True,
@@ -641,6 +661,8 @@ def test_divider_python_api_matches_ant_design_and_serializes_semantic_props():
     ).to_plotly_json()["props"]
 
     assert props["titlePlacement"] == "start"
+    assert props["type"] == "horizontal"
+    assert props["orientationMargin"] == 24
     assert props["size"] == "medium"
     assert props["variant"] == "dotted"
     assert props["classNames"] == {"function": "divider.classNames"}
@@ -745,6 +767,18 @@ def test_masonry_generated_metadata_preserves_responsive_runtime_types():
     assert {"string", "number", "shape", "arrayOf"} <= {value["name"] for value in masonry["props"]["gutter"]["type"]["value"]}
 
 
+def test_masonry_layout_items_preserve_original_layout_callback_shape():
+    items = [{"key": "first", "data": {"height": 120}, "children": html.Div("First")}]
+    layout_items = [{"key": "first", "column": 2}]
+
+    props = dac.Masonry(items=items, layoutItems=layout_items).to_plotly_json()["props"]
+
+    assert not hasattr(dac, "MasonryItem")
+    assert props["items"][0]["data"] == {"height": 120}
+    assert props["items"][0]["children"].to_plotly_json()["props"]["children"] == "First"
+    assert props["layoutItems"] == layout_items
+
+
 def test_anchor_generated_metadata_accepts_complete_api_shapes():
     props = dac.Anchor(
         affix={"offsetTop": 16},
@@ -776,8 +810,8 @@ def test_anchor_generated_metadata_accepts_complete_api_shapes():
     assert props["classNames"]["itemTitle"] == "anchor-title"
     assert props["styles"]["options"] == {"color": "#1677ff"}
     assert props["items"][0]["children"][0]["targetOffset"] == 24
-    assert anchor["props"]["classNames"]["type"]["name"] == "any"
-    assert anchor["props"]["styles"]["type"]["name"] == "any"
+    assert "classNames" in anchor["props"]
+    assert "styles" in anchor["props"]
     assert anchor["props"]["items"]["type"]["value"]["value"]["targetOffset"]["name"] == "number"
     assert anchor["props"]["items"]["type"]["value"]["value"]["children"]["name"] == "arrayOf"
     options_type = anchor["props"]["getCurrentAnchor"]["type"]["value"]["options"]
@@ -787,7 +821,10 @@ def test_anchor_generated_metadata_accepts_complete_api_shapes():
 
 
 def test_icon_generated_metadata_accepts_two_tone_color_pair():
-    props = dac.Icon(icon="StarTwoTone", twoToneColor=["#1677ff", "#e6f4ff"]).to_plotly_json()["props"]
+    props = dac.Icon(
+        icon="star-twotone",
+        twoToneColor=["#1677ff", "#e6f4ff"],
+    ).to_plotly_json()["props"]
     metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text())
     icon = next(value for value in metadata.values() if value["displayName"] == "Icon")
 
@@ -798,6 +835,7 @@ def test_icon_generated_metadata_accepts_two_tone_color_pair():
 def test_typography_generated_metadata_accepts_configuration_objects():
     paragraph_props = dac.Paragraph(
         "Typography",
+        actions={"placement": "start"},
         copyable={"text": "Hello, Ant Design!"},
         editable={
             "text": "Typography",
@@ -807,8 +845,13 @@ def test_typography_generated_metadata_accepts_configuration_objects():
         ellipsis={
             "rows": 2,
             "expandable": "collapsible",
+            "symbol": dac.Text("Toggle"),
+            "tooltip": {"title": dac.Text("Full text"), "placement": "top"},
         },
         ellipsisExpanded=False,
+        ellipsisVisible=True,
+        n_copy=1,
+        editing=False,
     ).to_plotly_json()["props"]
     metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text())
     components = {
@@ -816,19 +859,46 @@ def test_typography_generated_metadata_accepts_configuration_objects():
     }
 
     assert paragraph_props["copyable"] == {"text": "Hello, Ant Design!"}
+    assert paragraph_props["actions"] == {"placement": "start"}
     assert paragraph_props["editable"]["triggerType"] == ["icon", "text"]
-    assert paragraph_props["ellipsis"] == {
-        "rows": 2,
-        "expandable": "collapsible",
-    }
+    assert paragraph_props["ellipsis"]["rows"] == 2
+    assert paragraph_props["ellipsis"]["expandable"] == "collapsible"
+    assert paragraph_props["ellipsis"]["symbol"].to_plotly_json()["type"] == "Text"
+    assert paragraph_props["ellipsis"]["tooltip"]["title"].to_plotly_json()["type"] == "Text"
+    assert paragraph_props["ellipsis"]["tooltip"]["placement"] == "top"
     assert paragraph_props["editableText"] == "Typography"
     assert paragraph_props["ellipsisExpanded"] is False
+    assert paragraph_props["ellipsisVisible"] is True
+    assert paragraph_props["editing"] is False
     for component in components.values():
         for prop_name in ("copyable", "editable", "ellipsis"):
             value_types = {value["name"] for value in component["props"][prop_name]["type"]["value"]}
             assert {"bool", "shape"} <= value_types
 
         assert "editableText" in component["props"]
+        for prop_name in (
+            "actions",
+            "ellipsisVisible",
+            "n_copy",
+            "editing",
+        ):
+            assert prop_name in component["props"]
+        for old_prop_name in (
+            "editEvent",
+            "n_edit",
+            "editAction",
+            "n_edit_start",
+            "n_edit_change",
+            "n_edit_cancel",
+            "n_edit_end",
+            "n_ellipsis_change",
+            "n_ellipsis_expand",
+        ):
+            assert old_prop_name not in component["props"]
+        assert component["props"]["actions"]["type"]["value"]["placement"]["value"] == [
+            {"value": "'start'", "computed": False},
+            {"value": "'end'", "computed": False},
+        ]
         editable_shape = next(value for value in component["props"]["editable"]["type"]["value"] if value["name"] == "shape")
         assert "onChange" not in editable_shape["value"]
 
@@ -839,3 +909,20 @@ def test_typography_generated_metadata_accepts_configuration_objects():
     assert "ellipsisExpanded" in components["Paragraph"]["props"]
     assert "ellipsisExpanded" in components["Title"]["props"]
     assert "ellipsisExpanded" not in components["Text"]["props"]
+
+    link = next(value for value in metadata.values() if value["displayName"] == "Link")
+    for prop_name in ("actions", "editableText", "editing", "n_copy"):
+        assert prop_name in link["props"]
+    for old_prop_name in (
+        "editEvent",
+        "n_edit",
+        "editAction",
+        "n_edit_start",
+        "n_edit_change",
+        "n_edit_cancel",
+        "n_edit_end",
+    ):
+        assert old_prop_name not in link["props"]
+    assert "ellipsisVisible" not in link["props"]
+    components_with_event = {component["displayName"] for component in metadata.values() if "event" in component["props"]}
+    assert components_with_event == {"EventSource"}

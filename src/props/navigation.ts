@@ -5,6 +5,11 @@ import { DashBaseProps, DashStyle, PersistenceProps } from "props/dash";
 
 export type PaginationSemanticDOM = "root" | "item";
 
+export interface PaginationComponents {
+    /** Named JavaScript component factory used to render the page-size selector. */
+    sizeChanger?: FunctionProps;
+}
+
 export interface PaginationProps extends DashBaseProps, CommonProps, PersistenceProps {
     /** Current page number. */
     current?: number;
@@ -29,7 +34,11 @@ export interface PaginationProps extends DashBaseProps, CommonProps, Persistence
     /** Show the page-size selector. */
     showSizeChanger?: boolean | Record<string, unknown>;
     /** Available page sizes. */
-    pageSizeOptions?: number[];
+    pageSizeOptions?: Array<number | string>;
+    /** Component overrides supported by Ant Design. */
+    components?: PaginationComponents;
+    /** ARIA role applied to the pagination root. */
+    role?: string;
     /** Named function reference used to customize pagination items. */
     itemRender?: FunctionProps;
     /** Named function reference used to display the total and current range. */
@@ -45,20 +54,14 @@ export interface PaginationProps extends DashBaseProps, CommonProps, Persistence
     /** Horizontal alignment. */
     align?: "start" | "center" | "end";
     /** Semantic DOM class names or a named function reference. */
-    classNames?: Partial<Record<PaginationSemanticDOM, string>> | FunctionProps;
+    classNames?: Record<string, any> | FunctionProps; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Semantic DOM styles or a named function reference. */
-    styles?: Partial<Record<PaginationSemanticDOM, DashStyle>> | FunctionProps;
-    /** Number of times page or page size changed. */
-    n_changes?: number;
-    /** Number of times page size changed. */
-    n_page_size_changes?: number;
+    styles?: Record<string, any> | FunctionProps; // eslint-disable-line @typescript-eslint/no-explicit-any
 }
 
 export interface StepItem {
     key?: string | number;
     title?: React.ReactNode;
-    /** @deprecated Use content instead. */
-    description?: React.ReactNode;
     content?: React.ReactNode;
     icon?: React.ReactNode;
     subTitle?: React.ReactNode;
@@ -106,14 +109,8 @@ export interface StepsProps extends DashBaseProps, CommonProps, PersistenceProps
     size?: "small" | "medium";
     /** Steps orientation. */
     orientation?: "horizontal" | "vertical";
-    /** Legacy steps orientation. @deprecated Use orientation instead. */
-    direction?: "horizontal" | "vertical";
     /** Position of titles relative to step icons. */
     titlePlacement?: "horizontal" | "vertical";
-    /** Legacy title position relative to step icons. @deprecated Use titlePlacement instead. */
-    labelPlacement?: "horizontal" | "vertical";
-    /** Legacy dot display configuration; accepts a named function reference for custom dots. @deprecated Use type="dot" instead. */
-    progressDot?: boolean | FunctionProps;
     /** Named function reference used to customize step icons. */
     iconRender?: FunctionProps;
     /** Whether to switch orientation responsively. */
@@ -125,11 +122,9 @@ export interface StepsProps extends DashBaseProps, CommonProps, PersistenceProps
     /** Visible item offset in inline mode. */
     offset?: number;
     /** Semantic DOM class names or a named function reference. */
-    classNames?: Partial<Record<StepsSemanticDOM, string>> | FunctionProps;
+    classNames?: Record<string, any> | FunctionProps; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Semantic DOM styles or a named function reference. */
-    styles?: Partial<Record<StepsSemanticDOM, DashStyle>> | FunctionProps;
-    /** Number of times the current step changed. */
-    n_changes?: number;
+    styles?: Record<string, any> | FunctionProps; // eslint-disable-line @typescript-eslint/no-explicit-any
 }
 
 export interface TabItem {
@@ -151,6 +146,8 @@ export interface TabsMoreProps {
     icon?: React.ReactNode;
     /** Overflow menu trigger action. */
     trigger?: "hover" | "click";
+    /** Named function reference used to customize the overflow popup. */
+    popupRender?: FunctionProps;
 }
 
 export interface TabBarExtraContent {
@@ -190,8 +187,6 @@ export interface TabsSemanticStyles {
 }
 
 export interface TabsProps extends DashBaseProps, CommonProps, PersistenceProps {
-    /** Legacy compound TabPane children. Prefer items for new code. */
-    children?: React.ReactNode;
     /** Tab item definitions. */
     items?: TabItem[];
     /** Currently active tab key. */
@@ -206,14 +201,10 @@ export interface TabsProps extends DashBaseProps, CommonProps, PersistenceProps 
     centered?: boolean;
     /** Logical tab bar placement. */
     tabPlacement?: "top" | "end" | "bottom" | "start";
-    /** Legacy physical tab position. @deprecated Use tabPlacement instead. */
-    tabPosition?: "top" | "right" | "bottom" | "left";
     /** Whether tab ink bar and panes are animated. */
     animated?: boolean | { inkBar?: boolean; tabPane?: boolean };
     /** Destroy hidden tab panes. */
     destroyOnHidden?: boolean;
-    /** Legacy hidden-pane cleanup option. @deprecated Use destroyOnHidden instead. */
-    destroyInactiveTabPane?: boolean;
     /** Extra content displayed in the tab bar. */
     tabBarExtraContent?:
         | string
@@ -231,7 +222,7 @@ export interface TabsProps extends DashBaseProps, CommonProps, PersistenceProps 
     addIcon?: React.ReactNode;
     /** Icon for removing an editable tab. */
     removeIcon?: React.ReactNode;
-    /** Legacy direct overflow icon. Prefer more.icon for new code. */
+    /** Custom overflow menu icon. Prefer more.icon. */
     moreIcon?: React.ReactNode;
     /** Overflow menu configuration. */
     more?: TabsMoreProps;
@@ -241,14 +232,10 @@ export interface TabsProps extends DashBaseProps, CommonProps, PersistenceProps 
     indicator?: TabsIndicator;
     /** Named function reference used to customize the tab bar and return a ReactNode. */
     renderTabBar?: FunctionProps;
-    /** Legacy overflow popup class name. @deprecated Use classNames.popup.root instead. */
-    popupClassName?: string;
     /** Semantic DOM class names or a named function reference. */
-    classNames?: TabsSemanticClassNames | FunctionProps;
+    classNames?: Record<string, any> | FunctionProps; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Semantic DOM styles or a named function reference. */
-    styles?: TabsSemanticStyles | FunctionProps;
-    /** Number of times the active tab changed. */
-    n_changes?: number;
+    styles?: Record<string, any> | FunctionProps; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Last clicked tab key. */
     clickedKey?: string;
     /** Number of times a tab was clicked. */
@@ -257,10 +244,6 @@ export interface TabsProps extends DashBaseProps, CommonProps, PersistenceProps 
     editAction?: "add" | "remove";
     /** Key removed by an editable-card action. */
     editedKey?: string;
-    /** Number of editable-card actions. */
-    n_edits?: number;
     /** Last tab-bar scroll direction. */
     scrollDirection?: "left" | "right" | "top" | "bottom";
-    /** Number of tab-bar scroll events. */
-    n_scrolls?: number;
 }

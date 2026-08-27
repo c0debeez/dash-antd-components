@@ -13,18 +13,19 @@ from typing import Any
 import dash_antd_components as dac
 
 from .catalog import CATEGORY_TITLES, COMPONENT_TO_PAGE, PAGES
+from .paths import API_PATH, ASSETS_PATH, MARKDOWN_PATH, SEMANTIC_DOM_PATH
 from .persistence import PERSISTED_PROPS_BY_COMPONENT
 
 ROOT = Path(__file__).resolve().parents[1]
-DOCS_ROOT = Path(__file__).resolve().parent
 METADATA_PATH = ROOT / "dash_antd_components" / "metadata.json"
-API_PATH = DOCS_ROOT / "_generated" / "api.json"
-BUNDLE_PATH = ROOT / "assets" / "bundle.js"
+BUNDLE_PATH = ASSETS_PATH / "bundle.js"
 SCHEMA_VERSION = 2
 
 DEMO_FUNCTIONS_START = "/* BEGIN GENERATED DEMO FUNCTIONS */"
 DEMO_FUNCTIONS_END = "/* END GENERATED DEMO FUNCTIONS */"
-DEMO_FUNCTION_CATEGORIES = frozenset({"general", "data-entry", "data-display", "feedback", "other", "extensions"})
+DEMO_FUNCTION_CATEGORIES = frozenset(
+    {"general", "layout", "navigation", "data-entry", "data-display", "feedback", "other", "extensions"}
+)
 
 INTERNAL_PROPS = {"setProps", "loading_state"}
 API_OMITTED_PROPS = {"dir", "hidden", "lang", "role", "tabIndex"}
@@ -32,28 +33,8 @@ DASH_PROPS = {
     "id",
     "key",
     "n_clicks",
-    "n_changes",
-    "n_searches",
-    "n_confirms",
-    "n_cancels",
-    "n_clears",
-    "n_change_completes",
-    "n_deselects",
-    "n_downloads",
-    "n_finish_failed",
-    "n_focus",
     "n_blur",
     "n_submit",
-    "n_submits",
-    "n_steps",
-    "n_selects",
-    "n_popup_scrolls",
-    "n_previews",
-    "n_scrolls",
-    "n_selection_changes",
-    "n_form_changes",
-    "n_form_finishes",
-    "n_visible_changes",
     "activeTabKey",
     "affixed",
     "confirmed",
@@ -153,9 +134,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "showSearch": "True",
         "variant": "'outlined'",
         "virtual": "True",
-        "n_changes": "0",
-        "n_searches": "0",
-        "n_selects": "0",
     },
     "Cascader": {
         "allowClear": "True",
@@ -173,15 +151,11 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "showSearch": "False",
         "size": "'medium'",
         "variant": "'outlined'",
-        "n_changes": "0",
-        "n_clears": "0",
-        "n_searches": "0",
     },
     "CascaderPanel": {
         "disabled": "False",
         "expandTrigger": "'click'",
         "multiple": "False",
-        "n_changes": "0",
     },
     "Checkbox": {
         "checked": "False",
@@ -189,15 +163,12 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "disabled": "False",
         "indeterminate": "False",
         "n_blur": "0",
-        "n_changes": "0",
-        "n_focus": "0",
     },
     "CheckboxGroup": {
         "defaultValue": "[]",
         "disabled": "False",
         "options": "[]",
         "value": "[]",
-        "n_changes": "0",
     },
     "ColorPicker": {
         "allowClear": "False",
@@ -213,9 +184,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "showText": "False",
         "size": "'medium'",
         "trigger": "'click'",
-        "n_changes": "0",
-        "n_change_completes": "0",
-        "n_clears": "0",
     },
     "DatePicker": {
         "allowClear": "True",
@@ -232,7 +200,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "showWeek": "False",
         "size": "'medium'",
         "variant": "'outlined'",
-        "n_changes": "0",
     },
     "DateRangePicker": {
         "allowClear": "True",
@@ -244,7 +211,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "placement": "'bottomLeft'",
         "size": "'medium'",
         "variant": "'outlined'",
-        "n_changes": "0",
     },
     "Form": {
         "clearOnDestroy": "False",
@@ -259,8 +225,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "size": "'medium'",
         "validateTrigger": "'onChange'",
         "variant": "'outlined'",
-        "n_finish_failed": "0",
-        "n_submits": "0",
     },
     "FormItem": {
         "colon": "True",
@@ -274,8 +238,8 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "validateFirst": "False",
         "validateTrigger": "'onChange'",
     },
-    "FormErrorList": {"visible": "True", "n_visible_changes": "0"},
-    "FormProvider": {"n_form_changes": "0", "n_form_finishes": "0"},
+    "FormErrorList": {"visible": "True"},
+    "FormProvider": {},
     "Input": {
         "allowClear": "False",
         "disabled": "False",
@@ -285,8 +249,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "type": "'text'",
         "variant": "'outlined'",
         "n_blur": "0",
-        "n_changes": "0",
-        "n_clears": "0",
         "n_submit": "0",
     },
     "SearchInput": {
@@ -295,8 +257,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "loading": "False",
         "size": "'medium'",
         "variant": "'outlined'",
-        "n_changes": "0",
-        "n_searches": "0",
     },
     "TextAreaInput": {
         "allowClear": "False",
@@ -304,22 +264,17 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "showCount": "False",
         "size": "'medium'",
         "variant": "'outlined'",
-        "n_changes": "0",
-        "n_clears": "0",
     },
     "PasswordInput": {
         "action": "'click'",
         "visibilityToggle": "True",
         "visible": "False",
-        "n_changes": "0",
-        "n_visible_changes": "0",
     },
     "OTPInput": {
         "length": "6",
         "mask": "False",
         "size": "'medium'",
         "variant": "'outlined'",
-        "n_changes": "0",
     },
     "InputNumber": {
         "changeOnBlur": "True",
@@ -333,8 +288,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "stringMode": "False",
         "variant": "'outlined'",
         "n_blur": "0",
-        "n_changes": "0",
-        "n_steps": "0",
         "n_submit": "0",
     },
     "Mentions": {
@@ -349,16 +302,11 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "size": "'medium'",
         "split": "' '",
         "variant": "'outlined'",
-        "n_changes": "0",
-        "n_clears": "0",
-        "n_searches": "0",
-        "n_selects": "0",
     },
     "Radio": {
         "checked": "False",
         "defaultChecked": "False",
         "disabled": "False",
-        "n_changes": "0",
     },
     "RadioGroup": {
         "block": "False",
@@ -367,7 +315,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "optionType": "'default'",
         "orientation": "'horizontal'",
         "size": "'medium'",
-        "n_changes": "0",
     },
     "Rate": {
         "allowClear": "True",
@@ -380,8 +327,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "keyboard": "True",
         "size": "'medium'",
         "n_blur": "0",
-        "n_changes": "0",
-        "n_focus": "0",
     },
     "Select": {
         "allowClear": "False",
@@ -399,11 +344,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "size": "'medium'",
         "variant": "'outlined'",
         "virtual": "True",
-        "n_changes": "0",
-        "n_clears": "0",
-        "n_deselects": "0",
-        "n_searches": "0",
-        "n_selects": "0",
     },
     "Slider": {
         "disabled": "False",
@@ -417,8 +357,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "reverse": "False",
         "step": "1",
         "vertical": "False",
-        "n_change_completes": "0",
-        "n_changes": "0",
     },
     "Switch": {
         "checked": "False",
@@ -427,9 +365,7 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "loading": "False",
         "size": "'medium'",
         "n_blur": "0",
-        "n_changes": "0",
         "n_clicks": "0",
-        "n_focus": "0",
     },
     "TimePicker": {
         "allowClear": "True",
@@ -444,8 +380,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "size": "'medium'",
         "use12Hours": "False",
         "variant": "'outlined'",
-        "n_changes": "0",
-        "n_clears": "0",
     },
     "TimeRangePicker": {
         "allowClear": "True",
@@ -456,8 +390,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "size": "'medium'",
         "use12Hours": "False",
         "variant": "'outlined'",
-        "n_changes": "0",
-        "n_clears": "0",
     },
     "Transfer": {
         "actions": "['>', '<']",
@@ -469,10 +401,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "showSearch": "False",
         "showSelectAll": "True",
         "targetKeys": "[]",
-        "n_changes": "0",
-        "n_scrolls": "0",
-        "n_searches": "0",
-        "n_selection_changes": "0",
     },
     "TreeSelect": {
         "allowClear": "False",
@@ -491,13 +419,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "treeLine": "False",
         "variant": "'outlined'",
         "virtual": "True",
-        "n_changes": "0",
-        "n_clears": "0",
-        "n_expands": "0",
-        "n_loads": "0",
-        "n_popup_scrolls": "0",
-        "n_searches": "0",
-        "n_selects": "0",
     },
     "TreeSelectNode": {
         "disableCheckbox": "False",
@@ -515,11 +436,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "pastable": "False",
         "showUploadList": "True",
         "withCredentials": "False",
-        "n_changes": "0",
-        "n_downloads": "0",
-        "n_drops": "0",
-        "n_previews": "0",
-        "n_removes": "0",
     },
     "UploadDragger": {
         "directory": "False",
@@ -531,11 +447,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "pastable": "False",
         "showUploadList": "True",
         "withCredentials": "False",
-        "n_changes": "0",
-        "n_downloads": "0",
-        "n_drops": "0",
-        "n_previews": "0",
-        "n_removes": "0",
     },
     "Anchor": {
         "affix": "True",
@@ -546,7 +457,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "showInkInFixed": "False",
         "targetContainer": "window",
         "n_clicks": "0",
-        "n_changes": "0",
     },
     "Breadcrumb": {
         "separator": "'/'",
@@ -562,7 +472,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "mouseEnterDelay": "0.15",
         "mouseLeaveDelay": "0.1",
         "n_clicks": "0",
-        "n_selects": "0",
     },
     "Menu": {
         "forceSubMenuRender": "False",
@@ -576,7 +485,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "triggerSubMenuAction": "'hover'",
         "popupContainer": "document.body",
         "n_clicks": "0",
-        "n_selects": "0",
     },
     "MenuItem": {"danger": "False", "disabled": "False"},
     "MenuDivider": {"dashed": "False"},
@@ -591,8 +499,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "size": "'medium'",
         "total": "0",
         "totalBoundaryShowSizeChanger": "50",
-        "n_changes": "0",
-        "n_page_size_changes": "0",
     },
     "Steps": {
         "clickable": "False",
@@ -609,7 +515,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "labelPlacement": "'horizontal'",
         "progressDot": "False",
         "responsive": "True",
-        "n_changes": "0",
     },
     "Tabs": {
         "items": "[]",
@@ -622,10 +527,7 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "destroyOnHidden": "False",
         "destroyInactiveTabPane": "False",
         "hideAdd": "False",
-        "n_changes": "0",
         "n_clicks": "0",
-        "n_edits": "0",
-        "n_scrolls": "0",
     },
     "TabPane": {
         "forceRender": "False",
@@ -789,7 +691,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "refreshOnChange": "True",
         "screens": "{}",
         "activeBreakpoints": "[]",
-        "n_changes": "0",
     },
     "Sider": {
         "collapsedWidth": "80",
@@ -798,15 +699,12 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "reverseArrow": "False",
         "theme": "'dark'",
         "width": "200",
-        "n_collapses": "0",
-        "n_breakpoints": "0",
     },
     "Masonry": {
         "columns": "3",
         "gutter": "0",
         "fresh": "False",
         "layout": "[]",
-        "n_layout_changes": "0",
     },
     "Space": {
         "size": "'small'",
@@ -830,9 +728,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "lazy": "False",
         "sizes": "[]",
         "collapsed": "[]",
-        "n_resizes": "0",
-        "n_collapses": "0",
-        "n_dragger_double_clicks": "0",
     },
     "SplitterPanel": {
         "collapsible": "False",
@@ -880,7 +775,6 @@ ANTD_VERSIONS = {
     ("ColorPicker", "disabledAlpha"): "5.8.0",
     ("ColorPicker", "disabledFormat"): "5.22.0",
     ("ColorPicker", "destroyOnHidden"): "5.25.0",
-    ("ColorPicker", "destroyTooltipOnHide"): "deprecated",
     ("ColorPicker", "mode"): "5.20.0",
     ("ColorPicker", "onChangeComplete"): "5.7.0",
     ("ColorPicker", "onClear"): "5.6.0",
@@ -897,13 +791,10 @@ ANTD_VERSIONS = {
     ("Breadcrumb", "classNames"): "6.0.0",
     ("Breadcrumb", "dropdownIcon"): "6.2.0",
     ("Breadcrumb", "items"): "5.3.0",
-    ("Breadcrumb", "routes"): "5.3.0 (deprecated)",
     ("Breadcrumb", "styles"): "6.0.0",
     ("Dropdown", "autoAdjustOverflow"): "5.2.0",
     ("Dropdown", "classNames"): "6.0.0",
     ("Dropdown", "destroyOnHidden"): "5.25.0",
-    ("Dropdown", "overlayClassName"): "deprecated",
-    ("Dropdown", "overlayStyle"): "deprecated",
     ("Dropdown", "placement"): "left/right placements: 6.5.0",
     ("Dropdown", "popupRender"): "5.25.0",
     ("Dropdown", "styles"): "6.0.0",
@@ -929,7 +820,6 @@ ANTD_VERSIONS = {
     ("Button", "autoInsertSpace"): "5.17.0",
     ("Button", "classNames"): "6.0.0",
     ("Button", "color"): "5.21.0; PresetColors 5.23.0; solid default 6.4.0",
-    ("Button", "iconPosition"): "5.17.0 (deprecated)",
     ("Button", "loading"): "icon 5.23.0",
     ("Button", "loadingIcon"): "6.3.0",
     ("Button", "shape"): "5.27.0",
@@ -966,18 +856,14 @@ ANTD_VERSIONS = {
     ("Masonry", "fresh"): "6.0.0",
     ("Masonry", "styles"): "6.0.0",
     ("Space", "align"): "4.2.0",
-    ("Space", "direction"): "4.1.0 (deprecated)",
     ("Space", "separator"): "4.7.0",
     ("Space", "size"): "array: 4.9.0",
-    ("Space", "split"): "4.7.0 (deprecated)",
     ("Space", "wrap"): "4.9.0",
     ("CompactSpace", "block"): "4.24.0",
-    ("CompactSpace", "direction"): "4.24.0 (deprecated)",
     ("CompactSpace", "size"): "4.24.0",
     ("AddonSpace", "children"): "5.29.0",
     ("Splitter", "classNames"): "6.0.0",
     ("Splitter", "collapsible"): "6.4.0",
-    ("Splitter", "collapsibleIcon"): "6.0.0 (deprecated)",
     ("Splitter", "destroyOnHidden"): "6.4.0",
     ("Splitter", "draggerIcon"): "6.0.0",
     ("Splitter", "draggerDoubleClickIndex"): "6.3.0",
@@ -995,6 +881,10 @@ ANTD_VERSIONS = {
     ("ConfigProvider", "virtual"): "4.3.0",
     ("ConfigProvider", "warning"): "5.10.0",
 }
+
+for _semantic_component in json.loads(SEMANTIC_DOM_PATH.read_text(encoding="utf-8")):
+    ANTD_VERSIONS.setdefault((_semantic_component, "classNames"), "6.0.0")
+    ANTD_VERSIONS.setdefault((_semantic_component, "styles"), "6.0.0")
 
 GLOBAL_CONFIG = {
     ("AutoComplete", "classNames"): "ConfigProvider.autoComplete.classNames",
@@ -1271,7 +1161,7 @@ def _skeleton(page_spec) -> str:
 def ensure_markdown_pages() -> list[Path]:
     created = []
     for page_spec in PAGES:
-        path = DOCS_ROOT / page_spec.category / f"{page_spec.key}.md"
+        path = MARKDOWN_PATH / page_spec.category / f"{page_spec.key}.md"
         if path.exists():
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -1285,7 +1175,7 @@ def _bundle_without_demo_functions(source: str) -> str:
     has_start = DEMO_FUNCTIONS_START in source
     has_end = DEMO_FUNCTIONS_END in source
     if has_start != has_end:
-        raise RuntimeError("assets/bundle.js has an incomplete generated demo function section")
+        raise RuntimeError("docs/assets/bundle.js has an incomplete generated demo function section")
     if not has_start:
         return source
 
@@ -1337,7 +1227,7 @@ def _render_demo_function_bundle(source: str) -> str:
 
     unresolved = missing - emitted
     if unresolved:
-        raise RuntimeError(f"Documentation functions are missing from assets/bundle.js: {sorted(unresolved)}")
+        raise RuntimeError(f"Documentation functions are missing from docs/assets/bundle.js: {sorted(unresolved)}")
 
     generated = "\n\n".join(sections)
     registry = f"{DEMO_FUNCTIONS_START}\n{generated}\n{DEMO_FUNCTIONS_END}"
@@ -1361,7 +1251,7 @@ def generate() -> None:
 
 
 def check() -> None:
-    missing = [page.key for page in PAGES if not (DOCS_ROOT / page.category / f"{page.key}.md").exists()]
+    missing = [page.key for page in PAGES if not (MARKDOWN_PATH / page.category / f"{page.key}.md").exists()]
     if missing:
         raise RuntimeError(f"Missing Markdown pages: {missing}")
     api_index = build_api_index()
@@ -1388,7 +1278,7 @@ def check() -> None:
     bundle = BUNDLE_PATH.read_text(encoding="utf-8")
     expected_bundle = _render_demo_function_bundle(bundle)
     if bundle != expected_bundle:
-        raise RuntimeError("assets/bundle.js demo function registry is stale; run python -m docs.docgen generate")
+        raise RuntimeError("docs/assets/bundle.js demo function registry is stale; run python -m docs.docgen generate")
 
 
 def main() -> None:

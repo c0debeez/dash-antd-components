@@ -22,7 +22,9 @@ SPECIAL_PROPS: dict[str, dict[str, Any]] = {
     "BackTop": {"visibilityHeight": 0, "style": {"position": "static"}},
     "Breadcrumb": {"items": [{"title": "Home"}, {"title": "Current"}]},
     "Calendar": {"fullscreen": False},
-    "Chart": {"style": {"height": 180}},
+    "G2": {"style": {"height": 180}},
+    "Infographic": {"style": {"height": 180}},
+    "S2": {"style": {"height": 180}},
     "Carousel": {"dotPlacement": "bottom"},
     "Cascader": {"options": [{"value": "a", "label": "A"}], "style": {"width": 160}},
     "CascaderPanel": {"options": [{"value": "a", "label": "A"}]},
@@ -42,15 +44,16 @@ SPECIAL_PROPS: dict[str, dict[str, Any]] = {
     "Drawer": {"open": False, "title": "Drawer"},
     "Droppable": {"dropId": "droppable-one"},
     "Dropdown": {"menu": {"items": [{"key": "one", "label": "One"}]}},
+    "ECharts": {"style": {"height": 180}},
     "EventSource": {"url": "/test-events", "immediate": False},
-    "FloatButton": {"style": {"position": "static"}},
-    "Icon": {"icon": "SmileOutlined"},
+    "FloatButton": {
+        "style": {"position": "static"},
+        "tooltip": {"title": "Float button tooltip", "placement": "left"},
+    },
+    "Icon": {"icon": "smile-outlined"},
     "IconFont": {"scriptUrl": [], "type": "icon-test"},
     "ImgCrop": {"children": dac.Upload("Upload", beforeUpload={"function": "testBeforeUpload"})},
     "Image": {"src": IMAGE_DATA_URI, "width": 24},
-    "List": {"children": dac.ListItem("List item")},
-    "ListItem": {"children": "List item"},
-    "ListItemMeta": {"title": "List item"},
     "Input": {"value": "Input"},
     "InputNumber": {"value": 1},
     "OTPInput": {"value": "123456"},
@@ -58,27 +61,23 @@ SPECIAL_PROPS: dict[str, dict[str, Any]] = {
     "SearchInput": {"value": "search"},
     "TextAreaInput": {"value": "textarea"},
     "Markdown": {"content": "# Markdown"},
+    "Listy": {
+        "items": [{"id": "one", "children": dac.Text("List item")}],
+        "height": 80,
+        "rowKey": "id",
+    },
     "Masonry": {
         "columns": 2,
         "items": [
-            dac.MasonryItem(
-                key="one",
-                data=30,
-                children=html.Div("One", style={"height": 30}),
-            ),
-            dac.MasonryItem(
-                key="two",
-                data=45,
-                children=html.Div("Two", style={"height": 45}),
-            ),
+            {"key": "one", "data": 30, "children": html.Div("One", style={"height": 30})},
+            {"key": "two", "data": 45, "children": html.Div("Two", style={"height": 45})},
         ],
     },
-    "MasonryItem": {"data": 30, "children": "Masonry item"},
     "Mentions": {"options": [{"value": "ant", "label": "ant"}]},
     "Menu": {"items": [{"key": "one", "label": "One"}]},
-    "Message": {"content": "Message", "operation": "destroy"},
+    "Message": {"content": "Message"},
     "Modal": {"open": False, "title": "Modal"},
-    "ModalConfirm": {"title": "Confirm", "n_modals": 0},
+    "ModalConfirm": {"title": "Confirm", "open": False},
     "Notification": {"title": "Notification", "operation": "destroy"},
     "TopProgress": {"spinning": False},
     "Pagination": {"total": 20, "current": 1},
@@ -117,11 +116,30 @@ SPECIAL_PROPS: dict[str, dict[str, Any]] = {
 
 
 REQUIRED_PROPS: dict[str, dict[str, Any]] = {
-    "Chart": {
-        "figure": {
+    "ECharts": {
+        "options": {
+            "xAxis": {"type": "category", "data": ["A", "B"]},
+            "yAxis": {"type": "value"},
+            "series": [{"type": "bar", "data": [1, 2]}],
+        }
+    },
+    "G2": {
+        "options": {
             "type": "interval",
             "data": [{"category": "A", "value": 1}, {"category": "B", "value": 2}],
             "encode": {"x": "category", "y": "value"},
+        }
+    },
+    "Infographic": {
+        "options": (
+            "infographic list-row-simple-horizontal-arrow\ndata\n  lists\n"
+            "    - label One\n      desc First\n    - label Two\n      desc Second"
+        )
+    },
+    "S2": {
+        "dataCfg": {
+            "fields": {"rows": ["region"], "columns": ["type"], "values": ["value"]},
+            "data": [{"region": "East", "type": "Sales", "value": 100}],
         }
     },
     "CountUp": {"end": 100},
@@ -129,11 +147,11 @@ REQUIRED_PROPS: dict[str, dict[str, Any]] = {
     "Draggable": {"dragId": "draggable-one"},
     "Droppable": {"dropId": "droppable-one"},
     "EventSource": {"url": "/test-events", "immediate": False},
-    "MasonryItem": {"data": 30},
     "FormList": {"name": "users", "render": {"function": "testFormList"}},
-    "Icon": {"icon": "SmileOutlined"},
+    "Icon": {"icon": "smile-outlined"},
     "IconFont": {"scriptUrl": [], "type": "icon-test"},
     "ImgCrop": {"children": dac.Upload("Upload", beforeUpload={"function": "testBeforeUpload"})},
+    "Listy": {"rowKey": "id"},
     "QRCode": {"value": "Dash"},
     "Segmented": {"options": ["One"]},
     "StatisticTimer": {"type": "countdown"},
@@ -176,8 +194,6 @@ CHILDREN_COMPONENTS = {
     "ImgCrop",
     "Layout",
     "Link",
-    "List",
-    "ListItem",
     "MenuItem",
     "MenuItemGroup",
     "Modal",
@@ -279,7 +295,12 @@ def wrap_target(name: str, target):  # noqa: C901
     if name in {"MenuDivider", "MenuItem", "MenuItemGroup", "SubMenu"}:
         return dac.Menu(target)
     if name == "TabPane":
-        return dac.Tabs(target)
+        return html.Div(
+            [
+                dac.Tabs(items=[{"key": "component-tab", "label": "Tab", "children": "Content"}]),
+                target,
+            ]
+        )
     if name == "AddonSpace":
         return dac.Space(target)
     if name == "ThemeToken":

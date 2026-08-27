@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import json
+from importlib import import_module
+from typing import Any, cast
 
-from dash import Input, Output, State, html
+from dash import Input, Output, html
 
 import dash_antd_components as dac
 
@@ -141,12 +143,23 @@ def modal_config():
                 rotationSlider=True,
             ),
             _preview("img-crop-modal-upload"),
-            dac.Prism(
-                "确认次数：0\n取消次数：0",
-                id="img-crop-modal-state",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "确认次数：0\n取消次数：0",
+                            id="img-crop-modal-state",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -159,11 +172,10 @@ PREVIEW_AND_ERROR_CALLBACK = """
 @app.callback(
     Output("img-crop-basic-upload-preview", "src"),
     Output("img-crop-basic-upload-preview", "open"),
-    Input("img-crop-basic-upload", "n_previews"),
-    State("img-crop-basic-upload", "previewedFile"),
+    Input("img-crop-basic-upload", "previewedFile"),
     prevent_initial_call=True,
 )
-def preview_cropped_image(_, file):
+def preview_cropped_image(file):
     preview_src = (file or {}).get("thumbUrl") or (file or {}).get("url")
     return preview_src or "", bool(preview_src)
 
@@ -182,8 +194,8 @@ def report_img_crop_upload_failure(changed_file):
 MODAL_CALLBACK = """
 @app.callback(
     Output("img-crop-modal-state", "code"),
-    Input("img-crop-modal", "n_modal_oks"),
-    Input("img-crop-modal", "n_modal_cancels"),
+    Input("img-crop-modal", "n_modal_ok"),
+    Input("img-crop-modal", "n_modal_cancel"),
 )
 def show_crop_modal_events(ok_count, cancel_count):
     return f"确认次数：{ok_count or 0}\\n取消次数：{cancel_count or 0}"
@@ -229,37 +241,30 @@ DEMOS = (
 
 def register_callbacks(app):
     backend = app.backend.server_type
+    upload_file: Any
 
-    if backend == "fastapi":
-        from fastapi import Request
+    if backend == "quart":
+        request = import_module("quart").request
 
-        async def upload_file(request: Request):
-            form = await request.form()
-            files = form.getlist("file")
-            return {
-                "success": True,
-                "files": [{"name": file.filename, "size": file.size} for file in files],
-            }
-
-        upload_file.__annotations__["request"] = Request
-    elif backend == "quart":
-        from quart import request
-
-        async def upload_file():
-            files = (await request.files).getlist("file")
+        async def quart_upload_file():
+            files = (await cast(Any, request.files)).getlist("file")
             return {
                 "success": True,
                 "files": [{"name": file.filename, "size": file.content_length} for file in files],
             }
+
+        upload_file = quart_upload_file
     else:
         from flask import request
 
-        def upload_file():
+        def flask_upload_file():
             files = request.files.getlist("file")
             return {
                 "success": True,
                 "files": [{"name": file.filename, "size": file.content_length} for file in files],
             }
+
+        upload_file = flask_upload_file
 
     app.backend.add_url_rule(
         IMG_CROP_UPLOAD_ACTION,
@@ -280,11 +285,10 @@ def register_callbacks(app):
         app.callback(
             Output(f"{component_id}-preview", "src"),
             Output(f"{component_id}-preview", "open"),
-            Input(component_id, "n_previews"),
-            State(component_id, "previewedFile"),
+            Input(component_id, "previewedFile"),
             prevent_initial_call=True,
         )(
-            lambda _, file: (
+            lambda file: (
                 (file or {}).get("thumbUrl") or (file or {}).get("url") or "",
                 bool((file or {}).get("thumbUrl") or (file or {}).get("url")),
             )
@@ -292,8 +296,8 @@ def register_callbacks(app):
 
     @app.callback(
         Output("img-crop-modal-state", "code"),
-        Input("img-crop-modal", "n_modal_oks"),
-        Input("img-crop-modal", "n_modal_cancels"),
+        Input("img-crop-modal", "n_modal_ok"),
+        Input("img-crop-modal", "n_modal_cancel"),
     )
     def show_crop_modal_events(ok_count, cancel_count):
         return f"确认次数：{ok_count or 0}\n取消次数：{cancel_count or 0}"

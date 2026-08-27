@@ -1,6 +1,6 @@
 import React from "react";
 import AntdCard from "antd/es/card";
-import { CardGridProps } from "props/dataDisplay";
+import { CardGridProps } from "props/dataDisplay/CardGrid";
 import { cleanAntdProps, renderDashSlot } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 

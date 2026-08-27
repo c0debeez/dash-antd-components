@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 from dash import Input, Output, html
 
 import dash_antd_components as dac
@@ -35,11 +37,11 @@ def basic():
 def with_icon():
     return dac.Breadcrumb(
         items=[
-            {"href": "/", "title": dac.Icon(icon="HomeOutlined")},
+            {"href": "/", "title": dac.Icon(icon="home-outlined")},
             {
                 "href": "#breadcrumb-icon",
                 "title": html.Span(
-                    [dac.Icon(icon="AppstoreOutlined"), html.Span("应用中心")],
+                    [dac.Icon(icon="appstore-outlined"), html.Span("应用中心")],
                     className="inline-flex items-center gap-1",
                 ),
             },
@@ -117,6 +119,8 @@ def separator_component():
 
 
 def semantic_style():
+    object_aria: dict[str, Any] = {"aria-label": "Breadcrumb with Object"}
+    function_aria: dict[str, Any] = {"aria-label": "Breadcrumb with Function"}
     items = [
         {"title": "Ant Design"},
         {"title": html.A("Component", href="")},
@@ -138,13 +142,13 @@ def semantic_style():
                 items=items[:2],
                 classNames=class_names,
                 styles=styles,
-                **{"aria-label": "Breadcrumb with Object"},
+                **object_aria,
             ),
             dac.Breadcrumb(
                 items=items,
                 classNames=class_names,
                 styles={"function": "breadcrumb.semanticStyles"},
-                **{"aria-label": "Breadcrumb with Function"},
+                **function_aria,
             ),
         ],
         vertical=True,
@@ -219,8 +223,7 @@ DEMOS = (
 def register_callbacks(app):
     @app.callback(
         Output("breadcrumb-click-output", "children"),
-        Input("breadcrumb-click-demo", "activeKey"),
-        Input("breadcrumb-click-demo", "n_clicks"),
+        Input("breadcrumb-click-demo", "activeKey"), Input("breadcrumb-click-demo", "n_clicks"),
     )
     def show_clicked_breadcrumb(active_key, count):
         if not active_key:

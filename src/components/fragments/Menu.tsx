@@ -8,7 +8,7 @@ import { findNavigationItem, navigateToLink } from "utils/links";
 
 /** Menu */
 const Menu = (props: MenuProps) => {
-    const { children, loading_state, activeKey, n_clicks, n_selects, popupContainer, setProps, ...antdProps } = props;
+    const { children, loading_state, activeKey, n_clicks, popupContainer, setProps, ...antdProps } = props;
     void activeKey;
     const componentPath = getContextPath();
     const functionContext = { component: "Menu", id: antdProps.id, props };
@@ -28,15 +28,15 @@ const Menu = (props: MenuProps) => {
     );
     const onSelect = useCallback(
         (info: { selectedKeys: string[] }) => {
-            setProps?.({ selectedKeys: info.selectedKeys, n_selects: (n_selects || 0) + 1 });
+            setProps?.({ selectedKeys: info.selectedKeys });
         },
-        [n_selects, setProps]
+        [setProps]
     );
     const onDeselect = useCallback(
         (info: { selectedKeys: string[] }) => {
-            setProps?.({ selectedKeys: info.selectedKeys, n_selects: (n_selects || 0) + 1 });
+            setProps?.({ selectedKeys: info.selectedKeys });
         },
-        [n_selects, setProps]
+        [setProps]
     );
     const onOpenChange = useCallback(
         (openKeys: string[]) => {

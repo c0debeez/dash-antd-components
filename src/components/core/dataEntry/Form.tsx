@@ -1,5 +1,5 @@
 import React from "react";
-import { FormProps } from "props/antd";
+import { FormProps } from "props/dataEntry/Form";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyForm = React.lazy(() => import(/* webpackChunkName: "async-form" */ "../../fragments/async/dataEntry/Form"));

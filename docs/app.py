@@ -2,29 +2,29 @@
 
 from __future__ import annotations
 
-import base64
 import json
 import logging
 import sys
+import uuid
 from pathlib import Path
-from typing import Any, Literal, TypeAlias
-from uuid import uuid4
+from typing import Any, Literal, TypeAlias, cast
 
 from dash import ALL, ClientsideFunction, Dash, Input, Output, State, ctx, dcc, html, no_update, set_props
 
 import dash_antd_components as dac
+from dash_antd_components.Icon import IconName
 
 if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     __package__ = "docs"
 
 from .catalog import CATEGORY_ICONS, CATEGORY_TITLES, COMPONENT_NAME_MAPPINGS, PAGES, PAGES_BY_KEY
+from .component_metadata import ANTD_VERSION, LIBRARY_VERSION
 from .documents import demo_card, document_search_index, render_document
 from .examples import DEMOS, register_callbacks
 from .i18n import category_title, normalize_locale, page_title, text
 
-ROOT = Path(__file__).resolve().parents[1]
-LOGGER = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
 ERROR_FRAGMENT_ID = "usage-error-messages"
 CLIENT_ERROR_STORE_ID = "usage-client-error"
 CLIENT_ERROR_SINK_ID = "usage-client-error-sink"
@@ -32,15 +32,10 @@ ERROR_MESSAGE_MAX_COUNT = 3
 ERROR_MESSAGE_MAX_LENGTH = 240
 PrismTheme: TypeAlias = Literal["light", "dark", "system"]
 
-FONT_FAMILY = (
-    "AlibabaSans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, "
-    "'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', "
-    "'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'"
-)
-THEME_SWITCH_SVG = """<svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><g fill-rule="evenodd"><g fill-rule="nonzero"><path d="M7.02 3.635l12.518 12.518a1.863 1.863 0 010 2.635l-1.317 1.318a1.863 1.863 0 01-2.635 0L3.068 7.588A2.795 2.795 0 117.02 3.635zm2.09 14.428a.932.932 0 110 1.864.932.932 0 010-1.864zm-.043-9.747L7.75 9.635l9.154 9.153 1.318-1.317-9.154-9.155zM3.52 12.473c.514 0 .931.417.931.931v.932h.932a.932.932 0 110 1.864h-.932v.931a.932.932 0 01-1.863 0l-.001-.931h-.93a.932.932 0 010-1.864h.93v-.932c0-.514.418-.931.933-.931zm15.374-3.727a1.398 1.398 0 110 2.795 1.398 1.398 0 010-2.795zM4.385 4.953a.932.932 0 000 1.317l2.046 2.047L7.75 7 5.703 4.953a.932.932 0 00-1.318 0zM14.701.36a.932.932 0 01.931.932v.931h.932a.932.932 0 010 1.864h-.933l.001.932a.932.932 0 11-1.863 0l-.001-.932h-.93a.932.932 0 110-1.864h.93v-.931a.932.932 0 01.933-.932z"></path></g></g></svg>"""
-THEME_SWITCH_MASK = "data:image/svg+xml;base64," + base64.b64encode(THEME_SWITCH_SVG.encode()).decode()
-DIRECTION_SWITCH_SVG = """<svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="m14.6961816 11.6470802.0841184.0726198 2 2c.2662727.2662727.2904793.682876.0726198.9764816l-.0726198.0841184-2 2c-.2929.2929-.7677.2929-1.0606 0-.2662727-.2662727-.2904793-.682876-.0726198-.9764816l.0726198-.0841184.7196-.7197h-10.6893c-.41421 0-.75-.3358-.75-.75 0-.3796833.28215688-.6934889.64823019-.7431531l.10176981-.0068469h10.6893l-.7196-.7197c-.2929-.2929-.2929-.7677 0-1.0606.2662727-.2662727.682876-.2904793.9764816-.0726198zm-8.1961616-8.6470802c.30667 0 .58246.18671.69635.47146l3.00003 7.50004c.1538.3845-.0333.821-.41784.9749-.38459.1538-.82107-.0333-.9749-.4179l-.81142-2.0285h-2.98445l-.81142 2.0285c-.15383.3846-.59031.5717-.9749.4179-.38458-.1539-.57165-.5904-.41781-.9749l3-7.50004c.1139-.28475.38968-.47146.69636-.47146zm8.1961616 1.14705264.0841184.07261736 2 2c.2662727.26626364.2904793.68293223.0726198.97654222l-.0726198.08411778-2 2c-.2929.29289-.7677.29289-1.0606 0-.2662727-.26626364-.2904793-.68293223-.0726198-.97654222l.0726198-.08411778.7196-.7196675h-3.6893c-.4142 0-.75-.3357925-.75-.7500025 0-.3796925.2821653-.69348832.6482323-.74315087l.1017677-.00684663h3.6893l-.7196-.7196725c-.2929-.29289-.2929-.76777 0-1.06066.2662727-.26626364.682876-.29046942.9764816-.07261736zm-8.1961616 1.62238736-.89223 2.23056h1.78445z"></path></svg>"""
-DIRECTION_SWITCH_MASK = "data:image/svg+xml;base64," + base64.b64encode(DIRECTION_SWITCH_SVG.encode()).decode()
+
+FONT_FAMILY = "AlibabaSans, sans-serif"
+HEADER_ICON_CLASS = "flex h-5 w-5 items-center justify-center"
+HEADER_ICON_BUTTON_STYLE = {"verticalAlign": "middle"}
 
 
 def _aria(**attributes: Any) -> dict[str, Any]:
@@ -59,7 +54,7 @@ def _callback_error_content(error):
 
 
 def _handle_callback_error(error):
-    LOGGER.error(
+    logger.error(
         "Unhandled Dash callback error",
         exc_info=(type(error), error, error.__traceback__),
     )
@@ -70,9 +65,8 @@ def _handle_callback_error(error):
                 content=_callback_error_content(error),
                 type="error",
                 duration=6,
-                maxCount=ERROR_MESSAGE_MAX_COUNT,
-                messageKey=f"usage-callback-error-{uuid4().hex}",
-                n_messages=1,
+                config={"maxCount": ERROR_MESSAGE_MAX_COUNT},
+                key=str(uuid.uuid4()),
             )
         },
     )
@@ -80,73 +74,59 @@ def _handle_callback_error(error):
 
 def _language_switch_icon(locale="zh-cn"):
     english = normalize_locale(locale) == "en-us"
-    return html.Div(
-        [
-            html.Span(
-                "En" if english else "中",
-                className=(
-                    "absolute left-0 top-0 z-20 flex h-4 min-w-4 items-center justify-center "
-                    "border border-solid border-black bg-black px-0.5 text-[10px] font-semibold "
-                    "leading-none text-white dark:border-white dark:bg-white dark:text-black"
+    return dac.Icon(
+        html.Div(
+            [
+                html.Span(
+                    "En" if english else "中",
+                    className=(
+                        "absolute left-0 top-0 z-20 flex h-4 min-w-4 items-center justify-center "
+                        "border border-solid border-black bg-black px-0.5 text-[10px] font-semibold "
+                        "leading-none text-white dark:border-white dark:bg-white dark:text-black"
+                    ),
                 ),
-            ),
-            html.Span(
-                "中" if english else "En",
-                className=(
-                    "absolute bottom-0 right-0 z-10 flex h-3 min-w-3.5 items-center justify-center "
-                    "border border-solid border-current bg-white px-px text-[8px] font-medium "
-                    "leading-none dark:bg-[#141414]"
+                html.Span(
+                    "中" if english else "En",
+                    className=(
+                        "absolute bottom-0 right-0 z-10 flex h-3 min-w-3.5 items-center justify-center "
+                        "border border-solid border-current bg-white px-px text-[8px] font-medium "
+                        "leading-none dark:bg-[#141414]"
+                    ),
                 ),
-            ),
-        ],
-        className="btn-inner relative h-5 w-5",
+            ],
+            className="btn-inner relative h-5 w-5",
+        ),
+        className=HEADER_ICON_CLASS,
+        style={"fontSize": 20},
     )
 
 
 def _theme_switch_icon():
-    mask = f"url('{THEME_SWITCH_MASK}')"
-    return html.Span(
-        className="block size-4 bg-current",
-        style={
-            "WebkitMaskImage": mask,
-            "maskImage": mask,
-            "WebkitMaskPosition": "center",
-            "maskPosition": "center",
-            "WebkitMaskRepeat": "no-repeat",
-            "maskRepeat": "no-repeat",
-            "WebkitMaskSize": "contain",
-            "maskSize": "contain",
-        },
-        **_aria(hidden=True),
+    return dac.Icon(
+        icon="highlight-outlined",
+        className=HEADER_ICON_CLASS,
+        style={"fontSize": 16},
     )
 
 
 def _direction_switch_icon(direction="ltr"):
-    mask = f"url('{DIRECTION_SWITCH_MASK}')"
-    return html.Span(
-        className="block size-4 bg-current",
+    return dac.Icon(
+        icon="swap-outlined",
+        className=HEADER_ICON_CLASS,
         style={
-            "WebkitMaskImage": mask,
-            "maskImage": mask,
-            "WebkitMaskPosition": "center",
-            "maskPosition": "center",
-            "WebkitMaskRepeat": "no-repeat",
-            "maskRepeat": "no-repeat",
-            "WebkitMaskSize": "contain",
-            "maskSize": "contain",
+            "fontSize": 16,
             "transform": "scaleX(-1)" if direction == "rtl" else "scaleX(1)",
         },
-        **_aria(hidden=True),
     )
 
 
 def _theme_menu(locale="zh-cn", theme="system", compact=False, happy=False):
     current_theme = theme if theme in {"system", "light", "dark"} else "system"
-    items = [
-        ("theme-system", "SyncOutlined", "system_theme"),
-        ("theme-light", "SunOutlined", "light_theme"),
-        ("theme-dark", "MoonOutlined", "dark_theme"),
-    ]
+    items: tuple[tuple[str, IconName, str], ...] = (
+        ("theme-system", "sync-outlined", "system_theme"),
+        ("theme-light", "sun-outlined", "light_theme"),
+        ("theme-dark", "moon-outlined", "dark_theme"),
+    )
     menu_items = [
         {
             "key": key,
@@ -166,7 +146,7 @@ def _theme_menu(locale="zh-cn", theme="system", compact=False, happy=False):
             {"type": "divider"},
             {
                 "key": "theme-compact",
-                "icon": dac.Icon(icon="CompressOutlined"),
+                "icon": dac.Icon(icon="compress-outlined"),
                 "label": html.Span(
                     [
                         html.Span(text("compact_theme", locale), className="usage-theme-menu-label-text"),
@@ -178,7 +158,7 @@ def _theme_menu(locale="zh-cn", theme="system", compact=False, happy=False):
             {"type": "divider"},
             {
                 "key": "theme-happy",
-                "icon": dac.Icon(icon="SmileOutlined"),
+                "icon": dac.Icon(icon="smile-outlined"),
                 "label": html.Span(
                     [
                         html.Span(text("happy_theme", locale), className="usage-theme-menu-label-text"),
@@ -199,49 +179,55 @@ def _sidebar_items(app, locale="zh-cn"):
     groups = []
     for category in CATEGORY_TITLES:
         pages = sorted((page for page in PAGES if page.category == category), key=lambda item: item.order)
+        children = [
+            {
+                "key": page.key,
+                "label": page_title(page, locale),
+                "href": app.get_relative_path(f"/components/{page.key}"),
+            }
+            for page in pages
+        ]
+        if category == "extensions":
+            subgroup_labels: dict[str, tuple[str, str, IconName]] = {
+                "charts": ("图表", "Charts", "bar-chart-outlined"),
+                "content": ("内容渲染", "Content", "file-text-outlined"),
+                "tools": ("交互工具", "Tools", "tool-outlined"),
+            }
+            children = [
+                {
+                    "key": f"group-extensions-{subgroup}",
+                    "label": labels[0] if locale == "zh-cn" else labels[1],
+                    "icon": dac.Icon(icon=labels[2]),
+                    "children": [item for item, page in zip(children, pages, strict=True) if page.subgroup == subgroup],
+                }
+                for subgroup, labels in subgroup_labels.items()
+            ]
         groups.append(
             {
                 "key": f"group-{category}",
                 "label": category_title(category, locale, CATEGORY_TITLES),
                 "icon": dac.Icon(icon=CATEGORY_ICONS[category]),
-                "children": [
-                    {
-                        "key": page.key,
-                        "label": (
-                            dac.Space(
-                                [
-                                    page_title(page, locale),
-                                    dac.Tag(text("deprecated", locale), color="red"),
-                                ],
-                                size="small",
-                            )
-                            if page.key == "list"
-                            else page_title(page, locale)
-                        ),
-                        "href": app.get_relative_path(f"/components/{page.key}"),
-                    }
-                    for page in pages
-                ],
+                "children": children,
             }
         )
     return [
         {
             "key": "overview",
             "label": text("overview", locale),
-            "icon": dac.Icon(icon="DashboardOutlined"),
+            "icon": dac.Icon(icon="dashboard-outlined"),
             "href": app.get_relative_path("/"),
         },
         *groups,
     ]
 
 
-def _search_items(app, locale="zh-cn", query=""):
+def _search_items(app, locale="zh-cn", query="") -> list[dict[str, Any]]:
     normalized_query = query.strip().lower()
     search_index = document_search_index(app.get_relative_path, locale)
     matches = {
         item["key"]: item for item in search_index if not normalized_query or normalized_query in item["keywords"]
     }
-    groups = []
+    groups: list[dict[str, Any]] = []
     for category in CATEGORY_TITLES:
         children = [
             {
@@ -271,7 +257,7 @@ def _breadcrumb(app, key=None, locale="zh-cn"):
     items = [
         {
             "key": "home",
-            "title": dac.Space([dac.Icon(icon="DashboardOutlined"), text("overview", locale)], size="small"),
+            "title": dac.Space([dac.Icon(icon="dashboard-outlined"), text("overview", locale)], size="small"),
             "href": app.get_relative_path("/"),
         }
     ]
@@ -383,7 +369,7 @@ def _overview_code(
     language=None,
     copyable=False,
     show_line_numbers=False,
-    theme: PrismTheme = "light",
+    theme: PrismTheme = "system",
 ):
     content = (
         dac.Prism(
@@ -457,6 +443,13 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: 
                     dac.Title("Dash Ant Design", level=2, className="mb-0"),
                     dac.Paragraph(
                         text("overview_description", locale),
+                        type="secondary",
+                        className="mb-0 mt-2 text-sm",
+                    ),
+                    dac.Paragraph(
+                        text("overview_version_description", locale)
+                        .replace("{library_version}", LIBRARY_VERSION)
+                        .replace("{antd_version}", ANTD_VERSION),
                         type="secondary",
                         className="mb-0 mt-2 text-sm",
                     ),
@@ -538,7 +531,7 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: 
                                 value="",
                                 allowClear=True,
                                 debounce=150,
-                                prefix=dac.Icon(icon="SearchOutlined"),
+                                prefix=dac.Icon(icon="search-outlined"),
                                 placeholder=text("overview_naming_search_placeholder", locale),
                                 className="w-full md:max-w-md",
                             ),
@@ -618,7 +611,7 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: 
                         [
                             html.Div(
                                 [
-                                    dac.Icon(icon="ApartmentOutlined", className="mb-3 text-2xl text-blue-600"),
+                                    dac.Icon(icon="apartment-outlined", className="mb-3 text-2xl text-blue-600"),
                                     dac.Title(text("overview_composition", locale), level=4),
                                     dac.Paragraph(
                                         text("overview_composition_description", locale),
@@ -630,7 +623,7 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: 
                             ),
                             html.Div(
                                 [
-                                    dac.Icon(icon="ApiOutlined", className="mb-3 text-2xl text-blue-600"),
+                                    dac.Icon(icon="api-outlined", className="mb-3 text-2xl text-blue-600"),
                                     dac.Title(text("overview_callbacks", locale), level=4),
                                     dac.Paragraph(
                                         text("overview_callbacks_description", locale),
@@ -642,7 +635,7 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: 
                             ),
                             html.Div(
                                 [
-                                    dac.Icon(icon="ControlOutlined", className="mb-3 text-2xl text-blue-600"),
+                                    dac.Icon(icon="control-outlined", className="mb-3 text-2xl text-blue-600"),
                                     dac.Title(text("overview_global_config", locale), level=4),
                                     dac.Paragraph(
                                         text("overview_global_config_description", locale),
@@ -760,7 +753,7 @@ def _not_found(locale="zh-cn", get_relative_path=lambda path: path):
         subTitle=text("not_found", locale),
         extra=dac.Button(
             [
-                dac.Icon(icon="HomeOutlined"),
+                dac.Icon(icon="home-outlined"),
                 text("back_home", locale),
             ],
             type="primary",
@@ -819,16 +812,8 @@ def _index_string():
 </html>"""
 
 
-def create_app():
-    app = Dash(
-        __name__,
-        assets_folder=str(ROOT / "assets"),
-        update_title="",
-        suppress_callback_exceptions=True,
-        title="Dash Ant Design 组件文档",
-        on_error=_handle_callback_error,
-        compress=True,
-    )
+def configure_dash(app: Dash) -> None:
+    """Configure the shared Dash extension layout and callbacks."""
     app.index_string = _index_string()
     app.layout = dac.StyleProvider(
         html.Div(
@@ -877,8 +862,8 @@ def create_app():
                                             dac.Menu(
                                                 id="usage-sidebar-menu",
                                                 items=_sidebar_items(app, "zh-cn"),
-                                                mode="inline",
                                                 theme="dark",
+                                                mode="inline",
                                                 defaultSelectedKeys=["overview"],
                                                 defaultOpenKeys=[],
                                                 triggerSubMenuAction="click",
@@ -894,7 +879,7 @@ def create_app():
                                                         id="usage-sider-trigger",
                                                         type="text",
                                                         block=True,
-                                                        icon=dac.Icon(icon="MenuFoldOutlined"),
+                                                        icon=dac.Icon(icon="menu-fold-outlined"),
                                                         className=(
                                                             "h-12 justify-center bg-transparent text-slate-400 hover:text-white ml-4"
                                                         ),
@@ -917,6 +902,7 @@ def create_app():
                                     collapsed=False,
                                     collapsible=True,
                                     trigger=None,
+                                    theme="dark",
                                     persistence=True,
                                     persisted_props=["collapsed"],
                                     persistence_type="local",
@@ -949,7 +935,7 @@ def create_app():
                                                             debounce=150,
                                                             prefix=dac.Icon(
                                                                 id="usage-search-input-icon",
-                                                                icon="SearchOutlined",
+                                                                icon="search-outlined",
                                                                 className="max-md:hidden",
                                                                 style={"fontSize": 16, "width": 16, "height": 16},
                                                             ),
@@ -994,7 +980,7 @@ def create_app():
                                                             dac.Button(
                                                                 id="usage-search-button-mobile",
                                                                 icon=dac.Icon(
-                                                                    icon="SearchOutlined",
+                                                                    icon="search-outlined",
                                                                     style={"fontSize": 16, "width": 16, "height": 16},
                                                                 ),
                                                                 type="text",
@@ -1016,7 +1002,8 @@ def create_app():
                                                                 id="usage-language-trigger",
                                                                 icon=_language_switch_icon(),
                                                                 type="text",
-                                                                className="!h-8 !w-8 !px-[15px] !py-0",
+                                                                className="h-8! w-8! px-3.75! py-0!",
+                                                                style=HEADER_ICON_BUTTON_STYLE,
                                                             ),
                                                             id="usage-language-tooltip",
                                                             title=text("language_tooltip", "zh-cn"),
@@ -1026,7 +1013,8 @@ def create_app():
                                                                 id="usage-direction-trigger",
                                                                 icon=_direction_switch_icon(),
                                                                 type="text",
-                                                                className="!h-8 !w-8 !px-[15px] !py-0",
+                                                                className="h-8! w-8! px-3.75! py-0!",
+                                                                style=HEADER_ICON_BUTTON_STYLE,
                                                             ),
                                                             id="usage-direction-tooltip",
                                                             title=text("direction_ltr_tooltip", "zh-cn"),
@@ -1036,7 +1024,8 @@ def create_app():
                                                                 id="usage-theme-trigger",
                                                                 icon=_theme_switch_icon(),
                                                                 type="text",
-                                                                className="!h-8 !w-8 !px-[15px] !py-0",
+                                                                className="h-8! w-8! px-3.75! py-0!",
+                                                                style=HEADER_ICON_BUTTON_STYLE,
                                                             ),
                                                             id="usage-theme-menu",
                                                             menu=_theme_menu("zh-cn", "system"),
@@ -1074,7 +1063,7 @@ def create_app():
                                                 html.Main(
                                                     id="usage-content",
                                                     children=_overview(get_relative_path=app.get_relative_path),
-                                                    **{"data-route-ready": "false"},
+                                                    **_data(route_ready="false"),
                                                 ),
                                                 id="usage-happy-provider",
                                                 disabled=True,
@@ -1150,8 +1139,6 @@ def create_app():
                             className="h-screen overflow-hidden",
                         ),
                         component="div",
-                        className="contents",
-                        message={"maxCount": ERROR_MESSAGE_MAX_COUNT},
                     ),
                     id="usage-config-provider",
                     direction="ltr",
@@ -1163,14 +1150,12 @@ def create_app():
                     },
                 ),
             ],
-            className="contents",
         ),
         layer=True,
     )
 
     _register_app_callbacks(app)
     register_callbacks(app)
-    return app
 
 
 def _register_app_callbacks(app):  # noqa: C901
@@ -1244,14 +1229,17 @@ def _register_app_callbacks(app):  # noqa: C901
         Output("usage-header", "hidden"),
         Output("usage-location", "pathname"),
         Output("usage-content", "data-route-ready"),
-        Input("usage-location", "pathname"),
-        Input("usage-location", "hash"),
-        Input("usage-preferences", "data"),
+        inputs={
+            "pathname": Input("usage-location", "pathname"),
+            "hash_value": Input("usage-location", "hash"),
+            "preferences": Input("usage-preferences", "data"),
+        },
         running=[(Output("usage-top-progress", "spinning"), True, False)],
     )
     def render_route(pathname, hash_value, preferences):
         path = (pathname or "/").rstrip("/") or "/"
-        if set(ctx.triggered_prop_ids) == {"usage-location.hash"} and "/components/" in path:
+        triggered_prop_ids = cast(dict[str, Any], ctx.triggered_prop_ids)
+        if set(triggered_prop_ids) == {"usage-location.hash"} and "/components/" in path:
             return no_update, no_update, no_update, no_update, no_update
 
         locale = normalize_locale(preferences)
@@ -1312,10 +1300,12 @@ def _register_app_callbacks(app):  # noqa: C901
         Output("usage-sidebar-menu", "selectedKeys"),
         Output("usage-sidebar-menu", "openKeys"),
         Output("page-header", "items"),
-        Input("usage-location", "pathname"),
-        Input("usage-location", "hash"),
-        Input("usage-sider", "collapsed"),
-        Input("usage-preferences", "data"),
+        inputs={
+            "pathname": Input("usage-location", "pathname"),
+            "hash_value": Input("usage-location", "hash"),
+            "collapsed": Input("usage-sider", "collapsed"),
+            "preferences": Input("usage-preferences", "data"),
+        },
     )
     def sync_navigation(pathname, hash_value, collapsed, preferences):
         locale = normalize_locale(preferences)
@@ -1329,7 +1319,10 @@ def _register_app_callbacks(app):  # noqa: C901
             key = "overview"
         if key not in PAGES_BY_KEY:
             key = "overview"
-        open_keys = [] if collapsed or key == "overview" else [f"group-{PAGES_BY_KEY[key].category}"]
+        page = PAGES_BY_KEY.get(key)
+        open_keys = [] if collapsed or page is None else [f"group-{page.category}"]
+        if page and page.subgroup:
+            open_keys.append(f"group-{page.category}-{page.subgroup}")
         return key, [key], open_keys, _breadcrumb(app, None if key == "overview" else key, locale)
 
     app.clientside_callback(
@@ -1489,7 +1482,13 @@ def _register_app_callbacks(app):  # noqa: C901
 
     app.clientside_callback(
         """function(collapsed) {
-            return { namespace:'dash_antd_components',type:'Icon',props:{ icon: collapsed ? 'MenuUnfoldOutlined' : 'MenuFoldOutlined'}}
+            return {
+                namespace: 'dash_antd_components',
+                type: 'Icon',
+                props: {
+                    icon: collapsed ? 'menu-unfold-outlined' : 'menu-fold-outlined'
+                }
+            };
         }""",
         Output("usage-sider-trigger", "icon"),
         Input("usage-sider", "collapsed"),
@@ -1535,9 +1534,11 @@ def _register_app_callbacks(app):  # noqa: C901
         Output("usage-demo-js-prism", "code"),
         Output("usage-demo-js-section", "hidden"),
         Output({"type": "usage-demo-more", "index": ALL}, "selectedKeys"),
-        Input({"type": "usage-demo-more", "index": ALL}, "selectedKeys"),
-        Input("usage-demo-code-modal", "n_cancels"),
-        State("usage-preferences", "data"),
+        inputs={
+            "_selected_keys": Input({"type": "usage-demo-more", "index": ALL}, "selectedKeys"),
+            "_cancel": Input("usage-demo-code-modal", "n_cancel"),
+            "preferences": State("usage-preferences", "data"),
+        },
         prevent_initial_call=True,
     )
     def show_code(_selected_keys, _cancel, preferences):
@@ -1549,7 +1550,10 @@ def _register_app_callbacks(app):  # noqa: C901
         if not isinstance(triggered, dict):
             return no_update, no_update, no_update, no_update, no_update, unchanged_dropdowns
         demo_id = triggered.get("index")
-        selected = ctx.triggered[0].get("value") or []
+        if not isinstance(demo_id, str):
+            return no_update, no_update, no_update, no_update, no_update, unchanged_dropdowns
+        triggered_props = cast(list[dict[str, Any]], ctx.triggered)
+        selected = triggered_props[0].get("value") or []
         demo = DEMOS.get(demo_id)
         if "code" not in selected or demo is None:
             return no_update, no_update, no_update, no_update, no_update, unchanged_dropdowns
@@ -1561,7 +1565,3 @@ def _register_app_callbacks(app):  # noqa: C901
             not bool(demo.javascript_source_for(locale)),
             [[] for _ in _selected_keys],
         )
-
-
-if __name__ == "__main__":
-    create_app().run(debug=True, dev_tools_ui=False, port=5000)

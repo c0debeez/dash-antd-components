@@ -2,7 +2,7 @@ import React from "react";
 import { AppProps } from "props/antd";
 import AppComponent from "../../fragments/App";
 
-/** App */
+/** Ant Design application context for shared Message, Notification, and Modal instances. */
 const App = (props: AppProps) => <AppComponent {...props} />;
 
 export default App;

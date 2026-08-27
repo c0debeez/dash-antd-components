@@ -1,5 +1,5 @@
 import React from "react";
-import { StatisticTimerProps } from "props/dataDisplay";
+import { StatisticTimerProps } from "props/dataDisplay/StatisticTimer";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyStatisticTimer = React.lazy(

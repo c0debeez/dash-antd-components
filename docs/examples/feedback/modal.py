@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import time
 
-from dash import ALL, Input, Output, State, ctx, html, no_update
+from dash import ALL, Input, Output, ctx, html, no_update
 
 import dash_antd_components as dac
 
@@ -218,12 +218,23 @@ def dash_state():
                 title="Dash 状态回调",
                 open=False,
             ),
-            dac.Prism(
-                "open=False\nn_confirms=0\nn_cancels=0\nn_after_closes=0",
-                id="modal-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "open=False\nn_confirm=0\nn_cancel=0\nn_after_close=0",
+                            id="modal-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -254,8 +265,8 @@ BASIC_CALLBACK = """
 @app.callback(
     Output("modal-basic", "open"),
     Input("modal-basic-open", "n_clicks"),
-    Input("modal-basic", "n_confirms"),
-    Input("modal-basic", "n_cancels"),
+    Input("modal-basic", "n_confirm"),
+    Input("modal-basic", "n_cancel"),
     prevent_initial_call=True,
 )
 def control_basic_modal(_, __, ___):
@@ -279,8 +290,8 @@ LOADING_CALLBACK = """
     Output("modal-loading", "open"),
     Output("modal-loading", "loading"),
     Input("modal-loading-open", "n_clicks"),
-    Input("modal-loading", "n_confirms"),
-    Input("modal-loading", "n_cancels"),
+    Input("modal-loading", "n_confirm"),
+    Input("modal-loading", "n_cancel"),
     prevent_initial_call=True,
 )
 def control_loading_modal(_, __, ___):
@@ -292,8 +303,8 @@ BUTTON_PROPS_CALLBACK = """
 @app.callback(
     Output("modal-button-props", "open"),
     Input("modal-button-props-open", "n_clicks"),
-    Input("modal-button-props", "n_confirms"),
-    Input("modal-button-props", "n_cancels"),
+    Input("modal-button-props", "n_confirm"),
+    Input("modal-button-props", "n_cancel"),
     prevent_initial_call=True,
 )
 def control_button_props_modal(_, __, ___):
@@ -306,10 +317,10 @@ WIDTH_CALLBACK = """
     Output("modal-width-fluid", "open"),
     Input("modal-width-large-open", "n_clicks"),
     Input("modal-width-fluid-open", "n_clicks"),
-    Input("modal-width-large", "n_confirms"),
-    Input("modal-width-fluid", "n_confirms"),
-    Input("modal-width-large", "n_cancels"),
-    Input("modal-width-fluid", "n_cancels"),
+    Input("modal-width-large", "n_confirm"),
+    Input("modal-width-fluid", "n_confirm"),
+    Input("modal-width-large", "n_cancel"),
+    Input("modal-width-fluid", "n_cancel"),
     prevent_initial_call=True,
 )
 def control_width_modals(*_):
@@ -324,12 +335,11 @@ CONFIRM_CALLBACK = """
     Output("modal-confirm", "type"),
     Output("modal-confirm", "title"),
     Output("modal-confirm", "content"),
-    Output("modal-confirm", "n_modals"),
+    Output("modal-confirm", "open"),
     Input({"type": "modal-confirm-method", "index": ALL}, "n_clicks"),
-    State("modal-confirm", "n_modals"),
     prevent_initial_call=True,
 )
-def show_confirm_modal(_, count):
+def show_confirm_modal(_):
     modal_type = ctx.triggered_id["index"]
     titles = {
         "confirm": "请确认",
@@ -338,15 +348,15 @@ def show_confirm_modal(_, count):
         "warning": "请注意",
         "error": "操作失败",
     }
-    return modal_type, titles[modal_type], "这是函数式模态框的内容。", (count or 0) + 1
+    return modal_type, titles[modal_type], "这是函数式模态框的内容。", True
 """
 
 ASYNC_CALLBACK = """
 @app.callback(
     Output("modal-async", "open"),
     Input("modal-async-open", "n_clicks"),
-    Input("modal-async", "n_confirms"),
-    Input("modal-async", "n_cancels"),
+    Input("modal-async", "n_confirm"),
+    Input("modal-async", "n_cancel"),
     running=[(Output("modal-async", "confirmLoading"), True, False)],
     prevent_initial_call=True,
 )
@@ -366,12 +376,12 @@ MASK_CALLBACK = """
     Input("modal-mask-blur-open", "n_clicks"),
     Input("modal-mask-dim-open", "n_clicks"),
     Input("modal-mask-none-open", "n_clicks"),
-    Input("modal-mask-blur", "n_confirms"),
-    Input("modal-mask-dim", "n_confirms"),
-    Input("modal-mask-none", "n_confirms"),
-    Input("modal-mask-blur", "n_cancels"),
-    Input("modal-mask-dim", "n_cancels"),
-    Input("modal-mask-none", "n_cancels"),
+    Input("modal-mask-blur", "n_confirm"),
+    Input("modal-mask-dim", "n_confirm"),
+    Input("modal-mask-none", "n_confirm"),
+    Input("modal-mask-blur", "n_cancel"),
+    Input("modal-mask-dim", "n_cancel"),
+    Input("modal-mask-none", "n_cancel"),
     prevent_initial_call=True,
 )
 def control_mask_modals(*_):
@@ -388,10 +398,10 @@ STYLE_CALLBACK = """
     Output("modal-style-function", "open"),
     Input("modal-style-object-open", "n_clicks"),
     Input("modal-style-function-open", "n_clicks"),
-    Input("modal-style-object", "n_confirms"),
-    Input("modal-style-function", "n_confirms"),
-    Input("modal-style-object", "n_cancels"),
-    Input("modal-style-function", "n_cancels"),
+    Input("modal-style-object", "n_confirm"),
+    Input("modal-style-function", "n_confirm"),
+    Input("modal-style-object", "n_cancel"),
+    Input("modal-style-function", "n_cancel"),
     prevent_initial_call=True,
 )
 def control_style_modals(*_):
@@ -406,17 +416,17 @@ STATE_CALLBACK = """
     Output("modal-state", "open"),
     Output("modal-state-output", "code"),
     Input("modal-state-open", "n_clicks"),
-    Input("modal-state", "n_confirms"),
-    Input("modal-state", "n_cancels"),
-    Input("modal-state", "n_after_closes"),
+    Input("modal-state", "n_confirm"),
+    Input("modal-state", "n_cancel"),
+    Input("modal-state", "n_after_close"),
 )
 def show_modal_state(_, confirms, cancels, after_closes):
     opened = ctx.triggered_id == "modal-state-open"
     state = (
         f"open={opened!r}\\n"
-        f"n_confirms={confirms or 0}\\n"
-        f"n_cancels={cancels or 0}\\n"
-        f"n_after_closes={after_closes or 0}"
+        f"n_confirm={confirms or 0}\\n"
+        f"n_cancel={cancels or 0}\\n"
+        f"n_after_close={after_closes or 0}"
     )
     if ctx.triggered_id == "modal-state":
         return False, state
@@ -523,20 +533,24 @@ DEMOS = (
 def register_callbacks(app):  # noqa: C901
     @app.callback(
         Output("modal-basic", "open"),
-        Input("modal-basic-open", "n_clicks"),
-        Input("modal-basic", "n_confirms"),
-        Input("modal-basic", "n_cancels"),
         prevent_initial_call=True,
+        inputs={
+            "_": Input("modal-basic-open", "n_clicks"),
+            "__": Input("modal-basic", "n_confirm"),
+            "___": Input("modal-basic", "n_cancel"),
+        },
     )
     def control_basic_modal(_, __, ___):
         return ctx.triggered_id == "modal-basic-open"
 
     @app.callback(
         Output("modal-footer", "open"),
-        Input("modal-footer-open", "n_clicks"),
-        Input("modal-footer-back", "n_clicks"),
-        Input("modal-footer-submit", "n_clicks"),
         prevent_initial_call=True,
+        inputs={
+            "_": Input("modal-footer-open", "n_clicks"),
+            "__": Input("modal-footer-back", "n_clicks"),
+            "___": Input("modal-footer-submit", "n_clicks"),
+        },
     )
     def control_footer_modal(_, __, ___):
         return ctx.triggered_id == "modal-footer-open"
@@ -544,10 +558,12 @@ def register_callbacks(app):  # noqa: C901
     @app.callback(
         Output("modal-loading", "open"),
         Output("modal-loading", "loading"),
-        Input("modal-loading-open", "n_clicks"),
-        Input("modal-loading", "n_confirms"),
-        Input("modal-loading", "n_cancels"),
         prevent_initial_call=True,
+        inputs={
+            "_": Input("modal-loading-open", "n_clicks"),
+            "__": Input("modal-loading", "n_confirm"),
+            "___": Input("modal-loading", "n_cancel"),
+        },
     )
     def control_loading_modal(_, __, ___):
         opened = ctx.triggered_id == "modal-loading-open"
@@ -555,10 +571,12 @@ def register_callbacks(app):  # noqa: C901
 
     @app.callback(
         Output("modal-button-props", "open"),
-        Input("modal-button-props-open", "n_clicks"),
-        Input("modal-button-props", "n_confirms"),
-        Input("modal-button-props", "n_cancels"),
         prevent_initial_call=True,
+        inputs={
+            "_": Input("modal-button-props-open", "n_clicks"),
+            "__": Input("modal-button-props", "n_confirm"),
+            "___": Input("modal-button-props", "n_cancel"),
+        },
     )
     def control_button_props_modal(_, __, ___):
         return ctx.triggered_id == "modal-button-props-open"
@@ -566,15 +584,17 @@ def register_callbacks(app):  # noqa: C901
     @app.callback(
         Output("modal-width-large", "open"),
         Output("modal-width-fluid", "open"),
-        Input("modal-width-large-open", "n_clicks"),
-        Input("modal-width-fluid-open", "n_clicks"),
-        Input("modal-width-large", "n_confirms"),
-        Input("modal-width-fluid", "n_confirms"),
-        Input("modal-width-large", "n_cancels"),
-        Input("modal-width-fluid", "n_cancels"),
         prevent_initial_call=True,
+        inputs={
+            "large_open": Input("modal-width-large-open", "n_clicks"),
+            "fluid_open": Input("modal-width-fluid-open", "n_clicks"),
+            "large_confirms": Input("modal-width-large", "n_confirm"),
+            "fluid_confirms": Input("modal-width-fluid", "n_confirm"),
+            "large_cancels": Input("modal-width-large", "n_cancel"),
+            "fluid_cancels": Input("modal-width-fluid", "n_cancel"),
+        },
     )
-    def control_width_modals(*_):
+    def control_width_modals(**_):
         return (
             ctx.triggered_id == "modal-width-large-open",
             ctx.triggered_id == "modal-width-fluid-open",
@@ -584,13 +604,15 @@ def register_callbacks(app):  # noqa: C901
         Output("modal-confirm", "type"),
         Output("modal-confirm", "title"),
         Output("modal-confirm", "content"),
-        Output("modal-confirm", "n_modals"),
-        Input({"type": "modal-confirm-method", "index": ALL}, "n_clicks"),
-        State("modal-confirm", "n_modals"),
+        Output("modal-confirm", "open"),
         prevent_initial_call=True,
+        inputs={"_": Input({"type": "modal-confirm-method", "index": ALL}, "n_clicks")},
     )
-    def show_confirm_modal(_, count):
-        modal_type = ctx.triggered_id["index"]
+    def show_confirm_modal(_):
+        triggered_id = ctx.triggered_id
+        if not isinstance(triggered_id, dict):
+            return no_update, no_update, no_update, no_update
+        modal_type = triggered_id["index"]
         titles = {
             "confirm": "请确认",
             "info": "信息",
@@ -598,15 +620,17 @@ def register_callbacks(app):  # noqa: C901
             "warning": "请注意",
             "error": "操作失败",
         }
-        return modal_type, titles[modal_type], "这是函数式模态框的内容。", (count or 0) + 1
+        return modal_type, titles[modal_type], "这是函数式模态框的内容。", True
 
     @app.callback(
         Output("modal-async", "open"),
-        Input("modal-async-open", "n_clicks"),
-        Input("modal-async", "n_confirms"),
-        Input("modal-async", "n_cancels"),
         running=[(Output("modal-async", "confirmLoading"), True, False)],
         prevent_initial_call=True,
+        inputs={
+            "_": Input("modal-async-open", "n_clicks"),
+            "confirms": Input("modal-async", "n_confirm"),
+            "__": Input("modal-async", "n_cancel"),
+        },
     )
     def control_async_modal(_, confirms, __):
         if ctx.triggered_id == "modal-async-open":
@@ -619,18 +643,20 @@ def register_callbacks(app):  # noqa: C901
         Output("modal-mask-blur", "open"),
         Output("modal-mask-dim", "open"),
         Output("modal-mask-none", "open"),
-        Input("modal-mask-blur-open", "n_clicks"),
-        Input("modal-mask-dim-open", "n_clicks"),
-        Input("modal-mask-none-open", "n_clicks"),
-        Input("modal-mask-blur", "n_confirms"),
-        Input("modal-mask-dim", "n_confirms"),
-        Input("modal-mask-none", "n_confirms"),
-        Input("modal-mask-blur", "n_cancels"),
-        Input("modal-mask-dim", "n_cancels"),
-        Input("modal-mask-none", "n_cancels"),
         prevent_initial_call=True,
+        inputs={
+            "blur_open": Input("modal-mask-blur-open", "n_clicks"),
+            "dim_open": Input("modal-mask-dim-open", "n_clicks"),
+            "none_open": Input("modal-mask-none-open", "n_clicks"),
+            "blur_confirms": Input("modal-mask-blur", "n_confirm"),
+            "dim_confirms": Input("modal-mask-dim", "n_confirm"),
+            "none_confirms": Input("modal-mask-none", "n_confirm"),
+            "blur_cancels": Input("modal-mask-blur", "n_cancel"),
+            "dim_cancels": Input("modal-mask-dim", "n_cancel"),
+            "none_cancels": Input("modal-mask-none", "n_cancel"),
+        },
     )
-    def control_mask_modals(*_):
+    def control_mask_modals(**_):
         return (
             ctx.triggered_id == "modal-mask-blur-open",
             ctx.triggered_id == "modal-mask-dim-open",
@@ -640,15 +666,17 @@ def register_callbacks(app):  # noqa: C901
     @app.callback(
         Output("modal-style-object", "open"),
         Output("modal-style-function", "open"),
-        Input("modal-style-object-open", "n_clicks"),
-        Input("modal-style-function-open", "n_clicks"),
-        Input("modal-style-object", "n_confirms"),
-        Input("modal-style-function", "n_confirms"),
-        Input("modal-style-object", "n_cancels"),
-        Input("modal-style-function", "n_cancels"),
         prevent_initial_call=True,
+        inputs={
+            "object_open": Input("modal-style-object-open", "n_clicks"),
+            "function_open": Input("modal-style-function-open", "n_clicks"),
+            "object_confirms": Input("modal-style-object", "n_confirm"),
+            "function_confirms": Input("modal-style-function", "n_confirm"),
+            "object_cancels": Input("modal-style-object", "n_cancel"),
+            "function_cancels": Input("modal-style-function", "n_cancel"),
+        },
     )
-    def control_style_modals(*_):
+    def control_style_modals(**_):
         return (
             ctx.triggered_id == "modal-style-object-open",
             ctx.triggered_id == "modal-style-function-open",
@@ -657,14 +685,16 @@ def register_callbacks(app):  # noqa: C901
     @app.callback(
         Output("modal-state", "open"),
         Output("modal-state-output", "code"),
-        Input("modal-state-open", "n_clicks"),
-        Input("modal-state", "n_confirms"),
-        Input("modal-state", "n_cancels"),
-        Input("modal-state", "n_after_closes"),
+        inputs={
+            "_": Input("modal-state-open", "n_clicks"),
+            "confirms": Input("modal-state", "n_confirm"),
+            "cancels": Input("modal-state", "n_cancel"),
+            "after_closes": Input("modal-state", "n_after_close"),
+        },
     )
     def show_modal_state(_, confirms, cancels, after_closes):
         opened = ctx.triggered_id == "modal-state-open"
-        state = f"open={opened!r}\nn_confirms={confirms or 0}\nn_cancels={cancels or 0}\nn_after_closes={after_closes or 0}"
+        state = f"open={opened!r}\nn_confirm={confirms or 0}\nn_cancel={cancels or 0}\nn_after_close={after_closes or 0}"
         if ctx.triggered_id == "modal-state":
             return False, state
         if ctx.triggered_id == "modal-state-open":

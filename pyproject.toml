@@ -4,16 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dash-ant-design"
-version = "0.0.1"
+version = "0.1.0"
 description = "Ant Design components for Plotly Dash"
 authors = [{ name = "C0deBeez", email = "ethan.zhang2016@gmail.com" }]
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-classifiers = [
-    "Framework :: Dash",
-    "Framework :: Flask"
-]
+classifiers = ["Framework :: Dash", "Framework :: Flask"]
 requires-python = ">=3.9"
 dependencies = ["dash>=2.0.0"]
 
@@ -29,12 +26,15 @@ dash_antd_components = ["*.map"]
 
 [dependency-groups]
 dev = [
-    "babel>=2.17.0",
     "dash-startup-loading-plugin>=1.0.4",
-    "dash[fastapi,testing]>=4.4.1",
+    "dash[testing]>=4.4.1",
     "detect-secrets>=1.5.0",
+    "flask-babel>=4.0.0",
     "flask-compress>=1.24",
+    "fonttools[woff]>=4.59",
+    "orjson>=3.11.5",
     "pre-commit>=4.3,<4.4",
+    "pyright>=1.1.405",
     "python-dotenv>=1.2.1",
     "pyyaml>=6.0.3",
     "setuptools<81",
@@ -87,3 +87,17 @@ target-version = "py310"
     "E501", # line too long
     "W605",
 ]
+
+[tool.pyright]
+include = ["docs"]
+exclude = [
+    "docs/_generated/**",
+    "docs/locales/**",
+    "**/node_modules",
+    "**/__pycache__",
+    "**/.*",
+    ".venv",
+]
+extraPaths = ["."]
+pythonVersion = "3.10"
+typeCheckingMode = "standard"

@@ -1,5 +1,5 @@
 import React from "react";
-import { TimePickerProps } from "props/antd";
+import { TimePickerProps } from "props/dataEntry/TimePicker";
 
 import TimePickerComponent from "../../TimePicker";
 

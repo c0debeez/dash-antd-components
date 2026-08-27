@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 from dash import Input, Output, html
 
 import dash_antd_components as dac
@@ -96,7 +98,7 @@ def multi_field_search():
 
 
 def multiple():
-    shared = {
+    shared: dict[str, Any] = {
         "mode": "multiple",
         "allowClear": True,
         "style": {"width": "100%"},
@@ -269,7 +271,7 @@ def select_users():
 
 
 def prefix_suffix():
-    shared = {
+    shared: dict[str, Any] = {
         "defaultValue": "lucy",
         "placeholder": "选择用户",
         "options": PERSON_OPTIONS,
@@ -280,12 +282,12 @@ def prefix_suffix():
             dac.Select(**shared, prefix="User", style={"width": 200}),
             dac.Select(
                 **shared,
-                suffixIcon=dac.Icon(icon="SmileOutlined"),
+                suffixIcon=dac.Icon(icon="smile-outlined"),
                 style={"width": 140},
             ),
             dac.Select(
                 **shared,
-                suffixIcon=dac.Icon(icon="MehOutlined"),
+                suffixIcon=dac.Icon(icon="meh-outlined"),
                 disabled=True,
                 style={"width": 140},
             ),
@@ -440,7 +442,7 @@ def max_count():
         defaultValue=["Ava Swift"],
         style={"width": "100%"},
         suffixIcon=dac.Flex(
-            [html.Span("最多 3 项"), dac.Icon(icon="DownOutlined")],
+            [html.Span("最多 3 项"), dac.Icon(icon="down-outlined")],
             align="center",
             gap=4,
         ),
@@ -470,7 +472,7 @@ def semantic_style():
             dac.Select(
                 options=options,
                 classNames={"root": "rounded-lg"},
-                prefix=dac.Icon(icon="MehOutlined"),
+                prefix=dac.Icon(icon="meh-outlined"),
                 styles={
                     "prefix": {"color": "var(--ant-color-primary)"},
                     "suffix": {"color": "var(--ant-color-primary)"},
@@ -481,7 +483,7 @@ def semantic_style():
             dac.Select(
                 options=options,
                 classNames={"root": "rounded-lg"},
-                prefix=dac.Icon(icon="MehOutlined"),
+                prefix=dac.Icon(icon="meh-outlined"),
                 styles={"function": "select.semanticStyles"},
                 placeholder="函数样式",
                 variant="filled",
@@ -510,11 +512,22 @@ def dash_state():
                 options=PERSON_OPTIONS,
                 style={"width": 260, "maxWidth": "100%"},
             ),
-            dac.Prism(
-                id="select-state-output",
-                className="m-0 whitespace-pre-wrap rounded bg-[var(--ant-color-fill-quaternary)] p-4",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            id="select-state-output",
+                            className="m-0 whitespace-pre-wrap rounded bg-[var(--ant-color-fill-quaternary)] p-4",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -626,12 +639,12 @@ STATE_CALLBACK = """@app.callback(
     Input("select-state", "value"),
     Input("select-state", "searchValue"),
     Input("select-state", "open"),
-    Input("select-state", "n_changes"),
+    Input("select-state", "value"),
     Input("select-state", "n_blur"),
 )
-def show_select_state(value, search_value, open_, n_changes, n_blur):
+def show_select_state(value, search_value, open_, value, n_blur):
     return (
-        f"value={value!r}, n_changes={n_changes}\\n"
+        f"value={value!r}, value={value}\\n"
         f"searchValue={search_value!r}\\n"
         f"open={open_!r}, n_blur={n_blur}"
     )
@@ -786,38 +799,30 @@ DEMOS = (
 
 
 def register_callbacks(app):
-    @app.callback(
-        Output("select-city", "options"),
-        Output("select-city", "value"),
-        Input("select-province", "value"),
-    )
+    @app.callback(Output("select-city", "options"), Output("select-city", "value"), Input("select-province", "value"))
     def update_cities(province):
         cities = CITY_DATA[province]
         return [{"label": city, "value": city} for city in cities], cities[0]
 
-    @app.callback(
-        Output("select-hide-selected", "options"),
-        Input("select-hide-selected", "value"),
-    )
+    @app.callback(Output("select-hide-selected", "options"), Input("select-hide-selected", "value"))
     def hide_selected_options(selected):
         options = ["Apples", "Nails", "Bananas", "Helicopters"]
         selected = selected or []
         return [{"label": item, "value": item} for item in options if item not in selected]
 
-    @app.callback(
-        Output("select-placement-target", "placement"),
-        Input("select-placement-control", "value"),
-    )
+    @app.callback(Output("select-placement-target", "placement"), Input("select-placement-control", "value"))
     def update_select_placement(placement):
         return placement
 
     @app.callback(
         Output("select-state-output", "code"),
-        Input("select-state", "value"),
-        Input("select-state", "searchValue"),
-        Input("select-state", "open"),
-        Input("select-state", "n_changes"),
-        Input("select-state", "n_blur"),
+        inputs={
+            "value": Input("select-state", "value"),
+            "search_value": Input("select-state", "searchValue"),
+            "open_": Input("select-state", "open"),
+            "value_2": Input("select-state", "value"),
+            "n_blur": Input("select-state", "n_blur"),
+        },
     )
-    def show_select_state(value, search_value, open_, n_changes, n_blur):
-        return f"value={value!r}, n_changes={n_changes}\nsearchValue={search_value!r}\nopen={open_!r}, n_blur={n_blur}"
+    def show_select_state(value, search_value, open_, value_2, n_blur):
+        return f"value={value!r}, value={value}\nsearchValue={search_value!r}\nopen={open_!r}, n_blur={n_blur}"

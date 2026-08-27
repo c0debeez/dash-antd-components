@@ -67,12 +67,4 @@ export interface EventSourceProps extends DashBaseProps {
     event?: string | null;
     /** Error information */
     errorEvent?: EventSourceErrorEvent | null;
-    /** Number of messages received */
-    n_messages?: number;
-    /** Number of connection errors observed */
-    n_errors?: number;
-    /** Number of times the connection entered CONNECTED status */
-    n_opens?: number;
-    /** Number of times the connection entered DISCONNECTED status */
-    n_closes?: number;
 }

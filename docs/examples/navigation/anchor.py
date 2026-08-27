@@ -184,7 +184,23 @@ def change_event():
                 targetContainer="#usage-content-scroll",
                 items=ANCHOR_DOC_ITEMS,
             ),
-            dac.Prism(id="anchor-change-output", className="m-0 whitespace-pre-wrap text-sm", language="json", theme="system"),
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            id="anchor-change-output",
+                            className="m-0 whitespace-pre-wrap text-sm",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
+            ),
         ],
         vertical=True,
         gap=12,
@@ -291,7 +307,7 @@ CHANGE_CALLBACK = """
 @app.callback(
     Output("anchor-change-output", "code"),
     Input("anchor-change-demo", "activeLink"),
-    Input("anchor-change-demo", "n_changes"),
+    Input("anchor-change-demo", "value"),
 )
 def show_active_anchor(active_link, count):
     return f"activeLink={active_link or '-'}\\nn_changes={count or 0}"
@@ -331,7 +347,7 @@ DEMOS = (
         "anchor-on-change",
         "anchor",
         "监听锚点链接改变",
-        "通过 activeLink 和 n_changes 在 Dash 回调中读取当前高亮链接和累计变化次数",
+        "通过 activeLink 和 value 在 Dash 回调中读取当前高亮链接和累计变化次数",
         change_event,
         python_callback=CHANGE_CALLBACK,
         source="dash",
@@ -371,7 +387,7 @@ def register_callbacks(app):
     @app.callback(
         Output("anchor-change-output", "code"),
         Input("anchor-change-demo", "activeLink"),
-        Input("anchor-change-demo", "n_changes"),
+        Input("anchor-change-demo", "activeLink"),
     )
     def show_active_anchor(active_link, count):
         return f"activeLink={active_link or '-'}\nn_changes={count or 0}"

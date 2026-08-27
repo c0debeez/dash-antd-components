@@ -1,5 +1,5 @@
 import React from "react";
-import { InputNumberProps } from "props/antd";
+import { InputNumberProps } from "props/dataEntry/InputNumber";
 
 import InputNumberComponent from "../../InputNumber";
 

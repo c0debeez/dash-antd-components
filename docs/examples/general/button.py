@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import time
+from typing import Any, Literal
 
-from dash import ALL, MATCH, Input, Output, State, ctx, html
+from dash import ALL, MATCH, Input, Output, State, ctx, html, no_update
 from dash.development.base_component import Component
 
 import dash_antd_components as dac
@@ -73,36 +74,6 @@ def show_multiple_click(_primary, _secondary, _actions, _menu, active_key):
     }
     return f"Clicked: {labels[ctx.triggered_id]}"'''
 
-BUTTON_SHARE_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.button = dacfuncs.button || {};
-
-dacfuncs.button.shareCurrentPage = function (_payload, options) {
-    options = options || {};
-    var shareData = {
-        title: options.title || document.title,
-        text: options.text || "",
-        url: options.url || window.location.href
-    };
-
-    if (typeof navigator.share === "function") {
-        navigator.share(shareData).catch(function (error) {
-            if (!error || error.name !== "AbortError") {
-                console.warn("Unable to share the current page.", error);
-            }
-        });
-        return;
-    }
-
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-        navigator.clipboard.writeText(shareData.url).catch(function () {
-            window.prompt(options.copyPrompt || "Copy this link:", shareData.url);
-        });
-        return;
-    }
-
-    window.prompt(options.copyPrompt || "Copy this link:", shareData.url);
-};"""
-
 
 def basic():
     return dac.Flex(
@@ -119,7 +90,22 @@ def basic():
 
 
 def color_variant():
-    variants = ["solid", "outlined", "dashed", "filled", "text", "link"]
+    variants: tuple[Literal["solid", "outlined", "dashed", "filled", "text", "link"], ...] = (
+        "solid",
+        "outlined",
+        "dashed",
+        "filled",
+        "text",
+        "link",
+    )
+    colors: tuple[Literal["default", "primary", "danger", "pink", "purple", "cyan"], ...] = (
+        "default",
+        "primary",
+        "danger",
+        "pink",
+        "purple",
+        "cyan",
+    )
     return dac.Flex(
         [
             dac.Flex(
@@ -127,7 +113,7 @@ def color_variant():
                 gap="small",
                 wrap=True,
             )
-            for color in ["default", "primary", "danger", "pink", "purple", "cyan"]
+            for color in colors
         ],
         vertical=True,
         gap="small",
@@ -140,28 +126,28 @@ def icon():
             dac.Flex(
                 [
                     dac.Tooltip(
-                        dac.Button(type="primary", shape="circle", icon=dac.Icon(icon="SearchOutlined")),
+                        dac.Button(type="primary", shape="circle", icon=dac.Icon(icon="search-outlined")),
                         title="search",
                     ),
                     dac.Button("A", type="primary", shape="circle"),
-                    dac.Button("Search", type="primary", icon=dac.Icon(icon="SearchOutlined")),
-                    dac.Tooltip(dac.Button(shape="circle", icon=dac.Icon(icon="SearchOutlined")), title="search"),
-                    dac.Button("Search", icon=dac.Icon(icon="SearchOutlined")),
+                    dac.Button("Search", type="primary", icon=dac.Icon(icon="search-outlined")),
+                    dac.Tooltip(dac.Button(shape="circle", icon=dac.Icon(icon="search-outlined")), title="search"),
+                    dac.Button("Search", icon=dac.Icon(icon="search-outlined")),
                 ],
                 gap="small",
                 wrap=True,
             ),
             dac.Flex(
                 [
-                    dac.Tooltip(dac.Button(shape="circle", icon=dac.Icon(icon="SearchOutlined")), title="search"),
-                    dac.Button("Search", type="text", icon=dac.Icon(icon="SearchOutlined")),
+                    dac.Tooltip(dac.Button(shape="circle", icon=dac.Icon(icon="search-outlined")), title="search"),
+                    dac.Button("Search", type="text", icon=dac.Icon(icon="search-outlined")),
                     dac.Tooltip(
-                        dac.Button(type="dashed", shape="circle", icon=dac.Icon(icon="SearchOutlined")),
+                        dac.Button(type="dashed", shape="circle", icon=dac.Icon(icon="search-outlined")),
                         title="search",
                     ),
-                    dac.Button("Search", type="dashed", icon=dac.Icon(icon="SearchOutlined")),
+                    dac.Button("Search", type="dashed", icon=dac.Icon(icon="search-outlined")),
                     dac.Button(
-                        icon=dac.Icon(icon="SearchOutlined"),
+                        icon=dac.Icon(icon="search-outlined"),
                         href="https://www.google.com",
                         target="_blank",
                     ),
@@ -176,25 +162,26 @@ def icon():
 
 
 def icon_placement():
+    configs: tuple[tuple[str, Literal["default", "primary", "text", "dashed"], bool], ...] = (
+        ("primary", "primary", False),
+        ("default", "default", False),
+        ("text", "text", False),
+        ("dashed", "dashed", False),
+        ("link", "default", False),
+        ("loading", "primary", True),
+    )
     buttons = {
         key: dac.Button(
             "Loading" if key == "loading" else "Search",
             id={"type": "button-icon-placement-demo", "index": key},
             type=button_type,
-            icon=None if loading else dac.Icon(icon="SearchOutlined"),
+            icon=None if loading else dac.Icon(icon="search-outlined"),
             iconPlacement="end",
             loading=loading,
             href="https://www.google.com" if key == "link" else None,
             target="_blank" if key == "link" else None,
         )
-        for key, button_type, loading in [
-            ("primary", "primary", False),
-            ("default", "default", False),
-            ("text", "text", False),
-            ("dashed", "dashed", False),
-            ("link", "default", False),
-            ("loading", "primary", True),
-        ]
+        for key, button_type, loading in configs
     }
     return html.Div(
         [
@@ -210,12 +197,14 @@ def icon_placement():
                     dac.Flex(
                         [
                             dac.Tooltip(
-                                dac.Button(type="primary", shape="circle", icon=dac.Icon(icon="SearchOutlined")),
+                                dac.Button(type="primary", shape="circle", icon=dac.Icon(icon="search-outlined")),
                                 title="search",
                             ),
                             dac.Button("A", type="primary", shape="circle"),
                             buttons["primary"],
-                            dac.Tooltip(dac.Button(shape="circle", icon=dac.Icon(icon="SearchOutlined")), title="search"),
+                            dac.Tooltip(
+                                dac.Button(shape="circle", icon=dac.Icon(icon="search-outlined")), title="search"
+                            ),
                             buttons["default"],
                         ],
                         gap="small",
@@ -223,10 +212,12 @@ def icon_placement():
                     ),
                     dac.Flex(
                         [
-                            dac.Tooltip(dac.Button(shape="circle", icon=dac.Icon(icon="SearchOutlined")), title="search"),
+                            dac.Tooltip(
+                                dac.Button(shape="circle", icon=dac.Icon(icon="search-outlined")), title="search"
+                            ),
                             buttons["text"],
                             dac.Tooltip(
-                                dac.Button(type="dashed", shape="circle", icon=dac.Icon(icon="SearchOutlined")),
+                                dac.Button(type="dashed", shape="circle", icon=dac.Icon(icon="search-outlined")),
                                 title="search",
                             ),
                             buttons["dashed"],
@@ -245,26 +236,36 @@ def icon_placement():
 
 
 def size():
+    configs: tuple[
+        tuple[
+            str,
+            str | None,
+            Literal["default", "primary", "dashed", "link"],
+            Literal["default", "circle", "round"],
+            bool,
+        ],
+        ...,
+    ] = (
+        ("primary", "Primary", "primary", "default", False),
+        ("default", "Default", "default", "default", False),
+        ("dashed", "Dashed", "dashed", "default", False),
+        ("link", "Link", "link", "default", False),
+        ("download", None, "primary", "default", True),
+        ("download-circle", None, "primary", "circle", True),
+        ("download-round-icon", None, "primary", "round", True),
+        ("download-round", "Download", "primary", "round", True),
+        ("download-label", "Download", "primary", "default", True),
+    )
     buttons = {
         key: dac.Button(
             label,
             id={"type": "button-size-demo", "index": key},
             type=button_type,
             shape=shape,
-            icon=dac.Icon(icon="DownloadOutlined") if with_icon else None,
+            icon=dac.Icon(icon="download-outlined") if with_icon else None,
             size="large",
         )
-        for key, label, button_type, shape, with_icon in [
-            ("primary", "Primary", "primary", "default", False),
-            ("default", "Default", "default", "default", False),
-            ("dashed", "Dashed", "dashed", "default", False),
-            ("link", "Link", "link", "default", False),
-            ("download", None, "primary", "default", True),
-            ("download-circle", None, "primary", "circle", True),
-            ("download-round-icon", None, "primary", "round", True),
-            ("download-round", "Download", "primary", "round", True),
-            ("download-label", "Download", "primary", "default", True),
-        ]
+        for key, label, button_type, shape, with_icon in configs
     }
     return html.Div(
         [
@@ -304,23 +305,24 @@ def size():
 
 
 def disabled():
+    configs: tuple[tuple[str, dict[str, Any]], ...] = (
+        ("Primary", {"type": "primary"}),
+        ("Default", {}),
+        ("Dashed", {"type": "dashed"}),
+        ("Text", {"type": "text"}),
+        ("Link", {"type": "link"}),
+        ("Href Primary", {"type": "primary", "href": "https://ant.design/index-cn"}),
+        ("Danger Default", {"danger": True}),
+        ("Danger Text", {"danger": True, "type": "text"}),
+        ("Danger Link", {"danger": True, "type": "link"}),
+    )
     rows: list[Component] = [
         dac.Flex(
             [dac.Button(label, **props), dac.Button(f"{label} (disabled)", disabled=True, **props)],
             gap="small",
             wrap=True,
         )
-        for label, props in [
-            ("Primary", {"type": "primary"}),
-            ("Default", {}),
-            ("Dashed", {"type": "dashed"}),
-            ("Text", {"type": "text"}),
-            ("Link", {"type": "link"}),
-            ("Href Primary", {"type": "primary", "href": "https://ant.design/index-cn"}),
-            ("Danger Default", {"danger": True}),
-            ("Danger Text", {"danger": True, "type": "text"}),
-            ("Danger Link", {"danger": True, "type": "link"}),
-        ]
+        for label, props in configs
     ]
     rows.append(
         html.Div(
@@ -355,8 +357,10 @@ def loading():
                 [
                     dac.Button("Loading", type="primary", loading=True),
                     dac.Button("Loading", type="primary", size="small", loading=True),
-                    dac.Button(type="primary", icon=dac.Icon(icon="PoweroffOutlined"), loading=True),
-                    dac.Button("Loading Icon", type="primary", loading={"icon": dac.Icon(icon="SyncOutlined", spin=True)}),
+                    dac.Button(type="primary", icon=dac.Icon(icon="poweroff-outlined"), loading=True),
+                    dac.Button(
+                        "Loading Icon", type="primary", loading={"icon": dac.Icon(icon="sync-outlined", spin=True)}
+                    ),
                 ],
                 gap="small",
                 align="center",
@@ -376,16 +380,16 @@ def loading():
                     _loading_button(
                         "replace",
                         "Icon Replace",
-                        icon=dac.Icon(icon="PoweroffOutlined"),
+                        icon=dac.Icon(icon="poweroff-outlined"),
                     ),
                     _loading_button(
                         "icon-only",
-                        icon=dac.Icon(icon="PoweroffOutlined"),
+                        icon=dac.Icon(icon="poweroff-outlined"),
                     ),
                     _loading_button(
                         "custom",
                         "Loading Icon",
-                        icon=dac.Icon(icon="PoweroffOutlined"),
+                        icon=dac.Icon(icon="poweroff-outlined"),
                     ),
                 ],
                 gap="small",
@@ -406,7 +410,7 @@ def multiple():
                 [
                     dac.Button("Actions", id="button-multiple-actions"),
                     dac.Dropdown(
-                        dac.Button(id="button-multiple-more", icon=dac.Icon(icon="EllipsisOutlined")),
+                        dac.Button(id="button-multiple-more", icon=dac.Icon(icon="ellipsis-outlined")),
                         id="button-multiple-menu",
                         menu={
                             "items": [
@@ -443,17 +447,15 @@ def ghost():
 
 
 def danger():
+    configs: tuple[tuple[str, Literal["default", "primary", "dashed", "text", "link"]], ...] = (
+        ("Primary", "primary"),
+        ("Default", "default"),
+        ("Dashed", "dashed"),
+        ("Text", "text"),
+        ("Link", "link"),
+    )
     return dac.Flex(
-        [
-            dac.Button(label, type=button_type, danger=True)
-            for label, button_type in [
-                ("Primary", "primary"),
-                ("Default", "default"),
-                ("Dashed", "dashed"),
-                ("Text", "text"),
-                ("Link", "link"),
-            ]
-        ],
+        [dac.Button(label, type=button_type, danger=True) for label, button_type in configs],
         gap="small",
         wrap=True,
     )
@@ -482,7 +484,7 @@ def gradient():
                 "Gradient Button",
                 type="primary",
                 size="large",
-                icon=dac.Icon(icon="AntDesignOutlined"),
+                icon=dac.Icon(icon="ant-design-outlined"),
                 classNames={"root": "border-0 bg-gradient-to-br from-violet-600 to-sky-400"},
             ),
             dac.Button("Button", size="large"),
@@ -497,8 +499,12 @@ def wave():
         [
             dac.ConfigProvider(dac.Button("Disabled", type="primary"), wave={"disabled": True}),
             dac.ConfigProvider(dac.Button("Default", type="primary")),
-            dac.ConfigProvider(dac.Button("Inset", type="primary"), wave={"showEffect": {"function": "wave.showInsetEffect"}}),
-            dac.ConfigProvider(dac.Button("Shake", type="primary"), wave={"showEffect": {"function": "wave.showShakeEffect"}}),
+            dac.ConfigProvider(
+                dac.Button("Inset", type="primary"), wave={"showEffect": {"function": "wave.showInsetEffect"}}
+            ),
+            dac.ConfigProvider(
+                dac.Button("Shake", type="primary"), wave={"showEffect": {"function": "wave.showShakeEffect"}}
+            ),
             dac.HappyProvider(dac.Button("Happy Work", type="primary")),
         ],
         gap="large",
@@ -540,8 +546,8 @@ def semantic():
         [
             dac.Button(
                 "Object",
-                classNames={"root": "h-auto rounded-md border border-solid px-4 py-2"},
-                styles={"root": {"boxShadow": "0 1px 2px 0 rgba(0,0,0,0.05)"}},
+                classNames={"content": "font-semibold"},
+                styles={"content": {"color": "red"}},
             ),
             dac.Button(
                 "Function",
@@ -570,21 +576,13 @@ def debounce():
     )
 
 
-def native_share():
-    return dac.Button(
-        "分享当前页面",
-        id="button-native-share",
-        type="primary",
-        icon=dac.Icon(icon="ShareAltOutlined"),
-        onClick={
-            "function": "button.shareCurrentPage",
-            "options": {
-                "title": "Dash Ant Design",
-                "text": "Dash components powered by Ant Design",
-                "copyPrompt": "Copy this link:",
-            },
-        },
-    )
+DEBOUNCE_CALLBACK_JS = "function (nClicks) { return `n_clicks: ${nClicks || 0}`; }"
+
+DEBOUNCE_CALLBACK = f'''app.clientside_callback(
+    """{DEBOUNCE_CALLBACK_JS}""",
+    Output("button-debounce-output", "children"),
+    Input("button-debounce-trigger", "n_clicks"),
+)'''
 
 
 DEMOS = (
@@ -660,23 +658,7 @@ DEMOS = (
         "点击防抖",
         "快速连续点击只会在 500ms 防抖周期结束后更新一次 n_clicks。",
         debounce,
-        python_callback="""
-@app.callback(
-    Output("button-debounce-output", "children"),
-    Input("button-debounce-trigger", "n_clicks"),
-)
-def show_debounced_clicks(n_clicks):
-    return f"n_clicks: {n_clicks or 0}"
-""",
-        source="dash",
-    ),
-    DemoSpec(
-        "button-native-share",
-        "button",
-        "浏览器原生分享",
-        "Web Share API 需要在可信点击手势中同步调用，因此使用 onClick FunctionProps",
-        native_share,
-        javascript=BUTTON_SHARE_JS,
+        python_callback=DEBOUNCE_CALLBACK,
         source="dash",
     ),
 )
@@ -698,13 +680,7 @@ def register_callbacks(app):
 
     @app.callback(
         Input({"type": "button-loading-trigger", "index": MATCH}, "n_clicks"),
-        running=[
-            (
-                Output({"type": "button-loading-trigger", "index": MATCH}, "loading"),
-                True,
-                False,
-            )
-        ],
+        running=[(Output({"type": "button-loading-trigger", "index": MATCH}, "loading"), True, False)],
         prevent_initial_call=True,
     )
     def show_loading(_n_clicks):
@@ -712,12 +688,14 @@ def register_callbacks(app):
 
     @app.callback(
         Output("button-multiple-output", "children"),
-        Input("button-multiple-primary", "n_clicks"),
-        Input("button-multiple-secondary", "n_clicks"),
-        Input("button-multiple-actions", "n_clicks"),
-        Input("button-multiple-menu", "n_clicks"),
-        State("button-multiple-menu", "activeKey"),
         prevent_initial_call=True,
+        inputs={
+            "_primary": Input("button-multiple-primary", "n_clicks"),
+            "_secondary": Input("button-multiple-secondary", "n_clicks"),
+            "_actions": Input("button-multiple-actions", "n_clicks"),
+            "_menu": Input("button-multiple-menu", "n_clicks"),
+            "active_key": State("button-multiple-menu", "activeKey"),
+        },
     )
     def show_multiple_click(_primary, _secondary, _actions, _menu, active_key):
         if ctx.triggered_id == "button-multiple-menu":
@@ -728,11 +706,13 @@ def register_callbacks(app):
             "button-multiple-secondary": "secondary",
             "button-multiple-actions": "Actions",
         }
-        return f"Clicked: {labels[ctx.triggered_id]}"
+        triggered_id = ctx.triggered_id
+        if not isinstance(triggered_id, str):
+            return no_update
+        return f"Clicked: {labels[triggered_id]}"
 
-    @app.callback(
+    app.clientside_callback(
+        DEBOUNCE_CALLBACK_JS,
         Output("button-debounce-output", "children"),
         Input("button-debounce-trigger", "n_clicks"),
     )
-    def show_debounced_clicks(n_clicks):
-        return f"n_clicks: {n_clicks or 0}"

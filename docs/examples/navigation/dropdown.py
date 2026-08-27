@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import time
+from typing import Any, Literal, TypeAlias
 
 from dash import Input, Output, html
 
 import dash_antd_components as dac
+from dash_antd_components.Icon import IconName
 
 from ..spec import DemoSpec
 
@@ -21,6 +23,21 @@ BASE_ITEMS = [
         "key": "3",
         "label": html.A("第三个菜单项", href="https://www.luohanacademy.com", target="_blank"),
     },
+]
+
+DropdownPlacement: TypeAlias = Literal[
+    "topLeft",
+    "topRight",
+    "bottomLeft",
+    "bottomRight",
+    "top",
+    "bottom",
+    "left",
+    "leftTop",
+    "leftBottom",
+    "right",
+    "rightTop",
+    "rightBottom",
 ]
 
 STYLE_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
@@ -41,7 +58,7 @@ dacfuncs.dropdown.semanticStyles = function (info) {
 
 
 def _trigger(text):
-    return dac.Space([text, dac.Icon(icon="DownOutlined")], className="cursor-pointer text-blue-500")
+    return dac.Space([text, dac.Icon(icon="down-outlined")], className="cursor-pointer text-blue-500")
 
 
 def basic():
@@ -49,7 +66,7 @@ def basic():
         BASE_ITEMS[0],
         {
             **BASE_ITEMS[1],
-            "icon": dac.Icon(icon="SmileOutlined"),
+            "icon": dac.Icon(icon="smile-outlined"),
             "disabled": True,
         },
         {**BASE_ITEMS[2], "disabled": True},
@@ -67,7 +84,7 @@ def extra():
         {
             "key": "4",
             "label": "设置",
-            "icon": dac.Icon(icon="SettingOutlined"),
+            "icon": dac.Icon(icon="setting-outlined"),
             "extra": "⌘S",
         },
     ]
@@ -75,7 +92,7 @@ def extra():
 
 
 def placement():
-    placements = (
+    placements: tuple[tuple[DropdownPlacement, ...], ...] = (
         ("bottomLeft", "bottom", "bottomRight"),
         ("topLeft", "top", "topRight"),
         ("leftTop", "left", "leftBottom"),
@@ -94,7 +111,10 @@ def placement():
 
 
 def arrow():
-    placements = (("bottomLeft", "bottom", "bottomRight"), ("topLeft", "top", "topRight"))
+    placements: tuple[tuple[DropdownPlacement, ...], ...] = (
+        ("bottomLeft", "bottom", "bottomRight"),
+        ("topLeft", "top", "topRight"),
+    )
     return dac.Space(
         [
             dac.Space(
@@ -118,7 +138,10 @@ def item():
 
 
 def arrow_center():
-    placements = (("bottomLeft", "bottom", "bottomRight"), ("topLeft", "top", "topRight"))
+    placements: tuple[tuple[DropdownPlacement, ...], ...] = (
+        ("bottomLeft", "bottom", "bottomRight"),
+        ("topLeft", "top", "topRight"),
+    )
     return dac.Space(
         [
             dac.Space(
@@ -167,11 +190,13 @@ def event():
 
 
 def dropdown_button():
-    items = [{"key": str(index), "label": f"第 {index} 个菜单项", "icon": dac.Icon(icon="UserOutlined")} for index in range(1, 5)]
+    items: list[dict[str, Any]] = [
+        {"key": str(index), "label": f"第 {index} 个菜单项", "icon": dac.Icon(icon="user-outlined")} for index in range(1, 5)
+    ]
     items[2]["danger"] = True
     items[3].update({"danger": True, "disabled": True})
 
-    def compact(label, icon="EllipsisOutlined", **button_props):
+    def compact(label, icon: IconName = "ellipsis-outlined", **button_props):
         return dac.CompactSpace(
             [
                 dac.Button(label, **button_props),
@@ -186,7 +211,7 @@ def dropdown_button():
     return dac.Space(
         [
             compact("Dropdown"),
-            compact("Dropdown", "UserOutlined"),
+            compact("Dropdown", "user-outlined"),
             compact("Dropdown", disabled=True),
             dac.CompactSpace(
                 [
@@ -195,7 +220,7 @@ def dropdown_button():
                 ]
             ),
             dac.Dropdown(
-                dac.Button("Button", icon=dac.Icon(icon="DownOutlined"), iconPlacement="end"),
+                dac.Button("Button", icon=dac.Icon(icon="down-outlined"), iconPlacement="end"),
                 menu={"items": items},
             ),
             compact("Danger", danger=True),
@@ -305,13 +330,13 @@ def loading():
 
     return dac.Space(
         [
-            compact(dac.Button("提交", type="primary", loading=True), dac.Icon(icon="EllipsisOutlined")),
-            compact(dac.Button("提交", type="primary", loading=True), dac.Icon(icon="EllipsisOutlined")),
+            compact(dac.Button("提交", type="primary", loading=True), dac.Icon(icon="ellipsis-outlined")),
+            compact(dac.Button("提交", type="primary", loading=True), dac.Icon(icon="ellipsis-outlined")),
             compact(
                 dac.Button("提交", id="dropdown-loading-primary", type="primary"),
-                dac.Icon(icon="EllipsisOutlined"),
+                dac.Icon(icon="ellipsis-outlined"),
             ),
-            compact(dac.Button("提交", id="dropdown-loading-default"), dac.Icon(icon="DownOutlined")),
+            compact(dac.Button("提交", id="dropdown-loading-default"), dac.Icon(icon="down-outlined")),
             html.Div(id="dropdown-loading-primary-status", className="hidden"),
             html.Div(id="dropdown-loading-default-status", className="hidden"),
         ],
@@ -346,9 +371,9 @@ def selectable():
 def semantic_style():
     items = [
         {"key": "1", "label": "个人资料"},
-        {"key": "2", "label": "设置", "icon": dac.Icon(icon="SettingOutlined")},
+        {"key": "2", "label": "设置", "icon": dac.Icon(icon="setting-outlined")},
         {"type": "divider"},
-        {"key": "3", "label": "退出登录", "icon": dac.Icon(icon="LogoutOutlined"), "danger": True},
+        {"key": "3", "label": "退出登录", "icon": dac.Icon(icon="logout-outlined"), "danger": True},
     ]
     class_names = {"root": "border border-solid border-gray-300 bg-white dark:border-gray-600 dark:bg-gray-900"}
     object_styles = {
@@ -528,9 +553,11 @@ def register_callbacks(app):
 
     @app.callback(
         Output("dropdown-controlled-demo", "open"),
-        Input("dropdown-controlled-demo", "open"),
-        Input("dropdown-controlled-demo", "activeKey"),
-        Input("dropdown-controlled-demo", "openChangeSource"),
+        inputs={
+            "open_": Input("dropdown-controlled-demo", "open"),
+            "active_key": Input("dropdown-controlled-demo", "activeKey"),
+            "source": Input("dropdown-controlled-demo", "openChangeSource"),
+        },
     )
     def control_dropdown_open(open_, active_key, source):
         if source == "menu":

@@ -85,7 +85,7 @@ def error():
 
 def custom_icon():
     return dac.Result(
-        icon=dac.Icon(icon="SmileOutlined", style={"color": "var(--ant-color-primary)"}),
+        icon=dac.Icon(icon="smile-outlined", style={"color": "var(--ant-color-primary)"}),
         title="太好了，我们已经完成了所有操作！",
         extra=dac.Button("下一步", type="primary"),
     )
@@ -182,8 +182,7 @@ DEMOS = (
 def register_callbacks(app):
     @app.callback(
         Output("result-semantic-controlled", "status"),
-        Output("result-semantic-controlled", "title"),
-        Input("result-semantic-toggle", "n_clicks"),
+        Output("result-semantic-controlled", "title"), Input("result-semantic-toggle", "n_clicks"),
         prevent_initial_call=True,
     )
     def toggle_result_status(n_clicks):

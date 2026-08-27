@@ -1,6 +1,6 @@
 import React from "react";
 import AntdStatistic from "antd/es/statistic";
-import { StatisticProps } from "props/dataDisplay";
+import { StatisticProps } from "props/dataDisplay/Statistic";
 import { getLoadingState } from "utils/dash3";
 import { renderDashSlot, resolveAntdProps } from "utils/antd";
 

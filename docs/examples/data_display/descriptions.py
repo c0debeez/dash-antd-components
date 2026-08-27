@@ -1,10 +1,20 @@
 from __future__ import annotations
 
+from typing import TypedDict
+
 from dash import Input, Output, html
 
 import dash_antd_components as dac
 
 from ..spec import DemoSpec
+
+
+class SharedDescriptionsProps(TypedDict):
+    title: str
+    bordered: bool
+    classNames: dict[str, str]
+    items: list[dict[str, str]]
+
 
 USER_ITEMS = [
     {"key": "1", "label": "用户名", "children": "周毛毛"},
@@ -124,7 +134,9 @@ def responsive():
         {
             "label": "配置信息",
             "span": {"xs": 1, "sm": 2, "md": 3, "lg": 3, "xl": 2, "xxl": 2},
-            "children": html.Div(["数据盘类型：MongoDB", html.Br(), "数据库版本：3.4", html.Br(), "套餐：dds.mongo.mid"]),
+            "children": html.Div(
+                ["数据盘类型：MongoDB", html.Br(), "数据库版本：3.4", html.Br(), "套餐：dds.mongo.mid"]
+            ),
         },
         {
             "label": "硬件信息",
@@ -226,7 +238,7 @@ def styles():
 
 
 def semantic_style():
-    shared = {
+    shared: SharedDescriptionsProps = {
         "title": "用户信息",
         "bordered": True,
         "classNames": {"root": "p-2"},

@@ -1,5 +1,5 @@
 import React from "react";
-import { StatisticProps } from "props/dataDisplay";
+import { StatisticProps } from "props/dataDisplay/Statistic";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyStatistic = React.lazy(

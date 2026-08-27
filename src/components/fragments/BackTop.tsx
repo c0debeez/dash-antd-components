@@ -21,7 +21,9 @@ const BackTop = ({
     const debounceWait = debounce === true ? 300 : typeof debounce === "number" ? debounce : 0;
     const { run } = useDebounceFn(() => setProps?.({ n_clicks: n_clicks + 1 }), { wait: debounceWait, leading: false });
     const onClick = () => {
-        run();
+        if (setProps) {
+            run();
+        }
     };
     return (
         <AntdFloatButton.BackTop

@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo } from "react";
 import AntdTransfer from "antd/es/transfer";
-import { TransferProps } from "props/antd";
+import { TransferProps } from "props/dataEntry/Transfer";
 import {
     getOptionLabel,
     normalizeRenderProp,
@@ -13,9 +13,6 @@ import { getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 
 type TransferDashProps = TransferProps & {
-    n_scrolls?: number;
-    n_searches?: number;
-    n_selection_changes?: number;
     scrollDirection?: "left" | "right";
     scrollPosition?: { scrollLeft: number; scrollTop: number };
     searchDirection?: "left" | "right";
@@ -26,18 +23,7 @@ type TransferDashProps = TransferProps & {
 
 /** Transfer */
 const Transfer = (props: TransferDashProps) => {
-    const {
-        children,
-        dataSource,
-        loading_state,
-        n_changes,
-        n_scrolls,
-        n_searches,
-        n_selection_changes,
-        render,
-        setProps,
-        ...antdProps
-    } = props;
+    const { children, dataSource, loading_state, render, setProps, ...antdProps } = props;
     const Component = AntdTransfer as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const normalizedDataSource = useMemo(() => normalizeTransferDataSource(dataSource), [dataSource]);
     const resolvedProps = useMemo(() => {
@@ -95,8 +81,8 @@ const Transfer = (props: TransferDashProps) => {
     }, [antdProps, props, render]);
     const onChange = useCallback(
         (targetKeys: unknown, direction: "left" | "right", moveKeys: unknown[]) =>
-            setProps?.({ targetKeys, direction, moveKeys, n_changes: (n_changes || 0) + 1 }),
-        [n_changes, setProps]
+            setProps?.({ targetKeys, direction, moveKeys }),
+        [setProps]
     );
     const onSelectChange = useCallback(
         (nextSourceSelectedKeys: React.Key[], nextTargetSelectedKeys: React.Key[]) =>
@@ -104,18 +90,16 @@ const Transfer = (props: TransferDashProps) => {
                 selectedKeys: [...nextSourceSelectedKeys, ...nextTargetSelectedKeys],
                 sourceSelectedKeys: nextSourceSelectedKeys,
                 targetSelectedKeys: nextTargetSelectedKeys,
-                n_selection_changes: (n_selection_changes || 0) + 1,
             }),
-        [n_selection_changes, setProps]
+        [setProps]
     );
     const onSearch = useCallback(
         (direction: "left" | "right", value: string) =>
             setProps?.({
                 searchDirection: direction,
                 searchValue: value,
-                n_searches: (n_searches || 0) + 1,
             }),
-        [n_searches, setProps]
+        [setProps]
     );
     const onScroll = useCallback(
         (direction: "left" | "right", event: React.UIEvent<HTMLElement>) =>
@@ -125,9 +109,8 @@ const Transfer = (props: TransferDashProps) => {
                     scrollLeft: event.currentTarget.scrollLeft,
                     scrollTop: event.currentTarget.scrollTop,
                 },
-                n_scrolls: (n_scrolls || 0) + 1,
             }),
-        [n_scrolls, setProps]
+        [setProps]
     );
 
     return withDefaultConfigProvider(

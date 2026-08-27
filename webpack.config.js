@@ -2,7 +2,6 @@ const fs = require("fs/promises");
 const path = require("path");
 const TerserPlugin = require("terser-webpack-plugin");
 const WebpackDashDynamicImport = require("@plotly/webpack-dash-dynamic-import");
-const packagejson = require("./package.json");
 
 const dashLibraryName = "dash_antd_components";
 const antDesignIconModules = path.join(path.dirname(require.resolve("@ant-design/icons/package.json")), "es/icons");

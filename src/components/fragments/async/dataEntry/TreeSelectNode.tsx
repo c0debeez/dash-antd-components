@@ -3,6 +3,7 @@ import AntdTreeSelect from "antd/es/tree-select";
 import { TreeSelectNodeProps } from "props/compound";
 import { renderDashSlotAtPath, resolveAntdProps } from "utils/antd";
 import { Compound } from "../../Compound";
+
 /** TreeSelect.TreeNode */
 const TreeSelectNode = (props: TreeSelectNodeProps) => {
     const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
@@ -19,4 +20,5 @@ const TreeSelectNode = (props: TreeSelectNodeProps) => {
         />
     );
 };
+
 export default TreeSelectNode;

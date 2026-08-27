@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import AntdUpload from "antd/es/upload";
 import DashSortable from "../extensions/Sortable";
-import { UploadProps } from "props/antd";
+import { UploadProps } from "props/dataEntry/Upload";
 import {
     normalizeUploadFileList,
     renderDashSlot,
@@ -18,10 +18,6 @@ type UploadRuntimeProps = UploadProps & {
     changeEvent?: Record<string, unknown>;
     downloadFile?: Record<string, unknown>;
     dropFiles?: Array<Record<string, unknown>>;
-    n_downloads?: number;
-    n_drops?: number;
-    n_previews?: number;
-    n_removes?: number;
     previewedFile?: Record<string, unknown>;
     removedFile?: Record<string, unknown>;
 };
@@ -38,11 +34,6 @@ const UPLOAD_RUNTIME_ONLY_PROPS = [
     "downloadFile",
     "dropFiles",
     "fileList",
-    "n_changes",
-    "n_downloads",
-    "n_drops",
-    "n_previews",
-    "n_removes",
     "previewedFile",
     "removedFile",
 ] as const;
@@ -75,8 +66,7 @@ const readUploadThumbnail = (file: unknown): Promise<string | undefined> => {
 
 /** Shared Dash runtime for Upload and UploadDragger. */
 export const UploadAdapter = ({ component: Component, dashProps }: UploadAdapterProps) => {
-    const { children, fileList, loading_state, n_changes, n_downloads, n_drops, n_previews, n_removes, setProps } =
-        dashProps;
+    const { children, fileList, loading_state, setProps } = dashProps;
     const componentProps = { ...dashProps } as Record<string, unknown>;
     const componentPath = getContextPath();
     const [runtimeFileList, setRuntimeFileList] = useState<unknown[] | undefined>(() =>
@@ -195,10 +185,9 @@ export const UploadAdapter = ({ component: Component, dashProps }: UploadAdapter
                 changedFile: normalizeUploadFile(nextRuntimeFile),
                 changeEvent: sanitizeForDash(info.event) as Record<string, unknown> | undefined,
                 fileList: normalizedFileList,
-                n_changes: (n_changes || 0) + 1,
             });
         },
-        [n_changes, setProps]
+        [setProps]
     );
     const onPreview = useCallback(
         (file: unknown) => {
@@ -214,36 +203,35 @@ export const UploadAdapter = ({ component: Component, dashProps }: UploadAdapter
             }
             setProps?.({
                 previewedFile: normalizeUploadFile(file),
-                n_previews: (n_previews || 0) + 1,
             });
         },
-        [n_previews, resolvedProps.listType, setProps]
+        [resolvedProps.listType, setProps]
     );
     const onDownload = useCallback(
-        (file: unknown) =>
+        (file: unknown) => {
             setProps?.({
                 downloadFile: normalizeUploadFile(file),
-                n_downloads: (n_downloads || 0) + 1,
-            }),
-        [n_downloads, setProps]
+            });
+        },
+        [setProps]
     );
     const onRemove = useCallback(
         (file: unknown) => {
             setProps?.({
                 removedFile: normalizeUploadFile(file),
-                n_removes: (n_removes || 0) + 1,
             });
             return true;
         },
-        [n_removes, setProps]
+        [setProps]
     );
     const onDrop = useCallback(
-        (event: React.DragEvent<HTMLDivElement>) =>
+        (event: React.DragEvent<HTMLDivElement>) => {
+            const files = normalizeDroppedFiles(event.dataTransfer?.files ?? null);
             setProps?.({
-                dropFiles: normalizeDroppedFiles(event.dataTransfer?.files ?? null),
-                n_drops: (n_drops || 0) + 1,
-            }),
-        [n_drops, setProps]
+                dropFiles: files,
+            });
+        },
+        [setProps]
     );
     const renderedChildren = renderDashSlot(children);
     const guardedChildren = (

@@ -52,7 +52,7 @@ def group():
                 "value": 1,
                 "className": "option-1",
                 "label": dac.Flex(
-                    [dac.Icon(icon="LineChartOutlined", style={"fontSize": 18}), "LineChart"],
+                    [dac.Icon(icon="line-chart-outlined", style={"fontSize": 18}), "LineChart"],
                     gap="small",
                     justify="center",
                     align="center",
@@ -63,7 +63,7 @@ def group():
                 "value": 2,
                 "className": "option-2",
                 "label": dac.Flex(
-                    [dac.Icon(icon="DotChartOutlined", style={"fontSize": 18}), "DotChart"],
+                    [dac.Icon(icon="dot-chart-outlined", style={"fontSize": 18}), "DotChart"],
                     gap="small",
                     justify="center",
                     align="center",
@@ -74,7 +74,7 @@ def group():
                 "value": 3,
                 "className": "option-3",
                 "label": dac.Flex(
-                    [dac.Icon(icon="BarChartOutlined", style={"fontSize": 18}), "BarChart"],
+                    [dac.Icon(icon="bar-chart-outlined", style={"fontSize": 18}), "BarChart"],
                     gap="small",
                     justify="center",
                     align="center",
@@ -85,7 +85,7 @@ def group():
                 "value": 4,
                 "className": "option-4",
                 "label": dac.Flex(
-                    [dac.Icon(icon="PieChartOutlined", style={"fontSize": 18}), "PieChart"],
+                    [dac.Icon(icon="pie-chart-outlined", style={"fontSize": 18}), "PieChart"],
                     gap="small",
                     justify="center",
                     align="center",
@@ -283,12 +283,23 @@ def dash_state():
                 ],
                 value="Apple",
             ),
-            dac.Prism(
-                "value='Apple'\nn_changes=0",
-                id="radio-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "value='Apple'\nn_changes=0",
+                            id="radio-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -339,8 +350,8 @@ SEMANTIC_CALLBACK = """
 @app.callback(
     Output("radio-object-style", "checked"),
     Output("radio-function-class", "checked"),
-    Input("radio-object-style", "n_changes"),
-    Input("radio-function-class", "n_changes"),
+    Input("radio-object-style", "value"),
+    Input("radio-function-class", "value"),
     prevent_initial_call=True,
 )
 def synchronize_semantic_radios(_, __):
@@ -352,10 +363,10 @@ STATE_CALLBACK = """
 @app.callback(
     Output("radio-state-output", "code"),
     Input("radio-state", "value"),
-    Input("radio-state", "n_changes"),
+    Input("radio-state", "value"),
 )
-def show_radio_state(value, n_changes):
-    return f"value={value!r}\\nn_changes={n_changes}"
+def show_radio_state(value, value):
+    return f"value={value!r}\\nn_changes={value}"
 """
 
 DEMOS = (
@@ -409,7 +420,7 @@ DEMOS = (
         "radio-dash-state",
         "radio",
         "Dash 状态回调",
-        "通过 value 和 n_changes 区分当前值与变更次数。",
+        "通过 value 和 value 区分当前值与变更次数。",
         dash_state,
         python_callback=STATE_CALLBACK,
         source="dash",
@@ -428,18 +439,15 @@ def register_callbacks(app):
     def toggle_radio_disabled(_, disabled):
         return not disabled, not disabled
 
-    @app.callback(
-        Output("radio-vertical-control", "options"),
-        Input("radio-vertical-control", "value"),
-    )
+    @app.callback(Output("radio-vertical-control", "options"), Input("radio-vertical-control", "value"))
     def show_radio_more_input(value):
         return _vertical_options(value)
 
     @app.callback(
         Output("radio-object-style", "checked"),
         Output("radio-function-class", "checked"),
-        Input("radio-object-style", "n_changes"),
-        Input("radio-function-class", "n_changes"),
+        Input("radio-object-style", "checked"),
+        Input("radio-function-class", "checked"),
         prevent_initial_call=True,
     )
     def synchronize_semantic_radios(_, __):
@@ -449,7 +457,7 @@ def register_callbacks(app):
     @app.callback(
         Output("radio-state-output", "code"),
         Input("radio-state", "value"),
-        Input("radio-state", "n_changes"),
+        Input("radio-state", "value"),
     )
-    def show_radio_state(value, n_changes):
-        return f"value={value!r}\nn_changes={n_changes}"
+    def show_radio_state(value, value_2):
+        return f"value={value!r}\nn_changes={value}"

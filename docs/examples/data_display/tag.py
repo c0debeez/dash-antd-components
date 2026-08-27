@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dash import Input, Output, html
+from dash import Input, Output
 
 import dash_antd_components as dac
 
@@ -64,10 +64,10 @@ def status():
 def icon():
     return dac.Space(
         [
-            dac.Tag("Twitter", icon=dac.Icon(icon="TwitterOutlined"), color="#55acee"),
-            dac.Tag("Youtube", icon=dac.Icon(icon="YoutubeOutlined"), color="#cd201f"),
-            dac.Tag("Facebook", icon=dac.Icon(icon="FacebookOutlined"), color="#3b5999"),
-            dac.Tag("LinkedIn", icon=dac.Icon(icon="LinkedinOutlined"), color="#55acee"),
+            dac.Tag("Twitter", icon=dac.Icon(icon="twitter-outlined"), color="#55acee"),
+            dac.Tag("Youtube", icon=dac.Icon(icon="youtube-outlined"), color="#cd201f"),
+            dac.Tag("Facebook", icon=dac.Icon(icon="facebook-outlined"), color="#3b5999"),
+            dac.Tag("LinkedIn", icon=dac.Icon(icon="linkedin-outlined"), color="#55acee"),
         ],
         wrap=True,
     )
@@ -105,14 +105,25 @@ def close_control():
                 "点击关闭图标",
                 id="tag-close-control",
                 closable=True,
-                closeIcon=dac.Icon(icon="CloseCircleOutlined"),
+                closeIcon=dac.Icon(icon="close-circle-outlined"),
             ),
-            dac.Prism(
-                "n_closes=0",
-                id="tag-close-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "n_close=0",
+                            id="tag-close-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -128,14 +139,25 @@ def checkable():
                 "Movies",
                 id="tag-checkable",
                 checked=True,
-                icon=dac.Icon(icon="VideoCameraOutlined"),
+                icon=dac.Icon(icon="video-camera-outlined"),
             ),
-            dac.Prism(
-                "checked=True\nn_changes=0",
-                id="tag-checkable-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "checked=True",
+                            id="tag-checkable-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -157,12 +179,23 @@ def checkable_group():
                 ],
                 value="movies",
             ),
-            dac.Prism(
-                "value='movies'\nn_changes=0",
-                id="tag-group-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "value='movies'",
+                            id="tag-group-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -222,12 +255,23 @@ def dash_state():
                 options=["Dashboard", "Report", "Monitor"],
                 value="Dashboard",
             ),
-            dac.Prism(
-                "value='Dashboard'\nn_changes=0",
-                id="tag-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "value='Dashboard'",
+                            id="tag-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -271,40 +315,37 @@ dacfuncs.tag.groupStyles = function () {
 CLOSE_CALLBACK = """
 @app.callback(
     Output("tag-close-output", "code"),
-    Input("tag-close-control", "n_closes"),
+    Input("tag-close-control", "n_close"),
 )
-def show_tag_close(n_closes):
-    return f"n_closes={n_closes}"
+def show_tag_close(n_close):
+    return f"n_close={n_close or 0}"
 """
 
 CHECKABLE_CALLBACK = """
 @app.callback(
     Output("tag-checkable-output", "code"),
     Input("tag-checkable", "checked"),
-    Input("tag-checkable", "n_changes"),
 )
-def show_checkable_tag(checked, n_changes):
-    return f"checked={checked!r}\\nn_changes={n_changes}"
+def show_checkable_tag(checked):
+    return f"checked={checked!r}"
 """
 
 GROUP_CALLBACK = """
 @app.callback(
     Output("tag-group-output", "code"),
     Input("tag-group-single", "value"),
-    Input("tag-group-single", "n_changes"),
 )
-def show_tag_group(value, n_changes):
-    return f"value={value!r}\\nn_changes={n_changes}"
+def show_tag_group(value):
+    return f"value={value!r}"
 """
 
 STATE_CALLBACK = """
 @app.callback(
     Output("tag-state-output", "code"),
     Input("tag-state", "value"),
-    Input("tag-state", "n_changes"),
 )
-def show_tag_state(value, n_changes):
-    return f"value={value!r}\\nn_changes={n_changes}"
+def show_tag_state(value):
+    return f"value={value!r}"
 """
 
 DEMOS = (
@@ -317,7 +358,7 @@ DEMOS = (
         "tag-close",
         "tag",
         "可关闭标签",
-        "n_closes 记录关闭图标的点击次数。",
+        "n_close 记录标签关闭次数。",
         close_control,
         python_callback=CLOSE_CALLBACK,
     ),
@@ -350,7 +391,7 @@ DEMOS = (
         "tag-dash-state",
         "tag",
         "Dash 状态回调",
-        "监听标签组选中值和变化次数。",
+        "监听标签组当前选中值。",
         dash_state,
         python_callback=STATE_CALLBACK,
         source="dash",
@@ -359,33 +400,27 @@ DEMOS = (
 
 
 def register_callbacks(app):
-    @app.callback(
-        Output("tag-close-output", "code"),
-        Input("tag-close-control", "n_closes"),
-    )
-    def show_tag_close(n_closes):
-        return f"n_closes={n_closes}"
+    @app.callback(Output("tag-close-output", "code"), Input("tag-close-control", "n_close"))
+    def show_tag_close(n_close):
+        return f"n_close={n_close or 0}"
 
     @app.callback(
         Output("tag-checkable-output", "code"),
         Input("tag-checkable", "checked"),
-        Input("tag-checkable", "n_changes"),
     )
-    def show_checkable_tag(checked, n_changes):
-        return f"checked={checked!r}\nn_changes={n_changes}"
+    def show_checkable_tag(checked):
+        return f"checked={checked!r}"
 
     @app.callback(
         Output("tag-group-output", "code"),
         Input("tag-group-single", "value"),
-        Input("tag-group-single", "n_changes"),
     )
-    def show_tag_group(value, n_changes):
-        return f"value={value!r}\nn_changes={n_changes}"
+    def show_tag_group(value):
+        return f"value={value!r}"
 
     @app.callback(
         Output("tag-state-output", "code"),
         Input("tag-state", "value"),
-        Input("tag-state", "n_changes"),
     )
-    def show_tag_state(value, n_changes):
-        return f"value={value!r}\nn_changes={n_changes}"
+    def show_tag_state(value):
+        return f"value={value!r}"

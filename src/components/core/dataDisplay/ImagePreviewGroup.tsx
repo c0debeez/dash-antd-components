@@ -1,5 +1,5 @@
 import React from "react";
-import { ImagePreviewGroupProps } from "props/dataDisplay";
+import { ImagePreviewGroupProps } from "props/dataDisplay/ImagePreviewGroup";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyImagePreviewGroup = React.lazy(

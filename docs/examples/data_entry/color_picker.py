@@ -316,16 +316,25 @@ def dash_state():
                 allowClear=True,
                 completeValue=DEFAULT_COLOR,
             ),
-            dac.Prism(
-                "value='#1677ff', n_changes=0\n"
-                "completeValue='#1677ff', n_change_completes=0\n"
-                "format='hex'\n"
-                "open=False\n"
-                "n_clears=0",
-                id="color-picker-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "value='#1677ff', value=0\n"
+                            "completeValue='#1677ff', completeValue=0\n"
+                            "format='hex'\nopen=False\nvalue=0",
+                            id="color-picker-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -411,14 +420,14 @@ app.clientside_callback(
     }
     """,
     Output("color-picker-controlled-change", "value"),
-    Input("color-picker-controlled-change", "n_changes"),
+    Input("color-picker-controlled-change", "value"),
     State("color-picker-controlled-change", "value"),
     prevent_initial_call=True,
 )
 
 @app.callback(
     Output("color-picker-controlled-complete", "value"),
-    Input("color-picker-controlled-complete", "n_change_completes"),
+    Input("color-picker-controlled-complete", "completeValue"),
     State("color-picker-controlled-complete", "completeValue"),
     prevent_initial_call=True,
 )
@@ -443,25 +452,25 @@ STATE_CALLBACK = """
     Input("color-picker-state", "completeValue"),
     Input("color-picker-state", "format"),
     Input("color-picker-state", "open"),
-    Input("color-picker-state", "n_changes"),
-    Input("color-picker-state", "n_change_completes"),
-    Input("color-picker-state", "n_clears"),
+    Input("color-picker-state", "value"),
+    Input("color-picker-state", "completeValue"),
+    Input("color-picker-state", "value"),
 )
 def show_color_picker_state(
     value,
     complete_value,
     format_,
     open_,
-    n_changes,
-    n_change_completes,
-    n_clears,
+    value,
+    completeValue,
+    value,
 ):
     return (
-        f"value={value!r}, n_changes={n_changes}\\n"
-        f"completeValue={complete_value!r}, n_change_completes={n_change_completes}\\n"
+        f"value={value!r}, value={value}\\n"
+        f"completeValue={complete_value!r}, completeValue={completeValue}\\n"
         f"format={format_!r}\\n"
         f"open={open_!r}\\n"
-        f"n_clears={n_clears}"
+        f"value={value}"
     )
 """
 
@@ -553,14 +562,14 @@ def register_callbacks(app):
         }
         """,
         Output("color-picker-controlled-change", "value"),
-        Input("color-picker-controlled-change", "n_changes"),
+        Input("color-picker-controlled-change", "value"),
         State("color-picker-controlled-change", "value"),
         prevent_initial_call=True,
     )
 
     @app.callback(
         Output("color-picker-controlled-complete", "value"),
-        Input("color-picker-controlled-complete", "n_change_completes"),
+        Input("color-picker-controlled-complete", "completeValue"),
         State("color-picker-controlled-complete", "completeValue"),
         prevent_initial_call=True,
     )
@@ -577,27 +586,29 @@ def register_callbacks(app):
 
     @app.callback(
         Output("color-picker-state-output", "code"),
-        Input("color-picker-state", "value"),
-        Input("color-picker-state", "completeValue"),
-        Input("color-picker-state", "format"),
-        Input("color-picker-state", "open"),
-        Input("color-picker-state", "n_changes"),
-        Input("color-picker-state", "n_change_completes"),
-        Input("color-picker-state", "n_clears"),
+        inputs={
+            "value": Input("color-picker-state", "value"),
+            "complete_value": Input("color-picker-state", "completeValue"),
+            "format_": Input("color-picker-state", "format"),
+            "open_": Input("color-picker-state", "open"),
+            "value_2": Input("color-picker-state", "value"),
+            "completeValue": Input("color-picker-state", "completeValue"),
+            "value_3": Input("color-picker-state", "value"),
+        },
     )
     def show_color_picker_state(
         value,
         complete_value,
         format_,
         open_,
-        n_changes,
-        n_change_completes,
-        n_clears,
+        value_2,
+        completeValue,
+        value_3,
     ):
         return (
-            f"value={value!r}, n_changes={n_changes}\n"
-            f"completeValue={complete_value!r}, n_change_completes={n_change_completes}\n"
+            f"value={value!r}, value={value}\n"
+            f"completeValue={complete_value!r}, completeValue={completeValue}\n"
             f"format={format_!r}\n"
             f"open={open_!r}\n"
-            f"n_clears={n_clears}"
+            f"value={value}"
         )

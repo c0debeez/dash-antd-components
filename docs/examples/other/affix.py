@@ -33,12 +33,23 @@ def change_callback():
                 offsetTop=120,
                 affixed=False,
             ),
-            dac.Prism(
-                "affixed=False\nn_changes=0",
-                id="affix-change-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "affixed=False\nn_changes=0",
+                            id="affix-change-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -101,12 +112,23 @@ def dynamic_offset():
                 offsetTop=40,
                 affixed=False,
             ),
-            dac.Prism(
-                "offsetTop=40\naffixed=False\nn_changes=0",
-                id="affix-offset-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "offsetTop=40\naffixed=False\nn_changes=0",
+                            id="affix-offset-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -119,10 +141,10 @@ def dynamic_offset():
 CHANGE_CALLBACK = """@app.callback(
     Output("affix-change-output", "code"),
     Input("affix-change", "affixed"),
-    Input("affix-change", "n_changes"),
+    Input("affix-change", "value"),
 )
-def show_affix_change(affixed, n_changes):
-    return f"affixed={bool(affixed)}\\nn_changes={n_changes or 0}"
+def show_affix_change(affixed, value):
+    return f"affixed={bool(affixed)}\\nn_changes={value or 0}"
 """
 
 OFFSET_CALLBACK = """@app.callback(
@@ -130,14 +152,14 @@ OFFSET_CALLBACK = """@app.callback(
     Output("affix-offset-output", "code"),
     Input("affix-offset-control", "value"),
     Input("affix-offset", "affixed"),
-    Input("affix-offset", "n_changes"),
+    Input("affix-offset", "value"),
 )
-def update_affix_offset(offset, affixed, n_changes):
+def update_affix_offset(offset, affixed, value):
     offset = offset if offset is not None else 40
     return offset, (
         f"offsetTop={offset}\\n"
         f"affixed={bool(affixed)}\\n"
-        f"n_changes={n_changes or 0}"
+        f"value={value or 0}"
     )
 """
 
@@ -148,7 +170,7 @@ DEMOS = (
         "affix-change",
         "affix",
         "固定状态改变的回调",
-        "通过 affixed 和 n_changes 获取当前固定状态及变化次数",
+        "通过 affixed 和 value 获取当前固定状态及变化次数",
         change_callback,
         python_callback=CHANGE_CALLBACK,
         source="dash",
@@ -177,18 +199,20 @@ def register_callbacks(app):
     @app.callback(
         Output("affix-change-output", "code"),
         Input("affix-change", "affixed"),
-        Input("affix-change", "n_changes"),
+        Input("affix-change", "affixed"),
     )
-    def show_affix_change(affixed, n_changes):
-        return f"affixed={bool(affixed)}\nn_changes={n_changes or 0}"
+    def show_affix_change(affixed, value):
+        return f"affixed={bool(affixed)}\nn_changes={value or 0}"
 
     @app.callback(
         Output("affix-offset", "offsetTop"),
         Output("affix-offset-output", "code"),
-        Input("affix-offset-control", "value"),
-        Input("affix-offset", "affixed"),
-        Input("affix-offset", "n_changes"),
+        inputs={
+            "offset": Input("affix-offset-control", "value"),
+            "affixed": Input("affix-offset", "affixed"),
+            "value": Input("affix-offset", "affixed"),
+        },
     )
-    def update_affix_offset(offset, affixed, n_changes):
+    def update_affix_offset(offset, affixed, value):
         offset = offset if offset is not None else 40
-        return offset, (f"offsetTop={offset}\naffixed={bool(affixed)}\nn_changes={n_changes or 0}")
+        return offset, (f"offsetTop={offset}\naffixed={bool(affixed)}\nn_changes={value or 0}")

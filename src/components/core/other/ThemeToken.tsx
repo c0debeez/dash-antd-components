@@ -22,7 +22,7 @@ const ThemeToken = (props: ThemeTokenProps) => {
     useEffect(() => {
         if (serialized !== previous.current) {
             previous.current = serialized;
-            props.setProps?.({ token, hashId, n_changes: (props.n_changes || 0) + 1 });
+            props.setProps?.({ token, hashId });
         }
     }, [hashId, props, serialized, token]);
     return null;

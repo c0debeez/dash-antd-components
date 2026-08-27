@@ -8,11 +8,103 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 
 import dash_antd_components as dac
+from docs.examples.data_display.listy import (
+    grouped,
+    infinite_loading,
+    item_field,
+    rich_item_renderer,
+)
+from docs.examples.data_display.listy import register_callbacks as register_listy_callbacks
+from docs.examples.extensions.s2 import basic as s2_basic
+from docs.examples.extensions.s2 import dynamic as s2_dynamic
+from docs.examples.extensions.s2 import events as s2_events
+from docs.examples.extensions.s2 import kpi_trend as s2_kpi_trend
+from docs.examples.extensions.s2 import mini_chart as s2_mini_chart
+from docs.examples.extensions.s2 import register_callbacks as register_s2_callbacks
+from docs.examples.extensions.s2 import table as s2_table
 
 from .component_cases import ASSETS_FOLDER, component_id, make_case
 
+DOCS_ASSETS_FOLDER = str(Path(__file__).parents[1] / "docs" / "assets")
 COMPONENT_NAMES = list(dac.__all__)
 COMPONENT_GROUPS = [COMPONENT_NAMES[index : index + 12] for index in range(0, len(COMPONENT_NAMES), 12)]
+
+
+def test_prism_defaults_to_system_theme_and_tracks_config_provider(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            html.Button("Dark", id="system-prism-theme"),
+            dac.ConfigProvider(
+                dac.Prism(id="system-prism", code="const theme = 'system';", language="javascript"),
+                id="system-prism-provider",
+                theme={"algorithm": "default"},
+            ),
+        ]
+    )
+
+    @app.callback(
+        Output("system-prism-provider", "theme"),
+        Input("system-prism-theme", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def use_dark_theme(_):
+        return {"algorithm": "dark"}
+
+    dash_duo.start_server(app)
+    prism = dash_duo.wait_for_element("#system-prism", timeout=30)
+    assert prism.get_attribute("data-theme-preference") == "system"
+    assert prism.get_attribute("data-theme") == "light"
+    light_colors = dash_duo.driver.execute_script(
+        "const style = getComputedStyle(arguments[0]); return [style.backgroundColor, style.color];",
+        prism,
+    )
+
+    dash_duo.find_element("#system-prism-theme").click()
+    WebDriverWait(dash_duo.driver, 10).until(lambda _driver: prism.get_attribute("data-theme") == "dark")
+    dark_colors = dash_duo.driver.execute_script(
+        "const style = getComputedStyle(arguments[0]); return [style.backgroundColor, style.color];",
+        prism,
+    )
+
+    assert dark_colors != light_colors
+    assert dash_duo.get_logs() == []
+
+
+def test_markdown_auto_theme_tracks_config_provider(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            html.Button("Dark", id="markdown-theme-button"),
+            dac.ConfigProvider(
+                dac.Markdown(
+                    id="markdown-auto-theme",
+                    content="# Token theme",
+                    className="x-markdown-auto-theme",
+                ),
+                id="markdown-theme-provider",
+                theme={"algorithm": "default"},
+            ),
+        ]
+    )
+
+    @app.callback(
+        Output("markdown-theme-provider", "theme"),
+        Input("markdown-theme-button", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def use_dark_theme(_):
+        return {"algorithm": "dark"}
+
+    dash_duo.start_server(app)
+    markdown = dash_duo.wait_for_element("#markdown-auto-theme > div", timeout=30)
+    assert "x-markdown-light" in markdown.get_attribute("class")
+
+    dash_duo.find_element("#markdown-theme-button").click()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _driver: "x-markdown-dark" in markdown.get_attribute("class")
+    )
+    assert dash_duo.get_logs() == []
 
 
 @pytest.mark.parametrize("component_names", COMPONENT_GROUPS, ids=lambda names: f"{names[0]}-{names[-1]}")
@@ -80,6 +172,139 @@ def test_theme_token_only_returns_selected_keys(dash_duo):
     assert dash_duo.get_logs() == []
 
 
+def test_s2_documented_examples_render(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div([s2_basic(), s2_table(), s2_dynamic(), s2_events(), s2_kpi_trend(), s2_mini_chart()])
+    register_s2_callbacks(app)
+
+    dash_duo.start_server(app)
+    WebDriverWait(dash_duo.driver, 30).until(lambda driver: len(driver.find_elements(By.CSS_SELECTOR, "canvas")) == 6)
+    assert dash_duo.driver.execute_script(
+        "return Array.from(document.querySelectorAll('canvas')).some((canvas) => canvas.__s2_instance__.isTableMode())"
+    )
+    WebDriverWait(dash_duo.driver, 30).until(lambda _driver: "rendered" in dash_duo.find_element("#s2-events-output").text)
+    assert dash_duo.driver.execute_script(
+        "return typeof document.querySelector('#s2-kpi-trend canvas').__s2_instance__.options.dataCell === 'function'"
+    )
+    assert dash_duo.driver.execute_script(
+        """
+        const sheet = document.querySelector('#s2-mini-chart canvas').__s2_instance__;
+        return sheet.options.hierarchyType === 'tree'
+            && typeof sheet.options.dataSet === 'function'
+            && typeof sheet.options.dataCell === 'function'
+            && sheet.dataCfg.fields.rows.includes('$$extra$$')
+            && sheet.facet.getDataCells().some((cell) => cell.isMultiData());
+        """
+    )
+    assert dash_duo.get_logs() == []
+
+
+def test_listy_virtual_rendering_and_imperative_scroll(dash_duo):
+    app = Dash(__name__, assets_folder=ASSETS_FOLDER)
+    app.layout = html.Div(
+        [
+            html.Button("Scroll", id="listy-scroll-trigger"),
+            dac.Listy(
+                id="listy-runtime",
+                items=[{"id": f"item-{index}", "children": f"Item {index}"} for index in range(500)],
+                height=240,
+                rowKey="id",
+                virtual=True,
+                classNames={"root": "test-listy-root", "item": "test-listy-item"},
+            ),
+            dac.ConfigProvider(
+                dac.Listy(
+                    items=[
+                        {"id": "a-1", "children": dac.Text("Alpha"), "group": "A"},
+                        {"id": "a-2", "children": dac.Text("Atom"), "group": "A"},
+                        {"id": "b-1", "children": dac.Text("Beta"), "group": "B"},
+                    ],
+                    height=180,
+                    rowKey="id",
+                    group={
+                        "key": {"function": "testListyGroupKey"},
+                        "title": {"function": "testListyGroupTitle"},
+                    },
+                    sticky=True,
+                    classNames={
+                        "root": "test-listy-dark-root",
+                        "groupHeader": "test-listy-group-header",
+                    },
+                ),
+                theme={"algorithm": "dark"},
+            ),
+        ]
+    )
+
+    @app.callback(
+        Output("listy-runtime", "scrollTo"),
+        Input("listy-scroll-trigger", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def scroll_listy(_n_clicks):
+        return {"key": "item-400", "align": "top"}
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal(".test-listy-item", "Item 0", timeout=30)
+
+    rendered_items = dash_duo.driver.find_elements(By.CSS_SELECTOR, ".test-listy-item")
+    assert 0 < len(rendered_items) < 500
+    assert dash_duo.find_element(".test-listy-root") is not None
+    dash_duo.wait_for_text_to_equal(".test-listy-group-header", "A (2)", timeout=30)
+    scrollbar_colors = dash_duo.driver.execute_script(
+        """
+        const color = (selector) => getComputedStyle(document.querySelector(selector))
+            .getPropertyValue('--rc-virtual-list-scrollbar-bg').trim();
+        return [color('.test-listy-root'), color('.test-listy-dark-root')];
+        """
+    )
+    assert all(scrollbar_colors)
+    assert scrollbar_colors[0] != scrollbar_colors[1]
+
+    dash_duo.find_element("#listy-scroll-trigger").click()
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda driver: any("Item 400" in element.text for element in driver.find_elements(By.CSS_SELECTOR, ".test-listy-item"))
+    )
+    assert dash_duo.get_logs() == []
+
+
+def test_listy_documented_renderers_and_infinite_loading(dash_duo):
+    app = Dash(
+        __name__,
+        assets_folder=DOCS_ASSETS_FOLDER,
+        suppress_callback_exceptions=True,
+    )
+    app.layout = html.Div([item_field(), grouped(), rich_item_renderer(), infinite_loading()])
+    register_listy_callbacks(app)
+
+    dash_duo.start_server(app)
+    WebDriverWait(dash_duo.driver, 30).until(lambda driver: len(driver.find_elements(By.CSS_SELECTOR, ".ant-listy")) == 4)
+
+    lists = dash_duo.driver.find_elements(By.CSS_SELECTOR, ".ant-listy")
+    assert lists[0].find_element(By.CSS_SELECTOR, ".ant-tag").text == "Task 0"
+    assert "Aaron Baker" in lists[1].text
+    assert lists[1].find_element(By.CSS_SELECTOR, ".ant-avatar").text == "A"
+    assert lists[1].find_element(By.CSS_SELECTOR, ".ant-listy-group-header").text == "A"
+    assert "Olivia" in lists[2].text
+    assert "commented on your merge request" in lists[2].text
+    dash_duo.wait_for_text_to_equal("#listy-infinite-status", "50 items loaded", timeout=30)
+
+    found_scroller = dash_duo.driver.execute_script(
+        """
+        const root = document.querySelectorAll('.ant-listy')[3];
+        const scroller = [root, ...root.querySelectorAll('*')]
+            .find((element) => element.scrollHeight > element.clientHeight + 1);
+        if (!scroller) return false;
+        scroller.scrollTop = scroller.scrollHeight;
+        scroller.dispatchEvent(new Event('scroll', { bubbles: true }));
+        return true;
+        """
+    )
+    assert found_scroller
+    dash_duo.wait_for_text_to_equal("#listy-infinite-status", "100 items loaded", timeout=30)
+    assert dash_duo.get_logs() == []
+
+
 def test_markdown_renders_from_async_chunk_with_theme_and_sanitization(dash_duo):
     app = Dash(__name__)
     app.layout = dac.Markdown(
@@ -131,28 +356,29 @@ def test_table_summary_async_components_preserve_valid_table_nesting(dash_duo):
     assert browser_logs == [], "table summary lazy fallbacks must not inject invalid DOM elements"
 
 
-def test_icon_variants_load_independent_async_chunks(dash_duo):
+def test_icon_theme_suffixes_load_independent_async_chunks(dash_duo):
     app = Dash(__name__)
     app.layout = html.Div(
         [
-            dac.Icon(id="icon-outlined", icon="SmileOutlined"),
-            html.Button("Load more variants", id="load-icon-variants"),
-            html.Div(id="lazy-icon-variants"),
+            dac.Icon(id="icon-outlined", icon="thunderbolt-outlined"),
+            html.Button("Load more icon themes", id="load-icon-themes"),
+            html.Div(id="lazy-icon-themes"),
         ]
     )
 
-    @app.callback(Output("lazy-icon-variants", "children"), Input("load-icon-variants", "n_clicks"))
-    def load_icon_variants(n_clicks):
+    @app.callback(Output("lazy-icon-themes", "children"), Input("load-icon-themes", "n_clicks"))
+    def load_icon_themes(n_clicks):
         if not n_clicks:
             return None
         return [
-            dac.Icon(id="icon-filled", icon="HeartFilled"),
-            dac.Icon(id="icon-twotone", icon="SmileTwoTone"),
-            dac.Icon(icon="MissingOutlined"),
+            dac.Icon(id="icon-filled", icon="heart-filled"),
+            dac.Icon(id="icon-twotone", icon="smile-twotone"),
+            dac.Icon(icon="missing-outlined"),
+            dac.Icon(icon="MenuFoldOutlined"),  # type: ignore[arg-type]
         ]
 
     dash_duo.start_server(app)
-    dash_duo.wait_for_element("#icon-outlined.anticon-smile", timeout=30)
+    dash_duo.wait_for_element("#icon-outlined.anticon-thunderbolt", timeout=30)
 
     initial_resources = dash_duo.driver.execute_script(
         "return performance.getEntriesByType('resource').map((entry) => entry.name);"
@@ -162,10 +388,11 @@ def test_icon_variants_load_independent_async_chunks(dash_duo):
     assert all("async-twotone-icon.js" not in name for name in initial_resources)
     assert all(not name.endswith("/async-icon.js") for name in initial_resources)
 
-    dash_duo.find_element("#load-icon-variants").click()
+    dash_duo.find_element("#load-icon-themes").click()
     dash_duo.wait_for_element("#icon-filled.anticon-heart", timeout=30)
     dash_duo.wait_for_element("#icon-twotone.anticon-smile", timeout=30)
-    dash_duo.wait_for_element('[data-dac-missing-icon="MissingOutlined"]', timeout=30)
+    dash_duo.wait_for_element('[data-dac-missing-icon="missing-outlined"]', timeout=30)
+    dash_duo.wait_for_element('[data-dac-missing-icon="MenuFoldOutlined"]', timeout=30)
 
     loaded_resources = dash_duo.driver.execute_script(
         "return performance.getEntriesByType('resource').map((entry) => entry.name);"
@@ -318,7 +545,7 @@ def test_date_picker_locale_defaults_and_config_provider_override(dash_duo):
 
 
 def test_auto_complete_named_functions_and_boolean_search_button_render(dash_duo):
-    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "assets"))
+    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "docs" / "assets"))
     app.layout = html.Div(
         [
             dac.AutoComplete(
@@ -461,7 +688,7 @@ def test_auto_complete_named_functions_and_boolean_search_button_render(dash_duo
 
 
 def test_cascader_named_functions_custom_trigger_and_dash_state(dash_duo):
-    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "assets"))
+    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "docs" / "assets"))
     options = [
         {
             "value": "zhejiang",
@@ -480,17 +707,15 @@ def test_cascader_named_functions_custom_trigger_and_dash_state(dash_duo):
             dac.Cascader(
                 id="function-cascader",
                 options=options,
-                allowClear={"clearIcon": dac.Icon(icon="CloseCircleOutlined")},
+                allowClear={"clearIcon": dac.Icon(icon="close-circle-outlined")},
                 showSearch={
                     "filter": {"function": "cascader.filter"},
-                    "searchIcon": dac.Icon(icon="SearchOutlined"),
+                    "searchIcon": dac.Icon(icon="search-outlined"),
                 },
                 styles={"function": "cascader.semanticStyles"},
                 variant="filled",
                 searchValue="",
                 selectedOptions=[],
-                n_changes=0,
-                n_searches=0,
                 style={"width": 240},
             ),
             dac.Cascader(
@@ -526,14 +751,12 @@ def test_cascader_named_functions_custom_trigger_and_dash_state(dash_duo):
         Output("cascader-render-state", "children"),
         Input("function-cascader", "value"),
         Input("function-cascader", "selectedOptions"),
-        Input("function-cascader", "n_changes"),
     )
-    def show_state(value, selected_options, n_changes):
+    def show_state(value, selected_options):
         return json.dumps(
             {
                 "value": value,
                 "selectedOptions": selected_options,
-                "n_changes": n_changes,
             }
         )
 
@@ -571,7 +794,6 @@ def test_cascader_named_functions_custom_trigger_and_dash_state(dash_duo):
         lambda driver: '"value": ["zhejiang", "hangzhou", "xihu"]' in driver.find_element(By.ID, "cascader-render-state").text
     )
     state = json.loads(dash_duo.find_element("#cascader-render-state").text)
-    assert state["n_changes"] == 1
     assert [option["value"] for option in state["selectedOptions"]] == [
         "zhejiang",
         "hangzhou",
@@ -619,7 +841,7 @@ def test_cascader_named_functions_custom_trigger_and_dash_state(dash_duo):
 
 
 def test_date_picker_function_format_and_extra_footer(dash_duo):
-    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "assets"))
+    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "docs" / "assets"))
     app.layout = html.Div(
         [
             dac.DatePicker(
@@ -718,7 +940,7 @@ def test_button_defaults_global_config_and_semantic_functions(dash_duo):
         button={
             "autoInsertSpace": False,
             "shape": "round",
-            "loadingIcon": dac.Icon(icon="SmileOutlined"),
+            "loadingIcon": dac.Icon(icon="smile-outlined"),
         },
     )
 
@@ -799,7 +1021,7 @@ def test_happy_provider_applies_button_interaction_effect(dash_duo):
 
 
 def test_config_provider_supports_custom_wave_effects(dash_duo):
-    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "assets"))
+    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "docs" / "assets"))
     app.layout = html.Div(
         [
             dac.ConfigProvider(
@@ -842,7 +1064,7 @@ def test_config_provider_supports_custom_wave_effects(dash_duo):
 
 
 def test_divider_defaults_and_semantic_function_references_render(dash_duo):
-    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "assets"))
+    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "docs" / "assets"))
     app.layout = html.Div(
         [
             dac.Divider("Default", id="divider-default"),
@@ -858,6 +1080,15 @@ def test_divider_defaults_and_semantic_function_references_render(dash_duo):
                 size="small",
                 styles={"function": "divider.styles"},
             ),
+            dac.Divider("Dotted", id="divider-dotted", variant="dotted"),
+            dac.Divider(
+                "Orientation wins",
+                id="divider-orientation",
+                type="vertical",
+                orientation="horizontal",
+                titlePlacement="end",
+                styles={"content": {"margin": "0 24px"}},
+            ),
             dac.Divider(id="divider-vertical", vertical=True),
         ]
     )
@@ -866,11 +1097,22 @@ def test_divider_defaults_and_semantic_function_references_render(dash_duo):
     default = dash_duo.wait_for_element("#divider-default", timeout=30)
     class_function = dash_duo.wait_for_element("#divider-class-function", timeout=30)
     style_function = dash_duo.wait_for_element("#divider-style-function", timeout=30)
+    dotted = dash_duo.wait_for_element("#divider-dotted", timeout=30)
+    orientation = dash_duo.wait_for_element("#divider-orientation", timeout=30)
     vertical = dash_duo.wait_for_element("#divider-vertical", timeout=30)
 
     assert "ant-divider-plain" not in default.get_attribute("class")
-    assert "!border-blue-500" in class_function.get_attribute("class")
+    assert "divider-function-root" in class_function.get_attribute("class")
+    assert "!border-blue-500" in class_function.find_element(By.CSS_SELECTOR, ".ant-divider-rail").get_attribute("class")
+    assert "text-blue-600" in class_function.find_element(By.CSS_SELECTOR, ".ant-divider-inner-text").get_attribute("class")
     assert style_function.value_of_css_property("opacity") == "0.6"
+    rail_color = style_function.find_element(By.CSS_SELECTOR, ".ant-divider-rail").value_of_css_property("border-color")
+    content_color = style_function.find_element(By.CSS_SELECTOR, ".ant-divider-inner-text").value_of_css_property("color")
+    assert rail_color in {"rgb(22, 119, 255)", "rgba(22, 119, 255, 1)"}
+    assert content_color in {"rgb(22, 119, 255)", "rgba(22, 119, 255, 1)"}
+    assert "ant-divider-dotted" in dotted.get_attribute("class")
+    assert "ant-divider-horizontal" in orientation.get_attribute("class")
+    assert orientation.find_element(By.CSS_SELECTOR, ".ant-divider-inner-text").value_of_css_property("margin-right") == "24px"
     assert "ant-divider-vertical" in vertical.get_attribute("class")
     assert dash_duo.get_logs() == []
 
@@ -906,85 +1148,6 @@ def test_flex_global_vertical_orientation_and_css_gap_render(dash_duo):
     assert "ant-flex-vertical" not in horizontal.get_attribute("class")
     assert css_gap.tag_name == "section"
     assert css_gap.value_of_css_property("gap") == "32px"
-    assert dash_duo.get_logs() == []
-
-
-def test_button_named_onclick_function_can_download_browser_content(dash_duo):
-    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "assets"))
-    app.layout = dac.Button(
-        "Download",
-        id="js-download-trigger",
-        onClick={
-            "function": "button.downloadText",
-            "options": {"filename": "browser-example.txt", "content": "Generated in browser"},
-        },
-    )
-
-    dash_duo.start_server(app)
-    dash_duo.driver.execute_script(
-        """
-        window.__dashAntdDownload = null;
-        HTMLAnchorElement.prototype.click = function () {
-            window.__dashAntdDownload = { filename: this.download, href: this.href };
-        };
-        """
-    )
-    dash_duo.wait_for_element("#js-download-trigger", timeout=30).click()
-    WebDriverWait(dash_duo.driver, 3).until(
-        lambda driver: (
-            driver.execute_script("return window.__dashAntdDownload && window.__dashAntdDownload.filename;")
-            == "browser-example.txt"
-        )
-    )
-    assert dash_duo.get_logs() == []
-
-
-def test_button_named_onclick_function_can_open_native_share(dash_duo):
-    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "assets"))
-    app.layout = html.Div(
-        [
-            dac.Button(
-                "Share",
-                id="js-share-trigger",
-                onClick={
-                    "function": "button.shareCurrentPage",
-                    "options": {
-                        "title": "Dash Ant Design",
-                        "text": "Dash components powered by Ant Design",
-                    },
-                },
-            ),
-            html.Div(id="js-share-click-count"),
-        ]
-    )
-
-    @app.callback(Output("js-share-click-count", "children"), Input("js-share-trigger", "n_clicks"))
-    def show_share_clicks(n_clicks):
-        return str(n_clicks or 0)
-
-    dash_duo.start_server(app)
-    dash_duo.driver.execute_script(
-        """
-        window.__dashAntdShare = null;
-        Object.defineProperty(window.navigator, "share", {
-            configurable: true,
-            value: function (data) {
-                window.__dashAntdShare = data;
-                return Promise.resolve();
-            }
-        });
-        """
-    )
-    dash_duo.wait_for_element("#js-share-trigger", timeout=30).click()
-    dash_duo.wait_for_text_to_equal("#js-share-click-count", "1", timeout=3)
-    WebDriverWait(dash_duo.driver, 3).until(
-        lambda driver: (
-            driver.execute_script("return window.__dashAntdShare && window.__dashAntdShare.title;") == "Dash Ant Design"
-        )
-    )
-    shared = dash_duo.driver.execute_script("return window.__dashAntdShare;")
-    assert shared["text"] == "Dash components powered by Ant Design"
-    assert shared["url"].startswith("http://localhost:")
     assert dash_duo.get_logs() == []
 
 
@@ -1056,7 +1219,7 @@ def test_color_picker_clear_emits_none_instead_of_transparent_black(dash_duo):
 
 
 def test_color_picker_named_renderers_and_dash_state_events(dash_duo):
-    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "assets"))
+    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "docs" / "assets"))
     app.layout = html.Div(
         [
             dac.ColorPicker(
@@ -1067,8 +1230,6 @@ def test_color_picker_named_renderers_and_dash_state_events(dash_duo):
                 panelRender={"function": "colorPicker.titlePanelRender"},
                 presets=[{"label": "Recommended", "colors": ["#52c41a"]}],
                 completeValue="#1677ff",
-                n_changes=0,
-                n_change_completes=0,
             ),
             dac.ColorPicker(
                 id="color-picker-horizontal-panel",
@@ -1089,17 +1250,13 @@ def test_color_picker_named_renderers_and_dash_state_events(dash_duo):
         Input("color-picker-events", "value"),
         Input("color-picker-events", "completeValue"),
         Input("color-picker-events", "open"),
-        Input("color-picker-events", "n_changes"),
-        Input("color-picker-events", "n_change_completes"),
     )
-    def show_color_picker_events(value, complete_value, open_, n_changes, n_change_completes):
+    def show_color_picker_events(value, complete_value, open_):
         return json.dumps(
             {
                 "value": value,
                 "completeValue": complete_value,
                 "open": open_,
-                "n_changes": n_changes,
-                "n_change_completes": n_change_completes,
             }
         )
 
@@ -1111,7 +1268,7 @@ def test_color_picker_named_renderers_and_dash_state_events(dash_duo):
     dash_duo.wait_for_contains_text("body", "颜色选择器")
     dash_duo.wait_for_element(".ant-color-picker-presets-color", timeout=10).click()
     dash_duo.wait_for_contains_text("#color-picker-events-output", '"value": "rgb(82,196,26)"')
-    dash_duo.wait_for_contains_text("#color-picker-events-output", '"n_change_completes": 1')
+    dash_duo.wait_for_contains_text("#color-picker-events-output", '"completeValue": "rgb(82,196,26)"')
     dash_duo.wait_for_element("#color-picker-horizontal-panel", timeout=10).click()
     dash_duo.wait_for_contains_text("body", "primary")
     dash_duo.wait_for_contains_text("body", "red")

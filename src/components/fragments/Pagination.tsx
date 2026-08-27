@@ -7,17 +7,7 @@ import { resolveProp } from "utils/funcs";
 
 /** Pagination */
 const Pagination = (props: PaginationProps) => {
-    const {
-        itemRender,
-        showTotal,
-        classNames,
-        styles,
-        loading_state,
-        n_changes,
-        n_page_size_changes,
-        setProps,
-        ...antdProps
-    } = props;
+    const { itemRender, showTotal, components, classNames, styles, loading_state, setProps, ...antdProps } = props;
     const Component = AntdPagination as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const functionContext = {
         component: "Pagination",
@@ -36,19 +26,17 @@ const Pagination = (props: PaginationProps) => {
     const resolvedStyles = resolveProp(styles, functionContext) as React.ComponentProps<
         typeof AntdPagination
     >["styles"];
-    const onChange = useCallback(
-        (current: number, pageSize: number) => setProps?.({ current, pageSize, n_changes: (n_changes || 0) + 1 }),
-        [n_changes, setProps]
-    );
+    const resolvedComponents = resolveProp(components, functionContext) as React.ComponentProps<
+        typeof AntdPagination
+    >["components"];
+    const onChange = useCallback((current: number, pageSize: number) => setProps?.({ current, pageSize }), [setProps]);
     const onShowSizeChange = useCallback(
         (current: number, pageSize: number) =>
             setProps?.({
                 current,
                 pageSize,
-                n_changes: (n_changes || 0) + 1,
-                n_page_size_changes: (n_page_size_changes || 0) + 1,
             }),
-        [n_changes, n_page_size_changes, setProps]
+        [setProps]
     );
 
     return (
@@ -69,6 +57,7 @@ const Pagination = (props: PaginationProps) => {
                     ? (total, range) => renderDashSlotAtPath(resolvedShowTotal(total, range), ["showTotal"])
                     : undefined
             }
+            components={resolvedComponents}
             classNames={resolvedClassNames}
             styles={resolvedStyles}
             onChange={onChange}

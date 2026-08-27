@@ -55,13 +55,13 @@ def alternate():
             EVENTS[0],
             {**EVENTS[1], "color": "green"},
             {
-                "icon": dac.Icon(icon="ClockCircleOutlined", style={"fontSize": 16}),
+                "icon": dac.Icon(icon="clock-circle-outlined", style={"fontSize": 16}),
                 "content": "较长的说明内容可以在时间轴两侧交替展示。",
             },
             {**EVENTS[3], "color": "red"},
             EVENTS[0],
             {
-                "icon": dac.Icon(icon="ClockCircleOutlined", style={"fontSize": 16}),
+                "icon": dac.Icon(icon="clock-circle-outlined", style={"fontSize": 16}),
                 "content": EVENTS[2]["content"],
             },
         ],
@@ -95,7 +95,7 @@ def custom_icon():
             EVENTS[1],
             {
                 "icon": dac.Icon(
-                    icon="ClockCircleOutlined",
+                    icon="clock-circle-outlined",
                     style={
                         "fontSize": 20,
                         "background": "var(--ant-color-bg-container)",
@@ -116,7 +116,7 @@ def mode_end():
             EVENTS[0],
             EVENTS[1],
             {
-                "icon": dac.Icon(icon="ClockCircleOutlined"),
+                "icon": dac.Icon(icon="clock-circle-outlined"),
                 "color": "red",
                 "content": EVENTS[2]["content"],
             },
@@ -263,12 +263,23 @@ def dash_state():
                 align="center",
             ),
             dac.Timeline(id="timeline-state", items=EVENTS, mode="start", reverse=False),
-            dac.Prism(
-                "mode='start'\nreverse=False",
-                id="timeline-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "mode='start'\nreverse=False",
+                            id="timeline-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -385,17 +396,11 @@ DEMOS = (
 
 
 def register_callbacks(app):
-    @app.callback(
-        Output("timeline-reverse", "reverse"),
-        Input("timeline-reverse-button", "n_clicks"),
-    )
+    @app.callback(Output("timeline-reverse", "reverse"), Input("timeline-reverse-button", "n_clicks"))
     def toggle_timeline_reverse(n_clicks):
         return bool((n_clicks or 0) % 2)
 
-    @app.callback(
-        Output("timeline-title", "mode"),
-        Input("timeline-title-mode", "value"),
-    )
+    @app.callback(Output("timeline-title", "mode"), Input("timeline-title-mode", "value"))
     def update_timeline_title_mode(mode):
         return mode
 

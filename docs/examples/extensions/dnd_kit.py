@@ -177,7 +177,7 @@ def sortable():
                             group="sortable-list",
                             data={"value": item},
                             tag="li",
-                            handle=dac.Icon(icon="HolderOutlined", style={"fontSize": 18}),
+                            handle=dac.Icon(icon="holder-outlined", style={"fontSize": 18}),
                             handleAriaLabel=f"拖动第 {item} 项",
                             handleClassName="hover:bg-[var(--ant-color-fill-tertiary)]",
                             handleStyle=SORTABLE_HANDLE_STYLE,
@@ -189,16 +189,27 @@ def sortable():
                     id="dnd-sortable-list",
                     style=SORTABLE_LIST_STYLE,
                 ),
-                dac.Prism(
-                    "拖动列表项以查看 dragEvent",
-                    id="dnd-sortable-event",
-                    className=(
-                        "m-0 min-h-32 overflow-auto whitespace-pre-wrap rounded-md "
-                        "border border-[var(--ant-color-border-secondary)] "
-                        "bg-[var(--ant-color-fill-quaternary)] p-4 text-sm"
-                    ),
-                    language="json",
-                    theme="system",
+                dac.Collapse(
+                    items=[
+                        {
+                            "key": "callback-output",
+                            "label": "回调输出",
+                            "forceRender": True,
+                            "children": dac.Prism(
+                                "拖动列表项以查看 dragEvent",
+                                id="dnd-sortable-event",
+                                className=(
+                                    "m-0 min-h-32 overflow-auto whitespace-pre-wrap rounded-md "
+                                    "border border-[var(--ant-color-border-secondary)] "
+                                    "bg-[var(--ant-color-fill-quaternary)] p-4 text-sm"
+                                ),
+                                language="json",
+                                theme="system",
+                            ),
+                        }
+                    ],
+                    bordered=False,
+                    expandIconPlacement="end",
                 ),
             ],
             vertical=True,
@@ -226,19 +237,18 @@ def move_sortable_item(event, children):
         return no_update, event_output
 
     source = event.get("source") or {}
-    source_index = source.get("initialIndex")
+    source_id = source.get("id")
     target_index = source.get("index")
-    if (
-        not isinstance(source_index, int)
-        or not isinstance(target_index, int)
-        or source_index == target_index
-    ):
-        return no_update, event_output
-
     items = [
         {**item, "props": {**item["props"]}}
         for item in children
     ]
+    source_index = next(
+        (index for index, item in enumerate(items) if str(item["props"].get("sortableId")) == str(source_id)),
+        None,
+    )
+    if source_index is None or not isinstance(target_index, int) or source_index == target_index:
+        return no_update, event_output
     moved_item = items.pop(source_index)
     items.insert(target_index, moved_item)
     for index, item in enumerate(items):
@@ -308,12 +318,15 @@ def register_callbacks(app):
             return no_update, event_output
 
         source = event.get("source") or {}
-        source_index = source.get("initialIndex")
+        source_id = source.get("id")
         target_index = source.get("index")
-        if not isinstance(source_index, int) or not isinstance(target_index, int) or source_index == target_index:
-            return no_update, event_output
-
         items = [{**item, "props": {**item["props"]}} for item in children]
+        source_index = next(
+            (index for index, item in enumerate(items) if str(item["props"].get("sortableId")) == str(source_id)),
+            None,
+        )
+        if source_index is None or not isinstance(target_index, int) or source_index == target_index:
+            return no_update, event_output
         moved_item = items.pop(source_index)
         items.insert(target_index, moved_item)
         for index, item in enumerate(items):

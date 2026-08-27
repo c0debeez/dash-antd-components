@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any, Literal
+
 from dash import MATCH, Input, Output, State, html
 
 import dash_antd_components as dac
@@ -91,7 +93,7 @@ def _category_option(title, count):
         "label": dac.Flex(
             [
                 title,
-                html.Span([dac.Icon(icon="UserOutlined"), f" {count}"]),
+                html.Span([dac.Icon(icon="user-outlined"), f" {count}"]),
             ],
             align="center",
             justify="space-between",
@@ -168,6 +170,15 @@ def status():
 
 
 def variants():
+    variants: tuple[
+        tuple[Literal["outlined", "filled", "borderless", "underlined"], str],
+        ...,
+    ] = (
+        ("outlined", "描边"),
+        ("filled", "填充"),
+        ("borderless", "无边框"),
+        ("underlined", "下划线"),
+    )
     return dac.Flex(
         [
             dac.AutoComplete(
@@ -177,12 +188,7 @@ def variants():
                 placeholder=label,
                 style={"width": 200},
             )
-            for variant, label in (
-                ("outlined", "描边"),
-                ("filled", "填充"),
-                ("borderless", "无边框"),
-                ("underlined", "下划线"),
-            )
+            for variant, label in variants
         ],
         vertical=True,
         gap=12,
@@ -202,7 +208,7 @@ def custom_clear():
             dac.AutoComplete(
                 id=_repeat_id("clear", 1),
                 options=[],
-                allowClear={"clearIcon": dac.Icon(icon="CloseSquareFilled")},
+                allowClear={"clearIcon": dac.Icon(icon="close-square-filled")},
                 placeholder="自定义清除图标",
                 style={"width": 200},
             ),
@@ -220,7 +226,7 @@ def semantic_style():
         {"value": "San Francisco"},
         {"value": "Meet student"},
     ]
-    shared = {
+    shared: dict[str, Any] = {
         "options": options,
         "classNames": {"root": "rounded"},
         "style": {"width": 200},
@@ -269,11 +275,22 @@ def dash_state():
                 style={"width": 260, "maxWidth": "100%"},
                 placeholder="输入或选择一个地址",
             ),
-            dac.Prism(
-                id="auto-complete-state-output",
-                className="m-0 whitespace-pre-wrap rounded bg-[var(--ant-color-fill-quaternary)] p-4",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            id="auto-complete-state-output",
+                            className="m-0 whitespace-pre-wrap rounded bg-[var(--ant-color-fill-quaternary)] p-4",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -448,16 +465,16 @@ STATE_CALLBACK = """@app.callback(
     Input("auto-complete-state", "value"),
     Input("auto-complete-state", "searchValue"),
     Input("auto-complete-state", "selectedValue"),
-    Input("auto-complete-state", "n_changes"),
-    Input("auto-complete-state", "n_searches"),
-    Input("auto-complete-state", "n_selects"),
+    Input("auto-complete-state", "value"),
+    Input("auto-complete-state", "searchValue"),
+    Input("auto-complete-state", "selectedValue"),
 )
-def show_auto_complete_state(value, search_value, selected_value, n_changes, n_searches, n_selects):
+def show_auto_complete_state(value, search_value, selected_value, value, searchValue, selectedValue):
     return (
         f"value={value!r}\\n"
-        f"searchValue={search_value!r}, n_searches={n_searches}\\n"
-        f"selectedValue={selected_value!r}, n_selects={n_selects}\\n"
-        f"n_changes={n_changes}"
+        f"searchValue={search_value!r}, searchValue={searchValue}\\n"
+        f"selectedValue={selected_value!r}, selectedValue={selectedValue}\\n"
+        f"value={value}"
     )
 """
 
@@ -642,17 +659,11 @@ def register_callbacks(app):
 
     @app.callback(
         Output("auto-complete-state-output", "code"),
-        Input("auto-complete-state", "value"),
-        Input("auto-complete-state", "searchValue"),
-        Input("auto-complete-state", "selectedValue"),
-        Input("auto-complete-state", "n_changes"),
-        Input("auto-complete-state", "n_searches"),
-        Input("auto-complete-state", "n_selects"),
+        inputs={
+            "value": Input("auto-complete-state", "value"),
+            "search_value": Input("auto-complete-state", "searchValue"),
+            "selected_value": Input("auto-complete-state", "selectedValue"),
+        },
     )
-    def show_auto_complete_state(value, search_value, selected_value, n_changes, n_searches, n_selects):
-        return (
-            f"value={value!r}\n"
-            f"searchValue={search_value!r}, n_searches={n_searches}\n"
-            f"selectedValue={selected_value!r}, n_selects={n_selects}\n"
-            f"n_changes={n_changes}"
-        )
+    def show_auto_complete_state(value, search_value, selected_value):
+        return f"value={value!r}\nsearchValue={search_value!r}\nselectedValue={selected_value!r}"

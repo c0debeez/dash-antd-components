@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 
-from dash import Input, Output, html
+from dash import Input, Output
 
 import dash_antd_components as dac
 
@@ -17,7 +17,18 @@ def theme_token():
     return dac.Flex(
         [
             dac.Fragment(dac.Button("读取当前主题", type="primary"), id="fragment-token"),
-            dac.Prism(id="fragment-token-output", language="json", theme="system"),
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(id="fragment-token-output", language="json", theme="system"),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
+            ),
         ],
         vertical=True,
         gap="medium",
@@ -25,7 +36,7 @@ def theme_token():
     )
 
 
-TOKEN_CALLBACK = """@app.callback(
+THEME_CALLBACK = """@app.callback(
     Output("fragment-token-output", "code"),
     Input("fragment-token", "token"),
 )
@@ -43,7 +54,7 @@ DEMOS = (
         "读取主题 Token",
         "Fragment 将当前 Ant Design 主题 Token 暴露给 Dash 回调。",
         theme_token,
-        python_callback=TOKEN_CALLBACK,
+        python_callback=THEME_CALLBACK,
         source="dash",
     ),
 )

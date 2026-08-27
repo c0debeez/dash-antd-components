@@ -1,15 +1,23 @@
 from __future__ import annotations
 
+from typing import TypedDict
+
 from dash import Input, Output, html
 
 import dash_antd_components as dac
 
 from ..spec import DemoSpec
 
+
+class SharedMetaProps(TypedDict):
+    avatar: dac.Avatar
+    description: str
+
+
 CARD_ACTIONS = [
-    dac.Icon(icon="SettingOutlined"),
-    dac.Icon(icon="EditOutlined"),
-    dac.Icon(icon="EllipsisOutlined"),
+    dac.Icon(icon="setting-outlined"),
+    dac.Icon(icon="edit-outlined"),
+    dac.Icon(icon="ellipsis-outlined"),
 ]
 
 
@@ -55,7 +63,7 @@ def borderless():
             variant="borderless",
             style={"width": 300},
         ),
-        className="rounded-lg bg-[var(--ant-color-fill-alter)] p-6",
+        className="rounded-lg bg-(--ant-color-fill-alter) p-6",
     )
 
 
@@ -76,7 +84,7 @@ def flexible_content():
                 className="block h-40 w-full object-cover",
             ),
         ),
-        className="rounded-lg bg-[var(--ant-color-fill-alter)] p-6",
+        className="rounded-lg bg-(--ant-color-fill-alter) p-6",
     )
 
 
@@ -103,7 +111,7 @@ def in_columns():
             for _ in range(3)
         ],
         gutter=[16, 16],
-        className="rounded-lg bg-[var(--ant-color-fill-alter)] p-4",
+        className="rounded-lg bg-(--ant-color-fill-alter) p-4",
     )
 
 
@@ -218,11 +226,11 @@ def tabs_card():
 
 def semantic_style():
     shared_actions = [
-        dac.Icon(icon="HeartOutlined", style={"color": "#ff6b6b"}),
-        dac.Icon(icon="ShareAltOutlined", style={"color": "#4ecdc4"}),
-        dac.Icon(icon="EditOutlined", style={"color": "#45b7d1"}),
+        dac.Icon(icon="heart-outlined", style={"color": "#ff6b6b"}),
+        dac.Icon(icon="share-alt-outlined", style={"color": "#4ecdc4"}),
+        dac.Icon(icon="edit-outlined", style={"color": "#45b7d1"}),
     ]
-    shared_meta = {
+    shared_meta: SharedMetaProps = {
         "avatar": dac.Avatar(src="https://api.dicebear.com/10.x/lorelei/svg?seed=3"),
         "description": "这是描述",
     }
@@ -235,7 +243,7 @@ def semantic_style():
                 actions=shared_actions,
                 variant="borderless",
                 classNames={
-                    "root": "border border-[var(--ant-color-border-secondary)]",
+                    "root": "border border-(--ant-color-border-secondary)",
                     "header": "border-b-0",
                 },
                 styles={
@@ -286,12 +294,23 @@ def dash_state():
                 ],
                 activeTabKey="overview",
             ),
-            dac.Prism(
-                "activeTabKey='overview'\nn_tab_changes=0",
-                id="card-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "activeTabKey='overview'",
+                            id="card-state-output",
+                            className="m-0 rounded bg-(--ant-color-fill-quaternary) p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -362,15 +381,14 @@ STATE_CALLBACK = """
     Output("card-state-content", "children"),
     Output("card-state-output", "code"),
     Input("card-state", "activeTabKey"),
-    Input("card-state", "n_tab_changes"),
 )
-def show_card_state(active_key, n_tab_changes):
+def show_card_state(active_key):
     content = {
         "overview": "概览内容",
         "activity": "动态内容",
         "settings": "设置内容",
     }.get(active_key, "")
-    return content, f"activeTabKey={active_key!r}\\nn_tab_changes={n_tab_changes}"
+    return content, f"activeTabKey={active_key!r}"
 """
 
 
@@ -429,10 +447,7 @@ def register_callbacks(app):
         loading = not bool(checked)
         return loading, loading
 
-    @app.callback(
-        Output("card-tabs-first-content", "children"),
-        Input("card-tabs-first", "activeTabKey"),
-    )
+    @app.callback(Output("card-tabs-first-content", "children"), Input("card-tabs-first", "activeTabKey"))
     def update_first_card_tab(active_key):
         return {"tab1": "内容 1", "tab2": "内容 2"}.get(active_key, "")
 
@@ -451,12 +466,11 @@ def register_callbacks(app):
         Output("card-state-content", "children"),
         Output("card-state-output", "code"),
         Input("card-state", "activeTabKey"),
-        Input("card-state", "n_tab_changes"),
     )
-    def show_card_state(active_key, n_tab_changes):
+    def show_card_state(active_key):
         content = {
             "overview": "概览内容",
             "activity": "动态内容",
             "settings": "设置内容",
         }.get(active_key, "")
-        return content, f"activeTabKey={active_key!r}\nn_tab_changes={n_tab_changes}"
+        return content, f"activeTabKey={active_key!r}"

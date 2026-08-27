@@ -4,7 +4,7 @@ import AntdButton from "antd/es/button";
 import AntdInput from "antd/es/input";
 import AntdSpace from "antd/es/space";
 import AntdTable from "antd/es/table";
-import { TableProps } from "props/dataDisplay";
+import { TableProps } from "props/dataDisplay/Table";
 import {
     normalizeItemSlots,
     normalizeRenderProp,
@@ -51,6 +51,8 @@ const normalizeColumns = (
     return normalized.map((column, index) => {
         if (!column || typeof column !== "object") return column;
         const next = { ...(column as Record<string, unknown>) };
+        if (next.type === "expand") return AntdTable.EXPAND_COLUMN;
+        if (next.type === "selection") return AntdTable.SELECTION_COLUMN;
         const columnPath = [...componentPath, index];
         if (Object.prototype.hasOwnProperty.call(next, "title")) {
             const title = next.title as React.ReactNode;
@@ -158,9 +160,6 @@ const Table = (props: TableProps) => {
         expandable,
         expandedRowKeys,
         loading_state,
-        n_changes,
-        n_expand_changes,
-        n_selection_changes,
         rowSelection,
         selectedRowKeys,
         setProps,
@@ -237,7 +236,6 @@ const Table = (props: TableProps) => {
                       setProps?.({
                           selectedRowKeys: keys,
                           selectedRows: sanitizeForDash(rows),
-                          n_selection_changes: (n_selection_changes || 0) + 1,
                       }),
               };
           })()
@@ -286,7 +284,6 @@ const Table = (props: TableProps) => {
                   onExpandedRowsChange: (keys: readonly React.Key[]) =>
                       setProps?.({
                           expandedRowKeys: [...keys],
-                          n_expand_changes: (n_expand_changes || 0) + 1,
                       }),
               };
           })()
@@ -314,7 +311,6 @@ const Table = (props: TableProps) => {
                     filters: sanitizeForDash(filters),
                     sorter: sanitizeForDash(sorter),
                     currentDataSource: sanitizeForDash(extra.currentDataSource),
-                    n_changes: (n_changes || 0) + 1,
                 })
             }
             data-dash-is-loading={getLoadingState(loading_state) || undefined}

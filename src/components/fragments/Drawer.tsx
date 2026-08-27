@@ -14,10 +14,9 @@ const Drawer = (props: DrawerProps) => {
         extra,
         footer,
         loading_state,
-        n_closes,
-        n_resize_ends,
-        n_resize_starts,
-        n_resizes,
+        n_close,
+        n_resize_end,
+        n_resize_start,
         open,
         setProps,
         title,
@@ -26,7 +25,6 @@ const Drawer = (props: DrawerProps) => {
     const resolvedClosable = resolved.closable;
     const resolvedResizable = resolved.resizable;
     const closeConfig = isPlainObject(resolvedClosable) ? resolvedClosable : {};
-    const resizeConfig = isPlainObject(resolvedResizable) ? resolvedResizable : {};
     const pendingSizeRef = useRef<number | undefined>(drawerSize);
     const Component = AntdDrawer as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -34,29 +32,19 @@ const Drawer = (props: DrawerProps) => {
         pendingSizeRef.current = drawerSize;
     }, [drawerSize]);
 
-    const callResizeHandler = (name: "onResize" | "onResizeStart" | "onResizeEnd", ...args: unknown[]) => {
-        const handler = resizeConfig[name];
-        if (typeof handler === "function") handler(...args);
-    };
-
     const normalizedResizable = resolvedResizable
         ? {
-              ...resizeConfig,
               onResize: (nextSize: number) => {
                   pendingSizeRef.current = nextSize;
-                  callResizeHandler("onResize", nextSize);
               },
               onResizeStart: () => {
-                  callResizeHandler("onResizeStart");
-                  setProps?.({ n_resize_starts: (n_resize_starts || 0) + 1 });
+                  setProps?.({ n_resize_start: (n_resize_start || 0) + 1 });
               },
               onResizeEnd: () => {
-                  callResizeHandler("onResizeEnd");
                   const nextSize = pendingSizeRef.current;
                   setProps?.({
                       ...(typeof nextSize === "number" && nextSize !== drawerSize ? { drawerSize: nextSize } : {}),
-                      n_resizes: (n_resizes || 0) + 1,
-                      n_resize_ends: (n_resize_ends || 0) + 1,
+                      n_resize_end: (n_resize_end || 0) + 1,
                   });
               },
           }
@@ -80,7 +68,9 @@ const Drawer = (props: DrawerProps) => {
                     : resolvedClosable
             }
             resizable={normalizedResizable}
-            onClose={() => setProps?.({ open: false, n_closes: (n_closes || 0) + 1 })}
+            onClose={() => {
+                setProps?.({ open: false, n_close: (n_close || 0) + 1 });
+            }}
             afterOpenChange={(nextOpen: boolean) => {
                 if (nextOpen !== open) setProps?.({ open: nextOpen });
             }}

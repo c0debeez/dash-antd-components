@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo } from "react";
 import AntdCascader from "antd/es/cascader";
-import { CascaderProps } from "props/antd";
+import { CascaderProps } from "props/dataEntry/Cascader";
 import {
     cleanAntdProps,
     normalizeOptions,
@@ -18,10 +18,6 @@ const Cascader = (props: CascaderProps) => {
         children,
         loading_state,
         loadedOptions: _loadedOptions,
-        n_changes,
-        n_clears,
-        n_loads,
-        n_searches,
         options,
         searchValue: _searchValue,
         selectedOptions: _selectedOptions,
@@ -79,24 +75,22 @@ const Cascader = (props: CascaderProps) => {
             setProps?.({
                 value,
                 selectedOptions: sanitizeForDash(selectedOptions),
-                n_changes: (n_changes || 0) + 1,
             }),
-        [n_changes, setProps]
+        [setProps]
     );
     const onClear = useCallback(
         () =>
             setProps?.({
                 selectedOptions: [],
-                n_clears: (n_clears || 0) + 1,
             }),
-        [n_clears, setProps]
+        [setProps]
     );
     const onOpenChange = useCallback((open: boolean) => setProps?.({ open }), [setProps]);
     const onSearch = useCallback(
         (searchValue: string) => {
-            setProps?.({ searchValue, n_searches: (n_searches || 0) + 1 });
+            setProps?.({ searchValue });
         },
-        [n_searches, setProps]
+        [setProps]
     );
     const loadData = useCallback(
         async (selectedOptions: unknown[]) => {
@@ -105,10 +99,9 @@ const Cascader = (props: CascaderProps) => {
             }
             setProps?.({
                 loadedOptions: sanitizeForDash(selectedOptions),
-                n_loads: (n_loads || 0) + 1,
             });
         },
-        [n_loads, resolvedLoadData, setProps]
+        [resolvedLoadData, setProps]
     );
     const showSearch = isPlainObject(resolvedShowSearch)
         ? {

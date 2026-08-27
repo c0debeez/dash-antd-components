@@ -1,6 +1,6 @@
 import React from "react";
 import AntdTooltip from "antd/es/tooltip";
-import { TooltipProps } from "props/dataDisplay";
+import { TooltipProps } from "props/dataDisplay/Tooltip";
 import { getLoadingState } from "utils/dash3";
 import { renderDashSlot, renderRefableChild, resolveAntdProps } from "utils/antd";
 

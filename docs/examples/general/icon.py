@@ -1,17 +1,22 @@
+from dash import get_asset_url, html
+
 import dash_antd_components as dac
+from dash_antd_components.icons import CompassTwoTone, HeartFilled, HomeOutlined, StarFilled
 
 from ..spec import DemoSpec
+
+CUSTOM_SVG_PREAMBLE = "from dash import get_asset_url, html"
 
 
 def basic():
     return dac.Space(
         [
-            dac.Icon(icon="HomeOutlined"),
-            dac.Icon(icon="SettingFilled"),
-            dac.Icon(icon="SmileOutlined"),
-            dac.Icon(icon="SyncOutlined", spin=True),
-            dac.Icon(icon="SmileOutlined", rotate=180),
-            dac.Icon(icon="LoadingOutlined"),
+            dac.Icon(icon="home-outlined"),
+            dac.Icon(icon="twitter-square-filled"),
+            dac.Icon(icon="api-twotone"),
+            dac.Icon(icon="sync-outlined", spin=True),
+            dac.Icon(icon="smile-outlined", rotate=180),
+            dac.Icon(icon="loading-outlined"),
         ],
         size="large",
         wrap=True,
@@ -22,23 +27,56 @@ def basic():
 def two_tone():
     return dac.Space(
         [
-            dac.Icon(icon="SmileTwoTone"),
-            dac.Icon(icon="HeartTwoTone", twoToneColor="#eb2f96"),
-            dac.Icon(icon="CheckCircleTwoTone", twoToneColor="#52c41a"),
-            dac.Icon(icon="StarTwoTone", twoToneColor=["#1677ff", "#e6f4ff"]),
+            dac.Icon(icon="smile-twotone"),
+            dac.Icon(icon="heart-twotone", twoToneColor="#eb2f96"),
+            dac.Icon(icon="check-circle-twotone", twoToneColor="#52c41a"),
+            dac.Icon(icon="star-twotone", twoToneColor=["#1677ff", "#e6f4ff"]),
         ],
         size="large",
         wrap=True,
-        style={"fontSize": 24},
+        style={"fontSize": 14},
+    )
+
+
+def factories():
+    return dac.Space(
+        [
+            HomeOutlined(),
+            StarFilled(),
+            HeartFilled(style={"color": "hotpink"}),
+            CompassTwoTone(twoToneColor=["#1677ff", "#e6f4ff"]),
+        ],
+        size="large",
+        style={"fontSize": 22},
     )
 
 
 def icon_style():
     return dac.Space(
         [
-            dac.Icon(icon="MessageOutlined", style={"fontSize": 16, "color": "#08c"}),
-            dac.Icon(icon="HeartFilled", style={"fontSize": 24, "color": "hotpink"}),
-            dac.Icon(icon="CompassTwoTone", style={"fontSize": 32}, ariaLabel="compass"),
+            dac.Icon(icon="message-outlined", style={"fontSize": 16, "color": "#08c"}),
+            dac.Icon(icon="heart-filled", style={"fontSize": 24, "color": "hotpink"}),
+            dac.Icon(icon="compass-twotone", style={"fontSize": 32}, ariaLabel="compass"),
+        ],
+        size="large",
+        align="center",
+        wrap=True,
+    )
+
+
+def custom_svg():
+    return dac.Space(
+        [
+            dac.Icon(
+                html.Img(
+                    src=get_asset_url("panda.svg"),
+                    alt="Panda icon",
+                ),
+                style={"fontSize": 32},
+                ariaLabel="Panda icon",
+            ),
+            dac.Icon(html.Img(src=get_asset_url("heart.svg"))),
+            dac.Icon(icon="home-outlined"),
         ],
         size="large",
         align="center",
@@ -92,8 +130,16 @@ DEMOS = (
         "icon-basic",
         "icon",
         "基本用法",
-        "通过 icon 指定图标名称；名称后缀区分主题，并支持旋转和旋转动画。",
+        "Icon 使用包含主题后缀的 kebab-case 名称，例如 home-outlined、twitter-square-filled 和 api-twotone。",
         basic,
+    ),
+    DemoSpec(
+        "icon-factories",
+        "icon",
+        "Python 图标工厂",
+        "可从 dash_antd_components.icons 导入 React 风格名称；工厂仍返回统一的 Icon 组件。",
+        factories,
+        python_preamble="from dash_antd_components.icons import CompassTwoTone, HeartFilled, HomeOutlined, StarFilled",
     ),
     DemoSpec(
         "icon-two-tone",
@@ -108,6 +154,14 @@ DEMOS = (
         "图标样式",
         "通过 style 设置图标大小和颜色，通过 ariaLabel 补充可访问名称。",
         icon_style,
+    ),
+    DemoSpec(
+        "icon-custom-svg",
+        "icon",
+        "自定义 SVG 图标",
+        "通过 children 传入自定义 SVG 内容，使其与 Icon 保持相同的默认尺寸。",
+        custom_svg,
+        python_preamble=CUSTOM_SVG_PREAMBLE,
     ),
     DemoSpec(
         "icon-iconfont",

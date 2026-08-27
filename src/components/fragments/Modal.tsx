@@ -12,15 +12,16 @@ const Modal = (props: ModalProps) => {
         closeIcon,
         footer,
         loading_state,
-        n_after_closes,
-        n_cancels,
-        n_confirms,
+        n_after_close,
+        n_cancel,
+        n_confirm,
         okText,
         open,
         setProps,
         title,
     } = props;
     const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
+    const resolvedFooter = resolved.footer;
     const Component = AntdModal as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
     return (
@@ -28,13 +29,15 @@ const Modal = (props: ModalProps) => {
             {...resolved}
             open={open}
             title={renderDashSlot(title)}
-            footer={renderDashSlot(footer)}
+            footer={typeof resolvedFooter === "function" ? resolvedFooter : renderDashSlot(footer as React.ReactNode)}
             okText={renderDashSlot(okText)}
             cancelText={renderDashSlot(cancelText)}
             closeIcon={renderDashSlot(closeIcon)}
-            onOk={() => setProps?.({ n_confirms: (n_confirms || 0) + 1 })}
-            onCancel={() => setProps?.({ open: false, n_cancels: (n_cancels || 0) + 1 })}
-            afterClose={() => setProps?.({ n_after_closes: (n_after_closes || 0) + 1 })}
+            onOk={() => setProps?.({ open: false, n_confirm: (n_confirm || 0) + 1 })}
+            onCancel={() => {
+                setProps?.({ open: false, n_cancel: (n_cancel || 0) + 1 });
+            }}
+            afterClose={() => setProps?.({ n_after_close: (n_after_close || 0) + 1 })}
             afterOpenChange={(nextOpen: boolean) => {
                 if (nextOpen !== open) setProps?.({ open: nextOpen });
             }}

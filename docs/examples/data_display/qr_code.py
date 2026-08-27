@@ -200,12 +200,23 @@ def dash_state():
                     style={"color": "var(--ant-color-primary)", "cursor": "pointer"},
                 ),
             ),
-            dac.Prism(
-                "status='expired'\nn_refreshes=0",
-                id="qr-code-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "status='expired'\nn_refresh=0",
+                            id="qr-code-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -270,11 +281,12 @@ STATE_CALLBACK = """
 @app.callback(
     Output("qr-code-state", "status"),
     Output("qr-code-state-output", "code"),
-    Input("qr-code-state", "n_refreshes"),
+    Input("qr-code-state", "n_refresh"),
 )
-def show_qr_code_state(n_refreshes):
-    status = "active" if n_refreshes else "expired"
-    return status, f"status={status!r}\\nn_refreshes={n_refreshes or 0}"
+def show_qr_code_state(n_refresh):
+    refreshed = bool(n_refresh)
+    status = "active" if refreshed else "expired"
+    return status, f"status={status!r}\\nn_refresh={n_refresh or 0}"
 """
 
 DEMOS = (
@@ -329,10 +341,7 @@ DEMOS = (
 
 
 def register_callbacks(app):
-    @app.callback(
-        Output("qr-code-size", "size"),
-        Input("qr-code-size-slider", "value"),
-    )
+    @app.callback(Output("qr-code-size", "size"), Input("qr-code-size-slider", "value"))
     def resize_qr_code(size):
         return size
 
@@ -361,8 +370,9 @@ def register_callbacks(app):
     @app.callback(
         Output("qr-code-state", "status"),
         Output("qr-code-state-output", "code"),
-        Input("qr-code-state", "n_refreshes"),
+        Input("qr-code-state", "n_refresh"),
     )
-    def show_qr_code_state(n_refreshes):
-        status = "active" if n_refreshes else "expired"
-        return status, f"status={status!r}\nn_refreshes={n_refreshes or 0}"
+    def show_qr_code_state(n_refresh):
+        refreshed = bool(n_refresh)
+        status = "active" if refreshed else "expired"
+        return status, f"status={status!r}\nn_refresh={n_refresh or 0}"

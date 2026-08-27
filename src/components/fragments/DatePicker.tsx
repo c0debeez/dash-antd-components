@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo } from "react";
 import AntdDatePicker from "antd/es/date-picker";
-import { DatePickerProps } from "props/antd";
+import { DatePickerProps } from "props/dataEntry/DatePicker";
 import { resolveAntdProps, withDefaultConfigProvider } from "utils/antd";
 import { DatePickerType, parseDatePickerValue, serializeDatePickerValue } from "utils/datePicker";
 import { getLoadingState } from "utils/dash3";
@@ -8,7 +8,7 @@ import { normalizeDatePickerProps } from "./DatePickerShared";
 
 /** DatePicker */
 const DatePicker = (props: DatePickerProps) => {
-    const { children, format, loading_state, n_changes, picker = "date", setProps, showTime, value } = props;
+    const { children, format, loading_state, picker = "date", setProps, showTime, value } = props;
     const resolvedProps = normalizeDatePickerProps(
         resolveAntdProps(props as unknown as Record<string, unknown>),
         picker as DatePickerType,
@@ -24,9 +24,8 @@ const DatePicker = (props: DatePickerProps) => {
         (date: unknown, dateString: string | string[]) =>
             setProps?.({
                 value: serializeDatePickerValue(date, dateString, format, Boolean(showTime)),
-                n_changes: (n_changes || 0) + 1,
             }),
-        [format, n_changes, setProps, showTime]
+        [format, setProps, showTime]
     );
 
     return withDefaultConfigProvider(

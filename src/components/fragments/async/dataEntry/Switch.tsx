@@ -1,5 +1,5 @@
 import React from "react";
-import { SwitchProps } from "props/antd";
+import { SwitchProps } from "props/dataEntry/Switch";
 
 import SwitchComponent from "../../Switch";
 

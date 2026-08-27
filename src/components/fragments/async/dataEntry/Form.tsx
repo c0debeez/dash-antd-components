@@ -1,5 +1,5 @@
 import React from "react";
-import { FormProps } from "props/antd";
+import { FormProps } from "props/dataEntry/Form";
 
 import FormComponent from "../../Form";
 

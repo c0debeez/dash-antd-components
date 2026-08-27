@@ -161,12 +161,23 @@ def dash_state():
                 id="watermark-state",
                 content=["Dash", "Protected"],
             ),
-            dac.Prism(
-                "n_removes=0",
-                id="watermark-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "n_remove=0",
+                            id="watermark-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -190,8 +201,8 @@ def configure_watermark(content, rotate, gap):
 OVERLAY_CALLBACK = """@app.callback(
     Output("watermark-modal", "open"),
     Input("watermark-modal-open", "n_clicks"),
-    Input("watermark-modal", "n_confirms"),
-    Input("watermark-modal", "n_cancels"),
+    Input("watermark-modal", "n_confirm"),
+    Input("watermark-modal", "n_cancel"),
     prevent_initial_call=True,
 )
 def toggle_watermark_modal(*_):
@@ -201,7 +212,7 @@ def toggle_watermark_modal(*_):
 @app.callback(
     Output("watermark-drawer", "open"),
     Input("watermark-drawer-open", "n_clicks"),
-    Input("watermark-drawer", "n_closes"),
+    Input("watermark-drawer", "n_close"),
     prevent_initial_call=True,
 )
 def toggle_watermark_drawer(*_):
@@ -211,7 +222,7 @@ def toggle_watermark_drawer(*_):
 @app.callback(
     Output("watermark-plain-drawer", "open"),
     Input("watermark-plain-drawer-open", "n_clicks"),
-    Input("watermark-plain-drawer", "n_closes"),
+    Input("watermark-plain-drawer", "n_close"),
     prevent_initial_call=True,
 )
 def toggle_plain_drawer(*_):
@@ -220,10 +231,10 @@ def toggle_plain_drawer(*_):
 
 STATE_CALLBACK = """@app.callback(
     Output("watermark-state-output", "code"),
-    Input("watermark-state", "n_removes"),
+    Input("watermark-state", "n_remove"),
 )
-def show_watermark_state(n_removes):
-    return f"n_removes={n_removes or 0}"
+def show_watermark_state(n_remove):
+    return f"n_remove={n_remove or 0}"
 """
 
 
@@ -260,7 +271,7 @@ DEMOS = (
         "watermark-dash-state",
         "watermark",
         "Dash 状态回调",
-        "水印 DOM 被移除时通过 n_removes 获取累计次数",
+        "水印 DOM 被移除时通过 n_remove 获取累计次数",
         dash_state,
         python_callback=STATE_CALLBACK,
         source="dash",
@@ -273,9 +284,11 @@ def register_callbacks(app):
         Output("watermark-config-preview", "content"),
         Output("watermark-config-preview", "rotate"),
         Output("watermark-config-preview", "gap"),
-        Input("watermark-config-content", "value"),
-        Input("watermark-config-rotate", "value"),
-        Input("watermark-config-gap", "value"),
+        inputs={
+            "content": Input("watermark-config-content", "value"),
+            "rotate": Input("watermark-config-rotate", "value"),
+            "gap": Input("watermark-config-gap", "value"),
+        },
     )
     def configure_watermark(content, rotate, gap):
         distance = gap if gap is not None else 100
@@ -283,35 +296,34 @@ def register_callbacks(app):
 
     @app.callback(
         Output("watermark-modal", "open"),
-        Input("watermark-modal-open", "n_clicks"),
-        Input("watermark-modal", "n_confirms"),
-        Input("watermark-modal", "n_cancels"),
         prevent_initial_call=True,
+        inputs={
+            "open_clicks": Input("watermark-modal-open", "n_clicks"),
+            "confirms": Input("watermark-modal", "n_confirm"),
+            "cancels": Input("watermark-modal", "n_cancel"),
+        },
     )
-    def toggle_watermark_modal(*_):
+    def toggle_watermark_modal(**_):
         return ctx.triggered_id == "watermark-modal-open"
 
     @app.callback(
         Output("watermark-drawer", "open"),
         Input("watermark-drawer-open", "n_clicks"),
-        Input("watermark-drawer", "n_closes"),
+        Input("watermark-drawer", "n_close"),
         prevent_initial_call=True,
     )
-    def toggle_watermark_drawer(*_):
+    def toggle_watermark_drawer(**_):
         return ctx.triggered_id == "watermark-drawer-open"
 
     @app.callback(
         Output("watermark-plain-drawer", "open"),
         Input("watermark-plain-drawer-open", "n_clicks"),
-        Input("watermark-plain-drawer", "n_closes"),
+        Input("watermark-plain-drawer", "n_close"),
         prevent_initial_call=True,
     )
-    def toggle_plain_drawer(*_):
+    def toggle_plain_drawer(**_):
         return ctx.triggered_id == "watermark-plain-drawer-open"
 
-    @app.callback(
-        Output("watermark-state-output", "code"),
-        Input("watermark-state", "n_removes"),
-    )
-    def show_watermark_state(n_removes):
-        return f"n_removes={n_removes or 0}"
+    @app.callback(Output("watermark-state-output", "code"), Input("watermark-state", "n_remove"))
+    def show_watermark_state(n_remove):
+        return f"n_remove={n_remove or 0}"

@@ -1,5 +1,5 @@
 import React from "react";
-import { PopoverProps } from "props/dataDisplay";
+import { PopoverProps } from "props/dataDisplay/Popover";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyPopover = React.lazy(() => import(/* webpackChunkName: "async-overlay" */ "../../fragments/Popover"));

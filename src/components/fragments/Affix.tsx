@@ -6,7 +6,7 @@ import { getLoadingState } from "utils/dash3";
 
 /** Affix */
 const Affix = (props: AffixProps) => {
-    const { affixed, children, loading_state, n_changes, setProps, target } = props;
+    const { affixed, children, loading_state, setProps, target } = props;
     const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
     const Component = AntdAffix as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -14,9 +14,7 @@ const Affix = (props: AffixProps) => {
         <Component
             {...resolved}
             target={target ? () => document.querySelector(target) as HTMLElement | null : undefined}
-            onChange={(nextAffixed?: boolean) =>
-                setProps?.({ affixed: Boolean(nextAffixed), n_changes: (n_changes || 0) + 1 })
-            }
+            onChange={(nextAffixed?: boolean) => setProps?.({ affixed: Boolean(nextAffixed) })}
             data-affixed={affixed || undefined}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >

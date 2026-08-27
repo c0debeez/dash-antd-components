@@ -1,12 +1,12 @@
 import React, { useMemo } from "react";
 import AntdSegmented from "antd/es/segmented";
-import { SegmentedProps } from "props/dataDisplay";
+import { SegmentedProps } from "props/dataDisplay/Segmented";
 import { normalizeItemSlots, resolveAntdProps } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
 
 /** Segmented */
 const Segmented = (props: SegmentedProps) => {
-    const { loading_state, n_changes, setProps, value } = props;
+    const { loading_state, setProps, value } = props;
     const componentPath = getContextPath();
     const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
     const normalizedOptions = useMemo(
@@ -18,7 +18,7 @@ const Segmented = (props: SegmentedProps) => {
             {...(resolved as unknown as React.ComponentProps<typeof AntdSegmented>)}
             options={normalizedOptions as React.ComponentProps<typeof AntdSegmented>["options"]}
             value={value}
-            onChange={(nextValue) => setProps?.({ value: nextValue, n_changes: (n_changes || 0) + 1 })}
+            onChange={(nextValue) => setProps?.({ value: nextValue })}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         />
     );

@@ -91,12 +91,23 @@ def dash_state():
                 value=0,
                 marks={index: str(index + 1) for index in range(4)},
             ),
-            dac.Prism(
-                "previous=0\ncurrent=0\nn_changes=0",
-                id="carousel-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "previous=0\ncurrent=0",
+                            id="carousel-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -127,14 +138,9 @@ STATE_CALLBACK = """
     Output("carousel-state-output", "code"),
     Input("carousel-state", "previous"),
     Input("carousel-state", "current"),
-    Input("carousel-state", "n_changes"),
 )
-def show_carousel_state(previous, current, n_changes):
-    return (
-        f"previous={previous}\\n"
-        f"current={current}\\n"
-        f"n_changes={n_changes}"
-    )
+def show_carousel_state(previous, current):
+    return f"previous={previous}\\ncurrent={current}"
 """
 
 DEMOS = (
@@ -164,17 +170,11 @@ DEMOS = (
 
 
 def register_callbacks(app):
-    @app.callback(
-        Output("carousel-placement", "dotPlacement"),
-        Input("carousel-placement-control", "value"),
-    )
+    @app.callback(Output("carousel-placement", "dotPlacement"), Input("carousel-placement-control", "value"))
     def update_carousel_dot_placement(value):
         return value
 
-    @app.callback(
-        Output("carousel-state", "slickGoTo"),
-        Input("carousel-go-to", "value"),
-    )
+    @app.callback(Output("carousel-state", "slickGoTo"), Input("carousel-go-to", "value"))
     def go_to_carousel_slide(value):
         return value
 
@@ -182,7 +182,6 @@ def register_callbacks(app):
         Output("carousel-state-output", "code"),
         Input("carousel-state", "previous"),
         Input("carousel-state", "current"),
-        Input("carousel-state", "n_changes"),
     )
-    def show_carousel_state(previous, current, n_changes):
-        return f"previous={previous}\ncurrent={current}\nn_changes={n_changes}"
+    def show_carousel_state(previous, current):
+        return f"previous={previous}\ncurrent={current}"

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
 import AntdPopconfirm from "antd/es/popconfirm";
 import { PopconfirmProps } from "props/antd";
 import { renderDashSlot, renderRefableChild, resolveAntdProps } from "utils/antd";
@@ -11,8 +11,8 @@ const Popconfirm = (props: PopconfirmProps) => {
         children,
         icon,
         loading_state,
-        n_cancels,
-        n_confirms,
+        n_cancel,
+        n_confirm,
         n_popup_clicks,
         okButtonProps,
         okText,
@@ -21,22 +21,11 @@ const Popconfirm = (props: PopconfirmProps) => {
     } = props;
     const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
     const Component = AntdPopconfirm as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-    const counters = useRef({
-        cancels: n_cancels || 0,
-        confirms: n_confirms || 0,
-        popupClicks: n_popup_clicks || 0,
-    });
     const retainOpenAfterConfirm =
         okButtonProps !== null &&
         typeof okButtonProps === "object" &&
         Object.prototype.hasOwnProperty.call(okButtonProps, "loading");
     const suppressNextClose = useRef(false);
-
-    useEffect(() => {
-        counters.current.cancels = Math.max(counters.current.cancels, n_cancels || 0);
-        counters.current.confirms = Math.max(counters.current.confirms, n_confirms || 0);
-        counters.current.popupClicks = Math.max(counters.current.popupClicks, n_popup_clicks || 0);
-    }, [n_cancels, n_confirms, n_popup_clicks]);
 
     return (
         <Component
@@ -48,16 +37,14 @@ const Popconfirm = (props: PopconfirmProps) => {
             okText={renderDashSlot(okText)}
             cancelText={renderDashSlot(cancelText)}
             onConfirm={() => {
-                counters.current.confirms += 1;
                 suppressNextClose.current = retainOpenAfterConfirm;
                 setProps?.({
                     ...(retainOpenAfterConfirm ? {} : { open: false }),
-                    n_confirms: counters.current.confirms,
+                    n_confirm: (n_confirm ?? 0) + 1,
                 });
             }}
             onCancel={() => {
-                counters.current.cancels += 1;
-                setProps?.({ open: false, n_cancels: counters.current.cancels });
+                setProps?.({ open: false, n_cancel: (n_cancel ?? 0) + 1 });
             }}
             onOpenChange={(nextOpen: boolean) => {
                 if (!nextOpen && suppressNextClose.current) {
@@ -67,8 +54,7 @@ const Popconfirm = (props: PopconfirmProps) => {
                 setProps?.({ open: nextOpen });
             }}
             onPopupClick={() => {
-                counters.current.popupClicks += 1;
-                setProps?.({ n_popup_clicks: counters.current.popupClicks });
+                setProps?.({ n_popup_clicks: (n_popup_clicks ?? 0) + 1 });
             }}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >

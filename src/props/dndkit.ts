@@ -103,18 +103,16 @@ export interface DragDropProviderProps extends DashBaseProps {
     overId?: DndIdentifier | null;
     /** Current provider status. */
     status?: "idle" | "initializing" | "dragging";
-    /** Total number of published drag lifecycle events. */
-    n_events?: number;
     /** Number of published drag-start events. */
-    n_drag_starts?: number;
+    n_drag_start?: number;
     /** Number of published drag-move events. */
-    n_drag_moves?: number;
+    n_drag_move?: number;
     /** Number of published drag-over events. */
-    n_drag_overs?: number;
+    n_drag_over?: number;
     /** Number of published drag-end events. */
-    n_drag_ends?: number;
+    n_drag_end?: number;
     /** Number of published collision events. */
-    n_collisions?: number;
+    n_collision?: number;
 }
 
 export interface DndElementProps extends DashBaseProps {
@@ -186,13 +184,13 @@ export interface SortableProps extends Omit<DndElementProps, "disabled"> {
     accept?: string | number | Array<string | number>;
     /** Disable both roles, or disable dragging and dropping independently. */
     disabled?:
-        | boolean
-        | {
-              /** Disable the draggable role. */
-              draggable?: boolean;
-              /** Disable the droppable role. */
-              droppable?: boolean;
-          };
+    | boolean
+    | {
+        /** Disable the draggable role. */
+        draggable?: boolean;
+        /** Disable the droppable role. */
+        droppable?: boolean;
+    };
     /** Collision priority. Higher values win when targets overlap. */
     collisionPriority?: number;
     /** Sort animation configuration, or null to disable transitions. */

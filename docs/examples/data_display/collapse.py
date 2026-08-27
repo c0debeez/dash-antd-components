@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 from dash import Input, Output, html
 
 import dash_antd_components as dac
@@ -9,7 +11,7 @@ from ..spec import DemoSpec
 TEXT = "狗是一种家养动物。它以忠诚和可靠著称，在世界各地的许多家庭中都能作为受欢迎的成员出现。"
 
 
-def _items():
+def _items() -> list[dict[str, Any]]:
     return [
         {
             "key": str(index),
@@ -101,7 +103,7 @@ def no_arrow():
 def extra():
     items = _items()
     for item in items:
-        item["extra"] = dac.Icon(icon="SettingOutlined")
+        item["extra"] = dac.Icon(icon="setting-outlined")
     return dac.Flex(
         [
             dac.Collapse(
@@ -217,12 +219,23 @@ def dash_state():
                 persisted_props=["activeKey"],
                 persistence_type="local",
             ),
-            dac.Prism(
-                "activeKey=['1']\nn_changes=0",
-                id="collapse-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "activeKey=['1']",
+                            id="collapse-state-output",
+                            className="m-0 rounded bg-(--ant-color-fill-quaternary) p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -237,7 +250,7 @@ dacfuncs.collapse = dacfuncs.collapse || {};
 
 dacfuncs.collapse.caretIcon = function (panelProps) {
     return React.createElement(dac.Icon, {
-        icon: "CaretRightOutlined",
+        icon: "caret-right",
         rotate: panelProps && panelProps.isActive ? 90 : 0
     });
 };
@@ -272,10 +285,9 @@ STATE_CALLBACK = """
 @app.callback(
     Output("collapse-state-output", "code"),
     Input("collapse-state", "activeKey"),
-    Input("collapse-state", "n_changes"),
 )
-def show_collapse_state(active_key, n_changes):
-    return f"activeKey={active_key!r}\\nn_changes={n_changes}"
+def show_collapse_state(active_key):
+    return f"activeKey={active_key!r}"
 """
 
 DEMOS = (
@@ -330,17 +342,13 @@ DEMOS = (
 
 
 def register_callbacks(app):
-    @app.callback(
-        Output("collapse-extra", "expandIconPlacement"),
-        Input("collapse-extra-placement", "value"),
-    )
+    @app.callback(Output("collapse-extra", "expandIconPlacement"), Input("collapse-extra-placement", "value"))
     def update_collapse_icon_placement(value):
         return value
 
     @app.callback(
         Output("collapse-state-output", "code"),
         Input("collapse-state", "activeKey"),
-        Input("collapse-state", "n_changes"),
     )
-    def show_collapse_state(active_key, n_changes):
-        return f"activeKey={active_key!r}\nn_changes={n_changes}"
+    def show_collapse_state(active_key):
+        return f"activeKey={active_key!r}"

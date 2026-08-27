@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from calendar import monthrange
 from datetime import date, datetime, time, timedelta
-from typing import Literal
+from typing import Any, Literal
 
 from dash import Input, Output, html
 
@@ -227,6 +227,7 @@ def limited_range():
 
 
 def presets():
+    current_range_aria: dict[str, Any] = {"aria-label": "当前时间至今日结束"}
     today = date.today()
     now = datetime.now().replace(microsecond=0)
     end_of_day = datetime.combine(today, time(23, 59, 59))
@@ -252,7 +253,7 @@ def presets():
                     {
                         "label": html.Span(
                             "现在 ~ 今日结束",
-                            **{"aria-label": "当前时间至今日结束"},
+                            **current_range_aria,
                         ),
                         "value": [now, end_of_day],
                     },
@@ -401,12 +402,23 @@ def dash_state():
                 open=False,
                 allowClear=True,
             ),
-            dac.Prism(
-                "value='2026-07-30'\nopen=False\nn_changes=0",
-                id="date-picker-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "value='2026-07-30'\nopen=False\nn_changes=0",
+                            id="date-picker-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
             dac.DateRangePicker(
                 id="date-range-picker-state",
@@ -417,12 +429,23 @@ def dash_state():
                 open=False,
                 allowClear=True,
             ),
-            dac.Prism(
-                "value=['2026-07-24', '2026-07-30']\nopen=False\nn_changes=0",
-                id="date-range-picker-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "value=['2026-07-24', '2026-07-30']\nopen=False\nn_changes=0",
+                            id="date-range-picker-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -529,20 +552,20 @@ STATE_CALLBACK = """
     Output("date-picker-state-output", "code"),
     Input("date-picker-state", "value"),
     Input("date-picker-state", "open"),
-    Input("date-picker-state", "n_changes"),
+    Input("date-picker-state", "value"),
 )
-def show_date_picker_state(value, open_, n_changes):
-    return f"value={value!r}\\nopen={open_!r}\\nn_changes={n_changes}"
+def show_date_picker_state(value, open_, value):
+    return f"value={value!r}\\nopen={open_!r}\\nn_changes={value}"
 
 
 @app.callback(
     Output("date-range-picker-state-output", "code"),
     Input("date-range-picker-state", "value"),
     Input("date-range-picker-state", "open"),
-    Input("date-range-picker-state", "n_changes"),
+    Input("date-range-picker-state", "value"),
 )
-def show_date_range_picker_state(value, open_, n_changes):
-    return f"value={value!r}\\nopen={open_!r}\\nn_changes={n_changes}"
+def show_date_range_picker_state(value, open_, value):
+    return f"value={value!r}\\nopen={open_!r}\\nn_changes={value}"
 """
 
 DEMOS = (
@@ -622,7 +645,7 @@ DEMOS = (
         "date-picker-dash-state",
         "date-picker",
         "Dash 状态回调",
-        "value 表示选中值，open 表示弹层状态，n_changes 仅在值变化时递增。",
+        "value 表示选中值，open 表示弹层状态，value 仅在值变化时递增。",
         dash_state,
         python_callback=STATE_CALLBACK,
         source="dash",
@@ -632,10 +655,7 @@ DEMOS = (
 
 
 def register_callbacks(app):
-    @app.callback(
-        Output("date-picker-switch-output", "children"),
-        Input("date-picker-switch-type", "value"),
-    )
+    @app.callback(Output("date-picker-switch-output", "children"), Input("date-picker-switch-type", "value"))
     def switch_picker_type(picker):
         if picker == "time":
             return dac.TimePicker()
@@ -643,18 +663,22 @@ def register_callbacks(app):
 
     @app.callback(
         Output("date-picker-state-output", "code"),
-        Input("date-picker-state", "value"),
-        Input("date-picker-state", "open"),
-        Input("date-picker-state", "n_changes"),
+        inputs={
+            "value": Input("date-picker-state", "value"),
+            "open_": Input("date-picker-state", "open"),
+            "value_2": Input("date-picker-state", "value"),
+        },
     )
-    def show_date_picker_state(value, open_, n_changes):
-        return f"value={value!r}\nopen={open_!r}\nn_changes={n_changes}"
+    def show_date_picker_state(value, open_, value_2):
+        return f"value={value!r}\nopen={open_!r}\nn_changes={value}"
 
     @app.callback(
         Output("date-range-picker-state-output", "code"),
-        Input("date-range-picker-state", "value"),
-        Input("date-range-picker-state", "open"),
-        Input("date-range-picker-state", "n_changes"),
+        inputs={
+            "value": Input("date-range-picker-state", "value"),
+            "open_": Input("date-range-picker-state", "open"),
+            "value_2": Input("date-range-picker-state", "value"),
+        },
     )
-    def show_date_range_picker_state(value, open_, n_changes):
-        return f"value={value!r}\nopen={open_!r}\nn_changes={n_changes}"
+    def show_date_range_picker_state(value, open_, value_2):
+        return f"value={value!r}\nopen={open_!r}\nn_changes={value}"

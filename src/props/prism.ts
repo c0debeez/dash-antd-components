@@ -8,7 +8,7 @@ export interface PrismProps extends DashBaseProps {
     copyable?: boolean;
     /** Prism grammar name, for example python, javascript, json, css, or markup. */
     language?: string;
-    /** Highlight theme. System follows the active document theme and falls back to the browser color-scheme preference. */
+    /** Highlight theme. System follows the current Ant Design ConfigProvider theme. Defaults to system. */
     theme?: "light" | "dark" | "system";
     /** Whether long lines wrap inside the code block. */
     wrapLongLines?: boolean;

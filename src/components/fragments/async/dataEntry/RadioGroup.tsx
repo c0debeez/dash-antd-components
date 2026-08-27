@@ -13,7 +13,7 @@ const RadioGroup = (props: RadioGroupProps) => {
     return (
         <AntdRadio.Group
             {...resolveAntdProps(props as unknown as Record<string, unknown>)}
-            {...useAntdDashEventProps(props as unknown as Record<string, unknown>)}
+            {...useAntdDashEventProps({ ...(props as unknown as Record<string, unknown>), value: props.value })}
             {...(options === undefined ? {} : { options: normalizeOptions(options) as AntdRadioGroupProps["options"] })}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >

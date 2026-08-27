@@ -1,10 +1,14 @@
 from __future__ import annotations
 
+from typing import Literal
+
 from dash import Input, Output, ctx, html
 
 import dash_antd_components as dac
 
 from ..spec import DemoSpec
+
+BadgeStatus = Literal["default", "success", "processing", "error", "warning"]
 
 PRESET_COLORS = [
     "pink",
@@ -34,7 +38,7 @@ def basic():
             dac.Badge(_square_avatar(), count=0, showZero=True),
             dac.Badge(
                 _square_avatar(),
-                count=dac.Icon(icon="ClockCircleOutlined", style={"color": "#f5222d"}),
+                count=dac.Icon(icon="clock-circle-outlined", style={"color": "#f5222d"}),
             ),
         ],
         wrap=True,
@@ -51,7 +55,7 @@ def standalone():
             dac.Badge(id="badge-standalone-default", count=25),
             dac.Badge(
                 id="badge-standalone-icon",
-                count=dac.Icon(icon="ClockCircleOutlined", style={"color": "#f5222d"}),
+                count=dac.Icon(icon="clock-circle-outlined", style={"color": "#f5222d"}),
             ),
             dac.Badge(
                 id="badge-standalone-custom",
@@ -82,7 +86,7 @@ def overflow():
 def dot():
     return dac.Flex(
         [
-            dac.Badge(dac.Icon(icon="NotificationOutlined", style={"fontSize": 16}), dot=True),
+            dac.Badge(dac.Icon(icon="notification-outlined", style={"fontSize": 16}), dot=True),
             dac.Badge(html.A("链接内容", href="#"), dot=True),
         ],
         wrap=True,
@@ -99,9 +103,9 @@ def dynamic():
                     dac.Badge(_square_avatar(), id="badge-dynamic-count", count=5),
                     dac.CompactSpace(
                         [
-                            dac.Button(icon=dac.Icon(icon="MinusOutlined"), id="badge-decrease"),
-                            dac.Button(icon=dac.Icon(icon="PlusOutlined"), id="badge-increase"),
-                            dac.Button(icon=dac.Icon(icon="QuestionOutlined"), id="badge-random"),
+                            dac.Button(icon=dac.Icon(icon="minus-outlined"), id="badge-decrease"),
+                            dac.Button(icon=dac.Icon(icon="plus-outlined"), id="badge-increase"),
+                            dac.Button(icon=dac.Icon(icon="question-outlined"), id="badge-random"),
                         ]
                     ),
                 ],
@@ -116,12 +120,23 @@ def dynamic():
                 gap="large",
                 align="center",
             ),
-            dac.Prism(
-                "count=5\ndot=True",
-                id="badge-dynamic-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "count=5\ndot=True",
+                            id="badge-dynamic-output",
+                            className="m-0 rounded bg-(--ant-color-fill-quaternary) p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -153,13 +168,13 @@ def sizes():
 
 
 def status():
-    states = ["success", "error", "default", "processing", "warning"]
-    labels = ["成功", "错误", "默认", "处理中", "警告"]
+    states: tuple[BadgeStatus, ...] = ("success", "error", "default", "processing", "warning")
+    labels = ("成功", "错误", "默认", "处理中", "警告")
     return dac.Flex(
         [
             dac.Flex([dac.Badge(status=value) for value in states], gap="medium"),
             dac.Flex(
-                [dac.Badge(status=value, text=label) for value, label in zip(states, labels)],
+                [dac.Badge(status=value, text=label) for value, label in zip(states, labels, strict=True)],
                 vertical=True,
                 gap="small",
             ),
@@ -197,7 +212,7 @@ def colorful():
 
 
 def ribbon():
-    colors = [None, "pink", "red", "cyan", "green", "purple", "volcano", "magenta"]
+    colors: list[str | None] = [None, "pink", "red", "cyan", "green", "purple", "volcano", "magenta"]
     return dac.Flex(
         [
             dac.Ribbon(
@@ -208,7 +223,7 @@ def ribbon():
                     className="min-w-64",
                 ),
                 text="Hippies",
-                **({"color": color} if color else {}),
+                color=color,
             )
             for color in colors
         ],
@@ -284,7 +299,7 @@ STANDALONE_CALLBACK = """
     Input("badge-standalone-switch", "checked"),
 )
 def toggle_standalone_badges(show):
-    icon = dac.Icon(icon="ClockCircleOutlined", style={"color": "#f5222d"})
+    icon = dac.Icon(icon="clock-circle-outlined", style={"color": "#f5222d"})
     return (11, 25, icon, 109) if show else (0, 0, 0, 0)
 """
 
@@ -358,18 +373,20 @@ def register_callbacks(app):
         Input("badge-standalone-switch", "checked"),
     )
     def toggle_standalone_badges(show):
-        icon = dac.Icon(icon="ClockCircleOutlined", style={"color": "#f5222d"})
+        icon = dac.Icon(icon="clock-circle-outlined", style={"color": "#f5222d"})
         return (11, 25, icon, 109) if show else (0, 0, 0, 0)
 
     @app.callback(
         Output("badge-dynamic-count", "count"),
         Output("badge-dynamic-dot", "dot"),
         Output("badge-dynamic-output", "code"),
-        Input("badge-decrease", "n_clicks"),
-        Input("badge-increase", "n_clicks"),
-        Input("badge-random", "n_clicks"),
-        Input("badge-dot-switch", "checked"),
         prevent_initial_call=True,
+        inputs={
+            "decrease": Input("badge-decrease", "n_clicks"),
+            "increase": Input("badge-increase", "n_clicks"),
+            "random_clicks": Input("badge-random", "n_clicks"),
+            "dot": Input("badge-dot-switch", "checked"),
+        },
     )
     def update_badge_count(decrease, increase, random_clicks, dot):
         if ctx.triggered_id == "badge-decrease":

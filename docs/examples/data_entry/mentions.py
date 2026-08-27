@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import time
 
-from dash import Input, Output, State, ctx, html
+from dash import Input, Output, State, ctx, html, no_update
 
 import dash_antd_components as dac
 
@@ -121,12 +121,23 @@ def form_usage():
                 labelCol={"span": 6},
                 wrapperCol={"span": 16},
             ),
-            dac.Prism(
-                "等待提交",
-                id="mentions-form-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "等待提交",
+                            id="mentions-form-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -177,6 +188,15 @@ def placement():
     )
 
 
+def popup_render():
+    return dac.Mentions(
+        options=MENTION_OPTIONS,
+        popupRender={"function": "mentions.popupRender"},
+        placeholder="输入 @ 查看自定义建议面板",
+        style={"width": "100%"},
+    )
+
+
 def allow_clear():
     return dac.Flex(
         [
@@ -188,7 +208,7 @@ def allow_clear():
             dac.Mentions(
                 id="mentions-clear-custom",
                 value="hello world",
-                allowClear={"clearIcon": dac.Icon(icon="CloseSquareFilled")},
+                allowClear={"clearIcon": dac.Icon(icon="close-square-filled")},
             ),
             dac.Mentions(
                 id="mentions-clear-rows",
@@ -269,14 +289,24 @@ def dash_state():
                 placeholder="输入 @ 并选择建议项",
                 style={"width": "100%"},
             ),
-            dac.Prism(
-                "value=''\nsearchValue=''\nsearchPrefix=None\nselectedOption=None\n"
-                "selectedPrefix=None\nn_changes=0\nn_searches=0\nn_selects=0\n"
-                "n_clears=0\nn_focus=0\nn_blur=0\nn_submit=0",
-                id="mentions-state-output",
-                className="m-0 whitespace-pre-wrap rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "value=''\nsearchValue=''\nsearchPrefix=None\nselectedOption=None\n"
+                            "selectedPrefix=None\nresizeInfo=None\nn_blur=0\nn_submit=0",
+                            id="mentions-state-output",
+                            className="m-0 whitespace-pre-wrap rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -309,12 +339,31 @@ window.dashAntdFunctions.mentions.semanticStyles = function (info) {
     }
     return {};
 };
+
+window.dashAntdFunctions.mentions.popupRender = function (menu) {
+    return React.createElement(
+        "div",
+        null,
+        menu,
+        React.createElement(
+            "div",
+            {
+                style: {
+                    borderTop: "1px solid var(--ant-color-border-secondary)",
+                    color: "var(--ant-color-text-secondary)",
+                    padding: "8px 12px"
+                }
+            },
+            "使用 @ 提及协作者"
+        )
+    );
+};
 """
 
 ASYNC_CALLBACK = """
 @app.callback(
     Output("mentions-async-control", "options"),
-    Input("mentions-async-control", "n_searches"),
+    Input("mentions-async-control", "searchValue"),
     State("mentions-async-control", "searchValue"),
     prevent_initial_call=True,
     running=[(Output("mentions-async-control", "loading"), True, False)],
@@ -344,14 +393,14 @@ def load_mention_users(_, query):
 FORM_CALLBACK = """
 @app.callback(
     Output("mentions-form-output", "code"),
-    Input("mentions-form", "n_submits"),
+    Input("mentions-form", "n_submit"),
     Input("mentions-form", "n_finish_failed"),
     State("mentions-form", "values"),
     State("mentions-form", "errorFields"),
     prevent_initial_call=True,
 )
-def show_mention_form_result(n_submits, _, values, errors):
-    if ctx.triggered_id == "mentions-form" and n_submits:
+def show_mention_form_result(n_submit, _, values, errors):
+    if ctx.triggered_id == "mentions-form" and n_submit:
         return f"提交成功：{values!r}"
     return f"校验失败：{errors!r}"
 
@@ -369,7 +418,7 @@ def reset_mention_form(_):
 PREFIX_CALLBACK = """
 @app.callback(
     Output("mentions-prefix-control", "options"),
-    Input("mentions-prefix-control", "n_searches"),
+    Input("mentions-prefix-control", "searchValue"),
     State("mentions-prefix-control", "searchPrefix"),
 )
 def update_mention_prefix_options(_, prefix):
@@ -385,9 +434,9 @@ CLEAR_CALLBACK = """
     Output("mentions-clear-default", "value"),
     Output("mentions-clear-custom", "value"),
     Output("mentions-clear-rows", "value"),
-    Input("mentions-clear-default", "n_changes"),
-    Input("mentions-clear-custom", "n_changes"),
-    Input("mentions-clear-rows", "n_changes"),
+    Input("mentions-clear-default", "value"),
+    Input("mentions-clear-custom", "value"),
+    Input("mentions-clear-rows", "value"),
     State("mentions-clear-default", "value"),
     State("mentions-clear-custom", "value"),
     State("mentions-clear-rows", "value"),
@@ -411,11 +460,7 @@ STATE_CALLBACK = """
     Input("mentions-state-control", "searchPrefix"),
     Input("mentions-state-control", "selectedOption"),
     Input("mentions-state-control", "selectedPrefix"),
-    Input("mentions-state-control", "n_changes"),
-    Input("mentions-state-control", "n_searches"),
-    Input("mentions-state-control", "n_selects"),
-    Input("mentions-state-control", "n_clears"),
-    Input("mentions-state-control", "n_focus"),
+    Input("mentions-state-control", "resizeInfo"),
     Input("mentions-state-control", "n_blur"),
     Input("mentions-state-control", "n_submit"),
 )
@@ -425,11 +470,7 @@ def show_mention_state(
     search_prefix,
     selected_option,
     selected_prefix,
-    n_changes,
-    n_searches,
-    n_selects,
-    n_clears,
-    n_focus,
+    resize_info,
     n_blur,
     n_submit,
 ):
@@ -439,11 +480,7 @@ def show_mention_state(
         f"searchPrefix={search_prefix!r}\\n"
         f"selectedOption={selected_option!r}\\n"
         f"selectedPrefix={selected_prefix!r}\\n"
-        f"n_changes={n_changes}\\n"
-        f"n_searches={n_searches}\\n"
-        f"n_selects={n_selects}\\n"
-        f"n_clears={n_clears}\\n"
-        f"n_focus={n_focus}\\n"
+        f"resizeInfo={resize_info!r}\\n"
         f"n_blur={n_blur}\\n"
         f"n_submit={n_submit}"
     )
@@ -488,6 +525,14 @@ DEMOS = (
     ),
     DemoSpec("mentions-placement", "mentions", "向上展开", "通过 placement='top' 向上展开建议。", placement),
     DemoSpec(
+        "mentions-popup-render",
+        "mentions",
+        "自定义建议面板",
+        "通过 popupRender 函数配置扩展建议面板内容。",
+        popup_render,
+        javascript=MENTIONS_JS,
+    ),
+    DemoSpec(
         "mentions-clear",
         "mentions",
         "带移除图标",
@@ -521,7 +566,7 @@ DEMOS = (
 def register_callbacks(app):
     @app.callback(
         Output("mentions-async-control", "options"),
-        Input("mentions-async-control", "n_searches"),
+        Input("mentions-async-control", "searchValue"),
         State("mentions-async-control", "searchValue"),
         prevent_initial_call=True,
         running=[(Output("mentions-async-control", "loading"), True, False)],
@@ -549,14 +594,16 @@ def register_callbacks(app):
 
     @app.callback(
         Output("mentions-form-output", "code"),
-        Input("mentions-form", "n_submits"),
-        Input("mentions-form", "n_finish_failed"),
-        State("mentions-form", "values"),
-        State("mentions-form", "errorFields"),
         prevent_initial_call=True,
+        inputs={
+            "n_submit": Input("mentions-form", "n_submit"),
+            "_": Input("mentions-form", "n_finish_failed"),
+            "values": State("mentions-form", "values"),
+            "errors": State("mentions-form", "errorFields"),
+        },
     )
-    def show_mention_form_result(n_submits, _, values, errors):
-        if ctx.triggered_id == "mentions-form" and n_submits:
+    def show_mention_form_result(n_submit, _, values, errors):
+        if ctx.triggered_id == "mentions-form" and n_submit:
             return f"提交成功：{values!r}"
         return f"校验失败：{errors!r}"
 
@@ -571,7 +618,7 @@ def register_callbacks(app):
 
     @app.callback(
         Output("mentions-prefix-control", "options"),
-        Input("mentions-prefix-control", "n_searches"),
+        Input("mentions-prefix-control", "searchValue"),
         State("mentions-prefix-control", "searchPrefix"),
     )
     def update_mention_prefix_options(_, prefix):
@@ -585,13 +632,15 @@ def register_callbacks(app):
         Output("mentions-clear-default", "value"),
         Output("mentions-clear-custom", "value"),
         Output("mentions-clear-rows", "value"),
-        Input("mentions-clear-default", "n_changes"),
-        Input("mentions-clear-custom", "n_changes"),
-        Input("mentions-clear-rows", "n_changes"),
-        State("mentions-clear-default", "value"),
-        State("mentions-clear-custom", "value"),
-        State("mentions-clear-rows", "value"),
         prevent_initial_call=True,
+        inputs={
+            "_": Input("mentions-clear-default", "value"),
+            "__": Input("mentions-clear-custom", "value"),
+            "___": Input("mentions-clear-rows", "value"),
+            "default_value": State("mentions-clear-default", "value"),
+            "custom_value": State("mentions-clear-custom", "value"),
+            "rows_value": State("mentions-clear-rows", "value"),
+        },
     )
     def synchronize_clearable_mentions(_, __, ___, default_value, custom_value, rows_value):
         values = {
@@ -599,23 +648,24 @@ def register_callbacks(app):
             "mentions-clear-custom": custom_value,
             "mentions-clear-rows": rows_value,
         }
-        value = values[ctx.triggered_id]
+        triggered_id = ctx.triggered_id
+        if not isinstance(triggered_id, str):
+            return no_update, no_update, no_update
+        value = values[triggered_id]
         return value, value, value
 
     @app.callback(
         Output("mentions-state-output", "code"),
-        Input("mentions-state-control", "value"),
-        Input("mentions-state-control", "searchValue"),
-        Input("mentions-state-control", "searchPrefix"),
-        Input("mentions-state-control", "selectedOption"),
-        Input("mentions-state-control", "selectedPrefix"),
-        Input("mentions-state-control", "n_changes"),
-        Input("mentions-state-control", "n_searches"),
-        Input("mentions-state-control", "n_selects"),
-        Input("mentions-state-control", "n_clears"),
-        Input("mentions-state-control", "n_focus"),
-        Input("mentions-state-control", "n_blur"),
-        Input("mentions-state-control", "n_submit"),
+        inputs={
+            "value": Input("mentions-state-control", "value"),
+            "search_value": Input("mentions-state-control", "searchValue"),
+            "search_prefix": Input("mentions-state-control", "searchPrefix"),
+            "selected_option": Input("mentions-state-control", "selectedOption"),
+            "selected_prefix": Input("mentions-state-control", "selectedPrefix"),
+            "resize_info": Input("mentions-state-control", "resizeInfo"),
+            "n_blur": Input("mentions-state-control", "n_blur"),
+            "n_submit": Input("mentions-state-control", "n_submit"),
+        },
     )
     def show_mention_state(
         value,
@@ -623,11 +673,7 @@ def register_callbacks(app):
         search_prefix,
         selected_option,
         selected_prefix,
-        n_changes,
-        n_searches,
-        n_selects,
-        n_clears,
-        n_focus,
+        resize_info,
         n_blur,
         n_submit,
     ):
@@ -637,11 +683,7 @@ def register_callbacks(app):
             f"searchPrefix={search_prefix!r}\n"
             f"selectedOption={selected_option!r}\n"
             f"selectedPrefix={selected_prefix!r}\n"
-            f"n_changes={n_changes}\n"
-            f"n_searches={n_searches}\n"
-            f"n_selects={n_selects}\n"
-            f"n_clears={n_clears}\n"
-            f"n_focus={n_focus}\n"
+            f"resizeInfo={resize_info!r}\n"
             f"n_blur={n_blur}\n"
             f"n_submit={n_submit}"
         )

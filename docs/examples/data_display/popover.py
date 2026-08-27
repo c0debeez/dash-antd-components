@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Literal
+
 from dash import Input, Output, html
 
 import dash_antd_components as dac
@@ -8,7 +10,21 @@ from ..spec import DemoSpec
 
 CONTENT = "这是气泡卡片的内容"
 TITLE = "标题"
-PLACEMENTS = [
+PopoverPlacement = Literal[
+    "top",
+    "bottom",
+    "topLeft",
+    "topRight",
+    "bottomLeft",
+    "bottomRight",
+    "left",
+    "leftTop",
+    "leftBottom",
+    "right",
+    "rightTop",
+    "rightBottom",
+]
+PLACEMENTS: tuple[PopoverPlacement, ...] = (
     "topLeft",
     "top",
     "topRight",
@@ -21,7 +37,7 @@ PLACEMENTS = [
     "bottomLeft",
     "bottom",
     "bottomRight",
-]
+)
 
 
 def basic():
@@ -178,12 +194,23 @@ def dash_state():
                 open=False,
                 persistence=True,
             ),
-            dac.Prism(
-                "open=False",
-                id="popover-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "open=False",
+                            id="popover-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -289,9 +316,6 @@ def register_callbacks(app):
     def close_popover(_):
         return False
 
-    @app.callback(
-        Output("popover-state-output", "code"),
-        Input("popover-state", "open"),
-    )
+    @app.callback(Output("popover-state-output", "code"), Input("popover-state", "open"))
     def show_popover_state(opened):
         return f"open={opened!r}"

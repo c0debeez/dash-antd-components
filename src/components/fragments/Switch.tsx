@@ -1,6 +1,6 @@
 import React, { useCallback } from "react";
 import AntdSwitch from "antd/es/switch";
-import { SwitchProps } from "props/antd";
+import { SwitchProps } from "props/dataEntry/Switch";
 import { renderDashSlot, resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 
@@ -8,7 +8,6 @@ type SwitchRuntimeProps = SwitchProps & {
     clickedChecked?: boolean;
     n_blur?: number;
     n_clicks?: number;
-    n_focus?: number;
 };
 
 /** Switch */
@@ -18,9 +17,7 @@ const Switch = (props: SwitchProps) => {
         clickedChecked: _clickedChecked,
         loading_state,
         n_blur,
-        n_changes,
         n_clicks,
-        n_focus,
         setProps,
         ...antdProps
     } = props as SwitchRuntimeProps;
@@ -34,10 +31,9 @@ const Switch = (props: SwitchProps) => {
             setProps?.({
                 checked,
                 ...("value" in props ? { value: checked } : {}),
-                n_changes: (n_changes || 0) + 1,
             });
         },
-        [n_changes, props, setProps]
+        [props, setProps]
     );
     const onClick = useCallback(
         (checked: boolean) =>
@@ -47,7 +43,6 @@ const Switch = (props: SwitchProps) => {
             }),
         [n_clicks, setProps]
     );
-    const onFocus = useCallback(() => setProps?.({ n_focus: (n_focus || 0) + 1 }), [n_focus, setProps]);
     const onBlur = useCallback(() => setProps?.({ n_blur: (n_blur || 0) + 1 }), [n_blur, setProps]);
 
     return (
@@ -57,7 +52,6 @@ const Switch = (props: SwitchProps) => {
             unCheckedChildren={renderDashSlot(resolvedProps.unCheckedChildren)}
             onChange={onChange}
             onClick={onClick}
-            onFocus={onFocus}
             onBlur={onBlur}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >

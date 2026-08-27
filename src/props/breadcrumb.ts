@@ -90,8 +90,6 @@ export interface BreadcrumbItemType {
     path?: string;
     /** item name */
     title?: React.ReactNode;
-    /** The name of the breadcrumb item */
-    breadcrumbName?: string;
     /** The menu props */
     menu?: BreadcrumbMenu;
     /** The dropdown props */
@@ -104,19 +102,13 @@ export interface BreadcrumbItemType {
     className?: string;
     /** Inline style of the item. */
     style?: DashStyle;
-    /** Deprecated nested route definitions used by the legacy routes API. */
-    children?: BreadcrumbItemType[];
 }
 
 export interface BreadcrumbProps extends DashBaseProps, CommonProps {
-    /** The children of the component. */
-    children?: React.ReactNode;
     /** Routing parameters */
     params?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** The routing stack information of router */
     items?: BreadcrumbItemType[];
-    /** Deprecated routing stack; use items instead. */
-    routes?: BreadcrumbItemType[];
     /** Named function used to render route items. */
     itemRender?: FunctionProps;
     /** Custom separator */
@@ -124,9 +116,9 @@ export interface BreadcrumbProps extends DashBaseProps, CommonProps {
     /** Dropdown arrow icon. */
     dropdownIcon?: React.ReactNode;
     /** Semantic DOM class names, supplied as an object or named function reference. */
-    classNames?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    classNames?: Record<string, any> | FunctionProps; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Semantic DOM styles, supplied as an object or named function reference. */
-    styles?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    styles?: Record<string, any> | FunctionProps; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Last clicked breadcrumb item key. */
     activeKey?: string;
     /** Number of times a breadcrumb item was clicked. */

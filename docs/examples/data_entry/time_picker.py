@@ -21,12 +21,23 @@ def controlled():
     return dac.Flex(
         [
             dac.TimePicker(id="time-picker-controlled", value="12:08:23", allowClear=True),
-            dac.Prism(
-                "value='12:08:23'",
-                id="time-picker-controlled-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "value='12:08:23'",
+                            id="time-picker-controlled-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -152,7 +163,7 @@ def status():
 
 
 def prefix_suffix():
-    smile = dac.Icon(icon="SmileOutlined")
+    smile = dac.Icon(icon="smile-outlined")
     return dac.Space(
         [
             dac.TimePicker(suffixIcon=smile, defaultOpenValue="00:00:00"),
@@ -197,12 +208,23 @@ def dash_state():
                 open=False,
                 allowClear=True,
             ),
-            dac.Prism(
-                "value='12:08:23'\nopen=False\nn_changes=0\nn_clears=0",
-                id="time-picker-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "value='12:08:23'\nopen=False\nn_changes=0\nn_clears=0",
+                            id="time-picker-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
             dac.TimeRangePicker(
                 id="time-range-picker-state",
@@ -213,12 +235,23 @@ def dash_state():
                 open=False,
                 allowClear=True,
             ),
-            dac.Prism(
-                "value=['12:08:23', '18:30:00']\nopen=False\nn_changes=0\nn_clears=0",
-                id="time-range-picker-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "value=['12:08:23', '18:30:00']\nopen=False\nn_changes=0\nn_clears=0",
+                            id="time-range-picker-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -264,13 +297,13 @@ STATE_CALLBACK = """
     Output("time-picker-state-output", "code"),
     Input("time-picker-state", "value"),
     Input("time-picker-state", "open"),
-    Input("time-picker-state", "n_changes"),
-    Input("time-picker-state", "n_clears"),
+    Input("time-picker-state", "value"),
+    Input("time-picker-state", "value"),
 )
-def show_time_picker_state(value, open_, n_changes, n_clears):
+def show_time_picker_state(value, open_, value, value):
     return (
         f"value={value!r}\\nopen={open_!r}\\n"
-        f"n_changes={n_changes}\\nn_clears={n_clears}"
+        f"value={value}\\nn_clears={value}"
     )
 
 
@@ -278,13 +311,13 @@ def show_time_picker_state(value, open_, n_changes, n_clears):
     Output("time-range-picker-state-output", "code"),
     Input("time-range-picker-state", "value"),
     Input("time-range-picker-state", "open"),
-    Input("time-range-picker-state", "n_changes"),
-    Input("time-range-picker-state", "n_clears"),
+    Input("time-range-picker-state", "value"),
+    Input("time-range-picker-state", "value"),
 )
-def show_time_range_picker_state(value, open_, n_changes, n_clears):
+def show_time_range_picker_state(value, open_, value, value):
     return (
         f"value={value!r}\\nopen={open_!r}\\n"
-        f"n_changes={n_changes}\\nn_clears={n_clears}"
+        f"value={value}\\nn_clears={value}"
     )
 """
 
@@ -364,29 +397,30 @@ DEMOS = (
 
 
 def register_callbacks(app):
-    @app.callback(
-        Output("time-picker-controlled-output", "code"),
-        Input("time-picker-controlled", "value"),
-    )
+    @app.callback(Output("time-picker-controlled-output", "code"), Input("time-picker-controlled", "value"))
     def show_controlled_time(value):
         return f"value={value!r}"
 
     @app.callback(
         Output("time-picker-state-output", "code"),
-        Input("time-picker-state", "value"),
-        Input("time-picker-state", "open"),
-        Input("time-picker-state", "n_changes"),
-        Input("time-picker-state", "n_clears"),
+        inputs={
+            "value": Input("time-picker-state", "value"),
+            "open_": Input("time-picker-state", "open"),
+            "value_2": Input("time-picker-state", "value"),
+            "value_3": Input("time-picker-state", "value"),
+        },
     )
-    def show_time_picker_state(value, open_, n_changes, n_clears):
-        return f"value={value!r}\nopen={open_!r}\nn_changes={n_changes}\nn_clears={n_clears}"
+    def show_time_picker_state(value, open_, value_2, value_3):
+        return f"value={value!r}\nopen={open_!r}\nn_changes={value}\nn_clears={value}"
 
     @app.callback(
         Output("time-range-picker-state-output", "code"),
-        Input("time-range-picker-state", "value"),
-        Input("time-range-picker-state", "open"),
-        Input("time-range-picker-state", "n_changes"),
-        Input("time-range-picker-state", "n_clears"),
+        inputs={
+            "value": Input("time-range-picker-state", "value"),
+            "open_": Input("time-range-picker-state", "open"),
+            "value_2": Input("time-range-picker-state", "value"),
+            "value_3": Input("time-range-picker-state", "value"),
+        },
     )
-    def show_time_range_picker_state(value, open_, n_changes, n_clears):
-        return f"value={value!r}\nopen={open_!r}\nn_changes={n_changes}\nn_clears={n_clears}"
+    def show_time_range_picker_state(value, open_, value_2, value_3):
+        return f"value={value!r}\nopen={open_!r}\nn_changes={value}\nn_clears={value}"

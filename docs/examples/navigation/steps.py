@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from dash import Input, Output, State, ctx, html
+from typing import Any, Literal
+
+from dash import Input, Output, State, ctx, html, no_update
 
 import dash_antd_components as dac
 
@@ -114,7 +116,7 @@ def clickable():
 
 
 def panel():
-    shared = {
+    shared: dict[str, Any] = {
         "type": "panel",
         "current": 0,
         "clickable": True,
@@ -142,10 +144,10 @@ def panel():
 def icon():
     return dac.Steps(
         items=[
-            {"title": "登入", "status": "finish", "icon": dac.Icon(icon="UserOutlined")},
-            {"title": "验证", "status": "finish", "icon": dac.Icon(icon="SolutionOutlined")},
-            {"title": "支付", "status": "process", "icon": dac.Icon(icon="LoadingOutlined")},
-            {"title": "完成", "status": "wait", "icon": dac.Icon(icon="SmileOutlined")},
+            {"title": "登入", "status": "finish", "icon": dac.Icon(icon="user-outlined")},
+            {"title": "验证", "status": "finish", "icon": dac.Icon(icon="solution-outlined")},
+            {"title": "支付", "status": "process", "icon": dac.Icon(icon="loading-outlined")},
+            {"title": "完成", "status": "wait", "icon": dac.Icon(icon="smile-outlined")},
         ]
     )
 
@@ -163,6 +165,7 @@ def title_placement():
 
 
 def max_count():
+    aria_props: dict[str, Any] = {"aria-label": "步骤数量"}
     return dac.Flex(
         [
             dac.Title("步骤数量", level=5, style={"margin": 0}),
@@ -175,7 +178,7 @@ def max_count():
             dac.Flex(
                 [
                     dac.Button(
-                        icon=dac.Icon(icon="LeftOutlined"),
+                        icon=dac.Icon(icon="left-outlined"),
                         id="steps-max-count-prev",
                     ),
                     dac.InputNumber(
@@ -184,10 +187,10 @@ def max_count():
                         max=7,
                         value=7,
                         style={"width": 120},
-                        **{"aria-label": "步骤数量"},
+                        **aria_props,
                     ),
                     dac.Button(
-                        icon=dac.Icon(icon="RightOutlined"),
+                        icon=dac.Icon(icon="right-outlined"),
                         id="steps-max-count-next",
                         disabled=False,
                     ),
@@ -203,7 +206,7 @@ def max_count():
 
 
 def progress_dot():
-    shared = {"type": "dot", "current": 1, "items": BASIC_ITEMS}
+    shared: dict[str, Any] = {"type": "dot", "current": 1, "items": BASIC_ITEMS}
     return dac.Flex(
         [
             dac.Steps(**shared),
@@ -303,12 +306,12 @@ def navigation():
 
 
 def inline():
-    records = [
+    records: tuple[tuple[str, int, Literal["error"] | None], ...] = (
         ("Ant Design 标题 1", 0, None),
         ("Ant Design 标题 2", 1, "error"),
         ("Ant Design 标题 3", 2, None),
         ("Ant Design 标题 4", 1, None),
-    ]
+    )
     return html.Div(
         [
             html.Div(
@@ -374,7 +377,7 @@ def inline_variant():
 
 
 def semantic_style():
-    shared = {
+    shared: dict[str, Any] = {
         "items": BASIC_ITEMS,
         "current": 1,
         "classNames": {
@@ -416,7 +419,7 @@ def dash_state():
                 clickable=True,
                 items=STEP_ITEMS,
             ),
-            dac.Text("current=0, n_changes=0", id="steps-state-output", type="secondary"),
+            dac.Text("current=0, value=0", id="steps-state-output", type="secondary"),
         ],
         vertical=True,
         gap="medium",
@@ -427,10 +430,10 @@ STATE_CALLBACK = """
 @app.callback(
     Output("steps-state-output", "children"),
     Input("steps-state-demo", "current"),
-    Input("steps-state-demo", "n_changes"),
+    Input("steps-state-demo", "value"),
 )
 def show_steps_state(current, changes):
-    return f"current={current}, n_changes={changes or 0}"
+    return f"current={current}, value={changes or 0}"
 """
 
 MAX_COUNT_CALLBACK = """
@@ -576,7 +579,7 @@ DEMOS = (
         "steps-dash-state",
         "steps",
         "Dash 状态回调",
-        "监听 current 和 n_changes",
+        "监听 current 和 value",
         dash_state,
         python_callback=STATE_CALLBACK,
         source="dash",
@@ -590,10 +593,12 @@ def register_callbacks(app):
         Output("steps-max-count-steps", "current"),
         Output("steps-max-count-prev", "disabled"),
         Output("steps-max-count-next", "disabled"),
-        Input("steps-max-count-input", "value"),
-        Input("steps-max-count-prev", "n_clicks"),
-        Input("steps-max-count-next", "n_clicks"),
-        State("steps-max-count-steps", "current"),
+        inputs={
+            "count": Input("steps-max-count-input", "value"),
+            "_prev_clicks": Input("steps-max-count-prev", "n_clicks"),
+            "_next_clicks": Input("steps-max-count-next", "n_clicks"),
+            "current": State("steps-max-count-steps", "current"),
+        },
     )
     def update_max_count(count, _prev_clicks, _next_clicks, current):
         count = int(count or 3)
@@ -633,23 +638,28 @@ def register_callbacks(app):
         Output("steps-navigation-small", "current"),
         Output("steps-navigation-default", "current"),
         Output("steps-navigation-disabled", "current"),
-        Input("steps-navigation-small", "current"),
-        Input("steps-navigation-default", "current"),
-        Input("steps-navigation-disabled", "current"),
         prevent_initial_call=True,
+        inputs={
+            "small": Input("steps-navigation-small", "current"),
+            "default": Input("steps-navigation-default", "current"),
+            "disabled": Input("steps-navigation-disabled", "current"),
+        },
     )
     def sync_navigation_steps(small, default, disabled):
+        triggered_id = ctx.triggered_id
+        if not isinstance(triggered_id, str):
+            return no_update, no_update, no_update
         current = {
             "steps-navigation-small": small,
             "steps-navigation-default": default,
             "steps-navigation-disabled": disabled,
-        }[ctx.triggered_id]
+        }[triggered_id]
         return current, current, current
 
     @app.callback(
         Output("steps-state-output", "children"),
         Input("steps-state-demo", "current"),
-        Input("steps-state-demo", "n_changes"),
+        Input("steps-state-demo", "current"),
     )
     def show_steps_state(current, changes):
-        return f"current={current}, n_changes={changes or 0}"
+        return f"current={current}, value={changes or 0}"

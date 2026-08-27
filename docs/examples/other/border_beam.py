@@ -44,7 +44,7 @@ def custom_container():
     return dac.BorderBeam(
         html.Div(
             [
-                dac.Icon(icon="ThunderboltOutlined", className="text-2xl text-[var(--ant-color-primary)]"),
+                dac.Icon(icon="thunderbolt-outlined", className="text-2xl text-[var(--ant-color-primary)]"),
                 dac.Title("自定义容器", level=5, className="mb-1 mt-3"),
                 dac.Text("BorderBeam 可以装饰任意提供定位上下文的容器。", type="secondary"),
             ],
@@ -131,6 +131,20 @@ def line_width():
     )
 
 
+def count():
+    return dac.BorderBeam(
+        _panel(
+            "多条流光",
+            "count=3 会沿容器边缘均匀分布三条流光。",
+        ),
+        count=3,
+        color=[
+            {"color": "#1677ff", "percent": 0},
+            {"color": "#13c2c2", "percent": 100},
+        ],
+    )
+
+
 def dash_config():
     return dac.Flex(
         [
@@ -153,12 +167,23 @@ def dash_config():
                 size=100,
                 color="#1677ff",
             ),
-            dac.Prism(
-                "duration=6, size=100, color=#1677ff",
-                id="border-beam-state",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "duration=6, size=100, color=#1677ff",
+                            id="border-beam-state",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -234,6 +259,13 @@ DEMOS = (
         line_width,
     ),
     DemoSpec(
+        "border-beam-count",
+        "border-beam",
+        "多条流光",
+        "通过 count 在容器边缘显示多条均匀分布的流光",
+        count,
+    ),
+    DemoSpec(
         "border-beam-dash-config",
         "border-beam",
         "Dash 动态配置",
@@ -251,9 +283,11 @@ def register_callbacks(app):
         Output("border-beam-dash", "size"),
         Output("border-beam-dash", "color"),
         Output("border-beam-state", "code"),
-        Input("border-beam-duration", "value"),
-        Input("border-beam-size", "value"),
-        Input("border-beam-color", "value"),
+        inputs={
+            "duration": Input("border-beam-duration", "value"),
+            "size": Input("border-beam-size", "value"),
+            "color": Input("border-beam-color", "value"),
+        },
     )
     def configure_border_beam(duration, size, color):
         state = f"duration={duration}, size={size}, color={color}"

@@ -32,9 +32,6 @@ const LunarCalendar = (props: LunarCalendarProps) => {
         fullscreen = false,
         loading_state,
         mode,
-        n_changes,
-        n_panel_changes,
-        n_selects,
         setProps,
         style,
         validRange,
@@ -184,7 +181,7 @@ const LunarCalendar = (props: LunarCalendarProps) => {
                 headerRender={headerRender}
                 onChange={(date) => {
                     setPanelDate(date);
-                    setProps?.({ value: date.format("YYYY-MM-DD"), n_changes: (n_changes || 0) + 1 });
+                    setProps?.({ value: date.format("YYYY-MM-DD") });
                 }}
                 onPanelChange={(date, nextMode) => {
                     setPanelDate(date);
@@ -192,7 +189,6 @@ const LunarCalendar = (props: LunarCalendarProps) => {
                     setProps?.({
                         value: date.format("YYYY-MM-DD"),
                         mode: nextMode,
-                        n_panel_changes: (n_panel_changes || 0) + 1,
                     });
                 }}
                 onSelect={(date, info) => {
@@ -200,7 +196,6 @@ const LunarCalendar = (props: LunarCalendarProps) => {
                     setProps?.({
                         value: date.format("YYYY-MM-DD"),
                         selectSource: info.source,
-                        n_selects: (n_selects || 0) + 1,
                     });
                 }}
             />

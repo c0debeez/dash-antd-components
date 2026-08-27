@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useThrottleFn } from "ahooks";
 import AntdColorPicker from "antd/es/color-picker";
-import { ColorPickerProps } from "props/antd";
+import { ColorPickerProps } from "props/dataEntry/ColorPicker";
 import { cleanAntdProps, renderDashSlotAtPath, renderRefableChild, withDefaultConfigProvider } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
@@ -39,8 +40,6 @@ const colorToDashValue = (color: unknown, fallback = ""): unknown => {
     return colorToCssString(color, fallback);
 };
 
-const DASH_CHANGE_INTERVAL = 32;
-
 /** ColorPicker */
 const ColorPicker = (props: ColorPickerProps) => {
     const {
@@ -48,9 +47,6 @@ const ColorPicker = (props: ColorPickerProps) => {
         completeValue: _completeValue,
         defaultValue,
         loading_state,
-        n_changes,
-        n_change_completes,
-        n_clears,
         open,
         setProps,
         value,
@@ -70,11 +66,6 @@ const ColorPicker = (props: ColorPickerProps) => {
             renderDashSlotAtPath(resolvedPanelRender(...args), ["panelRender"]);
     }
     const [localValue, setLocalValue] = useState<unknown>(value ?? defaultValue);
-    const changesRef = useRef(n_changes || 0);
-    const completesRef = useRef(n_change_completes || 0);
-    const clearsRef = useRef(n_clears || 0);
-    const pendingChangeRef = useRef<{ value: unknown; n_changes: number } | null>(null);
-    const changeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const [popupOpen, setPopupOpen] = useState(Boolean(open));
     const lastSyncedValueRef = useRef(value);
 
@@ -89,50 +80,15 @@ const ColorPicker = (props: ColorPickerProps) => {
             setPopupOpen(open);
         }
     }, [open]);
-    useEffect(() => {
-        changesRef.current = n_changes || 0;
-    }, [n_changes]);
-    useEffect(() => {
-        completesRef.current = n_change_completes || 0;
-    }, [n_change_completes]);
-    useEffect(() => {
-        clearsRef.current = n_clears || 0;
-    }, [n_clears]);
-
-    const cancelPendingChange = useCallback(() => {
-        if (changeTimerRef.current !== null) {
-            clearTimeout(changeTimerRef.current);
-            changeTimerRef.current = null;
-        }
-        pendingChangeRef.current = null;
-    }, []);
-
-    useEffect(() => cancelPendingChange, [cancelPendingChange]);
-
-    const scheduleDashChange = useCallback(
+    const { run: scheduleDashChange, cancel: cancelPendingChange } = useThrottleFn(
         (nextValue: unknown) => {
-            pendingChangeRef.current = {
-                value: nextValue,
-                n_changes: changesRef.current,
-            };
-            if (changeTimerRef.current !== null) {
-                return;
-            }
-            changeTimerRef.current = setTimeout(() => {
-                changeTimerRef.current = null;
-                const pending = pendingChangeRef.current;
-                pendingChangeRef.current = null;
-                if (pending) {
-                    setProps?.(pending);
-                }
-            }, DASH_CHANGE_INTERVAL);
+            setProps?.({ value: nextValue });
         },
-        [setProps]
+        { wait: 32, leading: false, trailing: true }
     );
 
     const onChange = useCallback(
         (color: unknown, css: string) => {
-            changesRef.current += 1;
             if (valueUpdateMode === "change") {
                 setLocalValue(color);
                 scheduleDashChange(colorToDashValue(color, css));
@@ -144,14 +100,11 @@ const ColorPicker = (props: ColorPickerProps) => {
         (color: unknown) => {
             cancelPendingChange();
             setLocalValue(color);
-            completesRef.current += 1;
             const nextValue = colorToDashValue(color);
             lastSyncedValueRef.current = nextValue;
             setProps?.({
                 value: nextValue,
-                n_changes: changesRef.current,
                 completeValue: colorToCssString(color),
-                n_change_completes: completesRef.current,
             });
         },
         [cancelPendingChange, setProps]
@@ -172,9 +125,8 @@ const ColorPicker = (props: ColorPickerProps) => {
     const onClear = useCallback(() => {
         cancelPendingChange();
         setLocalValue(null);
-        clearsRef.current += 1;
         lastSyncedValueRef.current = null;
-        setProps?.({ value: null, n_changes: changesRef.current, n_clears: clearsRef.current });
+        setProps?.({ value: null });
     }, [cancelPendingChange, setProps]);
 
     return withDefaultConfigProvider(

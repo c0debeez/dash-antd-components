@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 from dash import Input, Output, State, ctx
 
 import dash_antd_components as dac
@@ -73,6 +75,8 @@ def small_circle():
 
 
 def dynamic():
+    minus_aria: dict[str, Any] = {"aria-label": "减少进度"}
+    plus_aria: dict[str, Any] = {"aria-label": "增加进度"}
     return dac.Flex(
         [
             dac.Progress(id="progress-dynamic-line", percent=0),
@@ -80,16 +84,16 @@ def dynamic():
             dac.Flex(
                 [
                     dac.Button(
-                        dac.Icon(icon="MinusOutlined"),
+                        dac.Icon(icon="minus-outlined"),
                         id="progress-dynamic-minus",
                         shape="circle",
-                        **{"aria-label": "减少进度"},
+                        **minus_aria,
                     ),
                     dac.Button(
-                        dac.Icon(icon="PlusOutlined"),
+                        dac.Icon(icon="plus-outlined"),
                         id="progress-dynamic-plus",
                         shape="circle",
-                        **{"aria-label": "增加进度"},
+                        **plus_aria,
                     ),
                 ],
                 gap="small",
@@ -404,10 +408,12 @@ def register_callbacks(app):
         Output("progress-dynamic-circle", "percent"),
         Output("progress-dynamic-circle", "status"),
         Output("progress-dynamic-state", "children"),
-        Input("progress-dynamic-minus", "n_clicks"),
-        Input("progress-dynamic-plus", "n_clicks"),
-        State("progress-dynamic-line", "percent"),
         prevent_initial_call=True,
+        inputs={
+            "_": Input("progress-dynamic-minus", "n_clicks"),
+            "__": Input("progress-dynamic-plus", "n_clicks"),
+            "percent": State("progress-dynamic-line", "percent"),
+        },
     )
     def update_progress(_, __, percent):
         step = 10 if ctx.triggered_id == "progress-dynamic-plus" else -10

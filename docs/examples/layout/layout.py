@@ -1,8 +1,10 @@
 from datetime import datetime
+from typing import Any
 
 from dash import Input, Output, State, html
 
 import dash_antd_components as dac
+from dash_antd_components.Icon import IconName
 
 from ..spec import DemoSpec
 
@@ -16,7 +18,7 @@ CUSTOM_TRIGGER_CALLBACK = """
 )
 def toggle_custom_sider(_, collapsed):
     collapsed = not collapsed
-    icon = "MenuUnfoldOutlined" if collapsed else "MenuFoldOutlined"
+    icon = "menu-unfold-outlined" if collapsed else "menu-fold-outlined"
     return collapsed, dac.Icon(icon=icon)
 """
 
@@ -39,7 +41,7 @@ OVERLAY_CALLBACK = """
     Input("layout-overlay-sider", "collapsed"),
 )
 def update_overlay_trigger(collapsed):
-    icon = "MenuUnfoldOutlined" if collapsed else "MenuFoldOutlined"
+    icon = "menu-unfold-outlined" if collapsed else "menu-fold-outlined"
     return dac.Icon(icon=icon)
 """
 
@@ -153,7 +155,9 @@ def top():
             ),
             dac.Content(
                 [
-                    dac.Breadcrumb(items=[{"title": "首页"}, {"title": "列表"}, {"title": "应用"}], style={"margin": "16px 0"}),
+                    dac.Breadcrumb(
+                        items=[{"title": "首页"}, {"title": "列表"}, {"title": "应用"}], style={"margin": "16px 0"}
+                    ),
                     html.Div(
                         "Content",
                         style={"minHeight": 280, "padding": 24, "borderRadius": 8},
@@ -171,7 +175,7 @@ def top():
 
 
 def top_side():
-    icons = ("UserOutlined", "LaptopOutlined", "NotificationOutlined")
+    icons: tuple[IconName, ...] = ("user-outlined", "laptop-outlined", "notification-outlined")
     items1 = [{"key": str(index), "label": f"nav {index}"} for index in range(1, 4)]
     items2 = []
     for index, icon in enumerate(icons):
@@ -181,7 +185,9 @@ def top_side():
                 "key": f"sub{section}",
                 "icon": dac.Icon(icon=icon),
                 "label": f"subnav {section}",
-                "children": [{"key": str(index * 4 + item + 1), "label": f"option{index * 4 + item + 1}"} for item in range(4)],
+                "children": [
+                    {"key": str(index * 4 + item + 1), "label": f"option{index * 4 + item + 1}"} for item in range(4)
+                ],
             }
         )
     current_year = datetime.now().year
@@ -202,7 +208,9 @@ def top_side():
             ),
             html.Div(
                 [
-                    dac.Breadcrumb(items=[{"title": "首页"}, {"title": "列表"}, {"title": "应用"}], style={"margin": "16px 0"}),
+                    dac.Breadcrumb(
+                        items=[{"title": "首页"}, {"title": "列表"}, {"title": "应用"}], style={"margin": "16px 0"}
+                    ),
                     dac.Layout(
                         [
                             dac.Sider(
@@ -237,7 +245,7 @@ def top_side():
 
 
 def top_side_full():
-    icons = ("UserOutlined", "LaptopOutlined", "NotificationOutlined")
+    icons: tuple[IconName, ...] = ("user-outlined", "laptop-outlined", "notification-outlined")
     items1 = [{"key": str(index), "label": f"nav {index}"} for index in range(1, 4)]
     items2 = []
     for index, icon in enumerate(icons):
@@ -247,7 +255,9 @@ def top_side_full():
                 "key": f"sub{section}",
                 "icon": dac.Icon(icon=icon),
                 "label": f"subnav {section}",
-                "children": [{"key": str(index * 4 + item + 1), "label": f"option{index * 4 + item + 1}"} for item in range(4)],
+                "children": [
+                    {"key": str(index * 4 + item + 1), "label": f"option{index * 4 + item + 1}"} for item in range(4)
+                ],
             }
         )
     return dac.Layout(
@@ -303,11 +313,11 @@ def top_side_full():
 def side():
     current_year = datetime.now().year
     items = [
-        {"key": "1", "icon": dac.Icon(icon="PieChartOutlined"), "label": "Option 1"},
-        {"key": "2", "icon": dac.Icon(icon="DesktopOutlined"), "label": "Option 2"},
+        {"key": "1", "icon": dac.Icon(icon="pie-chart-outlined"), "label": "Option 1"},
+        {"key": "2", "icon": dac.Icon(icon="desktop-outlined"), "label": "Option 2"},
         {
             "key": "sub1",
-            "icon": dac.Icon(icon="UserOutlined"),
+            "icon": dac.Icon(icon="user-outlined"),
             "label": "User",
             "children": [
                 {"key": "3", "label": "Tom"},
@@ -317,14 +327,14 @@ def side():
         },
         {
             "key": "sub2",
-            "icon": dac.Icon(icon="TeamOutlined"),
+            "icon": dac.Icon(icon="team-outlined"),
             "label": "Team",
             "children": [
                 {"key": "6", "label": "Team 1"},
                 {"key": "8", "label": "Team 2"},
             ],
         },
-        {"key": "9", "icon": dac.Icon(icon="FileOutlined"), "label": "Files"},
+        {"key": "9", "icon": dac.Icon(icon="file-outlined"), "label": "Files"},
     ]
     return dac.Layout(
         [
@@ -376,9 +386,9 @@ def side():
 
 
 def custom_trigger():
+    icons: tuple[IconName, ...] = ("user-outlined", "video-camera-outlined", "upload-outlined")
     items = [
-        {"key": str(index), "icon": dac.Icon(icon=icon), "label": f"nav {index}"}
-        for index, icon in enumerate(("UserOutlined", "VideoCameraOutlined", "UploadOutlined"), 1)
+        {"key": str(index), "icon": dac.Icon(icon=icon), "label": f"nav {index}"} for index, icon in enumerate(icons, 1)
     ]
     return dac.Layout(
         [
@@ -403,7 +413,7 @@ def custom_trigger():
                         dac.Button(
                             id="layout-custom-trigger-button",
                             type="text",
-                            icon=dac.Icon(icon="MenuFoldOutlined"),
+                            icon=dac.Icon(icon="menu-fold-outlined"),
                             style={"width": 64, "height": 64, "fontSize": 16},
                         ),
                         style={"padding": 0},
@@ -429,8 +439,10 @@ def custom_trigger():
 
 def collapsible_overlay():
     current_year = datetime.now().year
-    icons = ("PieChartOutlined", "DesktopOutlined", "TeamOutlined", "FileOutlined")
-    items = [{"key": str(index), "icon": dac.Icon(icon=icon), "label": f"nav {index}"} for index, icon in enumerate(icons, 1)]
+    icons: tuple[IconName, ...] = ("pie-chart-outlined", "desktop-outlined", "team-outlined", "file-outlined")
+    items = [
+        {"key": str(index), "icon": dac.Icon(icon=icon), "label": f"nav {index}"} for index, icon in enumerate(icons, 1)
+    ]
     return dac.Layout(
         [
             dac.Sider(
@@ -447,7 +459,7 @@ def collapsible_overlay():
                 collapsible=True,
                 collapsed=False,
                 collapsedWidth="0",
-                trigger=dac.Icon(icon="MenuFoldOutlined"),
+                trigger=dac.Icon(icon="menu-fold-outlined"),
                 style={
                     "position": "absolute",
                     "top": 0,
@@ -455,7 +467,7 @@ def collapsible_overlay():
                     "insetInlineStart": 0,
                     "zIndex": 10,
                 },
-                className="[&_.ant-layout-sider-trigger]:!absolute",
+                className="[&_.ant-layout-sider-trigger]:absolute!",
             ),
             dac.Layout(
                 [
@@ -484,8 +496,10 @@ def collapsible_overlay():
 
 def responsive():
     current_year = datetime.now().year
-    icons = ("UserOutlined", "VideoCameraOutlined", "UploadOutlined", "UserOutlined")
-    items = [{"key": str(index), "icon": dac.Icon(icon=icon), "label": f"nav {index}"} for index, icon in enumerate(icons, 1)]
+    icons: tuple[IconName, ...] = ("user-outlined", "video-camera-outlined", "upload-outlined", "user-outlined")
+    items = [
+        {"key": str(index), "icon": dac.Icon(icon=icon), "label": f"nav {index}"} for index, icon in enumerate(icons, 1)
+    ]
     return dac.Layout(
         [
             dac.Sider(
@@ -584,18 +598,20 @@ def fixed_header():
 
 def fixed_sider():
     current_year = datetime.now().year
-    icons = (
-        "UserOutlined",
-        "VideoCameraOutlined",
-        "UploadOutlined",
-        "BarChartOutlined",
-        "CloudOutlined",
-        "AppstoreOutlined",
-        "TeamOutlined",
-        "ShopOutlined",
+    icons: tuple[IconName, ...] = (
+        "user-outlined",
+        "video-camera-outlined",
+        "upload-outlined",
+        "bar-chart-outlined",
+        "cloud-outlined",
+        "appstore-outlined",
+        "team-outlined",
+        "shop-outlined",
     )
-    items = [{"key": str(index), "icon": dac.Icon(icon=icon), "label": f"nav {index}"} for index, icon in enumerate(icons, 1)]
-    long_content = [html.P("long content")]
+    items = [
+        {"key": str(index), "icon": dac.Icon(icon=icon), "label": f"nav {index}"} for index, icon in enumerate(icons, 1)
+    ]
+    long_content: list[Any] = [html.P("long content")]
     for index in range(100):
         long_content.extend(["more" if index % 20 == 0 and index else "...", html.Br()])
 
@@ -653,7 +669,9 @@ DEMOS = (
     DemoSpec("layout-basic", "layout", "基本结构", "典型的页面布局结构", basic, wide=True),
     DemoSpec("layout-top", "layout", "上中下布局", "最基本的上中下布局", top, wide=True),
     DemoSpec("layout-top-side", "layout", "顶部-侧边布局", "拥有顶部导航及侧边栏的页面布局", top_side, wide=True),
-    DemoSpec("layout-top-side-full", "layout", "顶部-侧边布局-通栏", "顶部导航与侧边栏通栏展示", top_side_full, wide=True),
+    DemoSpec(
+        "layout-top-side-full", "layout", "顶部-侧边布局-通栏", "顶部导航与侧边栏通栏展示", top_side_full, wide=True
+    ),
     DemoSpec("layout-side", "layout", "侧边布局", "可折叠的两栏式侧边布局", side, wide=True),
     DemoSpec(
         "layout-custom-trigger",
@@ -697,22 +715,21 @@ def register_callbacks(app):
     )
     def toggle_custom_sider(_, collapsed):
         collapsed = not collapsed
-        icon = "MenuUnfoldOutlined" if collapsed else "MenuFoldOutlined"
-        return collapsed, dac.Icon(icon=icon)
+        icon = "menu-unfold" if collapsed else "menu-fold"
+        return collapsed, dac.Icon(icon=(icon) + "-outlined")
 
     @app.callback(
         Output("layout-responsive-state", "children"),
-        Input("layout-responsive-sider", "breakpointBroken"),
-        Input("layout-responsive-sider", "collapsed"),
-        Input("layout-responsive-sider", "collapseType"),
+        inputs={
+            "broken": Input("layout-responsive-sider", "breakpointBroken"),
+            "collapsed": Input("layout-responsive-sider", "collapsed"),
+            "collapse_type": Input("layout-responsive-sider", "collapseType"),
+        },
     )
     def show_responsive_state(broken, collapsed, collapse_type):
         return f"breakpoint: {broken}, collapsed: {collapsed}, type: {collapse_type or '-'}"
 
-    @app.callback(
-        Output("layout-overlay-sider", "trigger"),
-        Input("layout-overlay-sider", "collapsed"),
-    )
+    @app.callback(Output("layout-overlay-sider", "trigger"), Input("layout-overlay-sider", "collapsed"))
     def update_overlay_trigger(collapsed):
-        icon = "MenuUnfoldOutlined" if collapsed else "MenuFoldOutlined"
-        return dac.Icon(icon=icon)
+        icon = "menu-unfold" if collapsed else "menu-fold"
+        return dac.Icon(icon=(icon) + "-outlined")

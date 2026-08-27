@@ -28,7 +28,14 @@ const IconFont = ({
     if (loadingState) {
         loadingProps["data-dash-is-loading"] = loadingState;
     }
-    return <AntdIconfont onClick={onClick} {...loadingProps} {...others} />;
+    return (
+        <AntdIconfont
+            onClick={onClick}
+            {...loadingProps}
+            {...others}
+            style={{ cursor: "default", ...(others.style as React.CSSProperties | undefined) }}
+        />
+    );
 };
 
 export default IconFont;

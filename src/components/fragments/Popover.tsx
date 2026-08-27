@@ -1,6 +1,6 @@
 import React from "react";
 import AntdPopover from "antd/es/popover";
-import { PopoverProps } from "props/dataDisplay";
+import { PopoverProps } from "props/dataDisplay/Popover";
 import { getLoadingState } from "utils/dash3";
 import { renderDashSlot, renderRefableChild, resolveAntdProps } from "utils/antd";
 

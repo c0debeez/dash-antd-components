@@ -1,5 +1,5 @@
 import React from "react";
-import { DatePickerProps } from "props/antd";
+import { DatePickerProps } from "props/dataEntry/DatePicker";
 
 import DatePickerComponent from "../../DatePicker";
 

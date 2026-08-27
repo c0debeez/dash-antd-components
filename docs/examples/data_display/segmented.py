@@ -3,6 +3,7 @@ from __future__ import annotations
 from dash import Input, Output, html
 
 import dash_antd_components as dac
+from dash_antd_components.Icon import IconName
 
 from ..spec import DemoSpec
 
@@ -18,8 +19,8 @@ def vertical():
         orientation="vertical",
         style={"width": "fit-content"},
         options=[
-            {"value": "列表", "icon": dac.Icon(icon="BarsOutlined")},
-            {"value": "看板", "icon": dac.Icon(icon="AppstoreOutlined")},
+            {"value": "列表", "icon": dac.Icon(icon="bars-outlined")},
+            {"value": "看板", "icon": dac.Icon(icon="appstore-outlined")},
         ],
     )
 
@@ -46,8 +47,8 @@ def shape():
                 shape="round",
                 style={"width": "fit-content"},
                 options=[
-                    {"value": "light", "icon": dac.Icon(icon="SunOutlined")},
-                    {"value": "dark", "icon": dac.Icon(icon="MoonOutlined")},
+                    {"value": "light", "icon": dac.Icon(icon="sun-outlined")},
+                    {"value": "dark", "icon": dac.Icon(icon="moon-outlined")},
                 ],
             ),
         ],
@@ -91,12 +92,23 @@ def controlled():
                 value="地图",
                 style={"width": "fit-content"},
             ),
-            dac.Prism(
-                "value='地图'\nn_changes=0",
-                id="segmented-controlled-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "value='地图'",
+                            id="segmented-controlled-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -106,7 +118,7 @@ def controlled():
 
 
 def custom():
-    def user_option(seed, name, color=None, icon=None):
+    def user_option(seed, name, color=None, icon: IconName | None = None):
         avatar = dac.Avatar(
             name if color else None,
             src=None if color else f"https://api.dicebear.com/10.x/lorelei/svg?seed={seed}",
@@ -126,7 +138,7 @@ def custom():
                 options=[
                     user_option("8", "用户 1"),
                     user_option("9", "用户 2", "#f56a00"),
-                    user_option("10", "用户 3", "#87d068", "UserOutlined"),
+                    user_option("10", "用户 3", "#87d068", "user-outlined"),
                 ],
                 style={"width": "fit-content"},
             ),
@@ -195,8 +207,8 @@ def with_icon():
     return dac.Segmented(
         style={"width": "fit-content"},
         options=[
-            {"label": "列表", "value": "列表", "icon": dac.Icon(icon="BarsOutlined")},
-            {"label": "看板", "value": "看板", "icon": dac.Icon(icon="AppstoreOutlined")},
+            {"label": "列表", "value": "列表", "icon": dac.Icon(icon="bars-outlined")},
+            {"label": "看板", "value": "看板", "icon": dac.Icon(icon="appstore-outlined")},
         ],
     )
 
@@ -207,12 +219,12 @@ def icon_only():
         options=[
             {
                 "value": "列表",
-                "icon": dac.Icon(icon="BarsOutlined"),
+                "icon": dac.Icon(icon="bars-outlined"),
                 "tooltip": "列表",
             },
             {
                 "value": "看板",
-                "icon": dac.Icon(icon="AppstoreOutlined"),
+                "icon": dac.Icon(icon="appstore-outlined"),
                 "tooltip": "看板",
             },
         ],
@@ -236,9 +248,9 @@ def with_name():
 
 def semantic_style():
     options = [
-        {"label": "加速", "value": "boost", "icon": dac.Icon(icon="RocketOutlined")},
-        {"label": "流式", "value": "stream", "icon": dac.Icon(icon="ThunderboltOutlined")},
-        {"label": "云端", "value": "cloud", "icon": dac.Icon(icon="CloudOutlined")},
+        {"label": "加速", "value": "boost", "icon": dac.Icon(icon="rocket-outlined")},
+        {"label": "流式", "value": "stream", "icon": dac.Icon(icon="thunderbolt-outlined")},
+        {"label": "云端", "value": "cloud", "icon": dac.Icon(icon="cloud-outlined")},
     ]
     return dac.Flex(
         [
@@ -275,12 +287,23 @@ def dash_state():
                 value="列表",
                 style={"width": "fit-content"},
             ),
-            dac.Prism(
-                "value='列表'\nn_changes=0",
-                id="segmented-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "value='列表'",
+                            id="segmented-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -315,20 +338,18 @@ CONTROLLED_CALLBACK = """
 @app.callback(
     Output("segmented-controlled-output", "code"),
     Input("segmented-controlled", "value"),
-    Input("segmented-controlled", "n_changes"),
 )
-def show_controlled_segmented(value, n_changes):
-    return f"value={value!r}\\nn_changes={n_changes}"
+def show_controlled_segmented(value):
+    return f"value={value!r}"
 """
 
 STATE_CALLBACK = """
 @app.callback(
     Output("segmented-state-output", "code"),
     Input("segmented-state", "value"),
-    Input("segmented-state", "n_changes"),
 )
-def show_segmented_state(value, n_changes):
-    return f"value={value!r}\\nn_changes={n_changes}"
+def show_segmented_state(value):
+    return f"value={value!r}"
 """
 
 SEGMENTED_JS = """
@@ -404,10 +425,7 @@ DEMOS = (
 
 
 def register_callbacks(app):
-    @app.callback(
-        Output("segmented-round", "size"),
-        Input("segmented-shape-size", "value"),
-    )
+    @app.callback(Output("segmented-round", "size"), Input("segmented-shape-size", "value"))
     def update_segmented_size(size):
         return size
 
@@ -425,15 +443,13 @@ def register_callbacks(app):
     @app.callback(
         Output("segmented-controlled-output", "code"),
         Input("segmented-controlled", "value"),
-        Input("segmented-controlled", "n_changes"),
     )
-    def show_controlled_segmented(value, n_changes):
-        return f"value={value!r}\nn_changes={n_changes}"
+    def show_controlled_segmented(value):
+        return f"value={value!r}"
 
     @app.callback(
         Output("segmented-state-output", "code"),
         Input("segmented-state", "value"),
-        Input("segmented-state", "n_changes"),
     )
-    def show_segmented_state(value, n_changes):
-        return f"value={value!r}\nn_changes={n_changes}"
+    def show_segmented_state(value):
+        return f"value={value!r}"

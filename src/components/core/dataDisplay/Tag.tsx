@@ -1,5 +1,5 @@
 import React from "react";
-import { TagProps } from "props/dataDisplay";
+import { TagProps } from "props/dataDisplay/Tag";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyTag = React.lazy(

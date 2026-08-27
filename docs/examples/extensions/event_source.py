@@ -1,10 +1,8 @@
 from __future__ import annotations
 
 import json
-import time
 
-from dash import Input, Output, State, ctx, html
-from flask import Response, request, stream_with_context
+from dash import Input, Output, State, ctx
 
 import dash_antd_components as dac
 
@@ -31,7 +29,18 @@ def get_stream():
                 immediate=False,
                 streamDataThrottle=50,
             ),
-            dac.Prism("DISCONNECTED", id="event-source-get-output", language="json", theme="system"),
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism("DISCONNECTED", id="event-source-get-output", language="json", theme="system"),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
+            ),
         ],
         vertical=True,
         gap="medium",
@@ -52,7 +61,18 @@ def post_stream():
                 immediate=False,
                 streamDataThrottle=50,
             ),
-            dac.Prism("DISCONNECTED", id="event-source-post-output", language="json", theme="system"),
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism("DISCONNECTED", id="event-source-post-output", language="json", theme="system"),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
+            ),
         ],
         vertical=True,
         gap="medium",
@@ -65,7 +85,11 @@ def event_source_get():
         for index in range(1, 4):
             yield f"id: {index}\\ndata: GET message {index}\\n\\n"
             time.sleep(0.15)
-    return Response(stream_with_context(generate()), mimetype="text/event-stream")
+    return Response(generate(), headers={
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+        "X-Accel-Buffering": "no",
+    })
 
 
 @app.callback(
@@ -96,7 +120,11 @@ def event_source_post():
         for index in range(1, 4):
             yield f"event: update\\ndata: {message} {index}\\n\\n"
             time.sleep(0.15)
-    return Response(stream_with_context(generate()), mimetype="text/event-stream")
+    return Response(generate(), headers={
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+        "X-Accel-Buffering": "no",
+    })
 
 
 @app.callback(
@@ -144,49 +172,26 @@ DEMOS = (
 )
 
 
-def _stream_response(prefix):
-    def generate():
-        for index in range(1, 4):
-            yield f"data: {prefix} {index}\n\n"
-            time.sleep(0.15)
-
-    return Response(stream_with_context(generate()), mimetype="text/event-stream")
-
-
 def register_callbacks(app):
-    app.server.add_url_rule(
-        "/api/examples/event-source-get",
-        "event_source_get",
-        lambda: _stream_response("GET message"),
-        methods=["GET"],
-    )
-
-    def event_source_post_route():
-        payload = request.get_json(silent=True) or {}
-        return _stream_response(payload.get("message", "POST SSE"))
-
-    app.server.add_url_rule(
-        "/api/examples/event-source-post",
-        "event_source_post",
-        event_source_post_route,
-        methods=["POST"],
-    )
-
     for prefix in ("event-source-get", "event-source-post"):
         outputs = [Output(prefix, "operation")]
         states = []
         if prefix.endswith("post"):
             outputs.append(Output(prefix, "body"))
             states.append(State("event-source-post-input", "value"))
+        inputs: dict[str, Input | State] = {
+            "open_clicks": Input(f"{prefix}-open", "n_clicks"),
+            "close_clicks": Input(f"{prefix}-close", "n_clicks"),
+        }
+        if prefix.endswith("post"):
+            inputs["message"] = states[0]
 
         @app.callback(
             *outputs,
-            Input(f"{prefix}-open", "n_clicks"),
-            Input(f"{prefix}-close", "n_clicks"),
-            *states,
             prevent_initial_call=True,
+            inputs=inputs,
         )
-        def control_stream(_, __, message=None, _prefix=prefix):
+        def control_stream(open_clicks, close_clicks, message=None, _prefix=prefix):
             operation = "close" if ctx.triggered_id == f"{_prefix}-close" else "open"
             if _prefix.endswith("post"):
                 return operation, {"message": message or "POST SSE"}
@@ -194,8 +199,7 @@ def register_callbacks(app):
 
         app.callback(
             Output(f"{prefix}-output", "code"),
-            Input(prefix, "status"),
-            Input(prefix, "streamData"),
+            inputs={"status": Input(prefix, "status"), "data": Input(prefix, "streamData")},
         )(
             lambda status, data: json.dumps(
                 {"status": status, "data": data or ""},

@@ -1,6 +1,6 @@
 import React from "react";
 import AntdForm from "antd/es/form";
-import { FormItemProps } from "props/antd";
+import { FormItemProps } from "props/dataEntry/FormItem";
 import { resolveAntdProps, withDefaultConfigProvider } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 

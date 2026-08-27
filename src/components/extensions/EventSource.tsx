@@ -72,10 +72,6 @@ const EventSource = ({
     lastEventId: _lastEventId,
     event: _event,
     errorEvent: _errorEvent,
-    n_messages = 0,
-    n_errors = 0,
-    n_opens = 0,
-    n_closes = 0,
     loading_state,
     setProps,
     ...others
@@ -116,13 +112,6 @@ const EventSource = ({
     const streamDataThrottleRef = useRef(streamDataThrottle);
     const streamDataTimerRef = useRef<number | null>(null);
     const statusRef = useRef<EventSourceProps["status"]>(_status);
-    const countersRef = useRef({
-        messages: n_messages || 0,
-        errors: n_errors || 0,
-        opens: n_opens || 0,
-        closes: n_closes || 0,
-    });
-
     useEffect(() => {
         setPropsRef.current = setProps;
     }, [setProps]);
@@ -130,13 +119,6 @@ const EventSource = ({
     useEffect(() => {
         streamDataThrottleRef.current = Math.max(streamDataThrottle, 0);
     }, [streamDataThrottle]);
-
-    useEffect(() => {
-        countersRef.current.messages = Math.max(countersRef.current.messages, n_messages || 0);
-        countersRef.current.errors = Math.max(countersRef.current.errors, n_errors || 0);
-        countersRef.current.opens = Math.max(countersRef.current.opens, n_opens || 0);
-        countersRef.current.closes = Math.max(countersRef.current.closes, n_closes || 0);
-    }, [n_messages, n_errors, n_opens, n_closes]);
 
     const clearReconnectTimer = useCallback(() => {
         if (reconnectTimerRef.current === null) {
@@ -151,16 +133,7 @@ const EventSource = ({
             return;
         }
 
-        const previousStatus = statusRef.current;
         const updates: Record<string, unknown> = { status: nextStatus };
-        if (previousStatus && nextStatus === "CONNECTED") {
-            countersRef.current.opens += 1;
-            updates.n_opens = countersRef.current.opens;
-        }
-        if (previousStatus && nextStatus === "DISCONNECTED") {
-            countersRef.current.closes += 1;
-            updates.n_closes = countersRef.current.closes;
-        }
 
         statusRef.current = nextStatus;
         setPropsRef.current?.(updates);
@@ -208,7 +181,6 @@ const EventSource = ({
                 return;
             }
 
-            countersRef.current.messages += 1;
             streamDataRef.current += data;
             publishStreamData();
             const message = {
@@ -223,17 +195,14 @@ const EventSource = ({
                 message,
                 event: message.event,
                 lastEventId,
-                n_messages: countersRef.current.messages,
             });
         },
         [publishStreamData]
     );
 
     const emitError = useCallback((error: Error | Event) => {
-        countersRef.current.errors += 1;
         setPropsRef.current?.({
             errorEvent: serializeError(error),
-            n_errors: countersRef.current.errors,
         });
     }, []);
 

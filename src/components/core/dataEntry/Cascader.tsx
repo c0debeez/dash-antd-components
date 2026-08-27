@@ -1,5 +1,5 @@
 import React from "react";
-import { CascaderProps } from "props/antd";
+import { CascaderProps } from "props/dataEntry/Cascader";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyCascader = React.lazy(

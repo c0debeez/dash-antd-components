@@ -15,11 +15,11 @@ const Notification = (props: NotificationProps) => {
         closeIcon,
         description,
         duration,
+        getContainer,
         icon,
         maxCount,
+        n_close,
         n_clicks,
-        n_closes,
-        n_notifications,
         notificationKey,
         operation,
         pauseOnHover,
@@ -51,6 +51,14 @@ const Notification = (props: NotificationProps) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [closable]
     );
+    const resolvedGetContainer = useMemo(() => {
+        const value = resolveProp(getContainer, { props });
+        if (typeof value === "string") {
+            return () => document.querySelector<HTMLElement>(value) ?? document.body;
+        }
+        return value as (() => HTMLElement) | undefined;
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [getContainer]);
     const config = useMemo(
         () => ({
             top,
@@ -60,32 +68,39 @@ const Notification = (props: NotificationProps) => {
             stack,
             pauseOnHover,
             placement,
+            getContainer: resolvedGetContainer,
             classNames: resolvedClassNames,
             styles: resolvedStyles,
         }),
-        [bottom, maxCount, pauseOnHover, placement, resolvedClassNames, resolvedStyles, rtl, stack, top]
+        [
+            bottom,
+            maxCount,
+            pauseOnHover,
+            placement,
+            resolvedClassNames,
+            resolvedGetContainer,
+            resolvedStyles,
+            rtl,
+            stack,
+            top,
+        ]
     );
     const [localApi, contextHolder] = useNotification(config);
-    const counters = useRef({ clicks: n_clicks || 0, closes: n_closes || 0 });
-    const lastNotificationCount = useRef(0);
+    const counters = useRef({ clicks: n_clicks || 0, closes: n_close || 0 });
 
     useEffect(() => {
         counters.current.clicks = Math.max(counters.current.clicks, n_clicks || 0);
-        counters.current.closes = Math.max(counters.current.closes, n_closes || 0);
-    }, [n_clicks, n_closes]);
+        counters.current.closes = Math.max(counters.current.closes, n_close || 0);
+    }, [n_clicks, n_close]);
 
     useEffect(() => {
+        if (operation === undefined || operation === null) return;
+        setProps?.({ operation: null });
         if (operation === "destroy") {
             localApi.destroy(notificationKey);
             return;
         }
         if (title === undefined || title === null) return;
-        if (n_notifications !== undefined) {
-            if (n_notifications <= lastNotificationCount.current) return;
-            lastNotificationCount.current = n_notifications;
-        } else if (operation !== "open") {
-            return;
-        }
         localApi.open({
             title: renderDashSlot(title),
             description: renderDashSlot(description),
@@ -110,7 +125,7 @@ const Notification = (props: NotificationProps) => {
             },
             onClose: () => {
                 counters.current.closes += 1;
-                setProps?.({ n_closes: counters.current.closes });
+                setProps?.({ n_close: counters.current.closes });
             },
         });
     }, [
@@ -121,7 +136,6 @@ const Notification = (props: NotificationProps) => {
         duration,
         icon,
         localApi,
-        n_notifications,
         notificationKey,
         operation,
         pauseOnHover,

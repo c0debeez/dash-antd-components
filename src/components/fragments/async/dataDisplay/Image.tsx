@@ -1,5 +1,5 @@
 import React from "react";
-import { ImageProps } from "props/dataDisplay";
+import { ImageProps } from "props/dataDisplay/Image";
 
 import ImageComponent from "../../Image";
 

@@ -1,5 +1,5 @@
 import React from "react";
-import { SegmentedProps } from "props/dataDisplay";
+import { SegmentedProps } from "props/dataDisplay/Segmented";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazySegmented = React.lazy(

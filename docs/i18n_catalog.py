@@ -6,10 +6,14 @@ import argparse
 import io
 import re
 from pathlib import Path
+from typing import Any, cast
 
 from babel.messages.catalog import Catalog
+from babel.messages.frontend import UpdateCatalog
 from babel.messages.mofile import read_mo, write_mo
 from babel.messages.pofile import read_po
+
+from .paths import MARKDOWN_PATH
 
 DOMAIN = "docs"
 DOCS_ROOT = Path(__file__).parent
@@ -25,7 +29,7 @@ def _read_po(path: Path, locale: str | None = None) -> Catalog:
 
 def _messages(catalog: Catalog) -> dict[str, str | None]:
     return {
-        str(message.id): message.string if isinstance(message.string, str) else None
+        message.id: message.string if isinstance(message.string, str) else None
         for message in catalog
         if message.id and isinstance(message.id, str)
     }
@@ -41,6 +45,17 @@ def compile_catalogs() -> None:
         catalog = _read_po(po_path, locale)
         with _catalog_path(locale, "mo").open("wb") as stream:
             write_mo(stream, catalog)
+
+
+def update_catalogs() -> None:
+    """Update each locale PO file from the checked-in POT template."""
+    command = cast(Any, UpdateCatalog())
+    command.input_file = str(LOCALE_ROOT / f"{DOMAIN}.pot")
+    command.output_dir = str(LOCALE_ROOT)
+    command.domain = DOMAIN
+    command.no_fuzzy_matching = True
+    command.ensure_finalized()
+    command.run()
 
 
 def _compiled_bytes(catalog: Catalog) -> bytes:
@@ -101,7 +116,7 @@ def validate_catalogs() -> list[str]:
 
     markdown_keys = {
         match.group(1).strip()
-        for path in DOCS_ROOT.glob("*/*.md")
+        for path in MARKDOWN_PATH.glob("*/*.md")
         for match in I18N_DIRECTIVE.finditer(path.read_text(encoding="utf-8"))
     }
     document_keys = {key for key in template_keys if key.startswith("document.")}
@@ -118,17 +133,25 @@ def validate_catalogs() -> list[str]:
     return errors
 
 
+def catalog_message_count() -> int:
+    """Return the number of messages in the POT template."""
+    return len(_messages(_read_po(LOCALE_ROOT / f"{DOMAIN}.pot")))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=("compile", "check"))
+    parser.add_argument("command", choices=("update", "compile", "check"))
     args = parser.parse_args()
+    if args.command == "update":
+        update_catalogs()
+        return
     if args.command == "compile":
         compile_catalogs()
         return
     errors = validate_catalogs()
     if errors:
         raise SystemExit("\n".join(errors))
-    print(f"Validated {len(_messages(_read_po(LOCALE_ROOT / f'{DOMAIN}.pot')))} messages.")
+    print(f"Validated {catalog_message_count()} messages.")
 
 
 if __name__ == "__main__":

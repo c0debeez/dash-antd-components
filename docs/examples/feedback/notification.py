@@ -86,7 +86,7 @@ def icon_and_actions():
             ),
             _notification(
                 "notification-custom-icon-notice",
-                icon=dac.Icon(icon="SmileOutlined", style={"color": "var(--ant-color-success)"}),
+                icon=dac.Icon(icon="smile-outlined", style={"color": "var(--ant-color-success)"}),
             ),
             _notification(
                 "notification-custom-actions-notice",
@@ -249,12 +249,23 @@ def dash_state():
                 title="点击或关闭此通知",
                 duration=0,
             ),
-            dac.Prism(
-                "n_notifications=0\nn_clicks=0\nn_closes=0",
-                id="notification-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "operation=None\nn_clicks=0\nn_close=0",
+                            id="notification-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -288,61 +299,57 @@ dacfuncs.notification.semanticStyles = function (info) {
 };"""
 
 TRIGGER_CALLBACK = """@app.callback(
-    Output({"type": "notification-basic", "kind": ALL}, "n_notifications"),
+    Output({"type": "notification-basic", "kind": ALL}, "operation"),
     Input({"type": "notification-basic-button", "kind": ALL}, "n_clicks"),
-    State({"type": "notification-basic", "kind": ALL}, "n_notifications"),
     prevent_initial_call=True,
 )
-def open_basic_notification(_, counts):
+def open_basic_notification(_):
     triggered_kind = ctx.triggered_id["kind"]
     kinds = ["success", "info", "warning", "error"]
-    return [
-        (count or 0) + 1 if kind == triggered_kind else no_update
-        for kind, count in zip(kinds, counts)
-    ]
+    return ["open" if kind == triggered_kind else no_update for kind in kinds]
 """
 
 DURATION_CALLBACK = """@app.callback(
-    Output("notification-duration-default-notice", "n_notifications"),
-    Output("notification-duration-persistent-notice", "n_notifications"),
+    Output("notification-duration-default-notice", "operation"),
+    Output("notification-duration-persistent-notice", "operation"),
     Input("notification-duration-default", "n_clicks"),
     Input("notification-duration-persistent", "n_clicks"),
     prevent_initial_call=True,
 )
 def open_duration_notification(default_clicks, persistent_clicks):
     if ctx.triggered_id == "notification-duration-default":
-        return default_clicks, no_update
-    return no_update, persistent_clicks
+        return "open", no_update
+    return no_update, "open"
 """
 
 ICON_ACTION_CALLBACK = """@app.callback(
-    Output("notification-custom-icon-notice", "n_notifications"),
-    Output("notification-custom-actions-notice", "n_notifications"),
+    Output("notification-custom-icon-notice", "operation"),
+    Output("notification-custom-actions-notice", "operation"),
     Input("notification-custom-icon", "n_clicks"),
     Input("notification-custom-actions", "n_clicks"),
     prevent_initial_call=True,
 )
 def open_custom_notification(icon_clicks, action_clicks):
     if ctx.triggered_id == "notification-custom-icon":
-        return icon_clicks, no_update
-    return no_update, action_clicks
+        return "open", no_update
+    return no_update, "open"
 """
 
 PLACEMENT_CALLBACK = """@app.callback(
     Output("notification-placement-notice", "placement"),
-    Output("notification-placement-notice", "n_notifications"),
+    Output("notification-placement-notice", "operation"),
     Input("notification-placement-open", "n_clicks"),
     State("notification-placement-select", "value"),
     prevent_initial_call=True,
 )
 def open_placed_notification(n_clicks, placement):
-    return placement, n_clicks
+    return placement, "open"
 """
 
 UPDATE_CALLBACK = """@app.callback(
     Output("notification-update-notice", "title"),
     Output("notification-update-notice", "description"),
-    Output("notification-update-notice", "n_notifications"),
+    Output("notification-update-notice", "operation"),
     Input("notification-update-open", "n_clicks"),
     prevent_initial_call=True,
 )
@@ -350,25 +357,25 @@ def update_notification(n_clicks):
     return (
         f"通知已更新 {n_clicks} 次",
         "相同 notificationKey 会更新现有通知，而不是创建新通知。",
-        n_clicks,
+        "open",
     )
 """
 
 STACK_CALLBACK = """@app.callback(
     Output("notification-stack-notice", "notificationKey"),
     Output("notification-stack-notice", "title"),
-    Output("notification-stack-notice", "n_notifications"),
+    Output("notification-stack-notice", "operation"),
     Input("notification-stack-open", "n_clicks"),
     prevent_initial_call=True,
 )
 def open_stacked_notification(n_clicks):
-    return f"stack-{n_clicks}", f"通知 {n_clicks}", n_clicks
+    return f"stack-{n_clicks}", f"通知 {n_clicks}", "open"
 """
 
 PROGRESS_CALLBACK = """@app.callback(
-    Output("notification-progress-pause-notice", "n_notifications"),
-    Output("notification-progress-continue-notice", "n_notifications"),
-    Output("notification-progress-custom-notice", "n_notifications"),
+    Output("notification-progress-pause-notice", "operation"),
+    Output("notification-progress-continue-notice", "operation"),
+    Output("notification-progress-custom-notice", "operation"),
     Input("notification-progress-pause", "n_clicks"),
     Input("notification-progress-continue", "n_clicks"),
     Input("notification-progress-custom", "n_clicks"),
@@ -376,59 +383,57 @@ PROGRESS_CALLBACK = """@app.callback(
 )
 def open_progress_notification(pause_clicks, continue_clicks, custom_clicks):
     if ctx.triggered_id == "notification-progress-pause":
-        return pause_clicks, no_update, no_update
+        return "open", no_update, no_update
     if ctx.triggered_id == "notification-progress-continue":
-        return no_update, continue_clicks, no_update
-    return no_update, no_update, custom_clicks
+        return no_update, "open", no_update
+    return no_update, no_update, "open"
 """
 
 STYLE_CALLBACK = """@app.callback(
-    Output("notification-style-object-notice", "n_notifications"),
-    Output("notification-style-function-notice", "n_notifications"),
+    Output("notification-style-object-notice", "operation"),
+    Output("notification-style-function-notice", "operation"),
     Input("notification-style-object", "n_clicks"),
     Input("notification-style-function", "n_clicks"),
     prevent_initial_call=True,
 )
 def open_styled_notification(object_clicks, function_clicks):
     if ctx.triggered_id == "notification-style-object":
-        return object_clicks, no_update
-    return no_update, function_clicks
+        return "open", no_update
+    return no_update, "open"
 """
 
 DESTROY_CALLBACK = """@app.callback(
     Output("notification-destroy-notice", "operation"),
-    Output("notification-destroy-notice", "n_notifications"),
     Input("notification-destroy-open", "n_clicks"),
     Input("notification-destroy-close", "n_clicks"),
-    State("notification-destroy-notice", "n_notifications"),
     prevent_initial_call=True,
 )
-def control_notification(open_clicks, _, count):
+def control_notification(open_clicks, _):
     if ctx.triggered_id == "notification-destroy-close":
-        return "destroy", no_update
-    return "open", (count or 0) + 1
+        return "destroy"
+    return "open"
 """
 
 STATE_CALLBACK = """@app.callback(
-    Output("notification-state-notice", "n_notifications"),
+    Output("notification-state-notice", "operation"),
     Input("notification-state-open", "n_clicks"),
     prevent_initial_call=True,
 )
 def open_state_notification(n_clicks):
-    return n_clicks
+    return "open"
 
 
 @app.callback(
     Output("notification-state-output", "code"),
-    Input("notification-state-notice", "n_notifications"),
+    Input("notification-state-notice", "operation"),
     Input("notification-state-notice", "n_clicks"),
-    Input("notification-state-notice", "n_closes"),
+    Input("notification-state-notice", "n_close"),
 )
-def show_notification_state(notifications, clicks, closes):
+def show_notification_state(operation, clicks, n_close):
     return (
-        f"n_notifications={notifications or 0}\\n"
+        f"operation={operation!r}\\n"
         f"n_clicks={clicks or 0}\\n"
-        f"n_closes={closes or 0}"
+        f"n_close={n_close or 0}"
     )
 """
 
@@ -511,7 +516,7 @@ DEMOS = (
         "notification-dash-state",
         "notification",
         "Dash 状态回调",
-        "分别监听通知打开、点击和关闭次数",
+        "分别监听通知操作、点击次数和关闭事件",
         dash_state,
         python_callback=STATE_CALLBACK,
         source="dash",
@@ -521,56 +526,58 @@ DEMOS = (
 
 def _register_open_callbacks(app):
     @app.callback(
-        Output({"type": "notification-basic", "kind": ALL}, "n_notifications"),
+        Output({"type": "notification-basic", "kind": ALL}, "operation"),
         Input({"type": "notification-basic-button", "kind": ALL}, "n_clicks"),
-        State({"type": "notification-basic", "kind": ALL}, "n_notifications"),
         prevent_initial_call=True,
     )
-    def open_basic_notification(_, counts):
-        triggered_kind = ctx.triggered_id["kind"]
+    def open_basic_notification(_):
+        triggered_id = ctx.triggered_id
+        if not isinstance(triggered_id, dict):
+            return [no_update] * 4
+        triggered_kind = triggered_id["kind"]
         kinds = ["success", "info", "warning", "error"]
-        return [(count or 0) + 1 if kind == triggered_kind else no_update for kind, count in zip(kinds, counts)]
+        return ["open" if kind == triggered_kind else no_update for kind in kinds]
 
     @app.callback(
-        Output("notification-duration-default-notice", "n_notifications"),
-        Output("notification-duration-persistent-notice", "n_notifications"),
+        Output("notification-duration-default-notice", "operation"),
+        Output("notification-duration-persistent-notice", "operation"),
         Input("notification-duration-default", "n_clicks"),
         Input("notification-duration-persistent", "n_clicks"),
         prevent_initial_call=True,
     )
     def open_duration_notification(default_clicks, persistent_clicks):
         if ctx.triggered_id == "notification-duration-default":
-            return default_clicks, no_update
-        return no_update, persistent_clicks
+            return "open", no_update
+        return no_update, "open"
 
     @app.callback(
-        Output("notification-custom-icon-notice", "n_notifications"),
-        Output("notification-custom-actions-notice", "n_notifications"),
+        Output("notification-custom-icon-notice", "operation"),
+        Output("notification-custom-actions-notice", "operation"),
         Input("notification-custom-icon", "n_clicks"),
         Input("notification-custom-actions", "n_clicks"),
         prevent_initial_call=True,
     )
     def open_custom_notification(icon_clicks, action_clicks):
         if ctx.triggered_id == "notification-custom-icon":
-            return icon_clicks, no_update
-        return no_update, action_clicks
+            return "open", no_update
+        return no_update, "open"
 
     @app.callback(
         Output("notification-placement-notice", "placement"),
-        Output("notification-placement-notice", "n_notifications"),
+        Output("notification-placement-notice", "operation"),
         Input("notification-placement-open", "n_clicks"),
         State("notification-placement-select", "value"),
         prevent_initial_call=True,
     )
     def open_placed_notification(n_clicks, selected_placement):
-        return selected_placement, n_clicks
+        return selected_placement, "open"
 
 
 def _register_content_callbacks(app):
     @app.callback(
         Output("notification-update-notice", "title"),
         Output("notification-update-notice", "description"),
-        Output("notification-update-notice", "n_notifications"),
+        Output("notification-update-notice", "operation"),
         Input("notification-update-open", "n_clicks"),
         prevent_initial_call=True,
     )
@@ -578,78 +585,80 @@ def _register_content_callbacks(app):
         return (
             f"通知已更新 {n_clicks} 次",
             "相同 notificationKey 会更新现有通知，而不是创建新通知。",
-            n_clicks,
+            "open",
         )
 
     @app.callback(
         Output("notification-stack-notice", "notificationKey"),
         Output("notification-stack-notice", "title"),
-        Output("notification-stack-notice", "n_notifications"),
+        Output("notification-stack-notice", "operation"),
         Input("notification-stack-open", "n_clicks"),
         prevent_initial_call=True,
     )
     def open_stacked_notification(n_clicks):
-        return f"stack-{n_clicks}", f"通知 {n_clicks}", n_clicks
+        return f"stack-{n_clicks}", f"通知 {n_clicks}", "open"
 
     @app.callback(
-        Output("notification-progress-pause-notice", "n_notifications"),
-        Output("notification-progress-continue-notice", "n_notifications"),
-        Output("notification-progress-custom-notice", "n_notifications"),
-        Input("notification-progress-pause", "n_clicks"),
-        Input("notification-progress-continue", "n_clicks"),
-        Input("notification-progress-custom", "n_clicks"),
+        Output("notification-progress-pause-notice", "operation"),
+        Output("notification-progress-continue-notice", "operation"),
+        Output("notification-progress-custom-notice", "operation"),
         prevent_initial_call=True,
+        inputs={
+            "pause_clicks": Input("notification-progress-pause", "n_clicks"),
+            "continue_clicks": Input("notification-progress-continue", "n_clicks"),
+            "custom_clicks": Input("notification-progress-custom", "n_clicks"),
+        },
     )
     def open_progress_notification(pause_clicks, continue_clicks, custom_clicks):
         if ctx.triggered_id == "notification-progress-pause":
-            return pause_clicks, no_update, no_update
+            return "open", no_update, no_update
         if ctx.triggered_id == "notification-progress-continue":
-            return no_update, continue_clicks, no_update
-        return no_update, no_update, custom_clicks
+            return no_update, "open", no_update
+        return no_update, no_update, "open"
 
     @app.callback(
-        Output("notification-style-object-notice", "n_notifications"),
-        Output("notification-style-function-notice", "n_notifications"),
+        Output("notification-style-object-notice", "operation"),
+        Output("notification-style-function-notice", "operation"),
         Input("notification-style-object", "n_clicks"),
         Input("notification-style-function", "n_clicks"),
         prevent_initial_call=True,
     )
     def open_styled_notification(object_clicks, function_clicks):
         if ctx.triggered_id == "notification-style-object":
-            return object_clicks, no_update
-        return no_update, function_clicks
+            return "open", no_update
+        return no_update, "open"
 
 
 def _register_state_callbacks(app):
     @app.callback(
         Output("notification-destroy-notice", "operation"),
-        Output("notification-destroy-notice", "n_notifications"),
         Input("notification-destroy-open", "n_clicks"),
         Input("notification-destroy-close", "n_clicks"),
-        State("notification-destroy-notice", "n_notifications"),
         prevent_initial_call=True,
     )
-    def control_notification(_, __, count):
+    def control_notification(_, __):
         if ctx.triggered_id == "notification-destroy-close":
-            return "destroy", no_update
-        return "open", (count or 0) + 1
+            return "destroy"
+        return "open"
 
     @app.callback(
-        Output("notification-state-notice", "n_notifications"),
+        Output("notification-state-notice", "operation"),
         Input("notification-state-open", "n_clicks"),
         prevent_initial_call=True,
     )
     def open_state_notification(n_clicks):
-        return n_clicks
+        return "open"
 
     @app.callback(
         Output("notification-state-output", "code"),
-        Input("notification-state-notice", "n_notifications"),
-        Input("notification-state-notice", "n_clicks"),
-        Input("notification-state-notice", "n_closes"),
+        inputs={
+            "operation": Input("notification-state-notice", "operation"),
+            "clicks": Input("notification-state-notice", "n_clicks"),
+            "n_close": Input("notification-state-notice", "n_close"),
+        },
     )
-    def show_notification_state(notifications, clicks, closes):
-        return f"n_notifications={notifications or 0}\nn_clicks={clicks or 0}\nn_closes={closes or 0}"
+    def show_notification_state(operation, clicks, n_close):
+        return f"operation={operation!r}\nn_clicks={clicks or 0}\nn_close={n_close or 0}"
 
 
 def register_callbacks(app):

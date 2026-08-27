@@ -1,5 +1,5 @@
 import React from "react";
-import { CheckboxProps } from "props/antd";
+import { CheckboxProps } from "props/dataEntry/Checkbox";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyCheckbox = React.lazy(

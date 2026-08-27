@@ -21,33 +21,7 @@ const DASH_ONLY_PROPS = [
     "persistence",
     "persisted_props",
     "persistence_type",
-    "n_changes",
-    "n_focus",
-    "n_clicks",
-    "n_messages",
-    "n_notifications",
-    "n_breakpoints",
-    "n_collapses",
-    "n_resizes",
-    "n_resize_starts",
-    "n_resize_ends",
-    "n_dragger_double_clicks",
-    "n_layout_changes",
-    "n_selects",
-    "n_deselects",
-    "n_popup_scrolls",
-    "n_scrolls",
-    "n_steps",
-    "n_previews",
-    "n_downloads",
-    "n_page_size_changes",
-    "n_edits",
-    "n_blur",
-    "n_submit",
-    "n_submits",
-    "n_finish_failed",
     "debounce",
-    "messageKey",
     "notificationKey",
     "breakpointBroken",
     "collapseType",
@@ -76,25 +50,6 @@ const DASH_ONLY_PROPS = [
     "eventKey",
     "eventType",
     "dropInfo",
-    "n_errors",
-    "n_loads",
-    "n_panel_changes",
-    "n_tab_changes",
-    "n_refreshes",
-    "n_selection_changes",
-    "n_expand_changes",
-    "n_closes",
-    "n_after_closes",
-    "n_confirms",
-    "n_cancels",
-    "n_popup_clicks",
-    "n_modals",
-    "n_removes",
-    "n_finishes",
-    "n_checks",
-    "n_expands",
-    "n_right_clicks",
-    "n_drops",
     "affixed",
     "drawerSize",
     "confirmed",
@@ -138,20 +93,16 @@ const DASH_ONLY_PROPS = [
     "activeBreakpoints",
     "token",
     "hashId",
-    "n_visible_changes",
-    "n_searches",
-    "n_drops",
-    "n_form_changes",
-    "n_form_finishes",
-    "n_change_completes",
-    "n_clears",
     "completeValue",
     "editableText",
+    "editing",
     "ellipsisExpanded",
+    "ellipsisVisible",
 ];
 
 export const cleanAntdProps = <T extends Record<string, unknown>>(props: T): Omit<T, keyof DashBaseProps> => {
-    return omit(DASH_ONLY_PROPS, props) as Omit<T, keyof DashBaseProps>;
+    const counterProps = Object.keys(props).filter((name) => name.startsWith("n_"));
+    return omit([...DASH_ONLY_PROPS, ...counterProps], props) as Omit<T, keyof DashBaseProps>;
 };
 
 /** Resolve named function references after removing Dash-only state props. */
@@ -176,7 +127,6 @@ export const resolveAntdProps = <T extends Record<string, unknown>>(props: T): R
         "optionRender",
         "panelRender",
         "popupRender",
-        "progressDot",
         "renderExtraFooter",
         "renderItem",
         "showTotal",
@@ -286,30 +236,26 @@ export const getAntdDashEventProps = (props: Record<string, unknown>): Record<st
         return {};
     }
 
-    const nextCount = (name: string) => ((props[name] as number | undefined) || 0) + 1;
     const eventProps: Record<string, unknown> = {};
 
     if ("value" in props) {
-        eventProps.onChange = (value: unknown) =>
-            setProps({ value: getEventValue(value), n_changes: nextCount("n_changes") });
+        eventProps.onChange = (value: unknown) => setProps({ value: getEventValue(value) });
     }
     if ("checked" in props) {
-        eventProps.onChange = (value: unknown) =>
-            setProps({ checked: getEventValue(value), n_changes: nextCount("n_changes") });
+        eventProps.onChange = (value: unknown) => setProps({ checked: getEventValue(value) });
     }
     if ("open" in props) {
         eventProps.onOpenChange = (open: boolean) => setProps({ open });
     }
     if ("activeKey" in props) {
-        eventProps.onChange = (activeKey: unknown) => setProps({ activeKey, n_changes: nextCount("n_changes") });
+        eventProps.onChange = (activeKey: unknown) => setProps({ activeKey });
     }
     if ("current" in props) {
         eventProps.onChange = (current: unknown, pageSize?: unknown) =>
-            setProps({ current, ...(pageSize === undefined ? {} : { pageSize }), n_changes: nextCount("n_changes") });
+            setProps({ current, ...(pageSize === undefined ? {} : { pageSize }) });
     }
     if ("fileList" in props) {
-        eventProps.onChange = (info: { fileList?: unknown[] }) =>
-            setProps({ fileList: info?.fileList || [], n_changes: nextCount("n_changes") });
+        eventProps.onChange = (info: { fileList?: unknown[] }) => setProps({ fileList: info?.fileList || [] });
     }
     if ("selectedKeys" in props && !("targetKeys" in props)) {
         eventProps.onSelect = (selectedKeys: unknown) => setProps({ selectedKeys });
@@ -360,9 +306,9 @@ export const useAntdDashEventProps = (props: Record<string, unknown>): Record<st
                 window.clearTimeout(timerRef.current);
                 timerRef.current = null;
             }
-            setProps({ value, n_changes: nextCount("n_changes") });
+            setProps({ value });
         },
-        [nextCount, setProps]
+        [setProps]
     );
 
     const scheduleValue = useCallback(
@@ -408,7 +354,6 @@ export const useAntdDashEventProps = (props: Record<string, unknown>): Record<st
                     }
                     setProps({
                         value: latestValueRef.current,
-                        n_changes: nextCount("n_changes"),
                         n_blur: nextCount("n_blur"),
                     });
                     return;
@@ -425,7 +370,6 @@ export const useAntdDashEventProps = (props: Record<string, unknown>): Record<st
                     }
                     setProps({
                         value: latestValueRef.current,
-                        n_changes: nextCount("n_changes"),
                         n_submit: nextCount("n_submit"),
                     });
                     return;
@@ -439,22 +383,21 @@ export const useAntdDashEventProps = (props: Record<string, unknown>): Record<st
             if (typeof props.onChange === "function") {
                 props.onChange(value, ...args);
             }
-            setProps({ checked: getEventValue(value), n_changes: nextCount("n_changes") });
+            setProps({ checked: getEventValue(value) });
         };
     }
     if ("open" in props) {
         eventProps.onOpenChange = (open: boolean) => setProps({ open });
     }
     if ("activeKey" in props) {
-        eventProps.onChange = (activeKey: unknown) => setProps({ activeKey, n_changes: nextCount("n_changes") });
+        eventProps.onChange = (activeKey: unknown) => setProps({ activeKey });
     }
     if ("current" in props) {
         eventProps.onChange = (current: unknown, pageSize?: unknown) =>
-            setProps({ current, ...(pageSize === undefined ? {} : { pageSize }), n_changes: nextCount("n_changes") });
+            setProps({ current, ...(pageSize === undefined ? {} : { pageSize }) });
     }
     if ("fileList" in props) {
-        eventProps.onChange = (info: { fileList?: unknown[] }) =>
-            setProps({ fileList: info?.fileList || [], n_changes: nextCount("n_changes") });
+        eventProps.onChange = (info: { fileList?: unknown[] }) => setProps({ fileList: info?.fileList || [] });
     }
     if ("selectedKeys" in props && !("targetKeys" in props)) {
         eventProps.onSelect = (selectedKeys: unknown) => setProps({ selectedKeys });
@@ -650,6 +593,7 @@ export const normalizeMenuItems = <T,>(items: T, basePath?: unknown[]): T => {
         const itemPath = basePath ? [...basePath, index] : undefined;
         const option = item as AntdOption;
         const normalized: AntdOption = { ...option };
+        delete normalized.onClick;
 
         if (typeof normalized.popupRender === "function") {
             const popupRenderer = normalized.popupRender as (...args: unknown[]) => React.ReactNode;
@@ -707,6 +651,7 @@ export const normalizeItemSlots = <T,>(items: T, slotProps: readonly string[], b
 
         const itemPath = basePath ? [...basePath, index] : undefined;
         const normalized: AntdOption = { ...(item as AntdOption) };
+        delete normalized.onClick;
 
         slotProps.forEach((prop) => {
             if (Object.prototype.hasOwnProperty.call(normalized, prop)) {
@@ -733,12 +678,26 @@ export const renderRefableSlot = (slot: React.ReactNode): React.ReactElement => 
     return renderRefableChild(renderDashSlot(slot));
 };
 
-export const normalizeTypographyCopyable = (copyable: unknown, context: Record<string, unknown> = {}): unknown => {
+interface TypographyCopyableState {
+    onCopy?: () => void;
+}
+
+export const normalizeTypographyCopyable = (
+    copyable: unknown,
+    context: Record<string, unknown> = {},
+    state: TypographyCopyableState = {}
+): unknown => {
     if (!isPlainObject(copyable)) {
-        return copyable;
+        if (!copyable || !state.onCopy) {
+            return copyable;
+        }
+        return { onCopy: state.onCopy };
     }
 
     const normalized = resolveProp(copyable, context) as Record<string, unknown>;
+    if (state.onCopy) {
+        normalized.onCopy = state.onCopy;
+    }
 
     if (Object.prototype.hasOwnProperty.call(normalized, "icon")) {
         normalized.icon = renderDashSlotAtPath(normalized.icon as React.ReactNode, ["copyable", "icon"]);
@@ -753,6 +712,9 @@ export const normalizeTypographyCopyable = (copyable: unknown, context: Record<s
 interface TypographyEditableState {
     text?: string;
     onChange?: (value: string) => void;
+    onStart?: () => void;
+    onCancel?: () => void;
+    onEnd?: () => void;
 }
 
 export const normalizeTypographyEditable = (
@@ -761,12 +723,18 @@ export const normalizeTypographyEditable = (
     state: TypographyEditableState = {}
 ): unknown => {
     if (!isPlainObject(editable)) {
-        if (!editable || (!state.onChange && state.text === undefined)) {
+        if (
+            !editable ||
+            (!state.onChange && !state.onStart && !state.onCancel && !state.onEnd && state.text === undefined)
+        ) {
             return editable;
         }
         return {
             ...(state.text === undefined ? {} : { text: state.text }),
             ...(state.onChange ? { onChange: state.onChange } : {}),
+            ...(state.onStart ? { onStart: state.onStart } : {}),
+            ...(state.onCancel ? { onCancel: state.onCancel } : {}),
+            ...(state.onEnd ? { onEnd: state.onEnd } : {}),
         };
     }
 
@@ -776,6 +744,15 @@ export const normalizeTypographyEditable = (
     }
     if (state.onChange) {
         normalized.onChange = state.onChange;
+    }
+    if (state.onStart) {
+        normalized.onStart = state.onStart;
+    }
+    if (state.onCancel) {
+        normalized.onCancel = state.onCancel;
+    }
+    if (state.onEnd) {
+        normalized.onEnd = state.onEnd;
     }
 
     if (Object.prototype.hasOwnProperty.call(normalized, "icon")) {
@@ -794,6 +771,7 @@ export const normalizeTypographyEditable = (
 interface TypographyEllipsisState {
     expanded?: boolean;
     onExpand?: (_event: React.MouseEvent<HTMLElement>, info: { expanded: boolean }) => void;
+    onEllipsis?: (ellipsis: boolean) => void;
 }
 
 export const normalizeTypographyEllipsis = (
@@ -802,12 +780,13 @@ export const normalizeTypographyEllipsis = (
     state: TypographyEllipsisState = {}
 ): unknown => {
     if (!isPlainObject(ellipsis)) {
-        if (!ellipsis || (!state.onExpand && state.expanded === undefined)) {
+        if (!ellipsis || (!state.onExpand && !state.onEllipsis && state.expanded === undefined)) {
             return ellipsis;
         }
         return {
             ...(state.expanded === undefined ? {} : { expanded: state.expanded }),
             ...(state.onExpand ? { onExpand: state.onExpand } : {}),
+            ...(state.onEllipsis ? { onEllipsis: state.onEllipsis } : {}),
         };
     }
 
@@ -818,12 +797,26 @@ export const normalizeTypographyEllipsis = (
     if (state.onExpand) {
         normalized.onExpand = state.onExpand;
     }
+    if (state.onEllipsis) {
+        normalized.onEllipsis = state.onEllipsis;
+    }
 
     if (Object.prototype.hasOwnProperty.call(normalized, "symbol")) {
         normalized.symbol = renderDashSlotAtPath(normalized.symbol as React.ReactNode, ["ellipsis", "symbol"]);
     }
     if (Object.prototype.hasOwnProperty.call(normalized, "tooltip")) {
-        normalized.tooltip = renderDashSlotAtPath(normalized.tooltip as React.ReactNode, ["ellipsis", "tooltip"]);
+        if (isPlainObject(normalized.tooltip) && Object.prototype.hasOwnProperty.call(normalized.tooltip, "title")) {
+            normalized.tooltip = {
+                ...normalized.tooltip,
+                title: renderDashSlotAtPath(normalized.tooltip.title as React.ReactNode, [
+                    "ellipsis",
+                    "tooltip",
+                    "title",
+                ]),
+            };
+        } else {
+            normalized.tooltip = renderDashSlotAtPath(normalized.tooltip as React.ReactNode, ["ellipsis", "tooltip"]);
+        }
     }
 
     return normalized;

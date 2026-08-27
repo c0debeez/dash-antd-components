@@ -547,10 +547,12 @@ def register_callbacks(app):
         Output("grid-playground-vertical-value", "children"),
         Output("grid-playground-code", "code"),
         Output("grid-playground-another-code", "code"),
-        Input("grid-playground-horizontal", "value"),
-        Input("grid-playground-vertical", "value"),
-        Input("grid-playground-count", "value"),
-        Input("usage-preferences", "data"),
+        inputs={
+            "horizontal_index": Input("grid-playground-horizontal", "value"),
+            "vertical_index": Input("grid-playground-vertical", "value"),
+            "count_index": Input("grid-playground-count", "value"),
+            "preferences": Input("usage-preferences", "data"),
+        },
     )
     def update_grid(horizontal_index, vertical_index, count_index, preferences):
         gutters = [8, 16, 24, 32, 40, 48]

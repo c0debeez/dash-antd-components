@@ -81,7 +81,7 @@ def clear():
 def character():
     return dac.Flex(
         [
-            dac.Rate(character=dac.Icon(icon="HeartOutlined"), allowHalf=True),
+            dac.Rate(character=dac.Icon(icon="heart-outlined"), allowHalf=True),
             dac.Rate(character="A", allowHalf=True, style={"fontSize": 36}),
             dac.Rate(character="好", allowHalf=True),
         ],
@@ -119,12 +119,23 @@ def dash_state():
                 allowHalf=True,
                 hoverValue=0,
             ),
-            dac.Prism(
-                "value=2.5\nhoverValue=0\nn_changes=0\nn_focus=0\nn_blur=0",
-                id="rate-state-output",
-                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "value=2.5\nhoverValue=0\nn_changes=0\nn_focus=0\nn_blur=0",
+                            id="rate-state-output",
+                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -164,16 +175,16 @@ STATE_CALLBACK = """
     Output("rate-state-output", "code"),
     Input("rate-state", "value"),
     Input("rate-state", "hoverValue"),
-    Input("rate-state", "n_changes"),
-    Input("rate-state", "n_focus"),
+    Input("rate-state", "value"),
+    Input("rate-state", "n_blur"),
     Input("rate-state", "n_blur"),
 )
-def show_rate_state(value, hover_value, n_changes, n_focus, n_blur):
+def show_rate_state(value, hover_value, value, n_blur, n_blur):
     return (
         f"value={value!r}\\n"
         f"hoverValue={hover_value!r}\\n"
-        f"n_changes={n_changes}\\n"
-        f"n_focus={n_focus}\\n"
+        f"value={value}\\n"
+        f"n_blur={n_blur}\\n"
         f"n_blur={n_blur}"
     )
 """
@@ -227,11 +238,13 @@ def register_callbacks(app):
 
     @app.callback(
         Output("rate-state-output", "code"),
-        Input("rate-state", "value"),
-        Input("rate-state", "hoverValue"),
-        Input("rate-state", "n_changes"),
-        Input("rate-state", "n_focus"),
-        Input("rate-state", "n_blur"),
+        inputs={
+            "value": Input("rate-state", "value"),
+            "hover_value": Input("rate-state", "hoverValue"),
+            "value_2": Input("rate-state", "value"),
+            "n_blur": Input("rate-state", "n_blur"),
+            "blur_2": Input("rate-state", "n_blur"),
+        },
     )
-    def show_rate_state(value, hover_value, n_changes, n_focus, n_blur):
-        return f"value={value!r}\nhoverValue={hover_value!r}\nn_changes={n_changes}\nn_focus={n_focus}\nn_blur={n_blur}"
+    def show_rate_state(value, hover_value, value_2, n_blur, blur_2):
+        return f"value={value!r}\nhoverValue={hover_value!r}\nn_changes={value}\nn_focus={n_blur}\nn_blur={n_blur}"

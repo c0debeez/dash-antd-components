@@ -3,6 +3,8 @@ from __future__ import annotations
 import asyncio
 import json
 import time
+from importlib import import_module
+from typing import Any, cast
 
 from dash import Input, Output, State, ctx, html, no_update
 
@@ -119,7 +121,7 @@ def _raise_for_upload_failure(changed_file):
 
 def basic():
     return dac.Upload(
-        dac.Button("点击上传", icon=dac.Icon(icon="UploadOutlined")),
+        dac.Button("点击上传", icon=dac.Icon(icon="upload-outlined")),
         id="upload-basic-target",
         name="file",
         action=SERVER_UPLOAD_ACTION,
@@ -130,7 +132,7 @@ def basic():
 def avatar():
     return html.Div(
         [
-            dac.Message(id="upload-avatar-message", type="error"),
+            dac.Fragment(id="upload-avatar-message"),
             dac.Flex(
                 [
                     html.Div(
@@ -139,7 +141,7 @@ def avatar():
                                 dac.Upload(
                                     html.Button(
                                         [
-                                            dac.Icon(icon="PlusOutlined"),
+                                            dac.Icon(icon="plus-outlined"),
                                             html.Div("上传", style={"marginTop": 8}),
                                         ],
                                         type="button",
@@ -175,7 +177,7 @@ def avatar():
                                 dac.Upload(
                                     html.Button(
                                         [
-                                            dac.Icon(icon="PlusOutlined"),
+                                            dac.Icon(icon="plus-outlined"),
                                             html.Div("上传", style={"marginTop": 8}),
                                         ],
                                         type="button",
@@ -215,7 +217,7 @@ def avatar():
 
 def server_upload():
     return dac.Upload(
-        dac.Button("上传到 Dash 服务端", icon=dac.Icon(icon="UploadOutlined")),
+        dac.Button("上传到 Dash 服务端", icon=dac.Icon(icon="upload-outlined")),
         id="upload-server-route-target",
         name="file",
         action=SERVER_UPLOAD_ACTION,
@@ -225,7 +227,7 @@ def server_upload():
 
 def default_file_list():
     return dac.Upload(
-        dac.Button("上传", icon=dac.Icon(icon="UploadOutlined")),
+        dac.Button("上传", icon=dac.Icon(icon="upload-outlined")),
         id="upload-default-file-list-target",
         action=SERVER_UPLOAD_ACTION,
         defaultFileList=DEFAULT_FILE_LIST,
@@ -237,7 +239,7 @@ def picture_circle():
         [
             dac.Upload(
                 html.Button(
-                    [dac.Icon(icon="PlusOutlined"), html.Div("上传", style={"marginTop": 8})],
+                    [dac.Icon(icon="plus-outlined"), html.Div("上传", style={"marginTop": 8})],
                     type="button",
                     style={"border": 0, "background": "none"},
                 ),
@@ -261,7 +263,7 @@ def picture_circle():
 def drag():
     return dac.UploadDragger(
         [
-            html.P(dac.Icon(icon="InboxOutlined"), className="ant-upload-drag-icon"),
+            html.P(dac.Icon(icon="inbox-outlined"), className="ant-upload-drag-icon"),
             html.P("点击或拖拽文件到此区域上传", className="ant-upload-text"),
             html.P(
                 "支持单个或批量上传。请勿上传公司数据或其他敏感文件。",
@@ -277,7 +279,7 @@ def drag():
 
 def directory():
     return dac.Upload(
-        dac.Button("上传文件夹", icon=dac.Icon(icon="UploadOutlined")),
+        dac.Button("上传文件夹", icon=dac.Icon(icon="upload-outlined")),
         id="upload-directory-target",
         action=SERVER_UPLOAD_ACTION,
         directory=True,
@@ -288,14 +290,14 @@ def file_type():
     return dac.Space(
         [
             dac.Upload(
-                dac.Button("仅上传 PNG", icon=dac.Icon(icon="UploadOutlined")),
+                dac.Button("仅上传 PNG", icon=dac.Icon(icon="upload-outlined")),
                 id="upload-file-type-png-target",
                 action=SERVER_UPLOAD_ACTION,
                 accept=".png,image/png",
                 beforeUpload={"function": "upload.pngOnly"},
             ),
             dac.Upload(
-                dac.Button("使用 AcceptObject", icon=dac.Icon(icon="UploadOutlined")),
+                dac.Button("使用 AcceptObject", icon=dac.Icon(icon="upload-outlined")),
                 id="upload-file-type-object-target",
                 action=SERVER_UPLOAD_ACTION,
                 accept={"format": ".png,image/png", "filter": "native"},
@@ -307,7 +309,7 @@ def file_type():
 
 def custom_preview():
     return dac.Upload(
-        dac.Button("自定义预览", icon=dac.Icon(icon="UploadOutlined")),
+        dac.Button("自定义预览", icon=dac.Icon(icon="upload-outlined")),
         id="upload-custom-preview-target",
         action=SERVER_UPLOAD_ACTION,
         listType="picture",
@@ -320,14 +322,14 @@ def picture_style():
     return dac.Flex(
         [
             dac.Upload(
-                dac.Button("文本列表", icon=dac.Icon(icon="UploadOutlined")),
+                dac.Button("文本列表", icon=dac.Icon(icon="upload-outlined")),
                 id="upload-picture-style-text-target",
                 action=SERVER_UPLOAD_ACTION,
                 listType="text",
                 defaultFileList=DEFAULT_FILE_LIST,
             ),
             dac.Upload(
-                dac.Button("图片列表", icon=dac.Icon(icon="UploadOutlined")),
+                dac.Button("图片列表", icon=dac.Icon(icon="upload-outlined")),
                 id="upload-picture-style-picture-target",
                 action=SERVER_UPLOAD_ACTION,
                 listType="picture",
@@ -335,7 +337,7 @@ def picture_style():
             ),
             dac.Upload(
                 html.Button(
-                    [dac.Icon(icon="PlusOutlined"), html.Div("上传", style={"marginTop": 8})],
+                    [dac.Icon(icon="plus-outlined"), html.Div("上传", style={"marginTop": 8})],
                     type="button",
                     style={"border": 0, "background": "none"},
                 ),
@@ -352,7 +354,7 @@ def picture_style():
 
 def controlled_file_list():
     return dac.Upload(
-        dac.Button("点击上传", icon=dac.Icon(icon="UploadOutlined")),
+        dac.Button("点击上传", icon=dac.Icon(icon="upload-outlined")),
         id="upload-controlled",
         action=SERVER_UPLOAD_ACTION,
         fileList=DEFAULT_FILE_LIST[1:],
@@ -363,7 +365,7 @@ def controlled_file_list():
 def sortable_file_list():
     return dac.DragDropProvider(
         dac.Upload(
-            dac.Button("点击上传", icon=dac.Icon(icon="UploadOutlined")),
+            dac.Button("点击上传", icon=dac.Icon(icon="upload-outlined")),
             id="upload-sortable-target",
             action=SERVER_UPLOAD_ACTION,
             fileList=SORTABLE_FILE_LIST,
@@ -378,7 +380,7 @@ def sortable_file_list():
 def custom_upload_list():
     files = [{**file, "size": 1234567, "status": "done"} for file in DEFAULT_FILE_LIST]
     return dac.Upload(
-        dac.Button("上传", icon=dac.Icon(icon="UploadOutlined")),
+        dac.Button("上传", icon=dac.Icon(icon="upload-outlined")),
         id="upload-custom-list-target",
         action=SERVER_UPLOAD_ACTION,
         defaultFileList=files,
@@ -394,7 +396,7 @@ def custom_upload_list():
 
 def pastable():
     return dac.Upload(
-        dac.Button("粘贴或点击上传", icon=dac.Icon(icon="UploadOutlined")),
+        dac.Button("粘贴或点击上传", icon=dac.Icon(icon="upload-outlined")),
         id="upload-pastable-target",
         action=SERVER_UPLOAD_ACTION,
         pastable=True,
@@ -405,14 +407,14 @@ def max_count():
     return dac.Flex(
         [
             dac.Upload(
-                dac.Button("上传（最多 1 个）", icon=dac.Icon(icon="UploadOutlined")),
+                dac.Button("上传（最多 1 个）", icon=dac.Icon(icon="upload-outlined")),
                 id="upload-max-count-one-target",
                 action=SERVER_UPLOAD_ACTION,
                 maxCount=1,
                 defaultFileList=DEFAULT_FILE_LIST[:1],
             ),
             dac.Upload(
-                dac.Button("上传（最多 3 个）", icon=dac.Icon(icon="UploadOutlined")),
+                dac.Button("上传（最多 3 个）", icon=dac.Icon(icon="upload-outlined")),
                 id="upload-max-count-three-target",
                 action=SERVER_UPLOAD_ACTION,
                 maxCount=3,
@@ -427,7 +429,7 @@ def max_count():
 
 def progress():
     return dac.Upload(
-        dac.Button("点击上传", icon=dac.Icon(icon="UploadOutlined")),
+        dac.Button("点击上传", icon=dac.Icon(icon="upload-outlined")),
         id="upload-progress-target",
         name="file",
         action=SERVER_UPLOAD_ACTION,
@@ -444,7 +446,7 @@ def semantic_style():
     return dac.Flex(
         [
             dac.Upload(
-                dac.Button("对象样式", icon=dac.Icon(icon="UploadOutlined")),
+                dac.Button("对象样式", icon=dac.Icon(icon="upload-outlined")),
                 id="upload-style-object-target",
                 action=SERVER_UPLOAD_ACTION,
                 defaultFileList=DEFAULT_FILE_LIST,
@@ -462,7 +464,7 @@ def semantic_style():
                 },
             ),
             dac.Upload(
-                dac.Button("函数样式", icon=dac.Icon(icon="UploadOutlined")),
+                dac.Button("函数样式", icon=dac.Icon(icon="upload-outlined")),
                 id="upload-style-function-target",
                 action=SERVER_UPLOAD_ACTION,
                 defaultFileList=DEFAULT_FILE_LIST,
@@ -480,7 +482,7 @@ def dash_state():
         [
             dac.UploadDragger(
                 [
-                    html.P(dac.Icon(icon="InboxOutlined"), className="ant-upload-drag-icon"),
+                    html.P(dac.Icon(icon="inbox-outlined"), className="ant-upload-drag-icon"),
                     html.P("选择、拖入并操作文件", className="ant-upload-text"),
                 ],
                 id="upload-state",
@@ -496,11 +498,22 @@ def dash_state():
                     "showRemoveIcon": True,
                 },
             ),
-            dac.Prism(
-                id="upload-state-output",
-                className="m-0 whitespace-pre-wrap rounded-sm bg-[var(--ant-color-fill-tertiary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            id="upload-state-output",
+                            className="m-0 whitespace-pre-wrap rounded-sm bg-[var(--ant-color-fill-tertiary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -606,13 +619,14 @@ def reorder_upload_list(event, file_list):
         return no_update
 
     source = event.get("source") or {}
-    source_index = source.get("initialIndex")
+    source_uid = (source.get("data") or {}).get("uid", source.get("id"))
     target_index = source.get("index")
-    if not isinstance(source_index, int) or not isinstance(target_index, int):
-        return no_update
-
     reordered = list(file_list or [])
-    if not (0 <= source_index < len(reordered) and 0 <= target_index < len(reordered)):
+    source_index = next(
+        (index for index, file in enumerate(reordered) if str(file.get("uid")) == str(source_uid)),
+        None,
+    )
+    if source_index is None or not isinstance(target_index, int) or not (0 <= target_index < len(reordered)):
         return no_update
 
     reordered.insert(target_index, reordered.pop(source_index))
@@ -621,24 +635,22 @@ def reorder_upload_list(event, file_list):
 
 AVATAR_CALLBACK = """
 @app.callback(
-    Output("upload-avatar-message", "content"),
-    Output("upload-avatar-message", "n_messages"),
+    Output("upload-avatar-message", "children"),
     Input("upload-avatar-card", "changedFile"),
     Input("upload-avatar-circle", "changedFile"),
-    State("upload-avatar-message", "n_messages"),
     prevent_initial_call=True,
 )
-def update_avatar(card_file, circle_file, message_count):
+def update_avatar(card_file, circle_file):
     file = card_file if ctx.triggered_id == "upload-avatar-card" else circle_file
     if not file:
-        return no_update, no_update
+        return no_update
 
     if file.get("type") not in {"image/jpeg", "image/png"}:
-        return "只能上传 JPG/PNG 文件", (message_count or 0) + 1
+        return dac.Message("只能上传 JPG/PNG 文件", type="error", key=file.get("uid"))
     if (file.get("size") or 0) >= 2 * 1024 * 1024:
-        return "图片必须小于 2MB", (message_count or 0) + 1
+        return dac.Message("图片必须小于 2MB", type="error", key=file.get("uid"))
 
-    return no_update, no_update
+    return no_update
 
 @app.callback(
     Output("upload-avatar-card-preview", "src"),
@@ -695,7 +707,7 @@ def update_round_avatar(file, _):
 def avatar_trigger(loading=False):
     return html.Button(
         [
-            dac.Icon(icon="LoadingOutlined" if loading else "PlusOutlined"),
+            dac.Icon(icon="loading-outlined" if loading else "plus-outlined"),
             html.Div("上传", style={"marginTop": 8}),
         ],
         type="button",
@@ -721,12 +733,12 @@ def avatar_result(file, component_id, round_avatar=False):
             html.Div(
                 [
                     dac.Button(
-                        icon=dac.Icon(icon="EyeOutlined"),
+                        icon=dac.Icon(icon="eye-outlined"),
                         id=f"{component_id}-preview-button",
                         type="text",
                     ),
                     dac.Button(
-                        icon=dac.Icon(icon="DeleteOutlined"),
+                        icon=dac.Icon(icon="delete-outlined"),
                         id=f"{component_id}-delete-button",
                         type="text",
                         danger=True,
@@ -744,11 +756,10 @@ PICTURE_CIRCLE_CALLBACK = """
 @app.callback(
     Output("upload-picture-circle-preview", "src"),
     Output("upload-picture-circle-preview", "open"),
-    Input("upload-picture-circle", "n_previews"),
-    State("upload-picture-circle", "previewedFile"),
+    Input("upload-picture-circle", "previewedFile"),
     prevent_initial_call=True,
 )
-def preview_picture_circle(_, file):
+def preview_picture_circle(file):
     preview_src = (file or {}).get("url") or (file or {}).get("thumbUrl")
     return preview_src or "", bool(preview_src)
 """
@@ -763,11 +774,6 @@ STATE_CALLBACK = """
     Input("upload-state", "downloadFile"),
     Input("upload-state", "removedFile"),
     Input("upload-state", "dropFiles"),
-    Input("upload-state", "n_changes"),
-    Input("upload-state", "n_previews"),
-    Input("upload-state", "n_downloads"),
-    Input("upload-state", "n_removes"),
-    Input("upload-state", "n_drops"),
 )
 def show_upload_state(
     file_list,
@@ -777,11 +783,6 @@ def show_upload_state(
     download_file,
     removed_file,
     drop_files,
-    n_changes,
-    n_previews,
-    n_downloads,
-    n_removes,
-    n_drops,
 ):
     return json.dumps(
         {
@@ -792,13 +793,6 @@ def show_upload_state(
             "downloadFile": download_file,
             "removedFile": removed_file,
             "dropFiles": drop_files,
-            "counts": {
-                "change": n_changes,
-                "preview": n_previews,
-                "download": n_downloads,
-                "remove": n_removes,
-                "drop": n_drops,
-            },
         },
         ensure_ascii=False,
         indent=2,
@@ -828,20 +822,7 @@ import time
 UPLOAD_DELAY_SECONDS = 0.75
 backend = app.backend.server_type
 
-if backend == "fastapi":
-    from fastapi import Request
-
-    async def upload_file(request: Request):
-        form = await request.form()
-        files = form.getlist("file")
-        await asyncio.sleep(UPLOAD_DELAY_SECONDS)
-        return {
-            "success": True,
-            "files": [{"name": file.filename, "size": file.size} for file in files],
-        }
-
-    upload_file.__annotations__["request"] = Request
-elif backend == "quart":
+if backend == "quart":
     from quart import request
 
     async def upload_file():
@@ -997,42 +978,33 @@ def report_upload_failure(changed_file):
 
 def register_callbacks(app):  # noqa: C901
     backend = app.backend.server_type
+    upload_file: Any
 
-    if backend == "fastapi":
-        from fastapi import Request
+    if backend == "quart":
+        request = import_module("quart").request
 
-        async def upload_file(request: Request):
-            form = await request.form()
-            files = form.getlist("file")
-            await asyncio.sleep(UPLOAD_DELAY_SECONDS)
-            return {
-                "success": True,
-                "files": [{"name": file.filename, "size": file.size} for file in files],
-            }
-
-        upload_file.__annotations__["request"] = Request
-
-    elif backend == "quart":
-        from quart import request
-
-        async def upload_file():
-            files = (await request.files).getlist("file")
+        async def quart_upload_file():
+            files = (await cast(Any, request.files)).getlist("file")
             await asyncio.sleep(UPLOAD_DELAY_SECONDS)
             return {
                 "success": True,
                 "files": [{"name": file.filename, "size": file.content_length} for file in files],
             }
 
+        upload_file = quart_upload_file
+
     else:
         from flask import request
 
-        def upload_file():
+        def flask_upload_file():
             files = request.files.getlist("file")
             time.sleep(UPLOAD_DELAY_SECONDS)
             return {
                 "success": True,
                 "files": [{"name": file.filename, "size": file.content_length} for file in files],
             }
+
+        upload_file = flask_upload_file
 
     app.backend.add_url_rule(
         SERVER_UPLOAD_ACTION,
@@ -1051,29 +1023,29 @@ def register_callbacks(app):  # noqa: C901
         )(report_upload_failure)
 
     @app.callback(
-        Output("upload-avatar-message", "content"),
-        Output("upload-avatar-message", "n_messages"),
-        Input("upload-avatar-card", "changedFile"),
-        Input("upload-avatar-circle", "changedFile"),
-        State("upload-avatar-message", "n_messages"),
+        Output("upload-avatar-message", "children"),
         prevent_initial_call=True,
+        inputs={
+            "card_file": Input("upload-avatar-card", "changedFile"),
+            "circle_file": Input("upload-avatar-circle", "changedFile"),
+        },
     )
-    def update_avatar(card_file, circle_file, message_count):
+    def update_avatar(card_file, circle_file):
         file = card_file if ctx.triggered_id == "upload-avatar-card" else circle_file
         if not file:
-            return no_update, no_update
+            return no_update
 
         if file.get("type") not in {"image/jpeg", "image/png"}:
-            return "只能上传 JPG/PNG 文件", (message_count or 0) + 1
+            return dac.Message("只能上传 JPG/PNG 文件", type="error", key=file.get("uid"))
         if (file.get("size") or 0) >= 2 * 1024 * 1024:
-            return "图片必须小于 2MB", (message_count or 0) + 1
+            return dac.Message("图片必须小于 2MB", type="error", key=file.get("uid"))
 
-        return no_update, no_update
+        return no_update
 
     def avatar_trigger(loading=False):
         return html.Button(
             [
-                dac.Icon(icon="LoadingOutlined" if loading else "PlusOutlined"),
+                dac.Icon(icon="loading-outlined" if loading else "plus-outlined"),
                 html.Div("上传", style={"marginTop": 8}),
             ],
             type="button",
@@ -1088,6 +1060,7 @@ def register_callbacks(app):  # noqa: C901
         preview_src = file.get("thumbUrl") or file.get("url")
         if file.get("status") != "done" or not preview_src:
             return no_update
+        action_data: dict[str, Any] = {"data-dac-upload-action": "true"}
         return html.Div(
             [
                 html.Img(
@@ -1099,19 +1072,19 @@ def register_callbacks(app):  # noqa: C901
                 html.Div(
                     [
                         dac.Button(
-                            icon=dac.Icon(icon="EyeOutlined"),
+                            icon=dac.Icon(icon="eye-outlined"),
                             id=f"{component_id}-preview-button",
                             type="text",
                         ),
                         dac.Button(
-                            icon=dac.Icon(icon="DeleteOutlined"),
+                            icon=dac.Icon(icon="delete-outlined"),
                             id=f"{component_id}-delete-button",
                             type="text",
                             danger=True,
                         ),
                     ],
                     className="dac-avatar-upload-actions",
-                    **{"data-dac-upload-action": "true"},
+                    **action_data,
                 ),
             ],
             className="dac-avatar-upload-result",
@@ -1121,9 +1094,11 @@ def register_callbacks(app):  # noqa: C901
         @app.callback(
             Output(f"{component_id}-preview", "src"),
             Output(f"{component_id}-preview", "open"),
-            Input(f"{component_id}-preview-button", "n_clicks", allow_optional=True),
-            State(component_id, "fileList"),
             prevent_initial_call=True,
+            inputs={
+                "n_clicks": Input(f"{component_id}-preview-button", "n_clicks", allow_optional=True),
+                "file_list": State(component_id, "fileList"),
+            },
         )
         def preview_avatar(n_clicks, file_list):
             if not n_clicks:
@@ -1139,9 +1114,11 @@ def register_callbacks(app):  # noqa: C901
         @app.callback(
             Output(component_id, "children"),
             Output(component_id, "fileList"),
-            Input(component_id, "changedFile"),
-            Input(f"{component_id}-delete-button", "n_clicks", allow_optional=True),
             prevent_initial_call=True,
+            inputs={
+                "file": Input(component_id, "changedFile"),
+                "_": Input(f"{component_id}-delete-button", "n_clicks", allow_optional=True),
+            },
         )
         def update_avatar_state(file, _):
             if ctx.triggered_id == f"{component_id}-delete-button":
@@ -1154,11 +1131,10 @@ def register_callbacks(app):  # noqa: C901
     @app.callback(
         Output("upload-picture-circle-preview", "src"),
         Output("upload-picture-circle-preview", "open"),
-        Input("upload-picture-circle", "n_previews"),
-        State("upload-picture-circle", "previewedFile"),
+        Input("upload-picture-circle", "previewedFile"),
         prevent_initial_call=True,
     )
-    def preview_picture_circle(_, file):
+    def preview_picture_circle(file):
         preview_src = (file or {}).get("url") or (file or {}).get("thumbUrl")
         return preview_src or "", bool(preview_src)
 
@@ -1181,13 +1157,14 @@ def register_callbacks(app):  # noqa: C901
             return no_update
 
         source = event.get("source") or {}
-        source_index = source.get("initialIndex")
+        source_uid = (source.get("data") or {}).get("uid", source.get("id"))
         target_index = source.get("index")
-        if not isinstance(source_index, int) or not isinstance(target_index, int):
-            return no_update
-
         reordered = list(file_list or [])
-        if not (0 <= source_index < len(reordered) and 0 <= target_index < len(reordered)):
+        source_index = next(
+            (index for index, file in enumerate(reordered) if str(file.get("uid")) == str(source_uid)),
+            None,
+        )
+        if source_index is None or not isinstance(target_index, int) or not (0 <= target_index < len(reordered)):
             return no_update
 
         reordered.insert(target_index, reordered.pop(source_index))
@@ -1195,18 +1172,15 @@ def register_callbacks(app):  # noqa: C901
 
     @app.callback(
         Output("upload-state-output", "code"),
-        Input("upload-state", "fileList"),
-        Input("upload-state", "changedFile"),
-        Input("upload-state", "changeEvent"),
-        Input("upload-state", "previewedFile"),
-        Input("upload-state", "downloadFile"),
-        Input("upload-state", "removedFile"),
-        Input("upload-state", "dropFiles"),
-        Input("upload-state", "n_changes"),
-        Input("upload-state", "n_previews"),
-        Input("upload-state", "n_downloads"),
-        Input("upload-state", "n_removes"),
-        Input("upload-state", "n_drops"),
+        inputs={
+            "file_list": Input("upload-state", "fileList"),
+            "changed_file": Input("upload-state", "changedFile"),
+            "change_event": Input("upload-state", "changeEvent"),
+            "preview_file": Input("upload-state", "previewedFile"),
+            "download_file": Input("upload-state", "downloadFile"),
+            "removed_file": Input("upload-state", "removedFile"),
+            "drop_files": Input("upload-state", "dropFiles"),
+        },
     )
     def show_upload_state(
         file_list,
@@ -1216,11 +1190,6 @@ def register_callbacks(app):  # noqa: C901
         download_file,
         removed_file,
         drop_files,
-        n_changes,
-        n_previews,
-        n_downloads,
-        n_removes,
-        n_drops,
     ):
         return json.dumps(
             {
@@ -1231,13 +1200,6 @@ def register_callbacks(app):  # noqa: C901
                 "downloadFile": download_file,
                 "removedFile": removed_file,
                 "dropFiles": drop_files,
-                "counts": {
-                    "change": n_changes,
-                    "preview": n_previews,
-                    "download": n_downloads,
-                    "remove": n_removes,
-                    "drop": n_drops,
-                },
             },
             ensure_ascii=False,
             indent=2,

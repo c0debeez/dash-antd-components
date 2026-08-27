@@ -1,5 +1,5 @@
 import React from "react";
-import { TreeSelectProps } from "props/antd";
+import { TreeSelectProps } from "props/dataEntry/TreeSelect";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyTreeSelect = React.lazy(

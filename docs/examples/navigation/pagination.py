@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 from dash import Input, Output
 
 import dash_antd_components as dac
@@ -25,6 +27,24 @@ dacfuncs.pagination.itemRender = function (_page, type, originalElement, options
         return React.createElement("a", null, options.next);
     }
     return originalElement;
+};
+
+dacfuncs.pagination.sizeChanger = function (props) {
+    return React.createElement(
+        "select",
+        {
+            value: props.value,
+            disabled: props.disabled,
+            className: props.className,
+            "aria-label": "每页条目数",
+            onChange: function (event) {
+                props.onChange(Number(event.target.value));
+            }
+        },
+        [10, 20, 50, 100].map(function (value) {
+            return React.createElement("option", {key: value, value: value}, value + " 条/页");
+        })
+    );
 };
 
 dacfuncs.pagination.semanticStyles = function (info) {
@@ -73,6 +93,15 @@ def changer():
         ],
         vertical=True,
         gap="medium",
+    )
+
+
+def custom_size_changer():
+    return dac.Pagination(
+        defaultCurrent=3,
+        total=500,
+        showSizeChanger=True,
+        components={"sizeChanger": {"function": "pagination.sizeChanger"}},
     )
 
 
@@ -180,7 +209,7 @@ def item_render():
 
 
 def semantic_style():
-    shared = {
+    shared: dict[str, Any] = {
         "total": 500,
         "classNames": {"root": "border-2 border-dashed border-[#ccc] p-2"},
     }
@@ -215,7 +244,7 @@ def dash_state():
                 showSizeChanger=True,
             ),
             dac.Text(
-                "current=2, pageSize=10, n_page_size_changes=0",
+                "current=2, pageSize=10, pageSize=0",
                 id="pagination-state-output",
                 type="secondary",
             ),
@@ -230,14 +259,9 @@ STATE_CALLBACK = """
     Output("pagination-state-output", "children"),
     Input("pagination-state-demo", "current"),
     Input("pagination-state-demo", "pageSize"),
-    Input("pagination-state-demo", "n_changes"),
-    Input("pagination-state-demo", "n_page_size_changes"),
 )
-def show_pagination_state(current, page_size, changes, size_changes):
-    return (
-        f"current={current}, pageSize={page_size}, "
-        f"n_changes={changes or 0}, n_page_size_changes={size_changes or 0}"
-    )
+def show_pagination_state(current, page_size):
+    return f"current={current}, pageSize={page_size}"
 """
 
 
@@ -246,6 +270,14 @@ DEMOS = (
     DemoSpec("pagination-align", "pagination", "对齐", "设置分页器的对齐位置", align),
     DemoSpec("pagination-more", "pagination", "更多", "展示更多页码", more),
     DemoSpec("pagination-changer", "pagination", "改变每页条目数", "切换每页显示的条目数", changer),
+    DemoSpec(
+        "pagination-custom-size-changer",
+        "pagination",
+        "自定义每页条目选择器",
+        "通过 components.sizeChanger 使用命名 JavaScript 组件工厂",
+        custom_size_changer,
+        javascript=PAGINATION_JS,
+    ),
     DemoSpec("pagination-jumper", "pagination", "快速跳转", "快速跳转到指定页面", jumper),
     DemoSpec("pagination-size", "pagination", "尺寸", "使用小尺寸或大尺寸分页器", sizes),
     DemoSpec("pagination-simple", "pagination", "简洁", "使用简洁分页模式", simple),
@@ -279,7 +311,7 @@ DEMOS = (
         "pagination-dash-state",
         "pagination",
         "Dash 状态回调",
-        "监听当前页、每页条目数及对应的变化次数",
+        "通过受控属性监听当前页和每页条目数",
         dash_state,
         python_callback=STATE_CALLBACK,
         source="dash",
@@ -292,8 +324,6 @@ def register_callbacks(app):
         Output("pagination-state-output", "children"),
         Input("pagination-state-demo", "current"),
         Input("pagination-state-demo", "pageSize"),
-        Input("pagination-state-demo", "n_changes"),
-        Input("pagination-state-demo", "n_page_size_changes"),
     )
-    def show_pagination_state(current, page_size, changes, size_changes):
-        return f"current={current}, pageSize={page_size}, n_changes={changes or 0}, n_page_size_changes={size_changes or 0}"
+    def show_pagination_state(current, page_size):
+        return f"current={current}, pageSize={page_size}"

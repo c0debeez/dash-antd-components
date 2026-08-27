@@ -18,13 +18,11 @@ interface CompoundProps {
 
 /** Shared runtime for directly renderable Ant Design compound components. */
 export const Compound = ({ component: Component, dashProps, eventMode = "controlled" }: CompoundProps) => {
-    const { children, loading_state, n_changes, n_drops, setProps } = dashProps;
-    const eventProps = useAntdDashEventProps(dashProps);
+    const { children, loading_state, setProps } = dashProps;
+    const eventProps = useAntdDashEventProps({ ...dashProps, value: dashProps.value });
     const uploadEvents = {
-        onChange: (info: { fileList?: unknown[] }) =>
-            setProps?.({ fileList: normalizeUploadFileList(info.fileList), n_changes: (n_changes || 0) + 1 }),
-        onDrop: (event: React.DragEvent) =>
-            setProps?.({ dropInfo: sanitizeForDash(event.dataTransfer), n_drops: (n_drops || 0) + 1 }),
+        onChange: (info: { fileList?: unknown[] }) => setProps?.({ fileList: normalizeUploadFileList(info.fileList) }),
+        onDrop: (event: React.DragEvent) => setProps?.({ dropInfo: sanitizeForDash(event.dataTransfer) }),
     };
 
     return (
@@ -44,7 +42,7 @@ interface PickerAdapterProps extends CompoundProps {
 
 /** Convert Dash date/time strings to Dayjs values and serialize changes back to strings. */
 export const PickerAdapter = ({ component: Component, dashProps, formatFallback }: PickerAdapterProps) => {
-    const { children, format, loading_state, n_changes, picker = "date", setProps, showTime, value } = dashProps;
+    const { children, format, loading_state, picker = "date", setProps, showTime, value } = dashProps;
     const valueFormat = format ?? formatFallback;
     const pickerValue = useMemo(() => {
         const convert = (item: unknown) => parseDatePickerValue(item, picker as DatePickerType, valueFormat);
@@ -54,9 +52,8 @@ export const PickerAdapter = ({ component: Component, dashProps, formatFallback 
         (date: unknown, dateString: string | string[]) =>
             setProps?.({
                 value: serializeDatePickerValue(date, dateString, format, Boolean(showTime)),
-                n_changes: (n_changes || 0) + 1,
             }),
-        [format, n_changes, setProps, showTime]
+        [format, setProps, showTime]
     );
 
     return (

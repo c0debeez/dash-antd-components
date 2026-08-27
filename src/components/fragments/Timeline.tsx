@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import AntdTimeline from "antd/es/timeline";
-import { TimelineProps } from "props/dataDisplay";
+import { TimelineProps } from "props/dataDisplay/Timeline";
 import { cleanAntdProps, normalizeItemSlots, renderDashSlotAtPath, resolveAntdProps } from "utils/antd";
 import { getChildProps, getContextPath, getLoadingState } from "utils/dash3";
 

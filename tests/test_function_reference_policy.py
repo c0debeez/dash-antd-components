@@ -9,6 +9,7 @@ EVENT_FUNCTION_REFERENCE = re.compile(
     r"^\s*(?P<event>on[A-Z][A-Za-z0-9_]*)\??:\s*FunctionProps\s*;",
     re.MULTILINE,
 )
+ONCLICK_FUNCTION_REFERENCE = re.compile(r"\bonClick\??\s*:\s*[^;]*\bFunctionProps\b")
 COMPONENT_DESCRIPTOR = re.compile(
     r"['\"]?namespace['\"]?\s*:\s*['\"]dash_(?:antd|html)_components['\"]",
 )
@@ -22,9 +23,17 @@ def test_plain_component_events_do_not_expose_function_references():
             (path.relative_to(ROOT).as_posix(), match.group("event")) for match in EVENT_FUNCTION_REFERENCE.finditer(source)
         )
 
-    # Web Share and similar privileged browser APIs must execute in the
-    # original trusted click gesture and cannot wait for a Dash round trip.
-    assert references == [("src/props/button.ts", "onClick")]
+    assert references == []
+
+
+def test_onclick_function_references_are_not_exposed_at_any_nesting_level():
+    matches = []
+    for path in sorted(PROPS_ROOT.rglob("*.ts")):
+        source = path.read_text(encoding="utf-8")
+        if ONCLICK_FUNCTION_REFERENCE.search(source):
+            matches.append(path.relative_to(ROOT).as_posix())
+
+    assert matches == []
 
 
 def test_function_reference_protocol_matches_dmc_style():

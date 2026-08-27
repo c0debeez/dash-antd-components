@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from typing import Any, cast
 
 from dash import Input, Output, State, ctx, html
 from dash.exceptions import PreventUpdate
@@ -15,6 +16,25 @@ dacfuncs.tabs = dacfuncs.tabs || {};
 
 dacfuncs.tabs.indicatorSize = function (origin, options) {
     return Math.max(origin - options.subtract, 0);
+};
+
+dacfuncs.tabs.popupRender = function (menu, _info, options) {
+    return React.createElement(
+        "div",
+        {style: {minWidth: 180}},
+        React.createElement(
+            "div",
+            {
+                style: {
+                    padding: "8px 12px",
+                    color: "var(--ant-color-text-secondary)",
+                    borderBottom: "1px solid var(--ant-color-border-secondary)"
+                }
+            },
+            options.title
+        ),
+        menu
+    );
 };
 
 dacfuncs.tabs.stickyTabBar = function (props, DefaultTabBar, options) {
@@ -56,6 +76,7 @@ dacfuncs.tabs.draggableTabBar = function (props, DefaultTabBar, options) {
                             sortableId: options.idPrefix + tabKey,
                             index: options.keys.indexOf(tabKey),
                             group: options.group,
+                            data: {key: tabKey},
                             asChild: true,
                             className: (
                                 "data-[dnd-state=dragging]:text-[var(--ant-color-primary)] " +
@@ -129,13 +150,13 @@ def icon():
                 "key": "1",
                 "label": "标签页 1",
                 "children": "标签页 1 的内容",
-                "icon": dac.Icon(icon="AppleOutlined"),
+                "icon": dac.Icon(icon="apple-outlined"),
             },
             {
                 "key": "2",
                 "label": "标签页 2",
                 "children": "标签页 2 的内容",
-                "icon": dac.Icon(icon="AndroidOutlined"),
+                "icon": dac.Icon(icon="android-outlined"),
             },
         ],
     )
@@ -201,6 +222,21 @@ def slide():
         ],
         vertical=True,
         gap="small",
+    )
+
+
+def overflow_popup():
+    return dac.Tabs(
+        defaultActiveKey="1",
+        style={"maxWidth": 480},
+        items=[{"key": str(index), "label": f"标签页 {index}", "children": f"标签页 {index} 的内容"} for index in range(1, 13)],
+        more={
+            "trigger": "click",
+            "popupRender": {
+                "function": "tabs.popupRender",
+                "options": {"title": "更多标签页"},
+            },
+        },
     )
 
 
@@ -383,7 +419,7 @@ def draggable_tabs():
 
 
 def semantic_style():
-    shared = {
+    shared: dict[str, Any] = {
         "items": BASE_ITEMS,
         "defaultActiveKey": "1",
         "classNames": {"root": ("mb-2.5 border-2 border-dashed border-[var(--ant-color-border)] p-4")},
@@ -441,16 +477,27 @@ def dash_state():
                 "先点击当前的标签页 1，再点击标签页 2；前者只记录点击，后者同时记录点击和切换",
                 type="secondary",
             ),
-            dac.Prism(
-                json.dumps(
-                    {"activeKey": "1", "clickedKey": None, "n_changes": 0, "n_clicks": 0},
-                    ensure_ascii=False,
-                    indent=2,
-                ),
-                id="tabs-state-output",
-                className=("m-0 whitespace-pre-wrap rounded-md bg-slate-50 p-4 text-sm dark:bg-[#1f1f1f]"),
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            json.dumps(
+                                {"activeKey": "1", "clickedKey": None, "value": 0, "n_clicks": 0},
+                                ensure_ascii=False,
+                                indent=2,
+                            ),
+                            id="tabs-state-output",
+                            className=("m-0 whitespace-pre-wrap rounded-md bg-slate-50 p-4 text-sm dark:bg-[#1f1f1f]"),
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -520,16 +567,16 @@ EDITABLE_CALLBACK = """
 @app.callback(
     Output("tabs-editable-demo", "items"),
     Output("tabs-editable-demo", "activeKey"),
-    Input("tabs-editable-demo", "n_edits"),
+    Input("tabs-editable-demo", "editAction"),
     State("tabs-editable-demo", "editAction"),
     State("tabs-editable-demo", "editedKey"),
     State("tabs-editable-demo", "items"),
     State("tabs-editable-demo", "activeKey"),
     prevent_initial_call=True,
 )
-def edit_tabs(n_edits, action, target_key, items, active_key):
+def edit_tabs(editAction, action, target_key, items, active_key):
     if action == "add":
-        new_key = f"newTab{n_edits}"
+        new_key = f"newTab{editAction}"
         return [
             *items,
             {"key": new_key, "label": "新标签页", "children": "新标签页的内容"},
@@ -571,16 +618,15 @@ def reorder_tabs(event, items):
         raise PreventUpdate
 
     source = event.get("source") or {}
-    source_index = source.get("initialIndex")
+    source_key = (source.get("data") or {}).get("key", source.get("id"))
     target_index = source.get("index")
-    if (
-        not isinstance(source_index, int)
-        or not isinstance(target_index, int)
-        or source_index == target_index
-    ):
-        raise PreventUpdate
-
     reordered = [{**item} for item in items]
+    source_index = next(
+        (index for index, item in enumerate(reordered) if str(item.get("key")) == str(source_key)),
+        None,
+    )
+    if source_index is None or not isinstance(target_index, int) or source_index == target_index:
+        raise PreventUpdate
     moved_item = reordered.pop(source_index)
     reordered.insert(target_index, moved_item)
     return reordered, {
@@ -598,7 +644,7 @@ STATE_CALLBACK = """
     Output("tabs-state-output", "code"),
     Input("tabs-state-demo", "activeKey"),
     Input("tabs-state-demo", "clickedKey"),
-    Input("tabs-state-demo", "n_changes"),
+    Input("tabs-state-demo", "value"),
     Input("tabs-state-demo", "n_clicks"),
 )
 def show_tabs_state(active_key, clicked_key, changes, clicks):
@@ -606,7 +652,7 @@ def show_tabs_state(active_key, clicked_key, changes, clicks):
         {
             "activeKey": active_key,
             "clickedKey": clicked_key,
-            "n_changes": changes or 0,
+            "value": changes or 0,
             "n_clicks": clicks or 0,
         },
         ensure_ascii=False,
@@ -636,6 +682,14 @@ DEMOS = (
         "可以左右、上下滑动，容纳更多标签",
         slide,
         python_callback=SLIDE_CALLBACK,
+    ),
+    DemoSpec(
+        "tabs-overflow-popup",
+        "tabs",
+        "自定义折叠菜单",
+        "通过 more.popupRender 自定义折叠下拉菜单内容",
+        overflow_popup,
+        javascript=TABS_JS,
     ),
     DemoSpec(
         "tabs-extra",
@@ -716,9 +770,9 @@ DEMOS = (
 )
 
 
-def _edit_items(n_edits, action, target_key, items, active_key, locale="zh-cn"):
+def _edit_items(editAction, action, target_key, items, active_key, locale="zh-cn"):
     if action == "add":
-        new_key = f"newTab{n_edits}"
+        new_key = f"newTab{editAction}"
         return [
             *items,
             {
@@ -739,10 +793,7 @@ def _edit_items(n_edits, action, target_key, items, active_key, locale="zh-cn"):
 
 
 def register_callbacks(app):  # noqa: C901
-    @app.callback(
-        Output("tabs-indicator-demo", "indicator"),
-        Input("tabs-indicator-align", "value"),
-    )
+    @app.callback(Output("tabs-indicator-demo", "indicator"), Input("tabs-indicator-align", "value"))
     def update_indicator(align):
         return {
             "size": {
@@ -752,10 +803,7 @@ def register_callbacks(app):  # noqa: C901
             "align": align,
         }
 
-    @app.callback(
-        Output("tabs-slide-demo", "tabPlacement"),
-        Input("tabs-slide-placement", "value"),
-    )
+    @app.callback(Output("tabs-slide-demo", "tabPlacement"), Input("tabs-slide-placement", "value"))
     def update_slide_placement(value):
         return value
 
@@ -769,12 +817,12 @@ def register_callbacks(app):  # noqa: C901
         content = {}
         if "left" in (positions or []):
             content["left"] = dac.Button(
-                localize_component("左侧附加操作", locale),
+                cast(str, localize_component("左侧附加操作", locale)),
                 style={"marginInlineEnd": 16},
             )
         if "right" in (positions or []):
             content["right"] = dac.Button(
-                localize_component("右侧附加操作", locale),
+                cast(str, localize_component("右侧附加操作", locale)),
                 style={"marginInlineStart": 16},
             )
         return content or None
@@ -791,17 +839,19 @@ def register_callbacks(app):  # noqa: C901
     @app.callback(
         Output("tabs-size-editable", "items"),
         Output("tabs-size-editable", "activeKey"),
-        Input("tabs-size-editable", "n_edits"),
-        State("tabs-size-editable", "editAction"),
-        State("tabs-size-editable", "editedKey"),
-        State("tabs-size-editable", "items"),
-        State("tabs-size-editable", "activeKey"),
-        State("usage-preferences", "data"),
         prevent_initial_call=True,
+        inputs={
+            "editAction": Input("tabs-size-editable", "editAction"),
+            "action": State("tabs-size-editable", "editAction"),
+            "target_key": State("tabs-size-editable", "editedKey"),
+            "items": State("tabs-size-editable", "items"),
+            "active_key": State("tabs-size-editable", "activeKey"),
+            "preferences": State("usage-preferences", "data"),
+        },
     )
-    def edit_size_tabs(n_edits, action, target_key, items, active_key, preferences):
+    def edit_size_tabs(editAction, action, target_key, items, active_key, preferences):
         return _edit_items(
-            n_edits,
+            editAction,
             action,
             target_key,
             items,
@@ -809,27 +859,26 @@ def register_callbacks(app):  # noqa: C901
             normalize_locale(preferences),
         )
 
-    @app.callback(
-        Output("tabs-placement-demo", "tabPlacement"),
-        Input("tabs-placement-value", "value"),
-    )
+    @app.callback(Output("tabs-placement-demo", "tabPlacement"), Input("tabs-placement-value", "value"))
     def update_placement(value):
         return value
 
     @app.callback(
         Output("tabs-editable-demo", "items"),
         Output("tabs-editable-demo", "activeKey"),
-        Input("tabs-editable-demo", "n_edits"),
-        State("tabs-editable-demo", "editAction"),
-        State("tabs-editable-demo", "editedKey"),
-        State("tabs-editable-demo", "items"),
-        State("tabs-editable-demo", "activeKey"),
-        State("usage-preferences", "data"),
         prevent_initial_call=True,
+        inputs={
+            "editAction": Input("tabs-editable-demo", "editAction"),
+            "action": State("tabs-editable-demo", "editAction"),
+            "target_key": State("tabs-editable-demo", "editedKey"),
+            "items": State("tabs-editable-demo", "items"),
+            "active_key": State("tabs-editable-demo", "activeKey"),
+            "preferences": State("usage-preferences", "data"),
+        },
     )
-    def edit_tabs(n_edits, action, target_key, items, active_key, preferences):
+    def edit_tabs(editAction, action, target_key, items, active_key, preferences):
         return _edit_items(
-            n_edits,
+            editAction,
             action,
             target_key,
             items,
@@ -840,20 +889,22 @@ def register_callbacks(app):  # noqa: C901
     @app.callback(
         Output("tabs-custom-add-demo", "items"),
         Output("tabs-custom-add-demo", "activeKey"),
-        Input("tabs-custom-add-button", "n_clicks"),
-        Input("tabs-custom-add-demo", "n_edits"),
-        State("tabs-custom-add-demo", "editAction"),
-        State("tabs-custom-add-demo", "editedKey"),
-        State("tabs-custom-add-demo", "items"),
-        State("tabs-custom-add-demo", "activeKey"),
-        State("usage-preferences", "data"),
         prevent_initial_call=True,
+        inputs={
+            "add_clicks": Input("tabs-custom-add-button", "n_clicks"),
+            "editAction": Input("tabs-custom-add-demo", "editAction"),
+            "action": State("tabs-custom-add-demo", "editAction"),
+            "target_key": State("tabs-custom-add-demo", "editedKey"),
+            "items": State("tabs-custom-add-demo", "items"),
+            "active_key": State("tabs-custom-add-demo", "activeKey"),
+            "preferences": State("usage-preferences", "data"),
+        },
     )
-    def edit_custom_tabs(add_clicks, n_edits, action, target_key, items, active_key, preferences):
+    def edit_custom_tabs(add_clicks, editAction, action, target_key, items, active_key, preferences):
         locale = normalize_locale(preferences)
         if ctx.triggered_id == "tabs-custom-add-button":
             return _edit_items(add_clicks, "add", None, items, active_key, locale)
-        return _edit_items(n_edits, action, target_key, items, active_key, locale)
+        return _edit_items(editAction, action, target_key, items, active_key, locale)
 
     @app.callback(
         Output("tabs-draggable-demo", "items"),
@@ -867,12 +918,15 @@ def register_callbacks(app):  # noqa: C901
             raise PreventUpdate
 
         source = event.get("source") or {}
-        source_index = source.get("initialIndex")
+        source_key = (source.get("data") or {}).get("key", source.get("id"))
         target_index = source.get("index")
-        if not isinstance(source_index, int) or not isinstance(target_index, int) or source_index == target_index:
-            raise PreventUpdate
-
         reordered = [{**item} for item in items]
+        source_index = next(
+            (index for index, item in enumerate(reordered) if str(item.get("key")) == str(source_key)),
+            None,
+        )
+        if source_index is None or not isinstance(target_index, int) or source_index == target_index:
+            raise PreventUpdate
         moved_item = reordered.pop(source_index)
         reordered.insert(target_index, moved_item)
         return reordered, {
@@ -886,17 +940,19 @@ def register_callbacks(app):  # noqa: C901
 
     @app.callback(
         Output("tabs-state-output", "code"),
-        Input("tabs-state-demo", "activeKey"),
-        Input("tabs-state-demo", "clickedKey"),
-        Input("tabs-state-demo", "n_changes"),
-        Input("tabs-state-demo", "n_clicks"),
+        inputs={
+            "active_key": Input("tabs-state-demo", "activeKey"),
+            "clicked_key": Input("tabs-state-demo", "clickedKey"),
+            "changes": Input("tabs-state-demo", "activeKey"),
+            "clicks": Input("tabs-state-demo", "n_clicks"),
+        },
     )
     def show_tabs_state(active_key, clicked_key, changes, clicks):
         return json.dumps(
             {
                 "activeKey": active_key,
                 "clickedKey": clicked_key,
-                "n_changes": changes or 0,
+                "value": changes or 0,
                 "n_clicks": clicks or 0,
             },
             ensure_ascii=False,

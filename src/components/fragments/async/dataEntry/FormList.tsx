@@ -3,6 +3,7 @@ import AntdForm from "antd/es/form";
 import { FormListProps } from "props/compound";
 import { resolveAntdProps } from "utils/antd";
 import { resolveProp } from "utils/funcs";
+
 /** Form.List using a named browser-side render function. */
 const FormList = (props: FormListProps) => {
     const render = resolveProp(props.render, { props });
@@ -17,4 +18,5 @@ const FormList = (props: FormListProps) => {
         </AntdForm.List>
     );
 };
+
 export default FormList;

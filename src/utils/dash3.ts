@@ -175,9 +175,7 @@ export const newRenderDashComponent = (
     const ExternalWrapper = (window as unknown as WindowWithDash).dash_component_api
         .ExternalWrapper as React.ComponentType<typeof allProps>;
     const rendered = createElement(ExternalWrapper, allProps);
-    return index === null || index === undefined
-        ? rendered
-        : createElement(React.Fragment, { key: index }, rendered);
+    return index === null || index === undefined ? rendered : createElement(React.Fragment, { key: index }, rendered);
 };
 
 export const newRenderDashComponents = (
@@ -260,6 +258,18 @@ export const getChildLayout = (child: {
 export const getChildProps = (child: {
     props?: { componentPath?: unknown; _dashprivate_layout?: { type: unknown; props: unknown } };
 }): unknown => getChildLayout(child).props;
+
+/** Get the serialized props for the component at the current Dash layout path. */
+export const getLayoutProps = (
+    componentPath: unknown[],
+    legacyLayout?: { props?: Record<string, unknown> }
+): Record<string, unknown> => {
+    if (isDash3()) {
+        const layout = (window as unknown as WindowWithDash).dash_component_api.getLayout(componentPath);
+        return (layout?.props as Record<string, unknown>) || {};
+    }
+    return legacyLayout?.props || {};
+};
 
 /** Get the loading state of child components */
 

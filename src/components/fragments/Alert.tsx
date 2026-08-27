@@ -7,7 +7,7 @@ import { getLoadingState } from "utils/dash3";
 
 /** Alert */
 const Alert = (props: AlertProps) => {
-    const { action, description, icon, loading_state, n_after_closes, n_closes, setProps, title } = props;
+    const { action, description, icon, loading_state, n_after_close, n_close, setProps, title } = props;
     const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
     const resolvedClosable = resolved.closable;
     const closeConfig = isPlainObject(resolvedClosable) ? resolvedClosable : {};
@@ -25,13 +25,13 @@ const Alert = (props: AlertProps) => {
                     ? {
                           ...closeConfig,
                           closeIcon: renderDashSlot(closeConfig.closeIcon as React.ReactNode),
-                          onClose: () => setProps?.({ n_closes: (n_closes || 0) + 1 }),
-                          afterClose: () => setProps?.({ n_after_closes: (n_after_closes || 0) + 1 }),
+                          onClose: () => setProps?.({ n_close: (n_close || 0) + 1 }),
+                          afterClose: () => setProps?.({ n_after_close: (n_after_close || 0) + 1 }),
                       }
                     : resolvedClosable
                       ? {
-                            onClose: () => setProps?.({ n_closes: (n_closes || 0) + 1 }),
-                            afterClose: () => setProps?.({ n_after_closes: (n_after_closes || 0) + 1 }),
+                            onClose: () => setProps?.({ n_close: (n_close || 0) + 1 }),
+                            afterClose: () => setProps?.({ n_after_close: (n_after_close || 0) + 1 }),
                         }
                       : false
             }

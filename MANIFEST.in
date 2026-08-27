@@ -4,5 +4,3 @@ prune tests
 include README.md
 include LICENSE
 include dash_antd_components/package-info.json
-include package.json
-include dash_prop_typing.py

@@ -1,5 +1,5 @@
 import React from "react";
-import { SliderProps } from "props/antd";
+import { SliderProps } from "props/dataEntry/Slider";
 
 import SliderComponent from "../../Slider";
 

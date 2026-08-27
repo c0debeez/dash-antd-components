@@ -13,13 +13,12 @@ const PasswordInput = (props: PasswordInputProps) => {
             : {
                   ...visibilityToggleConfig,
                   ...(props.visible === undefined ? {} : { visible: props.visible }),
-                  onVisibleChange: (visible: boolean) =>
-                      props.setProps?.({ visible, n_visible_changes: (props.n_visible_changes || 0) + 1 }),
+                  onVisibleChange: (visible: boolean) => props.setProps?.({ visible }),
               };
     return (
         <AntdInput.Password
             {...(resolved as React.ComponentProps<typeof AntdInput.Password>)}
-            {...useAntdDashEventProps(props as unknown as Record<string, unknown>)}
+            {...useAntdDashEventProps({ ...(props as unknown as Record<string, unknown>), value: props.value })}
             visibilityToggle={visibilityToggle}
         />
     );

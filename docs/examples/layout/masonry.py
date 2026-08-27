@@ -9,6 +9,8 @@ import dash_antd_components as dac
 from ..spec import DemoSpec
 
 HEIGHTS = [150, 50, 90, 70, 110, 150, 130, 80, 50, 90, 100, 150, 60, 50, 80]
+COLUMNS = 4
+GUTTER = 16
 
 
 def _dynamic_card(key: int, height: int):
@@ -19,7 +21,7 @@ def _dynamic_card(key: int, height: int):
                 id={"type": "masonry-remove-item", "index": key},
                 size="small",
                 type="text",
-                icon=dac.Icon(icon="CloseOutlined"),
+                icon=dac.Icon(icon="close-outlined"),
                 style={
                     "position": "absolute",
                     "insetBlockStart": 8,
@@ -33,42 +35,28 @@ def _dynamic_card(key: int, height: int):
 
 
 def _rendered_items(heights=HEIGHTS):
-    return [dac.MasonryItem(key=f"item-{index}", data=height) for index, height in enumerate(heights)]
+    return [{"key": f"item-{index}", "data": height} for index, height in enumerate(heights)]
 
 
 def _dynamic_items():
     return [
-        dac.MasonryItem(
-            key=index,
-            column=index % 4,
-            data=height,
-            children=_dynamic_card(index, height),
-        )
+        {
+            "key": index,
+            "column": index % COLUMNS,
+            "data": height,
+            "children": _dynamic_card(index, height),
+        }
         for index, height in enumerate(HEIGHTS)
     ]
 
 
-def _item_props(item):
-    if hasattr(item, "to_plotly_json"):
-        return item.to_plotly_json()["props"]
-    if isinstance(item, dict):
-        return item.get("props", item)
-    return {}
-
-
-def _item_state(item):
-    props = _item_props(item)
-    return {key: props[key] for key in ("key", "column", "data", "height") if key in props}
-
-
-def _next_masonry_column(items, columns=4, gutter=16):
-    column_heights = [0] * columns
+def _next_masonry_column(items, columns=COLUMNS, gutter=GUTTER):
+    column_heights: list[float] = [0.0] * columns
     for item in items:
-        props = _item_props(item)
-        column = props.get("column")
+        column = item.get("column")
         if not isinstance(column, int) or not 0 <= column < columns:
             column = min(range(columns), key=column_heights.__getitem__)
-        height = props.get("height", props.get("data", 0))
+        height = item.get("height", item.get("data", 0))
         if not isinstance(height, (int, float)):
             height = 0
         column_heights[column] += height + (gutter if column_heights[column] else 0)
@@ -77,10 +65,10 @@ def _next_masonry_column(items, columns=4, gutter=16):
 
 def basic():
     items = _rendered_items()
-    items[4] = dac.MasonryItem(
-        key="item-4",
-        data=HEIGHTS[4],
-        children=dac.Card(
+    items[4] = {
+        "key": "item-4",
+        "data": HEIGHTS[4],
+        "children": dac.Card(
             dac.CardMeta(title="I'm Special", description="Let's have a meal"),
             size="small",
             cover=html.Img(
@@ -88,10 +76,10 @@ def basic():
                 alt="food",
             ),
         ),
-    )
+    }
     return dac.Masonry(
-        columns=4,
-        gutter=16,
+        columns=COLUMNS,
+        gutter=GUTTER,
         items=items,
         itemRender={"function": "masonry.renderCard"},
     )
@@ -127,9 +115,9 @@ def images():
         "https://images.unsplash.com/photo-1709198165282-1dab551df890",
     ]
     return dac.Masonry(
-        columns=4,
-        gutter=16,
-        items=[dac.MasonryItem(key=f"item-{index}", data=url) for index, url in enumerate(image_urls)],
+        columns=COLUMNS,
+        gutter=GUTTER,
+        items=[{"key": f"item-{index}", "data": url} for index, url in enumerate(image_urls)],
         itemRender={"function": "masonry.renderImage"},
     )
 
@@ -139,12 +127,28 @@ def dynamic():
         [
             dac.Masonry(
                 id="masonry-dynamic",
-                columns=4,
-                gutter=16,
+                columns=COLUMNS,
+                gutter=GUTTER,
                 items=_dynamic_items(),
             ),
             dac.Button("添加项目", id="masonry-add-item", block=True),
-            dac.Prism(id="masonry-items-output", className="whitespace-pre-wrap", language="json", theme="system"),
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "items-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            id="masonry-layout-output",
+                            className="whitespace-pre-wrap",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
+            ),
         ],
         vertical=True,
         gap=16,
@@ -163,8 +167,8 @@ def semantic_style():
                 [
                     dac.Title("classNames 和 styles 对象", level=4),
                     dac.Masonry(
-                        columns=4,
-                        gutter=16,
+                        columns=COLUMNS,
+                        gutter=GUTTER,
                         items=items,
                         itemRender={"function": "masonry.renderCard"},
                         classNames=class_names,
@@ -204,28 +208,16 @@ def semantic_style():
     )
 
 
-MASONRY_CARD_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+MASONRY_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 var dac = window.dash_antd_components;
 dacfuncs.masonry = dacfuncs.masonry || {};
 dacfuncs.masonry.renderCard = function ({ data, index }) {
     return React.createElement(dac.Card, { size: "small", style: { height: data } }, index + 1);
-};"""
-
-
-MASONRY_IMAGE_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.masonry = dacfuncs.masonry || {};
+};
 dacfuncs.masonry.renderImage = function ({ data }) {
     return React.createElement("img", {
         src: `${data}?w=523&auto=format`, alt: "sample", style: { width: "100%" }
     });
-};"""
-
-
-MASONRY_SEMANTIC_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
-dacfuncs.masonry = dacfuncs.masonry || {};
-dacfuncs.masonry.renderCard = function ({ data, index }) {
-    return React.createElement(dac.Card, { size: "small", style: { height: data } }, index + 1);
 };
 dacfuncs.masonry.semanticStyles = function (info) {
     return {
@@ -241,14 +233,13 @@ dacfuncs.masonry.semanticStyles = function (info) {
 
 
 DYNAMIC_CALLBACK = """
-def _next_masonry_column(items, columns=4, gutter=16):
+def _next_masonry_column(items, columns=COLUMNS, gutter=GUTTER):
     column_heights = [0] * columns
     for item in items:
-        props = _item_props(item)
-        column = props.get("column")
+        column = item.get("column")
         if not isinstance(column, int) or not 0 <= column < columns:
             column = min(range(columns), key=column_heights.__getitem__)
-        height = props.get("height", props.get("data", 0))
+        height = item.get("height", item.get("data", 0))
         if not isinstance(height, (int, float)):
             height = 0
         column_heights[column] += height + (gutter if column_heights[column] else 0)
@@ -266,17 +257,17 @@ def update_masonry_items(_, _remove_clicks, items):
     items = items or []
 
     if ctx.triggered_id == "masonry-add-item":
-        key = max((_item_props(item)["key"] for item in items), default=-1) + 1
+        key = max((item["key"] for item in items), default=-1) + 1
         height = 50 + (key * 37) % 100
         column = _next_masonry_column(items)
         return [
             *items,
-            dac.MasonryItem(
-                key=key,
-                column=column,
-                data=height,
-                children=_dynamic_card(key, height),
-            ),
+            {
+                "key": key,
+                "column": column,
+                "data": height,
+                "children": _dynamic_card(key, height),
+            },
         ]
 
     triggered_id = ctx.triggered_id
@@ -285,23 +276,22 @@ def update_masonry_items(_, _remove_clicks, items):
         and triggered_id.get("type") == "masonry-remove-item"
     ):
         remove_key = triggered_id["index"]
-        return [item for item in items if _item_props(item)["key"] != remove_key]
+        return [item for item in items if item["key"] != remove_key]
 
     return no_update
 
 
 @app.callback(
-    Output("masonry-items-output", "code"),
-    Input("masonry-dynamic", "items"),
+    Output("masonry-layout-output", "code"),
+    Input("masonry-dynamic", "layoutItems"),
 )
-def show_masonry_items(items):
+def show_masonry_layout(layout_items):
     return json.dumps(
-        {"items": [_item_state(item) for item in (items or [])]},
+        layout_items or [],
         ensure_ascii=False,
         indent=2,
     )
 """
-
 
 DEMOS = (
     DemoSpec(
@@ -310,7 +300,7 @@ DEMOS = (
         "基础用法",
         "通过 columns 设置列数，gutter 设置间距",
         basic,
-        javascript=MASONRY_CARD_JS,
+        javascript=MASONRY_JS,
         wide=True,
     ),
     DemoSpec(
@@ -319,7 +309,7 @@ DEMOS = (
         "响应式",
         "按断点设置列数和间距",
         responsive,
-        javascript=MASONRY_CARD_JS,
+        javascript=MASONRY_JS,
         wide=True,
     ),
     DemoSpec(
@@ -328,14 +318,14 @@ DEMOS = (
         "图片",
         "图片加载后动态调整项目位置",
         images,
-        javascript=MASONRY_IMAGE_JS,
+        javascript=MASONRY_JS,
         wide=True,
     ),
     DemoSpec(
         "masonry-dynamic",
         "masonry",
         "动态更新",
-        "通过 Dash 回调增删项目，并同步显示更新后的 items",
+        "通过 Dash 回调增删项目",
         dynamic,
         python_callback=DYNAMIC_CALLBACK,
         source="dash",
@@ -347,7 +337,7 @@ DEMOS = (
         "自定义语义结构的样式和类",
         "classNames 和 styles 支持对象及命名函数引用",
         semantic_style,
-        javascript=MASONRY_SEMANTIC_JS,
+        javascript=MASONRY_JS,
         wide=True,
     ),
 )
@@ -365,33 +355,30 @@ def register_callbacks(app):
         items = items or []
 
         if ctx.triggered_id == "masonry-add-item":
-            key = max((_item_props(item)["key"] for item in items), default=-1) + 1
+            key = max((item["key"] for item in items), default=-1) + 1
             height = 50 + (key * 37) % 100
             column = _next_masonry_column(items)
             return [
                 *items,
-                dac.MasonryItem(
-                    key=key,
-                    column=column,
-                    data=height,
-                    children=_dynamic_card(key, height),
-                ),
+                {
+                    "key": key,
+                    "column": column,
+                    "data": height,
+                    "children": _dynamic_card(key, height),
+                },
             ]
 
         triggered_id = ctx.triggered_id
         if isinstance(triggered_id, dict) and triggered_id.get("type") == "masonry-remove-item":
             remove_key = triggered_id["index"]
-            return [item for item in items if _item_props(item)["key"] != remove_key]
+            return [item for item in items if item["key"] != remove_key]
 
         return no_update
 
-    @app.callback(
-        Output("masonry-items-output", "code"),
-        Input("masonry-dynamic", "items"),
-    )
-    def show_masonry_items(items):
+    @app.callback(Output("masonry-layout-output", "code"), Input("masonry-dynamic", "layoutItems"))
+    def show_masonry_layout(layout_items):
         return json.dumps(
-            {"items": [_item_state(item) for item in (items or [])]},
+            layout_items or [],
             ensure_ascii=False,
             indent=2,
         )

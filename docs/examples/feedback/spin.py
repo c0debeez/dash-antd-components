@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 from dash import Input, Output, State, ctx, dcc, html, no_update
 
 import dash_antd_components as dac
@@ -124,10 +126,10 @@ def description():
 def custom_indicator():
     return dac.Flex(
         [
-            dac.Spin(indicator=dac.Icon(icon="LoadingOutlined", spin=True), size="small"),
-            dac.Spin(indicator=dac.Icon(icon="LoadingOutlined", spin=True)),
-            dac.Spin(indicator=dac.Icon(icon="LoadingOutlined", spin=True), size="large"),
-            dac.Spin(indicator=dac.Icon(icon="LoadingOutlined", spin=True, style={"fontSize": 48})),
+            dac.Spin(indicator=dac.Icon(icon="loading-outlined", spin=True), size="small"),
+            dac.Spin(indicator=dac.Icon(icon="loading-outlined", spin=True)),
+            dac.Spin(indicator=dac.Icon(icon="loading-outlined", spin=True), size="large"),
+            dac.Spin(indicator=dac.Icon(icon="loading-outlined", spin=True, style={"fontSize": 48})),
         ],
         align="center",
         gap="medium",
@@ -136,7 +138,7 @@ def custom_indicator():
 
 
 def semantic_style():
-    shared = {"spinning": True, "percent": 0, "classNames": {"root": "p-2"}}
+    shared: dict[str, Any] = {"spinning": True, "percent": 0, "classNames": {"root": "p-2"}}
     return dac.Flex(
         [
             dac.Spin(**shared, styles={"indicator": {"color": "var(--ant-color-primary)"}}),
@@ -171,12 +173,23 @@ def dash_state():
                 wrap=True,
             ),
             dac.Spin(_alert(), id="spin-state", spinning=True, percent=45, description="45%"),
-            dac.Prism(
-                "spinning=True\npercent=45",
-                id="spin-state-output",
-                className="rounded bg-[var(--ant-color-fill-tertiary)] p-3",
-                language="json",
-                theme="system",
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Prism(
+                            "spinning=True\npercent=45",
+                            id="spin-state-output",
+                            className="rounded bg-[var(--ant-color-fill-tertiary)] p-3",
+                            language="json",
+                            theme="system",
+                        ),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
@@ -356,10 +369,12 @@ def register_callbacks(app):
         Output("spin-fullscreen", "percent"),
         Output("spin-fullscreen-interval", "disabled"),
         Output("spin-fullscreen-start", "data"),
-        Input("spin-fullscreen-show", "n_clicks"),
-        Input("spin-fullscreen-interval", "n_intervals"),
-        State("spin-fullscreen-start", "data"),
         prevent_initial_call=True,
+        inputs={
+            "_": Input("spin-fullscreen-show", "n_clicks"),
+            "n_intervals": Input("spin-fullscreen-interval", "n_intervals"),
+            "start": State("spin-fullscreen-start", "data"),
+        },
     )
     def control_fullscreen_spin(_, n_intervals, start):
         if ctx.triggered_id == "spin-fullscreen-show":

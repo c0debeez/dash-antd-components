@@ -1,15 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import AntdSlider from "antd/es/slider";
-import { SliderProps } from "props/antd";
+import { SliderProps } from "props/dataEntry/Slider";
 import { renderDashSlotAtPath, resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 
 type SliderValue = number | number[];
-
-type SliderDashProps = SliderProps & {
-    completeValue?: SliderValue;
-    n_change_completes?: number;
-};
 
 const normalizeMarks = (marks: unknown): unknown => {
     if (!marks || typeof marks !== "object" || Array.isArray(marks)) {
@@ -39,8 +34,7 @@ const normalizeMarks = (marks: unknown): unknown => {
 
 /** Slider */
 const Slider = (props: SliderProps) => {
-    const { children, defaultValue, loading_state, n_changes, setProps, value } = props;
-    const dashProps = props as SliderDashProps;
+    const { children, defaultValue, loading_state, setProps, value } = props;
     const { onChange: upstreamOnChange, onChangeComplete: upstreamOnChangeComplete } = props as SliderProps & {
         onChange?: (nextValue: SliderValue) => void;
         onChangeComplete?: (nextValue: SliderValue) => void;
@@ -48,26 +42,16 @@ const Slider = (props: SliderProps) => {
     const Component = AntdSlider as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const resolvedProps = resolveAntdProps(props as unknown as Record<string, unknown>);
     const [localValue, setLocalValue] = useState<SliderValue | undefined>(value ?? defaultValue);
-    const changesRef = useRef(n_changes || 0);
-    const completesRef = useRef(dashProps.n_change_completes || 0);
 
     useEffect(() => {
         if (value !== undefined) {
             setLocalValue(value);
         }
     }, [value]);
-    useEffect(() => {
-        changesRef.current = n_changes || 0;
-    }, [n_changes]);
-    useEffect(() => {
-        completesRef.current = dashProps.n_change_completes || 0;
-    }, [dashProps.n_change_completes]);
-
     const onChange = useCallback(
         (nextValue: SliderValue) => {
             setLocalValue(nextValue);
-            changesRef.current += 1;
-            setProps?.({ value: nextValue, n_changes: changesRef.current });
+            setProps?.({ value: nextValue });
             if (typeof upstreamOnChange === "function") {
                 upstreamOnChange(nextValue);
             }
@@ -77,10 +61,8 @@ const Slider = (props: SliderProps) => {
     const onChangeComplete = useCallback(
         (nextValue: SliderValue) => {
             setLocalValue(nextValue);
-            completesRef.current += 1;
             setProps?.({
                 completeValue: nextValue,
-                n_change_completes: completesRef.current,
             });
             if (typeof upstreamOnChangeComplete === "function") {
                 upstreamOnChangeComplete(nextValue);

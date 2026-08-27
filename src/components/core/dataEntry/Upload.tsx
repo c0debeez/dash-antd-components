@@ -1,5 +1,5 @@
 import React from "react";
-import { UploadProps } from "props/antd";
+import { UploadProps } from "props/dataEntry/Upload";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyUpload = React.lazy(

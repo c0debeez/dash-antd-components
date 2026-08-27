@@ -5,7 +5,7 @@ import inspect
 import re
 import textwrap
 from dataclasses import dataclass
-from typing import Callable, Literal
+from typing import Callable, Literal, cast
 
 from dash.development.base_component import Component
 
@@ -68,7 +68,9 @@ def _module_dependency_source(layout: Callable[[], Component], function: ast.AST
     for statement in module_tree.body:
         for name in _defined_names(statement):
             definitions[name] = statement
-    definitions.pop(layout.__name__, None)
+    layout_name = getattr(layout, "__name__", None)
+    if layout_name:
+        definitions.pop(layout_name, None)
 
     required = _referenced_names(function) & definitions.keys()
     pending = list(required)
@@ -123,6 +125,7 @@ class DemoSpec:
     source: Literal["antd", "dash"] = "antd"
     translate_layout: bool = True
     translate_python_source: bool = True
+    python_preamble: str = ""
 
     def title_for(self, locale="zh-cn") -> str:
         return demo_text(self, locale)[0]
@@ -133,7 +136,7 @@ class DemoSpec:
     def layout_for(self, locale="zh-cn") -> Component:
         if not self.translate_layout:
             return self.layout()
-        return localize_component(self.layout(), locale)
+        return cast(Component, localize_component(self.layout(), locale))
 
     def python_source_for(self, locale="zh-cn") -> str:
         if not self.translate_python_source:
@@ -165,7 +168,9 @@ class DemoSpec:
                     rendered.append(_dedent_statement(source, statement))
             layout_source = "\n".join(rendered)
         return "\n\n".join(
-            textwrap.dedent(part).strip() for part in (dependencies_source, layout_source, self.python_callback) if part.strip()
+            textwrap.dedent(part).strip()
+            for part in (self.python_preamble, dependencies_source, layout_source, self.python_callback)
+            if part.strip()
         )
 
     @property

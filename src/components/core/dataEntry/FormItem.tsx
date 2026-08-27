@@ -1,5 +1,5 @@
 import React from "react";
-import { FormItemProps } from "props/antd";
+import { FormItemProps } from "props/dataEntry/FormItem";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyFormItem = React.lazy(

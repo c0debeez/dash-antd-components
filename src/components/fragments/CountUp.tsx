@@ -27,11 +27,11 @@ const CountUp = ({
     scrollSpyOnce = true,
     operation,
     updateValue,
-    n_starts,
-    n_ends,
-    n_pause_resumes,
-    n_resets,
-    n_updates,
+    n_start,
+    n_end,
+    n_pause_resume,
+    n_reset,
+    n_update,
     id,
     setProps,
     loading_state,
@@ -41,20 +41,20 @@ const CountUp = ({
     const hasAutoStartedRef = useRef(false);
     const countUpDelay = !startOnMount && delay === 0 ? undefined : delay;
     const countersRef = useRef({
-        starts: n_starts || 0,
-        ends: n_ends || 0,
-        pauseResumes: n_pause_resumes || 0,
-        resets: n_resets || 0,
-        updates: n_updates || 0,
+        starts: n_start || 0,
+        ends: n_end || 0,
+        pauseResumes: n_pause_resume || 0,
+        resets: n_reset || 0,
+        updates: n_update || 0,
     });
 
     useEffect(() => {
-        countersRef.current.starts = Math.max(countersRef.current.starts, n_starts || 0);
-        countersRef.current.ends = Math.max(countersRef.current.ends, n_ends || 0);
-        countersRef.current.pauseResumes = Math.max(countersRef.current.pauseResumes, n_pause_resumes || 0);
-        countersRef.current.resets = Math.max(countersRef.current.resets, n_resets || 0);
-        countersRef.current.updates = Math.max(countersRef.current.updates, n_updates || 0);
-    }, [n_ends, n_pause_resumes, n_resets, n_starts, n_updates]);
+        countersRef.current.starts = Math.max(countersRef.current.starts, n_start || 0);
+        countersRef.current.ends = Math.max(countersRef.current.ends, n_end || 0);
+        countersRef.current.pauseResumes = Math.max(countersRef.current.pauseResumes, n_pause_resume || 0);
+        countersRef.current.resets = Math.max(countersRef.current.resets, n_reset || 0);
+        countersRef.current.updates = Math.max(countersRef.current.updates, n_update || 0);
+    }, [n_end, n_pause_resume, n_reset, n_start, n_update]);
 
     useEffect(() => {
         // react-countup leaves render-prop instances idle unless delay is exactly zero.
@@ -72,15 +72,15 @@ const CountUp = ({
         } else if (operation === "pauseResume") {
             controls.pauseResume();
             countersRef.current.pauseResumes += 1;
-            if (id) setProps?.({ n_pause_resumes: countersRef.current.pauseResumes });
+            if (id) setProps?.({ n_pause_resume: countersRef.current.pauseResumes });
         } else if (operation === "reset") {
             controls.reset();
             countersRef.current.resets += 1;
-            if (id) setProps?.({ n_resets: countersRef.current.resets });
+            if (id) setProps?.({ n_reset: countersRef.current.resets });
         } else if (operation === "update") {
             controls.update(updateValue ?? end);
             countersRef.current.updates += 1;
-            if (id) setProps?.({ n_updates: countersRef.current.updates });
+            if (id) setProps?.({ n_update: countersRef.current.updates });
         }
         if (id) setProps?.({ operation: null });
     }, [end, id, operation, setProps, updateValue]);
@@ -108,11 +108,11 @@ const CountUp = ({
             scrollSpyOnce={scrollSpyOnce}
             onStart={() => {
                 countersRef.current.starts += 1;
-                if (id) setProps?.({ n_starts: countersRef.current.starts });
+                if (id) setProps?.({ n_start: countersRef.current.starts });
             }}
             onEnd={() => {
                 countersRef.current.ends += 1;
-                if (id) setProps?.({ n_ends: countersRef.current.ends });
+                if (id) setProps?.({ n_end: countersRef.current.ends });
             }}
         >
             {({ countUpRef, ...controls }) => {

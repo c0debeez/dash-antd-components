@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any, cast
+
 from dash import Input, Output, ctx, html
 
 import dash_antd_components as dac
@@ -15,7 +17,7 @@ def base():
                     "Space",
                     dac.Button("Button", type="primary"),
                     dac.Upload(
-                        dac.Button("点击上传", icon=dac.Icon(icon="UploadOutlined")),
+                        dac.Button("点击上传", icon=dac.Icon(icon="upload-outlined")),
                     ),
                     dac.Popconfirm(
                         dac.Button("确认", id="space-base-confirm-trigger"),
@@ -26,7 +28,7 @@ def base():
                     ),
                 ]
             ),
-            dac.Message(id="space-base-message", duration=2),
+            dac.Fragment(id="space-base-message"),
         ]
     )
 
@@ -179,7 +181,7 @@ def compact():
                         style={"width": "calc(100% - 200px)"},
                     ),
                     dac.Tooltip(
-                        dac.Button(icon=dac.Icon(icon="CopyOutlined")),
+                        dac.Button(icon=dac.Icon(icon="copy-outlined")),
                         title="复制 Git 地址",
                     ),
                 ],
@@ -396,43 +398,43 @@ def compact():
 
 def compact_buttons():
     icons = (
-        "LikeOutlined",
-        "CommentOutlined",
-        "StarOutlined",
-        "HeartOutlined",
-        "ShareAltOutlined",
-        "DownloadOutlined",
+        "like",
+        "comment",
+        "star",
+        "heart",
+        "share-alt",
+        "download",
     )
     return dac.Space(
         [
             dac.CompactSpace(
                 [
                     dac.Tooltip(
-                        dac.Button(icon=dac.Icon(icon=icon)),
-                        title=icon.removesuffix("Outlined"),
+                        dac.Button(icon=dac.Icon(icon=(icon) + "-outlined")),
+                        title=icon,
                     )
                     for icon in icons
                 ]
                 + [
                     dac.Dropdown(
-                        dac.Button(icon=dac.Icon(icon="EllipsisOutlined")),
+                        dac.Button(icon=dac.Icon(icon="ellipsis-outlined")),
                         placement="bottomRight",
                         menu={
                             "items": [
                                 {
                                     "key": "1",
                                     "label": "Report",
-                                    "icon": dac.Icon(icon="WarningOutlined"),
+                                    "icon": dac.Icon(icon="warning-outlined"),
                                 },
                                 {
                                     "key": "2",
                                     "label": "Mail",
-                                    "icon": dac.Icon(icon="MailOutlined"),
+                                    "icon": dac.Icon(icon="mail-outlined"),
                                 },
                                 {
                                     "key": "3",
                                     "label": "Mobile",
-                                    "icon": dac.Icon(icon="MobileOutlined"),
+                                    "icon": dac.Icon(icon="mobile-outlined"),
                                 },
                             ]
                         },
@@ -447,13 +449,13 @@ def compact_buttons():
                     dac.Tooltip(
                         dac.Button(
                             type="primary",
-                            icon=dac.Icon(icon="DownloadOutlined"),
+                            icon=dac.Icon(icon="download-outlined"),
                             disabled=True,
                         ),
                         title="Tooltip",
                     ),
                     dac.Tooltip(
-                        dac.Button(type="primary", icon=dac.Icon(icon="DownloadOutlined")),
+                        dac.Button(type="primary", icon=dac.Icon(icon="download-outlined")),
                         title="Tooltip",
                     ),
                 ],
@@ -463,16 +465,16 @@ def compact_buttons():
                 [dac.Button(f"Button {index}") for index in range(1, 4)]
                 + [
                     dac.Tooltip(
-                        dac.Button(icon=dac.Icon(icon="DownloadOutlined"), disabled=True),
+                        dac.Button(icon=dac.Icon(icon="download-outlined"), disabled=True),
                         title="Tooltip",
                     ),
                     dac.Tooltip(
-                        dac.Button(icon=dac.Icon(icon="DownloadOutlined")),
+                        dac.Button(icon=dac.Icon(icon="download-outlined")),
                         title="Tooltip",
                     ),
                     dac.Button("Button 4", type="primary"),
                     dac.Dropdown(
-                        dac.Button(type="primary", icon=dac.Icon(icon="EllipsisOutlined")),
+                        dac.Button(type="primary", icon=dac.Icon(icon="ellipsis-outlined")),
                         placement="bottomRight",
                         menu={
                             "items": [
@@ -494,13 +496,14 @@ def compact_buttons():
 
 
 def compact_vertical():
+    configs: tuple[dict[str, Any], ...] = ({}, {"type": "dashed"}, {"type": "primary"}, {"variant": "outlined"})
     return dac.Space(
         [
             dac.CompactSpace(
                 [dac.Button(f"Button {index}", **props) for index in range(1, 4)],
                 orientation="vertical",
             )
-            for props in ({}, {"type": "dashed"}, {"type": "primary"}, {"variant": "outlined"})
+            for props in configs
         ],
         id="space-compact-vertical-demo",
     )
@@ -570,17 +573,15 @@ dacfuncs.space.semanticStyles = function (info) {
 
 BASE_CALLBACK = """
 @app.callback(
-    Output("space-base-message", "content"),
-    Output("space-base-message", "type"),
-    Output("space-base-message", "n_messages"),
-    Input("space-base-confirm", "n_confirms"),
-    Input("space-base-confirm", "n_cancels"),
+    Output("space-base-message", "children"),
+    Input("space-base-confirm", "n_confirm"),
+    Input("space-base-confirm", "n_cancel"),
     prevent_initial_call=True,
 )
-def show_space_confirmation(n_confirms, n_cancels):
-    if "space-base-confirm.n_confirms" in ctx.triggered_prop_ids:
-        return f"已确认，n_confirms: {n_confirms}", "success", (n_confirms or 0) + (n_cancels or 0)
-    return f"已取消，n_cancels: {n_cancels}", "info", (n_confirms or 0) + (n_cancels or 0)
+def show_space_confirmation(n_confirm, n_cancel):
+    if "space-base-confirm.n_confirm" in ctx.triggered_prop_ids:
+        return dac.Message(f"已确认，n_confirm: {n_confirm}", type="success", key=f"confirm-{n_confirm}")
+    return dac.Message(f"已取消，n_cancel: {n_cancel}", key=f"cancel-{n_cancel}")
 """
 
 
@@ -620,18 +621,16 @@ DEMOS = (
 
 def register_callbacks(app):
     @app.callback(
-        Output("space-base-message", "content"),
-        Output("space-base-message", "type"),
-        Output("space-base-message", "n_messages"),
-        Input("space-base-confirm", "n_confirms"),
-        Input("space-base-confirm", "n_cancels"),
+        Output("space-base-message", "children"),
+        Input("space-base-confirm", "n_confirm"),
+        Input("space-base-confirm", "n_cancel"),
         prevent_initial_call=True,
     )
-    def show_space_confirmation(n_confirms, n_cancels):
-        message_count = (n_confirms or 0) + (n_cancels or 0)
-        if "space-base-confirm.n_confirms" in ctx.triggered_prop_ids:
-            return f"已确认，n_confirms: {n_confirms}", "success", message_count
-        return f"已取消，n_cancels: {n_cancels}", "info", message_count
+    def show_space_confirmation(n_confirm, n_cancel):
+        triggered_props = cast(dict[str, Any], ctx.triggered_prop_ids)
+        if "space-base-confirm.n_confirm" in triggered_props:
+            return dac.Message(f"已确认，n_confirm: {n_confirm}", type="success", key=f"confirm-{n_confirm}")
+        return dac.Message(f"已取消，n_cancel: {n_cancel}", key=f"cancel-{n_cancel}")
 
     app.clientside_callback(
         """function (size, customSize) {

@@ -1,5 +1,5 @@
 import React from "react";
-import { QRCodeProps } from "props/dataDisplay";
+import { QRCodeProps } from "props/dataDisplay/QRCode";
 
 import QRCodeComponent from "../../QRCode";
 

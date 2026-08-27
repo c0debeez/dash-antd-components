@@ -1,6 +1,9 @@
 from __future__ import annotations
 
-from dash import Input, Output, ctx, html
+import json
+from typing import Any, Literal, cast
+
+from dash import ALL, MATCH, Input, Output, State, ctx, html, no_update
 
 import dash_antd_components as dac
 
@@ -15,17 +18,75 @@ dacfuncs.typography.requestCopyText = function () {
     });
 };"""
 
-EDITABLE_CALLBACK = '''@app.callback(
-    Output("typography-editable-output", "children"),
-    Input("typography-editable-basic", "editableText"),
+EDITABLE_CALLBACK = """@app.callback(
+    Output({"type": "typography-editable-item", "index": MATCH}, "children"),
+    Output({"type": "typography-editable-item", "index": MATCH}, "ellipsis"),
+    Input({"type": "typography-editable-item", "index": MATCH}, "editableText"),
+    State({"type": "typography-editable-item", "index": MATCH}, "id"),
     prevent_initial_call=True,
 )
-def show_edited_text(value):
-    return f"Current text: {value}"'''
+def sync_editable_text(value, component_id):
+    if component_id["index"] == "suffix":
+        value = value or ""
+        return value[:-12], {"suffix": value[-12:]}
+    return value, no_update
+
+
+@app.callback(
+    Output({"type": "typography-editable-item", "index": "trigger"}, "editable"),
+    Input("typography-editable-trigger-control", "value"),
+)
+def set_edit_trigger(value):
+    trigger_types = {
+        "icon": ["icon"],
+        "text": ["text"],
+        "both": ["icon", "text"],
+    }
+    return {
+        "tooltip": "click to edit text",
+        "triggerType": trigger_types.get(value, ["icon"]),
+    }
+
+
+@app.callback(
+    Output("typography-editable-output", "children"),
+    Input({"type": "typography-editable-item", "index": ALL}, "editing"),
+    State({"type": "typography-editable-item", "index": ALL}, "id"),
+    prevent_initial_call=True,
+)
+def show_edit_state(editing_values, component_ids):
+    component_index = component_ids.index(ctx.triggered_id)
+    editing = bool(editing_values[component_index])
+    return json.dumps(
+        {"action": "start" if editing else "end", "editing": editing},
+        ensure_ascii=False,
+    )
+
+
+@app.callback(
+    Output("typography-editable-text-output", "children"),
+    Input({"type": "typography-editable-item", "index": ALL}, "editableText"),
+    State({"type": "typography-editable-item", "index": ALL}, "id"),
+    prevent_initial_call=True,
+)
+def show_editable_text(editable_values, component_ids):
+    component_index = component_ids.index(ctx.triggered_id)
+    return json.dumps(
+        {"editableText": editable_values[component_index]},
+        ensure_ascii=False,
+    )"""
+
+COPYABLE_CALLBACK = """@app.callback(
+    Output("typography-copyable-output", "children"),
+    Input("typography-copyable-basic", "n_copy"),
+    prevent_initial_call=True,
+)
+def show_copy_event(n_copy):
+    return f"n_copy: {n_copy}"""
 
 ELLIPSIS_CALLBACK = '''app.clientside_callback(
     """function (enabled) {
-        const textEllipsis = { tooltip: "I am ellipsis now!" };
+        const textEllipsis = { tooltip: { title: "I am ellipsis now!", placement: "top" } };
         return enabled
             ? [
                 true,
@@ -44,7 +105,22 @@ ELLIPSIS_CALLBACK = '''app.clientside_callback(
     Output("typography-ellipsis-code", "ellipsis"),
     Output("typography-ellipsis-code", "style"),
     Input("typography-ellipsis-switch", "checked"),
-)'''
+)
+
+@app.callback(
+    Output("typography-ellipsis-output", "children"),
+    Input("typography-ellipsis-basic", "ellipsisVisible"),
+    Input("typography-ellipsis-expandable", "ellipsisExpanded"),
+    prevent_initial_call=True,
+)
+def show_ellipsis_state(visible, expanded):
+    return json.dumps(
+        {
+            "ellipsisVisible": bool(visible),
+            "ellipsisExpanded": bool(expanded),
+        },
+        ensure_ascii=False,
+    )'''
 
 CONTROLLED_ELLIPSIS_CALLBACK = """@app.callback(
     Output("typography-controlled-paragraph", "ellipsis"),
@@ -112,8 +188,9 @@ def basic():
 
 
 def title_levels():
+    levels: tuple[Literal[1, 2, 3, 4, 5], ...] = (1, 2, 3, 4, 5)
     return dac.Space(
-        [dac.Title(f"h{level}. Ant Design", level=level) for level in range(1, 6)],
+        [dac.Title(f"h{level}. Ant Design", level=level) for level in levels],
         vertical=True,
         size=0,
     )
@@ -143,42 +220,141 @@ def text_styles():
 
 
 def editable():
+    suffix_text = "This is a loooooooooooooooooooooooooooooooong editable text with suffix."
+    suffix_start, suffix_end = suffix_text[:-12], suffix_text[-12:]
+
     return dac.Space(
         [
             dac.Paragraph(
                 "This is an editable text.",
-                id="typography-editable-basic",
+                id={"type": "typography-editable-item", "index": "basic"},
                 editable=True,
-                persistence=True,
-                persisted_props=["editableText"],
-                persistence_type="local",
-            ),
-            dac.Text(
-                "Current text: This is an editable text.",
-                id="typography-editable-output",
-                type="secondary",
+                editableText="This is an editable text.",
             ),
             dac.Paragraph(
-                "Edit me by clicking the text.",
-                id="typography-editable-trigger",
-                editable={"triggerType": ["text"]},
-                persistence=True,
-                persisted_props=["editableText"],
-                persistence_type="local",
+                suffix_start,
+                id={"type": "typography-editable-item", "index": "suffix"},
+                editable={"text": suffix_text},
+                editableText=suffix_text,
+                ellipsis={"suffix": suffix_end},
+            ),
+            dac.Paragraph(
+                "Custom Edit icon and replace tooltip text.",
+                id={"type": "typography-editable-item", "index": "custom-icon"},
+                editable={
+                    "icon": dac.Icon(icon="highlight-outlined"),
+                    "tooltip": "click to edit text",
+                },
+                editableText="Custom Edit icon and replace tooltip text.",
+            ),
+            html.Div(
+                [
+                    "Trigger edit with: ",
+                    dac.RadioGroup(
+                        id="typography-editable-trigger-control",
+                        options=[
+                            {"label": "icon", "value": "icon"},
+                            {"label": "text", "value": "text"},
+                            {"label": "both", "value": "both"},
+                        ],
+                        value="icon",
+                    ),
+                ],
+                style={"display": "flex", "alignItems": "center", "gap": 8},
+            ),
+            dac.Paragraph(
+                "Text or icon as trigger - click to start editing.",
+                id={"type": "typography-editable-item", "index": "trigger"},
+                editable={
+                    "tooltip": "click to edit text",
+                    "triggerType": ["icon"],
+                },
+                editableText="Text or icon as trigger - click to start editing.",
+            ),
+            dac.Paragraph(
+                "Editable text with a custom enter icon in edit field.",
+                id={"type": "typography-editable-item", "index": "custom-enter-icon"},
+                editable={
+                    "icon": dac.Icon(icon="highlight-outlined"),
+                    "tooltip": "click to edit text",
+                    "enterIcon": dac.Icon(icon="check-outlined"),
+                },
+                editableText="Editable text with a custom enter icon in edit field.",
+            ),
+            dac.Paragraph(
+                "Editable text with no enter icon in edit field.",
+                id={"type": "typography-editable-item", "index": "no-enter-icon"},
+                editable={
+                    "icon": dac.Icon(icon="highlight-outlined"),
+                    "tooltip": "click to edit text",
+                    "enterIcon": None,
+                },
+                editableText="Editable text with no enter icon in edit field.",
+            ),
+            dac.Paragraph(
+                "Hide Edit tooltip.",
+                id={"type": "typography-editable-item", "index": "hidden-tooltip"},
+                editable={"tooltip": False},
+                editableText="Hide Edit tooltip.",
+            ),
+            dac.Paragraph(
+                "This is an editable text with limited length.",
+                id={"type": "typography-editable-item", "index": "limited"},
+                editable={
+                    "maxLength": 50,
+                    "autoSize": {"maxRows": 5, "minRows": 3},
+                },
+                editableText="This is an editable text with limited length.",
             ),
             dac.Title(
-                "Custom editable icon, tooltip and maximum length.",
-                id="typography-editable-custom",
+                "h1. Ant Design",
+                id={"type": "typography-editable-item", "index": "title-1"},
+                editable=True,
+                editableText="h1. Ant Design",
+                level=1,
+                style={"margin": 0},
+            ),
+            dac.Title(
+                "h2. Ant Design",
+                id={"type": "typography-editable-item", "index": "title-2"},
+                editable=True,
+                editableText="h2. Ant Design",
+                level=2,
+                style={"margin": 0},
+            ),
+            dac.Title(
+                "h3. Ant Design",
+                id={"type": "typography-editable-item", "index": "title-3"},
+                editable=True,
+                editableText="h3. Ant Design",
+                level=3,
+                style={"margin": 0},
+            ),
+            dac.Title(
+                "h4. Ant Design",
+                id={"type": "typography-editable-item", "index": "title-4"},
+                editable=True,
+                editableText="h4. Ant Design",
                 level=4,
-                editable={
-                    "icon": dac.Icon(icon="HighlightOutlined"),
-                    "tooltip": "click to edit text",
-                    "maxLength": 50,
-                    "autoSize": {"maxRows": 2},
-                },
-                persistence=True,
-                persisted_props=["editableText"],
-                persistence_type="local",
+                style={"margin": 0},
+            ),
+            dac.Title(
+                "h5. Ant Design",
+                id={"type": "typography-editable-item", "index": "title-5"},
+                editable=True,
+                editableText="h5. Ant Design",
+                level=5,
+                style={"margin": 0},
+            ),
+            html.Pre(
+                "Editable state appears here.",
+                id="typography-editable-output",
+                style={"margin": "auto 0 0", "textAlign": "left", "whiteSpace": "pre-wrap"},
+            ),
+            html.Pre(
+                "Committed editableText appears here.",
+                id="typography-editable-text-output",
+                style={"margin": 0, "textAlign": "left", "whiteSpace": "pre-wrap"},
             ),
         ],
         vertical=True,
@@ -189,21 +365,51 @@ def editable():
 def copyable():
     return dac.Space(
         [
-            dac.Paragraph("This is a copyable text.", copyable=True),
+            dac.Paragraph("This is a copyable text.", id="typography-copyable-basic", copyable=True),
+            dac.Text("Copy events appear here.", id="typography-copyable-output", type="secondary"),
             dac.Paragraph("Replace copy text.", copyable={"text": "Hello, Ant Design!"}),
             dac.Paragraph(
                 "Custom copy icon and tooltips.",
                 copyable={
-                    "icon": [dac.Icon(icon="SmileOutlined"), dac.Icon(icon="SmileFilled")],
+                    "icon": [dac.Icon(icon="smile-outlined"), dac.Icon(icon="smile-filled")],
                     "tooltips": ["click here", "you clicked!!"],
                 },
             ),
             dac.Paragraph("Hide copy tooltips.", copyable={"tooltips": False}),
             dac.Paragraph(
                 "Request copy text.",
-                copyable={"text": {"function": "typography.requestCopyText"}},
+                copyable=cast(
+                    dac.Paragraph.Copyable,
+                    {"text": {"function": "typography.requestCopyText"}},
+                ),
             ),
-            dac.Text("Actions at the start.", copyable=True, actions={"placement": "start"}),
+        ],
+        vertical=True,
+        className="w-full",
+    )
+
+
+def actions():
+    return dac.Space(
+        [
+            dac.Text(
+                "Text actions at the start",
+                copyable=True,
+                actions={"placement": "start"},
+            ),
+            dac.Title(
+                "Title actions at the start",
+                level=4,
+                editable=True,
+                copyable=True,
+                actions={"placement": "start"},
+            ),
+            dac.Paragraph(
+                "Paragraph actions at the end",
+                editable=True,
+                copyable=True,
+                actions={"placement": "end"},
+            ),
         ],
         vertical=True,
         className="w-full",
@@ -227,24 +433,35 @@ def ellipsis():
                 paragraph_text,
                 id="typography-ellipsis-basic",
                 ellipsis=True,
+                ellipsisVisible=False,
             ),
             dac.Paragraph(
                 paragraph_text,
                 id="typography-ellipsis-expandable",
-                ellipsis={"rows": 2, "expandable": True, "symbol": "more"},
+                ellipsis={
+                    "rows": 2,
+                    "expandable": True,
+                    "symbol": dac.Text("more", type="secondary"),
+                },
+                ellipsisExpanded=False,
             ),
             dac.Text(
                 text,
                 id="typography-ellipsis-text",
-                ellipsis={"tooltip": "I am ellipsis now!"},
+                ellipsis={"tooltip": {"title": "I am ellipsis now!", "placement": "top"}},
                 style={"width": 200},
             ),
             dac.Text(
                 text,
                 id="typography-ellipsis-code",
                 code=True,
-                ellipsis={"tooltip": "I am ellipsis now!"},
+                ellipsis={"tooltip": {"title": "I am ellipsis now!", "placement": "top"}},
                 style={"width": 200},
+            ),
+            html.Pre(
+                "Ellipsis state appears here.",
+                id="typography-ellipsis-output",
+                style={"margin": 0, "textAlign": "left", "whiteSpace": "pre-wrap"},
             ),
         ],
         vertical=True,
@@ -358,7 +575,7 @@ DEMOS = (
         "typography-editable",
         "typography",
         "可编辑",
-        "通过 editable 配置编辑触发方式，并使用 editableText 响应编辑结果。",
+        "对齐 Ant Design 的可编辑示例，通过 editableText 监听提交文本，并通过 editing 监听开始和结束状态。",
         editable,
         python_callback=EDITABLE_CALLBACK,
     ),
@@ -368,7 +585,15 @@ DEMOS = (
         "可复制",
         "通过 copyable 配置复制文本、图标、提示和异步文本。",
         copyable,
+        python_callback=COPYABLE_CALLBACK,
         javascript=TYPOGRAPHY_JS,
+    ),
+    DemoSpec(
+        "typography-actions",
+        "typography",
+        "操作栏位置",
+        "Text、Title 和 Paragraph 共享 actions 配置，可将复制、编辑和展开操作放在文本开头或末尾。",
+        actions,
     ),
     DemoSpec(
         "typography-ellipsis",
@@ -405,18 +630,77 @@ DEMOS = (
 )
 
 
-def register_callbacks(app):
+def register_callbacks(app):  # noqa: C901
     @app.callback(
-        Output("typography-editable-output", "children"),
-        Input("typography-editable-basic", "editableText"),
+        Output({"type": "typography-editable-item", "index": MATCH}, "children"),
+        Output({"type": "typography-editable-item", "index": MATCH}, "ellipsis"),
+        Input({"type": "typography-editable-item", "index": MATCH}, "editableText"),
+        State({"type": "typography-editable-item", "index": MATCH}, "id"),
         prevent_initial_call=True,
     )
-    def show_edited_text(value):
-        return f"Current text: {value}"
+    def sync_editable_text(value, component_id):
+        if component_id["index"] == "suffix":
+            value = value or ""
+            return value[:-12], {"suffix": value[-12:]}
+        return value, no_update
+
+    @app.callback(
+        Output({"type": "typography-editable-item", "index": "trigger"}, "editable"),
+        Input("typography-editable-trigger-control", "value"),
+    )
+    def set_edit_trigger(value):
+        trigger_types = {
+            "icon": ["icon"],
+            "text": ["text"],
+            "both": ["icon", "text"],
+        }
+        return {
+            "tooltip": "click to edit text",
+            "triggerType": trigger_types.get(value, ["icon"]),
+        }
+
+    @app.callback(
+        Output("typography-editable-output", "children"),
+        Input({"type": "typography-editable-item", "index": ALL}, "editing"),
+        State({"type": "typography-editable-item", "index": ALL}, "id"),
+        prevent_initial_call=True,
+    )
+    def show_edit_state(editing_values, component_ids):
+        ids = cast(list[dict[str, Any]], component_ids)
+        component_id = cast(dict[str, Any], ctx.triggered_id)
+        component_index = ids.index(component_id)
+        editing = bool(editing_values[component_index])
+        return json.dumps(
+            {"action": "start" if editing else "end", "editing": editing},
+            ensure_ascii=False,
+        )
+
+    @app.callback(
+        Output("typography-editable-text-output", "children"),
+        Input({"type": "typography-editable-item", "index": ALL}, "editableText"),
+        State({"type": "typography-editable-item", "index": ALL}, "id"),
+        prevent_initial_call=True,
+    )
+    def show_editable_text(editable_values, component_ids):
+        ids = cast(list[dict[str, Any]], component_ids)
+        component_id = cast(dict[str, Any], ctx.triggered_id)
+        component_index = ids.index(component_id)
+        return json.dumps(
+            {"editableText": editable_values[component_index]},
+            ensure_ascii=False,
+        )
+
+    @app.callback(
+        Output("typography-copyable-output", "children"),
+        Input("typography-copyable-basic", "n_copy"),
+        prevent_initial_call=True,
+    )
+    def show_copy_event(n_copy):
+        return f"n_copy: {n_copy}"
 
     app.clientside_callback(
         """function (enabled) {
-            const textEllipsis = {tooltip: "I am ellipsis now!"};
+            const textEllipsis = {tooltip: {title: "I am ellipsis now!", placement: "top"}};
             return enabled
                 ? [
                     true,
@@ -438,12 +722,29 @@ def register_callbacks(app):
     )
 
     @app.callback(
+        Output("typography-ellipsis-output", "children"),
+        Input("typography-ellipsis-basic", "ellipsisVisible"),
+        Input("typography-ellipsis-expandable", "ellipsisExpanded"),
+        prevent_initial_call=True,
+    )
+    def show_ellipsis_state(visible, expanded):
+        return json.dumps(
+            {
+                "ellipsisVisible": bool(visible),
+                "ellipsisExpanded": bool(expanded),
+            },
+            ensure_ascii=False,
+        )
+
+    @app.callback(
         Output("typography-controlled-paragraph", "ellipsis"),
         Output("typography-controlled-paragraph", "ellipsisExpanded"),
         Output("typography-controlled-switch", "checked"),
-        Input("typography-controlled-switch", "checked"),
-        Input("typography-controlled-rows", "value"),
-        Input("typography-controlled-paragraph", "ellipsisExpanded"),
+        inputs={
+            "checked": Input("typography-controlled-switch", "checked"),
+            "rows": Input("typography-controlled-rows", "value"),
+            "expanded": Input("typography-controlled-paragraph", "ellipsisExpanded"),
+        },
     )
     def control_ellipsis(checked, rows, expanded):
         if ctx.triggered_id == "typography-controlled-paragraph":

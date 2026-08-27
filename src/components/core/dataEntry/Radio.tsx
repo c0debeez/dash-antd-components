@@ -1,5 +1,5 @@
 import React from "react";
-import { RadioProps } from "props/antd";
+import { RadioProps } from "props/dataEntry/Radio";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyRadio = React.lazy(

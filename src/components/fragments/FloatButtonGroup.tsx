@@ -1,43 +1,56 @@
 import { CloseOutlined } from "@ant-design/icons";
 import AntdFloatButton from "antd/es/float-button";
-import React, { useRef } from "react";
+import React from "react";
 import { FloatButtonGroupProps } from "props/button";
 import { getLoadingState } from "utils/dash3";
 import { renderDashSlot } from "utils/antd";
+import { resolveProp } from "utils/funcs";
 import { useDebounceFn } from "ahooks";
 
 /** FloatButtonGroup */
 const FloatButtonGroup = ({
     children,
+    classNames,
     shape = "circle",
     open,
     closeIcon = <CloseOutlined />,
+    id,
     placement = "top",
     trigger,
     n_clicks = 0,
     debounce = false,
     loading_state,
     setProps,
+    styles,
     ...others
 }: FloatButtonGroupProps) => {
-    // Keep the initial mode stable after an uncontrolled group reports its open state to Dash.
-    const isControlled = useRef(open !== undefined).current;
+    const isOpenControlledRef = React.useRef(open !== undefined);
+    const functionContext = { component: "FloatButtonGroup", id };
+    const resolvedClassNames = resolveProp(classNames, functionContext) as typeof classNames;
+    const resolvedStyles = resolveProp(styles, functionContext) as typeof styles;
     const debounceWait = debounce === true ? 300 : typeof debounce === "number" ? debounce : 0;
     const { run } = useDebounceFn(() => setProps?.({ n_clicks: n_clicks + 1 }), { wait: debounceWait, leading: false });
     const onClick = () => {
-        run();
+        if (setProps) {
+            run();
+        }
     };
-    const onOpenChange = (open: boolean) => {
-        setProps?.({ open: open });
+    const onOpenChange = (nextOpen: boolean) => {
+        if (!isOpenControlledRef.current) {
+            setProps?.({ open: nextOpen });
+        }
     };
-    const menuProps = trigger ? (isControlled ? { trigger, open } : { trigger, onOpenChange }) : {};
+    const menuProps = trigger ? { trigger, open, onOpenChange } : {};
 
     return (
         <AntdFloatButton.Group
+            {...({ id } as unknown as React.ComponentProps<typeof AntdFloatButton.Group>)}
             onClick={onClick}
             shape={shape}
+            classNames={resolvedClassNames}
             closeIcon={renderDashSlot(closeIcon)}
             placement={placement}
+            styles={resolvedStyles}
             {...menuProps}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
             {...others}

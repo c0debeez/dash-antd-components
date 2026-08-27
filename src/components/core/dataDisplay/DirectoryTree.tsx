@@ -1,5 +1,5 @@
 import React from "react";
-import { DirectoryTreeProps } from "props/dataDisplay";
+import { DirectoryTreeProps } from "props/dataDisplay/DirectoryTree";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyDirectoryTree = React.lazy(
