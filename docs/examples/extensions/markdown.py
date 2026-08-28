@@ -65,15 +65,15 @@ STREAM_DEMOS = {
 | @ant-design/x-markdown | Streaming Markdown |
 
 <welcome
-  data-icon="/assets/logo.svg"
+  data-icon="/assets/images/logo.svg"
   title="你好，我是 Dash Ant Design"
   data-description="基于 Ant Design 的 Dash 组件库"
 ></welcome>
 """,
     "link": "了解更多：[Dash Ant Design](https://github.com/ant-design/ant-design)",
-    "image": "![Dash Ant Design](/assets/logo.svg)",
+    "image": "![Dash Ant Design](/assets/images/logo.svg)",
     "html": (
-        '<welcome data-icon="/assets/logo.svg" title="你好，我是 Dash Ant Design" '
+        '<welcome data-icon="/assets/images/logo.svg" title="你好，我是 Dash Ant Design" '
         'data-description="基于 Ant Design 的 Dash 组件库"></welcome>'
     ),
     "table": """| Package | Description |
@@ -103,15 +103,15 @@ See the [Markdown documentation](/components/markdown).
 | @ant-design/x-markdown | Streaming Markdown |
 
 <welcome
-  data-icon="/assets/logo.svg"
+  data-icon="/assets/images/logo.svg"
   title="Hello, I'm Dash Ant Design"
   data-description="Dash components based on Ant Design"
 ></welcome>
 """,
     "link": "Learn more: [Dash Ant Design](https://github.com/ant-design/ant-design).",
-    "image": "![Dash Ant Design](/assets/logo.svg)",
+    "image": "![Dash Ant Design](/assets/images/logo.svg)",
     "html": (
-        '<welcome data-icon="/assets/logo.svg" title="Hello, I\'m Dash Ant Design" '
+        '<welcome data-icon="/assets/images/logo.svg" title="Hello, I\'m Dash Ant Design" '
         'data-description="Dash components based on Ant Design"></welcome>'
     ),
     "table": """| Package | Description |

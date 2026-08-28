@@ -11743,7 +11743,7 @@ msgid ""
 "| @ant-design/x-markdown | Streaming Markdown |\n"
 "\n"
 "<welcome\n"
-"  data-icon=\"/assets/logo.svg\"\n"
+"  data-icon=\"/assets/images/logo.svg\"\n"
 "  title=\"你好，我是 Dash Ant Design\"\n"
 "  data-description=\"基于 Ant Design 的 Dash 组件库\"\n"
 "></welcome>\n"
@@ -11767,7 +11767,7 @@ msgstr ""
 "| @ant-design/x-markdown | Streaming Markdown |\n"
 "\n"
 "<welcome\n"
-"  data-icon=\"/assets/logo.svg\"\n"
+"  data-icon=\"/assets/images/logo.svg\"\n"
 "  title=\"Hello, I'm Dash Ant Design\"\n"
 "  data-description=\"Dash components based on Ant Design\"\n"
 "></welcome>\n"
@@ -24279,6 +24279,24 @@ msgstr ""
 msgid "ui.overview_markdown_link"
 msgstr "Explore Markdown"
 
+msgid "ui.overview_mcp"
+msgstr "MCP documentation server"
+
+msgid "ui.overview_mcp_description"
+msgstr "Connect Codex or Claude Code to the live DAC component API documentation, then let the coding agent verify component names, properties, types, and examples before writing code."
+
+msgid "ui.overview_mcp_prompt"
+msgstr "Use the dash-antd-components-docs MCP to check the Button type, loading, and loadingIcon properties. Then create a Dash callback example with a loading button, using only properties confirmed by the MCP documentation."
+
+msgid "ui.overview_mcp_prompt_label"
+msgstr "Example prompt"
+
+msgid "ui.overview_mcp_usage"
+msgstr "Usage example"
+
+msgid "ui.overview_mcp_usage_description"
+msgstr "After registering the server, reference it by name in your request and state which component APIs the agent should verify."
+
 msgid "ui.overview_naming"
 msgstr "Component naming"
 
@@ -24487,7 +24505,7 @@ msgstr ""
 "callback updates, interaction events, and on-demand async loading."
 
 msgid "page.s2.title"
-msgstr "S2 Multidimensional Table"
+msgstr "S2 Table"
 
 msgid "api.Alert.n_close"
 msgstr "Number of close events. Read-only"

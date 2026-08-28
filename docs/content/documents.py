@@ -11,10 +11,10 @@ from dash.development.base_component import Component
 
 import dash_antd_components as dac
 
+from ..core.paths import API_PATH, MARKDOWN_PATH
+from ..examples import DEMOS
+from ..i18n import category_title, component_api_description, demo_text, document_text, page_title, text
 from .catalog import CATEGORY_TITLES, PAGES_BY_KEY
-from .examples import DEMOS
-from .i18n import category_title, component_api_description, demo_text, document_text, page_title, text
-from .paths import API_PATH, MARKDOWN_PATH
 
 FRONTMATTER = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 DIRECTIVE = re.compile(r"<!--\s*(demo|api):([^>]+?)\s*-->|<!--\s*empty-demo\s*-->")

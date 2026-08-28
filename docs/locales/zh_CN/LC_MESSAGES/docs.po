@@ -10994,7 +10994,7 @@ msgid ""
 "| @ant-design/x-markdown | Streaming Markdown |\n"
 "\n"
 "<welcome\n"
-"  data-icon=\"/assets/logo.svg\"\n"
+"  data-icon=\"/assets/images/logo.svg\"\n"
 "  title=\"你好，我是 Dash Ant Design\"\n"
 "  data-description=\"基于 Ant Design 的 Dash 组件库\"\n"
 "></welcome>\n"
@@ -11017,7 +11017,7 @@ msgstr ""
 "| @ant-design/x-markdown | Streaming Markdown |\n"
 "\n"
 "<welcome\n"
-"  data-icon=\"/assets/logo.svg\"\n"
+"  data-icon=\"/assets/images/logo.svg\"\n"
 "  title=\"你好，我是 Dash Ant Design\"\n"
 "  data-description=\"基于 Ant Design 的 Dash 组件库\"\n"
 "></welcome>\n"
@@ -22668,6 +22668,24 @@ msgstr "从 PyPI 安装 Python 包。组件所需的 JavaScript 和 CSS 资源�
 
 msgid "ui.overview_markdown_link"
 msgstr "查看 Markdown 组件"
+
+msgid "ui.overview_mcp"
+msgstr "MCP 文档服务"
+
+msgid "ui.overview_mcp_description"
+msgstr "将 Codex 或 Claude Code 连接到实时的 DAC 组件 API 文档，让编码代理在编写代码前核对组件名称、属性、类型和示例。"
+
+msgid "ui.overview_mcp_prompt"
+msgstr "使用 dash-antd-components-docs MCP 查询 Button 的 type、loading 和 loadingIcon 属性，然后生成一个包含按钮加载状态的 Dash 回调示例，并且只使用 MCP 文档确认有效的属性。"
+
+msgid "ui.overview_mcp_prompt_label"
+msgstr "示例提示词"
+
+msgid "ui.overview_mcp_usage"
+msgstr "使用示例"
+
+msgid "ui.overview_mcp_usage_description"
+msgstr "注册服务后，在请求中明确引用该 MCP 名称，并说明需要代理核对的组件 API。"
 
 msgid "ui.overview_naming"
 msgstr "组件命名"

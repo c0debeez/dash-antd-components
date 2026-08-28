@@ -5,7 +5,7 @@ import pytest
 import dash_antd_components as dac
 from docs import create_app
 from docs.examples import DEMOS
-from docs.mcp import (
+from docs.integrations.mcp import (
     MCP_TOOL_NAMES,
     get_component,
     get_examples,

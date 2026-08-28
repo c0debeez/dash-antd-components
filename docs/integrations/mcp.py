@@ -11,11 +11,11 @@ from dash.mcp import configure_mcp_server, mcp_enabled
 
 import dash_antd_components as dac
 
-from .catalog import CATEGORY_TITLES, PAGES_BY_KEY
-from .component_metadata import ANTD_VERSION, PACKAGE_METADATA
-from .examples import DEMOS
-from .i18n import category_title, component_api_description, page_title
-from .paths import API_PATH
+from ..components.metadata import ANTD_VERSION, PACKAGE_METADATA
+from ..content.catalog import CATEGORY_TITLES, PAGES_BY_KEY
+from ..core.paths import API_PATH
+from ..examples import DEMOS
+from ..i18n import category_title, component_api_description, page_title
 
 Locale: TypeAlias = Literal["zh-cn", "en-us"]
 

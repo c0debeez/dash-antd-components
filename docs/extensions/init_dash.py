@@ -3,9 +3,9 @@
 from dash import Dash
 from flask import Flask
 
-from ..app import _handle_callback_error, configure_dash
-from ..mcp import configure_docs_mcp
-from ..paths import ASSETS_PATH, is_local_component_import
+from ..core.paths import ASSETS_PATH, is_local_component_import
+from ..integrations.mcp import configure_docs_mcp
+from ..layouts import _handle_callback_error, configure_dash
 
 configure_docs_mcp()
 

@@ -14,14 +14,14 @@ from flask import has_app_context
 from flask_babel import force_locale
 from flask_babel import gettext as flask_gettext
 
-from .component_metadata import component_api_metadata
-from .paths import SEMANTIC_DOM_PATH
-from .persistence import PERSISTED_PROPS_BY_COMPONENT
+from ..components.metadata import component_api_metadata
+from ..components.persistence import PERSISTED_PROPS_BY_COMPONENT
+from ..core.paths import SEMANTIC_DOM_PATH
 
 DEFAULT_LOCALE = "zh-cn"
 ENGLISH_LOCALE = "en-us"
 DOMAIN = "docs"
-LOCALE_DIR = Path(__file__).with_name("locales")
+LOCALE_DIR = Path(__file__).resolve().parents[1] / "locales"
 SEMANTIC_DOM = json.loads(SEMANTIC_DOM_PATH.read_text(encoding="utf-8"))
 LOCALE_NAMES = {
     DEFAULT_LOCALE: "zh_CN",
@@ -113,7 +113,10 @@ COUNT_API_TRANSLATIONS = {
             "Target timestamp, ISO date string, or remaining milliseconds in controlled mode",
         ),
         "daysInHours": ("是否将天数折算为小时", "Whether to display days as additional hours"),
-        "zeroPadTime": ("时、分、秒的最少位数，默认为 2", "Minimum digits for hours, minutes, and seconds. Defaults to 2"),
+        "zeroPadTime": (
+            "时、分、秒的最少位数，默认为 2",
+            "Minimum digits for hours, minutes, and seconds. Defaults to 2",
+        ),
         "zeroPadDays": ("天数的最少位数，默认为 2", "Minimum digits for days. Defaults to 2"),
         "controlled": ("是否将 date 作为剩余时长处理", "Whether date is treated as a remaining duration"),
         "intervalDelay": ("计时器更新间隔毫秒数，默认为 1000", "Timer interval in milliseconds. Defaults to 1000"),
@@ -125,7 +128,10 @@ COUNT_API_TRANSLATIONS = {
             "Display format using D, DD, H, HH, m, mm, s, ss, S, SS, or SSS tokens",
         ),
         "completedContent": ("完成后显示的文字", "Text displayed after completion"),
-        "emitTicks": ("是否向 Dash 同步每次 tick，默认为 false", "Whether to send every tick to Dash. Defaults to false"),
+        "emitTicks": (
+            "是否向 Dash 同步每次 tick，默认为 false",
+            "Whether to send every tick to Dash. Defaults to false",
+        ),
         "operation": ("Dash 回调请求执行的操作", "Operation requested by a Dash callback"),
         "status": ("当前生命周期状态", "Current lifecycle status"),
         "total": ("最近一次状态事件的剩余总毫秒数", "Remaining total milliseconds from the latest state event"),
@@ -148,7 +154,10 @@ G2_API_TRANSLATIONS = {
         "G2 v5 declarative chart specification; nested functions may use FunctionProps. "
         "options.theme takes precedence; otherwise the theme follows ConfigProvider",
     ),
-    "config": ("合并到 options 之前的 JSON 安全 G2 全局配置", "JSON-safe global G2 configuration merged before options"),
+    "config": (
+        "合并到 options 之前的 JSON 安全 G2 全局配置",
+        "JSON-safe global G2 configuration merged before options",
+    ),
     "responsive": (
         "是否跟随容器尺寸，支持 true、false 或 auto，默认为 auto",
         "Whether to follow the container size: true, false, or auto. Defaults to auto",
@@ -166,7 +175,10 @@ G2_API_TRANSLATIONS = {
         "最近一次 G2 元素或画刷选择事件数据，只读",
         "Data from the latest G2 element or brush selection event. Read-only",
     ),
-    "relayoutData": ("最近一次 G2 尺寸变化后的容器宽高，只读", "Container dimensions from the latest G2 size change. Read-only"),
+    "relayoutData": (
+        "最近一次 G2 尺寸变化后的容器宽高，只读",
+        "Container dimensions from the latest G2 size change. Read-only",
+    ),
     "id": ("用于 Dash 回调识别组件的唯一 ID", "Unique ID used to identify the component in Dash callbacks"),
     "key": ("用于 React 列表渲染的唯一键", "Unique key used by React list rendering"),
     "style": ("图表根元素的内联样式", "Inline style of the chart root element"),
@@ -698,7 +710,9 @@ def component_api_description(  # noqa: C901
     echarts_translation = ECHARTS_API_TRANSLATIONS.get(property_name) if component_name == "ECharts" else None
     if echarts_translation:
         return echarts_translation[0 if normalized == DEFAULT_LOCALE else 1]
-    infographic_translation = INFOGRAPHIC_API_TRANSLATIONS.get(property_name) if component_name == "Infographic" else None
+    infographic_translation = (
+        INFOGRAPHIC_API_TRANSLATIONS.get(property_name) if component_name == "Infographic" else None
+    )
     if infographic_translation:
         return infographic_translation[0 if normalized == DEFAULT_LOCALE else 1]
     s2_translation = S2_API_TRANSLATIONS.get(property_name) if component_name == "S2" else None
@@ -730,7 +744,9 @@ def document_text(message_id: str, locale=DEFAULT_LOCALE) -> str:
 
 
 def _messages_with_prefix(locale: str, prefix: str) -> dict[str, str]:
-    return {key.removeprefix(prefix): value for key, value in _catalog_messages(locale).items() if key.startswith(prefix)}
+    return {
+        key.removeprefix(prefix): value for key, value in _catalog_messages(locale).items() if key.startswith(prefix)
+    }
 
 
 CONTENT_EN = _messages_with_prefix(ENGLISH_LOCALE, "content.")
@@ -1046,7 +1062,9 @@ def _localize_component(value, locale):
             if hasattr(value, prop_name):
                 setattr(value, prop_name, _localize_component(getattr(value, prop_name), locale))
         wildcard_props = (
-            prop_name for prop_name in vars(value) if not prop_name.startswith("_") and prop_name not in value._prop_names
+            prop_name
+            for prop_name in vars(value)
+            if not prop_name.startswith("_") and prop_name not in value._prop_names
         )
         for prop_name in wildcard_props:
             setattr(value, prop_name, _localize_component(getattr(value, prop_name), locale))

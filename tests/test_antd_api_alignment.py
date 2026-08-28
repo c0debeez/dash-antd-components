@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 
 import dash_antd_components as dac
-from docs.catalog import PAGES
+from docs.content.catalog import PAGES
 from docs.examples import DEMOS
 
 ROOT = Path(__file__).parents[1]

@@ -25,7 +25,7 @@ def get_stream():
             _controls("event-source-get"),
             dac.EventSource(
                 id="event-source-get",
-                url="/api/examples/event-source-get",
+                url="/api/event-source-get",
                 immediate=False,
                 streamDataThrottle=50,
             ),
@@ -54,7 +54,7 @@ def post_stream():
             _controls("event-source-post"),
             dac.EventSource(
                 id="event-source-post",
-                url="/api/examples/event-source-post",
+                url="/api/event-source-post",
                 method="POST",
                 headers={"X-Example": "event-source"},
                 body={"message": "Dash POST SSE"},
@@ -79,7 +79,7 @@ def post_stream():
     )
 
 
-GET_CALLBACK = """@app.server.get("/api/examples/event-source-get")
+GET_CALLBACK = """@app.server.get("/api/event-source-get")
 def event_source_get():
     def generate():
         for index in range(1, 4):
@@ -112,7 +112,7 @@ def show_get_stream(status, data):
 """
 
 
-POST_CALLBACK = """@app.server.post("/api/examples/event-source-post")
+POST_CALLBACK = """@app.server.post("/api/event-source-post")
 def event_source_post():
     payload = request.get_json(silent=True) or {}
     message = payload.get("message", "POST SSE")

@@ -1,20 +1,8 @@
 import React from "react";
+import PasswordInputComponent from "../../fragments/async/dataEntry/PasswordInput";
 import { PasswordInputProps } from "props/compound";
-import { AsyncBoundary } from "../../fragments/AsyncBoundary";
-
-const LazyPasswordInput = React.lazy(
-    () => import(/* webpackChunkName: "async-input" */ "../../fragments/async/dataEntry/PasswordInput")
-);
 
 /** Input.Password */
-const PasswordInput = (props: PasswordInputProps) => (
-    <AsyncBoundary
-        componentName="PasswordInput"
-        group="data-entry"
-        componentProps={props as unknown as Record<string, unknown>}
-    >
-        <LazyPasswordInput {...props} />
-    </AsyncBoundary>
-);
+const PasswordInput = (props: PasswordInputProps) => <PasswordInputComponent {...props} />;
 
 export default PasswordInput;

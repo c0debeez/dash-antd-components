@@ -1,7 +1,7 @@
 """Run the Dash Ant Design documentation application."""
 
 from . import create_app
-from .paths import is_local_component_import
+from .core.paths import is_local_component_import
 
 if __name__ == "__main__":
     server = create_app()

@@ -14,13 +14,11 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     if config:
         app.config.from_mapping(config)
 
-    from .clis import register_commands
+    from .api import register_api
     from .extensions import register_extensions
-    from .routes import register_routes
 
-    register_routes(app)
     register_extensions(app)
-    register_commands(app)
+    register_api(app)
     return app
 
 

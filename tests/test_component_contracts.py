@@ -15,6 +15,20 @@ from .component_cases import collect_component_types, make_case, make_target
 
 DATE_PICKER_TYPES = ["date", "month", "week", "year", "quarter"]
 LITERAL_ORIGINS = {Literal, ExtensionsLiteral}
+MAIN_BUNDLE_CHUNKS = {
+    "async-anchor.js",
+    "async-breadcrumb.js",
+    "async-count.js",
+    "async-floating.js",
+    "async-input.js",
+    "async-layout.js",
+    "async-media.js",
+    "async-menu.js",
+    "async-pagination.js",
+    "async-select.js",
+    "async-steps.js",
+    "async-upload.js",
+}
 
 
 def test_component_theme_resolution_does_not_observe_the_dom():
@@ -55,6 +69,8 @@ def test_non_main_javascript_resources_use_lowercase_kebab_case_names():
     resource_paths = {resource["relative_package_path"] for resource in dac._js_dist if "relative_package_path" in resource}
 
     assert "dash_antd_components.js" in resource_paths
+    assert packaged_paths.isdisjoint(MAIN_BUNDLE_CHUNKS)
+    assert resource_paths.isdisjoint(MAIN_BUNDLE_CHUNKS)
     assert {path for path in packaged_paths if path.startswith("async-")} == {
         path for path in resource_paths if path.startswith("async-")
     }

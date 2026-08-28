@@ -10713,7 +10713,7 @@ msgid ""
 "| @ant-design/x-markdown | Streaming Markdown |\n"
 "\n"
 "<welcome\n"
-"  data-icon=\"/assets/logo.svg\"\n"
+"  data-icon=\"/assets/images/logo.svg\"\n"
 "  title=\"你好，我是 Dash Ant Design\"\n"
 "  data-description=\"基于 Ant Design 的 Dash 组件库\"\n"
 "></welcome>\n"
@@ -21319,6 +21319,24 @@ msgid "ui.overview_install_description"
 msgstr ""
 
 msgid "ui.overview_markdown_link"
+msgstr ""
+
+msgid "ui.overview_mcp"
+msgstr ""
+
+msgid "ui.overview_mcp_description"
+msgstr ""
+
+msgid "ui.overview_mcp_prompt"
+msgstr ""
+
+msgid "ui.overview_mcp_prompt_label"
+msgstr ""
+
+msgid "ui.overview_mcp_usage"
+msgstr ""
+
+msgid "ui.overview_mcp_usage_description"
 msgstr ""
 
 msgid "ui.overview_naming"

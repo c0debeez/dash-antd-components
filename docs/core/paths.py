@@ -3,7 +3,7 @@
 from importlib.util import find_spec
 from pathlib import Path
 
-DOCS_ROOT = Path(__file__).resolve().parent
+DOCS_ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY_ROOT = DOCS_ROOT.parent
 MARKDOWN_PATH = DOCS_ROOT / "markdown"
 API_PATH = DOCS_ROOT / "_generated" / "api.json"

@@ -13,10 +13,10 @@ from babel.messages.frontend import UpdateCatalog
 from babel.messages.mofile import read_mo, write_mo
 from babel.messages.pofile import read_po
 
-from .paths import MARKDOWN_PATH
+from ..core.paths import MARKDOWN_PATH
 
 DOMAIN = "docs"
-DOCS_ROOT = Path(__file__).parent
+DOCS_ROOT = Path(__file__).resolve().parents[1]
 LOCALE_ROOT = DOCS_ROOT / "locales"
 LOCALES = ("zh_CN", "en_US")
 I18N_DIRECTIVE = re.compile(r"<!--\s*i18n:([^>]+?)\s*-->")
@@ -127,7 +127,9 @@ def validate_catalogs() -> list[str]:
             f"extra={sorted(markdown_keys - document_keys)}"
         )
 
-    chinese_content = {value for key, value in locale_messages.get("zh_CN", {}).items() if key.startswith("content.") and value}
+    chinese_content = {
+        value for key, value in locale_messages.get("zh_CN", {}).items() if key.startswith("content.") and value
+    }
     if len(chinese_content) != sum(key.startswith("content.") for key in template_keys):
         errors.append("zh_CN content translations must be unique")
     return errors

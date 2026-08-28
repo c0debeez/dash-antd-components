@@ -1,18 +1,8 @@
 import React from "react";
+import AnchorComponent from "../../fragments/Anchor";
 import { AnchorProps } from "props/anchor";
-import { AsyncBoundary } from "../../fragments/AsyncBoundary";
-
-const LazyAnchor = React.lazy(() => import(/* webpackChunkName: "async-anchor" */ "../../fragments/Anchor"));
 
 /** Anchor */
-const Anchor = (props: AnchorProps) => (
-    <AsyncBoundary
-        componentName="Anchor"
-        group="data-display"
-        componentProps={props as unknown as Record<string, unknown>}
-    >
-        <LazyAnchor {...props} />
-    </AsyncBoundary>
-);
+const Anchor = (props: AnchorProps) => <AnchorComponent {...props} />;
 
 export default Anchor;

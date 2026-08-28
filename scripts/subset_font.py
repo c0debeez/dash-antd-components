@@ -8,8 +8,8 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-SOURCE_FONT = PROJECT_ROOT / "docs" / "alibaba-sans.full.woff2"
-OUTPUT_FONT = PROJECT_ROOT / "docs" / "assets" / "alibaba-sans.woff2"
+SOURCE_FONT = PROJECT_ROOT / "docs" / "fonts" / "alibaba-sans.woff2"
+OUTPUT_FONT = PROJECT_ROOT / "docs" / "assets" / "fonts" / "alibaba-sans.woff2"
 
 TEXT_ROOTS = (
     PROJECT_ROOT / "docs",

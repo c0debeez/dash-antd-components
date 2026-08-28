@@ -1,22 +1,8 @@
 import React from "react";
+import { MenuItem as MenuItemComponent } from "../../fragments/async/navigation/MenuCompounds";
 import { MenuItemProps } from "props/compound";
-import { AsyncBoundary } from "../../fragments/AsyncBoundary";
-
-const LazyMenuItem = React.lazy(() =>
-    import(/* webpackChunkName: "async-menu" */ "../../fragments/async/navigation/MenuCompounds").then((module) => ({
-        default: module.MenuItem,
-    }))
-);
 
 /** Menu.Item */
-const MenuItem = (props: MenuItemProps) => (
-    <AsyncBoundary
-        componentName="MenuItem"
-        group="data-display"
-        componentProps={props as unknown as Record<string, unknown>}
-    >
-        <LazyMenuItem {...props} />
-    </AsyncBoundary>
-);
+const MenuItem = (props: MenuItemProps) => <MenuItemComponent {...props} />;
 
 export default MenuItem;

@@ -34,12 +34,12 @@ pnpm run check:docs
 uv run python -m docs
 ```
 
-Translation catalogs are maintained through the Flask CLI:
+Translation catalogs are maintained through the package scripts:
 
 ```bash
-uv run flask --app docs translate update
-uv run flask --app docs translate compile
-uv run flask --app docs translate check
+pnpm run translate:update
+pnpm run translate:compile
+pnpm run translate:check
 ```
 
 Component pages use `/components/<component>` and standalone demos use `/examples/<demo-id>`.

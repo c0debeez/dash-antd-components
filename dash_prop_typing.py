@@ -124,9 +124,9 @@ component_or_mapping_prop = _static_type("typing.Union[ComponentType, typing.Dic
 
 
 def react_node_or_mapping_prop(
-    type_info: TypeInfo,
-    component_name: str,
-    prop_name: str,
+        type_info: TypeInfo,
+        component_name: str,
+        prop_name: str,
 ) -> str:
     # react-docgen can drop ReactNode from unions that also contain a shape.
     # Dash derives _children_props from this metadata after custom typing runs,
@@ -138,9 +138,9 @@ def react_node_or_mapping_prop(
 
 
 def react_node_or_function_props(
-    type_info: TypeInfo,
-    component_name: str,
-    prop_name: str,
+        type_info: TypeInfo,
+        component_name: str,
+        prop_name: str,
 ) -> str:
     # react-docgen drops ReactElement from ReactNode unions. Dash collects
     # component-valued props after custom typing runs, so restore that marker.
@@ -538,7 +538,6 @@ custom_imports: dict[str, list[str]] = {
     "Infographic": [_INFOGRAPHIC_CONFIG_TYPE_IMPORTS],
     "S2": [_S2_TYPE_IMPORTS],
 }
-
 
 custom_props: dict[str, dict[str, TypeGenerator]] = {
     "*": _with_style({}),
@@ -950,7 +949,6 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
     "DragOverlay": _with_style({"dropAnimation": mapping_prop}),
 }
 
-
 _CONFIG_PROVIDER_MAPPING_PROPS = (
     "locale",
     "alert",
@@ -1035,7 +1033,6 @@ custom_props["ConfigProvider"] = {
     "renderEmpty": react_node_or_function_props,
 }
 
-
 for _component_name, _semantic_definitions in _SEMANTIC_DOM.items():
     _component_props = custom_props.setdefault(_component_name, _with_style({}))
     _component_props["classNames"] = semantic_class_names_prop
@@ -1043,13 +1040,12 @@ for _component_name, _semantic_definitions in _SEMANTIC_DOM.items():
 
     _component_imports = custom_imports.setdefault(_component_name, [])
     for _type_imports in (
-        _STYLE_TYPE_IMPORTS,
-        _FUNCTION_PROPS_TYPE_IMPORTS,
-        _semantic_type_imports(_semantic_definitions),
+            _STYLE_TYPE_IMPORTS,
+            _FUNCTION_PROPS_TYPE_IMPORTS,
+            _semantic_type_imports(_semantic_definitions),
     ):
         if _type_imports not in _component_imports:
             _component_imports.append(_type_imports)
-
 
 for _component_name, _component_props in custom_props.items():
     if style_prop in _component_props.values():
@@ -1057,8 +1053,8 @@ for _component_name, _component_props in custom_props.items():
         if _STYLE_TYPE_IMPORTS not in _component_imports:
             _component_imports.append(_STYLE_TYPE_IMPORTS)
     if any(
-        generator in {function_props, function_props_or_bool, react_node_or_function_props}
-        for generator in _component_props.values()
+            generator in {function_props, function_props_or_bool, react_node_or_function_props}
+            for generator in _component_props.values()
     ):
         _component_imports = custom_imports.setdefault(_component_name, [])
         if _FUNCTION_PROPS_TYPE_IMPORTS not in _component_imports:

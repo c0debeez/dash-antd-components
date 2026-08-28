@@ -1,20 +1,8 @@
 import React from "react";
+import QRCodeComponent from "../../fragments/async/dataDisplay/QRCode";
 import { QRCodeProps } from "props/dataDisplay/QRCode";
-import { AsyncBoundary } from "../../fragments/AsyncBoundary";
-
-const LazyQRCode = React.lazy(
-    () => import(/* webpackChunkName: "async-media" */ "../../fragments/async/dataDisplay/QRCode")
-);
 
 /** QRCode */
-const QRCode = (props: QRCodeProps) => (
-    <AsyncBoundary
-        componentName="QRCode"
-        group="data-display"
-        componentProps={props as unknown as Record<string, unknown>}
-    >
-        <LazyQRCode {...props} />
-    </AsyncBoundary>
-);
+const QRCode = (props: QRCodeProps) => <QRCodeComponent {...props} />;
 
 export default QRCode;

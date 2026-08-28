@@ -69,13 +69,13 @@ def custom_svg():
         [
             dac.Icon(
                 html.Img(
-                    src=get_asset_url("panda.svg"),
+                    src=get_asset_url("images/panda.svg"),
                     alt="Panda icon",
                 ),
                 style={"fontSize": 32},
                 ariaLabel="Panda icon",
             ),
-            dac.Icon(html.Img(src=get_asset_url("heart.svg"))),
+            dac.Icon(html.Img(src=get_asset_url("images/heart.svg"))),
             dac.Icon(icon="home-outlined"),
         ],
         size="large",

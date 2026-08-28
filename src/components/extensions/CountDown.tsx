@@ -1,20 +1,8 @@
 import React from "react";
+import CountDownComponent from "../fragments/async/extensions/CountDown";
 import { CountDownProps } from "props/count";
-import { AsyncBoundary } from "../fragments/AsyncBoundary";
-
-const LazyCountDown = React.lazy(
-    () => import(/* webpackChunkName: "async-count" */ "../fragments/async/extensions/CountDown")
-);
 
 /** Countdown timer powered by react-countdown. */
-const CountDown = (props: CountDownProps) => (
-    <AsyncBoundary
-        componentName="CountDown"
-        group="data-display"
-        componentProps={props as unknown as Record<string, unknown>}
-    >
-        <LazyCountDown {...props} />
-    </AsyncBoundary>
-);
+const CountDown = (props: CountDownProps) => <CountDownComponent {...props} />;
 
 export default CountDown;

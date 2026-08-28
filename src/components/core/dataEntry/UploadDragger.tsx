@@ -1,20 +1,8 @@
 import React from "react";
+import UploadDraggerComponent from "../../fragments/async/dataEntry/UploadDragger";
 import { UploadDraggerProps } from "props/compound";
-import { AsyncBoundary } from "../../fragments/AsyncBoundary";
-
-const LazyUploadDragger = React.lazy(
-    () => import(/* webpackChunkName: "async-upload" */ "../../fragments/async/dataEntry/UploadDragger")
-);
 
 /** Upload.Dragger */
-const UploadDragger = (props: UploadDraggerProps) => (
-    <AsyncBoundary
-        componentName="UploadDragger"
-        group="data-entry"
-        componentProps={props as unknown as Record<string, unknown>}
-    >
-        <LazyUploadDragger {...props} />
-    </AsyncBoundary>
-);
+const UploadDragger = (props: UploadDraggerProps) => <UploadDraggerComponent {...props} />;
 
 export default UploadDragger;

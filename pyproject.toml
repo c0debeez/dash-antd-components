@@ -11,7 +11,7 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 classifiers = ["Framework :: Dash", "Framework :: Flask"]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = ["dash>=2.0.0"]
 
 [tool.setuptools]
@@ -31,13 +31,12 @@ dev = [
     "detect-secrets>=1.5.0",
     "flask-babel>=4.0.0",
     "flask-compress>=1.24",
+    "flask-smorest>=0.47.0",
     "fonttools[woff]>=4.59",
     "orjson>=3.11.5",
-    "pre-commit>=4.3,<4.4",
+    "pre-commit==4.6.2",
     "pyright>=1.1.405",
-    "python-dotenv>=1.2.1",
-    "pyyaml>=6.0.3",
-    "setuptools<81",
+    "setuptools==84.0.0",
     "wheel>=0.46.3",
 ]
 

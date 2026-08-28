@@ -1,8 +1,13 @@
+from typing import Any, cast
+
 from dash import Dash
 
 import dash_antd_components as dac
-from docs.app import (
+from docs.i18n import document_text
+from docs.ui.app import (
     ANTD_VERSION,
+    CLAUDE_MCP_COMMAND,
+    CODEX_MCP_COMMAND,
     HEADER_ICON_CLASS,
     LIBRARY_VERSION,
     _direction_switch_icon,
@@ -11,7 +16,6 @@ from docs.app import (
     _sidebar_items,
     _theme_switch_icon,
 )
-from docs.i18n import document_text
 
 
 def test_overview_displays_library_and_antd_versions():
@@ -21,6 +25,17 @@ def test_overview_displays_library_and_antd_versions():
 
     assert f"dash-ant-design {LIBRARY_VERSION}" in version_description
     assert f"Ant Design {ANTD_VERSION}" in version_description
+
+
+def test_overview_documents_mcp_setup_and_usage():
+    overview = _overview("en-us")
+    overview_children = cast(list[Any], overview.children)
+    mcp_section = cast(Any, next(child for child in overview_children if getattr(child, "id", None) == "overview-mcp"))
+
+    assert mcp_section.children[2].children[0].children[1].code == CODEX_MCP_COMMAND
+    assert mcp_section.children[2].children[1].children[1].code == CLAUDE_MCP_COMMAND
+    assert "Button" in mcp_section.children[5].children[1].code
+    assert "dash-antd-components-docs MCP" in mcp_section.children[5].children[1].code
 
 
 def test_sider_document_describes_current_state_props():
