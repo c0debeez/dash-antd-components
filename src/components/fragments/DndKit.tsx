@@ -15,7 +15,7 @@ import type {
     DraggableProps,
     DroppableProps,
     SortableProps,
-} from "props/dndkit";
+} from "props/extensions/DndKit";
 
 const DEFAULT_EVENT_TYPES: DndEventType[] = ["dragStart", "dragOver", "dragEnd"];
 
@@ -340,6 +340,10 @@ const resolveSortableElement = (element: Element | null): Element | null => {
     if (!element) {
         return null;
     }
+    const listItem = element.closest(".ant-listy-item");
+    if (listItem) {
+        return listItem;
+    }
     const cell = element.closest("td, th");
     if (cell?.tagName === "TD") {
         return cell.closest("tr") ?? element;
@@ -492,6 +496,10 @@ export const Sortable = ({
     });
     const fullyDisabled = disabled === true || (typeof disabled === "object" && disabled.draggable === true);
     const sortableStyle = elementStyle(style, fullyDisabled, isDragging);
+    if (isDragging) {
+        sortableStyle.position = "relative";
+        sortableStyle.zIndex = 1;
+    }
     if (hasHandle && style?.cursor === undefined) {
         sortableStyle.cursor = "default";
     }

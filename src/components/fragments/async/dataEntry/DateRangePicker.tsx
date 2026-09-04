@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo } from "react";
 import AntdDatePicker from "antd/es/date-picker";
-import { DateRangePickerProps } from "props/compound";
+import { DateRangePickerProps } from "props/shared/compound";
 import { renderDashSlot, resolveAntdProps, withDefaultConfigProvider } from "utils/antd";
 import { DatePickerType, parseDatePickerValue, serializeDatePickerValue } from "utils/datePicker";
 import { getLoadingState } from "utils/dash3";

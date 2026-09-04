@@ -3,7 +3,7 @@ import { InputNumberProps } from "props/dataEntry/InputNumber";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyInputNumber = React.lazy(
-    () => import(/* webpackChunkName: "async-controls" */ "../../fragments/async/dataEntry/InputNumber")
+    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/InputNumber")
 );
 
 /** InputNumber */

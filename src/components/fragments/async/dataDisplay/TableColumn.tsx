@@ -1,6 +1,6 @@
 import React from "react";
 import AntdTable from "antd/es/table";
-import { TableColumnProps } from "props/compound";
+import { TableColumnProps } from "props/shared/compound";
 import { normalizeRenderProp, renderDashSlotAtPath, resolveAntdProps } from "utils/antd";
 import { getContextPath } from "utils/dash3";
 import { Compound } from "../../Compound";

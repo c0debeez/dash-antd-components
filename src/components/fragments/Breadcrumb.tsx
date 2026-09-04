@@ -1,6 +1,6 @@
 import React from "react";
 import AntdBreadcrumb from "antd/es/breadcrumb";
-import { BreadcrumbItemType, BreadcrumbProps } from "props/breadcrumb";
+import { BreadcrumbItemType, BreadcrumbProps } from "props/navigation/Breadcrumb";
 import { cleanAntdProps, normalizeItemSlots, normalizeMenuItems, renderDashSlotAtPath } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";

@@ -1,0 +1,104 @@
+"""Callbacks for the corresponding documentation page."""
+
+from __future__ import annotations
+
+from dash import Input, Output, State
+
+from ...i18n import localize_component, normalize_locale
+
+SALES_DATA = [
+    {"province": "浙江", "city": "杭州", "category": "家具", "type": "桌子", "sales": 7789, "profit": 2367},
+    {"province": "浙江", "city": "杭州", "category": "办公用品", "type": "纸张", "sales": 3877, "profit": 1120},
+    {"province": "浙江", "city": "宁波", "category": "家具", "type": "椅子", "sales": 8244, "profit": 2590},
+    {"province": "浙江", "city": "宁波", "category": "办公用品", "type": "笔", "sales": 2988, "profit": 690},
+    {"province": "四川", "city": "成都", "category": "家具", "type": "桌子", "sales": 6250, "profit": 1730},
+    {"province": "四川", "city": "成都", "category": "办公用品", "type": "纸张", "sales": 4521, "profit": 1300},
+    {"province": "四川", "city": "绵阳", "category": "家具", "type": "椅子", "sales": 5420, "profit": 1488},
+    {"province": "四川", "city": "绵阳", "category": "办公用品", "type": "笔", "sales": 2190, "profit": 510},
+]
+
+META = [
+    {"field": "province", "name": "省份"},
+    {"field": "city", "name": "城市"},
+    {"field": "category", "name": "品类"},
+    {"field": "type", "name": "子类别"},
+    {"field": "sales", "name": "销售额"},
+    {"field": "profit", "name": "利润"},
+]
+
+
+def pivot_data(values=("sales", "profit"), locale="zh-cn"):
+    return localize_component(
+        {
+            "fields": {
+                "rows": ["province", "city"],
+                "columns": ["category", "type"],
+                "values": list(values),
+                "valueInCols": True,
+            },
+            "meta": META,
+            "data": SALES_DATA,
+        },
+        normalize_locale(locale),
+    )
+
+
+def _linked_chart_options(data, locale="zh-cn"):
+    chart_data = [
+        {
+            "label": f"{item['city']} · {item['type']}",
+            "metric": metric,
+            "value": item[field],
+        }
+        for item in data
+        for metric, field in (("销售额", "sales"), ("利润", "profit"))
+    ]
+    return localize_component(
+        {
+            "type": "interval",
+            "data": chart_data,
+            "encode": {"x": "label", "y": "value", "color": "metric"},
+            "transform": [{"type": "dodgeX"}],
+            "scale": {"y": {"domainMin": 0}},
+            "axis": {"x": {"title": None}, "y": {"title": "金额"}},
+            "legend": {"color": {"position": "top"}},
+        },
+        normalize_locale(locale),
+    )
+
+
+def _linked_sales(cell_data, locale="zh-cn"):
+    localized_data = localize_component(SALES_DATA, normalize_locale(locale))
+    query = {
+        key: value
+        for group in (
+            (cell_data or {}).get("rowQuery", {}),
+            (cell_data or {}).get("colQuery", {}),
+        )
+        for key, value in group.items()
+        if key in {"province", "city", "category", "type"}
+    }
+    linked_data = [item for item in localized_data if all(item.get(key) == value for key, value in query.items())]
+    fallback_title = localize_component("全部地区", normalize_locale(locale))
+    return linked_data or localized_data, " / ".join(str(value) for value in query.values()) or fallback_title
+
+
+def register_callbacks(app):
+    @app.callback(
+        Output("s2-dynamic", "dataCfg"),
+        Input("s2-metric-control", "value"),
+        State("usage-locale", "data"),
+    )
+    def update_metric(value, locale):
+        return pivot_data(("sales",) if value == "sales" else ("sales", "profit"), locale)
+
+    @app.callback(
+        Output("s2-linked-chart", "options"),
+        Output("s2-linked-title", "children"),
+        Input("s2-events", "clickData"),
+        State("usage-locale", "data"),
+        prevent_initial_call=True,
+    )
+    def link_sales_data(cell_data, locale):
+        linked_data, title = _linked_sales(cell_data, locale)
+        return _linked_chart_options(linked_data, locale), title

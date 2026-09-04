@@ -1,1 +1,1 @@
-export type { SwitchProps } from "props/antd";
+export type { SwitchProps } from "props/shared/antd";

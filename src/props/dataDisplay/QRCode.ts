@@ -1,4 +1,4 @@
-import { DashNode, FunctionProps, SemanticDOMProps } from "props/common";
+import { DashNode, FunctionProps, SemanticDOMProps } from "props/shared/common";
 import { DataDisplayBaseProps, JSONValue } from "./common";
 
 export interface QRCodeProps extends DataDisplayBaseProps, SemanticDOMProps {

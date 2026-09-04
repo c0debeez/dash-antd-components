@@ -1,6 +1,6 @@
 import React from "react";
 import AntdRate from "antd/es/rate";
-import { omit } from "ramda";
+import { omit } from "utils/object";
 import { RateProps } from "props/dataEntry/Rate";
 import { cleanAntdProps, useAntdDashEventProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";

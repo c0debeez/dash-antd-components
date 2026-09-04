@@ -1,4 +1,4 @@
-import { SemanticDOMProps } from "props/common";
+import { SemanticDOMProps } from "props/shared/common";
 import { DataDisplayBaseProps, JSONValue } from "./common";
 
 export interface TimelineProps extends DataDisplayBaseProps, SemanticDOMProps {

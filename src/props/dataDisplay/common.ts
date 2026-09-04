@@ -1,8 +1,8 @@
 import React from "react";
-import { CommonProps, FunctionProps } from "props/common";
-import { DashBaseProps, PersistenceProps } from "props/dash";
+import { CommonProps, FunctionProps } from "props/shared/common";
+import { DashBaseProps, PersistenceProps } from "props/shared/dash";
 
-export type { FunctionProps } from "props/common";
+export type { FunctionProps } from "props/shared/common";
 
 export type Key = string | number;
 

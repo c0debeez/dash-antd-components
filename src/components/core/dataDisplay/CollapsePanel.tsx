@@ -1,5 +1,5 @@
 import React from "react";
-import { CollapsePanelProps } from "props/compound";
+import { CollapsePanelProps } from "props/shared/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyCollapsePanel = React.lazy(

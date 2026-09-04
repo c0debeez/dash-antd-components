@@ -1,5 +1,5 @@
 import React from "react";
-import { PrismProps } from "props/prism";
+import { PrismProps } from "props/general/Prism";
 
 const LazyPrism = React.lazy(() => import(/* webpackChunkName: "async-prism" */ "../../fragments/Prism"));
 

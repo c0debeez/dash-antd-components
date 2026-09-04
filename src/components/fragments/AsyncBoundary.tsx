@@ -28,6 +28,8 @@ const INLINE_DISPLAY_COMPONENTS = new Set([
     "CheckableTagGroup",
     "CountDown",
     "CountUp",
+    "Dropdown",
+    "IconFont",
     "QRCode",
     "Segmented",
     "Statistic",
@@ -36,11 +38,12 @@ const INLINE_DISPLAY_COMPONENTS = new Set([
 ]);
 
 const DATA_DISPLAY_HEIGHTS: Record<string, number> = {
-    ECharts: 450,
     G2: 450,
     Infographic: 450,
+    Lottie: 300,
     S2: 450,
     Calendar: 256,
+    Breadcrumb: 24,
     LunarCalendar: 384,
     Card: 96,
     CardGrid: 96,
@@ -52,6 +55,8 @@ const DATA_DISPLAY_HEIGHTS: Record<string, number> = {
     Image: 96,
     ImagePreviewGroup: 96,
     Listy: 160,
+    Masonry: 160,
+    Splitter: 160,
     Table: 144,
     Timeline: 96,
     Tree: 96,

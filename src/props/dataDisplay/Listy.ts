@@ -1,5 +1,5 @@
 import React from "react";
-import { FunctionProps, SemanticDOMProps } from "props/common";
+import { FunctionProps, SemanticDOMProps } from "props/shared/common";
 import { DataDisplayBaseProps, Key } from "./common";
 
 export interface ListyGroup {

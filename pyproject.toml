@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dash-ant-design"
-version = "0.1.0"
+version = "0.2.0"
 description = "Ant Design components for Plotly Dash"
 authors = [{ name = "C0deBeez", email = "ethan.zhang2016@gmail.com" }]
 readme = "README.md"
@@ -15,7 +15,7 @@ requires-python = ">=3.10"
 dependencies = ["dash>=2.0.0"]
 
 [tool.setuptools]
-packages = ["dash_antd_components"]
+packages = ["dash_antd_components", "dash_antd_components.prompts"]
 include-package-data = true
 
 [tool.setuptools.package-data]
@@ -26,18 +26,22 @@ dash_antd_components = ["*.map"]
 
 [dependency-groups]
 dev = [
+    "babel>=2.18.0",
     "dash-startup-loading-plugin>=1.0.4",
-    "dash[testing]>=4.4.1",
-    "detect-secrets>=1.5.0",
-    "flask-babel>=4.0.0",
-    "flask-compress>=1.24",
-    "flask-smorest>=0.47.0",
-    "fonttools[woff]>=4.59",
+    "dash[async,fastapi,testing]>=4.4.1",
+    "fastapi>=0.141.1",
+    "fonttools[woff]==4.64.0",
+    "openai==3.7.0",
     "orjson>=3.11.5",
-    "pre-commit==4.6.2",
+    "pydantic>=2.13.5",
+    "pydantic-settings>=2.12.0",
     "pyright>=1.1.405",
-    "setuptools==84.0.0",
-    "wheel>=0.46.3",
+    "python-dotenv>=1.1.0",
+    "python-multipart>=0.0.22",
+    "python-socketio>=5.16.1",
+    "pyyaml>=6.0.2",
+    "redis>=6.0.0",
+    "uvicorn[standard]>=0.41.0",
 ]
 
 [tool.ruff]
@@ -90,8 +94,8 @@ target-version = "py310"
 [tool.pyright]
 include = ["docs"]
 exclude = [
-    "docs/_generated/**",
-    "docs/locales/**",
+    "docs/src/generated/**",
+    "docs/src/resources/locales/**",
     "**/node_modules",
     "**/__pycache__",
     "**/.*",

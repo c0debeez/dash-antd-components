@@ -1,1 +1,0 @@
-"""Data display component examples."""

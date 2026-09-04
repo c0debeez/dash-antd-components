@@ -1,8 +1,8 @@
 import React from "react";
-import { WatermarkProps } from "props/antd";
+import { WatermarkProps } from "props/feedback";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
-const LazyWatermark = React.lazy(() => import(/* webpackChunkName: "async-feedback" */ "../../fragments/Watermark"));
+const LazyWatermark = React.lazy(() => import(/* webpackChunkName: "async-media" */ "../../fragments/Watermark"));
 
 /** Watermark */
 const Watermark = (props: WatermarkProps) => (

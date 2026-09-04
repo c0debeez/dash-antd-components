@@ -1,0 +1,126 @@
+import React from "react";
+import { CommonProps } from "props/shared/common";
+import { FunctionProps, JSONValue } from "props/shared/compound";
+import { DashBaseProps, DashStyle } from "props/shared/dash";
+
+export type BreadcrumbSemanticDOM = "root" | "item" | "separator";
+
+export interface BreadcrumbClassNameMap {
+    /** Root element class name. */
+    root?: string;
+    /** Breadcrumb item class name. */
+    item?: string;
+    /** Separator class name. */
+    separator?: string;
+}
+
+export interface BreadcrumbStyleMap {
+    /** Root element inline style. */
+    root?: DashStyle;
+    /** Breadcrumb item inline style. */
+    item?: DashStyle;
+    /** Separator inline style. */
+    separator?: DashStyle;
+}
+
+export type BreadcrumbClassNames = BreadcrumbClassNameMap | FunctionProps;
+export type BreadcrumbStyles = BreadcrumbStyleMap | FunctionProps;
+
+export interface BreadcrumbMenuItem {
+    /** Unique menu item key. */
+    key: string | number;
+    /** Menu item label. Dash components and JSON values are accepted. */
+    label?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    /** Menu item icon. Dash components and JSON values are accepted. */
+    icon?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    /** Extra content displayed at the end of the menu item. */
+    extra?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    /** Internal or external link opened by the menu item. */
+    href?: string;
+    /** Link target used when href is specified. */
+    target?: "_self" | "_blank" | "_parent" | "_top" | string;
+    /** Whether an internal href should force a full page refresh. */
+    refresh?: boolean;
+    /** Whether the menu item is disabled. */
+    disabled?: boolean;
+    /** Whether the menu item uses the danger style. */
+    danger?: boolean;
+    /** Menu item kind. */
+    type?: "item" | "submenu" | "group" | "divider";
+    /** Nested menu items. */
+    children?: BreadcrumbMenuItem[];
+}
+
+export interface BreadcrumbItemProps {
+    /** The children of the component */
+    children?: React.ReactNode;
+    /** Target of hyperlink. Can not work with path */
+    href?: string;
+    /** The menu props */
+    menu?: BreadcrumbMenu;
+    /** The dropdown props */
+    dropdownProps?: Record<string, JSONValue>;
+    /** Custom separator */
+    separator?: React.ReactNode;
+}
+
+export interface BreadcrumbMenu {
+    /** Menu entries displayed below the breadcrumb item. */
+    items?: BreadcrumbMenuItem[];
+    /** Whether menu items can be selected. */
+    selectable?: boolean;
+    /** Selected menu item keys. */
+    selectedKeys?: (string | number)[];
+    /** Initially selected menu item keys. */
+    defaultSelectedKeys?: (string | number)[];
+}
+
+export interface BreadcrumbItemType {
+    /** Unique key of the breadcrumb item. */
+    key?: string | number;
+    /** Mark the item as a standalone separator. */
+    type?: "item" | "separator";
+    /** Target of hyperlink. Can not work with path */
+    href?: string;
+    /** Link target used when href is specified. */
+    target?: "_self" | "_blank" | "_parent" | "_top" | string;
+    /** Whether an internal href should force a full page refresh. */
+    refresh?: boolean;
+    /** Connected path. Each path will connect with prev one. Can not work with href */
+    path?: string;
+    /** item name */
+    title?: React.ReactNode;
+    /** The menu props */
+    menu?: BreadcrumbMenu;
+    /** The dropdown props */
+    dropdownProps?: Record<string, JSONValue>;
+    /** Custom dropdown arrow icon for this item. */
+    dropdownIcon?: React.ReactNode;
+    /** Custom separator used when type is separator. */
+    separator?: React.ReactNode;
+    /** CSS class name of the item. */
+    className?: string;
+    /** Inline style of the item. */
+    style?: DashStyle;
+}
+
+export interface BreadcrumbProps extends DashBaseProps, CommonProps {
+    /** Routing parameters */
+    params?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    /** The routing stack information of router */
+    items?: BreadcrumbItemType[];
+    /** Named function used to render route items. */
+    itemRender?: FunctionProps;
+    /** Custom separator */
+    separator?: React.ReactNode;
+    /** Dropdown arrow icon. */
+    dropdownIcon?: React.ReactNode;
+    /** Semantic DOM class names, supplied as an object or named function reference. */
+    classNames?: Record<string, any> | FunctionProps; // eslint-disable-line @typescript-eslint/no-explicit-any
+    /** Semantic DOM styles, supplied as an object or named function reference. */
+    styles?: Record<string, any> | FunctionProps; // eslint-disable-line @typescript-eslint/no-explicit-any
+    /** Last clicked breadcrumb item key. */
+    activeKey?: string;
+    /** Number of times a breadcrumb item was clicked. */
+    n_clicks?: number;
+}

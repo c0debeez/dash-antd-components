@@ -1,1 +1,1 @@
-export type { UploadProps } from "props/antd";
+export type { UploadProps } from "props/shared/antd";

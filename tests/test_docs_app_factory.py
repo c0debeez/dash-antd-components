@@ -1,35 +1,100 @@
-from flask import Flask
-from flask_babel import get_locale
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 
 from docs import create_app
-from docs.core.paths import ASSETS_PATH, DOCS_ROOT, MARKDOWN_PATH, is_local_component_import
-from docs.extensions import api
-from docs.extensions.init_dash import dash_app
-from docs.i18n import document_text
+from docs.src.config import (
+    ASSETS_PATH,
+    DOCS_ROOT,
+    FONT_SOURCE_PATH,
+    GENERATED_PATH,
+    LOCALE_PATH,
+    MARKDOWN_PATH,
+    SOURCE_ROOT,
+)
+from docs.src.i18n import document_text, normalize_locale, translate
 
 
-def test_create_app_configures_flask_babel():
+def test_create_app_configures_fastapi_integrations():
     app = create_app({"TESTING": True})
 
-    assert isinstance(app, Flask)
-    assert app.config["TESTING"] is True
-    assert "babel" in app.extensions
-    assert "dash" in app.extensions
-    assert "flask-smorest" in app.extensions
-    assert app.config["API_TITLE"]
-    assert app.config["API_VERSION"]
-    assert app.config["OPENAPI_VERSION"] == "3.0.3"
-    assert "translate" not in app.cli.commands
-
-    with app.test_request_context("/", headers={"Accept-Language": "en-US,en;q=0.9"}):
-        assert str(get_locale()) == "en_US"
-        assert document_text("ui.overview", "zh-cn") == "概览"
-        assert document_text("ui.overview", "en-us") == "Overview"
+    assert isinstance(app, FastAPI)
+    assert app.state.settings.testing is True
+    assert app.state.dash.server is app
+    assert app.state.socketio.async_mode == "asgi"
+    assert app.state.asgi.other_asgi_app is app
+    assert app.title == "OpenAPI Documentation"
+    assert app.version == "v0.0.1"
+    assert app.openapi_url == "/api/openapi.json"
 
 
-def test_docs_use_dedicated_markdown_root_and_local_component_resources():
+def test_dash_translations_use_explicit_normalized_locale():
+    create_app({"TESTING": True})
+
+    assert normalize_locale("en") == "en-us"
+    assert normalize_locale("en-GB") == "en-us"
+    assert normalize_locale("zh-TW") == "zh-cn"
+    assert normalize_locale({"locale": "en_US"}) == "en-us"
+    assert translate("missing.translation", "en-us", "Fallback") == "Fallback"
+    assert translate("ui.overview", "zh-cn") == "概览"
+    assert translate("ui.overview", "en-us") == "Overview"
+    assert document_text("ui.overview", "zh-cn") == "概览"
+    assert document_text("ui.overview", "en-us") == "Overview"
+
+
+def test_initial_locale_prefers_storage_then_browser_language():
+    with TestClient(create_app({"TESTING": True})) as client:
+        index = client.get("/").text
+
+    assert "const storedLocale" in index
+    assert "navigator.languages?.length" in index
+    assert "storedLocale || (browserLocale?.startsWith('en') ? 'en-us' : 'zh-cn')" in index
+    assert "localStorage.setItem(storageKey, JSON.stringify(value))" in index
+
+
+def test_openai_client_uses_fastapi_lifespan(monkeypatch):
+    from importlib import import_module
+
+    created_with = []
+
+    class Client:
+        closed = False
+
+        async def close(self):
+            self.closed = True
+
+    client = Client()
+    module = import_module("docs.src.extensions.init_openai")
+    monkeypatch.setattr(module, "AsyncOpenAI", lambda **config: created_with.append(config) or client)
+    app = create_app(
+        {
+            "TESTING": True,
+            "OPENAI_API_KEY": "test-key",
+            "OPENAI_BASE_URL": "https://openai.example/v1",
+        }
+    )
+
+    assert app.state.openai is None
+    with TestClient(app):
+        assert app.state.openai is client
+    assert client.closed is True
+    assert created_with == [{"api_key": "test-key", "base_url": "https://openai.example/v1"}]
+
+
+def test_docs_use_dedicated_markdown_root_and_bundled_component_resources():
     assert (MARKDOWN_PATH / "general" / "button.md").is_file()
-    assert dash_app.config.serve_locally is is_local_component_import()
+    assert create_app({"TESTING": True}).state.dash.config.serve_locally is True
+
+
+def test_docs_source_tree_separates_documents_resources_and_public_assets():
+    assert MARKDOWN_PATH == SOURCE_ROOT / "resources" / "markdown"
+    assert LOCALE_PATH == SOURCE_ROOT / "resources" / "locales"
+    assert FONT_SOURCE_PATH == SOURCE_ROOT / "resources" / "fonts"
+    assert ASSETS_PATH == SOURCE_ROOT / "assets"
+    assert GENERATED_PATH == SOURCE_ROOT / "generated"
+    assert (SOURCE_ROOT / "documents" / "renderer.py").is_file()
+
+    for legacy_directory in ("assets", "content", "fonts", "locales", "markdown", "_generated"):
+        assert not (DOCS_ROOT / legacy_directory).exists()
 
 
 def test_docs_static_assets_are_grouped_by_file_type():
@@ -44,52 +109,108 @@ def test_docs_static_assets_are_grouped_by_file_type():
 
     assert all((ASSETS_PATH / relative_path).is_file() for relative_path in expected_assets)
     assert {path.name for path in ASSETS_PATH.iterdir() if path.is_file()} == {"favicon.ico"}
-    assert (DOCS_ROOT / "fonts" / "alibaba-sans.woff2").is_file()
+    assert (FONT_SOURCE_PATH / "alibaba-sans.woff2").is_file()
 
-    client = create_app({"TESTING": True}).test_client()
-    assert all(client.get(f"/assets/{relative_path}").status_code == 200 for relative_path in expected_assets)
-    index = client.get("/").data
+    with TestClient(create_app({"TESTING": True})) as client:
+        assert all(client.get(f"/assets/{relative_path}").status_code == 200 for relative_path in expected_assets)
+        index = client.get("/").content
     assert b"/assets/css/bundle.css" in index
     assert b"/assets/js/bundle.js" in index
 
 
-def test_sse_routes_are_registered_on_the_final_flask_app():
-    app = create_app({"TESTING": True})
-    client = app.test_client()
+def test_sse_routes_are_registered_on_the_fastapi_app(monkeypatch):
+    from docs.src.api.services.sse import sse_event
+    from docs.src.api.views import infographic as infographic_view
+
+    async def infographic_events(prompt, client, settings):
+        del client, settings
+        yield sse_event(0, prompt)
+
+    monkeypatch.setattr(infographic_view, "generate_infographic_events", infographic_events)
+    app = create_app({"TESTING": True, "OPENAI_API_KEY": "test-key"})
     cases = (
-        ("GET", "/api/event-source-get", None, b"data: GET message 1"),
-        ("POST", "/api/event-source-post", {"message": "test"}, b"data: test 1"),
+        ("GET", "/api/event-source-get", None, "data: 关于".encode()),
+        ("POST", "/api/event-source-post", {"message": "test"}, b'data: For "test'),
         ("GET", "/markdown-sse?locale=en-us", None, b"data: # SSE streaming Markdown"),
         ("GET", "/markdown-syntax-sse?demo=link&locale=en-us", None, b"data: Learn more"),
+        ("GET", "/infographic-llm-sse?prompt=infographic+zh", None, b"data: infographic zh"),
+        ("GET", "/infographic-llm-sse?prompt=infographic+en", None, b"data: infographic en"),
     )
 
-    for method, path, payload, expected in cases:
-        response = client.open(path, method=method, json=payload, buffered=False)
-        assert response.status_code == 200
-        assert response.headers["Content-Type"] == "text/event-stream; charset=utf-8"
-        assert response.headers["Cache-Control"] == "no-cache, no-transform"
-        assert response.headers["X-Accel-Buffering"] == "no"
-        chunk = next(iter(response.response))
-        assert expected in (chunk.encode() if isinstance(chunk, str) else chunk)
-        response.close()
+    with TestClient(app) as client:
+        for method, path, payload, expected in cases:
+            with client.stream(method, path, json=payload) as response:
+                assert response.status_code == 200
+                assert response.headers["Content-Type"] == "text/event-stream; charset=utf-8"
+                assert response.headers["Cache-Control"] == "no-cache, no-transform"
+                assert response.headers["X-Accel-Buffering"] == "no"
+                assert expected in next(response.iter_bytes())
 
 
-def test_documentation_endpoints_are_registered_with_smorest_blueprint():
+def test_documentation_endpoints_are_registered_with_fastapi_routers():
     app = create_app({"TESTING": True})
-    endpoints = {
-        rule.rule: rule.endpoint
-        for rule in app.url_map.iter_rules()
-        if rule.rule.startswith("/api/") or rule.rule.startswith("/markdown-")
+    paths = set(app.openapi()["paths"])
+
+    assert paths == {
+        "/api/button-download",
+        "/api/event-source-get",
+        "/api/event-source-post",
+        "/api/g2/examples",
+        "/api/upload",
+        "/infographic-llm-sse",
+        "/markdown-sse",
+        "/markdown-syntax-sse",
     }
 
-    assert endpoints == {
-        "/api/button-download": "documentation-examples.ButtonDownload",
-        "/api/event-source-get": "documentation-examples.EventSourceGet",
-        "/api/event-source-post": "documentation-examples.EventSourcePost",
-        "/api/openapi.json": "api-docs.openapi_json",
-        "/markdown-sse": "documentation-markdown.MarkdownStream",
-        "/markdown-syntax-sse": "documentation-markdown.MarkdownSyntaxStream",
-    }
-    spec = api.spec
-    assert spec is not None
-    assert set(spec.to_dict()["paths"]) == set(endpoints) - {"/api/openapi.json"}
+
+def test_upload_endpoint_returns_metadata_without_persisting_files():
+    with TestClient(create_app({"TESTING": True})) as client:
+        for field_name in ("file", "avatar"):
+            response = client.post(
+                "/api/upload",
+                files={field_name: ("example.txt", b"temporary upload", "text/plain")},
+            )
+
+            assert response.status_code == 200
+            assert response.json() == {
+                "success": True,
+                "files": [{"name": "example.txt", "size": 16, "contentType": "text/plain"}],
+            }
+
+
+def test_avatar_upload_failure_restores_trigger_and_clears_file_list():
+    invalid_files = (
+        {"name": "avatar.png", "status": "error"},
+        {
+            "uid": "oversized-avatar",
+            "name": "avatar.png",
+            "status": "done",
+            "type": "image/png",
+            "size": 2 * 1024 * 1024,
+            "thumbUrl": "data:image/png;base64,cHJldmlldw==",
+        },
+    )
+
+    with TestClient(create_app({"TESTING": True})) as client:
+        for invalid_file in invalid_files:
+            response = client.post(
+                "/_dash-update-component",
+                json={
+                    "output": "..upload-avatar-card.children...upload-avatar-card.fileList..",
+                    "outputs": [
+                        {"id": "upload-avatar-card", "property": "children"},
+                        {"id": "upload-avatar-card", "property": "fileList"},
+                    ],
+                    "changedPropIds": ["upload-avatar-card.changedFile"],
+                    "inputs": [
+                        {"id": "upload-avatar-card", "property": "changedFile", "value": invalid_file},
+                        {"id": "upload-avatar-card-delete-button", "property": "n_clicks", "value": None},
+                    ],
+                    "state": [],
+                },
+            )
+
+            assert response.status_code == 200
+            state = response.json()["response"]["upload-avatar-card"]
+            assert state["fileList"] == []
+            assert state["children"]["props"]["children"][0]["props"]["icon"] == "plus-outlined"

@@ -1,1 +1,1 @@
-export type { ColorPickerProps } from "props/antd";
+export type { ColorPickerProps } from "props/shared/antd";

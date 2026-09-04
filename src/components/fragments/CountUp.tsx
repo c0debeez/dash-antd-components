@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import ReactCountUp from "react-countup";
 import type { CountUpApi } from "react-countup/build/types";
-import { CountUpProps } from "props/count";
+import { CountUpProps } from "props/extensions/Count";
 import { getLoadingState } from "utils/dash3";
 
 /** Animated number powered by react-countup. */

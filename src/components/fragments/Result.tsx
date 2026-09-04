@@ -1,6 +1,6 @@
 import React from "react";
 import AntdResult from "antd/es/result";
-import { ResultProps } from "props/antd";
+import { ResultProps } from "props/feedback";
 import { renderDashSlot, resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 

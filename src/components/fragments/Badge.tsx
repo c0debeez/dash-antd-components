@@ -1,6 +1,6 @@
 import React from "react";
 import AntdBadge from "antd/es/badge";
-import { BadgeProps } from "props/badge";
+import { BadgeProps } from "props/dataDisplay/Badge";
 import { getLoadingState } from "utils/dash3";
 import { renderRefableChild, resolveAntdProps } from "utils/antd";
 

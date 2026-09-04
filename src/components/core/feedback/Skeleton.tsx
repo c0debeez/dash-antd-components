@@ -1,5 +1,5 @@
 import React from "react";
-import { SkeletonProps } from "props/antd";
+import { SkeletonProps } from "props/feedback";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazySkeleton = React.lazy(() => import(/* webpackChunkName: "async-feedback" */ "../../fragments/Skeleton"));

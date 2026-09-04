@@ -6,7 +6,7 @@ import Row from "antd/es/row";
 import Select from "antd/es/select";
 import dayjs, { Dayjs } from "dayjs";
 import { HolidayUtil, Lunar } from "lunar-typescript";
-import { LunarCalendarProps } from "props/lunarCalendar";
+import { LunarCalendarProps } from "props/extensions/LunarCalendar";
 import { getLoadingState } from "utils/dash3";
 import { cleanAntdProps, withDefaultConfigProvider } from "utils/antd";
 import { DEFAULT_ANTD_LOCALE } from "utils/locales";

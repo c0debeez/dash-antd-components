@@ -1,6 +1,6 @@
 import React from "react";
 import AntdForm from "antd/es/form";
-import { FormListProps } from "props/compound";
+import { FormListProps } from "props/shared/compound";
 import { resolveAntdProps } from "utils/antd";
 import { resolveProp } from "utils/funcs";
 

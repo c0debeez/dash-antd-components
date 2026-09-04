@@ -1,6 +1,6 @@
 import React from "react";
 import AntdAlert from "antd/es/alert";
-import { AlertProps } from "props/antd";
+import { AlertProps } from "props/feedback";
 import { renderDashSlot, resolveAntdProps } from "utils/antd";
 import { isPlainObject } from "utils/funcs";
 import { getLoadingState } from "utils/dash3";

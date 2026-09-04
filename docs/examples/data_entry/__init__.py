@@ -1,1 +1,0 @@
-"""Data entry component examples."""

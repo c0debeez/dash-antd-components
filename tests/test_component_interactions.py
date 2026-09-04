@@ -1,5 +1,6 @@
 import json
 import os
+import socket
 import time
 import uuid
 from pathlib import Path
@@ -12,9 +13,9 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 
 import dash_antd_components as dac
-from docs.examples.extensions.infographic import SWOT_SYNTAX
-from docs.examples.extensions.s2 import mini_chart as s2_mini_chart
-from docs.examples.general.float_button import basic as float_button_basic
+from docs.src.layouts.extensions.infographic.layout import SWOT_SYNTAX
+from docs.src.layouts.extensions.s2.layout import mini_chart as s2_mini_chart
+from docs.src.layouts.general.float_button.layout import basic as float_button_basic
 
 from .component_cases import ASSETS_FOLDER, IMAGE_DATA_URI
 
@@ -31,84 +32,212 @@ def assert_no_browser_errors(dash_duo, ignored_network_hosts=()):
     assert logs == []
 
 
-def test_echarts_click_data_and_empty_plot_clear(dash_duo):
-    app = Dash(__name__)
-    app.layout = html.Div(
-        [
-            dac.ECharts(
-                id="tested-echarts",
-                options={
-                    "animation": False,
-                    "grid": {"left": 40, "right": 20, "top": 20, "bottom": 30},
-                    "xAxis": {"type": "category", "data": ["A", "B"]},
-                    "yAxis": {"type": "value", "min": 0, "max": 10},
-                    "series": [{"type": "bar", "data": [4, 8]}],
-                },
-                responsive=False,
-                style={"width": 480, "height": 300},
-            ),
-            html.Div(id="tested-echarts-output"),
-        ]
+def test_upload_sortable_list_removes_each_file_on_first_click(dash_duo):
+    app = Dash(
+        __name__,
+        assets_folder=str(Path(__file__).parents[1] / "docs" / "src" / "assets"),
+    )
+    files = [
+        {"uid": f"file-{index}", "name": f"File {index}.txt", "status": "done"}
+        for index in range(3)
+    ]
+    app.layout = dac.DragDropProvider(
+        dac.Upload(
+            id="tested-sortable-upload",
+            fileList=files,
+            itemRender={"function": "upload.sortableItem"},
+        ),
+        pointerActivationDistance=10,
     )
 
-    @app.callback(Output("tested-echarts-output", "children"), Input("tested-echarts", "clickData"))
-    def show_click_data(click_data):
-        return "none" if click_data is None else json.dumps(click_data, sort_keys=True)
+    with socket.socket() as port_socket:
+        port_socket.bind(("127.0.0.1", 0))
+        port = port_socket.getsockname()[1]
+    dash_duo.start_server(app, port=port)
+    remove_selector = ".ant-upload-list-item-action"
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: len(driver.find_elements(By.CSS_SELECTOR, remove_selector)) == 3
+    )
 
-    dash_duo.start_server(app)
-    canvas = dash_duo.wait_for_element("#tested-echarts canvas", timeout=30)
-    dash_duo.wait_for_text_to_equal("#tested-echarts-output", "none", timeout=30)
+    for expected_count in (2, 1):
+        dash_duo.driver.find_elements(By.CSS_SELECTOR, remove_selector)[0].click()
+        WebDriverWait(dash_duo.driver, 10).until(
+            lambda driver, count=expected_count: len(driver.find_elements(By.CSS_SELECTOR, remove_selector)) == count
+        )
 
-    ActionChains(dash_duo.driver).move_to_element_with_offset(canvas, 145, 220).click().perform()
-    WebDriverWait(dash_duo.driver, 30).until(lambda _: '"name": "A"' in dash_duo.find_element("#tested-echarts-output").text)
-
-    ActionChains(dash_duo.driver).move_to_element_with_offset(canvas, 5, 5).click().perform()
-    dash_duo.wait_for_text_to_equal("#tested-echarts-output", "none", timeout=30)
-
-    resources = dash_duo.driver.execute_script("return performance.getEntriesByType('resource').map((entry) => entry.name);")
-    assert any("async-echarts.js" in resource for resource in resources)
     assert_no_browser_errors(dash_duo)
 
 
-def test_echarts_auto_theme_tracks_config_provider(dash_duo):
+def test_upload_download_starts_browser_download_and_updates_dash_state(dash_duo, tmp_path):
     app = Dash(__name__)
     app.layout = html.Div(
         [
-            dac.Button("Dark", id="echarts-theme-button"),
-            dac.ConfigProvider(
-                dac.ECharts(
-                    id="echarts-auto-theme",
-                    options={
-                        "animation": False,
-                        "xAxis": {"type": "category", "data": ["A"]},
-                        "yAxis": {"type": "value"},
-                        "series": [{"type": "bar", "data": [1]}],
-                    },
-                    responsive=False,
-                    style={"height": 240},
-                ),
-                id="echarts-theme-provider",
-                theme={"algorithm": "default"},
+            dac.Upload(
+                dac.Button("Upload"),
+                id="tested-upload-download",
+                action="/tested-upload-download",
+                showUploadList={"showDownloadIcon": True, "showRemoveIcon": False},
+            ),
+            html.Div(id="tested-upload-download-state"),
+        ]
+    )
+
+    @app.server.post("/tested-upload-download")
+    def accept_upload():
+        return {"success": True}
+
+    @app.callback(
+        Output("tested-upload-download-state", "children"),
+        Input("tested-upload-download", "downloadFile"),
+        prevent_initial_call=True,
+    )
+    def show_downloaded_file(file):
+        return (file or {}).get("name", "")
+
+    upload_path = tmp_path / "download-me.txt"
+    upload_path.write_text("download content", encoding="utf-8")
+
+    with socket.socket() as port_socket:
+        port_socket.bind(("127.0.0.1", 0))
+        port = port_socket.getsockname()[1]
+    dash_duo.start_server(app, port=port)
+    dash_duo.driver.execute_script(
+        """
+        window.__testedUploadDownload = null;
+        const originalCreateObjectURL = URL.createObjectURL.bind(URL);
+        URL.createObjectURL = function (blob) {
+            window.__testedUploadDownload = {type: blob.type, size: blob.size};
+            return originalCreateObjectURL(blob);
+        };
+        """
+    )
+    upload_input = WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: driver.find_element(By.CSS_SELECTOR, "input#tested-upload-download[type=file]")
+    )
+    upload_input.send_keys(str(upload_path))
+    download_icon = WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: driver.find_element(By.CSS_SELECTOR, ".anticon-download")
+    )
+    download_icon.find_element(By.XPATH, "ancestor::button").click()
+
+    dash_duo.wait_for_text_to_equal("#tested-upload-download-state", "download-me.txt", timeout=10)
+    downloaded = dash_duo.driver.execute_script("return window.__testedUploadDownload")
+    assert downloaded["size"] == len("download content")
+    assert_no_browser_errors(dash_duo)
+
+
+def test_tree_select_line_demo_shows_node_icons(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.Switch(id="tested-tree-select-show-icon", checked=False),
+            dac.TreeSelect(
+                id="tested-tree-select-line",
+                treeData=[
+                    {
+                        "value": "parent",
+                        "title": "parent",
+                        "icon": "carry-out-outlined",
+                        "children": [
+                            {
+                                "value": "leaf",
+                                "title": "leaf",
+                                "icon": "carry-out-outlined",
+                            }
+                        ],
+                    }
+                ],
+                treeDefaultExpandAll=True,
+                treeIcon=False,
+                treeLine={"showLeafIcon": False},
+                style={"width": 300},
             ),
         ]
     )
 
     @app.callback(
-        Output("echarts-theme-provider", "theme"),
-        Input("echarts-theme-button", "n_clicks"),
+        Output("tested-tree-select-line", "treeIcon"),
+        Input("tested-tree-select-show-icon", "checked"),
+    )
+    def update_tree_icon(show_icon):
+        return show_icon
+
+    with socket.socket() as port_socket:
+        port_socket.bind(("127.0.0.1", 0))
+        port = port_socket.getsockname()[1]
+    dash_duo.driver.execute_cdp_cmd("Network.setCacheDisabled", {"cacheDisabled": True})
+    dash_duo.start_server(app, port=port)
+    selector = WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: driver.find_element(By.ID, "tested-tree-select-line")
+    )
+    selector.click()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: len(driver.find_elements(By.CSS_SELECTOR, ".ant-select-tree [role=treeitem]")) == 2
+    )
+    assert not dash_duo.driver.find_elements(By.CSS_SELECTOR, ".ant-select-tree-iconEle .anticon-carry-out")
+
+    dash_duo.find_element("#tested-tree-select-show-icon").click()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: len(driver.find_elements(By.CSS_SELECTOR, ".ant-select-tree-iconEle .anticon-carry-out")) == 2
+    )
+    assert_no_browser_errors(dash_duo)
+
+
+def test_tree_select_load_data_waits_for_dash_tree_update(dash_duo):
+    initial_tree_data = [
+        {
+            "id": 1,
+            "pId": 0,
+            "value": "1",
+            "title": "Expand to load",
+            "isLeaf": False,
+        }
+    ]
+    app = Dash(__name__)
+    app.layout = dac.TreeSelect(
+        id="tested-tree-select-async",
+        treeDataSimpleMode=True,
+        treeData=initial_tree_data,
+        loadData=True,
+        style={"width": 300},
+    )
+
+    @app.callback(
+        Output("tested-tree-select-async", "treeData"),
+        Input("tested-tree-select-async", "loadedNode"),
+        State("tested-tree-select-async", "treeData"),
         prevent_initial_call=True,
     )
-    def use_dark_theme(_):
-        return {"algorithm": "dark"}
+    def append_tree_nodes(node, tree_data):
+        time.sleep(0.5)
+        parent_id = node.get("id", node.get("value"))
+        return [
+            *tree_data,
+            {"id": "child-1", "pId": parent_id, "value": "child-1", "title": "Child 1", "isLeaf": False},
+            {"id": "child-2", "pId": parent_id, "value": "child-2", "title": "Child 2", "isLeaf": True},
+            {"id": "child-3", "pId": parent_id, "value": "child-3", "title": "Child 3", "isLeaf": True},
+        ]
 
-    dash_duo.start_server(app)
-    chart = dash_duo.wait_for_element("#echarts-auto-theme", timeout=30)
-    dash_duo.wait_for_element("#echarts-auto-theme canvas", timeout=30)
-    assert chart.get_attribute("data-dac-echarts-theme") == "light"
-
-    dash_duo.find_element("#echarts-theme-button").click()
-    WebDriverWait(dash_duo.driver, 10).until(lambda _driver: chart.get_attribute("data-dac-echarts-theme") == "dark")
-    dash_duo.wait_for_element("#echarts-auto-theme canvas", timeout=30)
+    with socket.socket() as port_socket:
+        port_socket.bind(("127.0.0.1", 0))
+        port = port_socket.getsockname()[1]
+    dash_duo.driver.execute_cdp_cmd("Network.setCacheDisabled", {"cacheDisabled": True})
+    dash_duo.start_server(app, port=port)
+    dash_duo.find_element("#tested-tree-select-async").click()
+    switcher = WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: driver.find_element(By.CSS_SELECTOR, ".ant-select-tree [role=treeitem] .ant-select-tree-switcher")
+    )
+    switcher.click()
+    WebDriverWait(dash_duo.driver, 3).until(
+        lambda driver: driver.find_elements(By.CSS_SELECTOR, ".ant-select-tree-switcher .anticon-loading")
+    )
+    time.sleep(0.2)
+    assert dash_duo.driver.find_elements(By.CSS_SELECTOR, ".ant-select-tree-switcher .anticon-loading")
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: len(driver.find_elements(By.CSS_SELECTOR, ".ant-select-tree [role=treeitem]")) == 4
+    )
+    assert "Child 1" in dash_duo.driver.find_element(By.CSS_SELECTOR, ".ant-select-tree").text
+    assert not dash_duo.driver.find_elements(By.CSS_SELECTOR, ".ant-select-tree-switcher .anticon-loading")
     assert_no_browser_errors(dash_duo)
 
 
@@ -164,7 +293,160 @@ def test_g2_data_patch_keeps_continuous_update_animation(dash_duo):
     assert_no_browser_errors(dash_duo)
 
 
-def test_infographic_async_render_and_lifecycle_event(dash_duo):
+def test_g2_builtin_button_exports_image_in_browser(dash_duo):
+    app = Dash(__name__)
+    app.layout = dac.G2(
+        id="tested-g2-export",
+        options={
+            "type": "interval",
+            "data": [{"category": "A", "value": 12}],
+            "encode": {"x": "category", "y": "value"},
+        },
+        export={"format": "png", "filename": "tested-g2-chart", "pixelRatio": 2},
+        style={"height": 300},
+    )
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_element("#tested-g2-export canvas", timeout=30)
+    dash_duo.driver.execute_script(
+        """
+        window.__testedG2Export = null;
+        const originalCreateObjectURL = URL.createObjectURL.bind(URL);
+        URL.createObjectURL = function (blob) {
+            window.__testedG2Export = {type: blob.type, size: blob.size};
+            return originalCreateObjectURL(blob);
+        };
+        """
+    )
+
+    dash_duo.find_element("#tested-g2-export .dac-image-export-button").click()
+    WebDriverWait(dash_duo.driver, 30).until(lambda driver: driver.execute_script("return window.__testedG2Export") is not None)
+    exported = dash_duo.driver.execute_script("return window.__testedG2Export")
+
+    assert exported["type"] == "image/png"
+    assert exported["size"] > 0
+    assert_no_browser_errors(dash_duo)
+
+
+def test_g2_auto_loads_ava_chunk_and_renders(dash_duo):
+    app = Dash(__name__)
+    data = [
+        {"genre": "Sports", "sold": 275},
+        {"genre": "Strategy", "sold": 115},
+        {"genre": "Action", "sold": 120},
+        {"genre": "Shooter", "sold": 350},
+        {"genre": "Other", "sold": 150},
+    ]
+    app.layout = html.Div(
+        [
+            dac.Button("Auto", id="tested-g2-auto-trigger"),
+            dac.G2(
+                id="tested-g2-auto",
+                options={
+                    "type": "interval",
+                    "data": data,
+                    "encode": {"x": "genre", "y": "sold"},
+                },
+                style={"height": 300},
+            ),
+            html.Div(id="tested-g2-auto-status"),
+        ]
+    )
+
+    @app.callback(
+        Output("tested-g2-auto", "options"),
+        Output("tested-g2-auto-status", "children"),
+        Input("tested-g2-auto-trigger", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def enable_auto(_):
+        return {"type": "auto", "data": data}, "auto"
+
+    dash_duo.start_server(app)
+    canvas = dash_duo.wait_for_element("#tested-g2-auto canvas", timeout=30)
+    initial_resources = dash_duo.driver.execute_script(
+        "return performance.getEntriesByType('resource').map((entry) => entry.name);"
+    )
+    assert not any("async-g2-ava.js" in resource for resource in initial_resources)
+
+    dash_duo.find_element("#tested-g2-auto-trigger").click()
+    dash_duo.wait_for_text_to_equal("#tested-g2-auto-status", "auto", timeout=30)
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda driver: any(
+            "async-g2-ava.js" in resource
+            for resource in driver.execute_script("return performance.getEntriesByType('resource').map((entry) => entry.name);")
+        )
+    )
+    canvas = dash_duo.wait_for_element("#tested-g2-auto canvas", timeout=30)
+    dimensions = dash_duo.driver.execute_script(
+        "return {width: arguments[0].width, height: arguments[0].height};",
+        canvas,
+    )
+    assert dimensions["width"] > 0
+    assert dimensions["height"] > 0
+    assert_no_browser_errors(dash_duo)
+
+
+def test_g2_sunburst_plot_extension_renders(dash_duo):
+    app = Dash(__name__)
+    app.layout = dac.G2(
+        id="tested-g2-sunburst",
+        options={
+            "type": "sunburst",
+            "data": {
+                "value": {
+                    "name": "root",
+                    "children": [
+                        {
+                            "name": "Products",
+                            "children": [
+                                {"name": "Hardware", "value": 38},
+                                {"name": "Software", "value": 62},
+                            ],
+                        },
+                        {
+                            "name": "Services",
+                            "children": [
+                                {"name": "Consulting", "value": 25},
+                                {"name": "Support", "value": 35},
+                            ],
+                        },
+                    ],
+                }
+            },
+            "encode": {"value": "value", "color": "name"},
+            "interaction": {"drillDown": {"isFixedColor": True}},
+        },
+        style={"height": 300},
+    )
+
+    dash_duo.start_server(app)
+    canvas = dash_duo.wait_for_element("#tested-g2-sunburst canvas", timeout=30)
+    dimensions = dash_duo.driver.execute_script(
+        "return {width: arguments[0].width, height: arguments[0].height};",
+        canvas,
+    )
+    has_rendered_pixels = WebDriverWait(dash_duo.driver, 30).until(
+        lambda driver: driver.execute_script(
+            """
+            const canvas = arguments[0];
+            const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+            for (let index = 3; index < pixels.length; index += 4) {
+                if (pixels[index] !== 0) return true;
+            }
+            return false;
+            """,
+            canvas,
+        )
+    )
+
+    assert dimensions["width"] > 0
+    assert dimensions["height"] > 0
+    assert has_rendered_pixels
+    assert_no_browser_errors(dash_duo)
+
+
+def test_infographic_async_render_and_editable_config(dash_duo):
     app = Dash(__name__)
     app.layout = html.Div(
         [
@@ -180,6 +462,7 @@ data
     - label Two
       desc Second step
 """.strip(),
+                config={"editable": True},
                 style={"height": 300},
             ),
             dac.Infographic(
@@ -215,17 +498,8 @@ data
                 ),
                 theme={"algorithm": "dark"},
             ),
-            html.Div(id="tested-infographic-event"),
         ]
     )
-
-    @app.callback(
-        Output("tested-infographic-event", "children"),
-        Input("tested-infographic", "n_rendered"),
-        Input("tested-infographic", "n_loaded"),
-    )
-    def show_infographic_event(n_rendered, n_loaded):
-        return "rendered" if n_rendered else ("loaded" if n_loaded else "none")
 
     @app.callback(
         Output("tested-infographic", "options"),
@@ -264,14 +538,64 @@ data
     visible_dark_text = [item for item in dark_text_fills if item["text"].strip()]
     assert visible_dark_text
     assert all(item["fill"] == "rgb(255, 255, 255)" for item in visible_dark_text), visible_dark_text
-    WebDriverWait(dash_duo.driver, 30).until(
-        lambda _: dash_duo.find_element("#tested-infographic-event").text in {"rendered", "loaded"}
-    )
     dash_duo.find_element("#tested-infographic-update").click()
     WebDriverWait(dash_duo.driver, 30).until(lambda _: "Updated" in dash_duo.find_element("#tested-infographic svg").text)
 
     resources = dash_duo.driver.execute_script("return performance.getEntriesByType('resource').map((entry) => entry.name);")
     assert any("async-infographic.js" in resource for resource in resources)
+    assert_no_browser_errors(dash_duo)
+
+
+def test_infographic_builtin_buttons_export_png_and_svg(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.Infographic(
+                id="tested-infographic-export-png",
+                options="""
+infographic list-row-simple-horizontal-arrow
+data
+  lists
+    - label Export
+      desc Image export
+""".strip(),
+                export={"format": "png", "filename": "tested-infographic", "pixelRatio": 1},
+                style={"height": 240},
+            ),
+            dac.Infographic(
+                id="tested-infographic-export-svg",
+                options="""
+infographic list-row-simple-horizontal-arrow
+data
+  lists
+    - label Export
+      desc SVG export
+""".strip(),
+                export={"format": "svg", "filename": "tested-infographic"},
+                style={"height": 240},
+            ),
+        ]
+    )
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_element("#tested-infographic-export-png svg", timeout=30)
+    dash_duo.driver.execute_script(
+        """
+        window.__testedInfographicDownloads = [];
+        HTMLAnchorElement.prototype.click = function () {
+            window.__testedInfographicDownloads.push(this.download);
+        };
+        """
+    )
+
+    dash_duo.find_element("#tested-infographic-export-png .dac-image-export-button").click()
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda driver: "tested-infographic.png" in driver.execute_script("return window.__testedInfographicDownloads")
+    )
+    dash_duo.find_element("#tested-infographic-export-svg .dac-image-export-button").click()
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda driver: "tested-infographic.svg" in driver.execute_script("return window.__testedInfographicDownloads")
+    )
     assert_no_browser_errors(dash_duo)
 
 
@@ -360,13 +684,12 @@ def test_s2_async_render_update_event_and_dark_theme(dash_duo):
 
     @app.callback(
         Output("tested-s2-event", "children"),
-        Input("tested-s2", "n_rendered"),
-        Input("tested-s2", "n_selection"),
+        Input("tested-s2", "selectedData"),
     )
-    def show_s2_event(n_rendered, n_selection):
-        return "selection" if n_selection else ("rendered" if n_rendered else "none")
+    def show_s2_event(selected_data):
+        return "selection" if selected_data else "none"
 
-    @app.callback(Output("tested-s2-click-data", "children"), Input("tested-s2", "cellClickData"))
+    @app.callback(Output("tested-s2-click-data", "children"), Input("tested-s2", "clickData"))
     def show_s2_click_data(cell_click_data):
         return json.dumps(cell_click_data) if cell_click_data else ""
 
@@ -382,7 +705,6 @@ def test_s2_async_render_update_event_and_dark_theme(dash_duo):
     dash_duo.start_server(app)
     canvas = dash_duo.wait_for_element("#tested-s2 canvas", timeout=30)
     dash_duo.wait_for_element("#tested-s2-dark canvas", timeout=30)
-    dash_duo.wait_for_text_to_equal("#tested-s2-event", "rendered", timeout=30)
     assert dash_duo.find_element("#tested-s2-dark").get_attribute("data-dac-s2-theme") == "dark"
 
     ActionChains(dash_duo.driver).move_to_element_with_offset(canvas, 320, 160).click().perform()
@@ -414,7 +736,11 @@ def test_s2_async_render_update_event_and_dark_theme(dash_duo):
         "rowQuery",
         "colQuery",
         "isTotals",
+        "event",
+        "timestamp",
     }
+    assert click_data["event"] == "cell:click"
+    assert isinstance(click_data["timestamp"], int)
 
     dash_duo.find_element("#tested-s2-update").click()
     WebDriverWait(dash_duo.driver, 30).until(
@@ -427,6 +753,122 @@ def test_s2_async_render_update_event_and_dark_theme(dash_duo):
     )
     resources = dash_duo.driver.execute_script("return performance.getEntriesByType('resource').map((entry) => entry.name);")
     assert any("async-s2.js" in resource for resource in resources)
+    assert_no_browser_errors(dash_duo)
+
+
+def test_s2_export_supports_custom_and_default_triggers(dash_duo):
+    data_cfg = {
+        "fields": {"rows": ["province"], "columns": ["category"], "values": ["sales"]},
+        "data": [{"province": "Zhejiang", "category": "Office", "sales": 100}],
+    }
+    export_labels = {
+        "copyOriginalText": "Copy raw",
+        "copyFormatText": "Copy formatted",
+        "downloadOriginalText": "Download raw",
+        "downloadFormatText": "Download formatted",
+    }
+    app = Dash(__name__)
+    app.layout = dac.S2(
+        dac.Space(
+            [
+                dac.S2Export(dac.Button("Custom export", id="tested-s2-custom-export"), **export_labels),
+                dac.S2Export(id="tested-s2-default-export", fileName="sales", **export_labels),
+            ],
+            style={"marginBottom": 12},
+        ),
+        id="tested-s2-export-sheet",
+        dataCfg=data_cfg,
+        options={"interaction": {"copy": {"enable": True}}},
+        style={"height": 280},
+    )
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_element("#tested-s2-export-sheet canvas", timeout=30)
+    dash_duo.find_element("#tested-s2-custom-export").click()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: "Download formatted" in driver.find_element(By.CSS_SELECTOR, ".ant-dropdown-menu").text
+    )
+    menu_text = dash_duo.find_element(".ant-dropdown-menu").text
+    assert all(label in menu_text for label in export_labels.values())
+
+    ActionChains(dash_duo.driver).send_keys(Keys.ESCAPE).perform()
+    dash_duo.driver.execute_script(
+        """
+        window.__testedS2Download = null;
+        HTMLAnchorElement.prototype.click = function () {
+            window.__testedS2Download = this.download;
+        };
+        """
+    )
+    dash_duo.find_element("#tested-s2-default-export button").click()
+    download_item = WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: next(
+            (item for item in driver.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu-item") if item.text == "Download raw"),
+            None,
+        )
+    )
+    download_item.click()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: driver.execute_script("return window.__testedS2Download") == "sales.csv"
+    )
+    assert_no_browser_errors(dash_duo)
+
+
+def test_visualization_export_labels_follow_config_provider_locale(dash_duo):
+    data_cfg = {
+        "fields": {"rows": ["province"], "columns": ["category"], "values": ["sales"]},
+        "data": [{"province": "Zhejiang", "category": "Office", "sales": 100}],
+    }
+    app = Dash(__name__)
+    app.layout = dac.ConfigProvider(
+        html.Div(
+            [
+                dac.G2(
+                    id="tested-localized-g2-export",
+                    options={
+                        "type": "interval",
+                        "data": [{"name": "A", "value": 1}],
+                        "encode": {"x": "name", "y": "value"},
+                    },
+                    export=True,
+                    style={"height": 240},
+                ),
+                dac.G2(
+                    id="tested-explicit-g2-export",
+                    options={
+                        "type": "interval",
+                        "data": [{"name": "A", "value": 1}],
+                        "encode": {"x": "name", "y": "value"},
+                    },
+                    export={"label": "Custom download label"},
+                    style={"height": 240},
+                ),
+                dac.S2(
+                    dac.S2Export(id="tested-localized-s2-export"),
+                    id="tested-localized-s2-sheet",
+                    dataCfg=data_cfg,
+                    style={"height": 280},
+                ),
+            ]
+        ),
+        locale="ja-jp",
+    )
+
+    dash_duo.start_server(app)
+    localized_button = dash_duo.wait_for_element("#tested-localized-g2-export .dac-image-export-button", timeout=30)
+    explicit_button = dash_duo.wait_for_element("#tested-explicit-g2-export .dac-image-export-button", timeout=30)
+    assert localized_button.get_attribute("title") == "画像をダウンロード"
+    assert explicit_button.get_attribute("title") == "Custom download label"
+
+    dash_duo.wait_for_element("#tested-localized-s2-sheet canvas", timeout=30)
+    dash_duo.find_element("#tested-localized-s2-export button").click()
+    menu_text = WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: driver.find_element(By.CSS_SELECTOR, ".ant-dropdown-menu").text
+    )
+    assert all(
+        label in menu_text
+        for label in ("元のデータをコピー", "書式付きデータをコピー", "元のデータをダウンロード", "書式付きデータをダウンロード")
+    )
     assert_no_browser_errors(dash_duo)
 
 
@@ -912,9 +1354,7 @@ def test_image_preview_is_controlled_by_dash_open_state(dash_duo):
     dash_duo.start_server(app)
     dash_duo.wait_for_text_to_equal("#controlled-image-output", "open: False")
     assert not [
-        element
-        for element in dash_duo.driver.find_elements(By.CSS_SELECTOR, ".ant-image-preview-wrap")
-        if element.is_displayed()
+        element for element in dash_duo.driver.find_elements(By.CSS_SELECTOR, ".ant-image-preview-wrap") if element.is_displayed()
     ]
 
     dash_duo.find_element("#controlled-image-button").click()
@@ -923,11 +1363,11 @@ def test_image_preview_is_controlled_by_dash_open_state(dash_duo):
     dash_duo.find_element(".ant-image-preview-close").click()
     dash_duo.wait_for_text_to_equal("#controlled-image-output", "open: False")
     WebDriverWait(dash_duo.driver, 10).until(
-        lambda driver: not [
-            element
-            for element in driver.find_elements(By.CSS_SELECTOR, ".ant-image-preview-wrap")
-            if element.is_displayed()
-        ]
+        lambda driver: (
+            not [
+                element for element in driver.find_elements(By.CSS_SELECTOR, ".ant-image-preview-wrap") if element.is_displayed()
+            ]
+        )
     )
     assert_no_browser_errors(dash_duo)
 
@@ -1571,7 +2011,7 @@ def test_data_entry_components_emit_callback_values(dash_duo):
 
 
 def test_checkbox_group_options_and_children_emit_array_values(dash_duo):
-    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "docs" / "assets"))
+    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "docs" / "src" / "assets"))
     app.layout = html.Div(
         [
             dac.CheckboxGroup(
@@ -1839,6 +2279,42 @@ def test_feedback_component_callbacks(dash_duo):
     dash_duo.find_element(".ant-popconfirm .ant-btn-default").click()
     dash_duo.wait_for_contains_text("#feedback-state", '"n_cancel": 1')
     dash_duo.wait_for_contains_text("#feedback-state", '"n_popup_clicks": 2')
+    assert_no_browser_errors(dash_duo)
+
+
+def test_modal_stays_open_while_async_confirmation_is_running(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.Button("Open", id="async-modal-open"),
+            dac.Modal("Submitting...", id="async-modal", open=False),
+        ]
+    )
+
+    @app.callback(
+        Output("async-modal", "open"),
+        Input("async-modal-open", "n_clicks"),
+        Input("async-modal", "n_confirm"),
+        running=[(Output("async-modal", "confirmLoading"), True, False)],
+        prevent_initial_call=True,
+    )
+    def control_async_modal(open_clicks, confirms):
+        if ctx.triggered_id == "async-modal-open":
+            return True
+        if confirms:
+            time.sleep(1)
+        return False
+
+    dash_duo.start_server(app)
+    dash_duo.find_element("#async-modal-open").click()
+    dash_duo.wait_for_element(".ant-modal")
+    dash_duo.find_element(".ant-modal .ant-btn-primary").click()
+    dash_duo.wait_for_element(".ant-modal .ant-btn-loading")
+    assert dash_duo.find_element(".ant-modal").is_displayed()
+    WebDriverWait(dash_duo.driver, 3).until(
+        lambda driver: not driver.find_elements(By.CSS_SELECTOR, ".ant-modal")
+        or not driver.find_element(By.CSS_SELECTOR, ".ant-modal").is_displayed()
+    )
     assert_no_browser_errors(dash_duo)
 
 

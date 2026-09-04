@@ -1,6 +1,6 @@
 import React from "react";
 import AntdModal from "antd/es/modal";
-import { ModalProps } from "props/antd";
+import { ModalProps } from "props/feedback";
 import { renderDashSlot, resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 
@@ -33,7 +33,7 @@ const Modal = (props: ModalProps) => {
             okText={renderDashSlot(okText)}
             cancelText={renderDashSlot(cancelText)}
             closeIcon={renderDashSlot(closeIcon)}
-            onOk={() => setProps?.({ open: false, n_confirm: (n_confirm || 0) + 1 })}
+            onOk={() => setProps?.({ n_confirm: (n_confirm || 0) + 1 })}
             onCancel={() => {
                 setProps?.({ open: false, n_cancel: (n_cancel || 0) + 1 });
             }}

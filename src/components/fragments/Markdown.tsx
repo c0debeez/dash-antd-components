@@ -14,7 +14,7 @@ import "prismjs/components/prism-python";
 import "prismjs/components/prism-tsx";
 import "prismjs/components/prism-typescript";
 import React, { useMemo } from "react";
-import type { MarkdownProps } from "props/markdown";
+import type { MarkdownProps } from "props/extensions/Markdown";
 import { getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 import { isDarkColor } from "utils/theme";

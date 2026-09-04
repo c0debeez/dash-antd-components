@@ -1,6 +1,6 @@
 import React from "react";
 import AntdRow from "antd/es/row";
-import { omit } from "ramda";
+import { omit } from "utils/object";
 import { RowProps } from "props/layout";
 import { getLoadingState } from "utils/dash3";
 

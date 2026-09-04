@@ -1,6 +1,7 @@
-import React, { useCallback, useMemo, useRef } from "react";
+import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import AntdTreeSelect from "antd/es/tree-select";
 import { TreeSelectProps } from "props/dataEntry/TreeSelect";
+import type { IconProps } from "props/general/Icon";
 import {
     cleanAntdProps,
     normalizeItemSlots,
@@ -20,6 +21,57 @@ type TreeSelectDashProps = TreeSelectProps & {
     selectedLabels?: unknown;
     selectedNode?: unknown;
     selectedValue?: unknown;
+};
+
+type PendingTreeLoad = {
+    sourceTreeData: unknown;
+    resolve: () => void;
+    timeout: ReturnType<typeof setTimeout>;
+};
+
+const AsyncOutlinedIcon = React.lazy(
+    () => import(/* webpackChunkName: "async-outlined-icon" */ "./icons/IconOutlined")
+) as React.ComponentType<Partial<IconProps>>;
+const AsyncFilledIcon = React.lazy(
+    () => import(/* webpackChunkName: "async-filled-icon" */ "./icons/IconFilled")
+) as React.ComponentType<Partial<IconProps>>;
+const AsyncTwoToneIcon = React.lazy(
+    () => import(/* webpackChunkName: "async-twotone-icon" */ "./icons/IconTwoTone")
+) as React.ComponentType<Partial<IconProps>>;
+
+const TreeNodeIcon = ({ icon }: { icon: string }) => {
+    const VariantIcon = icon.endsWith("-filled")
+        ? AsyncFilledIcon
+        : icon.endsWith("-twotone")
+          ? AsyncTwoToneIcon
+          : AsyncOutlinedIcon;
+    return (
+        <React.Suspense fallback={null}>
+            <VariantIcon icon={icon as IconProps["icon"]} />
+        </React.Suspense>
+    );
+};
+
+const isBuiltInIconName = (icon: unknown): icon is string =>
+    typeof icon === "string" && /-(outlined|filled|twotone)$/.test(icon);
+
+const normalizeTreeIconNames = (items: unknown): unknown => {
+    if (!Array.isArray(items)) {
+        return items;
+    }
+
+    return items.map((item) => {
+        if (!item || typeof item !== "object") {
+            return item;
+        }
+
+        const node = item as Record<string, unknown>;
+        return {
+            ...node,
+            ...(isBuiltInIconName(node.icon) ? { icon: <TreeNodeIcon icon={node.icon} /> } : {}),
+            ...(Array.isArray(node.children) ? { children: normalizeTreeIconNames(node.children) } : {}),
+        };
+    });
 };
 
 /** TreeSelect */
@@ -57,7 +109,7 @@ const TreeSelect = (props: TreeSelectProps) => {
     const normalizedTreeData = useMemo(
         () =>
             normalizeItemSlots(
-                resolvedTreeData,
+                normalizeTreeIconNames(resolvedTreeData),
                 ["title", "icon", "switcherIcon"],
                 [...componentPath, "props", "treeData"]
             ),
@@ -74,6 +126,28 @@ const TreeSelect = (props: TreeSelectProps) => {
     );
     const resolvedAllowClear = resolvedAntdProps.allowClear;
     const resolvedLoadData = resolvedAntdProps.loadData;
+    const pendingTreeLoads = useRef<PendingTreeLoad[]>([]);
+
+    useEffect(() => {
+        const completed = pendingTreeLoads.current.filter((pending) => pending.sourceTreeData !== treeData);
+        if (!completed.length) return;
+        pendingTreeLoads.current = pendingTreeLoads.current.filter((pending) => pending.sourceTreeData === treeData);
+        completed.forEach((pending) => {
+            clearTimeout(pending.timeout);
+            pending.resolve();
+        });
+    }, [treeData]);
+
+    useEffect(
+        () => () => {
+            pendingTreeLoads.current.forEach((pending) => {
+                clearTimeout(pending.timeout);
+                pending.resolve();
+            });
+            pendingTreeLoads.current = [];
+        },
+        []
+    );
 
     const onChange = useCallback(
         (value: unknown, labels: unknown, extra: unknown) => {
@@ -146,12 +220,30 @@ const TreeSelect = (props: TreeSelectProps) => {
         async (node: unknown) => {
             if (typeof resolvedLoadData === "function") {
                 await resolvedLoadData(node);
+                setProps?.({ loadedNode: sanitizeForDash(node) });
+                return;
             }
-            setProps?.({
-                loadedNode: sanitizeForDash(node),
+            if (!setProps) return;
+
+            await new Promise<void>((resolve) => {
+                let timeout: ReturnType<typeof setTimeout>;
+                const complete = () => {
+                    clearTimeout(timeout);
+                    pendingTreeLoads.current = pendingTreeLoads.current.filter(
+                        (pending) => pending.resolve !== complete
+                    );
+                    resolve();
+                };
+                const pending: PendingTreeLoad = {
+                    sourceTreeData: treeData,
+                    resolve: complete,
+                    timeout: (timeout = setTimeout(complete, 30_000)),
+                };
+                pendingTreeLoads.current.push(pending);
+                setProps({ loadedNode: sanitizeForDash(node) });
             });
         },
-        [resolvedLoadData, setProps]
+        [resolvedLoadData, setProps, treeData]
     );
     const onOpenChange = useCallback(
         (open: boolean) => {

@@ -1,5 +1,5 @@
 import React from "react";
-import type { MarkdownProps } from "props/markdown";
+import type { MarkdownProps } from "props/extensions/Markdown";
 
 const LazyMarkdown = React.lazy(() => import(/* webpackChunkName: "async-markdown" */ "../fragments/Markdown"));
 

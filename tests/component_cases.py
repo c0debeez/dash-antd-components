@@ -44,7 +44,6 @@ SPECIAL_PROPS: dict[str, dict[str, Any]] = {
     "Drawer": {"open": False, "title": "Drawer"},
     "Droppable": {"dropId": "droppable-one"},
     "Dropdown": {"menu": {"items": [{"key": "one", "label": "One"}]}},
-    "ECharts": {"style": {"height": 180}},
     "EventSource": {"url": "/test-events", "immediate": False},
     "FloatButton": {
         "style": {"position": "static"},
@@ -116,13 +115,6 @@ SPECIAL_PROPS: dict[str, dict[str, Any]] = {
 
 
 REQUIRED_PROPS: dict[str, dict[str, Any]] = {
-    "ECharts": {
-        "options": {
-            "xAxis": {"type": "category", "data": ["A", "B"]},
-            "yAxis": {"type": "value"},
-            "series": [{"type": "bar", "data": [1, 2]}],
-        }
-    },
     "G2": {
         "options": {
             "type": "interval",
@@ -135,6 +127,18 @@ REQUIRED_PROPS: dict[str, dict[str, Any]] = {
             "infographic list-row-simple-horizontal-arrow\ndata\n  lists\n"
             "    - label One\n      desc First\n    - label Two\n      desc Second"
         )
+    },
+    "Lottie": {
+        "src": {
+            "v": "5.7.4",
+            "fr": 30,
+            "ip": 0,
+            "op": 30,
+            "w": 64,
+            "h": 64,
+            "assets": [],
+            "layers": [],
+        }
     },
     "S2": {
         "dataCfg": {

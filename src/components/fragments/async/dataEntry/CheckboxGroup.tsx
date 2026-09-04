@@ -1,6 +1,6 @@
 import React from "react";
 import AntdCheckbox from "antd/es/checkbox";
-import { CheckboxGroupProps } from "props/compound";
+import { CheckboxGroupProps } from "props/shared/compound";
 import { Compound } from "../../Compound";
 
 /** Checkbox.Group */

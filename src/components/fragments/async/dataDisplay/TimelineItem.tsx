@@ -1,6 +1,6 @@
 import React from "react";
 import AntdTimeline from "antd/es/timeline";
-import { TimelineItemProps } from "props/compound";
+import { TimelineItemProps } from "props/shared/compound";
 import { Compound } from "../../Compound";
 
 /** Timeline.Item */

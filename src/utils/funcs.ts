@@ -1,4 +1,4 @@
-import { path } from "ramda";
+import { getPath } from "utils/object";
 
 const funcPropsMap: Record<string, readonly string[]> = {};
 
@@ -12,7 +12,7 @@ export function parseFuncProps(
     const funcProps: Record<string, unknown> = { ...props };
     if (funcPropsMap[comp]) {
         funcPropsMap[comp].forEach((val) => {
-            if (path(val.split("."), funcProps)) {
+            if (getPath(val.split("."), funcProps)) {
                 funcProps[val] = resolveProp(funcProps[val], context);
             }
         });

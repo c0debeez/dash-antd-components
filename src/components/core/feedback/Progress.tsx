@@ -1,5 +1,5 @@
 import React from "react";
-import { ProgressProps } from "props/antd";
+import { ProgressProps } from "props/feedback";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyProgress = React.lazy(() => import(/* webpackChunkName: "async-feedback" */ "../../fragments/Progress"));

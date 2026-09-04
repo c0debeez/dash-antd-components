@@ -1,6 +1,6 @@
 import React from "react";
 import AntdInput from "antd/es/input";
-import { PasswordInputProps } from "props/compound";
+import { PasswordInputProps } from "props/shared/compound";
 import { resolveAntdProps, useAntdDashEventProps } from "utils/antd";
 /** Input.Password */
 const PasswordInput = (props: PasswordInputProps) => {

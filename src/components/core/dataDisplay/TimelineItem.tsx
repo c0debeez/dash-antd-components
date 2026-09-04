@@ -1,5 +1,5 @@
 import React from "react";
-import { TimelineItemProps } from "props/compound";
+import { TimelineItemProps } from "props/shared/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyTimelineItem = React.lazy(

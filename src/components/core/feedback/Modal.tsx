@@ -1,15 +1,16 @@
 import React from "react";
-import { ModalProps } from "props/antd";
+import { ModalProps } from "props/feedback";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
-const LazyModal = React.lazy(() => import(/* webpackChunkName: "async-overlay" */ "../../fragments/Modal"));
+const LazyModal = React.lazy(() => import(/* webpackChunkName: "async-feedback" */ "../../fragments/Modal"));
 
 /** Modal */
 const Modal = (props: ModalProps) => (
     <AsyncBoundary
         componentName="Modal"
-        group="data-display"
+        group="feedback"
         componentProps={props as unknown as Record<string, unknown>}
+        fallback={null}
     >
         <LazyModal {...props} />
     </AsyncBoundary>

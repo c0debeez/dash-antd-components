@@ -23,7 +23,12 @@ class CleanAsyncChunksPlugin {
 
             await Promise.all(
                 entries
-                    .filter((entry) => entry.isFile() && /^async-[a-z0-9-]+\.js(?:\.map)?$/.test(entry.name))
+                    .filter(
+                        (entry) =>
+                            entry.isFile() &&
+                            (/^async-[a-z0-9-]+\.js(?:\.map)?$/.test(entry.name) ||
+                                /^[a-f0-9]{20}\.png$/.test(entry.name))
+                    )
                     .map((entry) => fs.unlink(path.join(outputPath, entry.name)))
             );
         };

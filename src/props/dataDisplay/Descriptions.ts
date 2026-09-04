@@ -1,5 +1,5 @@
 import React from "react";
-import { SemanticDOMProps } from "props/common";
+import { SemanticDOMProps } from "props/shared/common";
 import { DataDisplayBaseProps, JSONValue } from "./common";
 
 export interface DescriptionsProps extends DataDisplayBaseProps, SemanticDOMProps {

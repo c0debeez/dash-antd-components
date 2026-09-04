@@ -1,1 +1,1 @@
-export type { RadioProps } from "props/antd";
+export type { RadioProps } from "props/shared/antd";

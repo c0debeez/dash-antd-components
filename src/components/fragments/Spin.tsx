@@ -1,6 +1,6 @@
 import React from "react";
 import AntdSpin from "antd/es/spin";
-import { SpinProps } from "props/antd";
+import { SpinProps } from "props/feedback";
 import { renderDashSlot, resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 

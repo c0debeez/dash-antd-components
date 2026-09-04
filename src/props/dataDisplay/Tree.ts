@@ -1,6 +1,6 @@
 import React from "react";
-import { FunctionProps, SemanticDOMProps } from "props/common";
-import { PersistenceProps } from "props/dash";
+import { FunctionProps, SemanticDOMProps } from "props/shared/common";
+import { PersistenceProps } from "props/shared/dash";
 import { DataDisplayBaseProps, JSONValue, Key } from "./common";
 
 export interface TreeProps extends DataDisplayBaseProps, PersistenceProps, SemanticDOMProps {

@@ -1,7 +1,7 @@
 import { CloseOutlined } from "@ant-design/icons";
 import AntdFloatButton from "antd/es/float-button";
 import React from "react";
-import { FloatButtonGroupProps } from "props/button";
+import { FloatButtonGroupProps } from "props/general/Button";
 import { getLoadingState } from "utils/dash3";
 import { renderDashSlot } from "utils/antd";
 import { resolveProp } from "utils/funcs";

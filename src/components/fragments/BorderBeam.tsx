@@ -1,6 +1,6 @@
 import React from "react";
 import AntdBorderBeam from "antd/es/border-beam";
-import { BorderBeamProps } from "props/antd";
+import { BorderBeamProps } from "props/other";
 import { renderDashSlot, resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 

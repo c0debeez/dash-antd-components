@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Locale } from "antd/es/locale";
-import enUS from "antd/locale/en_US";
-import zhCN from "antd/locale/zh_CN";
+import enUS from "antd/es/locale/en_US";
+import zhCN from "antd/es/locale/zh_CN";
 import "dayjs/locale/zh-cn";
 import { LAZY_ANTD_LOCALE_LOADERS } from "utils/localeLoaders";
 
@@ -19,6 +19,7 @@ export const SUPPORTED_ANTD_LOCALE_NAMES = [
     "en_GB",
     "en_US",
     "es_ES",
+    "es_US",
     "et_EE",
     "eu_ES",
     "fa_IR",
@@ -43,6 +44,7 @@ export const SUPPORTED_ANTD_LOCALE_NAMES = [
     "kmr_IQ",
     "kn_IN",
     "ko_KR",
+    "ku_IQ",
     "lt_LT",
     "lv_LV",
     "mk_MK",
@@ -63,6 +65,7 @@ export const SUPPORTED_ANTD_LOCALE_NAMES = [
     "si_LK",
     "sk_SK",
     "sl_SI",
+    "sq_AL",
     "sr_RS",
     "sv_SE",
     "ta_IN",

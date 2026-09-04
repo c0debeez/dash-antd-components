@@ -1,8 +1,8 @@
 import React from "react";
-import { PopconfirmProps } from "props/antd";
+import { PopconfirmProps } from "props/feedback";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
-const LazyPopconfirm = React.lazy(() => import(/* webpackChunkName: "async-overlay" */ "../../fragments/Popconfirm"));
+const LazyPopconfirm = React.lazy(() => import(/* webpackChunkName: "async-feedback" */ "../../fragments/Popconfirm"));
 
 /** Popconfirm */
 const Popconfirm = (props: PopconfirmProps) => (

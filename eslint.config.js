@@ -28,8 +28,10 @@ export default [
             ...reactHooksPlugin.configs.recommended.rules,
             ...prettierConfig.rules,
         },
-        settings: {
-            react: { version: "detect" },
-        },
+        settings: { react: { version: "detect" } },
     },
+    {
+        files: ["webpack.config.js"],
+        rules: { "@typescript-eslint/no-require-imports": "off" },
+    }
 ];

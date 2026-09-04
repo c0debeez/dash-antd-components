@@ -1,9 +1,9 @@
 import React from "react";
-import { RadioButtonProps } from "props/compound";
+import { RadioButtonProps } from "props/shared/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyRadioButton = React.lazy(
-    () => import(/* webpackChunkName: "async-controls" */ "../../fragments/async/dataEntry/RadioButton")
+    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/RadioButton")
 );
 
 /** Radio.Button */

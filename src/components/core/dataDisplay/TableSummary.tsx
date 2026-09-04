@@ -1,5 +1,5 @@
 import React from "react";
-import { TableSummaryProps } from "props/compound";
+import { TableSummaryProps } from "props/shared/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyTableSummary = React.lazy(

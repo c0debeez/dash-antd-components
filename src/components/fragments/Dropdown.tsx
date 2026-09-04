@@ -1,6 +1,6 @@
 import React, { useCallback } from "react";
 import AntdDropdown from "antd/es/dropdown";
-import { DropdownProps } from "props/dropdown";
+import { DropdownProps } from "props/navigation/Dropdown";
 import { normalizeMenuItems, renderDashSlotAtPath, renderRefableChild, withDefaultConfigProvider } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";

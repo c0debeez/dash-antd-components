@@ -1,5 +1,5 @@
 import React from "react";
-import { FunctionProps } from "props/common";
+import { FunctionProps } from "props/shared/common";
 import { DataDisplayBaseProps, JSONValue } from "./common";
 
 export interface CarouselProps extends DataDisplayBaseProps {

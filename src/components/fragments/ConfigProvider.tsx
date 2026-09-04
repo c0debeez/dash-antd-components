@@ -1,7 +1,7 @@
 import React from "react";
 import AntdConfigProvider from "antd/es/config-provider";
 import antdTheme from "antd/es/theme";
-import { ConfigProviderProps } from "props/antd";
+import { ConfigProviderProps } from "props/other";
 import { normalizeRenderProp, renderDashSlot, resolveAntdProps, useAntdLocale } from "utils/antd";
 import { DEFAULT_ANTD_LOCALE } from "utils/locales";
 

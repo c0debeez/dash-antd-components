@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef } from "react";
 import Typography from "antd/es/typography";
-import { BlockProps } from "props/typography";
+import { BlockProps } from "props/general/Typography";
 import { getLoadingState } from "utils/dash3";
 import {
     normalizeTypographyCopyable,

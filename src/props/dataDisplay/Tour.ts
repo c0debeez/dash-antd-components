@@ -1,6 +1,6 @@
 import React from "react";
-import { FunctionProps, SemanticDOMProps } from "props/common";
-import { PersistenceProps } from "props/dash";
+import { FunctionProps, SemanticDOMProps } from "props/shared/common";
+import { PersistenceProps } from "props/shared/dash";
 import { DataDisplayBaseProps, JSONValue, OpenStateProps, Placement } from "./common";
 
 export interface TourProps extends DataDisplayBaseProps, OpenStateProps, PersistenceProps, SemanticDOMProps {

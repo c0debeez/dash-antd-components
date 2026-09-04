@@ -18,7 +18,10 @@ import CardMeta from "components/core/dataDisplay/CardMeta";
 import Carousel from "components/core/dataDisplay/Carousel";
 import G2 from "components/extensions/G2";
 import Infographic from "components/extensions/Infographic";
+import Lottie from "components/extensions/Lottie";
 import S2 from "components/extensions/S2";
+import S2Export from "components/extensions/S2Export";
+import SocketIO from "components/extensions/SocketIO";
 import Cascader from "components/core/dataEntry/Cascader";
 import CascaderPanel from "components/core/dataEntry/CascaderPanel";
 import Checkbox from "components/core/dataEntry/Checkbox";
@@ -42,7 +45,6 @@ import Draggable from "components/extensions/Draggable";
 import Droppable from "components/extensions/Droppable";
 import Dropdown from "components/core/navigation/Dropdown";
 import Empty from "components/core/dataDisplay/Empty";
-import ECharts from "components/extensions/ECharts";
 import EventSource from "components/extensions/EventSource";
 import Flex from "components/core/layout/Flex";
 import FloatButton from "components/core/general/FloatButton";
@@ -104,11 +106,11 @@ import Segmented from "components/core/dataDisplay/Segmented";
 import Select from "components/core/dataEntry/Select";
 import Sider from "components/core/layout/Sider";
 import Skeleton from "components/core/feedback/Skeleton";
-import SkeletonAvatar from "components/core/feedback/SkeletonAvatar";
-import SkeletonButton from "components/core/feedback/SkeletonButton";
-import SkeletonImage from "components/core/feedback/SkeletonImage";
-import SkeletonInput from "components/core/feedback/SkeletonInput";
-import SkeletonNode from "components/core/feedback/SkeletonNode";
+import AvatarSkeleton from "components/core/feedback/AvatarSkeleton";
+import ButtonSkeleton from "components/core/feedback/ButtonSkeleton";
+import ImageSkeleton from "components/core/feedback/ImageSkeleton";
+import InputSkeleton from "components/core/feedback/InputSkeleton";
+import NodeSkeleton from "components/core/feedback/NodeSkeleton";
 import Slider from "components/core/dataEntry/Slider";
 import Space from "components/core/layout/Space";
 import CompactSpace from "components/core/layout/CompactSpace";
@@ -231,7 +233,10 @@ export {
     Carousel,
     G2,
     Infographic,
+    Lottie,
     S2,
+    S2Export,
+    SocketIO,
     Cascader,
     CascaderPanel,
     Checkbox,
@@ -255,7 +260,6 @@ export {
     Drawer,
     Dropdown,
     Empty,
-    ECharts,
     EventSource,
     Flex,
     FloatButton,
@@ -316,11 +320,11 @@ export {
     Select,
     Sider,
     Skeleton,
-    SkeletonAvatar,
-    SkeletonButton,
-    SkeletonImage,
-    SkeletonInput,
-    SkeletonNode,
+    AvatarSkeleton,
+    ButtonSkeleton,
+    ImageSkeleton,
+    InputSkeleton,
+    NodeSkeleton,
     Slider,
     Space,
     AddonSpace,

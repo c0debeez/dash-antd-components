@@ -12,8 +12,8 @@ import "prismjs/components/prism-python";
 import "prismjs/components/prism-tsx";
 import "prismjs/components/prism-typescript";
 import "./Prism.css";
-import { omit } from "ramda";
-import { PrismProps } from "props/prism";
+import { omit } from "utils/object";
+import { PrismProps } from "props/general/Prism";
 import { getLoadingState } from "utils/dash3";
 import { isDarkColor } from "utils/theme";
 

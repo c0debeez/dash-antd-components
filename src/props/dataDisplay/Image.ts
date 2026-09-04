@@ -1,5 +1,5 @@
 import React from "react";
-import { DashNode, FunctionProps, SemanticDOMProps } from "props/common";
+import { DashNode, FunctionProps, SemanticDOMProps } from "props/shared/common";
 import { DataDisplayBaseProps, JSONValue, OpenStateProps } from "./common";
 
 export interface ImageProps extends DataDisplayBaseProps, OpenStateProps, SemanticDOMProps {

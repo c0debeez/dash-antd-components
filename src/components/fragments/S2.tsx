@@ -2,16 +2,41 @@ import { Line, Rect } from "@antv/g";
 import { DataCell, PivotSheet, S2Event, TableSheet, type S2CellType, type SpreadSheet } from "@antv/s2";
 import { theme as antdTheme } from "antd";
 import isEqual from "lodash/isEqual";
-import React, { useEffect, useMemo, useRef } from "react";
-import type { S2Props } from "props/s2";
+import merge from "lodash/merge";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import type { S2CellInteractionData, S2Props } from "props/extensions/S2";
 import { sanitizeForDash } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 import { isDarkColor } from "utils/theme";
 import { resolveStrategyOptions } from "./s2/strategy";
+import S2SheetContext from "./s2/context";
 
 const RESERVED_OPTIONS = new Set(["width", "height"]);
 const S2_FUNCTION_CONSTRUCTORS = { DataCell, Line, Rect };
+const MAX_SELECTED_CELLS = 500;
+const S2_CELL_TYPES = [
+    "cornerCell",
+    "rowCell",
+    "colCell",
+    "dataCell",
+    "seriesNumberCell",
+    "mergedCell",
+    "axisRowCell",
+    "axisColCell",
+    "axisCornerCell",
+];
+const S2_TEXT_SLOTS = ["text", "bolderText", "seriesText", "measureText", "minorText"];
+
+const getDefaultThemeCfg = (name: "dark" | "default", fontFamily: string) => ({
+    name,
+    theme: Object.fromEntries(
+        S2_CELL_TYPES.map((cellType) => [
+            cellType,
+            Object.fromEntries(S2_TEXT_SLOTS.map((textSlot) => [textSlot, { fontFamily }])),
+        ])
+    ),
+});
 
 const cleanOptions = (options: S2Props["options"] = {}) =>
     Object.fromEntries(Object.entries(options).filter(([name]) => !RESERVED_OPTIONS.has(name)));
@@ -43,9 +68,6 @@ const useDeepCompareSignal = (value: unknown) => {
     return revision.current;
 };
 
-const normalizeError = (error: unknown) =>
-    error instanceof Error ? { name: error.name, message: error.message } : sanitizeForDash(error);
-
 const compactQuery = (query: unknown) => {
     if (!query || typeof query !== "object" || Array.isArray(query)) return undefined;
     const entries = Object.entries(query).filter(([name, value]) => !name.startsWith("$$") && value !== undefined);
@@ -71,12 +93,19 @@ const normalizeCell = (cell: S2CellType | null | undefined) => {
     return Object.fromEntries(Object.entries(normalized).filter(([, item]) => item !== undefined));
 };
 
-const normalizeCellEvent = (sheet: SpreadSheet, event: unknown) => {
+const normalizeCellEvent = (
+    sheet: SpreadSheet,
+    eventName: string,
+    event: unknown
+): S2CellInteractionData | undefined => {
     const target = (event as { target?: unknown } | undefined)?.target;
     if (!target) return undefined;
     const cell = sheet.getCell(target as Parameters<SpreadSheet["getCell"]>[0]);
-    return normalizeCell(cell);
+    const data = normalizeCell(cell);
+    return data ? ({ event: eventName, ...data, timestamp: Date.now() } as S2CellInteractionData) : undefined;
 };
+
+const normalizeOperation = (data: unknown) => ({ data: sanitizeForDash(data), timestamp: Date.now() });
 
 /** Runtime adapter for @antv/s2. */
 const S2 = (props: S2Props) => {
@@ -90,48 +119,37 @@ const S2 = (props: S2Props) => {
         dir,
         lang,
         hidden,
+        children,
         dataCfg,
         options = {},
         sheetType = "pivot",
         themeCfg = {},
-        n_cell_click = 0,
-        cellClickData: _cellClickData,
-        n_cell_double_click = 0,
-        cellDoubleClickData: _cellDoubleClickData,
-        n_selection = 0,
-        selectionData: _selectionData,
-        n_sort = 0,
+        clickData: _clickData,
+        doubleClickData: _doubleClickData,
+        hoverData: _hoverData,
+        clear_on_unhover = false,
+        selectedData: _selectedData,
         sortData: _sortData,
-        n_filter = 0,
         filterData: _filterData,
-        n_rendered = 0,
-        n_error = 0,
-        errorData: _errorData,
         loading_state,
         setProps,
         ...otherProps
     } = props;
-    void [_cellClickData, _cellDoubleClickData, _selectionData, _sortData, _filterData, _errorData];
+    void [_clickData, _doubleClickData, _hoverData, _selectedData, _sortData, _filterData];
 
     const rootRef = useRef<HTMLDivElement>(null);
     const sheetRef = useRef<SpreadSheet | null>(null);
+    const [sheetInstance, setSheetInstance] = useState<SpreadSheet>();
     const dataCfgRef = useRef(dataCfg);
     const optionsRef = useRef(options);
     const setPropsRef = useRef(setProps);
+    const clearOnUnhoverRef = useRef(clear_on_unhover);
+    const hoverKeyRef = useRef<string | null>(null);
     const tokenRef = useRef(token);
     const themeRef = useRef<"dark" | "default">("default");
     const functionContextRef = useRef<Record<string, unknown> | null>(null);
     const appliedDataCfgRef = useRef<S2Props["dataCfg"] | null>(null);
     const appliedOptionsRef = useRef<S2Props["options"] | null>(null);
-    const eventCountsRef = useRef({
-        n_cell_click,
-        n_cell_double_click,
-        n_selection,
-        n_sort,
-        n_filter,
-        n_rendered,
-        n_error,
-    });
     const defaultTheme = isDarkColor(token.colorBgBase) ? "dark" : "default";
     tokenRef.current = token;
     themeRef.current = defaultTheme;
@@ -147,49 +165,14 @@ const S2 = (props: S2Props) => {
         };
     }
     const functionContext = functionContextRef.current;
-    const instanceSignal = useDeepCompareSignal({ sheetType, themeCfg, defaultTheme });
+    const instanceSignal = useDeepCompareSignal({ sheetType, themeCfg, defaultTheme, fontFamily: token.fontFamily });
     const dataSignal = useDeepCompareSignal(dataCfg);
     const optionsSignal = useDeepCompareSignal(options);
 
     dataCfgRef.current = dataCfg;
     optionsRef.current = options;
     setPropsRef.current = setProps;
-    eventCountsRef.current.n_cell_click = Math.max(eventCountsRef.current.n_cell_click, n_cell_click);
-    eventCountsRef.current.n_cell_double_click = Math.max(
-        eventCountsRef.current.n_cell_double_click,
-        n_cell_double_click
-    );
-    eventCountsRef.current.n_selection = Math.max(eventCountsRef.current.n_selection, n_selection);
-    eventCountsRef.current.n_sort = Math.max(eventCountsRef.current.n_sort, n_sort);
-    eventCountsRef.current.n_filter = Math.max(eventCountsRef.current.n_filter, n_filter);
-    eventCountsRef.current.n_rendered = Math.max(eventCountsRef.current.n_rendered, n_rendered);
-    eventCountsRef.current.n_error = Math.max(eventCountsRef.current.n_error, n_error);
-
-    const emitOutput = React.useCallback(
-        (
-            counter:
-                | "n_cell_click"
-                | "n_cell_double_click"
-                | "n_selection"
-                | "n_sort"
-                | "n_filter"
-                | "n_rendered"
-                | "n_error",
-            dataProp?:
-                "cellClickData" | "cellDoubleClickData" | "selectionData" | "sortData" | "filterData" | "errorData",
-            data?: unknown
-        ) => {
-            const nextCount = eventCountsRef.current[counter] + 1;
-            eventCountsRef.current[counter] = nextCount;
-            const updates: Record<string, unknown> = {
-                [counter]: nextCount,
-            };
-            const normalized = data === undefined ? undefined : sanitizeForDash(data);
-            if (dataProp && normalized !== undefined) updates[dataProp] = normalized;
-            setPropsRef.current?.(updates);
-        },
-        []
-    );
+    clearOnUnhoverRef.current = clear_on_unhover;
 
     const forwardedAttributes = useMemo(
         () =>
@@ -218,32 +201,54 @@ const S2 = (props: S2Props) => {
             } as never
         );
         sheetRef.current = sheet;
-        sheet.setThemeCfg({ name: defaultTheme, ...themeCfg } as never);
+        setSheetInstance(sheet);
+        sheet.setThemeCfg(merge({}, getDefaultThemeCfg(defaultTheme, tokenRef.current.fontFamily), themeCfg) as never);
 
         const onClick = (payload: unknown) => {
-            const data = normalizeCellEvent(sheet, payload);
-            if (data) emitOutput("n_cell_click", "cellClickData", data);
+            const data = normalizeCellEvent(sheet, "cell:click", payload);
+            if (data) setPropsRef.current?.({ clickData: data });
         };
         const onDoubleClick = (payload: unknown) => {
-            const data = normalizeCellEvent(sheet, payload);
-            if (data) emitOutput("n_cell_double_click", "cellDoubleClickData", data);
+            const data = normalizeCellEvent(sheet, "cell:doubleClick", payload);
+            if (data) setPropsRef.current?.({ doubleClickData: data });
         };
-        const onSelection = (cells: S2CellType[]) =>
-            emitOutput("n_selection", "selectionData", cells.map(normalizeCell).filter(Boolean));
-        const onSort = (payload: unknown) => emitOutput("n_sort", "sortData", payload);
-        const onFilter = (payload: unknown) => emitOutput("n_filter", "filterData", payload);
-        const onRendered = () => emitOutput("n_rendered");
+        const onHover = (payload: unknown) => {
+            const data = normalizeCellEvent(sheet, "cell:hover", payload);
+            if (!data) return;
+            const key = JSON.stringify([data.cellType, data.rowIndex, data.colIndex, data.field, data.value]);
+            if (key === hoverKeyRef.current) return;
+            hoverKeyRef.current = key;
+            setPropsRef.current?.({ hoverData: data });
+        };
+        const onPointerLeave = () => {
+            hoverKeyRef.current = null;
+            if (clearOnUnhoverRef.current) setPropsRef.current?.({ hoverData: null });
+        };
+        const onSelection = (cells: S2CellType[]) => {
+            const normalizedCells = cells.map(normalizeCell).filter((cell) => cell !== undefined);
+            setPropsRef.current?.({
+                selectedData: {
+                    cells: normalizedCells.slice(0, MAX_SELECTED_CELLS),
+                    count: normalizedCells.length,
+                    truncated: normalizedCells.length > MAX_SELECTED_CELLS,
+                    timestamp: Date.now(),
+                },
+            });
+        };
+        const onSort = (payload: unknown) => setPropsRef.current?.({ sortData: normalizeOperation(payload) });
+        const onFilter = (payload: unknown) => setPropsRef.current?.({ filterData: normalizeOperation(payload) });
 
         sheet.on(S2Event.GLOBAL_CLICK, onClick as never);
         sheet.on(S2Event.GLOBAL_DOUBLE_CLICK, onDoubleClick as never);
+        sheet.on(S2Event.GLOBAL_HOVER, onHover as never);
         sheet.on(S2Event.GLOBAL_SELECTED, onSelection as never);
-        sheet.on(S2Event.RANGE_SORTED, onSort as never);
-        sheet.on(S2Event.RANGE_FILTERED, onFilter as never);
-        sheet.on(S2Event.LAYOUT_AFTER_RENDER, onRendered);
+        sheet.on(S2Event.RANGE_SORT, onSort as never);
+        sheet.on(S2Event.RANGE_FILTER, onFilter as never);
+        container.addEventListener("pointerleave", onPointerLeave);
 
         appliedDataCfgRef.current = dataCfgRef.current;
         appliedOptionsRef.current = optionsRef.current;
-        sheet.render().catch((error) => emitOutput("n_error", "errorData", normalizeError(error)));
+        sheet.render().catch((error) => console.error(`S2${id ? ` "${id}"` : ""} failed to render.`, error));
 
         const resizeObserver = new ResizeObserver((entries) => {
             const entry = entries[0];
@@ -255,11 +260,15 @@ const S2 = (props: S2Props) => {
 
         return () => {
             resizeObserver.disconnect();
+            container.removeEventListener("pointerleave", onPointerLeave);
             sheet.destroy();
-            if (sheetRef.current === sheet) sheetRef.current = null;
+            if (sheetRef.current === sheet) {
+                sheetRef.current = null;
+                setSheetInstance(undefined);
+            }
         };
         // instanceSignal intentionally recreates the S2 instance.
-    }, [instanceSignal, emitOutput, functionContext]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [instanceSignal, functionContext]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
         const sheet = sheetRef.current;
@@ -281,8 +290,8 @@ const S2 = (props: S2Props) => {
             .then(() => {
                 appliedDataCfgRef.current = dataCfgRef.current;
             })
-            .catch((error) => emitOutput("n_error", "errorData", normalizeError(error)));
-    }, [dataSignal, emitOutput, functionContext, sheetType]);
+            .catch((error) => console.error(`S2${id ? ` "${id}"` : ""} failed to update data.`, error));
+    }, [dataSignal, functionContext, id, sheetType]);
 
     useEffect(() => {
         const sheet = sheetRef.current;
@@ -301,27 +310,32 @@ const S2 = (props: S2Props) => {
             .then(() => {
                 appliedOptionsRef.current = optionsRef.current;
             })
-            .catch((error) => emitOutput("n_error", "errorData", normalizeError(error)));
-    }, [optionsSignal, emitOutput, functionContext, sheetType]);
+            .catch((error) => console.error(`S2${id ? ` "${id}"` : ""} failed to update options.`, error));
+    }, [optionsSignal, functionContext, id, sheetType]);
 
     const explicitHeight = style?.height ?? 450;
-    const rootStyle = { width: "100%", height: explicitHeight, ...style } as React.CSSProperties;
+    const rootStyle = { width: "100%", ...style } as React.CSSProperties;
+    delete rootStyle.height;
 
     return (
-        <div
-            {...forwardedAttributes}
-            id={id}
-            ref={rootRef}
-            className={className}
-            style={rootStyle}
-            tabIndex={tabIndex}
-            role={role}
-            dir={dir}
-            lang={lang}
-            hidden={hidden}
-            data-dac-s2-theme={defaultTheme}
-            data-dash-is-loading={getLoadingState(loading_state) || undefined}
-        />
+        <S2SheetContext.Provider value={sheetInstance}>
+            <div
+                {...forwardedAttributes}
+                id={id}
+                className={className}
+                style={rootStyle}
+                tabIndex={tabIndex}
+                role={role}
+                dir={dir}
+                lang={lang}
+                hidden={hidden}
+                data-dac-s2-theme={defaultTheme}
+                data-dash-is-loading={getLoadingState(loading_state) || undefined}
+            >
+                {children}
+                <div ref={rootRef} style={{ width: "100%", height: explicitHeight }} />
+            </div>
+        </S2SheetContext.Provider>
     );
 };
 

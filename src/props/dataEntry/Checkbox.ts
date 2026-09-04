@@ -1,1 +1,1 @@
-export type { CheckboxProps } from "props/antd";
+export type { CheckboxProps } from "props/shared/antd";

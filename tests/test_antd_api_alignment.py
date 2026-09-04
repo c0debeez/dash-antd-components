@@ -1,10 +1,12 @@
+import ast
 import json
 import re
 from pathlib import Path
 
 import dash_antd_components as dac
-from docs.content.catalog import PAGES
-from docs.examples import DEMOS
+from docs.src.documents.catalog import PAGES
+from docs.src.layouts.registry import DEMOS
+from docs.src.metadata import PERSISTED_PROPS_BY_COMPONENT
 
 ROOT = Path(__file__).parents[1]
 
@@ -12,6 +14,18 @@ ROOT = Path(__file__).parents[1]
 def metadata_by_name():
     metadata = json.loads((ROOT / "dash_antd_components" / "metadata.json").read_text(encoding="utf-8"))
     return {component["displayName"]: component for component in metadata.values()}
+
+
+def test_documented_persistence_defaults_match_runtime_configuration():
+    source = (ROOT / "src" / "index.ts").read_text(encoding="utf-8")
+    declarations = re.findall(
+        r"setPersistence\(\s*([A-Za-z_$][\w$]*)\s*,\s*(\[[^;]*?\])\s*\);",
+        source,
+        flags=re.DOTALL,
+    )
+    runtime_defaults = {component: tuple(ast.literal_eval(props)) for component, props in declarations}
+
+    assert runtime_defaults == PERSISTED_PROPS_BY_COMPONENT
 
 
 def shape_fields(component, prop):

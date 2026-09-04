@@ -1,11 +1,20 @@
 import React from "react";
-import { HappyProvider as AntdHappyProvider } from "@ant-design/happy-work-theme";
-import { HappyProviderProps } from "props/antd";
-import { renderDashSlot } from "utils/antd";
+import { HappyProviderProps } from "props/other";
+import { AsyncBoundary } from "../../fragments/AsyncBoundary";
+
+const LazyHappyProvider = React.lazy(
+    () => import(/* webpackChunkName: "async-other" */ "../../fragments/HappyProvider")
+);
 
 /** HappyProvider */
-const HappyProvider = ({ children, disabled = false }: HappyProviderProps) => (
-    <AntdHappyProvider disabled={disabled}>{renderDashSlot(children)}</AntdHappyProvider>
+const HappyProvider = (props: HappyProviderProps) => (
+    <AsyncBoundary
+        componentName="HappyProvider"
+        group="other"
+        componentProps={props as unknown as Record<string, unknown>}
+    >
+        <LazyHappyProvider {...props} />
+    </AsyncBoundary>
 );
 
 export default HappyProvider;

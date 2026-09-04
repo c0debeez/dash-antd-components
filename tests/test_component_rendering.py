@@ -3,31 +3,61 @@ import time
 from pathlib import Path
 
 import pytest
-from dash import Dash, Input, Output, html
+from dash import Dash, Input, Output, html, no_update
 from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 
 import dash_antd_components as dac
-from docs.examples.data_display.listy import (
+from docs.src.callbacks.data_display.listy import _reorder_listy_items
+from docs.src.callbacks.data_display.listy import register_callbacks as register_listy_callbacks
+from docs.src.callbacks.extensions.lottie import register_callbacks as register_lottie_callbacks
+from docs.src.callbacks.extensions.s2 import register_callbacks as register_s2_callbacks
+from docs.src.layouts.data_display.listy.layout import (
+    drag_sorting,
     grouped,
     infinite_loading,
     item_field,
     rich_item_renderer,
 )
-from docs.examples.data_display.listy import register_callbacks as register_listy_callbacks
-from docs.examples.extensions.s2 import basic as s2_basic
-from docs.examples.extensions.s2 import dynamic as s2_dynamic
-from docs.examples.extensions.s2 import events as s2_events
-from docs.examples.extensions.s2 import kpi_trend as s2_kpi_trend
-from docs.examples.extensions.s2 import mini_chart as s2_mini_chart
-from docs.examples.extensions.s2 import register_callbacks as register_s2_callbacks
-from docs.examples.extensions.s2 import table as s2_table
+from docs.src.layouts.extensions.lottie.layout import basic as lottie_basic
+from docs.src.layouts.extensions.s2.layout import basic as s2_basic
+from docs.src.layouts.extensions.s2.layout import dynamic as s2_dynamic
+from docs.src.layouts.extensions.s2.layout import events as s2_events
+from docs.src.layouts.extensions.s2.layout import export as s2_export
+from docs.src.layouts.extensions.s2.layout import kpi_trend as s2_kpi_trend
+from docs.src.layouts.extensions.s2.layout import mini_chart as s2_mini_chart
+from docs.src.layouts.extensions.s2.layout import table as s2_table
 
 from .component_cases import ASSETS_FOLDER, component_id, make_case
 
-DOCS_ASSETS_FOLDER = str(Path(__file__).parents[1] / "docs" / "assets")
+DOCS_ASSETS_FOLDER = str(Path(__file__).parents[1] / "docs" / "src" / "assets")
 COMPONENT_NAMES = list(dac.__all__)
 COMPONENT_GROUPS = [COMPONENT_NAMES[index : index + 12] for index in range(0, len(COMPONENT_NAMES), 12)]
+
+
+def test_lottie_switches_asset_sources_without_render_loop(dash_duo):
+    app = Dash(__name__, assets_folder=DOCS_ASSETS_FOLDER)
+    app.layout = lottie_basic()
+    register_lottie_callbacks(app)
+
+    dash_duo.start_server(app)
+
+    def view_box(_driver):
+        elements = _driver.find_elements(By.CSS_SELECTOR, "#lottie-basic-animation svg")
+        return elements[0].get_attribute("viewBox") if elements else None
+
+    WebDriverWait(dash_duo.driver, 30).until(lambda driver: view_box(driver) == "0 0 800 600")
+
+    items = dash_duo.driver.find_elements(By.CSS_SELECTOR, "#lottie-basic-selector .ant-segmented-item")
+    next(item for item in items if item.text == "客户服务").click()
+    WebDriverWait(dash_duo.driver, 30).until(lambda driver: view_box(driver) == "0 0 830 568")
+
+    items = dash_duo.driver.find_elements(By.CSS_SELECTOR, "#lottie-basic-selector .ant-segmented-item")
+    next(item for item in items if item.text == "杂耍球").click()
+    WebDriverWait(dash_duo.driver, 30).until(lambda driver: view_box(driver) == "0 0 546 510")
+
+    assert dash_duo.get_logs() == []
 
 
 def test_prism_defaults_to_system_theme_and_tracks_config_provider(dash_duo):
@@ -101,9 +131,7 @@ def test_markdown_auto_theme_tracks_config_provider(dash_duo):
     assert "x-markdown-light" in markdown.get_attribute("class")
 
     dash_duo.find_element("#markdown-theme-button").click()
-    WebDriverWait(dash_duo.driver, 10).until(
-        lambda _driver: "x-markdown-dark" in markdown.get_attribute("class")
-    )
+    WebDriverWait(dash_duo.driver, 10).until(lambda _driver: "x-markdown-dark" in markdown.get_attribute("class"))
     assert dash_duo.get_logs() == []
 
 
@@ -174,11 +202,11 @@ def test_theme_token_only_returns_selected_keys(dash_duo):
 
 def test_s2_documented_examples_render(dash_duo):
     app = Dash(__name__)
-    app.layout = html.Div([s2_basic(), s2_table(), s2_dynamic(), s2_events(), s2_kpi_trend(), s2_mini_chart()])
+    app.layout = html.Div([s2_basic(), s2_table(), s2_dynamic(), s2_export(), s2_events(), s2_kpi_trend(), s2_mini_chart()])
     register_s2_callbacks(app)
 
     dash_duo.start_server(app)
-    WebDriverWait(dash_duo.driver, 30).until(lambda driver: len(driver.find_elements(By.CSS_SELECTOR, "canvas")) == 6)
+    WebDriverWait(dash_duo.driver, 30).until(lambda driver: len(driver.find_elements(By.CSS_SELECTOR, "canvas")) == 7)
     assert dash_duo.driver.execute_script(
         "return Array.from(document.querySelectorAll('canvas')).some((canvas) => canvas.__s2_instance__.isTableMode())"
     )
@@ -302,6 +330,59 @@ def test_listy_documented_renderers_and_infinite_loading(dash_duo):
     )
     assert found_scroller
     dash_duo.wait_for_text_to_equal("#listy-infinite-status", "100 items loaded", timeout=30)
+    assert dash_duo.get_logs() == []
+
+
+def test_listy_drag_sorting_example_reorders_items():
+    provider = drag_sorting()
+    items = provider.children.items
+    event = {
+        "type": "dragEnd",
+        "canceled": False,
+        "source": {"id": 1, "index": 3, "initialIndex": 1},
+        "target": {"id": 3, "index": 3},
+    }
+
+    reordered = _reorder_listy_items(event, items)
+
+    assert [item["id"] for item in reordered[:5]] == [0, 2, 3, 1, 4]
+    assert [item["children"].index for item in reordered] == list(range(20))
+    assert provider.pointerActivationDistance == 1
+    assert provider.eventTypes == ["dragEnd"]
+
+    same_row = {
+        "type": "dragEnd",
+        "canceled": False,
+        "source": {"id": 1, "index": 1, "initialIndex": 1},
+        "target": {"id": 1, "index": 1},
+    }
+    assert _reorder_listy_items(same_row, items) is no_update
+
+
+def test_listy_drag_sorting_example_supports_keyboard_reorder(dash_duo):
+    app = Dash(__name__)
+    app.layout = drag_sorting()
+    register_listy_callbacks(app)
+
+    dash_duo.start_server(app)
+    rows = dash_duo.driver.find_elements(By.CSS_SELECTOR, ".listy-drag-sorting-list .ant-listy-item")
+    assert [row.text for row in rows[:3]] == ["Item 0", "Item 1", "Item 2"]
+
+    handle = dash_duo.wait_for_element('[data-dnd-handle="0"]', timeout=30)
+    handle.send_keys(Keys.SPACE)
+    handle.send_keys(Keys.ARROW_DOWN)
+    handle.send_keys(Keys.SPACE)
+
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda driver: (
+            [row.text for row in driver.find_elements(By.CSS_SELECTOR, ".listy-drag-sorting-list .ant-listy-item")[:3]]
+            == ["Item 1", "Item 0", "Item 2"]
+        )
+    )
+    labels = [row.text for row in dash_duo.driver.find_elements(By.CSS_SELECTOR, ".listy-drag-sorting-list .ant-listy-item")]
+    assert len(labels) == 20
+    assert len(set(labels)) == 20
+    assert set(labels) == {f"Item {index}" for index in range(20)}
     assert dash_duo.get_logs() == []
 
 
@@ -545,7 +626,7 @@ def test_date_picker_locale_defaults_and_config_provider_override(dash_duo):
 
 
 def test_auto_complete_named_functions_and_boolean_search_button_render(dash_duo):
-    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "docs" / "assets"))
+    app = Dash(__name__, assets_folder=DOCS_ASSETS_FOLDER)
     app.layout = html.Div(
         [
             dac.AutoComplete(
@@ -688,7 +769,7 @@ def test_auto_complete_named_functions_and_boolean_search_button_render(dash_duo
 
 
 def test_cascader_named_functions_custom_trigger_and_dash_state(dash_duo):
-    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "docs" / "assets"))
+    app = Dash(__name__, assets_folder=DOCS_ASSETS_FOLDER)
     options = [
         {
             "value": "zhejiang",
@@ -841,7 +922,7 @@ def test_cascader_named_functions_custom_trigger_and_dash_state(dash_duo):
 
 
 def test_date_picker_function_format_and_extra_footer(dash_duo):
-    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "docs" / "assets"))
+    app = Dash(__name__, assets_folder=DOCS_ASSETS_FOLDER)
     app.layout = html.Div(
         [
             dac.DatePicker(
@@ -1021,7 +1102,7 @@ def test_happy_provider_applies_button_interaction_effect(dash_duo):
 
 
 def test_config_provider_supports_custom_wave_effects(dash_duo):
-    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "docs" / "assets"))
+    app = Dash(__name__, assets_folder=DOCS_ASSETS_FOLDER)
     app.layout = html.Div(
         [
             dac.ConfigProvider(
@@ -1064,7 +1145,7 @@ def test_config_provider_supports_custom_wave_effects(dash_duo):
 
 
 def test_divider_defaults_and_semantic_function_references_render(dash_duo):
-    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "docs" / "assets"))
+    app = Dash(__name__, assets_folder=DOCS_ASSETS_FOLDER)
     app.layout = html.Div(
         [
             dac.Divider("Default", id="divider-default"),
@@ -1219,7 +1300,7 @@ def test_color_picker_clear_emits_none_instead_of_transparent_black(dash_duo):
 
 
 def test_color_picker_named_renderers_and_dash_state_events(dash_duo):
-    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "docs" / "assets"))
+    app = Dash(__name__, assets_folder=DOCS_ASSETS_FOLDER)
     app.layout = html.Div(
         [
             dac.ColorPicker(

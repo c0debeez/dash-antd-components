@@ -1,5 +1,5 @@
-import { DashNode, FunctionProps, SemanticDOMProps } from "props/common";
-import { PersistenceProps } from "props/dash";
+import { DashNode, FunctionProps, SemanticDOMProps } from "props/shared/common";
+import { PersistenceProps } from "props/shared/dash";
 import { DataDisplayBaseProps, JSONValue } from "./common";
 
 export interface CollapseProps extends DataDisplayBaseProps, PersistenceProps, SemanticDOMProps {

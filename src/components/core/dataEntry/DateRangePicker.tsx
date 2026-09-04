@@ -1,5 +1,5 @@
 import React from "react";
-import { DateRangePickerProps } from "props/compound";
+import { DateRangePickerProps } from "props/shared/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyDateRangePicker = React.lazy(

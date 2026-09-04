@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import ReactCountdown, { CountdownRenderProps, CountdownTimeDelta } from "react-countdown";
-import { CountDownProps, CountDownStatus } from "props/count";
+import { CountDownProps, CountDownStatus } from "props/extensions/Count";
 import { getLoadingState } from "utils/dash3";
 
 const pad = (value: number, length: number) => String(value).padStart(length, "0");

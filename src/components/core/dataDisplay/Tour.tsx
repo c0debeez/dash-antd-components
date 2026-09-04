@@ -3,7 +3,7 @@ import { TourProps } from "props/dataDisplay/Tour";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyTour = React.lazy(
-    () => import(/* webpackChunkName: "async-overlay" */ "../../fragments/async/dataDisplay/Tour")
+    () => import(/* webpackChunkName: "async-feedback" */ "../../fragments/async/dataDisplay/Tour")
 );
 
 /** Tour */
@@ -12,6 +12,7 @@ const Tour = (props: TourProps) => (
         componentName="Tour"
         group="data-display"
         componentProps={props as unknown as Record<string, unknown>}
+        fallback={null}
     >
         <LazyTour {...props} />
     </AsyncBoundary>

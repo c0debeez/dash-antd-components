@@ -1,1 +1,1 @@
-export type { AutoCompleteProps } from "props/antd";
+export type { AutoCompleteProps } from "props/shared/antd";

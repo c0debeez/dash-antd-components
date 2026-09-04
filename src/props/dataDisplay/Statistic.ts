@@ -1,5 +1,5 @@
 import React from "react";
-import { FunctionProps, SemanticDOMProps } from "props/common";
+import { FunctionProps, SemanticDOMProps } from "props/shared/common";
 import { DataDisplayBaseProps } from "./common";
 
 export interface StatisticProps extends DataDisplayBaseProps, SemanticDOMProps {

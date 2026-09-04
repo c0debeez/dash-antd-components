@@ -1,6 +1,6 @@
 import React from "react";
 import AntdForm from "antd/es/form";
-import { FormProviderProps } from "props/compound";
+import { FormProviderProps } from "props/shared/compound";
 import { cleanAntdProps, renderDashSlot, sanitizeForDash } from "utils/antd";
 
 /** Form.Provider */

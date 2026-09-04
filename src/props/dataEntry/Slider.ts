@@ -1,1 +1,1 @@
-export type { SliderProps } from "props/antd";
+export type { SliderProps } from "props/shared/antd";

@@ -4,7 +4,8 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 
-from docs.examples.general.typography import EDITABLE_CALLBACK, ELLIPSIS_CALLBACK, editable, ellipsis, register_callbacks
+from docs.src.callbacks.general.typography import register_callbacks
+from docs.src.layouts.general.typography.layout import EDITABLE_CALLBACK, ELLIPSIS_CALLBACK, copyable, editable, ellipsis
 
 
 def test_typography_editable_example_matches_antd_scenarios():
@@ -50,6 +51,13 @@ def test_typography_ellipsis_example_uses_state_props_directly():
     assert "n_ellipsis_expand" not in ELLIPSIS_CALLBACK
     assert '"ellipsisVisible": bool(visible)' in ELLIPSIS_CALLBACK
     assert '"ellipsisExpanded": bool(expanded)' in ELLIPSIS_CALLBACK
+
+
+def test_typography_copyable_example_displays_the_replacement_text():
+    replacement = copyable().children[2]
+
+    assert replacement.copyable == {"text": "Hello, Ant Design!"}
+    assert replacement.children[1].children == "Hello, Ant Design!"
 
 
 def test_typography_editable_example_syncs_text_and_displays_state(dash_duo):

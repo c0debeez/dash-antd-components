@@ -1,7 +1,7 @@
 **/__pycache__/
 **/*.po
-# Local build sources; Vercel only needs the generated assets.
-static/fonts/alibaba-sans.woff2
-tailwind.css
+# Local build sources; Vercel only needs the generated assets
+src/resources/fonts/alibaba-sans.woff2
+src/styles/tailwind.css
 *.log
-locales/docs.pot
+src/resources/locales/docs.pot

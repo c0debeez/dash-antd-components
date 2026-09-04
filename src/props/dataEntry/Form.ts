@@ -1,1 +1,1 @@
-export type { FormProps } from "props/antd";
+export type { FormProps } from "props/shared/antd";

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import useNotification from "antd/es/notification/useNotification";
-import { NotificationProps } from "props/antd";
+import { NotificationProps } from "props/feedback";
 import { renderDashSlot } from "utils/antd";
 import { resolveProp } from "utils/funcs";
 

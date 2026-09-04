@@ -1,9 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "flask",
+  "framework": "fastapi",
+  "fluid": true,
   "functions": {
     "app.py": {
-      "maxDuration": 60
+      "maxDuration": 300
     }
   }
 }

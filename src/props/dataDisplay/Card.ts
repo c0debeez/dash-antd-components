@@ -1,6 +1,6 @@
 import React from "react";
-import { SemanticDOMProps } from "props/common";
-import { PersistenceProps } from "props/dash";
+import { SemanticDOMProps } from "props/shared/common";
+import { PersistenceProps } from "props/shared/dash";
 import { DataDisplayBaseProps, JSONValue } from "./common";
 
 export interface CardProps extends DataDisplayBaseProps, PersistenceProps, SemanticDOMProps {

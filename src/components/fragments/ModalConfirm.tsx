@@ -1,7 +1,7 @@
 import { useContext, useEffect } from "react";
 import AntdAppContext from "antd/es/app/context";
 import useModal from "antd/es/modal/useModal";
-import { ModalConfirmProps } from "props/antd";
+import { ModalConfirmProps } from "props/feedback";
 import { renderDashSlot, resolveAntdProps } from "utils/antd";
 
 /** Functional modal bridge */

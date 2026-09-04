@@ -1,14 +1,26 @@
-import { Chart as G2Chart, ChartEvent, PLOT_CLASS_NAME } from "@antv/g2";
-import { theme as antdTheme } from "antd";
+import { ChartEvent, PLOT_CLASS_NAME, Runtime, extend, stdlib } from "@antv/g2";
+import { plotlib as extensionPlotlib } from "@antv/g2-extension-plot";
+import { ImageExporter } from "@antv/g";
+import { Classic, ClassicDark } from "@antv/g2/esm/theme/index";
+import { theme as antdTheme, type GlobalToken } from "antd";
 import isEqual from "lodash/isEqual";
-import React, { useEffect, useMemo, useRef } from "react";
-import type { G2EventData, G2Props } from "props/g2";
+import merge from "lodash/merge";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import type { G2EventData, G2Props } from "props/extensions/G2";
 import { sanitizeForDash } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 import { isDarkColor } from "utils/theme";
+import ImageExportButton from "./ImageExportButton";
 
+const G2Chart = extend(Runtime, { ...stdlib(), ...extensionPlotlib() });
 const RESERVED_CONFIG = new Set(["container", "canvas", "renderer", "plugins", "lib", "createCanvas"]);
+const AUTO_MARK_TYPE = "auto";
+const EXPORT_MIME_TYPES = {
+    png: "image/png",
+    jpeg: "image/jpeg",
+    webp: "image/webp",
+} as const;
 const SELECTION_EVENTS = [
     "element:select",
     "element:unselect",
@@ -18,6 +30,7 @@ const SELECTION_EVENTS = [
     "brushAxis:highlight",
     "brushAxis:remove",
 ];
+
 const useDeepCompareSignal = (value: unknown) => {
     const previous = useRef(value);
     const revision = useRef(0);
@@ -28,9 +41,143 @@ const useDeepCompareSignal = (value: unknown) => {
     return revision.current;
 };
 
-const getDefaultTheme = (colorBgBase: string) => ({
-    type: isDarkColor(colorBgBase) ? "classicDark" : "classic",
+const withFontFamily = (value: unknown, fontFamily: string): unknown => {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+
+    const source = value as Record<string, unknown>;
+    const themed = Object.fromEntries(
+        Object.entries(source).map(([name, nested]) => [name, withFontFamily(nested, fontFamily)])
+    );
+    const fontPrefixes = new Set(
+        Object.keys(source)
+            .map((name) => name.match(/^(.*)Font(?:Size|Weight|Style|Variant)$/)?.[1])
+            .filter((prefix): prefix is string => prefix !== undefined)
+    );
+
+    fontPrefixes.forEach((prefix) => {
+        themed[`${prefix}FontFamily`] = fontFamily;
+    });
+    if (["fontSize", "fontWeight", "fontStyle", "fontVariant", "fontFamily"].some((name) => name in source)) {
+        themed.fontFamily = fontFamily;
+    }
+    if ("font-family" in source) themed["font-family"] = fontFamily;
+    return themed;
+};
+
+const getDrillDownTheme = (token: GlobalToken) => ({
+    breadCrumb: {
+        style: {
+            fill: token.colorTextSecondary,
+            fontFamily: token.fontFamily,
+        },
+        active: { fill: token.colorPrimary },
+    },
 });
+
+const getDefaultTheme = (token: GlobalToken) => {
+    const dark = isDarkColor(token.colorBgBase);
+    return merge({}, withFontFamily(dark ? ClassicDark() : Classic(), token.fontFamily), {
+        type: dark ? "classicDark" : "classic",
+        view: {
+            viewFill: token.colorBgContainer,
+        },
+        axis: {
+            gridStroke: token.colorBorderSecondary,
+            labelFill: token.colorTextSecondary,
+            lineStroke: token.colorBorder,
+            tickStroke: token.colorBorder,
+            titleFill: token.colorText,
+        },
+        legendCategory: {
+            itemLabelFill: token.colorTextSecondary,
+            itemValueFill: token.colorTextSecondary,
+            navButtonFill: token.colorTextSecondary,
+            navPageNumFill: token.colorTextTertiary,
+            titleFill: token.colorTextSecondary,
+        },
+        legendContinuous: {
+            connectorStroke: token.colorBorder,
+            handleLabelFill: token.colorTextSecondary,
+            handleMarkerFill: token.colorBgElevated,
+            handleMarkerStroke: token.colorBorder,
+            labelFill: token.colorTextSecondary,
+            titleFill: token.colorTextSecondary,
+        },
+        label: {
+            connectorStroke: token.colorBorder,
+            fill: token.colorTextSecondary,
+        },
+        htmlLabel: {
+            color: token.colorTextSecondary,
+        },
+        title: {
+            subtitleFill: token.colorTextSecondary,
+            titleFill: token.colorText,
+        },
+        drillDown: getDrillDownTheme(token),
+    });
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+    Boolean(value) && typeof value === "object" && !Array.isArray(value);
+
+const withSunburstTheme = (value: Record<string, unknown>, token: GlobalToken): Record<string, unknown> => {
+    const spec: Record<string, unknown> = {
+        ...value,
+        ...(Array.isArray(value.children)
+            ? {
+                  children: value.children.map((child) => (isRecord(child) ? withSunburstTheme(child, token) : child)),
+              }
+            : {}),
+    };
+    if (spec.type !== "sunburst") return spec;
+
+    const style = isRecord(spec.style) ? spec.style : {};
+    const state = isRecord(spec.state) ? spec.state : {};
+    const activeState = isRecord(state.active) ? state.active : {};
+    const inactiveState = isRecord(state.inactive) ? state.inactive : {};
+    const interaction = isRecord(spec.interaction) ? spec.interaction : {};
+    const drillDown = interaction.drillDown;
+    const canThemeDrillDown = spec.interaction !== false && drillDown !== false;
+
+    if (!canThemeDrillDown) {
+        return {
+            ...spec,
+            style: { stroke: token.colorBgContainer, ...style },
+            state: {
+                ...state,
+                active: { stroke: token.colorText, ...activeState },
+                inactive: { stroke: token.colorBgContainer, ...inactiveState },
+            },
+        };
+    }
+
+    const drillDownConfig = isRecord(drillDown) ? drillDown : {};
+    const breadCrumb = isRecord(drillDownConfig.breadCrumb) ? drillDownConfig.breadCrumb : {};
+    const breadCrumbStyle = isRecord(breadCrumb.style) ? breadCrumb.style : {};
+    const breadCrumbActive = isRecord(breadCrumb.active) ? breadCrumb.active : {};
+
+    return {
+        ...spec,
+        style: { stroke: token.colorBgContainer, ...style },
+        state: {
+            ...state,
+            active: { stroke: token.colorText, ...activeState },
+            inactive: { stroke: token.colorBgContainer, ...inactiveState },
+        },
+        interaction: {
+            ...interaction,
+            drillDown: {
+                ...drillDownConfig,
+                breadCrumb: {
+                    ...breadCrumb,
+                    style: { ...getDrillDownTheme(token).breadCrumb.style, ...breadCrumbStyle },
+                    active: { fill: token.colorPrimary, ...breadCrumbActive },
+                },
+            },
+        },
+    };
+};
 
 const finiteCoordinate = (...values: unknown[]) =>
     values.find((value) => typeof value === "number" && Number.isFinite(value)) as number | undefined;
@@ -74,12 +221,31 @@ const hasNestedData = (spec: Record<string, unknown>): boolean => {
 
 const canChangeData = (previous: Record<string, unknown> | null, next: Record<string, unknown>) =>
     previous != null &&
+    previous.type !== AUTO_MARK_TYPE &&
+    next.type !== AUTO_MARK_TYPE &&
     Object.prototype.hasOwnProperty.call(previous, "data") &&
     Object.prototype.hasOwnProperty.call(next, "data") &&
     !hasNestedData(previous) &&
     !hasNestedData(next) &&
     !isEqual(previous.data, next.data) &&
     isEqual(withoutData(previous), withoutData(next));
+
+const scaleCanvas = (source: HTMLCanvasElement, pixelRatio: number) => {
+    if (pixelRatio === 1) return source;
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(source.width * pixelRatio));
+    canvas.height = Math.max(1, Math.round(source.height * pixelRatio));
+    const context = canvas.getContext("2d");
+    if (!context) return source;
+    context.drawImage(source, 0, 0, canvas.width, canvas.height);
+    return canvas;
+};
+
+const resolveExtensionSpec = async (spec: Record<string, unknown>) => {
+    if (spec.type !== AUTO_MARK_TYPE) return spec;
+    const { Auto } = await import(/* webpackChunkName: "async-g2-ava" */ "@antv/g2-extension-ava");
+    return { ...spec, type: Auto };
+};
 
 const constantEncodeValue = (value: unknown, data: unknown) => {
     if (value != null && typeof value === "object") {
@@ -160,6 +326,13 @@ const resolveResponsive = (
     );
 };
 
+const withImageExportMargin = (spec: Record<string, unknown>, enabled: boolean) => {
+    if (!enabled) return spec;
+    const margin = typeof spec.margin === "number" ? spec.margin : 0;
+    const marginRight = typeof spec.marginRight === "number" ? spec.marginRight : margin;
+    return { ...spec, marginRight: Math.max(marginRight, 30) };
+};
+
 /** G2 runtime adapter. */
 const G2 = (props: G2Props) => {
     const { token } = antdTheme.useToken();
@@ -172,7 +345,7 @@ const G2 = (props: G2Props) => {
         dir,
         lang,
         hidden,
-        options,
+        options = {},
         config = {},
         responsive = "auto",
         clear_on_unhover = false,
@@ -180,6 +353,7 @@ const G2 = (props: G2Props) => {
         hoverData: _hoverData,
         selectedData: _selectedData,
         relayoutData: _relayoutData,
+        export: imageExport,
         loading_state,
         setProps,
         ...otherProps
@@ -192,21 +366,23 @@ const G2 = (props: G2Props) => {
     const rootRef = useRef<HTMLDivElement>(null);
     const chartRef = useRef<InstanceType<typeof G2Chart> | null>(null);
     const optionsRef = useRef(options);
-    const defaultThemeRef = useRef(getDefaultTheme(token.colorBgBase));
+    const defaultThemeRef = useRef(getDefaultTheme(token));
     const configRef = useRef(config);
     const propsRef = useRef(props);
     const setPropsRef = useRef(setProps);
     const clearOnUnhoverRef = useRef(clear_on_unhover);
     const responsiveRef = useRef(responsive);
+    const imageExportRef = useRef(imageExport);
     const appliedOptionsRef = useRef<Record<string, any> | null>(null); // eslint-disable-line @typescript-eslint/no-explicit-any
     const appliedSpecRef = useRef<Record<string, unknown> | null>(null);
-    const appliedThemeRef = useRef<unknown>(undefined);
     const generationRef = useRef(0);
+    const renderRequestRef = useRef(0);
+    const [exporting, setExporting] = useState(false);
     const functionContextRef = useRef<Record<string, unknown>>({ component: "G2", id, props, chart: null });
     const optionsSignal = useDeepCompareSignal(options);
-    const defaultTheme = getDefaultTheme(token.colorBgBase);
+    const defaultTheme = getDefaultTheme(token);
     const themeSignal = useDeepCompareSignal(defaultTheme);
-    const configSignal = useDeepCompareSignal({ config, responsive });
+    const configSignal = useDeepCompareSignal({ config, responsive, imageExport: Boolean(imageExport) });
 
     optionsRef.current = options;
     defaultThemeRef.current = defaultTheme;
@@ -215,6 +391,7 @@ const G2 = (props: G2Props) => {
     setPropsRef.current = setProps;
     clearOnUnhoverRef.current = clear_on_unhover;
     responsiveRef.current = responsive;
+    imageExportRef.current = imageExport;
     functionContextRef.current.id = id;
     functionContextRef.current.props = propsRef.current;
 
@@ -238,26 +415,44 @@ const G2 = (props: G2Props) => {
         let spec: Record<string, unknown> = { ...resolvedConfig, ...resolvedOptions, autoFit };
         if (spec.theme === undefined) {
             spec.theme = defaultThemeRef.current;
+        } else if (spec.theme && typeof spec.theme === "object" && !Array.isArray(spec.theme)) {
+            spec.theme = merge({}, defaultThemeRef.current, spec.theme);
         }
         if (responsiveRef.current === true) {
             delete spec.width;
             delete spec.height;
         }
+        spec = withImageExportMargin(spec, Boolean(imageExportRef.current));
+        spec = withSunburstTheme(spec, token);
         spec = withDataUpdateAnimation(spec);
         functionContextRef.current.chart = chart;
         return spec;
     };
 
-    const renderChart = (chart: InstanceType<typeof G2Chart>, spec: Record<string, unknown>, generation: number) => {
-        chart.options(spec as never);
-        appliedOptionsRef.current = optionsRef.current;
-        appliedSpecRef.current = spec;
-        appliedThemeRef.current = spec.theme;
-        void chart.render().catch((error) => {
-            if (generation === generationRef.current) {
+    const renderChart = async (
+        chart: InstanceType<typeof G2Chart>,
+        spec: Record<string, unknown>,
+        generation: number
+    ) => {
+        const request = ++renderRequestRef.current;
+        try {
+            const runtimeSpec = await resolveExtensionSpec(spec);
+            if (
+                generation !== generationRef.current ||
+                request !== renderRequestRef.current ||
+                chart !== chartRef.current
+            ) {
+                return;
+            }
+            chart.options(runtimeSpec as never);
+            appliedOptionsRef.current = optionsRef.current;
+            appliedSpecRef.current = spec;
+            await chart.render();
+        } catch (error) {
+            if (generation === generationRef.current && request === renderRequestRef.current) {
                 console.error(`G2${id ? ` "${id}"` : ""} failed to render.`, error);
             }
-        });
+        }
     };
 
     useEffect(() => {
@@ -305,7 +500,7 @@ const G2 = (props: G2Props) => {
             });
         });
 
-        renderChart(chart, getResolvedSpec(chart), generation);
+        void renderChart(chart, getResolvedSpec(chart), generation);
 
         return () => {
             generationRef.current += 1;
@@ -314,8 +509,9 @@ const G2 = (props: G2Props) => {
             if (chartRef.current === chart) chartRef.current = null;
             if (functionContext.chart === chart) functionContext.chart = null;
         };
-        // configSignal intentionally represents a deep comparison of config and responsive.
-    }, [configSignal]); // eslint-disable-line react-hooks/exhaustive-deps
+        // Theme changes recreate the runtime so extension interactions do not retain stale token values.
+        // configSignal and themeSignal intentionally represent deep comparisons.
+    }, [configSignal, themeSignal]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
         const chart = chartRef.current;
@@ -333,17 +529,35 @@ const G2 = (props: G2Props) => {
             });
             return;
         }
-        renderChart(chart, spec, generationRef.current);
+        void renderChart(chart, spec, generationRef.current);
         // optionsSignal intentionally represents a deep comparison of options.
     }, [optionsSignal]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    useEffect(() => {
+    const exportImage = () => {
         const chart = chartRef.current;
-        if (!chart) return;
-        const spec = getResolvedSpec(chart);
-        if (isEqual(appliedThemeRef.current, spec.theme)) return;
-        renderChart(chart, spec, generationRef.current);
-    }, [themeSignal]); // eslint-disable-line react-hooks/exhaustive-deps
+        if (!chart || !imageExport || exporting) return;
+        const config = imageExport === true ? {} : imageExport;
+        const { format = "png", filename = "g2-chart", quality = 0.92, pixelRatio = 1 } = config;
+        const normalizedQuality = Math.min(1, Math.max(0, quality));
+        const normalizedPixelRatio = Math.max(0.1, pixelRatio);
+        setExporting(true);
+
+        void (async () => {
+            const contextCanvas = chart.getContext().canvas;
+            if (!contextCanvas) throw new Error("G2 canvas is unavailable for image export.");
+
+            const exporter = new ImageExporter({ canvas: contextCanvas });
+            const exportCanvas = scaleCanvas(await exporter.toCanvas(), normalizedPixelRatio);
+            const dataUrl = exportCanvas.toDataURL(EXPORT_MIME_TYPES[format], normalizedQuality);
+            exporter.downloadImage({ dataURL: dataUrl, name: filename });
+        })()
+            .catch((error: unknown) => {
+                console.error(`G2${id ? ` "${id}"` : ""} failed to export image.`, error);
+            })
+            .finally(() => {
+                setExporting(false);
+            });
+    };
 
     const clean = cleanConfig(config);
     const explicitHeight = style?.height ?? options.height ?? clean.height ?? 450;
@@ -353,7 +567,6 @@ const G2 = (props: G2Props) => {
         <div
             {...forwardedAttributes}
             id={id}
-            ref={rootRef}
             className={className}
             style={rootStyle}
             tabIndex={tabIndex}
@@ -362,7 +575,18 @@ const G2 = (props: G2Props) => {
             lang={lang}
             hidden={hidden}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-        />
+        >
+            <div style={{ position: "relative", isolation: "isolate", width: "100%", height: "100%" }}>
+                <div ref={rootRef} style={{ width: "100%", height: "100%" }} />
+                {imageExport ? (
+                    <ImageExportButton
+                        label={imageExport === true ? undefined : imageExport.label}
+                        loading={exporting}
+                        onClick={exportImage}
+                    />
+                ) : null}
+            </div>
+        </div>
     );
 };
 

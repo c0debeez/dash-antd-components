@@ -1,6 +1,6 @@
 import AntdFloatButton from "antd/es/float-button";
 import React from "react";
-import { BackTopProps } from "props/button";
+import { BackTopProps } from "props/general/Button";
 import { getLoadingState } from "utils/dash3";
 import { renderDashSlot } from "utils/antd";
 import { useDebounceFn } from "ahooks";

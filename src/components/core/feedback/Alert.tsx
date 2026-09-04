@@ -1,5 +1,5 @@
 import React from "react";
-import { AlertProps } from "props/antd";
+import { AlertProps } from "props/feedback";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyAlert = React.lazy(() => import(/* webpackChunkName: "async-feedback" */ "../../fragments/Alert"));

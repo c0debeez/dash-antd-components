@@ -1,11 +1,12 @@
 import { Infographic as AntVInfographic } from "@antv/infographic";
 import { theme as antdTheme } from "antd";
 import isEqual from "lodash/isEqual";
-import React, { useEffect, useMemo, useRef } from "react";
-import type { InfographicProps } from "props/infographic";
-import { sanitizeForDash } from "utils/antd";
+import merge from "lodash/merge";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import type { InfographicProps } from "props/extensions/Infographic";
 import { getLoadingState } from "utils/dash3";
 import { isDarkColor } from "utils/theme";
+import ImageExportButton from "./ImageExportButton";
 
 const RESERVED_CONFIG = new Set(["container", "plugins", "interactions", "elements"]);
 
@@ -27,10 +28,19 @@ const cleanOptions = (options: InfographicProps["options"]): InfographicProps["o
     return Object.fromEntries(Object.entries(options).filter(([name]) => name !== "container"));
 };
 
-const normalizeEventData = (value: unknown) => {
-    if (value instanceof Error) return { name: value.name, message: value.message };
-    if (Array.isArray(value)) return value.map(normalizeEventData);
-    return sanitizeForDash(value);
+const downloadDataURL = async (dataURL: string, fileName: string, type: "png" | "svg") => {
+    const response = await fetch(dataURL);
+    const blobURL = URL.createObjectURL(await response.blob());
+    const link = document.createElement("a");
+    link.style.display = "none";
+    link.href = blobURL;
+    link.download = `${fileName}.${type}`;
+    document.body.appendChild(link);
+    link.click();
+    window.setTimeout(() => {
+        link.remove();
+        URL.revokeObjectURL(blobURL);
+    }, 100);
 };
 
 /** Runtime adapter for @antv/infographic. */
@@ -45,49 +55,23 @@ const Infographic = (props: InfographicProps) => {
         dir,
         lang,
         hidden,
-        options,
+        options = "",
         config = {},
-        n_rendered = 0,
-        n_loaded = 0,
-        n_warning = 0,
-        n_error = 0,
-        warningData: _warningData,
-        errorData: _errorData,
+        export: imageExport,
         loading_state,
-        setProps,
         ...otherProps
     } = props;
-    void [_warningData, _errorData];
 
     const rootRef = useRef<HTMLDivElement>(null);
     const infographicRef = useRef<AntVInfographic | null>(null);
     const optionsRef = useRef(options);
-    const setPropsRef = useRef(setProps);
-    const lifecycleCountsRef = useRef({ n_rendered, n_loaded, n_warning, n_error });
     const appliedOptionsRef = useRef<InfographicProps["options"] | null>(null);
+    const [exporting, setExporting] = useState(false);
     const defaultTheme = isDarkColor(token.colorBgBase) ? "dark" : "light";
-    const configSignal = useDeepCompareSignal({ config, defaultTheme });
+    const configSignal = useDeepCompareSignal({ config, defaultTheme, fontFamily: token.fontFamily });
     const optionsSignal = useDeepCompareSignal(options);
 
     optionsRef.current = options;
-    setPropsRef.current = setProps;
-    lifecycleCountsRef.current.n_rendered = Math.max(lifecycleCountsRef.current.n_rendered, n_rendered);
-    lifecycleCountsRef.current.n_loaded = Math.max(lifecycleCountsRef.current.n_loaded, n_loaded);
-    lifecycleCountsRef.current.n_warning = Math.max(lifecycleCountsRef.current.n_warning, n_warning);
-    lifecycleCountsRef.current.n_error = Math.max(lifecycleCountsRef.current.n_error, n_error);
-
-    const emitLifecycle = React.useCallback((type: "rendered" | "loaded" | "warning" | "error", payload?: unknown) => {
-        const counter = `n_${type}` as "n_rendered" | "n_loaded" | "n_warning" | "n_error";
-        const nextCount = lifecycleCountsRef.current[counter] + 1;
-        lifecycleCountsRef.current[counter] = nextCount;
-        const updates: Record<string, unknown> = {
-            [counter]: nextCount,
-        };
-        const data = normalizeEventData(payload);
-        if (type === "warning" && data !== undefined) updates.warningData = data;
-        if (type === "error" && data !== undefined) updates.errorData = data;
-        setPropsRef.current?.(updates);
-    }, []);
 
     const forwardedAttributes = useMemo(
         () =>
@@ -103,50 +87,88 @@ const Infographic = (props: InfographicProps) => {
         const container = rootRef.current;
         if (!container) return undefined;
 
-        const infographic = new AntVInfographic({
-            container,
-            width: "100%",
-            height: "100%",
-            theme: defaultTheme,
-            ...cleanConfig(config),
-        });
+        const infographic = new AntVInfographic(
+            merge(
+                {
+                    container,
+                    width: "100%",
+                    height: "100%",
+                    theme: defaultTheme,
+                    themeConfig: { base: { text: { "font-family": token.fontFamily } } },
+                },
+                cleanConfig(config)
+            )
+        );
         infographicRef.current = infographic;
 
-        const listeners = {
-            rendered: (payload?: unknown) => emitLifecycle("rendered", payload),
-            loaded: (payload?: unknown) => emitLifecycle("loaded", payload),
-            warning: (payload?: unknown) => emitLifecycle("warning", payload),
-            error: (payload?: unknown) => emitLifecycle("error", payload),
-        };
-        Object.entries(listeners).forEach(([name, listener]) => infographic.on(name, listener));
-
         const initialOptions = cleanOptions(optionsRef.current);
-        try {
-            infographic.render(initialOptions);
-            appliedOptionsRef.current = optionsRef.current;
-        } catch (error) {
-            emitLifecycle("error", error);
-        }
+        infographic.render(initialOptions);
+        appliedOptionsRef.current = optionsRef.current;
 
         return () => {
-            Object.entries(listeners).forEach(([name, listener]) => infographic.off(name, listener));
             infographic.destroy();
             if (infographicRef.current === infographic) infographicRef.current = null;
         };
         // configSignal intentionally recreates the Infographic instance.
-    }, [configSignal, emitLifecycle]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [configSignal]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
         const infographic = infographicRef.current;
         if (!infographic || isEqual(appliedOptionsRef.current, optionsRef.current)) return;
-        try {
-            infographic.render(cleanOptions(optionsRef.current));
-            appliedOptionsRef.current = optionsRef.current;
-        } catch (error) {
-            emitLifecycle("error", error);
-        }
+        infographic.render(cleanOptions(optionsRef.current));
+        appliedOptionsRef.current = optionsRef.current;
         // optionsSignal intentionally represents a deep comparison of options.
-    }, [optionsSignal, emitLifecycle]);
+    }, [optionsSignal]);
+
+    useEffect(() => {
+        const container = rootRef.current;
+        if (!container || typeof ResizeObserver === "undefined") return undefined;
+
+        let animationFrame: number | null = null;
+        let previousWidth = container.clientWidth;
+        let previousHeight = container.clientHeight;
+        const observer = new ResizeObserver(([entry]) => {
+            const width = Math.round(entry.contentRect.width);
+            const height = Math.round(entry.contentRect.height);
+            if (!width || !height || (width === previousWidth && height === previousHeight)) return;
+
+            previousWidth = width;
+            previousHeight = height;
+            if (animationFrame !== null) window.cancelAnimationFrame(animationFrame);
+            animationFrame = window.requestAnimationFrame(() => {
+                animationFrame = null;
+                infographicRef.current?.render(cleanOptions(optionsRef.current));
+            });
+        });
+        observer.observe(container);
+
+        return () => {
+            observer.disconnect();
+            if (animationFrame !== null) window.cancelAnimationFrame(animationFrame);
+        };
+    }, [configSignal]);
+
+    const exportImage = () => {
+        const infographic = infographicRef.current;
+        if (!infographic || !imageExport || exporting) return;
+        const config = imageExport === true ? {} : imageExport;
+        const { format = "png", pixelRatio = 1, filename = "infographic_export" } = config;
+        setExporting(true);
+
+        void (async () => {
+            const data =
+                format === "png"
+                    ? await infographic.toDataURL({ type: "png", dpr: Math.max(0.1, pixelRatio) })
+                    : await infographic.toDataURL({ type: "svg" });
+            await downloadDataURL(data, filename, format);
+        })()
+            .catch((error: unknown) => {
+                console.error("Failed to export Infographic image", error);
+            })
+            .finally(() => {
+                setExporting(false);
+            });
+    };
 
     const explicitHeight = style?.height ?? 450;
     const rootStyle = { width: "100%", height: explicitHeight, ...style } as React.CSSProperties;
@@ -155,7 +177,6 @@ const Infographic = (props: InfographicProps) => {
         <div
             {...forwardedAttributes}
             id={id}
-            ref={rootRef}
             className={className}
             style={rootStyle}
             tabIndex={tabIndex}
@@ -164,7 +185,18 @@ const Infographic = (props: InfographicProps) => {
             lang={lang}
             hidden={hidden}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-        />
+        >
+            <div style={{ position: "relative", isolation: "isolate", width: "100%", height: "100%" }}>
+                <div ref={rootRef} style={{ width: "100%", height: "100%" }} />
+                {imageExport ? (
+                    <ImageExportButton
+                        label={imageExport === true ? undefined : imageExport.label}
+                        loading={exporting}
+                        onClick={exportImage}
+                    />
+                ) : null}
+            </div>
+        </div>
     );
 };
 

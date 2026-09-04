@@ -1,6 +1,6 @@
 import React from "react";
 import AntdMenu from "antd/es/menu";
-import { MenuDividerProps, MenuItemGroupProps, MenuItemProps, SubMenuProps } from "props/compound";
+import { MenuDividerProps, MenuItemGroupProps, MenuItemProps, SubMenuProps } from "props/shared/compound";
 import { Compound } from "../../Compound";
 
 export const MenuDivider = (props: MenuDividerProps) => (

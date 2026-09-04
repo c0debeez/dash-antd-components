@@ -2,7 +2,7 @@ import React, { useCallback } from "react";
 import AntdIcon from "@ant-design/icons";
 import type { CustomIconComponentProps } from "@ant-design/icons/es/components/Icon";
 import { useDebounceFn } from "ahooks";
-import { IconProps } from "props/icon";
+import { IconProps } from "props/general/Icon";
 import { renderDashSlotAtPath } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
 import "./Icon.css";
@@ -125,7 +125,7 @@ const iconVariant = (icon?: string): keyof typeof ICON_VARIANTS => {
 /** Ant Design built-in or custom SVG icon. */
 const Icon = ({ children, icon, twoToneColor, ...props }: IconProps) => {
     if (children !== undefined && children !== null) {
-        return <CustomComponentIcon {...props} children={children} />;
+        return <CustomComponentIcon {...props}>{children}</CustomComponentIcon>;
     }
 
     const VariantIcon = ICON_VARIANTS[iconVariant(icon)];

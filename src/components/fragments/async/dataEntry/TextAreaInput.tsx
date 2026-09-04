@@ -1,6 +1,6 @@
 import React from "react";
 import AntdInput from "antd/es/input";
-import { TextAreaInputProps } from "props/compound";
+import { TextAreaInputProps } from "props/shared/compound";
 import { resolveAntdProps, useAntdDashEventProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 

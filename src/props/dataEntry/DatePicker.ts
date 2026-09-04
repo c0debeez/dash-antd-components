@@ -1,1 +1,1 @@
-export type { DatePickerProps } from "props/antd";
+export type { DatePickerProps } from "props/shared/antd";

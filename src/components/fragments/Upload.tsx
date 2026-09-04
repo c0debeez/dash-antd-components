@@ -64,6 +64,32 @@ const readUploadThumbnail = (file: unknown): Promise<string | undefined> => {
     });
 };
 
+const downloadUploadFile = (file: unknown) => {
+    if (!file || typeof file !== "object") {
+        return;
+    }
+
+    const uploadFile = file as Record<string, unknown>;
+    const blob =
+        uploadFile.originFileObj instanceof Blob ? uploadFile.originFileObj : file instanceof Blob ? file : undefined;
+    if (blob) {
+        const objectUrl = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = objectUrl;
+        anchor.download = typeof uploadFile.name === "string" ? uploadFile.name : "download";
+        anchor.style.display = "none";
+        document.body.append(anchor);
+        anchor.click();
+        anchor.remove();
+        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+        return;
+    }
+
+    if (typeof uploadFile.url === "string" && uploadFile.url) {
+        window.open(uploadFile.url, "_blank", "noopener");
+    }
+};
+
 /** Shared Dash runtime for Upload and UploadDragger. */
 export const UploadAdapter = ({ component: Component, dashProps }: UploadAdapterProps) => {
     const { children, fileList, loading_state, setProps } = dashProps;
@@ -73,21 +99,35 @@ export const UploadAdapter = ({ component: Component, dashProps }: UploadAdapter
         Array.isArray(fileList) ? fileList : undefined
     );
     const emittedFileList = useRef<unknown[] | undefined>(undefined);
-    const externalFileListKey = Array.isArray(fileList) ? JSON.stringify(fileList) : "";
+    const externalFileListKey = Array.isArray(fileList) ? `array:${JSON.stringify(fileList)}` : "uncontrolled";
+    const synchronizedFileListKey = useRef(externalFileListKey);
+    const externalFileListRef = useRef(fileList);
+    externalFileListRef.current = fileList;
 
     useEffect(() => {
-        if (!Array.isArray(fileList)) {
+        if (synchronizedFileListKey.current === externalFileListKey) {
+            return;
+        }
+        synchronizedFileListKey.current = externalFileListKey;
+        const nextExternalFileList = externalFileListRef.current;
+        if (!Array.isArray(nextExternalFileList)) {
             setRuntimeFileList(undefined);
             return;
         }
 
-        const normalized = normalizeUploadFileList(fileList);
-        if (emittedFileList.current && JSON.stringify(normalized) === JSON.stringify(emittedFileList.current)) {
+        const normalized = normalizeUploadFileList(nextExternalFileList);
+        const normalizedKey = JSON.stringify(normalized);
+        if (emittedFileList.current && normalizedKey === JSON.stringify(emittedFileList.current)) {
             emittedFileList.current = undefined;
+            setRuntimeFileList((currentFileList) =>
+                normalizedKey === JSON.stringify(normalizeUploadFileList(currentFileList))
+                    ? currentFileList
+                    : nextExternalFileList
+            );
             return;
         }
-        setRuntimeFileList(fileList);
-    }, [externalFileListKey, fileList]);
+        setRuntimeFileList(nextExternalFileList);
+    }, [externalFileListKey]);
 
     UPLOAD_RUNTIME_ONLY_PROPS.forEach((name) => delete componentProps[name]);
     const rawItemRender = componentProps.itemRender;
@@ -164,9 +204,12 @@ export const UploadAdapter = ({ component: Component, dashProps }: UploadAdapter
             let nextRuntimeFile = info.file;
             const runtimeFile =
                 info.file && typeof info.file === "object" ? (info.file as Record<string, unknown>) : undefined;
+            const listType = resolvedProps.listType;
+            const usesImagePreview =
+                listType === "picture" || listType === "picture-card" || listType === "picture-circle";
             setRuntimeFileList(nextRuntimeFileList);
 
-            if (runtimeFile?.status === "done" && !runtimeFile.url && !runtimeFile.thumbUrl) {
+            if (usesImagePreview && runtimeFile?.status === "done" && !runtimeFile.url && !runtimeFile.thumbUrl) {
                 const thumbUrl = await readUploadThumbnail(runtimeFile);
                 if (thumbUrl) {
                     nextRuntimeFile = { ...runtimeFile, thumbUrl };
@@ -181,13 +224,17 @@ export const UploadAdapter = ({ component: Component, dashProps }: UploadAdapter
 
             const normalizedFileList = normalizeUploadFileList(nextRuntimeFileList);
             emittedFileList.current = normalizedFileList;
-            setProps?.({
+            const updates: Record<string, unknown> = {
                 changedFile: normalizeUploadFile(nextRuntimeFile),
                 changeEvent: sanitizeForDash(info.event) as Record<string, unknown> | undefined,
                 fileList: normalizedFileList,
-            });
+            };
+            if (runtimeFile?.status === "removed") {
+                updates.removedFile = normalizeUploadFile(nextRuntimeFile);
+            }
+            setProps?.(updates);
         },
-        [setProps]
+        [resolvedProps.listType, setProps]
     );
     const onPreview = useCallback(
         (file: unknown) => {
@@ -212,18 +259,11 @@ export const UploadAdapter = ({ component: Component, dashProps }: UploadAdapter
             setProps?.({
                 downloadFile: normalizeUploadFile(file),
             });
+            downloadUploadFile(file);
         },
         [setProps]
     );
-    const onRemove = useCallback(
-        (file: unknown) => {
-            setProps?.({
-                removedFile: normalizeUploadFile(file),
-            });
-            return true;
-        },
-        [setProps]
-    );
+    const onRemove = useCallback(() => true, []);
     const onDrop = useCallback(
         (event: React.DragEvent<HTMLDivElement>) => {
             const files = normalizeDroppedFiles(event.dataTransfer?.files ?? null);

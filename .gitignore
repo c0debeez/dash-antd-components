@@ -128,7 +128,7 @@ typings/
 
 # dotenv environment variables file
 .env
-.env.local
+.env.*.local
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache
@@ -298,9 +298,11 @@ Project.toml
 
 # dash-ant-design artifacts
 dash_antd_components/*
-!docs/locales/docs.pot
+!docs/src/resources/locales/docs.pot
 !dash_antd_components/__init__.py
 !dash_antd_components/icons.py
+!dash_antd_components/prompts/
+!dash_antd_components/prompts/*.py
 
 # IDE files
 .idea

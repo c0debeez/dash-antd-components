@@ -1,6 +1,6 @@
 import React from "react";
 import AntdTreeSelect from "antd/es/tree-select";
-import { TreeSelectNodeProps } from "props/compound";
+import { TreeSelectNodeProps } from "props/shared/compound";
 import { renderDashSlotAtPath, resolveAntdProps } from "utils/antd";
 import { Compound } from "../../Compound";
 

@@ -1,5 +1,5 @@
 import React from "react";
-import { TimeRangePickerProps } from "props/compound";
+import { TimeRangePickerProps } from "props/shared/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyTimeRangePicker = React.lazy(

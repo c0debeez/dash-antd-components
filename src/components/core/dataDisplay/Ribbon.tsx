@@ -1,5 +1,5 @@
 import React from "react";
-import { RibbonProps } from "props/badge";
+import { RibbonProps } from "props/dataDisplay/Ribbon";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyRibbon = React.lazy(() => import(/* webpackChunkName: "async-display" */ "../../fragments/Ribbon"));

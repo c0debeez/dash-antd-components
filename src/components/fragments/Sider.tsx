@@ -1,7 +1,7 @@
 import React, { useCallback } from "react";
 import AntdLayout from "antd/es/layout";
 import { SiderProps } from "props/layout";
-import { omit } from "ramda";
+import { omit } from "utils/object";
 import { getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 

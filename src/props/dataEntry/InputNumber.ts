@@ -1,1 +1,1 @@
-export type { InputNumberProps } from "props/antd";
+export type { InputNumberProps } from "props/shared/antd";

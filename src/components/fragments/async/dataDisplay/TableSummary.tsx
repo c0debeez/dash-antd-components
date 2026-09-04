@@ -1,6 +1,6 @@
 import React from "react";
 import AntdTable from "antd/es/table";
-import { TableSummaryProps } from "props/compound";
+import { TableSummaryProps } from "props/shared/compound";
 import { Compound } from "../../Compound";
 
 /** Table.Summary */

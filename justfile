@@ -29,7 +29,6 @@ watch:
 install:
     uv sync
     pnpm install
-    uv run pre-commit install --hook-type commit-msg --hook-type pre-commit
 
 fix:
     uv run ruff check --fix .

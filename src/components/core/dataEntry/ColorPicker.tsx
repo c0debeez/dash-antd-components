@@ -3,7 +3,7 @@ import { ColorPickerProps } from "props/dataEntry/ColorPicker";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyColorPicker = React.lazy(
-    () => import(/* webpackChunkName: "async-controls" */ "../../fragments/async/dataEntry/ColorPicker")
+    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/ColorPicker")
 );
 
 /** ColorPicker */

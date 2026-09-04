@@ -1,6 +1,6 @@
 import React from "react";
 import AntdInput from "antd/es/input";
-import { SearchInputProps } from "props/compound";
+import { SearchInputProps } from "props/shared/compound";
 import { renderDashSlot, resolveAntdProps, useAntdDashEventProps } from "utils/antd";
 
 /** Input.Search */

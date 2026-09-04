@@ -24,7 +24,7 @@ def _static_type(annotation: str) -> TypeGenerator:
 
 _ICON_MODULE_DIR = Path(__file__).parent / "node_modules" / "@ant-design" / "icons" / "es" / "icons"
 _CSSTYPE_PATH = Path(__file__).parent / "node_modules" / "csstype" / "index.d.ts"
-_SEMANTIC_DOM_PATH = Path(__file__).parent / "docs" / "_generated" / "semantic-dom.json"
+_SEMANTIC_DOM_PATH = Path(__file__).parent / "docs" / "src" / "generated" / "semantic-dom.json"
 
 
 def _kebab_icon_name(name: str) -> str:
@@ -82,29 +82,24 @@ StyleType = TypedDict(
 
 _STYLE_TYPE_IMPORTS = _style_type_imports()
 style_prop = _static_type("typing.Union[StyleType, typing.Mapping[str, StyleValue]]")
-semantic_class_names_prop = _static_type(
-    "typing.Union[SemanticClassNamesType, FunctionPropsType, typing.Mapping[str, str]]"
-)
-semantic_styles_prop = _static_type(
-    "typing.Union[SemanticStylesType, FunctionPropsType, typing.Mapping[str, typing.Any]]"
-)
+semantic_class_names_prop = _static_type("typing.Union[SemanticClassNamesType, FunctionPropsType, typing.Mapping[str, str]]")
+semantic_styles_prop = _static_type("typing.Union[SemanticStylesType, FunctionPropsType, typing.Mapping[str, typing.Any]]")
 mapping_prop = _static_type("typing.Dict[str, typing.Any]")
 bool_or_mapping_prop = _static_type("typing.Union[bool, typing.Dict[str, typing.Any]]")
 function_props = _static_type("FunctionPropsType")
 function_props_or_bool = _static_type("typing.Union[bool, FunctionPropsType]")
-json_value_prop = _static_type(
-    "typing.Union[str, NumberType, bool, typing.Dict[str, typing.Any], typing.Sequence[typing.Any]]"
-)
+json_value_prop = _static_type("typing.Union[str, NumberType, bool, typing.Dict[str, typing.Any], typing.Sequence[typing.Any]]")
 json_sequence_prop = _static_type("typing.Sequence[typing.Any]")
 item_sequence_prop = _static_type("typing.Sequence[typing.Dict[str, typing.Any]]")
 date_picker_preset_sequence_prop = _static_type(
     "typing.Sequence[typing.Union[DatePickerPresetType, typing.Mapping[str, typing.Any]]]"
 )
 time_picker_preset_sequence_prop = _static_type("typing.Sequence[TimePickerPresetType]")
-masonry_item_sequence_prop = _static_type(
-    "typing.Sequence[typing.Union[MasonryItemType, typing.Mapping[str, typing.Any]]]"
+masonry_item_sequence_prop = _static_type("typing.Sequence[MasonryItemType]")
+masonry_layout_data_sequence_prop = _static_type("typing.Sequence[MasonryLayoutDataItemType]")
+masonry_gutter_prop = _static_type(
+    "typing.Union[NumberType, MasonryGapType, typing.Sequence[typing.Union[NumberType, MasonryGapType]]]"
 )
-masonry_layout_item_sequence_prop = _static_type("typing.Sequence[MasonryLayoutItemType]")
 option_sequence_prop = _static_type("typing.Sequence[typing.Union[str, NumberType, typing.Dict[str, typing.Any]]]")
 key_sequence_prop = _static_type("typing.Sequence[typing.Union[str, NumberType]]")
 string_sequence_prop = _static_type("typing.Sequence[str]")
@@ -116,17 +111,15 @@ string_or_mapping_sequence_prop = _static_type(
 )
 bool_or_string_sequence_prop = _static_type("typing.Union[bool, typing.Sequence[str]]")
 bool_or_bool_sequence_prop = _static_type("typing.Union[bool, typing.Sequence[bool]]")
-string_or_key_sequence_prop = _static_type(
-    "typing.Union[str, NumberType, typing.Sequence[typing.Union[str, NumberType]]]"
-)
+string_or_key_sequence_prop = _static_type("typing.Union[str, NumberType, typing.Sequence[typing.Union[str, NumberType]]]")
 component_sequence_prop = _static_type("typing.Sequence[ComponentType]")
 component_or_mapping_prop = _static_type("typing.Union[ComponentType, typing.Dict[str, typing.Any]]")
 
 
 def react_node_or_mapping_prop(
-        type_info: TypeInfo,
-        component_name: str,
-        prop_name: str,
+    type_info: TypeInfo,
+    component_name: str,
+    prop_name: str,
 ) -> str:
     # react-docgen can drop ReactNode from unions that also contain a shape.
     # Dash derives _children_props from this metadata after custom typing runs,
@@ -138,9 +131,9 @@ def react_node_or_mapping_prop(
 
 
 def react_node_or_function_props(
-        type_info: TypeInfo,
-        component_name: str,
-        prop_name: str,
+    type_info: TypeInfo,
+    component_name: str,
+    prop_name: str,
 ) -> str:
     # react-docgen drops ReactElement from ReactNode unions. Dash collects
     # component-valued props after custom typing runs, so restore that marker.
@@ -335,12 +328,35 @@ _MASONRY_TYPE_IMPORTS = """MasonryItemType = TypedDict(
         ],
     },
 )
-MasonryLayoutItemType = TypedDict(
-    "MasonryLayoutItemType",
+MasonryLayoutDataItemType = TypedDict(
+    "MasonryLayoutDataItemType",
     {
         "key": typing.Union[str, NumberType],
         "column": int,
     },
+)
+MasonryGapType = TypedDict(
+    "MasonryGapType",
+    {
+        "xs": NotRequired[NumberType],
+        "sm": NotRequired[NumberType],
+        "md": NotRequired[NumberType],
+        "lg": NotRequired[NumberType],
+        "xl": NotRequired[NumberType],
+        "xxl": NotRequired[NumberType],
+    },
+)"""
+
+_G2_IMAGE_EXPORT_TYPE_IMPORTS = """G2ImageExportConfig = TypedDict(
+    "G2ImageExportConfig",
+    {
+        "label": str,
+        "format": typing.Literal["png", "jpeg", "webp"],
+        "filename": str,
+        "quality": NumberType,
+        "pixelRatio": NumberType,
+    },
+    total=False,
 )"""
 
 _INFOGRAPHIC_CONFIG_TYPE_IMPORTS = """InfographicConfigType = TypedDict(
@@ -355,6 +371,33 @@ _INFOGRAPHIC_CONFIG_TYPE_IMPORTS = """InfographicConfigType = TypedDict(
         "themeConfig": typing.Mapping[str, typing.Any],
         "svg": typing.Mapping[str, typing.Any],
         "editable": bool,
+    },
+    total=False,
+)
+InfographicImageExportConfig = TypedDict(
+    "InfographicImageExportConfig",
+    {
+        "label": str,
+        "format": typing.Literal["png", "svg"],
+        "filename": str,
+        "pixelRatio": NumberType,
+    },
+    total=False,
+)"""
+
+_SOCKET_IO_OPTIONS_TYPE_IMPORTS = """SocketIOOptionsType = TypedDict(
+    "SocketIOOptionsType",
+    {
+        "path": str,
+        "query": typing.Mapping[str, typing.Union[str, NumberType, bool]],
+        "transports": typing.Sequence[typing.Literal["polling", "websocket", "webtransport"]],
+        "withCredentials": bool,
+        "reconnection": bool,
+        "reconnectionAttempts": NumberType,
+        "reconnectionDelay": NumberType,
+        "reconnectionDelayMax": NumberType,
+        "randomizationFactor": NumberType,
+        "timeout": NumberType,
     },
     total=False,
 )"""
@@ -383,6 +426,7 @@ S2DataConfigType = TypedDict(
 S2CellInteractionType = TypedDict(
     "S2CellInteractionType",
     {
+        "event": str,
         "cellType": str,
         "rowIndex": NotRequired[int],
         "colIndex": NotRequired[int],
@@ -392,8 +436,24 @@ S2CellInteractionType = TypedDict(
         "rowQuery": NotRequired[typing.Mapping[str, typing.Any]],
         "colQuery": NotRequired[typing.Mapping[str, typing.Any]],
         "isTotals": NotRequired[bool],
+        "timestamp": NumberType,
     },
-    total=False,
+)
+S2SelectionDataType = TypedDict(
+    "S2SelectionDataType",
+    {
+        "cells": typing.Sequence[typing.Mapping[str, typing.Any]],
+        "count": int,
+        "truncated": bool,
+        "timestamp": NumberType,
+    },
+)
+S2OperationDataType = TypedDict(
+    "S2OperationDataType",
+    {
+        "data": NotRequired[typing.Any],
+        "timestamp": NumberType,
+    },
 )"""
 
 _MESSAGE_GLOBAL_CONFIG_TYPE_IMPORTS = """MessageStackConfigType = TypedDict(
@@ -535,8 +595,10 @@ custom_imports: dict[str, list[str]] = {
     "Table": [_TABLE_SORTER_RESULT_TYPE_IMPORTS],
     "Listy": [_FUNCTION_PROPS_TYPE_IMPORTS, _LISTY_TYPE_IMPORTS],
     "Masonry": [_MASONRY_TYPE_IMPORTS],
+    "G2": [_G2_IMAGE_EXPORT_TYPE_IMPORTS],
     "Infographic": [_INFOGRAPHIC_CONFIG_TYPE_IMPORTS],
     "S2": [_S2_TYPE_IMPORTS],
+    "SocketIO": [_SOCKET_IO_OPTIONS_TYPE_IMPORTS],
 }
 
 custom_props: dict[str, dict[str, TypeGenerator]] = {
@@ -603,8 +665,9 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
     "Dropdown": _with_semantic_styles({"arrow": bool_or_mapping_prop, "menu": mapping_prop}),
     "Masonry": _with_semantic_styles(
         {
+            "gutter": masonry_gutter_prop,
             "items": masonry_item_sequence_prop,
-            "layoutItems": masonry_layout_item_sequence_prop,
+            "layoutData": masonry_layout_data_sequence_prop,
         }
     ),
     "Markdown": _with_style(
@@ -767,9 +830,7 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "locale": mapping_prop,
             "pagination": bool_or_mapping_prop,
             "render": function_props,
-            "selectAllLabels": _static_type(
-                "typing.Sequence[typing.Union[ComponentType, str, NumberType, FunctionPropsType]]"
-            ),
+            "selectAllLabels": _static_type("typing.Sequence[typing.Union[ComponentType, str, NumberType, FunctionPropsType]]"),
         }
     ),
     "TreeSelect": _with_semantic_styles(
@@ -898,22 +959,18 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "body": json_value_prop,
         }
     ),
-    "ECharts": _with_style(
-        {
-            "options": mapping_prop,
-            "config": mapping_prop,
-        }
-    ),
     "G2": _with_style(
         {
             "options": mapping_prop,
             "config": mapping_prop,
+            "export": _static_type("typing.Union[bool, G2ImageExportConfig]"),
         }
     ),
     "Infographic": _with_style(
         {
             "options": _static_type("typing.Union[str, typing.Dict[str, typing.Any]]"),
             "config": _static_type("typing.Union[InfographicConfigType, typing.Mapping[str, typing.Any]]"),
+            "export": _static_type("typing.Union[bool, InfographicImageExportConfig]"),
         }
     ),
     "S2": _with_style(
@@ -921,9 +978,19 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "dataCfg": _static_type("typing.Union[S2DataConfigType, typing.Mapping[str, typing.Any]]"),
             "options": mapping_prop,
             "themeCfg": mapping_prop,
-            "cellClickData": _static_type("S2CellInteractionType"),
-            "cellDoubleClickData": _static_type("S2CellInteractionType"),
-            "selectionData": _static_type("typing.Sequence[S2CellInteractionType]"),
+            "clickData": _static_type("S2CellInteractionType"),
+            "doubleClickData": _static_type("S2CellInteractionType"),
+            "hoverData": _static_type("S2CellInteractionType"),
+            "selectedData": _static_type("S2SelectionDataType"),
+            "sortData": _static_type("S2OperationDataType"),
+            "filterData": _static_type("S2OperationDataType"),
+        }
+    ),
+    "S2Export": _with_style({"dropdown": mapping_prop}),
+    "SocketIO": _with_style(
+        {
+            "auth": mapping_prop,
+            "options": _static_type("SocketIOOptionsType"),
         }
     ),
     "DragDropProvider": _with_style(
@@ -1040,9 +1107,9 @@ for _component_name, _semantic_definitions in _SEMANTIC_DOM.items():
 
     _component_imports = custom_imports.setdefault(_component_name, [])
     for _type_imports in (
-            _STYLE_TYPE_IMPORTS,
-            _FUNCTION_PROPS_TYPE_IMPORTS,
-            _semantic_type_imports(_semantic_definitions),
+        _STYLE_TYPE_IMPORTS,
+        _FUNCTION_PROPS_TYPE_IMPORTS,
+        _semantic_type_imports(_semantic_definitions),
     ):
         if _type_imports not in _component_imports:
             _component_imports.append(_type_imports)
@@ -1053,8 +1120,8 @@ for _component_name, _component_props in custom_props.items():
         if _STYLE_TYPE_IMPORTS not in _component_imports:
             _component_imports.append(_STYLE_TYPE_IMPORTS)
     if any(
-            generator in {function_props, function_props_or_bool, react_node_or_function_props}
-            for generator in _component_props.values()
+        generator in {function_props, function_props_or_bool, react_node_or_function_props}
+        for generator in _component_props.values()
     ):
         _component_imports = custom_imports.setdefault(_component_name, [])
         if _FUNCTION_PROPS_TYPE_IMPORTS not in _component_imports:

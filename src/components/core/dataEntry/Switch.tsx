@@ -3,7 +3,7 @@ import { SwitchProps } from "props/dataEntry/Switch";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazySwitch = React.lazy(
-    () => import(/* webpackChunkName: "async-controls" */ "../../fragments/async/dataEntry/Switch")
+    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/Switch")
 );
 
 /** Switch */

@@ -1,6 +1,6 @@
 import React from "react";
 import AntdLayout from "antd/es/layout";
-import { omit } from "ramda";
+import { omit } from "utils/object";
 import { LayoutSectionProps } from "props/layout";
 import { getLoadingState } from "utils/dash3";
 

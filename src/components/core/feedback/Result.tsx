@@ -1,5 +1,5 @@
 import React from "react";
-import { ResultProps } from "props/antd";
+import { ResultProps } from "props/feedback";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyResult = React.lazy(() => import(/* webpackChunkName: "async-feedback" */ "../../fragments/Result"));

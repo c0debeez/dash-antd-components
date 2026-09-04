@@ -1,7 +1,7 @@
 import React from "react";
 import AntdSpace from "antd/es/space";
 import type { SpaceProps as AntdSpaceProps } from "antd/es/space";
-import { omit } from "ramda";
+import { omit } from "utils/object";
 import { SpaceProps } from "props/layout";
 import { getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";

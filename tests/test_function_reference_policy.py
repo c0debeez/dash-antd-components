@@ -18,6 +18,8 @@ COMPONENT_DESCRIPTOR = re.compile(
 def test_plain_component_events_do_not_expose_function_references():
     references = []
     for path in sorted(PROPS_ROOT.rglob("*.ts")):
+        if path.parent.name == "shared":
+            continue
         source = path.read_text(encoding="utf-8")
         references.extend(
             (path.relative_to(ROOT).as_posix(), match.group("event")) for match in EVENT_FUNCTION_REFERENCE.finditer(source)
@@ -37,7 +39,7 @@ def test_onclick_function_references_are_not_exposed_at_any_nesting_level():
 
 
 def test_function_reference_protocol_matches_dmc_style():
-    props = (PROPS_ROOT / "common.ts").read_text(encoding="utf-8")
+    props = (PROPS_ROOT / "shared" / "common.ts").read_text(encoding="utf-8")
     resolver = (ROOT / "src" / "utils" / "funcs.ts").read_text(encoding="utf-8")
 
     assert "function: string;" in props

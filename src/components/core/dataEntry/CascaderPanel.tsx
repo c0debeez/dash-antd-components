@@ -1,9 +1,9 @@
 import React from "react";
-import { CascaderPanelProps } from "props/compound";
+import { CascaderPanelProps } from "props/shared/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyCascaderPanel = React.lazy(
-    () => import(/* webpackChunkName: "async-cascader" */ "../../fragments/async/dataEntry/CascaderPanel")
+    () => import(/* webpackChunkName: "async-select" */ "../../fragments/async/dataEntry/CascaderPanel")
 );
 
 /** Cascader.Panel */

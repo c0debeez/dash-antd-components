@@ -1,6 +1,6 @@
 import React from "react";
 import AntdRadio from "antd/es/radio";
-import { RadioButtonProps } from "props/compound";
+import { RadioButtonProps } from "props/shared/compound";
 import { Compound } from "../../Compound";
 
 /** Radio.Button */

@@ -1,5 +1,5 @@
-import { FunctionProps, SemanticDOMProps } from "props/common";
-import { PersistenceProps } from "props/dash";
+import { FunctionProps, SemanticDOMProps } from "props/shared/common";
+import { PersistenceProps } from "props/shared/dash";
 import { DataDisplayBaseProps, JSONValue } from "./common";
 
 export interface CalendarProps extends DataDisplayBaseProps, PersistenceProps, SemanticDOMProps {

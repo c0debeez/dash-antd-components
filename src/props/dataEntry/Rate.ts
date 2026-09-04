@@ -1,1 +1,1 @@
-export type { RateProps } from "props/antd";
+export type { RateProps } from "props/shared/antd";

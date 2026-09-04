@@ -3,7 +3,7 @@ import { RateProps } from "props/dataEntry/Rate";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyRate = React.lazy(
-    () => import(/* webpackChunkName: "async-controls" */ "../../fragments/async/dataEntry/Rate")
+    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/Rate")
 );
 
 /** Rate */

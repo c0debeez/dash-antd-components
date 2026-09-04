@@ -1,5 +1,5 @@
 import React from "react";
-import { SpinProps } from "props/antd";
+import { SpinProps } from "props/feedback";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazySpin = React.lazy(() => import(/* webpackChunkName: "async-feedback" */ "../../fragments/Spin"));

@@ -1,7 +1,7 @@
 import React from "react";
 import AntdFlex from "antd/es/flex";
 import { FlexProps } from "props/layout";
-import { omit } from "ramda";
+import { omit } from "utils/object";
 import { getLoadingState } from "utils/dash3";
 
 /** Flex */

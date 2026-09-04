@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import ConfigProvider from "antd/es/config-provider";
 import type { Locale } from "antd/es/locale";
-import { omit } from "ramda";
-import { DashBaseProps } from "props/dash";
+import { DashBaseProps } from "props/shared/dash";
 import { getLoadingState, newRenderDashComponent, renderDashComponent } from "utils/dash3";
 import { isPlainObject, resolveProp } from "utils/funcs";
 import { NavigationLink } from "utils/links";
 import { DEFAULT_ANTD_LOCALE, useAntdLocale } from "utils/locales";
+import { omit } from "utils/object";
 
 export { normalizeAntdLocale, useAntdLocale } from "utils/locales";
 
@@ -102,7 +102,7 @@ const DASH_ONLY_PROPS = [
 
 export const cleanAntdProps = <T extends Record<string, unknown>>(props: T): Omit<T, keyof DashBaseProps> => {
     const counterProps = Object.keys(props).filter((name) => name.startsWith("n_"));
-    return omit([...DASH_ONLY_PROPS, ...counterProps], props) as Omit<T, keyof DashBaseProps>;
+    return omit([...DASH_ONLY_PROPS, ...counterProps], props) as unknown as Omit<T, keyof DashBaseProps>;
 };
 
 /** Resolve named function references after removing Dash-only state props. */

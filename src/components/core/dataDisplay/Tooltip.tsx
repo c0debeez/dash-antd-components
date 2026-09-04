@@ -2,7 +2,7 @@ import React from "react";
 import { TooltipProps } from "props/dataDisplay/Tooltip";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
-const LazyTooltip = React.lazy(() => import(/* webpackChunkName: "async-overlay" */ "../../fragments/Tooltip"));
+const LazyTooltip = React.lazy(() => import(/* webpackChunkName: "async-feedback" */ "../../fragments/Tooltip"));
 
 /** Tooltip */
 const Tooltip = (props: TooltipProps) => (

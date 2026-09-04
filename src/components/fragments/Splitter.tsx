@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import AntdSplitter from "antd/es/splitter";
 import type { SplitterProps as AntdSplitterProps } from "antd";
 import { SplitterProps } from "props/layout";
-import { omit } from "ramda";
+import { omit } from "utils/object";
 import { getChildProps, getLoadingState, renderDashComponents } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 

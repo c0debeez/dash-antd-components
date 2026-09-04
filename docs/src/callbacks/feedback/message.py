@@ -1,0 +1,221 @@
+"""Callbacks for the corresponding documentation page."""
+
+from __future__ import annotations
+
+import time
+import uuid
+
+from dash import ALL, Input, Output, State, ctx, no_update
+
+import dash_antd_components as dac
+
+LOADING_MESSAGE_KEY = str(uuid.uuid4())
+
+UPDATE_MESSAGE_KEY = str(uuid.uuid4())
+
+
+def register_callbacks(app):  # noqa: C901
+    @app.callback(
+        Output("message-basic", "children"),
+        Input("message-basic-open", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def show_basic_message(n_clicks):
+        return dac.Message("Hello, Ant Design!", type="info", key=str(uuid.uuid4()))
+
+    @app.callback(
+        Output("message-duration", "children"),
+        Input("message-duration-long", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def show_duration_message(n_clicks):
+        return dac.Message(
+            "这是一条成功提示，将在 10 秒后关闭",
+            type="success",
+            duration=10,
+            key=str(uuid.uuid4()),
+        )
+
+    @app.callback(
+        Output("message-loading", "children"),
+        Output("message-loading-timer", "disabled"),
+        Output("message-loading-timer", "n_intervals"),
+        Input("message-loading-open", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def show_loading_message(n_clicks):
+        return (
+            dac.Message(
+                "正在执行操作...",
+                type="loading",
+                duration=0,
+                key=LOADING_MESSAGE_KEY,
+            ),
+            False,
+            0,
+        )
+
+    @app.callback(
+        Output("message-loading", "children", allow_duplicate=True),
+        Output("message-loading-timer", "disabled", allow_duplicate=True),
+        Input("message-loading-timer", "n_intervals"),
+        State("message-loading-open", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def close_loading_message(n_intervals, n_clicks):
+        if not n_intervals:
+            return no_update, no_update
+        return (
+            dac.Message(
+                operation="destroy",
+                key=LOADING_MESSAGE_KEY,
+            ),
+            True,
+        )
+
+    @app.callback(
+        Output("message-type", "children"),
+        Input({"type": "message-type-button", "index": ALL}, "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def show_typed_message(clicks):
+        triggered_id = ctx.triggered_id
+        if not isinstance(triggered_id, dict):
+            return no_update
+        message_type = triggered_id["index"]
+        labels = {"success": "操作成功", "error": "操作失败", "warning": "请注意"}
+        return dac.Message(labels[message_type], type=message_type, key=str(uuid.uuid4()))
+
+    @app.callback(
+        Output("message-config-notice", "content"),
+        Output("message-config-notice", "operation"),
+        Input("message-config-open", "n_clicks"),
+        Input("message-config-destroy", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def configure_message(open_clicks, destroy_clicks):
+        if ctx.triggered_id == "message-config-destroy":
+            return no_update, "destroy"
+        return f"第 {open_clicks} 条配置提示", None
+
+    @app.callback(
+        Output("message-stack-app", "message"),
+        Input("message-stack-enabled", "checked"),
+        Input("message-stack-threshold", "value"),
+    )
+    def configure_message_stack(enabled, threshold):
+        return {"stack": {"threshold": int(threshold or 1)} if enabled else False}
+
+    @app.callback(
+        Output("message-stack", "children"),
+        Output("message-stack-command", "children"),
+        Input("message-stack-open", "n_clicks"),
+        Input("message-stack-destroy", "n_clicks"),
+        State("message-stack", "children"),
+        prevent_initial_call=True,
+    )
+    def update_stacked_messages(count, destroy_clicks, children):
+        if ctx.triggered_id == "message-stack-destroy":
+            return [], dac.Message(operation="destroy")
+        notices = children if isinstance(children, list) else ([] if children is None else [children])
+        return (
+            [
+                *notices,
+                dac.Message(
+                    f"第 {count} 条堆叠提示" if count % 2 else f"第 {count} 条内容稍长的堆叠提示",
+                    type="info",
+                    duration=0,
+                    key=str(uuid.uuid4()),
+                ),
+            ],
+            no_update,
+        )
+
+    @app.callback(
+        Input("message-update-open", "n_clicks"),
+        running=[
+            (
+                Output("message-update", "children"),
+                dac.Message("正在处理...", type="loading", key=UPDATE_MESSAGE_KEY),
+                dac.Message(
+                    "提示内容已更新",
+                    type="success",
+                    duration=2,
+                    key=UPDATE_MESSAGE_KEY,
+                ),
+            )
+        ],
+        prevent_initial_call=True,
+    )
+    def update_message(n_clicks):
+        time.sleep(1)
+
+    @app.callback(
+        Output("message-sequence-first-host", "children"),
+        Input("message-sequence-open", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def start_message_sequence(n_clicks):
+        return dac.Message(
+            "正在执行操作...",
+            id="message-sequence-first",
+            type="loading",
+            duration=1.5,
+            key=str(uuid.uuid4()),
+        )
+
+    @app.callback(
+        Output("message-sequence-second-host", "children"),
+        Input("message-sequence-first", "n_close"),
+        prevent_initial_call=True,
+    )
+    def continue_message_sequence(n_close):
+        return dac.Message(
+            "加载完成",
+            id="message-sequence-second",
+            type="success",
+            duration=1.5,
+            key=str(uuid.uuid4()),
+        )
+
+    @app.callback(
+        Output("message-sequence-third-host", "children"),
+        Input("message-sequence-second", "n_close"),
+        prevent_initial_call=True,
+    )
+    def finish_message_sequence(n_close):
+        return dac.Message("操作已完成", type="info", duration=1.5, key=str(uuid.uuid4()))
+
+    @app.callback(
+        Output("message-semantic-object", "children"),
+        Output("message-semantic-function", "children"),
+        Input("message-style-object", "n_clicks"),
+        Input("message-style-function", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def show_styled_message(object_clicks, function_clicks):
+        if ctx.triggered_id == "message-style-object":
+            return (
+                dac.Message(
+                    "This is a message with object styles",
+                    type="success",
+                    styles={
+                        "root": {
+                            "backgroundColor": "#f6ffed",
+                            "border": "2px solid #95de64",
+                            "borderRadius": 16,
+                            "boxShadow": "4px 4px 0 #d9f7be",
+                        },
+                        "icon": {"color": "#237804"},
+                        "title": {"color": "#237804", "fontWeight": 600},
+                    },
+                    key=str(uuid.uuid4()),
+                ),
+                no_update,
+            )
+        return no_update, dac.Message(
+            "This is a message with function styles",
+            type="error",
+            styles={"function": "message.semanticStyles"},
+            key=str(uuid.uuid4()),
+        )

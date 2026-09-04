@@ -1,1 +1,1 @@
-export type { TimePickerProps } from "props/antd";
+export type { TimePickerProps } from "props/shared/antd";

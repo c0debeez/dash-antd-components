@@ -1,6 +1,6 @@
 import React, { useCallback } from "react";
 import AntdMenu from "antd/es/menu";
-import { MenuProps } from "props/menu";
+import { MenuProps } from "props/navigation/Menu";
 import { cleanAntdProps, normalizeMenuItems, renderDashSlotAtPath, withDefaultConfigProvider } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";

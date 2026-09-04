@@ -1,6 +1,6 @@
 import React from "react";
 import AntdAnchor from "antd/es/anchor";
-import { AnchorProps } from "props/anchor";
+import { AnchorProps } from "props/navigation/Anchor";
 import { cleanAntdProps, normalizeItemSlots } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";

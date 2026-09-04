@@ -1,5 +1,5 @@
 import React from "react";
-import { InfographicProps } from "props/infographic";
+import { InfographicProps } from "props/extensions/Infographic";
 import { AsyncBoundary } from "../fragments/AsyncBoundary";
 
 const LazyInfographic = React.lazy(

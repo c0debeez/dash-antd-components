@@ -1,5 +1,5 @@
 import React from "react";
-import { AlertErrorBoundaryProps } from "props/antd";
+import { AlertErrorBoundaryProps } from "props/feedback";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyAlertErrorBoundary = React.lazy(

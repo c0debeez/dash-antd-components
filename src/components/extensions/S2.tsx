@@ -1,5 +1,5 @@
 import React from "react";
-import { S2Props } from "props/s2";
+import { S2Props } from "props/extensions/S2";
 import { AsyncBoundary } from "../fragments/AsyncBoundary";
 
 const LazyS2 = React.lazy(() => import(/* webpackChunkName: "async-s2" */ "../fragments/async/extensions/S2"));

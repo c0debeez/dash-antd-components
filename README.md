@@ -18,20 +18,26 @@ import dash_antd_components as dac
 
 The documentation source is split by responsibility:
 
-- `docs/markdown/<category>/<component>.md` contains page prose and `demo`/`api` directives.
-- `docs/examples/` contains executable Dash layouts and callbacks.
-- `docs/__init__.py` provides the Flask application factory.
-- `docs/extensions/` registers Dash and Flask-Babel with the Flask application.
-- `docs/*.py` contains localization, CLI, and API generation modules.
-- `docs/_generated/api.json` is generated from component metadata and Python signatures.
-- `docs/app.py` configures the Dash layout and callbacks.
+- `docs/src/resources/markdown/<category>/<component>.md` contains page prose and `demo`/`api` directives.
+- `docs/src/layouts/<category>/<component>/` contains executable Dash layouts.
+- `docs/src/callbacks/` contains callbacks registered by the documentation application.
+- `docs/src/documents/` discovers, parses, and renders documentation sources.
+- `docs/src/resources/` contains non-public Markdown, locale catalogs, and source fonts.
+- `docs/src/assets/` contains static files served directly by Dash.
+- `docs/src/components/` is reserved for reusable Dash AIO or documentation-only components when needed.
+- `docs/src/__init__.py` provides the FastAPI application factory and lifespan resources.
+- `docs/src/extensions/` registers Dash, ASGI Socket.IO, and OpenAI integrations.
+- `docs/src/i18n/`, `docs/src/api/`, and `docs/src/generation/` contain their respective application services.
+- `docs/src/generated/api.json` is generated from component metadata and Python signatures.
+- `docs/app.py` provides the ASGI and local Uvicorn development entry point.
 
 Regenerate and validate the API documentation after changing component metadata:
 
 ```bash
 pnpm run build:docs
 pnpm run check:docs
-uv run python -m docs
+cd docs
+python app.py
 ```
 
 Translation catalogs are maintained through the package scripts:
@@ -41,6 +47,11 @@ pnpm run translate:update
 pnpm run translate:compile
 pnpm run translate:check
 ```
+
+The persisted `usage-preferences` store is the source of truth for the Dash UI locale. A saved locale wins;
+otherwise the initial page selects the first supported browser language and falls back to `zh-cn`. Dash callbacks
+pass that locale explicitly to the Babel translation service. Ant Design receives the same locale through
+`ConfigProvider`; API handlers remain stateless and do not depend on request-local translation globals.
 
 Component pages use `/components/<component>` and standalone demos use `/examples/<demo-id>`.
 Legacy `/components#<demo-id>` links are normalized automatically.
@@ -57,6 +68,20 @@ through the following tools:
 - `dac_get_component`
 - `dac_search_props`
 - `dac_get_examples`
+- `dac_search_g2_examples`
+
+`dac_search_g2_examples` searches a bundled, JSON-safe G2 example index by
+natural-language chart intent. The docs OpenAI chart generator uses the same
+local index before calling the model. Rebuild the corpus from AntV's Content
+Retrieval Service when upstream examples change:
+
+```bash
+pnpm generate:g2-retrieval
+```
+
+The generated corpus is checked into
+`docs/src/resources/g2/examples.json`; runtime searches do not call the AntV
+service or download an embedding model.
 
 Add the published documentation server to Codex:
 

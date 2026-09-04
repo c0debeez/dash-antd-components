@@ -1,6 +1,6 @@
 import React from "react";
 import AntdForm from "antd/es/form";
-import { FormErrorListProps } from "props/compound";
+import { FormErrorListProps } from "props/shared/compound";
 import { resolveAntdProps } from "utils/antd";
 
 /** Form.ErrorList */

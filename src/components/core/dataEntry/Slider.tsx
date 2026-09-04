@@ -3,7 +3,7 @@ import { SliderProps } from "props/dataEntry/Slider";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazySlider = React.lazy(
-    () => import(/* webpackChunkName: "async-controls" */ "../../fragments/async/dataEntry/Slider")
+    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/Slider")
 );
 
 /** Slider */

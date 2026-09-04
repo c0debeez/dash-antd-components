@@ -6,11 +6,18 @@
  */
 
 import React, { createElement } from "react";
-import { DashBaseProps } from "props/dash";
-import { includes, isEmpty, isNil, type } from "ramda";
-import cloneDeep from "lodash/cloneDeep";
+import { DashBaseProps } from "props/shared/dash";
 
-const isSimpleComponent = (component: unknown) => includes(type(component), ["String", "Number", "Null", "Boolean"]);
+const isNil = (value: unknown): value is null | undefined => value === null || value === undefined;
+
+const isEmpty = (value: unknown): boolean => {
+    if (typeof value === "string" || Array.isArray(value)) return value.length === 0;
+    if (value && typeof value === "object") return Object.keys(value).length === 0;
+    return false;
+};
+
+const isSimpleComponent = (component: unknown): boolean =>
+    component === null || ["string", "number", "boolean"].includes(typeof component);
 
 interface DashComponentAPI {
     stringifyId: (id: unknown) => string;
@@ -115,7 +122,7 @@ export const renderDashComponent = (component: unknown, index: number | null = n
     const children = renderDashComponent(props.children);
     delete props.children;
 
-    if (type(props.id) === "Object") {
+    if (props.id !== null && typeof props.id === "object" && !Array.isArray(props.id)) {
         props.id = stringifyId(props.id);
     }
 
@@ -183,7 +190,7 @@ export const newRenderDashComponents = (
     propsToRender: string[],
     basePath: unknown[] = []
 ) => {
-    const newProps = cloneDeep(props);
+    const newProps = { ...props };
     if (!isDash3() || isEmpty(basePath)) {
         return renderDashComponents(newProps, propsToRender);
     }

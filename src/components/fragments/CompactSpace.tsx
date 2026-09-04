@@ -1,6 +1,6 @@
 import React from "react";
 import AntdSpace from "antd/es/space";
-import { omit } from "ramda";
+import { omit } from "utils/object";
 import { CompactSpaceProps } from "props/layout";
 import { getLoadingState } from "utils/dash3";
 

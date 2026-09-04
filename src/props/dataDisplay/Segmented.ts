@@ -1,5 +1,5 @@
-import { SemanticDOMProps } from "props/common";
-import { PersistenceProps } from "props/dash";
+import { SemanticDOMProps } from "props/shared/common";
+import { PersistenceProps } from "props/shared/dash";
 import { DataDisplayBaseProps, JSONValue, Key } from "./common";
 
 export interface SegmentedProps extends DataDisplayBaseProps, PersistenceProps, SemanticDOMProps {

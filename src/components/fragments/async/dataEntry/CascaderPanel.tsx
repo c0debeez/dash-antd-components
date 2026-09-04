@@ -1,7 +1,7 @@
 import React from "react";
 import AntdCascader from "antd/es/cascader";
 import type { DefaultOptionType } from "antd/es/cascader";
-import { CascaderPanelProps } from "props/compound";
+import { CascaderPanelProps } from "props/shared/compound";
 import { resolveAntdProps, sanitizeForDash } from "utils/antd";
 
 type CascaderPanelAntdProps = React.ComponentProps<typeof AntdCascader.Panel>;

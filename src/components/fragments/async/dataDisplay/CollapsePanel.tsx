@@ -1,6 +1,6 @@
 import React from "react";
 import AntdCollapse from "antd/es/collapse";
-import { CollapsePanelProps } from "props/compound";
+import { CollapsePanelProps } from "props/shared/compound";
 import { Compound } from "../../Compound";
 
 /** Collapse.Panel */

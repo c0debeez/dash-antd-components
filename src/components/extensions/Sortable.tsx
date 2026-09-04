@@ -1,5 +1,5 @@
 import React from "react";
-import type { SortableProps } from "props/dndkit";
+import type { SortableProps } from "props/extensions/DndKit";
 
 const LazySortable = React.lazy(() =>
     import(/* webpackChunkName: "async-dnd" */ "../fragments/DndKit").then((module) => ({

@@ -1,5 +1,5 @@
 import React from "react";
-import type { DragOverlayProps } from "props/dndkit";
+import type { DragOverlayProps } from "props/extensions/DndKit";
 
 const LazyDragOverlay = React.lazy(() =>
     import(/* webpackChunkName: "async-dnd" */ "../fragments/DndKit").then((module) => ({

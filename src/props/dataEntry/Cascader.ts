@@ -1,1 +1,1 @@
-export type { CascaderProps } from "props/antd";
+export type { CascaderProps } from "props/shared/antd";

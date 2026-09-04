@@ -22,6 +22,15 @@ def _contains_component_type(type_info):
     return False
 
 
+def test_backend_build_uses_dash_custom_typing_loader():
+    package_path = Path(__file__).parents[1] / "package.json"
+    package = json.loads(package_path.read_text(encoding="utf-8"))
+    command = package["scripts"]["build:backends"]
+
+    assert "dash-generate-components" in command
+    assert "python dash_prop_typing.py" not in command
+
+
 def test_custom_typing_configuration_matches_dash_generator_contract():
     metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text(encoding="utf-8"))
     component_props = {entry["displayName"]: entry["props"] for entry in metadata.values()}
@@ -194,7 +203,7 @@ def test_style_exposes_css_property_completions_for_ty_language_server():
 
 def test_semantic_dom_registry_matches_generated_component_apis():
     root = Path(__file__).parents[1]
-    semantic_dom = json.loads((root / "docs" / "_generated" / "semantic-dom.json").read_text(encoding="utf-8"))
+    semantic_dom = json.loads((root / "docs" / "src" / "generated" / "semantic-dom.json").read_text(encoding="utf-8"))
     metadata = json.loads((root / "dash_antd_components" / "metadata.json").read_text(encoding="utf-8"))
     component_props = {entry["displayName"]: entry["props"] for entry in metadata.values()}
     exposed_components = {
@@ -249,7 +258,7 @@ def test_components_without_semantic_dom_do_not_expose_semantic_props():
 
 
 def test_semantic_dom_api_descriptions_list_component_specific_slots():
-    from docs.i18n import component_api_description
+    from docs.src.i18n import component_api_description
 
     button_description = component_api_description("Button", "classNames", "", "zh-cn")
     table_description = component_api_description("Table", "styles", "", "en-us")
@@ -307,6 +316,28 @@ def test_timeline_items_accept_regular_string_keyed_dicts():
     assert "Sequence[typing.Dict[str, typing.Any]]" in annotation
 
 
+def test_masonry_items_use_typed_dict_for_editor_completion():
+    from dash_antd_components.Masonry import MasonryGapType, MasonryItemType
+
+    annotation = str(inspect.signature(dac.Masonry.__init__).parameters["items"].annotation)
+
+    assert dash_prop_typing.custom_props["Masonry"]["items"] is dash_prop_typing.masonry_item_sequence_prop
+    assert "Sequence[dash_antd_components.Masonry.MasonryItemType]" in annotation
+    assert "Mapping" not in annotation
+    assert set(MasonryItemType.__annotations__) == {"key", "data", "column", "height", "children"}
+    assert set(dac.Masonry.Columns.__annotations__) == {"xs", "sm", "md", "lg", "xl", "xxl", "xxxl"}
+    gutter_annotation = str(inspect.signature(dac.Masonry.__init__).parameters["gutter"].annotation)
+    assert dash_prop_typing.custom_props["Masonry"]["gutter"] is dash_prop_typing.masonry_gutter_prop
+    assert "MasonryGapType" in gutter_annotation
+    assert "Sequence" in gutter_annotation
+    assert "str" not in gutter_annotation
+    assert "xxxl" not in gutter_annotation
+    assert set(MasonryGapType.__annotations__) == {"xs", "sm", "md", "lg", "xl", "xxl"}
+
+    component = dac.Masonry(items=[{"key": "item-1", "data": 120, "column": 0, "height": 120}])
+    assert component.items[0]["key"] == "item-1"
+
+
 def test_listy_typing_matches_data_group_scroll_and_semantic_apis():
     parameters = inspect.signature(dac.Listy.__init__).parameters
 
@@ -357,26 +388,84 @@ def test_listy_typing_matches_data_group_scroll_and_semantic_apis():
     assert function_props["itemRender"] == {"function": "listy.item"}
 
 
-def test_infographic_typing_accepts_syntax_json_and_typed_config():
+def test_infographic_typing_accepts_syntax_json_typed_config_and_export():
+    from dash_antd_components.Infographic import InfographicImageExportConfig
+
     parameters = inspect.signature(dac.Infographic.__init__).parameters
 
     assert "str" in str(parameters["options"].annotation)
     assert "typing.Dict[str, typing.Any]" in str(parameters["options"].annotation)
     assert "InfographicConfigType" in str(parameters["config"].annotation)
+    assert "InfographicImageExportConfig" in str(parameters["export"].annotation)
+    assert "label" in InfographicImageExportConfig.__annotations__
 
     component = dac.Infographic(
         options="infographic list-row-simple-horizontal-arrow\ndata\n  lists\n    - label One",
-        config={"width": "100%", "height": 320, "padding": [16, 24], "editable": False},
+        config={"width": "100%", "height": 320, "padding": [16, 24], "editable": True},
+        export={"label": "Export diagram", "format": "svg", "filename": "diagram", "pixelRatio": 2},
     )
     assert component.to_plotly_json()["props"]["config"]["height"] == 320
+    assert component.to_plotly_json()["props"]["config"]["editable"] is True
+    assert component.to_plotly_json()["props"]["export"]["format"] == "svg"
+    assert component.to_plotly_json()["props"]["export"]["label"] == "Export diagram"
+
+
+def test_infographic_export_api_description_is_localized():
+    from docs.src.i18n import component_api_description
+
+    description = component_api_description("Infographic", "export", "", "zh-cn")
+
+    assert "内置图片下载按钮" in description
+    assert "format（png 或 svg，默认 png）" in description
+    assert "pixelRatio（PNG 输出像素比，默认 1）" in description
+    assert "label（下载按钮文字" in description
+
+
+def test_g2_export_api_description_is_localized():
+    from dash_antd_components.G2 import G2ImageExportConfig
+    from docs.src.i18n import component_api_description
+
+    parameters = inspect.signature(dac.G2.__init__).parameters
+    description = component_api_description("G2", "export", "", "zh-cn")
+    description_en = component_api_description("G2", "export", "", "en-us")
+
+    assert "G2ImageExportConfig" in str(parameters["export"].annotation)
+    assert "label" in G2ImageExportConfig.__annotations__
+    assert "内置图片下载按钮" in description
+    assert "format（png、jpeg 或 webp，默认 png）" in description
+    assert "filename（不含扩展名，默认 g2-chart）" in description
+    assert "quality（JPEG/WebP 编码质量，默认 0.92）" in description
+    assert "pixelRatio（输出缩放比例，默认 1）" in description
+    assert "label（下载按钮文字" in description
+    assert "built-in image download button" in description_en
+    assert dac.G2(options={}, export={"label": "Export chart"}).export == {"label": "Export chart"}
 
 
 def test_s2_data_config_typing():
     parameters = inspect.signature(dac.S2.__init__).parameters
 
+    assert (
+        not {
+            "n_cell_click",
+            "cellClickData",
+            "n_cell_double_click",
+            "cellDoubleClickData",
+            "n_selection",
+            "selectionData",
+            "n_sort",
+            "n_filter",
+            "n_rendered",
+            "n_error",
+            "ready",
+            "errorData",
+        }
+        & parameters.keys()
+    )
     assert "S2DataConfigType" in str(parameters["dataCfg"].annotation)
-    assert "S2CellInteractionType" in str(parameters["cellClickData"].annotation)
-    assert "S2CellInteractionType" in str(parameters["selectionData"].annotation)
+    assert "S2CellInteractionType" in str(parameters["clickData"].annotation)
+    assert "S2CellInteractionType" in str(parameters["hoverData"].annotation)
+    assert "S2SelectionDataType" in str(parameters["selectedData"].annotation)
+    assert "S2OperationDataType" in str(parameters["sortData"].annotation)
     component = dac.S2(
         dataCfg={
             "fields": {"rows": ["region"], "columns": ["type"], "values": ["value"]},
@@ -384,6 +473,32 @@ def test_s2_data_config_typing():
         }
     )
     assert component.dataCfg["fields"]["rows"] == ["region"]
+
+
+def test_s2_export_accepts_a_dash_trigger_and_dropdown_config():
+    component = dac.S2Export(
+        dac.Button("Export"),
+        fileName="sales",
+        asyncExport=False,
+        dropdown={"placement": "bottomLeft"},
+    )
+    props = component.to_plotly_json()["props"]
+
+    assert props["children"].to_plotly_json()["type"] == "Button"
+    assert props["fileName"] == "sales"
+    assert props["asyncExport"] is False
+    assert props["dropdown"] == {"placement": "bottomLeft"}
+
+
+def test_s2_export_api_descriptions_are_fully_localized():
+    from docs.src.i18n import S2_EXPORT_API_DESCRIPTIONS
+
+    expected_properties = set(dac.S2Export().available_properties)
+
+    assert set(S2_EXPORT_API_DESCRIPTIONS) == expected_properties
+    assert S2_EXPORT_API_DESCRIPTIONS["aria-*"][0] == "传递给根元素的 ARIA 通配属性"
+    assert S2_EXPORT_API_DESCRIPTIONS["loading_state"][0] == "Dash 提供的组件加载状态，只读"
+    assert S2_EXPORT_API_DESCRIPTIONS["tabIndex"][0] == "根元素的键盘焦点顺序"
 
 
 def test_segmented_options_accept_regular_string_keyed_dicts():
@@ -417,10 +532,8 @@ def test_button_loading_icon_is_config_provider_only():
     ).to_plotly_json()["props"]
     assert props["button"]["loadingIcon"] is icon
 
-    api = json.loads((Path(__file__).parents[1] / "docs" / "_generated" / "api.json").read_text(encoding="utf-8"))
-    loading_icon = next(
-        prop for prop in api["components"]["Button"]["props"] if prop["property"] == "loadingIcon"
-    )
+    api = json.loads((Path(__file__).parents[1] / "docs" / "src" / "generated" / "api.json").read_text(encoding="utf-8"))
+    loading_icon = next(prop for prop in api["components"]["Button"]["props"] if prop["property"] == "loadingIcon")
     assert loading_icon["category"] == "config"
     assert loading_icon["constructor_default"] == "not a Button argument"
     assert loading_icon["global_config"] == "ConfigProvider.button.loadingIcon"

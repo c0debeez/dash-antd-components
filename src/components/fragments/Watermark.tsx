@@ -1,6 +1,6 @@
 import React from "react";
 import AntdWatermark from "antd/es/watermark";
-import { WatermarkProps } from "props/antd";
+import { WatermarkProps } from "props/feedback";
 import { renderDashSlot, resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 

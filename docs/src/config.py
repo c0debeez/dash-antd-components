@@ -1,0 +1,68 @@
+"""Configuration for the documentation ASGI application."""
+
+from pathlib import Path
+from typing import Any, Mapping
+
+from dotenv import load_dotenv
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+SOURCE_ROOT = Path(__file__).resolve().parent
+DOCS_ROOT = SOURCE_ROOT.parent
+REPOSITORY_ROOT = DOCS_ROOT.parent
+RESOURCES_PATH = SOURCE_ROOT / "resources"
+MARKDOWN_PATH = RESOURCES_PATH / "markdown"
+LOCALE_PATH = RESOURCES_PATH / "locales"
+FONT_SOURCE_PATH = RESOURCES_PATH / "fonts"
+GENERATED_PATH = SOURCE_ROOT / "generated"
+API_PATH = GENERATED_PATH / "api.json"
+SEMANTIC_DOM_PATH = GENERATED_PATH / "semantic-dom.json"
+ASSETS_PATH = SOURCE_ROOT / "assets"
+G2_EXAMPLES_PATH = RESOURCES_PATH / "g2" / "examples.json"
+
+load_dotenv(DOCS_ROOT / ".env.local")
+
+
+class Settings(BaseSettings):
+    """Validated runtime settings loaded from the environment."""
+
+    model_config = SettingsConfigDict(
+        env_file=DOCS_ROOT / ".env.local",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    testing: bool = False
+    api_title: str = "OpenAPI Documentation"
+    api_version: str = "v0.0.1"
+    openai_api_key: str | None = None
+    openai_base_url: str | None = None
+    openai_model: str | None = None
+    g2_retrieval_top_k: int = Field(default=4, ge=0, le=10)
+    redis_url: str | None = None
+    socketio_room_ttl_seconds: int = Field(default=300, ge=1)
+
+
+def load_settings(overrides: Mapping[str, Any] | None = None) -> Settings:
+    """Create settings while accepting the former upper-case config keys."""
+    values = {str(key).lower(): value for key, value in (overrides or {}).items()}
+    return Settings(**values)
+
+
+__all__ = [
+    "API_PATH",
+    "ASSETS_PATH",
+    "DOCS_ROOT",
+    "FONT_SOURCE_PATH",
+    "G2_EXAMPLES_PATH",
+    "GENERATED_PATH",
+    "LOCALE_PATH",
+    "MARKDOWN_PATH",
+    "REPOSITORY_ROOT",
+    "RESOURCES_PATH",
+    "SEMANTIC_DOM_PATH",
+    "SOURCE_ROOT",
+    "Settings",
+    "load_settings",
+]

@@ -1,5 +1,5 @@
 import React from "react";
-import { FunctionProps, SemanticDOMProps } from "props/common";
+import { FunctionProps, SemanticDOMProps } from "props/shared/common";
 import { DataDisplayBaseProps, JSONValue, OpenStateProps, Placement } from "./common";
 
 export interface TooltipBaseProps extends DataDisplayBaseProps, OpenStateProps, SemanticDOMProps {

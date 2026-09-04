@@ -5,7 +5,7 @@ import {
     px2remTransformer,
     StyleProvider as AntdStyleProvider,
 } from "@ant-design/cssinjs";
-import { StyleProviderProps } from "props/antd";
+import { StyleProviderProps } from "props/other";
 import { cleanAntdProps, getAntdDashEventProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 

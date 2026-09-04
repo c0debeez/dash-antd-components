@@ -1,5 +1,5 @@
 import React from "react";
-import { TableColumnGroupProps } from "props/compound";
+import { TableColumnGroupProps } from "props/shared/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyTableColumnGroup = React.lazy(

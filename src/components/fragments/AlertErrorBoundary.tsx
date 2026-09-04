@@ -1,6 +1,6 @@
 import React from "react";
 import AntdAlert from "antd/es/alert";
-import { AlertErrorBoundaryProps } from "props/antd";
+import { AlertErrorBoundaryProps } from "props/feedback";
 import { renderDashSlot, resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 

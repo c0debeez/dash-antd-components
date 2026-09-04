@@ -1,3 +1,4 @@
+import gzip
 import inspect
 import json
 import re
@@ -22,13 +23,24 @@ MAIN_BUNDLE_CHUNKS = {
     "async-floating.js",
     "async-input.js",
     "async-layout.js",
-    "async-media.js",
     "async-menu.js",
     "async-pagination.js",
-    "async-select.js",
     "async-steps.js",
+    "async-tabs.js",
     "async-upload.js",
 }
+
+CONSOLIDATED_ASYNC_CHUNKS = {
+    "async-cascader.js",
+    "async-controls.js",
+    "async-form.js",
+    "async-mentions.js",
+    "async-overlay.js",
+    "async-transfer.js",
+}
+
+MAIN_BUNDLE_MAX_BYTES = 800 * 1024
+MAIN_BUNDLE_MAX_GZIP_BYTES = 240 * 1024
 
 
 def test_component_theme_resolution_does_not_observe_the_dom():
@@ -38,6 +50,27 @@ def test_component_theme_resolution_does_not_observe_the_dom():
     assert "prefers-color-scheme" not in source
     assert "document.documentElement" not in source
     assert "new MutationObserver" not in source
+
+
+@pytest.mark.parametrize(
+    ("group", "component_name"),
+    [
+        ("feedback", "Drawer"),
+        ("feedback", "Message"),
+        ("feedback", "Modal"),
+        ("feedback", "ModalConfirm"),
+        ("feedback", "Notification"),
+        ("dataDisplay", "Tour"),
+    ],
+)
+def test_portal_only_async_components_do_not_reserve_layout_space(group, component_name):
+    source = (Path(__file__).parents[1] / "src" / "components" / "core" / group / f"{component_name}.tsx").read_text(
+        encoding="utf-8"
+    )
+
+    assert "fallback={null}" in source
+    if group == "feedback":
+        assert 'group="feedback"' in source
 
 
 @pytest.mark.parametrize("component_name", dac.__all__)
@@ -55,12 +88,31 @@ def test_component_inventory_matches_generated_exports():
     assert set(dac.__all__) == set(_imports_.__all__)
 
 
+def test_infographic_serializes_image_export_config():
+    props = dac.Infographic(
+        options="infographic list-row-simple",
+        export={"format": "png", "pixelRatio": 2, "filename": "chart"},
+    ).to_plotly_json()["props"]
+
+    assert props["export"] == {"format": "png", "pixelRatio": 2, "filename": "chart"}
+    assert "exportTrigger" not in props
+    assert "exportEvent" not in props
+
+
 def test_javascript_bundle_externalizes_react_jsx_runtime():
     bundle = (Path(__file__).parents[1] / "dash_antd_components" / "dash_antd_components.js").read_text()
 
     assert "ReactJSXRuntime" in bundle
     assert "node_modules/react/cjs/react" not in bundle
     assert "node_modules/react-dom/cjs/react-dom-client" not in bundle
+
+
+def test_main_javascript_bundle_stays_within_loading_budget():
+    bundle_path = Path(__file__).parents[1] / "dash_antd_components" / "dash_antd_components.js"
+    bundle = bundle_path.read_bytes()
+
+    assert len(bundle) <= MAIN_BUNDLE_MAX_BYTES
+    assert len(gzip.compress(bundle)) <= MAIN_BUNDLE_MAX_GZIP_BYTES
 
 
 def test_non_main_javascript_resources_use_lowercase_kebab_case_names():
@@ -77,6 +129,22 @@ def test_non_main_javascript_resources_use_lowercase_kebab_case_names():
     for paths in (packaged_paths, resource_paths):
         assert all(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*\.js", path) for path in paths - {"dash_antd_components.js"})
         assert {path for path in paths if path.startswith("async-locale")} == {"async-locale.js"}
+
+
+def test_small_related_async_chunks_are_consolidated():
+    package_path = Path(__file__).parents[1] / "dash_antd_components"
+    packaged_paths = {path.name for path in package_path.glob("async-*.js")}
+
+    assert {
+        "async-data-entry.js",
+        "async-feedback.js",
+        "async-form-upload.js",
+        "async-media.js",
+        "async-navigation.js",
+        "async-other.js",
+        "async-select.js",
+    } <= packaged_paths
+    assert packaged_paths.isdisjoint(CONSOLIDATED_ASYNC_CHUNKS)
 
 
 def test_auto_complete_serializes_state_and_named_function_references():
@@ -367,6 +435,114 @@ def test_markdown_registers_its_async_javascript_chunk():
 
     assert markdown_chunk["async"] == "lazy"
     assert markdown_chunk["namespace"] == "dash_antd_components"
+
+
+def test_g2_auto_serializes_and_registers_ava_async_chunk():
+    props = dac.G2(
+        options={
+            "type": "auto",
+            "data": [{"genre": "Sports", "sold": 275}],
+        }
+    ).to_plotly_json()["props"]
+
+    assert props["options"]["type"] == "auto"
+    ava_chunk = next(resource for resource in dac.G2._js_dist if resource.get("relative_package_path") == "async-g2-ava.js")
+    assert ava_chunk["async"] == "lazy"
+    assert ava_chunk["namespace"] == "dash_antd_components"
+
+
+def test_g2_runtime_registers_sunburst_plot_extension():
+    source = (Path(__file__).parents[1] / "src/components/fragments/G2.tsx").read_text(encoding="utf-8")
+
+    assert 'from "@antv/g2-extension-plot"' in source
+    assert "extend(Runtime, { ...stdlib(), ...extensionPlotlib() })" in source
+    assert "withSunburstTheme(spec, token)" in source
+    assert "fill: token.colorTextSecondary" in source
+    assert "fill: token.colorPrimary" in source
+    assert "stroke: token.colorBgContainer" in source
+    assert "drillDown: getDrillDownTheme(token)" in source
+    assert "viewFill: token.colorBgContainer" in source
+    assert "labelFill: token.colorTextSecondary" in source
+    assert "titleFill: token.colorText" in source
+    assert "connectorStroke: token.colorBorder" in source
+    assert "[configSignal, themeSignal]" in source
+
+
+def test_g2_options_defaults_to_empty_spec():
+    props = dac.G2(id="empty-g2").to_plotly_json()["props"]
+
+    assert props["id"] == "empty-g2"
+    assert "options" not in props
+
+
+def test_g2_serializes_browser_image_export_config():
+    props = dac.G2(
+        options={"type": "interval", "data": []},
+        export={"format": "webp", "filename": "chart", "quality": 0.8, "pixelRatio": 2},
+    ).to_plotly_json()["props"]
+
+    assert props["export"] == {"format": "webp", "filename": "chart", "quality": 0.8, "pixelRatio": 2}
+    assert "exportTrigger" not in props
+    assert "exportEvent" not in props
+
+
+def test_g2_image_export_control_reserves_chart_space():
+    root = Path(__file__).parents[1]
+    g2_source = (root / "src/components/fragments/G2.tsx").read_text(encoding="utf-8")
+    button_source = (root / "src/components/fragments/ImageExportButton.tsx").read_text(encoding="utf-8")
+
+    assert "withImageExportMargin(spec, Boolean(imageExportRef.current))" in g2_source
+    assert "Math.max(marginRight," in g2_source
+    assert "if (!contextCanvas)" in g2_source
+    assert "new ImageExporter({ canvas: contextCanvas })" in g2_source
+    assert 'isolation: "isolate"' in g2_source
+    assert "zIndex: 10" in button_source
+
+
+def test_lottie_serializes_playback_controls_and_registers_async_chunk():
+    source = {
+        "v": "5.7.4",
+        "fr": 30,
+        "ip": 0,
+        "op": 30,
+        "w": 64,
+        "h": 64,
+        "assets": [],
+        "layers": [],
+    }
+    props = dac.Lottie(
+        src=source,
+        loop=2,
+        speed=1.5,
+        operation="playSegments",
+        segments=[[0, 15], [15, 30]],
+        queueSegments=True,
+    ).to_plotly_json()["props"]
+
+    assert props["src"] == source
+    assert props["loop"] == 2
+    assert props["operation"] == "playSegments"
+    assert props["segments"] == [[0, 15], [15, 30]]
+    assert props["queueSegments"] is True
+    lottie_chunk = next(
+        resource for resource in dac.Lottie._js_dist if resource.get("relative_package_path") == "async-lottie.js"
+    )
+    assert lottie_chunk["async"] == "lazy"
+    assert lottie_chunk["namespace"] == "dash_antd_components"
+
+
+def test_s2_serializes_nested_export_controls():
+    component = dac.S2(
+        dac.Space([dac.S2Export(dac.Button("Custom")), dac.S2Export(fileName="sales")]),
+        dataCfg={"fields": {"rows": ["region"], "values": ["sales"]}, "data": []},
+        options={"interaction": {"copy": {"enable": True}}},
+    )
+    props = component.to_plotly_json()["props"]
+
+    assert props["children"].to_plotly_json()["type"] == "Space"
+    assert props["options"]["interaction"]["copy"]["enable"] is True
+    export_chunk = next(resource for resource in dac.S2Export._js_dist if resource.get("relative_package_path") == "async-s2.js")
+    assert export_chunk["async"] == "lazy"
 
 
 def test_dnd_kit_serializes_json_safe_props_and_registers_async_chunk():
@@ -772,27 +948,39 @@ def test_grid_generated_metadata_preserves_responsive_runtime_types():
 def test_masonry_generated_metadata_preserves_responsive_runtime_types():
     props = dac.Masonry(
         columns={"xs": 1, "sm": 2, "md": 3, "lg": 4},
-        gutter={"xs": 8, "sm": 12, "md": 16},
+        gutter=[{"xs": 8, "sm": 12, "md": 16}, 24],
     ).to_plotly_json()["props"]
     metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text())
+    api = json.loads((Path(__file__).parents[1] / "docs" / "src" / "generated" / "api.json").read_text())
     masonry = next(value for value in metadata.values() if value["displayName"] == "Masonry")
+    masonry_api = api["components"]["Masonry"]
+    gutter_api = next(prop for prop in masonry_api["props"] if prop["property"] == "gutter")
 
     assert props["columns"] == {"xs": 1, "sm": 2, "md": 3, "lg": 4}
-    assert props["gutter"] == {"xs": 8, "sm": 12, "md": 16}
+    assert props["gutter"] == [{"xs": 8, "sm": 12, "md": 16}, 24]
     assert {value["name"] for value in masonry["props"]["columns"]["type"]["value"]} == {"number", "shape"}
-    assert {"string", "number", "shape", "arrayOf"} <= {value["name"] for value in masonry["props"]["gutter"]["type"]["value"]}
+    columns_shape = next(value for value in masonry["props"]["columns"]["type"]["value"] if value["name"] == "shape")
+    assert set(columns_shape["value"]) == {"xs", "sm", "md", "lg", "xl", "xxl", "xxxl"}
+    gutter_type = masonry["props"]["gutter"]["type"]
+    assert "string" not in str(gutter_type)
+    assert "xxxl" not in str(gutter_type)
+    assert {"xs", "sm", "md", "lg", "xl", "xxl"} <= set(str(gutter_type).split("'"))
+    assert gutter_api["effective_default"] == "0"
+    assert "MasonryGapType" in gutter_api["python_type"]
+    assert "string" not in gutter_api["react_type"]
+    assert "xxxl" not in gutter_api["react_type"]
 
 
 def test_masonry_layout_items_preserve_original_layout_callback_shape():
     items = [{"key": "first", "data": {"height": 120}, "children": html.Div("First")}]
-    layout_items = [{"key": "first", "column": 2}]
+    layout_data = [{"key": "first", "column": 2}]
 
-    props = dac.Masonry(items=items, layoutItems=layout_items).to_plotly_json()["props"]
+    props = dac.Masonry(items=items, layoutData=layout_data).to_plotly_json()["props"]
 
     assert not hasattr(dac, "MasonryItem")
     assert props["items"][0]["data"] == {"height": 120}
     assert props["items"][0]["children"].to_plotly_json()["props"]["children"] == "First"
-    assert props["layoutItems"] == layout_items
+    assert props["layoutData"] == layout_data
 
 
 def test_anchor_generated_metadata_accepts_complete_api_shapes():

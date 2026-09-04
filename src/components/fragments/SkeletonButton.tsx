@@ -1,6 +1,6 @@
 import React from "react";
 import AntdSkeleton from "antd/es/skeleton";
-import { SkeletonButtonProps } from "props/antd";
+import { SkeletonButtonProps } from "props/feedback";
 import { resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 

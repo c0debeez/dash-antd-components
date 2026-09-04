@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import AntdProgress from "antd/es/progress";
-import { ProgressProps } from "props/antd";
+import { ProgressProps } from "props/feedback";
 import { resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 

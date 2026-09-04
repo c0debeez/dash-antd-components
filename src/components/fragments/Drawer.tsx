@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import AntdDrawer from "antd/es/drawer";
-import { DrawerProps } from "props/antd";
+import { DrawerProps } from "props/feedback";
 import { renderDashSlot, resolveAntdProps } from "utils/antd";
 import { isPlainObject } from "utils/funcs";
 import { getLoadingState } from "utils/dash3";

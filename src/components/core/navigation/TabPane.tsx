@@ -1,9 +1,9 @@
 import React from "react";
-import { TabPaneProps } from "props/compound";
+import { TabPaneProps } from "props/shared/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyTabPane = React.lazy(
-    () => import(/* webpackChunkName: "async-tabs" */ "../../fragments/async/navigation/TabPane")
+    () => import(/* webpackChunkName: "async-navigation" */ "../../fragments/async/navigation/TabPane")
 );
 
 /** Tabs.TabPane */

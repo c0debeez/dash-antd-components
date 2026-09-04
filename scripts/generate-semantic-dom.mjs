@@ -65,11 +65,11 @@ const componentMap = {
     Segmented: "Segmented",
     Select: "Select",
     Skeleton: "Skeleton",
-    "Skeleton.Button": "SkeletonButton",
-    "Skeleton.Avatar": "SkeletonAvatar",
-    "Skeleton.Input": "SkeletonInput",
-    "Skeleton.Image": "SkeletonImage",
-    "Skeleton.Node": "SkeletonNode",
+    "Skeleton.Button": "ButtonSkeleton",
+    "Skeleton.Avatar": "AvatarSkeleton",
+    "Skeleton.Input": "InputSkeleton",
+    "Skeleton.Image": "ImageSkeleton",
+    "Skeleton.Node": "NodeSkeleton",
     Slider: "Slider",
     Space: "Space",
     Spin: "Spin",
@@ -241,4 +241,7 @@ semanticDOM.Notification = {
 };
 
 const sorted = Object.fromEntries(Object.entries(semanticDOM).sort(([left], [right]) => left.localeCompare(right)));
-fs.writeFileSync(path.join(root, "docs", "_generated", "semantic-dom.json"), `${JSON.stringify(sorted, null, 2)}\n`);
+fs.writeFileSync(
+    path.join(root, "docs", "src", "generated", "semantic-dom.json"),
+    `${JSON.stringify(sorted, null, 2)}\n`
+);

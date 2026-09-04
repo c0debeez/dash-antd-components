@@ -1,5 +1,5 @@
 import React from "react";
-import { PersistenceProps } from "props/dash";
+import { PersistenceProps } from "props/shared/dash";
 import { DataDisplayBaseProps, Key } from "./common";
 
 export interface CheckableTagProps extends DataDisplayBaseProps, PersistenceProps {

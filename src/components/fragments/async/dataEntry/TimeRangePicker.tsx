@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo } from "react";
 import AntdTimePicker from "antd/es/time-picker";
-import { TimeRangePickerProps } from "props/compound";
+import { TimeRangePickerProps } from "props/shared/compound";
 import { renderDashSlot, resolveAntdProps, withDefaultConfigProvider } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 import { getTimePickerFormat, normalizeTimePickerProps, parseTimePickerValue } from "../../TimePickerShared";

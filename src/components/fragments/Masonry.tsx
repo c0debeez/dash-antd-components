@@ -7,7 +7,7 @@ import { resolveProp } from "utils/funcs";
 
 const cleanMasonryProps = (props: MasonryProps): Record<string, unknown> => {
     const cleaned = cleanAntdProps(props as unknown as Record<string, unknown>);
-    delete cleaned.layoutItems;
+    delete cleaned.layoutData;
     return cleaned;
 };
 
@@ -47,9 +47,9 @@ const Masonry = (props: MasonryProps) => {
             ? renderDashSlotAtPath(resolvedItemRender(item) as React.ReactNode, ["itemRender", itemKey])
             : null;
     };
-    const handleLayoutChange = (layoutItems: Array<{ key: string | number; column: number }>) => {
+    const handleLayoutChange = (layoutData: Array<{ key: string | number; column: number }>) => {
         setProps?.({
-            layoutItems: layoutItems.map(({ key, column }) => ({ key, column })),
+            layoutData: layoutData.map(({ key, column }) => ({ key, column })),
         });
     };
 

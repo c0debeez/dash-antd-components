@@ -1,1 +1,1 @@
-export type { TransferProps } from "props/antd";
+export type { TransferProps } from "props/shared/antd";

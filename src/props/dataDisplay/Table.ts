@@ -1,6 +1,6 @@
 import React from "react";
-import { DashNode, FunctionProps, SemanticDOMProps } from "props/common";
-import { PersistenceProps } from "props/dash";
+import { DashNode, FunctionProps, SemanticDOMProps } from "props/shared/common";
+import { PersistenceProps } from "props/shared/dash";
 import { DataDisplayBaseProps, JSONValue, Key } from "./common";
 
 export interface TableSorterResult {

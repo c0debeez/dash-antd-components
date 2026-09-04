@@ -1,6 +1,6 @@
 import React from "react";
 import AntdUpload from "antd/es/upload";
-import { UploadDraggerProps } from "props/compound";
+import { UploadDraggerProps } from "props/shared/compound";
 import { UploadAdapter } from "../../Upload";
 
 /** Upload.Dragger */

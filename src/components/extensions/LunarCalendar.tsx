@@ -1,5 +1,5 @@
 import React from "react";
-import { LunarCalendarProps } from "props/lunarCalendar";
+import { LunarCalendarProps } from "props/extensions/LunarCalendar";
 import { AsyncBoundary } from "../fragments/AsyncBoundary";
 
 const LazyLunarCalendar = React.lazy(

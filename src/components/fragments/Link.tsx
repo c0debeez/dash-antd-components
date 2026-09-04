@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef } from "react";
 import Typography from "antd/es/typography";
-import { LinkProps } from "props/typography";
+import { LinkProps } from "props/general/Typography";
 import { useLinks } from "utils/links";
 import { getLoadingState } from "utils/dash3";
 import { normalizeTypographyCopyable, normalizeTypographyEditable, resolveAntdProps } from "utils/antd";

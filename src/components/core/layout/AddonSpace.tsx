@@ -1,6 +1,6 @@
 import React from "react";
 import AntdSpace from "antd/es/space";
-import { AddonSpaceProps } from "props/compound";
+import { AddonSpaceProps } from "props/shared/compound";
 import { Compound } from "../../fragments/Compound";
 
 /** Space.Addon */

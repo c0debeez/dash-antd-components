@@ -1,8 +1,14 @@
 # Runtime dependencies when ``docs`` is the Vercel project root.
-dash-ant-design>=0.1.0
-dash>=4.4.1
-flask-babel>=4.0.0
-flask-compress>=1.24
-flask-smorest>=0.47.0
-dash-startup-loading-plugin>=1.0.4
+dash-ant-design==0.2.0
+babel>=2.18.0
+dash[async,fastapi]>=4.4.1
+fastapi>=0.141.1
+openai>=3.5.0
 orjson>=3.11.5
+pydantic-settings>=2.12.0
+python-dotenv>=1.1.0
+python-multipart>=0.0.22
+python-socketio>=5.16.1
+redis>=6.0.0
+dash-startup-loading-plugin>=1.0.4
+uvicorn[standard]>=0.41.0

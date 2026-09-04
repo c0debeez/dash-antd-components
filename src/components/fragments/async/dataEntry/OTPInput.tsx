@@ -1,6 +1,6 @@
 import React from "react";
 import AntdInput from "antd/es/input";
-import { OTPInputProps } from "props/compound";
+import { OTPInputProps } from "props/shared/compound";
 import { renderDashSlotAtPath, resolveAntdProps, useAntdDashEventProps } from "utils/antd";
 
 /** Input.OTP */

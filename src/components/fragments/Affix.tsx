@@ -1,6 +1,6 @@
 import React from "react";
 import AntdAffix from "antd/es/affix";
-import { AffixProps } from "props/antd";
+import { AffixProps } from "props/other";
 import { renderRefableChild, resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 

@@ -1,6 +1,6 @@
 import React from "react";
 import AntdRadio from "antd/es/radio";
-import { RadioGroupProps } from "props/compound";
+import { RadioGroupProps } from "props/shared/compound";
 import { normalizeOptions, renderDashSlot, resolveAntdProps, useAntdDashEventProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 

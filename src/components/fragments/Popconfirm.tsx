@@ -1,6 +1,6 @@
 import React, { useRef } from "react";
 import AntdPopconfirm from "antd/es/popconfirm";
-import { PopconfirmProps } from "props/antd";
+import { PopconfirmProps } from "props/feedback";
 import { renderDashSlot, renderRefableChild, resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 

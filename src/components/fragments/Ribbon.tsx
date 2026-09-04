@@ -1,7 +1,7 @@
 import React from "react";
 import AntdBadge from "antd/es/badge";
-import { RibbonProps } from "props/badge";
-import { omit } from "ramda";
+import { RibbonProps } from "props/dataDisplay/Ribbon";
+import { omit } from "utils/object";
 import { getLoadingState } from "utils/dash3";
 
 /** Ribbon */

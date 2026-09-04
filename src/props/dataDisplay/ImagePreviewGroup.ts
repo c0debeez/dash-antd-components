@@ -1,4 +1,4 @@
-import { SemanticDOMProps } from "props/common";
+import { SemanticDOMProps } from "props/shared/common";
 import { DataDisplayBaseProps, JSONValue, OpenStateProps } from "./common";
 import { ImageProps } from "./Image";
 

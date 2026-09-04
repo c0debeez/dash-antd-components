@@ -1,5 +1,5 @@
 import React from "react";
-import { IconProps } from "props/icon";
+import { IconProps } from "props/general/Icon";
 import { getLoadingState } from "utils/dash3";
 import { useDebounceFn } from "ahooks";
 

@@ -1,16 +1,18 @@
 import json
 
 import pytest
+from fastapi.testclient import TestClient
 
 import dash_antd_components as dac
 from docs import create_app
-from docs.examples import DEMOS
-from docs.integrations.mcp import (
+from docs.src.layouts.registry import DEMOS
+from docs.src.mcp import (
     MCP_TOOL_NAMES,
     get_component,
     get_examples,
     get_library_info,
     list_components,
+    search_g2_options,
     search_props,
 )
 
@@ -25,7 +27,7 @@ def _post_mcp(client, request_id, method, params=None, session_id=None):
         headers=headers,
     )
     assert response.status_code == 200
-    return response, response.get_json()
+    return response, response.json()
 
 
 def test_library_info_matches_generated_catalog_and_examples():
@@ -83,6 +85,13 @@ def test_examples_support_listing_and_localized_source_detail():
     assert chinese["docs_path"] == "/components/button#button"
 
 
+def test_g2_options_tool_returns_local_json_safe_examples():
+    results = search_g2_options("展示访问到付费的桑基图", limit=2)
+
+    assert results[0]["options"]["type"] == "sankey"
+    assert results[0]["retrieveQueries"]
+
+
 @pytest.mark.parametrize(
     ("call", "message"),
     [
@@ -91,6 +100,7 @@ def test_examples_support_listing_and_localized_source_detail():
         (lambda: get_examples("Button", example_id="missing"), "Available examples"),
         (lambda: list_components(locale="fr-fr"), "Unsupported locale"),
         (lambda: search_props("", limit=10), "query must not be empty"),
+        (lambda: search_g2_options(""), "query must not be empty"),
         (lambda: search_props("value", limit=51), "limit must be between 1 and 50"),
     ],
 )
@@ -101,7 +111,7 @@ def test_tools_reject_invalid_inputs(call, message):
 
 def test_docs_mcp_protocol_exposes_only_dac_tools_and_calls_them():
     app = create_app()
-    client = app.test_client()
+    client = TestClient(app)
 
     initialize_response, initialize = _post_mcp(
         client,
@@ -139,7 +149,7 @@ def test_docs_mcp_protocol_exposes_only_dac_tools_and_calls_them():
 
 def test_docs_mcp_protocol_reports_tool_errors():
     app = create_app()
-    client = app.test_client()
+    client = TestClient(app)
 
     _, response = _post_mcp(
         client,

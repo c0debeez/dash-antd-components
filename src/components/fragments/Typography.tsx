@@ -1,6 +1,6 @@
 import React from "react";
 import AntdTypography from "antd/es/typography";
-import { TypographyProps } from "props/typography";
+import { TypographyProps } from "props/general/Typography";
 import { resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 

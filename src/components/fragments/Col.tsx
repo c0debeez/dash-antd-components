@@ -1,7 +1,7 @@
 import React from "react";
 import AntdCol from "antd/es/col";
 import { ColProps } from "props/layout";
-import { omit } from "ramda";
+import { omit } from "utils/object";
 import { getLoadingState } from "utils/dash3";
 
 /** Col */

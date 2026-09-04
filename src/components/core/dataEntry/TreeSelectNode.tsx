@@ -1,5 +1,5 @@
 import React from "react";
-import { TreeSelectNodeProps } from "props/compound";
+import { TreeSelectNodeProps } from "props/shared/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyTreeSelectNode = React.lazy(

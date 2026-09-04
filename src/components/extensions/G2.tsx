@@ -1,5 +1,5 @@
 import React from "react";
-import { G2Props } from "props/g2";
+import { G2Props } from "props/extensions/G2";
 import { AsyncBoundary } from "../fragments/AsyncBoundary";
 
 const LazyG2 = React.lazy(() => import(/* webpackChunkName: "async-g2" */ "../fragments/async/extensions/G2"));

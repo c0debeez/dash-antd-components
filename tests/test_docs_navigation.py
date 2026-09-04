@@ -3,19 +3,35 @@ from typing import Any, cast
 from dash import Dash
 
 import dash_antd_components as dac
-from docs.i18n import document_text
-from docs.ui.app import (
+from docs.src.i18n import document_text
+from docs.src.layouts.app import (
     ANTD_VERSION,
     CLAUDE_MCP_COMMAND,
     CODEX_MCP_COMMAND,
+    GEMINI_MCP_COMMAND,
     HEADER_ICON_CLASS,
     LIBRARY_VERSION,
+    MCP_AGENT_GUIDES,
+    OPENCODE_MCP_COMMAND,
     _direction_switch_icon,
     _language_switch_icon,
     _overview,
     _sidebar_items,
     _theme_switch_icon,
 )
+
+
+def _component_by_id(component, component_id: str):
+    if getattr(component, "id", None) == component_id:
+        return component
+    children = getattr(component, "children", None)
+    if not isinstance(children, list):
+        children = [children] if children is not None else []
+    for child in children:
+        found = _component_by_id(child, component_id)
+        if found is not None:
+            return found
+    return None
 
 
 def test_overview_displays_library_and_antd_versions():
@@ -29,13 +45,31 @@ def test_overview_displays_library_and_antd_versions():
 
 def test_overview_documents_mcp_setup_and_usage():
     overview = _overview("en-us")
-    overview_children = cast(list[Any], overview.children)
-    mcp_section = cast(Any, next(child for child in overview_children if getattr(child, "id", None) == "overview-mcp"))
+    agent_select = cast(Any, _component_by_id(overview, "overview-mcp-agent"))
+    agent_data = cast(Any, _component_by_id(overview, "overview-mcp-agent-data"))
+    command = cast(Any, _component_by_id(overview, "overview-mcp-command"))
+    docs_link = cast(Any, _component_by_id(overview, "overview-mcp-agent-docs"))
+    prompt = cast(Any, _component_by_id(overview, "overview-mcp-prompt"))
 
-    assert mcp_section.children[2].children[0].children[1].code == CODEX_MCP_COMMAND
-    assert mcp_section.children[2].children[1].children[1].code == CLAUDE_MCP_COMMAND
-    assert "Button" in mcp_section.children[5].children[1].code
-    assert "dash-antd-components-docs MCP" in mcp_section.children[5].children[1].code
+    assert agent_select.value == "codex"
+    assert [option["value"] for option in agent_select.options] == ["codex", "claude", "gemini", "opencode"]
+    assert command.code == CODEX_MCP_COMMAND
+    assert agent_data.data["claude"]["command"] == CLAUDE_MCP_COMMAND
+    assert agent_data.data["gemini"]["command"] == GEMINI_MCP_COMMAND
+    assert agent_data.data["opencode"]["command"] == OPENCODE_MCP_COMMAND
+    assert docs_link.href == MCP_AGENT_GUIDES["codex"]["docsUrl"]
+    assert "Button" in prompt.code
+    assert "dash-antd-components-docs MCP" in prompt.code
+
+
+def test_overview_localizes_every_mcp_agent_guide():
+    for locale in ("zh-cn", "en-us"):
+        overview = _overview(locale)
+        agent_data = cast(Any, _component_by_id(overview, "overview-mcp-agent-data"))
+
+        assert set(agent_data.data) == set(MCP_AGENT_GUIDES)
+        assert all(guide["description"] for guide in agent_data.data.values())
+        assert all(guide["docsUrl"].startswith("https://") for guide in agent_data.data.values())
 
 
 def test_sider_document_describes_current_state_props():
@@ -54,19 +88,21 @@ def test_extension_pages_are_grouped_in_nested_sidebar_sections():
     assert [item["key"] for item in extension_group["children"]] == [
         "group-extensions-charts",
         "group-extensions-content",
+        "group-extensions-communication",
         "group-extensions-tools",
     ]
     chart_group = extension_group["children"][0]
     content_group = extension_group["children"][1]
-    tools_group = extension_group["children"][2]
+    communication_group = extension_group["children"][2]
+    tools_group = extension_group["children"][3]
 
-    assert [item["key"] for item in chart_group["children"]] == ["echarts", "g2", "infographic", "s2"]
-    assert [item["key"] for item in content_group["children"]] == ["fragment", "markdown", "prism"]
+    assert [item["key"] for item in chart_group["children"]] == ["g2", "infographic", "s2"]
+    assert [item["key"] for item in content_group["children"]] == ["fragment", "lottie", "markdown", "prism"]
+    assert [item["key"] for item in communication_group["children"]] == ["event-source", "socket-io"]
     assert [item["key"] for item in tools_group["children"]] == [
         "countdown",
         "count-up",
         "dnd-kit",
-        "event-source",
         "img-crop",
         "top-progress",
     ]

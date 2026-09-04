@@ -1,6 +1,6 @@
 import React from "react";
 import AntdTable from "antd/es/table";
-import { TableColumnGroupProps } from "props/compound";
+import { TableColumnGroupProps } from "props/shared/compound";
 import { Compound } from "../../Compound";
 
 /** Table.ColumnGroup */

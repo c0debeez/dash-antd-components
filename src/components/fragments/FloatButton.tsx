@@ -1,7 +1,7 @@
 import AntdFloatButton from "antd/es/float-button";
 import React from "react";
 import type { TooltipProps } from "antd";
-import { FloatButtonProps } from "props/button";
+import { FloatButtonProps } from "props/general/Button";
 import { renderDashSlot } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
