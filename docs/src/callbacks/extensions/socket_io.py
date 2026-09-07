@@ -2,14 +2,10 @@
 
 from __future__ import annotations
 
-import json
-from typing import Any, cast
+from dash import Input, Output, State, html, no_update
 
-from dash import Input, Output, State, ctx, html, no_update
-from fastapi import FastAPI
-
-from ...extensions.init_socketio import run_progress, stream_file, stream_text
-from ...i18n import normalize_locale
+from ...extensions.init_api_client import get_api_client
+from ...utils.i18n import normalize_locale
 
 STREAM_OUTPUT_CLIENTSIDE_CALLBACK = """function (message, current) {
     if (!message) return dash_clientside.no_update;
@@ -71,50 +67,6 @@ FILE_CLIENTSIDE_CALLBACK = """function (message, buffer) {
 
 def register_callbacks(app):  # noqa: C901 - one registration entry keeps this page's callbacks colocated
     @app.callback(
-        Output("socket-io-basic", "emit"),
-        Input("socket-io-basic-send", "n_clicks"),
-        State("socket-io-basic-input", "value"),
-        prevent_initial_call=True,
-    )
-    def send_socket_message(n_clicks, message):
-        return {
-            "event": "echo",
-            "data": {"message": message or "Hello from Dash"},
-            "acknowledgement": True,
-            "timeout": 5000,
-        }
-
-    @app.callback(
-        Output("socket-io-basic", "operation"),
-        Input("socket-io-basic-connect", "n_clicks"),
-        Input("socket-io-basic-disconnect", "n_clicks"),
-        prevent_initial_call=True,
-    )
-    def control_socket(connect_clicks, disconnect_clicks):
-        return "disconnect" if ctx.triggered_id == "socket-io-basic-disconnect" else "connect"
-
-    @app.callback(
-        Output("socket-io-basic-output", "code"),
-        Input("socket-io-basic", "status"),
-        Input("socket-io-basic", "socketId"),
-        Input("socket-io-basic", "message"),
-        Input("socket-io-basic", "acknowledgement"),
-        Input("socket-io-basic", "error"),
-    )
-    def show_socket_state(status, socket_id, message, acknowledgement, error):
-        return json.dumps(
-            {
-                "status": status,
-                "socketId": socket_id,
-                "message": message,
-                "acknowledgement": acknowledgement,
-                "error": error,
-            },
-            ensure_ascii=False,
-            indent=2,
-        )
-
-    @app.callback(
         Input("socket-io-stream-start", "n_clicks"),
         State("socket-io-stream", "socketId"),
         State("usage-preferences", "data"),
@@ -124,8 +76,7 @@ def register_callbacks(app):  # noqa: C901 - one registration entry keeps this p
     async def start_streaming(n_clicks, socket_id, preferences):
         if not socket_id:
             return
-        server = cast(FastAPI, cast(Any, app).server).state.socketio
-        await stream_text(server, socket_id, normalize_locale(preferences))
+        await get_api_client(app).run_socket_task("stream", socket_id, normalize_locale(preferences))
 
     app.clientside_callback(
         STREAM_OUTPUT_CLIENTSIDE_CALLBACK,
@@ -144,8 +95,7 @@ def register_callbacks(app):  # noqa: C901 - one registration entry keeps this p
     async def start_progress_task(n_clicks, socket_id):
         if not socket_id:
             return
-        server = cast(FastAPI, cast(Any, app).server).state.socketio
-        await run_progress(server, socket_id)
+        await get_api_client(app).run_socket_task("progress", socket_id)
 
     app.clientside_callback(
         PROGRESS_OUTPUT_CLIENTSIDE_CALLBACK,
@@ -199,8 +149,7 @@ def register_callbacks(app):  # noqa: C901 - one registration entry keeps this p
     async def start_file_transfer(n_clicks, socket_id):
         if not socket_id:
             return
-        server = cast(FastAPI, cast(Any, app).server).state.socketio
-        await stream_file(server, socket_id)
+        await get_api_client(app).run_socket_task("file", socket_id)
 
     app.clientside_callback(
         FILE_CLIENTSIDE_CALLBACK,

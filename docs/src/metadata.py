@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from importlib.metadata import version as package_version
 from importlib.resources import files
 from typing import Any, cast
 
@@ -22,6 +23,8 @@ def component_api_metadata() -> dict[str, Any]:
 PACKAGE_METADATA = _json_resource("package-info.json")
 LIBRARY_VERSION = dac.__version__
 ANTD_VERSION = str(PACKAGE_METADATA["dependencies"]["antd"]).lstrip("^~")
+DASH_VERSION = package_version("dash")
+FASTAPI_VERSION = package_version("fastapi")
 
 PERSISTED_PROPS_BY_COMPONENT: dict[str, tuple[str, ...]] = {
     "AutoComplete": ("value",),

@@ -4,9 +4,9 @@ import re
 from pathlib import Path
 
 import dash_antd_components as dac
-from docs.src.documents.catalog import PAGES
 from docs.src.layouts.registry import DEMOS
 from docs.src.metadata import PERSISTED_PROPS_BY_COMPONENT
+from docs.src.utils.catalog import PAGES
 
 ROOT = Path(__file__).parents[1]
 

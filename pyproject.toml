@@ -31,6 +31,7 @@ dev = [
     "dash[async,fastapi,testing]>=4.4.1",
     "fastapi>=0.141.1",
     "fonttools[woff]==4.64.0",
+    "httpx>=0.28.1",
     "openai==3.7.0",
     "orjson>=3.11.5",
     "pydantic>=2.13.5",
@@ -94,7 +95,7 @@ target-version = "py310"
 [tool.pyright]
 include = ["docs"]
 exclude = [
-    "docs/src/generated/**",
+    "docs/src/resources/generated/**",
     "docs/src/resources/locales/**",
     "**/node_modules",
     "**/__pycache__",

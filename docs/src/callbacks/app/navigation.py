@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from dash import ClientsideFunction, Input, Output, State
 
-from ...documents.catalog import PAGES_BY_KEY
-from ...i18n import normalize_locale, text
 from ...layouts.app.chrome import (
     _breadcrumb,
     _direction_switch_icon,
@@ -13,6 +11,8 @@ from ...layouts.app.chrome import (
     _sidebar_items,
     _theme_menu,
 )
+from ...utils.catalog import PAGES_BY_KEY
+from ...utils.i18n import normalize_locale, text
 
 
 def _route_key(route) -> str:

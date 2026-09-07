@@ -8,6 +8,8 @@ import dash_antd_components as dac
 
 from ...spec import DemoSpec
 
+GENERATED_CHART_STYLE = {"height": "clamp(440px, 65vh, 680px)", "width": "100%", "minWidth": 0}
+
 SALES_DATA = [
     {"category": "Jan", "value": 38},
     {"category": "Feb", "value": 52},
@@ -77,6 +79,76 @@ OPENAI_PROMPT_SCENARIOS = {
         "en-us": {
             "label": "Support ticket heatmap",
             "prompt": "Use a grid of colored blocks to compare support-ticket counts across five time periods from Monday through Sunday. Early morning: 18, 16, 20, 22, 25, 30, 28; morning: 42, 45, 39, 51, 58, 36, 32; noon: 55, 61, 57, 63, 68, 49, 46; afternoon: 64, 70, 66, 74, 82, 58, 53; evening: 38, 44, 41, 47, 56, 72, 69. Arrange weekdays from left to right and time periods from top to bottom, with darker blocks for more tickets. Explain the relationship between color and ticket count beside the chart, and show the weekday, time period, and count when someone points at a block.",  # noqa: E501
+        },
+    },
+    "regional-ranking": {
+        "zh-cn": {
+            "label": "区域销售排名",
+            "prompt": "请比较华东、华南、华北、西南、华中和东北六个区域本季度的销售额，分别为 286、241、198、176、153 和 119 万元。按销售额从高到低排列，用横向条形展示，条形末端直接标出金额，前三名使用更醒目的颜色。鼠标移到条形上时显示区域、销售额和排名。",  # noqa: E501
+        },
+        "en-us": {
+            "label": "Regional sales ranking",
+            "prompt": "Compare quarterly sales across East, South, North, Southwest, Central, and Northeast regions: 2.86, 2.41, 1.98, 1.76, 1.53, and 1.19 million CNY. Sort from highest to lowest and use horizontal bars, placing the amount at the end of each bar and emphasizing the top three. Show the region, sales amount, and rank when someone points at a bar.",  # noqa: E501
+        },
+    },
+    "conversion-flow": {
+        "zh-cn": {
+            "label": "用户转化流向",
+            "prompt": "请分析一次电商活动的用户转化流向。共有 12000 人访问首页，其中 7600 人浏览商品、2700 人直接离开、1700 人进入搜索；浏览商品后有 4100 人加入购物车、2100 人离开、1400 人直接下单；搜索后有 900 人浏览商品、500 人离开、300 人直接下单；最终加入购物车的用户中 3200 人提交订单，直接下单共 1500 人，成功支付分别为 2750 人和 1280 人。请用桑基图展示各阶段之间的流向和人数，重点突出最终支付路径，指向每条流向时显示起点、终点和人数。",  # noqa: E501
+        },
+        "en-us": {
+            "label": "User conversion flow",
+            "prompt": "Analyze an ecommerce campaign flow. Of 12,000 homepage visitors, 7,600 viewed products, 2,700 left, and 1,700 searched. After viewing products, 4,100 added to cart, 2,100 left, and 1,400 ordered directly. From search, 900 viewed products, 500 left, and 300 ordered directly. Then 3,200 cart users submitted an order; direct orders totaled 1,500; successful payments were 2,750 and 1,280 respectively. Use a Sankey diagram to show people moving between stages, emphasize paths ending in payment, and show source, destination, and count when someone points at a flow.",  # noqa: E501
+        },
+    },
+    "product-radar": {
+        "zh-cn": {
+            "label": "产品能力对比",
+            "prompt": "请比较产品 A 和产品 B 的六项能力评分。产品 A 的易用性、性能、稳定性、功能完整度、服务和性价比分别为 88、76、91、82、79、85；产品 B 分别为 74、90、83、92、86、72，满分 100。请用雷达图叠加两款产品的轮廓和半透明区域，让优势差异容易比较，并在指向数据时显示产品、能力名称和分数。",  # noqa: E501
+        },
+        "en-us": {
+            "label": "Product capability comparison",
+            "prompt": "Compare Product A and Product B across six capabilities. Product A scores 88, 76, 91, 82, 79, and 85 for usability, performance, reliability, feature completeness, service, and value; Product B scores 74, 90, 83, 92, 86, and 72. The maximum is 100. Use a radar chart with outlined, translucent areas so differences are easy to compare, and show product, capability, and score when someone points at the data.",  # noqa: E501
+        },
+    },
+    "portfolio-treemap": {
+        "zh-cn": {
+            "label": "产品组合矩形树图",
+            "prompt": "请展示公司产品组合的年度收入结构。企业软件下包含协作平台 860 万、数据平台 640 万和安全产品 420 万；云服务下包含计算服务 780 万、存储服务 510 万和数据库 590 万；专业服务下包含实施 360 万和咨询 290 万。请用矩形树图表现两级分类，面积代表收入大小，同一业务线使用相近颜色，每个区域显示产品名称和收入，指向区域时同时显示所属业务线。",  # noqa: E501
+        },
+        "en-us": {
+            "label": "Product portfolio treemap",
+            "prompt": "Show annual revenue across a product portfolio. Enterprise Software contains Collaboration 8.6 million, Data Platform 6.4 million, and Security 4.2 million CNY; Cloud Services contains Compute 7.8 million, Storage 5.1 million, and Database 5.9 million; Professional Services contains Implementation 3.6 million and Consulting 2.9 million. Use a two-level treemap where area represents revenue, products in one business line use related colors, each region shows product and revenue, and pointing at it also shows its business line.",  # noqa: E501
+        },
+    },
+    "delivery-boxplot": {
+        "zh-cn": {
+            "label": "配送时长分布",
+            "prompt": "请比较四个配送中心最近一周订单的配送时长分布，单位为小时。东区样本为 18、20、21、22、23、24、25、27、31；南区为 16、18、19、19、20、21、22、24、29；西区为 21、23、24、26、27、29、31、34、38；北区为 17、19、20、22、22、23、25、26、35。请用箱线图展示中位数、主要分布范围和异常值，让四个中心便于横向比较，指向图形时显示中心名称和统计结果。",  # noqa: E501
+        },
+        "en-us": {
+            "label": "Delivery-time distribution",
+            "prompt": "Compare delivery-time distributions for four fulfillment centers over the past week, in hours. East samples: 18, 20, 21, 22, 23, 24, 25, 27, 31; South: 16, 18, 19, 19, 20, 21, 22, 24, 29; West: 21, 23, 24, 26, 27, 29, 31, 34, 38; North: 17, 19, 20, 22, 22, 23, 25, 26, 35. Use box plots to show medians, main ranges, and outliers for easy comparison, and show the center and statistics when someone points at a plot.",  # noqa: E501
+        },
+    },
+    "defect-pareto": {
+        "zh-cn": {
+            "label": "质量问题帕累托分析",
+            "prompt": "请分析本月 500 条质量问题的主要原因：装配偏差 168 条、表面瑕疵 126 条、尺寸超差 84 条、包装破损 62 条、材料问题 38 条、其他 22 条。按数量从高到低排列，用柱形表示每类问题数量，并叠加一条从左到右累计到 100% 的折线和数据点。数量和累计占比需要容易区分，指向图形时显示原因、数量和累计占比。",  # noqa: E501
+        },
+        "en-us": {
+            "label": "Quality issue Pareto analysis",
+            "prompt": "Analyze 500 quality issues reported this month: assembly variance 168, surface defects 126, dimensional variance 84, damaged packaging 62, material issues 38, and other 22. Sort categories from largest to smallest, use columns for issue counts, and overlay a line with points that accumulates to 100% from left to right. Keep counts and cumulative percentage easy to distinguish, and show cause, count, and cumulative percentage when someone points at the chart.",  # noqa: E501
+        },
+    },
+    "traffic-composition": {
+        "zh-cn": {
+            "label": "流量来源占比趋势",
+            "prompt": "请比较网站最近四个季度的流量来源占比。第一季度自然搜索 42%、付费广告 28%、直接访问 18%、社交媒体 12%；第二季度为 39%、31%、17%、13%；第三季度为 36%、34%、16%、14%；第四季度为 38%、30%、17%、15%。请用每个季度合计为 100% 的堆叠面积图展示来源结构变化，不同来源用不同颜色，并在指向区域时显示季度、来源和占比。",  # noqa: E501
+        },
+        "en-us": {
+            "label": "Traffic source mix trend",
+            "prompt": "Compare website traffic-source share over four quarters. Q1: organic search 42%, paid ads 28%, direct 18%, social 12%; Q2: 39%, 31%, 17%, 13%; Q3: 36%, 34%, 16%, 14%; Q4: 38%, 30%, 17%, 15%. Use a 100% stacked area chart to show how the mix changes, assign a different color to each source, and show quarter, source, and share when someone points at an area.",  # noqa: E501
         },
     },
 }
@@ -655,19 +727,6 @@ def basic():
             "axis": {"y": {"title": "销售额"}},
             "tooltip": tooltip_items(("category", "月份"), ("value", "销售额")),
         },
-        style={"height": 360},
-    )
-
-
-def image_export():
-    return dac.G2(
-        options={
-            "type": "interval",
-            "data": SALES_DATA,
-            "encode": {"x": "category", "y": "value", "color": "category"},
-            "axis": {"y": {"title": "销售额"}},
-            "tooltip": tooltip_items(("category", "月份"), ("value", "销售额")),
-        },
         export={"format": "png"},
         responsive=True,
         style={"height": 400, "width": "100%"},
@@ -692,6 +751,8 @@ def openai_generated_chart():
                 options=[
                     {"label": scenario["zh-cn"]["label"], "value": key} for key, scenario in OPENAI_PROMPT_SCENARIOS.items()
                 ],
+                showSearch=True,
+                optionFilterProp="label",
                 style={"width": 280},
             ),
             dac.TextAreaInput(
@@ -727,7 +788,7 @@ def openai_generated_chart():
             html.Div(
                 dac.Empty(description="输入图表需求后生成 G2 图表"),
                 id="g2-openai-result",
-                className="min-h-[360px]",
+                style=GENERATED_CHART_STYLE,
             ),
             dcc.Store(id="g2-openai-code", storage_type="memory"),
             dac.Modal(
@@ -751,7 +812,7 @@ def openai_generated_chart():
     )
 
 
-def openai_example_source(prompt, generate_label, empty_text, success_text):
+def openai_example_source(prompt, generate_label, empty_text, success_text, invalid_text):
     return f"""import json
 from os import getenv
 
@@ -760,6 +821,7 @@ from openai import AsyncOpenAI
 
 import dash_antd_components as dac
 from dash_antd_components.prompts.g2 import system_prompt
+from dash_antd_components.prompts.g2_validation import validate_g2_options
 
 PROMPT = {prompt!r}
 client = AsyncOpenAI()
@@ -800,13 +862,25 @@ async def generate_openai_chart(n_clicks, prompt):
         ],
         response_format={{"type": "json_object"}},
     )
-    options = json.loads(completion.choices[0].message.content or "{{}}")
+    choice = completion.choices[0]
+    if choice.message.refusal or choice.finish_reason != "stop":
+        return no_update, dac.Message({invalid_text!r}, type="error")
+
+    try:
+        options = json.loads(choice.message.content or "{{}}")
+    except json.JSONDecodeError:
+        return no_update, dac.Message({invalid_text!r}, type="error")
+
+    errors = validate_g2_options(options)
+    if errors:
+        return no_update, dac.Message({invalid_text!r}, type="error")
+
     return (
         dac.G2(
             options=options,
             export={{"format": "png", "filename": "g2-openai-chart"}},
             responsive=True,
-            style={{"height": 400, "width": "100%"}},
+            style={GENERATED_CHART_STYLE!r},
         ),
         dac.Message({success_text!r}, type="success"),
     )
@@ -819,12 +893,14 @@ G2_OPENAI_SOURCES = {
         "生成图表",
         "输入图表需求后生成 G2 图表",
         "G2 图表已生成",
+        "生成结果未通过校验，请调整需求后重试。",
     ),
     "en-us": openai_example_source(
         OPENAI_CHART_PROMPT_EN,
         "Generate with OpenAI",
         "Enter a chart requirement to generate a G2 chart",
         "G2 chart generated",
+        "The generated chart failed validation. Adjust your request and try again.",
     ),
 }
 
@@ -1266,22 +1342,68 @@ dacfuncs.g2.formatCurrency = function (value, options) {
 };
 """
 
+CHART_EXAMPLES = {
+    "radar": ("雷达图", radar_chart),
+    "scatter": ("散点图", scatter_chart),
+    "line-point": ("折线 + 点", line_point_chart),
+    "pie": ("饼图", pie_chart),
+    "area": ("面积图", area_chart),
+    "sankey": ("桑基图", sankey_chart),
+    "sunburst": ("旭日图", sunburst_chart),
+    "heatmap": ("热力图", heatmap_chart),
+}
+
+
+def selected_chart(chart_type):
+    _, factory = CHART_EXAMPLES.get(chart_type, CHART_EXAMPLES["radar"])
+    chart = factory()
+    chart.style = {"height": 440, "width": "100%"}
+    return chart
+
+
+def chart_gallery():
+    return dac.Flex(
+        [
+            dac.RadioGroup(
+                id="g2-chart-type",
+                value="radar",
+                options=[{"label": label, "value": key} for key, (label, _) in CHART_EXAMPLES.items()],
+                style={"display": "flex", "flexWrap": "wrap", "gap": 8},
+            ),
+            html.Div(selected_chart("radar"), id="g2-chart-result", style={"minWidth": 0, "height": 440}),
+        ],
+        vertical=True,
+        gap="middle",
+    )
+
+
+GALLERY_CALLBACK = """@app.callback(
+    Output("g2-chart-result", "children"),
+    Input("g2-chart-type", "value"),
+    prevent_initial_call=True,
+)
+def switch_chart(chart_type):
+    return selected_chart(chart_type)
+"""
+
+
 DEMOS = (
     DemoSpec(
         "g2-basic",
         "g2",
         "基础使用",
-        "使用 G2 Spec 声明柱状图。",
+        "使用 G2 Spec 声明柱状图，并通过内置导出按钮下载图片。",
         basic,
         wide=True,
     ),
     DemoSpec(
-        "g2-export",
+        "g2-chart-gallery",
         "g2",
-        "图片导出",
-        "使用 export 配置启用内置按钮，直接在浏览器中生成并下载图片。",
-        image_export,
+        "图表类型",
+        "切换图表类型，在同一容器中查看不同图形与交互。",
+        chart_gallery,
         wide=True,
+        python_callback=GALLERY_CALLBACK,
     ),
     DemoSpec(
         "g2-auto",
@@ -1300,70 +1422,6 @@ DEMOS = (
         wide=True,
         python_source_by_locale=G2_OPENAI_SOURCES,
         source="dash",
-    ),
-    DemoSpec(
-        "g2-area",
-        "g2",
-        "面积图",
-        "使用面积和折线标记展示连续时间序列的变化趋势。",
-        area_chart,
-        wide=True,
-    ),
-    DemoSpec(
-        "g2-sankey",
-        "g2",
-        "桑基图",
-        "使用节点和流向关系展示访问到支付的用户转化路径。",
-        sankey_chart,
-        wide=True,
-    ),
-    DemoSpec(
-        "g2-sunburst",
-        "g2",
-        "旭日图",
-        "使用 Sunburst 展示业务分类的层级结构，并支持点击节点下钻。",
-        sunburst_chart,
-        wide=True,
-    ),
-    DemoSpec(
-        "g2-heatmap",
-        "g2",
-        "热力图",
-        "使用单元格颜色展示一周不同时段的活跃度分布。",
-        heatmap_chart,
-        wide=True,
-    ),
-    DemoSpec(
-        "g2-radar",
-        "g2",
-        "雷达图",
-        "在极坐标中对比两个产品的多项能力指标。",
-        radar_chart,
-        wide=True,
-    ),
-    DemoSpec(
-        "g2-scatter",
-        "g2",
-        "散点图",
-        "使用散点展示身高、体重与分组之间的关系。",
-        scatter_chart,
-        wide=True,
-    ),
-    DemoSpec(
-        "g2-line-point",
-        "g2",
-        "折线 + 点",
-        "叠加折线和数据点，同时展示整体趋势与每个观测值。",
-        line_point_chart,
-        wide=True,
-    ),
-    DemoSpec(
-        "g2-pie",
-        "g2",
-        "饼图",
-        "使用极坐标和堆叠变换展示各分类占比。",
-        pie_chart,
-        wide=True,
     ),
     DemoSpec(
         "g2-realtime",

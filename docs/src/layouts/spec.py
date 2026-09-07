@@ -9,7 +9,7 @@ from typing import Callable, Literal, cast
 
 from dash.development.base_component import Component
 
-from ..i18n import demo_text, localize_component, localize_source, normalize_locale
+from ..utils.i18n import demo_text, localize_component, localize_source, normalize_locale
 
 FUNCTION_REFERENCE = re.compile(r"""(?:["']function["']|\bfunction)\s*:\s*["'](?P<reference>[^"']+)["']""")
 JAVASCRIPT_ASSIGNMENT = re.compile(

@@ -21,8 +21,6 @@ from docs.src.callbacks.layout.masonry import (
     persist_masonry_columns,
     render_dynamic_items,
 )
-from docs.src.documents.renderer import _api_table
-from docs.src.i18n import component_api_description, localize_component, localize_source
 from docs.src.layouts.extensions.event_source import layout as event_source_layout
 from docs.src.layouts.extensions.fragment import layout as fragment_layout
 from docs.src.layouts.extensions.infographic.layout import DEMOS as INFOGRAPHIC_DEMOS
@@ -39,6 +37,8 @@ from docs.src.layouts.navigation.pagination.layout import custom_size_changer
 from docs.src.layouts.navigation.tabs.layout import overflow_popup
 from docs.src.layouts.registry import DEMOS
 from docs.src.layouts.spec import FUNCTION_REFERENCE, JAVASCRIPT_ASSIGNMENT
+from docs.src.utils.i18n import component_api_description, localize_component, localize_source
+from docs.src.utils.renderer import _api_table
 
 
 def test_masonry_dynamic_demo_persists_json_safe_item_data_and_renders_content():
@@ -93,9 +93,7 @@ def test_fragment_page_has_dom_free_and_theme_token_examples():
         "Get ConfigProvider Style Tokens",
     ]
     assert 'Input("fragment-theme-token", "token")' in fragment_layout.DEMOS[1].python_source
-    assert component_api_description("Fragment", "children", "fallback", "zh-cn") == (
-        "不创建额外 DOM 包装节点而直接返回的子组件"
-    )
+    assert component_api_description("Fragment", "children", "fallback", "zh-cn") == ("不创建额外 DOM 包装节点而直接返回的子组件")
     assert component_api_description("Fragment", "token", "fallback", "zh-cn") == (
         "从最近的 ConfigProvider 继承的当前 Ant Design 主题 Token，只读"
     )
@@ -110,9 +108,7 @@ def test_fragment_theme_token_example_uses_clientside_callbacks():
     callbacks = {item["output"]: item for item in app._callback_list}
     assert callbacks["fragment-theme-provider.theme"]["clientside_function"] is not None
     assert callbacks["fragment-theme-preview.style"]["clientside_function"] is not None
-    assert callbacks["fragment-theme-preview.style"]["inputs"] == [
-        {"id": "fragment-theme-token", "property": "token"}
-    ]
+    assert callbacks["fragment-theme-preview.style"]["inputs"] == [{"id": "fragment-theme-token", "property": "token"}]
     preview = cast(Any, cast(Any, layout).children).children[1]
     assert preview.style == fragment_layout.TOKEN_PREVIEW_INITIAL_STYLE
 
@@ -455,7 +451,9 @@ def test_api_table_only_shows_tooltip_for_overflowing_cells(dash_duo):
 
 def test_literal_semantic_dom_examples_use_supported_slots():  # noqa: C901
     root = Path(__file__).parents[1]
-    semantic_dom = json.loads((root / "docs" / "src" / "generated" / "semantic-dom.json").read_text(encoding="utf-8"))
+    semantic_dom = json.loads(
+        (root / "docs" / "src" / "resources" / "generated" / "semantic-dom.json").read_text(encoding="utf-8")
+    )
     errors: list[str] = []
 
     def validate(file: Path, component: str, prop: str, shape: dict, value: ast.AST, prefix: str = "") -> None:

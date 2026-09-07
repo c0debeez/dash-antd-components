@@ -9,7 +9,7 @@ import orjson
 from dash import html
 from plotly.utils import PlotlyJSONEncoder
 
-from ...documents.renderer import demo_card
+from ...utils.renderer import demo_card
 from ..registry import get_demo
 from .overview import _overview
 

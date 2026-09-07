@@ -10,7 +10,9 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any
 
-from ...config import G2_EXAMPLES_PATH
+from dash_antd_components.prompts.g2_validation import validate_g2_options
+
+from ...config import G2_EXAMPLES_PATH, G2_REFERENCES_PATH
 
 WORD_PATTERN = re.compile(r"[a-z0-9_]+|[\u3400-\u4dbf\u4e00-\u9fff]+", re.IGNORECASE)
 CHART_ALIASES = {
@@ -20,18 +22,22 @@ CHART_ALIASES = {
     "箱线图": "box boxplot",
     "热力图": "heatmap cell",
     "环形图": "donut pie theta",
+    "横向条形": "bar interval transpose",
     "雷达图": "radar polar line area",
+    "矩形树图": "treemap",
     "散点图": "scatter point",
     "桑基图": "sankey",
     "旭日图": "sunburst",
     "饼图": "pie theta interval",
     "折线图": "line",
+    "帕累托": "pareto interval line",
     "词云": "wordcloud",
     "仪表盘": "gauge",
 }
 CHART_INTENTS = {
     "area": {"area"},
     "bar": {"interval"},
+    "bars": {"interval"},
     "box": {"box", "boxplot"},
     "cell": {"cell", "heatmap"},
     "donut": {"interval"},
@@ -39,12 +45,14 @@ CHART_INTENTS = {
     "heatmap": {"cell", "heatmap"},
     "line": {"line"},
     "pie": {"interval"},
+    "pareto": {"interval", "line"},
     "point": {"point"},
     "radar": {"area", "line"},
     "sankey": {"sankey"},
     "scatter": {"point"},
     "sunburst": {"sunburst"},
     "theta": {"interval"},
+    "treemap": {"treemap"},
     "wordcloud": {"wordCloud"},
 }
 
@@ -109,7 +117,7 @@ class G2SearchDocument:
 
 
 class G2ExampleIndex:
-    """In-memory local embedding index backed by the generated corpus."""
+    """In-memory local embedding index backed by bundled examples."""
 
     def __init__(self, examples: list[dict[str, Any]]):
         tokenized = [tokenize(example_text(example)) for example in examples]
@@ -139,7 +147,7 @@ class G2ExampleIndex:
             overlap = len(query_set & document.terms) / len(query_set)
             type_match = bool(intended_types & option_types(document.example.get("options")))
             score = 0.75 * cosine + 0.15 * overlap + 0.1 * type_match
-            if score > 0:
+            if score >= 0.12:
                 ranked.append((score, document.example))
         ranked.sort(key=lambda item: (-item[0], item[1]["id"]))
         return [{**example, "score": round(score, 6)} for score, example in ranked[:limit]]
@@ -147,9 +155,11 @@ class G2ExampleIndex:
 
 @lru_cache(maxsize=1)
 def load_g2_index() -> G2ExampleIndex:
-    """Load the generated G2 corpus once per process."""
-    payload = json.loads(G2_EXAMPLES_PATH.read_text(encoding="utf-8"))
-    return G2ExampleIndex(payload["examples"])
+    """Index generated examples and maintained references once per process."""
+    examples = []
+    for path in (G2_EXAMPLES_PATH, G2_REFERENCES_PATH):
+        examples.extend(json.loads(path.read_text(encoding="utf-8"))["examples"])
+    return G2ExampleIndex(examples)
 
 
 def search_g2_examples(query: str, limit: int = 5, category: str | None = None) -> list[dict[str, Any]]:
@@ -157,19 +167,32 @@ def search_g2_examples(query: str, limit: int = 5, category: str | None = None) 
     return load_g2_index().search(query, limit, category)
 
 
-def format_g2_retrieval_context(examples: list[dict[str, Any]]) -> str:
-    """Serialize retrieved references for the chart-generation model."""
-    references = [
-        {
+def format_g2_retrieval_context(examples: list[dict[str, Any]], max_chars: int = 16000) -> str:
+    """Deduplicate references within a serialized character budget, without truncating JSON."""
+    references = []
+    seen = set()
+    for example in examples:
+        if validate_g2_options(example["options"]):
+            continue
+        options_key = json.dumps(example["options"], sort_keys=True, ensure_ascii=False)
+        if options_key in seen:
+            continue
+        seen.add(options_key)
+        reference = {
             "title": example["title"],
             "useCases": example["useCases"],
             "options": example["options"],
         }
-        for example in examples
-    ]
+        candidate = json.dumps([*references, reference], ensure_ascii=False, separators=(",", ":"))
+        if len(candidate) <= max_chars:
+            references.append(reference)
+    if not references:
+        return ""
     return (
         "Use these retrieved JSON-safe dac.G2 examples only as structural references. "
         "Adapt them to the user's data and return one complete options object.\n"
+        "Localize every visible title, legend, label and per-mark tooltip name to the user's requested language, "
+        "or otherwise the language of their natural-language request, not the language of these references or data keys.\n"
         f"<g2_examples>{json.dumps(references, ensure_ascii=False, separators=(',', ':'))}</g2_examples>"
     )
 

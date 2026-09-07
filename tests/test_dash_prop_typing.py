@@ -203,7 +203,7 @@ def test_style_exposes_css_property_completions_for_ty_language_server():
 
 def test_semantic_dom_registry_matches_generated_component_apis():
     root = Path(__file__).parents[1]
-    semantic_dom = json.loads((root / "docs" / "src" / "generated" / "semantic-dom.json").read_text(encoding="utf-8"))
+    semantic_dom = json.loads((root / "docs" / "src" / "resources" / "generated" / "semantic-dom.json").read_text(encoding="utf-8"))
     metadata = json.loads((root / "dash_antd_components" / "metadata.json").read_text(encoding="utf-8"))
     component_props = {entry["displayName"]: entry["props"] for entry in metadata.values()}
     exposed_components = {
@@ -258,7 +258,7 @@ def test_components_without_semantic_dom_do_not_expose_semantic_props():
 
 
 def test_semantic_dom_api_descriptions_list_component_specific_slots():
-    from docs.src.i18n import component_api_description
+    from docs.src.utils.i18n import component_api_description
 
     button_description = component_api_description("Button", "classNames", "", "zh-cn")
     table_description = component_api_description("Table", "styles", "", "en-us")
@@ -411,7 +411,7 @@ def test_infographic_typing_accepts_syntax_json_typed_config_and_export():
 
 
 def test_infographic_export_api_description_is_localized():
-    from docs.src.i18n import component_api_description
+    from docs.src.utils.i18n import component_api_description
 
     description = component_api_description("Infographic", "export", "", "zh-cn")
 
@@ -423,7 +423,7 @@ def test_infographic_export_api_description_is_localized():
 
 def test_g2_export_api_description_is_localized():
     from dash_antd_components.G2 import G2ImageExportConfig
-    from docs.src.i18n import component_api_description
+    from docs.src.utils.i18n import component_api_description
 
     parameters = inspect.signature(dac.G2.__init__).parameters
     description = component_api_description("G2", "export", "", "zh-cn")
@@ -491,7 +491,7 @@ def test_s2_export_accepts_a_dash_trigger_and_dropdown_config():
 
 
 def test_s2_export_api_descriptions_are_fully_localized():
-    from docs.src.i18n import S2_EXPORT_API_DESCRIPTIONS
+    from docs.src.utils.i18n import S2_EXPORT_API_DESCRIPTIONS
 
     expected_properties = set(dac.S2Export().available_properties)
 
@@ -532,7 +532,7 @@ def test_button_loading_icon_is_config_provider_only():
     ).to_plotly_json()["props"]
     assert props["button"]["loadingIcon"] is icon
 
-    api = json.loads((Path(__file__).parents[1] / "docs" / "src" / "generated" / "api.json").read_text(encoding="utf-8"))
+    api = json.loads((Path(__file__).parents[1] / "docs" / "src" / "resources" / "generated" / "api.json").read_text(encoding="utf-8"))
     loading_icon = next(prop for prop in api["components"]["Button"]["props"] if prop["property"] == "loadingIcon")
     assert loading_icon["category"] == "config"
     assert loading_icon["constructor_default"] == "not a Button argument"

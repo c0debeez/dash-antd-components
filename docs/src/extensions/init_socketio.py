@@ -67,9 +67,9 @@ async def stream_text(server: socketio.AsyncServer, sid: str, locale: str) -> No
         )
     chunks = [text[index : index + 12] for index in range(0, len(text), 12)]
     for index, chunk in enumerate(chunks, start=1):
-        await server.emit("stream_chunk", {"text": chunk, "index": index}, to=sid, ignore_queue=True)
+        await server.emit("stream_chunk", {"text": chunk, "index": index}, to=sid)
         await asyncio.sleep(0.08)
-    await server.emit("stream_complete", {"chunks": len(chunks)}, to=sid, ignore_queue=True)
+    await server.emit("stream_complete", {"chunks": len(chunks)}, to=sid)
 
 
 async def run_progress(server: socketio.AsyncServer, sid: str) -> None:
@@ -82,11 +82,11 @@ async def run_progress(server: socketio.AsyncServer, sid: str) -> None:
         (80, "writing"),
         (100, "completed"),
     )
-    await server.emit("job_status", {"status": "running"}, to=sid, ignore_queue=True)
+    await server.emit("job_status", {"status": "running"}, to=sid)
     for value, stage in stages:
-        await server.emit("job_progress", {"percent": value, "stage": stage}, to=sid, ignore_queue=True)
+        await server.emit("job_progress", {"percent": value, "stage": stage}, to=sid)
         await asyncio.sleep(0.3)
-    await server.emit("job_status", {"status": "completed"}, to=sid, ignore_queue=True)
+    await server.emit("job_status", {"status": "completed"}, to=sid)
 
 
 async def stream_file(server: socketio.AsyncServer, sid: str) -> None:
@@ -100,33 +100,17 @@ async def stream_file(server: socketio.AsyncServer, sid: str) -> None:
             "file_chunk",
             {"transferId": transfer_id, "index": index, "total": len(chunks), "content": chunk},
             to=sid,
-            ignore_queue=True,
         )
         await asyncio.sleep(0.05)
     await server.emit(
         "file_complete",
         {"transferId": transfer_id, "filename": "socketio-data.csv"},
         to=sid,
-        ignore_queue=True,
     )
 
 
 def register_handlers(server: socketio.AsyncServer, app: FastAPI) -> None:  # noqa: C901
     """Register the default-namespace documentation events."""
-
-    async def connect(sid: str, environ: dict[str, Any], auth: Any = None):
-        del environ
-        await server.emit(
-            "welcome",
-            {"message": "Socket.IO connected", "authenticated": bool(auth)},
-            to=sid,
-            ignore_queue=True,
-        )
-
-    async def handle_echo(sid: str, data: Any):
-        payload = data if isinstance(data, dict) else {"value": data}
-        await server.emit("echo", {"socketId": sid, **payload}, to=sid, ignore_queue=True)
-        return {"accepted": True, "receivedEvent": "echo"}
 
     async def handle_stream_request(sid: str, data: Any = None):
         payload = data if isinstance(data, dict) else {}
@@ -179,8 +163,6 @@ def register_handlers(server: socketio.AsyncServer, app: FastAPI) -> None:  # no
         await server.emit("room_message", message, to=room)
         return {"accepted": bool(message["text"]), "room": room}
 
-    server.on("connect", connect)
-    server.on("echo", handle_echo)
     server.on("stream_request", handle_stream_request)
     server.on("progress_request", handle_progress_request)
     server.on("chat_send", handle_chat_send)

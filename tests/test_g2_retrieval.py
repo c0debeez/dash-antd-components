@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from docs import create_app
 from docs.src.api.services.g2_retrieval import load_g2_index, search_g2_examples
+from docs.src.config import G2_REFERENCES_PATH
 
 ROOT = Path(__file__).parents[1]
 CORPUS_PATH = ROOT / "docs" / "src" / "resources" / "g2" / "examples.json"
@@ -47,6 +48,51 @@ def test_local_g2_retrieval_ranks_chart_intent_without_network():
     assert heatmap[0]["options"]["type"] == "cell"
     assert sankey[0]["options"]["type"] == "sankey"
     assert all(0 < result["score"] <= 1 for result in donut + heatmap + sankey)
+
+
+def test_maintained_references_are_indexed_without_replacing_generated_examples():
+    generated = json.loads(CORPUS_PATH.read_text(encoding="utf-8"))["examples"]
+    maintained = json.loads(G2_REFERENCES_PATH.read_text(encoding="utf-8"))["examples"]
+    documents = load_g2_index().documents
+    ids = [document.example["id"] for document in documents]
+    assert len(ids) == len(set(ids)) == len(generated) + len(maintained)
+    for example in maintained:
+        assert example["id"] in ids
+        assert example["useCases"]
+        assert RUNTIME_KEYS.isdisjoint(example["options"])
+
+
+def test_retrieval_finds_combination_structure_from_bilingual_natural_language():
+    queries = [
+        "质量问题帕累托分析",
+        "Pareto chart with counts and cumulative percentage",
+        "分析本月500条质量问题的主要原因，用柱形表示每类问题数量，叠加一条累计到100%的折线",
+    ]
+    for query in queries:
+        assert search_g2_examples(query, 1)[0]["id"] == "dac-reference-pareto"
+
+
+def test_line_point_corpus_examples_keep_marker_borders_in_series_color():
+    payload = json.loads(CORPUS_PATH.read_text(encoding="utf-8"))
+    payload["examples"].extend(json.loads(G2_REFERENCES_PATH.read_text(encoding="utf-8"))["examples"])
+    matched = 0
+    for example in payload["examples"]:
+        for view in nested_values(example["options"]):
+            if not isinstance(view, dict) or not isinstance(view.get("children"), list):
+                continue
+            lines = [mark for mark in view["children"] if mark.get("type") == "line"]
+            points = [mark for mark in view["children"] if mark.get("type") == "point"]
+            for line in lines:
+                line_encode = {**view.get("encode", {}), **line.get("encode", {})}
+                for point in points:
+                    point_encode = {**view.get("encode", {}), **point.get("encode", {})}
+                    if any(line_encode.get(key) != point_encode.get(key) for key in ("x", "y", "color")):
+                        continue
+                    matched += 1
+                    line_stroke = line.get("style", {}).get("stroke")
+                    point_stroke = point.get("style", {}).get("stroke")
+                    assert point_stroke == line_stroke, example["id"]
+    assert matched >= 2
 
 
 def test_g2_retrieval_api_returns_ranked_options():

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dash import Input, Output, State
 
-from ...i18n import localize_component, normalize_locale
+from ...utils.i18n import localize_component, normalize_locale
 
 RATE_DESCRIPTIONS = ["糟糕", "失望", "一般", "满意", "惊喜"]
 

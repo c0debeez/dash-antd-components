@@ -5,7 +5,7 @@ from __future__ import annotations
 import difflib
 import json
 from functools import lru_cache
-from typing import Any, Literal, TypeAlias, cast
+from typing import Any, Literal, TypeAlias
 
 from dash.mcp import configure_mcp_server, mcp_enabled
 
@@ -13,10 +13,10 @@ import dash_antd_components as dac
 
 from .api.services.g2_retrieval import search_g2_examples
 from .config import API_PATH
-from .documents.catalog import CATEGORY_TITLES, PAGES_BY_KEY
-from .i18n import category_title, component_api_description, page_title
 from .layouts.registry import DEMOS
 from .metadata import ANTD_VERSION, PACKAGE_METADATA
+from .utils.catalog import CATEGORY_TITLES, PAGES_BY_KEY
+from .utils.i18n import category_title, component_api_description, page_title
 
 Locale: TypeAlias = Literal["zh-cn", "en-us"]
 
@@ -40,7 +40,7 @@ def _api_payload() -> dict[str, Any]:
 def _locale(locale: str) -> Locale:
     if locale not in SUPPORTED_LOCALES:
         raise ValueError(f"Unsupported locale {locale}; expected one of {list(SUPPORTED_LOCALES)}")
-    return cast(Locale, locale)
+    return locale
 
 
 def _limit(value: int, *, maximum: int) -> int:

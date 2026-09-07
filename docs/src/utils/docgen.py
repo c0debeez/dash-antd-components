@@ -13,8 +13,8 @@ from typing import Any
 import dash_antd_components as dac
 
 from ..config import API_PATH, ASSETS_PATH, MARKDOWN_PATH, REPOSITORY_ROOT, SEMANTIC_DOM_PATH
-from ..documents.catalog import CATEGORY_TITLES, COMPONENT_TO_PAGE, PAGES
 from ..metadata import PERSISTED_PROPS_BY_COMPONENT
+from .catalog import CATEGORY_TITLES, COMPONENT_TO_PAGE, PAGES
 
 ROOT = REPOSITORY_ROOT
 METADATA_PATH = ROOT / "dash_antd_components" / "metadata.json"
@@ -1042,7 +1042,11 @@ def _nested_global_configs(by_component: dict[str, Any]) -> dict[str, dict[str, 
 
 def _insert_global_only_row(rows: list[dict[str, Any]], row: dict[str, Any]) -> None:
     property_name = row["property"].lower()
-    anchors = [(index, item["property"]) for index, item in enumerate(rows) if property_name.startswith(item["property"].lower())]
+    anchors = [
+        (index, item["property"])
+        for index, item in enumerate(rows)
+        if property_name.startswith(item["property"].lower())
+    ]
     insert_at = max(anchors, key=lambda item: len(item[1]))[0] + 1 if anchors else len(rows)
     rows.insert(insert_at, row)
 
@@ -1069,7 +1073,9 @@ def build_api_index() -> dict[str, Any]:
     if exported != catalogued:
         errors.append(f"catalog mismatch missing={sorted(exported - catalogued)} extra={sorted(catalogued - exported)}")
     if exported != metadata_names:
-        errors.append(f"metadata mismatch missing={sorted(exported - metadata_names)} extra={sorted(metadata_names - exported)}")
+        errors.append(
+            f"metadata mismatch missing={sorted(exported - metadata_names)} extra={sorted(metadata_names - exported)}"
+        )
     if errors:
         raise RuntimeError("; ".join(errors))
 
@@ -1085,7 +1091,9 @@ def build_api_index() -> dict[str, Any]:
             parameter = parameters[prop_name]
             metadata_default = prop.get("defaultValue", {}).get("value")
             effective_default = _effective_default(component_name, prop_name, metadata_default)
-            constructor_default = "required" if parameter.default is inspect.Parameter.empty else repr(parameter.default)
+            constructor_default = (
+                "required" if parameter.default is inspect.Parameter.empty else repr(parameter.default)
+            )
             rows.append(
                 {
                     "property": prop_name,
@@ -1210,7 +1218,9 @@ def _render_demo_function_bundle(source: str) -> str:
         demo_id: demo for demo_id, demo in DEMOS.items() if page_categories.get(demo.page) in DEMO_FUNCTION_CATEGORIES
     }
     referenced = {
-        match.group("reference") for demo in target_demos.values() for match in FUNCTION_REFERENCE.finditer(demo.python_source)
+        match.group("reference")
+        for demo in target_demos.values()
+        for match in FUNCTION_REFERENCE.finditer(demo.python_source)
     }
     missing = referenced - registered
     emitted: set[str] = set()
@@ -1229,14 +1239,18 @@ def _render_demo_function_bundle(source: str) -> str:
         definitions = {match.group("reference") for match in JAVASCRIPT_ASSIGNMENT.finditer(javascript)}
         unresolved = selected - definitions
         if unresolved:
-            raise RuntimeError(f"{demo_id} references functions not defined in its JavaScript source: {sorted(unresolved)}")
+            raise RuntimeError(
+                f"{demo_id} references functions not defined in its JavaScript source: {sorted(unresolved)}"
+            )
 
         emitted.update(definitions)
         sections.append(f"// {demo_id}\n(function () {{\n{javascript}\n}})();")
 
     unresolved = missing - emitted
     if unresolved:
-        raise RuntimeError(f"Documentation functions are missing from docs/src/assets/js/bundle.js: {sorted(unresolved)}")
+        raise RuntimeError(
+            f"Documentation functions are missing from docs/src/assets/js/bundle.js: {sorted(unresolved)}"
+        )
 
     generated = "\n\n".join(sections)
     registry = f"{DEMO_FUNCTIONS_START}\n{generated}\n{DEMO_FUNCTIONS_END}"
@@ -1272,23 +1286,25 @@ def check() -> None:
         mismatch = next(
             (
                 index
-                for index, (actual_line, expected_line) in enumerate(zip(actual_lines, expected_lines, strict=False), start=1)
+                for index, (actual_line, expected_line) in enumerate(
+                    zip(actual_lines, expected_lines, strict=False), start=1
+                )
                 if actual_line != expected_line
             ),
             min(len(actual_lines), len(expected_lines)) + 1,
         )
         raise RuntimeError(
-            f"docs/src/generated/api.json is stale at line {mismatch}; "
+            f"docs/src/resources/generated/api.json is stale at line {mismatch}; "
             f"actual={actual_lines[mismatch - 1 : mismatch]!r} "
             f"expected={expected_lines[mismatch - 1 : mismatch]!r}; "
-            "run python -m docs.src.generation generate"
+            "run python -m docs.src.utils.docgen generate"
         )
 
     bundle = BUNDLE_PATH.read_text(encoding="utf-8")
     expected_bundle = _render_demo_function_bundle(bundle)
     if bundle != expected_bundle:
         raise RuntimeError(
-            "docs/src/assets/js/bundle.js demo function registry is stale; run python -m docs.src.generation generate"
+            "docs/src/assets/js/bundle.js demo function registry is stale; run python -m docs.src.utils.docgen generate"
         )
 
 

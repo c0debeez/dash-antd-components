@@ -8,7 +8,7 @@ from dash.exceptions import PreventUpdate
 
 import dash_antd_components as dac
 
-from ....i18n import localize_component
+from ....utils.i18n import localize_component
 from ...spec import DemoSpec
 
 TABS_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};

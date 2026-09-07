@@ -10,7 +10,7 @@ from dash.exceptions import PreventUpdate
 
 import dash_antd_components as dac
 
-from ...i18n import localize_component, normalize_locale
+from ...utils.i18n import localize_component, normalize_locale
 
 
 def _edit_items(editAction, action, target_key, items, active_key, locale="zh-cn"):

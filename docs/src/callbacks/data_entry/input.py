@@ -6,7 +6,7 @@ import json
 
 from dash import Input, Output, State, ctx, no_update
 
-from ...i18n import localize_component, normalize_locale
+from ...utils.i18n import localize_component, normalize_locale
 
 
 def register_callbacks(app):

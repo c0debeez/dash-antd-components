@@ -37,10 +37,7 @@ def test_upload_sortable_list_removes_each_file_on_first_click(dash_duo):
         __name__,
         assets_folder=str(Path(__file__).parents[1] / "docs" / "src" / "assets"),
     )
-    files = [
-        {"uid": f"file-{index}", "name": f"File {index}.txt", "status": "done"}
-        for index in range(3)
-    ]
+    files = [{"uid": f"file-{index}", "name": f"File {index}.txt", "status": "done"} for index in range(3)]
     app.layout = dac.DragDropProvider(
         dac.Upload(
             id="tested-sortable-upload",
@@ -55,9 +52,7 @@ def test_upload_sortable_list_removes_each_file_on_first_click(dash_duo):
         port = port_socket.getsockname()[1]
     dash_duo.start_server(app, port=port)
     remove_selector = ".ant-upload-list-item-action"
-    WebDriverWait(dash_duo.driver, 10).until(
-        lambda driver: len(driver.find_elements(By.CSS_SELECTOR, remove_selector)) == 3
-    )
+    WebDriverWait(dash_duo.driver, 10).until(lambda driver: len(driver.find_elements(By.CSS_SELECTOR, remove_selector)) == 3)
 
     for expected_count in (2, 1):
         dash_duo.driver.find_elements(By.CSS_SELECTOR, remove_selector)[0].click()
@@ -167,9 +162,7 @@ def test_tree_select_line_demo_shows_node_icons(dash_duo):
         port = port_socket.getsockname()[1]
     dash_duo.driver.execute_cdp_cmd("Network.setCacheDisabled", {"cacheDisabled": True})
     dash_duo.start_server(app, port=port)
-    selector = WebDriverWait(dash_duo.driver, 10).until(
-        lambda driver: driver.find_element(By.ID, "tested-tree-select-line")
-    )
+    selector = WebDriverWait(dash_duo.driver, 10).until(lambda driver: driver.find_element(By.ID, "tested-tree-select-line"))
     selector.click()
     WebDriverWait(dash_duo.driver, 10).until(
         lambda driver: len(driver.find_elements(By.CSS_SELECTOR, ".ant-select-tree [role=treeitem]")) == 2
@@ -2312,8 +2305,10 @@ def test_modal_stays_open_while_async_confirmation_is_running(dash_duo):
     dash_duo.wait_for_element(".ant-modal .ant-btn-loading")
     assert dash_duo.find_element(".ant-modal").is_displayed()
     WebDriverWait(dash_duo.driver, 3).until(
-        lambda driver: not driver.find_elements(By.CSS_SELECTOR, ".ant-modal")
-        or not driver.find_element(By.CSS_SELECTOR, ".ant-modal").is_displayed()
+        lambda driver: (
+            not driver.find_elements(By.CSS_SELECTOR, ".ant-modal")
+            or not driver.find_element(By.CSS_SELECTOR, ".ant-modal").is_displayed()
+        )
     )
     assert_no_browser_errors(dash_duo)
 

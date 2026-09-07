@@ -1,8 +1,16 @@
 """Schemas for local G2 example retrieval."""
 
-from typing import Any
+from typing import Annotated, Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
+
+
+class G2GenerateRequest(BaseModel):
+    prompt: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
+
+
+class G2GenerateResponse(BaseModel):
+    options: dict[str, Any]
 
 
 class G2ExampleResult(BaseModel):
@@ -29,4 +37,4 @@ class G2ExampleSearchResponse(BaseModel):
     results: list[G2ExampleResult]
 
 
-__all__ = ["G2ExampleResult", "G2ExampleSearchResponse"]
+__all__ = ["G2ExampleResult", "G2ExampleSearchResponse", "G2GenerateRequest", "G2GenerateResponse"]

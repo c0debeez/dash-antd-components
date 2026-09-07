@@ -11,7 +11,7 @@ from docs.src.config import (
     MARKDOWN_PATH,
     SOURCE_ROOT,
 )
-from docs.src.i18n import document_text, normalize_locale, translate
+from docs.src.utils.i18n import document_text, normalize_locale, translate
 
 
 def test_create_app_configures_fastapi_integrations():
@@ -90,8 +90,8 @@ def test_docs_source_tree_separates_documents_resources_and_public_assets():
     assert LOCALE_PATH == SOURCE_ROOT / "resources" / "locales"
     assert FONT_SOURCE_PATH == SOURCE_ROOT / "resources" / "fonts"
     assert ASSETS_PATH == SOURCE_ROOT / "assets"
-    assert GENERATED_PATH == SOURCE_ROOT / "generated"
-    assert (SOURCE_ROOT / "documents" / "renderer.py").is_file()
+    assert GENERATED_PATH == SOURCE_ROOT / "resources" / "generated"
+    assert (SOURCE_ROOT / "utils" / "renderer.py").is_file()
 
     for legacy_directory in ("assets", "content", "fonts", "locales", "markdown", "_generated"):
         assert not (DOCS_ROOT / legacy_directory).exists()
@@ -156,6 +156,8 @@ def test_documentation_endpoints_are_registered_with_fastapi_routers():
         "/api/event-source-get",
         "/api/event-source-post",
         "/api/g2/examples",
+        "/api/g2/generate",
+        "/api/socketio/tasks",
         "/api/upload",
         "/infographic-llm-sse",
         "/markdown-sse",

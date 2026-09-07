@@ -65,29 +65,19 @@ def test_socket_io_exposes_the_compact_public_api():
     assert removed_properties.isdisjoint(properties)
 
 
-def test_docs_socket_io_default_namespace_emits_messages_and_acknowledgements():
+def test_docs_socket_io_registers_only_documented_default_namespace_events():
     app = create_app({"TESTING": True})
     server = app.state.socketio
-    emitted = []
 
-    async def emit(event, data, **kwargs):
-        emitted.append((event, data, kwargs))
-
-    server.emit = emit
-    asyncio.run(server.handlers["/"]["connect"]("socket-1", {}, {"role": "demo"}))
-    acknowledgement = asyncio.run(server.handlers["/"]["echo"]("socket-1", {"message": "hello"}))
-
-    assert emitted[0] == (
-        "welcome",
-        {"message": "Socket.IO connected", "authenticated": True},
-        {"to": "socket-1", "ignore_queue": True},
-    )
-    assert acknowledgement["accepted"] is True
-    assert acknowledgement["receivedEvent"] == "echo"
-    assert "message" not in acknowledgement
-    assert "socketId" not in acknowledgement
-    assert emitted[1][0] == "echo"
-    assert emitted[1][1] == {"socketId": "socket-1", "message": "hello"}
+    assert set(server.handlers["/"]) == {
+        "stream_request",
+        "progress_request",
+        "chat_send",
+        "file_request",
+        "room_join",
+        "room_leave",
+        "room_send",
+    }
 
 
 def test_docs_socket_io_streams_progress_and_file_chunks(monkeypatch):
@@ -186,10 +176,10 @@ def test_docs_socket_io_uses_running_for_streaming_and_select_controls():
     assert file_callback["inputs"] == [{"id": "socket-io-file-start", "property": "n_clicks"}]
     assert file_callback["running"]["runningOff"] == {"socket-io-file-start.loading": False}
 
-    stream_source = socket_io_layout.DEMOS[1].python_source
+    stream_source = socket_io_layout.DEMOS[0].python_source
     assert 'running=[(Output("socket-io-stream-start", "loading"), True, False)]' in stream_source
     assert 'Output("socket-io-stream", "emit")' not in stream_source
-    file_source = socket_io_layout.DEMOS[4].python_source
+    file_source = socket_io_layout.DEMOS[3].python_source
     assert 'running=[(Output("socket-io-file-start", "loading"), True, False)]' in file_source
     assert 'Output("socket-io-file", "emit")' not in file_source
 

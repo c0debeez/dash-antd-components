@@ -6,17 +6,14 @@ import json
 import logging
 import math
 from pprint import pformat
-from typing import Any, cast
 
 from dash import Input, Output, Patch, State, ctx, no_update
-from fastapi import FastAPI
 
 import dash_antd_components as dac
 
-from ...api.services.g2 import generate_g2_options
-from ...extensions.init_openai import get_openai_client
-from ...i18n import normalize_locale
-from ...layouts.extensions.g2.layout import OPENAI_PROMPT_SCENARIOS
+from ...extensions.init_api_client import get_api_client
+from ...layouts.extensions.g2.layout import GENERATED_CHART_STYLE, OPENAI_PROMPT_SCENARIOS, selected_chart
+from ...utils.i18n import localize_component, normalize_locale
 
 SALES_DATA = [
     {"category": "Jan", "value": 38},
@@ -58,7 +55,7 @@ def format_g2_code(options):
     options={options_code},
     export={{"format": "png", "filename": "g2-openai-chart"}},
     responsive=True,
-    style={{"height": 400, "width": "100%"}},
+    style={GENERATED_CHART_STYLE!r},
 )\n"""
 
 
@@ -76,7 +73,18 @@ def realtime_data(n_intervals):
     ]
 
 
+def switch_chart(chart_type, preferences):
+    return localize_component(selected_chart(chart_type), normalize_locale(preferences))
+
+
 def register_callbacks(app):
+    app.callback(
+        Output("g2-chart-result", "children"),
+        Input("g2-chart-type", "value"),
+        State("usage-preferences", "data"),
+        prevent_initial_call=True,
+    )(switch_chart)
+
     @app.callback(
         Output("g2-openai-scenario", "options"),
         Output("g2-openai-prompt", "value"),
@@ -113,12 +121,7 @@ def register_callbacks(app):
         content = OPENAI_DEMO_COPY[locale]
 
         try:
-            server = cast(FastAPI, cast(Any, app).server)
-            options = await generate_g2_options(
-                prompt,
-                get_openai_client(server),
-                server.state.settings,
-            )
+            options = await get_api_client(app).generate_g2(prompt)
         except Exception:
             LOGGER.exception("OpenAI failed to generate G2 options")
             return no_update, dac.Message(content["failure"], type="error"), no_update, no_update
@@ -128,7 +131,7 @@ def register_callbacks(app):
                 options=options,
                 export={"format": "png", "filename": "g2-openai-chart"},
                 responsive=True,
-                style={"height": 400, "width": "100%"},
+                style=GENERATED_CHART_STYLE,
             ),
             dac.Message(content["message"], type="success"),
             format_g2_code(options),

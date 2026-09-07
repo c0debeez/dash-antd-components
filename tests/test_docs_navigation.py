@@ -3,11 +3,12 @@ from typing import Any, cast
 from dash import Dash
 
 import dash_antd_components as dac
-from docs.src.i18n import document_text
 from docs.src.layouts.app import (
     ANTD_VERSION,
     CLAUDE_MCP_COMMAND,
     CODEX_MCP_COMMAND,
+    DASH_VERSION,
+    FASTAPI_VERSION,
     GEMINI_MCP_COMMAND,
     HEADER_ICON_CLASS,
     LIBRARY_VERSION,
@@ -19,6 +20,8 @@ from docs.src.layouts.app import (
     _sidebar_items,
     _theme_switch_icon,
 )
+from docs.src.layouts.app.root import _technology_badges
+from docs.src.utils.i18n import document_text
 
 
 def _component_by_id(component, component_id: str):
@@ -41,6 +44,46 @@ def test_overview_displays_library_and_antd_versions():
 
     assert f"dash-ant-design {LIBRARY_VERSION}" in version_description
     assert f"Ant Design {ANTD_VERSION}" in version_description
+
+
+def test_header_displays_backend_and_frontend_build_versions():
+    badges = _technology_badges(Dash(__name__))
+    dash_badge = cast(Any, _component_by_id(badges, "usage-dash-version"))
+    fastapi_badge = cast(Any, _component_by_id(badges, "usage-fastapi-version"))
+    antd_badge = cast(Any, _component_by_id(badges, "usage-antd-version"))
+    dash_tooltip = cast(Any, _component_by_id(badges, "usage-dash-version-tooltip"))
+    fastapi_tooltip = cast(Any, _component_by_id(badges, "usage-fastapi-version-tooltip"))
+    antd_tooltip = cast(Any, _component_by_id(badges, "usage-antd-version-tooltip"))
+
+    assert isinstance(dash_badge, dac.Button)
+    assert isinstance(fastapi_badge, dac.Button)
+    assert isinstance(antd_badge, dac.Button)
+    assert isinstance(dash_tooltip, dac.Tooltip)
+    assert isinstance(fastapi_tooltip, dac.Tooltip)
+    assert isinstance(antd_tooltip, dac.Tooltip)
+    assert getattr(dash_badge, "children", None) is None
+    assert getattr(fastapi_badge, "children", None) is None
+    assert getattr(antd_badge, "children", None) is None
+    assert dash_tooltip.title == f"Dash {DASH_VERSION}"
+    assert fastapi_tooltip.title == f"FastAPI {FASTAPI_VERSION}"
+    assert antd_tooltip.title == f"Ant Design {ANTD_VERSION}"
+    assert dash_badge.type == fastapi_badge.type == antd_badge.type == "text"
+    assert isinstance(dash_badge.icon, dac.Icon)
+    assert isinstance(fastapi_badge.icon, dac.Icon)
+    assert isinstance(antd_badge.icon, dac.Icon)
+    assert dash_badge.icon.children.children[0].src.endswith("/assets/images/plotly-mark-black.svg")
+    assert dash_badge.icon.children.children[1].src.endswith("/assets/images/plotly-mark-white.svg")
+    assert dash_badge.icon.children.children[0].className == "size-full dark:hidden!"
+    assert dash_badge.icon.children.children[1].className == "hidden! size-full dark:block!"
+    assert fastapi_badge.icon.children.src.endswith("/assets/images/fastapi.svg")
+    assert antd_badge.icon.children.src.endswith("/assets/images/ant-design-logo.svg")
+    assert {dash_badge.icon.className, fastapi_badge.icon.className, antd_badge.icon.className} == {"size-4 shrink-0"}
+    assert dash_badge.icon.style["fontSize"] == 16
+    assert fastapi_badge.icon.style["fontSize"] == 16
+    assert antd_badge.icon.style["fontSize"] == 16
+    assert dash_badge.href == "https://dash.plotly.com/"
+    assert fastapi_badge.href == "https://fastapi.tiangolo.com/"
+    assert antd_badge.href == "https://ant.design/"
 
 
 def test_overview_documents_mcp_setup_and_usage():

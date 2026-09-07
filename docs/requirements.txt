@@ -3,6 +3,7 @@ dash-ant-design==0.2.0
 babel>=2.18.0
 dash[async,fastapi]>=4.4.1
 fastapi>=0.141.1
+httpx>=0.28.1
 openai>=3.5.0
 orjson>=3.11.5
 pydantic-settings>=2.12.0

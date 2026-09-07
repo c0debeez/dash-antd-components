@@ -9,7 +9,8 @@ from dash import Dash, dcc, html
 import dash_antd_components as dac
 
 from ...callbacks import register_callbacks
-from ...i18n import text
+from ...metadata import ANTD_VERSION, DASH_VERSION, FASTAPI_VERSION
+from ...utils.i18n import text
 from .chrome import (
     _breadcrumb,
     _direction_switch_icon,
@@ -33,6 +34,96 @@ from .common import (
     data_attributes as _data,
 )
 from .overview import _overview
+
+
+def _technology_badges(app: Dash):
+    button_class = "h-8! w-8! p-0!"
+    icon_class = "size-4 shrink-0"
+    icon_style = {"fontSize": 16}
+    return dac.Flex(
+        [
+            dac.Tooltip(
+                dac.Button(
+                    id="usage-dash-version",
+                    type="text",
+                    icon=dac.Icon(
+                        html.Span(
+                            [
+                                html.Img(
+                                    src=app.get_asset_url("images/plotly-mark-black.svg"),
+                                    alt="",
+                                    className="size-full dark:hidden!",
+                                ),
+                                html.Img(
+                                    src=app.get_asset_url("images/plotly-mark-white.svg"),
+                                    alt="",
+                                    className="hidden! size-full dark:block!",
+                                ),
+                            ],
+                            className="block size-full",
+                        ),
+                        className=icon_class,
+                        style=icon_style,
+                    ),
+                    href="https://dash.plotly.com/",
+                    target="_blank",
+                    **_aria(label=f"Dash {DASH_VERSION}"),
+                    className=button_class,
+                ),
+                id="usage-dash-version-tooltip",
+                title=f"Dash {DASH_VERSION}",
+                placement="bottom",
+            ),
+            dac.Tooltip(
+                dac.Button(
+                    id="usage-fastapi-version",
+                    type="text",
+                    icon=dac.Icon(
+                        html.Img(
+                            src=app.get_asset_url("images/fastapi.svg"),
+                            alt="",
+                            className="size-full",
+                        ),
+                        className=icon_class,
+                        style=icon_style,
+                    ),
+                    href="https://fastapi.tiangolo.com/",
+                    target="_blank",
+                    **_aria(label=f"FastAPI {FASTAPI_VERSION}"),
+                    className=button_class,
+                ),
+                id="usage-fastapi-version-tooltip",
+                title=f"FastAPI {FASTAPI_VERSION}",
+                placement="bottom",
+            ),
+            dac.Tooltip(
+                dac.Button(
+                    id="usage-antd-version",
+                    type="text",
+                    icon=dac.Icon(
+                        html.Img(
+                            src=app.get_asset_url("images/ant-design-logo.svg"),
+                            alt="",
+                            className="size-full",
+                        ),
+                        className=icon_class,
+                        style=icon_style,
+                    ),
+                    href="https://ant.design/",
+                    target="_blank",
+                    **_aria(label=f"Ant Design {ANTD_VERSION}"),
+                    className=button_class,
+                ),
+                id="usage-antd-version-tooltip",
+                title=f"Ant Design {ANTD_VERSION}",
+                placement="bottom",
+            ),
+        ],
+        id="usage-build-info",
+        gap=4,
+        align="center",
+        className="hidden shrink-0 xl:flex",
+    )
 
 
 def _index_string():
@@ -258,9 +349,10 @@ def configure_dash(app: Dash) -> None:
                                                         "relative z-10 hidden min-w-0 flex-1 "
                                                         "md:absolute md:left-1/2 md:top-1/2 md:block "
                                                         "md:w-[min(34rem,38vw)] md:-translate-x-1/2 "
-                                                        "md:-translate-y-1/2"
+                                                        "md:-translate-y-1/2 xl:w-[min(28rem,30vw)]"
                                                     ),
                                                 ),
+                                                _technology_badges(app),
                                                 dac.Space(
                                                     [
                                                         dac.Tooltip(
@@ -339,7 +431,7 @@ def configure_dash(app: Dash) -> None:
                                             id="usage-header",
                                             className=(
                                                 "usage-glass-header relative z-[1200] "
-                                                "flex h-16 shrink-0 items-center "
+                                                "flex h-16 shrink-0 items-center gap-2 "
                                                 "justify-between border-0 border-b "
                                                 "border-solid border-slate-200 bg-white/70 px-3 shadow-sm md:px-5 "
                                                 "dark:border-[#303030] dark:bg-[#141414]/70"

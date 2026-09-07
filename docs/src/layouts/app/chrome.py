@@ -9,9 +9,9 @@ from dash import html
 import dash_antd_components as dac
 from dash_antd_components.Icon import IconName
 
-from ...documents.catalog import CATEGORY_ICONS, CATEGORY_TITLES, PAGES, PAGES_BY_KEY
-from ...documents.renderer import document_search_index
-from ...i18n import category_title, normalize_locale, page_title, text
+from ...utils.catalog import CATEGORY_ICONS, CATEGORY_TITLES, PAGES, PAGES_BY_KEY
+from ...utils.i18n import category_title, normalize_locale, page_title, text
+from ...utils.renderer import document_search_index
 from .common import HEADER_ICON_CLASS
 from .common import data_attributes as _data
 

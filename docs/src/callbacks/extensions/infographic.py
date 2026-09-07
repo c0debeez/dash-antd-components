@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from dash import Input, Output, State
 
-from ...i18n import localize_source, normalize_locale
 from ...layouts.extensions.infographic.layout import (
     INFOGRAPHIC_LLM_HINT,
     INFOGRAPHIC_LLM_HINT_EN,
@@ -13,6 +12,7 @@ from ...layouts.extensions.infographic.layout import (
     LLM_RENDER_JS,
     LLM_START_JS,
 )
+from ...utils.i18n import localize_source, normalize_locale
 
 BASIC_SYNTAX = """
 infographic list-row-simple-horizontal-arrow

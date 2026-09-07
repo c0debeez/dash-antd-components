@@ -6,12 +6,12 @@ from typing import Any, Literal, TypedDict
 
 from dash import Input, Output, ctx, no_update
 
-from ...documents.catalog import PAGES_BY_KEY
-from ...documents.renderer import render_document
-from ...i18n import normalize_locale
 from ...layouts.app.cache import render_overview, render_standalone_demo
 from ...layouts.app.pages import _not_found
 from ...layouts.registry import get_demo
+from ...utils.catalog import PAGES_BY_KEY
+from ...utils.i18n import normalize_locale
+from ...utils.renderer import render_document
 
 
 class Route(TypedDict):

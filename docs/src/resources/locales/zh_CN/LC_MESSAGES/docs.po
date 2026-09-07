@@ -17487,7 +17487,22 @@ msgid "demo.fragment-theme-token.title"
 msgstr "获取上层参数配置组件的样式 Token"
 
 msgid "demo.g2-basic.description"
-msgstr "使用 G2 Spec 声明柱状图。"
+msgstr "使用 G2 Spec 声明柱状图，并通过内置导出按钮下载图片。"
+
+msgid "demo.g2-chart-gallery.title"
+msgstr "图表类型"
+
+msgid "demo.g2-chart-gallery.description"
+msgstr "切换图表类型，在同一容器中查看不同图形与交互。"
+
+msgid "content.雷达图"
+msgstr "雷达图"
+
+msgid "content.桑基图"
+msgstr "桑基图"
+
+msgid "content.折线 + 点"
+msgstr "折线 + 点"
 
 msgid "demo.g2-basic.title"
 msgstr "基础使用"
@@ -24210,20 +24225,14 @@ msgstr "选择场景或直接输入自然语言，说明分析问题、单位和
 msgid "content.发送"
 msgstr "发送"
 
-msgid "demo.socket-io-basic.description"
-msgstr "使用默认命名空间发送事件，并读取连接 ID、带序号的消息和服务端确认回执。"
-
-msgid "demo.socket-io-basic.title"
-msgstr "双向通信"
-
 msgid "document.socket-io.block-1"
 msgstr ""
 "`SocketIO` 提供 JSON 安全的 Socket.IO 客户端。`message` 包含事件名、数据、时间戳和单调递增的 "
 "`sequence`；`socketId`、`status`、服务端确认回执 `acknowledgement` 与 `error` "
-"均为只读属性。文档服务通过 `REDIS_URL` 配置 python-socketio 的 ASGI Redis manager，使广播与房间通信可跨实例工作。Redis "
-"不保存聊天记录、日志或文件分块，只保存最长 5 分钟的轻量房间活动摘要，避免占用 Hobby 免费数据库的 30 MB 空间。部署到 Vercel"
-" Hobby 时应启用 Fluid Compute、强制使用 websocket transport，并允许客户端在函数最长 300 "
-"秒运行时间结束后自动重连；长任务应移交外部 worker。"
+"均为只读属性。文档服务通过 `REDIS_URL` 配置 python-socketio 的 ASGI Redis "
+"manager，使广播与房间通信可跨实例工作。Redis 不保存聊天记录、日志或文件分块，只保存最长 5 分钟的轻量房间活动摘要，避免占用 "
+"Hobby 免费数据库的 30 MB 空间。部署到 Vercel Hobby 时应启用 Fluid Compute、强制使用 websocket "
+"transport，并允许客户端在函数最长 300 秒运行时间结束后自动重连；长任务应移交外部 worker。"
 
 msgid "page.socket-io.title"
 msgstr "SocketIO 实时通信"
@@ -24719,3 +24728,30 @@ msgstr "关于“"
 
 msgid "content.”，流式响应可以更快呈现首批内容并持续反馈生成进度。"
 msgstr "”，流式响应可以更快呈现首批内容并持续反馈生成进度。"
+
+msgid "content.区域销售排名"
+msgstr "区域销售排名"
+
+msgid "content.用户转化流向"
+msgstr "用户转化流向"
+
+msgid "content.产品能力对比"
+msgstr "产品能力对比"
+
+msgid "content.产品组合矩形树图"
+msgstr "产品组合矩形树图"
+
+msgid "content.配送时长分布"
+msgstr "配送时长分布"
+
+msgid "content.质量问题帕累托分析"
+msgstr "质量问题帕累托分析"
+
+msgid "content.流量来源占比趋势"
+msgstr "流量来源占比趋势"
+
+msgid "content.蚂蚁金服-支付宝事业群-商家服务及开放平台事业部-"
+msgstr "蚂蚁金服-支付宝事业群-商家服务及开放平台事业部-"
+
+msgid "content.公共服务部-运营部-"
+msgstr "公共服务部-运营部-"

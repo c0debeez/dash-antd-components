@@ -6,9 +6,9 @@ from dash import dcc, html
 
 import dash_antd_components as dac
 
-from ...documents.catalog import CATEGORY_TITLES, COMPONENT_NAME_MAPPINGS
-from ...i18n import category_title, text
 from ...metadata import ANTD_VERSION, LIBRARY_VERSION
+from ...utils.catalog import CATEGORY_TITLES, COMPONENT_NAME_MAPPINGS
+from ...utils.i18n import category_title, text
 from .common import PrismTheme
 
 OVERVIEW_APP_CODE = """from dash import Dash, Input, Output, callback

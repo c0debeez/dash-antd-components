@@ -6,8 +6,8 @@ from typing import Any, cast
 
 from dash import ALL, Input, Output, State, ctx, no_update
 
-from ...i18n import normalize_locale, text
 from ...layouts.registry import get_demo
+from ...utils.i18n import normalize_locale, text
 
 
 def register_callbacks(app) -> None:

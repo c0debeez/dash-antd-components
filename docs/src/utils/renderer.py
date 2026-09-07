@@ -14,10 +14,10 @@ from plotly.utils import PlotlyJSONEncoder
 import dash_antd_components as dac
 
 from ..config import API_PATH
-from ..i18n import category_title, component_api_description, demo_text, document_text, page_title, text
 from ..layouts.registry import DEMOS
 from .catalog import CATEGORY_TITLES, PAGES_BY_KEY
 from .frontmatter import document_sources
+from .i18n import category_title, component_api_description, demo_text, document_text, page_title, text
 
 DIRECTIVE = re.compile(r"<!--\s*(demo|api):([^>]+?)\s*-->|<!--\s*empty-demo\s*-->")
 I18N_DIRECTIVE = re.compile(r"<!--\s*i18n:([^>]+?)\s*-->")

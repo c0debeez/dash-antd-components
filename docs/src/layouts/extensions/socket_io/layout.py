@@ -33,46 +33,6 @@ def user_select(component_id: str, avatar_id: str, value: str = "Alice"):
     )
 
 
-def output_panel(component_id: str, initial: str):
-    return dac.Collapse(
-        items=[
-            {
-                "key": "callback-output",
-                "label": "回调输出",
-                "forceRender": True,
-                "children": dac.Prism(initial, id=component_id, language="json", theme="system"),
-            }
-        ],
-        bordered=False,
-        expandIconPlacement="end",
-    )
-
-
-def basic():
-    return dac.Flex(
-        [
-            dac.SocketIO(
-                id="socket-io-basic",
-                events=["welcome", "echo"],
-                options={"transports": ["websocket"]},
-            ),
-            dac.Flex(
-                [
-                    dac.Input(id="socket-io-basic-input", value="Hello from Dash", style={"width": 280}),
-                    dac.Button("发送", id="socket-io-basic-send", type="primary"),
-                    dac.Button("连接", id="socket-io-basic-connect"),
-                    dac.Button("断开", id="socket-io-basic-disconnect"),
-                ],
-                gap="small",
-                wrap=True,
-            ),
-            output_panel("socket-io-basic-output", '{"status": "DISCONNECTED", "socketId": null}'),
-        ],
-        vertical=True,
-        gap="medium",
-    )
-
-
 def streaming():
     return dac.Flex(
         [
@@ -197,58 +157,6 @@ def rooms():
         gap="medium",
     )
 
-
-BASIC_SERVER_SOURCE = """from socketio import AsyncServer
-
-socketio: AsyncServer = app.server.state.socketio
-
-
-@socketio.on("connect")
-async def handle_connect(sid, environ, auth=None):
-    await socketio.emit(
-        "welcome",
-        {"message": "Socket.IO connected", "authenticated": bool(auth)},
-        to=sid,
-    )
-
-
-@socketio.on("echo")
-async def handle_echo(sid, data):
-    await socketio.emit("echo", {"socketId": sid, **data}, to=sid)
-    return {"accepted": True, "receivedEvent": "echo"}
-"""
-
-BASIC_CALLBACK = """@app.callback(
-    Output("socket-io-basic", "emit"),
-    Input("socket-io-basic-send", "n_clicks"),
-    State("socket-io-basic-input", "value"),
-    prevent_initial_call=True,
-)
-def send_socket_message(n_clicks, message):
-    return {"event": "echo", "data": {"message": message}, "acknowledgement": True, "timeout": 5000}
-
-
-@app.callback(
-    Output("socket-io-basic-output", "code"),
-    Input("socket-io-basic", "status"),
-    Input("socket-io-basic", "socketId"),
-    Input("socket-io-basic", "message"),
-    Input("socket-io-basic", "acknowledgement"),
-    Input("socket-io-basic", "error"),
-)
-def show_socket_state(status, socket_id, message, acknowledgement, error):
-    return json.dumps(
-        {
-            "status": status,
-            "socketId": socket_id,
-            "message": message,
-            "acknowledgement": acknowledgement,
-            "error": error,
-        },
-        ensure_ascii=False,
-        indent=2,
-    )
-"""
 
 STREAM_SERVER_SOURCE = """async def stream_text(sid, locale):
     for index, word in enumerate(generate_response(locale), start=1):
@@ -529,16 +437,6 @@ def update_room_controls(message):
 
 
 DEMOS = (
-    DemoSpec(
-        "socket-io-basic",
-        "socket-io",
-        "双向通信",
-        "使用默认命名空间发送事件，并读取连接 ID、带序号的消息和服务端确认回执。",
-        basic,
-        python_preamble=BASIC_SERVER_SOURCE,
-        python_callback=BASIC_CALLBACK,
-        source="dash",
-    ),
     DemoSpec(
         "socket-io-stream",
         "socket-io",

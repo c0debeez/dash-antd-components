@@ -21,14 +21,14 @@ The documentation source is split by responsibility:
 - `docs/src/resources/markdown/<category>/<component>.md` contains page prose and `demo`/`api` directives.
 - `docs/src/layouts/<category>/<component>/` contains executable Dash layouts.
 - `docs/src/callbacks/` contains callbacks registered by the documentation application.
-- `docs/src/documents/` discovers, parses, and renders documentation sources.
+- `docs/src/utils/catalog.py`, `frontmatter.py`, and `renderer.py` discover, parse, and render documentation sources.
 - `docs/src/resources/` contains non-public Markdown, locale catalogs, and source fonts.
 - `docs/src/assets/` contains static files served directly by Dash.
 - `docs/src/components/` is reserved for reusable Dash AIO or documentation-only components when needed.
 - `docs/src/__init__.py` provides the FastAPI application factory and lifespan resources.
 - `docs/src/extensions/` registers Dash, ASGI Socket.IO, and OpenAI integrations.
-- `docs/src/i18n/`, `docs/src/api/`, and `docs/src/generation/` contain their respective application services.
-- `docs/src/generated/api.json` is generated from component metadata and Python signatures.
+- `docs/src/api/` contains backend API services; `docs/src/utils/` contains translation helpers, the API client, and documentation generation tools.
+- `docs/src/resources/generated/api.json` is generated from component metadata and Python signatures.
 - `docs/app.py` provides the ASGI and local Uvicorn development entry point.
 
 Regenerate and validate the API documentation after changing component metadata:

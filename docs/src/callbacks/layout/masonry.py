@@ -6,7 +6,7 @@ from dash import ALL, Input, Output, State, ctx, no_update
 
 import dash_antd_components as dac
 
-from ...i18n import localize_component, normalize_locale
+from ...utils.i18n import localize_component, normalize_locale
 
 COLUMNS = 4
 

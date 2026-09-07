@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="42 20 67 67">
+  <defs>
+    <linearGradient id="plotly-gradient" x1="46.87" y1="36.9" x2="104.87" y2="36.9" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff2c6d" />
+      <stop offset="1" stop-color="#7fe4ff" />
+    </linearGradient>
+  </defs>
+  <g fill="url(#plotly-gradient)">
+    <circle cx="84.16" cy="45.19" r="4.14" />
+    <circle cx="100.73" cy="28.61" r="4.14" />
+    <circle cx="84.16" cy="28.61" r="4.14" />
+    <circle cx="67.59" cy="28.61" r="4.14" />
+    <circle cx="51.02" cy="28.61" r="4.14" />
+    <circle cx="51.02" cy="45.19" r="4.14" />
+  </g>
+  <g fill="#fff">
+    <path d="M51.02 57.61a4.14 4.14 0 0 0-4.14 4.14v16.57a4.14 4.14 0 0 0 8.28 0V61.75a4.14 4.14 0 0 0-4.14-4.14Z" />
+    <path d="M84.16 57.61a4.14 4.14 0 0 0-4.14 4.14v16.57a4.14 4.14 0 0 0 8.28 0V61.75a4.14 4.14 0 0 0-4.14-4.14Z" />
+    <path d="M67.59 41.04a4.14 4.14 0 0 0-4.14 4.14v33.14a4.14 4.14 0 0 0 8.28 0V45.18a4.14 4.14 0 0 0-4.14-4.14Z" />
+    <path d="M100.73 41.04a4.14 4.14 0 0 0-4.14 4.14v33.14a4.14 4.14 0 0 0 8.28 0V45.18a4.14 4.14 0 0 0-4.14-4.14Z" />
+  </g>
+</svg>

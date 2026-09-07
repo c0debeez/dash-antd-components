@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dash import Input, Output, State
 
-from ...i18n import normalize_locale
+from ...utils.i18n import normalize_locale
 
 
 def register_callbacks(app):

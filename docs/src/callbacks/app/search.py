@@ -2,9 +2,9 @@
 
 from dash import Input, Output, State, no_update
 
-from ...documents.catalog import PAGES_BY_KEY
-from ...i18n import normalize_locale, text
 from ...layouts.app.chrome import _search_items
+from ...utils.catalog import PAGES_BY_KEY
+from ...utils.i18n import normalize_locale, text
 
 
 def register_callbacks(app) -> None:

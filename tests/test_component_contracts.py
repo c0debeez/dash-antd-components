@@ -462,7 +462,11 @@ def test_g2_runtime_registers_sunburst_plot_extension():
     assert "stroke: token.colorBgContainer" in source
     assert "drillDown: getDrillDownTheme(token)" in source
     assert "viewFill: token.colorBgContainer" in source
-    assert "labelFill: token.colorTextSecondary" in source
+    assert "labelFill: token.colorText" in source
+    assert "fill: token.colorText" in source
+    assert "fill: token.colorTextLightSolid" in source
+    assert "itemLabelFillOpacity: 1" in source
+    assert "labelOpacity: 1" in source
     assert "titleFill: token.colorText" in source
     assert "connectorStroke: token.colorBorder" in source
     assert "[configSignal, themeSignal]" in source
@@ -951,7 +955,7 @@ def test_masonry_generated_metadata_preserves_responsive_runtime_types():
         gutter=[{"xs": 8, "sm": 12, "md": 16}, 24],
     ).to_plotly_json()["props"]
     metadata = json.loads((Path(__file__).parents[1] / "dash_antd_components" / "metadata.json").read_text())
-    api = json.loads((Path(__file__).parents[1] / "docs" / "src" / "generated" / "api.json").read_text())
+    api = json.loads((Path(__file__).parents[1] / "docs" / "src" / "resources" / "generated" / "api.json").read_text())
     masonry = next(value for value in metadata.values() if value["displayName"] == "Masonry")
     masonry_api = api["components"]["Masonry"]
     gutter_api = next(prop for prop in masonry_api["props"] if prop["property"] == "gutter")

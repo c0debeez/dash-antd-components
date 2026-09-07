@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dash import Input, Output, State
 
-from ...i18n import localize_component, normalize_locale
+from ...utils.i18n import localize_component, normalize_locale
 
 SALES_DATA = [
     {"province": "浙江", "city": "杭州", "category": "家具", "type": "桌子", "sales": 7789, "profit": 2367},

@@ -135,8 +135,8 @@ def validate_catalogs() -> list[str]:
             f"extra={sorted(markdown_keys - document_keys)}"
         )
 
-    from ..documents.catalog import PAGES
     from ..layouts.registry import DEMOS
+    from .catalog import PAGES
 
     expected_navigation_keys = {
         *(f"page.{page.key}.title" for page in PAGES),
@@ -167,7 +167,9 @@ def validate_catalogs() -> list[str]:
     if untranslated_chinese_api:
         errors.append(f"zh_CN API translations still contain only English text: {untranslated_chinese_api}")
 
-    chinese_content = {value for key, value in locale_messages.get("zh_CN", {}).items() if key.startswith("content.") and value}
+    chinese_content = {
+        value for key, value in locale_messages.get("zh_CN", {}).items() if key.startswith("content.") and value
+    }
     if len(chinese_content) != sum(key.startswith("content.") for key in template_keys):
         errors.append("zh_CN content translations must be unique")
     return errors

@@ -6,7 +6,7 @@ from dash import Input, Output, State, ctx
 
 import dash_antd_components as dac
 
-from ...i18n import localize_component, normalize_locale
+from ...utils.i18n import localize_component, normalize_locale
 
 PLAIN_OPTIONS = ["Apple", "Pear", "Orange"]
 

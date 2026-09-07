@@ -9,8 +9,9 @@ def register_api(app: FastAPI) -> None:
     from .views.g2 import router as g2_router
     from .views.infographic import router as infographic_router
     from .views.markdown import router as markdown_router
+    from .views.socketio import router as socketio_router
 
-    for router in (examples_router, g2_router, infographic_router, markdown_router):
+    for router in (examples_router, g2_router, infographic_router, markdown_router, socketio_router):
         app.include_router(router)
 
 

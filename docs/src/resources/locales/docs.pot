@@ -17209,6 +17209,21 @@ msgstr ""
 msgid "demo.g2-basic.description"
 msgstr ""
 
+msgid "demo.g2-chart-gallery.title"
+msgstr ""
+
+msgid "demo.g2-chart-gallery.description"
+msgstr ""
+
+msgid "content.雷达图"
+msgstr ""
+
+msgid "content.桑基图"
+msgstr ""
+
+msgid "content.折线 + 点"
+msgstr ""
+
 msgid "demo.g2-basic.title"
 msgstr ""
 
@@ -22734,12 +22749,6 @@ msgstr ""
 msgid "content.发送"
 msgstr ""
 
-msgid "demo.socket-io-basic.description"
-msgstr ""
-
-msgid "demo.socket-io-basic.title"
-msgstr ""
-
 msgid "document.socket-io.block-1"
 msgstr ""
 
@@ -23245,4 +23254,31 @@ msgid "content.关于“"
 msgstr ""
 
 msgid "content.”，流式响应可以更快呈现首批内容并持续反馈生成进度。"
+msgstr ""
+
+msgid "content.区域销售排名"
+msgstr ""
+
+msgid "content.用户转化流向"
+msgstr ""
+
+msgid "content.产品能力对比"
+msgstr ""
+
+msgid "content.产品组合矩形树图"
+msgstr ""
+
+msgid "content.配送时长分布"
+msgstr ""
+
+msgid "content.质量问题帕累托分析"
+msgstr ""
+
+msgid "content.流量来源占比趋势"
+msgstr ""
+
+msgid "content.蚂蚁金服-支付宝事业群-商家服务及开放平台事业部-"
+msgstr ""
+
+msgid "content.公共服务部-运营部-"
 msgstr ""

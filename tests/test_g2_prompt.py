@@ -3,14 +3,17 @@ import inspect
 import json
 from pathlib import Path
 from types import SimpleNamespace
-from typing import cast
+from typing import Any, cast
+
+from openai import AsyncOpenAI
 
 from dash_antd_components.prompts import g2
 from docs.src.api.services.g2 import generate_g2_options, is_d3_format, normalize_g2_options
+from docs.src.api.services.g2_retrieval import search_g2_examples
 from docs.src.callbacks.extensions.g2 import format_g2_code
 from docs.src.config import Settings
 from docs.src.layouts.extensions.g2.layout import DEMOS as G2_DEMOS
-from docs.src.layouts.extensions.g2.layout import OPENAI_CHART_PROMPT, OPENAI_PROMPT_SCENARIOS
+from docs.src.layouts.extensions.g2.layout import OPENAI_CHART_PROMPT, OPENAI_PROMPT_SCENARIOS, selected_chart
 
 
 class FakeChatCompletions:
@@ -25,13 +28,47 @@ class FakeChatCompletions:
         return SimpleNamespace(choices=[SimpleNamespace(message=message)])
 
 
+def test_retrieved_pareto_example_separates_units_and_localizes_visible_titles():
+    options = search_g2_examples("质量问题帕累托分析", 1)[0]["options"]
+    bars, line, points = options["children"]
+    assert bars["scale"]["y"]["key"] != line["scale"]["y"]["key"]
+    assert line["scale"]["y"] == points["scale"]["y"] == {"key": "cumulative", "domain": [0, 1], "nice": False}
+    assert "shape" not in line["encode"]
+    assert options["padding"] == "auto"
+    assert options["clip"] is True
+    assert options["insetTop"] > 0
+    assert options["legend"]["color"]["position"] == "top"
+    assert options["axis"]["x"]["title"] == "问题原因"
+    assert bars["axis"]["y"]["title"] == "数量（条）"
+    assert line["axis"]["y"]["position"] == "right"
+    assert line["axis"]["y"]["title"] == "累计占比"
+    assert line["axis"]["y"]["labelFormatter"] == ".0%"
+    assert options["interaction"]["tooltip"]["shared"] is True
+    assert bars["tooltip"]["items"] == [{"field": "count", "name": "数量（条）", "valueFormatter": ",.0f"}]
+    assert line["tooltip"]["items"] == [{"field": "pct", "name": "累计占比", "valueFormatter": ".1%"}]
+    assert points["tooltip"] is False
+    assert points["style"]["stroke"] == line["style"]["stroke"]
+    total = sum(row["count"] for row in options["data"])
+    cumulative = 0
+    for row in options["data"]:
+        cumulative += row["count"]
+        assert row["pct"] == cumulative / total
+    assert options["data"][-1]["pct"] == 1
+
+
 def test_g2_system_prompt_targets_json_safe_dash_options():
     assert g2.system_prompt.startswith("# G2 图表生成规范")
-    assert 7000 < len(g2.system_prompt) < 12000
+    assert len(g2.system_prompt) < 10000
+    assert "```json" not in g2.system_prompt
+    assert "装配偏差" not in g2.system_prompt
     assert "dash_antd_components.G2(options=<result>)" in g2.system_prompt
     assert "Critical: Output Language Follows User Input" in g2.system_prompt
     assert "The language used in this prompt or in the examples" in g2.system_prompt
     assert "最新用户输入的主要语言" in g2.system_prompt
+    assert "用户明确指定的展示语言 > 最新自然语言请求的主要语言" in g2.system_prompt
+    assert "Chinese request => Chinese display text; English request => English display text." in g2.system_prompt
+    assert "英文 JSON 键或技术名词不代表要求英文" in g2.system_prompt
+    assert "各自的 `tooltip.items[].name`" in g2.system_prompt
     assert "英文输入或明确要求英文时" in g2.system_prompt
     assert "`data` 中的展示文本、图例、X/Y 轴" in g2.system_prompt
     assert "`formatter` 只能是合法、语言无关的 D3 format" in g2.system_prompt
@@ -54,7 +91,10 @@ def test_g2_system_prompt_targets_json_safe_dash_options():
     assert "生成规则" in g2.system_prompt
     assert "合法 Mark" in g2.system_prompt
     assert "图表选择" in g2.system_prompt
-    assert "语法示例" in g2.system_prompt
+    assert "检索参考" in g2.system_prompt
+    assert "<g2_examples>" in g2.system_prompt
+    assert "检索排序不是正确性保证" in g2.system_prompt
+    assert "无相关参考时使用通用图形语法" in g2.system_prompt
     assert "Dash 组件适配" in g2.system_prompt
     assert "生成流程" in g2.system_prompt
     assert "自检清单" in g2.system_prompt
@@ -73,16 +113,41 @@ def test_g2_system_prompt_targets_json_safe_dash_options():
     assert "通过 `@antv/g2-extension-plot` 注册" in g2.system_prompt
     assert "层级根节点必须放在 `data.value` 中" in g2.system_prompt
     assert "禁止把层级根节点直接赋给 `data`" in g2.system_prompt
+    assert '不要输出\n`style.labelText: "name"`' in g2.system_prompt
+    assert '`encode.color: "name"`' in g2.system_prompt
+    assert "导致 `NaN`、重复名称或单色图形" in g2.system_prompt
+    assert "使用合法的 `valueFormatter`" in g2.system_prompt
     assert "`padding` 只能是单个数字" in g2.system_prompt
     assert "不使用白色或近白色作为主要填充色" in g2.system_prompt
-    assert '"transform": [{"type": "dodgeX"}]' in g2.system_prompt
-    assert '"labelFormatter": ".1%"' in g2.system_prompt
     assert "`~s万`" in g2.system_prompt
     assert '`displayLabel: "品牌 32%"`' in g2.system_prompt
     assert "G2 Chart Generation Specification" not in g2.system_prompt
     assert "Default to an inline array of records" not in g2.system_prompt
     assert not hasattr(g2, "system_prompt_en")
     assert not hasattr(g2, "system_prompt_for")
+
+
+def test_generated_tooltip_localization_keeps_binding_fields_and_number_formats():
+    for count_name, share_name in [("数量", "累计占比"), ("Count", "Cumulative share")]:
+        options = normalize_g2_options(
+            {
+                "type": "line",
+                "data": [{"category": "A", "count": 62, "cumulativeShare": 0.88}],
+                "encode": {"x": "category", "y": "cumulativeShare"},
+                "tooltip": {
+                    "title": "category",
+                    "items": [
+                        {"field": "count", "name": count_name, "valueFormatter": ",.0f"},
+                        {"field": "cumulativeShare", "name": share_name, "valueFormatter": ".1%"},
+                    ],
+                },
+            }
+        )
+        assert options["data"][0] == {"category": "A", "count": 62, "cumulativeShare": 0.88}
+        assert options["tooltip"]["items"] == [
+            {"field": "count", "name": count_name, "valueFormatter": ",.0f"},
+            {"field": "cumulativeShare", "name": share_name, "valueFormatter": ".1%"},
+        ]
 
 
 def test_generate_g2_options_uses_explicit_async_openai_client():
@@ -93,7 +158,7 @@ def test_generate_g2_options_uses_explicit_async_openai_client():
             "encode": {"x": "month", "y": "value"},
         }
     )
-    client = SimpleNamespace(chat=SimpleNamespace(completions=chat_completions))
+    client = cast(AsyncOpenAI, cast(Any, SimpleNamespace(chat=SimpleNamespace(completions=chat_completions))))
     options = asyncio.run(
         generate_g2_options(
             "Generate a monthly sales line chart",
@@ -104,11 +169,13 @@ def test_generate_g2_options_uses_explicit_async_openai_client():
 
     assert options["type"] == "line"
     request = chat_completions.request
+    assert request is not None
     assert request["model"] == "test-model"
     assert request["messages"][0] == {"role": "system", "content": g2.system_prompt}
     assert request["messages"][1]["role"] == "system"
     assert request["messages"][1]["content"].startswith("Use these retrieved JSON-safe dac.G2 examples")
     assert "<g2_examples>" in request["messages"][1]["content"]
+    assert "not the language of these references or data keys" in request["messages"][1]["content"]
     assert request["messages"][2] == {"role": "user", "content": "Generate a monthly sales line chart"}
     assert request["response_format"] == {"type": "json_object"}
     assert request["extra_body"] == {"thinking": {"type": "disabled"}}
@@ -203,6 +270,34 @@ def test_g2_generated_options_remove_unusable_sequential_encoding():
     assert "scale" not in options
 
 
+def test_g2_generated_treemap_uses_builtin_hierarchy_labels_and_colors():
+    options = normalize_g2_options(
+        {
+            "type": "treemap",
+            "data": {"value": {"name": "root", "children": [{"name": "Product", "value": 860}]}},
+            "encode": {"value": "value", "color": "name"},
+            "scale": {"color": {"type": "ordinal"}},
+            "style": {"labelText": "name", "labelFormatter": "~s", "labelFontSize": 12},
+            "labels": [
+                {"text": "name", "position": "top-left"},
+                {"text": "value", "position": "bottom-right", "formatter": "~s"},
+            ],
+            "tooltip": {
+                "title": "name",
+                "items": [{"field": "value", "name": "Revenue", "formatter": "~s"}],
+            },
+            "legend": {"color": {"title": "Business"}},
+        }
+    )
+
+    assert options["encode"] == {"value": "value"}
+    assert options["style"] == {"labelFontSize": 12}
+    assert options["labels"] == [{"text": "value", "position": "bottom-right", "formatter": "~s"}]
+    assert options["tooltip"] == {"items": [{"field": "value", "name": "Revenue", "valueFormatter": "~s"}]}
+    assert "scale" not in options
+    assert "legend" not in options
+
+
 def test_g2_openai_demo_documents_server_side_generation():
     demo = next(item for item in G2_DEMOS if item.id == "g2-openai")
     layout = demo.layout()
@@ -212,7 +307,9 @@ def test_g2_openai_demo_documents_server_side_generation():
 
     assert children[0].id == "g2-openai-scenario"
     assert children[0].value == "revenue-target"
-    assert len(children[0].options) == 5
+    assert len(children[0].options) == 12
+    assert children[0].showSearch is True
+    assert children[0].optionFilterProp == "label"
     assert children[1].id == "g2-openai-prompt"
     assert children[1].readOnly is False
     assert "自然语言、表格、列表或 JSON" in children[1].placeholder
@@ -227,13 +324,20 @@ def test_g2_openai_demo_documents_server_side_generation():
     assert children[6].children.id == "g2-openai-code-prism"
     assert children[6].children.copyable is True
     assert children[1].value == OPENAI_CHART_PROMPT
-    assert len(OPENAI_PROMPT_SCENARIOS) == 5
+    assert len(OPENAI_PROMPT_SCENARIOS) == 12
     assert {scenario["zh-cn"]["label"] for scenario in OPENAI_PROMPT_SCENARIOS.values()} == {
         "渠道营收与目标",
         "用户增长趋势",
         "市场份额构成",
         "营销活动投入产出",
         "客服工单热力分布",
+        "区域销售排名",
+        "用户转化流向",
+        "产品能力对比",
+        "产品组合矩形树图",
+        "配送时长分布",
+        "质量问题帕累托分析",
+        "流量来源占比趋势",
     }
     scenario_prompts = [localized["prompt"] for scenario in OPENAI_PROMPT_SCENARIOS.values() for localized in scenario.values()]
     assert all(
@@ -249,6 +353,12 @@ def test_g2_openai_demo_documents_server_side_generation():
     for source in (chinese_source, english_source):
         compile(source, "<g2-openai-example>", "exec")
         assert "from dash_antd_components.prompts.g2 import system_prompt" in source
+        assert "from dash_antd_components.prompts.g2_validation import validate_g2_options" in source
+        assert "errors = validate_g2_options(options)" in source
+        assert "except json.JSONDecodeError:" in source
+        assert 'choice.finish_reason != "stop"' in source
+        assert "choice.message.refusal" in source
+        assert source.index("validate_g2_options(options)") < source.index("options=options")
         assert "from openai import AsyncOpenAI" in source
         assert "client = AsyncOpenAI()" in source
         assert "await client.chat.completions.create" in source
@@ -292,12 +402,12 @@ def test_g2_openai_copy_code_is_valid_python_component_source():
     compile(code, "<copied-g2>", "eval")
 
 
-def test_g2_openai_runtime_calls_generation_service():
+def test_g2_openai_runtime_calls_backend_api():
     from docs.src.callbacks.extensions import g2 as g2_callbacks
 
     callback_source = inspect.getsource(g2_callbacks)
 
-    assert "await generate_g2_options(" in callback_source
+    assert "await get_api_client(app).generate_g2(prompt)" in callback_source
     assert "LLM_SIMULATED_DELAY_SECONDS" not in callback_source
     assert "time.sleep" not in callback_source
     assert 'LOGGER.exception("OpenAI failed to generate G2 options")' in callback_source
@@ -320,8 +430,7 @@ def test_g2_component_page_includes_openai_demo_directive():
 
 
 def test_g2_component_page_includes_sunburst_demo():
-    demo = next(item for item in G2_DEMOS if item.id == "g2-sunburst")
-    props = demo.layout().to_plotly_json()["props"]
+    props = selected_chart("sunburst").to_plotly_json()["props"]
     markdown = (Path(__file__).parents[1] / "docs" / "src" / "resources" / "markdown" / "extensions" / "g2.md").read_text(
         encoding="utf-8"
     )
@@ -331,4 +440,5 @@ def test_g2_component_page_includes_sunburst_demo():
     assert props["options"]["encode"] == {"value": "sum"}
     assert props["options"]["interaction"]["drillDown"]["breadCrumb"]["rootText"] == "root"
     assert props["options"]["interaction"]["drillDown"]["isFixedColor"] is True
-    assert "<!-- demo:g2-sunburst -->" in markdown
+    assert "<!-- demo:g2-chart-gallery -->" in markdown
+    assert "<!-- demo:g2-sunburst -->" not in markdown

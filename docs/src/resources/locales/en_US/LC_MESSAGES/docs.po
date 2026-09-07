@@ -5303,8 +5303,8 @@ msgstr ""
 
 msgid "api.Masonry.layoutData"
 msgstr ""
-"Latest read-only layout result emitted by onLayoutChange, containing only "
-"key and column."
+"Latest read-only layout result emitted by onLayoutChange, containing only"
+" key and column."
 
 msgid "api.Masonry.key"
 msgstr "Unique identifier used by React when rendering lists."
@@ -18445,7 +18445,22 @@ msgid "demo.fragment-theme-token.title"
 msgstr "Get ConfigProvider Style Tokens"
 
 msgid "demo.g2-basic.description"
-msgstr "Declare a column chart with a G2 spec."
+msgstr "Declare a column chart with a G2 spec and download an image using the built-in export button."
+
+msgid "demo.g2-chart-gallery.title"
+msgstr "Chart Types"
+
+msgid "demo.g2-chart-gallery.description"
+msgstr "Switch chart types to explore different visualizations and interactions in one container."
+
+msgid "content.雷达图"
+msgstr "Radar"
+
+msgid "content.桑基图"
+msgstr "Sankey"
+
+msgid "content.折线 + 点"
+msgstr "Line + Point"
 
 msgid "demo.g2-basic.title"
 msgstr "Basic Usage"
@@ -25967,14 +25982,6 @@ msgstr ""
 msgid "content.发送"
 msgstr "Send"
 
-msgid "demo.socket-io-basic.description"
-msgstr ""
-"Emit events through the default namespace and read the connection ID, "
-"sequenced messages, and acknowledgements."
-
-msgid "demo.socket-io-basic.title"
-msgstr "Bidirectional Communication"
-
 msgid "document.socket-io.block-1"
 msgstr ""
 "`SocketIO` provides a JSON-safe Socket.IO client. `message` contains the "
@@ -26519,3 +26526,30 @@ msgid "content.”，流式响应可以更快呈现首批内容并持续反馈�
 msgstr ""
 "\", streaming responses can show initial content sooner and continuously "
 "report generation progress."
+
+msgid "content.区域销售排名"
+msgstr "Regional sales ranking"
+
+msgid "content.用户转化流向"
+msgstr "User conversion flow"
+
+msgid "content.产品能力对比"
+msgstr "Product capability comparison"
+
+msgid "content.产品组合矩形树图"
+msgstr "Product portfolio treemap"
+
+msgid "content.配送时长分布"
+msgstr "Delivery-time distribution"
+
+msgid "content.质量问题帕累托分析"
+msgstr "Quality issue Pareto analysis"
+
+msgid "content.流量来源占比趋势"
+msgstr "Traffic source mix trend"
+
+msgid "content.蚂蚁金服-支付宝事业群-商家服务及开放平台事业部-"
+msgstr "Ant Financial-Alipay-Merchant Services and Open Platform-"
+
+msgid "content.公共服务部-运营部-"
+msgstr "Public Services-Operations-"

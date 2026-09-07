@@ -2,7 +2,7 @@
 
 import dash_antd_components as dac
 
-from ...i18n import text
+from ...utils.i18n import text
 
 
 def _not_found(locale="zh-cn", get_relative_path=lambda path: path):

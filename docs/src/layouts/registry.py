@@ -48,7 +48,7 @@ def demo_pages() -> dict[str, str]:
 
 
 def _page_module_names(page_key: str) -> tuple[str, ...]:
-    from ..documents.catalog import PAGES_BY_KEY
+    from ..utils.catalog import PAGES_BY_KEY
 
     page = PAGES_BY_KEY[page_key]
     module = f"{__package__}.{_module_segment(page.category)}.{_module_segment(page.key)}.layout"

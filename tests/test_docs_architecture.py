@@ -4,9 +4,9 @@ from pathlib import Path
 
 from docs import create_app
 from docs.src.callbacks.app.routing import resolve_route
-from docs.src.documents.catalog import PAGES_BY_KEY
-from docs.src.documents.frontmatter import document_sources
-from docs.src.documents.renderer import _render_document_json, clear_document_caches, render_document
+from docs.src.utils.catalog import PAGES_BY_KEY
+from docs.src.utils.frontmatter import document_sources
+from docs.src.utils.renderer import _render_document_json, clear_document_caches, render_document
 
 
 def test_frontmatter_is_the_page_manifest():
