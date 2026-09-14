@@ -182,6 +182,12 @@ def _demo_grid(entries):
     if not entries:
         return None
 
+    if all(demo.id.startswith("pdf-") for demo, _ in entries):
+        return html.Div(
+            [html.Div(card, className="min-w-0") for _, card in entries],
+            className="grid grid-cols-1 items-start gap-5 md:grid-cols-2",
+        )
+
     return html.Div(
         [html.Div(card, className="mb-5 inline-block w-full break-inside-avoid") for _, card in entries],
         className="columns-1 gap-5 xl:columns-2",
@@ -191,7 +197,7 @@ def _demo_grid(entries):
 def _render_document(key: str, get_relative_path, locale="zh-cn"):
     _, markdown = load_document(key)
     markdown = localize_markdown(markdown, locale)
-    markdown_class_name = "usage-markdown x-markdown-auto-theme"
+    markdown_class_name = "usage-markdown x-markdown-auto-theme" + {"pdf": " pdf-api-markdown"}.get(key, "")
     children: list[Component] = []
     pending_cards = []
     cursor = 0

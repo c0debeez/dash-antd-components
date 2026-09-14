@@ -152,3 +152,33 @@ Redis manager as well. Redis room summaries retain their existing TTL.
 上传、SSE 和 Socket.IO 仍直接使用各自协议。独立部署时应将这些路径代理到后端；
 Socket.IO 连接与任务接口位于不同进程时，两侧必须配置相同的 Redis 消息队列。
 按钮的 `running` 状态持续到任务接口返回，流式分块仍由浏览器端回调直接渲染。
+
+## PDF generation and reading
+
+The PDF page uses `dash-pdf-components>=0.2.0`: one output component for existing files, generated preview, download, and Base64 export. `PDFReaderAIO` provides Ant Design controls. The complete 75-example renderer inventory is retained under `src/resources/pdf/data`; cached fonts, images, and emoji are served from `src/assets/official`. Named callbacks are in `src/assets/js/pdf-official-examples.js`. Original sources and licenses remain in the companion PDF projects' `examples/` directories.
+
+For local development, install the merged checkout into the docs environment:
+
+```bash
+uv pip install --python .venv/bin/python -e ../dash-pdf-components
+```
+
+The gallery generates automatically for preview. Separate download and Base64 demonstrations generate on request. The large image-stress and full-book examples take additional memory and time.
+
+The docs MCP endpoint `/_mcp` also exposes `dpc_get_library_info`,
+`dpc_list_components`, `dpc_get_component`, `dpc_search_props` and `dpc_get_examples`.
+DPC properties come from the installed package metadata and Python bindings,
+without adding DPC names to the DAC API catalog. PDF descriptions and nested
+options use the same bilingual definitions as the PDF page. The example index
+reads the local 75-document inventory; source detail returns only the selected
+document, plus required assets. Restart the docs process after updating the
+installed DPC package or example corpus to reload the cached catalogs.
+
+PDF API documentation covers the `PDF` output component and all 30 document,
+SVG and form primitives. Bilingual component/property descriptions live in
+`src/layouts/extensions/pdf/primitives.py` and are shared with MCP; `api.py`
+uses installed DPC metadata and Python signatures to build the parameter tables.
+`guide.py` supplies the underlying-library overview and runnable usage examples.
+The `document.pdf.block-1` and `document.pdf.block-2` gettext translations must
+match these generated sections. PDF documentation tests verify property coverage,
+translation consistency, example syntax and MCP parity for both locales.

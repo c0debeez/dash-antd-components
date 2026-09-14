@@ -69,6 +69,27 @@ through the following tools:
 - `dac_search_props`
 - `dac_get_examples`
 - `dac_search_g2_examples`
+- `dpc_get_library_info`
+- `dpc_list_components`
+- `dpc_get_component`
+- `dpc_search_props`
+- `dpc_get_examples`
+
+The `dpc_*` tools query the installed `dash-pdf-components` package independently
+of DAC: all 31 public components, typed properties, bilingual PDF descriptions,
+and nested PDF.js options. `dpc_get_examples` searches the 75 preserved generation
+examples and four PDF documentation demos. Use `query="svg"` to search, or
+`example_id="playground-svg"` to retrieve that document's standalone Python source
+and required asset paths. `component="Svg"` limits results to documents using
+`dpc.Svg`; `dpc.Text` remains distinct from `dac.Text`.
+
+Examples of MCP tool arguments:
+
+```json
+{"name": "dpc_get_component", "arguments": {"component": "PDF", "prop": "document", "locale": "zh-cn"}}
+{"name": "dpc_search_props", "arguments": {"query": "生成", "component": "PDF"}}
+{"name": "dpc_get_examples", "arguments": {"example_id": "playground-svg"}}
+```
 
 `dac_search_g2_examples` searches a bundled, JSON-safe G2 example index by
 natural-language chart intent. The docs OpenAI chart generator uses the same

@@ -22,10 +22,11 @@ def register_callbacks(app) -> None:
             "_selected_keys": Input({"type": "usage-demo-more", "index": ALL}, "selectedKeys"),
             "_cancel": Input("usage-demo-code-modal", "n_cancel"),
             "locale_value": State("usage-locale", "data"),
+            "pdf_selection": State({"type": "pdf-generation-selection", "index": ALL}, "data"),
         },
         prevent_initial_call=True,
     )
-    def show_code(_selected_keys, _cancel, locale_value):
+    def show_code(_selected_keys, _cancel, locale_value, pdf_selection):
         locale = normalize_locale(locale_value)
         triggered = ctx.triggered_id
         unchanged_dropdowns = [no_update for _ in _selected_keys]
@@ -41,11 +42,16 @@ def register_callbacks(app) -> None:
         demo = get_demo(demo_id)
         if "code" not in selected or demo is None:
             return no_update, no_update, no_update, no_update, no_update, unchanged_dropdowns
+        python_source = demo.python_source_for(locale)
+        if demo_id == "pdf-generation":
+            from ...layouts.extensions.pdf.source import gallery_source
+
+            python_source = gallery_source(locale, next(iter(pdf_selection), "playground-svg"))
         javascript = demo.javascript_source_for(locale)
         return (
             True,
             f"{demo.title_for(locale)} · {text('code_title', locale)}",
-            demo.python_source_for(locale),
+            python_source,
             javascript,
             not bool(javascript),
             [[] for _ in _selected_keys],

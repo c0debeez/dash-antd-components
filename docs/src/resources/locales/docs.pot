@@ -23282,3 +23282,90 @@ msgstr ""
 
 msgid "content.公共服务部-运营部-"
 msgstr ""
+
+msgid "demo.pdf-basic.title"
+msgstr ""
+
+msgid "demo.pdf-basic.description"
+msgstr ""
+
+msgid "page.pdf.title"
+msgstr ""
+
+msgid "demo.pdf-reader.title"
+msgstr ""
+
+msgid "demo.pdf-reader.description"
+msgstr ""
+
+msgid "document.pdf.block-1"
+msgstr ""
+
+msgid "document.pdf.block-2"
+msgstr ""
+
+msgid "content.上传 PDF"
+msgstr ""
+
+msgid "content.重置示例"
+msgstr ""
+
+msgid "content.加密示例（密码：dash-pdf）"
+msgstr ""
+
+msgid "content.单页阅读"
+msgstr ""
+
+msgid "content.连续阅读"
+msgstr ""
+
+msgid "content.缩小"
+msgstr ""
+
+msgid "content.放大"
+msgstr ""
+
+msgid "content.适合宽度"
+msgstr ""
+
+msgid "content.旋转"
+msgstr ""
+
+msgid "content.此 PDF 需要密码。"
+msgstr ""
+
+msgid "content.PDF 密码"
+msgstr ""
+
+msgid "content.解锁"
+msgstr ""
+
+msgid "content.PDF 加载失败"
+msgstr ""
+
+msgid "content.密码错误，请重试。"
+msgstr ""
+
+msgid "demo.pdf-generation.title"
+msgstr ""
+
+msgid "demo.pdf-generation.description"
+msgstr ""
+
+msgid "demo.pdf-output-modes.title"
+msgstr ""
+
+msgid "demo.pdf-output-modes.description"
+msgstr ""
+
+msgid "content.75 个官方示例：选择文档后由 PDF 组件生成并展示。"
+msgstr ""
+
+msgid "content.生成下载文件"
+msgstr ""
+
+msgid "content.生成 Base64"
+msgstr ""
+
+msgid "content.下载报告"
+msgstr ""
