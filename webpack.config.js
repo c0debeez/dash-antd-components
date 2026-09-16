@@ -5,6 +5,9 @@ const WebpackDashDynamicImport = require("@plotly/webpack-dash-dynamic-import");
 
 const dashLibraryName = "dash_antd_components";
 const antDesignIconModules = path.join(path.dirname(require.resolve("@ant-design/icons/package.json")), "es/icons");
+const leafletPackagePath = path.dirname(require.resolve("leaflet/package.json"));
+const antvVisualizationChunks = new Set(["async-g2", "async-g6", "async-s2", "async-s2-export", "async-s2-switcher"]);
+const s2Chunks = new Set(["async-s2", "async-s2-export", "async-s2-switcher"]);
 
 class CleanAsyncChunksPlugin {
     apply(compiler) {
@@ -159,12 +162,45 @@ module.exports = (env = {}) => {
                 cacheGroups: {
                     default: false,
                     defaultVendors: false,
+                    antvShared: {
+                        name: "async-antv-shared",
+                        test: /[\\/]node_modules[\\/](?:@antv[\\/](?:component|coord|g|g-canvas|g-lite|g-math)|gl-matrix|html2canvas)[\\/]/,
+                        chunks: (chunk) => antvVisualizationChunks.has(chunk.name),
+                        minChunks: 2,
+                        priority: 30,
+                        reuseExistingChunk: true,
+                        enforce: true,
+                    },
+                    s2Core: {
+                        name: "async-s2-core",
+                        chunks: (chunk) => s2Chunks.has(chunk.name),
+                        minChunks: 2,
+                        priority: 20,
+                        reuseExistingChunk: true,
+                        enforce: true,
+                    },
                 },
             },
         },
         plugins: [new CleanAsyncChunksPlugin(), new WebpackDashDynamicImport()],
         module: {
             rules: [
+                {
+                    // Keep React-version adapters inside the registered lazy G6 chunk.
+                    test: /[\\/]@antv[\\/]g6-extension-react[\\/]esm[\\/]react-node[\\/]render\.js$/,
+                    parser: { dynamicImportMode: "eager" },
+                },
+                {
+                    // Leaflet's small marker and layer-control images belong to its lazy chunk.
+                    test: /\.(?:gif|jpe?g|png|webp)$/i,
+                    include: leafletPackagePath,
+                    type: "asset/inline",
+                },
+                {
+                    // X6 declares ESM but ships extensionless relative imports.
+                    test: /[\\/]@antv[\\/]x6[\\/]es[\\/].*\.js$/,
+                    resolve: { fullySpecified: false },
+                },
                 {
                     test: /\.tsx?$/,
                     use: "ts-loader",
@@ -192,6 +228,12 @@ module.exports = (env = {}) => {
                         },
                         { loader: "css-loader" },
                     ],
+                },
+                {
+                    // The published ESM components retain Less side-effect imports;
+                    // their compiled styles are loaded from the package CSS bundle.
+                    test: /[\\/]@antv[\\/]s2-react-components[\\/]esm[\\/].*\.less$/,
+                    type: "asset/source",
                 },
             ],
         },

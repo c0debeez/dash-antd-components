@@ -11,13 +11,11 @@ def register_callbacks(app) -> None:
             const guide = catalog[agent] || fallback;
             return [
                 String(guide.command || ''),
-                String(guide.description || ''),
-                String(guide.docsUrl || '#')
+                String(guide.description || '')
             ];
         }""",
         Output("overview-mcp-command", "code"),
         Output("overview-mcp-agent-description", "children"),
-        Output("overview-mcp-agent-docs", "href"),
         Input("overview-mcp-agent", "value"),
         Input("overview-mcp-agent-data", "data"),
     )

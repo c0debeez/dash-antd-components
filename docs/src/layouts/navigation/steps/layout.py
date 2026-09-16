@@ -9,10 +9,10 @@ import dash_antd_components as dac
 from ...spec import DemoSpec
 
 STEPS_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.steps = dacfuncs.steps || {};
 
 dacfuncs.steps.customDot = function (dot, info, options, context) {
+    var dac = window.dash_antd_components;
     var item = info && info.item ? info.item : {};
     var props = context && context.props ? context.props : {};
     var index = info && typeof info.index === "number" ? info.index : 0;

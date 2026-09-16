@@ -1,4 +1,5 @@
 import { DashBaseProps } from "props/shared/dash";
+import type { FunctionProps } from "props/shared/common";
 import React from "react";
 
 export interface S2CellInteractionData {
@@ -52,15 +53,32 @@ export interface S2Props extends DashBaseProps {
      */
     dataCfg: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     /**
-     * AntV S2 sheet options. Nested callbacks support named FunctionProps references; width and height are managed from the Dash component container. Custom callbacks receive DataCell, Line, and Rect constructors, the current Ant Design token, and the resolved theme name in the function context.
+     * AntV S2 sheet options. Nested callbacks support named FunctionProps references. Width and height provide fixed dimensions and fall back to the component container size; adaptive can override either dimension. Custom callbacks receive DataCell, Line, and Rect constructors, the current Ant Design token, and the resolved theme name in the function context.
      */
     options?: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    /**
+     * Resize the sheet with a container. True adapts width only; an object controls width and height independently and may provide a named getContainer function. False or omitted disables resize observation.
+     */
+    adaptive?:
+        | boolean
+        | {
+              /** Whether the sheet width follows the adaptive container. Defaults to true. */
+              width?: boolean;
+              /** Whether the sheet height follows the adaptive container. Defaults to true. */
+              height?: boolean;
+              /** Named clientside function that returns the element to observe. Defaults to the S2 sheet container. */
+              getContainer?: FunctionProps;
+          };
+    /** Whether to display a loading overlay above the sheet. Defaults to false. */
+    loading?: boolean;
     /** Sheet implementation used to render the data. Strategy mode supports hierarchical KPI cells and built-in mini charts. Defaults to pivot. */
     sheetType?: "pivot" | "table" | "strategy";
     /**
      * JSON-safe S2 theme configuration. When name is omitted, the theme follows ConfigProvider light or dark mode.
      */
     themeCfg?: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    /** Brand color used to generate a complete palette from the selected S2 theme. Explicit themeCfg.palette values take priority. */
+    themeColor?: string | null;
     /** Compact business data from the latest cell click. Repeated clicks are distinguished by timestamp. Read-only. */
     clickData?: S2CellInteractionData | null;
     /** Compact business data from the latest cell double-click. Read-only. */
@@ -69,7 +87,7 @@ export interface S2Props extends DashBaseProps {
     hoverData?: S2CellInteractionData | null;
     /** Whether to clear hoverData when the pointer leaves the sheet. Defaults to false. */
     clear_on_unhover?: boolean;
-    /** Bounded data from the latest cell selection. At most 500 cells are included. Read-only. */
+    /** Bounded data from the current cell selection. At most 500 cells are included; reset interactions set it to null. Read-only. */
     selectedData?: S2SelectionData | null;
     /** Parameters from the latest sort interaction. Read-only. */
     sortData?: S2OperationData | null;

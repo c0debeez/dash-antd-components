@@ -254,6 +254,80 @@ def dynamic():
     )
 
 
+def switcher():
+    return dac.Flex(
+        [
+            dac.S2Switcher(
+                id="s2-switcher-control",
+                rows={"items": [{"id": "province"}, {"id": "city"}]},
+                columns={"items": [{"id": "type"}]},
+                values={
+                    "selectable": True,
+                    "items": [{"id": "sales"}, {"id": "profit"}],
+                },
+            ),
+            dac.S2(
+                id="s2-switcher-sheet",
+                dataCfg={
+                    "fields": {
+                        "rows": ["province", "city"],
+                        "columns": ["type"],
+                        "values": ["sales", "profit"],
+                    },
+                    "meta": META,
+                    "data": SALES_DATA,
+                },
+                style={"height": 420},
+            ),
+        ],
+        vertical=True,
+        gap="middle",
+    )
+
+
+def theme():
+    return dac.Flex(
+        [
+            dac.Flex(
+                [
+                    dac.Segmented(
+                        id="s2-theme-control",
+                        options=[
+                            {"label": "默认", "value": "default"},
+                            {"label": "多彩蓝", "value": "colorful"},
+                            {"label": "简约灰", "value": "gray"},
+                            {"label": "暗黑", "value": "dark"},
+                            {"label": "自定义", "value": "custom"},
+                        ],
+                        value="default",
+                    ),
+                    dac.ColorPicker(
+                        id="s2-theme-color",
+                        value="#1677ff",
+                        size="small",
+                        completeValue="#1677ff",
+                        valueUpdateMode="changeComplete",
+                        disabledAlpha=True,
+                        disabled=True,
+                    ),
+                ],
+                gap="middle",
+                wrap=True,
+                align="center",
+            ),
+            dac.S2(
+                id="s2-theme-preview",
+                dataCfg=pivot_data(),
+                options={"hierarchyType": "grid", "frozenRowHeader": True},
+                themeCfg={"name": "default"},
+                style={"height": 420},
+            ),
+        ],
+        vertical=True,
+        gap="middle",
+    )
+
+
 def export():
     return dac.S2(
         dac.Space(
@@ -532,6 +606,55 @@ dacfuncs.s2.kpiDataCell = function (viewMeta, spreadsheet, _options, context) {
 };"""
 
 
+THEME_CALLBACK = """
+@app.callback(
+    Output("s2-theme-preview", "themeCfg"),
+    Output("s2-theme-preview", "themeColor"),
+    Output("s2-theme-color", "disabled"),
+    Input("s2-theme-control", "value"),
+    Input("s2-theme-color", "completeValue"),
+)
+def update_s2_theme(theme_name, theme_color):
+    if theme_name == "custom":
+        return {"name": "colorful"}, theme_color or "#1677ff", False
+    return {"name": theme_name or "default"}, None, True
+"""
+
+
+SWITCHER_CALLBACK = """
+@app.callback(
+    Output("s2-switcher-sheet", "dataCfg"),
+    Output("s2-switcher-control", "rows"),
+    Output("s2-switcher-control", "columns"),
+    Output("s2-switcher-control", "values"),
+    Input("s2-switcher-control", "result"),
+    prevent_initial_call=True,
+)
+def update_s2_fields(result):
+    hidden_values = {item["id"] for item in result["values"]["hideItems"]}
+    fields = {
+        "rows": [item["id"] for item in result["rows"]["items"]],
+        "columns": [item["id"] for item in result["columns"]["items"]],
+        "values": [
+            item["id"]
+            for item in result["values"]["items"]
+            if item["id"] not in hidden_values
+        ],
+    }
+    switcher_fields = {
+        "rows": {"items": result["rows"]["items"]},
+        "columns": {"items": result["columns"]["items"]},
+        "values": {"selectable": True, "items": result["values"]["items"]},
+    }
+    return (
+        {"data": SALES_DATA, "meta": META, "fields": fields},
+        switcher_fields["rows"],
+        switcher_fields["columns"],
+        switcher_fields["values"],
+    )
+"""
+
+
 DEMOS = (
     DemoSpec(
         "s2-basic",
@@ -558,6 +681,26 @@ DEMOS = (
         wide=True,
     ),
     DemoSpec(
+        "s2-switcher",
+        "s2",
+        "维度切换",
+        "拖拽调整行列维度与指标顺序，并控制指标显隐。提交后通过 Dash 回调更新透视表。",
+        switcher,
+        python_callback=SWITCHER_CALLBACK,
+        source="dash",
+        wide=True,
+    ),
+    DemoSpec(
+        "s2-theme",
+        "s2",
+        "主题",
+        "切换 S2 内置主题，或选择品牌色并在浏览器端自动生成完整色板。",
+        theme,
+        python_callback=THEME_CALLBACK,
+        source="dash",
+        wide=True,
+    ),
+    DemoSpec(
         "s2-export",
         "s2",
         "导出",
@@ -569,7 +712,10 @@ DEMOS = (
         "s2-events",
         "s2",
         "数据联动",
-        "点击 S2 单元格后，使用紧凑的 clickData 行列查询条件过滤数据并更新右侧图表。",
+        (
+            "选择 S2 单元格后，根据 selectedData 的行列条件更新右侧图表；"
+            "再次点击已选单元格、点击表格空白处或按 Esc 可取消筛选并恢复全部数据。"
+        ),
         events,
         wide=True,
     ),

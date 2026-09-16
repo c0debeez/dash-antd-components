@@ -244,7 +244,7 @@ ASYNC_CALLBACK = """@app.callback(
 )
 def submit_popconfirm(_):
     time.sleep(1)
-    return False, "提交成功"
+    return False, dac.Message("已确认执行", type="success")
 """
 
 STATE_CALLBACK = """@app.callback(

@@ -50,6 +50,7 @@ COMPONENT_TO_PAGE = {component: item.key for item in PAGES for component in item
 REACT_COMPONENT_NAME_OVERRIDES = {
     "S2": "@antv/s2",
     "S2Export": "@antv/s2-react-components.Export",
+    "S2Switcher": "@antv/s2-react-components.Switcher",
     "SocketIO": "socket.io-client Socket",
     "FloatButtonGroup": "FloatButton.Group",
     "BackTop": "FloatButton.BackTop",

@@ -19,8 +19,9 @@ from docs.src.layouts.app import (
     _overview,
     _sidebar_items,
     _theme_switch_icon,
+    configure_dash,
 )
-from docs.src.layouts.app.root import _technology_badges
+from docs.src.layouts.app.overview import _technology_badges
 from docs.src.utils.i18n import document_text
 
 
@@ -37,47 +38,114 @@ def _component_by_id(component, component_id: str):
     return None
 
 
-def test_overview_displays_library_and_antd_versions():
+def test_header_displays_library_version_before_language_switch():
+    app = Dash(__name__)
+    configure_dash(app)
+    header = cast(Any, _component_by_id(app.layout, "usage-header"))
+    controls = header.children[2].children
+    badge = cast(Any, _component_by_id(header, "usage-header-library-version"))
+
+    assert isinstance(badge, dac.Badge)
+    assert cast(Any, badge).count == f"v{LIBRARY_VERSION}"
+    assert controls[1] is badge
+    assert controls[2].children.id == "usage-language-trigger"
+    assert "bg-white/90!" in header.className
+    assert "backdrop-blur-[6px]" in header.className
+    assert "fixed inset-x-0 top-0" in header.className
+    assert "border-[rgba(5,5,5,0.08)]" in header.className
+    assert "dark:border-[rgba(111,157,254,0.14)]" in header.className
+    assert _component_by_id(header, "usage-menu-trigger") is None
+    assert isinstance(header.children[0], dac.Link)
+    assert header.children[0].href == app.get_relative_path("/")
+    assert header.children[0].children[0].src.endswith("/assets/images/logo.svg")
+    assert header.children[0].children[1].children == "Dash Ant Design"
+    search_input = header.children[1].children[0]
+    assert "rounded-full!" in search_input.className
+    assert "dark:bg-[#1b2738]!" in search_input.className
+    assert "dark:focus-within:border-[#6f9dfe]!" in search_input.className
+    assert search_input.suffix.children == "Ctrl K"
+    content_scroll = cast(Any, _component_by_id(app.layout, "usage-content-scroll"))
+    assert content_scroll.children[0].id == "page-header"
+    assert "pt-[calc(4rem+15px)]!" in content_scroll.className
+
+
+def test_sider_uses_light_theme_and_edge_collapse_control():
+    app = Dash(__name__)
+    configure_dash(app)
+    sider = cast(Any, _component_by_id(app.layout, "usage-sider"))
+    menu = cast(Any, _component_by_id(sider, "usage-sidebar-menu"))
+    edge_control = sider.children.children[1]
+
+    assert sider.theme == "light"
+    assert getattr(menu, "theme", None) is None
+    edge_button = edge_control.children.children
+    assert edge_button.id == "usage-sider-trigger"
+    assert edge_button.type == "text"
+    assert edge_button.shape == "circle"
+    assert "h-6! w-6! min-w-6!" in edge_button.className
+    assert "shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)" in edge_button.className
+    assert "pt-8" not in menu.className
+    assert len(sider.children.children) == 2
+    assert "mt-16!" in sider.className
+
+
+def test_overview_displays_library_version_before_dash():
     overview = _overview("en-us")
     header = overview.children[0]
-    version_description = header.children[2].children
+    build_info = header.children[2]
+    library_button = cast(Any, _component_by_id(header, "usage-library-version"))
 
-    assert f"dash-ant-design {LIBRARY_VERSION}" in version_description
-    assert f"Ant Design {ANTD_VERSION}" in version_description
+    assert build_info.children[0].children.id == "usage-library-version"
+    assert build_info.children[1].children.id == "usage-dash-version"
+    assert isinstance(library_button, dac.Button)
+    assert library_button.children == f"dash-antd-components {LIBRARY_VERSION}"
 
 
-def test_header_displays_backend_and_frontend_build_versions():
-    badges = _technology_badges(Dash(__name__))
+def test_overview_displays_backend_and_frontend_build_versions():
+    badges = _technology_badges()
+    library_button = cast(Any, _component_by_id(badges, "usage-library-version"))
     dash_badge = cast(Any, _component_by_id(badges, "usage-dash-version"))
     fastapi_badge = cast(Any, _component_by_id(badges, "usage-fastapi-version"))
     antd_badge = cast(Any, _component_by_id(badges, "usage-antd-version"))
+    library_tooltip = cast(Any, _component_by_id(badges, "usage-library-version-tooltip"))
     dash_tooltip = cast(Any, _component_by_id(badges, "usage-dash-version-tooltip"))
     fastapi_tooltip = cast(Any, _component_by_id(badges, "usage-fastapi-version-tooltip"))
     antd_tooltip = cast(Any, _component_by_id(badges, "usage-antd-version-tooltip"))
 
+    assert isinstance(library_button, dac.Button)
+    assert isinstance(library_tooltip, dac.Tooltip)
+    assert library_button.children == f"dash-antd-components {LIBRARY_VERSION}"
+    assert library_tooltip.title == f"dash-antd-components {LIBRARY_VERSION}"
     assert isinstance(dash_badge, dac.Button)
     assert isinstance(fastapi_badge, dac.Button)
     assert isinstance(antd_badge, dac.Button)
     assert isinstance(dash_tooltip, dac.Tooltip)
     assert isinstance(fastapi_tooltip, dac.Tooltip)
     assert isinstance(antd_tooltip, dac.Tooltip)
-    assert getattr(dash_badge, "children", None) is None
-    assert getattr(fastapi_badge, "children", None) is None
-    assert getattr(antd_badge, "children", None) is None
+    assert dash_badge.children == f"Dash {DASH_VERSION}"
+    assert fastapi_badge.children == f"FastAPI {FASTAPI_VERSION}"
+    assert antd_badge.children == f"Ant Design {ANTD_VERSION}"
     assert dash_tooltip.title == f"Dash {DASH_VERSION}"
     assert fastapi_tooltip.title == f"FastAPI {FASTAPI_VERSION}"
     assert antd_tooltip.title == f"Ant Design {ANTD_VERSION}"
-    assert dash_badge.type == fastapi_badge.type == antd_badge.type == "text"
+    assert library_button.type == dash_badge.type == fastapi_badge.type == antd_badge.type == "text"
+    assert isinstance(library_button.icon, dac.Icon)
     assert isinstance(dash_badge.icon, dac.Icon)
     assert isinstance(fastapi_badge.icon, dac.Icon)
     assert isinstance(antd_badge.icon, dac.Icon)
+    assert library_button.icon.children.src.endswith("/assets/images/logo.svg")
     assert dash_badge.icon.children.children[0].src.endswith("/assets/images/plotly-mark-black.svg")
     assert dash_badge.icon.children.children[1].src.endswith("/assets/images/plotly-mark-white.svg")
     assert dash_badge.icon.children.children[0].className == "size-full dark:hidden!"
     assert dash_badge.icon.children.children[1].className == "hidden! size-full dark:block!"
     assert fastapi_badge.icon.children.src.endswith("/assets/images/fastapi.svg")
     assert antd_badge.icon.children.src.endswith("/assets/images/ant-design-logo.svg")
-    assert {dash_badge.icon.className, fastapi_badge.icon.className, antd_badge.icon.className} == {"size-4 shrink-0"}
+    assert {
+        library_button.icon.className,
+        dash_badge.icon.className,
+        fastapi_badge.icon.className,
+        antd_badge.icon.className,
+    } == {"size-4 shrink-0"}
     assert dash_badge.icon.style["fontSize"] == 16
     assert fastapi_badge.icon.style["fontSize"] == 16
     assert antd_badge.icon.style["fontSize"] == 16
@@ -91,7 +159,6 @@ def test_overview_documents_mcp_setup_and_usage():
     agent_select = cast(Any, _component_by_id(overview, "overview-mcp-agent"))
     agent_data = cast(Any, _component_by_id(overview, "overview-mcp-agent-data"))
     command = cast(Any, _component_by_id(overview, "overview-mcp-command"))
-    docs_link = cast(Any, _component_by_id(overview, "overview-mcp-agent-docs"))
     prompt = cast(Any, _component_by_id(overview, "overview-mcp-prompt"))
 
     assert agent_select.value == "codex"
@@ -100,7 +167,6 @@ def test_overview_documents_mcp_setup_and_usage():
     assert agent_data.data["claude"]["command"] == CLAUDE_MCP_COMMAND
     assert agent_data.data["gemini"]["command"] == GEMINI_MCP_COMMAND
     assert agent_data.data["opencode"]["command"] == OPENCODE_MCP_COMMAND
-    assert docs_link.href == MCP_AGENT_GUIDES["codex"]["docsUrl"]
     assert "Button" in prompt.code
     assert "dash-antd-components-docs MCP" in prompt.code
 
@@ -124,23 +190,31 @@ def test_sider_document_describes_current_state_props():
         assert "breakpointBroken" in description
 
 
-def test_extension_pages_are_grouped_in_nested_sidebar_sections():
+def test_extension_pages_do_not_add_nested_l7_sidebar_sections():
     app = Dash(__name__)
     extension_group = next(item for item in _sidebar_items(app) if item["key"] == "group-extensions")
 
     assert [item["key"] for item in extension_group["children"]] == [
-        "group-extensions-charts",
+        "group-extensions-antv",
         "group-extensions-content",
         "group-extensions-communication",
         "group-extensions-tools",
     ]
-    chart_group = extension_group["children"][0]
+    antv_group = extension_group["children"][0]
     content_group = extension_group["children"][1]
     communication_group = extension_group["children"][2]
     tools_group = extension_group["children"][3]
 
-    assert [item["key"] for item in chart_group["children"]] == ["g2", "infographic", "s2"]
-    assert [item["key"] for item in content_group["children"]] == ["fragment", "lottie", "markdown", "prism"]
+    assert [item["key"] for item in antv_group["children"]] == [
+        "g2",
+        "infographic",
+        "s2",
+        "g6",
+        "x6",
+        "l7",
+    ]
+    assert "children" not in antv_group["children"][-1]
+    assert [item["key"] for item in content_group["children"]] == ["fragment", "lottie", "pdf", "markdown", "prism"]
     assert [item["key"] for item in communication_group["children"]] == ["event-source", "socket-io"]
     assert [item["key"] for item in tools_group["children"]] == [
         "countdown",

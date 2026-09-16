@@ -69,18 +69,34 @@ def _linked_chart_options(data, locale="zh-cn"):
 
 def _linked_sales(cell_data, locale="zh-cn"):
     localized_data = localize_component(SALES_DATA, normalize_locale(locale))
-    query = {
+    query = linked_query(cell_data)
+    linked_data = [item for item in localized_data if all(item.get(key) == value for key, value in query.items())]
+    fallback_title = localize_component("全部地区", normalize_locale(locale))
+    return linked_data or localized_data, " / ".join(str(value) for value in query.values()) or fallback_title
+
+
+def linked_query(cell_data):
+    return {
         key: value
         for group in (
-            (cell_data or {}).get("rowQuery", {}),
-            (cell_data or {}).get("colQuery", {}),
+            (cell_data or {}).get("rowQuery") or {},
+            (cell_data or {}).get("colQuery") or {},
         )
         for key, value in group.items()
         if key in {"province", "city", "category", "type"}
     }
-    linked_data = [item for item in localized_data if all(item.get(key) == value for key, value in query.items())]
-    fallback_title = localize_component("全部地区", normalize_locale(locale))
-    return linked_data or localized_data, " / ".join(str(value) for value in query.values()) or fallback_title
+
+
+def linked_sales_update(selected_data, locale="zh-cn"):
+    cells = (selected_data or {}).get("cells") or []
+    linked_data, title = _linked_sales(cells[0] if cells else None, locale)
+    return _linked_chart_options(linked_data, locale), title
+
+
+def s2_theme_update(theme_name, theme_color):
+    if theme_name == "custom":
+        return {"name": "colorful"}, theme_color or "#1677ff", False
+    return {"name": theme_name or "default"}, None, True
 
 
 def register_callbacks(app):
@@ -93,12 +109,51 @@ def register_callbacks(app):
         return pivot_data(("sales",) if value == "sales" else ("sales", "profit"), locale)
 
     @app.callback(
-        Output("s2-linked-chart", "options"),
-        Output("s2-linked-title", "children"),
-        Input("s2-events", "clickData"),
+        Output("s2-switcher-sheet", "dataCfg"),
+        Output("s2-switcher-control", "rows"),
+        Output("s2-switcher-control", "columns"),
+        Output("s2-switcher-control", "values"),
+        Input("s2-switcher-control", "result"),
         State("usage-locale", "data"),
         prevent_initial_call=True,
     )
-    def link_sales_data(cell_data, locale):
-        linked_data, title = _linked_sales(cell_data, locale)
-        return _linked_chart_options(linked_data, locale), title
+    def update_s2_fields(result, locale):
+        hidden_values = {item["id"] for item in result["values"]["hideItems"]}
+        fields = {
+            "rows": [item["id"] for item in result["rows"]["items"]],
+            "columns": [item["id"] for item in result["columns"]["items"]],
+            "values": [item["id"] for item in result["values"]["items"] if item["id"] not in hidden_values],
+        }
+        switcher_fields = {
+            "rows": {"items": result["rows"]["items"]},
+            "columns": {"items": result["columns"]["items"]},
+            "values": {"selectable": True, "items": result["values"]["items"]},
+        }
+        data_cfg = pivot_data(tuple(fields["values"]), locale)
+        data_cfg["fields"] = fields
+        return (
+            data_cfg,
+            switcher_fields["rows"],
+            switcher_fields["columns"],
+            switcher_fields["values"],
+        )
+
+    @app.callback(
+        Output("s2-theme-preview", "themeCfg"),
+        Output("s2-theme-preview", "themeColor"),
+        Output("s2-theme-color", "disabled"),
+        Input("s2-theme-control", "value"),
+        Input("s2-theme-color", "completeValue"),
+    )
+    def update_s2_theme(theme_name, theme_color):
+        return s2_theme_update(theme_name, theme_color)
+
+    @app.callback(
+        Output("s2-linked-chart", "options"),
+        Output("s2-linked-title", "children"),
+        Input("s2-events", "selectedData"),
+        State("usage-locale", "data"),
+        prevent_initial_call=True,
+    )
+    def link_sales_data(selected_data, locale):
+        return linked_sales_update(selected_data, locale)

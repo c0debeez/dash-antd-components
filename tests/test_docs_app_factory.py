@@ -116,6 +116,8 @@ def test_docs_static_assets_are_grouped_by_file_type():
         index = client.get("/").content
     assert b"/assets/css/bundle.css" in index
     assert b"/assets/js/bundle.js" in index
+    assert index.count(b"/assets/js/bundle.js") == 1
+    assert index.index(b"/assets/js/bundle.js") < index.index(b"dash_renderer")
 
 
 def test_sse_routes_are_registered_on_the_fastapi_app(monkeypatch):
@@ -133,8 +135,8 @@ def test_sse_routes_are_registered_on_the_fastapi_app(monkeypatch):
         ("POST", "/api/event-source-post", {"message": "test"}, b'data: For "test'),
         ("GET", "/markdown-sse?locale=en-us", None, b"data: # SSE streaming Markdown"),
         ("GET", "/markdown-syntax-sse?demo=link&locale=en-us", None, b"data: Learn more"),
-        ("GET", "/infographic-llm-sse?prompt=infographic+zh", None, b"data: infographic zh"),
-        ("GET", "/infographic-llm-sse?prompt=infographic+en", None, b"data: infographic en"),
+        ("POST", "/infographic-llm-sse", {"prompt": "infographic zh"}, b"data: infographic zh"),
+        ("POST", "/infographic-llm-sse", {"prompt": "infographic en"}, b"data: infographic en"),
     )
 
     with TestClient(app) as client:
@@ -145,6 +147,24 @@ def test_sse_routes_are_registered_on_the_fastapi_app(monkeypatch):
                 assert response.headers["Cache-Control"] == "no-cache, no-transform"
                 assert response.headers["X-Accel-Buffering"] == "no"
                 assert expected in next(response.iter_bytes())
+
+
+def test_infographic_sse_reports_invalid_openai_model_as_an_error_event():
+    app = create_app(
+        {
+            "TESTING": True,
+            "OPENAI_API_KEY": "test-key",
+            "OPENAI_MODEL": "=deepseek-ai/deepseek-v4-flash-0731",
+        }
+    )
+
+    with TestClient(app) as client:
+        with client.stream("POST", "/infographic-llm-sse", json={"prompt": "test"}) as response:
+            body = b"".join(response.iter_bytes())
+
+    assert response.status_code == 200
+    assert b"event: llm-error" in body
+    assert "模型名称不能以 '=' 开头。".encode() in body
 
 
 def test_documentation_endpoints_are_registered_with_fastapi_routers():

@@ -173,23 +173,19 @@ def dash_state():
                 wrap=True,
             ),
             dac.Spin(_alert(), id="spin-state", spinning=True, percent=45, description="45%"),
-            dac.Collapse(
-                items=[
-                    {
-                        "key": "callback-output",
-                        "label": "回调输出",
-                        "forceRender": True,
-                        "children": dac.Prism(
-                            "spinning=True\npercent=45",
-                            id="spin-state-output",
-                            className="rounded bg-[var(--ant-color-fill-tertiary)] p-3",
-                            language="json",
-                            theme="system",
-                        ),
-                    }
+            dac.Flex(
+                [
+                    dac.Text("回调输出", type="secondary"),
+                    dac.Prism(
+                        "spinning=True\npercent=45",
+                        id="spin-state-output",
+                        className="rounded bg-[var(--ant-color-fill-tertiary)] p-3",
+                        language="json",
+                        theme="system",
+                    ),
                 ],
-                bordered=False,
-                expandIconPlacement="end",
+                vertical=True,
+                gap="small",
             ),
         ],
         vertical=True,

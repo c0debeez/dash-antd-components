@@ -536,7 +536,6 @@ def dash_state():
 
 
 SELECT_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.select = dacfuncs.select || {};
 
 dacfuncs.select.filterOption = function (input, option) {
@@ -550,6 +549,7 @@ dacfuncs.select.filterSort = function (optionA, optionB) {
 };
 
 dacfuncs.select.optionRender = function (option) {
+    var dac = window.dash_antd_components;
     var data = option && option.data ? option.data : {};
     return React.createElement(
         dac.Flex,
@@ -584,6 +584,7 @@ dacfuncs.select.popupRender = function (menu) {
 };
 
 dacfuncs.select.tagRender = function (props) {
+    var dac = window.dash_antd_components;
     return React.createElement(
         dac.Tag,
         { color: props.value, closable: Boolean(props.closable) },

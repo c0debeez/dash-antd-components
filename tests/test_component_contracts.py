@@ -41,6 +41,17 @@ CONSOLIDATED_ASYNC_CHUNKS = {
 
 MAIN_BUNDLE_MAX_BYTES = 800 * 1024
 MAIN_BUNDLE_MAX_GZIP_BYTES = 240 * 1024
+NON_CHUNK_JAVASCRIPT = {"dash_antd_components.js"}
+VISUALIZATION_CHUNK_BUDGETS = {
+    "async-antv-shared.js": (750 * 1024, 210 * 1024),
+    "async-g2.js": (850 * 1024, 270 * 1024),
+    "async-g6.js": (950 * 1024, 280 * 1024),
+    "async-l7.js": (1_600 * 1024, 450 * 1024),
+    "async-l7-mapbox.js": (800 * 1024, 220 * 1024),
+    "async-l7-maplibre.js": (900 * 1024, 260 * 1024),
+    "async-s2.js": (500 * 1024, 150 * 1024),
+    "async-s2-export.js": (100 * 1024, 40 * 1024),
+}
 
 
 def test_component_theme_resolution_does_not_observe_the_dom():
@@ -115,6 +126,23 @@ def test_main_javascript_bundle_stays_within_loading_budget():
     assert len(gzip.compress(bundle)) <= MAIN_BUNDLE_MAX_GZIP_BYTES
 
 
+def test_visualization_chunks_stay_within_loading_budgets():
+    package_path = Path(__file__).parents[1] / "dash_antd_components"
+
+    for filename, (raw_limit, gzip_limit) in VISUALIZATION_CHUNK_BUDGETS.items():
+        bundle = (package_path / filename).read_bytes()
+        assert len(bundle) <= raw_limit, filename
+        assert len(gzip.compress(bundle)) <= gzip_limit, filename
+
+
+def test_leaflet_images_are_inlined_in_the_lazy_chunk():
+    package_path = Path(__file__).parents[1] / "dash_antd_components"
+    leaflet_chunk = (package_path / "async-l7-leaflet.js").read_text(encoding="utf-8")
+
+    assert "data:image/png;base64," in leaflet_chunk
+    assert not [path for path in package_path.iterdir() if path.suffix.lower() in {".gif", ".jpeg", ".jpg", ".png", ".webp"}]
+
+
 def test_non_main_javascript_resources_use_lowercase_kebab_case_names():
     package_path = Path(__file__).parents[1] / "dash_antd_components"
     packaged_paths = {path.name for path in package_path.glob("*.js")}
@@ -127,7 +155,7 @@ def test_non_main_javascript_resources_use_lowercase_kebab_case_names():
         path for path in resource_paths if path.startswith("async-")
     }
     for paths in (packaged_paths, resource_paths):
-        assert all(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*\.js", path) for path in paths - {"dash_antd_components.js"})
+        assert all(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*\.js", path) for path in paths - NON_CHUNK_JAVASCRIPT)
         assert {path for path in paths if path.startswith("async-locale")} == {"async-locale.js"}
 
 
@@ -457,6 +485,8 @@ def test_g2_runtime_registers_sunburst_plot_extension():
     assert 'from "@antv/g2-extension-plot"' in source
     assert "extend(Runtime, { ...stdlib(), ...extensionPlotlib() })" in source
     assert "withSunburstTheme(spec, token)" in source
+    assert "withSankeyTooltip(spec)" in source
+    assert 'item.field !== "source" && item.field !== "target"' in source
     assert "fill: token.colorTextSecondary" in source
     assert "fill: token.colorPrimary" in source
     assert "stroke: token.colorBgContainer" in source
@@ -545,8 +575,76 @@ def test_s2_serializes_nested_export_controls():
 
     assert props["children"].to_plotly_json()["type"] == "Space"
     assert props["options"]["interaction"]["copy"]["enable"] is True
-    export_chunk = next(resource for resource in dac.S2Export._js_dist if resource.get("relative_package_path") == "async-s2.js")
+    export_chunk = next(
+        resource for resource in dac.S2Export._js_dist if resource.get("relative_package_path") == "async-s2-export.js"
+    )
     assert export_chunk["async"] == "lazy"
+
+
+def test_s2_serializes_adaptive_dimensions_and_container_function():
+    component = dac.S2(
+        dataCfg={"fields": {"rows": ["region"], "values": ["sales"]}, "data": []},
+        options={"width": 600, "height": 480},
+        adaptive={
+            "width": True,
+            "height": False,
+            "getContainer": {"function": "s2.getAdaptiveContainer"},
+        },
+    )
+    props = component.to_plotly_json()["props"]
+
+    assert props["adaptive"] == {
+        "width": True,
+        "height": False,
+        "getContainer": {"function": "s2.getAdaptiveContainer"},
+    }
+    assert props["options"] == {"width": 600, "height": 480}
+
+
+def test_s2_serializes_loading_and_switcher_fields():
+    sheet = dac.S2(
+        dataCfg={"fields": {"rows": ["region"], "values": ["sales"]}, "data": []},
+        loading=True,
+    )
+    switcher = dac.S2Switcher(
+        id="sales-fields",
+        rows={"items": [{"id": "region"}]},
+        columns={"items": [{"id": "category"}]},
+        values={
+            "selectable": True,
+            "items": [{"id": "sales"}, {"id": "profit", "checked": False}],
+        },
+    )
+
+    assert sheet.to_plotly_json()["props"]["loading"] is True
+    assert switcher.to_plotly_json()["props"]["values"]["selectable"] is True
+    switcher_chunk = next(
+        resource for resource in dac.S2Switcher._js_dist if resource.get("relative_package_path") == "async-s2-switcher.js"
+    )
+    assert switcher_chunk["async"] == "lazy"
+
+
+def test_s2_clears_selected_data_when_native_selection_resets():
+    source = (Path(__file__).parents[1] / "src/components/fragments/S2.tsx").read_text(encoding="utf-8")
+
+    assert "sheet.on(S2Event.GLOBAL_RESET, onReset)" in source
+    assert "selectedData: null" in source
+
+
+def test_s2_supports_native_theme_names_and_generated_brand_palette():
+    component = dac.S2(
+        dataCfg={"fields": {"rows": ["region"], "values": ["sales"]}, "data": []},
+        themeCfg={"name": "colorful"},
+        themeColor="#1677ff",
+    )
+    props = component.to_plotly_json()["props"]
+    source = (Path(__file__).parents[1] / "src/components/fragments/S2.tsx").read_text(encoding="utf-8")
+
+    assert props["themeCfg"] == {"name": "colorful"}
+    assert props["themeColor"] == "#1677ff"
+    assert "generatePalette({ ...getPalette(name), brandColor: themeColor })" in source
+    assert "sheet.setThemeCfg(nextThemeCfg)" in source
+    assert ".render(false)" in source
 
 
 def test_dnd_kit_serializes_json_safe_props_and_registers_async_chunk():
@@ -615,6 +713,7 @@ def test_markdown_lazy_content_does_not_block_startup_shell():
     assert 'data-dac-deferred-content="Markdown"' in source
     assert 'data-dac-async-placeholder="Markdown"' not in source
     assert "minHeight" in source
+    assert "<Skeleton active title={false}" in source
 
 
 def test_config_provider_theme_supports_dash_persistence():
@@ -765,6 +864,11 @@ def test_theme_token_supports_selective_token_keys():
 
     props = dac.ThemeToken(tokenKeys=["colorPrimary", "colorBgContainer"]).to_plotly_json()["props"]
     assert props["tokenKeys"] == ["colorPrimary", "colorBgContainer"]
+
+
+def test_fragment_exposes_config_provider_appearance():
+    parameters = set(inspect.signature(dac.Fragment.__init__).parameters)
+    assert {"token", "locale", "theme"} <= parameters
 
 
 def test_button_python_signature_matches_documented_api():

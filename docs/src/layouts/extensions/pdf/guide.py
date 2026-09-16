@@ -198,7 +198,7 @@ Dash input events. `dpc.Select`, `dpc.Text` and `dpc.List` are document nodes, d
 
 Python functions cannot cross the browser boundary. Advanced `render`, `layout`, `paint`, `onRender`, image sources and
 hyphenation use `{'function': 'report.callback', 'options': {...}}`. Register the function in an assets JavaScript file
-under `window.dashPdfRendererComponentsFunctions.report.callback`. Renderer arguments are followed by the JSON-safe
+under `window.dashPdfComponentsFunctions.report.callback`. Renderer arguments are followed by the JSON-safe
 options and a context object; dynamic render/layout return serialized document nodes. `Text.renderTemplate` avoids
 JavaScript for page numbers. `Canvas.operations` and `paint` are mutually exclusive.
 
@@ -231,7 +231,7 @@ and `dpc_get_examples`; its DPC catalog is separate from DAC.
 
 Python 函数不能直接传入浏览器。
 高级 `render`、`layout`、`paint`、`onRender`、图片来源和断词使用 `{'function': 'report.callback', 'options': {...}}` 引用。
-将 JavaScript 文件放入 assets，并在 `window.dashPdfRendererComponentsFunctions.report.callback` 注册函数。
+将 JavaScript 文件放入 assets，并在 `window.dashPdfComponentsFunctions.report.callback` 注册函数。
 函数先接收渲染器原始参数，再接收 JSON 安全的 options 和上下文对象；
 动态 render/layout 返回序列化文档节点。
 页码可使用 `Text.renderTemplate`，无需 JavaScript。

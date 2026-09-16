@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+from typing import cast
+
 from dash import dcc, html
 
 import dash_antd_components as dac
+from dash_antd_components.Masonry import MasonryItemType
 
 from ...spec import DemoSpec
 
@@ -34,8 +37,11 @@ def dynamic_card(key: int, height: int):
     )
 
 
-def rendered_items(heights=HEIGHTS):
-    return [{"key": f"item-{index}", "data": height} for index, height in enumerate(heights)]
+def rendered_items(heights=HEIGHTS) -> list[MasonryItemType]:
+    return cast(
+        list[MasonryItemType],
+        [{"key": f"item-{index}", "data": height} for index, height in enumerate(heights)],
+    )
 
 
 def dynamic_item_data():
@@ -49,15 +55,18 @@ def dynamic_item_data():
     ]
 
 
-def render_dynamic_items(item_data):
-    return [
-        {
-            **item,
-            "data": item["height"],
-            "children": dynamic_card(item["key"], item["height"]),
-        }
-        for item in item_data or []
-    ]
+def render_dynamic_items(item_data) -> list[MasonryItemType]:
+    return cast(
+        list[MasonryItemType],
+        [
+            {
+                **item,
+                "data": item["height"],
+                "children": dynamic_card(item["key"], item["height"]),
+            }
+            for item in item_data or []
+        ],
+    )
 
 
 def next_masonry_column(items, columns=COLUMNS, gutter=GUTTER):
@@ -210,9 +219,9 @@ def semantic_style():
 
 
 MASONRY_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.masonry = dacfuncs.masonry || {};
 dacfuncs.masonry.renderCard = function ({ data, index }) {
+    var dac = window.dash_antd_components;
     return React.createElement(dac.Card, { size: "small", style: { height: data } }, index + 1);
 };
 dacfuncs.masonry.renderImage = function ({ data }) {

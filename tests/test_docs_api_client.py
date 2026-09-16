@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from docs import create_app
+from docs.src.api.services import g2 as g2_service
 from docs.src.api.views import g2 as g2_view
 from docs.src.api.views import socketio as socketio_view
 from docs.src.extensions.init_api_client import create_api_client
@@ -19,7 +20,7 @@ def test_api_client_uses_remote_prefix_and_propagates_http_errors():
     def respond(request):
         requests.append(request)
         if len(requests) == 1:
-            return httpx.Response(200, json={"options": {"type": "interval"}})
+            return httpx.Response(200, json={"status": "completed"})
         return httpx.Response(503, json={"detail": "Unavailable"})
 
     async def run():
@@ -28,21 +29,25 @@ def test_api_client_uses_remote_prefix_and_propagates_http_errors():
             transport=httpx.MockTransport(respond),
         ) as http:
             api = API(http)
-            assert await api.generate_g2("测试图表") == {"type": "interval"}
+            await api.run_socket_task("stream", "socket-1")
             with pytest.raises(httpx.HTTPStatusError) as failure:
-                await api.generate_g2("another chart")
+                await api.run_socket_task("stream", "socket-2")
             assert failure.value.response.status_code == 503
 
     asyncio.run(run())
     assert len(requests) == 2
-    assert str(requests[0].url) == "https://backend.example/prefix/api/g2/generate"
-    assert json.loads(requests[0].content) == {"prompt": "测试图表"}
+    assert str(requests[0].url) == "https://backend.example/prefix/api/socketio/tasks"
+    assert json.loads(requests[0].content) == {"task": "stream", "socket_id": "socket-1", "locale": "zh-cn"}
 
 
-def test_generation_callback_traverses_http_api(monkeypatch):
+def test_g2_generation_uses_post_event_source_api(monkeypatch):
     options = {"type": "interval", "data": [{"name": "A", "value": 1}]}
-    generate = AsyncMock(return_value=options)
-    monkeypatch.setattr(g2_view, "generate_g2_options", generate)
+
+    async def generate(prompt, client, settings):
+        del client, settings
+        yield f"data: {json.dumps(options)}\n\n"
+
+    monkeypatch.setattr(g2_view, "generate_g2_events", generate)
     app = create_app({"TESTING": True, "OPENAI_API_KEY": "test", "OPENAI_MODEL": "test-model"})
     received = []
 
@@ -52,36 +57,13 @@ def test_generation_callback_traverses_http_api(monkeypatch):
             received.append(await request.json())
         return await call_next(request)
 
-    output_ids = [
-        ("g2-openai-result", "children"),
-        ("g2-openai-message", "children"),
-        ("g2-openai-code", "data"),
-        ("g2-openai-view-code", "disabled"),
-    ]
     with TestClient(app) as client:
-        http = app.state.api_client.client
-        response = client.post(
-            "/_dash-update-component",
-            json={
-                "output": ".." + "...".join(f"{id}.{prop}" for id, prop in output_ids) + "..",
-                "outputs": [{"id": id, "property": prop} for id, prop in output_ids],
-                "changedPropIds": ["g2-openai-generate.n_clicks"],
-                "inputs": [{"id": "g2-openai-generate", "property": "n_clicks", "value": 1}],
-                "state": [
-                    {"id": "g2-openai-prompt", "property": "value", "value": "Draw a chart"},
-                    {"id": "usage-preferences", "property": "data", "value": {"locale": "en-us"}},
-                ],
-            },
-        )
+        with client.stream("POST", "/api/g2/generate", json={"prompt": "Draw a chart"}) as response:
+            body = b"".join(response.iter_bytes())
         assert response.status_code == 200
-        result = response.json()["response"]
-        assert result["g2-openai-result"]["children"]["props"]["options"] == options
-        assert result["g2-openai-view-code"]["disabled"] is False
-        assert not http.is_closed
-    assert http.is_closed
-    assert app.state.api_client is None
+        assert response.headers["Content-Type"] == "text/event-stream; charset=utf-8"
+        assert json.dumps(options).encode() in body
     assert received == [{"prompt": "Draw a chart"}]
-    generate.assert_awaited_once()
 
 
 def test_generation_api_validates_prompts_and_sanitizes_provider_errors(monkeypatch):
@@ -89,14 +71,17 @@ def test_generation_api_validates_prompts_and_sanitizes_provider_errors(monkeypa
     with TestClient(app) as client:
         assert client.post("/api/g2/generate", json={"prompt": "   "}).status_code == 422
         assert client.post("/api/g2/generate", json={"prompt": "x" * 4001}).status_code == 422
-        assert client.post("/api/g2/generate", json={"prompt": "Chart"}).status_code == 503
+        response = client.post("/api/g2/generate", json={"prompt": "Chart"})
+        assert response.status_code == 200
+        assert b"event: llm-error" in response.content
 
-    monkeypatch.setattr(g2_view, "generate_g2_options", AsyncMock(side_effect=ValueError("private provider response")))
+    monkeypatch.setattr(g2_service, "generate_g2_options", AsyncMock(side_effect=ValueError("private provider response")))
     app = create_app({"TESTING": True, "OPENAI_API_KEY": "test", "OPENAI_MODEL": "test-model"})
     with TestClient(app) as client:
         response = client.post("/api/g2/generate", json={"prompt": "Chart"})
-    assert response.status_code == 502
-    assert response.json() == {"detail": "Chart generation failed."}
+    assert response.status_code == 200
+    assert b"event: llm-error" in response.content
+    assert b"private provider response" not in response.content
 
 
 @pytest.mark.parametrize("task,handler", [("stream", "stream_text"), ("progress", "run_progress"), ("file", "stream_file")])

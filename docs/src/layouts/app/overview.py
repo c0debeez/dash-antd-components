@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+from typing import Any, cast
+
 from dash import dcc, html
 
 import dash_antd_components as dac
 
-from ...metadata import ANTD_VERSION, LIBRARY_VERSION
+from ...metadata import ANTD_VERSION, DASH_VERSION, FASTAPI_VERSION
 from ...utils.catalog import CATEGORY_TITLES, COMPONENT_NAME_MAPPINGS
 from ...utils.i18n import category_title, text
-from .common import PrismTheme
+from .common import PrismTheme, aria
 
 OVERVIEW_APP_CODE = """from dash import Dash, Input, Output, callback
 import dash_antd_components as dac
@@ -38,7 +40,7 @@ def show_clicks(n_clicks):
 
 
 if __name__ == "__main__":
-app.run(debug=True)
+    app.run(debug=True)
 """
 
 DOCS_MCP_URL = "https://www.dash-antd-components.com/_mcp"
@@ -121,9 +123,9 @@ FUNCTION_PROPS_COMPONENT_PYTHON_CODE = """dac.Select(
 
 FUNCTION_PROPS_COMPONENT_JAVASCRIPT_CODE = """// assets/functions.js
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-const dac = window.dash_antd_components;
 
 dacfuncs.tagRender = function (props, options) {
+    const dac = window.dash_antd_components;
     return React.createElement(
         dac.Tag,
         {
@@ -134,6 +136,89 @@ dacfuncs.tagRender = function (props, options) {
     );
 };
 """
+
+
+def _technology_badges(get_relative_path=lambda path: path):
+    icon_class = "size-4 shrink-0"
+    icon_style = {"fontSize": 16}
+    technologies = (
+        (
+            "dash",
+            f"Dash {DASH_VERSION}",
+            dac.Icon(
+                html.Span(
+                    [
+                        html.Img(
+                            src=get_relative_path("/assets/images/plotly-mark-black.svg"),
+                            alt="",
+                            className="size-full dark:hidden!",
+                        ),
+                        html.Img(
+                            src=get_relative_path("/assets/images/plotly-mark-white.svg"),
+                            alt="",
+                            className="hidden! size-full dark:block!",
+                        ),
+                    ],
+                    className="block size-full",
+                ),
+                className=icon_class,
+                style=icon_style,
+            ),
+            "https://dash.plotly.com/",
+        ),
+        (
+            "fastapi",
+            f"FastAPI {FASTAPI_VERSION}",
+            dac.Icon(
+                html.Img(
+                    src=get_relative_path("/assets/images/fastapi.svg"),
+                    alt="",
+                    className="size-full",
+                ),
+                className=icon_class,
+                style=icon_style,
+            ),
+            "https://fastapi.tiangolo.com/",
+        ),
+        (
+            "antd",
+            f"Ant Design {ANTD_VERSION}",
+            dac.Icon(
+                html.Img(
+                    src=get_relative_path("/assets/images/ant-design-logo.svg"),
+                    alt="",
+                    className="size-full",
+                ),
+                className=icon_class,
+                style=icon_style,
+            ),
+            "https://ant.design/",
+        ),
+    )
+    return dac.Flex(
+        [
+            dac.Tooltip(
+                dac.Button(
+                    label,
+                    id=f"usage-{key}-version",
+                    type="text",
+                    icon=icon,
+                    href=href,
+                    target="_blank",
+                    **aria(label=label),
+                    className="h-8! px-2!",
+                ),
+                id=f"usage-{key}-version-tooltip",
+                title=label,
+            )
+            for key, label, icon, href in technologies
+        ],
+        id="usage-build-info",
+        gap=4,
+        align="center",
+        wrap=True,
+        className="mt-4",
+    )
 
 
 def _overview_code(
@@ -161,7 +246,7 @@ def _overview_code(
             html.Code(code),
             className=(
                 "m-0 min-h-0 flex-1 overflow-x-auto bg-white p-4 font-mono text-sm leading-6 "
-                "text-gray-900 dark:bg-[#141414] dark:text-gray-100"
+                "text-gray-900 dark:bg-[var(--ant-color-bg-container)] dark:text-[#e6ecf4]"
             ),
             **({"id": content_id} if content_id else {}),
         )
@@ -172,15 +257,15 @@ def _overview_code(
                 label,
                 className=(
                     "border-0 border-b border-solid border-gray-200 bg-gray-50 px-4 py-2 "
-                    "text-xs font-semibold text-gray-600 dark:border-[#303030] "
-                    "dark:bg-[#1f1f1f] dark:text-gray-300"
+                    "text-xs font-semibold text-gray-600 dark:border-[#2d3e55] "
+                    "dark:bg-[var(--ant-color-bg-elevated)] dark:text-[#aab9cb]"
                 ),
             ),
             content,
         ],
         className=(
             "flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-md border border-solid "
-            "border-gray-200 dark:border-[#303030]"
+            "border-gray-200 dark:border-[#2d3e55]"
         ),
     )
 
@@ -233,13 +318,7 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: 
                         type="secondary",
                         className="mb-0 mt-2 text-sm",
                     ),
-                    dac.Paragraph(
-                        text("overview_version_description", locale)
-                        .replace("{library_version}", LIBRARY_VERSION)
-                        .replace("{antd_version}", ANTD_VERSION),
-                        type="secondary",
-                        className="mb-0 mt-2 text-sm",
-                    ),
+                    _technology_badges(get_relative_path),
                 ],
                 className="mb-8",
             ),
@@ -301,8 +380,10 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: 
                             dac.Select(
                                 id="overview-mcp-agent",
                                 value="codex",
-                                options=[{"label": guide["label"], "value": key} for key, guide in mcp_agent_guides.items()],
-                                **{"aria-label": text("overview_mcp_agent_label", locale)},
+                                options=[
+                                    {"label": guide["label"], "value": key} for key, guide in mcp_agent_guides.items()
+                                ],
+                                **cast(Any, {"aria-label": text("overview_mcp_agent_label", locale)}),
                                 className="w-full sm:w-64",
                             ),
                             dac.Paragraph(
@@ -310,14 +391,6 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: 
                                 id="overview-mcp-agent-description",
                                 type="secondary",
                                 className="mb-0",
-                            ),
-                            html.A(
-                                text("overview_mcp_official_docs", locale),
-                                id="overview-mcp-agent-docs",
-                                href=default_mcp_guide["docsUrl"],
-                                target="_blank",
-                                rel="noreferrer",
-                                className="text-sm",
                             ),
                         ],
                         className="mb-4 flex min-w-0 flex-col items-start gap-2",

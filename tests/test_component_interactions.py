@@ -32,6 +32,42 @@ def assert_no_browser_errors(dash_duo, ignored_network_hosts=()):
     assert logs == []
 
 
+def test_tree_default_keys_do_not_become_controlled(dash_duo):
+    nodes = [{"key": "root", "title": "Root", "children": [{"key": "child", "title": "Child"}]}]
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.Tree(
+                id="tree-default-keys",
+                treeData=nodes,
+                checkable=True,
+                defaultExpandedKeys=["root"],
+                defaultCheckedKeys=["child"],
+                defaultSelectedKeys=["child"],
+            ),
+            dac.Tree(
+                id="tree-controlled-keys",
+                treeData=nodes,
+                checkable=True,
+                expandedKeys=["root"],
+                checkedKeys=["child"],
+                selectedKeys=["child"],
+            ),
+        ]
+    )
+
+    dash_duo.start_server(app)
+    for tree_id in ("tree-default-keys", "tree-controlled-keys"):
+        selector = f"#{tree_id}"
+        WebDriverWait(dash_duo.driver, 10).until(
+            lambda driver, selector=selector: len(driver.find_elements(By.CSS_SELECTOR, f"{selector} .ant-tree-title"))
+            == 2
+        )
+        assert len(dash_duo.find_elements(f"{selector} .ant-tree-checkbox-checked")) == 1
+        assert len(dash_duo.find_elements(f"{selector} .ant-tree-node-selected")) == 1
+    assert_no_browser_errors(dash_duo)
+
+
 def test_upload_sortable_list_removes_each_file_on_first_click(dash_duo):
     app = Dash(
         __name__,
@@ -665,7 +701,12 @@ def test_s2_async_render_update_event_and_dark_theme(dash_duo):
     app.layout = html.Div(
         [
             html.Button("Update", id="tested-s2-update"),
-            dac.S2(id="tested-s2", dataCfg=data_cfg(), style={"width": 640, "height": 320}),
+            dac.S2(
+                id="tested-s2",
+                dataCfg=data_cfg(),
+                adaptive={"width": True, "height": False},
+                style={"width": 640, "height": 320},
+            ),
             dac.ConfigProvider(
                 dac.S2(id="tested-s2-dark", dataCfg=data_cfg(), style={"width": 640, "height": 260}),
                 theme={"algorithm": "dark"},
@@ -699,6 +740,20 @@ def test_s2_async_render_update_event_and_dark_theme(dash_duo):
     canvas = dash_duo.wait_for_element("#tested-s2 canvas", timeout=30)
     dash_duo.wait_for_element("#tested-s2-dark canvas", timeout=30)
     assert dash_duo.find_element("#tested-s2-dark").get_attribute("data-dac-s2-theme") == "dark"
+
+    initial_height = dash_duo.driver.execute_script(
+        "return document.querySelector('#tested-s2 canvas').__s2_instance__.options.height"
+    )
+    dash_duo.driver.execute_script("document.getElementById('tested-s2').style.width = '520px'")
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda driver: (
+            driver.execute_script("return document.querySelector('#tested-s2 canvas').__s2_instance__.options.width") == 520
+        )
+    )
+    assert (
+        dash_duo.driver.execute_script("return document.querySelector('#tested-s2 canvas').__s2_instance__.options.height")
+        == initial_height
+    )
 
     ActionChains(dash_duo.driver).move_to_element_with_offset(canvas, 320, 160).click().perform()
     dash_duo.wait_for_text_to_equal("#tested-s2-event", "selection", timeout=30)
@@ -734,6 +789,13 @@ def test_s2_async_render_update_event_and_dark_theme(dash_duo):
     }
     assert click_data["event"] == "cell:click"
     assert isinstance(click_data["timestamp"], int)
+
+    ActionChains(dash_duo.driver).move_to_element_with_offset(
+        canvas,
+        cell_position["x"],
+        cell_position["y"],
+    ).click().perform()
+    dash_duo.wait_for_text_to_equal("#tested-s2-event", "none", timeout=30)
 
     dash_duo.find_element("#tested-s2-update").click()
     WebDriverWait(dash_duo.driver, 30).until(
@@ -803,6 +865,64 @@ def test_s2_export_supports_custom_and_default_triggers(dash_duo):
     download_item.click()
     WebDriverWait(dash_duo.driver, 10).until(
         lambda driver: driver.execute_script("return window.__testedS2Download") == "sales.csv"
+    )
+    assert_no_browser_errors(dash_duo)
+
+
+def test_s2_switcher_submits_visible_fields_and_loading_overlay(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.ConfigProvider(
+                dac.S2Switcher(
+                    id="tested-s2-switcher",
+                    rows={"items": [{"id": "province"}, {"id": "city"}]},
+                    columns={"items": [{"id": "type"}]},
+                    values={
+                        "selectable": True,
+                        "items": [{"id": "sales"}, {"id": "profit"}],
+                    },
+                ),
+                theme={"algorithm": "dark"},
+            ),
+            html.Pre(id="tested-s2-switcher-fields"),
+            dac.S2(
+                id="tested-s2-loading",
+                dataCfg={
+                    "fields": {"rows": ["province"], "columns": ["type"], "values": ["sales"]},
+                    "data": [{"province": "Zhejiang", "type": "Office", "sales": 100}],
+                },
+                loading=True,
+                style={"height": 240},
+            ),
+        ]
+    )
+
+    @app.callback(Output("tested-s2-switcher-fields", "children"), Input("tested-s2-switcher", "fields"))
+    def display_fields(fields):
+        return json.dumps(fields, sort_keys=True) if fields else ""
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_element("#tested-s2-loading .ant-spin-spinning", timeout=30)
+    dash_duo.find_element("#tested-s2-switcher .antv-s2-switcher-entry-button").click()
+    overlay = dash_duo.wait_for_element(".dac-s2-switcher-overlay", timeout=10)
+    assert dash_duo.driver.execute_script(
+        "return getComputedStyle(arguments[0]).getPropertyValue('--antv-s2-container-background').trim()",
+        overlay,
+    )
+    row_item = dash_duo.find_element(".antv-s2-switcher-normal-list")
+    original_left = row_item.rect["x"]
+    ActionChains(dash_duo.driver).move_to_element(row_item).click_and_hold().move_by_offset(0, 24).perform()
+    dragged_item = dash_duo.wait_for_element("body > .antv-s2-switcher-normal-list.dragging", timeout=10)
+    assert abs(dragged_item.rect["x"] - original_left) < 10
+    ActionChains(dash_duo.driver).release().perform()
+    checkboxes = WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: driver.find_elements(By.CSS_SELECTOR, ".antv-s2-switcher-content .ant-checkbox-input")
+    )
+    checkboxes[1].click()
+    dash_duo.find_element(".antv-s2-switcher-content .ant-btn-primary").click()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: json.loads(driver.find_element(By.ID, "tested-s2-switcher-fields").text)["values"] == ["sales"]
     )
     assert_no_browser_errors(dash_duo)
 

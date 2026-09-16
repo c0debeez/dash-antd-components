@@ -4,6 +4,7 @@ from typing import Any, cast
 
 from dash import Dash
 from dash.backends._fastapi import reset_current_request, set_current_request
+from dash_startup_loading_plugin import setup
 from fastapi import FastAPI, Request
 
 from ..config import ASSETS_PATH
@@ -15,6 +16,8 @@ configure_docs_mcp()
 
 def init_dash(app: FastAPI) -> None:
     """Create and bind one Dash application to a FastAPI instance."""
+
+    setup(background="#f5f5f5", dark_background="#111825")
 
     @app.middleware("http")
     async def provide_dash_request_context(request: Request, call_next):
@@ -32,6 +35,8 @@ def init_dash(app: FastAPI) -> None:
         server=cast(Any, app),
         backend="fastapi",
         assets_folder=str(ASSETS_PATH),
+        assets_ignore=r"^bundle\.js$",
+        external_scripts=["/assets/js/bundle.js"],
         enable_mcp=True,
         update_title="",
         suppress_callback_exceptions=True,

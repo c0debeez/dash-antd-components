@@ -70,25 +70,25 @@ DRAG_DATA = [
 
 def basic():
     return dac.Tree(
-        [
-            dac.TreeNode(
-                [
-                    dac.TreeNode(
-                        [
-                            dac.TreeNode("leaf", nodeKey="0-0-0-0", disableCheckbox=True),
-                            dac.TreeNode("leaf", nodeKey="0-0-0-1", disabled=True),
+        treeData=[
+            {
+                "title": "parent 1",
+                "key": "0-0",
+                "children": [
+                    {
+                        "title": "parent 1-0",
+                        "key": "0-0-0",
+                        "children": [
+                            {"title": "leaf", "key": "0-0-0-0", "disableCheckbox": True},
+                            {"title": "leaf", "key": "0-0-0-1", "disabled": True},
                         ],
-                        title="parent 1-0",
-                        nodeKey="0-0-0",
-                    ),
-                    dac.TreeNode("sss", nodeKey="0-0-1"),
+                    },
+                    {"title": "sss", "key": "0-0-1"},
                 ],
-                title="parent 1",
-                nodeKey="0-0",
-            )
+            }
         ],
         checkable=True,
-        defaultExpandedKeys=["0-0-0"],
+        defaultExpandedKeys=["0-0", "0-0-0"],
         defaultCheckedKeys=["0-0-0-0"],
         defaultSelectedKeys=["0-0-0-0"],
     )
@@ -395,12 +395,11 @@ dacfuncs.tree.filterNode = function (node, options) {
 
 TREE_SWITCHER_ICON_JS = """
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.tree = dacfuncs.tree || {};
 
 dacfuncs.tree.switcherIcon = function (nodeProps) {
-    return React.createElement(dac.Icon, {
-        icon: nodeProps && nodeProps.expanded ? "minus-square" : "plus-square"
+    return React.createElement(window.dash_antd_components.Icon, {
+        icon: nodeProps && nodeProps.expanded ? "minus-square-outlined" : "plus-square-outlined"
     });
 };
 """

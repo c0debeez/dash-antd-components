@@ -14,6 +14,107 @@ pip install dash-ant-design
 import dash_antd_components as dac
 ```
 
+The PDF renderer is distributed separately as `dash-pdf-components`. It follows React-PDF's `Document` and `Page` structure and intentionally leaves the toolbar to Dash components:
+
+```python
+from dash import Dash, Input, Output, State, ctx, no_update
+
+import dash_antd_components as dac
+import dash_pdf_components as dpc
+
+PDF_URL = "/assets/document.pdf"
+
+app = Dash(__name__)
+app.layout = dac.Flex(
+    [
+        dac.Space(
+            [
+                dac.Tooltip(
+                    dac.Button(
+                        id="pdf-previous",
+                        icon=dac.Icon(icon="left-outlined", ariaLabel="上一页"),
+                        shape="circle",
+                    ),
+                    title="上一页",
+                ),
+                dac.InputNumber(id="pdf-page-number", value=1, min=1, precision=0),
+                dac.Tooltip(
+                    dac.Button(
+                        id="pdf-next",
+                        icon=dac.Icon(icon="right-outlined", ariaLabel="下一页"),
+                        shape="circle",
+                    ),
+                    title="下一页",
+                ),
+                dac.Slider(id="pdf-scale", value=1, min=0.5, max=2, step=0.1, style={"width": 180}),
+                dac.Tooltip(
+                    dac.Button(
+                        id="pdf-rotate",
+                        icon=dac.Icon(icon="rotate-right-outlined", ariaLabel="旋转"),
+                        shape="circle",
+                    ),
+                    title="旋转",
+                ),
+                dac.Tooltip(
+                    dac.Button(
+                        icon=dac.Icon(icon="download-outlined", ariaLabel="下载"),
+                        shape="circle",
+                        href=PDF_URL,
+                        target="_blank",
+                    ),
+                    title="下载",
+                ),
+            ],
+            wrap=True,
+        ),
+        dpc.Document(
+            dpc.Page(id="pdf-page", pageNumber=1, scale=1, rotate=0),
+            id="pdf-document",
+            file=PDF_URL,
+        ),
+    ],
+    vertical=True,
+    gap="middle",
+)
+
+
+@app.callback(
+    Output("pdf-page", "pageNumber"),
+    Output("pdf-page-number", "value"),
+    Input("pdf-previous", "n_clicks"),
+    Input("pdf-next", "n_clicks"),
+    Input("pdf-page-number", "value"),
+    Input("pdf-document", "itemClickData"),
+    State("pdf-page", "pageNumber"),
+    State("pdf-document", "numPages"),
+)
+def change_pdf_page(_, __, requested_page, item_click_data, current_page, num_pages):
+    page = int(current_page or 1)
+    if ctx.triggered_id == "pdf-previous":
+        page -= 1
+    elif ctx.triggered_id == "pdf-next":
+        page += 1
+    elif ctx.triggered_id == "pdf-document" and item_click_data:
+        return no_update, int(item_click_data["pageNumber"])
+    elif requested_page is not None:
+        page = int(requested_page)
+    page = max(1, min(page, int(num_pages or page)))
+    return page, page
+
+
+@app.callback(Output("pdf-page", "scale"), Input("pdf-scale", "value"))
+def scale_pdf(value):
+    return value
+
+
+@app.callback(Output("pdf-page", "rotate"), Input("pdf-rotate", "n_clicks"))
+def rotate_pdf(n_clicks):
+    return ((n_clicks or 0) * 90) % 360
+```
+
+The complete reader is available in the docs application's **Extensions / PDF** page
+(`/components/pdf`), with Chinese and English controls.
+
 ## Documentation development
 
 The documentation source is split by responsibility:

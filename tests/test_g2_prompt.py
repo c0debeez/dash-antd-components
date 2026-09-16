@@ -245,6 +245,40 @@ def test_g2_generated_options_defer_semantic_text_colors_to_theme():
     assert options["children"][0]["style"]["fill"] == "#1677ff"
 
 
+def test_g2_generated_radar_layout_is_normalized_without_text_colors():
+    options = normalize_g2_options(
+        {
+            "type": "view",
+            "data": [{"item": "Design", "series": "A", "score": 80}],
+            "coordinate": {"type": "polar", "outerRadius": 1},
+            "scale": {"x": {"domain": ["Design"]}},
+            "axis": {
+                "x": {"title": "Capability", "labelFill": "#333"},
+                "y": {"title": "Score", "labelFill": "#333", "zIndex": 0},
+            },
+            "children": [
+                {"type": "area", "encode": {"x": "item", "y": "score", "color": "series"}},
+                {"type": "line", "encode": {"x": "item", "y": "score", "color": "series"}},
+            ],
+        }
+    )
+
+    assert options["coordinate"] == {"type": "polar", "outerRadius": 0.8}
+    assert options["scale"]["x"] == {"domain": ["Design"], "padding": 0.5, "align": 0}
+    assert options["axis"]["x"] == {"title": False, "tick": False, "grid": True}
+    assert options["axis"]["y"] == {"title": False, "zIndex": 1}
+
+
+def test_g2_generated_polar_interval_layout_is_not_treated_as_radar():
+    options = {
+        "type": "interval",
+        "coordinate": {"type": "polar", "outerRadius": 1},
+        "axis": {"x": {"title": "Year"}, "y": {"title": "Population"}},
+    }
+
+    assert normalize_g2_options(options) == options
+
+
 def test_g2_generated_options_repair_sequential_encoding():
     options = normalize_g2_options(
         {
@@ -323,6 +357,10 @@ def test_g2_openai_demo_documents_server_side_generation():
     assert children[6].open is False
     assert children[6].children.id == "g2-openai-code-prism"
     assert children[6].children.copyable is True
+    assert children[7].id == "g2-openai-source"
+    assert children[7].method == "POST"
+    assert children[7].body == {"prompt": OPENAI_CHART_PROMPT}
+    assert children[7].events == ["llm-error"]
     assert children[1].value == OPENAI_CHART_PROMPT
     assert len(OPENAI_PROMPT_SCENARIOS) == 12
     assert {scenario["zh-cn"]["label"] for scenario in OPENAI_PROMPT_SCENARIOS.values()} == {
@@ -345,6 +383,11 @@ def test_g2_openai_demo_documents_server_side_generation():
         for prompt in scenario_prompts
         for term in ("tooltip", "legend", "axis", "axes", "图例", "横轴", "纵轴")
     )
+    campaign = OPENAI_PROMPT_SCENARIOS["campaign-performance"]
+    assert "气泡大小只表示新增客户数的相对差异" in campaign["zh-cn"]["prompt"]
+    assert "气泡应保持适中、互不遮挡" in campaign["zh-cn"]["prompt"]
+    assert "bubble size showing only the relative differences" in campaign["en-us"]["prompt"]
+    assert "Keep bubbles moderate and separate" in campaign["en-us"]["prompt"]
     assert "我想比较今年前四个月" in OPENAI_CHART_PROMPT
     assert "1 月线上 42" in OPENAI_CHART_PROMPT
     assert "分组柱状图" in OPENAI_CHART_PROMPT
@@ -353,12 +396,15 @@ def test_g2_openai_demo_documents_server_side_generation():
     for source in (chinese_source, english_source):
         compile(source, "<g2-openai-example>", "exec")
         assert "from dash_antd_components.prompts.g2 import system_prompt" in source
-        assert "from dash_antd_components.prompts.g2_validation import validate_g2_options" in source
-        assert "errors = validate_g2_options(options)" in source
-        assert "except json.JSONDecodeError:" in source
+        assert "from dash_antd_components.validators.g2 import validate_options" in source
+        assert "errors = validate_options(options)" in source
+        assert 'method="POST"' in source
+        assert 'events=["llm-error"]' in source
+        assert '@app.server.post("/g2-openai-sse")' in source
+        assert "StreamingResponse" in source
         assert 'choice.finish_reason != "stop"' in source
         assert "choice.message.refusal" in source
-        assert source.index("validate_g2_options(options)") < source.index("options=options")
+        assert source.index("validate_options(options)") < source.index('yield f"data:')
         assert "from openai import AsyncOpenAI" in source
         assert "client = AsyncOpenAI()" in source
         assert "await client.chat.completions.create" in source
@@ -407,10 +453,13 @@ def test_g2_openai_runtime_calls_backend_api():
 
     callback_source = inspect.getsource(g2_callbacks)
 
-    assert "await get_api_client(app).generate_g2(prompt)" in callback_source
+    assert "get_api_client" not in callback_source
+    assert 'Output("g2-openai-source", "body")' in callback_source
+    assert 'Output("g2-openai-source", "operation")' in callback_source
+    assert 'Input("g2-openai-source", "message")' in callback_source
+    assert "def on_error(message)" in callback_source
     assert "LLM_SIMULATED_DELAY_SECONDS" not in callback_source
     assert "time.sleep" not in callback_source
-    assert 'LOGGER.exception("OpenAI failed to generate G2 options")' in callback_source
     assert 'State("g2-openai-prompt", "value")' in callback_source
     assert 'Output("g2-openai-generate", "loading")' in callback_source
     assert 'Output("g2-openai-code", "data")' in callback_source

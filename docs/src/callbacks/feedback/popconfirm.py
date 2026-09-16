@@ -6,6 +6,8 @@ import time
 
 from dash import Input, Output, State, ctx, no_update
 
+import dash_antd_components as dac
+
 
 def register_callbacks(app):
     @app.callback(Output("popconfirm-condition", "disabled"), Input("popconfirm-condition-switch", "checked"))
@@ -35,7 +37,7 @@ def register_callbacks(app):
     )
     def submit_popconfirm(_):
         time.sleep(1)
-        return False, "提交成功"
+        return False, dac.Message("已确认执行", type="success")
 
     @app.callback(
         Output("popconfirm-state-output", "code"),
@@ -45,4 +47,6 @@ def register_callbacks(app):
         Input("popconfirm-state", "n_popup_clicks"),
     )
     def show_popconfirm_state(opened, confirms, cancels, popup_clicks):
-        return f"open={opened!r}\nn_confirm={confirms or 0}\nn_cancel={cancels or 0}\nn_popup_clicks={popup_clicks or 0}"
+        return (
+            f"open={opened!r}\nn_confirm={confirms or 0}\nn_cancel={cancels or 0}\nn_popup_clicks={popup_clicks or 0}"
+        )

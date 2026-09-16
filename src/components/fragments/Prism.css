@@ -44,7 +44,7 @@
     padding-top: 44px;
 }
 .dac-prism[data-line-numbers="true"] {
-    padding-left: 4.5em;
+    padding-left: calc(var(--prism-line-number-digits, 3) * 1ch + 1.5em);
 }
 .dac-prism code {
     display: block;
@@ -120,7 +120,8 @@
     top: 12px;
     bottom: 12px;
     left: 0;
-    width: 3.25em;
+    box-sizing: content-box;
+    width: calc(var(--prism-line-number-digits, 3) * 1ch);
     padding-right: 1em;
     border-right: 1px solid var(--prism-border);
     color: var(--prism-comment);
@@ -129,4 +130,6 @@
 }
 .dac-prism-line-numbers span {
     display: block;
+    line-height: inherit;
+    white-space: nowrap;
 }

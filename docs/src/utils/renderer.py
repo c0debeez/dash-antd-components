@@ -17,10 +17,39 @@ from ..config import API_PATH
 from ..layouts.registry import DEMOS
 from .catalog import CATEGORY_TITLES, PAGES_BY_KEY
 from .frontmatter import document_sources
-from .i18n import category_title, component_api_description, demo_text, document_text, page_title, text
+from .i18n import category_title, component_api_description, demo_text, document_text, page_title, text, translate
 
-DIRECTIVE = re.compile(r"<!--\s*(demo|api):([^>]+?)\s*-->|<!--\s*empty-demo\s*-->")
-I18N_DIRECTIVE = re.compile(r"<!--\s*i18n:([^>]+?)\s*-->")
+DIRECTIVE = re.compile(r"<!--\s*(demo|api|section):([^>]+?)\s*-->|<!--\s*empty-demo\s*-->")
+I18N_BLOCK = re.compile(
+    r"<!--\s*i18n:([^>]+?)\s*-->[ \t]*\n.*?"
+    r"(?=\n(?:<!--\s*(?:i18n:|demo:|api:|section:|empty-demo\b)|##\s+API\b)|\Z)",
+    re.DOTALL,
+)
+
+DOCUMENT_ANCHORS = {
+    "l7": {
+        "zh-cn": [
+            ("container", "容器"),
+            ("base-layers", "基础图层"),
+            ("composite-layers", "复合图层"),
+            ("controls", "控件组件"),
+            ("legends", "图例组件"),
+            ("analysis", "分析组件"),
+            ("draw", "绘制组件"),
+            ("api", "API"),
+        ],
+        "en-us": [
+            ("container", "Container"),
+            ("base-layers", "Base layers"),
+            ("composite-layers", "Composite layers"),
+            ("controls", "Controls"),
+            ("legends", "Legends"),
+            ("analysis", "Analysis"),
+            ("draw", "Drawing"),
+            ("api", "API"),
+        ],
+    }
+}
 
 
 @lru_cache(maxsize=1)
@@ -36,7 +65,7 @@ def load_document(key: str):
 
 def localize_markdown(markdown: str, locale="zh-cn") -> str:
     """Resolve localized Markdown blocks from the compiled gettext catalog."""
-    return I18N_DIRECTIVE.sub(
+    return I18N_BLOCK.sub(
         lambda match: document_text(match.group(1).strip(), locale),
         markdown,
     )
@@ -86,12 +115,16 @@ def demo_card(demo, get_relative_path, locale="zh-cn", standalone=False):
                 ],
                 className="mb-5 flex items-start justify-between gap-4",
             ),
-            demo.layout_for(locale),
+            dac.AlertErrorBoundary(
+                demo.layout_for(locale),
+                title=translate("content.页面加载失败", locale),
+            ),
         ],
         id=demo.id,
         className=(
             "scroll-mt-24 rounded-lg border border-solid border-slate-200 bg-white p-6 shadow-sm "
-            "dark:border-[#303030] dark:bg-[#141414]"
+            "dark:border-[var(--ant-color-border-secondary)] "
+            "dark:bg-[var(--ant-color-bg-container)]"
         ),
         **{"data-usage-demo-id": demo.id},
     )
@@ -189,8 +222,38 @@ def _demo_grid(entries):
         )
 
     return html.Div(
-        [html.Div(card, className="mb-5 inline-block w-full break-inside-avoid") for _, card in entries],
+        [
+            html.Div(
+                card,
+                className="mb-5 inline-block w-full break-inside-avoid",
+                style={"columnSpan": "all"} if demo.wide else {},
+            )
+            for demo, card in entries
+        ],
         className="columns-1 gap-5 xl:columns-2",
+    )
+
+
+def _document_layout(key: str, children: list[Component], locale: str) -> Component:
+    anchors = DOCUMENT_ANCHORS.get(key)
+    if anchors is None:
+        return html.Div(children, className="mx-auto flex w-full max-w-[1680px] flex-col gap-6")
+
+    anchor_items = anchors.get(locale, anchors["zh-cn"])
+    return html.Div(
+        [
+            html.Div(children, className="min-w-0 flex flex-1 flex-col gap-6"),
+            html.Aside(
+                dac.Anchor(
+                    affix=False,
+                    targetContainer="#usage-content-scroll",
+                    targetOffset=96,
+                    items=[{"key": section, "href": f"#{section}", "title": title} for section, title in anchor_items],
+                ),
+                className="sticky top-6 hidden w-44 shrink-0 xl:block",
+            ),
+        ],
+        className="mx-auto flex w-full max-w-[1680px] items-start gap-8",
     )
 
 
@@ -223,6 +286,9 @@ def _render_document(key: str, get_relative_path, locale="zh-cn"):
         elif directive == "api":
             flush_cards()
             children.extend(_api_table(name.strip(), locale) for name in payload.split(","))
+        elif directive == "section":
+            flush_cards()
+            children.append(html.Div(id=payload, className="scroll-mt-24"))
         else:
             flush_cards()
             children.append(dac.Empty(description=text("demo_pending", locale), image="simple", className="py-12"))
@@ -233,7 +299,7 @@ def _render_document(key: str, get_relative_path, locale="zh-cn"):
         flush_cards()
         children.append(dac.Markdown(tail, className=markdown_class_name))
     flush_cards()
-    return html.Div(children, className="mx-auto flex w-full max-w-[1680px] flex-col gap-6")
+    return _document_layout(key, children, locale)
 
 
 def _relative_path(prefix: str, path: str) -> str:

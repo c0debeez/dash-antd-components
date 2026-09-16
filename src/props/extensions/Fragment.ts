@@ -6,4 +6,8 @@ export interface FragmentProps extends DashBaseProps {
     children?: React.ReactNode;
     /** Current Ant Design theme tokens inherited from the nearest ConfigProvider. Read-only. */
     token?: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    /** Current Ant Design locale name inherited from the nearest ConfigProvider. Read-only. */
+    locale?: string;
+    /** Current light or dark appearance inferred from the resolved Ant Design theme tokens. Read-only. */
+    theme?: "light" | "dark";
 }

@@ -80,7 +80,6 @@ REMOTE_COLUMNS = [
 
 TABLE_JS_HEADER = """
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.table = dacfuncs.table || {};
 """
 
@@ -169,14 +168,14 @@ dacfuncs.table.renderName = function (text) {
 
 dacfuncs.table.renderTags = function (tags) {
     return React.createElement(
-        dac.Flex,
+        window.dash_antd_components.Flex,
         { gap: "small", align: "center", wrap: true },
         (tags || []).map(function (tag) {
             return React.createElement(
                 "span",
                 { key: String(tag) },
                 React.createElement(
-                    dac.Tag,
+                    window.dash_antd_components.Tag,
                     { color: tag === "loser" ? "volcano" : (tag.length > 5 ? "geekblue" : "green") },
                     String(tag).toUpperCase()
                 )
@@ -187,7 +186,7 @@ dacfuncs.table.renderTags = function (tags) {
 
 dacfuncs.table.renderActions = function (_, record) {
     return React.createElement(
-        dac.Space,
+        window.dash_antd_components.Space,
         { size: "medium" },
         React.createElement("a", null, "邀请 " + record.name),
         React.createElement("a", null, "删除")
@@ -221,7 +220,7 @@ dacfuncs.table.mergeAddressCell = function (_, index) {
 
 dacfuncs.table.nestedTable = function (record) {
     return React.createElement(
-        dac.Table,
+        window.dash_antd_components.Table,
         {
             size: "small",
             pagination: false,
@@ -239,11 +238,11 @@ dacfuncs.table.nestedTable = function (record) {
 };
 
 dacfuncs.table.renderTooltip = function (value) {
-    return React.createElement(dac.Tooltip, { title: value }, value);
+    return React.createElement(window.dash_antd_components.Tooltip, { title: value }, value);
 };
 
 dacfuncs.table.renderDragHandle = function () {
-    return React.createElement(dac.Icon, {
+    return React.createElement(window.dash_antd_components.Icon, {
         icon: "holder",
         style: { color: "var(--ant-color-text-tertiary)" }
     });
@@ -304,7 +303,7 @@ TABLE_NESTED_JS = (
     + """
 dacfuncs.table.nestedTable = function (record) {
     return React.createElement(
-        dac.Table,
+        window.dash_antd_components.Table,
         {
             size: "small",
             pagination: false,
@@ -327,7 +326,7 @@ TABLE_TOOLTIP_JS = (
     TABLE_JS_HEADER
     + """
 dacfuncs.table.renderTooltip = function (value) {
-    return React.createElement(dac.Tooltip, { title: value }, value);
+    return React.createElement(window.dash_antd_components.Tooltip, { title: value }, value);
 };
 """
 )

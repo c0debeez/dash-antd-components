@@ -4,7 +4,7 @@ title: Infographic 信息图
 category: extensions
 order: 30
 icon: deployment-unit-outlined
-subgroup: charts
+subgroup: antv
 components: [Infographic]
 ---
 

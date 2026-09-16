@@ -55,6 +55,7 @@
   },
   "AutoComplete": {
     "classNames": {
+      "clear": null,
       "content": null,
       "input": null,
       "placeholder": null,
@@ -67,6 +68,7 @@
       "root": null
     },
     "styles": {
+      "clear": null,
       "content": null,
       "input": null,
       "placeholder": null,

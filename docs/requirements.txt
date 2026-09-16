@@ -12,5 +12,5 @@ python-dotenv>=1.1.0
 python-multipart>=0.0.22
 python-socketio>=5.16.1
 redis>=6.0.0
-dash-startup-loading-plugin>=1.0.4
+dash-startup-loading-plugin>=2.1.0
 uvicorn[standard]>=0.41.0

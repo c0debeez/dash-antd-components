@@ -303,6 +303,8 @@ dash_antd_components/*
 !dash_antd_components/icons.py
 !dash_antd_components/prompts/
 !dash_antd_components/prompts/*.py
+!dash_antd_components/validators/
+!dash_antd_components/validators/*.py
 
 # IDE files
 .idea

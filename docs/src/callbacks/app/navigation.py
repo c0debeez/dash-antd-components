@@ -32,8 +32,11 @@ def register_callbacks(app) -> None:
         key = _route_key(route)
         page = PAGES_BY_KEY.get(key)
         open_keys = [] if collapsed or page is None else [f"group-{page.category}"]
-        if page and page.subgroup:
-            open_keys.append(f"group-{page.category}-{page.subgroup}")
+        root_page = page
+        while root_page and root_page.parent:
+            root_page = PAGES_BY_KEY[root_page.parent]
+        if root_page and root_page.subgroup:
+            open_keys.append(f"group-{root_page.category}-{root_page.subgroup}")
         return key, [key], open_keys
 
     @app.callback(
@@ -120,7 +123,7 @@ def register_callbacks(app) -> None:
             return {
                 namespace: 'dash_antd_components',
                 type: 'Icon',
-                props: {icon: collapsed ? 'menu-unfold-outlined' : 'menu-fold-outlined'}
+                props: {icon: collapsed ? 'right-outlined' : 'left-outlined'}
             };
         }""",
         Output("usage-sider-trigger", "icon"),

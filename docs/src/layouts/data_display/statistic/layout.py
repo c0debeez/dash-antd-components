@@ -322,11 +322,10 @@ def dash_state():
 
 STATISTIC_FORMATTER_JS = """
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.statistic = dacfuncs.statistic || {};
 
 dacfuncs.statistic.countUpFormatter = function (value) {
-    return React.createElement(dac.CountUp, {
+    return React.createElement(window.dash_antd_components.CountUp, {
         end: Number(value),
         separator: ","
     });

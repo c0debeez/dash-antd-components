@@ -21,7 +21,11 @@ import Infographic from "components/extensions/Infographic";
 import Lottie from "components/extensions/Lottie";
 import S2 from "components/extensions/S2";
 import S2Export from "components/extensions/S2Export";
+import S2Switcher from "components/extensions/S2Switcher";
 import SocketIO from "components/extensions/SocketIO";
+import G6 from "components/extensions/G6";
+import L7 from "components/extensions/L7";
+import X6 from "components/extensions/X6";
 import Cascader from "components/core/dataEntry/Cascader";
 import CascaderPanel from "components/core/dataEntry/CascaderPanel";
 import Checkbox from "components/core/dataEntry/Checkbox";
@@ -236,7 +240,11 @@ export {
     Lottie,
     S2,
     S2Export,
+    S2Switcher,
     SocketIO,
+    G6,
+    L7,
+    X6,
     Cascader,
     CascaderPanel,
     Checkbox,

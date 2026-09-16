@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
+from collections.abc import AsyncIterator
 from copy import deepcopy
 from typing import Any, cast
 
@@ -11,11 +13,14 @@ from openai import AsyncOpenAI
 from openai.types.chat import ChatCompletionMessageParam
 
 from dash_antd_components.prompts import g2
-from dash_antd_components.prompts.g2_validation import validate_g2_options
+from dash_antd_components.validators.g2 import validate_options
 
 from ...config import Settings
 from .g2_retrieval import format_g2_retrieval_context, search_g2_examples
+from .llm import LLM_ERROR_EVENT, openai_error_message
+from .sse import sse_event
 
+LOGGER = logging.getLogger(__name__)
 D3_FORMAT_PATTERN = re.compile(r"^(?:(?:.[<>=^])|[<>=^])?[+\-( ]?[$#]?0?\d*,?(?:\.\d+)?~?[a-zA-Z%]?$")
 THEME_TEXT_KEYS = {
     "axis": {"labelFill", "labelStroke", "titleFill", "titleStroke"},
@@ -125,6 +130,72 @@ def normalize_treemap_options(options: dict[str, Any]) -> dict[str, Any]:
     return options
 
 
+def is_radar_options(options: dict[str, Any]) -> bool:
+    """Identify radar layouts from G2 structure without inspecting business data."""
+    coordinate = options.get("coordinate")
+    if not isinstance(coordinate, dict) or coordinate.get("type") not in {"polar", "radar"}:
+        return False
+
+    mark_types = {options.get("type")}
+    children = options.get("children")
+    if isinstance(children, list):
+        mark_types.update(child.get("type") for child in children if isinstance(child, dict))
+    return bool(mark_types & {"area", "line"}) and "interval" not in mark_types
+
+
+def normalize_radar_axis(options: dict[str, Any]) -> None:
+    """Hide redundant titles and keep radial ticks above radar marks."""
+    axis = options.get("axis")
+    if axis is False:
+        return
+    if not isinstance(axis, dict):
+        axis = {}
+        options["axis"] = axis
+
+    for channel, defaults in (
+        ("x", {"title": False, "tick": False, "grid": True}),
+        ("y", {"title": False, "zIndex": 1}),
+    ):
+        channel_axis = axis.get(channel)
+        if channel_axis is False:
+            continue
+        if not isinstance(channel_axis, dict):
+            channel_axis = {}
+            axis[channel] = channel_axis
+        channel_axis["title"] = False
+        for key, value in defaults.items():
+            channel_axis.setdefault(key, value)
+
+    y_axis = axis.get("y")
+    if isinstance(y_axis, dict):
+        z_index = y_axis.get("zIndex")
+        y_axis["zIndex"] = max(z_index, 1) if isinstance(z_index, (int, float)) else 1
+
+
+def normalize_radar_options(options: dict[str, Any]) -> dict[str, Any]:
+    """Apply theme-neutral layout safeguards to structurally identified radar charts."""
+    if not is_radar_options(options):
+        return options
+
+    coordinate = options["coordinate"]
+    outer_radius = coordinate.get("outerRadius")
+    if type(outer_radius) not in (int, float) or not 0 < outer_radius <= 0.8:
+        coordinate["outerRadius"] = 0.8
+
+    scale = options.get("scale")
+    if not isinstance(scale, dict):
+        scale = {}
+        options["scale"] = scale
+    x_scale = scale.get("x")
+    if not isinstance(x_scale, dict):
+        x_scale = {}
+        scale["x"] = x_scale
+    x_scale.setdefault("padding", 0.5)
+    x_scale.setdefault("align", 0)
+    normalize_radar_axis(options)
+    return options
+
+
 def normalize_g2_options(value: Any, theme_context: str | None = None) -> Any:
     """Repair common invalid G2 properties in generated JSON."""
     if isinstance(value, list):
@@ -144,7 +215,7 @@ def normalize_g2_options(value: Any, theme_context: str | None = None) -> Any:
         child_context = key if key in THEME_TEXT_KEYS else theme_context
         normalized[key] = normalize_g2_options(item, child_context)
 
-    return normalize_treemap_options(normalize_sequential_encoding(normalized))
+    return normalize_radar_options(normalize_treemap_options(normalize_sequential_encoding(normalized)))
 
 
 async def generate_g2_options(user_prompt: str, client: AsyncOpenAI, settings: Settings) -> dict[str, Any]:
@@ -171,8 +242,8 @@ async def generate_g2_options(user_prompt: str, client: AsyncOpenAI, settings: S
         try:
             if getattr(choice, "finish_reason", "stop") != "stop":
                 raise ValueError("The response was incomplete; return complete, compact options")
-            options = json.loads(content)
-            errors = validate_g2_options(options)
+            options = normalize_g2_options(json.loads(content))
+            errors = validate_options(options)
             if errors:
                 raise ValueError("; ".join(errors[:8]))
             return cast(dict[str, Any], options)
@@ -195,4 +266,30 @@ async def generate_g2_options(user_prompt: str, client: AsyncOpenAI, settings: S
     raise AssertionError("Unreachable")
 
 
-__all__ = ["generate_g2_options", "is_d3_format", "normalize_g2_options", "normalize_treemap_options"]
+async def generate_g2_events(
+    user_prompt: str,
+    client: AsyncOpenAI | None,
+    settings: Settings,
+) -> AsyncIterator[str]:
+    """Generate validated G2 options as a POST EventSource response."""
+    try:
+        if client is None:
+            raise RuntimeError("OPENAI_API_KEY is not configured")
+        if not settings.openai_model:
+            raise RuntimeError("OPENAI_MODEL is not configured")
+        if settings.openai_model.startswith("="):
+            raise ValueError("OPENAI_MODEL 配置无效：模型名称不能以 '=' 开头。")
+        options = await generate_g2_options(user_prompt, client, settings)
+        yield sse_event(0, json.dumps(options, ensure_ascii=False, separators=(",", ":")))
+    except Exception as error:
+        LOGGER.exception("OpenAI G2 generation failed")
+        yield sse_event(0, openai_error_message(error, settings), event=LLM_ERROR_EVENT)
+
+
+__all__ = [
+    "generate_g2_events",
+    "generate_g2_options",
+    "is_d3_format",
+    "normalize_g2_options",
+    "normalize_treemap_options",
+]

@@ -43,3 +43,31 @@ def test_gallery_switches_all_charts_with_stable_height_and_localized_labels():
 def test_unknown_chart_selection_falls_back_to_default():
     assert selected_chart(None).id["index"] == "radar"
     assert selected_chart("unknown").id["index"] == "radar"
+
+
+def test_gallery_pie_uses_percentage_tooltip_and_explicit_palette():
+    options = selected_chart("pie").options
+
+    assert sum(item["share"] for item in options["data"]) == 1
+    assert options["tooltip"]["items"][1] == {
+        "field": "share",
+        "name": "占比",
+        "valueFormatter": ".0%",
+    }
+    assert len(set(options["scale"]["color"]["range"])) == len(options["data"])
+
+
+def test_gallery_graph_tooltips_use_localized_field_names():
+    app = Dash(__name__)
+    register_callbacks(app)
+    callback = app.callback_map["g2-chart-result.children"]["callback"].__wrapped__
+
+    sankey_zh = callback("sankey", {"locale": "zh-cn"}).options["tooltip"]
+    sankey_en = callback("sankey", {"locale": "en-us"}).options["tooltip"]
+    assert [item["name"] for item in sankey_zh["linkItems"]] == ["来源", "目标", "数值"]
+    assert [item["name"] for item in sankey_en["linkItems"]] == ["Source", "Target", "Value"]
+
+    sunburst_zh = callback("sunburst", {"locale": "zh-cn"}).options["tooltip"]
+    sunburst_en = callback("sunburst", {"locale": "en-us"}).options["tooltip"]
+    assert sunburst_zh["items"][0]["name"] == "数值"
+    assert sunburst_en["items"][0]["name"] == "Value"

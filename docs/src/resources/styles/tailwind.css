@@ -30,9 +30,51 @@
     }
 }
 
-.usage-glass-header {
-    -webkit-backdrop-filter: blur(24px) saturate(150%);
-    backdrop-filter: blur(24px) saturate(150%);
+.usage-header-version .ant-badge-count {
+    display: inline-flex;
+    min-width: 0;
+    height: 24px;
+    align-items: center;
+    padding: 0 8px;
+    border: 1px solid #e2e5e9;
+    border-radius: 6px;
+    background: #f3f5f7;
+    box-shadow: none;
+    color: #596273;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.dark .usage-header-version .ant-badge-count {
+    border-color: #3a4c65;
+    background: #1b2738;
+    color: #aab9cb;
+}
+
+:root.dark .dac-prism[data-theme="dark"] {
+    --prism-bg: var(--ant-color-bg-container);
+    --prism-border: #2d3e55;
+}
+
+:root.dark .usage-markdown table {
+    border-color: var(--ant-color-border-secondary);
+    background: var(--ant-color-bg-container);
+}
+
+:root.dark .usage-markdown table thead,
+:root.dark .usage-markdown table th {
+    background: var(--ant-color-bg-elevated);
+}
+
+:root.dark .usage-markdown table tbody,
+:root.dark .usage-markdown table tbody tr {
+    background: var(--ant-color-bg-container);
+}
+
+:root.dark .usage-markdown table th,
+:root.dark .usage-markdown table td {
+    border-color: var(--ant-color-border-secondary);
 }
 
 .dac-avatar-upload-result {
@@ -74,4 +116,8 @@
     #usage-header[hidden]+#usage-content-scroll {
         padding-top: 2rem !important;
     }
+}
+
+:root.usage-standalone #page-header {
+    display: none !important;
 }

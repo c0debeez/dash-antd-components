@@ -138,6 +138,7 @@ def export_image():
 
 
 LLM_STREAM_URL = "/infographic-llm-sse"
+LLM_ERROR_EVENT = "llm-error"
 
 INFOGRAPHIC_LLM_PROMPT = "请生成一张‘客户增长引擎’信息图，用横向箭头流程展示八个增长环节：线索获取 18.6（渠道投放与内容获客）、转化提效 12.4（线索评分与自动跟进）、复购提升 9.8（会员体系与权益运营）、口碑传播 6.2（社群激励与推荐裂变）、客户成功 7.1（培训支持与使用激活）、产品增长 10.2（试用转化与功能引导）、数据洞察 8.5（关键指标与归因分析）、生态合作 5.4（联合营销与资源互换）。每个环节使用语义匹配的图标，并用箭头体现连续增长路径。"  # noqa: E501
 
@@ -156,14 +157,21 @@ INFOGRAPHIC_LLM_HINT = "只读示例提示词；点击生成后由 OpenAI 流式
 INFOGRAPHIC_LLM_HINT_EN = "Readonly example prompt; generate to stream Infographic syntax from OpenAI."
 
 LLM_START_JS = """function (nClicks, prompt) {
-    if (!nClicks) return [dash_clientside.no_update, dash_clientside.no_update];
-    const encodedPrompt = encodeURIComponent(String(prompt || ""));
-    return [`/infographic-llm-sse?prompt=${encodedPrompt}&request=${Date.now()}-${nClicks}`, "open"];
+    if (!nClicks) return [dash_clientside.no_update, dash_clientside.no_update, dash_clientside.no_update];
+    return [{prompt: String(prompt || "")}, "open", null];
 }"""
 
-LLM_RENDER_JS = """function (content, status) {
+LLM_RENDER_JS = """function (content, status, message) {
     const streaming = status === "CONNECTING" || status === "CONNECTED";
     const english = document.documentElement.lang === "en-us";
+    if (message && message.event === "llm-error") {
+        return [
+            dash_clientside.no_update,
+            dash_clientside.no_update,
+            english ? "Generate Infographic" : "生成信息图",
+            false
+        ];
+    }
     const syntax = String(content || "")
         .replace(/^```(?:infographic)?\\s*\\n?/, "")
         .replace(/\\n?```\\s*$/, "")
@@ -183,6 +191,9 @@ def llm_generation():
             dac.EventSource(
                 id="infographic-llm-source",
                 url=LLM_STREAM_URL,
+                method="POST",
+                body={"prompt": INFOGRAPHIC_LLM_PROMPT},
+                events=[LLM_ERROR_EVENT],
                 immediate=False,
                 autoReconnect=False,
                 streamDataThrottle=40,
@@ -242,8 +253,16 @@ def llm_generation():
 
 
 def infographic_openai_source(prompt, generate_label, generating_label):
-    render_js = f"""function (content, status) {{
+    render_js = f"""function (content, status, message) {{
     const streaming = status === "CONNECTING" || status === "CONNECTED";
+    if (message && message.event === "llm-error") {{
+        return [
+            dash_clientside.no_update,
+            dash_clientside.no_update,
+            {generate_label!r},
+            false
+        ];
+    }}
     const syntax = String(content || "")
         .replace(/^```(?:infographic)?\\s*\\n?/, "")
         .replace(/\\n?```\\s*$/, "")
@@ -254,9 +273,9 @@ def infographic_openai_source(prompt, generate_label, generating_label):
 from os import getenv
 
 from dash import Input, Output, State, html
-from fastapi import Request
 from fastapi.responses import StreamingResponse
 from openai import AsyncOpenAI
+from pydantic import BaseModel
 
 import dash_antd_components as dac
 from dash_antd_components.prompts import infographic
@@ -264,11 +283,18 @@ from dash_antd_components.prompts import infographic
 INFOGRAPHIC_PROMPT = {prompt!r}
 client = AsyncOpenAI()
 
+
+class GenerateRequest(BaseModel):
+    prompt: str
+
 layout = dac.Flex(
     [
         dac.EventSource(
             id="infographic-llm-source",
             url="/infographic-llm-sse",
+            method="POST",
+            body={{"prompt": INFOGRAPHIC_PROMPT}},
+            events=["llm-error"],
             immediate=False,
             autoReconnect=False,
             style={{"display": "none"}},
@@ -297,8 +323,9 @@ layout = dac.Flex(
 
 app.clientside_callback(
     r"""{LLM_START_JS}""",
-    Output("infographic-llm-source", "url"),
+    Output("infographic-llm-source", "body"),
     Output("infographic-llm-source", "operation"),
+    Output("infographic-llm-source", "message"),
     Input("infographic-llm-generate", "n_clicks"),
     State("infographic-llm-prompt", "value"),
     prevent_initial_call=True,
@@ -312,28 +339,41 @@ app.clientside_callback(
     Output("infographic-llm-generate", "loading"),
     Input("infographic-llm-source", "streamData"),
     Input("infographic-llm-source", "status"),
+    Input("infographic-llm-source", "message"),
 )
 
 
-@app.server.get("/infographic-llm-sse")
-async def infographic_llm_sse(request: Request):
-    stream = await client.chat.completions.create(
-        model=getenv("OPENAI_MODEL", "gpt-5-mini"),
-        messages=[
-            {{"role": "system", "content": infographic.system_prompt}},
-            {{"role": "user", "content": request.query_params["prompt"]}},
-        ],
-        stream=True,
-    )
+@app.callback(
+    Input("infographic-llm-source", "message"),
+    prevent_initial_call=True,
+)
+def on_error(message):
+    if isinstance(message, dict) and message.get("event") == "llm-error":
+        raise RuntimeError(message.get("data") or "OpenAI streaming failed")
 
+
+@app.server.post("/infographic-llm-sse")
+async def infographic_llm_sse(payload: GenerateRequest):
     async def generate() -> AsyncIterator[str]:
         index = 0
-        async for event in stream:
-            chunk = event.choices[0].delta.content or ""
-            if chunk:
-                data = "\\n".join(f"data: {{line}}" for line in chunk.split("\\n"))
-                yield f"id: {{index}}\\n{{data}}\\n\\n"
-                index += 1
+        try:
+            stream = await client.chat.completions.create(
+                model=getenv("OPENAI_MODEL", "gpt-5-mini"),
+                messages=[
+                    {{"role": "system", "content": infographic.system_prompt}},
+                    {{"role": "user", "content": payload.prompt}},
+                ],
+                stream=True,
+            )
+            async for event in stream:
+                chunk = event.choices[0].delta.content or ""
+                if chunk:
+                    data = "\\n".join(f"data: {{line}}" for line in chunk.split("\\n"))
+                    yield f"id: {{index}}\\n{{data}}\\n\\n"
+                    index += 1
+        except Exception as error:
+            detail = " ".join(str(error).split()) or error.__class__.__name__
+            yield f"event: llm-error\\ndata: OpenAI streaming failed: {{detail}}\\n\\n"
 
     return StreamingResponse(
         generate(),

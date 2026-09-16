@@ -61,7 +61,13 @@ def check_structure(node: dict, path: str, errors: list[str]) -> None:
     for key in ("axes", "xAxis", "yAxis", "label"):
         if key in node:
             errors.append(f"{path}.{key}: use axis or labels from G2 v5")
-    for key, expected in (("encode", dict), ("scale", dict), ("coordinate", dict), ("transform", list), ("labels", list)):
+    for key, expected in (
+        ("encode", dict),
+        ("scale", dict),
+        ("coordinate", dict),
+        ("transform", list),
+        ("labels", list),
+    ):
         if key in node and not isinstance(node[key], expected):
             errors.append(f"{path}.{key}: expected {expected.__name__}")
     encode = node.get("encode")
@@ -109,35 +115,59 @@ def check_raw_percentage(item: dict, data: Any, path: str, errors: list[str]) ->
         errors.append(f"{path}.field: raw data is not normalized; use y0 or a preformatted display field")
 
 
+def check_tooltip_binding(
+    item: dict,
+    location: str,
+    errors: list[str],
+    fields: set[str] | None,
+    channels: set[str],
+    kinds: set[str],
+    has_children: bool,
+    data: Any,
+) -> None:
+    channel, field = item.get("channel"), item.get("field")
+    if channel is None and field is None and "value" not in item:
+        errors.append(f"{location}: provide field, channel, or value")
+    if channel is not None and field is not None:
+        errors.append(f"{location}: use either field or channel, not both")
+    if "formatter" in item:
+        errors.append(f"{location}.formatter: use valueFormatter")
+    if channel is not None and (not isinstance(channel, str) or (channel not in channels and not has_children)):
+        errors.append(f"{location}.channel: use an encoded channel or field for a raw data column")
+    if isinstance(field, str) and fields is not None and field not in fields:
+        errors.append(f"{location}.field: missing raw field {field!r}")
+    if channel == "y" and {"stackY", "normalizeY"} <= kinds:
+        errors.append(f"{location}.channel: y is a stacked boundary; use y0 for an individual normalized share")
+    if "normalizeY" in kinds:
+        check_raw_percentage(item, data, location, errors)
+
+
 def check_tooltip(node: dict, data: Any, path: str, errors: list[str], encode: dict, transforms: list) -> None:
     tooltip = node.get("tooltip")
     if not isinstance(tooltip, dict):
         return
-    kinds = {t.get("type") for t in transforms if isinstance(t, dict) and isinstance(t.get("type"), str)}
+    items = tooltip.get("items", [])
+    if not isinstance(items, list):
+        errors.append(f"{path}.tooltip.items: expected an array")
+        return
+    kinds = {t["type"] for t in transforms if isinstance(t, dict) and isinstance(t.get("type"), str)}
     channels = set(encode)
     if "stackY" in kinds:
         channels.update(("y0", "y1"))
-    items = tooltip.get("items", [])
-    if not isinstance(items, list):
-        return
     fields = (
-        set().union(*(r.keys() for r in data))
-        if isinstance(data, list) and data and all(isinstance(r, dict) for r in data)
+        set().union(*(row.keys() for row in data))
+        if isinstance(data, list) and data and all(isinstance(row, dict) for row in data)
         else None
     )
     for index, item in enumerate(items):
-        if not isinstance(item, dict):
-            continue
         location = f"{path}.tooltip.items[{index}]"
-        channel, field = item.get("channel"), item.get("field")
-        if channel is not None and (not isinstance(channel, str) or (channel not in channels and not node.get("children"))):
-            errors.append(f"{location}.channel: use an encoded channel or field for a raw data column")
-        if isinstance(field, str) and fields is not None and field not in fields:
-            errors.append(f"{location}.field: missing raw field {field!r}")
-        if channel == "y" and {"stackY", "normalizeY"} <= kinds:
-            errors.append(f"{location}.channel: y is a stacked boundary; use y0 for an individual normalized share")
-        if "normalizeY" in kinds:
-            check_raw_percentage(item, data, location, errors)
+        if isinstance(item, str):
+            if fields is not None and item not in fields and item not in channels:
+                errors.append(f"{location}: missing field {item!r}")
+        elif isinstance(item, dict):
+            check_tooltip_binding(item, location, errors, fields, channels, kinds, bool(node.get("children")), data)
+        else:
+            errors.append(f"{location}: expected a field name or an item object")
 
 
 def check_node(
@@ -155,7 +185,15 @@ def check_node(
     encode = {**(inherited_encode or {}), **(node.get("encode") if isinstance(node.get("encode"), dict) else {})}
     transforms = node.get("transform", inherited_transforms or [])
     check_tooltip(node, data, path, errors, encode, transforms if isinstance(transforms, list) else [])
-    if not transforms and node.get("type") not in ("treemap", "pack", "partition", "tree", "sunburst", "sankey", "chord"):
+    if not transforms and node.get("type") not in (
+        "treemap",
+        "pack",
+        "partition",
+        "tree",
+        "sunburst",
+        "sankey",
+        "chord",
+    ):
         check_bindings(node, data, path, errors)
     children = node.get("children", [])
     if not isinstance(children, list):
@@ -165,7 +203,7 @@ def check_node(
         check_node(child, f"{path}.children[{index}]", data, errors, encode, transforms)
 
 
-def validate_g2_options(options: Any) -> list[str]:
+def validate_options(options: Any) -> list[str]:
     """Return actionable structural errors without modifying the options."""
     try:
         json.dumps(options, allow_nan=False)
@@ -176,4 +214,4 @@ def validate_g2_options(options: Any) -> list[str]:
     return errors
 
 
-__all__ = ["validate_g2_options"]
+__all__ = ["validate_options"]

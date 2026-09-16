@@ -1,0 +1,31 @@
+.dac-s2-switcher-overlay .ant-popover-inner {
+    color: var(--antv-s2-font-70);
+    background: var(--antv-s2-container-background);
+}
+
+.dac-s2-switcher-overlay .antv-s2-switcher-content-main {
+    max-width: calc(100vw - 48px);
+}
+
+.dac-s2-switcher-overlay .antv-s2-switcher-dimension-items {
+    color: var(--antv-s2-font-70);
+    border-color: var(--antv-s2-border);
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+}
+
+.dac-s2-switcher-overlay .antv-s2-switcher-item.normal-item,
+.dac-s2-switcher-overlay .antv-s2-switcher-item.checkable-item {
+    color: var(--antv-s2-font-70);
+    border-color: var(--antv-s2-border);
+}
+
+.dac-s2-switcher-overlay .antv-s2-switcher-item.unchecked {
+    color: var(--antv-s2-font-25);
+}
+
+body > .antv-s2-switcher-normal-list.dragging,
+body > .antv-s2-switcher-checkable-list.dragging {
+    box-sizing: border-box;
+    z-index: 1100;
+}

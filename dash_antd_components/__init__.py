@@ -24,38 +24,12 @@ with open(_filepath) as f:
 npm_package_name = package["name"]
 package_name = __name__
 __version__ = package["version"]
-async_resources = [
-    "data-entry",
-    "display",
-    "dnd",
-    "feedback",
-    "filled-icon",
-    "form-upload",
-    "g2",
-    "g2-ava",
-    "infographic",
-    "s2",
-    "locale",
-    "lottie",
-    "lunar-calendar",
-    "markdown",
-    "media",
-    "navigation",
-    "other",
-    "outlined-icon",
-    "picker",
-    "prism",
-    "select",
-    "socket-io",
-    "table",
-    "tree",
-    "twotone-icon",
-]
-async_chunks = [f"async-{async_resource}" for async_resource in async_resources]
-
-shared_chunks = []
-
-chunks = [__name__] + async_chunks + shared_chunks
+async_chunks = sorted(
+    filename[:-3]
+    for filename in _os.listdir(_basepath)
+    if filename.startswith("async-") and filename.endswith(".js")
+)
+chunks = [__name__, *async_chunks]
 
 _js_dist = [
     {

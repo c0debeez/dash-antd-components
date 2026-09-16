@@ -135,6 +135,36 @@ const getDefaultTheme = (token: GlobalToken) => {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     Boolean(value) && typeof value === "object" && !Array.isArray(value);
 
+const sankeyEndpointValue = (value: unknown) => {
+    if (!isRecord(value)) return value;
+    return value.key ?? value.id ?? value.name ?? value.label;
+};
+
+const withSankeyTooltip = (value: Record<string, unknown>): Record<string, unknown> => {
+    const spec: Record<string, unknown> = {
+        ...value,
+        ...(Array.isArray(value.children)
+            ? {
+                  children: value.children.map((child) => (isRecord(child) ? withSankeyTooltip(child) : child)),
+              }
+            : {}),
+    };
+    if (spec.type !== "sankey" || !isRecord(spec.tooltip)) return spec;
+
+    const tooltip = spec.tooltip;
+    if (!Array.isArray(tooltip.linkItems)) return spec;
+    const linkItems = tooltip.linkItems.map((item) => {
+        if (!isRecord(item) || (item.field !== "source" && item.field !== "target")) return item;
+        const { field, ...itemOptions } = item;
+        return (datum: Record<string, unknown>) => ({
+            ...itemOptions,
+            value: sankeyEndpointValue(datum[field]),
+        });
+    });
+
+    return { ...spec, tooltip: { ...tooltip, linkItems } };
+};
+
 const withSunburstTheme = (value: Record<string, unknown>, token: GlobalToken): Record<string, unknown> => {
     const spec: Record<string, unknown> = {
         ...value,
@@ -437,6 +467,7 @@ const G2 = (props: G2Props) => {
             delete spec.height;
         }
         spec = withImageExportMargin(spec, Boolean(imageExportRef.current));
+        spec = withSankeyTooltip(spec);
         spec = withSunburstTheme(spec, token);
         spec = withDataUpdateAnimation(spec);
         functionContextRef.current.chart = chart;

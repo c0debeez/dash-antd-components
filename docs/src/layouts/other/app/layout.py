@@ -183,7 +183,7 @@ BASIC_CALLBACK = """
 def show_app_feedback(message_clicks, _, __, ___, ____):
     trigger = ctx.triggered_id
     if trigger == "app-basic-message":
-        return dac.Message("Hello, Ant Design!", key=message_clicks), no_update, no_update
+        return dac.Message("Hello, Ant Design!", key=message_clicks, type="success"), no_update, no_update
     if trigger == "app-basic-notification":
         return no_update, "open", no_update
     if trigger == "app-basic-modal":
@@ -201,7 +201,7 @@ CONFIG_CALLBACK = """
 )
 def show_configured_feedback(message_clicks, _):
     if ctx.triggered_id == "app-config-message":
-        return dac.Message("App.message.maxCount = 1", key=message_clicks), no_update
+        return dac.Message("App.message.maxCount = 1", key=message_clicks, type="success"), no_update
     return no_update, "open"
 """
 

@@ -86,6 +86,18 @@ def register_callbacks(app) -> None:
             document.documentElement.dir = value.direction;
             document.title = english ? 'Dash Ant Design Documentation' : 'Dash Ant Design 组件文档';
             const theme = {token: {fontFamily: __FONT_FAMILY__}};
+            if (dark) {
+                Object.assign(theme.token, {
+                    colorBgBase: '#101723',
+                    colorBgLayout: '#111825',
+                    colorBgContainer: '#172131',
+                    colorBgElevated: '#1b2738',
+                    colorBorder: '#3a4c65',
+                    colorBorderSecondary: '#2d3e55',
+                    colorText: '#e6ecf4',
+                    colorTextSecondary: '#aab9cb',
+                });
+            }
             const algorithms = [];
             if (dark) algorithms.push('dark');
             if (value.compact) algorithms.push('compact');

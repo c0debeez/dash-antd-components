@@ -352,7 +352,7 @@ def test_full_pdf_api_and_guide_translations_match_public_components(locale):
     assert "@react-pdf/renderer" in guide
     assert "https://github.com/wojtekmaj/react-pdf" in guide
     assert "https://mozilla.github.io/pdf.js/" in guide
-    assert "window.dashPdfRendererComponentsFunctions" in guide
+    assert "window.dashPdfComponentsFunctions" in guide
     assert "get_asset_url" in guide
     assert "autoGenerate=False" in guide
     assert set(COMPONENTS) == set(dpc.__all__) - {"PDF"}

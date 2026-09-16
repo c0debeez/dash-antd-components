@@ -1,0 +1,45 @@
+version: 2
+
+updates:
+    - package-ecosystem: "npm"
+      directory: "/"
+      schedule:
+          interval: "weekly"
+          day: "monday"
+          time: "01:00"
+          timezone: "Asia/Shanghai"
+
+      # Keep package.json's minimum versions in sync with the resolved versions.
+      versioning-strategy: "increase"
+      open-pull-requests-limit: 10
+
+      allow:
+          - dependency-name: "antd"
+          - dependency-name: "@ant-design/*"
+          - dependency-name: "antd-*"
+          - dependency-name: "@antv/*"
+
+      groups:
+          ant-design-minor-patch:
+              applies-to: "version-updates"
+              patterns:
+                  - "antd"
+                  - "@ant-design/*"
+                  - "antd-*"
+              update-types:
+                  - "minor"
+                  - "patch"
+
+          antv-minor-patch:
+              applies-to: "version-updates"
+              patterns:
+                  - "@antv/*"
+              update-types:
+                  - "minor"
+                  - "patch"
+
+      labels:
+          - "dependencies"
+
+      commit-message:
+          prefix: "chore(deps)"

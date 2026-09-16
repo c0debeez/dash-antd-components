@@ -68,8 +68,9 @@ def register_callbacks(app):
 
     app.clientside_callback(
         LLM_START_JS,
-        Output("infographic-llm-source", "url"),
+        Output("infographic-llm-source", "body"),
         Output("infographic-llm-source", "operation"),
+        Output("infographic-llm-source", "message"),
         Input("infographic-llm-generate", "n_clicks"),
         State("infographic-llm-prompt", "value"),
         prevent_initial_call=True,
@@ -82,4 +83,13 @@ def register_callbacks(app):
         Output("infographic-llm-generate", "loading"),
         Input("infographic-llm-source", "streamData"),
         Input("infographic-llm-source", "status"),
+        Input("infographic-llm-source", "message"),
     )
+
+    @app.callback(
+        Input("infographic-llm-source", "message"),
+        prevent_initial_call=True,
+    )
+    def on_error(message):
+        if isinstance(message, dict) and message.get("event") == "llm-error":
+            raise RuntimeError(message.get("data") or "OpenAI 流式生成失败")

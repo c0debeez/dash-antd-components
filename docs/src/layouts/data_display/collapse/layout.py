@@ -245,10 +245,10 @@ def dash_state():
 
 COLLAPSE_JS = """
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.collapse = dacfuncs.collapse || {};
 
 dacfuncs.collapse.caretIcon = function (panelProps) {
+    var dac = window.dash_antd_components;
     return React.createElement(dac.Icon, {
         icon: "caret-right",
         rotate: panelProps && panelProps.isActive ? 90 : 0

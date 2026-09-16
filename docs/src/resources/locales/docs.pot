@@ -18,6 +18,78 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "demo.pdf-basic.title"
+msgstr ""
+
+msgid "demo.pdf-basic.description"
+msgstr ""
+
+msgid "page.pdf.title"
+msgstr ""
+
+msgid "demo.pdf-reader.title"
+msgstr ""
+
+msgid "demo.pdf-reader.description"
+msgstr ""
+
+msgid "document.pdf.block-1"
+msgstr ""
+
+msgid "document.pdf.block-2"
+msgstr ""
+
+msgid "content.上传 PDF"
+msgstr ""
+
+msgid "content.重置示例"
+msgstr ""
+
+msgid "content.加密示例（密码：dash-pdf）"
+msgstr ""
+
+msgid "content.单页阅读"
+msgstr ""
+
+msgid "content.连续阅读"
+msgstr ""
+
+msgid "content.缩小"
+msgstr ""
+
+msgid "content.放大"
+msgstr ""
+
+msgid "content.适合宽度"
+msgstr ""
+
+msgid "content.旋转"
+msgstr ""
+
+msgid "content.此 PDF 需要密码。"
+msgstr ""
+
+msgid "content.PDF 密码"
+msgstr ""
+
+msgid "content.解锁"
+msgstr ""
+
+msgid "content.PDF 加载失败"
+msgstr ""
+
+msgid "content.目录"
+msgstr ""
+
+msgid "content.页面加载失败"
+msgstr ""
+
+msgid "content.此文档没有目录"
+msgstr ""
+
+msgid "content.密码错误，请重试。"
+msgstr ""
+
 msgid "api.AddonSpace.autoFocus"
 msgstr ""
 
@@ -10740,9 +10812,7 @@ msgstr ""
 msgid "content.Ant Design 是一套企业级 UI 设计语言"
 msgstr ""
 
-msgid ""
-"content.Ant Design 是一套面向企业级后台应用的设计语言，由蚂蚁用户体验技术部打"
-"磨"
+msgid "content.Ant Design 是一套面向企业级后台应用的设计语言，由蚂蚁用户体验技术部打磨"
 msgstr ""
 
 msgid "content.Ant Design 是由蚂蚁集团体验技术部精心设计的企业级设计语言。"
@@ -10826,9 +10896,7 @@ msgstr ""
 msgid "content.Dash 状态图片"
 msgstr ""
 
-msgid ""
-"content.Dash(on_error=...) 中使用 set_props 返回 dac."
-"Message(type=\"error\")。"
+msgid "content.Dash(on_error=...) 中使用 set_props 返回 dac.Message(type=\"error\")。"
 msgstr ""
 
 msgid "content.Ellipsis"
@@ -10898,8 +10966,7 @@ msgstr ""
 msgid "content.help 语义区域"
 msgstr ""
 
-msgid ""
-"content.n_closes 在触发关闭时更新，n_after_closes 在关闭动画结束后更新。"
+msgid "content.n_closes 在触发关闭时更新，n_after_closes 在关闭动画结束后更新。"
 msgstr ""
 
 msgid "content.placement 由 App 的 notification 配置统一提供。"
@@ -11068,8 +11135,7 @@ msgstr ""
 msgid "content.也可以指定附加内容的位置，或同时显示在两侧"
 msgstr ""
 
-msgid ""
-"content.了解更多：[Dash Ant Design](https://github.com/ant-design/ant-design)"
+msgid "content.了解更多：[Dash Ant Design](https://github.com/ant-design/ant-design)"
 msgstr ""
 
 msgid "content.二月"
@@ -11264,9 +11330,7 @@ msgstr ""
 msgid "content.充值"
 msgstr ""
 
-msgid ""
-"content.先点击当前的标签页 1，再点击标签页 2；前者只记录点击，后者同时记录点"
-"击和切换"
+msgid "content.先点击当前的标签页 1，再点击标签页 2；前者只记录点击，后者同时记录点击和切换"
 msgstr ""
 
 msgid "content.克罗地亚语 · hr_HR"
@@ -11878,9 +11942,7 @@ msgstr ""
 msgid "content.在一个面板中查看任务状态、部署健康度和最近的自动化活动。"
 msgstr ""
 
-msgid ""
-"content.在中后台产品中，骨架屏可以在网络较慢时先展示页面结构，减少等待过程中"
-"的空白感。"
+msgid "content.在中后台产品中，骨架屏可以在网络较慢时先展示页面结构，减少等待过程中的空白感。"
 msgstr ""
 
 msgid "content.在左下角显示通知"
@@ -12353,9 +12415,7 @@ msgstr ""
 msgid "content.布局、颜色、插图和图标等视觉元素应保持清晰一致，降低理解成本，"
 msgstr ""
 
-msgid ""
-"content.布局、颜色、插图和图标等视觉元素应保持清晰一致，降低理解成本，并为用"
-"户提供真实、流畅的操作体验。"
+msgid "content.布局、颜色、插图和图标等视觉元素应保持清晰一致，降低理解成本，并为用户提供真实、流畅的操作体验。"
 msgstr ""
 
 msgid "content.希伯来语 · he_IL"
@@ -12622,9 +12682,7 @@ msgstr ""
 msgid "content.成都市武侯区湖底公园 1 号"
 msgstr ""
 
-msgid ""
-"content.我们提供设计原则、实用模式和高质量设计资源，帮助用户高效创建产品原"
-"型。"
+msgid "content.我们提供设计原则、实用模式和高质量设计资源，帮助用户高效创建产品原型。"
 msgstr ""
 
 msgid "content.我的账户"
@@ -12919,13 +12977,10 @@ msgstr ""
 msgid "content.散点图"
 msgstr ""
 
-msgid ""
-"content.数字世界的高速迭代让产品日趋复杂，而人的意识和注意力资源始终有限。"
+msgid "content.数字世界的高速迭代让产品日趋复杂，而人的意识和注意力资源始终有限。"
 msgstr ""
 
-msgid ""
-"content.数字世界的高速迭代让产品日趋复杂，而人的意识和注意力资源始终有限。设"
-"计应尊重自然认知规律，帮助用户高效完成任务。"
+msgid "content.数字世界的高速迭代让产品日趋复杂，而人的意识和注意力资源始终有限。设计应尊重自然认知规律，帮助用户高效完成任务。"
 msgstr ""
 
 msgid "content.数字输入"
@@ -12956,8 +13011,8 @@ msgid "content.文本列表"
 msgstr ""
 
 msgid ""
-"content.文档应用的 Dash(on_error=...) 使用 set_props 返回 dac."
-"Message(type=\"error\")。"
+"content.文档应用的 Dash(on_error=...) 使用 set_props 返回 "
+"dac.Message(type=\"error\")。"
 msgstr ""
 
 msgid "content.文章"
@@ -13685,9 +13740,7 @@ msgstr ""
 msgid "content.状态"
 msgstr ""
 
-msgid ""
-"content.狗是一种家养动物。它以忠诚和可靠著称，在世界各地的许多家庭中都能作为"
-"受欢迎的成员出现。"
+msgid "content.狗是一种家养动物。它以忠诚和可靠著称，在世界各地的许多家庭中都能作为受欢迎的成员出现。"
 msgstr ""
 
 msgid "content.玩具卡片"
@@ -14158,9 +14211,6 @@ msgstr ""
 msgid "content.编辑"
 msgstr ""
 
-msgid "content.缩略图"
-msgstr ""
-
 msgid "content.缺陷修复"
 msgstr ""
 
@@ -14416,8 +14466,7 @@ msgstr ""
 msgid "content.计算中"
 msgstr ""
 
-msgid ""
-"content.订单号：2017182818828182881。云服务器配置需要 1-5 分钟，请耐心等待。"
+msgid "content.订单号：2017182818828182881。云服务器配置需要 1-5 分钟，请耐心等待。"
 msgstr ""
 
 msgid "content.记住我"
@@ -14525,8 +14574,7 @@ msgstr ""
 msgid "content.读取当前主题"
 msgstr ""
 
-msgid ""
-"content.调整控件后，Dash 回调会更新 App 的 message 和 notification 配置。"
+msgid "content.调整控件后，Dash 回调会更新 App 的 message 和 notification 配置。"
 msgstr ""
 
 msgid "content.调整浏览器窗口大小以更新当前生效的断点"
@@ -21421,9 +21469,6 @@ msgstr ""
 msgid "ui.overview_description"
 msgstr ""
 
-msgid "ui.overview_version_description"
-msgstr ""
-
 msgid "ui.overview_function_props_how"
 msgstr ""
 
@@ -21485,9 +21530,6 @@ msgid "ui.overview_mcp_description"
 msgstr ""
 
 msgid "ui.overview_mcp_gemini_description"
-msgstr ""
-
-msgid "ui.overview_mcp_official_docs"
 msgstr ""
 
 msgid "ui.overview_mcp_opencode_description"
@@ -21677,6 +21719,12 @@ msgid "demo.s2-dynamic.description"
 msgstr ""
 
 msgid "demo.s2-dynamic.title"
+msgstr ""
+
+msgid "demo.s2-switcher.description"
+msgstr ""
+
+msgid "demo.s2-switcher.title"
 msgstr ""
 
 msgid "demo.s2-events.description"
@@ -22590,18 +22638,6 @@ msgstr ""
 msgid "demo.g2-auto.description"
 msgstr ""
 
-msgid "content.高德地图"
-msgstr ""
-
-msgid "content.百度地图"
-msgstr ""
-
-msgid "content.腾讯地图"
-msgstr ""
-
-msgid "content.天地图"
-msgstr ""
-
 msgid "content.未配置环境变量的地图选项将被禁用。"
 msgstr ""
 
@@ -22646,6 +22682,7 @@ msgstr ""
 
 msgid "content.西安 - 武汉"
 msgstr ""
+
 msgid "content.自定义导出按钮"
 msgstr ""
 
@@ -22685,6 +22722,7 @@ msgstr ""
 msgid "demo.g2-openai.description"
 msgstr ""
 
+#, python-brace-format
 msgid "content.生成按月份展示销售额的平滑折线图并显示数据点。数据：[{\"month\":\"一月\",\"sales\":38},{\"month\":\"二月\",\"sales\":52},{\"month\":\"三月\",\"sales\":61},{\"month\":\"四月\",\"sales\":45},{\"month\":\"五月\",\"sales\":72}]。字段映射：X=month，Y=sales。"
 msgstr ""
 
@@ -22702,19 +22740,27 @@ msgstr ""
 
 msgid "content.G2 图表已生成"
 msgstr ""
+
 msgid ""
-"content.请生成一张‘客户增长引擎’信息图，用横向箭头流程展示八个增长环节：线索获取 18.6（渠道投放与内容获客）、转化提效 12.4（线索评分与自动跟进）、复购提升 9.8（会员体系与权益运营）、口碑传播 6.2（社群激励与推荐裂变）、客户成功 7.1（培训支持与使用激活）、产品增长 10.2（试用转化与功能引导）、数据洞察 8.5（关键指标与归因分析）、生态合作 5.4（联合营销与资源互换）。每个环节使用语义匹配的图标，并用箭头体现连续增长路径。"
+"content.请生成一张‘客户增长引擎’信息图，用横向箭头流程展示八个增长环节：线索获取 18.6（渠道投放与内容获客）、转化提效 "
+"12.4（线索评分与自动跟进）、复购提升 9.8（会员体系与权益运营）、口碑传播 6.2（社群激励与推荐裂变）、客户成功 "
+"7.1（培训支持与使用激活）、产品增长 10.2（试用转化与功能引导）、数据洞察 8.5（关键指标与归因分析）、生态合作 "
+"5.4（联合营销与资源互换）。每个环节使用语义匹配的图标，并用箭头体现连续增长路径。"
 msgstr ""
 
 msgid "content.只读示例提示词；点击生成后由 OpenAI 流式生成信息图语法。"
 msgstr ""
 
 msgid ""
-"content.请帮我做一张月度渠道营收分析图。我想比较今年前四个月线上、门店和合作伙伴三个渠道的营收，同时看看每个月是否达到了总营收目标。数据是：1 月线上 42、门店 31、合作伙伴 18，目标 95；2 月线上 48、门店 35、合作伙伴 22，目标 108；3 月线上 55、门店 39、合作伙伴 27，目标 125；4 月线上 61、门店 44、合作伙伴 30，目标 140，单位都是万元。请用分组柱状图展示各渠道营收，再叠加一条平滑的目标折线和数据点。图例放在顶部，坐标轴和提示信息使用中文，鼠标悬停时能清楚看到月份、渠道和金额。"
+"content.请帮我做一张月度渠道营收分析图。我想比较今年前四个月线上、门店和合作伙伴三个渠道的营收，同时看看每个月是否达到了总营收目标。数据是：1"
+" 月线上 42、门店 31、合作伙伴 18，目标 95；2 月线上 48、门店 35、合作伙伴 22，目标 108；3 月线上 55、门店 "
+"39、合作伙伴 27，目标 125；4 月线上 61、门店 44、合作伙伴 30，目标 "
+"140，单位都是万元。请用分组柱状图展示各渠道营收，再叠加一条平滑的目标折线和数据点。图例放在顶部，坐标轴和提示信息使用中文，鼠标悬停时能清楚看到月份、渠道和金额。"
 msgstr ""
 
 msgid "content.像描述业务需求一样，说明想分析的问题、数据和期望的图形即可。"
 msgstr ""
+
 msgid "content.客服工单热力分布"
 msgstr ""
 
@@ -22742,10 +22788,16 @@ msgstr ""
 msgid "content.选择场景或直接输入自然语言，可提供表格、列表或 JSON 数据；说明分析问题、单位和期望图形即可。"
 msgstr ""
 
-msgid "content.请帮我做一张月度渠道营收分析图。我想比较今年前四个月线上、门店和合作伙伴三个渠道的营收，同时看看每个月是否达到了总营收目标。数据是：1 月线上 42、门店 31、合作伙伴 18，目标 95；2 月线上 48、门店 35、合作伙伴 22，目标 108；3 月线上 55、门店 39、合作伙伴 27，目标 125；4 月线上 61、门店 44、合作伙伴 30，目标 140，单位都是万元。请用分组柱状图展示各渠道营收，再叠加一条平滑的目标折线和数据点。把不同颜色代表的渠道放在图表顶部说明，所有文字使用中文，鼠标移到图形上时能清楚看到月份、渠道和金额。"
+msgid ""
+"content.请帮我做一张月度渠道营收分析图。我想比较今年前四个月线上、门店和合作伙伴三个渠道的营收，同时看看每个月是否达到了总营收目标。数据是：1"
+" 月线上 42、门店 31、合作伙伴 18，目标 95；2 月线上 48、门店 35、合作伙伴 22，目标 108；3 月线上 55、门店 "
+"39、合作伙伴 27，目标 125；4 月线上 61、门店 44、合作伙伴 30，目标 "
+"140，单位都是万元。请用分组柱状图展示各渠道营收，再叠加一条平滑的目标折线和数据点。把不同颜色代表的渠道放在图表顶部说明，所有文字使用中文，鼠标移到图形上时能清楚看到月份、渠道和金额。"
 msgstr ""
+
 msgid "content.选择场景或直接输入自然语言，说明分析问题、单位和期望图形。"
 msgstr ""
+
 msgid "content.发送"
 msgstr ""
 
@@ -22966,9 +23018,6 @@ msgid "content.筛选北京"
 msgstr ""
 
 msgid "content.父子节点选择联动"
-msgstr ""
-
-msgid "content.地址 "
 msgstr ""
 
 msgid "content.住址 "
@@ -23214,12 +23263,6 @@ msgstr ""
 msgid "content.仅房间内可见的消息"
 msgstr ""
 
-msgid "content.运行中"
-msgstr ""
-
-msgid "content.已完成"
-msgstr ""
-
 msgid "content.个分块"
 msgstr ""
 
@@ -23283,89 +23326,631 @@ msgstr ""
 msgid "content.公共服务部-运营部-"
 msgstr ""
 
-msgid "demo.pdf-basic.title"
+msgid "page.g6.title"
 msgstr ""
 
-msgid "demo.pdf-basic.description"
+msgid "demo.g6-basic.title"
 msgstr ""
 
-msgid "page.pdf.title"
+msgid "demo.g6-basic.description"
 msgstr ""
 
-msgid "demo.pdf-reader.title"
+msgid "demo.g6-hierarchy.title"
 msgstr ""
 
-msgid "demo.pdf-reader.description"
+msgid "demo.g6-hierarchy.description"
 msgstr ""
 
-msgid "document.pdf.block-1"
+msgid "demo.g6-interaction.title"
 msgstr ""
 
-msgid "document.pdf.block-2"
+msgid "demo.g6-interaction.description"
 msgstr ""
 
-msgid "content.上传 PDF"
+msgid "document.g6.block-1"
 msgstr ""
 
-msgid "content.重置示例"
+msgid "document.g6.block-2"
 msgstr ""
 
-msgid "content.加密示例（密码：dash-pdf）"
+msgid "api.G6.data"
 msgstr ""
 
-msgid "content.单页阅读"
+msgid "api.G6.options"
 msgstr ""
 
-msgid "content.连续阅读"
+msgid "api.G6.responsive"
 msgstr ""
 
-msgid "content.缩小"
+msgid "api.G6.clickData"
 msgstr ""
 
-msgid "content.放大"
+msgid "api.G6.hoverData"
 msgstr ""
 
-msgid "content.适合宽度"
+msgid "api.G6.clear_on_unhover"
 msgstr ""
 
-msgid "content.旋转"
+msgid "api.G6.selectedData"
 msgstr ""
 
-msgid "content.此 PDF 需要密码。"
+msgid "api.G6.relayoutData"
 msgstr ""
 
-msgid "content.PDF 密码"
+msgid "page.x6.title"
 msgstr ""
 
-msgid "content.解锁"
+msgid "demo.x6-basic.title"
 msgstr ""
 
-msgid "content.PDF 加载失败"
+msgid "demo.x6-basic.description"
 msgstr ""
 
-msgid "content.密码错误，请重试。"
+msgid "demo.x6-connections.title"
 msgstr ""
+
+msgid "demo.x6-connections.description"
+msgstr ""
+
+msgid "demo.x6-persistence.title"
+msgstr ""
+
+msgid "demo.x6-persistence.description"
+msgstr ""
+
+msgid "document.x6.block-1"
+msgstr ""
+
+msgid "document.x6.block-2"
+msgstr ""
+
+msgid "document.x6.block-3"
+msgstr ""
+
+msgid "api.X6.data"
+msgstr ""
+
+msgid "api.X6.options"
+msgstr ""
+
+msgid "api.X6.plugins"
+msgstr ""
+
+msgid "api.X6.editable"
+msgstr ""
+
+msgid "api.X6.toolbar"
+msgstr ""
+
+msgid "api.X6.responsive"
+msgstr ""
+
+msgid "api.X6.autoFit"
+msgstr ""
+
+msgid "api.X6.labels"
+msgstr ""
+
+msgid "api.X6.clickData"
+msgstr ""
+
+msgid "api.X6.hoverData"
+msgstr ""
+
+msgid "api.X6.clear_on_unhover"
+msgstr ""
+
+msgid "api.X6.selectedData"
+msgstr ""
+
+msgid "api.X6.relayoutData"
+msgstr ""
+
+msgid "content.数据输入"
+msgstr ""
+
+msgid "content.数据处理"
+msgstr ""
+
+msgid "content.结果输出"
+msgstr ""
+
+msgid "document.x6.block-4"
+msgstr ""
+
+msgid "page.l7.title"
+msgstr ""
+
+msgid "document.l7.block-1"
+msgstr ""
+
+msgid "document.l7.block-2"
+msgstr ""
+
+msgid "document.l7.block-3"
+msgstr ""
+
+msgid "document.l7.block-4"
+msgstr ""
+
+msgid "document.l7.block-5"
+msgstr ""
+
+msgid "document.l7.block-6"
+msgstr ""
+
+msgid "document.l7.block-7"
+msgstr ""
+
+msgid "document.l7.block-8"
+msgstr ""
+
+msgid "document.l7.block-9"
+msgstr ""
+
+msgid "document.l7.block-10"
+msgstr ""
+
+msgid "api.L7.map"
+msgstr ""
+
+msgid "api.L7.layers"
+msgstr ""
+
+msgid "api.L7.markers"
+msgstr ""
+
+msgid "api.L7.markerLayer"
+msgstr ""
+
+msgid "api.L7.popups"
+msgstr ""
+
+msgid "api.L7.options"
+msgstr ""
+
+msgid "api.L7.viewState"
+msgstr ""
+
+msgid "api.L7.images"
+msgstr ""
+
+msgid "api.L7.controls"
+msgstr ""
+
+msgid "api.L7.responsive"
+msgstr ""
+
+msgid "api.L7.clickData"
+msgstr ""
+
+msgid "api.L7.hoverData"
+msgstr ""
+
+msgid "api.L7.clear_on_unhover"
+msgstr ""
+
+msgid "api.L7.selectedData"
+msgstr ""
+
+msgid "api.L7.relayoutData"
+msgstr ""
+
+msgid "api.L7.errorData"
+msgstr ""
+
+msgid "api.L7.exportData"
+msgstr ""
+
+msgid "api.L7.labels"
+msgstr ""
+
+msgid "api.L7.id"
+msgstr ""
+
+msgid "api.L7.key"
+msgstr ""
+
+msgid "api.L7.style"
+msgstr ""
+
+msgid "api.L7.className"
+msgstr ""
+
+msgid "content.多彩蓝"
+msgstr ""
+
+msgid "content.简约灰"
+msgstr ""
+
+msgid "content.暗黑"
+msgstr ""
+
+msgid "demo.s2-theme.title"
+msgstr ""
+
+msgid "demo.s2-theme.description"
+msgstr ""
+
+msgid "api.S2.themeColor"
+msgstr ""
+
+msgid "content.API 网关"
+msgstr ""
+
+msgid "content.S 型流程图"
+msgstr ""
+
+msgid "content.产品包装"
+msgstr ""
+
+msgid "content.产品部"
+msgstr ""
+
+msgid "content.人力资源"
+msgstr ""
+
+msgid "content.任务优先级"
+msgstr ""
+
+msgid "content.优化查询"
+msgstr ""
+
+msgid "content.关系图"
+msgstr ""
+
+msgid "content.决策型鱼骨图"
+msgstr ""
+
+msgid "content.利润低于预期"
+msgstr ""
+
+msgid "content.前端团队"
+msgstr ""
+
+msgid "content.区域覆盖"
+msgstr ""
+
+msgid "content.协作"
+msgstr ""
+
+msgid "content.原因型鱼骨图"
+msgstr ""
+
+msgid "content.发布"
+msgstr ""
+
+msgid "content.可视化方法"
+msgstr ""
+
+msgid "content.后端团队"
+msgstr ""
+
+msgid "content.品牌定位"
+msgstr ""
+
+msgid "content.售后服务"
+msgstr ""
+
+msgid "content.图表"
+msgstr ""
+
+msgid "content.基础设施"
+msgstr ""
+
+msgid "content.增长团队"
+msgstr ""
+
+msgid "content.复购率"
+msgstr ""
+
+msgid "content.媒体组合"
+msgstr ""
+
+msgid "content.子图"
+msgstr ""
+
+msgid "content.定价策略"
+msgstr ""
+
+msgid "content.工具"
+msgstr ""
+
+msgid "content.市场营销"
+msgstr ""
+
+msgid "content.市场认知"
+msgstr ""
+
+msgid "content.市场部"
+msgstr ""
+
+msgid "content.广告投入"
+msgstr ""
+
+msgid "content.开始检查"
+msgstr ""
+
+msgid "content.开始流程"
+msgstr ""
+
+msgid "content.径向生态树"
+msgstr ""
+
+msgid "content.径向紧凑树"
+msgstr ""
+
+msgid "content.思维导图"
+msgstr ""
+
+msgid "content.性能问题"
+msgstr ""
+
+msgid "content.总经理"
+msgstr ""
+
+msgid "content.扩容服务"
+msgstr ""
+
+msgid "content.技术部"
+msgstr ""
+
+msgid "content.提升交付质量"
+msgstr ""
+
+msgid "content.支付服务"
+msgstr ""
+
+msgid "content.支撑服务"
+msgstr ""
+
+msgid "content.数据服务"
+msgstr ""
+
+msgid "content.方案设计"
+msgstr ""
+
+msgid "content.明确职责"
+msgstr ""
+
+msgid "content.柱状图"
+msgstr ""
+
+msgid "content.树图"
+msgstr ""
+
+msgid "content.核心服务"
+msgstr ""
+
+msgid "content.检查数据库"
+msgstr ""
+
+msgid "content.检查网络"
+msgstr ""
+
+msgid "content.流程"
+msgstr ""
+
+msgid "content.流程图"
+msgstr ""
+
+msgid "content.流程结束"
+msgstr ""
+
+msgid "content.消息队列"
+msgstr ""
+
+msgid "content.点地图"
+msgstr ""
+
+msgid "content.热力地图"
+msgstr ""
+
+msgid "content.用户体验"
+msgstr ""
+
+msgid "content.用户服务"
+msgstr ""
+
+msgid "content.监控"
+msgstr ""
+
+msgid "content.研发投入"
+msgstr ""
+
+msgid "content.系统诊断流程图"
+msgstr ""
+
+msgid "content.组织架构图"
+msgstr ""
+
+msgid "content.缩短反馈周期"
+msgstr ""
+
+msgid "content.缩进树"
+msgstr ""
+
+msgid "content.网络图"
+msgstr ""
+
+msgid "content.自动化测试"
+msgstr ""
+
+msgid "content.规划"
+msgstr ""
+
+msgid "content.订单服务"
+msgstr ""
+
+msgid "content.设计团队"
+msgstr ""
+
+msgid "content.评审机制"
+msgstr ""
+
+msgid "content.质量监控"
+msgstr ""
+
+msgid "content.资金总额"
+msgstr ""
+
+msgid "content.资金流向图"
+msgstr ""
+
+msgid "content.路径地图"
+msgstr ""
+
+msgid "content.里程碑管理"
+msgstr ""
+
+msgid "content.销售渠道"
+msgstr ""
+
+msgid "content.问题解决"
+msgstr ""
+
+msgid "content.需求分析"
+msgstr ""
+
+msgid "content.验收标准"
+msgstr ""
+
+msgid "demo.g6-scenarios.title"
+msgstr ""
+
+msgid "demo.g6-scenarios.description"
+msgstr ""
+
+msgid "content.同比"
+msgstr ""
+
+msgid "content.总预算"
+msgstr ""
+
+msgid "content.技术负责人"
+msgstr ""
+
+msgid "content.产品负责人"
+msgstr ""
+
+msgid "content.市场负责人"
+msgstr ""
+
+msgid "demo.l7-configured-map.title"
+msgstr ""
+
+msgid "demo.l7-configured-map.description"
+msgstr ""
+
+msgid "demo.l7-scene-control.title"
+msgstr ""
+
+msgid "demo.l7-scene-control.description"
+msgstr ""
+
+msgid "demo.l7-events.title"
+msgstr ""
+
+msgid "demo.l7-events.description"
+msgstr ""
+
+msgid "demo.l7-base-layers.title"
+msgstr ""
+
+msgid "demo.l7-base-layers.description"
+msgstr ""
+
+msgid "content.点图层"
+msgstr ""
+
+msgid "content.线图层"
+msgstr ""
+
+msgid "content.面图层"
+msgstr ""
+
+msgid "content.热力图层"
+msgstr ""
+
+msgid "content.文本图层"
+msgstr ""
+
+msgid "content.图片图层"
+msgstr ""
+
+msgid "content.栅格图层"
+msgstr ""
+
+msgid "content.图片栅格瓦片"
+msgstr ""
+
+msgid "content.苏州"
+msgstr ""
+
+msgid "content.定位杭州"
+msgstr ""
+
+msgid "content.查看长三角"
+msgstr ""
+
+msgid "content.点击或悬停城市数据点"
+msgstr ""
+
+msgid "content.默认地图"
+msgstr ""
+
+msgid "content.高德地图"
+msgstr ""
+
+msgid "content.百度地图"
+msgstr ""
+
+msgid "content.腾讯地图"
+msgstr ""
+
+msgid "content.天地图"
+msgstr ""
+
+msgid "content.当前底图无需 Token"
+msgstr ""
+
+msgid "content.输入所选地图服务的 Token"
+msgstr ""
+
+msgid "content.请输入 Token"
+msgstr ""
+
+msgid "content.请在上方输入所选地图服务的 Token 后加载预览。"
+msgstr ""
+
 
 msgid "demo.pdf-generation.title"
 msgstr ""
 
+
 msgid "demo.pdf-generation.description"
 msgstr ""
+
 
 msgid "demo.pdf-output-modes.title"
 msgstr ""
 
+
 msgid "demo.pdf-output-modes.description"
 msgstr ""
+
 
 msgid "content.75 个官方示例：选择文档后由 PDF 组件生成并展示。"
 msgstr ""
 
+
 msgid "content.生成下载文件"
 msgstr ""
 
+
 msgid "content.生成 Base64"
 msgstr ""
+
 
 msgid "content.下载报告"
 msgstr ""

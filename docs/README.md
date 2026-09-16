@@ -63,16 +63,16 @@ OpenAI, or retrieval. An optional standard-library-only validator is available:
 import json
 
 from dash_antd_components.prompts.g2 import system_prompt
-from dash_antd_components.prompts.g2_validation import validate_g2_options
+from dash_antd_components.validators.g2 import validate_options
 
 # Pass system_prompt and the user's request to your preferred model.
 options = json.loads(response_text)
-errors = validate_g2_options(options)
+errors = validate_options(options)
 if errors:
     raise ValueError("; ".join(errors))
 ```
 
-仅导入 `system_prompt` 不会执行检索或调用模型。可选的 `validate_g2_options`
+仅导入 `system_prompt` 不会执行检索或调用模型。可选的 `validate_options`
 无第三方依赖，返回错误列表，不修改输入，也不会把业务数据字段当成配置。
 提示词不再限制用户数据为 100 条；只有用户明确允许时才生成并标注模拟数据。
 
@@ -152,6 +152,7 @@ Redis manager as well. Redis room summaries retain their existing TTL.
 上传、SSE 和 Socket.IO 仍直接使用各自协议。独立部署时应将这些路径代理到后端；
 Socket.IO 连接与任务接口位于不同进程时，两侧必须配置相同的 Redis 消息队列。
 按钮的 `running` 状态持续到任务接口返回，流式分块仍由浏览器端回调直接渲染。
+
 
 ## PDF generation and reading
 

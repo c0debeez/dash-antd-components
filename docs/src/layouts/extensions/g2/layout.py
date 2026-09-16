@@ -1,14 +1,13 @@
 from __future__ import annotations
 
 import math
+from typing import Any, cast
 
 from dash import dcc, html
 
 import dash_antd_components as dac
 
 from ...spec import DemoSpec
-
-GENERATED_CHART_STYLE = {"height": "clamp(440px, 65vh, 680px)", "width": "100%", "minWidth": 0}
 
 SALES_DATA = [
     {"category": "Jan", "value": 38},
@@ -64,11 +63,11 @@ OPENAI_PROMPT_SCENARIOS = {
     "campaign-performance": {
         "zh-cn": {
             "label": "营销活动投入产出",
-            "prompt": "请比较 6 个营销活动的投入、转化率和新增客户数。搜索广告投入 80 万、转化率 6.8%、新增 920 人；短视频 65 万、8.4%、1080 人；内容营销 42 万、5.6%、新增 610 人；线下活动 95 万、4.2%、新增 760 人；邮件营销 18 万、9.1%、新增 380 人；渠道合作 72 万、7.3%、新增 860 人。请用大小不同的圆点展示：从左到右表示投入增加，从下到上表示转化率提高，圆点越大表示新增客户越多，不同活动使用不同颜色。鼠标移到圆点上时显示活动名称和全部数据。",  # noqa: E501
+            "prompt": "请比较 6 个营销活动的投入、转化率和新增客户数。数据依次为投入（万元）、转化率和新增客户数：搜索广告 80、6.8%、920 人；短视频 65、8.4%、1080 人；内容营销 42、5.6%、610 人；线下活动 95、4.2%、760 人；邮件营销 18、9.1%、380 人；渠道合作 72、7.3%、860 人。请用气泡散点图展示，横向表示投入，纵向表示转化率，气泡大小只表示新增客户数的相对差异，颜色区分活动。气泡应保持适中、互不遮挡，使图表信息清晰可读；指向气泡时显示活动名称和全部数据。",  # noqa: E501
         },
         "en-us": {
             "label": "Campaign investment and return",
-            "prompt": "Compare investment, conversion rate, and new customers for six campaigns. Search ads: 80, 6.8%, 920; short video: 65, 8.4%, 1080; content marketing: 42, 5.6%, 610; events: 95, 4.2%, 760; email: 18, 9.1%, 380; partnerships: 72, 7.3%, 860. Investment is in CNY 10k. Use circles of different sizes: moving from left to right means higher investment, moving upward means a better conversion rate, and a larger circle means more new customers. Give each campaign a different color and show all details when someone points at a circle.",  # noqa: E501
+            "prompt": "Compare investment, conversion rate, and new customers for six campaigns. The values are investment in CNY 10k, conversion rate, and new customers, respectively: search ads 80, 6.8%, 920; short video 65, 8.4%, 1080; content marketing 42, 5.6%, 610; events 95, 4.2%, 760; email 18, 9.1%, 380; partnerships 72, 7.3%, 860. Use a bubble scatter chart with investment horizontally, conversion rate vertically, bubble size showing only the relative differences in new customers, and color distinguishing campaigns. Keep bubbles moderate and separate so the chart remains clear and readable; show the campaign and all values when someone points at a bubble.",  # noqa: E501
         },
     },
     "service-heatmap": {
@@ -641,12 +640,14 @@ LINE_POINT_DATA = [
 ]
 
 PIE_DATA = [
-    {"item": "分类一", "value": 40},
-    {"item": "分类二", "value": 21},
-    {"item": "分类三", "value": 17},
-    {"item": "分类四", "value": 13},
-    {"item": "分类五", "value": 9},
+    {"item": "分类一", "share": 0.4},
+    {"item": "分类二", "share": 0.21},
+    {"item": "分类三", "share": 0.17},
+    {"item": "分类四", "share": 0.13},
+    {"item": "分类五", "share": 0.09},
 ]
+
+PIE_COLORS = ["#5B8FF9", "#5AD8A6", "#F6BD16", "#E8684A", "#6DC8EC"]
 
 SCATTER_DATA = [
     {"name": "Alpha", "x": 12, "y": 28, "group": "A"},
@@ -742,6 +743,18 @@ def auto_chart():
     )
 
 
+G2_LLM_URL = "/api/g2/generate"
+G2_LLM_ERROR_EVENT = "llm-error"
+G2_LLM_START_JS = """function (nClicks, prompt) {
+    if (!nClicks) return [dash_clientside.no_update, dash_clientside.no_update, dash_clientside.no_update];
+    return [{prompt: String(prompt || "")}, "open", null];
+}"""
+G2_LLM_LOADING_JS = """function (status, message) {
+    if (message && message.event === "llm-error") return false;
+    return status === "CONNECTING" || status === "CONNECTED";
+}"""
+
+
 def openai_generated_chart():
     return dac.Flex(
         [
@@ -786,9 +799,8 @@ def openai_generated_chart():
                 wrap=True,
             ),
             html.Div(
-                dac.Empty(description="输入图表需求后生成 G2 图表"),
+                dac.Empty(image="simple", className="p-12"),
                 id="g2-openai-result",
-                style=GENERATED_CHART_STYLE,
             ),
             dcc.Store(id="g2-openai-code", storage_type="memory"),
             dac.Modal(
@@ -798,13 +810,23 @@ def openai_generated_chart():
                     language="python",
                     copyable=True,
                     showLineNumbers=True,
-                    style={"maxHeight": "60vh", "margin": 0, "overflow": "auto"},
+                    style={"height": "60vh", "margin": 0, "overflow": "auto"},
                 ),
                 id="g2-openai-code-modal",
                 title="当前 G2 图表代码",
                 open=False,
                 footer=None,
                 width=800,
+            ),
+            dac.EventSource(
+                id="g2-openai-source",
+                url=G2_LLM_URL,
+                method="POST",
+                body={"prompt": OPENAI_CHART_PROMPT},
+                events=[G2_LLM_ERROR_EVENT],
+                immediate=False,
+                autoReconnect=False,
+                style={"display": "none"},
             ),
         ],
         vertical=True,
@@ -813,21 +835,38 @@ def openai_generated_chart():
 
 
 def openai_example_source(prompt, generate_label, empty_text, success_text, invalid_text):
-    return f"""import json
+    return f'''from collections.abc import AsyncIterator
+import json
 from os import getenv
 
 from dash import Input, Output, State, html, no_update
+from fastapi.responses import StreamingResponse
 from openai import AsyncOpenAI
+from pydantic import BaseModel
 
 import dash_antd_components as dac
 from dash_antd_components.prompts.g2 import system_prompt
-from dash_antd_components.prompts.g2_validation import validate_g2_options
+from dash_antd_components.validators.g2 import validate_options
 
 PROMPT = {prompt!r}
 client = AsyncOpenAI()
 
+
+class GenerateRequest(BaseModel):
+    prompt: str
+
+
 layout = dac.Flex(
     [
+        dac.EventSource(
+            id="g2-openai-source",
+            url="/g2-openai-sse",
+            method="POST",
+            body={{"prompt": PROMPT}},
+            events=["llm-error"],
+            immediate=False,
+            autoReconnect=False,
+        ),
         dac.TextAreaInput(
             id="g2-openai-prompt",
             value=PROMPT,
@@ -842,49 +881,78 @@ layout = dac.Flex(
 )
 
 
+app.clientside_callback(
+    r"""{G2_LLM_START_JS}""",
+    Output("g2-openai-source", "body"),
+    Output("g2-openai-source", "operation"),
+    Output("g2-openai-source", "message"),
+    Input("g2-openai-generate", "n_clicks"),
+    State("g2-openai-prompt", "value"),
+    prevent_initial_call=True,
+)
+
+app.clientside_callback(
+    r"""{G2_LLM_LOADING_JS}""",
+    Output("g2-openai-generate", "loading"),
+    Input("g2-openai-source", "status"),
+    Input("g2-openai-source", "message"),
+)
+
+
 @app.callback(
     Output("g2-openai-result", "children"),
     Output("g2-openai-message", "children"),
-    Input("g2-openai-generate", "n_clicks"),
-    State("g2-openai-prompt", "value"),
-    running=[(Output("g2-openai-generate", "loading"), True, False)],
+    Input("g2-openai-source", "message"),
     prevent_initial_call=True,
 )
-async def generate_openai_chart(n_clicks, prompt):
-    if not n_clicks or not prompt:
+def render_openai_chart(message):
+    if not isinstance(message, dict) or message.get("event") != "message":
         return no_update, no_update
-
-    completion = await client.chat.completions.create(
-        model=getenv("OPENAI_MODEL", "gpt-5-mini"),
-        messages=[
-            {{"role": "system", "content": system_prompt}},
-            {{"role": "user", "content": prompt}},
-        ],
-        response_format={{"type": "json_object"}},
-    )
-    choice = completion.choices[0]
-    if choice.message.refusal or choice.finish_reason != "stop":
-        return no_update, dac.Message({invalid_text!r}, type="error")
-
-    try:
-        options = json.loads(choice.message.content or "{{}}")
-    except json.JSONDecodeError:
-        return no_update, dac.Message({invalid_text!r}, type="error")
-
-    errors = validate_g2_options(options)
-    if errors:
-        return no_update, dac.Message({invalid_text!r}, type="error")
+    options = json.loads(message["data"])
 
     return (
         dac.G2(
             options=options,
             export={{"format": "png", "filename": "g2-openai-chart"}},
             responsive=True,
-            style={GENERATED_CHART_STYLE!r},
+            style={{"height": "500px", "width": "100%", "minWidth": 0}},
         ),
         dac.Message({success_text!r}, type="success"),
     )
-"""
+
+
+@app.callback(Input("g2-openai-source", "message"), prevent_initial_call=True)
+def on_error(message):
+    if isinstance(message, dict) and message.get("event") == "llm-error":
+        raise RuntimeError(message.get("data") or {invalid_text!r})
+
+
+@app.server.post("/g2-openai-sse")
+async def g2_openai_sse(payload: GenerateRequest):
+    async def generate() -> AsyncIterator[str]:
+        try:
+            completion = await client.chat.completions.create(
+                model=getenv("OPENAI_MODEL", "gpt-5-mini"),
+                messages=[
+                    {{"role": "system", "content": system_prompt}},
+                    {{"role": "user", "content": payload.prompt}},
+                ],
+                response_format={{"type": "json_object"}},
+            )
+            choice = completion.choices[0]
+            if choice.message.refusal or choice.finish_reason != "stop":
+                raise ValueError({invalid_text!r})
+            options = json.loads(choice.message.content or "{{}}")
+            errors = validate_options(options)
+            if errors:
+                raise ValueError({invalid_text!r})
+            yield f"data: {{json.dumps(options, ensure_ascii=False)}}\\n\\n"
+        except Exception as error:
+            detail = " ".join(str(error).split()) or error.__class__.__name__
+            yield f"event: llm-error\\ndata: {{detail}}\\n\\n"
+
+    return StreamingResponse(generate(), media_type="text/event-stream")
+'''
 
 
 G2_OPENAI_SOURCES = {
@@ -947,7 +1015,15 @@ def sankey_chart():
                 "nodeStrokeWidth": 1.2,
                 "linkFillOpacity": 0.35,
             },
-            "tooltip": tooltip_items(("source", "来源"), ("target", "去向"), ("value", "流量")),
+            "tooltip": {
+                "nodeItems": [{"field": "value", "name": "数值"}],
+                "linkTitle": False,
+                "linkItems": [
+                    {"field": "source", "name": "来源"},
+                    {"field": "target", "name": "目标"},
+                    {"field": "value", "name": "数值"},
+                ],
+            },
         },
         responsive=True,
         style={"height": 400, "width": "100%"},
@@ -967,6 +1043,10 @@ def sunburst_chart():
                     "breadCrumb": {"rootText": "root"},
                     "isFixedColor": True,
                 }
+            },
+            "tooltip": {
+                "title": "path",
+                "items": [{"field": "sum", "name": "数值"}],
             },
         },
         responsive=True,
@@ -1083,10 +1163,17 @@ def pie_chart():
             "data": PIE_DATA,
             "coordinate": {"type": "theta", "outerRadius": 0.8},
             "transform": [{"type": "stackY"}],
-            "encode": {"y": "value", "color": "item"},
+            "encode": {"y": "share", "color": "item"},
+            "scale": {"color": {"range": PIE_COLORS}},
             "legend": {"color": {"position": "bottom", "layout": {"justifyContent": "center"}}},
             "labels": [{"text": "item", "position": "outside"}],
-            "tooltip": tooltip_items(("item", "分类"), ("value", "占比")),
+            "tooltip": {
+                "title": False,
+                "items": [
+                    {"field": "item", "name": "分类"},
+                    {"field": "share", "name": "占比", "valueFormatter": ".0%"},
+                ],
+            },
         },
         responsive=True,
         style={"height": 400, "width": "100%"},
@@ -1357,7 +1444,7 @@ CHART_EXAMPLES = {
 def selected_chart(chart_type):
     _, factory = CHART_EXAMPLES.get(chart_type, CHART_EXAMPLES["radar"])
     chart = factory()
-    chart.style = {"height": 440, "width": "100%"}
+    cast(Any, chart).style = {"height": 440, "width": "100%"}
     return chart
 
 

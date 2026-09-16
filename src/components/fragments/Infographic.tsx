@@ -68,7 +68,12 @@ const Infographic = (props: InfographicProps) => {
     const appliedOptionsRef = useRef<InfographicProps["options"] | null>(null);
     const [exporting, setExporting] = useState(false);
     const defaultTheme = isDarkColor(token.colorBgBase) ? "dark" : "light";
-    const configSignal = useDeepCompareSignal({ config, defaultTheme, fontFamily: token.fontFamily });
+    const configSignal = useDeepCompareSignal({
+        config,
+        defaultTheme,
+        fontFamily: token.fontFamily,
+        colorBg: token.colorBgContainer,
+    });
     const optionsSignal = useDeepCompareSignal(options);
 
     optionsRef.current = options;
@@ -94,7 +99,10 @@ const Infographic = (props: InfographicProps) => {
                     width: "100%",
                     height: "100%",
                     theme: defaultTheme,
-                    themeConfig: { base: { text: { "font-family": token.fontFamily } } },
+                    themeConfig: {
+                        colorBg: token.colorBgContainer,
+                        base: { text: { "font-family": token.fontFamily } },
+                    },
                 },
                 cleanConfig(config)
             )

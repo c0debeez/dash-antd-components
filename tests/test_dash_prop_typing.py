@@ -203,7 +203,9 @@ def test_style_exposes_css_property_completions_for_ty_language_server():
 
 def test_semantic_dom_registry_matches_generated_component_apis():
     root = Path(__file__).parents[1]
-    semantic_dom = json.loads((root / "docs" / "src" / "resources" / "generated" / "semantic-dom.json").read_text(encoding="utf-8"))
+    semantic_dom = json.loads(
+        (root / "docs" / "src" / "resources" / "generated" / "semantic-dom.json").read_text(encoding="utf-8")
+    )
     metadata = json.loads((root / "dash_antd_components" / "metadata.json").read_text(encoding="utf-8"))
     component_props = {entry["displayName"]: entry["props"] for entry in metadata.values()}
     exposed_components = {
@@ -314,6 +316,14 @@ def test_timeline_items_accept_regular_string_keyed_dicts():
 
     assert dash_prop_typing.custom_props["Timeline"]["items"] is dash_prop_typing.item_sequence_prop
     assert "Sequence[typing.Dict[str, typing.Any]]" in annotation
+
+
+def test_lottie_src_accepts_string_keyed_animation_data():
+    annotation = str(inspect.signature(dac.Lottie.__init__).parameters["src"].annotation)
+
+    assert dash_prop_typing.custom_props["Lottie"]["src"] is dash_prop_typing.lottie_src_prop
+    assert "str" in annotation
+    assert "Mapping[str, typing.Any]" in annotation
 
 
 def test_masonry_items_use_typed_dict_for_editor_completion():
@@ -501,6 +511,16 @@ def test_s2_export_api_descriptions_are_fully_localized():
     assert S2_EXPORT_API_DESCRIPTIONS["tabIndex"][0] == "根元素的键盘焦点顺序"
 
 
+def test_s2_switcher_api_descriptions_are_fully_localized():
+    from docs.src.utils.i18n import S2_SWITCHER_API_DESCRIPTIONS
+
+    expected_properties = set(dac.S2Switcher().available_properties)
+
+    assert set(S2_SWITCHER_API_DESCRIPTIONS) == expected_properties
+    assert S2_SWITCHER_API_DESCRIPTIONS["fields"][0].startswith("最近一次提交生成的可见")
+    assert S2_SWITCHER_API_DESCRIPTIONS["loading_state"][0] == "Dash 提供的组件加载状态，只读"
+
+
 def test_segmented_options_accept_regular_string_keyed_dicts():
     annotation = str(inspect.signature(dac.Segmented.__init__).parameters["options"].annotation)
 
@@ -532,7 +552,9 @@ def test_button_loading_icon_is_config_provider_only():
     ).to_plotly_json()["props"]
     assert props["button"]["loadingIcon"] is icon
 
-    api = json.loads((Path(__file__).parents[1] / "docs" / "src" / "resources" / "generated" / "api.json").read_text(encoding="utf-8"))
+    api = json.loads(
+        (Path(__file__).parents[1] / "docs" / "src" / "resources" / "generated" / "api.json").read_text(encoding="utf-8")
+    )
     loading_icon = next(prop for prop in api["components"]["Button"]["props"] if prop["property"] == "loadingIcon")
     assert loading_icon["category"] == "config"
     assert loading_icon["constructor_default"] == "not a Button argument"

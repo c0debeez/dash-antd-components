@@ -101,6 +101,34 @@ def test_prism_defaults_to_system_theme_and_tracks_config_provider(dash_duo):
     assert dash_duo.get_logs() == []
 
 
+def test_prism_four_digit_line_numbers_do_not_wrap(dash_duo):
+    code = "\n".join(f"line {index}" for index in range(1, 1006))
+    app = Dash(__name__)
+    app.layout = dac.Prism(id="long-prism", code=code, language="plain", showLineNumbers=True)
+
+    dash_duo.start_server(app)
+    prism = dash_duo.wait_for_element("#long-prism", timeout=30)
+    metrics = dash_duo.driver.execute_script(
+        """
+        const prism = arguments[0];
+        const line = prism.querySelector('.dac-prism-line-numbers span:nth-child(1000)');
+        const style = getComputedStyle(prism);
+        return {
+            digits: style.getPropertyValue('--prism-line-number-digits').trim(),
+            height: line.getBoundingClientRect().height,
+            lineHeight: parseFloat(getComputedStyle(line).lineHeight),
+            text: line.textContent,
+        };
+        """,
+        prism,
+    )
+
+    assert metrics["digits"] == "4"
+    assert metrics["text"] == "1000"
+    assert metrics["height"] == pytest.approx(metrics["lineHeight"], abs=0.5)
+    assert dash_duo.get_logs() == []
+
+
 def test_markdown_auto_theme_tracks_config_provider(dash_duo):
     app = Dash(__name__)
     app.layout = html.Div(
@@ -197,6 +225,39 @@ def test_theme_token_only_returns_selected_keys(dash_duo):
 
     token = json.loads(dash_duo.find_element("#selected-theme-token-output").text)
     assert set(token) == {"borderRadius", "colorPrimary"}
+    assert dash_duo.get_logs() == []
+
+
+def test_fragment_exposes_resolved_config_provider_appearance(dash_duo):
+    app = Dash(__name__)
+    app.layout = dac.ConfigProvider(
+        dac.Fragment(
+            [
+                html.Div("content"),
+                html.Pre(id="fragment-config-output"),
+            ],
+            id="fragment-config",
+        ),
+        locale="en_US",
+        theme={"algorithm": "dark", "token": {"fontFamily": "Inter, sans-serif"}},
+    )
+
+    @app.callback(
+        Output("fragment-config-output", "children"),
+        Input("fragment-config", "token"),
+        Input("fragment-config", "locale"),
+        Input("fragment-config", "theme"),
+    )
+    def show_fragment_config(token, locale, theme):
+        return json.dumps({"fontFamily": (token or {}).get("fontFamily"), "locale": locale, "theme": theme})
+
+    dash_duo.start_server(app)
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda _driver: dash_duo.find_element("#fragment-config-output").text not in ("", "{}"),
+    )
+
+    config = json.loads(dash_duo.find_element("#fragment-config-output").text)
+    assert config == {"fontFamily": "Inter, sans-serif", "locale": "en_US", "theme": "dark"}
     assert dash_duo.get_logs() == []
 
 

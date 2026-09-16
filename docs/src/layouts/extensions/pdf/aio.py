@@ -19,6 +19,11 @@ class PDFReaderAIO(html.Div):
         def part(aio_id, name):
             return {"component": "PDFReaderAIO", "subcomponent": name, "aio_id": aio_id}
 
+    @staticmethod
+    def _triggered_part():
+        triggered_id = ctx.triggered_id
+        return triggered_id.get("subcomponent") if isinstance(triggered_id, dict) else None
+
     def __init__(
         self,
         file=None,
@@ -140,6 +145,7 @@ class PDFReaderAIO(html.Div):
             style={"width": "100%", "minWidth": 0, **(style or {})},
         )
 
+    @staticmethod
     @callback(
         Output(ids.part(MATCH, "pdf"), "pageNumber"),
         Output(ids.part(MATCH, "page"), "value"),
@@ -153,7 +159,7 @@ class PDFReaderAIO(html.Div):
         prevent_initial_call=True,
     )
     def navigate(_previous, _next, requested, current, _file, count, url=None):
-        name = ctx.triggered_id["subcomponent"]
+        name = PDFReaderAIO._triggered_part()
         page = current or 1
         if name == "previous":
             page -= 1
@@ -166,10 +172,12 @@ class PDFReaderAIO(html.Div):
         page = max(1, min(int(page), count or int(page)))
         return page, page
 
+    @staticmethod
     @callback(Output(ids.part(MATCH, "pdf"), "pages"), Input(ids.part(MATCH, "mode"), "value"))
     def change_mode(mode):
         return "all" if mode == "continuous" else None
 
+    @staticmethod
     @callback(
         Output(ids.part(MATCH, "scale"), "value"),
         Input(ids.part(MATCH, "zoom-out"), "n_clicks"),
@@ -179,7 +187,7 @@ class PDFReaderAIO(html.Div):
         prevent_initial_call=True,
     )
     def zoom(_out, _in, _fit, scale):
-        name = ctx.triggered_id["subcomponent"]
+        name = PDFReaderAIO._triggered_part()
         if name == "fit":
             return "fit"
         value = 1 if scale == "fit" else float(scale or 1)
@@ -190,6 +198,7 @@ class PDFReaderAIO(html.Div):
             else next((v for v in reversed(presets) if v < value - 0.001), 0.25)
         )
 
+    @staticmethod
     @callback(
         Output(ids.part(MATCH, "pdf"), "scale"),
         Output(ids.part(MATCH, "pdf"), "rotate"),
@@ -199,6 +208,7 @@ class PDFReaderAIO(html.Div):
     def render_settings(scale, clicks):
         return 1 if scale == "fit" else float(scale or 1), ((clicks or 0) * 90) % 360
 
+    @staticmethod
     @callback(
         Output(ids.part(MATCH, "count"), "children"),
         Output(ids.part(MATCH, "page"), "max"),
@@ -224,6 +234,7 @@ class PDFReaderAIO(html.Div):
             not count,
         )
 
+    @staticmethod
     @callback(
         Output(ids.part(MATCH, "pdf"), "password"),
         Output(ids.part(MATCH, "password"), "value"),
@@ -233,8 +244,9 @@ class PDFReaderAIO(html.Div):
         prevent_initial_call=True,
     )
     def unlock(_clicks, _file, password):
-        return (password or "", "") if ctx.triggered_id["subcomponent"] == "unlock" else ("", "")
+        return (password or "", "") if PDFReaderAIO._triggered_part() == "unlock" else ("", "")
 
+    @staticmethod
     @callback(
         Output(ids.part(MATCH, "password-prompt"), "style"),
         Output(ids.part(MATCH, "message"), "children"),
@@ -252,6 +264,7 @@ class PDFReaderAIO(html.Div):
             else ({"display": "none"}, None)
         )
 
+    @staticmethod
     @callback(
         Output(ids.part(MATCH, "pdf"), "lang"),
         Output(ids.part(MATCH, "pdf"), "style"),

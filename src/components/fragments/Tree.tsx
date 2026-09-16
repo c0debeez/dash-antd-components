@@ -6,18 +6,7 @@ import { getContextPath, getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 
 export const useTreeProps = (props: TreeProps): React.ComponentProps<typeof AntdTree> => {
-    const {
-        checkable,
-        checkedKeys,
-        expandedKeys,
-        loadData: loadDataProp,
-        loadedKeys,
-        selectedKeys,
-        setProps,
-        showLine,
-        switcherLoadingIcon,
-        treeData,
-    } = props;
+    const { checkable, loadData: loadDataProp, setProps, showLine, switcherLoadingIcon, treeData } = props;
     const componentPath = getContextPath();
     const requestedLoadKeys = useRef(new Set<React.Key>());
     const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
@@ -82,10 +71,6 @@ export const useTreeProps = (props: TreeProps): React.ComponentProps<typeof Antd
             "switcherLoadingIcon",
         ]),
         titleRender: titleRender as React.ComponentProps<typeof AntdTree>["titleRender"],
-        selectedKeys,
-        checkedKeys,
-        expandedKeys,
-        loadedKeys,
         onSelect: (keys, info) =>
             setProps?.({
                 selectedKeys: keys,

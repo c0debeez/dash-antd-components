@@ -22,7 +22,6 @@ dacfuncs.alert.semanticStyles = function (info) {
 // calendar-custom-header
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.calendar = dacfuncs.calendar || {};
 
 dacfuncs.calendar.customHeader = function (header) {
@@ -97,7 +96,6 @@ dacfuncs.calendar.customHeader = function (header) {
 // calendar-event-range
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.calendar = dacfuncs.calendar || {};
 
 dacfuncs.calendar.eventRange = function (current, info, options) {
@@ -161,10 +159,10 @@ dacfuncs.calendar.eventRange = function (current, info, options) {
 // calendar-notice
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.calendar = dacfuncs.calendar || {};
 
 dacfuncs.calendar.noticeCell = function (current, info, options) {
+    var dac = window.dash_antd_components;
     if (!info) return null;
     if (info.type === "month") {
         var monthData = options.monthData || {};
@@ -205,7 +203,6 @@ dacfuncs.calendar.noticeCell = function (current, info, options) {
 // calendar-style-class
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.calendar = dacfuncs.calendar || {};
 
 dacfuncs.calendar.semanticStyles = function (info) {
@@ -224,7 +221,6 @@ dacfuncs.calendar.semanticStyles = function (info) {
 // calendar-valid-range
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.calendar = dacfuncs.calendar || {};
 
 dacfuncs.calendar.disableWeekends = function (current) {
@@ -259,10 +255,10 @@ dacfuncs.card.semanticStyles = function (info) {
 // collapse-custom
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.collapse = dacfuncs.collapse || {};
 
 dacfuncs.collapse.caretIcon = function (panelProps) {
+    var dac = window.dash_antd_components;
     return React.createElement(dac.Icon, {
         icon: "caret-right",
         rotate: panelProps && panelProps.isActive ? 90 : 0
@@ -273,7 +269,6 @@ dacfuncs.collapse.caretIcon = function (panelProps) {
 // collapse-style-class
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.collapse = dacfuncs.collapse || {};
 
 dacfuncs.collapse.semanticStyles = function (info) {
@@ -402,6 +397,15 @@ dacfuncs.g2.formatCurrency = function (value, options) {
         currency: options.currency,
         maximumFractionDigits: 0,
     }).format(value);
+};
+})();
+
+// g6-scenarios
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+
+dacfuncs.g6RadialGap = function (node, options) {
+    return options.value;
 };
 })();
 
@@ -1065,7 +1069,6 @@ dacfuncs.segmented.semanticStyles = function (info) {
 // select-custom-label
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.select = dacfuncs.select || {};
 
 dacfuncs.select.labelRender = function (props) {
@@ -1076,7 +1079,6 @@ dacfuncs.select.labelRender = function (props) {
 // select-custom-popup
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.select = dacfuncs.select || {};
 
 dacfuncs.select.popupRender = function (menu) {
@@ -1096,10 +1098,10 @@ dacfuncs.select.popupRender = function (menu) {
 // select-custom-tag
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.select = dacfuncs.select || {};
 
 dacfuncs.select.tagRender = function (props) {
+    var dac = window.dash_antd_components;
     return React.createElement(
         dac.Tag,
         { color: props.value, closable: Boolean(props.closable) },
@@ -1111,7 +1113,6 @@ dacfuncs.select.tagRender = function (props) {
 // select-custom-tokenization
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.select = dacfuncs.select || {};
 
 dacfuncs.select.tokenize = function (input) {
@@ -1129,10 +1130,10 @@ dacfuncs.select.tokenize = function (input) {
 // select-option-render
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.select = dacfuncs.select || {};
 
 dacfuncs.select.optionRender = function (option) {
+    var dac = window.dash_antd_components;
     var data = option && option.data ? option.data : {};
     return React.createElement(
         dac.Flex,
@@ -1146,7 +1147,6 @@ dacfuncs.select.optionRender = function (option) {
 // select-search-filter-option
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.select = dacfuncs.select || {};
 
 dacfuncs.select.filterOption = function (input, option) {
@@ -1157,7 +1157,6 @@ dacfuncs.select.filterOption = function (input, option) {
 // select-search-sort
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.select = dacfuncs.select || {};
 
 dacfuncs.select.filterSort = function (optionA, optionB) {
@@ -1170,7 +1169,6 @@ dacfuncs.select.filterSort = function (optionA, optionB) {
 // select-style-class
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.select = dacfuncs.select || {};
 
 dacfuncs.select.semanticStyles = function (info) {
@@ -1232,11 +1230,10 @@ dacfuncs.spin.semanticStyles = function (info) {
 // statistic-formatter
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.statistic = dacfuncs.statistic || {};
 
 dacfuncs.statistic.countUpFormatter = function (value) {
-    return React.createElement(dac.CountUp, {
+    return React.createElement(window.dash_antd_components.CountUp, {
         end: Number(value),
         separator: ","
     });
@@ -1297,7 +1294,6 @@ dacfuncs.switch.semanticStyles = function (info) {
 // table-basic
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.table = dacfuncs.table || {};
 
 dacfuncs.table.renderName = function (text) {
@@ -1306,14 +1302,14 @@ dacfuncs.table.renderName = function (text) {
 
 dacfuncs.table.renderTags = function (tags) {
     return React.createElement(
-        dac.Flex,
+        window.dash_antd_components.Flex,
         { gap: "small", align: "center", wrap: true },
         (tags || []).map(function (tag) {
             return React.createElement(
                 "span",
                 { key: String(tag) },
                 React.createElement(
-                    dac.Tag,
+                    window.dash_antd_components.Tag,
                     { color: tag === "loser" ? "volcano" : (tag.length > 5 ? "geekblue" : "green") },
                     String(tag).toUpperCase()
                 )
@@ -1324,7 +1320,7 @@ dacfuncs.table.renderTags = function (tags) {
 
 dacfuncs.table.renderActions = function (_, record) {
     return React.createElement(
-        dac.Space,
+        window.dash_antd_components.Space,
         { size: "medium" },
         React.createElement("a", null, "邀请 " + record.name),
         React.createElement("a", null, "删除")
@@ -1335,7 +1331,6 @@ dacfuncs.table.renderActions = function (_, record) {
 // table-bordered
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.table = dacfuncs.table || {};
 
 dacfuncs.table.footer = function (currentPageData) {
@@ -1346,7 +1341,6 @@ dacfuncs.table.footer = function (currentPageData) {
 // table-column-components
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.table = dacfuncs.table || {};
 
 dacfuncs.table.compareAge = function (left, right) {
@@ -1357,7 +1351,6 @@ dacfuncs.table.compareAge = function (left, right) {
 // table-controlled-filter-sorter
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.table = dacfuncs.table || {};
 
 dacfuncs.table.filterAddress = function (value, record) {
@@ -1368,18 +1361,16 @@ dacfuncs.table.filterAddress = function (value, record) {
 // table-custom-ellipsis
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.table = dacfuncs.table || {};
 
 dacfuncs.table.renderTooltip = function (value) {
-    return React.createElement(dac.Tooltip, { title: value }, value);
+    return React.createElement(window.dash_antd_components.Tooltip, { title: value }, value);
 };
 })();
 
 // table-expand
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.table = dacfuncs.table || {};
 
 dacfuncs.table.expandedRow = function (record) {
@@ -1398,7 +1389,6 @@ dacfuncs.table.rowExpandable = function (record) {
 // table-filter-search
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.table = dacfuncs.table || {};
 
 dacfuncs.table.filterName = function (value, record) {
@@ -1413,7 +1403,6 @@ dacfuncs.table.filterSearch = function (input, item) {
 // table-fixed-columns
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.table = dacfuncs.table || {};
 
 dacfuncs.table.renderAction = function () {
@@ -1424,7 +1413,6 @@ dacfuncs.table.renderAction = function () {
 // table-merged-cells
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.table = dacfuncs.table || {};
 
 dacfuncs.table.mergeNameCell = function (_, index) {
@@ -1439,7 +1427,6 @@ dacfuncs.table.mergeAddressCell = function (_, index) {
 // table-multiple-sorter
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.table = dacfuncs.table || {};
 
 dacfuncs.table.compareName = function (left, right) {
@@ -1454,12 +1441,11 @@ dacfuncs.table.compareAddress = function (left, right) {
 // table-nested
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.table = dacfuncs.table || {};
 
 dacfuncs.table.nestedTable = function (record) {
     return React.createElement(
-        dac.Table,
+        window.dash_antd_components.Table,
         {
             size: "small",
             pagination: false,
@@ -1480,7 +1466,6 @@ dacfuncs.table.nestedTable = function (record) {
 // table-style-class
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.table = dacfuncs.table || {};
 
 dacfuncs.table.semanticStyles = function (info) {
@@ -1808,12 +1793,11 @@ dacfuncs.tree.semanticStyles = function () {
 // tree-switcher-icon
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.tree = dacfuncs.tree || {};
 
 dacfuncs.tree.switcherIcon = function (nodeProps) {
-    return React.createElement(dac.Icon, {
-        icon: nodeProps && nodeProps.expanded ? "minus-square" : "plus-square"
+    return React.createElement(window.dash_antd_components.Icon, {
+        icon: nodeProps && nodeProps.expanded ? "minus-square-outlined" : "plus-square-outlined"
     });
 };
 })();

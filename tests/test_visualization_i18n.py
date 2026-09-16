@@ -1,12 +1,24 @@
 import re
 
-from docs.src.callbacks.extensions.s2 import _linked_chart_options, _linked_sales, pivot_data
+from dash import Dash
+
+from docs.src.callbacks.extensions.s2 import _linked_chart_options, _linked_sales, linked_sales_update, pivot_data
 from docs.src.layouts.extensions.g2.layout import DEMOS as G2_DEMOS
+from docs.src.layouts.extensions.g6.layout import DEMOS as G6_DEMOS
 from docs.src.layouts.extensions.infographic.layout import DEMOS as INFOGRAPHIC_DEMOS
 from docs.src.layouts.extensions.s2.layout import DEMOS as S2_DEMOS
+from docs.src.layouts.extensions.x6.layout import DEMOS as X6_DEMOS
+from docs.src.utils.i18n import component_api_description
+from docs.src.utils.renderer import load_document, localize_markdown
 
 CHINESE = re.compile(r"[\u3400-\u9fff]")
-VISUALIZATION_DEMOS = (*INFOGRAPHIC_DEMOS, *S2_DEMOS, *G2_DEMOS)
+EXTENSION_DEMOS = (
+    *INFOGRAPHIC_DEMOS,
+    *S2_DEMOS,
+    *G2_DEMOS,
+    *G6_DEMOS,
+    *X6_DEMOS,
+)
 
 
 def _strings(value):
@@ -28,7 +40,8 @@ def _assert_english(value):
 
 
 def test_visualization_demo_content_is_fully_localized_to_english():
-    for demo in VISUALIZATION_DEMOS:
+    Dash(__name__)
+    for demo in EXTENSION_DEMOS:
         _assert_english(demo.title_for("en-us"))
         _assert_english(demo.description_for("en-us"))
         _assert_english(demo.layout_for("en-us"))
@@ -42,3 +55,30 @@ def test_visualization_callback_data_follows_english_locale():
     _assert_english(linked_data)
     _assert_english(title)
     _assert_english(_linked_chart_options(linked_data, "en-us"))
+
+
+def test_s2_linked_selection_resets_to_all_data_when_cleared():
+    cell_data = {"rowQuery": {"province": "浙江", "city": "杭州"}}
+
+    options, title = linked_sales_update({"cells": [cell_data], "count": 1})
+    assert title == "浙江 / 杭州"
+    assert len(options["data"]) == 4
+
+    options, title = linked_sales_update(None)
+    assert title == "全部地区"
+    assert len(options["data"]) == 16
+
+
+def test_s2_adaptive_api_description_is_localized():
+    chinese = component_api_description("S2", "adaptive", "", "zh-cn")
+    english = component_api_description("S2", "adaptive", "", "en-us")
+
+    assert "自适应调整表格尺寸" in chinese
+    assert "默认返回 S2 自身容器" in chinese
+    assert not CHINESE.search(english)
+
+
+def test_extension_markdown_follows_english_locale_without_chinese_fallbacks():
+    for page in ("g6", "x6", "l7"):
+        _, markdown = load_document(page)
+        _assert_english(localize_markdown(markdown, "en-us"))

@@ -258,10 +258,10 @@ def dash_state():
 
 CALENDAR_JS = """
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.calendar = dacfuncs.calendar || {};
 
 dacfuncs.calendar.noticeCell = function (current, info, options) {
+    var dac = window.dash_antd_components;
     if (!info) return null;
     if (info.type === "month") {
         var monthData = options.monthData || {};

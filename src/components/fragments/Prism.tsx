@@ -42,6 +42,11 @@ const Prism = ({
         return PrismJS.highlight(code, grammar, normalizedLanguage);
     }, [code, normalizedLanguage]);
     const lineCount = useMemo(() => Math.max(code.split("\n").length, 1), [code]);
+    const lineNumberDigits = Math.max(String(lineCount).length, 3);
+    const prismStyle = {
+        ...others.style,
+        "--prism-line-number-digits": lineNumberDigits,
+    } as React.CSSProperties;
     const copyCode = async () => {
         try {
             await navigator.clipboard.writeText(code);
@@ -70,6 +75,7 @@ const Prism = ({
             data-theme={resolvedTheme}
             data-theme-preference={theme}
             dir={dir}
+            style={prismStyle}
         >
             {copyable && (
                 <button

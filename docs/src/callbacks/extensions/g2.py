@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import logging
 import math
 from pprint import pformat
 
@@ -11,8 +10,12 @@ from dash import Input, Output, Patch, State, ctx, no_update
 
 import dash_antd_components as dac
 
-from ...extensions.init_api_client import get_api_client
-from ...layouts.extensions.g2.layout import GENERATED_CHART_STYLE, OPENAI_PROMPT_SCENARIOS, selected_chart
+from ...layouts.extensions.g2.layout import (
+    G2_LLM_LOADING_JS,
+    G2_LLM_START_JS,
+    OPENAI_PROMPT_SCENARIOS,
+    selected_chart,
+)
 from ...utils.i18n import localize_component, normalize_locale
 
 SALES_DATA = [
@@ -22,8 +25,6 @@ SALES_DATA = [
     {"category": "Apr", "value": 45},
     {"category": "May", "value": 72},
 ]
-
-LOGGER = logging.getLogger(__name__)
 
 OPENAI_DEMO_COPY = {
     "zh-cn": {
@@ -55,7 +56,7 @@ def format_g2_code(options):
     options={options_code},
     export={{"format": "png", "filename": "g2-openai-chart"}},
     responsive=True,
-    style={GENERATED_CHART_STYLE!r},
+    style={{"maxHeight": "500px", "width": "100%", "minWidth": 0}},
 )\n"""
 
 
@@ -77,7 +78,7 @@ def switch_chart(chart_type, preferences):
     return localize_component(selected_chart(chart_type), normalize_locale(preferences))
 
 
-def register_callbacks(app):
+def register_callbacks(app):  # noqa: C901
     app.callback(
         Output("g2-chart-result", "children"),
         Input("g2-chart-type", "value"),
@@ -98,45 +99,64 @@ def register_callbacks(app):
     def localize_openai_demo(preferences, scenario_key):
         locale = normalize_locale(preferences)
         selected_key = scenario_key if scenario_key in OPENAI_PROMPT_SCENARIOS else "revenue-target"
-        options = [{"label": scenario[locale]["label"], "value": key} for key, scenario in OPENAI_PROMPT_SCENARIOS.items()]
+        options = [
+            {"label": scenario[locale]["label"], "value": key} for key, scenario in OPENAI_PROMPT_SCENARIOS.items()
+        ]
         prompt = OPENAI_PROMPT_SCENARIOS[selected_key][locale]["prompt"]
         copy = OPENAI_DEMO_COPY[locale]
         return options, prompt, copy["placeholder"], copy["hint"], copy["view_code"], copy["code_title"]
+
+    app.clientside_callback(
+        G2_LLM_START_JS,
+        Output("g2-openai-source", "body"),
+        Output("g2-openai-source", "operation"),
+        Output("g2-openai-source", "message"),
+        Input("g2-openai-generate", "n_clicks"),
+        State("g2-openai-prompt", "value"),
+        prevent_initial_call=True,
+    )
+    app.clientside_callback(
+        G2_LLM_LOADING_JS,
+        Output("g2-openai-generate", "loading"),
+        Input("g2-openai-source", "status"),
+        Input("g2-openai-source", "message"),
+    )
 
     @app.callback(
         Output("g2-openai-result", "children"),
         Output("g2-openai-message", "children"),
         Output("g2-openai-code", "data"),
         Output("g2-openai-view-code", "disabled"),
-        Input("g2-openai-generate", "n_clicks"),
-        State("g2-openai-prompt", "value"),
+        Input("g2-openai-source", "message"),
         State("usage-preferences", "data"),
-        running=[(Output("g2-openai-generate", "loading"), True, False)],
         prevent_initial_call=True,
     )
-    async def generate_openai_chart(n_clicks, prompt, preferences):
-        if not n_clicks or not prompt:
+    def generate_openai_chart(message, preferences):
+        if not isinstance(message, dict) or message.get("event") != "message" or not message.get("data"):
             return no_update, no_update, no_update, no_update
         locale = normalize_locale(preferences)
         content = OPENAI_DEMO_COPY[locale]
-
-        try:
-            options = await get_api_client(app).generate_g2(prompt)
-        except Exception:
-            LOGGER.exception("OpenAI failed to generate G2 options")
-            return no_update, dac.Message(content["failure"], type="error"), no_update, no_update
+        options = json.loads(message["data"])
 
         return (
             dac.G2(
                 options=options,
                 export={"format": "png", "filename": "g2-openai-chart"},
                 responsive=True,
-                style=GENERATED_CHART_STYLE,
+                style={"height": "450px", "width": "100%", "minWidth": 0},
             ),
             dac.Message(content["message"], type="success"),
             format_g2_code(options),
             False,
         )
+
+    @app.callback(
+        Input("g2-openai-source", "message"),
+        prevent_initial_call=True,
+    )
+    def on_error(message):
+        if isinstance(message, dict) and message.get("event") == "llm-error":
+            raise RuntimeError(message.get("data") or "OpenAI G2 生成失败")
 
     @app.callback(
         Output("g2-openai-code-modal", "open"),

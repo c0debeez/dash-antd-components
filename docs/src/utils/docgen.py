@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import inspect
 import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +26,9 @@ SCHEMA_VERSION = 2
 
 DEMO_FUNCTIONS_START = "/* BEGIN GENERATED DEMO FUNCTIONS */"
 DEMO_FUNCTIONS_END = "/* END GENERATED DEMO FUNCTIONS */"
+EARLY_LIBRARY_CAPTURE = re.compile(
+    r"(?m)^(?:var|let|const)\s+\w+\s*=\s*window\.dash_antd_components\s*;"
+)
 DEMO_FUNCTION_CATEGORIES = frozenset(
     {"general", "layout", "navigation", "data-entry", "data-display", "feedback", "other", "extensions"}
 )
@@ -103,6 +109,43 @@ COMMON_PROPS = {
 }
 
 EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
+    "G2": {
+        "options": "{}",
+        "config": "{}",
+        "responsive": "'auto'",
+        "clear_on_unhover": "False",
+    },
+    "S2": {
+        "options": "{}",
+        "sheetType": "'pivot'",
+        "themeCfg": "{}",
+        "clear_on_unhover": "False",
+    },
+    "G6": {
+        "data": "{'nodes': [], 'edges': [], 'combos': []}",
+        "options": "{}",
+        "responsive": "True",
+        "clear_on_unhover": "False",
+    },
+    "X6": {
+        "data": "{'cells': []}",
+        "options": "{}",
+        "plugins": "{'selection': True, 'history': True, 'keyboard': True, 'snapline': True, 'transform': False, 'clipboard': False}",
+        "editable": "True",
+        "toolbar": "True",
+        "responsive": "True",
+        "autoFit": "'fit'",
+        "clear_on_unhover": "False",
+    },
+    "L7": {
+        "map": "{'type': 'Map'}",
+        "layers": "[]",
+        "options": "{}",
+        "images": "{}",
+        "controls": "['zoom', 'scale', 'fullscreen']",
+        "responsive": "True",
+        "clear_on_unhover": "False",
+    },
     "CountUp": {
         "start": "0",
         "duration": "2",
@@ -1042,11 +1085,7 @@ def _nested_global_configs(by_component: dict[str, Any]) -> dict[str, dict[str, 
 
 def _insert_global_only_row(rows: list[dict[str, Any]], row: dict[str, Any]) -> None:
     property_name = row["property"].lower()
-    anchors = [
-        (index, item["property"])
-        for index, item in enumerate(rows)
-        if property_name.startswith(item["property"].lower())
-    ]
+    anchors = [(index, item["property"]) for index, item in enumerate(rows) if property_name.startswith(item["property"].lower())]
     insert_at = max(anchors, key=lambda item: len(item[1]))[0] + 1 if anchors else len(rows)
     rows.insert(insert_at, row)
 
@@ -1073,9 +1112,7 @@ def build_api_index() -> dict[str, Any]:
     if exported != catalogued:
         errors.append(f"catalog mismatch missing={sorted(exported - catalogued)} extra={sorted(catalogued - exported)}")
     if exported != metadata_names:
-        errors.append(
-            f"metadata mismatch missing={sorted(exported - metadata_names)} extra={sorted(metadata_names - exported)}"
-        )
+        errors.append(f"metadata mismatch missing={sorted(exported - metadata_names)} extra={sorted(metadata_names - exported)}")
     if errors:
         raise RuntimeError("; ".join(errors))
 
@@ -1091,9 +1128,7 @@ def build_api_index() -> dict[str, Any]:
             parameter = parameters[prop_name]
             metadata_default = prop.get("defaultValue", {}).get("value")
             effective_default = _effective_default(component_name, prop_name, metadata_default)
-            constructor_default = (
-                "required" if parameter.default is inspect.Parameter.empty else repr(parameter.default)
-            )
+            constructor_default = "required" if parameter.default is inspect.Parameter.empty else repr(parameter.default)
             rows.append(
                 {
                     "property": prop_name,
@@ -1149,6 +1184,8 @@ def build_api_index() -> dict[str, Any]:
 def _frontmatter(page_spec) -> str:
     components = ", ".join(page_spec.components)
     subgroup = f"subgroup: {page_spec.subgroup}\n" if page_spec.subgroup else ""
+    parent = f"parent: {page_spec.parent}\n" if page_spec.parent else ""
+    package = f"package: {page_spec.package}\n" if page_spec.package != "dash-antd-components" else ""
     return (
         "---\n"
         f"key: {page_spec.key}\n"
@@ -1157,21 +1194,23 @@ def _frontmatter(page_spec) -> str:
         f"order: {page_spec.order}\n"
         f"icon: {page_spec.icon}\n"
         f"{subgroup}"
+        f"{parent}"
         f"components: [{components}]\n"
+        f"{package}"
         "---\n"
     )
 
 
 def _skeleton(page_spec) -> str:
     api_directive = ",".join(page_spec.components)
+    component = f"`{page_spec.components[0]}` Dash 组件" if page_spec.components else "API 主题"
     return (
         _frontmatter(page_spec)
         + f"\n# {page_spec.title}\n\n"
-        + f"{CATEGORY_TITLES[page_spec.category]}中的 `{page_spec.components[0]}` Dash 组件。\n\n"
+        + f"{CATEGORY_TITLES[page_spec.category]}中的 {component}。\n\n"
         + "## 代码演示\n\n"
         + "<!-- empty-demo -->\n\n"
-        + "## API\n\n"
-        + f"<!-- api:{api_directive} -->\n"
+        + (f"## API\n\n<!-- api:{api_directive} -->\n" if api_directive else "")
     )
 
 
@@ -1218,9 +1257,7 @@ def _render_demo_function_bundle(source: str) -> str:
         demo_id: demo for demo_id, demo in DEMOS.items() if page_categories.get(demo.page) in DEMO_FUNCTION_CATEGORIES
     }
     referenced = {
-        match.group("reference")
-        for demo in target_demos.values()
-        for match in FUNCTION_REFERENCE.finditer(demo.python_source)
+        match.group("reference") for demo in target_demos.values() for match in FUNCTION_REFERENCE.finditer(demo.python_source)
     }
     missing = referenced - registered
     emitted: set[str] = set()
@@ -1236,21 +1273,19 @@ def _render_demo_function_bundle(source: str) -> str:
         javascript = normalize_javascript_function_registrations(
             _focused_javascript_source(demo.javascript_source, synthetic_source)
         )
+        if EARLY_LIBRARY_CAPTURE.search(javascript):
+            raise RuntimeError(f"{demo_id} captures dash_antd_components before the component bundle loads")
         definitions = {match.group("reference") for match in JAVASCRIPT_ASSIGNMENT.finditer(javascript)}
         unresolved = selected - definitions
         if unresolved:
-            raise RuntimeError(
-                f"{demo_id} references functions not defined in its JavaScript source: {sorted(unresolved)}"
-            )
+            raise RuntimeError(f"{demo_id} references functions not defined in its JavaScript source: {sorted(unresolved)}")
 
         emitted.update(definitions)
         sections.append(f"// {demo_id}\n(function () {{\n{javascript}\n}})();")
 
     unresolved = missing - emitted
     if unresolved:
-        raise RuntimeError(
-            f"Documentation functions are missing from docs/src/assets/js/bundle.js: {sorted(unresolved)}"
-        )
+        raise RuntimeError(f"Documentation functions are missing from docs/src/assets/js/bundle.js: {sorted(unresolved)}")
 
     generated = "\n\n".join(sections)
     registry = f"{DEMO_FUNCTIONS_START}\n{generated}\n{DEMO_FUNCTIONS_END}"
@@ -1260,6 +1295,63 @@ def _render_demo_function_bundle(source: str) -> str:
 def generate_demo_functions() -> None:
     source = BUNDLE_PATH.read_text(encoding="utf-8")
     BUNDLE_PATH.write_text(_render_demo_function_bundle(source), encoding="utf-8")
+
+
+def validate_demo_function_registry(bundle: str, references: set[str]) -> None:
+    """Execute the browser registrations and verify every example reference is callable."""
+    node = shutil.which("node")
+    if node is None:
+        raise RuntimeError("Node.js is required to validate documentation Function Props")
+    script = r"""
+const vm = require('node:vm');
+const payload = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+const window = {
+    addEventListener() {},
+    dash_clientside: {},
+    localStorage: { getItem() { return null; } },
+};
+const document = {
+    addEventListener() {},
+    documentElement: { dataset: {} },
+    querySelector() { return null; },
+};
+vm.runInNewContext(payload.bundle, { window, document, React: {}, console }, { timeout: 2000 });
+const missing = payload.references.filter((reference) => {
+    let current = window.dashAntdFunctions;
+    for (const segment of reference.split('.')) {
+        if (!current || !Object.hasOwn(current, segment)) return true;
+        current = current[segment];
+    }
+    return typeof current !== 'function';
+});
+if (missing.length) throw new Error(`Documentation Function Props are not callable: ${missing.join(', ')}`);
+"""
+    result = subprocess.run(  # noqa: S603
+        [node, "-e", script],
+        input=json.dumps({"bundle": bundle, "references": sorted(references)}),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode:
+        raise RuntimeError(result.stderr.strip() or "Documentation Function Props validation failed")
+
+
+def collect_docs_function_references() -> set[str]:
+    """Find literal Function Props in layouts, callbacks, and documentation utilities."""
+    references: set[str] = set()
+    for path in (ROOT / "docs" / "src").rglob("*.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Dict):
+                continue
+            for key, value in zip(node.keys, node.values, strict=True):
+                if not isinstance(key, ast.Constant) or key.value != "function":
+                    continue
+                if not isinstance(value, ast.Constant) or not isinstance(value.value, str):
+                    raise RuntimeError(f"Function Props reference must be a literal string: {path}:{node.lineno}")
+                references.add(value.value)
+    return references
 
 
 def generate() -> None:
@@ -1286,9 +1378,7 @@ def check() -> None:
         mismatch = next(
             (
                 index
-                for index, (actual_line, expected_line) in enumerate(
-                    zip(actual_lines, expected_lines, strict=False), start=1
-                )
+                for index, (actual_line, expected_line) in enumerate(zip(actual_lines, expected_lines, strict=False), start=1)
                 if actual_line != expected_line
             ),
             min(len(actual_lines), len(expected_lines)) + 1,
@@ -1306,6 +1396,14 @@ def check() -> None:
         raise RuntimeError(
             "docs/src/assets/js/bundle.js demo function registry is stale; run python -m docs.src.utils.docgen generate"
         )
+
+    from ..layouts.registry import DEMOS
+    from ..layouts.spec import FUNCTION_REFERENCE
+
+    demo_references = {
+        match.group("reference") for demo in DEMOS.values() for match in FUNCTION_REFERENCE.finditer(demo.python_source)
+    }
+    validate_demo_function_registry(bundle, demo_references | collect_docs_function_references())
 
 
 def main() -> None:

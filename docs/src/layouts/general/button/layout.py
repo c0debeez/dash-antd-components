@@ -326,7 +326,7 @@ def disabled():
                 gap="small",
                 wrap=True,
             ),
-            className="rounded-md bg-[#bec8c8] p-4 dark:bg-[#303030]",
+            className="rounded-md bg-[#bec8c8] p-4 dark:bg-[var(--ant-color-fill-secondary)]",
         )
     )
     return dac.Flex(
@@ -435,7 +435,7 @@ def ghost():
             gap="small",
             wrap=True,
         ),
-        className="rounded-md bg-[#bec8c8] p-6 dark:bg-[#303030]",
+        className="rounded-md bg-[#bec8c8] p-6 dark:bg-[var(--ant-color-fill-secondary)]",
     )
 
 

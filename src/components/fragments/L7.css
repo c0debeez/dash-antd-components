@@ -1,0 +1,32 @@
+.dac-l7 .l7-control-container {
+    font-family: inherit;
+}
+.dac-l7 .l7-control-container .l7-button-control,
+.dac-l7 .l7-control-container .l7-control-zoom__number,
+.dac-l7 .l7-control-container .l7-control-scale-line {
+    color: var(--dac-l7-text);
+    background: var(--dac-l7-background);
+    border-color: var(--dac-l7-border);
+    font-family: inherit;
+}
+.dac-l7 .l7-control-container .l7-control-zoom .l7-button-control {
+    border-bottom-color: var(--dac-l7-border);
+}
+.dac-l7 .l7-control-container .l7-button-control:not(:disabled):hover,
+.dac-l7 .l7-control-container .l7-button-control:not(:disabled):active {
+    background: var(--dac-l7-hover);
+}
+.dac-l7 .l7-control-container .l7-button-control svg {
+    color: inherit;
+    fill: currentColor;
+}
+.dac-l7 .l7-control-container .l7-button-control:disabled,
+.dac-l7 .l7-control-container .l7-button-control:disabled:hover,
+.dac-l7 .l7-control-container .l7-button-control:disabled:active {
+    color: var(--dac-l7-disabled-text);
+    background: var(--dac-l7-disabled-background);
+}
+.dac-l7 .l7-control-container .l7-button-control:disabled svg {
+    color: inherit;
+    fill: currentColor;
+}

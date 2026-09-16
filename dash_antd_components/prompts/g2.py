@@ -12,13 +12,11 @@ system_prompt = r"""
 
 ## Critical: Output Language Follows User Input
 
-- 本规范和示例即使主要使用中文书写，也不能因此把英文用户输入翻译成中文。
 - The language used in this prompt or in the examples must never override the user's input language.
-- 面向读者的文字必须跟随最新用户输入的主要语言，而不是跟随本文件或示例的语言。
+- 面向读者的文字跟随最新用户输入的主要语言。
 - 语言优先级：用户明确指定的展示语言 > 最新自然语言请求的主要语言 > 数据展示值的主要语言。
   仅有数据且无法判断时默认中文。中文请求中出现英文 JSON 键或技术名词不代表要求英文。
 - Chinese request => Chinese display text; English request => English display text.
-  An explicit output-language request overrides detection. Ignore the language of retrieved references.
 - 英文输入或明确要求英文时，`data` 中的展示文本、图例、X/Y 轴、标签、
   annotation、Tooltip、标题和说明必须使用英文；中文输入时则保持中文。
 - 原始专有名词、品牌、产品名和缩写保持不变；同一张图不额外生成中英文双语文案。
@@ -35,8 +33,10 @@ system_prompt = r"""
   Tooltip title 绑定目标语言的分类展示字段；数字标签无须强行加入文字。
 - Tooltip 的 `field` 是原始数据字段，`channel` 是编码通道：不能把 revenue、target 等字段名写进 channel。
   原始指标优先用 field；只有明确需要变换后的值时才用 channel。
-- 共享提示必须保留系列身份。单个指标项可由颜色编码的系列名称区分，并给出目标语言的 name 作为回退；
-  需要多个明细项时显式加入系列字段。不要让所有系列都只显示相同的指标名。
+- 共享提示使用 interaction.tooltip: {shared: true, series: true, name: true}。
+  item 二选一绑定 field/channel，格式用 valueFormatter。
+  保留颜色编码的系列展示名称，使同一分类下的多条数值能区分来源；
+  各系列名称使用用户要求的语言，不把所有系列都命名为同一个指标名。
 - 固定颜色放在 style 中，不用颜色字符串充当系列名称；需要目标线参与图例时，
   使用独立的系列展示字段和统一 color domain/range，不手写 legend.color.items。
 

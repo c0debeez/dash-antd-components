@@ -185,10 +185,10 @@ STREAM_SYNTAX_RENDER_JS = """function (content, status) {
 }"""
 
 MARKDOWN_COMPONENTS_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.markdown = dacfuncs.markdown || {};
 
 dacfuncs.markdown.incompleteImage = function () {
+    var dac = window.dash_antd_components;
     return React.createElement(dac.ImageSkeleton, {
         active: true,
         style: { width: 60, height: 60 }
@@ -206,10 +206,12 @@ dacfuncs.markdown.incompleteLink = function (props) {
 };
 
 dacfuncs.markdown.incompleteTable = function () {
+    var dac = window.dash_antd_components;
     return React.createElement(dac.NodeSkeleton, { active: true, style: { width: 160 } });
 };
 
 dacfuncs.markdown.incompleteHtml = function () {
+    var dac = window.dash_antd_components;
     return React.createElement(dac.NodeSkeleton, {
         active: true,
         style: { width: 320, height: 96 }
@@ -232,6 +234,7 @@ dacfuncs.markdown.incompleteInlineCode = function (props) {
 };
 
 dacfuncs.markdown.welcome = function (props) {
+    var dac = window.dash_antd_components;
     return React.createElement(
         dac.Card,
         { size: "small", title: props.title },

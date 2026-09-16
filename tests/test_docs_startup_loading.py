@@ -1,10 +1,22 @@
 import json
 
-from dash_startup_loading_plugin import reset_config
+from dash_startup_loading_plugin import get_config, reset_config
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.wait import WebDriverWait
 
 from docs import create_app
+
+
+def test_docs_startup_loading_matches_layout_background():
+    try:
+        create_app()
+        config = get_config()
+        assert config.background == "#f5f5f5"
+        assert config.dark_background == "#111825"
+        assert config.dash_theme_component_id == "usage-preferences"
+        assert config.loader == "antd"
+    finally:
+        reset_config()
 
 
 def test_message_docs_match_official_demos_without_dash_ribbons(dash_duo):

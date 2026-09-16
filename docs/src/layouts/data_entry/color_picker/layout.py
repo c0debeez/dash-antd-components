@@ -343,7 +343,6 @@ def dash_state():
 
 COLOR_PICKER_JS = """
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-var dac = window.dash_antd_components;
 dacfuncs.colorPicker = dacfuncs.colorPicker || {};
 
 dacfuncs.colorPicker.customText = function (color) {
@@ -352,6 +351,7 @@ dacfuncs.colorPicker.customText = function (color) {
 };
 
 dacfuncs.colorPicker.titlePanelRender = function (panel) {
+    var dac = window.dash_antd_components;
     return React.createElement(
         dac.Flex,
         { vertical: true, className: "custom-panel" },
@@ -373,6 +373,7 @@ dacfuncs.colorPicker.titlePanelRender = function (panel) {
 };
 
 dacfuncs.colorPicker.horizontalPanelRender = function (panel, info) {
+    var dac = window.dash_antd_components;
     var components = info && info.components;
     if (!components || !components.Picker || !components.Presets) {
         return React.createElement(dac.Flex, null, panel);

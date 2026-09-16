@@ -18,7 +18,8 @@ def basic():
         ],
         className=(
             "relative h-64 overflow-hidden rounded-lg border border-solid border-slate-200 "
-            "bg-slate-50 p-4 dark:border-[#303030] dark:bg-[#1f1f1f]"
+            "bg-slate-50 p-4 dark:border-[var(--ant-color-border-secondary)] "
+            "dark:bg-[var(--ant-color-bg-container)]"
         ),
     )
 
@@ -40,7 +41,8 @@ def debounce():
         ],
         className=(
             "relative overflow-hidden rounded-lg border border-solid border-slate-200 "
-            "bg-slate-50 dark:border-[#303030] dark:bg-[#1f1f1f]"
+            "bg-slate-50 dark:border-[var(--ant-color-border-secondary)] "
+            "dark:bg-[var(--ant-color-bg-container)]"
         ),
     )
 
@@ -70,7 +72,8 @@ def button_type():
         ],
         className=(
             "relative h-64 overflow-hidden rounded-lg border border-solid border-slate-200 "
-            "bg-slate-50 dark:border-[#303030] dark:bg-[#1f1f1f]"
+            "bg-slate-50 dark:border-[var(--ant-color-border-secondary)] "
+            "dark:bg-[var(--ant-color-bg-container)]"
         ),
     )
 
@@ -93,7 +96,8 @@ def shape():
         ],
         className=(
             "relative h-64 overflow-hidden rounded-lg border border-solid border-slate-200 "
-            "bg-slate-50 dark:border-[#303030] dark:bg-[#1f1f1f]"
+            "bg-slate-50 dark:border-[var(--ant-color-border-secondary)] "
+            "dark:bg-[var(--ant-color-bg-container)]"
         ),
     )
 
@@ -121,7 +125,8 @@ def content():
         ],
         className=(
             "relative h-64 overflow-hidden rounded-lg border border-solid border-slate-200 "
-            "bg-slate-50 dark:border-[#303030] dark:bg-[#1f1f1f]"
+            "bg-slate-50 dark:border-[var(--ant-color-border-secondary)] "
+            "dark:bg-[var(--ant-color-bg-container)]"
         ),
     )
 
@@ -140,7 +145,8 @@ def tooltip():
         ],
         className=(
             "relative h-64 overflow-hidden rounded-lg border border-solid border-slate-200 "
-            "bg-slate-50 dark:border-[#303030] dark:bg-[#1f1f1f]"
+            "bg-slate-50 dark:border-[var(--ant-color-border-secondary)] "
+            "dark:bg-[var(--ant-color-bg-container)]"
         ),
     )
 
@@ -170,7 +176,8 @@ def group():
         ],
         className=(
             "relative h-64 overflow-hidden rounded-lg border border-solid border-slate-200 "
-            "bg-slate-50 dark:border-[#303030] dark:bg-[#1f1f1f]"
+            "bg-slate-50 dark:border-[var(--ant-color-border-secondary)] "
+            "dark:bg-[var(--ant-color-bg-container)]"
         ),
     )
 
@@ -216,7 +223,8 @@ def group_menu():
         ],
         className=(
             "relative h-64 overflow-hidden rounded-lg border border-solid border-slate-200 "
-            "bg-slate-50 p-4 dark:border-[#303030] dark:bg-[#1f1f1f]"
+            "bg-slate-50 p-4 dark:border-[var(--ant-color-border-secondary)] "
+            "dark:bg-[var(--ant-color-bg-container)]"
         ),
     )
 
@@ -243,7 +251,8 @@ def controlled():
         ],
         className=(
             "relative h-64 overflow-hidden rounded-lg border border-solid border-slate-200 "
-            "bg-slate-50 p-4 dark:border-[#303030] dark:bg-[#1f1f1f]"
+            "bg-slate-50 p-4 dark:border-[var(--ant-color-border-secondary)] "
+            "dark:bg-[var(--ant-color-bg-container)]"
         ),
     )
 
@@ -272,7 +281,8 @@ def placement():
         ],
         className=(
             "relative h-64 overflow-hidden rounded-lg border border-solid border-slate-200 "
-            "bg-slate-50 dark:border-[#303030] dark:bg-[#1f1f1f]"
+            "bg-slate-50 dark:border-[var(--ant-color-border-secondary)] "
+            "dark:bg-[var(--ant-color-bg-container)]"
         ),
     )
 
@@ -305,7 +315,8 @@ def badge():
         ],
         className=(
             "relative h-64 overflow-hidden rounded-lg border border-solid border-slate-200 "
-            "bg-slate-50 dark:border-[#303030] dark:bg-[#1f1f1f]"
+            "bg-slate-50 dark:border-[var(--ant-color-border-secondary)] "
+            "dark:bg-[var(--ant-color-bg-container)]"
         ),
     )
 
@@ -330,7 +341,8 @@ def back_top():
         ],
         className=(
             "relative overflow-hidden rounded-lg border border-solid border-slate-200 "
-            "bg-slate-50 dark:border-[#303030] dark:bg-[#1f1f1f]"
+            "bg-slate-50 dark:border-[var(--ant-color-border-secondary)] "
+            "dark:bg-[var(--ant-color-bg-container)]"
         ),
     )
 

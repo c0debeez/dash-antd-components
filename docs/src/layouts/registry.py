@@ -51,7 +51,11 @@ def _page_module_names(page_key: str) -> tuple[str, ...]:
     from ..utils.catalog import PAGES_BY_KEY
 
     page = PAGES_BY_KEY[page_key]
-    module = f"{__package__}.{_module_segment(page.category)}.{_module_segment(page.key)}.layout"
+    module_key = page.key
+    while page.parent is not None:
+        page = PAGES_BY_KEY[page.parent]
+        module_key = page.key
+    module = f"{__package__}.{_module_segment(page.category)}.{_module_segment(module_key)}.layout"
     return (module,)
 
 
@@ -61,7 +65,7 @@ def page_demos(page_key: str) -> tuple[DemoSpec, ...]:
     demos: list[DemoSpec] = []
     for module_name in _page_module_names(page_key):
         module = import_module(module_name)
-        demos.extend(module.DEMOS)
+        demos.extend(demo for demo in module.DEMOS if demo.page == page_key)
     return tuple(demos)
 
 

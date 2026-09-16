@@ -123,17 +123,18 @@ def _sidebar_items(app, locale="zh-cn"):
     groups = []
     for category in CATEGORY_TITLES:
         pages = sorted((page for page in PAGES if page.category == category), key=lambda item: item.order)
+        root_pages = [page for page in pages if page.parent is None]
         children = [
             {
                 "key": page.key,
                 "label": page_title(page, locale),
                 "href": app.get_relative_path(f"/components/{page.key}"),
             }
-            for page in pages
+            for page in root_pages
         ]
         if category == "extensions":
             subgroup_labels: dict[str, tuple[str, str, IconName]] = {
-                "charts": ("图表", "Charts", "bar-chart-outlined"),
+                "antv": ("AntV 可视化", "AntV Visualization", "bar-chart-outlined"),
                 "content": ("内容渲染", "Content", "file-text-outlined"),
                 "communication": ("实时通信", "Real-time Communication", "cloud-sync-outlined"),
                 "tools": ("交互工具", "Tools", "tool-outlined"),
@@ -143,7 +144,7 @@ def _sidebar_items(app, locale="zh-cn"):
                     "key": f"group-extensions-{subgroup}",
                     "label": labels[0] if locale == "zh-cn" else labels[1],
                     "icon": dac.Icon(icon=labels[2]),
-                    "children": [item for item, page in zip(children, pages, strict=True) if page.subgroup == subgroup],
+                    "children": [item for item, page in zip(children, root_pages, strict=True) if page.subgroup == subgroup],
                 }
                 for subgroup, labels in subgroup_labels.items()
             ]
@@ -206,6 +207,12 @@ def _breadcrumb(app, key=None, locale="zh-cn"):
     ]
     if key and key in PAGES_BY_KEY:
         page = PAGES_BY_KEY[key]
+        ancestors = []
+        cursor = PAGES_BY_KEY.get(page.parent or "")
+        while cursor is not None:
+            ancestors.append(cursor)
+            cursor = PAGES_BY_KEY.get(cursor.parent or "")
+        ancestors.reverse()
         items.extend(
             [
                 {
@@ -218,6 +225,14 @@ def _breadcrumb(app, key=None, locale="zh-cn"):
                         size="small",
                     ),
                 },
+                *[
+                    {
+                        "key": f"page-{ancestor.key}",
+                        "title": dac.Space([dac.Icon(icon=ancestor.icon), page_title(ancestor, locale)], size="small"),
+                        "href": app.get_relative_path(f"/components/{ancestor.key}"),
+                    }
+                    for ancestor in ancestors
+                ],
                 {
                     "key": f"page-{key}",
                     "title": dac.Space([dac.Icon(icon=page.icon), page_title(page, locale)], size="small"),

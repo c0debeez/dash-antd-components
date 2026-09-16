@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any
 
-from dash_antd_components.prompts.g2_validation import validate_g2_options
+from dash_antd_components.validators.g2 import validate_options
 
 from ...config import G2_EXAMPLES_PATH, G2_REFERENCES_PATH
 
@@ -172,7 +172,7 @@ def format_g2_retrieval_context(examples: list[dict[str, Any]], max_chars: int =
     references = []
     seen = set()
     for example in examples:
-        if validate_g2_options(example["options"]):
+        if validate_options(example["options"]):
             continue
         options_key = json.dumps(example["options"], sort_keys=True, ensure_ascii=False)
         if options_key in seen:

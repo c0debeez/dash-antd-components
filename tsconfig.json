@@ -8,6 +8,7 @@
         },
         "inlineSources": false,
         "sourceMap": false,
+        "target": "es2015",
         "module": "esnext",
         "moduleResolution": "bundler",
         "skipLibCheck": true,

@@ -1,9 +1,13 @@
 import ast
 import json
+import shutil
+import subprocess
 import time
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, cast
 
+import pytest
 from dash import Dash, Input, Output, html
 from fastapi.testclient import TestClient
 from selenium.webdriver import ActionChains
@@ -13,6 +17,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 import dash_antd_components as dac
 from docs import create_app
 from docs.src.callbacks.extensions.fragment import register_callbacks as register_fragment_callbacks
+from docs.src.callbacks.extensions.s2 import s2_theme_update
 from docs.src.callbacks.general.float_button import register_callbacks as register_float_button_callbacks
 from docs.src.callbacks.layout.masonry import (
     LIMIT_MESSAGE,
@@ -21,24 +26,131 @@ from docs.src.callbacks.layout.masonry import (
     persist_masonry_columns,
     render_dynamic_items,
 )
+from docs.src.layouts.data_display.calendar.layout import CALENDAR_JS
+from docs.src.layouts.data_display.collapse.layout import COLLAPSE_JS
+from docs.src.layouts.data_display.statistic.layout import STATISTIC_FORMATTER_JS
+from docs.src.layouts.data_display.table.layout import TABLE_ADVANCED_JS, TABLE_RENDER_JS
+from docs.src.layouts.data_display.table.layout import basic as table_basic
+from docs.src.layouts.data_display.tree.layout import TREE_SWITCHER_ICON_JS
+from docs.src.layouts.data_display.tree.layout import basic as tree_basic
+from docs.src.layouts.data_entry.color_picker.layout import COLOR_PICKER_JS
+from docs.src.layouts.data_entry.select.layout import SELECT_JS
 from docs.src.layouts.extensions.event_source import layout as event_source_layout
 from docs.src.layouts.extensions.fragment import layout as fragment_layout
 from docs.src.layouts.extensions.infographic.layout import DEMOS as INFOGRAPHIC_DEMOS
 from docs.src.layouts.extensions.lottie import layout as lottie_layout
 from docs.src.layouts.extensions.markdown.layout import DEMOS as MARKDOWN_DEMOS
-from docs.src.layouts.extensions.markdown.layout import THEME_CALLBACK_JS, theme_switching
+from docs.src.layouts.extensions.markdown.layout import MARKDOWN_COMPONENTS_JS, THEME_CALLBACK_JS, theme_switching
 from docs.src.layouts.extensions.s2.layout import DEMOS as S2_DEMOS
 from docs.src.layouts.extensions.s2.layout import _linked_chart_options, _linked_sales
 from docs.src.layouts.feedback.message.layout import global_config as message_global_config
+from docs.src.layouts.general.button.layout import DEMOS as BUTTON_DEMOS
 from docs.src.layouts.general.button.layout import DOWNLOAD_CALLBACK, browser_action
 from docs.src.layouts.general.float_button.layout import back_top as float_button_back_top
 from docs.src.layouts.general.icon.layout import DEMOS as ICON_DEMOS
+from docs.src.layouts.layout.masonry.layout import MASONRY_JS
 from docs.src.layouts.navigation.pagination.layout import custom_size_changer
+from docs.src.layouts.navigation.steps.layout import STEPS_JS
 from docs.src.layouts.navigation.tabs.layout import overflow_popup
 from docs.src.layouts.registry import DEMOS
 from docs.src.layouts.spec import FUNCTION_REFERENCE, JAVASCRIPT_ASSIGNMENT
+from docs.src.utils.docgen import (
+    EARLY_LIBRARY_CAPTURE,
+    _render_demo_function_bundle,
+    collect_docs_function_references,
+    validate_demo_function_registry,
+)
 from docs.src.utils.i18n import component_api_description, localize_component, localize_source
-from docs.src.utils.renderer import _api_table
+from docs.src.utils.renderer import _api_table, demo_card
+
+
+def test_demo_card_uses_config_provider_surface_tokens():
+    card = demo_card(BUTTON_DEMOS[0], lambda path: path)
+
+    assert "dark:bg-[var(--ant-color-bg-container)]" in card.className
+    assert "dark:border-[var(--ant-color-border-secondary)]" in card.className
+    assert isinstance(card.children[1], dac.AlertErrorBoundary)
+
+
+def test_demo_function_registry_requires_callable_references():
+    if shutil.which("node") is None:
+        pytest.skip("Node.js is unavailable")
+
+    bundle = "window.dashAntdFunctions = { demo: { valid: function () {}, invalid: 1 } };"
+    validate_demo_function_registry(bundle, {"demo.valid"})
+    with pytest.raises(RuntimeError, match="demo.invalid"):
+        validate_demo_function_registry(bundle, {"demo.invalid"})
+    with pytest.raises(RuntimeError, match="demo.missing"):
+        validate_demo_function_registry(bundle, {"demo.missing"})
+
+
+def test_docs_function_references_cover_callbacks_and_api_tables():
+    references = collect_docs_function_references()
+    assert "docs.apiTableCell" in references
+    assert "table.renderTags" in references
+    assert "message.semanticStyles" in references
+    assert not EARLY_LIBRARY_CAPTURE.search(
+        (Path(__file__).parents[1] / "docs" / "src" / "assets" / "js" / "bundle.js")
+        .read_text(encoding="utf-8")
+        .split("/* END GENERATED DEMO FUNCTIONS */", 1)[0]
+    )
+
+
+def test_demo_bundle_generator_rejects_early_component_capture(monkeypatch):
+    from docs.src.layouts import registry
+
+    demo = SimpleNamespace(
+        page="button",
+        python_source='{"function": "demo.bad"}',
+        javascript_source=(
+            "var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};\n"
+            "var dac = window.dash_antd_components;\n"
+            "dacfuncs.demo = dacfuncs.demo || {};\n"
+            "dacfuncs.demo.bad = function () { return dac.Button; };"
+        ),
+    )
+    monkeypatch.setattr(registry, "DEMOS", {"demo-bad": demo})
+    with pytest.raises(RuntimeError, match="captures dash_antd_components"):
+        _render_demo_function_bundle("")
+
+
+def test_documentation_renderers_resolve_components_after_registration():
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is unavailable")
+
+    sources = [
+        COLOR_PICKER_JS,
+        SELECT_JS,
+        COLLAPSE_JS,
+        STEPS_JS,
+        CALENDAR_JS,
+        MASONRY_JS,
+        MARKDOWN_COMPONENTS_JS,
+    ]
+    script = (
+        "const vm = require('node:vm');"
+        "const window = {}; const document = {documentElement: {lang: 'en-us'}};"
+        "const React = {createElement: (type, props, ...children) => {"
+        " if (type == null) throw new Error('Missing component in renderer');"
+        " return {type, props, children}; }};"
+        f"for (const source of {json.dumps(sources)}) vm.runInNewContext(source, {{window, document, React}});"
+        "window.dash_antd_components = new Proxy({}, {get: (_, name) => function Component() {}});"
+        "const f = window.dashAntdFunctions;"
+        "f.colorPicker.titlePanelRender('panel');"
+        "f.colorPicker.horizontalPanelRender('panel', {components: {Picker() {}, Presets() {}}});"
+        "f.select.optionRender({data: {emoji: '*', label: 'Choice', desc: 'detail'}});"
+        "f.select.tagRender({value: 'blue', label: 'Choice'});"
+        "f.collapse.caretIcon({isActive: true});"
+        "f.steps.customDot('dot', {index: 0}, {}, {props: {current: 0}});"
+        "f.calendar.noticeCell({date() {return 1;}}, {type: 'date'},"
+        " {notices: {1: [{type: 'success', content: 'notice'}]}});"
+        "f.masonry.renderCard({data: 100, index: 0});"
+        "f.markdown.incompleteImage(); f.markdown.incompleteTable();"
+        "f.markdown.incompleteHtml();"
+        "f.markdown.welcome({title: 'Welcome', 'data-icon': '/icon', 'data-description': 'Description'});"
+    )
+    subprocess.run([node, "-e", script], check=True, capture_output=True, text=True)  # noqa: S603
 
 
 def test_masonry_dynamic_demo_persists_json_safe_item_data_and_renders_content():
@@ -97,6 +209,12 @@ def test_fragment_page_has_dom_free_and_theme_token_examples():
     assert component_api_description("Fragment", "token", "fallback", "zh-cn") == (
         "从最近的 ConfigProvider 继承的当前 Ant Design 主题 Token，只读"
     )
+    assert component_api_description("Fragment", "locale", "fallback", "zh-cn") == (
+        "从最近的 ConfigProvider 继承的当前 Ant Design 语言名称，只读"
+    )
+    assert component_api_description("Fragment", "theme", "fallback", "zh-cn") == (
+        "根据最近的 ConfigProvider 已解析主题 Token 推断出的亮色或暗色模式，只读"
+    )
 
 
 def test_fragment_theme_token_example_uses_clientside_callbacks():
@@ -137,6 +255,138 @@ def test_docs_bundle_registers_every_example_function_prop():
     }
 
     assert referenced <= registered, sorted(referenced - registered)
+
+
+def test_tree_basic_renders_nodes_with_default_state():
+    tree = tree_basic()
+    assert tree.children is None
+    assert tree.treeData[0]["key"] == "0-0"
+    assert tree.treeData[0]["children"][0]["children"][0]["disableCheckbox"] is True
+    assert tree.treeData[0]["children"][0]["children"][1]["disabled"] is True
+    assert tree.defaultExpandedKeys == ["0-0", "0-0-0"]
+    assert tree.defaultCheckedKeys == ["0-0-0-0"]
+    assert tree.defaultSelectedKeys == ["0-0-0-0"]
+
+
+def test_tree_switcher_icon_resolves_library_after_registration():
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is unavailable")
+
+    script = (
+        "const vm = require('node:vm');"
+        "const window = {};"
+        "const React = {createElement: (type, props) => ({type, props})};"
+        f"vm.runInNewContext({json.dumps(TREE_SWITCHER_ICON_JS)}, {{window, React}});"
+        "const Icon = function Icon() {};"
+        "window.dash_antd_components = {Icon};"
+        "const collapsed = window.dashAntdFunctions.tree.switcherIcon({expanded: false});"
+        "const expanded = window.dashAntdFunctions.tree.switcherIcon({expanded: true});"
+        "if (collapsed.type !== Icon || collapsed.props.icon !== 'plus-square-outlined' ||"
+        " expanded.type !== Icon || expanded.props.icon !== 'minus-square-outlined')"
+        " throw new Error('Tree switcher icon did not resolve after library load');"
+    )
+    subprocess.run([node, "-e", script], check=True, capture_output=True, text=True)  # noqa: S603
+
+
+def test_statistic_formatter_resolves_library_after_registration():
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is unavailable")
+
+    script = (
+        "const vm = require('node:vm');"
+        "const window = {};"
+        "const React = {createElement: (type, props) => ({type, props})};"
+        f"vm.runInNewContext({json.dumps(STATISTIC_FORMATTER_JS)}, {{window, React}});"
+        "const CountUp = function CountUp() {};"
+        "window.dash_antd_components = {CountUp};"
+        "const result = window.dashAntdFunctions.statistic.countUpFormatter(112893);"
+        "if (result.type !== CountUp || result.props.end !== 112893 || result.props.separator !== ',')"
+        " throw new Error('Statistic formatter did not resolve after library load');"
+    )
+    subprocess.run([node, "-e", script], check=True, capture_output=True, text=True)  # noqa: S603
+
+
+def test_table_render_functions_resolve_library_after_registration():
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is unavailable")
+
+    script = (
+        "const vm = require('node:vm');"
+        "const window = {};"
+        "const React = {createElement: (type, props, ...children) => ({type, props, children})};"
+        f"vm.runInNewContext({json.dumps(TABLE_RENDER_JS + TABLE_ADVANCED_JS)}, {{window, React}});"
+        "const Flex = function Flex() {}; const Tag = function Tag() {};"
+        "const Space = function Space() {}; const Table = function Table() {};"
+        "const Tooltip = function Tooltip() {}; const Icon = function Icon() {};"
+        "window.dash_antd_components = {Flex, Tag, Space, Table, Tooltip, Icon};"
+        "const funcs = window.dashAntdFunctions.table;"
+        "const tags = funcs.renderTags(['nice']);"
+        "const actions = funcs.renderActions(null, {name: 'Ada'});"
+        "const nested = funcs.nestedTable({key: '1', name: 'Ada'});"
+        "const tooltip = funcs.renderTooltip('hint');"
+        "const handle = funcs.renderDragHandle();"
+        "if (tags.type !== Flex || tags.children[0][0].children[0].type !== Tag ||"
+        " actions.type !== Space || nested.type !== Table ||"
+        " tooltip.type !== Tooltip || handle.type !== Icon)"
+        " throw new Error('Table renderers captured the library before it loaded');"
+    )
+    subprocess.run([node, "-e", script], check=True, capture_output=True, text=True)  # noqa: S603
+
+
+def test_table_basic_has_visible_row_data():
+    table = table_basic()
+    assert len(table.dataSource) == 3
+    assert table.dataSource[0]["name"] == "胡彦斌"
+    assert table.columns[3]["render"] == {"function": "table.renderTags"}
+
+
+def test_table_basic_renders_rows_in_browser(dash_duo):
+    assets = Path(__file__).parents[1] / "docs" / "src" / "assets"
+    app = Dash(__name__, assets_folder=str(assets))
+    app.layout = html.Div(demo_card(DEMOS["table-basic"], lambda path: path))
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_element("#table-basic .ant-table-tbody", timeout=30)
+    assert "胡彦斌" in dash_duo.find_element("#table-basic .ant-table-tbody").text
+    assert "NICE" in dash_duo.find_element("#table-basic .ant-table-tbody").text
+    assert dash_duo.get_logs() == []
+
+
+def test_function_prop_demo_cards_render_in_browser(dash_duo):
+    assets = Path(__file__).parents[1] / "docs" / "src" / "assets"
+    app = Dash(__name__, assets_folder=str(assets))
+    app.layout = html.Div(
+        [
+            demo_card(DEMOS["statistic-formatter"], lambda path: path),
+            demo_card(DEMOS["tree-switcher-icon"], lambda path: path),
+        ]
+    )
+
+    dash_duo.start_server(app)
+    formatter = dash_duo.wait_for_element("#statistic-formatter .ant-statistic-content", timeout=30)
+    dash_duo.driver.execute_script("arguments[0].scrollIntoView({block: 'center'})", formatter)
+    dash_duo.wait_for_text_to_equal("#statistic-formatter .ant-statistic-content", "112,893", timeout=15)
+    dash_duo.wait_for_element("#tree-switcher-icon .ant-tree", timeout=30)
+    assert dash_duo.get_logs() == []
+
+
+def test_function_prop_error_is_isolated_from_sibling_demo(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.AlertErrorBoundary(
+                dac.Statistic(value=1, formatter={"function": "demo.missing"}),
+                title="Demo failed to render",
+            ),
+            dac.Statistic(id="healthy-demo", title="Healthy demo", value=42),
+        ]
+    )
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#healthy-demo .ant-statistic-content", "42", timeout=30)
 
 
 def test_infographic_document_references_every_registered_demo():
@@ -308,6 +558,12 @@ def test_s2_linked_example_filters_by_compact_cell_query():
         {"label": "杭州 · 桌子", "metric": "销售额", "value": 7789},
         {"label": "杭州 · 桌子", "metric": "利润", "value": 2367},
     ]
+
+
+def test_s2_theme_example_switches_presets_and_custom_palette():
+    assert s2_theme_update("gray", "#ff0000") == ({"name": "gray"}, None, True)
+    assert s2_theme_update("custom", "#ff0000") == ({"name": "colorful"}, "#ff0000", False)
+    assert s2_theme_update("custom", None) == ({"name": "colorful"}, "#1677ff", False)
 
 
 def test_navigation_function_prop_examples_render_from_docs_bundle(dash_duo):
