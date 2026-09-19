@@ -252,6 +252,20 @@ dacfuncs.card.semanticStyles = function (info) {
 };
 })();
 
+// chart-function-props
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.chart = dacfuncs.chart || {};
+
+dacfuncs.chart.formatCurrency = function (value, options) {
+    return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: options.currency,
+        maximumFractionDigits: 0,
+    }).format(value);
+};
+})();
+
 // collapse-custom
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
@@ -383,29 +397,6 @@ dacfuncs.form = dacfuncs.form || {};
 
 dacfuncs.form.upperCase = function (value) {
     return typeof value === "string" ? value.toUpperCase() : value;
-};
-})();
-
-// g2-function-props
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.g2 = dacfuncs.g2 || {};
-
-dacfuncs.g2.formatCurrency = function (value, options) {
-    return new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: options.currency,
-        maximumFractionDigits: 0,
-    }).format(value);
-};
-})();
-
-// g6-scenarios
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-
-dacfuncs.g6RadialGap = function (node, options) {
-    return options.value;
 };
 })();
 
@@ -933,120 +924,6 @@ dacfuncs.result.semanticStyles = function (info) {
 };
 })();
 
-// s2-kpi-trend
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.s2 = dacfuncs.s2 || {};
-
-dacfuncs.s2.fallbackLabel = function (value) {
-    return value == null ? "-" : value;
-};
-
-dacfuncs.s2.kpiDataCell = function (viewMeta, spreadsheet, _options, context) {
-    var PROGRESS_BAR = { width: 80, height: 10, innerHeight: 6 };
-    var EXPECTED_LINE = { width: 1, height: 12, color: "#000" };
-    var STATUS_COLOR = { healthy: "#30BF78", late: "#FAAD14", danger: "#F4664A" };
-    var DERIVE_COLOR = { up: "#F4664A", down: "#30BF78" };
-    var CONTAINER_COLOR = "#E9E9E9";
-    var PADDING = 10;
-
-    function getStatusColorByProgress(realProgress, expectedProgress) {
-        var leftWorker = expectedProgress - realProgress;
-        if (leftWorker <= 0.1) return STATUS_COLOR.healthy;
-        if (leftWorker <= 0.3) return STATUS_COLOR.late;
-        return STATUS_COLOR.danger;
-    }
-
-    class KpiStrategyDataCell extends context.DataCell {
-        initCell() {
-            super.initCell();
-            this.renderProgressBar();
-            this.renderDeriveValue();
-        }
-
-        getFormattedFieldValue() {
-            var data = this.meta.data && this.meta.data.raw;
-            if (!data || !data.isProgress) return super.getFormattedFieldValue();
-            return { formattedValue: `${data.value * 100} %`, value: data.value };
-        }
-
-        renderDeriveValue() {
-            var data = this.meta.data && this.meta.data.raw;
-            if (!data || data.isExtra) return;
-            var value = data.compare || "";
-            var isDown = value.startsWith("-");
-            var text = (isDown ? "↓" : "↑") + value.replace("-", "");
-            var textStyle = { fill: isDown ? DERIVE_COLOR.down : DERIVE_COLOR.up, fontSize: 12 };
-            var bottom = this.textShape.getBBox().bottom;
-            var textWidth = this.spreadsheet.measureTextWidth(text, textStyle);
-            this.renderTextShape(
-                {
-                    ...textStyle,
-                    x: this.meta.x + this.meta.width - textWidth - PADDING,
-                    y: bottom,
-                    text: text,
-                },
-                { shallowRender: true }
-            );
-        }
-
-        renderProgressBar() {
-            var meta = this.meta;
-            var originData = meta.data && meta.data.raw;
-            if (!meta.data || !originData || !originData.isProgress) return;
-            var currentProgress = originData.value;
-            var expectedProgress = originData.expectedValue;
-            var currentProgressWidth = Math.min(PROGRESS_BAR.width * currentProgress, PROGRESS_BAR.width);
-            var startX = meta.x + meta.width - PROGRESS_BAR.width - PADDING;
-
-            this.appendChild(new context.Rect({ style: {
-                x: startX,
-                y: meta.y + (meta.height - PROGRESS_BAR.height) / 2,
-                width: PROGRESS_BAR.width,
-                height: PROGRESS_BAR.height,
-                fill: CONTAINER_COLOR,
-            }}));
-            this.appendChild(new context.Rect({ style: {
-                x: startX,
-                y: meta.y + (meta.height - PROGRESS_BAR.innerHeight) / 2,
-                width: currentProgressWidth,
-                height: PROGRESS_BAR.innerHeight,
-                fill: getStatusColorByProgress(currentProgress, expectedProgress),
-            }}));
-
-            var expectedX = startX + PROGRESS_BAR.width * expectedProgress;
-            this.appendChild(new context.Line({ style: {
-                x1: expectedX,
-                y1: meta.y + (meta.height - EXPECTED_LINE.height) / 2,
-                x2: expectedX,
-                y2: meta.y + (meta.height - EXPECTED_LINE.height) / 2 + EXPECTED_LINE.height,
-                stroke: EXPECTED_LINE.color,
-                lineWidth: EXPECTED_LINE.width,
-                opacity: 0.25,
-            }}));
-        }
-    }
-
-    return new KpiStrategyDataCell(viewMeta, spreadsheet);
-};
-})();
-
-// s2-mini-chart
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.s2 = dacfuncs.s2 || {};
-
-dacfuncs.s2.miniChartTextColor = function (value, cellInfo, _cell, _options, context) {
-    var meta = cellInfo && cellInfo.meta;
-    var colIndex = cellInfo && cellInfo.colIndex;
-    var token = context.token;
-    if (colIndex === 0 || !value || !meta || !meta.fieldValue) {
-        return { fill: token.colorText };
-    }
-    return { fill: value > 0 ? token.colorError : token.colorSuccess };
-};
-})();
-
 // segmented-style-class
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
@@ -1180,6 +1057,245 @@ dacfuncs.select.semanticStyles = function (info) {
         };
     }
     return {};
+};
+})();
+
+// sheet-kpi-trend
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.s2 = dacfuncs.s2 || {};
+
+dacfuncs.s2.fallbackLabel = function (value) {
+    return value == null ? "-" : value;
+};
+
+dacfuncs.s2.kpiDataCell = function (viewMeta, spreadsheet, _options, context) {
+    var PROGRESS_BAR = { width: 80, height: 10, innerHeight: 6 };
+    var EXPECTED_LINE = { width: 1, height: 12, color: "#000" };
+    var STATUS_COLOR = { healthy: "#30BF78", late: "#FAAD14", danger: "#F4664A" };
+    var DERIVE_COLOR = { up: "#F4664A", down: "#30BF78" };
+    var CONTAINER_COLOR = "#E9E9E9";
+    var PADDING = 10;
+
+    function getStatusColorByProgress(realProgress, expectedProgress) {
+        var leftWorker = expectedProgress - realProgress;
+        if (leftWorker <= 0.1) return STATUS_COLOR.healthy;
+        if (leftWorker <= 0.3) return STATUS_COLOR.late;
+        return STATUS_COLOR.danger;
+    }
+
+    class KpiStrategyDataCell extends context.DataCell {
+        initCell() {
+            super.initCell();
+            this.renderProgressBar();
+            this.renderDeriveValue();
+        }
+
+        getFormattedFieldValue() {
+            var data = this.meta.data && this.meta.data.raw;
+            if (!data || !data.isProgress) return super.getFormattedFieldValue();
+            return { formattedValue: `${data.value * 100} %`, value: data.value };
+        }
+
+        renderDeriveValue() {
+            var data = this.meta.data && this.meta.data.raw;
+            if (!data || data.isExtra) return;
+            var value = data.compare || "";
+            var isDown = value.startsWith("-");
+            var text = (isDown ? "↓" : "↑") + value.replace("-", "");
+            var textStyle = { fill: isDown ? DERIVE_COLOR.down : DERIVE_COLOR.up, fontSize: 12 };
+            var bottom = this.textShape.getBBox().bottom;
+            var textWidth = this.spreadsheet.measureTextWidth(text, textStyle);
+            this.renderTextShape(
+                {
+                    ...textStyle,
+                    x: this.meta.x + this.meta.width - textWidth - PADDING,
+                    y: bottom,
+                    text: text,
+                },
+                { shallowRender: true }
+            );
+        }
+
+        renderProgressBar() {
+            var meta = this.meta;
+            var originData = meta.data && meta.data.raw;
+            if (!meta.data || !originData || !originData.isProgress) return;
+            var currentProgress = originData.value;
+            var expectedProgress = originData.expectedValue;
+            var currentProgressWidth = Math.min(PROGRESS_BAR.width * currentProgress, PROGRESS_BAR.width);
+            var startX = meta.x + meta.width - PROGRESS_BAR.width - PADDING;
+
+            this.appendChild(new context.Rect({ style: {
+                x: startX,
+                y: meta.y + (meta.height - PROGRESS_BAR.height) / 2,
+                width: PROGRESS_BAR.width,
+                height: PROGRESS_BAR.height,
+                fill: CONTAINER_COLOR,
+            }}));
+            this.appendChild(new context.Rect({ style: {
+                x: startX,
+                y: meta.y + (meta.height - PROGRESS_BAR.innerHeight) / 2,
+                width: currentProgressWidth,
+                height: PROGRESS_BAR.innerHeight,
+                fill: getStatusColorByProgress(currentProgress, expectedProgress),
+            }}));
+
+            var expectedX = startX + PROGRESS_BAR.width * expectedProgress;
+            this.appendChild(new context.Line({ style: {
+                x1: expectedX,
+                y1: meta.y + (meta.height - EXPECTED_LINE.height) / 2,
+                x2: expectedX,
+                y2: meta.y + (meta.height - EXPECTED_LINE.height) / 2 + EXPECTED_LINE.height,
+                stroke: EXPECTED_LINE.color,
+                lineWidth: EXPECTED_LINE.width,
+                opacity: 0.25,
+            }}));
+        }
+    }
+
+    return new KpiStrategyDataCell(viewMeta, spreadsheet);
+};
+})();
+
+// sheet-mini-chart
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.s2 = dacfuncs.s2 || {};
+
+dacfuncs.s2.miniChartTextColor = function (value, cellInfo, _cell, _options, context) {
+    var meta = cellInfo && cellInfo.meta;
+    var colIndex = cellInfo && cellInfo.colIndex;
+    var token = context.token;
+    if (colIndex === 0 || !value || !meta || !meta.fieldValue) {
+        return {};
+    }
+    return { fill: value > 0 ? token.colorError : token.colorSuccess };
+};
+})();
+
+// sheet-population-analysis
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.s2 = dacfuncs.s2 || {};
+
+dacfuncs.s2.percentFormatter = function (value) {
+    var number = Number(value);
+    if (!Number.isFinite(number)) return String(value);
+    return `${number}${number === 0 ? '' : '%'}`;
+};
+
+dacfuncs.s2.signedPercentFormatter = function (value) {
+    var number = Number(value);
+    if (!Number.isFinite(number)) return String(value);
+    return `${number > 0 ? '+' : ''}${number}${number === 0 ? '' : '%'}`;
+};
+
+dacfuncs.s2.growthText = function (value, _cellInfo, _cell, _options, context) {
+    var number = Number(value);
+    if (!Number.isFinite(number) || number === 0) return {};
+    return { fill: number > 0 ? context.token.colorError : context.token.colorSuccess };
+};
+
+dacfuncs.s2.proportionBackground = function (value) {
+    var colors = ['#b8e1ff', '#b4d3fb', '#7daaff', '#5b8ff9', '#3d76dd', '#085ec0', '#0756ae', '#0047a5', '#00318a', '#001d70'];
+    return { fill: colors[Math.min(9, Math.max(0, Math.floor(Number(value) / 10)))] };
+};
+
+dacfuncs.s2.proportionText = function (value) { return { fill: Number(value) >= 50 ? '#fff' : '#182230' }; };
+
+dacfuncs.s2.deltaBackground = function (value) {
+    var colors = ['#3e906d', '#70c479', '#96d4a4', '#bee2bc', '#eee5e5', '#f3bba1', '#ee9a77', '#eb7b55', '#e65b37', '#d63d21'];
+    return { fill: colors[Math.min(9, Math.max(0, Math.floor((Number(value) + 50) / 10)))] };
+};
+
+dacfuncs.s2.deltaText = function (value) { return { fill: Number(value) >= 20 ? '#fff' : '#182230' }; };
+
+dacfuncs.s2.populationTooltip = function (cell, defaultOptions, options, context) {
+    var token = context.token;
+    var meta = cell && cell.getMeta ? cell.getMeta() : {};
+    var fieldValue = meta.fieldValue !== undefined ? meta.fieldValue : meta.value;
+    var root = document.createElement('div');
+    root.style.minWidth = '280px'; root.style.maxWidth = '520px'; root.style.padding = '12px';
+    root.style.boxSizing = 'border-box'; root.style.overflow = 'hidden'; root.style.borderRadius = `${token.borderRadiusSM}px`;
+    root.style.color = token.colorText; root.style.background = token.colorBgElevated; root.style.fontFamily = token.fontFamily;
+    root.style.fontSize = `${token.fontSizeSM}px`;
+    var addText = function (parent, text, style) {
+        var node = document.createElement('div'); node.textContent = String(text); Object.assign(node.style, style || {}); parent.appendChild(node); return node;
+    };
+    var addDivider = function () {
+        var divider = document.createElement('div'); divider.style.borderTop = `1px solid ${token.colorSplit}`; divider.style.margin = '8px -12px'; root.appendChild(divider);
+    };
+    if (options.actions && fieldValue && Array.isArray(fieldValue.values)) {
+        var actions = document.createElement('div'); actions.style.display = 'grid'; actions.style.gridTemplateColumns = '1fr 1fr';
+        actions.style.margin = '-8px -12px 8px'; actions.style.borderBottom = `1px solid ${token.colorSplit}`;
+        var addAction = function (label, handler) {
+            var button = document.createElement('button'); button.type = 'button'; button.textContent = label;
+            Object.assign(button.style, { padding: '10px 12px', border: '0', background: 'transparent', color: token.colorTextSecondary, cursor: 'pointer' });
+            button.addEventListener('click', function (event) { event.stopPropagation(); handler(); }); actions.appendChild(button);
+        };
+        addAction(options.drillLabel, function () { context.emit('tooltip:action', { action: 'drillDown', cell: context.normalizeCell(cell) }); });
+        addAction(options.mergeLabel, function () {
+            if (cell.spreadsheet && cell.spreadsheet.interaction) cell.spreadsheet.interaction.mergeCells();
+            context.emit('tooltip:action', { action: 'merge', cell: context.normalizeCell(cell) });
+        });
+        root.appendChild(actions);
+        addText(root, fieldValue.label, { fontWeight: String(token.fontWeightStrong), marginBottom: '8px' });
+        fieldValue.values.forEach(function (item) {
+            var row = document.createElement('div'); row.style.display = 'grid'; row.style.gridTemplateColumns = 'minmax(120px, 1fr) auto'; row.style.gap = '16px'; row.style.padding = '3px 0';
+            addText(row, item[0], { color: token.colorTextSecondary });
+            addText(row, `${item[1]} | ${options.ratioLabel}: ${item[2]} | ${options.deltaLabel}: ${item[3]}`, { textAlign: 'right' }); root.appendChild(row);
+        });
+        addDivider(); addText(root, options.mergeHint, { color: token.colorTextTertiary, fontSize: `${token.fontSizeSM}px` }); return root;
+    }
+    var tooltipData = defaultOptions && defaultOptions.data ? defaultOptions.data : {};
+    var tooltipTitle = tooltipData.headInfo && tooltipData.headInfo.name ? tooltipData.headInfo.name : options.detailTitle;
+    addText(root, tooltipTitle, { color: token.colorTextSecondary, lineHeight: `${token.lineHeightSM}`, whiteSpace: 'nowrap' });
+    addDivider();
+    var details = Array.isArray(tooltipData.details) ? tooltipData.details : [];
+    var addDetail = function (name, value) {
+        var row = document.createElement('div');
+        Object.assign(row.style, { display: 'grid', gridTemplateColumns: 'minmax(80px, 1fr) auto', gap: '24px', alignItems: 'center', lineHeight: `${token.lineHeight}` });
+        addText(row, name, { color: token.colorTextSecondary });
+        addText(row, value, { color: token.colorText, textAlign: 'right' });
+        root.appendChild(row);
+    };
+    if (details.length) {
+        details.forEach(function (detail) {
+            addDetail(detail.name, detail.value);
+        });
+    } else {
+        var query = Object.assign({}, meta.rowQuery || {}, meta.colQuery || {});
+        Object.keys(query).filter(function (key) { return !key.startsWith('$$'); }).forEach(function (key) {
+            addDetail(key, query[key]);
+        });
+        addDetail(meta.valueField || meta.field || options.detailTitle, cell && cell.getActualText ? cell.getActualText() : fieldValue);
+    }
+    return root;
+};
+
+dacfuncs.s2.comparisonDataCell = function () {
+    var args = Array.from(arguments); var context = args[args.length - 1]; var viewMeta = args[0]; var spreadsheet = args[1];
+    class ComparisonDataCell extends context.DataCell {
+        initCell() {
+            super.initCell(); var valueLength = this.spreadsheet.dataCfg.fields.values.length; if (this.meta.colIndex % valueLength !== 0) return;
+            var style = this.getStyle().cell;
+            this.appendChild(new context.Line({ style: { x1: this.meta.x, y1: this.meta.y, x2: this.meta.x, y2: this.meta.y + this.meta.height, stroke: context.token.colorPrimary, lineWidth: Math.max(2, style.verticalBorderWidth || 1), opacity: 0.65 }}));
+        }
+    }
+    return new ComparisonDataCell(viewMeta, spreadsheet);
+};
+
+dacfuncs.s2.populationGroupColCell = function () {
+    var args = Array.from(arguments); var context = args[args.length - 1]; var node = args[0]; var spreadsheet = args[1]; var rest = args.slice(2, -2);
+    class PopulationGroupColCell extends context.ColCell {
+        initCell() {
+            super.initCell(); var fill = this.meta.value === 'people-group-a' ? '#6385f1' : this.meta.value === 'people-group-b' ? '#74d59d' : null;
+            if (!fill || !this.textShape) return; var box = this.textShape.getBBox();
+            this.appendChild(new context.Rect({ style: { x: box.x - 7, y: box.y, width: 4, height: box.height, fill: fill }}));
+        }
+    }
+    return new PopulationGroupColCell(node, spreadsheet, ...rest);
 };
 })();
 
@@ -3142,8 +3258,10 @@ dacfuncs.upload.semanticStyles = function (info) {
 
     dacfuncs.markdown.incompleteImage = function () {
         var ant = window.dash_antd_components;
-        return React.createElement(ant.SkeletonImage, {
+        var Component = ant && ant.ImageSkeleton;
+        return React.createElement(Component || "span", {
             active: true,
+            "aria-hidden": true,
             style: { width: 60, height: 60 },
         });
     };
@@ -3160,14 +3278,21 @@ dacfuncs.upload.semanticStyles = function (info) {
 
     dacfuncs.markdown.incompleteTable = function () {
         var ant = window.dash_antd_components;
-        return React.createElement(ant.SkeletonNode, { active: true, style: { width: 160 } });
+        var Component = ant && ant.NodeSkeleton;
+        return React.createElement(Component || "span", {
+            active: true,
+            "aria-hidden": true,
+            style: { display: "inline-block", width: 160, height: 24 },
+        });
     };
 
     dacfuncs.markdown.incompleteHtml = function () {
         var ant = window.dash_antd_components;
-        return React.createElement(ant.SkeletonNode, {
+        var Component = ant && ant.NodeSkeleton;
+        return React.createElement(Component || "span", {
             active: true,
-            style: { width: 320, height: 96 },
+            "aria-hidden": true,
+            style: { display: "inline-block", width: 320, height: 96 },
         });
     };
 

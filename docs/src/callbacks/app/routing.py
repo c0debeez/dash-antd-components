@@ -68,14 +68,14 @@ def register_callbacks(app) -> None:
         route = route or {"kind": "overview", "key": None}
         key = route.get("key")
         if route["kind"] == "overview":
-            return render_overview(app.get_relative_path, locale), "true"
+            return render_overview(app.get_relative_path, locale), "overview"
         if route["kind"] == "example" and isinstance(key, str):
             demo = get_demo(key)
             if demo is not None:
-                return render_standalone_demo(key, app.get_relative_path, locale), "true"
+                return render_standalone_demo(key, app.get_relative_path, locale), key
         if route["kind"] == "component" and isinstance(key, str) and key in PAGES_BY_KEY:
-            return render_document(key, app.get_relative_path, locale), "true"
-        return _not_found(locale, app.get_relative_path), "true"
+            return render_document(key, app.get_relative_path, locale), key
+        return _not_found(locale, app.get_relative_path), "not-found"
 
     app.clientside_callback(
         """function(route) {

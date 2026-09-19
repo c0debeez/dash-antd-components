@@ -12,7 +12,7 @@ from docs.src.mcp import (
     get_examples,
     get_library_info,
     list_components,
-    search_g2_options,
+    search_chart_options,
     search_props,
 )
 
@@ -85,8 +85,8 @@ def test_examples_support_listing_and_localized_source_detail():
     assert chinese["docs_path"] == "/components/button#button"
 
 
-def test_g2_options_tool_returns_local_json_safe_examples():
-    results = search_g2_options("展示访问到付费的桑基图", limit=2)
+def test_chart_options_tool_returns_local_json_safe_examples():
+    results = search_chart_options("展示访问到付费的桑基图", limit=2)
 
     assert results[0]["options"]["type"] == "sankey"
     assert results[0]["retrieveQueries"]
@@ -100,7 +100,7 @@ def test_g2_options_tool_returns_local_json_safe_examples():
         (lambda: get_examples("Button", example_id="missing"), "Available examples"),
         (lambda: list_components(locale="fr-fr"), "Unsupported locale"),
         (lambda: search_props("", limit=10), "query must not be empty"),
-        (lambda: search_g2_options(""), "query must not be empty"),
+        (lambda: search_chart_options(""), "query must not be empty"),
         (lambda: search_props("value", limit=51), "limit must be between 1 and 50"),
     ],
 )

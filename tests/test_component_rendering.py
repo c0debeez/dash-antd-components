@@ -12,7 +12,7 @@ import dash_antd_components as dac
 from docs.src.callbacks.data_display.listy import _reorder_listy_items
 from docs.src.callbacks.data_display.listy import register_callbacks as register_listy_callbacks
 from docs.src.callbacks.extensions.lottie import register_callbacks as register_lottie_callbacks
-from docs.src.callbacks.extensions.s2 import register_callbacks as register_s2_callbacks
+from docs.src.callbacks.extensions.sheet import register_callbacks as register_sheet_callbacks
 from docs.src.layouts.data_display.listy.layout import (
     drag_sorting,
     grouped,
@@ -21,13 +21,13 @@ from docs.src.layouts.data_display.listy.layout import (
     rich_item_renderer,
 )
 from docs.src.layouts.extensions.lottie.layout import basic as lottie_basic
-from docs.src.layouts.extensions.s2.layout import basic as s2_basic
-from docs.src.layouts.extensions.s2.layout import dynamic as s2_dynamic
-from docs.src.layouts.extensions.s2.layout import events as s2_events
-from docs.src.layouts.extensions.s2.layout import export as s2_export
-from docs.src.layouts.extensions.s2.layout import kpi_trend as s2_kpi_trend
-from docs.src.layouts.extensions.s2.layout import mini_chart as s2_mini_chart
-from docs.src.layouts.extensions.s2.layout import table as s2_table
+from docs.src.layouts.extensions.sheet.layout import basic as sheet_basic
+from docs.src.layouts.extensions.sheet.layout import dynamic as sheet_dynamic
+from docs.src.layouts.extensions.sheet.layout import events as sheet_events
+from docs.src.layouts.extensions.sheet.layout import export as sheet_export
+from docs.src.layouts.extensions.sheet.layout import kpi_trend as sheet_kpi_trend
+from docs.src.layouts.extensions.sheet.layout import mini_chart as sheet_mini_chart
+from docs.src.layouts.extensions.sheet.layout import table as sheet_table
 
 from .component_cases import ASSETS_FOLDER, component_id, make_case
 
@@ -60,59 +60,83 @@ def test_lottie_switches_asset_sources_without_render_loop(dash_duo):
     assert dash_duo.get_logs() == []
 
 
-def test_prism_defaults_to_system_theme_and_tracks_config_provider(dash_duo):
+def test_prism_tracks_color_scheme_and_config_provider_background(dash_duo):
     app = Dash(__name__)
     app.layout = html.Div(
         [
-            html.Button("Dark", id="system-prism-theme"),
+            html.Button("Dark", id="markdown-code-theme"),
             dac.ConfigProvider(
-                dac.Prism(id="system-prism", code="const theme = 'system';", language="javascript"),
-                id="system-prism-provider",
-                theme={"algorithm": "default"},
+                dac.Prism(id="prism-code", code="const theme = 'system';", language="javascript"),
+                id="markdown-code-provider",
+                theme={
+                    "algorithm": "default",
+                    "token": {
+                        "colorBgContainer": "#ff0000",
+                        "colorText": "#00ff00",
+                    },
+                },
             ),
         ]
     )
 
     @app.callback(
-        Output("system-prism-provider", "theme"),
-        Input("system-prism-theme", "n_clicks"),
+        Output("markdown-code-provider", "theme"),
+        Input("markdown-code-theme", "n_clicks"),
         prevent_initial_call=True,
     )
     def use_dark_theme(_):
-        return {"algorithm": "dark"}
+        return {
+            "algorithm": "dark",
+            "token": {
+                "colorBgContainer": "#ff0000",
+                "colorText": "#00ff00",
+            },
+        }
 
     dash_duo.start_server(app)
-    prism = dash_duo.wait_for_element("#system-prism", timeout=30)
-    assert prism.get_attribute("data-theme-preference") == "system"
-    assert prism.get_attribute("data-theme") == "light"
-    light_colors = dash_duo.driver.execute_script(
-        "const style = getComputedStyle(arguments[0]); return [style.backgroundColor, style.color];",
-        prism,
+    code_block = dash_duo.wait_for_element("#prism-code.dac-prism", timeout=30)
+    light_palette = dash_duo.driver.execute_script(
+        """
+        const style = getComputedStyle(arguments[0]);
+        return [style.getPropertyValue('--prism-bg').trim(), style.getPropertyValue('--prism-text').trim()];
+        """,
+        code_block,
     )
 
-    dash_duo.find_element("#system-prism-theme").click()
-    WebDriverWait(dash_duo.driver, 10).until(lambda _driver: prism.get_attribute("data-theme") == "dark")
-    dark_colors = dash_duo.driver.execute_script(
-        "const style = getComputedStyle(arguments[0]); return [style.backgroundColor, style.color];",
-        prism,
+    dash_duo.find_element("#markdown-code-theme").click()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _driver: dash_duo.find_element("#prism-code").get_attribute("data-theme") == "dark"
+    )
+    dark_palette = dash_duo.driver.execute_script(
+        """
+        const style = getComputedStyle(arguments[0]);
+        return [style.getPropertyValue('--prism-bg').trim(), style.getPropertyValue('--prism-text').trim()];
+        """,
+        code_block,
     )
 
-    assert dark_colors != light_colors
+    assert light_palette == ["#ff0000", "rgba(0, 0, 0, 0.88)"]
+    assert dark_palette == ["#ff0000", "rgba(255, 255, 255, 0.88)"]
     assert dash_duo.get_logs() == []
 
 
 def test_prism_four_digit_line_numbers_do_not_wrap(dash_duo):
     code = "\n".join(f"line {index}" for index in range(1, 1006))
     app = Dash(__name__)
-    app.layout = dac.Prism(id="long-prism", code=code, language="plain", showLineNumbers=True)
+    app.layout = dac.Prism(
+        id="long-prism-code",
+        code=code,
+        language="plain",
+        showLineNumbers=True,
+    )
 
     dash_duo.start_server(app)
-    prism = dash_duo.wait_for_element("#long-prism", timeout=30)
+    code_block = dash_duo.wait_for_element("#long-prism-code.dac-prism", timeout=30)
     metrics = dash_duo.driver.execute_script(
         """
-        const prism = arguments[0];
-        const line = prism.querySelector('.dac-prism-line-numbers span:nth-child(1000)');
-        const style = getComputedStyle(prism);
+        const code = arguments[0];
+        const line = code.querySelector('.dac-prism-line-numbers span:nth-child(1000)');
+        const style = getComputedStyle(code);
         return {
             digits: style.getPropertyValue('--prism-line-number-digits').trim(),
             height: line.getBoundingClientRect().height,
@@ -120,7 +144,7 @@ def test_prism_four_digit_line_numbers_do_not_wrap(dash_duo):
             text: line.textContent,
         };
         """,
-        prism,
+        code_block,
     )
 
     assert metrics["digits"] == "4"
@@ -138,7 +162,6 @@ def test_markdown_auto_theme_tracks_config_provider(dash_duo):
                 dac.Markdown(
                     id="markdown-auto-theme",
                     content="# Token theme",
-                    className="x-markdown-auto-theme",
                 ),
                 id="markdown-theme-provider",
                 theme={"algorithm": "default"},
@@ -157,9 +180,23 @@ def test_markdown_auto_theme_tracks_config_provider(dash_duo):
     dash_duo.start_server(app)
     markdown = dash_duo.wait_for_element("#markdown-auto-theme > div", timeout=30)
     assert "x-markdown-light" in markdown.get_attribute("class")
+    assert (
+        dash_duo.driver.execute_script(
+            'return getComputedStyle(arguments[0]).getPropertyValue("--table-body-bg").trim()',
+            markdown,
+        )
+        == "#ffffff"
+    )
 
     dash_duo.find_element("#markdown-theme-button").click()
     WebDriverWait(dash_duo.driver, 10).until(lambda _driver: "x-markdown-dark" in markdown.get_attribute("class"))
+    assert (
+        dash_duo.driver.execute_script(
+            'return getComputedStyle(arguments[0]).getPropertyValue("--table-body-bg").trim()',
+            markdown,
+        )
+        == "#141414"
+    )
     assert dash_duo.get_logs() == []
 
 
@@ -202,11 +239,11 @@ def test_all_components_render_and_participate_in_callbacks(dash_duo, component_
     assert browser_logs == [], "all exported components should render without browser errors"
 
 
-def test_theme_token_only_returns_selected_keys(dash_duo):
+def test_fragment_only_returns_selected_theme_tokens(dash_duo):
     app = Dash(__name__)
     app.layout = dac.ConfigProvider(
         [
-            dac.ThemeToken(
+            dac.Fragment(
                 id="selected-theme-token",
                 tokenKeys=["colorPrimary", "borderRadius", "unknownToken"],
             ),
@@ -245,11 +282,19 @@ def test_fragment_exposes_resolved_config_provider_appearance(dash_duo):
     @app.callback(
         Output("fragment-config-output", "children"),
         Input("fragment-config", "token"),
+        Input("fragment-config", "hashId"),
         Input("fragment-config", "locale"),
         Input("fragment-config", "theme"),
     )
-    def show_fragment_config(token, locale, theme):
-        return json.dumps({"fontFamily": (token or {}).get("fontFamily"), "locale": locale, "theme": theme})
+    def show_fragment_config(token, hash_id, locale, theme):
+        return json.dumps(
+            {
+                "fontFamily": (token or {}).get("fontFamily"),
+                "hashId": hash_id,
+                "locale": locale,
+                "theme": theme,
+            }
+        )
 
     dash_duo.start_server(app)
     WebDriverWait(dash_duo.driver, 30).until(
@@ -257,27 +302,30 @@ def test_fragment_exposes_resolved_config_provider_appearance(dash_duo):
     )
 
     config = json.loads(dash_duo.find_element("#fragment-config-output").text)
-    assert config == {"fontFamily": "Inter, sans-serif", "locale": "en_US", "theme": "dark"}
+    assert config["fontFamily"] == "Inter, sans-serif"
+    assert config["hashId"]
+    assert config["locale"] == "en_US"
+    assert config["theme"] == "dark"
     assert dash_duo.get_logs() == []
 
 
-def test_s2_documented_examples_render(dash_duo):
+def test_sheet_documented_examples_render(dash_duo):
     app = Dash(__name__)
-    app.layout = html.Div([s2_basic(), s2_table(), s2_dynamic(), s2_export(), s2_events(), s2_kpi_trend(), s2_mini_chart()])
-    register_s2_callbacks(app)
+    app.layout = html.Div([sheet_basic(), sheet_table(), sheet_dynamic(), sheet_export(), sheet_events(), sheet_kpi_trend(), sheet_mini_chart()])
+    register_sheet_callbacks(app)
 
     dash_duo.start_server(app)
     WebDriverWait(dash_duo.driver, 30).until(lambda driver: len(driver.find_elements(By.CSS_SELECTOR, "canvas")) == 7)
     assert dash_duo.driver.execute_script(
         "return Array.from(document.querySelectorAll('canvas')).some((canvas) => canvas.__s2_instance__.isTableMode())"
     )
-    WebDriverWait(dash_duo.driver, 30).until(lambda _driver: "rendered" in dash_duo.find_element("#s2-events-output").text)
+    WebDriverWait(dash_duo.driver, 30).until(lambda _driver: "rendered" in dash_duo.find_element("#sheet-events-output").text)
     assert dash_duo.driver.execute_script(
-        "return typeof document.querySelector('#s2-kpi-trend canvas').__s2_instance__.options.dataCell === 'function'"
+        "return typeof document.querySelector('#sheet-kpi-trend canvas').__s2_instance__.options.dataCell === 'function'"
     )
     assert dash_duo.driver.execute_script(
         """
-        const sheet = document.querySelector('#s2-mini-chart canvas').__s2_instance__;
+        const sheet = document.querySelector('#sheet-mini-chart canvas').__s2_instance__;
         return sheet.options.hierarchyType === 'tree'
             && typeof sheet.options.dataSet === 'function'
             && typeof sheet.options.dataCell === 'function'
@@ -544,25 +592,26 @@ def test_icon_theme_suffixes_load_independent_async_chunks(dash_duo):
     assert dash_duo.get_logs() == []
 
 
-def test_compound_navigation_nodes_do_not_forward_internal_event_keys(dash_duo):
+def test_json_navigation_nodes_do_not_forward_internal_event_keys(dash_duo):
     app = Dash(__name__)
     app.layout = html.Div(
         [
             dac.Menu(
-                [
-                    dac.MenuItemGroup(
-                        dac.MenuItem("Grouped item", key="grouped-item"),
-                        title="Group",
-                    ),
-                    dac.SubMenu(
-                        dac.MenuItem("Submenu item", key="submenu-item"),
-                        key="submenu",
-                        title="Submenu",
-                    ),
+                items=[
+                    {
+                        "type": "group",
+                        "label": "Group",
+                        "children": [{"label": "Grouped item", "key": "grouped-item"}],
+                    },
+                    {
+                        "label": "Submenu",
+                        "key": "submenu",
+                        "children": [{"label": "Submenu item", "key": "submenu-item"}],
+                    },
                 ],
                 mode="inline",
             ),
-            make_case("TreeNode"),
+            dac.Tree(treeData=[{"title": "Tree node", "key": "tree-node"}]),
             make_case("TreeSelectNode"),
         ]
     )

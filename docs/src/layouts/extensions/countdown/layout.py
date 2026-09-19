@@ -38,7 +38,7 @@ def controls():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(id="countdown-output", language="json", theme="system"),
+                        "children": dac.Prism(id="countdown-output", language="json"),
                     }
                 ],
                 bordered=False,

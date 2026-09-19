@@ -36,10 +36,7 @@ def shape_fields(component, prop):
 
 
 def test_public_dash_api_uses_component_specific_event_props():
-    function_props = {
-        # These are browser-side predicates/attribute factories, not Dash event outputs.
-        "TableColumn": {"onCell", "onFilter", "onHeaderCell"},
-    }
+    function_props = {}
     components_with_event = set()
     for name, component in metadata_by_name().items():
         props = set(component["props"])
@@ -71,46 +68,28 @@ def test_antd_6_6_additions_are_present_in_generated_metadata():
     assert "wheel" in shape_fields(components["Image"], "preview")
 
 
-def test_serializable_table_column_and_tree_node_apis_are_exposed():
+def test_compound_apis_are_replaced_by_serializable_parent_props():
     components = metadata_by_name()
+    removed = {
+        "TabPane",
+        "CollapsePanel",
+        "TimelineItem",
+        "MenuItem",
+        "SubMenu",
+        "MenuDivider",
+        "MenuItemGroup",
+        "TableColumn",
+        "TableColumnGroup",
+        "TreeNode",
+    }
 
-    assert {
-        "align",
-        "colSpan",
-        "dataIndex",
-        "defaultFilteredValue",
-        "defaultSortOrder",
-        "ellipsis",
-        "filterDropdown",
-        "filterDropdownProps",
-        "filterIcon",
-        "filterMode",
-        "filterMultiple",
-        "filterOnClose",
-        "filterResetToDefaultFilteredValue",
-        "filterSearch",
-        "filtered",
-        "filteredValue",
-        "filters",
-        "fixed",
-        "hidden",
-        "minWidth",
-        "onCell",
-        "onFilter",
-        "onHeaderCell",
-        "render",
-        "responsive",
-        "rowScope",
-        "shouldCellUpdate",
-        "showSorterTooltip",
-        "sortDirections",
-        "sortIcon",
-        "sortOrder",
-        "sorter",
-        "title",
-        "width",
-    } <= set(components["TableColumn"]["props"])
-    assert "disableCheckbox" in components["TreeNode"]["props"]
+    assert removed.isdisjoint(components)
+    assert "items" in components["Tabs"]["props"]
+    assert "items" in components["Collapse"]["props"]
+    assert "items" in components["Timeline"]["props"]
+    assert "items" in components["Menu"]["props"]
+    assert "columns" in components["Table"]["props"]
+    assert "treeData" in components["Tree"]["props"]
 
 
 def test_react_instances_and_imperative_refs_are_not_dash_props():

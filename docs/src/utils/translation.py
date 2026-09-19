@@ -62,6 +62,7 @@ def update_catalogs() -> None:
     command.output_dir = str(LOCALE_ROOT)
     command.domain = DOMAIN
     command.no_fuzzy_matching = True
+    command.ignore_obsolete = True
     command.ensure_finalized()
     command.run()
 

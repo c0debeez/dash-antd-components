@@ -346,25 +346,25 @@ def basic():
     )
 
 
-def column_components():
+def column_definitions():
     return dac.Table(
-        [
-            dac.TableColumn(title="姓名", dataIndex="name", key="name", width=140),
-            dac.TableColumn(
-                title="年龄",
-                dataIndex="age",
-                key="age",
-                sorter={"function": "table.compareAge"},
-                defaultSortOrder="ascend",
-                sortDirections=["ascend", "descend"],
-            ),
-            dac.TableColumn(
-                title="住址",
-                dataIndex="address",
-                key="address",
-                ellipsis={"showTitle": True},
-                responsive=["md", "lg", "xl", "xxl"],
-            ),
+        columns=[
+            {"title": "姓名", "dataIndex": "name", "key": "name", "width": 140},
+            {
+                "title": "年龄",
+                "dataIndex": "age",
+                "key": "age",
+                "sorter": {"function": "table.compareAge"},
+                "defaultSortOrder": "ascend",
+                "sortDirections": ["ascend", "descend"],
+            },
+            {
+                "title": "住址",
+                "dataIndex": "address",
+                "key": "address",
+                "ellipsis": {"showTitle": True},
+                "responsive": ["md", "lg", "xl", "xxl"],
+            },
         ],
         dataSource=DATA[:4],
         pagination=False,
@@ -400,7 +400,6 @@ def row_selection():
                             id="table-selection-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],
@@ -1178,7 +1177,6 @@ def dash_state():
                             id="table-state-output",
                             className="m-0 overflow-auto rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],
@@ -1444,9 +1442,9 @@ DEMOS = (
     DemoSpec(
         "table-column-components",
         "table",
-        "声明式列组件",
-        "使用 TableColumn 子组件配置排序、省略和响应式列。",
-        column_components,
+        "列配置",
+        "使用 columns 配置排序、省略和响应式列。",
+        column_definitions,
         javascript=TABLE_COMPARE_JS,
     ),
     DemoSpec(

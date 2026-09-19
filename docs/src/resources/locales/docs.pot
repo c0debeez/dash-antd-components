@@ -4080,55 +4080,67 @@ msgstr ""
 msgid "api.Fragment.className"
 msgstr ""
 
+msgid "api.Fragment.hashId"
+msgstr ""
+
 msgid "api.Fragment.id"
 msgstr ""
 
 msgid "api.Fragment.key"
 msgstr ""
 
+msgid "api.Fragment.locale"
+msgstr ""
+
 msgid "api.Fragment.style"
+msgstr ""
+
+msgid "api.Fragment.theme"
 msgstr ""
 
 msgid "api.Fragment.token"
 msgstr ""
 
-msgid "api.G2.className"
+msgid "api.Fragment.tokenKeys"
 msgstr ""
 
-msgid "api.G2.clear_on_unhover"
+msgid "api.Chart.className"
 msgstr ""
 
-msgid "api.G2.clickData"
+msgid "api.Chart.clear_on_unhover"
 msgstr ""
 
-msgid "api.G2.config"
+msgid "api.Chart.clickData"
 msgstr ""
 
-msgid "api.G2.export"
+msgid "api.Chart.config"
 msgstr ""
 
-msgid "api.G2.hoverData"
+msgid "api.Chart.export"
 msgstr ""
 
-msgid "api.G2.id"
+msgid "api.Chart.hoverData"
 msgstr ""
 
-msgid "api.G2.key"
+msgid "api.Chart.id"
 msgstr ""
 
-msgid "api.G2.options"
+msgid "api.Chart.key"
 msgstr ""
 
-msgid "api.G2.relayoutData"
+msgid "api.Chart.options"
 msgstr ""
 
-msgid "api.G2.responsive"
+msgid "api.Chart.relayoutData"
 msgstr ""
 
-msgid "api.G2.selectedData"
+msgid "api.Chart.responsive"
 msgstr ""
 
-msgid "api.G2.style"
+msgid "api.Chart.selectedData"
+msgstr ""
+
+msgid "api.Chart.style"
 msgstr ""
 
 msgid "api.GridBreakpoint.activeBreakpoints"
@@ -6232,39 +6244,6 @@ msgid "api.Popover.trigger"
 msgstr ""
 
 msgid "api.Popover.zIndex"
-msgstr ""
-
-msgid "api.Prism.ariaLabel"
-msgstr ""
-
-msgid "api.Prism.className"
-msgstr ""
-
-msgid "api.Prism.code"
-msgstr ""
-
-msgid "api.Prism.copyable"
-msgstr ""
-
-msgid "api.Prism.id"
-msgstr ""
-
-msgid "api.Prism.key"
-msgstr ""
-
-msgid "api.Prism.language"
-msgstr ""
-
-msgid "api.Prism.showLineNumbers"
-msgstr ""
-
-msgid "api.Prism.style"
-msgstr ""
-
-msgid "api.Prism.theme"
-msgstr ""
-
-msgid "api.Prism.wrapLongLines"
 msgstr ""
 
 msgid "api.Progress.autoFocus"
@@ -8910,27 +8889,6 @@ msgstr ""
 msgid "api.TextAreaInput.variant"
 msgstr ""
 
-msgid "api.ThemeToken.className"
-msgstr ""
-
-msgid "api.ThemeToken.hashId"
-msgstr ""
-
-msgid "api.ThemeToken.id"
-msgstr ""
-
-msgid "api.ThemeToken.key"
-msgstr ""
-
-msgid "api.ThemeToken.style"
-msgstr ""
-
-msgid "api.ThemeToken.token"
-msgstr ""
-
-msgid "api.ThemeToken.tokenKeys"
-msgstr ""
-
 msgid "api.TimePicker.allowClear"
 msgstr ""
 
@@ -10812,7 +10770,9 @@ msgstr ""
 msgid "content.Ant Design 是一套企业级 UI 设计语言"
 msgstr ""
 
-msgid "content.Ant Design 是一套面向企业级后台应用的设计语言，由蚂蚁用户体验技术部打磨"
+msgid ""
+"content.Ant Design 是一套面向企业级后台应用的设计语言，由蚂蚁用户体验技术部打"
+"磨"
 msgstr ""
 
 msgid "content.Ant Design 是由蚂蚁集团体验技术部精心设计的企业级设计语言。"
@@ -10896,7 +10856,9 @@ msgstr ""
 msgid "content.Dash 状态图片"
 msgstr ""
 
-msgid "content.Dash(on_error=...) 中使用 set_props 返回 dac.Message(type=\"error\")。"
+msgid ""
+"content.Dash(on_error=...) 中使用 set_props 返回 dac."
+"Message(type=\"error\")。"
 msgstr ""
 
 msgid "content.Ellipsis"
@@ -10938,6 +10900,9 @@ msgstr ""
 msgid "content.Underlined 结束"
 msgstr ""
 
+msgid "content.URL 哈希导航"
+msgstr ""
+
 msgid "content.[条目]"
 msgstr ""
 
@@ -10966,7 +10931,8 @@ msgstr ""
 msgid "content.help 语义区域"
 msgstr ""
 
-msgid "content.n_closes 在触发关闭时更新，n_after_closes 在关闭动画结束后更新。"
+msgid ""
+"content.n_closes 在触发关闭时更新，n_after_closes 在关闭动画结束后更新。"
 msgstr ""
 
 msgid "content.placement 由 App 的 notification 配置统一提供。"
@@ -11135,7 +11101,8 @@ msgstr ""
 msgid "content.也可以指定附加内容的位置，或同时显示在两侧"
 msgstr ""
 
-msgid "content.了解更多：[Dash Ant Design](https://github.com/ant-design/ant-design)"
+msgid ""
+"content.了解更多：[Dash Ant Design](https://github.com/ant-design/ant-design)"
 msgstr ""
 
 msgid "content.二月"
@@ -11330,7 +11297,9 @@ msgstr ""
 msgid "content.充值"
 msgstr ""
 
-msgid "content.先点击当前的标签页 1，再点击标签页 2；前者只记录点击，后者同时记录点击和切换"
+msgid ""
+"content.先点击当前的标签页 1，再点击标签页 2；前者只记录点击，后者同时记录点"
+"击和切换"
 msgstr ""
 
 msgid "content.克罗地亚语 · hr_HR"
@@ -11942,7 +11911,9 @@ msgstr ""
 msgid "content.在一个面板中查看任务状态、部署健康度和最近的自动化活动。"
 msgstr ""
 
-msgid "content.在中后台产品中，骨架屏可以在网络较慢时先展示页面结构，减少等待过程中的空白感。"
+msgid ""
+"content.在中后台产品中，骨架屏可以在网络较慢时先展示页面结构，减少等待过程中"
+"的空白感。"
 msgstr ""
 
 msgid "content.在左下角显示通知"
@@ -12415,7 +12386,9 @@ msgstr ""
 msgid "content.布局、颜色、插图和图标等视觉元素应保持清晰一致，降低理解成本，"
 msgstr ""
 
-msgid "content.布局、颜色、插图和图标等视觉元素应保持清晰一致，降低理解成本，并为用户提供真实、流畅的操作体验。"
+msgid ""
+"content.布局、颜色、插图和图标等视觉元素应保持清晰一致，降低理解成本，并为用"
+"户提供真实、流畅的操作体验。"
 msgstr ""
 
 msgid "content.希伯来语 · he_IL"
@@ -12682,7 +12655,9 @@ msgstr ""
 msgid "content.成都市武侯区湖底公园 1 号"
 msgstr ""
 
-msgid "content.我们提供设计原则、实用模式和高质量设计资源，帮助用户高效创建产品原型。"
+msgid ""
+"content.我们提供设计原则、实用模式和高质量设计资源，帮助用户高效创建产品原"
+"型。"
 msgstr ""
 
 msgid "content.我的账户"
@@ -12977,10 +12952,13 @@ msgstr ""
 msgid "content.散点图"
 msgstr ""
 
-msgid "content.数字世界的高速迭代让产品日趋复杂，而人的意识和注意力资源始终有限。"
+msgid ""
+"content.数字世界的高速迭代让产品日趋复杂，而人的意识和注意力资源始终有限。"
 msgstr ""
 
-msgid "content.数字世界的高速迭代让产品日趋复杂，而人的意识和注意力资源始终有限。设计应尊重自然认知规律，帮助用户高效完成任务。"
+msgid ""
+"content.数字世界的高速迭代让产品日趋复杂，而人的意识和注意力资源始终有限。设"
+"计应尊重自然认知规律，帮助用户高效完成任务。"
 msgstr ""
 
 msgid "content.数字输入"
@@ -13011,8 +12989,8 @@ msgid "content.文本列表"
 msgstr ""
 
 msgid ""
-"content.文档应用的 Dash(on_error=...) 使用 set_props 返回 "
-"dac.Message(type=\"error\")。"
+"content.文档应用的 Dash(on_error=...) 使用 set_props 返回 dac."
+"Message(type=\"error\")。"
 msgstr ""
 
 msgid "content.文章"
@@ -13740,7 +13718,9 @@ msgstr ""
 msgid "content.状态"
 msgstr ""
 
-msgid "content.狗是一种家养动物。它以忠诚和可靠著称，在世界各地的许多家庭中都能作为受欢迎的成员出现。"
+msgid ""
+"content.狗是一种家养动物。它以忠诚和可靠著称，在世界各地的许多家庭中都能作为"
+"受欢迎的成员出现。"
 msgstr ""
 
 msgid "content.玩具卡片"
@@ -14466,7 +14446,8 @@ msgstr ""
 msgid "content.计算中"
 msgstr ""
 
-msgid "content.订单号：2017182818828182881。云服务器配置需要 1-5 分钟，请耐心等待。"
+msgid ""
+"content.订单号：2017182818828182881。云服务器配置需要 1-5 分钟，请耐心等待。"
 msgstr ""
 
 msgid "content.记住我"
@@ -14574,7 +14555,8 @@ msgstr ""
 msgid "content.读取当前主题"
 msgstr ""
 
-msgid "content.调整控件后，Dash 回调会更新 App 的 message 和 notification 配置。"
+msgid ""
+"content.调整控件后，Dash 回调会更新 App 的 message 和 notification 配置。"
 msgstr ""
 
 msgid "content.调整浏览器窗口大小以更新当前生效的断点"
@@ -15428,6 +15410,12 @@ msgid "demo.anchor-custom-highlight.description"
 msgstr ""
 
 msgid "demo.anchor-custom-highlight.title"
+msgstr ""
+
+msgid "demo.anchor-hash-navigation.description"
+msgstr ""
+
+msgid "demo.anchor-hash-navigation.title"
 msgstr ""
 
 msgid "demo.anchor-horizontal.description"
@@ -17254,13 +17242,13 @@ msgstr ""
 msgid "demo.fragment-theme-token.title"
 msgstr ""
 
-msgid "demo.g2-basic.description"
+msgid "demo.chart-basic.description"
 msgstr ""
 
-msgid "demo.g2-chart-gallery.title"
+msgid "demo.chart-gallery.title"
 msgstr ""
 
-msgid "demo.g2-chart-gallery.description"
+msgid "demo.chart-gallery.description"
 msgstr ""
 
 msgid "content.雷达图"
@@ -17272,85 +17260,85 @@ msgstr ""
 msgid "content.折线 + 点"
 msgstr ""
 
-msgid "demo.g2-basic.title"
+msgid "demo.chart-basic.title"
 msgstr ""
 
-msgid "demo.g2-export.description"
+msgid "demo.chart-export.description"
 msgstr ""
 
-msgid "demo.g2-export.title"
+msgid "demo.chart-export.title"
 msgstr ""
 
-msgid "demo.g2-area.description"
+msgid "demo.chart-area.description"
 msgstr ""
 
-msgid "demo.g2-area.title"
+msgid "demo.chart-area.title"
 msgstr ""
 
-msgid "demo.g2-heatmap.description"
+msgid "demo.chart-heatmap.description"
 msgstr ""
 
-msgid "demo.g2-heatmap.title"
+msgid "demo.chart-heatmap.title"
 msgstr ""
 
-msgid "demo.g2-line-point.description"
+msgid "demo.chart-line-point.description"
 msgstr ""
 
-msgid "demo.g2-line-point.title"
+msgid "demo.chart-line-point.title"
 msgstr ""
 
-msgid "demo.g2-pie.description"
+msgid "demo.chart-pie.description"
 msgstr ""
 
-msgid "demo.g2-pie.title"
+msgid "demo.chart-pie.title"
 msgstr ""
 
-msgid "demo.g2-radar.description"
+msgid "demo.chart-radar.description"
 msgstr ""
 
-msgid "demo.g2-radar.title"
+msgid "demo.chart-radar.title"
 msgstr ""
 
-msgid "demo.g2-sankey.description"
+msgid "demo.chart-sankey.description"
 msgstr ""
 
-msgid "demo.g2-sankey.title"
+msgid "demo.chart-sankey.title"
 msgstr ""
 
-msgid "demo.g2-sunburst.description"
+msgid "demo.chart-sunburst.description"
 msgstr ""
 
-msgid "demo.g2-sunburst.title"
+msgid "demo.chart-sunburst.title"
 msgstr ""
 
-msgid "demo.g2-scatter.description"
+msgid "demo.chart-scatter.description"
 msgstr ""
 
-msgid "demo.g2-scatter.title"
+msgid "demo.chart-scatter.title"
 msgstr ""
 
-msgid "demo.g2-events.description"
+msgid "demo.chart-events.description"
 msgstr ""
 
-msgid "demo.g2-events.title"
+msgid "demo.chart-events.title"
 msgstr ""
 
-msgid "demo.g2-function-props.description"
+msgid "demo.chart-function-props.description"
 msgstr ""
 
-msgid "demo.g2-function-props.title"
+msgid "demo.chart-function-props.title"
 msgstr ""
 
-msgid "demo.g2-linked.description"
+msgid "demo.chart-linked.description"
 msgstr ""
 
-msgid "demo.g2-linked.title"
+msgid "demo.chart-linked.title"
 msgstr ""
 
-msgid "demo.g2-realtime.description"
+msgid "demo.chart-realtime.description"
 msgstr ""
 
-msgid "demo.g2-realtime.title"
+msgid "demo.chart-realtime.title"
 msgstr ""
 
 msgid "demo.grid-basic.description"
@@ -18401,18 +18389,6 @@ msgid "demo.popover-trigger.description"
 msgstr ""
 
 msgid "demo.popover-trigger.title"
-msgstr ""
-
-msgid "demo.prism-basic.description"
-msgstr ""
-
-msgid "demo.prism-basic.title"
-msgstr ""
-
-msgid "demo.prism-options.description"
-msgstr ""
-
-msgid "demo.prism-options.title"
 msgstr ""
 
 msgid "demo.progress-basic.description"
@@ -20845,7 +20821,7 @@ msgstr ""
 msgid "document.fragment.block-1"
 msgstr ""
 
-msgid "document.g2.block-1"
+msgid "document.chart.block-1"
 msgstr ""
 
 msgid "document.grid.block-1"
@@ -20948,9 +20924,6 @@ msgid "document.popover.block-1"
 msgstr ""
 
 msgid "document.popover.block-2"
-msgstr ""
-
-msgid "document.prism.block-1"
 msgstr ""
 
 msgid "document.progress.block-1"
@@ -21223,7 +21196,7 @@ msgstr ""
 msgid "page.fragment.title"
 msgstr ""
 
-msgid "page.g2.title"
+msgid "page.chart.title"
 msgstr ""
 
 msgid "page.grid.title"
@@ -21278,9 +21251,6 @@ msgid "page.popconfirm.title"
 msgstr ""
 
 msgid "page.popover.title"
-msgstr ""
-
-msgid "page.prism.title"
 msgstr ""
 
 msgid "page.progress.title"
@@ -21709,40 +21679,40 @@ msgstr ""
 msgid "page.infographic.title"
 msgstr ""
 
-msgid "demo.s2-basic.description"
+msgid "demo.sheet-basic.description"
 msgstr ""
 
-msgid "demo.s2-basic.title"
+msgid "demo.sheet-basic.title"
 msgstr ""
 
-msgid "demo.s2-dynamic.description"
+msgid "demo.sheet-dynamic.description"
 msgstr ""
 
-msgid "demo.s2-dynamic.title"
+msgid "demo.sheet-dynamic.title"
 msgstr ""
 
-msgid "demo.s2-switcher.description"
+msgid "demo.sheet-switcher.description"
 msgstr ""
 
-msgid "demo.s2-switcher.title"
+msgid "demo.sheet-switcher.title"
 msgstr ""
 
-msgid "demo.s2-events.description"
+msgid "demo.sheet-events.description"
 msgstr ""
 
-msgid "demo.s2-events.title"
+msgid "demo.sheet-events.title"
 msgstr ""
 
-msgid "demo.s2-table.description"
+msgid "demo.sheet-table.description"
 msgstr ""
 
-msgid "demo.s2-table.title"
+msgid "demo.sheet-table.title"
 msgstr ""
 
-msgid "document.s2.block-1"
+msgid "document.sheet.block-1"
 msgstr ""
 
-msgid "page.s2.title"
+msgid "page.sheet.title"
 msgstr ""
 
 msgid "api.Alert.n_close"
@@ -22027,49 +21997,49 @@ msgstr ""
 msgid "api.QRCode.n_refresh"
 msgstr ""
 
-msgid "api.S2.dataCfg"
+msgid "api.Sheet.dataCfg"
 msgstr ""
 
-msgid "api.S2.options"
+msgid "api.Sheet.options"
 msgstr ""
 
-msgid "api.S2.sheetType"
+msgid "api.Sheet.sheetType"
 msgstr ""
 
-msgid "api.S2.themeCfg"
+msgid "api.Sheet.themeCfg"
 msgstr ""
 
-msgid "api.S2.clickData"
+msgid "api.Sheet.clickData"
 msgstr ""
 
-msgid "api.S2.doubleClickData"
+msgid "api.Sheet.doubleClickData"
 msgstr ""
 
-msgid "api.S2.hoverData"
+msgid "api.Sheet.hoverData"
 msgstr ""
 
-msgid "api.S2.clear_on_unhover"
+msgid "api.Sheet.clear_on_unhover"
 msgstr ""
 
-msgid "api.S2.selectedData"
+msgid "api.Sheet.selectedData"
 msgstr ""
 
-msgid "api.S2.sortData"
+msgid "api.Sheet.sortData"
 msgstr ""
 
-msgid "api.S2.filterData"
+msgid "api.Sheet.filterData"
 msgstr ""
 
-msgid "api.S2.id"
+msgid "api.Sheet.id"
 msgstr ""
 
-msgid "api.S2.key"
+msgid "api.Sheet.key"
 msgstr ""
 
-msgid "api.S2.style"
+msgid "api.Sheet.style"
 msgstr ""
 
-msgid "api.S2.className"
+msgid "api.Sheet.className"
 msgstr ""
 
 msgid "api.Splitter.n_resize_end"
@@ -22620,22 +22590,22 @@ msgstr ""
 msgid "demo.infographic-swot.description"
 msgstr ""
 
-msgid "demo.s2-kpi-trend.title"
+msgid "demo.sheet-kpi-trend.title"
 msgstr ""
 
-msgid "demo.s2-kpi-trend.description"
+msgid "demo.sheet-kpi-trend.description"
 msgstr ""
 
-msgid "demo.s2-mini-chart.title"
+msgid "demo.sheet-mini-chart.title"
 msgstr ""
 
-msgid "demo.s2-mini-chart.description"
+msgid "demo.sheet-mini-chart.description"
 msgstr ""
 
-msgid "demo.g2-auto.title"
+msgid "demo.chart-auto.title"
 msgstr ""
 
-msgid "demo.g2-auto.description"
+msgid "demo.chart-auto.description"
 msgstr ""
 
 msgid "content.未配置环境变量的地图选项将被禁用。"
@@ -22671,7 +22641,9 @@ msgstr ""
 msgid "content.浏览器地图凭据"
 msgstr ""
 
-msgid "content.地图 token 会发送到浏览器。请使用绑定域名和最小权限的公开 Web Key；服务端秘密不得放入 Dash props。"
+msgid ""
+"content.地图 token 会发送到浏览器。请使用绑定域名和最小权限的公开 Web Key；服"
+"务端秘密不得放入 Dash props。"
 msgstr ""
 
 msgid "content.北京 - 上海"
@@ -22689,10 +22661,10 @@ msgstr ""
 msgid "content.销售数据"
 msgstr ""
 
-msgid "demo.s2-export.description"
+msgid "demo.sheet-export.description"
 msgstr ""
 
-msgid "demo.s2-export.title"
+msgid "demo.sheet-export.title"
 msgstr ""
 
 msgid "content.城市热度"
@@ -22716,17 +22688,23 @@ msgstr ""
 msgid "content.清空"
 msgstr ""
 
-msgid "demo.g2-openai.title"
+msgid "demo.chart-openai.title"
 msgstr ""
 
-msgid "demo.g2-openai.description"
+msgid "demo.chart-openai.description"
 msgstr ""
 
 #, python-brace-format
-msgid "content.生成按月份展示销售额的平滑折线图并显示数据点。数据：[{\"month\":\"一月\",\"sales\":38},{\"month\":\"二月\",\"sales\":52},{\"month\":\"三月\",\"sales\":61},{\"month\":\"四月\",\"sales\":45},{\"month\":\"五月\",\"sales\":72}]。字段映射：X=month，Y=sales。"
+msgid ""
+"content.生成按月份展示销售额的平滑折线图并显示数据点。数据：[{\"month\":\"一"
+"月\",\"sales\":38},{\"month\":\"二月\",\"sales\":52},{\"month\":\"三月\","
+"\"sales\":61},{\"month\":\"四月\",\"sales\":45},{\"month\":\"五月\","
+"\"sales\":72}]。字段映射：X=month，Y=sales。"
 msgstr ""
 
-msgid "content.推荐格式：先描述图表目标，再提供 JSON 对象数组，并说明 X、Y、颜色或分组字段；每条数据应使用一致的字段。"
+msgid ""
+"content.推荐格式：先描述图表目标，再提供 JSON 对象数组，并说明 X、Y、颜色或分"
+"组字段；每条数据应使用一致的字段。"
 msgstr ""
 
 msgid "content.描述数据、分析目标和期望的图表形式"
@@ -22735,27 +22713,32 @@ msgstr ""
 msgid "content.生成图表"
 msgstr ""
 
-msgid "content.输入图表需求后生成 G2 图表"
+msgid "content.输入图表需求后生成 Chart 图表"
 msgstr ""
 
-msgid "content.G2 图表已生成"
+msgid "content.Chart 图表已生成"
 msgstr ""
 
 msgid ""
-"content.请生成一张‘客户增长引擎’信息图，用横向箭头流程展示八个增长环节：线索获取 18.6（渠道投放与内容获客）、转化提效 "
-"12.4（线索评分与自动跟进）、复购提升 9.8（会员体系与权益运营）、口碑传播 6.2（社群激励与推荐裂变）、客户成功 "
-"7.1（培训支持与使用激活）、产品增长 10.2（试用转化与功能引导）、数据洞察 8.5（关键指标与归因分析）、生态合作 "
-"5.4（联合营销与资源互换）。每个环节使用语义匹配的图标，并用箭头体现连续增长路径。"
+"content.请生成一张‘客户增长引擎’信息图，用横向箭头流程展示八个增长环节：线索"
+"获取 18.6（渠道投放与内容获客）、转化提效 12.4（线索评分与自动跟进）、复购提"
+"升 9.8（会员体系与权益运营）、口碑传播 6.2（社群激励与推荐裂变）、客户成功 "
+"7.1（培训支持与使用激活）、产品增长 10.2（试用转化与功能引导）、数据洞察 8.5"
+"（关键指标与归因分析）、生态合作 5.4（联合营销与资源互换）。每个环节使用语义"
+"匹配的图标，并用箭头体现连续增长路径。"
 msgstr ""
 
 msgid "content.只读示例提示词；点击生成后由 OpenAI 流式生成信息图语法。"
 msgstr ""
 
 msgid ""
-"content.请帮我做一张月度渠道营收分析图。我想比较今年前四个月线上、门店和合作伙伴三个渠道的营收，同时看看每个月是否达到了总营收目标。数据是：1"
-" 月线上 42、门店 31、合作伙伴 18，目标 95；2 月线上 48、门店 35、合作伙伴 22，目标 108；3 月线上 55、门店 "
-"39、合作伙伴 27，目标 125；4 月线上 61、门店 44、合作伙伴 30，目标 "
-"140，单位都是万元。请用分组柱状图展示各渠道营收，再叠加一条平滑的目标折线和数据点。图例放在顶部，坐标轴和提示信息使用中文，鼠标悬停时能清楚看到月份、渠道和金额。"
+"content.请帮我做一张月度渠道营收分析图。我想比较今年前四个月线上、门店和合作"
+"伙伴三个渠道的营收，同时看看每个月是否达到了总营收目标。数据是：1 月线上 42、"
+"门店 31、合作伙伴 18，目标 95；2 月线上 48、门店 35、合作伙伴 22，目标 108；"
+"3 月线上 55、门店 39、合作伙伴 27，目标 125；4 月线上 61、门店 44、合作伙伴 "
+"30，目标 140，单位都是万元。请用分组柱状图展示各渠道营收，再叠加一条平滑的目"
+"标折线和数据点。图例放在顶部，坐标轴和提示信息使用中文，鼠标悬停时能清楚看到"
+"月份、渠道和金额。"
 msgstr ""
 
 msgid "content.像描述业务需求一样，说明想分析的问题、数据和期望的图形即可。"
@@ -22767,10 +22750,12 @@ msgstr ""
 msgid "content.市场份额构成"
 msgstr ""
 
-msgid "content.当前 G2 图表代码"
+msgid "content.当前 Chart 图表代码"
 msgstr ""
 
-msgid "content.描述分析问题，并提供数据、单位和期望图形；支持自然语言、表格、列表或 JSON"
+msgid ""
+"content.描述分析问题，并提供数据、单位和期望图形；支持自然语言、表格、列表或 "
+"JSON"
 msgstr ""
 
 msgid "content.查看代码"
@@ -22785,14 +22770,19 @@ msgstr ""
 msgid "content.营销活动投入产出"
 msgstr ""
 
-msgid "content.选择场景或直接输入自然语言，可提供表格、列表或 JSON 数据；说明分析问题、单位和期望图形即可。"
+msgid ""
+"content.选择场景或直接输入自然语言，可提供表格、列表或 JSON 数据；说明分析问"
+"题、单位和期望图形即可。"
 msgstr ""
 
 msgid ""
-"content.请帮我做一张月度渠道营收分析图。我想比较今年前四个月线上、门店和合作伙伴三个渠道的营收，同时看看每个月是否达到了总营收目标。数据是：1"
-" 月线上 42、门店 31、合作伙伴 18，目标 95；2 月线上 48、门店 35、合作伙伴 22，目标 108；3 月线上 55、门店 "
-"39、合作伙伴 27，目标 125；4 月线上 61、门店 44、合作伙伴 30，目标 "
-"140，单位都是万元。请用分组柱状图展示各渠道营收，再叠加一条平滑的目标折线和数据点。把不同颜色代表的渠道放在图表顶部说明，所有文字使用中文，鼠标移到图形上时能清楚看到月份、渠道和金额。"
+"content.请帮我做一张月度渠道营收分析图。我想比较今年前四个月线上、门店和合作"
+"伙伴三个渠道的营收，同时看看每个月是否达到了总营收目标。数据是：1 月线上 42、"
+"门店 31、合作伙伴 18，目标 95；2 月线上 48、门店 35、合作伙伴 22，目标 108；"
+"3 月线上 55、门店 39、合作伙伴 27，目标 125；4 月线上 61、门店 44、合作伙伴 "
+"30，目标 140，单位都是万元。请用分组柱状图展示各渠道营收，再叠加一条平滑的目"
+"标折线和数据点。把不同颜色代表的渠道放在图表顶部说明，所有文字使用中文，鼠标"
+"移到图形上时能清楚看到月份、渠道和金额。"
 msgstr ""
 
 msgid "content.选择场景或直接输入自然语言，说明分析问题、单位和期望图形。"
@@ -23098,10 +23088,13 @@ msgstr ""
 msgid "content.口碑-本地生活事业部-东成西就大区-大中台-运营"
 msgstr ""
 
-msgid "content.蚂蚁金服-平台数据技术事业群-数据平台部-数据资产平台-数据产品&运营"
+msgid ""
+"content.蚂蚁金服-平台数据技术事业群-数据平台部-数据资产平台-数据产品&运营"
 msgstr ""
 
-msgid "content.蚂蚁金服-支付宝事业群-商家服务及开放平台事业部-公共服务部-运营部-城市民生运营"
+msgid ""
+"content.蚂蚁金服-支付宝事业群-商家服务及开放平台事业部-公共服务部-运营部-城市"
+"民生运营"
 msgstr ""
 
 msgid "content.D 天 HH 时 mm 分 ss 秒"
@@ -23131,7 +23124,9 @@ msgstr ""
 msgid "content.用户须知：请在继续操作前完整阅读本说明。"
 msgstr ""
 
-msgid "content.本段内容用于演示阅读倒计时，实际项目中请替换为正式的服务条款、隐私说明和数据处理规则。"
+msgid ""
+"content.本段内容用于演示阅读倒计时，实际项目中请替换为正式的服务条款、隐私说"
+"明和数据处理规则。"
 msgstr ""
 
 msgid "content.启用滚轮缩放"
@@ -23347,12 +23342,6 @@ msgstr ""
 msgid "demo.g6-interaction.description"
 msgstr ""
 
-msgid "document.g6.block-1"
-msgstr ""
-
-msgid "document.g6.block-2"
-msgstr ""
-
 msgid "api.G6.data"
 msgstr ""
 
@@ -23396,15 +23385,6 @@ msgid "demo.x6-persistence.title"
 msgstr ""
 
 msgid "demo.x6-persistence.description"
-msgstr ""
-
-msgid "document.x6.block-1"
-msgstr ""
-
-msgid "document.x6.block-2"
-msgstr ""
-
-msgid "document.x6.block-3"
 msgstr ""
 
 msgid "api.X6.data"
@@ -23455,40 +23435,7 @@ msgstr ""
 msgid "content.结果输出"
 msgstr ""
 
-msgid "document.x6.block-4"
-msgstr ""
-
 msgid "page.l7.title"
-msgstr ""
-
-msgid "document.l7.block-1"
-msgstr ""
-
-msgid "document.l7.block-2"
-msgstr ""
-
-msgid "document.l7.block-3"
-msgstr ""
-
-msgid "document.l7.block-4"
-msgstr ""
-
-msgid "document.l7.block-5"
-msgstr ""
-
-msgid "document.l7.block-6"
-msgstr ""
-
-msgid "document.l7.block-7"
-msgstr ""
-
-msgid "document.l7.block-8"
-msgstr ""
-
-msgid "document.l7.block-9"
-msgstr ""
-
-msgid "document.l7.block-10"
 msgstr ""
 
 msgid "api.L7.map"
@@ -23513,6 +23460,9 @@ msgid "api.L7.viewState"
 msgstr ""
 
 msgid "api.L7.images"
+msgstr ""
+
+msgid "api.L7.fonts"
 msgstr ""
 
 msgid "api.L7.controls"
@@ -23566,13 +23516,13 @@ msgstr ""
 msgid "content.暗黑"
 msgstr ""
 
-msgid "demo.s2-theme.title"
+msgid "demo.sheet-theme.title"
 msgstr ""
 
-msgid "demo.s2-theme.description"
+msgid "demo.sheet-theme.description"
 msgstr ""
 
-msgid "api.S2.themeColor"
+msgid "api.Sheet.themeColor"
 msgstr ""
 
 msgid "content.API 网关"
@@ -23860,6 +23810,12 @@ msgstr ""
 msgid "demo.l7-base-layers.description"
 msgstr ""
 
+msgid "demo.l7-composite-layers.title"
+msgstr ""
+
+msgid "demo.l7-composite-layers.description"
+msgstr ""
+
 msgid "content.点图层"
 msgstr ""
 
@@ -23882,6 +23838,21 @@ msgid "content.栅格图层"
 msgstr ""
 
 msgid "content.图片栅格瓦片"
+msgstr ""
+
+msgid "content.气泡图层"
+msgstr ""
+
+msgid "content.区域图层"
+msgstr ""
+
+msgid "content.字体标注图层"
+msgstr ""
+
+msgid "content.图片标注图层"
+msgstr ""
+
+msgid "content.客流图层"
 msgstr ""
 
 msgid "content.苏州"
@@ -23923,34 +23894,299 @@ msgstr ""
 msgid "content.请在上方输入所选地图服务的 Token 后加载预览。"
 msgstr ""
 
-
 msgid "demo.pdf-generation.title"
 msgstr ""
-
 
 msgid "demo.pdf-generation.description"
 msgstr ""
 
-
 msgid "demo.pdf-output-modes.title"
 msgstr ""
-
 
 msgid "demo.pdf-output-modes.description"
 msgstr ""
 
-
 msgid "content.75 个官方示例：选择文档后由 PDF 组件生成并展示。"
 msgstr ""
-
 
 msgid "content.生成下载文件"
 msgstr ""
 
-
 msgid "content.生成 Base64"
 msgstr ""
 
-
 msgid "content.下载报告"
+msgstr ""
+
+msgid "demo.sheet-population-analysis.title"
+msgstr ""
+
+msgid "demo.sheet-population-analysis.description"
+msgstr ""
+
+msgid "content.18-29岁"
+msgstr ""
+
+msgid "content.30-39岁"
+msgstr ""
+
+msgid "content.40岁以上"
+msgstr ""
+
+msgid "content.A人群"
+msgstr ""
+
+msgid "content.B人群"
+msgstr ""
+
+msgid "content.一线城市"
+msgstr ""
+
+msgid "content.三线城市"
+msgstr ""
+
+msgid "content.中年"
+msgstr ""
+
+msgid "content.中收入"
+msgstr ""
+
+msgid "content.二线城市"
+msgstr ""
+
+msgid "content.互联网"
+msgstr ""
+
+msgid "content.人群"
+msgstr ""
+
+msgid "content.低收入"
+msgstr ""
+
+msgid "content.信用卡分期"
+msgstr ""
+
+msgid "content.信用卡支出"
+msgstr ""
+
+msgid "content.信用卡额度"
+msgstr ""
+
+msgid "content.全部 / 下钻结果"
+msgstr ""
+
+msgid "content.分群下钻表"
+msgstr ""
+
+msgid "content.制造业"
+msgstr ""
+
+msgid "content.单人群占比表"
+msgstr ""
+
+msgid "content.周环比差值"
+msgstr ""
+
+msgid "content.周环比率"
+msgstr ""
+
+msgid "content.商品类别"
+msgstr ""
+
+msgid "content.城市等级"
+msgstr ""
+
+msgid "content.多人群对比表"
+msgstr ""
+
+msgid "content.家居家电"
+msgstr ""
+
+msgid "content.对比 A、B 人群并突出显示差值"
+msgstr ""
+
+msgid "content.差值"
+msgstr ""
+
+msgid "content.年龄分布"
+msgstr ""
+
+msgid "content.所在城市"
+msgstr ""
+
+msgid "content.指标分组"
+msgstr ""
+
+msgid "content.指标对比表"
+msgstr ""
+
+msgid "content.搜索 PV"
+msgstr ""
+
+msgid "content.搜索 UV"
+msgstr ""
+
+msgid "content.收入水平"
+msgstr ""
+
+msgid "content.服饰鞋包"
+msgstr ""
+
+msgid "content.本周指标"
+msgstr ""
+
+msgid "content.核心人群"
+msgstr ""
+
+msgid "content.活跃特征"
+msgstr ""
+
+msgid "content.消费"
+msgstr ""
+
+msgid "content.消费偏好"
+msgstr ""
+
+msgid "content.潜力人群"
+msgstr ""
+
+msgid "content.点击 UV"
+msgstr ""
+
+msgid "content.点击任意数据单元格查看下钻结果"
+msgstr ""
+
+msgid "content.环比差值"
+msgstr ""
+
+msgid "content.环比率"
+msgstr ""
+
+msgid "content.类别"
+msgstr ""
+
+msgid "content.红色表示上涨，绿色表示下降"
+msgstr ""
+
+msgid "content.老年"
+msgstr ""
+
+msgid "content.职业"
+msgstr ""
+
+msgid "content.转化"
+msgstr ""
+
+msgid "content.返回全部"
+msgstr ""
+
+msgid "content.金融属性"
+msgstr ""
+
+msgid "content.销售量"
+msgstr ""
+
+msgid "content.青年"
+msgstr ""
+
+msgid "content.颜色越深表示占比越高"
+msgstr ""
+
+msgid "content.高收入"
+msgstr ""
+
+msgid "content.月初信用卡支出"
+msgstr ""
+
+msgid "content.月初信用卡分期"
+msgstr ""
+
+msgid "content.月初信用卡额度"
+msgstr ""
+
+msgid "content.青年高收入人群"
+msgstr ""
+
+msgid "content.青年中收入人群"
+msgstr ""
+
+msgid "content.青年低收入人群"
+msgstr ""
+
+msgid "content.中年高收入人群"
+msgstr ""
+
+msgid "content.中年中收入人群"
+msgstr ""
+
+msgid "content.中年低收入人群"
+msgstr ""
+
+msgid "content.老年高收入人群"
+msgstr ""
+
+msgid "content.老年中收入人群"
+msgstr ""
+
+msgid "content.老年低收入人群"
+msgstr ""
+
+msgid "content.一线城市服饰鞋包"
+msgstr ""
+
+msgid "content.一线城市家居家电"
+msgstr ""
+
+msgid "content.一线城市其他"
+msgstr ""
+
+msgid "content.二线城市服饰鞋包"
+msgstr ""
+
+msgid "content.二线城市家居家电"
+msgstr ""
+
+msgid "content.二线城市其他"
+msgstr ""
+
+msgid "content.三线城市服饰鞋包"
+msgstr ""
+
+msgid "content.三线城市家居家电"
+msgstr ""
+
+msgid "content.三线城市其他"
+msgstr ""
+
+msgid "content.下钻"
+msgstr ""
+
+msgid "content.合并"
+msgstr ""
+
+msgid "content.数据详情"
+msgstr ""
+
+msgid "content.按住 Shift 多选单元格进行人群合并"
+msgstr ""
+
+msgid "content.悬浮数据单元格查看详情并选择下钻"
+msgstr ""
+
+msgid "page.prism.title"
+msgstr ""
+
+msgid "demo.prism-basic.title"
+msgstr ""
+
+msgid "demo.prism-basic.description"
+msgstr ""
+
+msgid "demo.prism-options.title"
+msgstr ""
+
+msgid "demo.prism-options.description"
+msgstr ""
+
+msgid "document.prism.block-1"
 msgstr ""

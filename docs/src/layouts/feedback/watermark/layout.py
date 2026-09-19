@@ -172,7 +172,6 @@ def dash_state():
                             id="watermark-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],

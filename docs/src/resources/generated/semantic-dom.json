@@ -1415,30 +1415,6 @@
       "root": null
     }
   },
-  "TimelineItem": {
-    "classNames": {
-      "content": null,
-      "header": null,
-      "icon": null,
-      "rail": null,
-      "root": null,
-      "section": null,
-      "subtitle": null,
-      "title": null,
-      "wrapper": null
-    },
-    "styles": {
-      "content": null,
-      "header": null,
-      "icon": null,
-      "rail": null,
-      "root": null,
-      "section": null,
-      "subtitle": null,
-      "title": null,
-      "wrapper": null
-    }
-  },
   "TimePicker": {
     "classNames": {
       "input": null,

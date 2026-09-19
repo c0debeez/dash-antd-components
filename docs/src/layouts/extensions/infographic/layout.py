@@ -225,9 +225,8 @@ def llm_generation():
                         "",
                         id="infographic-llm-syntax",
                         language="plain",
-                        theme="system",
                         showLineNumbers=True,
-                        wrapLongLines=False,
+                        theme="system",
                         style={"minHeight": 200, "maxHeight": 320, "overflowY": "auto"},
                         className="m-0 min-w-0 rounded-none border-0",
                     ),
@@ -306,7 +305,7 @@ layout = dac.Flex(
             autoSize={{"minRows": 5, "maxRows": 8}},
         ),
         dac.Button({generate_label!r}, id="infographic-llm-generate", type="primary"),
-        dac.Prism("", id="infographic-llm-syntax", language="plain", showLineNumbers=True),
+        dac.Prism(code="", id="infographic-llm-syntax", language="plain", showLineNumbers=True, theme="system"),
         html.Div(
             dac.Infographic(
                 id="infographic-llm-result",
@@ -444,7 +443,7 @@ DEMOS = (
     DemoSpec(
         "infographic-llm-generation",
         "infographic",
-        "OpenAI 生成信息图",
+        "LLM 生成信息图",
         ("使用只读自然语言提示词，通过服务端 OpenAI 调用流式生成信息图语法，并根据当前文档语言展示对应示例代码。"),
         llm_generation,
         wide=True,

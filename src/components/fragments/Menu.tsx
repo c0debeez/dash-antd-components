@@ -8,7 +8,7 @@ import { findNavigationItem, navigateToLink } from "utils/links";
 
 /** Menu */
 const Menu = (props: MenuProps) => {
-    const { children, loading_state, activeKey, n_clicks, popupContainer, setProps, ...antdProps } = props;
+    const { loading_state, activeKey, n_clicks, popupContainer, setProps, ...antdProps } = props;
     void activeKey;
     const componentPath = getContextPath();
     const functionContext = { component: "Menu", id: antdProps.id, props };
@@ -63,9 +63,7 @@ const Menu = (props: MenuProps) => {
                 popupContainer ? () => document.querySelector(popupContainer) as HTMLElement : () => document.body
             }
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-        >
-            {children}
-        </Component>
+        />
     );
 };
 

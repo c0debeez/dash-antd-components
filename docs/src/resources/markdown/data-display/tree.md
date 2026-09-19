@@ -4,7 +4,7 @@ title: Tree 树形控件
 category: data-display
 order: 190
 icon: appstore-outlined
-components: [Tree, TreeNode, DirectoryTree]
+components: [Tree, DirectoryTree]
 ---
 
 <!-- i18n:document.tree.block-1 -->
@@ -39,4 +39,4 @@ components: [Tree, TreeNode, DirectoryTree]
 
 ## API
 
-<!-- api:Tree,TreeNode,DirectoryTree -->
+<!-- api:Tree,DirectoryTree -->

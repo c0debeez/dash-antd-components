@@ -413,7 +413,6 @@ def dash_state():
                             id="date-picker-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],
@@ -440,7 +439,6 @@ def dash_state():
                             id="date-range-picker-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],

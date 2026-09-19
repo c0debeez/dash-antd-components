@@ -178,7 +178,6 @@ def dash_config():
                             id="border-beam-state",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],

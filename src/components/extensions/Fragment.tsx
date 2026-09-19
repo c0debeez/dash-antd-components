@@ -4,8 +4,6 @@ import antdTheme from "antd/es/theme";
 import { FragmentProps } from "props/extensions/Fragment";
 import { sanitizeForDash } from "utils/antd";
 
-const { useToken } = antdTheme;
-
 const normalizeLocaleName = (value: unknown) => {
     if (typeof value !== "string" || !value) return "zh_CN";
     const [language, region] = value.replace("-", "_").split("_");
@@ -36,13 +34,23 @@ const isDarkColor = (value: unknown) => {
 };
 
 /** DOM-free container that exposes the nearest Ant Design theme tokens to Dash. */
-const Fragment = ({ setProps, children }: FragmentProps) => {
-    const { token: _token } = useToken();
+const Fragment = ({ setProps, children, tokenKeys }: FragmentProps) => {
+    const { hashId, token: rawToken } = antdTheme.useToken();
     const config = useContext(ConfigProvider.ConfigContext);
-    const token = useMemo(() => sanitizeForDash(_token) as FragmentProps["token"], [_token]);
+    const token = useMemo(() => {
+        const selectedToken =
+            tokenKeys === undefined
+                ? rawToken
+                : Object.fromEntries(
+                      tokenKeys
+                          .filter((key) => Object.prototype.hasOwnProperty.call(rawToken, key))
+                          .map((key) => [key, rawToken[key as keyof typeof rawToken]])
+                  );
+        return sanitizeForDash(selectedToken) as NonNullable<FragmentProps["token"]>;
+    }, [rawToken, tokenKeys]);
     const locale = normalizeLocaleName(config.locale?.locale);
-    const theme = isDarkColor(_token.colorBgContainer) ? "dark" : "light";
-    const serializedConfig = JSON.stringify({ token, locale, theme });
+    const theme = isDarkColor(rawToken.colorBgContainer) ? "dark" : "light";
+    const serializedConfig = JSON.stringify({ token, hashId, locale, theme });
     const previousConfig = useRef("");
     const setPropsRef = useRef(setProps);
 
@@ -53,9 +61,9 @@ const Fragment = ({ setProps, children }: FragmentProps) => {
     useEffect(() => {
         if (serializedConfig !== previousConfig.current) {
             previousConfig.current = serializedConfig;
-            setPropsRef.current?.({ token, locale, theme });
+            setPropsRef.current?.({ token, hashId, locale, theme });
         }
-    }, [locale, serializedConfig, theme, token]);
+    }, [hashId, locale, serializedConfig, theme, token]);
 
     return <>{children}</>;
 };

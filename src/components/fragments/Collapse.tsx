@@ -6,7 +6,7 @@ import { getContextPath, getLoadingState } from "utils/dash3";
 
 /** Collapse */
 const Collapse = (props: CollapseProps) => {
-    const { activeKey, children, items, loading_state, setProps } = props;
+    const { activeKey, items, loading_state, setProps } = props;
     const componentPath = getContextPath();
     const Component = AntdCollapse as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
@@ -23,9 +23,7 @@ const Collapse = (props: CollapseProps) => {
             activeKey={activeKey}
             onChange={(nextActiveKey: string | string[]) => setProps?.({ activeKey: nextActiveKey })}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-        >
-            {children}
-        </Component>
+        />
     );
 };
 

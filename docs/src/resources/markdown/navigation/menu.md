@@ -4,7 +4,7 @@ title: Menu 导航菜单
 category: navigation
 order: 40
 icon: appstore-outlined
-components: [Menu, MenuItem, MenuDivider, MenuItemGroup, SubMenu]
+components: [Menu]
 ---
 
 <!-- i18n:document.menu.block-1 -->
@@ -40,19 +40,3 @@ components: [Menu, MenuItem, MenuDivider, MenuItemGroup, SubMenu]
 <!-- api:Menu -->
 
 <!-- i18n:document.menu.block-2 -->
-
-<h3 id="menu-item-props">MenuItem Props</h3>
-
-<!-- api:MenuItem -->
-
-<h3 id="menu-divider-props">MenuDivider Props</h3>
-
-<!-- api:MenuDivider -->
-
-<h3 id="menu-item-group-props">MenuItemGroup Props</h3>
-
-<!-- api:MenuItemGroup -->
-
-<h3 id="sub-menu-props">SubMenu Props</h3>
-
-<!-- api:SubMenu -->

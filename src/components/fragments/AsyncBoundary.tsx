@@ -38,13 +38,10 @@ const INLINE_DISPLAY_COMPONENTS = new Set([
 ]);
 
 const DATA_DISPLAY_HEIGHTS: Record<string, number> = {
-    G2: 450,
-    G6: 450,
-    L7: 480,
-    X6: 450,
+    Chart: 450,
     Infographic: 450,
     Lottie: 300,
-    S2: 450,
+    Sheet: 450,
     Calendar: 256,
     Breadcrumb: 24,
     LunarCalendar: 384,

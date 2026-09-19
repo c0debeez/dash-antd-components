@@ -82,19 +82,13 @@ StyleType = TypedDict(
 
 _STYLE_TYPE_IMPORTS = _style_type_imports()
 style_prop = _static_type("typing.Union[StyleType, typing.Mapping[str, StyleValue]]")
-semantic_class_names_prop = _static_type(
-    "typing.Union[SemanticClassNamesType, FunctionPropsType, typing.Mapping[str, str]]"
-)
-semantic_styles_prop = _static_type(
-    "typing.Union[SemanticStylesType, FunctionPropsType, typing.Mapping[str, typing.Any]]"
-)
+semantic_class_names_prop = _static_type("typing.Union[SemanticClassNamesType, FunctionPropsType, typing.Mapping[str, str]]")
+semantic_styles_prop = _static_type("typing.Union[SemanticStylesType, FunctionPropsType, typing.Mapping[str, typing.Any]]")
 mapping_prop = _static_type("typing.Dict[str, typing.Any]")
 bool_or_mapping_prop = _static_type("typing.Union[bool, typing.Dict[str, typing.Any]]")
 function_props = _static_type("FunctionPropsType")
 function_props_or_bool = _static_type("typing.Union[bool, FunctionPropsType]")
-json_value_prop = _static_type(
-    "typing.Union[str, NumberType, bool, typing.Dict[str, typing.Any], typing.Sequence[typing.Any]]"
-)
+json_value_prop = _static_type("typing.Union[str, NumberType, bool, typing.Dict[str, typing.Any], typing.Sequence[typing.Any]]")
 json_sequence_prop = _static_type("typing.Sequence[typing.Any]")
 lottie_src_prop = _static_type("typing.Union[str, typing.Mapping[str, typing.Any]]")
 item_sequence_prop = _static_type("typing.Sequence[typing.Dict[str, typing.Any]]")
@@ -118,9 +112,7 @@ string_or_mapping_sequence_prop = _static_type(
 )
 bool_or_string_sequence_prop = _static_type("typing.Union[bool, typing.Sequence[str]]")
 bool_or_bool_sequence_prop = _static_type("typing.Union[bool, typing.Sequence[bool]]")
-string_or_key_sequence_prop = _static_type(
-    "typing.Union[str, NumberType, typing.Sequence[typing.Union[str, NumberType]]]"
-)
+string_or_key_sequence_prop = _static_type("typing.Union[str, NumberType, typing.Sequence[typing.Union[str, NumberType]]]")
 component_sequence_prop = _static_type("typing.Sequence[ComponentType]")
 component_or_mapping_prop = _static_type("typing.Union[ComponentType, typing.Dict[str, typing.Any]]")
 
@@ -356,8 +348,88 @@ MasonryGapType = TypedDict(
     },
 )"""
 
-_G2_IMAGE_EXPORT_TYPE_IMPORTS = """G2ImageExportConfig = TypedDict(
-    "G2ImageExportConfig",
+_EVENT_TYPE_IMPORTS = """EventSubscriptionOptionsType = TypedDict(
+    "EventSubscriptionOptionsType",
+    {
+        "throttle": NotRequired[NumberType],
+        "debounce": NotRequired[NumberType],
+        "maxItems": NotRequired[int],
+    },
+)
+EventSubscriptionsType = typing.Union[
+    typing.Sequence[str],
+    typing.Mapping[str, typing.Union[bool, EventSubscriptionOptionsType]],
+]"""
+
+_CHART_TYPE_IMPORTS = """ChartSpecType = TypedDict(
+    "ChartSpecType",
+    {
+        "type": NotRequired[str],
+        "data": NotRequired[typing.Any],
+        "encode": NotRequired[typing.Mapping[str, typing.Any]],
+        "transform": NotRequired[typing.Sequence[typing.Mapping[str, typing.Any]]],
+        "scale": NotRequired[typing.Mapping[str, typing.Mapping[str, typing.Any]]],
+        "coordinate": NotRequired[typing.Mapping[str, typing.Any]],
+        "axis": NotRequired[typing.Union[bool, typing.Mapping[str, typing.Any]]],
+        "legend": NotRequired[typing.Union[bool, typing.Mapping[str, typing.Any]]],
+        "tooltip": NotRequired[typing.Union[bool, typing.Mapping[str, typing.Any]]],
+        "interaction": NotRequired[typing.Union[bool, typing.Mapping[str, typing.Any]]],
+        "style": NotRequired[typing.Mapping[str, typing.Any]],
+        "labels": NotRequired[typing.Sequence[typing.Mapping[str, typing.Any]]],
+        "animate": NotRequired[typing.Union[bool, typing.Mapping[str, typing.Any]]],
+        "theme": NotRequired[typing.Union[str, typing.Mapping[str, typing.Any]]],
+        "children": NotRequired[typing.Sequence["ChartSpecType"]],
+        "clip": NotRequired[bool],
+        "layout": NotRequired[typing.Mapping[str, typing.Any]],
+        "title": NotRequired[typing.Union[str, typing.Mapping[str, typing.Any]]],
+        "slider": NotRequired[typing.Union[bool, typing.Mapping[str, typing.Any]]],
+        "scrollbar": NotRequired[typing.Union[bool, typing.Mapping[str, typing.Any]]],
+        "width": NotRequired[NumberType],
+        "height": NotRequired[NumberType],
+        "autoFit": NotRequired[bool],
+    },
+)
+ChartPointerType = TypedDict("ChartPointerType", {"x": NumberType, "y": NumberType})
+ChartEventDetailType = TypedDict(
+    "ChartEventDetailType",
+    {
+        "datum": NotRequired[typing.Any],
+        "data": NotRequired[typing.Sequence[typing.Any]],
+        "selection": NotRequired[typing.Any],
+        "pointer": NotRequired[ChartPointerType],
+        "count": NotRequired[int],
+        "truncated": NotRequired[bool],
+    },
+)
+ChartEventDataType = TypedDict(
+    "ChartEventDataType",
+    {
+        "schemaVersion": typing.Literal[1],
+        "source": typing.Literal["g2"],
+        "name": str,
+        "category": typing.Literal["pointer", "selection", "sort", "filter", "viewport", "lifecycle"],
+        "sequence": int,
+        "timestamp": NumberType,
+        "detail": NotRequired[ChartEventDetailType],
+    },
+)
+ChartSelectionStateType = TypedDict(
+    "ChartSelectionStateType",
+    {
+        "mode": typing.Literal["element", "brush", "axis"],
+        "data": typing.Sequence[typing.Any],
+        "count": int,
+        "truncated": bool,
+        "selection": NotRequired[typing.Any],
+        "timestamp": NumberType,
+    },
+)
+ChartViewStateType = TypedDict(
+    "ChartViewStateType",
+    {"width": NumberType, "height": NumberType, "autoFit": bool, "timestamp": NumberType},
+)
+ChartImageExportConfig = TypedDict(
+    "ChartImageExportConfig",
     {
         "label": str,
         "format": typing.Literal["png", "jpeg", "webp"],
@@ -411,31 +483,74 @@ _SOCKET_IO_OPTIONS_TYPE_IMPORTS = """SocketIOOptionsType = TypedDict(
     total=False,
 )"""
 
-_S2_TYPE_IMPORTS = """S2FieldsType = TypedDict(
-    "S2FieldsType",
+_SHEET_TYPE_IMPORTS = """SheetCustomTreeNodeType = TypedDict(
+    "SheetCustomTreeNodeType",
     {
-        "rows": typing.Sequence[str],
-        "columns": typing.Sequence[str],
+        "field": str,
+        "title": NotRequired[str],
+        "collapsed": NotRequired[bool],
+        "description": NotRequired[str],
+        "children": NotRequired[typing.Sequence["SheetCustomTreeNodeType"]],
+    },
+)
+SheetHeaderFieldType = typing.Union[str, SheetCustomTreeNodeType]
+SheetFieldsType = TypedDict(
+    "SheetFieldsType",
+    {
+        "rows": typing.Sequence[SheetHeaderFieldType],
+        "columns": typing.Sequence[SheetHeaderFieldType],
         "values": typing.Sequence[str],
         "valueInCols": bool,
+        "customValueOrder": typing.Optional[int],
+        "customTreeItems": typing.Sequence[typing.Mapping[str, typing.Any]],
     },
     total=False,
 )
-S2DataConfigType = TypedDict(
-    "S2DataConfigType",
+SheetDataConfigType = TypedDict(
+    "SheetDataConfigType",
     {
-        "fields": S2FieldsType,
+        "fields": SheetFieldsType,
         "data": typing.Sequence[typing.Mapping[str, typing.Any]],
         "meta": typing.Sequence[typing.Mapping[str, typing.Any]],
-        "sortParams": typing.Mapping[str, typing.Any],
+        "sortParams": typing.Sequence[typing.Mapping[str, typing.Any]],
         "filterParams": typing.Sequence[typing.Mapping[str, typing.Any]],
     },
     total=False,
 )
-S2CellInteractionType = TypedDict(
-    "S2CellInteractionType",
+SheetOptionsType = TypedDict(
+    "SheetOptionsType",
     {
-        "event": str,
+        "width": NotRequired[NumberType],
+        "height": NotRequired[NumberType],
+        "debug": NotRequired[bool],
+        "hierarchyType": NotRequired[typing.Literal["grid", "tree", "grid-tree"]],
+        "interaction": NotRequired[typing.Mapping[str, typing.Any]],
+        "style": NotRequired[typing.Mapping[str, typing.Any]],
+        "conditions": NotRequired[typing.Mapping[str, typing.Any]],
+        "tooltip": NotRequired[typing.Mapping[str, typing.Any]],
+        "totals": NotRequired[typing.Mapping[str, typing.Any]],
+        "pagination": NotRequired[typing.Mapping[str, typing.Any]],
+        "seriesNumber": NotRequired[typing.Mapping[str, typing.Any]],
+        "frozen": NotRequired[typing.Mapping[str, typing.Any]],
+        "cornerText": NotRequired[str],
+        "cornerExtraFieldText": NotRequired[str],
+        "placeholder": NotRequired[typing.Mapping[str, typing.Any]],
+        "device": NotRequired[typing.Literal["pc", "mobile"]],
+        "showDefaultHeaderActionIcon": NotRequired[bool],
+        "headerActionIcons": NotRequired[typing.Sequence[typing.Mapping[str, typing.Any]]],
+        "customSVGIcons": NotRequired[typing.Sequence[typing.Mapping[str, typing.Any]]],
+        "dataCell": NotRequired[typing.Mapping[str, typing.Any]],
+        "cornerCell": NotRequired[typing.Mapping[str, typing.Any]],
+        "seriesNumberCell": NotRequired[typing.Mapping[str, typing.Any]],
+        "rowCell": NotRequired[typing.Mapping[str, typing.Any]],
+        "colCell": NotRequired[typing.Mapping[str, typing.Any]],
+        "mergedCell": NotRequired[typing.Mapping[str, typing.Any]],
+        "frame": NotRequired[typing.Mapping[str, typing.Any]],
+    },
+)
+SheetCellType = TypedDict(
+    "SheetCellType",
+    {
         "cellType": str,
         "rowIndex": NotRequired[int],
         "colIndex": NotRequired[int],
@@ -445,22 +560,43 @@ S2CellInteractionType = TypedDict(
         "rowQuery": NotRequired[typing.Mapping[str, typing.Any]],
         "colQuery": NotRequired[typing.Mapping[str, typing.Any]],
         "isTotals": NotRequired[bool],
-        "timestamp": NumberType,
     },
 )
-S2SelectionDataType = TypedDict(
-    "S2SelectionDataType",
+SheetEventDetailType = TypedDict(
+    "SheetEventDetailType",
     {
-        "cells": typing.Sequence[typing.Mapping[str, typing.Any]],
+        "cell": NotRequired[SheetCellType],
+        "cells": NotRequired[typing.Sequence[SheetCellType]],
+        "operation": NotRequired[typing.Any],
+        "count": NotRequired[int],
+        "truncated": NotRequired[bool],
+    },
+)
+SheetEventDataType = TypedDict(
+    "SheetEventDataType",
+    {
+        "schemaVersion": typing.Literal[1],
+        "source": typing.Literal["s2"],
+        "name": str,
+        "category": typing.Literal["pointer", "selection", "sort", "filter", "viewport", "lifecycle"],
+        "sequence": int,
+        "timestamp": NumberType,
+        "detail": NotRequired[SheetEventDetailType],
+    },
+)
+SheetSelectionStateType = TypedDict(
+    "SheetSelectionStateType",
+    {
+        "cells": typing.Sequence[SheetCellType],
         "count": int,
         "truncated": bool,
         "timestamp": NumberType,
     },
 )
-S2OperationDataType = TypedDict(
-    "S2OperationDataType",
+SheetOperationStateType = TypedDict(
+    "SheetOperationStateType",
     {
-        "data": NotRequired[typing.Any],
+        "value": NotRequired[typing.Any],
         "timestamp": NumberType,
     },
 )"""
@@ -591,1117 +727,7 @@ def _semantic_type_imports(definitions: dict[str, dict[str, Any]]) -> str:
     return "\n\n".join(aliases)
 
 
-X6_TYPES = """X6PluginsType = TypedDict(
-    "X6PluginsType",
-    {
-        "selection": NotRequired[typing.Union[bool, typing.Dict[str, typing.Any]]],
-        "history": NotRequired[typing.Union[bool, typing.Dict[str, typing.Any]]],
-        "keyboard": NotRequired[typing.Union[bool, typing.Dict[str, typing.Any]]],
-        "snapline": NotRequired[typing.Union[bool, typing.Dict[str, typing.Any]]],
-        "transform": NotRequired[typing.Union[bool, typing.Dict[str, typing.Any]]],
-        "clipboard": NotRequired[typing.Union[bool, typing.Dict[str, typing.Any]]],
-    },
-)
-X6DataType = TypedDict(
-    "X6DataType",
-    {
-        "cells": NotRequired[typing.Sequence[typing.Dict[str, typing.Any]]],
-        "nodes": NotRequired[typing.Sequence[typing.Dict[str, typing.Any]]],
-        "edges": NotRequired[typing.Sequence[typing.Dict[str, typing.Any]]],
-    },
-)
-X6EventType = TypedDict(
-    "X6EventType",
-    {
-        "event": str,
-        "id": str,
-        "elementType": Literal["node", "edge"],
-        "data": typing.Dict[str, typing.Any],
-        "timestamp": NumberType,
-    },
-)
-"""
-
-
-L7_TYPES = """LeafletTileOptionsType = TypedDict(
-    "LeafletTileOptionsType",
-    {
-        "subdomains": NotRequired[typing.Union[str, typing.Sequence[str]]],
-        "attribution": NotRequired[str],
-        "minZoom": NotRequired[NumberType],
-        "maxZoom": NotRequired[NumberType],
-        "tileSize": NotRequired[NumberType],
-        "zoomOffset": NotRequired[NumberType],
-    },
-)
-MapType = TypedDict(
-    "MapType",
-    {
-        "type": NotRequired[Literal[
-            "Map", "Gaode", "Baidu", "Tencent", "Mapbox", "MapLibre",
-            "Leaflet", "Tianditu", "Google", "Earth",
-        ]],
-        "center": NotRequired[typing.Sequence[NumberType]],
-        "zoom": NotRequired[NumberType],
-        "minZoom": NotRequired[NumberType],
-        "maxZoom": NotRequired[NumberType],
-        "pitch": NotRequired[NumberType],
-        "rotation": NotRequired[NumberType],
-        "bearing": NotRequired[NumberType],
-        "minPitch": NotRequired[NumberType],
-        "maxPitch": NotRequired[NumberType],
-        "rotateEnable": NotRequired[bool],
-        "interactive": NotRequired[bool],
-        "scrollZoom": NotRequired[typing.Union[bool, typing.Mapping[str, typing.Any]]],
-        "boxZoom": NotRequired[bool],
-        "dragRotate": NotRequired[bool],
-        "dragPan": NotRequired[typing.Union[bool, typing.Mapping[str, typing.Any]]],
-        "keyboard": NotRequired[bool],
-        "doubleClickZoom": NotRequired[bool],
-        "touchZoomRotate": NotRequired[typing.Union[bool, typing.Mapping[str, typing.Any]]],
-        "touchPitch": NotRequired[typing.Union[bool, typing.Mapping[str, typing.Any]]],
-        "cooperativeGestures": NotRequired[typing.Union[bool, typing.Mapping[str, typing.Any]]],
-        "trackResize": NotRequired[bool],
-        "renderWorldCopies": NotRequired[bool],
-        "maxBounds": NotRequired[typing.Sequence[typing.Sequence[NumberType]]],
-        "bounds": NotRequired[typing.Sequence[typing.Sequence[NumberType]]],
-        "fitBoundsOptions": NotRequired[typing.Mapping[str, typing.Any]],
-        "bearingSnap": NotRequired[NumberType],
-        "fadeDuration": NotRequired[NumberType],
-        "clickTolerance": NotRequired[NumberType],
-        "pitchWithRotate": NotRequired[bool],
-        "style": NotRequired[typing.Union[str, typing.Mapping[str, typing.Any]]],
-        "tileOptions": NotRequired[LeafletTileOptionsType],
-        "token": NotRequired[str],
-        "accessToken": NotRequired[str],
-        "version": NotRequired[str],
-        "plugin": NotRequired[typing.Sequence[str]],
-        "libraries": NotRequired[typing.Sequence[str]],
-        "mapSize": NotRequired[NumberType],
-        "attributionControl": NotRequired[bool],
-        "logoVisible": NotRequired[bool],
-        "offsetCoordinate": NotRequired[bool],
-        "offsetZoom": NotRequired[NumberType],
-        "antialias": NotRequired[bool],
-        "viewMode": NotRequired[Literal["2D", "3D"]],
-        "options": NotRequired[typing.Mapping[str, typing.Any]],
-    },
-)
-ControlPositionType = Literal[
-    "topright", "topleft", "bottomright", "bottomleft", "topcenter", "bottomcenter",
-    "leftcenter", "rightcenter", "lefttop", "righttop", "leftbottom", "rightbottom",
-]
-SceneOptionsType = TypedDict(
-    "SceneOptionsType",
-    {
-        "logoPosition": NotRequired[ControlPositionType],
-        "logoVisible": NotRequired[bool],
-        "antialias": NotRequired[bool],
-        "stencil": NotRequired[bool],
-        "preserveDrawingBuffer": NotRequired[bool],
-        "renderer": NotRequired[Literal["device", "regl"]],
-        "animate": NotRequired[bool],
-        "debug": NotRequired[bool],
-        "pickBufferScale": NotRequired[NumberType],
-        "fitBoundsOptions": NotRequired[typing.Mapping[str, typing.Any]],
-        "enableMultiPassRenderer": NotRequired[bool],
-        "enableWebGPU": NotRequired[bool],
-        "shaderCompilerPath": NotRequired[str],
-    },
-)
-ViewStateType = TypedDict(
-    "ViewStateType",
-    {
-        "center": NotRequired[typing.Sequence[NumberType]],
-        "zoom": NotRequired[NumberType],
-        "pitch": NotRequired[NumberType],
-        "rotation": NotRequired[NumberType],
-        "bounds": NotRequired[typing.Sequence[typing.Sequence[NumberType]]],
-        "fitBoundsOptions": NotRequired[typing.Mapping[str, typing.Any]],
-    },
-)
-GeoJSONVTOptionsType = TypedDict(
-    "GeoJSONVTOptionsType",
-    {
-        "maxZoom": NotRequired[int],
-        "indexMaxZoom": NotRequired[int],
-        "indexMaxPoints": NotRequired[int],
-        "tolerance": NotRequired[NumberType],
-        "extent": NotRequired[int],
-        "buffer": NotRequired[int],
-        "lineMetrics": NotRequired[bool],
-        "promoteId": NotRequired[typing.Optional[str]],
-        "generateId": NotRequired[bool],
-        "debug": NotRequired[Literal[0, 1, 2]],
-    },
-)
-WMTSOptionsType = TypedDict(
-    "WMTSOptionsType",
-    {
-        "layer": str,
-        "tileMatrixset": str,
-        "format": str,
-        "version": NotRequired[str],
-        "style": NotRequired[str],
-        "service": NotRequired[str],
-    },
-)
-TileRequestParametersType = TypedDict(
-    "TileRequestParametersType",
-    {
-        "headers": NotRequired[typing.Mapping[str, str]],
-        "method": NotRequired[Literal["GET", "POST", "PUT"]],
-        "body": NotRequired[str],
-        "type": NotRequired[Literal["string", "json", "arrayBuffer"]],
-        "credentials": NotRequired[Literal["same-origin", "include"]],
-        "collectResourceTiming": NotRequired[bool],
-    },
-)
-TileBandType = TypedDict(
-    "TileBandType",
-    {
-        "url": str,
-        "bands": typing.Sequence[int],
-    },
-)
-ParserType = TypedDict(
-    "ParserType",
-    {
-        "type": Literal[
-            "csv", "json", "geojson", "image", "raster", "rasterRgb",
-            "rgb", "ndi", "rasterTile", "mvt", "geojsonvt",
-        ],
-        "x": NotRequired[str],
-        "y": NotRequired[str],
-        "x1": NotRequired[str],
-        "y1": NotRequired[str],
-        "coordinates": NotRequired[typing.Union[str, typing.Sequence[typing.Sequence[NumberType]]]],
-        "geometry": NotRequired[str],
-        "tileSize": NotRequired[int],
-        "minZoom": NotRequired[NumberType],
-        "maxZoom": NotRequired[NumberType],
-        "zoomOffset": NotRequired[NumberType],
-        "extent": NotRequired[typing.Sequence[NumberType]],
-        "width": NotRequired[int],
-        "height": NotRequired[int],
-        "min": NotRequired[NumberType],
-        "max": NotRequired[NumberType],
-        "dataType": NotRequired[Literal[
-            "image", "customImage", "arraybuffer", "rgb", "terrainRGB",
-            "customRGB", "customArrayBuffer", "customTerrainRGB",
-        ]],
-        "updateStrategy": NotRequired[Literal["realtime", "overlap", "replace"]],
-        "warp": NotRequired[bool],
-        "requestParameters": NotRequired[TileRequestParametersType],
-        "featureId": NotRequired[str],
-        "sourceLayer": NotRequired[str],
-        "coord": NotRequired[str],
-        "geojsonvtOptions": NotRequired[GeoJSONVTOptionsType],
-        "wmtsOptions": NotRequired[WMTSOptionsType],
-        "format": NotRequired[FunctionPropsType],
-        "operation": NotRequired[typing.Any],
-        "getCustomData": NotRequired[FunctionPropsType],
-        "getURLFromTemplate": NotRequired[FunctionPropsType],
-        "transformResponse": NotRequired[FunctionPropsType],
-    },
-)
-AggregateTransformType = TypedDict(
-    "AggregateTransformType",
-    {
-        "type": Literal["grid", "hexagon"],
-        "size": NumberType,
-        "field": NotRequired[str],
-        "method": NotRequired[typing.Union[
-            Literal["count", "max", "min", "sum", "mean"], FunctionPropsType,
-        ]],
-    },
-)
-JoinTransformType = TypedDict(
-    "JoinTransformType",
-    {
-        "type": Literal["join"],
-        "sourceField": str,
-        "targetField": str,
-        "data": typing.Sequence[typing.Any],
-    },
-)
-CallbackTransformType = TypedDict(
-    "CallbackTransformType",
-    {
-        "type": Literal["map", "filter"],
-        "callback": FunctionPropsType,
-    },
-)
-SourceTransformType = typing.Union[
-    AggregateTransformType,
-    JoinTransformType,
-    CallbackTransformType,
-    typing.Mapping[str, typing.Any],
-]
-ClusterOptionsType = TypedDict(
-    "ClusterOptionsType",
-    {
-        "radius": NotRequired[NumberType],
-        "minZoom": NotRequired[NumberType],
-        "maxZoom": NotRequired[NumberType],
-        "zoom": NotRequired[NumberType],
-        "bbox": NotRequired[typing.Sequence[NumberType]],
-        "field": NotRequired[str],
-        "method": NotRequired[typing.Union[
-            Literal["count", "max", "min", "sum", "mean"], FunctionPropsType,
-        ]],
-    },
-)
-SourceOptionsType = TypedDict(
-    "SourceOptionsType",
-    {
-        "parser": NotRequired[typing.Union[ParserType, typing.Mapping[str, typing.Any]]],
-        "transforms": NotRequired[typing.Sequence[SourceTransformType]],
-        "cluster": NotRequired[bool],
-        "clusterOptions": NotRequired[ClusterOptionsType],
-        "autoRender": NotRequired[bool],
-    },
-)
-SourceType = TypedDict(
-    "SourceType",
-    {
-        "data": typing.Any,
-        "options": NotRequired[typing.Union[SourceOptionsType, typing.Mapping[str, typing.Any]]],
-    },
-)
-LayerOptionsType = TypedDict(
-    "LayerOptionsType",
-    {
-        "autoFit": NotRequired[bool],
-        "zIndex": NotRequired[NumberType],
-        "minZoom": NotRequired[NumberType],
-        "maxZoom": NotRequired[NumberType],
-        "visible": NotRequired[bool],
-        "blend": NotRequired[Literal["normal", "additive", "subtractive", "min", "max", "none"]],
-        "fitBoundsOptions": NotRequired[typing.Mapping[str, typing.Any]],
-        "mask": NotRequired[bool],
-        "maskLayers": NotRequired[typing.Sequence[str]],
-        "enableMask": NotRequired[bool],
-        "maskInside": NotRequired[bool],
-        "maskOperation": NotRequired[Literal["and", "or"]],
-        "pickingBuffer": NotRequired[NumberType],
-        "enablePropagation": NotRequired[bool],
-        "enableRelativeCoordinates": NotRequired[bool],
-        "enablePicking": NotRequired[bool],
-        "featureId": NotRequired[str],
-        "sourceLayer": NotRequired[str],
-    },
-)
-ChannelMappingType = TypedDict(
-    "ChannelMappingType",
-    {"field": str, "values": NotRequired[typing.Any]},
-)
-ShapeType = typing.Union[
-    str,
-    typing.Sequence[str],
-    ChannelMappingType,
-    typing.Mapping[str, typing.Any],
-]
-ColorType = typing.Union[
-    str,
-    typing.Sequence[str],
-    ChannelMappingType,
-    typing.Mapping[str, typing.Any],
-]
-SizeType = typing.Union[
-    NumberType,
-    typing.Sequence[NumberType],
-    ChannelMappingType,
-    typing.Mapping[str, typing.Any],
-]
-RotateType = typing.Union[NumberType, ChannelMappingType, typing.Mapping[str, typing.Any]]
-TextureType = typing.Union[
-    str,
-    typing.Sequence[str],
-    ChannelMappingType,
-    typing.Mapping[str, typing.Any],
-]
-FilterType = typing.Union[FunctionPropsType, ChannelMappingType, typing.Mapping[str, typing.Any]]
-ScaleConfigType = TypedDict(
-    "ScaleConfigType",
-    {
-        "type": NotRequired[Literal[
-            "linear", "power", "log", "identity", "time", "quantile",
-            "quantize", "threshold", "diverging", "sequential", "cat", "custom",
-        ]],
-        "neutral": NotRequired[NumberType],
-        "field": NotRequired[str],
-        "domain": NotRequired[typing.Sequence[typing.Any]],
-        "range": NotRequired[typing.Sequence[typing.Any]],
-        "unknown": NotRequired[typing.Any],
-        "ticks": NotRequired[typing.Sequence[typing.Any]],
-        "nice": NotRequired[bool],
-        "clamp": NotRequired[bool],
-        "format": NotRequired[FunctionPropsType],
-    },
-)
-ScaleType = typing.Mapping[
-    str,
-    typing.Union[ScaleConfigType, typing.Mapping[str, typing.Any]],
-]
-AnimateOptionsType = TypedDict(
-    "AnimateOptionsType",
-    {
-        "enable": NotRequired[bool],
-        "type": NotRequired[str],
-        "interval": NotRequired[NumberType],
-        "duration": NotRequired[NumberType],
-        "trailLength": NotRequired[NumberType],
-        "repeat": NotRequired[NumberType],
-        "speed": NotRequired[NumberType],
-        "rings": NotRequired[NumberType],
-    },
-)
-ActiveOptionsType = TypedDict(
-    "ActiveOptionsType",
-    {
-        "color": typing.Union[str, typing.Sequence[NumberType]],
-        "mix": NotRequired[NumberType],
-    },
-)
-BaseStyleType = TypedDict(
-    "BaseStyleType",
-    {
-        "opacity": NotRequired[NumberType],
-        "depth": NotRequired[bool],
-        "blend": NotRequired[str],
-        "raisingHeight": NotRequired[NumberType],
-        "heightfixed": NotRequired[bool],
-        "zIndex": NotRequired[NumberType],
-        "mask": NotRequired[bool],
-        "maskInside": NotRequired[bool],
-        "enableRelativeCoordinates": NotRequired[bool],
-        "color": NotRequired[str],
-        "size": NotRequired[NumberType],
-    },
-)
-PointShapeNameType = typing.Union[
-    Literal[
-        "circle", "square", "triangle", "hexagon", "pentagon", "octogon",
-        "hexagram", "rhombus", "vesica", "cylinder", "triangleColumn",
-        "hexagonColumn", "squareColumn", "text", "image", "simple", "dot", "radar",
-    ],
-    str,
-]
-PointShapeType = typing.Union[
-    PointShapeNameType,
-    typing.Sequence[PointShapeNameType],
-    ChannelMappingType,
-    typing.Mapping[str, typing.Any],
-]
-PointAnchorType = Literal[
-    "center", "top", "top-right", "right", "bottom-right", "bottom",
-    "bottom-left", "left", "top-left", "bottom-center",
-]
-OpacityLinearType = TypedDict(
-    "OpacityLinearType",
-    {
-        "enable": bool,
-        "dir": Literal["up", "down"],
-    },
-)
-PointStyleType = TypedDict(
-    "PointStyleType",
-    {
-        "opacity": NotRequired[NumberType],
-        "strokeOpacity": NotRequired[NumberType],
-        "strokeWidth": NotRequired[NumberType],
-        "stroke": NotRequired[str],
-        "blur": NotRequired[NumberType],
-        "offsets": NotRequired[typing.Sequence[NumberType]],
-        "rotation": NotRequired[NumberType],
-        "unit": NotRequired[Literal["pixel", "meter"]],
-        "raisingHeight": NotRequired[NumberType],
-        "heightfixed": NotRequired[bool],
-        "depth": NotRequired[bool],
-        "lightEnable": NotRequired[bool],
-        "billboard": NotRequired[bool],
-        "anchor": NotRequired[PointAnchorType],
-        "textOffset": NotRequired[typing.Sequence[NumberType]],
-        "textAnchor": NotRequired[PointAnchorType],
-        "spacing": NotRequired[NumberType],
-        "padding": NotRequired[typing.Sequence[NumberType]],
-        "backgroundColor": NotRequired[str],
-        "backgroundPadding": NotRequired[typing.Union[NumberType, typing.Sequence[NumberType]]],
-        "backgroundRadius": NotRequired[NumberType],
-        "backgroundShape": NotRequired[Literal["rect", "circle", "circle-rect"]],
-        "halo": NotRequired[NumberType],
-        "gamma": NotRequired[NumberType],
-        "fontWeight": NotRequired[typing.Union[str, NumberType]],
-        "fontFamily": NotRequired[str],
-        "textAllowOverlap": NotRequired[bool],
-        "allowOverlap": NotRequired[bool],
-        "pickLight": NotRequired[bool],
-        "sourceColor": NotRequired[str],
-        "targetColor": NotRequired[str],
-        "opacityLinear": NotRequired[OpacityLinearType],
-        "speed": NotRequired[NumberType],
-        "relativeOrigin": NotRequired[typing.Sequence[NumberType]],
-        "coord": NotRequired[str],
-        "featureId": NotRequired[str],
-        "sourceLayer": NotRequired[str],
-    },
-)
-LineShapeType = Literal["line", "arc", "arc3d", "greatcircle", "wall", "flowline", "simple"]
-ArrowType = Literal["circle", "triangle", "rect", "diamond", "classic", "halfTriangle", "none"]
-ArrowOptionsType = TypedDict(
-    "ArrowOptionsType",
-    {
-        "type": ArrowType,
-        "width": NotRequired[NumberType],
-        "height": NotRequired[NumberType],
-        "radius": NotRequired[NumberType],
-    },
-)
-LineSymbolType = TypedDict(
-    "LineSymbolType",
-    {
-        "source": typing.Union[ArrowType, ArrowOptionsType],
-        "target": typing.Union[ArrowType, ArrowOptionsType],
-    },
-)
-ColorRampType = TypedDict(
-    "ColorRampType",
-    {
-        "type": NotRequired[Literal["cat", "linear", "quantize", "custom"]],
-        "positions": typing.Sequence[NumberType],
-        "colors": typing.Sequence[str],
-    },
-)
-LineStyleType = TypedDict(
-    "LineStyleType",
-    {
-        "opacity": NotRequired[NumberType],
-        "lineType": NotRequired[Literal["solid", "dash"]],
-        "dashArray": NotRequired[typing.Sequence[NumberType]],
-        "segmentNumber": NotRequired[int],
-        "forward": NotRequired[bool],
-        "lineTexture": NotRequired[bool],
-        "iconStep": NotRequired[NumberType],
-        "iconStepCount": NotRequired[NumberType],
-        "textureBlend": NotRequired[Literal["normal", "replace"]],
-        "linearDir": NotRequired[Literal["vertical", "horizontal"]],
-        "sourceColor": NotRequired[str],
-        "targetColor": NotRequired[str],
-        "thetaOffset": NotRequired[NumberType],
-        "globalArcHeight": NotRequired[NumberType],
-        "vertexHeightScale": NotRequired[NumberType],
-        "borderWidth": NotRequired[NumberType],
-        "borderColor": NotRequired[str],
-        "strokeWidth": NotRequired[NumberType],
-        "stroke": NotRequired[str],
-        "strokeOpacity": NotRequired[NumberType],
-        "blur": NotRequired[typing.Sequence[NumberType]],
-        "symbol": NotRequired[LineSymbolType],
-        "rampColors": NotRequired[ColorRampType],
-        "gapWidth": NotRequired[NumberType],
-        "offsets": NotRequired[typing.Sequence[NumberType]],
-        "raisingHeight": NotRequired[NumberType],
-        "heightfixed": NotRequired[bool],
-        "depth": NotRequired[bool],
-        "relativeOrigin": NotRequired[typing.Sequence[NumberType]],
-        "coord": NotRequired[str],
-        "featureId": NotRequired[str],
-        "sourceLayer": NotRequired[str],
-        "enablePicking": NotRequired[bool],
-        "workerEnabled": NotRequired[bool],
-    },
-)
-PolygonShapeNameType = typing.Union[
-    Literal[
-        "fill", "extrude", "extrusion", "line", "water", "ocean",
-    ],
-    PointShapeNameType,
-]
-PolygonShapeType = typing.Union[
-    PolygonShapeNameType,
-    typing.Sequence[PolygonShapeNameType],
-    ChannelMappingType,
-    typing.Mapping[str, typing.Any],
-]
-PolygonOpacityLinearType = TypedDict(
-    "PolygonOpacityLinearType",
-    {
-        "enable": bool,
-        "dir": Literal["in", "out"],
-    },
-)
-PolygonStyleType = TypedDict(
-    "PolygonStyleType",
-    {
-        "opacity": NotRequired[NumberType],
-        "stroke": NotRequired[str],
-        "strokeWidth": NotRequired[NumberType],
-        "strokeOpacity": NotRequired[NumberType],
-        "depth": NotRequired[bool],
-        "raisingHeight": NotRequired[NumberType],
-        "heightfixed": NotRequired[bool],
-        "relativeOrigin": NotRequired[typing.Sequence[NumberType]],
-        "coord": NotRequired[str],
-        "opacityLinear": NotRequired[PolygonOpacityLinearType],
-        "topsurface": NotRequired[bool],
-        "sidesurface": NotRequired[bool],
-        "mapTexture": NotRequired[str],
-        "sourceColor": NotRequired[str],
-        "targetColor": NotRequired[str],
-        "pickLight": NotRequired[bool],
-        "extrusionBase": NotRequired[NumberType],
-        "waterTexture": NotRequired[str],
-        "speed": NotRequired[NumberType],
-        "watercolor": NotRequired[str],
-        "watercolor2": NotRequired[str],
-        "featureId": NotRequired[str],
-        "sourceLayer": NotRequired[str],
-    },
-)
-HeatmapStyleType = TypedDict(
-    "HeatmapStyleType",
-    {
-        "opacity": NotRequired[NumberType],
-        "intensity": NotRequired[NumberType],
-        "radius": NotRequired[NumberType],
-        "angle": NotRequired[NumberType],
-        "rampColors": NotRequired[typing.Mapping[str, typing.Any]],
-        "coverage": NotRequired[NumberType],
-    },
-)
-RasterStyleType = TypedDict(
-    "RasterStyleType",
-    {
-        "opacity": NotRequired[NumberType],
-        "domain": NotRequired[typing.Sequence[NumberType]],
-        "noDataValue": NotRequired[NumberType],
-        "clampLow": NotRequired[bool],
-        "clampHigh": NotRequired[bool],
-        "rampColors": NotRequired[ColorRampType],
-        "channelRMax": NotRequired[NumberType],
-        "channelGMax": NotRequired[NumberType],
-        "channelBMax": NotRequired[NumberType],
-        "rScaler": NotRequired[NumberType],
-        "gScaler": NotRequired[NumberType],
-        "bScaler": NotRequired[NumberType],
-        "offset": NotRequired[NumberType],
-    },
-)
-RasterParserType = TypedDict(
-    "RasterParserType",
-    {
-        "type": Literal["raster", "rasterRgb", "rgb", "ndi", "image", "rasterTile"],
-        "extent": NotRequired[typing.Sequence[NumberType]],
-        "coordinates": NotRequired[typing.Sequence[typing.Sequence[NumberType]]],
-        "width": NotRequired[int],
-        "height": NotRequired[int],
-        "min": NotRequired[NumberType],
-        "max": NotRequired[NumberType],
-        "bands": NotRequired[typing.Sequence[int]],
-        "countCut": NotRequired[typing.Sequence[NumberType]],
-        "RMinMax": NotRequired[typing.Sequence[NumberType]],
-        "GMinMax": NotRequired[typing.Sequence[NumberType]],
-        "BMinMax": NotRequired[typing.Sequence[NumberType]],
-        "tileSize": NotRequired[int],
-        "minZoom": NotRequired[NumberType],
-        "maxZoom": NotRequired[NumberType],
-        "zoomOffset": NotRequired[NumberType],
-        "dataType": NotRequired[Literal[
-            "image", "customImage", "arraybuffer", "rgb", "terrainRGB",
-            "customRGB", "customArrayBuffer", "customTerrainRGB",
-        ]],
-        "updateStrategy": NotRequired[Literal["realtime", "overlap", "replace"]],
-        "warp": NotRequired[bool],
-        "requestParameters": NotRequired[TileRequestParametersType],
-        "format": NotRequired[FunctionPropsType],
-        "operation": NotRequired[typing.Any],
-        "getCustomData": NotRequired[FunctionPropsType],
-        "getURLFromTemplate": NotRequired[FunctionPropsType],
-        "transformResponse": NotRequired[FunctionPropsType],
-    },
-)
-RasterSourceOptionsType = TypedDict(
-    "RasterSourceOptionsType",
-    {
-        "parser": RasterParserType,
-        "autoRender": NotRequired[bool],
-    },
-)
-RasterSourceType = TypedDict(
-    "RasterSourceType",
-    {
-        "data": typing.Union[
-            str,
-            typing.Sequence[str],
-            typing.Sequence[NumberType],
-            typing.Sequence[typing.Sequence[NumberType]],
-            typing.Sequence[TileBandType],
-            typing.Mapping[str, typing.Any],
-            typing.Sequence[typing.Mapping[str, typing.Any]],
-        ],
-        "options": RasterSourceOptionsType,
-    },
-)
-ImageParserType = TypedDict(
-    "ImageParserType",
-    {
-        "type": Literal["image"],
-        "extent": NotRequired[typing.Sequence[NumberType]],
-        "coordinates": NotRequired[typing.Sequence[typing.Sequence[NumberType]]],
-        "requestParameters": NotRequired[typing.Mapping[str, typing.Any]],
-    },
-)
-ImageSourceOptionsType = TypedDict(
-    "ImageSourceOptionsType",
-    {
-        "parser": ImageParserType,
-        "autoRender": NotRequired[bool],
-    },
-)
-ImageSourceType = TypedDict(
-    "ImageSourceType",
-    {
-        "data": typing.Union[str, typing.Sequence[str]],
-        "options": ImageSourceOptionsType,
-    },
-)
-ImageStyleType = TypedDict(
-    "ImageStyleType",
-    {
-        "opacity": NotRequired[NumberType],
-        "brightness": NotRequired[NumberType],
-        "contrast": NotRequired[NumberType],
-        "saturation": NotRequired[NumberType],
-        "gamma": NotRequired[NumberType],
-    },
-)
-GeometryStyleType = TypedDict(
-    "GeometryStyleType",
-    {
-        "opacity": NotRequired[NumberType],
-        "mapTexture": NotRequired[str],
-        "terrainTexture": NotRequired[str],
-        "center": NotRequired[typing.Sequence[NumberType]],
-        "width": NotRequired[NumberType],
-        "height": NotRequired[NumberType],
-        "widthSegments": NotRequired[int],
-        "heightSegments": NotRequired[int],
-        "terrainClipHeight": NotRequired[NumberType],
-        "rgb2height": NotRequired[FunctionPropsType],
-        "canvasWidth": NotRequired[int],
-        "canvasHeight": NotRequired[int],
-        "drawCanvas": NotRequired[FunctionPropsType],
-        "spriteAnimate": NotRequired[Literal["up", "down"]],
-        "spriteRadius": NotRequired[NumberType],
-        "spriteCount": NotRequired[int],
-        "spriteSpeed": NotRequired[NumberType],
-        "spriteTop": NotRequired[NumberType],
-        "spriteBottom": NotRequired[NumberType],
-        "spriteUpdate": NotRequired[NumberType],
-        "spriteScale": NotRequired[NumberType],
-    },
-)
-CityBuildingSweepType = TypedDict(
-    "CityBuildingSweepType",
-    {
-        "enable": bool,
-        "sweepRadius": NumberType,
-        "sweepColor": str,
-        "sweepSpeed": NumberType,
-        "sweepCenter": NotRequired[typing.Sequence[NumberType]],
-    },
-)
-CityBuildingStyleType = TypedDict(
-    "CityBuildingStyleType",
-    {
-        "opacity": NotRequired[NumberType],
-        "baseColor": NotRequired[str],
-        "brightColor": NotRequired[str],
-        "windowColor": NotRequired[str],
-        "time": NotRequired[NumberType],
-        "sweep": NotRequired[CityBuildingSweepType],
-    },
-)
-GeometryShapeType = Literal["plane", "sprite", "billboard"]
-class LayerBaseType(TypedDict):
-    id: str
-    source: SourceType
-    options: NotRequired[typing.Union[LayerOptionsType, typing.Mapping[str, typing.Any]]]
-    texture: NotRequired[TextureType]
-    animate: NotRequired[typing.Union[bool, AnimateOptionsType]]
-    active: NotRequired[typing.Union[bool, ActiveOptionsType]]
-    select: NotRequired[typing.Union[bool, ActiveOptionsType]]
-    visible: NotRequired[bool]
-class PointLayerType(LayerBaseType):
-    type: Literal["point"]
-    shape: NotRequired[PointShapeType]
-    color: NotRequired[ColorType]
-    size: NotRequired[SizeType]
-    rotate: NotRequired[RotateType]
-    filter: NotRequired[FilterType]
-    scale: NotRequired[ScaleType]
-    style: NotRequired[typing.Union[PointStyleType, BaseStyleType, typing.Mapping[str, typing.Any]]]
-class LineLayerType(LayerBaseType):
-    type: Literal["line"]
-    shape: NotRequired[LineShapeType]
-    color: NotRequired[ColorType]
-    size: NotRequired[SizeType]
-    filter: NotRequired[FilterType]
-    scale: NotRequired[ScaleType]
-    style: NotRequired[typing.Union[LineStyleType, BaseStyleType, typing.Mapping[str, typing.Any]]]
-class PolygonLayerType(LayerBaseType):
-    type: Literal["polygon"]
-    shape: NotRequired[PolygonShapeType]
-    color: NotRequired[ColorType]
-    size: NotRequired[SizeType]
-    filter: NotRequired[FilterType]
-    scale: NotRequired[ScaleType]
-    style: NotRequired[typing.Union[PolygonStyleType, BaseStyleType, typing.Mapping[str, typing.Any]]]
-class HeatmapLayerType(LayerBaseType):
-    type: Literal["heatmap"]
-    shape: NotRequired[ShapeType]
-    color: NotRequired[ColorType]
-    size: NotRequired[SizeType]
-    filter: NotRequired[FilterType]
-    scale: NotRequired[ScaleType]
-    style: NotRequired[typing.Union[HeatmapStyleType, BaseStyleType, typing.Mapping[str, typing.Any]]]
-class RasterLayerType(TypedDict):
-    id: str
-    type: Literal["raster"]
-    source: RasterSourceType
-    options: NotRequired[typing.Union[LayerOptionsType, typing.Mapping[str, typing.Any]]]
-    animate: NotRequired[typing.Union[bool, AnimateOptionsType]]
-    active: NotRequired[typing.Union[bool, ActiveOptionsType]]
-    select: NotRequired[typing.Union[bool, ActiveOptionsType]]
-    visible: NotRequired[bool]
-    style: NotRequired[typing.Union[RasterStyleType, typing.Mapping[str, typing.Any]]]
-class TileDebugLayerType(TypedDict):
-    id: str
-    type: Literal["tileDebug"]
-    options: NotRequired[typing.Union[LayerOptionsType, typing.Mapping[str, typing.Any]]]
-    style: NotRequired[typing.Mapping[str, typing.Any]]
-    visible: NotRequired[bool]
-class ImageLayerType(TypedDict):
-    id: str
-    type: Literal["image"]
-    source: ImageSourceType
-    options: NotRequired[typing.Union[LayerOptionsType, typing.Mapping[str, typing.Any]]]
-    animate: NotRequired[typing.Union[bool, AnimateOptionsType]]
-    active: NotRequired[typing.Union[bool, ActiveOptionsType]]
-    select: NotRequired[typing.Union[bool, ActiveOptionsType]]
-    visible: NotRequired[bool]
-    style: NotRequired[typing.Union[ImageStyleType, typing.Mapping[str, typing.Any]]]
-class GeometryLayerType(TypedDict):
-    id: str
-    type: Literal["geometry"]
-    source: NotRequired[SourceType]
-    options: NotRequired[typing.Union[LayerOptionsType, typing.Mapping[str, typing.Any]]]
-    texture: NotRequired[TextureType]
-    animate: NotRequired[typing.Union[bool, AnimateOptionsType]]
-    active: NotRequired[typing.Union[bool, ActiveOptionsType]]
-    select: NotRequired[typing.Union[bool, ActiveOptionsType]]
-    visible: NotRequired[bool]
-    shape: NotRequired[GeometryShapeType]
-    color: NotRequired[ColorType]
-    size: NotRequired[SizeType]
-    rotate: NotRequired[RotateType]
-    filter: NotRequired[FilterType]
-    scale: NotRequired[ScaleType]
-    style: NotRequired[typing.Union[GeometryStyleType, BaseStyleType, typing.Mapping[str, typing.Any]]]
-class CanvasLayerOptionsType(TypedDict):
-    zIndex: NotRequired[int]
-    contextType: NotRequired[Literal["canvas2d", "webgl", "webgl2", "webgpu"]]
-    getContext: NotRequired[FunctionPropsType]
-    trigger: NotRequired[Literal["change", "end"]]
-class CanvasLayerType(TypedDict):
-    id: str
-    type: Literal["canvas"]
-    options: NotRequired[typing.Union[CanvasLayerOptionsType, typing.Mapping[str, typing.Any]]]
-    draw: FunctionPropsType
-    visible: NotRequired[bool]
-class CityBuildingLayerType(LayerBaseType):
-    type: Literal["cityBuilding"]
-    color: NotRequired[ColorType]
-    size: NotRequired[SizeType]
-    filter: NotRequired[FilterType]
-    scale: NotRequired[ScaleType]
-    style: NotRequired[typing.Union[CityBuildingStyleType, BaseStyleType, typing.Mapping[str, typing.Any]]]
-    light: NotRequired[NumberType]
-LayerType = typing.Union[
-    PointLayerType,
-    LineLayerType,
-    PolygonLayerType,
-    HeatmapLayerType,
-    RasterLayerType,
-    TileDebugLayerType,
-    ImageLayerType,
-    GeometryLayerType,
-    CanvasLayerType,
-    CityBuildingLayerType,
-]
-MarkerType = TypedDict(
-    "MarkerType",
-    {
-        "id": str,
-        "lngLat": typing.Sequence[NumberType],
-        "color": NotRequired[str],
-        "className": NotRequired[str],
-        "style": NotRequired[typing.Mapping[str, typing.Union[str, NumberType]]],
-        "anchor": NotRequired[Literal[
-            "center", "top", "bottom", "bottom-center", "left", "right",
-            "top-left", "top-right", "bottom-left", "bottom-right",
-        ]],
-        "offsets": NotRequired[typing.Sequence[NumberType]],
-        "draggable": NotRequired[bool],
-        "overflowHide": NotRequired[bool],
-        "data": NotRequired[typing.Any],
-    },
-)
-MarkerClusterOptionType = TypedDict(
-    "MarkerClusterOptionType",
-    {
-        "className": NotRequired[str],
-        "style": NotRequired[typing.Mapping[str, typing.Union[str, NumberType]]],
-        "field": NotRequired[str],
-        "method": NotRequired[Literal["sum", "max", "min", "mean"]],
-        "radius": NotRequired[NumberType],
-        "maxZoom": NotRequired[NumberType],
-        "minZoom": NotRequired[NumberType],
-        "zoom": NotRequired[NumberType],
-    },
-)
-MarkerDefaultsType = TypedDict(
-    "MarkerDefaultsType",
-    {
-        "color": NotRequired[str],
-        "className": NotRequired[str],
-        "style": NotRequired[typing.Mapping[str, typing.Union[str, NumberType]]],
-    },
-)
-MarkerLayerOptionsType = TypedDict(
-    "MarkerLayerOptionsType",
-    {
-        "cluster": NotRequired[bool],
-        "clusterOption": NotRequired[MarkerClusterOptionType],
-        "markerOption": NotRequired[MarkerDefaultsType],
-    },
-)
-LayerSwitchItemType = TypedDict(
-    "LayerSwitchItemType",
-    {
-        "layer": str,
-        "name": NotRequired[str],
-        "img": NotRequired[str],
-    },
-)
-ControlOptionItemType = TypedDict(
-    "ControlOptionItemType",
-    {
-        "value": str,
-        "text": str,
-        "img": NotRequired[str],
-    },
-)
-ControlType = TypedDict(
-    "ControlType",
-    {
-        "type": Literal[
-            "zoom", "scale", "logo", "fullscreen", "geoLocate",
-            "exportImage", "layerSwitch", "mouseLocation", "mapTheme", "swipe",
-        ],
-        "id": NotRequired[str],
-        "name": NotRequired[str],
-        "position": NotRequired[ControlPositionType],
-        "className": NotRequired[str],
-        "style": NotRequired[str],
-        "btnText": NotRequired[str],
-        "title": NotRequired[str],
-        "vertical": NotRequired[bool],
-        "zoomInText": NotRequired[str],
-        "zoomInTitle": NotRequired[str],
-        "zoomOutText": NotRequired[str],
-        "zoomOutTitle": NotRequired[str],
-        "showZoom": NotRequired[bool],
-        "lockWidth": NotRequired[bool],
-        "maxWidth": NotRequired[NumberType],
-        "metric": NotRequired[bool],
-        "imperial": NotRequired[bool],
-        "updateWhenIdle": NotRequired[bool],
-        "img": NotRequired[str],
-        "href": NotRequired[typing.Optional[str]],
-        "exitBtnText": NotRequired[str],
-        "exitTitle": NotRequired[str],
-        "transform": NotRequired[FunctionPropsType],
-        "imageType": NotRequired[Literal["png", "jpeg"]],
-        "popperPlacement": NotRequired[Literal[
-            "top-start", "top", "top-end", "left-start", "left", "left-end",
-            "bottom-start", "bottom", "bottom-end", "right-start", "right", "right-end",
-        ]],
-        "popperClassName": NotRequired[str],
-        "popperTrigger": NotRequired[Literal["click", "hover"]],
-        "layers": NotRequired[typing.Sequence[typing.Union[str, LayerSwitchItemType]]],
-        "rightLayers": NotRequired[typing.Sequence[str]],
-        "multiple": NotRequired[bool],
-        "defaultValue": NotRequired[typing.Union[str, typing.Sequence[str]]],
-        "options": NotRequired[typing.Sequence[ControlOptionItemType]],
-        "ratio": NotRequired[NumberType],
-        "orientation": NotRequired[Literal["vertical", "horizontal"]],
-    },
-)
-LayerPopupFieldType = TypedDict(
-    "LayerPopupFieldType",
-    {
-        "field": str,
-        "formatField": NotRequired[typing.Union[str, FunctionPropsType]],
-        "formatValue": NotRequired[typing.Union[str, FunctionPropsType]],
-        "getValue": NotRequired[FunctionPropsType],
-    },
-)
-LayerPopupItemType = TypedDict(
-    "LayerPopupItemType",
-    {
-        "layer": str,
-        "fields": NotRequired[typing.Sequence[typing.Union[str, LayerPopupFieldType]]],
-        "title": NotRequired[typing.Union[str, FunctionPropsType]],
-        "customContent": NotRequired[typing.Union[str, FunctionPropsType]],
-    },
-)
-PopupType = TypedDict(
-    "PopupType",
-    {
-        "id": str,
-        "type": NotRequired[Literal["popup", "layerPopup"]],
-        "visible": NotRequired[bool],
-        "lngLat": NotRequired[typing.Sequence[NumberType]],
-        "text": NotRequired[str],
-        "html": NotRequired[str],
-        "title": NotRequired[str],
-        "closeButton": NotRequired[bool],
-        "closeButtonOffsets": NotRequired[typing.Sequence[NumberType]],
-        "closeOnClick": NotRequired[bool],
-        "closeOnEsc": NotRequired[bool],
-        "maxWidth": NotRequired[str],
-        "anchor": NotRequired[Literal[
-            "center", "top", "top-left", "top-right", "bottom",
-            "bottom-left", "bottom-right", "left", "right",
-        ]],
-        "offsets": NotRequired[typing.Sequence[NumberType]],
-        "stopPropagation": NotRequired[bool],
-        "autoPan": NotRequired[bool],
-        "autoClose": NotRequired[bool],
-        "followCursor": NotRequired[bool],
-        "className": NotRequired[str],
-        "style": NotRequired[str],
-        "items": NotRequired[typing.Sequence[LayerPopupItemType]],
-        "trigger": NotRequired[Literal["hover", "click", "touchend", "touchstart"]],
-    },
-)
-ExportDataType = TypedDict(
-    "ExportDataType",
-    {
-        "controlId": str,
-        "imageType": Literal["png", "jpeg"],
-        "dataUrl": str,
-        "timestamp": NumberType,
-    },
-)
-FeatureType = TypedDict(
-    "FeatureType",
-    {"layerId": str, "featureId": int, "feature": typing.Any},
-)
-LngLatType = TypedDict("LngLatType", {"lng": NumberType, "lat": NumberType})
-PointType = TypedDict("PointType", {"x": NumberType, "y": NumberType})
-EventType = TypedDict(
-    "EventType",
-    {
-        "targetType": Literal["layer", "marker"],
-        "event": str,
-        "layerId": NotRequired[str],
-        "markerId": NotRequired[str],
-        "featureId": NotRequired[int],
-        "feature": NotRequired[typing.Any],
-        "data": NotRequired[typing.Any],
-        "lngLat": NotRequired[LngLatType],
-        "point": NotRequired[PointType],
-        "timestamp": NumberType,
-    },
-)
-RelayoutType = TypedDict(
-    "RelayoutType",
-    {
-        "event": Literal["loaded", "moveend", "viewState", "resize"],
-        "center": typing.Sequence[NumberType],
-        "zoom": NumberType,
-        "pitch": NumberType,
-        "rotation": NumberType,
-        "bounds": typing.Sequence[typing.Sequence[NumberType]],
-        "size": typing.Sequence[NumberType],
-        "minZoom": NumberType,
-        "maxZoom": NumberType,
-        "mapType": str,
-        "timestamp": NumberType,
-    },
-)
-ErrorType = TypedDict(
-    "ErrorType",
-    {
-        "phase": Literal["initialize", "scene", "layers", "markers", "components"],
-        "name": str,
-        "message": str,
-        "timestamp": NumberType,
-    },
-)"""
-
-G6_TYPES = """G6NodeType = TypedDict(
-    "G6NodeType",
-    {
-        "id": str,
-        "data": NotRequired[typing.Dict[str, typing.Any]],
-        "style": NotRequired[typing.Dict[str, typing.Any]],
-        "combo": NotRequired[str],
-        "children": NotRequired[typing.Sequence[str]],
-        "states": NotRequired[typing.Sequence[str]],
-        "type": NotRequired[str],
-    },
-)
-G6EdgeType = TypedDict(
-    "G6EdgeType",
-    {
-        "id": NotRequired[str],
-        "source": str,
-        "target": str,
-        "data": NotRequired[typing.Dict[str, typing.Any]],
-        "style": NotRequired[typing.Dict[str, typing.Any]],
-        "states": NotRequired[typing.Sequence[str]],
-        "type": NotRequired[str],
-    },
-)
-G6DataType = TypedDict(
-    "G6DataType",
-    {
-        "nodes": NotRequired[typing.Sequence[G6NodeType]],
-        "edges": NotRequired[typing.Sequence[G6EdgeType]],
-        "combos": NotRequired[typing.Sequence[typing.Dict[str, typing.Any]]],
-    },
-)
-G6EventType = TypedDict(
-    "G6EventType",
-    {
-        "event": str,
-        "elementType": Literal["node", "edge", "combo"],
-        "id": str,
-        "data": typing.Dict[str, typing.Any],
-        "timestamp": NumberType,
-    },
-)
-"""
-
-
 custom_imports: dict[str, list[str]] = {
-    "G6": [G6_TYPES],
-    "L7": [_FUNCTION_PROPS_TYPE_IMPORTS, L7_TYPES],
-    "X6": [X6_TYPES],
     "App": [_FUNCTION_PROPS_TYPE_IMPORTS, _MESSAGE_GLOBAL_CONFIG_TYPE_IMPORTS],
     "Message": [_FUNCTION_PROPS_TYPE_IMPORTS, _MESSAGE_CONFIG_TYPE_IMPORTS],
     "Icon": [_ICON_NAME_IMPORTS],
@@ -1714,54 +740,13 @@ custom_imports: dict[str, list[str]] = {
     "Table": [_TABLE_SORTER_RESULT_TYPE_IMPORTS],
     "Listy": [_FUNCTION_PROPS_TYPE_IMPORTS, _LISTY_TYPE_IMPORTS],
     "Masonry": [_MASONRY_TYPE_IMPORTS],
-    "G2": [_G2_IMAGE_EXPORT_TYPE_IMPORTS],
+    "Chart": [_EVENT_TYPE_IMPORTS, _CHART_TYPE_IMPORTS],
     "Infographic": [_INFOGRAPHIC_CONFIG_TYPE_IMPORTS],
-    "S2": [_S2_TYPE_IMPORTS],
+    "Sheet": [_EVENT_TYPE_IMPORTS, _SHEET_TYPE_IMPORTS],
     "SocketIO": [_SOCKET_IO_OPTIONS_TYPE_IMPORTS],
 }
 
 custom_props: dict[str, dict[str, TypeGenerator]] = {
-    "L7": _with_style(
-        {
-            "map": _static_type("MapType"),
-            "layers": _static_type("typing.Sequence[LayerType]"),
-            "markers": _static_type("typing.Sequence[MarkerType]"),
-            "markerLayer": _static_type("MarkerLayerOptionsType"),
-            "popups": _static_type("typing.Sequence[PopupType]"),
-            "controls": _static_type("typing.Sequence[typing.Union[str, ControlType]]"),
-            "options": _static_type("SceneOptionsType"),
-            "viewState": _static_type("ViewStateType"),
-            "images": _static_type("typing.Mapping[str, str]"),
-            "labels": _static_type("typing.Mapping[str, str]"),
-            "clickData": _static_type("EventType"),
-            "hoverData": _static_type("EventType"),
-            "selectedData": _static_type("typing.Sequence[FeatureType]"),
-            "relayoutData": _static_type("RelayoutType"),
-            "errorData": _static_type("ErrorType"),
-            "exportData": _static_type("ExportDataType"),
-        }
-    ),
-    "X6": _with_style(
-        {
-            "data": _static_type("X6DataType"),
-            "plugins": _static_type("X6PluginsType"),
-            "options": mapping_prop,
-            "clickData": _static_type("X6EventType"),
-            "hoverData": _static_type("X6EventType"),
-            "selectedData": _static_type("X6DataType"),
-            "relayoutData": mapping_prop,
-        }
-    ),
-    "G6": _with_style(
-        {
-            "data": _static_type("G6DataType"),
-            "options": mapping_prop,
-            "clickData": _static_type("G6EventType"),
-            "hoverData": _static_type("G6EventType"),
-            "selectedData": _static_type("G6DataType"),
-            "relayoutData": _static_type("G6DataType"),
-        }
-    ),
     "*": _with_style({}),
     "Alert": _with_semantic_styles({"closable": bool_or_mapping_prop}),
     "App": _with_semantic_styles({"message": message_global_config_prop, "notification": mapping_prop}),
@@ -1990,9 +975,7 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "locale": mapping_prop,
             "pagination": bool_or_mapping_prop,
             "render": function_props,
-            "selectAllLabels": _static_type(
-                "typing.Sequence[typing.Union[ComponentType, str, NumberType, FunctionPropsType]]"
-            ),
+            "selectAllLabels": _static_type("typing.Sequence[typing.Union[ComponentType, str, NumberType, FunctionPropsType]]"),
         }
     ),
     "TreeSelect": _with_semantic_styles(
@@ -2121,11 +1104,14 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "body": json_value_prop,
         }
     ),
-    "G2": _with_style(
+    "Chart": _with_style(
         {
-            "options": mapping_prop,
-            "config": mapping_prop,
-            "export": _static_type("typing.Union[bool, G2ImageExportConfig]"),
+            "options": _static_type("ChartSpecType"),
+            "events": _static_type("EventSubscriptionsType"),
+            "eventData": _static_type("ChartEventDataType"),
+            "selectionState": _static_type("ChartSelectionStateType"),
+            "viewState": _static_type("ChartViewStateType"),
+            "export": _static_type("typing.Union[bool, ChartImageExportConfig]"),
         }
     ),
     "Lottie": _with_style({"src": lottie_src_prop}),
@@ -2136,20 +1122,19 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "export": _static_type("typing.Union[bool, InfographicImageExportConfig]"),
         }
     ),
-    "S2": _with_style(
+    "Sheet": _with_style(
         {
-            "dataCfg": _static_type("typing.Union[S2DataConfigType, typing.Mapping[str, typing.Any]]"),
-            "options": mapping_prop,
+            "dataCfg": _static_type("SheetDataConfigType"),
+            "options": _static_type("SheetOptionsType"),
+            "events": _static_type("EventSubscriptionsType"),
+            "eventData": _static_type("SheetEventDataType"),
+            "selectionState": _static_type("SheetSelectionStateType"),
+            "sortState": _static_type("SheetOperationStateType"),
+            "filterState": _static_type("SheetOperationStateType"),
             "themeCfg": mapping_prop,
-            "clickData": _static_type("S2CellInteractionType"),
-            "doubleClickData": _static_type("S2CellInteractionType"),
-            "hoverData": _static_type("S2CellInteractionType"),
-            "selectedData": _static_type("S2SelectionDataType"),
-            "sortData": _static_type("S2OperationDataType"),
-            "filterData": _static_type("S2OperationDataType"),
         }
     ),
-    "S2Export": _with_style({"dropdown": mapping_prop}),
+    "SheetExport": _with_style({"dropdown": mapping_prop}),
     "SocketIO": _with_style(
         {
             "auth": mapping_prop,

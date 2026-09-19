@@ -17,7 +17,10 @@ from selenium.webdriver.support.ui import WebDriverWait
 import dash_antd_components as dac
 from docs import create_app
 from docs.src.callbacks.extensions.fragment import register_callbacks as register_fragment_callbacks
-from docs.src.callbacks.extensions.s2 import s2_theme_update
+from docs.src.callbacks.extensions.markdown import STREAM_SYNTAX_REQUEST_JS
+from docs.src.callbacks.extensions.markdown import register_callbacks as register_markdown_callbacks
+from docs.src.callbacks.extensions.sheet import population_analysis_update, sheet_theme_update
+from docs.src.callbacks.extensions.sheet import register_callbacks as register_sheet_callbacks
 from docs.src.callbacks.general.float_button import register_callbacks as register_float_button_callbacks
 from docs.src.callbacks.layout.masonry import (
     LIMIT_MESSAGE,
@@ -41,17 +44,21 @@ from docs.src.layouts.extensions.infographic.layout import DEMOS as INFOGRAPHIC_
 from docs.src.layouts.extensions.lottie import layout as lottie_layout
 from docs.src.layouts.extensions.markdown.layout import DEMOS as MARKDOWN_DEMOS
 from docs.src.layouts.extensions.markdown.layout import MARKDOWN_COMPONENTS_JS, THEME_CALLBACK_JS, theme_switching
-from docs.src.layouts.extensions.s2.layout import DEMOS as S2_DEMOS
-from docs.src.layouts.extensions.s2.layout import _linked_chart_options, _linked_sales
+from docs.src.layouts.extensions.sheet.layout import DEMOS as SHEET_DEMOS
+from docs.src.layouts.extensions.sheet.layout import _linked_chart_options, _linked_sales
+from docs.src.layouts.extensions.sheet.population import POPULATION_ANALYSIS_JS, population_config
 from docs.src.layouts.feedback.message.layout import global_config as message_global_config
 from docs.src.layouts.general.button.layout import DEMOS as BUTTON_DEMOS
 from docs.src.layouts.general.button.layout import DOWNLOAD_CALLBACK, browser_action
 from docs.src.layouts.general.float_button.layout import back_top as float_button_back_top
 from docs.src.layouts.general.icon.layout import DEMOS as ICON_DEMOS
 from docs.src.layouts.layout.masonry.layout import MASONRY_JS
+from docs.src.layouts.navigation.anchor.layout import DEMOS as ANCHOR_DEMOS
+from docs.src.layouts.navigation.anchor.layout import hash_navigation
 from docs.src.layouts.navigation.pagination.layout import custom_size_changer
 from docs.src.layouts.navigation.steps.layout import STEPS_JS
 from docs.src.layouts.navigation.tabs.layout import overflow_popup
+from docs.src.layouts.other.config_provider import layout as config_provider_layout
 from docs.src.layouts.registry import DEMOS
 from docs.src.layouts.spec import FUNCTION_REFERENCE, JAVASCRIPT_ASSIGNMENT
 from docs.src.utils.docgen import (
@@ -60,7 +67,7 @@ from docs.src.utils.docgen import (
     collect_docs_function_references,
     validate_demo_function_registry,
 )
-from docs.src.utils.i18n import component_api_description, localize_component, localize_source
+from docs.src.utils.i18n import component_api_description, localize_component, localize_source, translate
 from docs.src.utils.renderer import _api_table, demo_card
 
 
@@ -70,6 +77,20 @@ def test_demo_card_uses_config_provider_surface_tokens():
     assert "dark:bg-[var(--ant-color-bg-container)]" in card.className
     assert "dark:border-[var(--ant-color-border-secondary)]" in card.className
     assert isinstance(card.children[1], dac.AlertErrorBoundary)
+
+
+def test_anchor_hash_navigation_demo_uses_existing_anchor_props():
+    demo = next(item for item in ANCHOR_DEMOS if item.id == "anchor-hash-navigation")
+    layout: Any = hash_navigation()
+    anchor = cast(dac.Anchor, layout.children.children[1].children)
+    props = anchor.to_plotly_json()["props"]
+
+    assert demo.wide is True
+    assert isinstance(anchor, dac.Anchor)
+    assert "hashNavigation" not in props
+    assert props["targetContainer"] == ".anchor-hash-viewport"
+    assert "URL 哈希导航" in translate("document.anchor.block-2", "zh-cn")
+    assert "automatically restores" in translate("document.anchor.block-2", "en-us")
 
 
 def test_demo_function_registry_requires_callable_references():
@@ -146,8 +167,10 @@ def test_documentation_renderers_resolve_components_after_registration():
         "f.calendar.noticeCell({date() {return 1;}}, {type: 'date'},"
         " {notices: {1: [{type: 'success', content: 'notice'}]}});"
         "f.masonry.renderCard({data: 100, index: 0});"
+        "window.dash_antd_components = {};"
         "f.markdown.incompleteImage(); f.markdown.incompleteTable();"
         "f.markdown.incompleteHtml();"
+        "window.dash_antd_components = new Proxy({}, {get: (_, name) => function Component() {}});"
         "f.markdown.welcome({title: 'Welcome', 'data-icon': '/icon', 'data-description': 'Description'});"
     )
     subprocess.run([node, "-e", script], check=True, capture_output=True, text=True)  # noqa: S603
@@ -206,8 +229,14 @@ def test_fragment_page_has_dom_free_and_theme_token_examples():
     ]
     assert 'Input("fragment-theme-token", "token")' in fragment_layout.DEMOS[1].python_source
     assert component_api_description("Fragment", "children", "fallback", "zh-cn") == ("不创建额外 DOM 包装节点而直接返回的子组件")
+    assert component_api_description("Fragment", "tokenKeys", "fallback", "zh-cn") == (
+        "需要向 Dash 暴露的 Token 名称；未知名称会被忽略，省略时返回全部可序列化 Token"
+    )
     assert component_api_description("Fragment", "token", "fallback", "zh-cn") == (
         "从最近的 ConfigProvider 继承的当前 Ant Design 主题 Token，只读"
+    )
+    assert component_api_description("Fragment", "hashId", "fallback", "zh-cn") == (
+        "从最近的 ConfigProvider 继承的当前 CSS-in-JS 哈希标识，只读"
     )
     assert component_api_description("Fragment", "locale", "fallback", "zh-cn") == (
         "从最近的 ConfigProvider 继承的当前 Ant Design 语言名称，只读"
@@ -229,6 +258,14 @@ def test_fragment_theme_token_example_uses_clientside_callbacks():
     assert callbacks["fragment-theme-preview.style"]["inputs"] == [{"id": "fragment-theme-token", "property": "token"}]
     preview = cast(Any, cast(Any, layout).children).children[1]
     assert preview.style == fragment_layout.TOKEN_PREVIEW_INITIAL_STYLE
+
+
+def test_config_provider_theme_token_example_uses_fragment():
+    layout = config_provider_layout.theme_token()
+    token_state = cast(Any, layout).children[1]
+
+    assert isinstance(token_state, dac.Fragment)
+    assert token_state.tokenKeys == ["colorPrimary", "colorBgContainer", "colorText", "borderRadius"]
 
 
 def test_event_source_controls_follow_the_stream_status():
@@ -259,7 +296,7 @@ def test_docs_bundle_registers_every_example_function_prop():
 
 def test_tree_basic_renders_nodes_with_default_state():
     tree = tree_basic()
-    assert tree.children is None
+    assert not hasattr(tree, "children")
     assert tree.treeData[0]["key"] == "0-0"
     assert tree.treeData[0]["children"][0]["children"][0]["disableCheckbox"] is True
     assert tree.treeData[0]["children"][0]["children"][1]["disabled"] is True
@@ -397,19 +434,26 @@ def test_infographic_document_references_every_registered_demo():
         assert f"<!-- demo:{demo.id} -->" in document
 
 
-def test_docs_prism_nodes_do_not_pin_light_or_dark_theme():
+def test_docs_use_prism_instead_of_markdown_code_block_props():
     root = Path(__file__).parents[1]
+    prism_calls = 0
 
     for path in (root / "docs").rglob("*.py"):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
                 continue
-            if not (isinstance(node.func.value, ast.Name) and node.func.value.id == "dac" and node.func.attr == "Prism"):
+            if not (isinstance(node.func.value, ast.Name) and node.func.value.id == "dac"):
                 continue
-            theme = next((keyword.value for keyword in node.keywords if keyword.arg == "theme"), None)
-            if isinstance(theme, ast.Constant):
-                assert theme.value == "system", f"{path}:{node.lineno} pins Prism theme to {theme.value!r}"
+            if node.func.attr == "Prism":
+                prism_calls += 1
+            if node.func.attr == "Markdown":
+                keywords = {keyword.arg for keyword in node.keywords}
+                assert not ({"code", "language", "codeBlock"} & keywords), (
+                    f"{path}:{node.lineno} uses Prism-only props on Markdown"
+                )
+
+    assert prism_calls > 0
 
 
 def test_docs_callback_output_collapse_items_force_render():
@@ -495,6 +539,22 @@ def test_markdown_theme_example_source_includes_clientside_callback():
     assert 'Input("usage-config-provider", "theme")' in demo.python_source
 
 
+def test_markdown_streaming_selection_resets_accumulated_event_source_content():
+    app = Dash(__name__)
+    register_markdown_callbacks(app)
+
+    callback = next(
+        value
+        for key, value in app.callback_map.items()
+        if "markdown-syntax-event-source.url" in key and "markdown-syntax-event-source.streamData" in key
+    )
+
+    assert callback["output"][0].component_property == "url"
+    assert callback["output"][1].component_property == "streamData"
+    assert 'encodeURIComponent(demo || "mixed")' in STREAM_SYNTAX_REQUEST_JS
+    assert '\n        ""\n    ]' in STREAM_SYNTAX_REQUEST_JS
+
+
 def test_lottie_basic_example_uses_dash_asset_url(monkeypatch):
     monkeypatch.setattr(
         lottie_layout,
@@ -535,15 +595,15 @@ def test_lottie_examples_and_api_are_localized(monkeypatch):
     )
 
 
-def test_s2_document_references_every_registered_demo():
+def test_sheet_document_references_every_registered_demo():
     root = Path(__file__).parents[1]
     document = (root / "docs" / "src" / "resources" / "markdown" / "extensions" / "s2.md").read_text(encoding="utf-8")
 
-    for demo in S2_DEMOS:
+    for demo in SHEET_DEMOS:
         assert f"<!-- demo:{demo.id} -->" in document
 
 
-def test_s2_linked_example_filters_by_compact_cell_query():
+def test_sheet_linked_example_filters_by_compact_cell_query():
     data, title = _linked_sales(
         {
             "rowQuery": {"province": "浙江", "city": "杭州"},
@@ -560,10 +620,101 @@ def test_s2_linked_example_filters_by_compact_cell_query():
     ]
 
 
-def test_s2_theme_example_switches_presets_and_custom_palette():
-    assert s2_theme_update("gray", "#ff0000") == ({"name": "gray"}, None, True)
-    assert s2_theme_update("custom", "#ff0000") == ({"name": "colorful"}, "#ff0000", False)
-    assert s2_theme_update("custom", None) == ({"name": "colorful"}, "#1677ff", False)
+def test_sheet_theme_example_switches_presets_and_custom_palette():
+    assert sheet_theme_update("gray", "#ff0000") == ({"name": "gray"}, None, True)
+    assert sheet_theme_update("custom", "#ff0000") == ({"name": "colorful"}, "#ff0000", False)
+    assert sheet_theme_update("custom", None) == ({"name": "colorful"}, "#1677ff", False)
+
+
+def test_sheet_population_analysis_covers_all_modes_and_drill_down():
+    demos = {demo.id: demo for demo in SHEET_DEMOS}
+    component = demos["sheet-population-analysis"].layout()
+    selector = component.children[0]
+
+    assert selector.__class__.__name__ == "RadioGroup"
+    assert [item.value for item in selector.children] == ["drill", "single", "indicator", "multiple"]
+    assert component.children[2].events == {"tooltip:action": True}
+    assert component.children[2].sheetType == "gridAnalysis"
+
+    expected_titles = {
+        "drill": "分群下钻表",
+        "single": "单人群占比表",
+        "indicator": "指标对比表",
+        "multiple": "多人群对比表",
+    }
+    for mode, expected_title in expected_titles.items():
+        data_cfg, options, sheet_type, title, _context = population_config(mode)
+        assert data_cfg["data"]
+        assert options
+        assert sheet_type == ("gridAnalysis" if mode == "drill" else "pivot")
+        assert title == expected_title
+
+    single_data, single_options, *_ = population_config("single")
+    count_meta = next(item for item in single_data["meta"] if item["field"] == "count")
+    assert count_meta == {"field": "count", "name": "数值"}
+    assert single_options["tooltip"]["operation"] == {"hiddenColumns": True}
+    assert single_options["tooltip"]["content"]["function"] == "s2.populationTooltip"
+
+    _indicator_data, indicator_options, *_ = population_config("indicator")
+    assert indicator_options["tooltip"] == {"enable": False}
+
+    multiple_data, multiple_options, *_ = population_config("multiple")
+    multiple_meta = {item["field"]: item for item in multiple_data["meta"]}
+    assert multiple_meta["people-group-a"]["name"] == "A人群"
+    assert multiple_meta["people-group-b"]["name"] == "B人群"
+    assert multiple_options["tooltip"]["operation"] == {"hiddenColumns": True}
+    assert multiple_options["tooltip"]["content"]["function"] == "s2.populationTooltip"
+
+    initial, *_ = population_config("drill", False)
+    drilled, *_ = population_config("drill", True)
+    assert initial["fields"]["rows"] == ["level"]
+    assert drilled["fields"]["rows"] == ["type"]
+    assert initial["fields"]["values"] == ["value"]
+    assert initial["data"][0]["value"]["values"][0] == ["月初信用卡支出", 40000, "+3%", "+500"]
+    assert initial["data"] != drilled["data"]
+
+    for function_name in (
+        "s2.signedPercentFormatter",
+        "s2.proportionBackground",
+        "s2.comparisonDataCell",
+        "s2.populationGroupColCell",
+        "s2.populationTooltip",
+    ):
+        assert function_name in POPULATION_ANALYSIS_JS
+
+    assert "gridTemplateColumns: 'minmax(80px, 1fr) auto'" in POPULATION_ANALYSIS_JS
+    assert "root.style.background = token.colorBgElevated" in POPULATION_ANALYSIS_JS
+
+
+def test_sheet_population_analysis_returns_to_all_after_drill_down():
+    event_data = {"name": "tooltip:action", "detail": {"action": "drillDown"}}
+    drilled = population_analysis_update(
+        "drill",
+        event_data,
+        {"drilled": False},
+        "zh-cn",
+        "sheet-population-sheet",
+    )
+    reset = population_analysis_update(
+        "drill",
+        event_data,
+        drilled[-1],
+        "zh-cn",
+        "sheet-population-reset",
+    )
+
+    assert drilled[-1] == {"drilled": True}
+    assert drilled[-2] is False
+    assert drilled[0]["fields"]["rows"] == ["type"]
+    assert drilled[2] == "gridAnalysis"
+    assert reset[-1] == {"drilled": False}
+    assert reset[-2] is True
+    assert reset[0]["fields"]["rows"] == ["level"]
+
+    app = Dash(__name__)
+    register_sheet_callbacks(app)
+    callback = next(value for key, value in app.callback_map.items() if "sheet-population-state.data" in key)
+    assert {"id": "sheet-population-reset", "property": "n_clicks"} in callback["inputs"]
 
 
 def test_navigation_function_prop_examples_render_from_docs_bundle(dash_duo):

@@ -22,9 +22,9 @@ SPECIAL_PROPS: dict[str, dict[str, Any]] = {
     "BackTop": {"visibilityHeight": 0, "style": {"position": "static"}},
     "Breadcrumb": {"items": [{"title": "Home"}, {"title": "Current"}]},
     "Calendar": {"fullscreen": False},
-    "G2": {"style": {"height": 180}},
+    "Chart": {"style": {"height": 180}},
     "Infographic": {"style": {"height": 180}},
-    "S2": {"style": {"height": 180}},
+    "Sheet": {"style": {"height": 180}},
     "Carousel": {"dotPlacement": "bottom"},
     "Cascader": {"options": [{"value": "a", "label": "A"}], "style": {"width": 160}},
     "CascaderPanel": {"options": [{"value": "a", "label": "A"}]},
@@ -115,7 +115,7 @@ SPECIAL_PROPS: dict[str, dict[str, Any]] = {
 
 
 REQUIRED_PROPS: dict[str, dict[str, Any]] = {
-    "G2": {
+    "Chart": {
         "options": {
             "type": "interval",
             "data": [{"category": "A", "value": 1}, {"category": "B", "value": 2}],
@@ -140,7 +140,7 @@ REQUIRED_PROPS: dict[str, dict[str, Any]] = {
             "layers": [],
         }
     },
-    "S2": {
+    "Sheet": {
         "dataCfg": {
             "fields": {"rows": ["region"], "columns": ["type"], "values": ["value"]},
             "data": [{"region": "East", "type": "Sales", "value": 100}],
@@ -176,7 +176,6 @@ CHILDREN_COMPONENTS = {
     "CheckableTag",
     "Checkbox",
     "Col",
-    "CollapsePanel",
     "ConfigProvider",
     "Content",
     "Divider",
@@ -198,8 +197,6 @@ CHILDREN_COMPONENTS = {
     "ImgCrop",
     "Layout",
     "Link",
-    "MenuItem",
-    "MenuItemGroup",
     "Modal",
     "SplitterPanel",
     "Paragraph",
@@ -217,11 +214,8 @@ CHILDREN_COMPONENTS = {
     "Spin",
     "Splitter",
     "Sortable",
-    "SubMenu",
-    "TabPane",
     "Tag",
     "Text",
-    "TimelineItem",
     "Title",
     "Tooltip",
     "Typography",
@@ -261,14 +255,6 @@ def make_target(name: str):  # noqa: C901
         kwargs["children"] = dac.Form(dac.FormItem(dac.Input(value="value"), label="Field"))
     elif name == "RadioButton":
         kwargs["children"] = "Radio button"
-    elif name == "MenuItemGroup":
-        kwargs["title"] = "Group"
-        kwargs["children"] = dac.MenuItem("Grouped item", key="grouped-item")
-    elif name == "SubMenu":
-        kwargs["title"] = "Submenu"
-        kwargs["children"] = dac.MenuItem("Submenu item", key="submenu-item")
-    elif name == "TreeNode":
-        kwargs.update(title="Tree node", nodeKey="tree-node")
     elif name == "TreeSelectNode":
         kwargs.update(title="Tree select node", nodeKey="tree-select-node", value="tree-select-node")
 
@@ -284,35 +270,14 @@ def wrap_target(name: str, target):  # noqa: C901
         return dac.Splitter(target, style={"height": 80})
     if name in {"CardGrid", "CardMeta"}:
         return dac.Card(target)
-    if name == "CollapsePanel":
-        return dac.Collapse(target)
-    if name == "TimelineItem":
-        return dac.Timeline(target)
-    if name == "TreeNode":
-        return dac.Tree(target)
     if name == "TreeSelectNode":
         return dac.TreeSelect(target, style={"width": 160})
     if name == "RadioButton":
         return dac.RadioGroup(target)
     if name in {"FormItem", "FormList", "FormErrorList"}:
         return dac.Form(target)
-    if name in {"MenuDivider", "MenuItem", "MenuItemGroup", "SubMenu"}:
-        return dac.Menu(target)
-    if name == "TabPane":
-        return html.Div(
-            [
-                dac.Tabs(items=[{"key": "component-tab", "label": "Tab", "children": "Content"}]),
-                target,
-            ]
-        )
     if name == "AddonSpace":
         return dac.Space(target)
-    if name == "ThemeToken":
-        return dac.ConfigProvider(target)
-    if name == "TableColumn":
-        return dac.Table(target, dataSource=[{"key": "one", "value": "One"}], pagination=False)
-    if name == "TableColumnGroup":
-        return dac.Table(target, dataSource=[{"key": "one", "value": "One"}], pagination=False)
     if name == "TableSummaryCell":
         summary = dac.TableSummary(dac.TableSummaryRow(target))
         return dac.Table(

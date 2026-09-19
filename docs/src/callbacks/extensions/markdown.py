@@ -29,7 +29,10 @@ THEME_CALLBACK_JS = """function (mode, docsTheme) {
 STREAM_SYNTAX_REQUEST_JS = """function (demo, rerender, preferences) {
     const locale = preferences?.locale === "en-us" ? "en-us" : "zh-cn";
     const requestId = `${Date.now()}-${rerender || 0}`;
-    return `/markdown-syntax-sse?demo=${encodeURIComponent(demo || "mixed")}&locale=${locale}&request=${requestId}`;
+    return [
+        `/markdown-syntax-sse?demo=${encodeURIComponent(demo || "mixed")}&locale=${locale}&request=${requestId}`,
+        ""
+    ];
 }"""
 
 STREAM_SYNTAX_RENDER_JS = """function (content, status) {
@@ -91,6 +94,7 @@ def register_callbacks(app):
     app.clientside_callback(
         STREAM_SYNTAX_REQUEST_JS,
         Output("markdown-syntax-event-source", "url"),
+        Output("markdown-syntax-event-source", "streamData"),
         Input("markdown-syntax-demo", "value"),
         Input("markdown-syntax-rerender", "n_clicks"),
         Input("usage-preferences", "data"),

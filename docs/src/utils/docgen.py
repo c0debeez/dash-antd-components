@@ -26,9 +26,7 @@ SCHEMA_VERSION = 2
 
 DEMO_FUNCTIONS_START = "/* BEGIN GENERATED DEMO FUNCTIONS */"
 DEMO_FUNCTIONS_END = "/* END GENERATED DEMO FUNCTIONS */"
-EARLY_LIBRARY_CAPTURE = re.compile(
-    r"(?m)^(?:var|let|const)\s+\w+\s*=\s*window\.dash_antd_components\s*;"
-)
+EARLY_LIBRARY_CAPTURE = re.compile(r"(?m)^(?:var|let|const)\s+\w+\s*=\s*window\.dash_antd_components\s*;")
 DEMO_FUNCTION_CATEGORIES = frozenset(
     {"general", "layout", "navigation", "data-entry", "data-display", "feedback", "other", "extensions"}
 )
@@ -67,6 +65,11 @@ DASH_PROPS = {
     "relayoutData",
     "sortData",
     "filterData",
+    "eventData",
+    "selectionState",
+    "viewState",
+    "sortState",
+    "filterState",
     "changedFile",
     "changeEvent",
     "changeExtra",
@@ -109,42 +112,14 @@ COMMON_PROPS = {
 }
 
 EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
-    "G2": {
+    "Chart": {
         "options": "{}",
-        "config": "{}",
         "responsive": "'auto'",
-        "clear_on_unhover": "False",
     },
-    "S2": {
+    "Sheet": {
         "options": "{}",
         "sheetType": "'pivot'",
         "themeCfg": "{}",
-        "clear_on_unhover": "False",
-    },
-    "G6": {
-        "data": "{'nodes': [], 'edges': [], 'combos': []}",
-        "options": "{}",
-        "responsive": "True",
-        "clear_on_unhover": "False",
-    },
-    "X6": {
-        "data": "{'cells': []}",
-        "options": "{}",
-        "plugins": "{'selection': True, 'history': True, 'keyboard': True, 'snapline': True, 'transform': False, 'clipboard': False}",
-        "editable": "True",
-        "toolbar": "True",
-        "responsive": "True",
-        "autoFit": "'fit'",
-        "clear_on_unhover": "False",
-    },
-    "L7": {
-        "map": "{'type': 'Map'}",
-        "layers": "[]",
-        "options": "{}",
-        "images": "{}",
-        "controls": "['zoom', 'scale', 'fullscreen']",
-        "responsive": "True",
-        "clear_on_unhover": "False",
     },
     "CountUp": {
         "start": "0",
@@ -1085,7 +1060,11 @@ def _nested_global_configs(by_component: dict[str, Any]) -> dict[str, dict[str, 
 
 def _insert_global_only_row(rows: list[dict[str, Any]], row: dict[str, Any]) -> None:
     property_name = row["property"].lower()
-    anchors = [(index, item["property"]) for index, item in enumerate(rows) if property_name.startswith(item["property"].lower())]
+    anchors = [
+        (index, item["property"])
+        for index, item in enumerate(rows)
+        if property_name.startswith(item["property"].lower())
+    ]
     insert_at = max(anchors, key=lambda item: len(item[1]))[0] + 1 if anchors else len(rows)
     rows.insert(insert_at, row)
 
@@ -1112,7 +1091,9 @@ def build_api_index() -> dict[str, Any]:
     if exported != catalogued:
         errors.append(f"catalog mismatch missing={sorted(exported - catalogued)} extra={sorted(catalogued - exported)}")
     if exported != metadata_names:
-        errors.append(f"metadata mismatch missing={sorted(exported - metadata_names)} extra={sorted(metadata_names - exported)}")
+        errors.append(
+            f"metadata mismatch missing={sorted(exported - metadata_names)} extra={sorted(metadata_names - exported)}"
+        )
     if errors:
         raise RuntimeError("; ".join(errors))
 
@@ -1128,7 +1109,9 @@ def build_api_index() -> dict[str, Any]:
             parameter = parameters[prop_name]
             metadata_default = prop.get("defaultValue", {}).get("value")
             effective_default = _effective_default(component_name, prop_name, metadata_default)
-            constructor_default = "required" if parameter.default is inspect.Parameter.empty else repr(parameter.default)
+            constructor_default = (
+                "required" if parameter.default is inspect.Parameter.empty else repr(parameter.default)
+            )
             rows.append(
                 {
                     "property": prop_name,
@@ -1257,7 +1240,9 @@ def _render_demo_function_bundle(source: str) -> str:
         demo_id: demo for demo_id, demo in DEMOS.items() if page_categories.get(demo.page) in DEMO_FUNCTION_CATEGORIES
     }
     referenced = {
-        match.group("reference") for demo in target_demos.values() for match in FUNCTION_REFERENCE.finditer(demo.python_source)
+        match.group("reference")
+        for demo in target_demos.values()
+        for match in FUNCTION_REFERENCE.finditer(demo.python_source)
     }
     missing = referenced - registered
     emitted: set[str] = set()
@@ -1278,14 +1263,18 @@ def _render_demo_function_bundle(source: str) -> str:
         definitions = {match.group("reference") for match in JAVASCRIPT_ASSIGNMENT.finditer(javascript)}
         unresolved = selected - definitions
         if unresolved:
-            raise RuntimeError(f"{demo_id} references functions not defined in its JavaScript source: {sorted(unresolved)}")
+            raise RuntimeError(
+                f"{demo_id} references functions not defined in its JavaScript source: {sorted(unresolved)}"
+            )
 
         emitted.update(definitions)
         sections.append(f"// {demo_id}\n(function () {{\n{javascript}\n}})();")
 
     unresolved = missing - emitted
     if unresolved:
-        raise RuntimeError(f"Documentation functions are missing from docs/src/assets/js/bundle.js: {sorted(unresolved)}")
+        raise RuntimeError(
+            f"Documentation functions are missing from docs/src/assets/js/bundle.js: {sorted(unresolved)}"
+        )
 
     generated = "\n\n".join(sections)
     registry = f"{DEMO_FUNCTIONS_START}\n{generated}\n{DEMO_FUNCTIONS_END}"
@@ -1378,7 +1367,9 @@ def check() -> None:
         mismatch = next(
             (
                 index
-                for index, (actual_line, expected_line) in enumerate(zip(actual_lines, expected_lines, strict=False), start=1)
+                for index, (actual_line, expected_line) in enumerate(
+                    zip(actual_lines, expected_lines, strict=False), start=1
+                )
                 if actual_line != expected_line
             ),
             min(len(actual_lines), len(expected_lines)) + 1,

@@ -13,8 +13,10 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 
 import dash_antd_components as dac
+from docs.src.callbacks.extensions.sheet import population_analysis_update
 from docs.src.layouts.extensions.infographic.layout import SWOT_SYNTAX
-from docs.src.layouts.extensions.s2.layout import mini_chart as s2_mini_chart
+from docs.src.layouts.extensions.sheet.layout import mini_chart as sheet_mini_chart
+from docs.src.layouts.extensions.sheet.layout import population_analysis as sheet_population_analysis
 from docs.src.layouts.general.float_button.layout import basic as float_button_basic
 
 from .component_cases import ASSETS_FOLDER, IMAGE_DATA_URI
@@ -60,8 +62,7 @@ def test_tree_default_keys_do_not_become_controlled(dash_duo):
     for tree_id in ("tree-default-keys", "tree-controlled-keys"):
         selector = f"#{tree_id}"
         WebDriverWait(dash_duo.driver, 10).until(
-            lambda driver, selector=selector: len(driver.find_elements(By.CSS_SELECTOR, f"{selector} .ant-tree-title"))
-            == 2
+            lambda driver, selector=selector: len(driver.find_elements(By.CSS_SELECTOR, f"{selector} .ant-tree-title")) == 2
         )
         assert len(dash_duo.find_elements(f"{selector} .ant-tree-checkbox-checked")) == 1
         assert len(dash_duo.find_elements(f"{selector} .ant-tree-node-selected")) == 1
@@ -270,15 +271,15 @@ def test_tree_select_load_data_waits_for_dash_tree_update(dash_duo):
     assert_no_browser_errors(dash_duo)
 
 
-def test_g2_data_patch_keeps_continuous_update_animation(dash_duo):
+def test_chart_data_patch_keeps_continuous_update_animation(dash_duo):
     def data(start):
         return [{"time": index, "value": 20 + index % 4} for index in range(start, start + 8)]
 
     app = Dash(__name__)
     app.layout = html.Div(
         [
-            dac.Button("Update", id="tested-g2-update"),
-            dac.G2(
+            dac.Button("Update", id="tested-chart-update"),
+            dac.Chart(
                 id="tested-g2",
                 options={
                     "type": "line",
@@ -293,14 +294,14 @@ def test_g2_data_patch_keeps_continuous_update_animation(dash_duo):
                 },
                 style={"height": 300},
             ),
-            html.Div(id="tested-g2-status"),
+            html.Div(id="tested-chart-status"),
         ]
     )
 
     @app.callback(
         Output("tested-g2", "options"),
-        Output("tested-g2-status", "children"),
-        Input("tested-g2-update", "n_clicks"),
+        Output("tested-chart-status", "children"),
+        Input("tested-chart-update", "n_clicks"),
         prevent_initial_call=True,
     )
     def update_g2(_):
@@ -310,8 +311,8 @@ def test_g2_data_patch_keeps_continuous_update_animation(dash_duo):
 
     dash_duo.start_server(app)
     canvas = dash_duo.wait_for_element("#tested-g2 canvas", timeout=30)
-    dash_duo.find_element("#tested-g2-update").click()
-    dash_duo.wait_for_text_to_equal("#tested-g2-status", "updated", timeout=30)
+    dash_duo.find_element("#tested-chart-update").click()
+    dash_duo.wait_for_text_to_equal("#tested-chart-status", "updated", timeout=30)
 
     time.sleep(0.45)
     middle_frame = dash_duo.driver.execute_script("return arguments[0].toDataURL();", canvas)
@@ -322,21 +323,21 @@ def test_g2_data_patch_keeps_continuous_update_animation(dash_duo):
     assert_no_browser_errors(dash_duo)
 
 
-def test_g2_builtin_button_exports_image_in_browser(dash_duo):
+def test_chart_builtin_button_exports_image_in_browser(dash_duo):
     app = Dash(__name__)
-    app.layout = dac.G2(
-        id="tested-g2-export",
+    app.layout = dac.Chart(
+        id="tested-chart-export",
         options={
             "type": "interval",
             "data": [{"category": "A", "value": 12}],
             "encode": {"x": "category", "y": "value"},
         },
-        export={"format": "png", "filename": "tested-g2-chart", "pixelRatio": 2},
+        export={"format": "png", "filename": "tested-chart-chart", "pixelRatio": 2},
         style={"height": 300},
     )
 
     dash_duo.start_server(app)
-    dash_duo.wait_for_element("#tested-g2-export canvas", timeout=30)
+    dash_duo.wait_for_element("#tested-chart-export canvas", timeout=30)
     dash_duo.driver.execute_script(
         """
         window.__testedG2Export = null;
@@ -348,7 +349,7 @@ def test_g2_builtin_button_exports_image_in_browser(dash_duo):
         """
     )
 
-    dash_duo.find_element("#tested-g2-export .dac-image-export-button").click()
+    dash_duo.find_element("#tested-chart-export .dac-image-export-button").click()
     WebDriverWait(dash_duo.driver, 30).until(lambda driver: driver.execute_script("return window.__testedG2Export") is not None)
     exported = dash_duo.driver.execute_script("return window.__testedG2Export")
 
@@ -357,7 +358,7 @@ def test_g2_builtin_button_exports_image_in_browser(dash_duo):
     assert_no_browser_errors(dash_duo)
 
 
-def test_g2_auto_loads_ava_chunk_and_renders(dash_duo):
+def test_chart_auto_loads_ava_chunk_and_renders(dash_duo):
     app = Dash(__name__)
     data = [
         {"genre": "Sports", "sold": 275},
@@ -368,9 +369,9 @@ def test_g2_auto_loads_ava_chunk_and_renders(dash_duo):
     ]
     app.layout = html.Div(
         [
-            dac.Button("Auto", id="tested-g2-auto-trigger"),
-            dac.G2(
-                id="tested-g2-auto",
+            dac.Button("Auto", id="tested-chart-auto-trigger"),
+            dac.Chart(
+                id="tested-chart-auto",
                 options={
                     "type": "interval",
                     "data": data,
@@ -378,35 +379,35 @@ def test_g2_auto_loads_ava_chunk_and_renders(dash_duo):
                 },
                 style={"height": 300},
             ),
-            html.Div(id="tested-g2-auto-status"),
+            html.Div(id="tested-chart-auto-status"),
         ]
     )
 
     @app.callback(
-        Output("tested-g2-auto", "options"),
-        Output("tested-g2-auto-status", "children"),
-        Input("tested-g2-auto-trigger", "n_clicks"),
+        Output("tested-chart-auto", "options"),
+        Output("tested-chart-auto-status", "children"),
+        Input("tested-chart-auto-trigger", "n_clicks"),
         prevent_initial_call=True,
     )
     def enable_auto(_):
         return {"type": "auto", "data": data}, "auto"
 
     dash_duo.start_server(app)
-    canvas = dash_duo.wait_for_element("#tested-g2-auto canvas", timeout=30)
+    canvas = dash_duo.wait_for_element("#tested-chart-auto canvas", timeout=30)
     initial_resources = dash_duo.driver.execute_script(
         "return performance.getEntriesByType('resource').map((entry) => entry.name);"
     )
-    assert not any("async-g2-ava.js" in resource for resource in initial_resources)
+    assert not any("async-chart-ava.js" in resource for resource in initial_resources)
 
-    dash_duo.find_element("#tested-g2-auto-trigger").click()
-    dash_duo.wait_for_text_to_equal("#tested-g2-auto-status", "auto", timeout=30)
+    dash_duo.find_element("#tested-chart-auto-trigger").click()
+    dash_duo.wait_for_text_to_equal("#tested-chart-auto-status", "auto", timeout=30)
     WebDriverWait(dash_duo.driver, 30).until(
         lambda driver: any(
-            "async-g2-ava.js" in resource
+            "async-chart-ava.js" in resource
             for resource in driver.execute_script("return performance.getEntriesByType('resource').map((entry) => entry.name);")
         )
     )
-    canvas = dash_duo.wait_for_element("#tested-g2-auto canvas", timeout=30)
+    canvas = dash_duo.wait_for_element("#tested-chart-auto canvas", timeout=30)
     dimensions = dash_duo.driver.execute_script(
         "return {width: arguments[0].width, height: arguments[0].height};",
         canvas,
@@ -416,10 +417,10 @@ def test_g2_auto_loads_ava_chunk_and_renders(dash_duo):
     assert_no_browser_errors(dash_duo)
 
 
-def test_g2_sunburst_plot_extension_renders(dash_duo):
+def test_chart_sunburst_plot_extension_renders(dash_duo):
     app = Dash(__name__)
-    app.layout = dac.G2(
-        id="tested-g2-sunburst",
+    app.layout = dac.Chart(
+        id="tested-chart-sunburst",
         options={
             "type": "sunburst",
             "data": {
@@ -450,7 +451,7 @@ def test_g2_sunburst_plot_extension_renders(dash_duo):
     )
 
     dash_duo.start_server(app)
-    canvas = dash_duo.wait_for_element("#tested-g2-sunburst canvas", timeout=30)
+    canvas = dash_duo.wait_for_element("#tested-chart-sunburst canvas", timeout=30)
     dimensions = dash_duo.driver.execute_script(
         "return {width: arguments[0].width, height: arguments[0].height};",
         canvas,
@@ -690,7 +691,77 @@ def test_infographic_swot_tracks_config_provider_theme(dash_duo):
     assert_no_browser_errors(dash_duo)
 
 
-def test_s2_async_render_update_event_and_dark_theme(dash_duo):
+def test_sheet_grid_analysis_tooltip_drills_down_and_resets(dash_duo):
+    app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "docs" / "src" / "assets"))
+    app.layout = dac.ConfigProvider(sheet_population_analysis())
+
+    @app.callback(
+        Output("sheet-population-sheet", "dataCfg"),
+        Output("sheet-population-sheet", "options"),
+        Output("sheet-population-sheet", "sheetType"),
+        Output("sheet-population-title", "children"),
+        Output("sheet-population-context", "children"),
+        Output("sheet-population-reset", "disabled"),
+        Output("sheet-population-state", "data"),
+        Input("sheet-population-mode", "value"),
+        Input("sheet-population-sheet", "eventData"),
+        Input("sheet-population-reset", "n_clicks"),
+        State("sheet-population-state", "data"),
+    )
+    def update_population(mode, event_data, _reset, state):
+        return population_analysis_update(mode, event_data, state, "zh-cn", ctx.triggered_id)
+
+    dash_duo.start_server(app)
+    canvas = dash_duo.wait_for_element("#sheet-population-sheet canvas", timeout=40)
+
+    position = WebDriverWait(dash_duo.driver, 20).until(
+        lambda driver: driver.execute_script(
+            """
+            const sheet = document.querySelector('#sheet-population-sheet canvas').__s2_instance__;
+            const cell = sheet && sheet.facet.getDataCells()[0];
+            if (!cell) return null;
+            const meta = cell.getMeta();
+            return {x: meta.x + meta.width / 2, y: meta.y + meta.height / 2};
+            """
+        )
+    )
+    ActionChains(dash_duo.driver).move_to_element_with_offset(canvas, position["x"], position["y"]).perform()
+    drill_button = WebDriverWait(dash_duo.driver, 20).until(
+        lambda driver: next(
+            (
+                button
+                for button in driver.find_elements(By.CSS_SELECTOR, ".antv-sheet-tooltip-container button")
+                if button.is_displayed() and button.text == "下钻"
+            ),
+            False,
+        )
+    )
+    assert "月初信用卡支出" in dash_duo.find_element(".antv-sheet-tooltip-container").text
+    drill_button.click()
+
+    WebDriverWait(dash_duo.driver, 20).until(
+        lambda driver: driver.execute_script(
+            """
+            const sheet = document.querySelector('#sheet-population-sheet canvas').__s2_instance__;
+            return sheet && sheet.dataCfg.fields.rows[0] === 'type';
+            """
+        )
+    )
+    reset = dash_duo.find_element("#sheet-population-reset")
+    assert reset.is_enabled()
+    reset.click()
+    WebDriverWait(dash_duo.driver, 20).until(
+        lambda driver: driver.execute_script(
+            """
+            const sheet = document.querySelector('#sheet-population-sheet canvas').__s2_instance__;
+            return sheet && sheet.dataCfg.fields.rows[0] === 'level';
+            """
+        )
+    )
+    assert_no_browser_errors(dash_duo)
+
+
+def test_sheet_async_render_update_event_and_dark_theme(dash_duo):
     def data_cfg(value=100):
         return {
             "fields": {"rows": ["region"], "columns": ["category"], "values": ["sales"]},
@@ -700,37 +771,38 @@ def test_s2_async_render_update_event_and_dark_theme(dash_duo):
     app = Dash(__name__)
     app.layout = html.Div(
         [
-            html.Button("Update", id="tested-s2-update"),
-            dac.S2(
+            html.Button("Update", id="tested-sheet-update"),
+            dac.Sheet(
                 id="tested-s2",
                 dataCfg=data_cfg(),
+                events=["cell:click"],
                 adaptive={"width": True, "height": False},
                 style={"width": 640, "height": 320},
             ),
             dac.ConfigProvider(
-                dac.S2(id="tested-s2-dark", dataCfg=data_cfg(), style={"width": 640, "height": 260}),
+                dac.Sheet(id="tested-sheet-dark", dataCfg=data_cfg(), style={"width": 640, "height": 260}),
                 theme={"algorithm": "dark"},
             ),
-            html.Div(id="tested-s2-event"),
-            html.Pre(id="tested-s2-click-data"),
+            html.Div(id="tested-sheet-event"),
+            html.Pre(id="tested-sheet-click-data"),
         ]
     )
 
     @app.callback(
-        Output("tested-s2-event", "children"),
-        Input("tested-s2", "selectedData"),
+        Output("tested-sheet-event", "children"),
+        Input("tested-s2", "selectionState"),
     )
-    def show_s2_event(selected_data):
+    def show_sheet_event(selected_data):
         return "selection" if selected_data else "none"
 
-    @app.callback(Output("tested-s2-click-data", "children"), Input("tested-s2", "clickData"))
-    def show_s2_click_data(cell_click_data):
-        return json.dumps(cell_click_data) if cell_click_data else ""
+    @app.callback(Output("tested-sheet-click-data", "children"), Input("tested-s2", "eventData"))
+    def show_sheet_click_data(event_data):
+        return json.dumps(event_data) if event_data else ""
 
     @app.callback(
         Output("tested-s2", "dataCfg"),
         Output("tested-s2", "options"),
-        Input("tested-s2-update", "n_clicks"),
+        Input("tested-sheet-update", "n_clicks"),
         prevent_initial_call=True,
     )
     def update_s2(_):
@@ -738,8 +810,8 @@ def test_s2_async_render_update_event_and_dark_theme(dash_duo):
 
     dash_duo.start_server(app)
     canvas = dash_duo.wait_for_element("#tested-s2 canvas", timeout=30)
-    dash_duo.wait_for_element("#tested-s2-dark canvas", timeout=30)
-    assert dash_duo.find_element("#tested-s2-dark").get_attribute("data-dac-s2-theme") == "dark"
+    dash_duo.wait_for_element("#tested-sheet-dark canvas", timeout=30)
+    assert dash_duo.find_element("#tested-sheet-dark").get_attribute("data-dac-sheet-theme") == "dark"
 
     initial_height = dash_duo.driver.execute_script(
         "return document.querySelector('#tested-s2 canvas').__s2_instance__.options.height"
@@ -756,7 +828,7 @@ def test_s2_async_render_update_event_and_dark_theme(dash_duo):
     )
 
     ActionChains(dash_duo.driver).move_to_element_with_offset(canvas, 320, 160).click().perform()
-    dash_duo.wait_for_text_to_equal("#tested-s2-event", "selection", timeout=30)
+    dash_duo.wait_for_text_to_equal("#tested-sheet-event", "selection", timeout=30)
     cell_position = dash_duo.driver.execute_script(
         """
         const sheet = document.querySelector('#tested-s2 canvas').__s2_instance__;
@@ -769,25 +841,16 @@ def test_s2_async_render_update_event_and_dark_theme(dash_duo):
         cell_position["x"],
         cell_position["y"],
     ).click().perform()
-    WebDriverWait(dash_duo.driver, 30).until(lambda driver: driver.find_element(By.ID, "tested-s2-click-data").text)
-    click_data = json.loads(dash_duo.find_element("#tested-s2-click-data").text)
-    assert "cellType" in click_data
-    assert "meta" not in click_data
-    assert "spreadsheet" not in click_data
-    assert set(click_data) <= {
-        "cellType",
-        "rowIndex",
-        "colIndex",
-        "field",
-        "value",
-        "label",
-        "rowQuery",
-        "colQuery",
-        "isTotals",
-        "event",
-        "timestamp",
-    }
-    assert click_data["event"] == "cell:click"
+    WebDriverWait(dash_duo.driver, 30).until(lambda driver: driver.find_element(By.ID, "tested-sheet-click-data").text)
+    click_data = json.loads(dash_duo.find_element("#tested-sheet-click-data").text)
+    assert click_data["schemaVersion"] == 1
+    assert click_data["source"] == "s2"
+    assert click_data["name"] == "cell:click"
+    assert click_data["category"] == "pointer"
+    assert "cellType" in click_data["detail"]["cell"]
+    assert "meta" not in click_data["detail"]["cell"]
+    assert "spreadsheet" not in click_data["detail"]["cell"]
+    assert isinstance(click_data["sequence"], int)
     assert isinstance(click_data["timestamp"], int)
 
     ActionChains(dash_duo.driver).move_to_element_with_offset(
@@ -795,9 +858,9 @@ def test_s2_async_render_update_event_and_dark_theme(dash_duo):
         cell_position["x"],
         cell_position["y"],
     ).click().perform()
-    dash_duo.wait_for_text_to_equal("#tested-s2-event", "none", timeout=30)
+    dash_duo.wait_for_text_to_equal("#tested-sheet-event", "none", timeout=30)
 
-    dash_duo.find_element("#tested-s2-update").click()
+    dash_duo.find_element("#tested-sheet-update").click()
     WebDriverWait(dash_duo.driver, 30).until(
         lambda driver: driver.execute_script(
             """
@@ -807,11 +870,11 @@ def test_s2_async_render_update_event_and_dark_theme(dash_duo):
         )
     )
     resources = dash_duo.driver.execute_script("return performance.getEntriesByType('resource').map((entry) => entry.name);")
-    assert any("async-s2.js" in resource for resource in resources)
+    assert any("async-sheet.js" in resource for resource in resources)
     assert_no_browser_errors(dash_duo)
 
 
-def test_s2_export_supports_custom_and_default_triggers(dash_duo):
+def test_sheet_export_supports_custom_and_default_triggers(dash_duo):
     data_cfg = {
         "fields": {"rows": ["province"], "columns": ["category"], "values": ["sales"]},
         "data": [{"province": "Zhejiang", "category": "Office", "sales": 100}],
@@ -823,23 +886,23 @@ def test_s2_export_supports_custom_and_default_triggers(dash_duo):
         "downloadFormatText": "Download formatted",
     }
     app = Dash(__name__)
-    app.layout = dac.S2(
+    app.layout = dac.Sheet(
         dac.Space(
             [
-                dac.S2Export(dac.Button("Custom export", id="tested-s2-custom-export"), **export_labels),
-                dac.S2Export(id="tested-s2-default-export", fileName="sales", **export_labels),
+                dac.SheetExport(dac.Button("Custom export", id="tested-sheet-custom-export"), **export_labels),
+                dac.SheetExport(id="tested-sheet-default-export", fileName="sales", **export_labels),
             ],
             style={"marginBottom": 12},
         ),
-        id="tested-s2-export-sheet",
+        id="tested-sheet-export-sheet",
         dataCfg=data_cfg,
         options={"interaction": {"copy": {"enable": True}}},
         style={"height": 280},
     )
 
     dash_duo.start_server(app)
-    dash_duo.wait_for_element("#tested-s2-export-sheet canvas", timeout=30)
-    dash_duo.find_element("#tested-s2-custom-export").click()
+    dash_duo.wait_for_element("#tested-sheet-export-sheet canvas", timeout=30)
+    dash_duo.find_element("#tested-sheet-custom-export").click()
     WebDriverWait(dash_duo.driver, 10).until(
         lambda driver: "Download formatted" in driver.find_element(By.CSS_SELECTOR, ".ant-dropdown-menu").text
     )
@@ -855,7 +918,7 @@ def test_s2_export_supports_custom_and_default_triggers(dash_duo):
         };
         """
     )
-    dash_duo.find_element("#tested-s2-default-export button").click()
+    dash_duo.find_element("#tested-sheet-default-export button").click()
     download_item = WebDriverWait(dash_duo.driver, 10).until(
         lambda driver: next(
             (item for item in driver.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu-item") if item.text == "Download raw"),
@@ -869,13 +932,13 @@ def test_s2_export_supports_custom_and_default_triggers(dash_duo):
     assert_no_browser_errors(dash_duo)
 
 
-def test_s2_switcher_submits_visible_fields_and_loading_overlay(dash_duo):
+def test_sheet_switcher_submits_visible_fields_and_loading_overlay(dash_duo):
     app = Dash(__name__)
     app.layout = html.Div(
         [
             dac.ConfigProvider(
-                dac.S2Switcher(
-                    id="tested-s2-switcher",
+                dac.SheetSwitcher(
+                    id="tested-sheet-switcher",
                     rows={"items": [{"id": "province"}, {"id": "city"}]},
                     columns={"items": [{"id": "type"}]},
                     values={
@@ -885,9 +948,9 @@ def test_s2_switcher_submits_visible_fields_and_loading_overlay(dash_duo):
                 ),
                 theme={"algorithm": "dark"},
             ),
-            html.Pre(id="tested-s2-switcher-fields"),
-            dac.S2(
-                id="tested-s2-loading",
+            html.Pre(id="tested-sheet-switcher-fields"),
+            dac.Sheet(
+                id="tested-sheet-loading",
                 dataCfg={
                     "fields": {"rows": ["province"], "columns": ["type"], "values": ["sales"]},
                     "data": [{"province": "Zhejiang", "type": "Office", "sales": 100}],
@@ -898,31 +961,31 @@ def test_s2_switcher_submits_visible_fields_and_loading_overlay(dash_duo):
         ]
     )
 
-    @app.callback(Output("tested-s2-switcher-fields", "children"), Input("tested-s2-switcher", "fields"))
+    @app.callback(Output("tested-sheet-switcher-fields", "children"), Input("tested-sheet-switcher", "fields"))
     def display_fields(fields):
         return json.dumps(fields, sort_keys=True) if fields else ""
 
     dash_duo.start_server(app)
-    dash_duo.wait_for_element("#tested-s2-loading .ant-spin-spinning", timeout=30)
-    dash_duo.find_element("#tested-s2-switcher .antv-s2-switcher-entry-button").click()
-    overlay = dash_duo.wait_for_element(".dac-s2-switcher-overlay", timeout=10)
+    dash_duo.wait_for_element("#tested-sheet-loading .ant-spin-spinning", timeout=30)
+    dash_duo.find_element("#tested-sheet-switcher .antv-sheet-switcher-entry-button").click()
+    overlay = dash_duo.wait_for_element(".dac-sheet-switcher-overlay", timeout=10)
     assert dash_duo.driver.execute_script(
-        "return getComputedStyle(arguments[0]).getPropertyValue('--antv-s2-container-background').trim()",
+        "return getComputedStyle(arguments[0]).getPropertyValue('--antv-sheet-container-background').trim()",
         overlay,
     )
-    row_item = dash_duo.find_element(".antv-s2-switcher-normal-list")
+    row_item = dash_duo.find_element(".antv-sheet-switcher-normal-list")
     original_left = row_item.rect["x"]
     ActionChains(dash_duo.driver).move_to_element(row_item).click_and_hold().move_by_offset(0, 24).perform()
-    dragged_item = dash_duo.wait_for_element("body > .antv-s2-switcher-normal-list.dragging", timeout=10)
+    dragged_item = dash_duo.wait_for_element(".antv-sheet-switcher-content .antv-sheet-switcher-normal-list.dragging", timeout=10)
     assert abs(dragged_item.rect["x"] - original_left) < 10
     ActionChains(dash_duo.driver).release().perform()
     checkboxes = WebDriverWait(dash_duo.driver, 10).until(
-        lambda driver: driver.find_elements(By.CSS_SELECTOR, ".antv-s2-switcher-content .ant-checkbox-input")
+        lambda driver: driver.find_elements(By.CSS_SELECTOR, ".antv-sheet-switcher-content .ant-checkbox-input")
     )
     checkboxes[1].click()
-    dash_duo.find_element(".antv-s2-switcher-content .ant-btn-primary").click()
+    dash_duo.find_element(".antv-sheet-switcher-content .ant-btn-primary").click()
     WebDriverWait(dash_duo.driver, 10).until(
-        lambda driver: json.loads(driver.find_element(By.ID, "tested-s2-switcher-fields").text)["values"] == ["sales"]
+        lambda driver: json.loads(driver.find_element(By.ID, "tested-sheet-switcher-fields").text)["values"] == ["sales"]
     )
     assert_no_browser_errors(dash_duo)
 
@@ -936,7 +999,7 @@ def test_visualization_export_labels_follow_config_provider_locale(dash_duo):
     app.layout = dac.ConfigProvider(
         html.Div(
             [
-                dac.G2(
+                dac.Chart(
                     id="tested-localized-g2-export",
                     options={
                         "type": "interval",
@@ -946,7 +1009,7 @@ def test_visualization_export_labels_follow_config_provider_locale(dash_duo):
                     export=True,
                     style={"height": 240},
                 ),
-                dac.G2(
+                dac.Chart(
                     id="tested-explicit-g2-export",
                     options={
                         "type": "interval",
@@ -956,9 +1019,9 @@ def test_visualization_export_labels_follow_config_provider_locale(dash_duo):
                     export={"label": "Custom download label"},
                     style={"height": 240},
                 ),
-                dac.S2(
-                    dac.S2Export(id="tested-localized-s2-export"),
-                    id="tested-localized-s2-sheet",
+                dac.Sheet(
+                    dac.SheetExport(id="tested-localized-sheet-export"),
+                    id="tested-localized-sheet-sheet",
                     dataCfg=data_cfg,
                     style={"height": 280},
                 ),
@@ -973,8 +1036,8 @@ def test_visualization_export_labels_follow_config_provider_locale(dash_duo):
     assert localized_button.get_attribute("title") == "画像をダウンロード"
     assert explicit_button.get_attribute("title") == "Custom download label"
 
-    dash_duo.wait_for_element("#tested-localized-s2-sheet canvas", timeout=30)
-    dash_duo.find_element("#tested-localized-s2-export button").click()
+    dash_duo.wait_for_element("#tested-localized-sheet-sheet canvas", timeout=30)
+    dash_duo.find_element("#tested-localized-sheet-export button").click()
     menu_text = WebDriverWait(dash_duo.driver, 10).until(
         lambda driver: driver.find_element(By.CSS_SELECTOR, ".ant-dropdown-menu").text
     )
@@ -985,34 +1048,34 @@ def test_visualization_export_labels_follow_config_provider_locale(dash_duo):
     assert_no_browser_errors(dash_duo)
 
 
-def test_s2_mini_chart_colors_track_config_provider_theme(dash_duo):
+def test_sheet_mini_chart_colors_track_config_provider_theme(dash_duo):
     app = Dash(__name__, assets_folder=ASSETS_FOLDER)
     app.layout = html.Div(
         [
-            dac.Button("Dark", id="tested-s2-mini-theme-button"),
+            dac.Button("Dark", id="tested-sheet-mini-theme-button"),
             dac.ConfigProvider(
-                s2_mini_chart(),
-                id="tested-s2-mini-theme-provider",
+                sheet_mini_chart(),
+                id="tested-sheet-mini-theme-provider",
                 theme={"algorithm": "default"},
             ),
         ]
     )
 
     @app.callback(
-        Output("tested-s2-mini-theme-provider", "theme"),
-        Input("tested-s2-mini-theme-button", "n_clicks"),
+        Output("tested-sheet-mini-theme-provider", "theme"),
+        Input("tested-sheet-mini-theme-button", "n_clicks"),
         prevent_initial_call=True,
     )
     def use_dark_theme(_):
         return {"algorithm": "dark"}
 
     dash_duo.start_server(app)
-    dash_duo.wait_for_element("div#s2-mini-chart[data-dac-s2-theme] canvas", timeout=30)
+    dash_duo.wait_for_element("div#sheet-mini-chart[data-dac-sheet-theme] canvas", timeout=30)
     WebDriverWait(dash_duo.driver, 30).until(
         lambda driver: driver.execute_script(
             """
             const sheet = document.querySelector(
-                'div#s2-mini-chart[data-dac-s2-theme] canvas'
+                'div#sheet-mini-chart[data-dac-sheet-theme] canvas'
             ).__s2_instance__;
             const layout = sheet && sheet.facet && sheet.facet.layoutResult;
             return layout && layout.colNodes.length >= 4 && layout.rowNodes.length >= 8
@@ -1025,7 +1088,7 @@ def test_s2_mini_chart_colors_track_config_provider_theme(dash_duo):
         return dash_duo.driver.execute_script(
             """
             const sheet = document.querySelector(
-                'div#s2-mini-chart[data-dac-s2-theme] canvas'
+                'div#sheet-mini-chart[data-dac-sheet-theme] canvas'
             ).__s2_instance__;
             const mapping = sheet.options.conditions.text[0].mapping;
             return mapping(0, { colIndex: 0, meta: { fieldValue: 'measure-a' } }, null).fill;
@@ -1035,14 +1098,14 @@ def test_s2_mini_chart_colors_track_config_provider_theme(dash_duo):
     light_text_color = mapped_text_color()
     assert light_text_color
 
-    dash_duo.find_element("#tested-s2-mini-theme-button").click()
+    dash_duo.find_element("#tested-sheet-mini-theme-button").click()
     WebDriverWait(dash_duo.driver, 30).until(
         lambda driver: (
-            driver.find_element(By.CSS_SELECTOR, "div#s2-mini-chart[data-dac-s2-theme]").get_attribute("data-dac-s2-theme")
+            driver.find_element(By.CSS_SELECTOR, "div#sheet-mini-chart[data-dac-sheet-theme]").get_attribute("data-dac-sheet-theme")
             == "dark"
         )
     )
-    dash_duo.wait_for_element("div#s2-mini-chart[data-dac-s2-theme] canvas", timeout=30)
+    dash_duo.wait_for_element("div#sheet-mini-chart[data-dac-sheet-theme] canvas", timeout=30)
     dark_text_color = mapped_text_color()
 
     assert dark_text_color
@@ -1051,10 +1114,10 @@ def test_s2_mini_chart_colors_track_config_provider_theme(dash_duo):
     assert_no_browser_errors(dash_duo)
 
 
-def test_g2_options_theme_supports_category_colors(dash_duo):
+def test_chart_options_theme_supports_category_colors(dash_duo):
     app = Dash(__name__)
-    app.layout = dac.G2(
-        id="tested-g2-theme",
+    app.layout = dac.Chart(
+        id="tested-chart-theme",
         options={
             "type": "interval",
             "theme": {"type": "classicDark", "view": {"viewFill": "#1f1f1f"}},
@@ -1069,10 +1132,10 @@ def test_g2_options_theme_supports_category_colors(dash_duo):
     )
 
     dash_duo.start_server(app)
-    canvas = dash_duo.wait_for_element("#tested-g2-theme canvas", timeout=30)
+    canvas = dash_duo.wait_for_element("#tested-chart-theme canvas", timeout=30)
 
     ActionChains(dash_duo.driver).move_to_element_with_offset(canvas, 200, 150).perform()
-    tooltip = dash_duo.wait_for_element("#tested-g2-theme .g2-tooltip", timeout=10)
+    tooltip = dash_duo.wait_for_element("#tested-chart-theme .g2-tooltip", timeout=10)
     tooltip_styles = dash_duo.driver.execute_script(
         """
         const tooltip = arguments[0];
@@ -1098,11 +1161,11 @@ def test_g2_options_theme_supports_category_colors(dash_duo):
     assert_no_browser_errors(dash_duo)
 
 
-def test_g2_default_theme_follows_config_provider(dash_duo):
+def test_chart_default_theme_follows_config_provider(dash_duo):
     app = Dash(__name__)
     app.layout = dac.ConfigProvider(
-        dac.G2(
-            id="tested-g2-follow-theme",
+        dac.Chart(
+            id="tested-chart-follow-theme",
             options={
                 "type": "interval",
                 "data": [
@@ -1117,9 +1180,9 @@ def test_g2_default_theme_follows_config_provider(dash_duo):
     )
 
     dash_duo.start_server(app)
-    canvas = dash_duo.wait_for_element("#tested-g2-follow-theme canvas", timeout=30)
+    canvas = dash_duo.wait_for_element("#tested-chart-follow-theme canvas", timeout=30)
     ActionChains(dash_duo.driver).move_to_element_with_offset(canvas, 200, 150).perform()
-    tooltip = dash_duo.wait_for_element("#tested-g2-follow-theme .g2-tooltip", timeout=10)
+    tooltip = dash_duo.wait_for_element("#tested-chart-follow-theme .g2-tooltip", timeout=10)
     assert tooltip.value_of_css_property("background-color") == "rgba(31, 31, 31, 1)"
     assert_no_browser_errors(dash_duo)
 

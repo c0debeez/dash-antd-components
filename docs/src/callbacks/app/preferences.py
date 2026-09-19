@@ -103,11 +103,9 @@ def register_callbacks(app) -> None:
             if (value.compact) algorithms.push('compact');
             if (algorithms.length === 1) theme.algorithm = algorithms[0];
             if (algorithms.length > 1) theme.algorithm = algorithms;
-            return [theme, dark ? 'dark' : 'light', dark ? 'dark' : 'light', value.direction, value.locale, !value.happy];
+            return [theme, value.direction, value.locale, !value.happy];
         }""".replace("__FONT_FAMILY__", json.dumps(FONT_FAMILY)),
         Output("usage-config-provider", "theme"),
-        Output("usage-demo-code-prism", "theme"),
-        Output("usage-demo-js-prism", "theme"),
         Output("usage-config-provider", "direction"),
         Output("usage-config-provider", "locale"),
         Output("usage-happy-provider", "disabled"),

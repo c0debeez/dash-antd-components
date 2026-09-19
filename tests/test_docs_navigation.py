@@ -190,7 +190,7 @@ def test_sider_document_describes_current_state_props():
         assert "breakpointBroken" in description
 
 
-def test_extension_pages_do_not_add_nested_l7_sidebar_sections():
+def test_extension_pages_do_not_add_nested_content_sidebar_sections():
     app = Dash(__name__)
     extension_group = next(item for item in _sidebar_items(app) if item["key"] == "group-extensions")
 
@@ -206,15 +206,18 @@ def test_extension_pages_do_not_add_nested_l7_sidebar_sections():
     tools_group = extension_group["children"][3]
 
     assert [item["key"] for item in antv_group["children"]] == [
-        "g2",
+        "chart",
         "infographic",
-        "s2",
-        "g6",
-        "x6",
-        "l7",
+        "sheet",
     ]
     assert "children" not in antv_group["children"][-1]
-    assert [item["key"] for item in content_group["children"]] == ["fragment", "lottie", "pdf", "markdown", "prism"]
+    assert [item["key"] for item in content_group["children"]] == [
+        "fragment",
+        "lottie",
+        "pdf",
+        "markdown",
+        "prism",
+    ]
     assert [item["key"] for item in communication_group["children"]] == ["event-source", "socket-io"]
     assert [item["key"] for item in tools_group["children"]] == [
         "countdown",

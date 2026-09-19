@@ -59,7 +59,6 @@ PERSISTED_PROPS_BY_COMPONENT: dict[str, tuple[str, ...]] = {
     "Popconfirm": ("open",),
     "Popover": ("open",),
     "Radio": ("checked",),
-    "X6": ("data",),
     "RadioGroup": ("value",),
     "Rate": ("value",),
     "SearchInput": ("value",),

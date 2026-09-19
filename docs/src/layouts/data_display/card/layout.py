@@ -305,7 +305,6 @@ def dash_state():
                             id="card-state-output",
                             className="m-0 rounded bg-(--ant-color-fill-quaternary) p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],

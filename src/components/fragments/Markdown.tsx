@@ -3,53 +3,34 @@ import type { ComponentProps, XMarkdownProps } from "@ant-design/x-markdown";
 import "@ant-design/x-markdown/themes/light.css";
 import "@ant-design/x-markdown/themes/dark.css";
 import { theme as antdTheme } from "antd";
-import PrismJS from "prismjs";
-import "prismjs/components/prism-bash";
-import "prismjs/components/prism-css";
-import "prismjs/components/prism-javascript";
-import "prismjs/components/prism-json";
-import "prismjs/components/prism-jsx";
-import "prismjs/components/prism-markup";
-import "prismjs/components/prism-python";
-import "prismjs/components/prism-tsx";
-import "prismjs/components/prism-typescript";
 import React, { useMemo } from "react";
 import type { MarkdownProps } from "props/extensions/Markdown";
 import { getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
+import { highlightCode } from "utils/prism";
 import { isDarkColor } from "utils/theme";
-import "./Prism.css";
 import "./Markdown.css";
+import "./Prism.css";
 
-const LANGUAGE_ALIASES: Record<string, string> = {
-    html: "markup",
-    js: "javascript",
-    py: "python",
-    shell: "bash",
-    sh: "bash",
-    ts: "typescript",
-};
+type MarkdownThemeStyle = React.CSSProperties & Record<`--${string}`, string | number>;
 
 const MarkdownCode = (props: ComponentProps) => {
     const { block, children, className, lang } = props;
+    const { token } = antdTheme.useToken();
 
     if (!block) {
         return <code className={className}>{children}</code>;
     }
 
     const source = React.Children.toArray(children).join("").replace(/\n$/, "");
-    const requestedLanguage = (lang || className?.match(/(?:^|\s)language-([^\s]+)/)?.[1] || "plain")
-        .split(/\s+/, 1)[0]
-        .toLowerCase();
-    const language = LANGUAGE_ALIASES[requestedLanguage] || requestedLanguage;
-    const grammar = PrismJS.languages[language] || PrismJS.languages.plain;
-    const highlightedCode = PrismJS.highlight(source, grammar, language);
+    const requestedLanguage = lang || className?.match(/(?:^|\s)language-([^\s]+)/)?.[1];
+    const highlighted = highlightCode(source, requestedLanguage);
+    const resolvedTheme = isDarkColor(token.colorBgBase) ? "dark" : "light";
 
     return (
-        <code
-            className={`dac-prism dac-markdown-code language-${language}`}
-            dangerouslySetInnerHTML={{ __html: highlightedCode }}
-        />
+        <code className={`dac-prism dac-markdown-code language-${highlighted.language}`} data-theme={resolvedTheme}>
+            <span className="dac-markdown-code-content" dangerouslySetInnerHTML={{ __html: highlighted.html }} />
+        </code>
     );
 };
 
@@ -109,15 +90,42 @@ const Markdown = (props: MarkdownProps) => {
     const sourceClassName = String(resolvedMarkdownProps.className || "");
     const autoTheme = sourceClassName.split(/\s+/).includes("x-markdown-auto-theme");
     const tokenDark = isDarkColor(token.colorBgBase);
-
-    const resolvedClassName = autoTheme
-        ? sourceClassName
-              .replace(/\bx-markdown-(?:light|dark)\b/g, "")
-              .replace(/\s+/g, " ")
-              .trim()
-              .concat(tokenDark ? " x-markdown-dark" : " x-markdown-light")
-              .trim()
-        : sourceClassName;
+    const explicitTheme = /\bx-markdown-(?:light|dark)\b/.test(sourceClassName);
+    const followsTokenTheme = autoTheme || !explicitTheme;
+    const cleanedClassName = (
+        autoTheme ? sourceClassName.replace(/\bx-markdown-(?:auto-theme|light|dark)\b/g, "") : sourceClassName
+    )
+        .replace(/\s+/g, " ")
+        .trim();
+    const resolvedClassName = followsTokenTheme
+        ? `${cleanedClassName} ${tokenDark ? "x-markdown-dark" : "x-markdown-light"}`.trim()
+        : cleanedClassName;
+    const themeStyle = useMemo<MarkdownThemeStyle>(
+        () => ({
+            ...(followsTokenTheme
+                ? {
+                      "--font-size": `${token.fontSize}px`,
+                      "--primary-color": token.colorLink,
+                      "--primary-color-hover": token.colorLinkHover,
+                      "--heading-color": token.colorTextHeading,
+                      "--text-color": token.colorText,
+                      "--border-color": token.colorBorderSecondary,
+                      "--line-color": token.colorSplit,
+                      "--light-bg": token.colorFillTertiary,
+                      "--dark-bg": token.colorFillTertiary,
+                      "--table-head-bg": token.colorFillAlter,
+                      "--table-body-bg": token.colorBgContainer,
+                      "--cite-bg": token.colorFillSecondary,
+                      "--cite-hover-bg": token.colorFill,
+                      "--border-radius-middle": `${token.borderRadius}px`,
+                      "--border-radius-small": `${token.borderRadiusSM}px`,
+                      "--xmd-tail-color": token.colorText,
+                  }
+                : {}),
+            ...((resolvedMarkdownProps.style as React.CSSProperties | undefined) || {}),
+        }),
+        [followsTokenTheme, resolvedMarkdownProps.style, token]
+    );
 
     return (
         <div
@@ -137,6 +145,7 @@ const Markdown = (props: MarkdownProps) => {
                 className={resolvedClassName || undefined}
                 config={resolvedConfig}
                 content={content}
+                style={themeStyle}
                 streaming={resolvedStreaming}
             >
                 {children}

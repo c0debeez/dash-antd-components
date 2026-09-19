@@ -84,7 +84,6 @@ const componentMap = {
     "Tag.CheckableTagGroup": "CheckableTagGroup",
     TimePicker: "TimePicker",
     "TimePicker.RangePicker": "TimeRangePicker",
-    "Timeline.Item": "TimelineItem",
     Tooltip: "Tooltip",
     Tour: "Tour",
     Transfer: "Transfer",

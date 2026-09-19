@@ -492,7 +492,6 @@ def dash_state():
                             id="tabs-state-output",
                             className=("m-0 whitespace-pre-wrap rounded-md bg-slate-50 p-4 text-sm dark:bg-[#1f1f1f]"),
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],

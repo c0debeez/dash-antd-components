@@ -32,7 +32,6 @@ def controlled():
                             id="time-picker-controlled-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],
@@ -219,7 +218,6 @@ def dash_state():
                             id="time-picker-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],
@@ -246,7 +244,6 @@ def dash_state():
                             id="time-range-picker-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],

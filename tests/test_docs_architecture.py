@@ -14,8 +14,7 @@ def test_frontmatter_is_the_page_manifest():
 
     assert set(PAGES_BY_KEY) == set(sources)
     assert all(PAGES_BY_KEY[key] is source.page for key, source in sources.items())
-    assert PAGES_BY_KEY["s2"].subgroup == "antv"
-    assert PAGES_BY_KEY["l7"].subgroup == "antv"
+    assert PAGES_BY_KEY["sheet"].subgroup == "antv"
     assert PAGES_BY_KEY["button"].icon == "control-outlined"
 
 

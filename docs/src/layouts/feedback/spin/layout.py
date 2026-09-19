@@ -181,7 +181,6 @@ def dash_state():
                         id="spin-state-output",
                         className="rounded bg-[var(--ant-color-fill-tertiary)] p-3",
                         language="json",
-                        theme="system",
                     ),
                 ],
                 vertical=True,

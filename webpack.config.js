@@ -1,45 +1,18 @@
-const fs = require("fs/promises");
 const path = require("path");
 const TerserPlugin = require("terser-webpack-plugin");
 const WebpackDashDynamicImport = require("@plotly/webpack-dash-dynamic-import");
 
 const dashLibraryName = "dash_antd_components";
 const antDesignIconModules = path.join(path.dirname(require.resolve("@ant-design/icons/package.json")), "es/icons");
-const leafletPackagePath = path.dirname(require.resolve("leaflet/package.json"));
-const antvVisualizationChunks = new Set(["async-g2", "async-g6", "async-s2", "async-s2-export", "async-s2-switcher"]);
-const s2Chunks = new Set(["async-s2", "async-s2-export", "async-s2-switcher"]);
-
-class CleanAsyncChunksPlugin {
-    apply(compiler) {
-        const clean = async () => {
-            const outputPath = compiler.options.output.path;
-            let entries;
-
-            try {
-                entries = await fs.readdir(outputPath, { withFileTypes: true });
-            } catch (error) {
-                if (error.code === "ENOENT") {
-                    return;
-                }
-                throw error;
-            }
-
-            await Promise.all(
-                entries
-                    .filter(
-                        (entry) =>
-                            entry.isFile() &&
-                            (/^async-[a-z0-9-]+\.js(?:\.map)?$/.test(entry.name) ||
-                                /^[a-f0-9]{20}\.png$/.test(entry.name))
-                    )
-                    .map((entry) => fs.unlink(path.join(outputPath, entry.name)))
-            );
-        };
-
-        compiler.hooks.beforeRun.tapPromise("CleanAsyncChunksPlugin", clean);
-        compiler.hooks.watchRun.tapPromise("CleanAsyncChunksPlugin", clean);
-    }
-}
+const visualizationChunks = new Set([
+    "async-chart",
+    "async-infographic",
+    "async-sheet",
+    "async-sheet-export",
+    "async-sheet-switcher",
+]);
+const sheetChunks = new Set(["async-sheet", "async-sheet-export", "async-sheet-switcher"]);
+const prismChunks = new Set(["async-markdown", "async-prism"]);
 
 // Dash versions before React 19 do not provide ReactJSXRuntime. The fallback
 // keeps the automatic JSX transform external without breaking those runtimes.
@@ -162,45 +135,46 @@ module.exports = (env = {}) => {
                 cacheGroups: {
                     default: false,
                     defaultVendors: false,
-                    antvShared: {
-                        name: "async-antv-shared",
-                        test: /[\\/]node_modules[\\/](?:@antv[\\/](?:component|coord|g|g-canvas|g-lite|g-math)|gl-matrix|html2canvas)[\\/]/,
-                        chunks: (chunk) => antvVisualizationChunks.has(chunk.name),
+                    visualizationCommon: {
+                        name: "async-visualization-common",
+                        chunks: (chunk) => visualizationChunks.has(chunk.name),
                         minChunks: 2,
                         priority: 30,
                         reuseExistingChunk: true,
                         enforce: true,
                     },
-                    s2Core: {
-                        name: "async-s2-core",
-                        chunks: (chunk) => s2Chunks.has(chunk.name),
+                    sheetCore: {
+                        name: "async-sheet-core",
+                        chunks: (chunk) => sheetChunks.has(chunk.name),
                         minChunks: 2,
                         priority: 20,
+                        reuseExistingChunk: true,
+                        enforce: true,
+                    },
+                    prismShared: {
+                        name: "async-prism-shared",
+                        test: (module) => {
+                            const resource = module.resource || "";
+                            return (
+                                resource.includes(`${path.sep}prismjs${path.sep}`) ||
+                                resource.endsWith(`${path.sep}src${path.sep}utils${path.sep}prism.ts`) ||
+                                resource.endsWith(
+                                    `${path.sep}src${path.sep}components${path.sep}fragments${path.sep}Prism.css`
+                                )
+                            );
+                        },
+                        chunks: (chunk) => prismChunks.has(chunk.name),
+                        minChunks: 2,
+                        priority: 40,
                         reuseExistingChunk: true,
                         enforce: true,
                     },
                 },
             },
         },
-        plugins: [new CleanAsyncChunksPlugin(), new WebpackDashDynamicImport()],
+        plugins: [new WebpackDashDynamicImport()],
         module: {
             rules: [
-                {
-                    // Keep React-version adapters inside the registered lazy G6 chunk.
-                    test: /[\\/]@antv[\\/]g6-extension-react[\\/]esm[\\/]react-node[\\/]render\.js$/,
-                    parser: { dynamicImportMode: "eager" },
-                },
-                {
-                    // Leaflet's small marker and layer-control images belong to its lazy chunk.
-                    test: /\.(?:gif|jpe?g|png|webp)$/i,
-                    include: leafletPackagePath,
-                    type: "asset/inline",
-                },
-                {
-                    // X6 declares ESM but ships extensionless relative imports.
-                    test: /[\\/]@antv[\\/]x6[\\/]es[\\/].*\.js$/,
-                    resolve: { fullySpecified: false },
-                },
                 {
                     test: /\.tsx?$/,
                     use: "ts-loader",

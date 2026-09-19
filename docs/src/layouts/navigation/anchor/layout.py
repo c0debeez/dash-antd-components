@@ -21,6 +21,7 @@ ANCHOR_DOC_ITEMS = [
         "children": [
             {"key": "4", "href": "#anchor-props", "title": "Anchor Props"},
             {"key": "5", "href": "#anchor-item", "title": "AnchorItem"},
+            {"key": "6", "href": "#hash-navigation", "title": "URL 哈希导航"},
         ],
     },
 ]
@@ -175,6 +176,48 @@ def target_offset():
     )
 
 
+def hash_navigation():
+    return html.Div(
+        dac.Row(
+            [
+                dac.Col(
+                    [
+                        html.Div(
+                            "第一部分",
+                            id="anchor-hash-part-1",
+                            className=f"{SECTION_CLASS} bg-red-50/40",
+                        ),
+                        html.Div(
+                            "第二部分",
+                            id="anchor-hash-part-2",
+                            className=f"{SECTION_CLASS} bg-green-50/40",
+                        ),
+                        html.Div(
+                            "第三部分",
+                            id="anchor-hash-part-3",
+                            className=f"{SECTION_CLASS} bg-blue-50/40",
+                        ),
+                    ],
+                    span=16,
+                ),
+                dac.Col(
+                    dac.Anchor(
+                        targetContainer=".anchor-hash-viewport",
+                        targetOffset=16,
+                        items=[
+                            {"key": "part-1", "href": "#anchor-hash-part-1", "title": "第一部分"},
+                            {"key": "part-2", "href": "#anchor-hash-part-2", "title": "第二部分"},
+                            {"key": "part-3", "href": "#anchor-hash-part-3", "title": "第三部分"},
+                        ],
+                    ),
+                    span=8,
+                ),
+            ]
+        ),
+        className=f"anchor-hash-viewport {DEMO_VIEWPORT_CLASS}",
+    )
+
+
 def change_event():
     return dac.Flex(
         [
@@ -194,7 +237,6 @@ def change_event():
                             id="anchor-change-output",
                             className="m-0 whitespace-pre-wrap text-sm",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],
@@ -340,6 +382,14 @@ DEMOS = (
         "设置锚点滚动偏移量",
         "targetOffset 与固定顶部区域高度保持一致",
         target_offset,
+        wide=True,
+    ),
+    DemoSpec(
+        "anchor-hash-navigation",
+        "anchor",
+        "URL 哈希导航",
+        "点击锚点后刷新页面，Anchor 会恢复目标位置，并在异步内容加载期间保持对齐",
+        hash_navigation,
         wide=True,
     ),
     DemoSpec(

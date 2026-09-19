@@ -431,28 +431,33 @@ def test_infographic_export_api_description_is_localized():
     assert "label（下载按钮文字" in description
 
 
-def test_g2_export_api_description_is_localized():
-    from dash_antd_components.G2 import G2ImageExportConfig
+def test_chart_export_api_description_is_localized():
+    from dash_antd_components.Chart import ChartImageExportConfig
     from docs.src.utils.i18n import component_api_description
 
-    parameters = inspect.signature(dac.G2.__init__).parameters
-    description = component_api_description("G2", "export", "", "zh-cn")
-    description_en = component_api_description("G2", "export", "", "en-us")
+    parameters = inspect.signature(dac.Chart.__init__).parameters
+    description = component_api_description("Chart", "export", "", "zh-cn")
+    description_en = component_api_description("Chart", "export", "", "en-us")
 
-    assert "G2ImageExportConfig" in str(parameters["export"].annotation)
-    assert "label" in G2ImageExportConfig.__annotations__
+    assert "ChartImageExportConfig" in str(parameters["export"].annotation)
+    assert "ChartSpecType" in str(parameters["options"].annotation)
+    assert "EventSubscriptionOptionsType" in str(parameters["events"].annotation)
+    assert "ChartEventDataType" in str(parameters["eventData"].annotation)
+    assert "ChartSelectionStateType" in str(parameters["selectionState"].annotation)
+    assert "ChartViewStateType" in str(parameters["viewState"].annotation)
+    assert "label" in ChartImageExportConfig.__annotations__
     assert "内置图片下载按钮" in description
     assert "format（png、jpeg 或 webp，默认 png）" in description
-    assert "filename（不含扩展名，默认 g2-chart）" in description
+    assert "filename（不含扩展名，默认 chart）" in description
     assert "quality（JPEG/WebP 编码质量，默认 0.92）" in description
     assert "pixelRatio（输出缩放比例，默认 1）" in description
     assert "label（下载按钮文字" in description
     assert "built-in image download button" in description_en
-    assert dac.G2(options={}, export={"label": "Export chart"}).export == {"label": "Export chart"}
+    assert dac.Chart(options={}, export={"label": "Export chart"}).export == {"label": "Export chart"}
 
 
-def test_s2_data_config_typing():
-    parameters = inspect.signature(dac.S2.__init__).parameters
+def test_sheet_data_config_typing():
+    parameters = inspect.signature(dac.Sheet.__init__).parameters
 
     assert (
         not {
@@ -471,12 +476,14 @@ def test_s2_data_config_typing():
         }
         & parameters.keys()
     )
-    assert "S2DataConfigType" in str(parameters["dataCfg"].annotation)
-    assert "S2CellInteractionType" in str(parameters["clickData"].annotation)
-    assert "S2CellInteractionType" in str(parameters["hoverData"].annotation)
-    assert "S2SelectionDataType" in str(parameters["selectedData"].annotation)
-    assert "S2OperationDataType" in str(parameters["sortData"].annotation)
-    component = dac.S2(
+    assert "SheetDataConfigType" in str(parameters["dataCfg"].annotation)
+    assert "SheetOptionsType" in str(parameters["options"].annotation)
+    assert "EventSubscriptionOptionsType" in str(parameters["events"].annotation)
+    assert "SheetEventDataType" in str(parameters["eventData"].annotation)
+    assert "SheetSelectionStateType" in str(parameters["selectionState"].annotation)
+    assert "SheetOperationStateType" in str(parameters["sortState"].annotation)
+    assert "SheetOperationStateType" in str(parameters["filterState"].annotation)
+    component = dac.Sheet(
         dataCfg={
             "fields": {"rows": ["region"], "columns": ["type"], "values": ["value"]},
             "data": [{"region": "East", "type": "Sales", "value": 100}],
@@ -485,8 +492,8 @@ def test_s2_data_config_typing():
     assert component.dataCfg["fields"]["rows"] == ["region"]
 
 
-def test_s2_export_accepts_a_dash_trigger_and_dropdown_config():
-    component = dac.S2Export(
+def test_sheet_export_accepts_a_dash_trigger_and_dropdown_config():
+    component = dac.SheetExport(
         dac.Button("Export"),
         fileName="sales",
         asyncExport=False,
@@ -500,25 +507,25 @@ def test_s2_export_accepts_a_dash_trigger_and_dropdown_config():
     assert props["dropdown"] == {"placement": "bottomLeft"}
 
 
-def test_s2_export_api_descriptions_are_fully_localized():
-    from docs.src.utils.i18n import S2_EXPORT_API_DESCRIPTIONS
+def test_sheet_export_api_descriptions_are_fully_localized():
+    from docs.src.utils.i18n import SHEET_EXPORT_API_DESCRIPTIONS
 
-    expected_properties = set(dac.S2Export().available_properties)
+    expected_properties = set(dac.SheetExport().available_properties)
 
-    assert set(S2_EXPORT_API_DESCRIPTIONS) == expected_properties
-    assert S2_EXPORT_API_DESCRIPTIONS["aria-*"][0] == "传递给根元素的 ARIA 通配属性"
-    assert S2_EXPORT_API_DESCRIPTIONS["loading_state"][0] == "Dash 提供的组件加载状态，只读"
-    assert S2_EXPORT_API_DESCRIPTIONS["tabIndex"][0] == "根元素的键盘焦点顺序"
+    assert set(SHEET_EXPORT_API_DESCRIPTIONS) == expected_properties
+    assert SHEET_EXPORT_API_DESCRIPTIONS["aria-*"][0] == "传递给根元素的 ARIA 通配属性"
+    assert SHEET_EXPORT_API_DESCRIPTIONS["loading_state"][0] == "Dash 提供的组件加载状态，只读"
+    assert SHEET_EXPORT_API_DESCRIPTIONS["tabIndex"][0] == "根元素的键盘焦点顺序"
 
 
-def test_s2_switcher_api_descriptions_are_fully_localized():
-    from docs.src.utils.i18n import S2_SWITCHER_API_DESCRIPTIONS
+def test_sheet_switcher_api_descriptions_are_fully_localized():
+    from docs.src.utils.i18n import SHEET_SWITCHER_API_DESCRIPTIONS
 
-    expected_properties = set(dac.S2Switcher().available_properties)
+    expected_properties = set(dac.SheetSwitcher().available_properties)
 
-    assert set(S2_SWITCHER_API_DESCRIPTIONS) == expected_properties
-    assert S2_SWITCHER_API_DESCRIPTIONS["fields"][0].startswith("最近一次提交生成的可见")
-    assert S2_SWITCHER_API_DESCRIPTIONS["loading_state"][0] == "Dash 提供的组件加载状态，只读"
+    assert set(SHEET_SWITCHER_API_DESCRIPTIONS) == expected_properties
+    assert SHEET_SWITCHER_API_DESCRIPTIONS["fields"][0].startswith("最近一次提交生成的可见")
+    assert SHEET_SWITCHER_API_DESCRIPTIONS["loading_state"][0] == "Dash 提供的组件加载状态，只读"
 
 
 def test_segmented_options_accept_regular_string_keyed_dicts():

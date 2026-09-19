@@ -43,14 +43,11 @@ MAIN_BUNDLE_MAX_BYTES = 800 * 1024
 MAIN_BUNDLE_MAX_GZIP_BYTES = 240 * 1024
 NON_CHUNK_JAVASCRIPT = {"dash_antd_components.js"}
 VISUALIZATION_CHUNK_BUDGETS = {
-    "async-antv-shared.js": (750 * 1024, 210 * 1024),
-    "async-g2.js": (850 * 1024, 270 * 1024),
-    "async-g6.js": (950 * 1024, 280 * 1024),
-    "async-l7.js": (1_600 * 1024, 450 * 1024),
-    "async-l7-mapbox.js": (800 * 1024, 220 * 1024),
-    "async-l7-maplibre.js": (900 * 1024, 260 * 1024),
-    "async-s2.js": (500 * 1024, 150 * 1024),
-    "async-s2-export.js": (100 * 1024, 40 * 1024),
+    "async-visualization-common.js": (900 * 1024, 250 * 1024),
+    "async-chart.js": (900 * 1024, 270 * 1024),
+    "async-infographic.js": (850 * 1024, 260 * 1024),
+    "async-sheet.js": (500 * 1024, 150 * 1024),
+    "async-sheet-export.js": (100 * 1024, 40 * 1024),
 }
 
 
@@ -97,6 +94,7 @@ def test_component_serializes_and_is_covered(component_name):
 def test_component_inventory_matches_generated_exports():
     assert len(dac.__all__) == len(set(dac.__all__))
     assert set(dac.__all__) == set(_imports_.__all__)
+    assert "Prism" in dac.__all__
 
 
 def test_infographic_serializes_image_export_config():
@@ -133,14 +131,6 @@ def test_visualization_chunks_stay_within_loading_budgets():
         bundle = (package_path / filename).read_bytes()
         assert len(bundle) <= raw_limit, filename
         assert len(gzip.compress(bundle)) <= gzip_limit, filename
-
-
-def test_leaflet_images_are_inlined_in_the_lazy_chunk():
-    package_path = Path(__file__).parents[1] / "dash_antd_components"
-    leaflet_chunk = (package_path / "async-l7-leaflet.js").read_text(encoding="utf-8")
-
-    assert "data:image/png;base64," in leaflet_chunk
-    assert not [path for path in package_path.iterdir() if path.suffix.lower() in {".gif", ".jpeg", ".jpg", ".png", ".webp"}]
 
 
 def test_non_main_javascript_resources_use_lowercase_kebab_case_names():
@@ -449,6 +439,7 @@ def test_markdown_api_serializes_safe_function_references_and_streaming_options(
     ).to_plotly_json()["props"]
 
     assert props["components"]["code"]["function"] == "markdown.code"
+    assert "codeBlock" not in props
     assert props["config"]["renderer"]["function"] == "markdown.renderer"
     assert props["streaming"]["tail"]["component"]["function"] == "markdown.tail"
     assert props["streaming"]["tail"]["component"]["options"] == {"color": "blue"}
@@ -465,8 +456,46 @@ def test_markdown_registers_its_async_javascript_chunk():
     assert markdown_chunk["namespace"] == "dash_antd_components"
 
 
-def test_g2_auto_serializes_and_registers_ava_async_chunk():
-    props = dac.G2(
+def test_prism_serializes_display_options_and_registers_shared_chunk():
+    props = dac.Prism(
+        code="const value = 1;",
+        language="javascript",
+        copyable=True,
+        showLineNumbers=True,
+        wrapLongLines=True,
+        theme="system",
+    ).to_plotly_json()["props"]
+    resources = dac.Prism._js_dist
+    shared_chunk = next(resource for resource in resources if resource.get("relative_package_path") == "async-prism-shared.js")
+
+    assert props == {
+        "code": "const value = 1;",
+        "language": "javascript",
+        "copyable": True,
+        "showLineNumbers": True,
+        "wrapLongLines": True,
+        "theme": "system",
+    }
+    assert shared_chunk["async"] == "lazy"
+    assert shared_chunk["namespace"] == "dash_antd_components"
+
+
+def test_prism_uses_config_provider_background_with_fixed_css_palette_fallbacks():
+    root = Path(__file__).parents[1]
+    component_source = (root / "src/components/fragments/Prism.tsx").read_text()
+    stylesheet = (root / "src/components/fragments/Prism.css").read_text()
+
+    assert "getPrismThemeStyle" not in component_source
+    assert "getDesignToken" not in component_source
+    assert "data-theme={resolvedTheme}" in component_source
+    assert '"--prism-bg": token.colorBgContainer' in component_source
+    assert "--prism-bg: #f5f5f5" in stylesheet
+    assert '.dac-prism[data-theme="dark"]' in stylesheet
+    assert "--prism-bg: #1f1f1f" in stylesheet
+
+
+def test_chart_auto_serializes_and_registers_ava_async_chunk():
+    props = dac.Chart(
         options={
             "type": "auto",
             "data": [{"genre": "Sports", "sold": 275}],
@@ -474,13 +503,13 @@ def test_g2_auto_serializes_and_registers_ava_async_chunk():
     ).to_plotly_json()["props"]
 
     assert props["options"]["type"] == "auto"
-    ava_chunk = next(resource for resource in dac.G2._js_dist if resource.get("relative_package_path") == "async-g2-ava.js")
+    ava_chunk = next(resource for resource in dac.Chart._js_dist if resource.get("relative_package_path") == "async-chart-ava.js")
     assert ava_chunk["async"] == "lazy"
     assert ava_chunk["namespace"] == "dash_antd_components"
 
 
-def test_g2_runtime_registers_sunburst_plot_extension():
-    source = (Path(__file__).parents[1] / "src/components/fragments/G2.tsx").read_text(encoding="utf-8")
+def test_chart_runtime_registers_sunburst_plot_extension():
+    source = (Path(__file__).parents[1] / "src/components/fragments/Chart.tsx").read_text(encoding="utf-8")
 
     assert 'from "@antv/g2-extension-plot"' in source
     assert "extend(Runtime, { ...stdlib(), ...extensionPlotlib() })" in source
@@ -499,18 +528,38 @@ def test_g2_runtime_registers_sunburst_plot_extension():
     assert "labelOpacity: 1" in source
     assert "titleFill: token.colorText" in source
     assert "connectorStroke: token.colorBorder" in source
-    assert "[configSignal, themeSignal]" in source
+    assert "[configSignal, emitEvent, getEventOptions, themeSignal]" in source
 
 
-def test_g2_options_defaults_to_empty_spec():
-    props = dac.G2(id="empty-g2").to_plotly_json()["props"]
+def test_chart_options_defaults_to_empty_spec():
+    props = dac.Chart(id="empty-g2").to_plotly_json()["props"]
 
     assert props["id"] == "empty-g2"
     assert "options" not in props
 
 
-def test_g2_serializes_browser_image_export_config():
-    props = dac.G2(
+def test_chart_serializes_unified_event_contract():
+    props = dac.Chart(
+        options={"type": "point", "data": []},
+        events={"element:click": True, "brush:end": {"maxItems": 100}},
+        eventData={
+            "schemaVersion": 1,
+            "source": "g2",
+            "name": "element:click",
+            "category": "pointer",
+            "sequence": 1,
+            "timestamp": 1,
+            "detail": {"datum": {"x": 1, "y": 2}},
+        },
+    ).to_plotly_json()["props"]
+
+    assert props["events"]["brush:end"]["maxItems"] == 100
+    assert props["eventData"]["detail"]["datum"] == {"x": 1, "y": 2}
+    assert not {"clickData", "hoverData", "selectedData", "relayoutData", "config"} & props.keys()
+
+
+def test_chart_serializes_browser_image_export_config():
+    props = dac.Chart(
         options={"type": "interval", "data": []},
         export={"format": "webp", "filename": "chart", "quality": 0.8, "pixelRatio": 2},
     ).to_plotly_json()["props"]
@@ -520,16 +569,16 @@ def test_g2_serializes_browser_image_export_config():
     assert "exportEvent" not in props
 
 
-def test_g2_image_export_control_reserves_chart_space():
+def test_chart_image_export_control_reserves_chart_space():
     root = Path(__file__).parents[1]
-    g2_source = (root / "src/components/fragments/G2.tsx").read_text(encoding="utf-8")
+    chart_source = (root / "src/components/fragments/Chart.tsx").read_text(encoding="utf-8")
     button_source = (root / "src/components/fragments/ImageExportButton.tsx").read_text(encoding="utf-8")
 
-    assert "withImageExportMargin(spec, Boolean(imageExportRef.current))" in g2_source
-    assert "Math.max(marginRight," in g2_source
-    assert "if (!contextCanvas)" in g2_source
-    assert "new ImageExporter({ canvas: contextCanvas })" in g2_source
-    assert 'isolation: "isolate"' in g2_source
+    assert "withImageExportMargin(spec, Boolean(imageExportRef.current))" in chart_source
+    assert "Math.max(marginRight," in chart_source
+    assert "if (!contextCanvas)" in chart_source
+    assert "new ImageExporter({ canvas: contextCanvas })" in chart_source
+    assert 'isolation: "isolate"' in chart_source
     assert "zIndex: 10" in button_source
 
 
@@ -565,9 +614,9 @@ def test_lottie_serializes_playback_controls_and_registers_async_chunk():
     assert lottie_chunk["namespace"] == "dash_antd_components"
 
 
-def test_s2_serializes_nested_export_controls():
-    component = dac.S2(
-        dac.Space([dac.S2Export(dac.Button("Custom")), dac.S2Export(fileName="sales")]),
+def test_sheet_serializes_nested_export_controls():
+    component = dac.Sheet(
+        dac.Space([dac.SheetExport(dac.Button("Custom")), dac.SheetExport(fileName="sales")]),
         dataCfg={"fields": {"rows": ["region"], "values": ["sales"]}, "data": []},
         options={"interaction": {"copy": {"enable": True}}},
     )
@@ -576,13 +625,13 @@ def test_s2_serializes_nested_export_controls():
     assert props["children"].to_plotly_json()["type"] == "Space"
     assert props["options"]["interaction"]["copy"]["enable"] is True
     export_chunk = next(
-        resource for resource in dac.S2Export._js_dist if resource.get("relative_package_path") == "async-s2-export.js"
+        resource for resource in dac.SheetExport._js_dist if resource.get("relative_package_path") == "async-sheet-export.js"
     )
     assert export_chunk["async"] == "lazy"
 
 
-def test_s2_serializes_adaptive_dimensions_and_container_function():
-    component = dac.S2(
+def test_sheet_serializes_adaptive_dimensions_and_container_function():
+    component = dac.Sheet(
         dataCfg={"fields": {"rows": ["region"], "values": ["sales"]}, "data": []},
         options={"width": 600, "height": 480},
         adaptive={
@@ -601,12 +650,12 @@ def test_s2_serializes_adaptive_dimensions_and_container_function():
     assert props["options"] == {"width": 600, "height": 480}
 
 
-def test_s2_serializes_loading_and_switcher_fields():
-    sheet = dac.S2(
+def test_sheet_serializes_loading_and_switcher_fields():
+    sheet = dac.Sheet(
         dataCfg={"fields": {"rows": ["region"], "values": ["sales"]}, "data": []},
         loading=True,
     )
-    switcher = dac.S2Switcher(
+    switcher = dac.SheetSwitcher(
         id="sales-fields",
         rows={"items": [{"id": "region"}]},
         columns={"items": [{"id": "category"}]},
@@ -619,32 +668,104 @@ def test_s2_serializes_loading_and_switcher_fields():
     assert sheet.to_plotly_json()["props"]["loading"] is True
     assert switcher.to_plotly_json()["props"]["values"]["selectable"] is True
     switcher_chunk = next(
-        resource for resource in dac.S2Switcher._js_dist if resource.get("relative_package_path") == "async-s2-switcher.js"
+        resource for resource in dac.SheetSwitcher._js_dist if resource.get("relative_package_path") == "async-sheet-switcher.js"
     )
     assert switcher_chunk["async"] == "lazy"
 
 
-def test_s2_clears_selected_data_when_native_selection_resets():
-    source = (Path(__file__).parents[1] / "src/components/fragments/S2.tsx").read_text(encoding="utf-8")
+def test_sheet_clears_selection_state_when_native_selection_resets():
+    source = (Path(__file__).parents[1] / "src/components/fragments/Sheet.tsx").read_text(encoding="utf-8")
 
     assert "sheet.on(S2Event.GLOBAL_RESET, onReset)" in source
-    assert "selectedData: null" in source
+    assert "selectionState: null" in source
 
 
-def test_s2_supports_native_theme_names_and_generated_brand_palette():
-    component = dac.S2(
+def test_sheet_supports_grid_analysis_cells_and_custom_tooltip_actions():
+    component = dac.Sheet(
+        dataCfg={"fields": {"rows": ["group"], "values": ["value"]}, "data": []},
+        sheetType="gridAnalysis",
+        events={"tooltip:action": True},
+    )
+    props = component.to_plotly_json()["props"]
+    source = (Path(__file__).parents[1] / "src/components/fragments/Sheet.tsx").read_text(encoding="utf-8")
+
+    assert props["sheetType"] == "gridAnalysis"
+    assert props["events"] == {"tooltip:action": True}
+    assert "drawCustomContent(this)" in source
+    assert 'emitEventRef.current(name, "interaction"' in source
+
+
+def test_sheet_supports_native_theme_names_and_generated_brand_palette():
+    component = dac.Sheet(
         dataCfg={"fields": {"rows": ["region"], "values": ["sales"]}, "data": []},
         themeCfg={"name": "colorful"},
         themeColor="#1677ff",
     )
     props = component.to_plotly_json()["props"]
-    source = (Path(__file__).parents[1] / "src/components/fragments/S2.tsx").read_text(encoding="utf-8")
+    source = (Path(__file__).parents[1] / "src/components/fragments/Sheet.tsx").read_text(encoding="utf-8")
 
     assert props["themeCfg"] == {"name": "colorful"}
     assert props["themeColor"] == "#1677ff"
-    assert "generatePalette({ ...getPalette(name), brandColor: themeColor })" in source
+    assert "generatePalette({ ...getPalette(name), brandColor })" in source
     assert "sheet.setThemeCfg(nextThemeCfg)" in source
     assert ".render(false)" in source
+
+
+def test_sheet_default_theme_follows_config_provider_tokens():
+    source = (Path(__file__).parents[1] / "src/components/fragments/Sheet.tsx").read_text(encoding="utf-8")
+
+    assert "getDefaultThemeCfg(token)" in source
+    assert 'const name: ThemeName = "default"' in source
+    assert "backgroundColor: token.colorBgContainer" in source
+    assert "header ? token.colorPrimary : token.colorBgContainer" in source
+    assert "fill: token.colorTextLightSolid" in source
+    assert "backgroundColor: token.colorPrimaryHover" in source
+    assert "backgroundColor: token.colorPrimaryActive" in source
+    assert "horizontalBorderColor: token.colorBorderSecondary" in source
+    assert "verticalBorderColor: token.colorBorderSecondary" in source
+    assert "fill: token.colorText" in source
+    assert "fill: token.colorTextSecondary" in source
+    assert "backgroundColor: token.controlItemBgHover" in source
+    assert "backgroundColor: token.controlItemBgActive" in source
+    assert "borderColor: token.colorPrimary" in source
+    assert "brandColor: token.colorPrimary" in source
+    assert "horizontalBorderWidth: token.lineWidth" in source
+    assert "verticalBorderWidth: token.lineWidth" in source
+    assert "horizontalBorderColorOpacity: 1" in source
+    assert "verticalBorderColorOpacity: 1" in source
+    assert "top: token.paddingSM" in source
+    assert "searchResult: { backgroundColor: token.colorInfoBg" in source
+    assert "highlight: { backgroundColor: token.colorWarningBg" in source
+    assert "derivedMeasureText" in source
+    assert "good: token.colorSuccess" in source
+    assert "satisfactory: token.colorWarning" in source
+    assert "bad: token.colorError" in source
+    assert "backgroundColor: token.colorFillSecondary" in source
+    assert "thumbColor: token.colorFillSecondary" in source
+    assert "shadowColors" in source
+    assert 'right: "rgba(0,0,0,0)"' in source
+    assert "backgroundColor: token.colorBgMask" in source
+    assert "const { hashId, token } = antdTheme.useToken()" in source
+    assert "useDeepCompareSignal({ hashId, themeCfg: resolvedThemeCfg })" in source
+    assert ".render(true)" in source
+
+
+def test_sheet_theme_demo_keeps_explicit_default_selection():
+    callbacks = (Path(__file__).parents[1] / "docs/src/callbacks/extensions/sheet.py").read_text(encoding="utf-8")
+    layout = (Path(__file__).parents[1] / "docs/src/layouts/extensions/sheet/layout.py").read_text(encoding="utf-8")
+
+    assert 'id="sheet-theme-control"' in layout
+    assert 'value="default"' in layout
+    assert 'Output("sheet-theme-control", "value")' not in callbacks
+    assert 'Output("sheet-theme-control", "value")' not in layout
+
+
+def test_sheet_mini_chart_neutral_values_inherit_current_theme_text_color():
+    layout = (Path(__file__).parents[1] / "docs/src/layouts/extensions/sheet/layout.py").read_text(encoding="utf-8")
+
+    assert "dacfuncs.s2.miniChartTextColor" in layout
+    assert "return {};" in layout
+    assert "return { fill: token.colorText };" not in layout
 
 
 def test_dnd_kit_serializes_json_safe_props_and_registers_async_chunk():
@@ -858,17 +979,12 @@ def test_sider_collapsed_state_supports_dash_persistence():
     assert props["persistence_type"] == "local"
 
 
-def test_theme_token_supports_selective_token_keys():
-    parameters = set(inspect.signature(dac.ThemeToken.__init__).parameters)
-    assert "tokenKeys" in parameters
-
-    props = dac.ThemeToken(tokenKeys=["colorPrimary", "colorBgContainer"]).to_plotly_json()["props"]
-    assert props["tokenKeys"] == ["colorPrimary", "colorBgContainer"]
-
-
 def test_fragment_exposes_config_provider_appearance():
     parameters = set(inspect.signature(dac.Fragment.__init__).parameters)
-    assert {"token", "locale", "theme"} <= parameters
+    assert {"tokenKeys", "token", "hashId", "locale", "theme"} <= parameters
+
+    props = dac.Fragment(tokenKeys=["colorPrimary", "colorBgContainer"]).to_plotly_json()["props"]
+    assert props["tokenKeys"] == ["colorPrimary", "colorBgContainer"]
 
 
 def test_button_python_signature_matches_documented_api():

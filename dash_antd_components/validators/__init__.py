@@ -1,5 +1,5 @@
 """Validation helpers for declarative component configuration."""
 
-from . import g2
+from . import chart
 
-__all__ = ["g2"]
+__all__ = ["chart"]

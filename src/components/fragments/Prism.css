@@ -8,7 +8,9 @@
     --prism-function: #531dab;
     --prism-number: #096dd9;
     --prism-operator: rgba(0, 0, 0, 0.88);
+    --prism-focus: #1677ff;
     position: relative;
+    box-sizing: border-box;
     margin: 0;
     padding: 12px 16px;
     overflow: auto;
@@ -22,6 +24,9 @@
     white-space: pre;
     word-break: normal;
     word-spacing: normal;
+    max-width: 100%;
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
 }
 
 .dac-prism[data-theme="dark"] {
@@ -38,20 +43,29 @@
 
 .dac-prism-wrap {
     white-space: pre-wrap;
+    word-break: break-word;
     overflow-wrap: anywhere;
 }
+
 .dac-prism[data-copyable="true"] {
     padding-top: 44px;
 }
+
 .dac-prism[data-line-numbers="true"] {
     padding-left: calc(var(--prism-line-number-digits, 3) * 1ch + 1.5em);
 }
+
 .dac-prism code {
     display: block;
+    color: inherit;
+    font: inherit;
+    white-space: inherit;
 }
+
 .dac-prism[data-copyable="true"] .dac-prism-line-numbers {
     top: 44px;
 }
+
 .dac-prism-copy-button {
     position: absolute;
     top: 10px;
@@ -68,24 +82,29 @@
     border-radius: 4px;
     cursor: pointer;
 }
+
 .dac-prism-copy-button:hover {
     color: var(--prism-text);
     background: color-mix(in srgb, var(--prism-text) 8%, transparent);
 }
+
 .dac-prism-copy-button:focus-visible {
-    outline: 2px solid #1677ff;
+    outline: 2px solid var(--prism-focus);
     outline-offset: 2px;
 }
+
 .dac-prism .token.comment,
 .dac-prism .token.prolog,
 .dac-prism .token.doctype,
 .dac-prism .token.cdata {
     color: var(--prism-comment);
 }
+
 .dac-prism .token.punctuation,
 .dac-prism .token.operator {
     color: var(--prism-operator);
 }
+
 .dac-prism .token.property,
 .dac-prism .token.tag,
 .dac-prism .token.boolean,
@@ -94,27 +113,29 @@
 .dac-prism .token.symbol {
     color: var(--prism-number);
 }
+
 .dac-prism .token.selector,
 .dac-prism .token.attr-name,
 .dac-prism .token.string,
 .dac-prism .token.char,
-.dac-prism .token.builtin {
-    color: var(--prism-string);
-}
-.dac-prism .token.keyword,
-.dac-prism .token.atrule,
-.dac-prism .token.attr-value {
-    color: var(--prism-keyword);
-}
-.dac-prism .token.function,
-.dac-prism .token.class-name {
-    color: var(--prism-function);
-}
+.dac-prism .token.builtin,
 .dac-prism .token.regex,
 .dac-prism .token.important,
 .dac-prism .token.variable {
     color: var(--prism-string);
 }
+
+.dac-prism .token.keyword,
+.dac-prism .token.atrule,
+.dac-prism .token.attr-value {
+    color: var(--prism-keyword);
+}
+
+.dac-prism .token.function,
+.dac-prism .token.class-name {
+    color: var(--prism-function);
+}
+
 .dac-prism-line-numbers {
     position: absolute;
     top: 12px;
@@ -128,6 +149,7 @@
     text-align: right;
     user-select: none;
 }
+
 .dac-prism-line-numbers span {
     display: block;
     line-height: inherit;

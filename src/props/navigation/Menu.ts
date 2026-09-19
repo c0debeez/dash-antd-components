@@ -121,8 +121,6 @@ export type ItemType<T extends MenuItemType = MenuItemType> =
     T | SubMenuType<T> | MenuItemGroupType<T> | MenuDividerType | null;
 
 export interface MenuProps extends DashBaseProps, CommonProps, PersistenceProps {
-    /** The children of the component. */
-    children?: React.ReactNode;
     /** Color theme of the menu */
     theme?: MenuTheme;
     /** Indent (in pixels) of inline menu items on each level */

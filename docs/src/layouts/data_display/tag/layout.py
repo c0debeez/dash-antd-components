@@ -116,7 +116,6 @@ def close_control():
                             id="tag-close-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],
@@ -150,7 +149,6 @@ def checkable():
                             id="tag-checkable-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],
@@ -188,7 +186,6 @@ def checkable_group():
                             id="tag-group-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],
@@ -264,7 +261,6 @@ def dash_state():
                             id="tag-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],

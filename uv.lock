@@ -636,8 +636,6 @@ dependencies = [
 dev = [
     { name = "babel" },
     { name = "dash", extra = ["async", "fastapi", "testing"] },
-    { name = "dash-iconify" },
-    { name = "dash-mantine-components" },
     { name = "dash-pdf-components" },
     { name = "dash-startup-loading-plugin" },
     { name = "fonttools", extra = ["woff"] },
@@ -661,9 +659,7 @@ requires-dist = [{ name = "dash", specifier = ">=2.0.0" }]
 dev = [
     { name = "babel", specifier = ">=2.18.0" },
     { name = "dash", extras = ["async", "fastapi", "testing"], specifier = ">=4.4.1" },
-    { name = "dash-iconify", specifier = ">=0.1.2" },
-    { name = "dash-mantine-components", specifier = ">=2.8.0" },
-    { name = "dash-pdf-components", editable = "../dash-pdf-components" },
+    { name = "dash-pdf-components", specifier = ">=0.2.2" },
     { name = "dash-startup-loading-plugin", specifier = ">=1.1.0" },
     { name = "fonttools", extras = ["woff"], specifier = "==4.64.0" },
     { name = "httpx", specifier = ">=0.28.1" },
@@ -680,46 +676,15 @@ dev = [
 ]
 
 [[package]]
-name = "dash-iconify"
-version = "0.1.2"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/49/d2/03483ed3278cd476c34064bec43675fb6da84a6908e995a699eed76ab32d/dash_iconify-0.1.2.tar.gz", hash = "sha256:564774be6b11b0ac3a8999b7137c3d17a1d351d69b673aa313c7228eacc9d143", size = 17347, upload-time = "2022-04-21T14:40:00.794Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/d2/63/f10cc18533cc9ab899ea81deca9759b3eebe47d01ad95c4e67b6acdada97/dash_iconify-0.1.2-py3-none-any.whl", hash = "sha256:9ab0eda19bb4514e177bf1f8f36947bb9e5b44aba6ce947f22a1cf0f1a45fc14", size = 18928, upload-time = "2022-04-21T14:39:57.491Z" },
-]
-
-[[package]]
-name = "dash-mantine-components"
-version = "2.8.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "dash" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/9a/56/111c6295327ded76481bc9d0a1d3a936029b4e6cc4b0d70b5ea25f4c6a12/dash_mantine_components-2.8.0.tar.gz", hash = "sha256:8891dd8042c93697f673f30df9ea34e5a4e9a0486d6f42499e16825a2a07784a", size = 924142, upload-time = "2026-06-09T15:23:13.276Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/6a/2e/2f104c233fb9d6081007e091936f79094f509ae3942350a220c94c332c49/dash_mantine_components-2.8.0-py3-none-any.whl", hash = "sha256:ad18542b0f376c041232b2b9fd2882065abbd68506f98dc9c75726104c16b54b", size = 1377181, upload-time = "2026-06-09T15:23:11.273Z" },
-]
-
-[[package]]
 name = "dash-pdf-components"
 version = "0.2.2"
-source = { editable = "../dash-pdf-components" }
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "dash" },
 ]
-
-[package.metadata]
-requires-dist = [{ name = "dash", specifier = ">=3.0.0" }]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "dash", extras = ["testing"], specifier = ">=4.4.1" },
-    { name = "dash-pdf-components", editable = "../dash-pdf-components" },
-    { name = "pypdf", specifier = ">=6" },
-    { name = "pyright", specifier = ">=1.1.405" },
-    { name = "pytest", specifier = ">=8.0.0" },
-    { name = "pyyaml", specifier = ">=6.0.3" },
-    { name = "ruff", specifier = ">=0.13.0" },
+sdist = { url = "https://files.pythonhosted.org/packages/58/4a/9543abaa11df9cbe7f21ba01d4204688ef6b599b290797713185cc8b7ae6/dash_pdf_components-0.2.2.tar.gz", hash = "sha256:bb9cd8c6559c9c78a01b2982c30ad59efc257970a4a8cc93e1f4f7d5dea9dc06", size = 2612176, upload-time = "2026-09-15T03:43:18.889Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/8a/27/a237f8c6105c127411b74c8f0fcbe1824e30cb19667b3948cf8a7e8c22e2/dash_pdf_components-0.2.2-py3-none-any.whl", hash = "sha256:ad21ea84870a882e3ccfdc4258ae5d8a03b1453ad790bd079c5b72a82162c2b5", size = 2794842, upload-time = "2026-09-15T03:43:15.233Z" },
 ]
 
 [[package]]
@@ -758,7 +723,7 @@ name = "exceptiongroup"
 version = "1.3.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "typing-extensions", marker = "python_full_version < '3.11'" },
+    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/50/79/66800aadf48771f6b62f7eb014e352e5d06856655206165d775e675a02c9/exceptiongroup-1.3.1.tar.gz", hash = "sha256:8b412432c6055b0b7d14c310000ae93352ed6754f70fa8f7c34141f91c4e3219", size = 30371, upload-time = "2025-11-21T23:01:54.787Z" }
 wheels = [
@@ -1612,15 +1577,15 @@ wheels = [
 
 [[package]]
 name = "plotly"
-version = "7.0.0"
+version = "7.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "narwhals" },
     { name = "packaging" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ec/9e/8894e8eae20a5b2a44aa568b1d2d80291e8eea6ce7bc75cdc7a152aef0ac/plotly-7.0.0.tar.gz", hash = "sha256:08b21f1244a97e7a1a699833c4bb2678475aa108b3f1989886ed0b038ebfd849", size = 6218668, upload-time = "2026-08-25T17:47:29.088Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/49/c3/72b369f5ed7701b04ab0ea3dcf83e9bbce71c0b3bc6f07f87568550d09ea/plotly-7.1.0.tar.gz", hash = "sha256:f860166a4a3d78c69cb1f4a15f28a5c8283eade98a282a698f3bb853a449ace5", size = 6689315, upload-time = "2026-09-15T19:21:21.75Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e0/2f/6f492108d9955bac97979d9949c1b35eab30fc630b1f22bbdd2c7cacbab4/plotly-7.0.0-py3-none-any.whl", hash = "sha256:78cbf7bd06d1b05bb3b8ec1b709864695229b55151b6f7530fbf55517ead6fdd", size = 9052859, upload-time = "2026-08-25T17:47:24.689Z" },
+    { url = "https://files.pythonhosted.org/packages/e5/7d/905a3a3d51087515719058c94cfbda2ff0fc14417c20d557ae3e82d8b250/plotly-7.1.0-py3-none-any.whl", hash = "sha256:dbb7fa18afce40d0a8e80d1bf162eceb3faa0ce5a77fe741ad09a74cf78f53f3", size = 9692368, upload-time = "2026-09-15T19:21:18.331Z" },
 ]
 
 [[package]]

@@ -44,7 +44,6 @@ def change_callback():
                             id="affix-change-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],
@@ -123,7 +122,6 @@ def dynamic_offset():
                             id="affix-offset-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],

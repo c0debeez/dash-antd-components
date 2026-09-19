@@ -496,7 +496,6 @@ def dash_state():
                             id="upload-state-output",
                             className="m-0 whitespace-pre-wrap rounded-sm bg-[var(--ant-color-fill-tertiary)] p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],

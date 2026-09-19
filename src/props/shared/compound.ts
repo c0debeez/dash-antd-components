@@ -432,125 +432,6 @@ export interface UploadDraggerProps extends CompoundProps, PersistenceProps, Sem
     dropFiles?: Array<Record<string, JSONValue>>;
 }
 
-export interface MenuItemProps extends CompoundProps {
-    /** Menu item key. */
-    eventKey?: string;
-    /** Menu item icon. */
-    icon?: React.ReactNode;
-    /** Extra trailing content. */
-    extra?: React.ReactNode;
-    /** Whether the item is dangerous. */
-    danger?: boolean;
-}
-export interface SubMenuProps extends MenuItemProps {
-    /** Submenu title. */ title?: React.ReactNode;
-}
-export interface MenuDividerProps extends CompoundProps {
-    /** Render as a dashed line. */ dashed?: boolean;
-}
-export interface MenuItemGroupProps extends CompoundProps {
-    /** Group title. */ title?: React.ReactNode;
-}
-export interface TabPaneProps extends CompoundProps {
-    /** Tab header content. */
-    tab?: React.ReactNode;
-    /** Icon rendered before the tab label. */
-    icon?: React.ReactNode;
-    /** Force rendering of the tab content when it is inactive. */
-    forceRender?: boolean;
-    /** Destroy the tab content when it becomes inactive. */
-    destroyOnHidden?: boolean;
-    /** Whether the tab can be closed. */
-    closable?: boolean;
-    /** Custom close icon. */
-    closeIcon?: React.ReactNode;
-}
-export interface CollapsePanelProps extends CompoundProps {
-    /** Panel header content. */
-    header?: React.ReactNode;
-    /** Extra content rendered at the end of the header. */
-    extra?: React.ReactNode;
-    /** Whether to display the expand arrow. */
-    showArrow?: boolean;
-    /** Area that can toggle the panel, or disabled state. */
-    collapsible?: "header" | "icon" | "disabled";
-    /** Force rendering of panel content while collapsed. */
-    forceRender?: boolean;
-}
-export interface TableColumnProps extends Omit<CompoundProps, "title"> {
-    /** Column header content. */
-    title?: React.ReactNode | FunctionProps;
-    /** Record field path used by the column. */
-    dataIndex?: string | string[];
-    /** Number of header columns spanned by this column. */
-    colSpan?: number;
-    /** Column width. */
-    width?: number | string;
-    /** Minimum column width when tableLayout is auto. */
-    minWidth?: number;
-    /** Cell text alignment. */
-    align?: "left" | "right" | "center";
-    /** Fix the column to the left or right edge. */
-    fixed?: boolean | "start" | "end";
-    /** Whether this column is hidden. */
-    hidden?: boolean;
-    /** Truncate overflowing cell content. */
-    ellipsis?: boolean | { showTitle?: boolean };
-    /** Responsive breakpoints at which this column is displayed. */
-    responsive?: Array<"xs" | "sm" | "md" | "lg" | "xl" | "xxl">;
-    /** Scope attribute applied to cells in this column. */
-    rowScope?: "row" | "rowgroup";
-    /** Named browser function used to render cell content. */
-    render?: FunctionProps;
-    /** Enable default sorting or provide a named comparator function. */
-    sorter?: boolean | FunctionProps | { compare?: FunctionProps; multiple?: number };
-    /** Initial sort order. */
-    defaultSortOrder?: "ascend" | "descend";
-    /** Controlled sort order. */
-    sortOrder?: "ascend" | "descend" | null;
-    /** Supported sort directions. */
-    sortDirections?: Array<"ascend" | "descend">;
-    /** Named render function for the custom sort icon. */
-    sortIcon?: FunctionProps;
-    /** Whether to show the next-sort tooltip, or its Tooltip configuration. */
-    showSorterTooltip?: boolean | Record<string, JSONValue>;
-    /** Available filter menu entries. */
-    filters?: Array<Record<string, JSONValue>>;
-    /** Initial filter values. */
-    defaultFilteredValue?: JSONValue[];
-    /** Controlled filter values. */
-    filteredValue?: JSONValue[];
-    /** Whether the filter icon is highlighted. */
-    filtered?: boolean;
-    /** Restore defaultFilteredValue when resetting filters. */
-    filterResetToDefaultFilteredValue?: boolean;
-    /** Trigger filtering when the filter menu closes. */
-    filterOnClose?: boolean;
-    /** Whether multiple filter values may be selected. */
-    filterMultiple?: boolean;
-    /** Filter menu presentation. */
-    filterMode?: "menu" | "tree";
-    /** Enable filter search or provide a named predicate. */
-    filterSearch?: boolean | FunctionProps;
-    /** Custom filter dropdown content or named render function. */
-    filterDropdown?: React.ReactNode | FunctionProps;
-    /** Additional Dropdown props for the filter popup. */
-    filterDropdownProps?: Record<string, JSONValue>;
-    /** Custom filter icon or named render function. */
-    filterIcon?: React.ReactNode | FunctionProps;
-    /** Named predicate that determines whether a record matches a filter. */
-    onFilter?: FunctionProps;
-    /** Named function returning attributes for a body cell. */
-    onCell?: FunctionProps;
-    /** Named function returning attributes for a header cell. */
-    onHeaderCell?: FunctionProps;
-    /** Named predicate controlling whether a cell should rerender. */
-    shouldCellUpdate?: FunctionProps;
-}
-export interface TableColumnGroupProps extends CompoundProps {
-    /** Column-group header content. */
-    title?: React.ReactNode;
-}
 export interface TableSummaryProps extends CompoundProps {
     /** Fix the summary to the top or bottom of the table. */
     fixed?: boolean | "top" | "bottom";
@@ -566,21 +447,7 @@ export interface TableSummaryCellProps extends CompoundProps {
     /** Cell text alignment. */
     align?: "left" | "right" | "center";
 }
-export interface TimelineItemProps extends CompoundProps, SemanticDOMProps {
-    /** Timeline marker color. */
-    color?: string;
-    /** Side on which the item is placed. */
-    placement?: "start" | "end";
-    /** Whether to display a loading marker. */
-    loading?: boolean;
-    /** Custom timeline marker icon. */
-    icon?: React.ReactNode;
-    /** Timeline item content. */
-    content?: React.ReactNode;
-}
-export interface TreeNodeProps extends CompoundProps {
-    /** Internal event key forwarded to Ant Design. */
-    eventKey?: string | number;
+export interface TreeSelectNodeProps extends CompoundProps {
     /** Stable Dash-friendly node key. */
     nodeKey?: string | number;
     /** Whether the node can be checked. */
@@ -593,12 +460,8 @@ export interface TreeNodeProps extends CompoundProps {
     icon?: React.ReactNode;
     /** Whether the node is a leaf. */
     isLeaf?: boolean;
-}
-export interface TreeSelectNodeProps extends TreeNodeProps {
     /** Value represented by the tree-select node. */
     value?: JSONValue;
-    /** Whether the node checkbox is disabled. */
-    disableCheckbox?: boolean;
 }
 
 export interface GridBreakpointProps extends DashBaseProps {
@@ -608,13 +471,4 @@ export interface GridBreakpointProps extends DashBaseProps {
     screens?: Record<string, boolean>;
     /** Active breakpoint names. */
     activeBreakpoints?: string[];
-}
-
-export interface ThemeTokenProps extends DashBaseProps {
-    /** Token names to expose to Dash. Unknown names are ignored. When omitted, all JSON-safe tokens are returned. */
-    tokenKeys?: string[];
-    /** Current JSON-safe Ant Design design token. */
-    token?: Record<string, JSONValue>;
-    /** Current CSS-in-JS hash identifier. */
-    hashId?: string;
 }

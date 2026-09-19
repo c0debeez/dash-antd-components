@@ -4,7 +4,7 @@ title: Collapse 折叠面板
 category: data-display
 order: 60
 icon: appstore-outlined
-components: [Collapse, CollapsePanel]
+components: [Collapse]
 ---
 
 <!-- i18n:document.collapse.block-1 -->
@@ -35,6 +35,6 @@ components: [Collapse, CollapsePanel]
 
 <h2 id="api">API</h2>
 
-<!-- api:Collapse,CollapsePanel -->
+<!-- api:Collapse -->
 
 <!-- i18n:document.collapse.block-2 -->

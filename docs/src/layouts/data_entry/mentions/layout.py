@@ -128,7 +128,6 @@ def form_usage():
                             id="mentions-form-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],
@@ -297,7 +296,6 @@ def dash_state():
                             id="mentions-state-output",
                             className="m-0 whitespace-pre-wrap rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],

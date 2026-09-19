@@ -157,7 +157,7 @@ def controls():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(id="lottie-output", language="json", theme="system"),
+                        "children": dac.Prism(id="lottie-output", language="json"),
                     }
                 ],
                 bordered=False,

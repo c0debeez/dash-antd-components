@@ -155,7 +155,6 @@ const normalizeColumns = (
 const Table = (props: TableProps) => {
     const {
         columns,
-        children,
         dataSource,
         expandable,
         expandedRowKeys,
@@ -314,9 +313,7 @@ const Table = (props: TableProps) => {
                 })
             }
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-        >
-            {renderDashSlot(children)}
-        </AntdTable>
+        />
     );
 };
 

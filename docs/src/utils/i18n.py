@@ -6,7 +6,7 @@ import copy
 import json
 import re
 from functools import lru_cache
-from typing import Any, TypeVar, cast
+from typing import TypeVar, cast
 
 from babel.messages.mofile import read_mo
 from babel.support import NullTranslations, Translations
@@ -14,7 +14,6 @@ from dash.development.base_component import Component
 
 from ..config import API_PATH, LOCALE_PATH, SEMANTIC_DOM_PATH
 from ..metadata import PERSISTED_PROPS_BY_COMPONENT, component_api_metadata
-from .g6 import localize_g6_data
 
 DEFAULT_LOCALE = "zh-cn"
 ENGLISH_LOCALE = "en-us"
@@ -146,7 +145,7 @@ COUNT_API_TRANSLATIONS = {
     },
 }
 
-G2_API_TRANSLATIONS = {
+CHART_API_TRANSLATIONS = {
     "options": (
         "G2 v5 声明式图表配置；根 type 设置为 auto 时按需加载 AVA 自动生成图表；"
         "嵌套函数可使用 FunctionProps；options.theme 优先，否则主题跟随 ConfigProvider",
@@ -154,37 +153,32 @@ G2_API_TRANSLATIONS = {
         "Setting the root type to auto loads AVA on demand to generate the chart. "
         "options.theme takes precedence; otherwise the theme follows ConfigProvider",
     ),
-    "config": (
-        "合并到 options 之前的 JSON 安全 G2 全局配置",
-        "JSON-safe global G2 configuration merged before options",
+    "events": (
+        "需要订阅的 G2 事件名称列表，或按事件配置 throttle、debounce 和 maxItems",
+        "G2 event names to observe, or per-event throttle, debounce, and maxItems settings",
     ),
     "responsive": (
         "是否跟随容器尺寸，支持 true、false 或 auto，默认为 auto",
         "Whether to follow the container size: true, false, or auto. Defaults to auto",
     ),
-    "clickData": (
-        "最近一次 G2 图形元素点击事件数据；点击绘图区空白位置时清空，只读",
-        "Data from the latest G2 element click event; cleared by clicking the empty plot area. Read-only",
+    "eventData": (
+        "最近一次已订阅事件的统一信封，包含 source、name、category、sequence、timestamp 和 detail，只读",
+        "Latest subscribed event envelope with source, name, category, sequence, timestamp, and detail. Read-only",
     ),
-    "hoverData": ("最近一次 G2 图形元素悬停事件数据，只读", "Data from the latest G2 element hover event. Read-only"),
-    "clear_on_unhover": (
-        "指针离开图形元素时是否清空 hoverData，默认为 false",
-        "Whether to clear hoverData when the pointer leaves an element. Defaults to false",
+    "selectionState": (
+        "当前元素、画刷或坐标轴选择状态；集合包含 count 和 truncated，只读",
+        "Current element, brush, or axis selection state with count and truncated metadata. Read-only",
     ),
-    "selectedData": (
-        "最近一次 G2 元素或画刷选择事件数据，只读",
-        "Data from the latest G2 element or brush selection event. Read-only",
-    ),
-    "relayoutData": (
-        "最近一次 G2 尺寸变化后的容器宽高，只读",
-        "Container dimensions from the latest G2 size change. Read-only",
+    "viewState": (
+        "当前图表宽高和 autoFit 状态，只读",
+        "Current chart dimensions and autoFit state. Read-only",
     ),
     "export": (
         "是否显示内置图片下载按钮。设为 True 时使用 PNG 默认配置；也可传入字典配置 format（png、jpeg 或 webp，"
-        "默认 png）、filename（不含扩展名，默认 g2-chart）、quality（JPEG/WebP 编码质量，默认 0.92）和 "
+        "默认 png）、filename（不含扩展名，默认 chart）、quality（JPEG/WebP 编码质量，默认 0.92）和 "
         "pixelRatio（输出缩放比例，默认 1），以及 label（下载按钮文字；默认跟随 ConfigProvider locale）",
         "Whether to show the built-in image download button. True uses PNG defaults; a dictionary can configure "
-        "format (png, jpeg, or webp; default png), filename (without an extension; default g2-chart), quality "
+        "format (png, jpeg, or webp; default png), filename (without an extension; default chart), quality "
         "(JPEG/WebP encoding quality; default 0.92), pixelRatio (output scale; default 1), and label (download-button "
         "text; follows the ConfigProvider locale by default)",
     ),
@@ -280,10 +274,10 @@ INFOGRAPHIC_API_TRANSLATIONS = {
     "className": ("信息图根元素 CSS 类名", "CSS class name of the infographic root element"),
 }
 
-S2_API_TRANSLATIONS = {
+SHEET_API_TRANSLATIONS = {
     "children": (
-        "表格上方的工具栏内容；其中的 S2Export 会自动连接当前表格实例",
-        "Toolbar content rendered above the sheet; nested S2Export components connect to the current sheet automatically",
+        "表格上方的工具栏内容；其中的 SheetExport 会自动连接当前表格实例",
+        "Toolbar content rendered above the sheet; nested SheetExport components connect to the current sheet automatically",
     ),
     "dataCfg": (
         "S2 数据配置，包含 fields、data，以及可选的 meta、sortParams 和 filterParams；嵌套回调支持命名 FunctionProps 引用",
@@ -296,6 +290,10 @@ S2_API_TRANSLATIONS = {
         "S2 sheet options; nested callbacks support named FunctionProps references, custom cell functions receive "
         "DataCell, Line, and Rect in their context; width and height provide fixed dimensions and fall back to the "
         "component container size, while adaptive can override either dimension",
+    ),
+    "events": (
+        "需要订阅的 S2 事件名称列表，或按事件配置 throttle、debounce 和 maxItems",
+        "S2 event names to observe, or per-event throttle, debounce, and maxItems settings",
     ),
     "adaptive": (
         "自适应调整表格尺寸。设为 True 时仅跟随容器宽度；传入字典可分别控制 width 和 height，并可通过命名 "
@@ -322,36 +320,23 @@ S2_API_TRANSLATIONS = {
         "Brand color used to generate a complete palette from the current S2 theme; an explicit "
         "themeCfg.palette takes precedence",
     ),
-    "clickData": (
-        "最近一次单元格点击的紧凑业务数据，包含事件名称、单元格类型、值、行列查询条件和时间戳，只读",
-        "Compact business data from the latest cell click, including the event name, cell type, value, "
-        "row/column queries, and timestamp. Read-only",
+    "eventData": (
+        "最近一次已订阅事件的统一信封；detail 保留单元格、选择、排序或筛选语义，只读",
+        "Latest subscribed event envelope; detail preserves cell, selection, sort, or filter semantics. Read-only",
     ),
-    "doubleClickData": (
-        "最近一次单元格双击的紧凑业务数据，只读",
-        "Compact business data from the latest cell double-click. Read-only",
+    "selectionState": (
+        "当前单元格选择状态，包含 cells、count、truncated 和 timestamp，只读",
+        "Current cell selection with cells, count, truncated, and timestamp. Read-only",
     ),
-    "hoverData": (
-        "最近一次悬停单元格的紧凑业务数据；仅在进入不同单元格时更新，只读",
-        "Compact business data from the latest hovered cell; updated only when entering a different cell. Read-only",
-    ),
-    "clear_on_unhover": (
-        "指针离开表格时是否清空 hoverData，默认为 false",
-        "Whether to clear hoverData when the pointer leaves the sheet. Defaults to false",
-    ),
-    "selectedData": (
-        "最近一次选择的紧凑数据，包含 cells、count、truncated 和 timestamp；cells 最多包含 500 项，只读",
-        "Compact latest selection with cells, count, truncated, and timestamp; cells contains at most 500 items. Read-only",
-    ),
-    "sortData": ("最近一次排序参数及时间戳，只读", "Parameters and timestamp from the latest sort. Read-only"),
-    "filterData": ("最近一次筛选参数及时间戳，只读", "Parameters and timestamp from the latest filter. Read-only"),
+    "sortState": ("当前排序操作和时间戳，只读", "Current sort operation and timestamp. Read-only"),
+    "filterState": ("当前筛选操作和时间戳，只读", "Current filter operation and timestamp. Read-only"),
     "id": ("用于 Dash 回调识别组件的唯一 ID", "Unique ID used to identify the component in Dash callbacks"),
     "key": ("用于 React 列表渲染的唯一键", "Unique key used by React list rendering"),
     "style": ("表格根元素的内联样式", "Inline style of the sheet root element"),
     "className": ("表格根元素 CSS 类名", "CSS class name of the sheet root element"),
 }
 
-S2_EXPORT_API_TRANSLATIONS = {
+SHEET_EXPORT_API_TRANSLATIONS = {
     "children": (
         "自定义导出菜单触发器；省略时显示默认的更多按钮",
         "Custom export-menu trigger; a default more button is shown when omitted",
@@ -399,7 +384,7 @@ S2_EXPORT_API_TRANSLATIONS = {
     "tabIndex": ("根元素的键盘焦点顺序", "Keyboard focus order of the root element"),
 }
 
-S2_SWITCHER_API_TRANSLATIONS = {
+SHEET_SWITCHER_API_TRANSLATIONS = {
     "children": (
         "自定义维度切换触发器；省略时显示默认按钮",
         "Custom dimension-switcher trigger; a default button is shown when omitted",
@@ -692,19 +677,42 @@ ADDITIONAL_API_TRANSLATIONS = {
     "Fragment": {
         **COMMON_ADDITIONAL_API_TRANSLATIONS,
         "children": "不创建额外 DOM 包装节点而直接返回的子组件",
+        "tokenKeys": "需要向 Dash 暴露的 Token 名称；未知名称会被忽略，省略时返回全部可序列化 Token",
         "token": "从最近的 ConfigProvider 继承的当前 Ant Design 主题 Token，只读",
+        "hashId": "从最近的 ConfigProvider 继承的当前 CSS-in-JS 哈希标识，只读",
         "locale": "从最近的 ConfigProvider 继承的当前 Ant Design 语言名称，只读",
         "theme": "根据最近的 ConfigProvider 已解析主题 Token 推断出的亮色或暗色模式，只读",
+    },
+    "Markdown": {
+        **COMMON_ADDITIONAL_API_TRANSLATIONS,
+        "children": "Markdown 内容；content 的别名",
+        "content": "需要渲染的 Markdown 内容",
+        "components": "Markdown HTML 标签的自定义渲染组件",
+        "streaming": "流式渲染配置",
+        "config": "Marked 解析配置；嵌套 JavaScript 函数使用命名函数引用",
+        "rootClassName": "XMarkdown 根元素的附加 CSS 类名",
+        "className": "XMarkdown 根元素的 CSS 类名",
+        "paragraphTag": "段落使用的 HTML 标签，默认为 p",
+        "style": "XMarkdown 根元素的行内样式",
+        "prefixCls": "CSS 类名前缀",
+        "openLinksInNewTab": "链接是否在新浏览器标签页中打开，默认为 false",
+        "dompurifyConfig": "清理渲染 HTML 时使用的 DOMPurify 配置",
+        "protectCustomTagNewlines": "是否保护自定义标签内由空行产生的段落分隔，默认为 false",
+        "disableCustomTagBlockMarkdown": "是否禁用自定义标签内的块级 Markdown 解析，默认为 false",
+        "escapeRawHtml": "是否转义原始 HTML 并将其显示为文本，默认为 false",
+        "debug": "是否显示 XMarkdown 调试面板，默认为 false",
+        "disableDefaultStyles": "禁用全部或指定内置标签样式，默认为 false",
+        "ariaLabel": "Markdown 容器的无障碍标签",
     },
     "Prism": {
         **COMMON_ADDITIONAL_API_TRANSLATIONS,
         "code": "需要高亮显示的源代码",
         "copyable": "是否显示复制源代码按钮",
-        "language": "Prism 语法名称，例如 python、javascript、json、css 或 markup",
-        "theme": "代码高亮主题，默认为 system；根据当前 Ant Design ConfigProvider 主题自动适配",
-        "wrapLongLines": "代码块中的长行是否自动换行",
+        "language": "已注册的 Prism 语法；不支持的值回退为纯文本",
+        "theme": "代码高亮主题；system 跟随当前 ConfigProvider 主题，默认为 system",
+        "wrapLongLines": "是否在代码块中换行显示长行",
         "showLineNumbers": "是否显示行号",
-        "ariaLabel": "代码高亮区域的无障碍标签",
+        "ariaLabel": "高亮源代码的无障碍标签",
     },
     "TopProgress": {
         **COMMON_ADDITIONAL_API_TRANSLATIONS,
@@ -934,24 +942,28 @@ def component_api_description(  # noqa: C901
     count_translation = COUNT_API_TRANSLATIONS.get(component_name, {}).get(property_name)
     if count_translation:
         return count_translation[0 if normalized == DEFAULT_LOCALE else 1]
-    g2_translation = G2_API_TRANSLATIONS.get(property_name) if component_name == "G2" else None
+    g2_translation = CHART_API_TRANSLATIONS.get(property_name) if component_name == "Chart" else None
     if g2_translation:
         return g2_translation[0 if normalized == DEFAULT_LOCALE else 1]
     lottie_translation = LOTTIE_API_TRANSLATIONS.get(property_name) if component_name == "Lottie" else None
     if lottie_translation:
         return lottie_translation[0 if normalized == DEFAULT_LOCALE else 1]
-    infographic_translation = INFOGRAPHIC_API_TRANSLATIONS.get(property_name) if component_name == "Infographic" else None
+    infographic_translation = (
+        INFOGRAPHIC_API_TRANSLATIONS.get(property_name) if component_name == "Infographic" else None
+    )
     if infographic_translation:
         return infographic_translation[0 if normalized == DEFAULT_LOCALE else 1]
-    s2_translation = S2_API_TRANSLATIONS.get(property_name) if component_name == "S2" else None
-    if s2_translation:
-        return s2_translation[0 if normalized == DEFAULT_LOCALE else 1]
-    s2_export_translation = S2_EXPORT_API_TRANSLATIONS.get(property_name) if component_name == "S2Export" else None
-    if s2_export_translation:
-        return s2_export_translation[0 if normalized == DEFAULT_LOCALE else 1]
-    s2_switcher_translation = S2_SWITCHER_API_TRANSLATIONS.get(property_name) if component_name == "S2Switcher" else None
-    if s2_switcher_translation:
-        return s2_switcher_translation[0 if normalized == DEFAULT_LOCALE else 1]
+    sheet_translation = SHEET_API_TRANSLATIONS.get(property_name) if component_name == "Sheet" else None
+    if sheet_translation:
+        return sheet_translation[0 if normalized == DEFAULT_LOCALE else 1]
+    sheet_export_translation = SHEET_EXPORT_API_TRANSLATIONS.get(property_name) if component_name == "SheetExport" else None
+    if sheet_export_translation:
+        return sheet_export_translation[0 if normalized == DEFAULT_LOCALE else 1]
+    sheet_switcher_translation = (
+        SHEET_SWITCHER_API_TRANSLATIONS.get(property_name) if component_name == "SheetSwitcher" else None
+    )
+    if sheet_switcher_translation:
+        return sheet_switcher_translation[0 if normalized == DEFAULT_LOCALE else 1]
     if component_name == "ImgCrop" and normalized == DEFAULT_LOCALE:
         translated = IMG_CROP_API_TRANSLATIONS.get(property_name)
         if translated:
@@ -983,7 +995,9 @@ def document_text(message_id: str, locale=DEFAULT_LOCALE) -> str:
 
 
 def _messages_with_prefix(locale: str, prefix: str) -> dict[str, str]:
-    return {key.removeprefix(prefix): value for key, value in _catalog_messages(locale).items() if key.startswith(prefix)}
+    return {
+        key.removeprefix(prefix): value for key, value in _catalog_messages(locale).items() if key.startswith(prefix)
+    }
 
 
 CONTENT_EN = _messages_with_prefix(ENGLISH_LOCALE, "content.")
@@ -1043,18 +1057,18 @@ def _api_descriptions(component_name: str) -> dict[str, tuple[str, str]]:
     properties.intersection_update(_component_prop_names().get(component_name, properties))
     properties.update(COUNT_API_TRANSLATIONS.get(component_name, {}))
     properties.update(ADDITIONAL_API_TRANSLATIONS.get(component_name, {}))
-    if component_name == "G2":
-        properties.update(G2_API_TRANSLATIONS)
+    if component_name == "Chart":
+        properties.update(CHART_API_TRANSLATIONS)
     if component_name == "Lottie":
         properties.update(LOTTIE_API_TRANSLATIONS)
     if component_name == "Infographic":
         properties.update(INFOGRAPHIC_API_TRANSLATIONS)
-    if component_name == "S2":
-        properties.update(S2_API_TRANSLATIONS)
-    if component_name == "S2Export":
-        properties.update(S2_EXPORT_API_TRANSLATIONS)
-    if component_name == "S2Switcher":
-        properties.update(S2_SWITCHER_API_TRANSLATIONS)
+    if component_name == "Sheet":
+        properties.update(SHEET_API_TRANSLATIONS)
+    if component_name == "SheetExport":
+        properties.update(SHEET_EXPORT_API_TRANSLATIONS)
+    if component_name == "SheetSwitcher":
+        properties.update(SHEET_SWITCHER_API_TRANSLATIONS)
     if component_name in PERSISTED_PROPS_BY_COMPONENT:
         properties.update(PERSISTENCE_API_TRANSLATIONS[DEFAULT_LOCALE])
     return {
@@ -1173,7 +1187,6 @@ EXTENSION_API_DESCRIPTIONS = _api_group(
     "EventSource",
     "SocketIO",
     "Fragment",
-    "Prism",
     "TopProgress",
     "DragDropProvider",
     "Draggable",
@@ -1184,13 +1197,14 @@ EXTENSION_API_DESCRIPTIONS = _api_group(
     "Lottie",
 )
 MARKDOWN_API_DESCRIPTIONS = _api_descriptions("Markdown")
+PRISM_API_DESCRIPTIONS = _api_descriptions("Prism")
 COUNT_UP_API_DESCRIPTIONS = _api_descriptions("CountUp")
 COUNTDOWN_API_DESCRIPTIONS = _api_descriptions("CountDown")
-G2_API_DESCRIPTIONS = _api_descriptions("G2")
+CHART_API_DESCRIPTIONS = _api_descriptions("Chart")
 INFOGRAPHIC_API_DESCRIPTIONS = _api_descriptions("Infographic")
-S2_API_DESCRIPTIONS = _api_descriptions("S2")
-S2_EXPORT_API_DESCRIPTIONS = _api_descriptions("S2Export")
-S2_SWITCHER_API_DESCRIPTIONS = _api_descriptions("S2Switcher")
+SHEET_API_DESCRIPTIONS = _api_descriptions("Sheet")
+SHEET_EXPORT_API_DESCRIPTIONS = _api_descriptions("SheetExport")
+SHEET_SWITCHER_API_DESCRIPTIONS = _api_descriptions("SheetSwitcher")
 
 COMPONENT_API_DESCRIPTIONS = {
     "Anchor": ANCHOR_API_DESCRIPTIONS,
@@ -1270,13 +1284,14 @@ COMPONENT_API_DESCRIPTIONS = {
     "HappyProvider": HAPPY_PROVIDER_API_DESCRIPTIONS,
     **EXTENSION_API_DESCRIPTIONS,
     "Markdown": MARKDOWN_API_DESCRIPTIONS,
+    "Prism": PRISM_API_DESCRIPTIONS,
     "CountUp": COUNT_UP_API_DESCRIPTIONS,
     "CountDown": COUNTDOWN_API_DESCRIPTIONS,
-    "G2": G2_API_DESCRIPTIONS,
+    "Chart": CHART_API_DESCRIPTIONS,
     "Infographic": INFOGRAPHIC_API_DESCRIPTIONS,
-    "S2": S2_API_DESCRIPTIONS,
-    "S2Export": S2_EXPORT_API_DESCRIPTIONS,
-    "S2Switcher": S2_SWITCHER_API_DESCRIPTIONS,
+    "Sheet": SHEET_API_DESCRIPTIONS,
+    "SheetExport": SHEET_EXPORT_API_DESCRIPTIONS,
+    "SheetSwitcher": SHEET_SWITCHER_API_DESCRIPTIONS,
 }
 
 
@@ -1305,13 +1320,13 @@ def _localize_component(value, locale):
     if isinstance(value, dict):
         return {key: _localize_component(item, locale) for key, item in value.items()}
     if isinstance(value, Component):
-        if value._type == "G6" and hasattr(value, "data"):
-            cast(Any, value).data = localize_g6_data(cast(Any, value).data, locale)
         for prop_name in value._prop_names:
             if hasattr(value, prop_name):
                 setattr(value, prop_name, _localize_component(getattr(value, prop_name), locale))
         wildcard_props = (
-            prop_name for prop_name in vars(value) if not prop_name.startswith("_") and prop_name not in value._prop_names
+            prop_name
+            for prop_name in vars(value)
+            if not prop_name.startswith("_") and prop_name not in value._prop_names
         )
         for prop_name in wildcard_props:
             setattr(value, prop_name, _localize_component(getattr(value, prop_name), locale))

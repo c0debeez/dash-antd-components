@@ -208,7 +208,6 @@ def dash_state():
                             id="transfer-state-output",
                             className="m-0 max-h-72 overflow-auto rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],

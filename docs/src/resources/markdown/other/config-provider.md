@@ -4,7 +4,7 @@ title: ConfigProvider 全局化配置
 category: other
 order: 40
 icon: appstore-outlined
-components: [ConfigProvider, ThemeToken]
+components: [ConfigProvider]
 ---
 
 <!-- i18n:document.config-provider.block-1 -->
@@ -20,6 +20,6 @@ components: [ConfigProvider, ThemeToken]
 
 ## API
 
-<!-- api:ConfigProvider,ThemeToken -->
+<!-- api:ConfigProvider -->
 
 <!-- i18n:document.config-provider.block-2 -->

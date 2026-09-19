@@ -26,30 +26,7 @@ I18N_BLOCK = re.compile(
     re.DOTALL,
 )
 
-DOCUMENT_ANCHORS = {
-    "l7": {
-        "zh-cn": [
-            ("container", "容器"),
-            ("base-layers", "基础图层"),
-            ("composite-layers", "复合图层"),
-            ("controls", "控件组件"),
-            ("legends", "图例组件"),
-            ("analysis", "分析组件"),
-            ("draw", "绘制组件"),
-            ("api", "API"),
-        ],
-        "en-us": [
-            ("container", "Container"),
-            ("base-layers", "Base layers"),
-            ("composite-layers", "Composite layers"),
-            ("controls", "Controls"),
-            ("legends", "Legends"),
-            ("analysis", "Analysis"),
-            ("draw", "Drawing"),
-            ("api", "API"),
-        ],
-    }
-}
+DOCUMENT_ANCHORS: dict[str, dict[str, list[tuple[str, str]]]] = {}
 
 
 @lru_cache(maxsize=1)
@@ -197,7 +174,7 @@ def _api_table(component_name: str, locale="zh-cn"):
             dac.Title(component_name, level=4),
             dac.Table(
                 id={"type": "usage-api-table", "index": component_name},
-                className="[&_[data-dac-ref-target]]:!block [&_[data-dac-ref-target]]:!w-full",
+                className="**:data-dac-ref-target:block! **:data-dac-ref-target:w-full!",
                 columns=columns,
                 dataSource=rows,
                 pagination=False,
@@ -333,7 +310,9 @@ def document_search_index(get_relative_path, locale="zh-cn"):
                 "label": page_title(page, locale),
                 "category": category_title(page.category, locale, CATEGORY_TITLES),
                 "href": get_relative_path(f"/components/{page.key}"),
-                "keywords": (f"{page.key} {page.title} {page_title(page, 'en-us')} {' '.join(page.components)}").lower(),
+                "keywords": (
+                    f"{page.key} {page.title} {page_title(page, 'en-us')} {' '.join(page.components)}"
+                ).lower(),
             }
         )
     return result

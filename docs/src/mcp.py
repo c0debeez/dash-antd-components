@@ -14,7 +14,7 @@ from dash.mcp import configure_mcp_server, mcp_enabled
 
 import dash_antd_components as dac
 
-from .api.services.g2_retrieval import search_g2_examples
+from .api.services.chart_retrieval import search_chart_examples
 from .config import API_PATH
 from .layouts.extensions.pdf.api import OPTIONS, PARAMETERS
 from .layouts.extensions.pdf.gallery import MANIFEST
@@ -37,7 +37,7 @@ MCP_TOOL_NAMES = (
     "dac_get_component",
     "dac_search_props",
     "dac_get_examples",
-    "dac_search_g2_examples",
+    "dac_search_chart_examples",
     "dpc_get_library_info",
     "dpc_list_components",
     "dpc_get_component",
@@ -286,14 +286,14 @@ def get_examples(
     }
 
 
-@mcp_enabled(name="dac_search_g2_examples", expose_docstring=True)
-def search_g2_options(query: str, limit: int = 5) -> list[dict[str, Any]]:
-    """Search bundled JSON-safe dac.G2 options by natural-language chart intent and data requirements."""
+@mcp_enabled(name="dac_search_chart_examples", expose_docstring=True)
+def search_chart_options(query: str, limit: int = 5) -> list[dict[str, Any]]:
+    """Search bundled JSON-safe dac.Chart options by natural-language chart intent and data requirements."""
     selected_limit = _limit(limit, maximum=20)
     normalized_query = query.strip()
     if not normalized_query:
         raise ValueError("query must not be empty")
-    return search_g2_examples(normalized_query, selected_limit)
+    return search_chart_examples(normalized_query, selected_limit)
 
 
 @lru_cache(maxsize=1)

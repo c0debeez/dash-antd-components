@@ -18,8 +18,8 @@ GENERATED_PATH = RESOURCES_PATH / "generated"
 API_PATH = GENERATED_PATH / "api.json"
 SEMANTIC_DOM_PATH = GENERATED_PATH / "semantic-dom.json"
 ASSETS_PATH = SOURCE_ROOT / "assets"
-G2_EXAMPLES_PATH = RESOURCES_PATH / "g2" / "examples.json"
-G2_REFERENCES_PATH = RESOURCES_PATH / "g2" / "references.json"
+CHART_EXAMPLES_PATH = RESOURCES_PATH / "chart" / "examples.json"
+CHART_REFERENCES_PATH = RESOURCES_PATH / "chart" / "references.json"
 
 load_dotenv(DOCS_ROOT / ".env.local")
 
@@ -42,7 +42,7 @@ class Settings(BaseSettings):
     openai_api_key: str | None = None
     openai_base_url: str | None = None
     openai_model: str | None = None
-    g2_retrieval_top_k: int = Field(default=4, ge=0, le=10)
+    chart_retrieval_top_k: int = Field(default=4, ge=0, le=10)
     redis_url: str | None = None
     socketio_room_ttl_seconds: int = Field(default=300, ge=1)
 
@@ -58,8 +58,8 @@ __all__ = [
     "ASSETS_PATH",
     "DOCS_ROOT",
     "FONT_SOURCE_PATH",
-    "G2_EXAMPLES_PATH",
-    "G2_REFERENCES_PATH",
+    "CHART_EXAMPLES_PATH",
+    "CHART_REFERENCES_PATH",
     "GENERATED_PATH",
     "LOCALE_PATH",
     "MARKDOWN_PATH",

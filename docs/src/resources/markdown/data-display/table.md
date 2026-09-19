@@ -4,7 +4,7 @@ title: Table 表格
 category: data-display
 order: 140
 icon: appstore-outlined
-components: [Table, TableColumn, TableColumnGroup, TableSummary, TableSummaryRow, TableSummaryCell]
+components: [Table, TableSummary, TableSummaryRow, TableSummaryCell]
 ---
 
 <!-- i18n:document.table.block-1 -->
@@ -57,4 +57,4 @@ components: [Table, TableColumn, TableColumnGroup, TableSummary, TableSummaryRow
 
 ## API
 
-<!-- api:Table,TableColumn,TableColumnGroup,TableSummary,TableSummaryRow,TableSummaryCell -->
+<!-- api:Table,TableSummary,TableSummaryRow,TableSummaryCell -->

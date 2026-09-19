@@ -6,8 +6,6 @@ import { cleanAntdProps, normalizeItemSlots, renderDashSlotAtPath } from "utils/
 import { getContextPath, getLoadingState } from "utils/dash3";
 import { isPlainObject, resolveProp } from "utils/funcs";
 
-const { useToken } = theme;
-
 const DASH_ONLY_PROPS = ["clickedKey", "editAction", "editedKey", "scrollDirection"] as const;
 
 const cleanTabsProps = (props: Record<string, unknown>) => {
@@ -18,7 +16,7 @@ const cleanTabsProps = (props: Record<string, unknown>) => {
 
 /** Tabs */
 const Tabs = (props: TabsProps) => {
-    const { token } = useToken();
+    const { token } = theme.useToken();
     const {
         items,
         addIcon,

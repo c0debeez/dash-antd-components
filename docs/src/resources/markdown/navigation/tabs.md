@@ -4,7 +4,7 @@ title: Tabs 标签页
 category: navigation
 order: 70
 icon: appstore-outlined
-components: [Tabs, TabPane]
+components: [Tabs]
 ---
 
 <!-- i18n:document.tabs.block-1 -->
@@ -50,7 +50,3 @@ components: [Tabs, TabPane]
 <!-- api:Tabs -->
 
 <!-- i18n:document.tabs.block-2 -->
-
-<h3 id="tab-pane-props">TabPane Props</h3>
-
-<!-- api:TabPane -->

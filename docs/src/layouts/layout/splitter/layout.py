@@ -346,9 +346,7 @@ def events():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
-                            id="splitter-events-output", className="whitespace-pre-wrap", language="json", theme="system"
-                        ),
+                        "children": dac.Prism(id="splitter-events-output", className="whitespace-pre-wrap", language="json"),
                     }
                 ],
                 bordered=False,

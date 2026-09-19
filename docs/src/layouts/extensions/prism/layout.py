@@ -10,6 +10,28 @@ app = Dash(__name__)
 app.layout = html.H1("Hello, Dash")
 """
 
+JAVASCRIPT_CODE = """const formatUser = ({ name, role, permissions }) => {
+  const permissionList = permissions
+    .map((permission) => permission.toUpperCase())
+    .join(", ");
+
+  return `${name} (${role}) can access: ${permissionList}`;
+};
+
+const message = formatUser({
+  name: "Ada Lovelace",
+  role: "Administrator",
+  permissions: [
+    "analytics",
+    "billing",
+    "component-documentation",
+    "release-management",
+  ],
+});
+
+console.log(message);
+"""
+
 
 def basic():
     return dac.Prism(code=PYTHON_CODE, language="python", copyable=True, ariaLabel="Python 示例")
@@ -20,14 +42,18 @@ def options():
         [
             dac.RadioGroup(
                 id="prism-theme",
-                value="light",
-                options=[{"label": "Light", "value": "light"}, {"label": "Dark", "value": "dark"}],
+                value="system",
+                options=[
+                    {"label": "System", "value": "system"},
+                    {"label": "Light", "value": "light"},
+                    {"label": "Dark", "value": "dark"},
+                ],
                 optionType="button",
                 style={"width": "fit-content"},
             ),
             dac.Prism(
                 id="prism-options-code",
-                code='const message = "A very long line that demonstrates optional wrapping in Prism.";',
+                code=JAVASCRIPT_CODE,
                 language="javascript",
                 copyable=True,
                 showLineNumbers=True,

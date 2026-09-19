@@ -361,7 +361,7 @@ def dash_state():
                         "label": "回调输出",
                         "forceRender": True,
                         "children": dac.Prism(
-                            id="tree-select-state-output", className="m-0 whitespace-pre-wrap", language="json", theme="system"
+                            id="tree-select-state-output", className="m-0 whitespace-pre-wrap", language="json"
                         ),
                     }
                 ],

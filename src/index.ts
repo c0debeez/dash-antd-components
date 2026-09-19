@@ -16,23 +16,19 @@ import Card from "components/core/dataDisplay/Card";
 import CardGrid from "components/core/dataDisplay/CardGrid";
 import CardMeta from "components/core/dataDisplay/CardMeta";
 import Carousel from "components/core/dataDisplay/Carousel";
-import G2 from "components/extensions/G2";
+import Chart from "components/extensions/Chart";
 import Infographic from "components/extensions/Infographic";
 import Lottie from "components/extensions/Lottie";
-import S2 from "components/extensions/S2";
-import S2Export from "components/extensions/S2Export";
-import S2Switcher from "components/extensions/S2Switcher";
+import Sheet from "components/extensions/Sheet";
+import SheetExport from "components/extensions/SheetExport";
+import SheetSwitcher from "components/extensions/SheetSwitcher";
 import SocketIO from "components/extensions/SocketIO";
-import G6 from "components/extensions/G6";
-import L7 from "components/extensions/L7";
-import X6 from "components/extensions/X6";
 import Cascader from "components/core/dataEntry/Cascader";
 import CascaderPanel from "components/core/dataEntry/CascaderPanel";
 import Checkbox from "components/core/dataEntry/Checkbox";
 import CheckboxGroup from "components/core/dataEntry/CheckboxGroup";
 import Col from "components/core/layout/Col";
 import Collapse from "components/core/dataDisplay/Collapse";
-import CollapsePanel from "components/core/dataDisplay/CollapsePanel";
 import ColorPicker from "components/core/dataEntry/ColorPicker";
 import ConfigProvider from "components/core/other/ConfigProvider";
 import Content from "components/core/layout/Content";
@@ -82,10 +78,6 @@ import LunarCalendar from "components/extensions/LunarCalendar";
 import GridBreakpoint from "components/core/layout/GridBreakpoint";
 import Mentions from "components/core/dataEntry/Mentions";
 import Menu from "components/core/navigation/Menu";
-import MenuDivider from "components/core/navigation/MenuDivider";
-import MenuItem from "components/core/navigation/MenuItem";
-import MenuItemGroup from "components/core/navigation/MenuItemGroup";
-import SubMenu from "components/core/navigation/SubMenu";
 import Message from "components/core/feedback/Message";
 import Modal from "components/core/feedback/Modal";
 import ModalConfirm from "components/core/feedback/ModalConfirm";
@@ -128,19 +120,15 @@ import StyleProvider from "components/core/other/StyleProvider";
 import Steps from "components/core/navigation/Steps";
 import Switch from "components/core/dataEntry/Switch";
 import Table from "components/core/dataDisplay/Table";
-import TableColumn from "components/core/dataDisplay/TableColumn";
-import TableColumnGroup from "components/core/dataDisplay/TableColumnGroup";
 import TableSummary from "components/core/dataDisplay/TableSummary";
 import TableSummaryCell from "components/core/dataDisplay/TableSummaryCell";
 import TableSummaryRow from "components/core/dataDisplay/TableSummaryRow";
 import Tabs from "components/core/navigation/Tabs";
-import TabPane from "components/core/navigation/TabPane";
 import Tag from "components/core/dataDisplay/Tag";
 import CheckableTag from "components/core/dataDisplay/CheckableTag";
 import CheckableTagGroup from "components/core/dataDisplay/CheckableTagGroup";
 import Text from "components/core/general/Text";
 import Timeline from "components/core/dataDisplay/Timeline";
-import TimelineItem from "components/core/dataDisplay/TimelineItem";
 import TimePicker from "components/core/dataEntry/TimePicker";
 import TimeRangePicker from "components/core/dataEntry/TimeRangePicker";
 import Title from "components/core/general/Title";
@@ -148,7 +136,6 @@ import Tooltip from "components/core/dataDisplay/Tooltip";
 import Tour from "components/core/dataDisplay/Tour";
 import Transfer from "components/core/dataEntry/Transfer";
 import Tree from "components/core/dataDisplay/Tree";
-import TreeNode from "components/core/dataDisplay/TreeNode";
 import DirectoryTree from "components/core/dataDisplay/DirectoryTree";
 import TreeSelect from "components/core/dataEntry/TreeSelect";
 import TreeSelectNode from "components/core/dataEntry/TreeSelectNode";
@@ -156,7 +143,6 @@ import Typography from "components/core/general/Typography";
 import Upload from "components/core/dataEntry/Upload";
 import UploadDragger from "components/core/dataEntry/UploadDragger";
 import Watermark from "components/core/feedback/Watermark";
-import ThemeToken from "components/core/other/ThemeToken";
 import { setPersistence } from "utils/dash3";
 
 setPersistence(AutoComplete, ["value"]);
@@ -235,23 +221,19 @@ export {
     CardGrid,
     CardMeta,
     Carousel,
-    G2,
+    Chart,
     Infographic,
     Lottie,
-    S2,
-    S2Export,
-    S2Switcher,
+    Sheet,
+    SheetExport,
+    SheetSwitcher,
     SocketIO,
-    G6,
-    L7,
-    X6,
     Cascader,
     CascaderPanel,
     Checkbox,
     CheckboxGroup,
     Col,
     Collapse,
-    CollapsePanel,
     ColorPicker,
     ConfigProvider,
     Content,
@@ -301,9 +283,6 @@ export {
     LunarCalendar,
     Mentions,
     Menu,
-    MenuDivider,
-    MenuItem,
-    MenuItemGroup,
     Message,
     Modal,
     ModalConfirm,
@@ -346,19 +325,15 @@ export {
     Steps,
     Switch,
     Table,
-    TableColumn,
-    TableColumnGroup,
     TableSummary,
     TableSummaryCell,
     TableSummaryRow,
     Tabs,
-    TabPane,
     Tag,
     CheckableTag,
     CheckableTagGroup,
     Text,
     Timeline,
-    TimelineItem,
     TimePicker,
     TimeRangePicker,
     Title,
@@ -366,7 +341,6 @@ export {
     Tour,
     Transfer,
     Tree,
-    TreeNode,
     DirectoryTree,
     TreeSelect,
     TreeSelectNode,
@@ -374,6 +348,4 @@ export {
     Upload,
     UploadDragger,
     Watermark,
-    ThemeToken,
-    SubMenu,
 };

@@ -156,7 +156,10 @@ THEME_CALLBACK = f'''app.clientside_callback(
 STREAM_SYNTAX_REQUEST_JS = """function (demo, rerender, preferences) {
     const locale = preferences?.locale === "en-us" ? "en-us" : "zh-cn";
     const requestId = `${Date.now()}-${rerender || 0}`;
-    return `/markdown-syntax-sse?demo=${encodeURIComponent(demo || "mixed")}&locale=${locale}&request=${requestId}`;
+    return [
+        `/markdown-syntax-sse?demo=${encodeURIComponent(demo || "mixed")}&locale=${locale}&request=${requestId}`,
+        ""
+    ];
 }"""
 
 STREAM_SYNTAX_RENDER_JS = """function (content, status) {
@@ -189,8 +192,10 @@ dacfuncs.markdown = dacfuncs.markdown || {};
 
 dacfuncs.markdown.incompleteImage = function () {
     var dac = window.dash_antd_components;
-    return React.createElement(dac.ImageSkeleton, {
+    var Component = dac && dac.ImageSkeleton;
+    return React.createElement(Component || "span", {
         active: true,
+        "aria-hidden": true,
         style: { width: 60, height: 60 }
     });
 };
@@ -207,14 +212,21 @@ dacfuncs.markdown.incompleteLink = function (props) {
 
 dacfuncs.markdown.incompleteTable = function () {
     var dac = window.dash_antd_components;
-    return React.createElement(dac.NodeSkeleton, { active: true, style: { width: 160 } });
+    var Component = dac && dac.NodeSkeleton;
+    return React.createElement(Component || "span", {
+        active: true,
+        "aria-hidden": true,
+        style: { display: "inline-block", width: 160, height: 24 }
+    });
 };
 
 dacfuncs.markdown.incompleteHtml = function () {
     var dac = window.dash_antd_components;
-    return React.createElement(dac.NodeSkeleton, {
+    var Component = dac && dac.NodeSkeleton;
+    return React.createElement(Component || "span", {
         active: true,
-        style: { width: 320, height: 96 }
+        "aria-hidden": true,
+        style: { display: "inline-block", width: 320, height: 96 }
     });
 };
 
@@ -282,6 +294,7 @@ from fastapi.responses import StreamingResponse
 app.clientside_callback(
     """{STREAM_SYNTAX_REQUEST_JS}""",
     Output("markdown-syntax-event-source", "url"),
+    Output("markdown-syntax-event-source", "streamData"),
     Input("markdown-syntax-demo", "value"),
     Input("markdown-syntax-rerender", "n_clicks"),
     Input("usage-preferences", "data"),

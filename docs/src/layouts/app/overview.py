@@ -11,7 +11,7 @@ import dash_antd_components as dac
 from ...metadata import ANTD_VERSION, DASH_VERSION, FASTAPI_VERSION
 from ...utils.catalog import CATEGORY_TITLES, COMPONENT_NAME_MAPPINGS
 from ...utils.i18n import category_title, text
-from .common import PrismTheme, aria
+from .common import aria
 
 OVERVIEW_APP_CODE = """from dash import Dash, Input, Output, callback
 import dash_antd_components as dac
@@ -229,7 +229,6 @@ def _overview_code(
     language=None,
     copyable=False,
     show_line_numbers=False,
-    theme: PrismTheme = "system",
 ):
     content = (
         dac.Prism(
@@ -237,7 +236,7 @@ def _overview_code(
             language=language,
             copyable=copyable,
             showLineNumbers=show_line_numbers,
-            theme=theme,
+            theme="system",
             className="min-h-0 flex-1 rounded-none",
             **({"id": content_id} if content_id else {}),
         )
@@ -270,7 +269,7 @@ def _overview_code(
     )
 
 
-def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: PrismTheme = "system"):
+def _overview(locale="zh-cn", get_relative_path=lambda path: path):
     mcp_agent_guides = {
         key: {
             "label": guide["label"],
@@ -365,7 +364,6 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: 
                         "import dash_antd_components as dac",
                         language="python",
                         copyable=True,
-                        theme=prism_theme,
                     ),
                 ],
                 className="mb-12",
@@ -380,9 +378,7 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: 
                             dac.Select(
                                 id="overview-mcp-agent",
                                 value="codex",
-                                options=[
-                                    {"label": guide["label"], "value": key} for key, guide in mcp_agent_guides.items()
-                                ],
+                                options=[{"label": guide["label"], "value": key} for key, guide in mcp_agent_guides.items()],
                                 **cast(Any, {"aria-label": text("overview_mcp_agent_label", locale)}),
                                 className="w-full sm:w-64",
                             ),
@@ -401,7 +397,6 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: 
                         content_id="overview-mcp-command",
                         language="bash",
                         copyable=True,
-                        theme=prism_theme,
                     ),
                     dac.Title(text("overview_mcp_usage", locale), level=4, className="mb-2 mt-6"),
                     dac.Paragraph(text("overview_mcp_usage_description", locale), type="secondary"),
@@ -411,7 +406,6 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: 
                         content_id="overview-mcp-prompt",
                         language="text",
                         copyable=True,
-                        theme=prism_theme,
                     ),
                 ],
                 id="overview-mcp",
@@ -512,7 +506,6 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: 
                         language="python",
                         copyable=True,
                         show_line_numbers=True,
-                        theme=prism_theme,
                     ),
                 ],
                 className="mb-12",
@@ -584,7 +577,6 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: 
                                 language="python",
                                 copyable=True,
                                 show_line_numbers=True,
-                                theme=prism_theme,
                             ),
                             _overview_code(
                                 "assets/formatUsd.js",
@@ -592,7 +584,6 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: 
                                 language="javascript",
                                 copyable=True,
                                 show_line_numbers=True,
-                                theme=prism_theme,
                             ),
                         ],
                         className="grid min-w-0 items-stretch gap-4 lg:grid-cols-2",
@@ -610,7 +601,6 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: 
                                 language="python",
                                 copyable=True,
                                 show_line_numbers=True,
-                                theme=prism_theme,
                             ),
                             _overview_code(
                                 "assets/functions.js",
@@ -618,7 +608,6 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path, prism_theme: 
                                 language="javascript",
                                 copyable=True,
                                 show_line_numbers=True,
-                                theme=prism_theme,
                             ),
                         ],
                         className="grid min-w-0 items-stretch gap-4 lg:grid-cols-2",

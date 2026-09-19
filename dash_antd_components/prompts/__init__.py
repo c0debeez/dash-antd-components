@@ -1,5 +1,5 @@
 """Component-specific prompts for LLM-assisted generation."""
 
-from . import g2, infographic
+from . import chart, infographic
 
-__all__ = ["g2", "infographic"]
+__all__ = ["chart", "infographic"]

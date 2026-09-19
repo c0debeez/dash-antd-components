@@ -161,7 +161,7 @@ def configure_dash(app: Dash) -> None:
                                                     title=text("collapse_menu", "zh-cn"),
                                                     placement="right",
                                                 ),
-                                                className="absolute -right-3 top-2 z-[1210]",
+                                                className="absolute -right-3 top-2 z-1210",
                                             ),
                                         ],
                                         className="relative flex h-full min-h-0 flex-col",
@@ -308,8 +308,7 @@ def configure_dash(app: Dash) -> None:
                                                                 ),
                                                                 type="text",
                                                                 className=(
-                                                                    "!inline-flex !h-8 !w-8 !items-center !justify-center "
-                                                                    "!p-0"
+                                                                    "!inline-flex !h-8 !w-8 !items-center !justify-center !p-0"
                                                                 ),
                                                                 style=HEADER_ICON_BUTTON_STYLE,
                                                                 **_aria(

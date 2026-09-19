@@ -201,7 +201,6 @@ def sortable():
                                     "bg-[var(--ant-color-fill-quaternary)] p-4 text-sm"
                                 ),
                                 language="json",
-                                theme="system",
                             ),
                         }
                     ],

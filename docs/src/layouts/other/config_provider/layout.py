@@ -412,7 +412,7 @@ def theme_token():
                 allowClear=True,
                 style={"width": "100%"},
             ),
-            dac.ThemeToken(
+            dac.Fragment(
                 id="config-provider-theme-token-state",
                 tokenKeys=default_token_keys,
             ),
@@ -430,7 +430,6 @@ def theme_token():
                                 "bg-slate-50 p-4 text-sm dark:bg-[#1f1f1f]"
                             ),
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],
@@ -501,7 +500,7 @@ DEMOS = (
         "config-provider-theme-token",
         "config-provider",
         "读取主题 Token",
-        "通过 tokenKeys 仅向 Dash 回传需要的 Design Token，并监听当前主题变化",
+        "通过 Fragment 的 tokenKeys 仅向 Dash 回传需要的 Design Token，并监听当前主题变化",
         theme_token,
         python_callback="""
 @app.callback(

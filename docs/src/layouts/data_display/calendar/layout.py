@@ -178,7 +178,6 @@ def lunar_dash_state():
                             id="calendar-lunar-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],
@@ -243,7 +242,6 @@ def dash_state():
                             id="calendar-state-output",
                             className="m-0 rounded bg-(--ant-color-fill-quaternary) p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],

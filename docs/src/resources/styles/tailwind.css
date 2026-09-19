@@ -52,11 +52,6 @@
     color: #aab9cb;
 }
 
-:root.dark .dac-prism[data-theme="dark"] {
-    --prism-bg: var(--ant-color-bg-container);
-    --prism-border: #2d3e55;
-}
-
 :root.dark .usage-markdown table {
     border-color: var(--ant-color-border-secondary);
     background: var(--ant-color-bg-container);

@@ -45,9 +45,9 @@ Locale resources remain in `src/resources/locales/`.
 
 ## Backend API access
 
-G2 generation retrieves relevant options from `src/resources/g2/examples.json`
+G2 generation retrieves relevant options from `src/resources/chart/examples.json`
 and maintained `references.json` before calling the model. The shared system prompt
-contains general constraints, not full chart examples. `pnpm run generate:g2-retrieval`
+contains general constraints, not full chart examples. `pnpm run generate:chart-retrieval`
 rebuilds the generated corpus without overwriting maintained references.
 
 G2 生成前按用户请求检索本地示例，仅将相关 options 加入模型上下文。
@@ -62,8 +62,8 @@ OpenAI, or retrieval. An optional standard-library-only validator is available:
 ```python
 import json
 
-from dash_antd_components.prompts.g2 import system_prompt
-from dash_antd_components.validators.g2 import validate_options
+from dash_antd_components.prompts.chart import system_prompt
+from dash_antd_components.validators.chart import validate_options
 
 # Pass system_prompt and the user's request to your preferred model.
 options = json.loads(response_text)
@@ -113,8 +113,8 @@ services. UI state, localization and client-side event rendering stay in callbac
 
 | Interface | Purpose |
 | --- | --- |
-| `POST /api/g2/generate` | Accept `{"prompt": "..."}` and return `{"options": {...}}` |
-| `GET /api/g2/examples` | Search the local chart example index |
+| `POST /api/chart/generate` | Accept `{"prompt": "..."}` and return `{"options": {...}}` |
+| `GET /api/chart/examples` | Search the local chart example index |
 | `POST /api/socketio/tasks` | Accept `task` (`stream`, `progress`, `file`), `socket_id`, and optional `locale`; respond after completion |
 
 Open `/api/docs` for the complete OpenAPI contract, including upload and SSE APIs.

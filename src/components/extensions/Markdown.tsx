@@ -6,7 +6,7 @@ const LazyMarkdown = React.lazy(() => import(/* webpackChunkName: "async-markdow
 
 /** Streaming-friendly Markdown renderer powered by @ant-design/x-markdown. */
 const Markdown = (props: MarkdownProps) => {
-    const source = props.content || props.children || "";
+    const source = props.content ?? props.children ?? "";
     const lineCount = Math.max(source.split("\n").length, 1);
     const skeletonRows = Math.min(Math.max(lineCount, 2), 5);
 

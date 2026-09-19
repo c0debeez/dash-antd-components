@@ -2,19 +2,9 @@
     display: block;
     margin: 0 !important;
     padding: 12px 16px !important;
-    overflow-x: auto;
     border-radius: 6px;
-    white-space: pre;
 }
 
-.x-markdown-dark pre > code.dac-markdown-code {
-    --prism-bg: #1f1f1f;
-    --prism-text: rgba(255, 255, 255, 0.88);
-    --prism-border: #303030;
-    --prism-comment: rgba(255, 255, 255, 0.45);
-    --prism-keyword: #ff85c0;
-    --prism-string: #95de64;
-    --prism-function: #d3adf7;
-    --prism-number: #69c0ff;
-    --prism-operator: rgba(255, 255, 255, 0.88);
+.dac-markdown-code-content {
+    display: block;
 }

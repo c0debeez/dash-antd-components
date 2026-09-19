@@ -1,0 +1,157 @@
+# Agent Handoff Guide
+
+This file is the operational handoff for agents working in this repository. Read it before editing.
+
+## Repository State
+
+- The worktree is intentionally dirty and contains a large, connected migration. Never reset, restore, or delete changes just because they are uncommitted.
+- Work with edits already present in a file. Do not use `git checkout --`, `git reset --hard`, or broad generated-file cleanup.
+- Current package version is `0.2.0`; the React package is `dash-ant-design` and the Python namespace is `dash_antd_components`.
+- Ant Design is pinned to `^6.6.4`. Dash supports `>=2.0.0`; docs development currently uses Dash 4.
+- G6, L7, and X6 sources/docs/tests are currently removed in the worktree. Treat this as existing project direction, not collateral to restore.
+- Legacy public compound wrappers are being removed in favor of modern JSON APIs: Tabs `items`, Collapse `items`, Timeline `items`, Menu `items`, Table `columns`, and Tree `treeData`. Do not remove legitimate child APIs such as Layout, Card, Skeleton, Typography, or Table summary components.
+
+## Current Progress
+
+- The public visualization components are `Chart` (AntV G2) and `Sheet` (AntV S2). The old `G2`, `S2`, `S2Export`, and `S2Switcher` exports are intentionally unsupported.
+- Keep public source files, props, generated Python classes, docs page keys, tests, and examples on the `Chart`/`Sheet` names. Chart generation modules live under `prompts/chart.py`, `validators/chart.py`, and `docs/src/api/**/chart.py`; docs pages live under `layouts/extensions/{chart,sheet}`. Do not add compatibility aliases or restore `g2`/`s2` public paths.
+- Chart and Sheet use a shared JSON-safe event model in `src/props/shared/events.ts` and `src/utils/dashEvents.ts`; protocol sources remain `"g2"` and `"s2"` because they identify the underlying engines.
+- Chart/Sheet public options and event props are typed through `Chart*` and `Sheet*` names in `dash_prop_typing.py`; docs and examples must stay synchronized with generated Python metadata.
+- Sheet has ConfigProvider token-based theme generation, grid-analysis support, population examples, and custom function contexts.
+- Anchor hash navigation is implemented internally through `src/components/fragments/anchorHashNavigation.ts`; the unpublished `hashNavigation` prop was intentionally removed.
+- Markdown remains the streaming prose renderer. Prism is restored as the dedicated source-code renderer with copy, line-number, wrap, language, and theme props.
+- Prism and Markdown share `src/utils/prism.ts`; Prism grammars are registered only there. Webpack emits `async-prism-shared.js`.
+- Chart, Sheet, and Infographic share deep comparison, resize observation, browser download, and theme helpers under `src/utils/`.
+- Webpack emits a broad `async-visualization-common.js` for modules used by at least two visualization entry chunks. This replaces the narrow `async-antv-shared.js` package-name allowlist and captures Lodash, event emitters, AntV internals, and shared exports.
+- `SheetSwitcherPatched` uses `@dnd-kit/react`, consistent with `src/components/fragments/DndKit.tsx`. Direct `react-beautiful-dnd` and `@types/react-beautiful-dnd` dependencies are removed; S2 may still retain them transitively.
+- Unused `@reactuses/core` is removed.
+- JavaScript and backend builds complete successfully. Focused static tests, TypeScript lint, docs generation, translation validation, docs checks, and Pyright pass. Browser tests were attempted but ChromeDriver reset the session connection before the first browser assertion; rerun them in a working browser environment.
+
+## Technology Stack
+
+- TypeScript 5.9, React 18/19-compatible wrappers, Ant Design 6.6
+- Plotly Dash component generation through `dash-generate-components`
+- Webpack 5 with `@plotly/webpack-dash-dynamic-import`
+- AntV G2 and S2 exposed as the lazy `Chart` and `Sheet` extensions, plus Infographic
+- PrismJS for source-code highlighting
+- `@dnd-kit/react` and `@dnd-kit/dom` for drag and drop
+- Python 3.10+, Dash, FastAPI, Pydantic, Babel, pytest, pyright, Ruff
+- pnpm for JavaScript dependencies and uv for Python environments/builds
+- Tailwind CSS 4 for docs utility styles
+
+## Project Structure
+
+```text
+src/components/core/          public synchronous wrappers used by docgen
+src/components/extensions/    public extension wrappers
+src/components/fragments/     lazy runtime implementations and internal UI
+src/components/fragments/async grouped lazy re-exports
+src/props/                    public TypeScript prop contracts and doc comments
+src/utils/                    Dash adapters and shared runtime utilities
+src/index.ts                  public JavaScript component exports
+dash_antd_components/         generated Python components and built JS/CSS
+dash_prop_typing.py           custom Python typing overrides consumed by generation
+docs/src/layouts/             executable documentation examples
+docs/src/callbacks/           documentation callbacks
+docs/src/resources/markdown/  documentation prose and demo/API directives
+docs/src/utils/               catalog, rendering, i18n, and doc generation
+scripts/                      metadata, icon, font, and retrieval build utilities
+tests/                        Python contracts, docs tests, and browser integration tests
+webpack.config.js             UMD build, lazy chunks, shared cache groups
+```
+
+## Code Navigation
+
+- Prefer CodeGraph for symbols, callers, callees, impact, and module surveys. Trust its AST results; use text search for literal strings, generated files, and configs.
+- The CodeGraph index trails writes briefly. Do not query a file immediately after editing it.
+- Use Context7 for current third-party library documentation when available. For installed-version behavior, local package types/source are authoritative.
+- Reach for `rg` first for literal searches; this environment may not provide it, so `grep` is an acceptable fallback.
+
+## Dash Component Conversion Workflow
+
+The local `plotly-dash-component-converter` skill is the baseline. Apply this sequence:
+
+1. Inspect a similar wrapper, its public prop interface, export wiring, generated Python class, tests, and async chunk registration.
+2. Define the Python-facing API before copying React props. Expose only meaningful, serializable behavior.
+3. Put public docgen-facing wrappers under `src/components/core/**` or `src/components/extensions/**`; keep them synchronous.
+4. Put heavy runtime code behind `React.lazy` in `src/components/fragments/**` with a stable `webpackChunkName`.
+5. Define public props under `src/props/**` with concise doc comments. Export the component from `src/index.ts` and its prop interface from the appropriate props index.
+6. Convert callback functions and browser events into JSON-safe Dash output props through `setProps`.
+7. Add custom Python types in `dash_prop_typing.py` only when generated docgen types are inaccurate or insufficient.
+8. Add serialization/metadata tests plus a browser test for rendering and callback-facing behavior.
+9. Run backend generation after public prop/export changes, then the JavaScript build and focused tests.
+
+## Dash Boundary Rules
+
+- Public props cross a JSON boundary. Allow strings, numbers, booleans, null, arrays, plain objects, and intentional Dash component slots.
+- Never emit React events, DOM nodes, class instances, Date, Map, Set, functions, or cyclic values through `setProps`.
+- Normalize events into stable records with a name/type, JSON-safe detail, and timestamp. Use `useDashEventPublisher` for Chart/Sheet event streams.
+- Keep interactive state controlled where Dash callbacks need it. Publish changed values at the interaction point.
+- Function-as-prop support must use named references resolved from `window.dashAntdFunctions`; functions must fail defensively rather than crash the page when a namespace is missing.
+- Use `renderDashSlot`/existing slot helpers for component-valued props. Do not pass serialized Dash descriptors directly to third-party React APIs.
+- Use `getLoadingState(loading_state)` and `data-dash-is-loading`; do not invent component-local loading props unless the upstream component has distinct product behavior.
+- Use project persistence helpers and `dashPersistence` for persistent controlled values.
+- Preserve `data-*`, `aria-*`, `id`, `className`, `style`, `role`, `dir`, `lang`, and `tabIndex` where the wrapper owns a DOM root.
+
+## Generated Files
+
+- `pnpm run build:backends` runs semantic DOM generation, `dash-generate-components`, and icon generation.
+- The generator does not reliably remove stale Python component files. When a public component is intentionally deleted, remove its generated `.py` file explicitly and verify `_imports_.py`/`__init__.py` no longer export it.
+- Do not hand-edit generated component classes for durable behavior. Fix TypeScript props or `dash_prop_typing.py`, then regenerate.
+- `dash_antd_components/package-info.json`, metadata, Python imports, and async `_js_dist` registrations are generated outputs and must match the built chunks.
+- `docs/src/resources/generated/api.json`, locale catalogs, bundled docs CSS/JS, and subset fonts are generated. Regenerate deliberately and avoid unrelated churn.
+
+## Async Chunk Rules
+
+- Public wrappers stay synchronous; runtime implementations may be lazy.
+- Every emitted `async-*.js` must appear in generated Dash resources with `async: "lazy"` and be included in package data.
+- `visualizationCommon` in `webpack.config.js` is intentionally based on modules shared by two or more visualization chunks, not a package allowlist.
+- `sheetCore` remains for modules shared only among `async-sheet`, `async-sheet-export`, and `async-sheet-switcher`.
+- `prismShared` owns PrismJS, `src/utils/prism.ts`, and the DAC Prism theme CSS shared by Markdown and Prism.
+- Register Prism grammars and aliases only in `src/utils/prism.ts`; avoid imports that duplicate grammar modules across chunks.
+- Keep chunk budget assertions in `tests/test_component_contracts.py` aligned with measured production output, but do not raise budgets to hide accidental duplication.
+
+## Visualization Conventions
+
+- Reuse `useDeepCompareSignal`, `useResizeObserver`, `browserDownload`, and `visualizationTheme` utilities.
+- Theme defaults must derive from the nearest Ant Design ConfigProvider token, not DOM classes or `prefers-color-scheme`.
+- User-supplied explicit visualization themes override defaults. A literal Sheet `default` theme must remain the AntV S2 default even in dark mode.
+- Resize observers must be cleaned up and animation-frame work canceled on unmount.
+- Export controls must keep the current Dash route and revoke temporary object URLs.
+- Chart/Sheet options may contain named function references but the Python-visible payload remains JSON-safe.
+- Chart generation uses `dash_antd_components/prompts/chart.py`, `validators/chart.py`, and `/api/chart/{generate,examples}`. Do not restore the former `g2` module or route aliases.
+
+## Documentation Conventions
+
+- Component prose lives in `docs/src/resources/markdown/<category>/<component>.md`.
+- Executable demos live in `docs/src/layouts/**`; callbacks live in `docs/src/callbacks/**`.
+- Use `dac.Markdown` for prose/streaming Markdown and `dac.Prism` for source code and “view code” modals.
+- Keep Chinese and English messages synchronized through Babel catalogs.
+- API tables are generated from component metadata and Python typing. Fix source metadata rather than patching table output.
+- After docs changes run translation update/compile/check and docgen checks.
+
+## Validation Commands
+
+Run the narrowest command first, then broaden:
+
+```bash
+pnpm prettier --write <changed-ts-files>
+pnpm run build:js
+pnpm run build:backends
+pytest -q tests/test_component_contracts.py tests/test_extension_docs.py
+pnpm run lint
+pnpm run build:docs
+pnpm run check:docs
+pyright docs
+pnpm run build
+```
+
+For UI behavior, run the relevant `dash_duo` test and confirm browser logs are empty. For release work also run `uv build --no-sources` and inspect the wheel/sdist contents.
+
+## Known Follow-ups
+
+- Finish browser verification of the restored Prism component; static contracts and Python exports are current.
+- Validate SheetSwitcher drag reorder within a group, across allowed groups, into an empty group, reset, and submit.
+- Measure production visualization chunks after each dependency update; the common chunk should reduce total transfer for users opening multiple visualization pages without loading visualization code on unrelated pages.
+- Audit README examples: some PDF text still describes an older external `dash-pdf-components` API and should be updated independently.
+- Keep full pyright clean after docs generation; correct public prop types or `dash_prop_typing.py` rather than suppressing errors.

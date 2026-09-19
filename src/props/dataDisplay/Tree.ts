@@ -3,7 +3,7 @@ import { FunctionProps, SemanticDOMProps } from "props/shared/common";
 import { PersistenceProps } from "props/shared/dash";
 import { DataDisplayBaseProps, JSONValue, Key } from "./common";
 
-export interface TreeProps extends DataDisplayBaseProps, PersistenceProps, SemanticDOMProps {
+export interface TreeProps extends Omit<DataDisplayBaseProps, "children">, PersistenceProps, SemanticDOMProps {
     /** Ant Design allowDrop configuration. */
     allowDrop?: FunctionProps;
     /** Ant Design autoExpandParent configuration. */

@@ -169,7 +169,7 @@ through the following tools:
 - `dac_get_component`
 - `dac_search_props`
 - `dac_get_examples`
-- `dac_search_g2_examples`
+- `dac_search_chart_examples`
 - `dpc_get_library_info`
 - `dpc_list_components`
 - `dpc_get_component`
@@ -192,17 +192,17 @@ Examples of MCP tool arguments:
 {"name": "dpc_get_examples", "arguments": {"example_id": "playground-svg"}}
 ```
 
-`dac_search_g2_examples` searches a bundled, JSON-safe G2 example index by
+`dac_search_chart_examples` searches a bundled, JSON-safe G2 example index by
 natural-language chart intent. The docs OpenAI chart generator uses the same
 local index before calling the model. Rebuild the corpus from AntV's Content
 Retrieval Service when upstream examples change:
 
 ```bash
-pnpm generate:g2-retrieval
+pnpm generate:chart-retrieval
 ```
 
 The generated corpus is checked into
-`docs/src/resources/g2/examples.json`; runtime searches do not call the AntV
+`docs/src/resources/chart/examples.json`; runtime searches do not call the AntV
 service or download an embedding model.
 
 Add the published documentation server to Codex:

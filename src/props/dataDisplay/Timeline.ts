@@ -1,7 +1,7 @@
 import { SemanticDOMProps } from "props/shared/common";
 import { DataDisplayBaseProps, JSONValue } from "./common";
 
-export interface TimelineProps extends DataDisplayBaseProps, SemanticDOMProps {
+export interface TimelineProps extends Omit<DataDisplayBaseProps, "children">, SemanticDOMProps {
     /** Component item definitions. */
     items?: Array<Record<string, JSONValue>>;
     /** Ant Design mode configuration. */

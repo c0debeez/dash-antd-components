@@ -4,6 +4,7 @@ import { AnchorProps } from "props/navigation/Anchor";
 import { cleanAntdProps, normalizeItemSlots } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
+import { useAnchorHashNavigation } from "./anchorHashNavigation";
 
 /** Anchor */
 const Anchor = ({
@@ -15,6 +16,7 @@ const Anchor = ({
     replace = false,
     showInkInFixed = false,
     targetContainer,
+    targetOffset,
     getCurrentAnchor,
     classNames,
     styles,
@@ -37,6 +39,17 @@ const Anchor = ({
     >["classNames"];
     const resolvedStyles = resolveProp(styles, functionContext) as React.ComponentProps<typeof AntdAnchor>["styles"];
     const resolvedAffix = resolveProp(affix, functionContext) as React.ComponentProps<typeof AntdAnchor>["affix"];
+    const { lockedHref, navigateToHash } = useAnchorHashNavigation({
+        items,
+        offsetTop,
+        targetContainer,
+        targetOffset,
+    });
+    const effectiveGetCurrentAnchor =
+        lockedHref || resolvedGetCurrentAnchor
+            ? (currentActiveLink: string) =>
+                  resolvedGetCurrentAnchor?.(currentActiveLink) || lockedHref || currentActiveLink
+            : undefined;
 
     return (
         <AntdAnchor
@@ -45,9 +58,11 @@ const Anchor = ({
             bounds={bounds}
             direction={direction}
             offsetTop={offsetTop}
+            targetOffset={targetOffset}
             replace={replace}
             showInkInFixed={showInkInFixed}
             onClick={(e: React.MouseEvent, link: { title: React.ReactNode; href: string }) => {
+                navigateToHash(link.href);
                 setProps?.({ clickedLink: link.href, n_clicks: (n_clicks || 0) + 1 });
             }}
             onChange={(currentActiveLink: string) => {
@@ -56,7 +71,7 @@ const Anchor = ({
                 }
                 setProps?.({ activeLink: currentActiveLink });
             }}
-            getCurrentAnchor={resolvedGetCurrentAnchor}
+            getCurrentAnchor={effectiveGetCurrentAnchor}
             classNames={resolvedClassNames}
             styles={resolvedStyles}
             getContainer={

@@ -90,7 +90,6 @@ def resizable():
                             id="drawer-resizable-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],
@@ -106,7 +105,7 @@ def resizable():
                                 "key": "callback-output",
                                 "label": "回调输出",
                                 "forceRender": True,
-                                "children": dac.Prism(id="drawer-resizable-inner", language="json", theme="system"),
+                                "children": dac.Prism(id="drawer-resizable-inner", language="json"),
                             }
                         ],
                         bordered=False,
@@ -463,7 +462,6 @@ def dash_state():
                             id="drawer-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],

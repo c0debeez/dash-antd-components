@@ -522,7 +522,6 @@ def dash_state():
                             id="select-state-output",
                             className="m-0 whitespace-pre-wrap rounded bg-[var(--ant-color-fill-quaternary)] p-4",
                             language="json",
-                            theme="system",
                         ),
                     }
                 ],

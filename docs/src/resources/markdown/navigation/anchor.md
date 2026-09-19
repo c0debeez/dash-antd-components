@@ -21,6 +21,8 @@ components: [Anchor]
 
 <!-- demo:anchor-target-offset -->
 
+<!-- demo:anchor-hash-navigation -->
+
 <!-- demo:anchor-on-change -->
 
 <!-- demo:anchor-replace -->

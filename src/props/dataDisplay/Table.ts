@@ -47,7 +47,7 @@ export interface TableExpandableConfig {
     expandedRowOffset?: number;
 }
 
-export interface TableProps extends DataDisplayBaseProps, PersistenceProps, SemanticDOMProps {
+export interface TableProps extends Omit<DataDisplayBaseProps, "children">, PersistenceProps, SemanticDOMProps {
     /** Ant Design bordered configuration. */
     bordered?: boolean;
     /** Table column definitions. Set `searchable: true` for a built-in search filter dropdown or `editable: true` for an inline editable cell. */

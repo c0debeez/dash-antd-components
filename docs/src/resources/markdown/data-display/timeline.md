@@ -4,7 +4,7 @@ title: Timeline 时间轴
 category: data-display
 order: 160
 icon: appstore-outlined
-components: [Timeline, TimelineItem]
+components: [Timeline]
 ---
 
 <!-- i18n:document.timeline.block-1 -->
@@ -26,4 +26,4 @@ components: [Timeline, TimelineItem]
 
 ## API
 
-<!-- api:Timeline,TimelineItem -->
+<!-- api:Timeline -->

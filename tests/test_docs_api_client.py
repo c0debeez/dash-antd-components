@@ -7,8 +7,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from docs import create_app
-from docs.src.api.services import g2 as g2_service
-from docs.src.api.views import g2 as g2_view
+from docs.src.api.services import chart as chart_service
+from docs.src.api.views import chart as chart_view
 from docs.src.api.views import socketio as socketio_view
 from docs.src.extensions.init_api_client import create_api_client
 from docs.src.utils.api import API
@@ -40,25 +40,25 @@ def test_api_client_uses_remote_prefix_and_propagates_http_errors():
     assert json.loads(requests[0].content) == {"task": "stream", "socket_id": "socket-1", "locale": "zh-cn"}
 
 
-def test_g2_generation_uses_post_event_source_api(monkeypatch):
+def test_chart_generation_uses_post_event_source_api(monkeypatch):
     options = {"type": "interval", "data": [{"name": "A", "value": 1}]}
 
     async def generate(prompt, client, settings):
         del client, settings
         yield f"data: {json.dumps(options)}\n\n"
 
-    monkeypatch.setattr(g2_view, "generate_g2_events", generate)
+    monkeypatch.setattr(chart_view, "generate_chart_events", generate)
     app = create_app({"TESTING": True, "OPENAI_API_KEY": "test", "OPENAI_MODEL": "test-model"})
     received = []
 
     @app.middleware("http")
     async def record_api(request, call_next):
-        if request.url.path == "/api/g2/generate":
+        if request.url.path == "/api/chart/generate":
             received.append(await request.json())
         return await call_next(request)
 
     with TestClient(app) as client:
-        with client.stream("POST", "/api/g2/generate", json={"prompt": "Draw a chart"}) as response:
+        with client.stream("POST", "/api/chart/generate", json={"prompt": "Draw a chart"}) as response:
             body = b"".join(response.iter_bytes())
         assert response.status_code == 200
         assert response.headers["Content-Type"] == "text/event-stream; charset=utf-8"
@@ -69,16 +69,16 @@ def test_g2_generation_uses_post_event_source_api(monkeypatch):
 def test_generation_api_validates_prompts_and_sanitizes_provider_errors(monkeypatch):
     app = create_app({"TESTING": True, "OPENAI_API_KEY": None, "OPENAI_MODEL": None})
     with TestClient(app) as client:
-        assert client.post("/api/g2/generate", json={"prompt": "   "}).status_code == 422
-        assert client.post("/api/g2/generate", json={"prompt": "x" * 4001}).status_code == 422
-        response = client.post("/api/g2/generate", json={"prompt": "Chart"})
+        assert client.post("/api/chart/generate", json={"prompt": "   "}).status_code == 422
+        assert client.post("/api/chart/generate", json={"prompt": "x" * 4001}).status_code == 422
+        response = client.post("/api/chart/generate", json={"prompt": "Chart"})
         assert response.status_code == 200
         assert b"event: llm-error" in response.content
 
-    monkeypatch.setattr(g2_service, "generate_g2_options", AsyncMock(side_effect=ValueError("private provider response")))
+    monkeypatch.setattr(chart_service, "generate_chart_options", AsyncMock(side_effect=ValueError("private provider response")))
     app = create_app({"TESTING": True, "OPENAI_API_KEY": "test", "OPENAI_MODEL": "test-model"})
     with TestClient(app) as client:
-        response = client.post("/api/g2/generate", json={"prompt": "Chart"})
+        response = client.post("/api/chart/generate", json={"prompt": "Chart"})
     assert response.status_code == 200
     assert b"event: llm-error" in response.content
     assert b"private provider response" not in response.content

@@ -1,4 +1,4 @@
-"""Callbacks for the corresponding documentation page."""
+"""Callbacks for the Prism documentation page."""
 
 from __future__ import annotations
 

@@ -1,23 +1,16 @@
-import React, { useMemo, useState } from "react";
 import CheckOutlined from "@ant-design/icons/CheckOutlined";
 import CopyOutlined from "@ant-design/icons/CopyOutlined";
 import { theme as antdTheme } from "antd";
-import PrismJS from "prismjs";
-import "prismjs/components/prism-bash";
-import "prismjs/components/prism-css";
-import "prismjs/components/prism-javascript";
-import "prismjs/components/prism-json";
-import "prismjs/components/prism-jsx";
-import "prismjs/components/prism-python";
-import "prismjs/components/prism-tsx";
-import "prismjs/components/prism-typescript";
-import "./Prism.css";
-import { omit } from "utils/object";
+import React, { useMemo, useState } from "react";
 import { PrismProps } from "props/general/Prism";
 import { getLoadingState } from "utils/dash3";
+import { omit } from "utils/object";
+import { highlightCode } from "utils/prism";
 import { isDarkColor } from "utils/theme";
+import "./Prism.css";
 
 type ResolvedPrismTheme = "light" | "dark";
+type PrismStyle = React.CSSProperties & Record<`--${string}`, string | number>;
 
 /** PrismJS code highlighter. */
 const Prism = ({
@@ -36,17 +29,14 @@ const Prism = ({
     const [copied, setCopied] = useState(false);
     const systemTheme: ResolvedPrismTheme = isDarkColor(token.colorBgBase) ? "dark" : "light";
     const resolvedTheme = theme === "system" ? systemTheme : theme;
-    const normalizedLanguage = language.toLowerCase();
-    const highlightedCode = useMemo(() => {
-        const grammar = PrismJS.languages[normalizedLanguage] || PrismJS.languages.plain;
-        return PrismJS.highlight(code, grammar, normalizedLanguage);
-    }, [code, normalizedLanguage]);
+    const highlighted = useMemo(() => highlightCode(code, language), [code, language]);
     const lineCount = useMemo(() => Math.max(code.split("\n").length, 1), [code]);
     const lineNumberDigits = Math.max(String(lineCount).length, 3);
-    const prismStyle = {
+    const prismStyle: PrismStyle = {
+        ...(theme === "system" ? { "--prism-bg": token.colorBgContainer } : {}),
         ...others.style,
         "--prism-line-number-digits": lineNumberDigits,
-    } as React.CSSProperties;
+    };
     const copyCode = async () => {
         try {
             await navigator.clipboard.writeText(code);
@@ -68,7 +58,7 @@ const Prism = ({
         <pre
             {...omit(["setProps", "key"], others)}
             aria-label={ariaLabel}
-            className={`dac-prism language-${normalizedLanguage}${wrapLongLines ? " dac-prism-wrap" : ""}${others.className ? ` ${others.className}` : ""}`}
+            className={`dac-prism language-${highlighted.language}${wrapLongLines ? " dac-prism-wrap" : ""}${others.className ? ` ${others.className}` : ""}`}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
             data-copyable={copyable || undefined}
             data-line-numbers={showLineNumbers || undefined}
@@ -82,8 +72,8 @@ const Prism = ({
                     type="button"
                     className="dac-prism-copy-button"
                     onClick={copyCode}
-                    title={copied ? "已复制" : "复制代码"}
-                    aria-label={copied ? "已复制" : "复制代码"}
+                    title={copied ? "Copied" : "Copy code"}
+                    aria-label={copied ? "Copied" : "Copy code"}
                 >
                     {copied ? <CheckOutlined /> : <CopyOutlined />}
                 </button>
@@ -95,7 +85,10 @@ const Prism = ({
                     ))}
                 </span>
             )}
-            <code className={`language-${normalizedLanguage}`} dangerouslySetInnerHTML={{ __html: highlightedCode }} />
+            <code
+                className={`language-${highlighted.language}`}
+                dangerouslySetInnerHTML={{ __html: highlighted.html }}
+            />
         </pre>
     );
 };
