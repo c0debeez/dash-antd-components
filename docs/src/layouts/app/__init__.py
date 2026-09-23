@@ -3,10 +3,10 @@
 from ...callbacks.app.errors import handle_callback_error
 from ...metadata import ANTD_VERSION, DASH_VERSION, FASTAPI_VERSION, LIBRARY_VERSION
 from .chrome import (
-    _direction_switch_icon,
-    _language_switch_icon,
-    _sidebar_items,
-    _theme_switch_icon,
+    direction_switch_icon,
+    language_switch_icon,
+    sidebar_items,
+    theme_switch_icon,
 )
 from .common import HEADER_ICON_CLASS
 from .overview import (
@@ -15,26 +15,26 @@ from .overview import (
     GEMINI_MCP_COMMAND,
     MCP_AGENT_GUIDES,
     OPENCODE_MCP_COMMAND,
-    _overview,
+    overview,
 )
 from .root import configure_dash
 
 __all__ = [
+    "ANTD_VERSION",
     "CLAUDE_MCP_COMMAND",
     "CODEX_MCP_COMMAND",
-    "GEMINI_MCP_COMMAND",
-    "MCP_AGENT_GUIDES",
-    "OPENCODE_MCP_COMMAND",
-    "HEADER_ICON_CLASS",
-    "ANTD_VERSION",
     "DASH_VERSION",
     "FASTAPI_VERSION",
+    "GEMINI_MCP_COMMAND",
+    "HEADER_ICON_CLASS",
     "LIBRARY_VERSION",
-    "_direction_switch_icon",
-    "_language_switch_icon",
-    "_overview",
-    "_sidebar_items",
-    "_theme_switch_icon",
+    "MCP_AGENT_GUIDES",
+    "OPENCODE_MCP_COMMAND",
     "configure_dash",
+    "direction_switch_icon",
     "handle_callback_error",
+    "language_switch_icon",
+    "overview",
+    "sidebar_items",
+    "theme_switch_icon",
 ]

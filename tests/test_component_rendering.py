@@ -9,7 +9,7 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 
 import dash_antd_components as dac
-from docs.src.callbacks.data_display.listy import _reorder_listy_items
+from docs.src.callbacks.data_display.listy import apply_listy_reorder
 from docs.src.callbacks.data_display.listy import register_callbacks as register_listy_callbacks
 from docs.src.callbacks.extensions.lottie import register_callbacks as register_lottie_callbacks
 from docs.src.callbacks.extensions.sheet import register_callbacks as register_sheet_callbacks
@@ -311,7 +311,9 @@ def test_fragment_exposes_resolved_config_provider_appearance(dash_duo):
 
 def test_sheet_documented_examples_render(dash_duo):
     app = Dash(__name__)
-    app.layout = html.Div([sheet_basic(), sheet_table(), sheet_dynamic(), sheet_export(), sheet_events(), sheet_kpi_trend(), sheet_mini_chart()])
+    app.layout = html.Div(
+        [sheet_basic(), sheet_table(), sheet_dynamic(), sheet_export(), sheet_events(), sheet_kpi_trend(), sheet_mini_chart()]
+    )
     register_sheet_callbacks(app)
 
     dash_duo.start_server(app)
@@ -452,7 +454,7 @@ def test_listy_drag_sorting_example_reorders_items():
         "target": {"id": 3, "index": 3},
     }
 
-    reordered = _reorder_listy_items(event, items)
+    reordered = apply_listy_reorder(event, items)
 
     assert [item["id"] for item in reordered[:5]] == [0, 2, 3, 1, 4]
     assert [item["children"].index for item in reordered] == list(range(20))
@@ -465,7 +467,7 @@ def test_listy_drag_sorting_example_reorders_items():
         "source": {"id": 1, "index": 1, "initialIndex": 1},
         "target": {"id": 1, "index": 1},
     }
-    assert _reorder_listy_items(same_row, items) is no_update
+    assert apply_listy_reorder(same_row, items) is no_update
 
 
 def test_listy_drag_sorting_example_supports_keyboard_reorder(dash_duo):

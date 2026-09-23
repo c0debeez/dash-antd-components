@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useMemo, useRef } from "react";
 import ConfigProvider from "antd/es/config-provider";
+import useBreakpoint from "antd/es/grid/hooks/useBreakpoint";
 import antdTheme from "antd/es/theme";
 import { FragmentProps } from "props/extensions/Fragment";
 import { sanitizeForDash } from "utils/antd";
@@ -34,8 +35,9 @@ const isDarkColor = (value: unknown) => {
 };
 
 /** DOM-free container that exposes the nearest Ant Design theme tokens to Dash. */
-const Fragment = ({ setProps, children, tokenKeys }: FragmentProps) => {
+const Fragment = ({ setProps, children, tokenKeys, refreshOnChange }: FragmentProps) => {
     const { hashId, token: rawToken } = antdTheme.useToken();
+    const screens = useBreakpoint(refreshOnChange);
     const config = useContext(ConfigProvider.ConfigContext);
     const token = useMemo(() => {
         const selectedToken =
@@ -48,9 +50,16 @@ const Fragment = ({ setProps, children, tokenKeys }: FragmentProps) => {
                   );
         return sanitizeForDash(selectedToken) as NonNullable<FragmentProps["token"]>;
     }, [rawToken, tokenKeys]);
+    const activeBreakpoints = useMemo(
+        () =>
+            Object.entries(screens)
+                .filter(([, active]) => active)
+                .map(([breakpoint]) => breakpoint),
+        [screens]
+    );
     const locale = normalizeLocaleName(config.locale?.locale);
     const theme = isDarkColor(rawToken.colorBgContainer) ? "dark" : "light";
-    const serializedConfig = JSON.stringify({ token, hashId, locale, theme });
+    const serializedConfig = JSON.stringify({ token, hashId, locale, theme, screens });
     const previousConfig = useRef("");
     const setPropsRef = useRef(setProps);
 
@@ -61,9 +70,9 @@ const Fragment = ({ setProps, children, tokenKeys }: FragmentProps) => {
     useEffect(() => {
         if (serializedConfig !== previousConfig.current) {
             previousConfig.current = serializedConfig;
-            setPropsRef.current?.({ token, hashId, locale, theme });
+            setPropsRef.current?.({ token, hashId, locale, theme, screens, activeBreakpoints });
         }
-    }, [hashId, locale, serializedConfig, theme, token]);
+    }, [activeBreakpoints, hashId, locale, screens, serializedConfig, theme, token]);
 
     return <>{children}</>;
 };

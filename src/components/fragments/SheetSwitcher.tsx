@@ -66,7 +66,7 @@ const SheetSwitcher = (props: SheetSwitcherProps) => {
         allowExchangeHeader = true,
         result: _result,
         fields: _fields,
-        n_submits = 0,
+        n_submit = 0,
         loading_state,
         setProps,
         tabIndex,
@@ -88,7 +88,7 @@ const SheetSwitcher = (props: SheetSwitcherProps) => {
         setProps?.({
             result: resultValue,
             fields: generateFields(resultValue),
-            n_submits: n_submits + 1,
+            n_submit: n_submit + 1,
         });
     };
     const themeVariables: ThemeVariables = {

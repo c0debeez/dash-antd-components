@@ -11,7 +11,7 @@ from ...spec import DemoSpec
 TEXT = "狗是一种家养动物。它以忠诚和可靠著称，在世界各地的许多家庭中都能作为受欢迎的成员出现。"
 
 
-def _items() -> list[dict[str, Any]]:
+def collapse_items() -> list[dict[str, Any]]:
     return [
         {
             "key": str(index),
@@ -23,7 +23,7 @@ def _items() -> list[dict[str, Any]]:
 
 
 def basic():
-    return dac.Collapse(items=_items(), activeKey=["1"])
+    return dac.Collapse(items=collapse_items(), activeKey=["1"])
 
 
 def sizes():
@@ -49,18 +49,18 @@ def sizes():
 
 
 def accordion():
-    return dac.Collapse(items=_items(), accordion=True)
+    return dac.Collapse(items=collapse_items(), accordion=True)
 
 
 def nested():
     nested_items = [{"key": "1", "label": "这是嵌套面板", "children": html.P(TEXT)}]
-    items = _items()
+    items = collapse_items()
     items[0]["children"] = dac.Collapse(items=nested_items, activeKey="1")
     return dac.Collapse(items=items)
 
 
 def borderless():
-    items = _items()
+    items = collapse_items()
     for item in items:
         item["children"] = html.P(TEXT, style={"paddingInlineStart": 24})
     return dac.Collapse(items=items, bordered=False, activeKey=["1"])
@@ -73,7 +73,7 @@ def custom():
         "borderRadius": "var(--ant-border-radius-lg)",
         "border": "none",
     }
-    items = _items()
+    items = collapse_items()
     for item in items:
         item["style"] = panel_style
     return dac.Collapse(
@@ -101,7 +101,7 @@ def no_arrow():
 
 
 def extra():
-    items = _items()
+    items = collapse_items()
     for item in items:
         item["extra"] = dac.Icon(icon="setting-outlined")
     return dac.Flex(
@@ -135,7 +135,7 @@ def extra():
 
 
 def ghost():
-    return dac.Collapse(items=_items(), activeKey=["1"], ghost=True)
+    return dac.Collapse(items=collapse_items(), activeKey=["1"], ghost=True)
 
 
 def collapsible():
@@ -194,9 +194,9 @@ def semantic_style():
     }
     return dac.Flex(
         [
-            dac.Collapse(items=_items(), activeKey=["1"], styles=object_styles),
+            dac.Collapse(items=collapse_items(), activeKey=["1"], styles=object_styles),
             dac.Collapse(
-                items=_items(),
+                items=collapse_items(),
                 activeKey=["2"],
                 size="large",
                 classNames={"root": "collapse-semantic-root"},
@@ -213,7 +213,7 @@ def dash_state():
         [
             dac.Collapse(
                 id="collapse-state",
-                items=_items(),
+                items=collapse_items(),
                 activeKey=["1"],
                 persistence=True,
                 persisted_props=["activeKey"],

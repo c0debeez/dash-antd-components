@@ -50,7 +50,6 @@ const CountDown = ({
     n_start,
     n_pause,
     n_stop,
-    n_tick,
     n_complete,
     id,
     key: _key,
@@ -64,7 +63,6 @@ const CountDown = ({
         starts: n_start || 0,
         pauses: n_pause || 0,
         stops: n_stop || 0,
-        ticks: n_tick || 0,
         completes: n_complete || 0,
     });
 
@@ -72,9 +70,8 @@ const CountDown = ({
         countersRef.current.starts = Math.max(countersRef.current.starts, n_start || 0);
         countersRef.current.pauses = Math.max(countersRef.current.pauses, n_pause || 0);
         countersRef.current.stops = Math.max(countersRef.current.stops, n_stop || 0);
-        countersRef.current.ticks = Math.max(countersRef.current.ticks, n_tick || 0);
         countersRef.current.completes = Math.max(countersRef.current.completes, n_complete || 0);
-    }, [n_complete, n_pause, n_start, n_stop, n_tick]);
+    }, [n_complete, n_pause, n_start, n_stop]);
 
     const emit = (time: CountdownTimeDelta, status: CountDownStatus, counter?: keyof typeof countersRef.current) => {
         const updates: Record<string, unknown> = {
@@ -126,7 +123,7 @@ const CountDown = ({
                 onStart={(time) => emit(time, "started", "starts")}
                 onPause={(time) => emit(time, "paused", "pauses")}
                 onStop={(time) => emit(time, "stopped", "stops")}
-                onTick={emitTicks ? (time) => emit(time, "started", "ticks") : undefined}
+                onTick={emitTicks ? (time) => emit(time, "started") : undefined}
                 onComplete={(time) => emit(time, "completed", "completes")}
             />
         </span>

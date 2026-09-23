@@ -91,7 +91,7 @@ SORTABLE_HANDLE_STYLE = {
 }
 
 
-def _contact_items():
+def contact_items():
     return [
         {
             **contact,
@@ -112,7 +112,7 @@ def _contact_items():
     ]
 
 
-def _notification_items():
+def notification_items():
     return [
         {
             **item,
@@ -207,7 +207,7 @@ def virtual():
     )
 
 
-def _sortable_item(item_id: int, index: int):
+def sortable_item(item_id: int, index: int):
     return {
         "id": item_id,
         "children": dac.Sortable(
@@ -224,7 +224,7 @@ def _sortable_item(item_id: int, index: int):
 
 
 def drag_sorting():
-    items = [_sortable_item(item_id, index) for index, item_id in enumerate(range(20))]
+    items = [sortable_item(item_id, index) for index, item_id in enumerate(range(20))]
     return dac.DragDropProvider(
         dac.Listy(
             id="listy-drag-sorting-list",
@@ -241,7 +241,7 @@ def drag_sorting():
 
 def grouped():
     return dac.Listy(
-        items=_contact_items(),
+        items=contact_items(),
         height=400,
         rowKey="id",
         group={
@@ -254,7 +254,7 @@ def grouped():
 
 def rich_item_renderer():
     return dac.Listy(
-        items=_notification_items(),
+        items=notification_items(),
         height=400,
         rowKey="id",
     )
@@ -291,7 +291,7 @@ def infinite_loading():
 
 def semantic_style():
     return dac.Listy(
-        items=_contact_items(),
+        items=contact_items(),
         height=400,
         rowKey="id",
         group={

@@ -5583,27 +5583,6 @@ msgstr "最近一次 G2 元素或画刷选择事件数据，只读"
 msgid "api.Chart.style"
 msgstr "图表根元素的内联样式"
 
-msgid "api.GridBreakpoint.activeBreakpoints"
-msgstr "当前生效的断点名称"
-
-msgid "api.GridBreakpoint.className"
-msgstr "根元素的 CSS class"
-
-msgid "api.GridBreakpoint.id"
-msgstr "用于 Dash 回调识别组件的唯一 ID"
-
-msgid "api.GridBreakpoint.key"
-msgstr "React 渲染列表时使用的唯一标识"
-
-msgid "api.GridBreakpoint.refreshOnChange"
-msgstr "断点变化时是否刷新状态"
-
-msgid "api.GridBreakpoint.screens"
-msgstr "当前所有断点的匹配状态"
-
-msgid "api.GridBreakpoint.style"
-msgstr "根元素的 CSS 行内样式"
-
 msgid "api.HappyProvider.children"
 msgstr "应用 happy-work 波纹交互效果的按钮及其他 Ant Design 控件"
 
@@ -7574,9 +7553,6 @@ msgstr "取消按钮被触发的次数，只读"
 
 msgid "api.Popconfirm.n_confirm"
 msgstr "确认按钮被触发的次数，只读"
-
-msgid "api.Popconfirm.n_popup_clicks"
-msgstr "气泡内容被点击的次数，只读"
 
 msgid "api.Popconfirm.fresh"
 msgstr "隐藏时始终刷新弹出内容"
@@ -19062,10 +19038,10 @@ msgid "demo.grid-sort.title"
 msgstr "栅格排序"
 
 msgid "demo.grid-use-breakpoint.description"
-msgstr "GridBreakpoint 将当前断点状态暴露给 Dash 回调"
+msgstr "Fragment 将当前断点状态暴露给 Dash 回调"
 
 msgid "demo.grid-use-breakpoint.title"
-msgstr "useBreakpoint 响应式 Hook"
+msgstr "响应式监听"
 
 msgid "demo.happy-provider-basic.description"
 msgstr "为按钮和其他 Ant Design 控件增加交互特效。"
@@ -22981,7 +22957,7 @@ msgstr ""
 "- `Row.gutter` 支持单值、响应式对象，或 `[水平间距, 垂直间距]`；数组在 Python 中可使用 list 或 tuple。\n"
 "- `Row.align` 和 `Row.justify` 支持单值或响应式对象。\n"
 "- `Col.xs` 至 `Col.xxxl` 可传栅格数，也可传 `ColSize` 字典。\n"
-"- `GridBreakpoint` 不渲染可见内容，通过 `screens` 和 `activeBreakpoints` 向 Dash "
+"- `Fragment` 不渲染可见内容，通过 `screens` 和 `activeBreakpoints` 向 Dash "
 "回调暴露当前断点状态。\n"
 "- 响应式对象使用 `xs`、`sm`、`md`、`lg`、`xl`、`xxl`、`xxxl` 键；Col 配置字典支持 "
 "`flex`、`span`、`order`、`offset`、`push` 和 `pull`。"
@@ -24477,9 +24453,6 @@ msgstr "暂停事件触发次数，只读"
 msgid "api.CountDown.n_stop"
 msgstr "停止事件触发次数，只读"
 
-msgid "api.CountDown.n_tick"
-msgstr "计时更新次数，只读"
-
 msgid "api.CountDown.n_complete"
 msgstr "完成事件触发次数，只读"
 
@@ -24518,21 +24491,6 @@ msgstr "组件级范围选择器语言配置。"
 
 msgid "api.DirectoryTree.switcherLoadingIcon"
 msgstr "异步加载节点期间显示的图标。"
-
-msgid "api.DragDropProvider.n_drag_start"
-msgstr "拖拽开始次数，只读"
-
-msgid "api.DragDropProvider.n_drag_move"
-msgstr "拖拽移动次数，只读"
-
-msgid "api.DragDropProvider.n_drag_over"
-msgstr "拖拽进入目标次数，只读"
-
-msgid "api.DragDropProvider.n_drag_end"
-msgstr "拖拽结束次数，只读"
-
-msgid "api.DragDropProvider.n_collision"
-msgstr "碰撞检测事件次数，只读"
 
 msgid "api.Drawer.n_close"
 msgstr "关闭事件触发次数，只读"
@@ -27024,3 +26982,4 @@ msgstr "显示行号、长行换行，并通过 Dash 回调切换亮暗主题"
 
 msgid "document.prism.block-1"
 msgstr "Prism 用于为源代码示例提供语法高亮，并默认跟随当前 Ant Design 主题"
+

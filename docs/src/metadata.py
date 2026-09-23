@@ -10,17 +10,17 @@ from typing import Any, cast
 import dash_antd_components as dac
 
 
-def _json_resource(name: str) -> dict[str, Any]:
+def json_resource(name: str) -> dict[str, Any]:
     resource = files(dac).joinpath(name)
     return cast(dict[str, Any], json.loads(resource.read_text(encoding="utf-8")))
 
 
 def component_api_metadata() -> dict[str, Any]:
     """Return the generated Dash component metadata."""
-    return _json_resource("metadata.json")
+    return json_resource("metadata.json")
 
 
-PACKAGE_METADATA = _json_resource("package-info.json")
+PACKAGE_METADATA = json_resource("package-info.json")
 LIBRARY_VERSION = dac.__version__
 ANTD_VERSION = str(PACKAGE_METADATA["dependencies"]["antd"]).lstrip("^~")
 DASH_VERSION = package_version("dash")

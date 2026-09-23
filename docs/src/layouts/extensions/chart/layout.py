@@ -1187,7 +1187,7 @@ def realtime_update():
         [
             dac.Chart(
                 id={"type": "chart-theme-chart", "index": "realtime"},
-                options=_realtime_options(0),
+                options=realtime_options(0),
                 responsive=True,
                 style={"height": 320},
             ),
@@ -1198,7 +1198,7 @@ def realtime_update():
     )
 
 
-def _realtime_data(n_intervals):
+def realtime_data(n_intervals):
     current = int(n_intervals or 0)
     return [
         {
@@ -1212,10 +1212,10 @@ def _realtime_data(n_intervals):
     ]
 
 
-def _realtime_options(n_intervals) -> ChartSpecType:
+def realtime_options(n_intervals) -> ChartSpecType:
     return {
         "type": "line",
-        "data": _realtime_data(n_intervals),
+        "data": realtime_data(n_intervals),
         "encode": {
             "x": "position",
             "y": "load",
@@ -1328,7 +1328,7 @@ def show_chart_events(event_data, selection_state, view_state):
 """
 
 
-def _linked_detail_options(datum=None) -> ChartSpecType:
+def linked_detail_options(datum=None) -> ChartSpecType:
     return {
         "type": "area",
         "data": datum.get("trend", []) if datum else [],
@@ -1362,7 +1362,7 @@ def linked_charts():
             ),
             dac.Chart(
                 id={"type": "chart-theme-chart", "index": "linked-detail"},
-                options=_linked_detail_options(LINKED_DATA[0]),
+                options=linked_detail_options(LINKED_DATA[0]),
                 style={"height": 320, "flex": "1 1 360px", "minWidth": 0},
             ),
         ],

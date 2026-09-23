@@ -2,7 +2,7 @@ import React from "react";
 import { ChartProps } from "props/extensions/Chart";
 import { AsyncBoundary } from "../fragments/AsyncBoundary";
 
-const LazyChart = React.lazy(() => import(/* webpackChunkName: "async-chart" */ "../fragments/async/extensions/Chart"));
+const LazyChart = React.lazy(() => import(/* webpackChunkName: "async-g2" */ "../fragments/async/extensions/Chart"));
 
 /** Declarative G2 visualization with Dash-compatible interaction properties. */
 const Chart = (props: ChartProps) => (

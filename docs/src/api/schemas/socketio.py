@@ -14,4 +14,4 @@ class SocketTaskRequest(BaseModel):
 
 
 class SocketTaskResponse(BaseModel):
-    status: Literal["completed"] = "completed"
+    status: Literal["completed", "cancelled"] = "completed"

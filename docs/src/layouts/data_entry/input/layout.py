@@ -625,7 +625,7 @@ VISIBILITY_CALLBACK = """
     Input("input-password-controlled", "visible"),
     Input("input-password-toggle", "n_clicks"),
     State("input-password-controlled", "visible"),
-    State("usage-preferences", "data"),
+    State("preferences", "data"),
     prevent_initial_call=True,
 )
 def control_password_visibility(_, __, visible, preferences):

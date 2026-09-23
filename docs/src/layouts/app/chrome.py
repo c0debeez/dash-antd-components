@@ -16,7 +16,7 @@ from .common import HEADER_ICON_CLASS
 from .common import data_attributes as _data
 
 
-def _language_switch_icon(locale="zh-cn"):
+def language_switch_icon(locale="zh-cn"):
     english = normalize_locale(locale) == "en-us"
     return dac.Icon(
         html.Div(
@@ -45,7 +45,7 @@ def _language_switch_icon(locale="zh-cn"):
     )
 
 
-def _theme_switch_icon():
+def theme_switch_icon():
     return dac.Icon(
         icon="highlight-outlined",
         className=HEADER_ICON_CLASS,
@@ -53,7 +53,7 @@ def _theme_switch_icon():
     )
 
 
-def _direction_switch_icon(direction="ltr"):
+def direction_switch_icon(direction="ltr"):
     return dac.Icon(
         icon="swap-outlined",
         className=HEADER_ICON_CLASS,
@@ -64,7 +64,7 @@ def _direction_switch_icon(direction="ltr"):
     )
 
 
-def _theme_menu(locale="zh-cn", theme="system", compact=False, happy=False):
+def theme_menu(locale="zh-cn", theme="system", compact=False, happy=False):
     current_theme = theme if theme in {"system", "light", "dark"} else "system"
     items: tuple[tuple[str, IconName, str], ...] = (
         ("theme-system", "sync-outlined", "system_theme"),
@@ -119,7 +119,7 @@ def _theme_menu(locale="zh-cn", theme="system", compact=False, happy=False):
     }
 
 
-def _sidebar_items(app, locale="zh-cn"):
+def sidebar_items(app, locale="zh-cn"):
     groups = []
     for category in CATEGORY_TITLES:
         pages = sorted((page for page in PAGES if page.category == category), key=lambda item: item.order)
@@ -132,22 +132,6 @@ def _sidebar_items(app, locale="zh-cn"):
             }
             for page in root_pages
         ]
-        if category == "extensions":
-            subgroup_labels: dict[str, tuple[str, str, IconName]] = {
-                "antv": ("AntV 可视化", "AntV Visualization", "bar-chart-outlined"),
-                "content": ("内容渲染", "Content", "file-text-outlined"),
-                "communication": ("实时通信", "Real-time Communication", "cloud-sync-outlined"),
-                "tools": ("交互工具", "Tools", "tool-outlined"),
-            }
-            children = [
-                {
-                    "key": f"group-extensions-{subgroup}",
-                    "label": labels[0] if locale == "zh-cn" else labels[1],
-                    "icon": dac.Icon(icon=labels[2]),
-                    "children": [item for item, page in zip(children, root_pages, strict=True) if page.subgroup == subgroup],
-                }
-                for subgroup, labels in subgroup_labels.items()
-            ]
         groups.append(
             {
                 "key": f"group-{category}",
@@ -167,7 +151,7 @@ def _sidebar_items(app, locale="zh-cn"):
     ]
 
 
-def _search_items(app, locale="zh-cn", query="") -> list[dict[str, Any]]:
+def search_items(app, locale="zh-cn", query="") -> list[dict[str, Any]]:
     normalized_query = query.strip().lower()
     search_index = document_search_index(app.get_relative_path, locale)
     matches = {item["key"]: item for item in search_index if not normalized_query or normalized_query in item["keywords"]}
@@ -197,7 +181,7 @@ def _search_items(app, locale="zh-cn", query="") -> list[dict[str, Any]]:
     return groups
 
 
-def _breadcrumb(app, key=None, locale="zh-cn"):
+def breadcrumb(app, key=None, locale="zh-cn"):
     items = [
         {
             "key": "home",

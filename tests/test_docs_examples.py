@@ -43,9 +43,14 @@ from docs.src.layouts.extensions.fragment import layout as fragment_layout
 from docs.src.layouts.extensions.infographic.layout import DEMOS as INFOGRAPHIC_DEMOS
 from docs.src.layouts.extensions.lottie import layout as lottie_layout
 from docs.src.layouts.extensions.markdown.layout import DEMOS as MARKDOWN_DEMOS
-from docs.src.layouts.extensions.markdown.layout import MARKDOWN_COMPONENTS_JS, THEME_CALLBACK_JS, theme_switching
+from docs.src.layouts.extensions.markdown.layout import (
+    MARKDOWN_COMPONENTS_JS,
+    THEME_CALLBACK_JS,
+    THEME_STYLE_CALLBACK_JS,
+    theme_switching,
+)
 from docs.src.layouts.extensions.sheet.layout import DEMOS as SHEET_DEMOS
-from docs.src.layouts.extensions.sheet.layout import _linked_chart_options, _linked_sales
+from docs.src.layouts.extensions.sheet.layout import linked_chart_options, linked_sales
 from docs.src.layouts.extensions.sheet.population import POPULATION_ANALYSIS_JS, population_config
 from docs.src.layouts.feedback.message.layout import global_config as message_global_config
 from docs.src.layouts.general.button.layout import DEMOS as BUTTON_DEMOS
@@ -63,12 +68,12 @@ from docs.src.layouts.registry import DEMOS
 from docs.src.layouts.spec import FUNCTION_REFERENCE, JAVASCRIPT_ASSIGNMENT
 from docs.src.utils.docgen import (
     EARLY_LIBRARY_CAPTURE,
-    _render_demo_function_bundle,
     collect_docs_function_references,
+    render_demo_function_bundle,
     validate_demo_function_registry,
 )
 from docs.src.utils.i18n import component_api_description, localize_component, localize_source, translate
-from docs.src.utils.renderer import _api_table, demo_card
+from docs.src.utils.renderer import api_table, demo_card
 
 
 def test_demo_card_uses_config_provider_surface_tokens():
@@ -132,7 +137,7 @@ def test_demo_bundle_generator_rejects_early_component_capture(monkeypatch):
     )
     monkeypatch.setattr(registry, "DEMOS", {"demo-bad": demo})
     with pytest.raises(RuntimeError, match="captures dash_antd_components"):
-        _render_demo_function_bundle("")
+        render_demo_function_bundle("")
 
 
 def test_documentation_renderers_resolve_components_after_registration():
@@ -268,19 +273,68 @@ def test_config_provider_theme_token_example_uses_fragment():
     assert token_state.tokenKeys == ["colorPrimary", "colorBgContainer", "colorText", "borderRadius"]
 
 
-def test_event_source_controls_follow_the_stream_status():
+def test_event_source_generation_controls_support_loading_and_stop():
     app = create_app({"TESTING": True})
     callbacks = {item["output"]: item for item in app.state.dash._callback_list}
 
+    streaming_callback = callbacks["event-source-native-output.children"]
+    assert streaming_callback["inputs"] == [{"id": "event-source-native-start", "property": "n_clicks"}]
+    assert streaming_callback["state"] == [
+        {"id": "event-source-native-input", "property": "value"},
+        {"id": "event-source-native-stream-id", "property": "data"},
+    ]
+    assert streaming_callback["stream"] is True
+    assert streaming_callback["running"]["running"] == {
+        "event-source-native-start.loading": True,
+        "event-source-native-start.disabled": True,
+        "event-source-native-stop.disabled": False,
+    }
+    stop_callback = next(
+        item for item in callbacks.values() if item["inputs"] == [{"id": "event-source-native-stop", "property": "n_clicks"}]
+    )
+    assert stop_callback.get("stream", False) is False
+    assert stop_callback["state"] == [{"id": "event-source-native-stream-id", "property": "data"}]
+
     for prefix in ("event-source-get", "event-source-post"):
-        output = f"..{prefix}-control.children...{prefix}-control.icon.."
-        callback = callbacks[output]
-        assert callback["inputs"] == [{"id": prefix, "property": "status"}]
-        assert callback.get("running") is None
+        status_output = f"..{prefix}-start.loading...{prefix}-start.disabled...{prefix}-stop.disabled.."
+        status_callback = callbacks[status_output]
+        assert status_callback["inputs"] == [{"id": prefix, "property": "status"}]
+
+        control_callback = next(
+            item
+            for item in callbacks.values()
+            if item["inputs"] and item["inputs"][0] == {"id": f"{prefix}-start", "property": "n_clicks"}
+        )
+        assert control_callback["inputs"][:2] == [
+            {"id": f"{prefix}-start", "property": "n_clicks"},
+            {"id": f"{prefix}-stop", "property": "n_clicks"},
+        ]
+
+    native_demo = next(demo for demo in event_source_layout.DEMOS if demo.id == "event-source-native")
+    assert "async def stream_with_dash" in native_demo.python_source
+    assert "async for token in simulate_openai_stream(prompt)" in native_demo.python_source
+    assert "yield patch" in native_demo.python_source
+    assert "range(0, len(answer)" not in native_demo.python_source
+    assert "ctx.shared_storage.aget" in native_demo.python_source
+    assert "Dash 4.5" in native_demo.python_source
 
     for demo in event_source_layout.DEMOS:
-        assert f'Input("{demo.id}", "status")' in demo.python_source
-        assert "running=[" not in demo.python_source
+        assert 'icon=dac.Icon(icon="play-circle-filled")' in demo.python_source
+        assert 'icon=dac.Icon(icon="stop-filled")' in demo.python_source
+        assert "danger=True" in demo.python_source
+
+    for layout, controls_index in (
+        (event_source_layout.native_stream(), 2),
+        (event_source_layout.get_stream(), 1),
+        (event_source_layout.post_stream(), 1),
+    ):
+        start_button, stop_button = cast(Any, layout).children[controls_index].children
+        assert start_button.icon.icon == "play-circle-filled"
+        assert stop_button.icon.icon == "stop-filled"
+        assert stop_button.danger is True
+        assert stop_button.disabled is True
+
+    assert "running=[" in native_demo.python_source
 
 
 def test_docs_bundle_registers_every_example_function_prop():
@@ -500,20 +554,33 @@ def test_message_global_config_uses_shared_app_instance():
     assert "config" not in notice.to_plotly_json()["props"]
 
 
-def test_markdown_theme_example_defaults_to_docs_dark_algorithm(dash_duo):
+def test_markdown_theme_example_matches_light_and_dark_config_provider_tokens(dash_duo):
     app = Dash(__name__)
     app.layout = dac.ConfigProvider(
         theme_switching(),
-        id="usage-config-provider",
-        theme={"algorithm": "dark"},
+        id="config-provider",
+        theme={
+            "algorithm": "default",
+            "token": {
+                "colorBgBase": "#101723",
+                "colorBgContainer": "#15283b",
+                "colorBorderSecondary": "#53718f",
+                "borderRadius": 10,
+            },
+        },
     )
     app.clientside_callback(
         THEME_CALLBACK_JS,
         Output("markdown-theme-provider", "theme"),
         Output("markdown-theme-mode", "value"),
-        Output("markdown-theme-container", "style"),
         Input("markdown-theme-mode", "value"),
-        Input("usage-config-provider", "theme"),
+        Input("markdown-docs-theme", "theme"),
+        Input("config-provider", "theme"),
+    )
+    app.clientside_callback(
+        THEME_STYLE_CALLBACK_JS,
+        Output("markdown-theme-container", "style"),
+        Input("markdown-theme-token", "token"),
     )
 
     dash_duo.start_server(app)
@@ -526,17 +593,64 @@ def test_markdown_theme_example_defaults_to_docs_dark_algorithm(dash_duo):
             "return getComputedStyle(arguments[0]).backgroundColor",
             container,
         )
-        == "rgb(20, 20, 20)"
+        == "rgb(21, 40, 59)"
     )
+    assert container.value_of_css_property("border-top-color") == "rgba(83, 113, 143, 1)"
+    assert container.value_of_css_property("border-top-left-radius") == "10px"
+
+    next(item for item in dash_duo.find_elements("#markdown-theme-mode .ant-segmented-item") if item.text == "亮色").click()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda _driver: container.value_of_css_property("background-color") == "rgba(255, 255, 255, 1)"
+    )
+    markdown = dash_duo.find_element("#markdown-theme-output > div")
+    assert "x-markdown-light" in markdown.get_attribute("class")
+    assert container.value_of_css_property("border-top-color") == "rgba(240, 240, 240, 1)"
+    assert container.value_of_css_property("border-top-left-radius") == "6px"
     assert dash_duo.get_logs() == []
 
 
 def test_markdown_theme_example_source_includes_clientside_callback():
     demo = next(item for item in MARKDOWN_DEMOS if item.id == "markdown-theme")
+    layout = theme_switching()
 
+    assert isinstance(layout, dac.Fragment)
+    assert layout.id == "markdown-docs-theme"
     assert "app.clientside_callback(" in demo.python_source
     assert 'Output("markdown-theme-provider", "theme")' in demo.python_source
-    assert 'Input("usage-config-provider", "theme")' in demo.python_source
+    assert 'Input("markdown-docs-theme", "theme")' in demo.python_source
+    assert 'Input("config-provider", "theme")' in demo.python_source
+    assert 'Input("markdown-theme-token", "token")' in demo.python_source
+    assert "matchingDocsTheme" in THEME_CALLBACK_JS
+    assert "inherit: false" in THEME_CALLBACK_JS
+    assert "background: token.colorBgContainer" in THEME_STYLE_CALLBACK_JS
+    assert "border: `1px solid ${token.colorBorderSecondary}`" in THEME_STYLE_CALLBACK_JS
+    assert "borderRadius: token.borderRadius" in THEME_STYLE_CALLBACK_JS
+    assert '"#141414"' not in THEME_STYLE_CALLBACK_JS
+    assert '"#ffffff"' not in THEME_STYLE_CALLBACK_JS
+
+
+def test_markdown_theme_default_uses_config_provider_token_theme():
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is unavailable")
+
+    script = f"""
+const vm = require("node:vm");
+const noUpdate = Symbol("no-update");
+const context = {{ dash_clientside: {{ callback_context: {{ triggered_id: "markdown-docs-theme" }}, no_update: noUpdate }} }};
+const callback = vm.runInNewContext(`(${{{json.dumps(THEME_CALLBACK_JS)}}})`, context);
+const docsTheme = {{ algorithm: "default", token: {{ colorBgContainer: "#15283b" }} }};
+const initial = callback(undefined, "dark", docsTheme);
+if (initial[0] !== docsTheme || initial[1] !== "dark") throw new Error("Token theme did not set dark default");
+context.dash_clientside.callback_context.triggered_id = "markdown-theme-mode";
+const light = callback("light", "dark", docsTheme);
+if (light[0].algorithm !== "default" || light[0].inherit !== false || light[1] !== "light") {{
+    throw new Error("Explicit light selection did not override token default");
+}}
+const pending = callback(undefined, undefined, docsTheme);
+if (pending[0] !== noUpdate || pending[1] !== noUpdate) throw new Error("Pending token theme was guessed");
+"""
+    subprocess.run([node, "-e", script], check=True, capture_output=True, text=True)  # noqa: S603
 
 
 def test_markdown_streaming_selection_resets_accumulated_event_source_content():
@@ -604,13 +718,13 @@ def test_sheet_document_references_every_registered_demo():
 
 
 def test_sheet_linked_example_filters_by_compact_cell_query():
-    data, title = _linked_sales(
+    data, title = linked_sales(
         {
             "rowQuery": {"province": "浙江", "city": "杭州"},
             "colQuery": {"category": "家具", "type": "桌子"},
         }
     )
-    options = _linked_chart_options(data)
+    options = linked_chart_options(data)
 
     assert title == "浙江 / 杭州 / 家具 / 桌子"
     assert len(data) == 1
@@ -791,7 +905,7 @@ def test_float_button_back_top_example_reports_clicks(dash_duo):
 
 
 def test_api_table_cells_use_single_line_overflow_tooltips():
-    table = _api_table("Button").children[1]
+    table = api_table("Button").children[1]
 
     assert table.tableLayout == "fixed"
     assert all(column["ellipsis"] == {"showTitle": False} for column in table.columns)
@@ -816,7 +930,7 @@ def test_icon_examples_show_factory_imports_and_asset_images():
 
 def test_api_table_only_shows_tooltip_for_overflowing_cells(dash_duo):
     app = Dash(__name__, assets_folder=str(Path(__file__).parents[1] / "docs" / "src" / "assets"))
-    app.layout = html.Div([html.Div("Outside", id="tooltip-outside"), _api_table("Button")])
+    app.layout = html.Div([html.Div("Outside", id="tooltip-outside"), api_table("Button")])
 
     dash_duo.start_server(app)
     overflow_cell = WebDriverWait(dash_duo.driver, 10).until(

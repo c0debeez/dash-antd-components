@@ -72,7 +72,7 @@ def register_callbacks(app):
                     );
                 } catch (_) {}
             }
-            var preferences = JSON.parse(localStorage.getItem("usage-preferences") || "null");
+            var preferences = JSON.parse(localStorage.getItem("preferences") || "null");
             return preferences && preferences.locale === "en-us" ? "Focused" : "已聚焦";
         }
         """,

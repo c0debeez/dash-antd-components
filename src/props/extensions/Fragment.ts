@@ -15,4 +15,10 @@ export interface FragmentProps extends DashBaseProps {
     locale?: string;
     /** Current light or dark appearance inferred from the resolved Ant Design theme tokens. Read-only. */
     theme?: "light" | "dark";
+    /** Whether to refresh breakpoint values when the viewport changes. */
+    refreshOnChange?: boolean;
+    /** Current responsive screens from Ant Design Grid.useBreakpoint. Read-only. */
+    screens?: Record<string, boolean>;
+    /** Active breakpoint names from Ant Design Grid.useBreakpoint. Read-only. */
+    activeBreakpoints?: string[];
 }

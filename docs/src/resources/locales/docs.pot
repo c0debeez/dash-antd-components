@@ -4143,27 +4143,6 @@ msgstr ""
 msgid "api.Chart.style"
 msgstr ""
 
-msgid "api.GridBreakpoint.activeBreakpoints"
-msgstr ""
-
-msgid "api.GridBreakpoint.className"
-msgstr ""
-
-msgid "api.GridBreakpoint.id"
-msgstr ""
-
-msgid "api.GridBreakpoint.key"
-msgstr ""
-
-msgid "api.GridBreakpoint.refreshOnChange"
-msgstr ""
-
-msgid "api.GridBreakpoint.screens"
-msgstr ""
-
-msgid "api.GridBreakpoint.style"
-msgstr ""
-
 msgid "api.HappyProvider.children"
 msgstr ""
 
@@ -6085,9 +6064,6 @@ msgid "api.Popconfirm.n_cancel"
 msgstr ""
 
 msgid "api.Popconfirm.n_confirm"
-msgstr ""
-
-msgid "api.Popconfirm.n_popup_clicks"
 msgstr ""
 
 msgid "api.Popconfirm.fresh"
@@ -21754,9 +21730,6 @@ msgstr ""
 msgid "api.CountDown.n_stop"
 msgstr ""
 
-msgid "api.CountDown.n_tick"
-msgstr ""
-
 msgid "api.CountDown.n_complete"
 msgstr ""
 
@@ -21794,21 +21767,6 @@ msgid "api.DateRangePicker.locale"
 msgstr ""
 
 msgid "api.DirectoryTree.switcherLoadingIcon"
-msgstr ""
-
-msgid "api.DragDropProvider.n_drag_start"
-msgstr ""
-
-msgid "api.DragDropProvider.n_drag_move"
-msgstr ""
-
-msgid "api.DragDropProvider.n_drag_over"
-msgstr ""
-
-msgid "api.DragDropProvider.n_drag_end"
-msgstr ""
-
-msgid "api.DragDropProvider.n_collision"
 msgstr ""
 
 msgid "api.Drawer.n_close"

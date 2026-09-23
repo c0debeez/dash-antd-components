@@ -81,7 +81,7 @@ def demo_card(demo, get_relative_path, locale="zh-cn", standalone=False):
                     ),
                     dac.Dropdown(
                         dac.Button(icon=dac.Icon(icon="more-outlined"), type="text", shape="circle"),
-                        id={"type": "usage-demo-more", "index": demo.id},
+                        id={"type": "demo-more", "index": demo.id},
                         menu={
                             "selectable": True,
                             "items": menu_items,
@@ -110,7 +110,7 @@ def demo_card(demo, get_relative_path, locale="zh-cn", standalone=False):
     return card
 
 
-def _api_table(component_name: str, locale="zh-cn"):
+def api_table(component_name: str, locale="zh-cn"):
     component = api_index()[component_name]
     cell_display = {
         "ellipsis": {"showTitle": False},
@@ -173,7 +173,7 @@ def _api_table(component_name: str, locale="zh-cn"):
         [
             dac.Title(component_name, level=4),
             dac.Table(
-                id={"type": "usage-api-table", "index": component_name},
+                id={"type": "api-table", "index": component_name},
                 className="**:data-dac-ref-target:block! **:data-dac-ref-target:w-full!",
                 columns=columns,
                 dataSource=rows,
@@ -188,7 +188,7 @@ def _api_table(component_name: str, locale="zh-cn"):
     )
 
 
-def _demo_grid(entries):
+def demo_grid(entries):
     if not entries:
         return None
 
@@ -211,7 +211,7 @@ def _demo_grid(entries):
     )
 
 
-def _document_layout(key: str, children: list[Component], locale: str) -> Component:
+def document_layout(key: str, children: list[Component], locale: str) -> Component:
     anchors = DOCUMENT_ANCHORS.get(key)
     if anchors is None:
         return html.Div(children, className="mx-auto flex w-full max-w-[1680px] flex-col gap-6")
@@ -223,7 +223,7 @@ def _document_layout(key: str, children: list[Component], locale: str) -> Compon
             html.Aside(
                 dac.Anchor(
                     affix=False,
-                    targetContainer="#usage-content-scroll",
+                    targetContainer="#content-scroll",
                     targetOffset=96,
                     items=[{"key": section, "href": f"#{section}", "title": title} for section, title in anchor_items],
                 ),
@@ -234,7 +234,7 @@ def _document_layout(key: str, children: list[Component], locale: str) -> Compon
     )
 
 
-def _render_document(key: str, get_relative_path, locale="zh-cn"):
+def render_document_page(key: str, get_relative_path, locale="zh-cn"):
     _, markdown = load_document(key)
     markdown = localize_markdown(markdown, locale)
     markdown_class_name = "usage-markdown x-markdown-auto-theme" + {"pdf": " pdf-api-markdown"}.get(key, "")
@@ -243,7 +243,7 @@ def _render_document(key: str, get_relative_path, locale="zh-cn"):
     cursor = 0
 
     def flush_cards():
-        grid = _demo_grid(pending_cards)
+        grid = demo_grid(pending_cards)
         if grid is not None:
             children.append(grid)
             pending_cards.clear()
@@ -262,7 +262,7 @@ def _render_document(key: str, get_relative_path, locale="zh-cn"):
             pending_cards.append((demo, demo_card(demo, get_relative_path, locale)))
         elif directive == "api":
             flush_cards()
-            children.extend(_api_table(name.strip(), locale) for name in payload.split(","))
+            children.extend(api_table(name.strip(), locale) for name in payload.split(","))
         elif directive == "section":
             flush_cards()
             children.append(html.Div(id=payload, className="scroll-mt-24"))
@@ -276,27 +276,27 @@ def _render_document(key: str, get_relative_path, locale="zh-cn"):
         flush_cards()
         children.append(dac.Markdown(tail, className=markdown_class_name))
     flush_cards()
-    return _document_layout(key, children, locale)
+    return document_layout(key, children, locale)
 
 
-def _relative_path(prefix: str, path: str) -> str:
+def relative_path(prefix: str, path: str) -> str:
     return f"{prefix.rstrip('/')}{path}"
 
 
 @lru_cache(maxsize=None)
-def _render_document_json(key: str, locale: str, prefix: str) -> bytes:
-    component = _render_document(key, lambda path: _relative_path(prefix, path), locale)
+def render_document_json(key: str, locale: str, prefix: str) -> bytes:
+    component = render_document_page(key, lambda path: relative_path(prefix, path), locale)
     return json.dumps(component, cls=PlotlyJSONEncoder, separators=(",", ":")).encode()
 
 
 def render_document(key: str, get_relative_path, locale="zh-cn"):
     """Return a fresh serialized page tree backed by a process-local cache."""
     prefix = get_relative_path("/")
-    return orjson.loads(_render_document_json(key, locale, prefix))
+    return orjson.loads(render_document_json(key, locale, prefix))
 
 
 def clear_document_caches() -> None:
-    _render_document_json.cache_clear()
+    render_document_json.cache_clear()
     load_document.cache_clear()
     api_index.cache_clear()
 
@@ -310,9 +310,7 @@ def document_search_index(get_relative_path, locale="zh-cn"):
                 "label": page_title(page, locale),
                 "category": category_title(page.category, locale, CATEGORY_TITLES),
                 "href": get_relative_path(f"/components/{page.key}"),
-                "keywords": (
-                    f"{page.key} {page.title} {page_title(page, 'en-us')} {' '.join(page.components)}"
-                ).lower(),
+                "keywords": (f"{page.key} {page.title} {page_title(page, 'en-us')} {' '.join(page.components)}").lower(),
             }
         )
     return result

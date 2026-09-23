@@ -4,7 +4,7 @@ title: Grid 栅格
 category: layout
 order: 30
 icon: appstore-outlined
-components: [Row, Col, GridBreakpoint]
+components: [Row, Col]
 ---
 
 <!-- i18n:document.grid.block-1 -->
@@ -37,6 +37,6 @@ components: [Row, Col, GridBreakpoint]
 
 ## API
 
-<!-- api:Row,Col,GridBreakpoint -->
+<!-- api:Row,Col -->
 
 <!-- i18n:document.grid.block-2 -->

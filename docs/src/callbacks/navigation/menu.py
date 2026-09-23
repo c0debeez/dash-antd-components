@@ -8,14 +8,14 @@ import dash_antd_components as dac
 from dash_antd_components.Icon import IconName
 
 
-def _icon(name: IconName):
+def menu_icon(name: IconName):
     return dac.Icon(icon=name)
 
 
 SUBMENU_THEME_ITEMS = [
     {
         "key": "sub1",
-        "icon": _icon("mail-outlined"),
+        "icon": menu_icon("mail-outlined"),
         "label": "导航一",
         "theme": "light",
         "children": [{"key": str(index), "label": f"选项 {index}"} for index in range(1, 4)],

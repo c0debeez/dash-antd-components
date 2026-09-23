@@ -5,52 +5,14 @@ const WebpackDashDynamicImport = require("@plotly/webpack-dash-dynamic-import");
 const dashLibraryName = "dash_antd_components";
 const antDesignIconModules = path.join(path.dirname(require.resolve("@ant-design/icons/package.json")), "es/icons");
 const visualizationChunks = new Set([
-    "async-chart",
+    "async-g2",
     "async-infographic",
-    "async-sheet",
-    "async-sheet-export",
-    "async-sheet-switcher",
+    "async-s2",
+    "async-s2-export",
+    "async-s2-switcher",
 ]);
-const sheetChunks = new Set(["async-sheet", "async-sheet-export", "async-sheet-switcher"]);
+const sheetChunks = new Set(["async-s2", "async-s2-export", "async-s2-switcher"]);
 const prismChunks = new Set(["async-markdown", "async-prism"]);
-
-// Dash versions before React 19 do not provide ReactJSXRuntime. The fallback
-// keeps the automatic JSX transform external without breaking those runtimes.
-const jsxRuntimeExternal = `var (window.ReactJSXRuntime || (window.ReactJSXRuntime = (function (React) {
-function jsx(type, config, maybeKey) {
-var props = {};
-var children = null;
-if (config != null) {
-if (config.key !== undefined) {
-props.key = '' + config.key;
-}
-for (var propName in config) {
-if (
-Object.prototype.hasOwnProperty.call(config, propName) &&
-propName !== 'key' &&
-propName !== '__self' &&
-propName !== '__source'
-) {
-if (propName === 'children') {
-children = config[propName];
-} else {
-props[propName] = config[propName];
-}
-}
-}
-}
-if (maybeKey !== undefined) {
-props.key = '' + maybeKey;
-}
-if (children === null || children === undefined) {
-return React.createElement(type, props);
-}
-return Array.isArray(children)
-? React.createElement.apply(React, [type, props].concat(children))
-: React.createElement(type, props, children);
-}
-return {jsx: jsx, jsxs: jsx, jsxDEV: jsx, Fragment: React.Fragment};
-})(window.React)))`;
 
 module.exports = (env = {}) => {
     const isDevelopment = env.development === true || env.development === "true";
@@ -88,8 +50,8 @@ module.exports = (env = {}) => {
             umd: "react-dom/client",
             root: "ReactDOM",
         },
-        "react/jsx-runtime": jsxRuntimeExternal,
-        "react/jsx-dev-runtime": jsxRuntimeExternal,
+        "react/jsx-runtime": "ReactJSXRuntime",
+        "react/jsx-dev-runtime": "ReactJSXRuntime",
     };
 
     return {
@@ -136,7 +98,7 @@ module.exports = (env = {}) => {
                     default: false,
                     defaultVendors: false,
                     visualizationCommon: {
-                        name: "async-visualization-common",
+                        name: "async-antv-shared",
                         chunks: (chunk) => visualizationChunks.has(chunk.name),
                         minChunks: 2,
                         priority: 30,
@@ -144,7 +106,7 @@ module.exports = (env = {}) => {
                         enforce: true,
                     },
                     sheetCore: {
-                        name: "async-sheet-core",
+                        name: "async-s2-core",
                         chunks: (chunk) => sheetChunks.has(chunk.name),
                         minChunks: 2,
                         priority: 20,

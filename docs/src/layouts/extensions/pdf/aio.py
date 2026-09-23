@@ -20,7 +20,7 @@ class PDFReaderAIO(html.Div):
             return {"component": "PDFReaderAIO", "subcomponent": name, "aio_id": aio_id}
 
     @staticmethod
-    def _triggered_part():
+    def triggered_part():
         triggered_id = ctx.triggered_id
         return triggered_id.get("subcomponent") if isinstance(triggered_id, dict) else None
 
@@ -159,7 +159,7 @@ class PDFReaderAIO(html.Div):
         prevent_initial_call=True,
     )
     def navigate(_previous, _next, requested, current, _file, count, url=None):
-        name = PDFReaderAIO._triggered_part()
+        name = PDFReaderAIO.triggered_part()
         page = current or 1
         if name == "previous":
             page -= 1
@@ -187,7 +187,7 @@ class PDFReaderAIO(html.Div):
         prevent_initial_call=True,
     )
     def zoom(_out, _in, _fit, scale):
-        name = PDFReaderAIO._triggered_part()
+        name = PDFReaderAIO.triggered_part()
         if name == "fit":
             return "fit"
         value = 1 if scale == "fit" else float(scale or 1)
@@ -244,7 +244,7 @@ class PDFReaderAIO(html.Div):
         prevent_initial_call=True,
     )
     def unlock(_clicks, _file, password):
-        return (password or "", "") if PDFReaderAIO._triggered_part() == "unlock" else ("", "")
+        return (password or "", "") if PDFReaderAIO.triggered_part() == "unlock" else ("", "")
 
     @staticmethod
     @callback(

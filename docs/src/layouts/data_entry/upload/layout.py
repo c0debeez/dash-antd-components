@@ -94,7 +94,7 @@ SORTABLE_FILE_LIST = [
 ] + [{"uid": "-5", "name": "image.png", "status": "error"}]
 
 
-def _raise_for_upload_failure(changed_file):
+def raise_for_upload_failure(changed_file):
     if not isinstance(changed_file, dict) or changed_file.get("status") != "error":
         return
 

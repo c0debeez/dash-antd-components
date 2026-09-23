@@ -28,7 +28,7 @@ FILE_LIST = [
 ]
 
 
-def _upload(component_id: str):
+def upload(component_id: str):
     return dac.Upload(
         "+ 上传",
         id=component_id,
@@ -40,7 +40,7 @@ def _upload(component_id: str):
     )
 
 
-def _preview(component_id: str):
+def preview(component_id: str):
     return dac.Image(
         id=f"{component_id}-preview",
         src="",
@@ -50,7 +50,7 @@ def _preview(component_id: str):
     )
 
 
-def _raise_for_upload_failure(changed_file):
+def raise_for_upload_failure(changed_file):
     if not isinstance(changed_file, dict) or changed_file.get("status") != "error":
         return
 
@@ -72,8 +72,8 @@ def basic():
     component_id = "img-crop-basic-upload"
     return html.Div(
         [
-            dac.ImgCrop(_upload(component_id), rotationSlider=True),
-            _preview(component_id),
+            dac.ImgCrop(upload(component_id), rotationSlider=True),
+            preview(component_id),
         ]
     )
 
@@ -84,21 +84,21 @@ def crop_shape():
             html.Div(
                 [
                     dac.ImgCrop(
-                        _upload("img-crop-square-upload"),
+                        upload("img-crop-square-upload"),
                         aspect=16 / 9,
                         showGrid=True,
                     ),
-                    _preview("img-crop-square-upload"),
+                    preview("img-crop-square-upload"),
                 ]
             ),
             html.Div(
                 [
                     dac.ImgCrop(
-                        _upload("img-crop-round-upload"),
+                        upload("img-crop-round-upload"),
                         cropShape="round",
                         showGrid=True,
                     ),
-                    _preview("img-crop-round-upload"),
+                    preview("img-crop-round-upload"),
                 ]
             ),
         ],
@@ -112,7 +112,7 @@ def controls():
     return html.Div(
         [
             dac.ImgCrop(
-                _upload(component_id),
+                upload(component_id),
                 zoomSlider=True,
                 rotationSlider=True,
                 aspectSlider=True,
@@ -122,7 +122,7 @@ def controls():
                 minAspect=0.5,
                 maxAspect=2,
             ),
-            _preview(component_id),
+            preview(component_id),
         ]
     )
 
@@ -131,7 +131,7 @@ def modal_config():
     return dac.Flex(
         [
             dac.ImgCrop(
-                _upload("img-crop-modal-upload"),
+                upload("img-crop-modal-upload"),
                 id="img-crop-modal",
                 modalTitle="裁切上传图片",
                 modalWidth=560,
@@ -139,7 +139,7 @@ def modal_config():
                 modalCancel="取消",
                 rotationSlider=True,
             ),
-            _preview("img-crop-modal-upload"),
+            preview("img-crop-modal-upload"),
             dac.Collapse(
                 items=[
                     {

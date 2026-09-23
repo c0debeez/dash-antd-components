@@ -336,7 +336,7 @@ def disabled():
     )
 
 
-def _loading_button(index, children=None, **props):
+def loading_button(index, children=None, **props):
     return dac.Button(
         children,
         id={"type": "button-loading-trigger", "index": index},
@@ -361,25 +361,25 @@ def auto_loading():
             ),
             dac.Flex(
                 [
-                    _loading_button(
+                    loading_button(
                         "start",
                         "Icon Start",
                     ),
-                    _loading_button(
+                    loading_button(
                         "end",
                         "Icon End",
                         iconPlacement="end",
                     ),
-                    _loading_button(
+                    loading_button(
                         "replace",
                         "Icon Replace",
                         icon=dac.Icon(icon="poweroff-outlined"),
                     ),
-                    _loading_button(
+                    loading_button(
                         "icon-only",
                         icon=dac.Icon(icon="poweroff-outlined"),
                     ),
-                    _loading_button(
+                    loading_button(
                         "custom",
                         "Loading Icon",
                         icon=dac.Icon(icon="poweroff-outlined"),

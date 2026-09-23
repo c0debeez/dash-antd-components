@@ -7,7 +7,7 @@ from dash import Input, Output, State, ctx, html, no_update
 import dash_antd_components as dac
 
 
-def _alert():
+def alert():
     return dac.Alert(
         title="提示消息标题",
         description="关于此提示消息的进一步说明。",
@@ -35,7 +35,7 @@ def description():
                 gap="medium",
                 wrap=True,
             ),
-            dac.Spin(_alert(), description="加载中..."),
+            dac.Spin(alert(), description="加载中..."),
         ],
         vertical=True,
         gap="medium",

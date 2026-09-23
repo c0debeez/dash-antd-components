@@ -13,7 +13,7 @@ FRUIT_OPTIONS = [
 ]
 
 
-def _city_buttons(disabled=()):
+def city_buttons(disabled=()):
     return [
         dac.RadioButton("Hangzhou", value="a", disabled="a" in disabled),
         dac.RadioButton("Shanghai", value="b", disabled="b" in disabled),
@@ -96,7 +96,7 @@ def group():
     )
 
 
-def _vertical_options(value=1):
+def vertical_options(value=1):
     return [
         {"value": 1, "style": {"height": 32, "lineHeight": "32px"}, "label": "Option A"},
         {"value": 2, "style": {"height": 32, "lineHeight": "32px"}, "label": "Option B"},
@@ -132,7 +132,7 @@ def vertical():
                 dac.RadioGroup(
                     id="radio-vertical-control",
                     value=1,
-                    options=_vertical_options(),
+                    options=vertical_options(),
                     style={"display": "flex", "flexDirection": "column"},
                 ),
                 style={"flex": 1},
@@ -203,9 +203,9 @@ def options():
 def button():
     return dac.Flex(
         [
-            dac.RadioGroup(_city_buttons(), value="a"),
-            dac.RadioGroup(_city_buttons(disabled=("b",)), value="a"),
-            dac.RadioGroup(_city_buttons(), value="a", disabled=True),
+            dac.RadioGroup(city_buttons(), value="a"),
+            dac.RadioGroup(city_buttons(disabled=("b",)), value="a"),
+            dac.RadioGroup(city_buttons(), value="a", disabled=True),
         ],
         vertical=True,
         gap="middle",
@@ -228,9 +228,9 @@ def with_name():
 def size():
     return dac.Flex(
         [
-            dac.RadioGroup(_city_buttons(), value="a", size="large"),
-            dac.RadioGroup(_city_buttons(), value="a"),
-            dac.RadioGroup(_city_buttons(), value="a", size="small"),
+            dac.RadioGroup(city_buttons(), value="a", size="large"),
+            dac.RadioGroup(city_buttons(), value="a"),
+            dac.RadioGroup(city_buttons(), value="a", size="small"),
         ],
         vertical=True,
         gap="middle",
@@ -240,8 +240,8 @@ def size():
 def solid():
     return dac.Flex(
         [
-            dac.RadioGroup(_city_buttons(), value="a", buttonStyle="solid"),
-            dac.RadioGroup(_city_buttons(disabled=("b",)), value="c", buttonStyle="solid"),
+            dac.RadioGroup(city_buttons(), value="a", buttonStyle="solid"),
+            dac.RadioGroup(city_buttons(disabled=("b",)), value="c", buttonStyle="solid"),
         ],
         vertical=True,
         gap="middle",

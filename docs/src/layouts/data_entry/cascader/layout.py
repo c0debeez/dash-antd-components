@@ -750,7 +750,7 @@ DEMOS = (
 )
 
 
-def _register_lazy_callback(app):
+def register_lazy_callback(app):
     @app.callback(
         Output("cascader-lazy", "options"),
         Output("cascader-lazy-output", "children"),

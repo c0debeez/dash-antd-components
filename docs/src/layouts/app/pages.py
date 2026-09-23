@@ -5,7 +5,7 @@ import dash_antd_components as dac
 from ...utils.i18n import text
 
 
-def _not_found(locale="zh-cn", get_relative_path=lambda path: path):
+def not_found(locale="zh-cn", get_relative_path=lambda path: path):
     return dac.Result(
         status="404",
         title="404",

@@ -7,7 +7,7 @@ import dash_antd_components as dac
 from ...spec import DemoSpec
 
 
-def _panel(title, description, *, class_name="min-h-36"):
+def panel(title, description, *, class_name="min-h-36"):
     return html.Div(
         [
             dac.Title(title, level=5, className="m-0"),
@@ -23,7 +23,7 @@ def _panel(title, description, *, class_name="min-h-36"):
 
 def basic():
     return dac.BorderBeam(
-        _panel(
+        panel(
             "工作区概览",
             "在一个面板中查看任务状态、部署健康度和最近的自动化活动。",
         )
@@ -32,7 +32,7 @@ def basic():
 
 def hover():
     return dac.BorderBeam(
-        _panel(
+        panel(
             "悬停卡片",
             "将鼠标移入容器后显示边框流光。",
         ),
@@ -87,7 +87,7 @@ def gradient():
     return dac.Flex(
         [
             dac.BorderBeam(
-                _panel(name, "停靠点使用公开的 0 到 100 输入范围。", class_name="min-h-32"),
+                panel(name, "停靠点使用公开的 0 到 100 输入范围。", class_name="min-h-32"),
                 color=colors,
             )
             for name, colors in palettes
@@ -100,9 +100,9 @@ def gradient():
 def duration():
     return dac.Flex(
         [
-            dac.BorderBeam(_panel("快速", "3 秒", class_name="min-h-28 min-w-44"), duration=3),
-            dac.BorderBeam(_panel("默认", "6 秒", class_name="min-h-28 min-w-44"), duration=6),
-            dac.BorderBeam(_panel("缓慢", "12 秒", class_name="min-h-28 min-w-44"), duration=12),
+            dac.BorderBeam(panel("快速", "3 秒", class_name="min-h-28 min-w-44"), duration=3),
+            dac.BorderBeam(panel("默认", "6 秒", class_name="min-h-28 min-w-44"), duration=6),
+            dac.BorderBeam(panel("缓慢", "12 秒", class_name="min-h-28 min-w-44"), duration=12),
         ],
         gap="middle",
         wrap=True,
@@ -112,9 +112,9 @@ def duration():
 def size():
     return dac.Flex(
         [
-            dac.BorderBeam(_panel("紧凑", "56px", class_name="min-h-28 min-w-44"), size=56),
-            dac.BorderBeam(_panel("默认", "100px", class_name="min-h-28 min-w-44"), size=100),
-            dac.BorderBeam(_panel("扩展", "160px", class_name="min-h-28 min-w-44"), size=160),
+            dac.BorderBeam(panel("紧凑", "56px", class_name="min-h-28 min-w-44"), size=56),
+            dac.BorderBeam(panel("默认", "100px", class_name="min-h-28 min-w-44"), size=100),
+            dac.BorderBeam(panel("扩展", "160px", class_name="min-h-28 min-w-44"), size=160),
         ],
         gap="middle",
         wrap=True,
@@ -123,7 +123,7 @@ def size():
 
 def line_width():
     return dac.BorderBeam(
-        _panel(
+        panel(
             "自定义线宽",
             "将 lineWidth 设置为 3，使流光宽度与容器边框相匹配。",
         ),
@@ -133,7 +133,7 @@ def line_width():
 
 def count():
     return dac.BorderBeam(
-        _panel(
+        panel(
             "多条流光",
             "count=3 会沿容器边缘均匀分布三条流光。",
         ),
@@ -161,7 +161,7 @@ def dash_config():
                 align="center",
             ),
             dac.BorderBeam(
-                _panel("Dash 动态配置", "回调会同步更新 duration、size 和 color。"),
+                panel("Dash 动态配置", "回调会同步更新 duration、size 和 color。"),
                 id="border-beam-dash",
                 duration=6,
                 size=100,

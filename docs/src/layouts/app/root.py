@@ -12,29 +12,29 @@ from ...callbacks import register_callbacks
 from ...metadata import LIBRARY_VERSION
 from ...utils.i18n import text
 from .chrome import (
-    _breadcrumb,
-    _direction_switch_icon,
-    _language_switch_icon,
-    _search_items,
-    _sidebar_items,
-    _theme_menu,
-    _theme_switch_icon,
+    breadcrumb,
+    direction_switch_icon,
+    language_switch_icon,
+    search_items,
+    sidebar_items,
+    theme_menu,
+    theme_switch_icon,
 )
 from .common import (
     CLIENT_ERROR_SINK_ID,
     CLIENT_ERROR_STORE_ID,
     ERROR_FRAGMENT_ID,
-    FONT_FAMILY,
     HEADER_ICON_BUTTON_STYLE,
+    LIGHT_THEME,
 )
 from .common import aria as _aria
 from .common import (
     data_attributes as _data,
 )
-from .overview import _overview
+from .overview import overview
 
 
-def _index_string():
+def index_string():
     return r"""<!DOCTYPE html>
 <html>
   <head>
@@ -42,7 +42,7 @@ def _index_string():
     <script>
       (() => {
         try {
-          const storageKey = 'usage-preferences';
+          const storageKey = 'preferences';
           let stored = null;
           try {
             stored = JSON.parse(localStorage.getItem(storageKey) || 'null');
@@ -58,23 +58,29 @@ def _index_string():
           const browserLocale = browserLanguages
             .map((locale) => String(locale).toLowerCase())
             .find((locale) => /^(en|zh)(-|$)/.test(locale));
-          const value = Object.assign(
+                    const storedTheme = localStorage.theme === 'dark'
+                        ? 'dark'
+                        : localStorage.theme === 'light'
+                            ? 'light'
+                            : null;
+                    const value = Object.assign(
             {theme: 'system', compact: false, happy: false, direction: 'ltr'},
             stored || {},
             {locale: storedLocale || (browserLocale?.startsWith('en') ? 'en-us' : 'zh-cn')}
           );
           if (!storedLocale) localStorage.setItem(storageKey, JSON.stringify(value));
-          const selectedTheme = value?.theme || 'system';
+                    const theme = storedTheme || value.theme;
+                    const dark = theme === 'dark' || (
+                        theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches
+                    );
           const compact = Boolean(value?.compact);
           const happy = Boolean(value?.happy);
-          const dark = selectedTheme === 'dark' || (
-            selectedTheme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches
-          );
-          document.documentElement.classList.toggle('dark', dark);
-          document.documentElement.classList.toggle('light', !dark);
+                    document.documentElement.classList.toggle('dark', dark);
+                    document.documentElement.classList.toggle('light', !dark);
+                    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+                    document.documentElement.style.backgroundColor = dark ? '#111825' : '#f5f5f5';
           document.documentElement.classList.toggle('compact', compact);
           document.documentElement.classList.toggle('happy-work', happy);
-          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
           document.documentElement.lang = value.locale;
           document.documentElement.dir = value?.direction === 'rtl' ? 'rtl' : 'ltr';
           document.documentElement.classList.toggle(
@@ -84,7 +90,7 @@ def _index_string():
         } catch (_) {}
       })();
     </script>
-    <style>:root{--scroll:#eaeaea;--usage-layout-bg:#f5f5f5} :root.dark{--scroll:#424242;--usage-layout-bg:#111825} *{scrollbar-width:thin;scrollbar-color:var(--scroll) transparent;overscroll-behavior-x:contain} html,body{height:100%;overflow:hidden;background:var(--usage-layout-bg)} :root .ant-layout{--ant-layout-body-bg:var(--usage-layout-bg);background:var(--usage-layout-bg)} :root.usage-standalone #usage-sider,:root.usage-standalone #usage-header{display:none!important} :root #usage-content[data-route-ready="false"]{visibility:hidden} :root.usage-standalone #usage-content-scroll{padding-top:1.25rem!important}</style>
+    <style>:root{--scroll:#eaeaea;--layout-bg:#f5f5f5;--sider-bg:#f8fafc;--sider-menu-text:rgba(0,0,0,.88);--sider-menu-hover:rgba(0,0,0,.06);--sider-menu-selected:#e6f4ff;--sider-menu-selected-text:#1677ff} @media(prefers-color-scheme:dark){:root{--scroll:#424242;--layout-bg:#111825;--sider-bg:#101723;--sider-menu-text:rgba(255,255,255,.85);--sider-menu-hover:rgba(255,255,255,.08);--sider-menu-selected:rgba(22,104,220,.24);--sider-menu-selected-text:#6f9dfe}} :root.light{--scroll:#eaeaea;--layout-bg:#f5f5f5;--sider-bg:#f8fafc;--sider-menu-text:rgba(0,0,0,.88);--sider-menu-hover:rgba(0,0,0,.06);--sider-menu-selected:#e6f4ff;--sider-menu-selected-text:#1677ff} :root.dark{--scroll:#424242;--layout-bg:#111825;--sider-bg:#101723;--sider-menu-text:rgba(255,255,255,.85);--sider-menu-hover:rgba(255,255,255,.08);--sider-menu-selected:rgba(22,104,220,.24);--sider-menu-selected-text:#6f9dfe} *{scrollbar-width:thin;scrollbar-color:var(--scroll) transparent;overscroll-behavior-x:contain} html,body,#react-entry-point{height:100%;overflow:hidden;background:var(--layout-bg)} :root .ant-layout{--ant-layout-body-bg:var(--layout-bg);background:var(--layout-bg)} #sider{height:calc(100vh - 4rem)!important} #sider>.ant-layout-sider-children{height:100%} #sider #sidebar-menu{height:100%;background:var(--sider-bg)!important} :root[lang="en-us"] [data-locale]:not([data-locale="en-us"]),:root[lang="zh-cn"] [data-locale]:not([data-locale="zh-cn"]){visibility:hidden} #sidebar-menu .ant-menu-item,#sidebar-menu .ant-menu-submenu-title{color:var(--sider-menu-text)} #sidebar-menu .ant-menu-item:not(.ant-menu-item-disabled):hover,#sidebar-menu .ant-menu-submenu-title:not(.ant-menu-item-disabled):hover{background:var(--sider-menu-hover)!important} #sidebar-menu .ant-menu-item-selected{color:var(--sider-menu-selected-text)!important;background:var(--sider-menu-selected)!important} :root.usage-standalone #sider,:root.usage-standalone #header{display:none!important} :root #content[data-route-ready="false"]{visibility:hidden} :root.usage-standalone #content-scroll{padding-top:1.25rem!important}</style>
   </head>
   <body>
   {%app_entry%}
@@ -94,18 +100,18 @@ def _index_string():
 
 def configure_dash(app: Dash) -> None:
     """Configure the shared Dash extension layout and callbacks."""
-    app.index_string = _index_string()
+    app.index_string = index_string()
     app.layout = dac.StyleProvider(
         html.Div(
             [
-                dac.TopProgress(id="usage-top-progress"),
+                dac.TopProgress(id="top-progress"),
                 dac.ConfigProvider(
                     dac.App(
                         dac.Layout(
                             [
-                                dcc.Location(id="usage-location", refresh="callback-nav"),
+                                dcc.Location(id="location", refresh="callback-nav"),
                                 dcc.Store(
-                                    id="usage-preferences",
+                                    id="preferences",
                                     data={
                                         "theme": "system",
                                         "compact": False,
@@ -116,33 +122,35 @@ def configure_dash(app: Dash) -> None:
                                     storage_type="local",
                                 ),
                                 dcc.Store(
-                                    id="usage-locale",
+                                    id="locale",
                                     data="zh-cn",
                                 ),
                                 dcc.Store(
-                                    id="usage-route",
+                                    id="route",
                                     data={"kind": "overview", "key": None},
                                 ),
                                 dac.Sider(
                                     html.Div(
                                         [
                                             dac.Menu(
-                                                id="usage-sidebar-menu",
-                                                items=_sidebar_items(app, "zh-cn"),
+                                                id="sidebar-menu",
+                                                items=sidebar_items(app, "zh-cn"),
+                                                **{"data-locale": "zh-cn"},
                                                 mode="inline",
                                                 defaultSelectedKeys=["overview"],
                                                 defaultOpenKeys=[],
                                                 triggerSubMenuAction="click",
                                                 className=(
                                                     "min-h-0 flex-1 overflow-x-hidden overflow-y-auto border-0 "
-                                                    "bg-transparent px-2 pb-4 ![scrollbar-width:none] "
+                                                    "bg-transparent! text-[#1f1f1f]! dark:text-[#e6ecf4]! "
+                                                    "![scrollbar-width:none] "
                                                     "[&::-webkit-scrollbar]:!hidden"
                                                 ),
                                             ),
                                             html.Div(
                                                 dac.Tooltip(
                                                     dac.Button(
-                                                        id="usage-sider-trigger",
+                                                        id="sider-trigger",
                                                         type="text",
                                                         shape="circle",
                                                         icon=dac.Icon(
@@ -157,7 +165,7 @@ def configure_dash(app: Dash) -> None:
                                                             "dark:shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4),0_1px_4px_-1px_rgba(0,0,0,0.24),0_0_0_1px_rgba(255,255,255,0.14)]"
                                                         ),
                                                     ),
-                                                    id="usage-sider-tooltip",
+                                                    id="sider-tooltip",
                                                     title=text("collapse_menu", "zh-cn"),
                                                     placement="right",
                                                 ),
@@ -166,21 +174,23 @@ def configure_dash(app: Dash) -> None:
                                         ],
                                         className="relative flex h-full min-h-0 flex-col",
                                     ),
-                                    id="usage-sider",
+                                    id="sider",
+                                    theme="light",
+                                    **{"data-locale": "zh-cn"},
                                     width=280,
                                     collapsedWidth=80,
                                     breakpoint="md",
                                     collapsed=False,
                                     collapsible=True,
                                     trigger=None,
-                                    theme="light",
                                     persistence=True,
                                     persisted_props=["collapsed"],
                                     persistence_type="local",
                                     className=(
                                         "mt-16! h-[calc(100vh-4rem)]! "
                                         "border-r border-solid border-[#e7ebf0] "
-                                        "bg-[#f8fafc]! dark:border-[#2d3e55] dark:bg-[#101723]!"
+                                        "bg-[#f8fafc]! text-[#1f1f1f]! "
+                                        "dark:border-[#2d3e55] dark:bg-[#101723]! dark:text-[#e6ecf4]!"
                                     ),
                                 ),
                                 dac.Layout(
@@ -201,7 +211,7 @@ def configure_dash(app: Dash) -> None:
                                                             ),
                                                         ),
                                                     ],
-                                                    id="usage-home-link",
+                                                    id="home-link",
                                                     href=app.get_relative_path("/"),
                                                     className=(
                                                         "flex shrink-0 items-center gap-2 "
@@ -211,14 +221,15 @@ def configure_dash(app: Dash) -> None:
                                                 html.Div(
                                                     [
                                                         dac.Input(
-                                                            id="usage-search-query",
+                                                            id="search-query",
                                                             value="",
                                                             placeholder=text("search_placeholder", "zh-cn"),
+                                                            **{"data-locale": "zh-cn"},
                                                             allowClear=True,
                                                             autoFocus=False,
                                                             debounce=150,
                                                             prefix=dac.Icon(
-                                                                id="usage-search-input-icon",
+                                                                id="search-input-icon",
                                                                 icon="search-outlined",
                                                                 className="max-md:hidden",
                                                                 style={"fontSize": 16, "width": 16, "height": 16},
@@ -264,8 +275,8 @@ def configure_dash(app: Dash) -> None:
                                                         ),
                                                         html.Div(
                                                             dac.Menu(
-                                                                id="usage-search-results",
-                                                                items=_search_items(app, "zh-cn"),
+                                                                id="search-results",
+                                                                items=search_items(app, "zh-cn"),
                                                                 activeKey="button",
                                                                 selectedKeys=["button"],
                                                                 selectable=True,
@@ -277,7 +288,7 @@ def configure_dash(app: Dash) -> None:
                                                                     "[&_.ant-menu-item]:!leading-10"
                                                                 ),
                                                             ),
-                                                            id="usage-search-results-panel",
+                                                            id="search-results-panel",
                                                             hidden=True,
                                                             className=(
                                                                 "absolute left-0 right-0 top-[calc(100%+8px)] "
@@ -289,7 +300,7 @@ def configure_dash(app: Dash) -> None:
                                                             ),
                                                         ),
                                                     ],
-                                                    id="usage-search-container",
+                                                    id="search-container",
                                                     className=(
                                                         "relative z-10 hidden min-w-0 flex-1 "
                                                         "md:absolute md:left-1/2 md:top-1/2 md:block "
@@ -301,7 +312,7 @@ def configure_dash(app: Dash) -> None:
                                                     [
                                                         dac.Tooltip(
                                                             dac.Button(
-                                                                id="usage-search-button-mobile",
+                                                                id="search-button-mobile",
                                                                 icon=dac.Icon(
                                                                     icon="search-outlined",
                                                                     style={"fontSize": 16, "width": 16, "height": 16},
@@ -313,15 +324,15 @@ def configure_dash(app: Dash) -> None:
                                                                 style=HEADER_ICON_BUTTON_STYLE,
                                                                 **_aria(
                                                                     label=text("search_tooltip", "zh-cn"),
-                                                                    controls="usage-search-container",
+                                                                    controls="search-container",
                                                                     expanded=False,
                                                                 ),
                                                             ),
-                                                            id="usage-search-tooltip",
+                                                            id="search-tooltip",
                                                             title=text("search_tooltip", "zh-cn"),
                                                         ),
                                                         dac.Badge(
-                                                            id="usage-header-library-version",
+                                                            id="header-library-version",
                                                             count=f"v{LIBRARY_VERSION}",
                                                             title=f"dash-antd-components {LIBRARY_VERSION}",
                                                             className=(
@@ -331,36 +342,36 @@ def configure_dash(app: Dash) -> None:
                                                         ),
                                                         dac.Tooltip(
                                                             dac.Button(
-                                                                id="usage-language-trigger",
-                                                                icon=_language_switch_icon(),
+                                                                id="language-trigger",
+                                                                icon=language_switch_icon(),
                                                                 type="text",
                                                                 className="h-8! w-8! px-3.75! py-0!",
                                                                 style=HEADER_ICON_BUTTON_STYLE,
                                                             ),
-                                                            id="usage-language-tooltip",
+                                                            id="language-tooltip",
                                                             title=text("language_tooltip", "zh-cn"),
                                                         ),
                                                         dac.Tooltip(
                                                             dac.Button(
-                                                                id="usage-direction-trigger",
-                                                                icon=_direction_switch_icon(),
+                                                                id="direction-trigger",
+                                                                icon=direction_switch_icon(),
                                                                 type="text",
                                                                 className="h-8! w-8! px-3.75! py-0!",
                                                                 style=HEADER_ICON_BUTTON_STYLE,
                                                             ),
-                                                            id="usage-direction-tooltip",
+                                                            id="direction-tooltip",
                                                             title=text("direction_ltr_tooltip", "zh-cn"),
                                                         ),
                                                         dac.Dropdown(
                                                             dac.Button(
-                                                                id="usage-theme-trigger",
-                                                                icon=_theme_switch_icon(),
+                                                                id="theme-trigger",
+                                                                icon=theme_switch_icon(),
                                                                 type="text",
                                                                 className="h-8! w-8! px-3.75! py-0!",
                                                                 style=HEADER_ICON_BUTTON_STYLE,
                                                             ),
-                                                            id="usage-theme-menu",
-                                                            menu=_theme_menu("zh-cn", "system"),
+                                                            id="theme-menu",
+                                                            menu=theme_menu("zh-cn", "system"),
                                                             placement="bottomRight",
                                                             trigger=["hover"],
                                                         ),
@@ -371,7 +382,7 @@ def configure_dash(app: Dash) -> None:
                                                         "[&_.ant-space-item]:flex "
                                                         "[&_.ant-space-item]:h-8 "
                                                         "[&_.ant-space-item]:items-center "
-                                                        "md:[&_#usage-search-button-mobile]:!hidden "
+                                                        "md:[&_#search-button-mobile]:!hidden "
                                                         "[&_.ant-btn]:!inline-flex "
                                                         "[&_.ant-btn]:!h-8 "
                                                         "[&_.ant-btn]:!w-8 "
@@ -381,7 +392,7 @@ def configure_dash(app: Dash) -> None:
                                                     ),
                                                 ),
                                             ],
-                                            id="usage-header",
+                                            id="header",
                                             className=(
                                                 "fixed inset-x-0 top-0 z-[1200] "
                                                 "backdrop-blur-[6px] bg-white/90! dark:bg-[#101723]/90! "
@@ -395,7 +406,8 @@ def configure_dash(app: Dash) -> None:
                                             [
                                                 dac.Breadcrumb(
                                                     id="page-header",
-                                                    items=_breadcrumb(app, locale="zh-cn"),
+                                                    items=breadcrumb(app, locale="zh-cn"),
+                                                    **{"data-locale": "zh-cn"},
                                                     className=(
                                                         "mb-5 min-w-0 overflow-hidden whitespace-nowrap "
                                                         "[&_ol]:!flex-nowrap [&_ol]:overflow-hidden "
@@ -406,18 +418,18 @@ def configure_dash(app: Dash) -> None:
                                                 ),
                                                 dac.HappyProvider(
                                                     html.Main(
-                                                        id="usage-content",
-                                                        children=_overview(get_relative_path=app.get_relative_path),
+                                                        id="content",
+                                                        children=overview(get_relative_path=app.get_relative_path),
                                                         **_data(route_ready="false"),
                                                     ),
-                                                    id="usage-happy-provider",
+                                                    id="happy-provider",
                                                     disabled=True,
                                                 ),
                                             ],
-                                            id="usage-content-scroll",
+                                            id="content-scroll",
                                             className=(
-                                                "min-h-0 flex-1 overflow-y-auto bg-[#f5f7fa] p-5 "
-                                                "pt-[calc(4rem+15px)]! md:p-8 dark:bg-[#111825]"
+                                                "mt-16! h-[calc(100vh-4rem)]! min-h-0 flex-none overflow-y-auto "
+                                                "bg-[#f5f7fa] p-5 pt-5! md:p-8 md:pt-8! dark:bg-[#111825]"
                                             ),
                                         ),
                                     ],
@@ -427,36 +439,39 @@ def configure_dash(app: Dash) -> None:
                                     [
                                         dac.Title("Python", level=5),
                                         dac.Prism(
-                                            id="usage-demo-code-prism",
+                                            id="demo-code-prism",
                                             language="python",
                                             code="",
                                             showLineNumbers=True,
                                             copyable=True,
                                             wrapLongLines=True,
                                             theme="system",
+                                            style={"overscrollBehavior": "auto"},
                                         ),
                                         html.Div(
                                             [
                                                 dac.Title("JavaScript", level=5),
                                                 dac.Prism(
-                                                    id="usage-demo-js-prism",
+                                                    id="demo-js-prism",
                                                     language="javascript",
                                                     code="",
                                                     showLineNumbers=True,
                                                     copyable=True,
+                                                    wrapLongLines=True,
                                                     theme="system",
+                                                    style={"overscrollBehavior": "auto"},
                                                 ),
                                             ],
-                                            id="usage-demo-js-section",
+                                            id="demo-js-section",
                                             hidden=True,
                                         ),
                                     ],
-                                    id="usage-demo-code-modal",
+                                    id="demo-code-modal",
                                     title=text("code_title", "zh-cn"),
                                     open=False,
                                     footer=None,
                                     width=900,
-                                    rootClassName="usage-demo-code-modal",
+                                    rootClassName="demo-code-modal",
                                     style={"top": 0, "paddingBottom": 0},
                                     styles={
                                         "mask": {"top": "4rem"},
@@ -474,6 +489,7 @@ def configure_dash(app: Dash) -> None:
                                             "overflow": "hidden",
                                         },
                                         "body": {
+                                            "flex": 1,
                                             "minHeight": 0,
                                             "overflowY": "auto",
                                         },
@@ -487,14 +503,10 @@ def configure_dash(app: Dash) -> None:
                         ),
                         component="div",
                     ),
-                    id="usage-config-provider",
+                    id="config-provider",
                     direction="ltr",
                     locale="zh-cn",
-                    theme={
-                        "token": {
-                            "fontFamily": FONT_FAMILY,
-                        }
-                    },
+                    theme=LIGHT_THEME,
                 ),
             ],
         ),

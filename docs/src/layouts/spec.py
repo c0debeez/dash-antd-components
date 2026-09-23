@@ -24,7 +24,7 @@ def normalize_javascript_function_registrations(source: str) -> str:
     return source
 
 
-def _dedent_statement(source: str, statement: ast.stmt) -> str:
+def dedent_statement(source: str, statement: ast.stmt) -> str:
     """Return a statement with its enclosing function indentation removed."""
     segment = ast.get_source_segment(source, statement)
     if segment is None:
@@ -34,7 +34,7 @@ def _dedent_statement(source: str, statement: ast.stmt) -> str:
     return "\n".join(line.removeprefix(indent) for line in segment.splitlines())
 
 
-def _assigned_names(statement: ast.stmt) -> set[str]:
+def assigned_names(statement: ast.stmt) -> set[str]:
     if isinstance(statement, ast.Assign):
         return {target.id for target in statement.targets if isinstance(target, ast.Name)}
     if isinstance(statement, ast.AnnAssign) and isinstance(statement.target, ast.Name):
@@ -42,18 +42,18 @@ def _assigned_names(statement: ast.stmt) -> set[str]:
     return set()
 
 
-def _defined_names(statement: ast.stmt) -> set[str]:
-    names = _assigned_names(statement)
+def defined_names(statement: ast.stmt) -> set[str]:
+    names = assigned_names(statement)
     if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
         names.add(statement.name)
     return names
 
 
-def _referenced_names(node: ast.AST) -> set[str]:
+def referenced_names(node: ast.AST) -> set[str]:
     return {child.id for child in ast.walk(node) if isinstance(child, ast.Name) and isinstance(child.ctx, ast.Load)}
 
 
-def _module_dependency_source(layout: Callable[[], Component], function: ast.AST) -> str:
+def module_dependency_source(layout: Callable[[], Component], function: ast.AST) -> str:
     module = inspect.getmodule(layout)
     if module is None:
         return ""
@@ -66,17 +66,17 @@ def _module_dependency_source(layout: Callable[[], Component], function: ast.AST
     definitions: dict[str, ast.stmt] = {}
     module_tree = ast.parse(module_source)
     for statement in module_tree.body:
-        for name in _defined_names(statement):
+        for name in defined_names(statement):
             definitions[name] = statement
     layout_name = getattr(layout, "__name__", None)
     if layout_name:
         definitions.pop(layout_name, None)
 
-    required = _referenced_names(function) & definitions.keys()
+    required = referenced_names(function) & definitions.keys()
     pending = list(required)
     while pending:
         name = pending.pop()
-        dependencies = _referenced_names(definitions[name]) & definitions.keys()
+        dependencies = referenced_names(definitions[name]) & definitions.keys()
         for dependency in dependencies - required:
             required.add(dependency)
             pending.append(dependency)
@@ -84,14 +84,14 @@ def _module_dependency_source(layout: Callable[[], Component], function: ast.AST
     statements = []
     included: set[int] = set()
     for statement in module_tree.body:
-        if id(statement) in included or not (_defined_names(statement) & required):
+        if id(statement) in included or not (defined_names(statement) & required):
             continue
         included.add(id(statement))
-        statements.append(_dedent_statement(module_source, statement))
+        statements.append(dedent_statement(module_source, statement))
     return "\n".join(statements)
 
 
-def _focused_javascript_source(javascript: str, python_source: str) -> str:
+def focused_javascript_source(javascript: str, python_source: str) -> str:
     """Keep only named browser functions referenced by one Dash example."""
     references = {match.group("reference") for match in FUNCTION_REFERENCE.finditer(python_source)}
     assignments = list(JAVASCRIPT_ASSIGNMENT.finditer(javascript))
@@ -156,7 +156,7 @@ class DemoSpec:
         """Return source-formatted layout code and its Dash callback."""
         source = textwrap.dedent(inspect.getsource(self.layout))
         function = ast.parse(source).body[0]
-        dependencies_source = _module_dependency_source(self.layout, function)
+        dependencies_source = module_dependency_source(self.layout, function)
         if not isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef)):
             layout_source = source.strip()
         else:
@@ -166,11 +166,11 @@ class DemoSpec:
             rendered = []
             for statement in statements:
                 if isinstance(statement, ast.Return):
-                    return_source = _dedent_statement(source, statement)
+                    return_source = dedent_statement(source, statement)
                     prefix = "" if len(statements) == 1 else "layout = "
                     rendered.append(prefix + return_source.removeprefix("return "))
                 else:
-                    rendered.append(_dedent_statement(source, statement))
+                    rendered.append(dedent_statement(source, statement))
             layout_source = "\n".join(rendered)
         return "\n\n".join(
             textwrap.dedent(part).strip()
@@ -182,4 +182,4 @@ class DemoSpec:
     def javascript_source(self) -> str:
         """Return JavaScript without string-literal indentation or blank edges."""
         source = textwrap.dedent(self.javascript).strip()
-        return _focused_javascript_source(source, self.python_source)
+        return focused_javascript_source(source, self.python_source)

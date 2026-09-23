@@ -9,13 +9,13 @@ import dash_antd_components as dac
 from ...spec import DemoSpec
 
 
-def _repeat_options(search_text):
+def repeat_options(search_text):
     if not search_text:
         return []
     return [{"value": search_text * repeat} for repeat in range(1, 4)]
 
 
-def _repeat_id(example, index):
+def repeat_id(example, index):
     return {"type": f"auto-complete-{example}", "index": index}
 
 
@@ -23,13 +23,13 @@ def basic():
     return dac.Flex(
         [
             dac.AutoComplete(
-                id=_repeat_id("basic", 0),
+                id=repeat_id("basic", 0),
                 options=[],
                 style={"width": 200},
                 placeholder="请输入",
             ),
             dac.AutoComplete(
-                id=_repeat_id("basic", 1),
+                id=repeat_id("basic", 1),
                 value="",
                 options=[],
                 style={"width": 200},
@@ -57,7 +57,7 @@ def custom_input():
             className="custom",
             style={"height": 50},
         ),
-        id=_repeat_id("custom-input", 0),
+        id=repeat_id("custom-input", 0),
         options=[],
         style={"width": 200},
     )
@@ -76,7 +76,7 @@ def case_insensitive():
     )
 
 
-def _category_title(title):
+def category_title(title):
     return dac.Flex(
         [
             title,
@@ -87,7 +87,7 @@ def _category_title(title):
     )
 
 
-def _category_option(title, count):
+def category_option(title, count):
     return {
         "value": title,
         "label": dac.Flex(
@@ -115,22 +115,22 @@ def certain_category():
         styles={"popup": {"list": {"maxHeight": 300}}},
         options=[
             {
-                "label": _category_title("组件库"),
+                "label": category_title("组件库"),
                 "options": [
-                    _category_option("AntDesign", 10000),
-                    _category_option("AntDesign UI", 10600),
+                    category_option("AntDesign", 10000),
+                    category_option("AntDesign UI", 10600),
                 ],
             },
             {
-                "label": _category_title("解决方案"),
+                "label": category_title("解决方案"),
                 "options": [
-                    _category_option("AntDesign UI FAQ", 60100),
-                    _category_option("AntDesign FAQ", 30010),
+                    category_option("AntDesign UI FAQ", 60100),
+                    category_option("AntDesign FAQ", 30010),
                 ],
             },
             {
-                "label": _category_title("文章"),
-                "options": [_category_option("AntDesign 设计语言", 100000)],
+                "label": category_title("文章"),
+                "options": [category_option("AntDesign 设计语言", 100000)],
             },
         ],
     )
@@ -150,14 +150,14 @@ def status():
     return dac.Flex(
         [
             dac.AutoComplete(
-                id=_repeat_id("status", "error"),
+                id=repeat_id("status", "error"),
                 options=[],
                 status="error",
                 placeholder="错误状态",
                 style={"width": 200},
             ),
             dac.AutoComplete(
-                id=_repeat_id("status", "warning"),
+                id=repeat_id("status", "warning"),
                 options=[],
                 status="warning",
                 placeholder="警告状态",
@@ -182,7 +182,7 @@ def variants():
     return dac.Flex(
         [
             dac.AutoComplete(
-                id=_repeat_id("variant", variant),
+                id=repeat_id("variant", variant),
                 options=[],
                 variant=variant,
                 placeholder=label,
@@ -199,14 +199,14 @@ def custom_clear():
     return dac.Flex(
         [
             dac.AutoComplete(
-                id=_repeat_id("clear", 0),
+                id=repeat_id("clear", 0),
                 options=[],
                 allowClear=False,
                 placeholder="不可清除",
                 style={"width": 200},
             ),
             dac.AutoComplete(
-                id=_repeat_id("clear", 1),
+                id=repeat_id("clear", 1),
                 options=[],
                 allowClear={"clearIcon": dac.Icon(icon="close-square-filled")},
                 placeholder="自定义清除图标",
@@ -380,7 +380,7 @@ def sync_certain_category_value(selected_value):
 UNCERTAIN_CALLBACK = """@app.callback(
     Output("auto-complete-uncertain", "options"),
     Input("auto-complete-uncertain", "searchValue"),
-    State("usage-preferences", "data"),
+    State("preferences", "data"),
     prevent_initial_call=True,
 )
 def update_uncertain_options(query, preferences):
@@ -568,7 +568,7 @@ DEMOS = (
 )
 
 
-def _register_certain_category_callback(app):
+def register_certain_category_callback(app):
     @app.callback(
         Output("auto-complete-certain-input", "value"),
         Input("auto-complete-certain", "selectedValue"),

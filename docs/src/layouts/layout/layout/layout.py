@@ -343,7 +343,7 @@ def side():
                 id="layout-side-sider",
                 collapsible=True,
                 collapsed=False,
-                className="relative [&_.ant-layout-sider-trigger]:!absolute",
+                className="relative [&_.ant-layout-sider-trigger]:absolute!",
             ),
             dac.Layout(
                 [
@@ -501,7 +501,7 @@ def responsive():
                 id="layout-responsive-sider",
                 breakpoint="lg",
                 collapsedWidth="0",
-                className="relative [&_.ant-layout-sider-zero-width-trigger]:!absolute",
+                className="relative [&_.ant-layout-sider-zero-width-trigger]:absolute!",
             ),
             dac.Layout(
                 [

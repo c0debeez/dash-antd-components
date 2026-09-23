@@ -44,9 +44,6 @@ def register_callbacks(app):
         Input("popconfirm-state", "open"),
         Input("popconfirm-state", "n_confirm"),
         Input("popconfirm-state", "n_cancel"),
-        Input("popconfirm-state", "n_popup_clicks"),
     )
-    def show_popconfirm_state(opened, confirms, cancels, popup_clicks):
-        return (
-            f"open={opened!r}\nn_confirm={confirms or 0}\nn_cancel={cancels or 0}\nn_popup_clicks={popup_clicks or 0}"
-        )
+    def show_popconfirm_state(opened, confirms, cancels):
+        return f"open={opened!r}\nn_confirm={confirms or 0}\nn_cancel={cancels or 0}"

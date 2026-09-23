@@ -152,34 +152,12 @@ const serializeEvent = (type: DndEventType, value: unknown, operationValue?: unk
     };
 };
 
-const counterProp = (type: DndEventType) => {
-    switch (type) {
-        case "collision":
-            return "n_collision";
-        case "dragStart":
-            return "n_drag_start";
-        case "dragMove":
-            return "n_drag_move";
-        case "dragOver":
-            return "n_drag_over";
-        case "dragEnd":
-            return "n_drag_end";
-        default:
-            return null;
-    }
-};
-
 /** DragDropProvider runtime implementation. */
 export const DragDropProvider = ({
     children,
     eventTypes = DEFAULT_EVENT_TYPES,
     dragMoveThrottle = 100,
     pointerActivationDistance,
-    n_drag_start = 0,
-    n_drag_move = 0,
-    n_drag_over = 0,
-    n_drag_end = 0,
-    n_collision = 0,
     setProps,
 }: DragDropProviderProps) => {
     const setPropsRef = useRef(setProps);
@@ -187,28 +165,21 @@ export const DragDropProvider = ({
     const dragMoveThrottleRef = useRef(Math.max(dragMoveThrottle, 0));
     const moveTimerRef = useRef<number | null>(null);
     const pendingMoveRef = useRef<unknown>(null);
-    const countersRef = useRef({
-        n_drag_start,
-        n_drag_move,
-        n_drag_over,
-        n_drag_end,
-        n_collision,
-    });
     const eventTypesKey = useMemo(() => eventTypes.join("\u0000"), [eventTypes]);
     const sensors = useMemo(
         () =>
             pointerActivationDistance === undefined
                 ? undefined
                 : [
-                      PointerSensor.configure({
-                          activationConstraints: [
-                              new PointerActivationConstraints.Distance({
-                                  value: Math.max(pointerActivationDistance, 0),
-                              }),
-                          ],
-                      }),
-                      KeyboardSensor,
-                  ],
+                    PointerSensor.configure({
+                        activationConstraints: [
+                            new PointerActivationConstraints.Distance({
+                                value: Math.max(pointerActivationDistance, 0),
+                            }),
+                        ],
+                    }),
+                    KeyboardSensor,
+                ],
         [pointerActivationDistance]
     );
 
@@ -224,27 +195,14 @@ export const DragDropProvider = ({
         dragMoveThrottleRef.current = Math.max(dragMoveThrottle, 0);
     }, [dragMoveThrottle]);
 
-    useEffect(() => {
-        countersRef.current.n_drag_start = Math.max(countersRef.current.n_drag_start, n_drag_start);
-        countersRef.current.n_drag_move = Math.max(countersRef.current.n_drag_move, n_drag_move);
-        countersRef.current.n_drag_over = Math.max(countersRef.current.n_drag_over, n_drag_over);
-        countersRef.current.n_drag_end = Math.max(countersRef.current.n_drag_end, n_drag_end);
-        countersRef.current.n_collision = Math.max(countersRef.current.n_collision, n_collision);
-    }, [n_drag_start, n_drag_move, n_drag_over, n_drag_end, n_collision]);
-
     const publish = useCallback((type: DndEventType, value: unknown, operation?: unknown) => {
         if (!enabledEventsRef.current.has(type)) {
             return;
         }
         const dragEvent = serializeEvent(type, value, operation);
-        const counter = counterProp(type);
         const updates: UnknownRecord = {
             dragEvent,
         };
-        if (counter) {
-            countersRef.current[counter] += 1;
-            updates[counter] = countersRef.current[counter];
-        }
         if (type === "beforeDragStart") {
             updates.activeId = dragEvent.source?.id ?? null;
             updates.overId = dragEvent.target?.id ?? null;

@@ -18,7 +18,7 @@ PLAYGROUND_CALLBACK = """@app.callback(
     Input("grid-playground-horizontal", "value"),
     Input("grid-playground-vertical", "value"),
     Input("grid-playground-count", "value"),
-    Input("usage-preferences", "data"),
+    Input("preferences", "data"),
 )
 def update_grid(horizontal_index, vertical_index, count_index, preferences):
     gutters = [8, 16, 24, 32, 40, 48]
@@ -487,7 +487,7 @@ def playground():
 def use_breakpoint():
     return dac.Flex(
         [
-            dac.GridBreakpoint(id="grid-breakpoint-state", refreshOnChange=True),
+            dac.Fragment(id="grid-breakpoint-state", refreshOnChange=True),
             html.Div(id="grid-breakpoint-output"),
             dac.Text("调整浏览器窗口大小以更新当前生效的断点", type="secondary"),
         ],
@@ -526,8 +526,8 @@ DEMOS = (
     DemoSpec(
         "grid-use-breakpoint",
         "grid",
-        "useBreakpoint Hook",
-        "GridBreakpoint 将当前断点状态暴露给 Dash 回调",
+        "响应式监听",
+        "Fragment 将当前断点状态暴露给 Dash 回调",
         use_breakpoint,
         python_callback=BREAKPOINT_CALLBACK,
         source="dash",

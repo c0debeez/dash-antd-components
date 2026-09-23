@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dash import Input, Output, State, html, no_update
+from dash import Input, Output, State, ctx, html, no_update
 
 from ...extensions.init_api_client import get_api_client
 from ...utils.i18n import normalize_locale
@@ -68,13 +68,21 @@ FILE_CLIENTSIDE_CALLBACK = """function (message, buffer) {
 def register_callbacks(app):  # noqa: C901 - one registration entry keeps this page's callbacks colocated
     @app.callback(
         Input("socket-io-stream-start", "n_clicks"),
+        Input("socket-io-stream-stop", "n_clicks"),
         State("socket-io-stream", "socketId"),
-        State("usage-preferences", "data"),
-        running=[(Output("socket-io-stream-start", "loading"), True, False)],
+        State("preferences", "data"),
+        running=[
+            (Output("socket-io-stream-start", "loading"), True, False),
+            (Output("socket-io-stream-start", "disabled"), True, False),
+            (Output("socket-io-stream-stop", "disabled"), False, True),
+        ],
         prevent_initial_call=True,
     )
-    async def start_streaming(n_clicks, socket_id, preferences):
+    async def start_streaming(_, __, socket_id, preferences):
         if not socket_id:
+            return
+        if ctx.triggered_id == "socket-io-stream-stop":
+            await get_api_client(app).cancel_socket_task("stream", socket_id)
             return
         await get_api_client(app).run_socket_task("stream", socket_id, normalize_locale(preferences))
 
@@ -215,7 +223,7 @@ def register_callbacks(app):  # noqa: C901 - one registration entry keeps this p
         Input("socket-io-room", "message"),
         State("socket-io-room-output", "children"),
         State("socket-io-room-name", "options"),
-        State("usage-preferences", "data"),
+        State("preferences", "data"),
         prevent_initial_call=True,
     )
     def append_room_message(message, children, room_options, preferences):
@@ -248,7 +256,7 @@ def register_callbacks(app):  # noqa: C901 - one registration entry keeps this p
         Output("socket-io-room-status", "children"),
         Input("socket-io-room", "message"),
         State("socket-io-room-name", "options"),
-        State("usage-preferences", "data"),
+        State("preferences", "data"),
         prevent_initial_call=True,
     )
     def update_room_controls(message, room_options, preferences):

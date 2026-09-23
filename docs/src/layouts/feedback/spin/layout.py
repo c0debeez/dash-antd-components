@@ -9,7 +9,7 @@ import dash_antd_components as dac
 from ...spec import DemoSpec
 
 
-def _alert():
+def alert():
     return dac.Alert(
         title="提示消息标题",
         description="关于此提示消息的进一步说明。",
@@ -24,7 +24,7 @@ def basic():
 def nested():
     return dac.Flex(
         [
-            dac.Spin(_alert(), id="spin-nested", spinning=False),
+            dac.Spin(alert(), id="spin-nested", spinning=False),
             dac.Flex(
                 [dac.Text("加载状态："), dac.Switch(id="spin-nested-switch", checked=False)],
                 align="center",
@@ -39,7 +39,7 @@ def nested():
 def delay():
     return dac.Flex(
         [
-            dac.Spin(_alert(), id="spin-delay", spinning=False, delay=500),
+            dac.Spin(alert(), id="spin-delay", spinning=False, delay=500),
             dac.Flex(
                 [dac.Text("加载状态："), dac.Switch(id="spin-delay-switch", checked=False)],
                 align="center",
@@ -116,7 +116,7 @@ def description():
                 gap="medium",
                 wrap=True,
             ),
-            dac.Spin(_alert(), description="加载中..."),
+            dac.Spin(alert(), description="加载中..."),
         ],
         vertical=True,
         gap="medium",
@@ -172,7 +172,7 @@ def dash_state():
                 gap="medium",
                 wrap=True,
             ),
-            dac.Spin(_alert(), id="spin-state", spinning=True, percent=45, description="45%"),
+            dac.Spin(alert(), id="spin-state", spinning=True, percent=45, description="45%"),
             dac.Flex(
                 [
                     dac.Text("回调输出", type="secondary"),

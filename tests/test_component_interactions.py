@@ -1043,7 +1043,12 @@ def test_visualization_export_labels_follow_config_provider_locale(dash_duo):
     )
     assert all(
         label in menu_text
-        for label in ("元のデータをコピー", "書式付きデータをコピー", "元のデータをダウンロード", "書式付きデータをダウンロード")
+        for label in (
+            "元のデータをコピー",
+            "書式付きデータをコピー",
+            "元のデータをダウンロード",
+            "書式付きデータをダウンロード",
+        )
     )
     assert_no_browser_errors(dash_duo)
 
@@ -1101,7 +1106,9 @@ def test_sheet_mini_chart_colors_track_config_provider_theme(dash_duo):
     dash_duo.find_element("#tested-sheet-mini-theme-button").click()
     WebDriverWait(dash_duo.driver, 30).until(
         lambda driver: (
-            driver.find_element(By.CSS_SELECTOR, "div#sheet-mini-chart[data-dac-sheet-theme]").get_attribute("data-dac-sheet-theme")
+            driver.find_element(By.CSS_SELECTOR, "div#sheet-mini-chart[data-dac-sheet-theme]").get_attribute(
+                "data-dac-sheet-theme"
+            )
             == "dark"
         )
     )
@@ -2404,7 +2411,6 @@ def test_feedback_component_callbacks(dash_duo):
         Input("feedback-drawer", "n_close"),
         Input("feedback-popconfirm", "n_confirm"),
         Input("feedback-popconfirm", "n_cancel"),
-        Input("feedback-popconfirm", "n_popup_clicks"),
     )
     def show_feedback_state(
         modal_confirm,
@@ -2413,7 +2419,6 @@ def test_feedback_component_callbacks(dash_duo):
         drawer_close,
         n_confirm,
         n_cancel,
-        n_popup_clicks,
     ):
         return json.dumps(
             {
@@ -2426,7 +2431,6 @@ def test_feedback_component_callbacks(dash_duo):
                 "popconfirm": {
                     "n_confirm": n_confirm,
                     "n_cancel": n_cancel,
-                    "n_popup_clicks": n_popup_clicks,
                 },
             },
             sort_keys=True,
@@ -2448,13 +2452,11 @@ def test_feedback_component_callbacks(dash_duo):
     dash_duo.wait_for_text_to_equal(".ant-popconfirm-title", "Confirm deletion?")
     dash_duo.find_element(".ant-popconfirm .ant-btn-primary").click()
     dash_duo.wait_for_contains_text("#feedback-state", '"n_confirm": 1')
-    dash_duo.wait_for_contains_text("#feedback-state", '"n_popup_clicks": 1')
 
     dash_duo.find_element("#popconfirm-trigger").click()
     dash_duo.wait_for_text_to_equal(".ant-popconfirm-title", "Confirm deletion?")
     dash_duo.find_element(".ant-popconfirm .ant-btn-default").click()
     dash_duo.wait_for_contains_text("#feedback-state", '"n_cancel": 1')
-    dash_duo.wait_for_contains_text("#feedback-state", '"n_popup_clicks": 2')
     assert_no_browser_errors(dash_duo)
 
 

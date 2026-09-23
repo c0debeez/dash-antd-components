@@ -10,6 +10,10 @@ components: [EventSource]
 
 <!-- i18n:document.event-source.block-1 -->
 
+<!-- demo:event-source-native -->
+
+## EventSource
+
 <!-- demo:event-source-get -->
 
 <!-- demo:event-source-post -->

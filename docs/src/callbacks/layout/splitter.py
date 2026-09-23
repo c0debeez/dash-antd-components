@@ -9,7 +9,7 @@ from dash import Input, Output, ctx, no_update
 import dash_antd_components as dac
 
 
-def _description(text, style=None):
+def description(text, style=None):
     return dac.Flex(
         dac.Title(
             str(text),
@@ -30,15 +30,15 @@ def register_callbacks(app):
         inputs={
             "enabled": Input("splitter-control-enabled", "value"),
             "_n_clicks": Input("splitter-control-reset", "n_clicks"),
-            "preferences": Input("usage-preferences", "data"),
+            "preferences": Input("preferences", "data"),
         },
     )
     def control_splitter(enabled, _n_clicks, preferences):
         sizes = ["50%", "50%"] if ctx.triggered_id == "splitter-control-reset" else no_update
         labels = ("First", "Second") if (preferences or {}).get("locale") == "en-us" else ("第一面板", "第二面板")
         children = [
-            dac.SplitterPanel(_description(labels[0]), resizable=enabled),
-            dac.SplitterPanel(_description(labels[1]), resizable=enabled),
+            dac.SplitterPanel(description(labels[0]), resizable=enabled),
+            dac.SplitterPanel(description(labels[1]), resizable=enabled),
         ]
         return sizes, children
 
@@ -53,7 +53,7 @@ def register_callbacks(app):
     @app.callback(Output("splitter-icon-display", "children"), Input("splitter-icon-mode", "value"))
     def update_collapsible_icon(mode):
         value = {"start": True, "end": True, "showCollapsibleIcon": mode}
-        return [dac.SplitterPanel(_description(label), collapsible=value) for label in ("第一面板", "第二面板", "第三面板")]
+        return [dac.SplitterPanel(description(label), collapsible=value) for label in ("第一面板", "第二面板", "第三面板")]
 
     app.clientside_callback(
         "function () { return ['30%', '40%', '30%']; }",

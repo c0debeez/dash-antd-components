@@ -101,7 +101,7 @@ def register_callbacks(app):
         Input({"type": "masonry-remove-item", "index": ALL}, "n_clicks"),
         Input("masonry-dynamic", "layoutData"),
         State("masonry-dynamic-store", "data"),
-        State("usage-preferences", "data"),
+        State("preferences", "data"),
         prevent_initial_call=True,
     )
     def update_masonry_items(add_clicks, remove_clicks, layout_items, item_data, preferences):

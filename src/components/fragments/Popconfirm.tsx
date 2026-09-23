@@ -13,7 +13,6 @@ const Popconfirm = (props: PopconfirmProps) => {
         loading_state,
         n_cancel,
         n_confirm,
-        n_popup_clicks,
         okButtonProps,
         okText,
         open,
@@ -52,9 +51,6 @@ const Popconfirm = (props: PopconfirmProps) => {
                     return;
                 }
                 setProps?.({ open: nextOpen });
-            }}
-            onPopupClick={() => {
-                setProps?.({ n_popup_clicks: (n_popup_clicks ?? 0) + 1 });
             }}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >

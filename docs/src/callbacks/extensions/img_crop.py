@@ -15,7 +15,7 @@ IMG_CROP_UPLOAD_IDS = (
 )
 
 
-def _raise_for_upload_failure(changed_file):
+def raise_for_upload_failure(changed_file):
     if not isinstance(changed_file, dict) or changed_file.get("status") != "error":
         return
 
@@ -35,7 +35,7 @@ def _raise_for_upload_failure(changed_file):
 
 def register_callbacks(app):
     def report_upload_failure(changed_file):
-        _raise_for_upload_failure(changed_file)
+        raise_for_upload_failure(changed_file)
 
     for component_id in IMG_CROP_UPLOAD_IDS:
         app.callback(

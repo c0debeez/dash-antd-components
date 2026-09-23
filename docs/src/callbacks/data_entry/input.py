@@ -69,7 +69,7 @@ def register_callbacks(app):
             "_": Input("input-password-controlled", "visible"),
             "__": Input("input-password-toggle", "n_clicks"),
             "visible": State("input-password-controlled", "visible"),
-            "preferences": State("usage-preferences", "data"),
+            "preferences": State("preferences", "data"),
         },
     )
     def control_password_visibility(_, __, visible, preferences):

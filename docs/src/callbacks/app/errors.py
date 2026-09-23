@@ -19,7 +19,7 @@ from ...layouts.app.common import (
 logger = logging.getLogger(__name__)
 
 
-def _callback_error_content(error: Exception) -> str:
+def callback_error_content(error: Exception) -> str:
     detail = " ".join(str(error).split()) or error.__class__.__name__
     if len(detail) > ERROR_MESSAGE_MAX_LENGTH:
         detail = f"{detail[: ERROR_MESSAGE_MAX_LENGTH - 1]}…"
@@ -32,7 +32,7 @@ def handle_callback_error(error: Exception) -> None:
         ERROR_FRAGMENT_ID,
         {
             "children": dac.Message(
-                content=_callback_error_content(error),
+                content=callback_error_content(error),
                 type="error",
                 duration=6,
                 config={"maxCount": ERROR_MESSAGE_MAX_COUNT},
@@ -45,7 +45,7 @@ def handle_callback_error(error: Exception) -> None:
 def register_callbacks(app) -> None:
     @app.callback(
         Output(CLIENT_ERROR_SINK_ID, "children"),
-        Input("usage-client-error", "data"),
+        Input("client-error", "data"),
         prevent_initial_call=True,
     )
     def report_client_error(payload):

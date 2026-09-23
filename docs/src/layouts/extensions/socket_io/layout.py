@@ -16,6 +16,25 @@ ROOM_OPTIONS = [
     {"label": "项目乙组", "value": "project-beta"},
     {"label": "项目丙组", "value": "project-gamma"},
 ]
+STREAM_CONTROLS_STYLE = {
+    "padding": "10px 12px",
+    "border": "1px solid var(--ant-color-border-secondary)",
+    "borderRadius": "var(--ant-border-radius-lg)",
+    "background": "var(--ant-color-fill-quaternary)",
+}
+STREAM_OUTPUT_STYLE = {
+    "minHeight": 168,
+    "maxHeight": 320,
+    "marginBottom": 0,
+    "padding": "18px 20px",
+    "whiteSpace": "pre-wrap",
+    "overflowY": "auto",
+    "lineHeight": 1.8,
+    "border": "1px solid var(--ant-color-border-secondary)",
+    "borderRadius": "var(--ant-border-radius-lg)",
+    "background": "linear-gradient(135deg, var(--ant-color-fill-quaternary), var(--ant-color-bg-container))",
+    "boxShadow": "var(--ant-box-shadow-tertiary)",
+}
 
 
 def user_select(component_id: str, avatar_id: str, value: str = "Alice"):
@@ -41,11 +60,30 @@ def streaming():
                 events=["stream_chunk", "stream_complete"],
                 options={"transports": ["websocket"]},
             ),
-            dac.Button("开始流式输出", id="socket-io-stream-start", type="primary"),
+            dac.Space(
+                [
+                    dac.Button(
+                        "开始生成",
+                        id="socket-io-stream-start",
+                        type="primary",
+                        icon=dac.Icon(icon="play-circle-filled"),
+                    ),
+                    dac.Button(
+                        "停止生成",
+                        id="socket-io-stream-stop",
+                        type="primary",
+                        danger=True,
+                        disabled=True,
+                        icon=dac.Icon(icon="stop-filled"),
+                    ),
+                ],
+                wrap=True,
+                style=STREAM_CONTROLS_STYLE,
+            ),
             dac.Paragraph(
                 "生成内容将在这里逐步显示。",
                 id="socket-io-stream-output",
-                style={"minHeight": 150, "whiteSpace": "pre-wrap", "lineHeight": 1.8, "marginBottom": 0},
+                style=STREAM_OUTPUT_STYLE,
             ),
         ],
         vertical=True,
@@ -165,15 +203,26 @@ STREAM_SERVER_SOURCE = """async def stream_text(sid, locale):
     await socketio.emit("stream_complete", {}, to=sid)
 """
 
-STREAM_CALLBACK = """@app.callback(
+STREAM_CALLBACK = """from dash import ctx
+
+
+@app.callback(
     Input("socket-io-stream-start", "n_clicks"),
+    Input("socket-io-stream-stop", "n_clicks"),
     State("socket-io-stream", "socketId"),
-    State("usage-preferences", "data"),
-    running=[(Output("socket-io-stream-start", "loading"), True, False)],
+    State("preferences", "data"),
+    running=[
+        (Output("socket-io-stream-start", "loading"), True, False),
+        (Output("socket-io-stream-start", "disabled"), True, False),
+        (Output("socket-io-stream-stop", "disabled"), False, True),
+    ],
     prevent_initial_call=True,
 )
-async def start_streaming(n_clicks, socket_id, preferences):
+async def start_streaming(_, __, socket_id, preferences):
     if not socket_id:
+        return
+    if ctx.triggered_id == "socket-io-stream-stop":
+        await cancel_stream(socket_id)
         return
     await stream_text(socket_id, normalize_locale(preferences))
 

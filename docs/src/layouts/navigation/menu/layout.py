@@ -10,7 +10,7 @@ from dash_antd_components.Icon import IconName
 from ...spec import DemoSpec
 
 
-def _icon(name: IconName):
+def menu_icon(name: IconName):
     return dac.Icon(icon=name)
 
 
@@ -18,7 +18,7 @@ INLINE_ITEMS = [
     {
         "key": "sub1",
         "label": "导航一",
-        "icon": _icon("mail-outlined"),
+        "icon": menu_icon("mail-outlined"),
         "children": [
             {
                 "key": "g1",
@@ -37,7 +37,7 @@ INLINE_ITEMS = [
     {
         "key": "sub2",
         "label": "导航二",
-        "icon": _icon("appstore-outlined"),
+        "icon": menu_icon("appstore-outlined"),
         "children": [
             {"key": "5", "label": "选项五"},
             {"key": "6", "label": "选项六"},
@@ -52,7 +52,7 @@ INLINE_ITEMS = [
     {
         "key": "sub4",
         "label": "导航三",
-        "icon": _icon("setting-outlined"),
+        "icon": menu_icon("setting-outlined"),
         "children": [
             {"key": "9", "label": "选项九"},
             {"key": "10", "label": "选项十"},
@@ -69,19 +69,19 @@ INLINE_ITEMS = [
 ]
 
 COLLAPSED_ITEMS = [
-    {"key": "1", "icon": _icon("pie-chart-outlined"), "label": "选项一"},
-    {"key": "2", "icon": _icon("desktop-outlined"), "label": "选项二"},
-    {"key": "3", "icon": _icon("container-outlined"), "label": "选项三"},
+    {"key": "1", "icon": menu_icon("pie-chart-outlined"), "label": "选项一"},
+    {"key": "2", "icon": menu_icon("desktop-outlined"), "label": "选项二"},
+    {"key": "3", "icon": menu_icon("container-outlined"), "label": "选项三"},
     {
         "key": "sub1",
         "label": "导航一",
-        "icon": _icon("mail-outlined"),
+        "icon": menu_icon("mail-outlined"),
         "children": [{"key": str(index), "label": f"选项 {index}"} for index in range(5, 9)],
     },
     {
         "key": "sub2",
         "label": "导航二",
-        "icon": _icon("appstore-outlined"),
+        "icon": menu_icon("appstore-outlined"),
         "children": [
             {"key": "9", "label": "选项九"},
             {"key": "10", "label": "选项十"},
@@ -103,7 +103,7 @@ SINGLE_PARENT_SOURCES: tuple[tuple[int, IconName], ...] = (
 SINGLE_PARENT_ITEMS: list[dict[str, Any]] = [
     {
         "key": str(section),
-        "icon": _icon(icon),
+        "icon": menu_icon(icon),
         "label": f"导航 {section}",
         "children": [{"key": f"{section}{index}", "label": f"选项 {index}"} for index in range(1, 5)],
     }
@@ -118,12 +118,12 @@ SINGLE_PARENT_ITEMS[1]["children"][2] = {
 THEME_ITEMS = [item for item in INLINE_ITEMS if item and item.get("type") not in {"divider", "group"}]
 
 SWITCH_ITEMS = [
-    {"key": "1", "icon": _icon("mail-outlined"), "label": "导航一"},
-    {"key": "2", "icon": _icon("calendar-outlined"), "label": "导航二"},
+    {"key": "1", "icon": menu_icon("mail-outlined"), "label": "导航一"},
+    {"key": "2", "icon": menu_icon("calendar-outlined"), "label": "导航二"},
     *THEME_ITEMS[1:],
     {
         "key": "link",
-        "icon": _icon("link-outlined"),
+        "icon": menu_icon("link-outlined"),
         "label": "Ant Design",
         "href": "https://ant.design",
         "target": "_blank",
@@ -133,7 +133,7 @@ SWITCH_ITEMS = [
 SUBMENU_THEME_ITEMS = [
     {
         "key": "sub1",
-        "icon": _icon("mail-outlined"),
+        "icon": menu_icon("mail-outlined"),
         "label": "导航一",
         "theme": "light",
         "children": [{"key": str(index), "label": f"选项 {index}"} for index in range(1, 4)],
@@ -212,12 +212,12 @@ dacfuncs.menu.popupRender = function (node, info) {
 
 def horizontal():
     items = [
-        {"label": "导航一", "key": "mail", "icon": _icon("mail-outlined")},
-        {"label": "导航二", "key": "app", "icon": _icon("appstore-outlined"), "disabled": True},
+        {"label": "导航一", "key": "mail", "icon": menu_icon("mail-outlined")},
+        {"label": "导航二", "key": "app", "icon": menu_icon("appstore-outlined"), "disabled": True},
         {
             "label": "导航三 - 子菜单",
             "key": "SubMenu",
-            "icon": _icon("setting-outlined"),
+            "icon": menu_icon("setting-outlined"),
             "children": [
                 {
                     "type": "group",
@@ -252,7 +252,7 @@ def inline_collapsed():
             dac.Button(
                 id="menu-collapse-button",
                 type="primary",
-                icon=_icon("menu-fold-outlined"),
+                icon=menu_icon("menu-fold-outlined"),
                 className="mb-4",
             ),
             dac.Menu(
@@ -277,7 +277,7 @@ def tooltip():
                     dac.Button(
                         id="menu-tooltip-collapse-button",
                         type="primary",
-                        icon=_icon("menu-fold-outlined"),
+                        icon=menu_icon("menu-fold-outlined"),
                     ),
                     dac.Switch(
                         id="menu-tooltip-switch",

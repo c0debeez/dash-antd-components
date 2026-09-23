@@ -8,7 +8,7 @@ MetricRows = tuple[tuple[str, int, str, str], ...]
 SheetType = Literal["pivot", "gridAnalysis"]
 
 
-def _metrics(*rows: tuple[str, int, str, str]) -> MetricRows:
+def metric_rows(*rows: tuple[str, int, str, str]) -> MetricRows:
     return rows
 
 
@@ -17,7 +17,7 @@ SEGMENT_ROWS: tuple[tuple[str, str, str, MetricRows], ...] = (
         "青年",
         "高收入",
         "青年高收入人群",
-        _metrics(
+        metric_rows(
             ("月初信用卡支出", 40000, "+3%", "+500"),
             ("月初信用卡分期", 50000, "+2%", "+100"),
             ("月初信用卡额度", 80000, "+20%", "+1000"),
@@ -27,7 +27,7 @@ SEGMENT_ROWS: tuple[tuple[str, str, str, MetricRows], ...] = (
         "青年",
         "中收入",
         "青年中收入人群",
-        _metrics(
+        metric_rows(
             ("月初信用卡支出", 4000, "+3%", "+500"),
             ("月初信用卡分期", 2000, "-3%", "-1500"),
             ("月初信用卡额度", 3000, "+1%", "+500"),
@@ -37,7 +37,7 @@ SEGMENT_ROWS: tuple[tuple[str, str, str, MetricRows], ...] = (
         "青年",
         "低收入",
         "青年低收入人群",
-        _metrics(
+        metric_rows(
             ("月初信用卡支出", 1000, "-50%", "-1000"),
             ("月初信用卡分期", 2000, "-23%", "-1500"),
             ("月初信用卡额度", 3000, "+1%", "200"),
@@ -47,7 +47,7 @@ SEGMENT_ROWS: tuple[tuple[str, str, str, MetricRows], ...] = (
         "中年",
         "高收入",
         "中年高收入人群",
-        _metrics(
+        metric_rows(
             ("月初信用卡支出", 20000, "+53%", "+1500"),
             ("月初信用卡分期", 50000, "+23%", "+500"),
             ("月初信用卡额度", 400000, "+23%", "+500"),
@@ -57,7 +57,7 @@ SEGMENT_ROWS: tuple[tuple[str, str, str, MetricRows], ...] = (
         "中年",
         "中收入",
         "中年中收入人群",
-        _metrics(
+        metric_rows(
             ("月初信用卡支出", 1000, "+23%", "+500"),
             ("月初信用卡分期", 2000, "+23%", "+500"),
             ("月初信用卡额度", 3000, "+23%", "+500"),
@@ -67,7 +67,7 @@ SEGMENT_ROWS: tuple[tuple[str, str, str, MetricRows], ...] = (
         "中年",
         "低收入",
         "中年低收入人群",
-        _metrics(
+        metric_rows(
             ("月初信用卡支出", 100, "-10%", "-500"),
             ("月初信用卡分期", 2000, "+23%", "+100"),
             ("月初信用卡额度", 4000, "+2%", "100"),
@@ -77,7 +77,7 @@ SEGMENT_ROWS: tuple[tuple[str, str, str, MetricRows], ...] = (
         "老年",
         "高收入",
         "老年高收入人群",
-        _metrics(
+        metric_rows(
             ("月初信用卡支出", 40000, "+20%", "+1500"),
             ("月初信用卡分期", 50000, "+13%", "+2500"),
             ("月初信用卡额度", 90000, "-1%", "1000"),
@@ -87,7 +87,7 @@ SEGMENT_ROWS: tuple[tuple[str, str, str, MetricRows], ...] = (
         "老年",
         "中收入",
         "老年中收入人群",
-        _metrics(
+        metric_rows(
             ("月初信用卡支出", 2000, "-4%", "-2500"),
             ("月初信用卡分期", 1500, "-43%", "-2300"),
             ("月初信用卡额度", 3000, "+1%", "100"),
@@ -97,7 +97,7 @@ SEGMENT_ROWS: tuple[tuple[str, str, str, MetricRows], ...] = (
         "老年",
         "低收入",
         "老年低收入人群",
-        _metrics(
+        metric_rows(
             ("月初信用卡支出", 100, "-30%", "-100"),
             ("月初信用卡分期", 0, "-10%", "-500"),
             ("月初信用卡额度", 1000, "+23%", "+500"),
@@ -110,7 +110,7 @@ DRILL_ROWS: tuple[tuple[str, str, str, MetricRows], ...] = (
         "一线城市",
         "服饰鞋包",
         "一线城市服饰鞋包",
-        _metrics(
+        metric_rows(
             ("月初信用卡支出", 40000, "+3%", "+500"),
             ("月初信用卡分期", 50000, "+2%", "+100"),
             ("月初信用卡额度", 80000, "+20%", "+1000"),
@@ -120,7 +120,7 @@ DRILL_ROWS: tuple[tuple[str, str, str, MetricRows], ...] = (
         "一线城市",
         "家居家电",
         "一线城市家居家电",
-        _metrics(
+        metric_rows(
             ("月初信用卡支出", 4000, "+3%", "+500"),
             ("月初信用卡分期", 2000, "-3%", "-1500"),
             ("月初信用卡额度", 3000, "+1%", "+500"),
@@ -130,7 +130,7 @@ DRILL_ROWS: tuple[tuple[str, str, str, MetricRows], ...] = (
         "一线城市",
         "其他",
         "一线城市其他",
-        _metrics(
+        metric_rows(
             ("月初信用卡支出", 1000, "-50%", "-1000"),
             ("月初信用卡分期", 2000, "-23%", "-1500"),
             ("月初信用卡额度", 3000, "+1%", "200"),
@@ -140,7 +140,7 @@ DRILL_ROWS: tuple[tuple[str, str, str, MetricRows], ...] = (
         "二线城市",
         "其他",
         "二线城市其他",
-        _metrics(
+        metric_rows(
             ("月初信用卡支出", 20000, "+53%", "+1500"),
             ("月初信用卡分期", 50000, "+23%", "+500"),
             ("月初信用卡额度", 400000, "+23%", "+500"),
@@ -150,7 +150,7 @@ DRILL_ROWS: tuple[tuple[str, str, str, MetricRows], ...] = (
         "二线城市",
         "家居家电",
         "二线城市家居家电",
-        _metrics(
+        metric_rows(
             ("月初信用卡支出", 1000, "+23%", "+500"),
             ("月初信用卡分期", 2000, "+23%", "+500"),
             ("月初信用卡额度", 3000, "+23%", "+500"),
@@ -160,7 +160,7 @@ DRILL_ROWS: tuple[tuple[str, str, str, MetricRows], ...] = (
         "二线城市",
         "服饰鞋包",
         "二线城市服饰鞋包",
-        _metrics(
+        metric_rows(
             ("月初信用卡支出", 100, "-10%", "-500"),
             ("月初信用卡分期", 2000, "+23%", "+100"),
             ("月初信用卡额度", 4000, "+2%", "100"),
@@ -170,7 +170,7 @@ DRILL_ROWS: tuple[tuple[str, str, str, MetricRows], ...] = (
         "三线城市",
         "其他",
         "三线城市其他",
-        _metrics(
+        metric_rows(
             ("月初信用卡支出", 40000, "+20%", "+1500"),
             ("月初信用卡分期", 50000, "+13%", "+2500"),
             ("月初信用卡额度", 90000, "-1%", "1000"),
@@ -180,7 +180,7 @@ DRILL_ROWS: tuple[tuple[str, str, str, MetricRows], ...] = (
         "三线城市",
         "家居家电",
         "三线城市家居家电",
-        _metrics(
+        metric_rows(
             ("月初信用卡支出", 2000, "-4%", "-2500"),
             ("月初信用卡分期", 1500, "-43%", "-2300"),
             ("月初信用卡额度", 3000, "+1%", "100"),
@@ -190,7 +190,7 @@ DRILL_ROWS: tuple[tuple[str, str, str, MetricRows], ...] = (
         "三线城市",
         "服饰鞋包",
         "三线城市服饰鞋包",
-        _metrics(
+        metric_rows(
             ("月初信用卡支出", 100, "-30%", "-100"),
             ("月初信用卡分期", 0, "-10%", "-500"),
             ("月初信用卡额度", 1000, "+23%", "+500"),
@@ -309,7 +309,7 @@ def multiple_population_data_cfg() -> dict[str, Any]:
     }
 
 
-def _tooltip_options(*, actions: bool = False) -> dict[str, Any]:
+def tooltip_options(*, actions: bool = False) -> dict[str, Any]:
     return {
         "enable": True,
         "operation": {"hiddenColumns": True},
@@ -330,7 +330,7 @@ def _tooltip_options(*, actions: bool = False) -> dict[str, Any]:
 
 POPULATION_OPTIONS: dict[str, dict[str, Any]] = {
     "drill": {
-        "tooltip": _tooltip_options(actions=True),
+        "tooltip": tooltip_options(actions=True),
         "interaction": {
             "selectedCellsSpotlight": False,
             "hoverHighlight": True,
@@ -342,7 +342,7 @@ POPULATION_OPTIONS: dict[str, dict[str, Any]] = {
         },
     },
     "single": {
-        "tooltip": _tooltip_options(),
+        "tooltip": tooltip_options(),
         "interaction": {
             "selectedCellsSpotlight": False,
             "hoverHighlight": False,
@@ -366,7 +366,7 @@ POPULATION_OPTIONS: dict[str, dict[str, Any]] = {
         "dataCell": {"function": "s2.comparisonDataCell"},
     },
     "multiple": {
-        "tooltip": _tooltip_options(),
+        "tooltip": tooltip_options(),
         "interaction": {
             "selectedCellsSpotlight": True,
             "hoverHighlight": False,

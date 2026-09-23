@@ -5,82 +5,85 @@ from __future__ import annotations
 from dash import ClientsideFunction, Input, Output, State
 
 from ...layouts.app.chrome import (
-    _breadcrumb,
-    _direction_switch_icon,
-    _language_switch_icon,
-    _sidebar_items,
-    _theme_menu,
+    breadcrumb,
+    direction_switch_icon,
+    language_switch_icon,
+    sidebar_items,
+    theme_menu,
 )
 from ...utils.catalog import PAGES_BY_KEY
 from ...utils.i18n import normalize_locale, text
 
 
-def _route_key(route) -> str:
+def route_key(route) -> str:
     key = (route or {}).get("key")
     return key if key in PAGES_BY_KEY else "overview"
 
 
 def register_callbacks(app) -> None:
     @app.callback(
-        Output("usage-sidebar-menu", "activeKey"),
-        Output("usage-sidebar-menu", "selectedKeys"),
-        Output("usage-sidebar-menu", "openKeys"),
-        Input("usage-route", "data"),
-        Input("usage-sider", "collapsed"),
+        Output("sidebar-menu", "activeKey"),
+        Output("sidebar-menu", "selectedKeys"),
+        Output("sidebar-menu", "openKeys"),
+        Input("route", "data"),
+        Input("sider", "collapsed"),
     )
     def sync_navigation(route, collapsed):
-        key = _route_key(route)
+        key = route_key(route)
         page = PAGES_BY_KEY.get(key)
         open_keys = [] if collapsed or page is None else [f"group-{page.category}"]
-        root_page = page
-        while root_page and root_page.parent:
-            root_page = PAGES_BY_KEY[root_page.parent]
-        if root_page and root_page.subgroup:
-            open_keys.append(f"group-{root_page.category}-{root_page.subgroup}")
         return key, [key], open_keys
 
     @app.callback(
         Output("page-header", "items"),
-        Input("usage-route", "data"),
-        Input("usage-locale", "data"),
+        Output("page-header", "data-locale"),
+        Input("route", "data"),
+        Input("locale", "data"),
     )
     def sync_breadcrumb(route, locale_value):
-        key = _route_key(route)
-        return _breadcrumb(app, None if key == "overview" else key, normalize_locale(locale_value))
+        key = route_key(route)
+        locale = normalize_locale(locale_value)
+        return breadcrumb(app, None if key == "overview" else key, locale), locale
 
     @app.callback(
-        Output("usage-sidebar-menu", "items"),
-        Output("usage-language-tooltip", "title"),
-        Output("usage-language-trigger", "aria-label"),
-        Output("usage-language-trigger", "icon"),
-        Output("usage-search-query", "placeholder"),
-        Output("usage-search-tooltip", "title"),
-        Output("usage-search-button-mobile", "aria-label"),
-        Output("usage-sider-tooltip", "title"),
-        Input("usage-locale", "data"),
+        Output("sidebar-menu", "items"),
+        Output("sidebar-menu", "data-locale"),
+        Output("sider", "data-locale"),
+        Output("language-tooltip", "title"),
+        Output("language-trigger", "aria-label"),
+        Output("language-trigger", "icon"),
+        Output("search-query", "placeholder"),
+        Output("search-query", "data-locale"),
+        Output("search-tooltip", "title"),
+        Output("search-button-mobile", "aria-label"),
+        Output("sider-tooltip", "title"),
+        Input("locale", "data"),
     )
     def localize_chrome(locale_value):
         locale = normalize_locale(locale_value)
         language_tooltip = text("language_tooltip", locale)
         search_tooltip = text("search_tooltip", locale)
         return (
-            _sidebar_items(app, locale),
+            sidebar_items(app, locale),
+            locale,
+            locale,
             language_tooltip,
             language_tooltip,
-            _language_switch_icon(locale),
+            language_switch_icon(locale),
             text("search_placeholder", locale),
+            locale,
             search_tooltip,
             search_tooltip,
             text("collapse_menu", locale),
         )
 
     @app.callback(
-        Output("usage-direction-tooltip", "title"),
-        Output("usage-direction-trigger", "aria-label"),
-        Output("usage-direction-trigger", "icon"),
-        Output("usage-theme-menu", "menu"),
-        Input("usage-preferences", "data"),
-        State("usage-locale", "data"),
+        Output("direction-tooltip", "title"),
+        Output("direction-trigger", "aria-label"),
+        Output("direction-trigger", "icon"),
+        Output("theme-menu", "menu"),
+        Input("preferences", "data"),
+        State("locale", "data"),
     )
     def update_appearance_chrome(preferences, locale_value):
         preferences = preferences if isinstance(preferences, dict) else {}
@@ -93,8 +96,8 @@ def register_callbacks(app) -> None:
         return (
             direction_tooltip,
             direction_tooltip,
-            _direction_switch_icon(direction),
-            _theme_menu(
+            direction_switch_icon(direction),
+            theme_menu(
                 locale,
                 preferences.get("theme", "system"),
                 bool(preferences.get("compact", False)),
@@ -104,17 +107,17 @@ def register_callbacks(app) -> None:
 
     app.clientside_callback(
         ClientsideFunction(namespace="docs", function_name="toggleSider"),
-        Output("usage-sider", "collapsed"),
-        Input("usage-sider-trigger", "n_clicks"),
-        State("usage-sider", "collapsed"),
+        Output("sider", "collapsed"),
+        Input("sider-trigger", "n_clicks"),
+        State("sider", "collapsed"),
         prevent_initial_call=True,
     )
 
     app.clientside_callback(
         ClientsideFunction(namespace="docs", function_name="toggleMobileSearch"),
-        Output("usage-search-button-mobile", "aria-expanded"),
-        Input("usage-search-button-mobile", "n_clicks"),
-        State("usage-search-button-mobile", "aria-expanded"),
+        Output("search-button-mobile", "aria-expanded"),
+        Input("search-button-mobile", "n_clicks"),
+        State("search-button-mobile", "aria-expanded"),
         prevent_initial_call=True,
     )
 
@@ -126,6 +129,6 @@ def register_callbacks(app) -> None:
                 props: {icon: collapsed ? 'right-outlined' : 'left-outlined'}
             };
         }""",
-        Output("usage-sider-trigger", "icon"),
-        Input("usage-sider", "collapsed"),
+        Output("sider-trigger", "icon"),
+        Input("sider", "collapsed"),
     )

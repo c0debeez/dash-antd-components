@@ -586,7 +586,7 @@ window.dashAntdFunctions.mentions.checkMentions = function (_rule, value) {
     if (mentions.length >= 2) {
         return Promise.resolve();
     }
-    var preferences = JSON.parse(localStorage.getItem("usage-preferences") || "null");
+    var preferences = JSON.parse(localStorage.getItem("preferences") || "null");
     var message = preferences && preferences.locale === "en-us"
         ? "Mention at least two users."
         : "请至少提及两位用户。";
@@ -2147,7 +2147,7 @@ dacfuncs.upload.semanticStyles = function (info) {
 
         window.setTimeout(function () {
             if (window.dash_clientside && typeof window.dash_clientside.set_props === "function") {
-                window.dash_clientside.set_props("usage-client-error", {
+                window.dash_clientside.set_props("client-error", {
                     data: {
                         code: payload.code || "client-error",
                         functionName: payload.functionName || null,
@@ -2352,15 +2352,15 @@ dacfuncs.upload.semanticStyles = function (info) {
     };
 
     dacfuncs.search.input = function () {
-        return document.querySelector("#usage-search-query input") || document.getElementById("usage-search-query");
+        return document.querySelector("#search-query input") || document.getElementById("search-query");
     };
 
     dacfuncs.search.panel = function () {
-        return document.getElementById("usage-search-results-panel");
+        return document.getElementById("search-results-panel");
     };
 
     dacfuncs.search.container = function () {
-        return document.getElementById("usage-search-container");
+        return document.getElementById("search-container");
     };
 
     dacfuncs.search.isMobile = function () {
@@ -2370,7 +2370,7 @@ dacfuncs.upload.semanticStyles = function (info) {
     dacfuncs.search.setMobileOpen = function (open) {
         var container = dacfuncs.search.container();
         var breadcrumb = document.getElementById("page-header");
-        var trigger = document.getElementById("usage-search-button-mobile");
+        var trigger = document.getElementById("search-button-mobile");
         if (dacfuncs.search.isMobile()) {
             if (container) {
                 container.classList.toggle("hidden", !open);
@@ -2392,7 +2392,7 @@ dacfuncs.upload.semanticStyles = function (info) {
             panel.hidden = hidden;
         }
         if (window.dash_clientside && window.dash_clientside.set_props) {
-            window.dash_clientside.set_props("usage-search-results-panel", { hidden: hidden });
+            window.dash_clientside.set_props("search-results-panel", { hidden: hidden });
         }
     };
 
@@ -2453,7 +2453,7 @@ dacfuncs.upload.semanticStyles = function (info) {
     dacfuncs.search.items = function () {
         return Array.from(
             document.querySelectorAll(
-                "#usage-search-results .ant-menu-item:not(.ant-menu-item-disabled) [data-search-key]"
+                "#search-results .ant-menu-item:not(.ant-menu-item-disabled) [data-search-key]"
             )
         ).map(function (label) {
             return { key: label.getAttribute("data-search-key"), element: label.closest(".ant-menu-item") };
@@ -2473,7 +2473,7 @@ dacfuncs.upload.semanticStyles = function (info) {
         });
         items[next].element.classList.add("ant-menu-item-active");
         window.__dashAntdSearchActiveIndex = next;
-        window.dash_clientside.set_props("usage-search-results", {
+        window.dash_clientside.set_props("search-results", {
             activeKey: items[next].key,
             selectedKeys: [items[next].key],
         });
@@ -2525,7 +2525,7 @@ dacfuncs.upload.semanticStyles = function (info) {
         });
         window.addEventListener("pointerdown", function (event) {
             var container = dacfuncs.search.container();
-            var trigger = document.getElementById("usage-search-button-mobile");
+            var trigger = document.getElementById("search-button-mobile");
             if (trigger && trigger.contains(event.target)) {
                 return;
             }
@@ -2534,7 +2534,7 @@ dacfuncs.upload.semanticStyles = function (info) {
             }
         });
         window.addEventListener("click", function (event) {
-            if (event.target.closest("#usage-search-results .ant-menu-item")) {
+            if (event.target.closest("#search-results .ant-menu-item")) {
                 window.setTimeout(function () {
                     dacfuncs.search.close(true);
                 }, 0);
@@ -2543,7 +2543,7 @@ dacfuncs.upload.semanticStyles = function (info) {
         window.addEventListener("resize", function () {
             var container = dacfuncs.search.container();
             var breadcrumb = document.getElementById("page-header");
-            var trigger = document.getElementById("usage-search-button-mobile");
+            var trigger = document.getElementById("search-button-mobile");
             if (!dacfuncs.search.isMobile()) {
                 if (container) {
                     container.classList.add("hidden");
@@ -2877,7 +2877,7 @@ dacfuncs.upload.semanticStyles = function (info) {
                 minHeight: "100vh",
             };
 
-        window.dash_clientside.set_props("usage-config-provider", {
+        window.dash_clientside.set_props("config-provider", {
             theme: {
                 algorithm: isDark ? "dark" : "default",
             },
@@ -2910,7 +2910,7 @@ dacfuncs.upload.semanticStyles = function (info) {
         var ant = window.dash_antd_components;
         var preferences = null;
         try {
-            preferences = JSON.parse(window.localStorage.getItem("usage-preferences") || "null");
+            preferences = JSON.parse(window.localStorage.getItem("preferences") || "null");
         } catch (_error) {
             preferences = null;
         }

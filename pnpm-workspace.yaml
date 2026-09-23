@@ -1,4 +1,4 @@
 allowBuilds:
   '@parcel/watcher': true
 minimumReleaseAgeExclude:
-  - antd@6.6.3 || 6.6.4
+  - antd@6.6.3 || 6.6.4 || 6.6.5

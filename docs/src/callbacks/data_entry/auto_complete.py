@@ -7,13 +7,13 @@ from dash import MATCH, Input, Output, State, html
 import dash_antd_components as dac
 
 
-def _repeat_options(search_text):
+def repeat_options(search_text):
     if not search_text:
         return []
     return [{"value": search_text * repeat} for repeat in range(1, 4)]
 
 
-def _register_certain_category_callback(app):
+def register_certain_category_callback(app):
     @app.callback(
         Output("auto-complete-certain-input", "value"),
         Input("auto-complete-certain", "selectedValue"),
@@ -24,7 +24,7 @@ def _register_certain_category_callback(app):
 
 
 def register_callbacks(app):
-    _register_certain_category_callback(app)
+    register_certain_category_callback(app)
 
     @app.callback(
         Output({"type": "auto-complete-basic", "index": MATCH}, "options"),
@@ -32,7 +32,7 @@ def register_callbacks(app):
         prevent_initial_call=True,
     )
     def update_basic_options(search_text):
-        return _repeat_options(search_text)
+        return repeat_options(search_text)
 
     @app.callback(
         Output("auto-complete-email", "options"),
@@ -50,12 +50,12 @@ def register_callbacks(app):
         prevent_initial_call=True,
     )
     def update_custom_input_options(search_text):
-        return _repeat_options(search_text)
+        return repeat_options(search_text)
 
     @app.callback(
         Output("auto-complete-uncertain", "options"),
         Input("auto-complete-uncertain", "searchValue"),
-        State("usage-preferences", "data"),
+        State("preferences", "data"),
         prevent_initial_call=True,
     )
     def update_uncertain_options(query, preferences):
@@ -95,7 +95,7 @@ def register_callbacks(app):
             prevent_initial_call=True,
         )
         def update_repeat_options(search_text):
-            return _repeat_options(search_text)
+            return repeat_options(search_text)
 
     @app.callback(
         Output("auto-complete-state-output", "code"),

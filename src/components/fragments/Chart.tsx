@@ -38,9 +38,10 @@ const withFontFamily = (value: unknown, fontFamily: string): unknown => {
     if (!value || typeof value !== "object" || Array.isArray(value)) return value;
 
     const source = value as Record<string, unknown>;
-    const themed = Object.fromEntries(
-        Object.entries(source).map(([name, nested]) => [name, withFontFamily(nested, fontFamily)])
-    );
+    const themed = Object.keys(source).reduce<Record<string, unknown>>((result, name) => {
+        result[name] = withFontFamily(source[name], fontFamily);
+        return result;
+    }, {});
     const fontPrefixes = new Set(
         Object.keys(source)
             .map((name) => name.match(/^(.*)Font(?:Size|Weight|Style|Variant)$/)?.[1])
@@ -138,8 +139,8 @@ const withSankeyTooltip = (value: Record<string, unknown>): Record<string, unkno
         ...value,
         ...(Array.isArray(value.children)
             ? {
-                  children: value.children.map((child) => (isRecord(child) ? withSankeyTooltip(child) : child)),
-              }
+                children: value.children.map((child) => (isRecord(child) ? withSankeyTooltip(child) : child)),
+            }
             : {}),
     };
     if (spec.type !== "sankey" || !isRecord(spec.tooltip)) return spec;
@@ -163,8 +164,8 @@ const withSunburstTheme = (value: Record<string, unknown>, token: GlobalToken): 
         ...value,
         ...(Array.isArray(value.children)
             ? {
-                  children: value.children.map((child) => (isRecord(child) ? withSunburstTheme(child, token) : child)),
-              }
+                children: value.children.map((child) => (isRecord(child) ? withSunburstTheme(child, token) : child)),
+            }
             : {}),
     };
     if (spec.type !== "sunburst") return spec;
@@ -279,7 +280,7 @@ const scaleCanvas = (source: HTMLCanvasElement, pixelRatio: number) => {
 
 const resolveExtensionSpec = async (spec: Record<string, unknown>) => {
     if (spec.type !== AUTO_MARK_TYPE) return spec;
-    const { Auto } = await import(/* webpackChunkName: "async-chart-ava" */ "@antv/g2-extension-ava");
+    const { Auto } = await import(/* webpackChunkName: "async-g2-ava" */ "@antv/g2-extension-ava");
     return { ...spec, type: Auto };
 };
 
@@ -315,16 +316,16 @@ const withDataUpdateAnimation = (spec: Record<string, unknown>) => {
         animate === false || update === false
             ? spec
             : {
-                  ...spec,
-                  animate: {
-                      ...animations,
-                      update: {
-                          ...(typeof duration === "number" ? { duration } : {}),
-                          ...(typeof easing === "string" ? { easing } : {}),
-                          ...updateAnimation,
-                      },
-                  },
-              };
+                ...spec,
+                animate: {
+                    ...animations,
+                    update: {
+                        ...(typeof duration === "number" ? { duration } : {}),
+                        ...(typeof easing === "string" ? { easing } : {}),
+                        ...updateAnimation,
+                    },
+                },
+            };
 
     const axis = normalizedSpec.axis;
     if (axis === false) return normalizedSpec;
@@ -527,13 +528,13 @@ const Chart = (props: ChartProps) => {
                 const selectionState = isRemove
                     ? null
                     : {
-                          mode,
-                          data: records.slice(0, maxItems),
-                          count: records.length,
-                          truncated: records.length > maxItems,
-                          ...(detail.selection === undefined ? {} : { selection: detail.selection }),
-                          timestamp: Date.now(),
-                      };
+                        mode,
+                        data: records.slice(0, maxItems),
+                        count: records.length,
+                        truncated: records.length > maxItems,
+                        ...(detail.selection === undefined ? {} : { selection: detail.selection }),
+                        timestamp: Date.now(),
+                    };
                 setPropsRef.current?.({ selectionState });
                 emitEvent(eventName, "selection", {
                     ...detail,

@@ -186,7 +186,7 @@ CONTROLLED_CALLBACK = """
     Input("checkbox-toggle-disabled", "n_clicks"),
     State("checkbox-controlled", "checked"),
     State("checkbox-controlled", "disabled"),
-    State("usage-preferences", "data"),
+    State("preferences", "data"),
     prevent_initial_call=True,
 )
 def update_controlled_checkbox(_, __, ___, checked, disabled, preferences):

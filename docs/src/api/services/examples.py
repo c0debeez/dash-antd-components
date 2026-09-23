@@ -21,14 +21,22 @@ def simulated_llm_events(prompt: str) -> Iterator[str]:
     """Generate short text chunks that resemble an LLM streaming response."""
     if prompt.isascii():
         response = (
-            f'For "{prompt}", Server-Sent Events are useful for token streaming, '
-            "progress notifications, and live logs. The browser keeps one HTTP connection open "
-            "while the server sends incremental updates."
+            f"Topic: {prompt}\n\n"
+            "Server-Sent Events keep an HTTP connection open so the server can deliver the first result "
+            "without waiting for the entire task to finish.\n\n"
+            "Typical uses include LLM token generation, background-task progress, build logs, and market updates. "
+            "Named events and increasing IDs let clients route messages and resume after reconnecting.\n\n"
+            "In production, disable proxy buffering, send periodic heartbeats, and process repeated events "
+            "idempotently."
         )
     else:
         response = (
-            f"关于“{prompt}”，Server-Sent Events 适合逐字生成、进度通知和实时日志。"
-            "浏览器保持一条 HTTP 连接，服务端即可持续推送增量内容，实现自然、低延迟的生成体验。"
+            f"主题：{prompt}\n\n"
+            "Server-Sent Events 会建立一条由服务端持续推送的 HTTP 连接，"
+            "首个结果无需等待完整任务结束即可到达浏览器。\n\n"
+            "典型场景包括大模型逐字生成、后台任务进度、构建日志和行情更新。"
+            "每条事件还可以携带事件名与递增 ID，便于客户端分类处理并在断线重连后恢复位置。\n\n"
+            "生产环境中应关闭代理缓冲、定期发送心跳，并对重复事件进行幂等处理。"
         )
 
     chunk_size = 10

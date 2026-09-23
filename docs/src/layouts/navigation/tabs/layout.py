@@ -766,7 +766,7 @@ DEMOS = (
 )
 
 
-def _edit_items(editAction, action, target_key, items, active_key, locale="zh-cn"):
+def edit_items(editAction, action, target_key, items, active_key, locale="zh-cn"):
     if action == "add":
         new_key = f"newTab{editAction}"
         return [

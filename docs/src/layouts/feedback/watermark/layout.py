@@ -9,7 +9,7 @@ from ...spec import DemoSpec
 WATERMARK_IMAGE = "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*lkAoRbywo0oAAAAAAAAAAAAADrJ8AQ/original"
 
 
-def _article(height=280):
+def article(height=280):
     return html.Div(
         [
             dac.Title("Ant Design 设计语言", level=4),
@@ -29,21 +29,21 @@ def _article(height=280):
 
 def basic():
     return dac.Watermark(
-        _article(),
+        article(),
         content="Ant Design",
     )
 
 
 def multiline():
     return dac.Watermark(
-        _article(),
+        article(),
         content=["Ant Design", "Happy Working"],
     )
 
 
 def image():
     return dac.Watermark(
-        _article(),
+        article(),
         width=130,
         height=30,
         image=WATERMARK_IMAGE,
@@ -91,7 +91,7 @@ def custom_configuration():
                 className="w-full max-w-xl",
             ),
             dac.Watermark(
-                _article(240),
+                article(240),
                 id="watermark-config-preview",
                 content="Ant Design",
                 rotate=-22,
@@ -117,13 +117,13 @@ def modal_drawer():
                         wrap=True,
                     ),
                     dac.Modal(
-                        _article(160),
+                        article(160),
                         id="watermark-modal",
                         title="带水印的对话框",
                         open=False,
                     ),
                     dac.Drawer(
-                        _article(160),
+                        article(160),
                         id="watermark-drawer",
                         title="带水印的抽屉",
                         open=False,
@@ -137,7 +137,7 @@ def modal_drawer():
                 [
                     dac.Button("打开无继承水印的 Drawer", id="watermark-plain-drawer-open"),
                     dac.Drawer(
-                        _article(160),
+                        article(160),
                         id="watermark-plain-drawer",
                         title="不继承水印的抽屉",
                         open=False,
@@ -157,7 +157,7 @@ def dash_state():
     return dac.Flex(
         [
             dac.Watermark(
-                _article(220),
+                article(220),
                 id="watermark-state",
                 content=["Dash", "Protected"],
             ),

@@ -46,30 +46,42 @@ async def remember_room_activity(app: FastAPI, room: str, action: str) -> None:
         LOGGER.warning("Unable to update the Socket.IO room activity key", exc_info=True)
 
 
-async def stream_text(server: socketio.AsyncServer, sid: str, locale: str) -> None:
+async def stream_text(
+    server: socketio.AsyncServer,
+    sid: str,
+    locale: str,
+    cancel_event: asyncio.Event | None = None,
+) -> None:
     """Stream localized text to one connected client."""
     if locale == "en-us":
         text = (
-            "The application first validates the request and gathers the relevant runtime context. "
-            "It then streams partial results as soon as they are available, so the interface remains responsive "
-            "without repeatedly polling the server.\n\n"
-            "For production workloads, attach a sequence number to every chunk, keep reconnects idempotent, "
-            "and move long-running generation to a background worker. The final event should include completion "
-            "metadata so the client can distinguish a finished response from an interrupted connection."
+            "Socket.IO streaming generation example\n\n"
+            "1. The Dash callback validates the connection ID and locale before starting the server task.\n"
+            "2. The server emits stream_chunk events as content becomes available. A clientside callback appends "
+            "them directly, avoiding a Dash JSON request for every chunk.\n"
+            "3. A stream_complete event carries completion metadata so the UI can distinguish completion, "
+            "cancellation, and disconnection.\n\n"
+            "Unlike one-way SSE, Socket.IO is a better fit when acknowledgements, room broadcasts, or bidirectional "
+            "control are required. In production, add sequence numbers and handle retries idempotently."
         )
     else:
         text = (
-            "应用会先校验请求并收集相关运行上下文，然后在部分结果可用时立即分块推送，"
-            "让页面无需反复轮询服务端也能持续呈现生成过程。\n\n"
-            "在生产环境中，建议为每个分块保留递增序号，保证断线重连后的处理具有幂等性，"
-            "并将耗时较长的生成任务交给后台工作进程。最后一个事件应携带完成信息，"
-            "以便浏览器区分正常结束和连接意外中断。"
+            "Socket.IO 流式生成示例\n\n"
+            "1. Dash 回调校验当前连接 ID 和语言偏好，再启动服务端生成任务。\n"
+            "2. 服务端通过 stream_chunk 事件逐块推送内容，浏览器端回调直接拼接结果，"
+            "避免每个分块都经过 Dash JSON 请求。\n"
+            "3. stream_complete 事件携带完成元数据，界面可以区分正常结束、主动停止与连接中断。\n\n"
+            "与单向 SSE 相比，Socket.IO 更适合需要确认、房间广播或双向控制的实时场景。"
+            "生产环境应为分块添加递增序号，保证重连和重复投递时的处理幂等。"
         )
     chunks = [text[index : index + 12] for index in range(0, len(text), 12)]
     for index, chunk in enumerate(chunks, start=1):
+        if cancel_event and cancel_event.is_set():
+            await server.emit("stream_complete", {"chunks": index - 1, "cancelled": True}, to=sid)
+            return
         await server.emit("stream_chunk", {"text": chunk, "index": index}, to=sid)
         await asyncio.sleep(0.08)
-    await server.emit("stream_complete", {"chunks": len(chunks)}, to=sid)
+    await server.emit("stream_complete", {"chunks": len(chunks), "cancelled": False}, to=sid)
 
 
 async def run_progress(server: socketio.AsyncServer, sid: str) -> None:

@@ -15,7 +15,7 @@ from .spec import DemoSpec
 DEMO_DIRECTIVE = re.compile(r"<!--\s*demo:([^>]+?)\s*-->")
 
 
-def _module_segment(value: str) -> str:
+def module_segment(value: str) -> str:
     return value.replace("-", "_")
 
 
@@ -47,7 +47,7 @@ def demo_pages() -> dict[str, str]:
     return result
 
 
-def _page_module_names(page_key: str) -> tuple[str, ...]:
+def page_module_names(page_key: str) -> tuple[str, ...]:
     from ..utils.catalog import PAGES_BY_KEY
 
     page = PAGES_BY_KEY[page_key]
@@ -55,7 +55,7 @@ def _page_module_names(page_key: str) -> tuple[str, ...]:
     while page.parent is not None:
         page = PAGES_BY_KEY[page.parent]
         module_key = page.key
-    module = f"{__package__}.{_module_segment(page.category)}.{_module_segment(module_key)}.layout"
+    module = f"{__package__}.{module_segment(page.category)}.{module_segment(module_key)}.layout"
     return (module,)
 
 
@@ -63,7 +63,7 @@ def _page_module_names(page_key: str) -> tuple[str, ...]:
 def page_demos(page_key: str) -> tuple[DemoSpec, ...]:
     """Import and return one page's demos on first use."""
     demos: list[DemoSpec] = []
-    for module_name in _page_module_names(page_key):
+    for module_name in page_module_names(page_key):
         module = import_module(module_name)
         demos.extend(demo for demo in module.DEMOS if demo.page == page_key)
     return tuple(demos)

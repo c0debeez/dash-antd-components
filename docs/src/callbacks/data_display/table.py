@@ -102,7 +102,7 @@ def pagination():
     )
 
 
-def _reorder_from_drag_event(event, items):
+def reorder_from_drag_event(event, items):
     if not event or event.get("type") != "dragEnd" or event.get("canceled"):
         raise PreventUpdate
     source = event.get("source") or {}
@@ -119,7 +119,7 @@ def _reorder_from_drag_event(event, items):
     return reordered
 
 
-def _update_row_sortable_indices(rows):
+def update_row_sortable_indices(rows):
     for index, row in enumerate(rows):
         for value in row.values():
             if isinstance(value, dict) and value.get("type") == "Sortable":
@@ -222,7 +222,7 @@ def register_callbacks(app):  # noqa: C901
         prevent_initial_call=True,
     )
     def reorder_table_rows(event, rows):
-        return _update_row_sortable_indices(_reorder_from_drag_event(event, rows))
+        return update_row_sortable_indices(reorder_from_drag_event(event, rows))
 
     @app.callback(
         Output("table-drag-columns", "columns"),
@@ -231,7 +231,7 @@ def register_callbacks(app):  # noqa: C901
         prevent_initial_call=True,
     )
     def reorder_table_columns(event, columns):
-        reordered = [dict(column) for column in _reorder_from_drag_event(event, columns)]
+        reordered = [dict(column) for column in reorder_from_drag_event(event, columns)]
         for index, column in enumerate(reordered):
             title = column.get("title")
             if isinstance(title, dict) and isinstance(title.get("props"), dict):
@@ -245,7 +245,7 @@ def register_callbacks(app):  # noqa: C901
         prevent_initial_call=True,
     )
     def reorder_table_rows_with_handle(event, rows):
-        return _update_row_sortable_indices(_reorder_from_drag_event(event, rows))
+        return update_row_sortable_indices(reorder_from_drag_event(event, rows))
 
     @app.callback(
         Output("table-pagination-demo", "pagination"),

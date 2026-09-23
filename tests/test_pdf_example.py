@@ -192,9 +192,9 @@ def test_pdf_demo_grid(example):
     from dash import html
 
     from docs.src.layouts.extensions.pdf.layout import DEMOS
-    from docs.src.utils.renderer import _demo_grid
+    from docs.src.utils.renderer import demo_grid
 
-    grid = _demo_grid([(demo, html.Div()) for demo in DEMOS])
+    grid = demo_grid([(demo, html.Div()) for demo in DEMOS])
     assert grid.className == "grid grid-cols-1 items-start gap-5 md:grid-cols-2"
     assert len(grid.children) == 4
 
@@ -321,7 +321,7 @@ def test_generation_code_modal_uses_selection(example, monkeypatch):
         code_viewer,
         "ctx",
         SimpleNamespace(
-            triggered_id={"type": "usage-demo-more", "index": "pdf-generation"},
+            triggered_id={"type": "demo-more", "index": "pdf-generation"},
             triggered=[{"value": ["code"]}],
         ),
     )

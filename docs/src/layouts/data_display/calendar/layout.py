@@ -444,7 +444,7 @@ SELECT_CALLBACK = """
     Output("calendar-select-alert", "title"),
     Input("calendar-select", "value"),
     Input("calendar-select", "selectSource"),
-    State("usage-preferences", "data"),
+    State("preferences", "data"),
 )
 def show_calendar_selection(value, source, preferences):
     english = normalize_locale(preferences) == "en-us"

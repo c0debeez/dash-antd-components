@@ -43,11 +43,11 @@ MAIN_BUNDLE_MAX_BYTES = 800 * 1024
 MAIN_BUNDLE_MAX_GZIP_BYTES = 240 * 1024
 NON_CHUNK_JAVASCRIPT = {"dash_antd_components.js"}
 VISUALIZATION_CHUNK_BUDGETS = {
-    "async-visualization-common.js": (900 * 1024, 250 * 1024),
-    "async-chart.js": (900 * 1024, 270 * 1024),
+    "async-antv-shared.js": (900 * 1024, 250 * 1024),
+    "async-g2.js": (900 * 1024, 270 * 1024),
     "async-infographic.js": (850 * 1024, 260 * 1024),
-    "async-sheet.js": (500 * 1024, 150 * 1024),
-    "async-sheet-export.js": (100 * 1024, 40 * 1024),
+    "async-s2.js": (500 * 1024, 150 * 1024),
+    "async-s2-export.js": (100 * 1024, 40 * 1024),
 }
 
 

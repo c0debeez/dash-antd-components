@@ -7,7 +7,7 @@ import time
 from dash import Input, Output, State, no_update
 
 
-def _register_lazy_callback(app):
+def register_lazy_callback(app):
     @app.callback(
         Output("cascader-lazy", "options"),
         Output("cascader-lazy-output", "children"),
@@ -37,7 +37,7 @@ def _register_lazy_callback(app):
 
 
 def register_callbacks(app):
-    _register_lazy_callback(app)
+    register_lazy_callback(app)
 
     @app.callback(
         Output("cascader-custom-trigger-text", "children"),

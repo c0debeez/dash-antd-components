@@ -2,23 +2,23 @@
 
 from dash import Input, Output, State, no_update
 
-from ...layouts.app.chrome import _search_items
+from ...layouts.app.chrome import search_items
 from ...utils.catalog import PAGES_BY_KEY
 from ...utils.i18n import normalize_locale, text
 
 
 def register_callbacks(app) -> None:
     @app.callback(
-        Output("usage-search-results", "items"),
-        Output("usage-search-results", "activeKey"),
-        Output("usage-search-results", "selectedKeys"),
-        Output("usage-search-results-panel", "hidden"),
-        Input("usage-search-query", "value"),
-        Input("usage-locale", "data"),
+        Output("search-results", "items"),
+        Output("search-results", "activeKey"),
+        Output("search-results", "selectedKeys"),
+        Output("search-results-panel", "hidden"),
+        Input("search-query", "value"),
+        Input("locale", "data"),
     )
     def search_results(value, locale_value):
         locale = normalize_locale(locale_value)
-        items = _search_items(app, locale, value or "")
+        items = search_items(app, locale, value or "")
         if not items:
             return (
                 [{"key": "__empty", "label": text("search_empty", locale), "disabled": True}],
@@ -30,10 +30,10 @@ def register_callbacks(app) -> None:
         return items, first_key, [first_key], not bool(value)
 
     @app.callback(
-        Output("usage-location", "href"),
-        Output("usage-search-query", "value"),
-        Input("usage-search-results", "n_clicks"),
-        State("usage-search-results", "activeKey"),
+        Output("location", "href"),
+        Output("search-query", "value"),
+        Input("search-results", "n_clicks"),
+        State("search-results", "activeKey"),
         prevent_initial_call=True,
     )
     def open_search_result(_, active_key):

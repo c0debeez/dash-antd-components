@@ -131,8 +131,8 @@ def test_sse_routes_are_registered_on_the_fastapi_app(monkeypatch):
     monkeypatch.setattr(infographic_view, "generate_infographic_events", infographic_events)
     app = create_app({"TESTING": True, "OPENAI_API_KEY": "test-key"})
     cases = (
-        ("GET", "/api/event-source-get", None, "data: 关于".encode()),
-        ("POST", "/api/event-source-post", {"message": "test"}, b'data: For "test'),
+        ("GET", "/api/event-source-get", None, "data: 主题".encode()),
+        ("POST", "/api/event-source-post", {"message": "test"}, b"data: Topic: tes"),
         ("GET", "/markdown-sse?locale=en-us", None, b"data: # SSE streaming Markdown"),
         ("GET", "/markdown-syntax-sse?demo=link&locale=en-us", None, b"data: Learn more"),
         ("POST", "/infographic-llm-sse", {"prompt": "infographic zh"}, b"data: infographic zh"),
@@ -178,6 +178,7 @@ def test_documentation_endpoints_are_registered_with_fastapi_routers():
         "/api/chart/examples",
         "/api/chart/generate",
         "/api/socketio/tasks",
+        "/api/socketio/tasks/cancel",
         "/api/upload",
         "/infographic-llm-sse",
         "/markdown-sse",

@@ -35,8 +35,8 @@ dash_antd_components = ["*.map"]
 dev = [
     "babel>=2.18.0",
     "dash-pdf-components>=0.2.2",
-    "dash-startup-loading-plugin>=1.1.0",
-    "dash[async,fastapi,testing]>=4.4.1",
+    "dash-startup-loading-plugin",
+    "dash[async,fastapi,testing]==4.5.0rc0",
     "fonttools[woff]==4.64.0",
     "httpx>=0.28.1",
     "openai==3.7.0",
@@ -110,3 +110,6 @@ exclude = [
 ]
 pythonVersion = "3.10"
 typeCheckingMode = "standard"
+
+[tool.uv.sources]
+dash-startup-loading-plugin = { path = "../dash-startup-loading-plugin", editable = true }

@@ -6226,9 +6226,8 @@ msgid "api.Chart.export"
 msgstr ""
 "Whether to show the built-in image download button. True uses PNG "
 "defaults; a dictionary can configure format (png, jpeg, or webp; default "
-"png), filename (without an extension; default chart), quality "
-"(JPEG/WebP encoding quality; default 0.92), and pixelRatio (output scale;"
-" default 1)"
+"png), filename (without an extension; default chart), quality (JPEG/WebP "
+"encoding quality; default 0.92), and pixelRatio (output scale; default 1)"
 
 msgid "api.Chart.hoverData"
 msgstr "Data from the latest G2 element hover event. Read-only"
@@ -6258,27 +6257,6 @@ msgstr "Data from the latest G2 element or brush selection event. Read-only"
 
 msgid "api.Chart.style"
 msgstr "Inline style of the chart root element"
-
-msgid "api.GridBreakpoint.activeBreakpoints"
-msgstr "Names of the currently active breakpoints."
-
-msgid "api.GridBreakpoint.className"
-msgstr "CSS class for the root element."
-
-msgid "api.GridBreakpoint.id"
-msgstr "Unique ID used to identify the component in Dash callbacks."
-
-msgid "api.GridBreakpoint.key"
-msgstr "Unique identifier used by React when rendering lists."
-
-msgid "api.GridBreakpoint.refreshOnChange"
-msgstr "Whether to refresh state when breakpoints change."
-
-msgid "api.GridBreakpoint.screens"
-msgstr "Current match state for every breakpoint."
-
-msgid "api.GridBreakpoint.style"
-msgstr "Inline CSS styles for the root element."
 
 msgid "api.HappyProvider.children"
 msgstr ""
@@ -8393,9 +8371,6 @@ msgstr "Number of cancel operations. Read-only"
 
 msgid "api.Popconfirm.n_confirm"
 msgstr "Number of confirm operations. Read-only"
-
-msgid "api.Popconfirm.n_popup_clicks"
-msgstr "Number of popup clicks. Read-only; incremented by onPopupClick."
 
 msgid "api.Popconfirm.fresh"
 msgstr "Always refresh popup content while hidden."
@@ -20421,7 +20396,7 @@ msgid "demo.grid-sort.title"
 msgstr "Grid sort"
 
 msgid "demo.grid-use-breakpoint.description"
-msgstr "GridBreakpoint exposes the current breakpoint state to Dash callbacks"
+msgstr "Fragment exposes the current breakpoint state to Dash callbacks"
 
 msgid "demo.grid-use-breakpoint.title"
 msgstr "useBreakpoint Hook"
@@ -24743,7 +24718,7 @@ msgstr ""
 "object.\n"
 "- `Col.xs` through `Col.xxxl` accept a grid span or a `ColSize` "
 "dictionary.\n"
-"- `GridBreakpoint` renders no visible content. It exposes the current "
+"- `Fragment` renders no visible content. It exposes the current "
 "responsive state to Dash callbacks through `screens` and "
 "`activeBreakpoints`.\n"
 "- Responsive objects use the `xs`, `sm`, `md`, `lg`, `xl`, `xxl`, and "
@@ -26536,9 +26511,6 @@ msgstr "Number of pause events. Read-only"
 msgid "api.CountDown.n_stop"
 msgstr "Number of stop events. Read-only"
 
-msgid "api.CountDown.n_tick"
-msgstr "Number of timer ticks. Read-only"
-
 msgid "api.CountDown.n_complete"
 msgstr "Number of completion events. Read-only"
 
@@ -26577,21 +26549,6 @@ msgstr "Component-level picker locale configuration."
 
 msgid "api.DirectoryTree.switcherLoadingIcon"
 msgstr "Icon shown while an asynchronously loaded node is pending."
-
-msgid "api.DragDropProvider.n_drag_start"
-msgstr "Number of drag-start events. Read-only"
-
-msgid "api.DragDropProvider.n_drag_move"
-msgstr "Number of drag-move events. Read-only"
-
-msgid "api.DragDropProvider.n_drag_over"
-msgstr "Number of drag-over events. Read-only"
-
-msgid "api.DragDropProvider.n_drag_end"
-msgstr "Number of drag-end events. Read-only"
-
-msgid "api.DragDropProvider.n_collision"
-msgstr "Number of collision events. Read-only"
 
 msgid "api.Drawer.n_close"
 msgstr "Number of close events. Read-only"
@@ -29266,7 +29223,7 @@ msgid "content.悬浮数据单元格查看详情并选择下钻"
 msgstr "Hover over a data cell to view details and choose drill-down"
 
 msgid "page.prism.title"
-msgstr "Prism Code Highlighting"
+msgstr "Prism"
 
 msgid "demo.prism-basic.title"
 msgstr "Basic"
@@ -29286,3 +29243,4 @@ msgid "document.prism.block-1"
 msgstr ""
 "Prism provides syntax highlighting for source-code examples and follows "
 "the active Ant Design theme by default."
+

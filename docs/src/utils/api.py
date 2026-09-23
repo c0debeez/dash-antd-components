@@ -27,3 +27,10 @@ class API:
             SocketTaskRequest(task=task, socket_id=socket_id, locale=locale),
             SocketTaskResponse,
         )
+
+    async def cancel_socket_task(self, task: SocketTask, socket_id: str) -> None:
+        await self.post(
+            "api/socketio/tasks/cancel",
+            SocketTaskRequest(task=task, socket_id=socket_id),
+            SocketTaskResponse,
+        )

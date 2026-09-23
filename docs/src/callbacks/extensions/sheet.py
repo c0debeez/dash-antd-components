@@ -44,7 +44,7 @@ def pivot_data(values=("sales", "profit"), locale="zh-cn"):
     )
 
 
-def _linked_chart_options(data, locale="zh-cn"):
+def linked_chart_options(data, locale="zh-cn"):
     chart_data = [
         {
             "label": f"{item['city']} · {item['type']}",
@@ -68,7 +68,7 @@ def _linked_chart_options(data, locale="zh-cn"):
     )
 
 
-def _linked_sales(cell_data, locale="zh-cn"):
+def linked_sales(cell_data, locale="zh-cn"):
     localized_data = localize_component(SALES_DATA, normalize_locale(locale))
     query = linked_query(cell_data)
     linked_data = [item for item in localized_data if all(item.get(key) == value for key, value in query.items())]
@@ -90,8 +90,8 @@ def linked_query(cell_data):
 
 def linked_sales_update(selected_data, locale="zh-cn"):
     cells = (selected_data or {}).get("cells") or []
-    linked_data, title = _linked_sales(cells[0] if cells else None, locale)
-    return _linked_chart_options(linked_data, locale), title
+    linked_data, title = linked_sales(cells[0] if cells else None, locale)
+    return linked_chart_options(linked_data, locale), title
 
 
 def sheet_theme_update(theme_name, theme_color):
@@ -132,7 +132,7 @@ def register_callbacks(app):
     @app.callback(
         Output("sheet-dynamic", "dataCfg"),
         Input("sheet-metric-control", "value"),
-        State("usage-locale", "data"),
+        State("locale", "data"),
     )
     def update_metric(value, locale):
         return pivot_data(("sales",) if value == "sales" else ("sales", "profit"), locale)
@@ -143,7 +143,7 @@ def register_callbacks(app):
         Output("sheet-switcher-control", "columns"),
         Output("sheet-switcher-control", "values"),
         Input("sheet-switcher-control", "result"),
-        State("usage-locale", "data"),
+        State("locale", "data"),
         prevent_initial_call=True,
     )
     def update_s2_fields(result, locale):
@@ -181,7 +181,7 @@ def register_callbacks(app):
         Output("sheet-linked-chart", "options"),
         Output("sheet-linked-title", "children"),
         Input("sheet-events", "selectionState"),
-        State("usage-locale", "data"),
+        State("locale", "data"),
         prevent_initial_call=True,
     )
     def link_sales_data(selected_data, locale):
@@ -198,7 +198,7 @@ def register_callbacks(app):
         Input("sheet-population-mode", "value"),
         Input("sheet-population-sheet", "eventData"),
         Input("sheet-population-reset", "n_clicks"),
-        Input("usage-locale", "data"),
+        Input("locale", "data"),
         State("sheet-population-state", "data"),
     )
     def update_population_analysis(mode, event_data, _reset, locale, state):

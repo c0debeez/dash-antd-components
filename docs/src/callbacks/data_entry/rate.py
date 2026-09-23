@@ -13,7 +13,7 @@ def register_callbacks(app):
     @app.callback(
         Output("rate-copywriting-text", "children"),
         Input("rate-copywriting", "value"),
-        State("usage-preferences", "data"),
+        State("preferences", "data"),
     )
     def show_rate_copywriting(value, preferences):
         if not value:

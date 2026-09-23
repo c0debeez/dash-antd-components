@@ -172,9 +172,9 @@ def dash_state():
                         "label": "回调输出",
                         "forceRender": True,
                         "children": dac.Prism(
-                            "open=False\nn_confirm=0\nn_cancel=0\nn_popup_clicks=0",
+                            "open=False\nn_confirm=0\nn_cancel=0",
                             id="popconfirm-state-output",
-                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                            className="m-0 rounded bg-(--ant-color-fill-quaternary) p-3",
                             language="json",
                         ),
                     }
@@ -251,14 +251,12 @@ STATE_CALLBACK = """@app.callback(
     Input("popconfirm-state", "open"),
     Input("popconfirm-state", "n_confirm"),
     Input("popconfirm-state", "n_cancel"),
-    Input("popconfirm-state", "n_popup_clicks"),
 )
-def show_popconfirm_state(opened, confirms, cancels, popup_clicks):
+def show_popconfirm_state(opened, confirms, cancels):
     return (
         f"open={opened!r}\\n"
         f"n_confirm={confirms or 0}\\n"
-        f"n_cancel={cancels or 0}\\n"
-        f"n_popup_clicks={popup_clicks or 0}"
+        f"n_cancel={cancels or 0}"
     )
 """
 

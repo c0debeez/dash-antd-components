@@ -1376,8 +1376,6 @@ export interface PopconfirmProps extends AntdComponentProps, OpenStateProps, Sem
     n_confirm?: number;
     /** Number of cancellations. Read-only; incremented by onCancel. */
     n_cancel?: number;
-    /** Number of popup clicks. Read-only; incremented by onPopupClick. */
-    n_popup_clicks?: number;
 }
 
 export interface PopoverProps extends AntdComponentProps, OpenStateProps, SemanticDOMProps {

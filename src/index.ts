@@ -75,7 +75,6 @@ import Listy from "components/core/dataDisplay/Listy";
 import Masonry from "components/core/layout/Masonry";
 import Markdown from "components/extensions/Markdown";
 import LunarCalendar from "components/extensions/LunarCalendar";
-import GridBreakpoint from "components/core/layout/GridBreakpoint";
 import Mentions from "components/core/dataEntry/Mentions";
 import Menu from "components/core/navigation/Menu";
 import Message from "components/core/feedback/Message";
@@ -263,7 +262,6 @@ export {
     Fragment,
     Header,
     HappyProvider,
-    GridBreakpoint,
     Icon,
     IconFont,
     Image,

@@ -138,7 +138,7 @@ dacfuncs.tagRender = function (props, options) {
 """
 
 
-def _technology_badges(get_relative_path=lambda path: path):
+def technology_badges(get_relative_path=lambda path: path):
     icon_class = "size-4 shrink-0"
     icon_style = {"fontSize": 16}
     technologies = (
@@ -213,7 +213,7 @@ def _technology_badges(get_relative_path=lambda path: path):
             )
             for key, label, icon, href in technologies
         ],
-        id="usage-build-info",
+        id="build-info",
         gap=4,
         align="center",
         wrap=True,
@@ -221,7 +221,7 @@ def _technology_badges(get_relative_path=lambda path: path):
     )
 
 
-def _overview_code(
+def overview_code(
     label,
     code,
     *,
@@ -269,7 +269,7 @@ def _overview_code(
     )
 
 
-def _overview(locale="zh-cn", get_relative_path=lambda path: path):
+def overview(locale="zh-cn", get_relative_path=lambda path: path):
     mcp_agent_guides = {
         key: {
             "label": guide["label"],
@@ -317,7 +317,7 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path):
                         type="secondary",
                         className="mb-0 mt-2 text-sm",
                     ),
-                    _technology_badges(get_relative_path),
+                    technology_badges(get_relative_path),
                 ],
                 className="mb-8",
             ),
@@ -347,8 +347,8 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path):
                     ),
                     html.Div(
                         [
-                            _overview_code("pip", "pip install dash-ant-design"),
-                            _overview_code("uv", "uv add dash-ant-design"),
+                            overview_code("pip", "pip install dash-ant-design"),
+                            overview_code("uv", "uv add dash-ant-design"),
                         ],
                         className="grid min-w-0 gap-3",
                     ),
@@ -359,7 +359,7 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path):
                 [
                     dac.Title(text("overview_import", locale), level=3, className="mb-2"),
                     dac.Paragraph(text("overview_import_description", locale), type="secondary"),
-                    _overview_code(
+                    overview_code(
                         "Python",
                         "import dash_antd_components as dac",
                         language="python",
@@ -391,7 +391,7 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path):
                         ],
                         className="mb-4 flex min-w-0 flex-col items-start gap-2",
                     ),
-                    _overview_code(
+                    overview_code(
                         text("overview_mcp_command_label", locale),
                         default_mcp_guide["command"],
                         content_id="overview-mcp-command",
@@ -400,7 +400,7 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path):
                     ),
                     dac.Title(text("overview_mcp_usage", locale), level=4, className="mb-2 mt-6"),
                     dac.Paragraph(text("overview_mcp_usage_description", locale), type="secondary"),
-                    _overview_code(
+                    overview_code(
                         text("overview_mcp_prompt_label", locale),
                         text("overview_mcp_prompt", locale),
                         content_id="overview-mcp-prompt",
@@ -500,7 +500,7 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path):
                 [
                     dac.Title(text("overview_quick_start", locale), level=3, className="mb-2"),
                     dac.Paragraph(text("overview_quick_start_description", locale), type="secondary"),
-                    _overview_code(
+                    overview_code(
                         "app.py",
                         OVERVIEW_APP_CODE,
                         language="python",
@@ -571,14 +571,14 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path):
                     ),
                     html.Div(
                         [
-                            _overview_code(
+                            overview_code(
                                 "Python",
                                 FUNCTION_PROPS_BASIC_PYTHON_CODE,
                                 language="python",
                                 copyable=True,
                                 show_line_numbers=True,
                             ),
-                            _overview_code(
+                            overview_code(
                                 "assets/formatUsd.js",
                                 FUNCTION_PROPS_BASIC_JAVASCRIPT_CODE,
                                 language="javascript",
@@ -595,14 +595,14 @@ def _overview(locale="zh-cn", get_relative_path=lambda path: path):
                     ),
                     html.Div(
                         [
-                            _overview_code(
+                            overview_code(
                                 "Python",
                                 FUNCTION_PROPS_COMPONENT_PYTHON_CODE,
                                 language="python",
                                 copyable=True,
                                 show_line_numbers=True,
                             ),
-                            _overview_code(
+                            overview_code(
                                 "assets/functions.js",
                                 FUNCTION_PROPS_COMPONENT_JAVASCRIPT_CODE,
                                 language="javascript",

@@ -103,12 +103,12 @@
     opacity: 1;
 }
 
-#usage-header[hidden]+#usage-content-scroll {
+#header[hidden]+#content-scroll {
     padding-top: 1.25rem !important;
 }
 
 @media (min-width: 48rem) {
-    #usage-header[hidden]+#usage-content-scroll {
+    #header[hidden]+#content-scroll {
         padding-top: 2rem !important;
     }
 }

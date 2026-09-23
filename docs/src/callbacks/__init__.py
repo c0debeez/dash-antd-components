@@ -11,7 +11,7 @@ from dash import Dash
 _REGISTERED_APPS: WeakSet[Dash] = WeakSet()
 
 
-def _callback_modules() -> tuple[str, ...]:
+def callback_modules() -> tuple[str, ...]:
     prefix = f"{__name__}."
     return tuple(
         sorted(
@@ -26,7 +26,7 @@ def register_callbacks(app: Dash) -> None:
     """Register every callback module exactly once for one Dash app."""
     if app in _REGISTERED_APPS:
         return
-    for module_name in _callback_modules():
+    for module_name in callback_modules():
         register = getattr(import_module(module_name), "register_callbacks", None)
         if register is not None:
             register(app)

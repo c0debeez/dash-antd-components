@@ -57,7 +57,7 @@ def register_callbacks(app):
             "___": Input("checkbox-toggle-disabled", "n_clicks"),
             "checked": State("checkbox-controlled", "checked"),
             "disabled": State("checkbox-controlled", "disabled"),
-            "preferences": State("usage-preferences", "data"),
+            "preferences": State("preferences", "data"),
         },
     )
     def update_controlled_checkbox(_, __, ___, checked, disabled, preferences):

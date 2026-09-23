@@ -7,7 +7,7 @@ import dash_antd_components as dac
 from ...spec import DemoSpec
 
 
-def _notification(
+def notification(
     notification_id,
     *,
     title="通知标题",
@@ -43,7 +43,7 @@ def basic():
                 wrap=True,
             ),
             *[
-                _notification(
+                notification(
                     {"type": "notification-basic", "kind": kind},
                     type=kind,
                     title=f"{label}通知",
@@ -64,8 +64,8 @@ def duration():
                 ],
                 wrap=True,
             ),
-            _notification("notification-duration-default-notice"),
-            _notification(
+            notification("notification-duration-default-notice"),
+            notification(
                 "notification-duration-persistent-notice",
                 title="需要手动关闭",
                 duration=0,
@@ -84,11 +84,11 @@ def icon_and_actions():
                 ],
                 wrap=True,
             ),
-            _notification(
+            notification(
                 "notification-custom-icon-notice",
                 icon=dac.Icon(icon="smile-outlined", style={"color": "var(--ant-color-success)"}),
             ),
-            _notification(
+            notification(
                 "notification-custom-actions-notice",
                 title="文件已经准备好",
                 description="可以立即下载，也可以稍后在文件中心查看。",
@@ -124,7 +124,7 @@ def placement():
                 style={"width": 180},
             ),
             dac.Button("打开通知", id="notification-placement-open", type="primary"),
-            _notification("notification-placement-notice", placement="topRight"),
+            notification("notification-placement-notice", placement="topRight"),
         ],
         gap="small",
         wrap=True,
@@ -136,7 +136,7 @@ def update_notice():
     return html.Div(
         [
             dac.Button("更新通知内容", id="notification-update-open", type="primary"),
-            _notification(
+            notification(
                 "notification-update-notice",
                 notificationKey="notification-update-key",
                 duration=0,
@@ -149,7 +149,7 @@ def stack():
     return html.Div(
         [
             dac.Button("连续打开通知", id="notification-stack-open", type="primary"),
-            _notification(
+            notification(
                 "notification-stack-notice",
                 stack={"threshold": 3},
                 duration=0,
@@ -169,18 +169,18 @@ def progress():
                 ],
                 wrap=True,
             ),
-            _notification(
+            notification(
                 "notification-progress-pause-notice",
                 showProgress=True,
                 pauseOnHover=True,
             ),
-            _notification(
+            notification(
                 "notification-progress-continue-notice",
                 showProgress=True,
                 pauseOnHover=False,
             ),
             dac.ConfigProvider(
-                _notification(
+                notification(
                     "notification-progress-custom-notice",
                     showProgress=True,
                     pauseOnHover=True,
@@ -201,7 +201,7 @@ def semantic_style():
                 ],
                 wrap=True,
             ),
-            _notification(
+            notification(
                 "notification-style-object-notice",
                 classNames={"root": "notification-semantic-root"},
                 styles={
@@ -211,7 +211,7 @@ def semantic_style():
                     "title": {"color": "var(--ant-color-primary)"},
                 },
             ),
-            _notification(
+            notification(
                 "notification-style-function-notice",
                 type="success",
                 classNames={"function": "notification.semanticClassNames"},
@@ -231,7 +231,7 @@ def destroy():
                 ],
                 wrap=True,
             ),
-            _notification(
+            notification(
                 "notification-destroy-notice",
                 notificationKey="notification-destroy-key",
                 duration=0,
@@ -244,7 +244,7 @@ def dash_state():
     return dac.Flex(
         [
             dac.Button("打开可交互通知", id="notification-state-open", type="primary"),
-            _notification(
+            notification(
                 "notification-state-notice",
                 title="点击或关闭此通知",
                 duration=0,
@@ -522,7 +522,7 @@ DEMOS = (
 )
 
 
-def _register_open_callbacks(app):
+def register_open_callbacks(app):
     @app.callback(
         Output({"type": "notification-basic", "kind": ALL}, "operation"),
         Input({"type": "notification-basic-button", "kind": ALL}, "n_clicks"),
@@ -571,7 +571,7 @@ def _register_open_callbacks(app):
         return selected_placement, "open"
 
 
-def _register_content_callbacks(app):
+def register_content_callbacks(app):
     @app.callback(
         Output("notification-update-notice", "title"),
         Output("notification-update-notice", "description"),
@@ -627,7 +627,7 @@ def _register_content_callbacks(app):
         return no_update, "open"
 
 
-def _register_state_callbacks(app):
+def register_state_callbacks(app):
     @app.callback(
         Output("notification-destroy-notice", "operation"),
         Input("notification-destroy-open", "n_clicks"),

@@ -37,7 +37,7 @@ class DocumentSource:
     markdown: str
 
 
-def _parse_list(value: str) -> tuple[str, ...]:
+def parse_list(value: str) -> tuple[str, ...]:
     if not (value.startswith("[") and value.endswith("]")):
         raise ValueError(f"Expected a bracketed list, received {value!r}")
     return tuple(item.strip() for item in value[1:-1].split(",") if item.strip())
@@ -67,7 +67,7 @@ def parse_document(path: Path) -> DocumentSource:
     icon = values["icon"]
     if icon not in ICON_NAMES:
         raise ValueError(f"Unknown icon {icon!r} in {path}")
-    components = _parse_list(values["components"])
+    components = parse_list(values["components"])
     page = PageSpec(
         key=values["key"],
         title=values["title"],
@@ -84,7 +84,7 @@ def parse_document(path: Path) -> DocumentSource:
     return DocumentSource(page=page, markdown=source[match.end() :])
 
 
-def _validate_page_hierarchy(result: dict[str, DocumentSource]) -> None:
+def validate_page_hierarchy(result: dict[str, DocumentSource]) -> None:
     for key, document in result.items():
         parent = document.page.parent
         if parent is None:
@@ -125,7 +125,7 @@ def document_sources() -> dict[str, DocumentSource]:
             if previous != document.page.key:
                 raise ValueError(f"Component {component!r} belongs to both {previous!r} and {document.page.key!r}")
         result[document.page.key] = document
-    _validate_page_hierarchy(result)
+    validate_page_hierarchy(result)
     return result
 
 

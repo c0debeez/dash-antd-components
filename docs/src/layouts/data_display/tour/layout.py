@@ -7,7 +7,7 @@ import dash_antd_components as dac
 from ...spec import DemoSpec
 
 
-def _target_row(prefix: str):
+def target_row(prefix: str):
     return dac.Flex(
         [
             dac.Button("上传", id=f"{prefix}-upload", icon=dac.Icon(icon="upload-outlined")),
@@ -19,7 +19,7 @@ def _target_row(prefix: str):
     )
 
 
-def _steps(prefix: str):
+def steps(prefix: str):
     return [
         {
             "title": "上传文件",
@@ -43,8 +43,8 @@ def basic():
     return dac.Flex(
         [
             dac.Button("开始引导", id="tour-basic-start", type="primary"),
-            _target_row("tour-basic"),
-            dac.Tour(id="tour-basic", open=False, current=0, steps=_steps("tour-basic")),
+            target_row("tour-basic"),
+            dac.Tour(id="tour-basic", open=False, current=0, steps=steps("tour-basic")),
         ],
         vertical=True,
         gap="large",
@@ -55,14 +55,14 @@ def non_modal():
     return dac.Flex(
         [
             dac.Button("开始非模态引导", id="tour-non-modal-start", type="primary"),
-            _target_row("tour-non-modal"),
+            target_row("tour-non-modal"),
             dac.Tour(
                 id="tour-non-modal",
                 open=False,
                 current=0,
                 mask=False,
                 type="primary",
-                steps=_steps("tour-non-modal"),
+                steps=steps("tour-non-modal"),
             ),
         ],
         vertical=True,
@@ -116,7 +116,7 @@ def custom_mask():
     return dac.Flex(
         [
             dac.Button("开始引导", id="tour-mask-start", type="primary"),
-            _target_row("tour-mask"),
+            target_row("tour-mask"),
             dac.Tour(
                 id="tour-mask",
                 open=False,
@@ -125,7 +125,7 @@ def custom_mask():
                     "color": "rgba(5, 145, 255, 0.16)",
                     "style": {"boxShadow": "inset 0 0 24px rgba(22, 119, 255, 0.35)"},
                 },
-                steps=_steps("tour-mask"),
+                steps=steps("tour-mask"),
             ),
         ],
         vertical=True,
@@ -137,13 +137,13 @@ def custom_indicators():
     return dac.Flex(
         [
             dac.Button("开始引导", id="tour-indicators-start", type="primary"),
-            _target_row("tour-indicators"),
+            target_row("tour-indicators"),
             dac.Tour(
                 id="tour-indicators",
                 open=False,
                 current=0,
                 indicatorsRender={"function": "tour.indicators"},
-                steps=_steps("tour-indicators"),
+                steps=steps("tour-indicators"),
             ),
         ],
         vertical=True,
@@ -155,13 +155,13 @@ def custom_actions():
     return dac.Flex(
         [
             dac.Button("开始引导", id="tour-actions-start", type="primary"),
-            _target_row("tour-actions"),
+            target_row("tour-actions"),
             dac.Tour(
                 id="tour-actions",
                 open=False,
                 current=0,
                 actionsRender={"function": "tour.actions"},
-                steps=_steps("tour-actions"),
+                steps=steps("tour-actions"),
             ),
         ],
         vertical=True,
@@ -184,13 +184,13 @@ def custom_gap():
                 wrap=True,
             ),
             dac.Button("开始引导", id="tour-gap-start", type="primary"),
-            _target_row("tour-gap"),
+            target_row("tour-gap"),
             dac.Tour(
                 id="tour-gap",
                 open=False,
                 current=0,
                 gap={"offset": 10, "radius": 8},
-                steps=_steps("tour-gap"),
+                steps=steps("tour-gap"),
             ),
         ],
         vertical=True,
@@ -203,7 +203,7 @@ def semantic_style():
         [
             dac.Button("对象样式", id="tour-semantic-object-start", type="primary"),
             dac.Button("函数样式", id="tour-semantic-function-start"),
-            _target_row("tour-semantic"),
+            target_row("tour-semantic"),
             dac.Tour(
                 id="tour-semantic-object",
                 open=False,
@@ -215,14 +215,14 @@ def semantic_style():
                     },
                     "title": {"color": "var(--ant-color-primary-text)"},
                 },
-                steps=_steps("tour-semantic"),
+                steps=steps("tour-semantic"),
             ),
             dac.Tour(
                 id="tour-semantic-function",
                 open=False,
                 current=0,
                 styles={"function": "tour.semanticStyles"},
-                steps=_steps("tour-semantic"),
+                steps=steps("tour-semantic"),
             ),
         ],
         vertical=True,
@@ -234,12 +234,12 @@ def dash_state():
     return dac.Flex(
         [
             dac.Button("开始引导", id="tour-state-start", type="primary"),
-            _target_row("tour-state"),
+            target_row("tour-state"),
             dac.Tour(
                 id="tour-state",
                 open=False,
                 current=0,
-                steps=_steps("tour-state"),
+                steps=steps("tour-state"),
             ),
             dac.Collapse(
                 items=[

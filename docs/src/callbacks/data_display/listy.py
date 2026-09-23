@@ -6,12 +6,12 @@ import time
 
 from dash import Input, Output, State, ctx, no_update
 
-from ...layouts.data_display.listy.layout import _sortable_item
+from ...layouts.data_display.listy.layout import sortable_item
 
 PAGE_SIZE = 50
 
 
-def _reorder_listy_items(event, items):
+def apply_listy_reorder(event, items):
     if not event or event["type"] != "dragEnd" or event["canceled"]:
         return no_update
 
@@ -35,7 +35,7 @@ def _reorder_listy_items(event, items):
         return no_update
 
     item_ids.insert(target_index, item_ids.pop(source_index))
-    return [_sortable_item(item_id, index) for index, item_id in enumerate(item_ids)]
+    return [sortable_item(item_id, index) for index, item_id in enumerate(item_ids)]
 
 
 def register_callbacks(app):
@@ -46,7 +46,7 @@ def register_callbacks(app):
         prevent_initial_call=True,
     )
     def reorder_listy_items(event, items):
-        return _reorder_listy_items(event, items)
+        return apply_listy_reorder(event, items)
 
     @app.callback(
         Output("listy-infinite-demo", "items"),

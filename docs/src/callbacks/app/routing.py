@@ -7,7 +7,7 @@ from typing import Any, Literal, TypedDict
 from dash import Input, Output, ctx, no_update
 
 from ...layouts.app.cache import render_overview, render_standalone_demo
-from ...layouts.app.pages import _not_found
+from ...layouts.app.pages import not_found
 from ...layouts.registry import get_demo
 from ...utils.catalog import PAGES_BY_KEY
 from ...utils.i18n import normalize_locale
@@ -42,14 +42,14 @@ def resolve_route(pathname: str | None, hash_value: str | None) -> tuple[Route, 
 
 def register_callbacks(app) -> None:
     @app.callback(
-        Output("usage-route", "data"),
-        Output("usage-location", "pathname"),
-        Input("usage-location", "pathname"),
-        Input("usage-location", "hash"),
+        Output("route", "data"),
+        Output("location", "pathname"),
+        Input("location", "pathname"),
+        Input("location", "hash"),
     )
     def parse_route(pathname, hash_value):
         path = (pathname or "/").rstrip("/") or "/"
-        if set(ctx.triggered_prop_ids) == {"usage-location.hash"} and "/components/" in path:
+        if set(ctx.triggered_prop_ids) == {"location.hash"} and "/components/" in path:
             return no_update, no_update
         route, canonical_path = resolve_route(pathname, hash_value)
         if canonical_path is None:
@@ -57,11 +57,11 @@ def register_callbacks(app) -> None:
         return route, app.get_relative_path(canonical_path)
 
     @app.callback(
-        Output("usage-content", "children"),
-        Output("usage-content", "data-route-ready"),
-        Input("usage-route", "data"),
-        Input("usage-locale", "data"),
-        running=[(Output("usage-top-progress", "spinning"), True, False)],
+        Output("content", "children"),
+        Output("content", "data-route-ready"),
+        Input("route", "data"),
+        Input("locale", "data"),
+        running=[(Output("top-progress", "spinning"), True, False)],
     )
     def render_route(route: Route | None, locale_value: Any):
         locale = normalize_locale(locale_value)
@@ -75,7 +75,7 @@ def register_callbacks(app) -> None:
                 return render_standalone_demo(key, app.get_relative_path, locale), key
         if route["kind"] == "component" and isinstance(key, str) and key in PAGES_BY_KEY:
             return render_document(key, app.get_relative_path, locale), key
-        return _not_found(locale, app.get_relative_path), "not-found"
+        return not_found(locale, app.get_relative_path), "not-found"
 
     app.clientside_callback(
         """function(route) {
@@ -83,7 +83,7 @@ def register_callbacks(app) -> None:
             document.documentElement.classList.toggle('usage-standalone', standalone);
             return [standalone, standalone];
         }""",
-        Output("usage-sider", "hidden"),
-        Output("usage-header", "hidden"),
-        Input("usage-route", "data"),
+        Output("sider", "hidden"),
+        Output("header", "hidden"),
+        Input("route", "data"),
     )

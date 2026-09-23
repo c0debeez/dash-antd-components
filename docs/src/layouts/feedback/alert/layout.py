@@ -5,7 +5,7 @@ import dash_antd_components as dac
 from ...spec import DemoSpec
 
 
-def _stack(children):
+def stack(children):
     return dac.Flex(children, vertical=True, gap="medium")
 
 
@@ -14,7 +14,7 @@ def basic():
 
 
 def styles():
-    return _stack(
+    return stack(
         [
             dac.Alert(title="成功提示文字", type="success"),
             dac.Alert(title="信息提示文字", type="info"),
@@ -25,7 +25,7 @@ def styles():
 
 
 def filled():
-    return _stack(
+    return stack(
         [
             dac.Alert(title="描边样式", type="info", variant="outlined"),
             dac.Alert(title="填充样式", type="info", variant="filled"),
@@ -34,7 +34,7 @@ def filled():
 
 
 def closable():
-    return _stack(
+    return stack(
         [
             dac.Alert(
                 title="点击关闭按钮",
@@ -67,7 +67,7 @@ def closable():
 
 
 def description():
-    return _stack(
+    return stack(
         [
             dac.Alert(
                 title="成功提示",
@@ -94,7 +94,7 @@ def description():
 
 
 def icons():
-    return _stack(
+    return stack(
         [
             dac.Alert(title="成功提示", type="success", showIcon=True),
             dac.Alert(title="信息提示", type="info", showIcon=True),
@@ -111,7 +111,7 @@ def icons():
 
 
 def banner():
-    return _stack(
+    return stack(
         [
             dac.Alert(title="系统维护通知", banner=True),
             dac.Alert(title="可关闭的顶部公告", banner=True, closable=True),
@@ -123,7 +123,7 @@ def banner():
 
 def custom_icon():
     icon = dac.Icon(icon="smile-outlined")
-    return _stack(
+    return stack(
         [
             dac.Alert(icon=icon, title="showIcon=False", type="success"),
             dac.Alert(icon=icon, title="自定义成功图标", type="success", showIcon=True),
@@ -135,7 +135,7 @@ def custom_icon():
 
 
 def actions():
-    return _stack(
+    return stack(
         [
             dac.Alert(
                 title="操作成功",
@@ -218,7 +218,7 @@ def error_boundary():
 
 
 def semantic_style():
-    return _stack(
+    return stack(
         [
             dac.Alert(
                 title="对象样式",
@@ -244,7 +244,7 @@ def semantic_style():
 
 
 def dash_state():
-    return _stack(
+    return stack(
         [
             dac.Alert(
                 title="关闭后查看 Dash 状态",

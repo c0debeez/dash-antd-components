@@ -14,7 +14,7 @@ DATE_VALUE = "2026-07-30"
 RANGE_VALUE = ["2026-07-24", "2026-07-30"]
 
 
-def _shift_month(value: date, offset: int) -> date:
+def shift_month(value: date, offset: int) -> date:
     month_index = value.year * 12 + value.month - 1 + offset
     year, zero_based_month = divmod(month_index, 12)
     month = zero_based_month + 1
@@ -244,7 +244,7 @@ def presets():
                 presets=[
                     {"label": "昨天", "value": today - timedelta(days=1)},
                     {"label": "上周", "value": today - timedelta(days=7)},
-                    {"label": "上个月", "value": _shift_month(today, -1)},
+                    {"label": "上个月", "value": shift_month(today, -1)},
                 ]
             ),
             dac.DateRangePicker(presets=range_presets),

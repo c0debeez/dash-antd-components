@@ -54,17 +54,17 @@ def show_line():
     )
 
 
-def _take_tree_node(nodes, key):
+def take_tree_node(nodes, key):
     for index, node in enumerate(nodes):
         if node.get("key") == key:
             return nodes.pop(index)
-        child = _take_tree_node(node.get("children", []), key)
+        child = take_tree_node(node.get("children", []), key)
         if child is not None:
             return child
     return None
 
 
-def _insert_tree_node(nodes, target_key, drag_node, after, inside):
+def insert_tree_node(nodes, target_key, drag_node, after, inside):
     for index, node in enumerate(nodes):
         if node.get("key") == target_key:
             if inside:
@@ -72,36 +72,36 @@ def _insert_tree_node(nodes, target_key, drag_node, after, inside):
             else:
                 nodes.insert(index + (1 if after else 0), drag_node)
             return True
-        if _insert_tree_node(node.get("children", []), target_key, drag_node, after, inside):
+        if insert_tree_node(node.get("children", []), target_key, drag_node, after, inside):
             return True
     return False
 
 
-def _clone_tree(nodes):
+def clone_tree(nodes):
     return [
         {
             **node,
-            **({"children": _clone_tree(node["children"])} if "children" in node else {}),
+            **({"children": clone_tree(node["children"])} if "children" in node else {}),
         }
         for node in nodes
     ]
 
 
-def _move_tree_node(tree_data, drop_info, target_key):
-    data = _clone_tree(tree_data)
+def move_tree_node(tree_data, drop_info, target_key):
+    data = clone_tree(tree_data)
     drag_key = (drop_info.get("dragNode") or {}).get("key")
     if not drag_key or drag_key == target_key:
         return data
-    drag_node = _take_tree_node(data, drag_key)
+    drag_node = take_tree_node(data, drag_key)
     if drag_node is None:
         return data
     inside = not drop_info.get("dropToGap", False)
     after = (drop_info.get("dropPosition") or 0) > 0
-    _insert_tree_node(data, target_key, drag_node, after=after, inside=inside)
+    insert_tree_node(data, target_key, drag_node, after=after, inside=inside)
     return data
 
 
-def _register_controlled_callbacks(app):
+def register_controlled_callbacks(app):
     @app.callback(
         Output("tree-controlled", "expandedKeys"),
         Output("tree-controlled", "selectedKeys"),
@@ -129,7 +129,7 @@ def _register_controlled_callbacks(app):
         return f"expandedKeys={expanded!r}\nselectedKeys={selected!r}\ncheckedKeys={checked!r}"
 
 
-def _register_drag_callback(app):
+def register_drag_callback(app):
     @app.callback(
         Output("tree-draggable", "treeData"),
         Output("tree-draggable-output", "children"),
@@ -145,12 +145,12 @@ def _register_drag_callback(app):
 
         if not drop_info or target_key is None:
             return no_update, no_update
-        updated = _move_tree_node(tree_data, drop_info, target_key)
+        updated = move_tree_node(tree_data, drop_info, target_key)
         drag_key = (drop_info.get("dragNode") or {}).get("key")
         return updated, f"已将 {drag_key} 放置到 {target_key}"
 
 
-def _register_async_callback(app):
+def register_async_callback(app):
     @app.callback(
         Output("tree-async", "treeData"),
         Output("tree-async-output", "children"),
@@ -176,7 +176,7 @@ def _register_async_callback(app):
         return updated, f"已加载节点 {loaded_key}"
 
 
-def _register_search_callback(app):
+def register_search_callback(app):
     @app.callback(
         Output("tree-search", "filterTreeNode"),
         Output("tree-search", "expandedKeys"),
@@ -188,7 +188,7 @@ def _register_search_callback(app):
         return {"function": "tree.filterNode", "options": {"query": query}}, expanded
 
 
-def _register_line_callback(app):
+def register_line_callback(app):
     @app.callback(
         Output("tree-line", "showLine"),
         Output("tree-line", "showIcon"),
@@ -202,7 +202,7 @@ def _register_line_callback(app):
         return ({"showLeafIcon": show_leaf} if show_line else False), show_icon
 
 
-def _register_state_callback(app):
+def register_state_callback(app):
     @app.callback(
         Output("tree-state-output", "code"),
         inputs={
@@ -217,9 +217,9 @@ def _register_state_callback(app):
 
 
 def register_callbacks(app):
-    _register_controlled_callbacks(app)
-    _register_drag_callback(app)
-    _register_async_callback(app)
-    _register_search_callback(app)
-    _register_line_callback(app)
-    _register_state_callback(app)
+    register_controlled_callbacks(app)
+    register_drag_callback(app)
+    register_async_callback(app)
+    register_search_callback(app)
+    register_line_callback(app)
+    register_state_callback(app)

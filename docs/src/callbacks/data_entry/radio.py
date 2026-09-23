@@ -24,7 +24,7 @@ def disabled():
     )
 
 
-def _vertical_options(value=1):
+def vertical_options(value=1):
     return [
         {"value": 1, "style": {"height": 32, "lineHeight": "32px"}, "label": "Option A"},
         {"value": 2, "style": {"height": 32, "lineHeight": "32px"}, "label": "Option B"},
@@ -66,7 +66,7 @@ def register_callbacks(app):
 
     @app.callback(Output("radio-vertical-control", "options"), Input("radio-vertical-control", "value"))
     def show_radio_more_input(value):
-        return _vertical_options(value)
+        return vertical_options(value)
 
     @app.callback(
         Output("radio-object-style", "checked"),

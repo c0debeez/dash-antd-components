@@ -103,16 +103,6 @@ export interface DragDropProviderProps extends DashBaseProps {
     overId?: DndIdentifier | null;
     /** Current provider status. */
     status?: "idle" | "initializing" | "dragging";
-    /** Number of published drag-start events. */
-    n_drag_start?: number;
-    /** Number of published drag-move events. */
-    n_drag_move?: number;
-    /** Number of published drag-over events. */
-    n_drag_over?: number;
-    /** Number of published drag-end events. */
-    n_drag_end?: number;
-    /** Number of published collision events. */
-    n_collision?: number;
 }
 
 export interface DndElementProps extends DashBaseProps {

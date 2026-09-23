@@ -92,7 +92,7 @@ def static():
     return html.Div(
         dac.Anchor(
             affix=False,
-            targetContainer="#usage-content-scroll",
+            targetContainer="#content-scroll",
             items=ANCHOR_DOC_ITEMS,
         ),
         className="min-h-44 rounded-md border border-solid border-gray-200 p-5 dark:border-gray-700",
@@ -105,7 +105,7 @@ def click_event():
             dac.Anchor(
                 id="anchor-click-demo",
                 affix=False,
-                targetContainer="#usage-content-scroll",
+                targetContainer="#content-scroll",
                 items=ANCHOR_DOC_ITEMS,
             ),
             dac.Text("尚未点击", id="anchor-click-output", type="secondary"),
@@ -120,7 +120,7 @@ def custom_highlight():
     return html.Div(
         dac.Anchor(
             affix=False,
-            targetContainer="#usage-content-scroll",
+            targetContainer="#content-scroll",
             getCurrentAnchor={"function": "anchor.fixedHighlight", "options": {"href": "#anchor-static"}},
             items=ANCHOR_DOC_ITEMS,
         ),
@@ -224,7 +224,7 @@ def change_event():
             dac.Anchor(
                 id="anchor-change-demo",
                 affix=False,
-                targetContainer="#usage-content-scroll",
+                targetContainer="#content-scroll",
                 items=ANCHOR_DOC_ITEMS,
             ),
             dac.Collapse(

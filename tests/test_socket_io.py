@@ -109,8 +109,25 @@ def test_docs_socket_io_streams_progress_and_file_chunks(monkeypatch):
     assert "file_complete" in names
     streamed_text = "".join(data["text"] for event, data, _ in emitted if event == "stream_chunk")
     progress_stages = [data["stage"] for event, data, _ in emitted if event == "job_progress"]
-    assert "无需反复轮询服务端" in streamed_text
+    assert "避免每个分块都经过 Dash JSON 请求" in streamed_text
     assert progress_stages == ["queued", "preparing", "processing", "calculating", "writing", "completed"]
+
+
+def test_docs_socket_io_stream_can_be_cancelled():
+    server = AsyncMock()
+
+    async def run():
+        cancel_event = asyncio.Event()
+        cancel_event.set()
+        await stream_text(server, "socket-1", "zh-cn", cancel_event)
+
+    asyncio.run(run())
+
+    server.emit.assert_awaited_once_with(
+        "stream_complete",
+        {"chunks": 0, "cancelled": True},
+        to="socket-1",
+    )
 
 
 def test_docs_socket_io_broadcasts_chat_and_isolates_rooms():
@@ -151,12 +168,24 @@ def test_docs_socket_io_uses_running_for_streaming_and_select_controls():
     stream_callback = next(
         item
         for item in callback_specs.values()
-        if item.get("running", {}).get("running") == {"socket-io-stream-start.loading": True}
+        if item.get("running", {}).get("running", {}).get("socket-io-stream-start.loading") is True
     )
     assert stream_callback["clientside_function"] is None
-    assert stream_callback["inputs"] == [{"id": "socket-io-stream-start", "property": "n_clicks"}]
-    assert {state["id"] for state in stream_callback["state"]} == {"socket-io-stream", "usage-preferences"}
-    assert stream_callback["running"]["runningOff"] == {"socket-io-stream-start.loading": False}
+    assert stream_callback["inputs"] == [
+        {"id": "socket-io-stream-start", "property": "n_clicks"},
+        {"id": "socket-io-stream-stop", "property": "n_clicks"},
+    ]
+    assert {state["id"] for state in stream_callback["state"]} == {"socket-io-stream", "preferences"}
+    assert stream_callback["running"]["running"] == {
+        "socket-io-stream-start.loading": True,
+        "socket-io-stream-start.disabled": True,
+        "socket-io-stream-stop.disabled": False,
+    }
+    assert stream_callback["running"]["runningOff"] == {
+        "socket-io-stream-start.loading": False,
+        "socket-io-stream-start.disabled": False,
+        "socket-io-stream-stop.disabled": True,
+    }
 
     progress_callback = next(
         item
@@ -177,7 +206,8 @@ def test_docs_socket_io_uses_running_for_streaming_and_select_controls():
     assert file_callback["running"]["runningOff"] == {"socket-io-file-start.loading": False}
 
     stream_source = socket_io_layout.DEMOS[0].python_source
-    assert 'running=[(Output("socket-io-stream-start", "loading"), True, False)]' in stream_source
+    assert '(Output("socket-io-stream-start", "loading"), True, False)' in stream_source
+    assert '(Output("socket-io-stream-stop", "disabled"), False, True)' in stream_source
     assert 'Output("socket-io-stream", "emit")' not in stream_source
     file_source = socket_io_layout.DEMOS[3].python_source
     assert 'running=[(Output("socket-io-file-start", "loading"), True, False)]' in file_source
@@ -196,6 +226,13 @@ def test_docs_socket_io_uses_running_for_streaming_and_select_controls():
     assert isinstance(cast(Any, room_user).prefix, dac.Avatar)
     assert "disabled" not in join_button.to_plotly_json()["props"]
     assert leave_button.disabled is True
+
+    stream_controls = cast(Any, socket_io_layout.streaming()).children[1].children
+    start_button, stop_button = stream_controls
+    assert start_button.icon.icon == "play-circle-filled"
+    assert stop_button.icon.icon == "stop-filled"
+    assert stop_button.danger is True
+    assert stop_button.disabled is True
 
     join_callback = callback_specs["socket-io-room.emit"]
     leave_callback = next(

@@ -8,8 +8,6 @@ subgroup: communication
 components: [SocketIO]
 ---
 
-<!-- i18n:document.socket-io.block-1 -->
-
 <!-- demo:socket-io-stream -->
 
 <!-- demo:socket-io-progress -->

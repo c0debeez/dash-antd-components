@@ -13,7 +13,7 @@ def register_callbacks(app):
         inputs={
             "value": Input("calendar-select", "value"),
             "source": Input("calendar-select", "selectSource"),
-            "preferences": State("usage-preferences", "data"),
+            "preferences": State("preferences", "data"),
         },
     )
     def show_calendar_selection(value, source, preferences):

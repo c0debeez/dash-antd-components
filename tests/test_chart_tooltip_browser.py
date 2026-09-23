@@ -68,9 +68,7 @@ def test_generated_tooltip_series_and_responsive_canvas(dash_duo, tmp_path, dark
     dash_duo.start_server(app, port=port)
     canvas = dash_duo.wait_for_element("#chart canvas", timeout=30)
     expected = (
-        ["线上", "门店", "合作伙伴", "目标"]
-        if "target" in reference_id
-        else ["自然搜索", "付费广告", "直接访问", "社交媒体"]
+        ["线上", "门店", "合作伙伴", "目标"] if "target" in reference_id else ["自然搜索", "付费广告", "直接访问", "社交媒体"]
     )
 
     def tooltip_complete(driver):

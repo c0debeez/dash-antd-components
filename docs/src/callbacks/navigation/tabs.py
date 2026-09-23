@@ -13,7 +13,7 @@ import dash_antd_components as dac
 from ...utils.i18n import localize_component, normalize_locale
 
 
-def _edit_items(editAction, action, target_key, items, active_key, locale="zh-cn"):
+def edit_items(editAction, action, target_key, items, active_key, locale="zh-cn"):
     if action == "add":
         new_key = f"newTab{editAction}"
         return [
@@ -53,7 +53,7 @@ def register_callbacks(app):  # noqa: C901
     @app.callback(
         Output("tabs-extra-demo", "tabBarExtraContent"),
         Input("tabs-extra-position", "value"),
-        State("usage-preferences", "data"),
+        State("preferences", "data"),
     )
     def update_extra_content(positions, preferences):
         locale = normalize_locale(preferences)
@@ -89,11 +89,11 @@ def register_callbacks(app):  # noqa: C901
             "target_key": State("tabs-size-editable", "editedKey"),
             "items": State("tabs-size-editable", "items"),
             "active_key": State("tabs-size-editable", "activeKey"),
-            "preferences": State("usage-preferences", "data"),
+            "preferences": State("preferences", "data"),
         },
     )
     def edit_size_tabs(editAction, action, target_key, items, active_key, preferences):
-        return _edit_items(
+        return edit_items(
             editAction,
             action,
             target_key,
@@ -116,11 +116,11 @@ def register_callbacks(app):  # noqa: C901
             "target_key": State("tabs-editable-demo", "editedKey"),
             "items": State("tabs-editable-demo", "items"),
             "active_key": State("tabs-editable-demo", "activeKey"),
-            "preferences": State("usage-preferences", "data"),
+            "preferences": State("preferences", "data"),
         },
     )
     def edit_tabs(editAction, action, target_key, items, active_key, preferences):
-        return _edit_items(
+        return edit_items(
             editAction,
             action,
             target_key,
@@ -140,14 +140,14 @@ def register_callbacks(app):  # noqa: C901
             "target_key": State("tabs-custom-add-demo", "editedKey"),
             "items": State("tabs-custom-add-demo", "items"),
             "active_key": State("tabs-custom-add-demo", "activeKey"),
-            "preferences": State("usage-preferences", "data"),
+            "preferences": State("preferences", "data"),
         },
     )
     def edit_custom_tabs(add_clicks, editAction, action, target_key, items, active_key, preferences):
         locale = normalize_locale(preferences)
         if ctx.triggered_id == "tabs-custom-add-button":
-            return _edit_items(add_clicks, "add", None, items, active_key, locale)
-        return _edit_items(editAction, action, target_key, items, active_key, locale)
+            return edit_items(add_clicks, "add", None, items, active_key, locale)
+        return edit_items(editAction, action, target_key, items, active_key, locale)
 
     @app.callback(
         Output("tabs-draggable-demo", "items"),

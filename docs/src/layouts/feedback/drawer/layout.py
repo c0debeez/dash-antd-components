@@ -9,7 +9,7 @@ from ...spec import DemoSpec
 PLACEMENTS = ["top", "right", "bottom", "left"]
 
 
-def _content():
+def content():
     return dac.Flex(
         [
             dac.Paragraph("这是抽屉中的内容。"),
@@ -21,16 +21,16 @@ def _content():
     )
 
 
-def _open_button(button_id, text="打开抽屉"):
+def open_button(button_id, text="打开抽屉"):
     return dac.Button(text, id=button_id, type="primary")
 
 
 def basic():
     return dac.Flex(
         [
-            _open_button("drawer-basic-open"),
+            open_button("drawer-basic-open"),
             dac.Drawer(
-                _content(),
+                content(),
                 id="drawer-basic",
                 title="基础抽屉",
                 open=False,
@@ -52,9 +52,9 @@ def placement():
                 buttonStyle="solid",
                 style={"width": "fit-content"},
             ),
-            _open_button("drawer-placement-open"),
+            open_button("drawer-placement-open"),
             dac.Drawer(
-                _content(),
+                content(),
                 id="drawer-placement",
                 title="自定义位置",
                 placement="left",
@@ -78,7 +78,7 @@ def resizable():
                 optionType="button",
                 style={"width": "fit-content"},
             ),
-            _open_button("drawer-resizable-open", "打开可调整大小的抽屉"),
+            open_button("drawer-resizable-open", "打开可调整大小的抽屉"),
             dac.Collapse(
                 items=[
                     {
@@ -137,9 +137,9 @@ def loading():
                 checkedChildren="加载中",
                 unCheckedChildren="显示内容",
             ),
-            _open_button("drawer-loading-open"),
+            open_button("drawer-loading-open"),
             dac.Drawer(
-                _content(),
+                content(),
                 id="drawer-loading",
                 title="加载中的抽屉",
                 open=False,
@@ -156,9 +156,9 @@ def loading():
 def extra():
     return dac.Flex(
         [
-            _open_button("drawer-extra-open"),
+            open_button("drawer-extra-open"),
             dac.Drawer(
-                _content(),
+                content(),
                 id="drawer-extra",
                 title="带额外操作的抽屉",
                 size=500,
@@ -179,7 +179,7 @@ def render_in_current():
     return html.Div(
         [
             dac.Text("渲染在当前容器内", strong=True),
-            html.Div(_open_button("drawer-current-open"), style={"marginTop": 16}),
+            html.Div(open_button("drawer-current-open"), style={"marginTop": 16}),
             dac.Drawer(
                 dac.Paragraph("抽屉挂载在当前相对定位容器中。"),
                 id="drawer-current",
@@ -293,7 +293,7 @@ def profile():
 def nested():
     return dac.Flex(
         [
-            _open_button("drawer-parent-open"),
+            open_button("drawer-parent-open"),
             dac.Drawer(
                 [
                     dac.Button("打开二级抽屉", id="drawer-child-open", type="primary"),
@@ -336,9 +336,9 @@ def sizes():
                 optionType="button",
                 style={"width": "fit-content"},
             ),
-            _open_button("drawer-size-open"),
+            open_button("drawer-size-open"),
             dac.Drawer(
-                _content(),
+                content(),
                 id="drawer-size",
                 title="预设宽度",
                 placement="right",
@@ -358,7 +358,7 @@ def masks():
         [
             dac.Button("模糊遮罩", id="drawer-mask-blur-open"),
             dac.Drawer(
-                _content(),
+                content(),
                 id="drawer-mask-blur",
                 title="模糊遮罩",
                 mask={"enabled": True, "blur": True},
@@ -366,7 +366,7 @@ def masks():
             ),
             dac.Button("普通遮罩", id="drawer-mask-dimmed-open"),
             dac.Drawer(
-                _content(),
+                content(),
                 id="drawer-mask-dimmed",
                 title="普通遮罩",
                 mask=True,
@@ -374,7 +374,7 @@ def masks():
             ),
             dac.Button("无遮罩", id="drawer-mask-none-open"),
             dac.Drawer(
-                _content(),
+                content(),
                 id="drawer-mask-none",
                 title="无遮罩",
                 mask=False,
@@ -388,9 +388,9 @@ def masks():
 def closable_placement():
     return dac.Flex(
         [
-            _open_button("drawer-closable-open"),
+            open_button("drawer-closable-open"),
             dac.Drawer(
-                _content(),
+                content(),
                 id="drawer-closable",
                 title="关闭按钮位置",
                 closable={
@@ -450,7 +450,7 @@ def semantic_style():
 def dash_state():
     return dac.Flex(
         [
-            _open_button("drawer-state-open", "打开并调整大小"),
+            open_button("drawer-state-open", "打开并调整大小"),
             dac.Collapse(
                 items=[
                     {
@@ -469,7 +469,7 @@ def dash_state():
                 expandIconPlacement="end",
             ),
             dac.Drawer(
-                _content(),
+                content(),
                 id="drawer-state",
                 title="Dash 状态",
                 open=False,
@@ -518,7 +518,7 @@ dacfuncs.drawer.semanticStyles = function (info) {
 """
 
 
-def _open_callback_source(button_id, drawer_id):
+def open_callback_source(button_id, drawer_id):
     return f"""
 app.clientside_callback(
     \"\"\"function (nClicks) {{
@@ -631,7 +631,7 @@ DEMOS = (
         "基础抽屉",
         "从屏幕右侧滑出的基础面板",
         basic,
-        python_callback=_open_callback_source("drawer-basic-open", "drawer-basic"),
+        python_callback=open_callback_source("drawer-basic-open", "drawer-basic"),
     ),
     DemoSpec(
         "drawer-placement",
@@ -639,7 +639,7 @@ DEMOS = (
         "自定义位置",
         "抽屉支持从四个方向滑出",
         placement,
-        python_callback=(_open_callback_source("drawer-placement-open", "drawer-placement") + PLACEMENT_CALLBACK),
+        python_callback=(open_callback_source("drawer-placement-open", "drawer-placement") + PLACEMENT_CALLBACK),
     ),
     DemoSpec(
         "drawer-resizable",
@@ -647,7 +647,7 @@ DEMOS = (
         "可调整大小",
         "拖动边缘改变抽屉尺寸，并监听调整过程",
         resizable,
-        python_callback=(_open_callback_source("drawer-resizable-open", "drawer-resizable") + RESIZABLE_CALLBACK),
+        python_callback=(open_callback_source("drawer-resizable-open", "drawer-resizable") + RESIZABLE_CALLBACK),
     ),
     DemoSpec(
         "drawer-loading",
@@ -655,7 +655,7 @@ DEMOS = (
         "加载中",
         "loading 使用内置 Skeleton 展示内容加载状态",
         loading,
-        python_callback=(_open_callback_source("drawer-loading-open", "drawer-loading") + LOADING_CALLBACK),
+        python_callback=(open_callback_source("drawer-loading-open", "drawer-loading") + LOADING_CALLBACK),
     ),
     DemoSpec(
         "drawer-extra",
@@ -671,7 +671,7 @@ DEMOS = (
         "渲染在当前 DOM",
         "getContainer=False 时抽屉挂载在当前位置",
         render_in_current,
-        python_callback=_open_callback_source("drawer-current-open", "drawer-current"),
+        python_callback=open_callback_source("drawer-current-open", "drawer-current"),
         wide=True,
     ),
     DemoSpec(
@@ -689,7 +689,7 @@ DEMOS = (
         "信息预览抽屉",
         "使用 Descriptions 在抽屉中展示用户资料",
         profile,
-        python_callback=_open_callback_source("drawer-profile-open", "drawer-profile"),
+        python_callback=open_callback_source("drawer-profile-open", "drawer-profile"),
         wide=True,
     ),
     DemoSpec(
@@ -699,8 +699,8 @@ DEMOS = (
         "在父抽屉中打开被 push 推动的二级抽屉",
         nested,
         python_callback=(
-            _open_callback_source("drawer-parent-open", "drawer-parent")
-            + _open_callback_source("drawer-child-open", "drawer-child")
+            open_callback_source("drawer-parent-open", "drawer-parent")
+            + open_callback_source("drawer-child-open", "drawer-child")
         ),
     ),
     DemoSpec(
@@ -709,7 +709,7 @@ DEMOS = (
         "预设宽度",
         "size 支持预设值、数字、像素、百分比和视口单位",
         sizes,
-        python_callback=_open_callback_source("drawer-size-open", "drawer-size") + SIZE_CALLBACK,
+        python_callback=open_callback_source("drawer-size-open", "drawer-size") + SIZE_CALLBACK,
         wide=True,
     ),
     DemoSpec(
@@ -720,9 +720,9 @@ DEMOS = (
         masks,
         python_callback="".join(
             [
-                _open_callback_source("drawer-mask-blur-open", "drawer-mask-blur"),
-                _open_callback_source("drawer-mask-dimmed-open", "drawer-mask-dimmed"),
-                _open_callback_source("drawer-mask-none-open", "drawer-mask-none"),
+                open_callback_source("drawer-mask-blur-open", "drawer-mask-blur"),
+                open_callback_source("drawer-mask-dimmed-open", "drawer-mask-dimmed"),
+                open_callback_source("drawer-mask-none-open", "drawer-mask-none"),
             ]
         ),
     ),
@@ -732,7 +732,7 @@ DEMOS = (
         "关闭按钮位置",
         "通过 closable.placement 将关闭按钮放在标题末端",
         closable_placement,
-        python_callback=_open_callback_source("drawer-closable-open", "drawer-closable"),
+        python_callback=open_callback_source("drawer-closable-open", "drawer-closable"),
     ),
     DemoSpec(
         "drawer-style-class",
@@ -742,8 +742,8 @@ DEMOS = (
         semantic_style,
         javascript=DRAWER_JS,
         python_callback=(
-            _open_callback_source("drawer-style-open", "drawer-style")
-            + _open_callback_source("drawer-style-fn-open", "drawer-style-fn")
+            open_callback_source("drawer-style-open", "drawer-style")
+            + open_callback_source("drawer-style-fn-open", "drawer-style-fn")
         ),
     ),
     DemoSpec(
@@ -752,7 +752,7 @@ DEMOS = (
         "Dash 状态回调",
         "监听开关、关闭和调整完成后的尺寸状态",
         dash_state,
-        python_callback=(_open_callback_source("drawer-state-open", "drawer-state") + STATE_CALLBACK),
+        python_callback=(open_callback_source("drawer-state-open", "drawer-state") + STATE_CALLBACK),
         source="dash",
     ),
 )

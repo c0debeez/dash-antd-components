@@ -30,12 +30,12 @@ CHINESE_NON_CJK_ALLOWED = {
 }
 
 
-def _read_po(path: Path, locale: str | None = None) -> Catalog:
+def load_po_catalog(path: Path, locale: str | None = None) -> Catalog:
     with path.open(encoding="utf-8") as stream:
         return read_po(stream, locale=locale, domain=DOMAIN, abort_invalid=True)
 
 
-def _messages(catalog: Catalog) -> dict[str, str | None]:
+def catalog_messages(catalog: Catalog) -> dict[str, str | None]:
     return {
         message.id: message.string if isinstance(message.string, str) else None
         for message in catalog
@@ -43,15 +43,15 @@ def _messages(catalog: Catalog) -> dict[str, str | None]:
     }
 
 
-def _catalog_path(locale: str, suffix: str) -> Path:
+def catalog_path(locale: str, suffix: str) -> Path:
     return LOCALE_ROOT / locale / "LC_MESSAGES" / f"{DOMAIN}.{suffix}"
 
 
 def compile_catalogs() -> None:
     for locale in LOCALES:
-        po_path = _catalog_path(locale, "po")
-        catalog = _read_po(po_path, locale)
-        with _catalog_path(locale, "mo").open("wb") as stream:
+        po_path = catalog_path(locale, "po")
+        catalog = load_po_catalog(po_path, locale)
+        with catalog_path(locale, "mo").open("wb") as stream:
             write_mo(stream, catalog)
 
 
@@ -67,26 +67,26 @@ def update_catalogs() -> None:
     command.run()
 
 
-def _compiled_bytes(catalog: Catalog) -> bytes:
+def compiled_bytes(catalog: Catalog) -> bytes:
     stream = io.BytesIO()
     write_mo(stream, catalog)
     return stream.getvalue()
 
 
-def _mo_messages(path: Path) -> dict[str, str | None]:
+def mo_messages(path: Path) -> dict[str, str | None]:
     with path.open("rb") as stream:
-        return _messages(read_mo(stream))
+        return catalog_messages(read_mo(stream))
 
 
-def _validate_locale(
+def validate_locale(
     locale: str,
     template_keys: set[str],
 ) -> tuple[list[str], dict[str, str | None]]:
     errors: list[str] = []
-    po_path = _catalog_path(locale, "po")
-    mo_path = _catalog_path(locale, "mo")
-    catalog = _read_po(po_path, locale)
-    messages = _messages(catalog)
+    po_path = catalog_path(locale, "po")
+    mo_path = catalog_path(locale, "mo")
+    catalog = load_po_catalog(po_path, locale)
+    messages = catalog_messages(catalog)
 
     differences = (
         ("missing", sorted(template_keys - messages.keys())),
@@ -105,21 +105,21 @@ def _validate_locale(
 
     if not mo_path.exists():
         errors.append(f"{locale}: missing compiled catalog {mo_path}")
-    elif _compiled_bytes(catalog) != mo_path.read_bytes():
+    elif compiled_bytes(catalog) != mo_path.read_bytes():
         errors.append(f"{locale}: compiled catalog is stale")
-    elif set(_mo_messages(mo_path)) != template_keys:
+    elif set(mo_messages(mo_path)) != template_keys:
         errors.append(f"{locale}: MO message keys differ from POT")
     return errors, messages
 
 
 def validate_catalogs() -> list[str]:
     errors: list[str] = []
-    template = _read_po(LOCALE_ROOT / f"{DOMAIN}.pot")
-    template_keys = set(_messages(template))
+    template = load_po_catalog(LOCALE_ROOT / f"{DOMAIN}.pot")
+    template_keys = set(catalog_messages(template))
     locale_messages: dict[str, dict[str, str | None]] = {}
 
     for locale in LOCALES:
-        locale_errors, messages = _validate_locale(locale, template_keys)
+        locale_errors, messages = validate_locale(locale, template_keys)
         errors.extend(locale_errors)
         locale_messages[locale] = messages
 
@@ -174,7 +174,7 @@ def validate_catalogs() -> list[str]:
 
 def catalog_message_count() -> int:
     """Return the number of messages in the POT template."""
-    return len(_messages(_read_po(LOCALE_ROOT / f"{DOMAIN}.pot")))
+    return len(catalog_messages(load_po_catalog(LOCALE_ROOT / f"{DOMAIN}.pot")))
 
 
 def main() -> None:

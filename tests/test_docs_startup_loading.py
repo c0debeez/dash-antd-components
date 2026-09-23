@@ -1,22 +1,132 @@
 import json
+import socket
 
 from dash_startup_loading_plugin import get_config, reset_config
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.wait import WebDriverWait
 
 from docs import create_app
+from docs.src.callbacks.app import preferences
+from docs.src.layouts.app.root import index_string
 
 
 def test_docs_startup_loading_matches_layout_background():
     try:
         create_app()
         config = get_config()
-        assert config.background == "#f5f5f5"
-        assert config.dark_background == "#111825"
-        assert config.dash_theme_component_id == "usage-preferences"
-        assert config.loader == "antd"
+        assert config.loader == "default"
+        assert config.loader_color is None
+        assert config.loader_dark_color is None
     finally:
         reset_config()
+
+
+def test_docs_startup_preserves_layout_constraints_without_app_loading_overrides():
+    index = index_string()
+
+    assert "#sider{height:calc(100vh - 4rem)!important}" in index
+    assert "usage-initializing" not in index
+    assert "#sidebar-menu .ant-menu-item" in index
+    assert "classList.toggle('dark'" in index
+    assert "style.colorScheme" in index
+    assert "style.backgroundColor = dark ? '#111825' : '#f5f5f5'" in index
+    assert "html,body,#react-entry-point" in index
+    assert "@media(prefers-color-scheme:dark)" in index
+    assert "#sider #sidebar-menu{height:100%;background:var(--sider-bg)!important}" in index
+    assert ':root[lang="en-us"] [data-locale]:not([data-locale="en-us"])' in index
+    assert ':root[lang="zh-cn"] [data-locale]:not([data-locale="zh-cn"])' in index
+    assert "#sidebar-menu .ant-menu-item-selected" in index
+
+
+def test_theme_callbacks_keep_root_background_in_sync():
+    source = preferences.register_callbacks.__code__.co_consts
+
+    assert (
+        sum(
+            "document.documentElement.style.backgroundColor = dark ? '#111825' : '#f5f5f5'" in value
+            for value in source
+            if isinstance(value, str)
+        )
+        == 2
+    )
+
+
+def test_english_preferences_do_not_flash_chinese_chrome(dash_duo):
+    server = create_app()
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        port = listener.getsockname()[1]
+    dash_duo.start_server(server.state.dash, port=port)
+    dash_duo.driver.execute_script(
+        """
+        localStorage.setItem(
+            'preferences',
+            JSON.stringify({
+                theme: 'system',
+                compact: false,
+                happy: false,
+                locale: 'en-us',
+                direction: 'ltr'
+            })
+        );
+        """
+    )
+    dash_duo.driver.execute_cdp_cmd(
+        "Page.addScriptToEvaluateOnNewDocument",
+        {
+            "source": """
+                window.__visibleLocalizedChrome = [];
+                const installLocalizedChromeObserver = () => {
+                    if (!document.documentElement) {
+                        setTimeout(installLocalizedChromeObserver, 0);
+                        return;
+                    }
+                    const recordVisibleChrome = () => {
+                        document.querySelectorAll('[data-locale]').forEach((element) => {
+                            if (getComputedStyle(element).visibility === 'hidden') return;
+                            const value = element.textContent || element.getAttribute('placeholder') || '';
+                            const snapshot = `${element.id}:${element.dataset.locale}:${value}`;
+                            if (!window.__visibleLocalizedChrome.includes(snapshot)) {
+                                window.__visibleLocalizedChrome.push(snapshot);
+                            }
+                        });
+                    };
+                    new MutationObserver(recordVisibleChrome).observe(
+                        document.documentElement,
+                        {attributes: true, childList: true, subtree: true}
+                    );
+                    recordVisibleChrome();
+                };
+                installLocalizedChromeObserver();
+            """
+        },
+    )
+
+    dash_duo.driver.refresh()
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda driver: driver.execute_script(
+            """
+            const menu = document.querySelector('#sidebar-menu[data-locale="en-us"]');
+            const search = document.querySelector('#search-query[data-locale="en-us"]');
+            const breadcrumb = document.querySelector('#page-header[data-locale="en-us"]');
+            return Boolean(
+                menu &&
+                search &&
+                breadcrumb &&
+                getComputedStyle(menu).visibility === 'visible' &&
+                getComputedStyle(search).visibility === 'visible' &&
+                getComputedStyle(breadcrumb).visibility === 'visible'
+            );
+            """
+        )
+    )
+
+    snapshots = dash_duo.driver.execute_script("return window.__visibleLocalizedChrome")
+    assert snapshots
+    assert all(":zh-cn:" not in snapshot for snapshot in snapshots)
+    assert any(snapshot.startswith("sidebar-menu:en-us:") for snapshot in snapshots)
+    assert any(snapshot.startswith("search-query:en-us:") for snapshot in snapshots)
+    assert any(snapshot.startswith("page-header:en-us:") for snapshot in snapshots)
 
 
 def test_message_docs_match_official_demos_without_dash_ribbons(dash_duo):

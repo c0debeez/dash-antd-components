@@ -5,7 +5,7 @@ from __future__ import annotations
 from dash import ALL, Input, Output, State, ctx, no_update
 
 
-def _register_open_callbacks(app):
+def register_open_callbacks(app):
     @app.callback(
         Output({"type": "notification-basic", "kind": ALL}, "operation"),
         Input({"type": "notification-basic-button", "kind": ALL}, "n_clicks"),
@@ -54,7 +54,7 @@ def _register_open_callbacks(app):
         return selected_placement, "open"
 
 
-def _register_content_callbacks(app):
+def register_content_callbacks(app):
     @app.callback(
         Output("notification-update-notice", "title"),
         Output("notification-update-notice", "description"),
@@ -110,7 +110,7 @@ def _register_content_callbacks(app):
         return no_update, "open"
 
 
-def _register_state_callbacks(app):
+def register_state_callbacks(app):
     @app.callback(
         Output("notification-destroy-notice", "operation"),
         Input("notification-destroy-open", "n_clicks"),
@@ -143,6 +143,6 @@ def _register_state_callbacks(app):
 
 
 def register_callbacks(app):
-    _register_open_callbacks(app)
-    _register_content_callbacks(app)
-    _register_state_callbacks(app)
+    register_open_callbacks(app)
+    register_content_callbacks(app)
+    register_state_callbacks(app)

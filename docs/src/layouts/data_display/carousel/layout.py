@@ -16,12 +16,12 @@ SLIDE_STYLE = {
 }
 
 
-def _slides():
+def slides():
     return [html.Div(html.H3(str(index), style=SLIDE_STYLE)) for index in range(1, 5)]
 
 
 def basic():
-    return dac.Carousel(_slides())
+    return dac.Carousel(slides())
 
 
 def placement():
@@ -40,7 +40,7 @@ def placement():
                 buttonStyle="solid",
                 style={"width": "fit-content"},
             ),
-            dac.Carousel(_slides(), id="carousel-placement", dotPlacement="top"),
+            dac.Carousel(slides(), id="carousel-placement", dotPlacement="top"),
         ],
         vertical=True,
         gap="small",
@@ -48,18 +48,18 @@ def placement():
 
 
 def autoplay():
-    return dac.Carousel(_slides(), autoplay=True)
+    return dac.Carousel(slides(), autoplay=True)
 
 
 def fade():
-    return dac.Carousel(_slides(), effect="fade")
+    return dac.Carousel(slides(), effect="fade")
 
 
 def arrows():
     return dac.Flex(
         [
-            dac.Carousel(_slides(), arrows=True, infinite=False),
-            dac.Carousel(_slides(), arrows=True, dotPlacement="start", infinite=False),
+            dac.Carousel(slides(), arrows=True, infinite=False),
+            dac.Carousel(slides(), arrows=True, dotPlacement="start", infinite=False),
         ],
         vertical=True,
         gap="large",
@@ -68,7 +68,7 @@ def arrows():
 
 def dot_duration():
     return dac.Carousel(
-        _slides(),
+        slides(),
         autoplay={"dotDuration": True},
         autoplaySpeed=5000,
     )
@@ -78,7 +78,7 @@ def dash_state():
     return dac.Flex(
         [
             dac.Carousel(
-                _slides(),
+                slides(),
                 id="carousel-state",
                 current=0,
                 previous=0,

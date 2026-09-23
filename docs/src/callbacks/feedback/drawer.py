@@ -7,7 +7,7 @@ from dash import Input, Output, ctx
 import dash_antd_components as dac
 
 
-def _content():
+def content():
     return dac.Flex(
         [
             dac.Paragraph("这是抽屉中的内容。"),
@@ -19,7 +19,7 @@ def _content():
     )
 
 
-def _open_button(button_id, text="打开抽屉"):
+def open_button(button_id, text="打开抽屉"):
     return dac.Button(text, id=button_id, type="primary")
 
 
@@ -32,9 +32,9 @@ def loading():
                 checkedChildren="加载中",
                 unCheckedChildren="显示内容",
             ),
-            _open_button("drawer-loading-open"),
+            open_button("drawer-loading-open"),
             dac.Drawer(
-                _content(),
+                content(),
                 id="drawer-loading",
                 title="加载中的抽屉",
                 open=False,

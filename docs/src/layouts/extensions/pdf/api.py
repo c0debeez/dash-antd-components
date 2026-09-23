@@ -7,7 +7,7 @@ from importlib.resources import files
 
 import dash_pdf_components as dpc
 
-from ....utils.docgen import _annotation_text, _metadata_python_type
+from ....utils.docgen import annotation_text, metadata_python_type
 from .primitives import COMPONENTS, PROPERTIES
 
 # Description, English description, and effective default (not the generated Python None).
@@ -344,7 +344,7 @@ def api_markdown(locale):
                 )
             else:
                 parameters = inspect.signature(dpc.PDF.__init__).parameters
-                type_text = _annotation_text(parameters[name].annotation) if name in parameters else "str"
+                type_text = annotation_text(parameters[name].annotation) if name in parameters else "str"
                 type_text = re.sub(r"dash_pdf_components\.[A-Za-z_][A-Za-z0-9_]*\.", "", type_text)
             type_text = type_text.replace("|", "\\|")
             rows.append(f"| `{name}` | {row[description_index]} | {type_text} | {default} |")
@@ -446,7 +446,7 @@ def primitive_api_markdown(locale):
                     continue
                 description = PROPERTIES[property_name][index]
                 parameter = parameters.get(property_name)
-                type_text = _annotation_text(parameter.annotation) if parameter is not None else _metadata_python_type(prop)
+                type_text = annotation_text(parameter.annotation) if parameter is not None else metadata_python_type(prop)
                 type_text = re.sub(r"dash_pdf_components\.[A-Za-z_][A-Za-z0-9_]*\.", "", type_text)
                 type_text = type_text.replace("|", "\\|")
                 default = prop.get("defaultValue", {}).get("value", "-")

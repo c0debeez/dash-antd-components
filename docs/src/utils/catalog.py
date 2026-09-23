@@ -60,7 +60,6 @@ REACT_COMPONENT_NAME_OVERRIDES = {
     "Text": "Typography.Text",
     "Paragraph": "Typography.Paragraph",
     "Link": "Typography.Link",
-    "GridBreakpoint": "Grid.useBreakpoint",
     "Header": "Layout.Header",
     "Sider": "Layout.Sider",
     "Content": "Layout.Content",

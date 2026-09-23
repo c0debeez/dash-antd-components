@@ -2,7 +2,7 @@ import re
 
 from dash import Dash
 
-from docs.src.callbacks.extensions.sheet import _linked_chart_options, _linked_sales, linked_sales_update, pivot_data
+from docs.src.callbacks.extensions.sheet import linked_chart_options, linked_sales, linked_sales_update, pivot_data
 from docs.src.layouts.extensions.chart.layout import DEMOS as CHART_DEMOS
 from docs.src.layouts.extensions.infographic.layout import DEMOS as INFOGRAPHIC_DEMOS
 from docs.src.layouts.extensions.sheet.layout import DEMOS as SHEET_DEMOS
@@ -48,10 +48,10 @@ def test_visualization_demo_content_is_fully_localized_to_english():
 def test_visualization_callback_data_follows_english_locale():
     _assert_english(pivot_data(locale="en-us"))
 
-    linked_data, title = _linked_sales({"rowQuery": {"province": "Zhejiang"}}, "en-us")
+    linked_data, title = linked_sales({"rowQuery": {"province": "Zhejiang"}}, "en-us")
     _assert_english(linked_data)
     _assert_english(title)
-    _assert_english(_linked_chart_options(linked_data, "en-us"))
+    _assert_english(linked_chart_options(linked_data, "en-us"))
 
     for mode in ("drill", "single", "indicator", "multiple"):
         data_cfg, _options, _sheet_type, title, context = population_config(mode)

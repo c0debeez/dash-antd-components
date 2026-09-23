@@ -56,7 +56,7 @@ dacfuncs.dropdown.semanticStyles = function (info) {
 };"""
 
 
-def _trigger(text):
+def dropdown_trigger(text):
     return dac.Space([text, dac.Icon(icon="down-outlined")], className="cursor-pointer text-blue-500")
 
 
@@ -71,7 +71,7 @@ def basic():
         {**BASE_ITEMS[2], "disabled": True},
         {"key": "4", "danger": True, "label": "危险操作"},
     ]
-    return dac.Dropdown(_trigger("鼠标移入"), menu={"items": items})
+    return dac.Dropdown(dropdown_trigger("鼠标移入"), menu={"items": items})
 
 
 def extra():
@@ -87,7 +87,7 @@ def extra():
             "extra": "⌘S",
         },
     ]
-    return dac.Dropdown(_trigger("鼠标移入"), menu={"items": items})
+    return dac.Dropdown(dropdown_trigger("鼠标移入"), menu={"items": items})
 
 
 def placement():
@@ -133,7 +133,7 @@ def item():
         {"type": "divider"},
         {"key": "3", "label": "第三个菜单项（禁用）", "disabled": True},
     ]
-    return dac.Dropdown(_trigger("鼠标移入"), menu={"items": items})
+    return dac.Dropdown(dropdown_trigger("鼠标移入"), menu={"items": items})
 
 
 def arrow_center():
@@ -163,14 +163,14 @@ def arrow_center():
 
 def trigger():
     items = [BASE_ITEMS[0], BASE_ITEMS[1], {"type": "divider"}, {"key": "3", "label": "第三个菜单项"}]
-    return dac.Dropdown(_trigger("点击打开"), menu={"items": items}, trigger=["click"])
+    return dac.Dropdown(dropdown_trigger("点击打开"), menu={"items": items}, trigger=["click"])
 
 
 def event():
     return dac.Flex(
         [
             dac.Dropdown(
-                _trigger("鼠标移入并点击菜单项"),
+                dropdown_trigger("鼠标移入并点击菜单项"),
                 id="dropdown-event-demo",
                 menu={
                     "items": [
@@ -230,7 +230,7 @@ def dropdown_button():
 
 def custom_dropdown():
     return dac.Dropdown(
-        _trigger("鼠标移入"),
+        dropdown_trigger("鼠标移入"),
         menu={"items": BASE_ITEMS},
         popupRender={
             "children": [
@@ -278,12 +278,12 @@ def sub_menu():
             ],
         },
     ]
-    return dac.Dropdown(_trigger("多级菜单"), menu={"items": items})
+    return dac.Dropdown(dropdown_trigger("多级菜单"), menu={"items": items})
 
 
 def controlled_open():
     return dac.Dropdown(
-        _trigger("鼠标移入"),
+        dropdown_trigger("鼠标移入"),
         id="dropdown-controlled-demo",
         menu={
             "items": [
@@ -347,7 +347,7 @@ def selectable():
     return dac.Flex(
         [
             dac.Dropdown(
-                _trigger("可选菜单"),
+                dropdown_trigger("可选菜单"),
                 id="dropdown-selectable-demo",
                 menu={
                     "items": [
@@ -385,14 +385,14 @@ def semantic_style():
     return dac.Flex(
         [
             dac.Dropdown(
-                dac.Button(_trigger("对象样式")),
+                dac.Button(dropdown_trigger("对象样式")),
                 menu={"items": items},
                 placement="bottomLeft",
                 classNames=class_names,
                 styles=object_styles,
             ),
             dac.Dropdown(
-                dac.Button(_trigger("函数样式"), type="primary"),
+                dac.Button(dropdown_trigger("函数样式"), type="primary"),
                 menu={"items": items},
                 placement="bottomLeft",
                 classNames=class_names,

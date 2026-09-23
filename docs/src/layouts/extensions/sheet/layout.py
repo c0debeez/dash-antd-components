@@ -32,7 +32,7 @@ META = [
 ]
 
 
-def _kpi_records(type_, sub_type, current, target, progress, expected, trends):
+def kpi_records(type_, sub_type, current, target, progress, expected, trends):
     common = {"type": type_}
     if sub_type is not None:
         common["subType"] = sub_type
@@ -75,11 +75,11 @@ KPI_STRATEGY_DATA = [
         ("交易用户数", None, 500, 1000, 0.75, 0.8, (1444, "-10%", 456.5, "-10%", 74.3, "-10%", 737, "-10%")),
         ("存量用户数", None, 100, 200, 0.75, 0.8, (249.4, "-10%", 713.6, "-10%", 1278, "-10%", 912, "-10%")),
     ]
-    for item in _kpi_records(*row)
+    for item in kpi_records(*row)
 ]
 
 
-def _mini_chart(kind, x_field, points):
+def build_mini_chart(kind, x_field, points):
     return {
         "values": {
             "type": kind,
@@ -127,14 +127,16 @@ MINI_CHART_DATA = [
         "date": "2021年完成度",
     },
     {
-        "custom-node-1": _mini_chart("line", "year", (("2018", -1), ("2019", 1), ("2020", 2), ("2021", -100), ("2022", 2))),
-        "measure-a": _mini_chart("line", "year", (("2018", 100), ("2019", 100), ("2020", 100), ("2021", 100), ("2022", 100))),
-        "measure-b": _mini_chart(
+        "custom-node-1": build_mini_chart("line", "year", (("2018", -1), ("2019", 1), ("2020", 2), ("2021", -100), ("2022", 2))),
+        "measure-a": build_mini_chart(
+            "line", "year", (("2018", 100), ("2019", 100), ("2020", 100), ("2021", 100), ("2022", 100))
+        ),
+        "measure-b": build_mini_chart(
             "bar",
             "year",
             (("2017", -368), ("2018", 368), ("2019", 368), ("2020", 368), ("2021", 368), ("2022", 368)),
         ),
-        "measure-c": _mini_chart(
+        "measure-c": build_mini_chart(
             "line",
             "date",
             (
@@ -147,8 +149,8 @@ MINI_CHART_DATA = [
                 ("2022-07-06", 0),
             ),
         ),
-        "measure-d": _mini_chart("line", "year", (("2018", 0), ("2019", 0), ("2020", 0), ("2021", 0), ("2022", 0))),
-        "measure-e": _mini_chart("bar", "year", (("2018", -5), ("2019", -10), ("2020", -5), ("2021", -10))),
+        "measure-d": build_mini_chart("line", "year", (("2018", 0), ("2019", 0), ("2020", 0), ("2021", 0), ("2022", 0))),
+        "measure-e": build_mini_chart("bar", "year", (("2018", -5), ("2019", -10), ("2020", -5), ("2021", -10))),
         "date": "趋势",
     },
     {
@@ -198,14 +200,14 @@ MINI_CHART_TREE = [
 ]
 
 
-def _process_mini_chart_tree(children) -> list[SheetCustomTreeNodeType]:
+def process_mini_chart_tree(children) -> list[SheetCustomTreeNodeType]:
     return cast(
         list[SheetCustomTreeNodeType],
         [
             {
                 **item,
                 "field": item["key"],
-                "children": _process_mini_chart_tree(item["children"]),
+                "children": process_mini_chart_tree(item["children"]),
             }
             for item in children
         ],
@@ -372,7 +374,7 @@ def events():
                     dac.Text("全部地区", id="sheet-linked-title", strong=True),
                     dac.Chart(
                         id="sheet-linked-chart",
-                        options=_linked_chart_options(SALES_DATA),
+                        options=linked_chart_options(SALES_DATA),
                         style={"height": 320},
                     ),
                 ],
@@ -386,7 +388,7 @@ def events():
     )
 
 
-def _linked_chart_options(data) -> ChartSpecType:
+def linked_chart_options(data) -> ChartSpecType:
     chart_data = [
         {
             "label": f"{item['city']} · {item['type']}",
@@ -407,7 +409,7 @@ def _linked_chart_options(data) -> ChartSpecType:
     }
 
 
-def _linked_sales(cell_data):
+def linked_sales(cell_data):
     query = {
         key: value
         for group in (
@@ -480,7 +482,7 @@ def mini_chart():
             "data": MINI_CHART_DATA,
             "meta": [{"field": "date", "name": "时间"}, {}],
             "fields": {
-                "rows": _process_mini_chart_tree(MINI_CHART_TREE),
+                "rows": process_mini_chart_tree(MINI_CHART_TREE),
                 "columns": ["date"],
                 "values": ["measure-a", "measure-b", "measure-c", "measure-d", "measure-e", "measure-f"],
                 "customTreeItems": MINI_CHART_TREE,

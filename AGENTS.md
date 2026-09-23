@@ -5,6 +5,7 @@ This file is the operational handoff for agents working in this repository. Read
 ## Repository State
 
 - The worktree is intentionally dirty and contains a large, connected migration. Never reset, restore, or delete changes just because they are uncommitted.
+- Do not commit or stage changes unless explicitly asked; leave the worktree dirty and summarize your edits (files touched, commands run, remaining failures) in your final handoff message.
 - Work with edits already present in a file. Do not use `git checkout --`, `git reset --hard`, or broad generated-file cleanup.
 - Current package version is `0.2.0`; the React package is `dash-ant-design` and the Python namespace is `dash_antd_components`.
 - Ant Design is pinned to `^6.6.4`. Dash supports `>=2.0.0`; docs development currently uses Dash 4.
@@ -13,7 +14,7 @@ This file is the operational handoff for agents working in this repository. Read
 
 ## Current Progress
 
-- The public visualization components are `Chart` (AntV G2) and `Sheet` (AntV S2). The old `G2`, `S2`, `S2Export`, and `S2Switcher` exports are intentionally unsupported.
+- The public visualization components are `Chart` (AntV G2) and `Sheet` (AntV S2).
 - Keep public source files, props, generated Python classes, docs page keys, tests, and examples on the `Chart`/`Sheet` names. Chart generation modules live under `prompts/chart.py`, `validators/chart.py`, and `docs/src/api/**/chart.py`; docs pages live under `layouts/extensions/{chart,sheet}`. Do not add compatibility aliases or restore `g2`/`s2` public paths.
 - Chart and Sheet use a shared JSON-safe event model in `src/props/shared/events.ts` and `src/utils/dashEvents.ts`; protocol sources remain `"g2"` and `"s2"` because they identify the underlying engines.
 - Chart/Sheet public options and event props are typed through `Chart*` and `Sheet*` names in `dash_prop_typing.py`; docs and examples must stay synchronized with generated Python metadata.
@@ -26,6 +27,7 @@ This file is the operational handoff for agents working in this repository. Read
 - `SheetSwitcherPatched` uses `@dnd-kit/react`, consistent with `src/components/fragments/DndKit.tsx`. Direct `react-beautiful-dnd` and `@types/react-beautiful-dnd` dependencies are removed; S2 may still retain them transitively.
 - Unused `@reactuses/core` is removed.
 - JavaScript and backend builds complete successfully. Focused static tests, TypeScript lint, docs generation, translation validation, docs checks, and Pyright pass. Browser tests were attempted but ChromeDriver reset the session connection before the first browser assertion; rerun them in a working browser environment.
+- If browser tests cannot run in this environment, do not treat this as a blocker: complete static validation, state explicitly in your handoff which `dash_duo` tests were not executed, and do not mark browser-facing behavior as verified.
 
 ## Technology Stack
 
@@ -63,7 +65,7 @@ webpack.config.js             UMD build, lazy chunks, shared cache groups
 ## Code Navigation
 
 - Prefer CodeGraph for symbols, callers, callees, impact, and module surveys. Trust its AST results; use text search for literal strings, generated files, and configs.
-- The CodeGraph index trails writes briefly. Do not query a file immediately after editing it.
+- The CodeGraph index lags file writes. For any file you have edited in this session, verify symbols with text search (`rg`/`grep`) or re-read the file instead of trusting CodeGraph results until a build has completed after the edit.
 - Use Context7 for current third-party library documentation when available. For installed-version behavior, local package types/source are authoritative.
 - Reach for `rg` first for literal searches; this environment may not provide it, so `grep` is an acceptable fallback.
 

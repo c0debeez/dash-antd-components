@@ -12,16 +12,16 @@ from ...utils.i18n import normalize_locale, text
 
 def register_callbacks(app) -> None:
     @app.callback(
-        Output("usage-demo-code-modal", "open"),
-        Output("usage-demo-code-modal", "title"),
-        Output("usage-demo-code-prism", "code"),
-        Output("usage-demo-js-prism", "code"),
-        Output("usage-demo-js-section", "hidden"),
-        Output({"type": "usage-demo-more", "index": ALL}, "selectedKeys"),
+        Output("demo-code-modal", "open"),
+        Output("demo-code-modal", "title"),
+        Output("demo-code-prism", "code"),
+        Output("demo-js-prism", "code"),
+        Output("demo-js-section", "hidden"),
+        Output({"type": "demo-more", "index": ALL}, "selectedKeys"),
         inputs={
-            "_selected_keys": Input({"type": "usage-demo-more", "index": ALL}, "selectedKeys"),
-            "_cancel": Input("usage-demo-code-modal", "n_cancel"),
-            "locale_value": State("usage-locale", "data"),
+            "_selected_keys": Input({"type": "demo-more", "index": ALL}, "selectedKeys"),
+            "_cancel": Input("demo-code-modal", "n_cancel"),
+            "locale_value": State("locale", "data"),
             "pdf_selection": State({"type": "pdf-generation-selection", "index": ALL}, "data"),
         },
         prevent_initial_call=True,
@@ -30,7 +30,7 @@ def register_callbacks(app) -> None:
         locale = normalize_locale(locale_value)
         triggered = ctx.triggered_id
         unchanged_dropdowns = [no_update for _ in _selected_keys]
-        if triggered == "usage-demo-code-modal":
+        if triggered == "demo-code-modal":
             return False, no_update, no_update, no_update, no_update, [[] for _ in _selected_keys]
         if not isinstance(triggered, dict):
             return no_update, no_update, no_update, no_update, no_update, unchanged_dropdowns

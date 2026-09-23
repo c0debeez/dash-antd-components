@@ -712,11 +712,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
         "wrap": "True",
     },
     "Col": {"offset": "0", "order": "0", "pull": "0", "push": "0"},
-    "GridBreakpoint": {
-        "refreshOnChange": "True",
-        "screens": "{}",
-        "activeBreakpoints": "[]",
-    },
     "Sider": {
         "collapsedWidth": "80",
         "collapsible": "False",
@@ -971,7 +966,7 @@ GLOBAL_CONFIG = {
 }
 
 
-def _annotation_text(annotation: Any) -> str:
+def annotation_text(annotation: Any) -> str:
     if annotation is inspect.Parameter.empty:
         return "Any"
     text = str(annotation)
@@ -989,10 +984,10 @@ def _annotation_text(annotation: Any) -> str:
         text = text.replace(source, target)
     text = re.sub(r"ForwardRef\(['\"]([^'\"]+)['\"]\)", r"\1", text)
     text = re.sub(r"dash_antd_components\.[A-Za-z_][A-Za-z0-9_]*\.", "", text)
-    return _canonicalize_union(text.replace("NoneType", "None"))
+    return canonicalize_union(text.replace("NoneType", "None"))
 
 
-def _canonicalize_union(value: str) -> str:
+def canonicalize_union(value: str) -> str:
     """Stabilize runtime union member order across Python hash seeds."""
     if not value.startswith("Union[") or not value.endswith("]"):
         return value
@@ -1009,15 +1004,15 @@ def _canonicalize_union(value: str) -> str:
             parts.append(body[start:index].strip())
             start = index + 1
     parts.append(body[start:].strip())
-    return f"Union[{', '.join(sorted(_canonicalize_union(part) for part in parts))}]"
+    return f"Union[{', '.join(sorted(canonicalize_union(part) for part in parts))}]"
 
 
-def _constructor_props(component_name: str) -> dict[str, inspect.Parameter]:
+def constructor_props(component_name: str) -> dict[str, inspect.Parameter]:
     component = getattr(dac, component_name)
     return dict(inspect.signature(component.__init__).parameters)
 
 
-def _category(prop: str) -> str:
+def category(prop: str) -> str:
     if prop in DASH_PROPS or prop.startswith("n_"):
         return "dash"
     if prop in COMMON_PROPS:
@@ -1025,11 +1020,11 @@ def _category(prop: str) -> str:
     return "component"
 
 
-def _metadata_by_component(metadata: dict[str, Any]) -> dict[str, Any]:
+def metadata_by_component(metadata: dict[str, Any]) -> dict[str, Any]:
     return {value["displayName"]: value for value in metadata.values()}
 
 
-def _metadata_python_type(prop: dict[str, Any]) -> str:
+def metadata_python_type(prop: dict[str, Any]) -> str:
     prop_type = prop.get("type", prop)
     name = prop_type.get("name")
     if name == "enum":
@@ -1045,7 +1040,7 @@ def _metadata_python_type(prop: dict[str, Any]) -> str:
     }.get(name, "Any")
 
 
-def _nested_global_configs(by_component: dict[str, Any]) -> dict[str, dict[str, tuple[str, dict[str, Any]]]]:
+def collect_nested_global_configs(by_component: dict[str, Any]) -> dict[str, dict[str, tuple[str, dict[str, Any]]]]:
     config_props = by_component["ConfigProvider"].get("props", {})
     component_names = {name.lower(): name for name in by_component}
     result: dict[str, dict[str, tuple[str, dict[str, Any]]]] = {}
@@ -1058,18 +1053,14 @@ def _nested_global_configs(by_component: dict[str, Any]) -> dict[str, dict[str, 
     return result
 
 
-def _insert_global_only_row(rows: list[dict[str, Any]], row: dict[str, Any]) -> None:
+def insert_global_only_row(rows: list[dict[str, Any]], row: dict[str, Any]) -> None:
     property_name = row["property"].lower()
-    anchors = [
-        (index, item["property"])
-        for index, item in enumerate(rows)
-        if property_name.startswith(item["property"].lower())
-    ]
+    anchors = [(index, item["property"]) for index, item in enumerate(rows) if property_name.startswith(item["property"].lower())]
     insert_at = max(anchors, key=lambda item: len(item[1]))[0] + 1 if anchors else len(rows)
     rows.insert(insert_at, row)
 
 
-def _effective_default(component_name: str, prop_name: str, metadata_default: str | None = None) -> str:
+def resolve_effective_default(component_name: str, prop_name: str, metadata_default: str | None = None) -> str:
     persisted_props = PERSISTED_PROPS_BY_COMPONENT.get(component_name)
     if prop_name == "persisted_props" and persisted_props is not None:
         return repr(list(persisted_props))
@@ -1081,8 +1072,8 @@ def _effective_default(component_name: str, prop_name: str, metadata_default: st
 def build_api_index() -> dict[str, Any]:
     raw = METADATA_PATH.read_bytes()
     metadata = json.loads(raw)
-    by_component = _metadata_by_component(metadata)
-    nested_global_configs = _nested_global_configs(by_component)
+    by_component = metadata_by_component(metadata)
+    nested_global_configs = collect_nested_global_configs(by_component)
     exported = set(dac.__all__)
     catalogued = set(COMPONENT_TO_PAGE)
     metadata_names = set(by_component)
@@ -1091,16 +1082,14 @@ def build_api_index() -> dict[str, Any]:
     if exported != catalogued:
         errors.append(f"catalog mismatch missing={sorted(exported - catalogued)} extra={sorted(catalogued - exported)}")
     if exported != metadata_names:
-        errors.append(
-            f"metadata mismatch missing={sorted(exported - metadata_names)} extra={sorted(metadata_names - exported)}"
-        )
+        errors.append(f"metadata mismatch missing={sorted(exported - metadata_names)} extra={sorted(metadata_names - exported)}")
     if errors:
         raise RuntimeError("; ".join(errors))
 
     components: dict[str, Any] = {}
     for component_name in sorted(exported):
         component_metadata = by_component[component_name]
-        parameters = _constructor_props(component_name)
+        parameters = constructor_props(component_name)
         rows = []
         global_props = nested_global_configs.get(component_name, {})
         for prop_name, prop in component_metadata.get("props", {}).items():
@@ -1108,20 +1097,18 @@ def build_api_index() -> dict[str, Any]:
                 continue
             parameter = parameters[prop_name]
             metadata_default = prop.get("defaultValue", {}).get("value")
-            effective_default = _effective_default(component_name, prop_name, metadata_default)
-            constructor_default = (
-                "required" if parameter.default is inspect.Parameter.empty else repr(parameter.default)
-            )
+            effective_default = resolve_effective_default(component_name, prop_name, metadata_default)
+            constructor_default = "required" if parameter.default is inspect.Parameter.empty else repr(parameter.default)
             rows.append(
                 {
                     "property": prop_name,
                     "description": re.sub(r"\s+", " ", prop.get("description", "")).strip() or "-",
-                    "python_type": _annotation_text(parameter.annotation),
+                    "python_type": annotation_text(parameter.annotation),
                     "react_type": prop.get("type", {}).get("raw") or prop.get("type", {}).get("name", "any"),
                     "required": bool(prop.get("required")),
                     "constructor_default": constructor_default,
                     "effective_default": effective_default,
-                    "category": _category(prop_name),
+                    "category": category(prop_name),
                     "version": ANTD_VERSIONS.get((component_name, prop_name), "-"),
                     "global_config": (
                         f"ConfigProvider.{global_props[prop_name][0]}.{prop_name}"
@@ -1135,16 +1122,16 @@ def build_api_index() -> dict[str, Any]:
         for prop_name, (config_name, prop) in global_props.items():
             if prop_name in direct_props:
                 continue
-            _insert_global_only_row(
+            insert_global_only_row(
                 rows,
                 {
                     "property": prop_name,
                     "description": re.sub(r"\s+", " ", prop.get("description", "")).strip() or "-",
-                    "python_type": _metadata_python_type(prop),
+                    "python_type": metadata_python_type(prop),
                     "react_type": prop.get("raw") or prop.get("name", "any"),
                     "required": bool(prop.get("required")),
                     "constructor_default": f"not a {component_name} argument",
-                    "effective_default": _effective_default(component_name, prop_name),
+                    "effective_default": resolve_effective_default(component_name, prop_name),
                     "category": "config",
                     "version": ANTD_VERSIONS.get((component_name, prop_name), "-"),
                     "global_config": f"ConfigProvider.{config_name}.{prop_name}",
@@ -1164,7 +1151,7 @@ def build_api_index() -> dict[str, Any]:
     }
 
 
-def _frontmatter(page_spec) -> str:
+def frontmatter(page_spec) -> str:
     components = ", ".join(page_spec.components)
     subgroup = f"subgroup: {page_spec.subgroup}\n" if page_spec.subgroup else ""
     parent = f"parent: {page_spec.parent}\n" if page_spec.parent else ""
@@ -1184,11 +1171,11 @@ def _frontmatter(page_spec) -> str:
     )
 
 
-def _skeleton(page_spec) -> str:
+def skeleton(page_spec) -> str:
     api_directive = ",".join(page_spec.components)
     component = f"`{page_spec.components[0]}` Dash 组件" if page_spec.components else "API 主题"
     return (
-        _frontmatter(page_spec)
+        frontmatter(page_spec)
         + f"\n# {page_spec.title}\n\n"
         + f"{CATEGORY_TITLES[page_spec.category]}中的 {component}。\n\n"
         + "## 代码演示\n\n"
@@ -1204,12 +1191,12 @@ def ensure_markdown_pages() -> list[Path]:
         if path.exists():
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(_skeleton(page_spec), encoding="utf-8")
+        path.write_text(skeleton(page_spec), encoding="utf-8")
         created.append(path)
     return created
 
 
-def _bundle_without_demo_functions(source: str) -> str:
+def bundle_without_demo_functions(source: str) -> str:
     """Remove the generated registry while preserving the handwritten bundle."""
     has_start = DEMO_FUNCTIONS_START in source
     has_end = DEMO_FUNCTIONS_END in source
@@ -1223,26 +1210,24 @@ def _bundle_without_demo_functions(source: str) -> str:
     return "\n".join(part for part in (before.rstrip(), after.lstrip()) if part).rstrip() + "\n"
 
 
-def _render_demo_function_bundle(source: str) -> str:
+def render_demo_function_bundle(source: str) -> str:
     """Generate browser function registrations used by documentation examples."""
     from ..layouts.registry import DEMOS
     from ..layouts.spec import (
         FUNCTION_REFERENCE,
         JAVASCRIPT_ASSIGNMENT,
-        _focused_javascript_source,
+        focused_javascript_source,
         normalize_javascript_function_registrations,
     )
 
-    base = normalize_javascript_function_registrations(_bundle_without_demo_functions(source))
+    base = normalize_javascript_function_registrations(bundle_without_demo_functions(source))
     registered = {match.group("reference") for match in JAVASCRIPT_ASSIGNMENT.finditer(base)}
     page_categories = {page.key: page.category for page in PAGES}
     target_demos = {
         demo_id: demo for demo_id, demo in DEMOS.items() if page_categories.get(demo.page) in DEMO_FUNCTION_CATEGORIES
     }
     referenced = {
-        match.group("reference")
-        for demo in target_demos.values()
-        for match in FUNCTION_REFERENCE.finditer(demo.python_source)
+        match.group("reference") for demo in target_demos.values() for match in FUNCTION_REFERENCE.finditer(demo.python_source)
     }
     missing = referenced - registered
     emitted: set[str] = set()
@@ -1256,25 +1241,21 @@ def _render_demo_function_bundle(source: str) -> str:
 
         synthetic_source = "\n".join(f'{{"function": "{reference}"}}' for reference in sorted(selected))
         javascript = normalize_javascript_function_registrations(
-            _focused_javascript_source(demo.javascript_source, synthetic_source)
+            focused_javascript_source(demo.javascript_source, synthetic_source)
         )
         if EARLY_LIBRARY_CAPTURE.search(javascript):
             raise RuntimeError(f"{demo_id} captures dash_antd_components before the component bundle loads")
         definitions = {match.group("reference") for match in JAVASCRIPT_ASSIGNMENT.finditer(javascript)}
         unresolved = selected - definitions
         if unresolved:
-            raise RuntimeError(
-                f"{demo_id} references functions not defined in its JavaScript source: {sorted(unresolved)}"
-            )
+            raise RuntimeError(f"{demo_id} references functions not defined in its JavaScript source: {sorted(unresolved)}")
 
         emitted.update(definitions)
         sections.append(f"// {demo_id}\n(function () {{\n{javascript}\n}})();")
 
     unresolved = missing - emitted
     if unresolved:
-        raise RuntimeError(
-            f"Documentation functions are missing from docs/src/assets/js/bundle.js: {sorted(unresolved)}"
-        )
+        raise RuntimeError(f"Documentation functions are missing from docs/src/assets/js/bundle.js: {sorted(unresolved)}")
 
     generated = "\n\n".join(sections)
     registry = f"{DEMO_FUNCTIONS_START}\n{generated}\n{DEMO_FUNCTIONS_END}"
@@ -1283,7 +1264,7 @@ def _render_demo_function_bundle(source: str) -> str:
 
 def generate_demo_functions() -> None:
     source = BUNDLE_PATH.read_text(encoding="utf-8")
-    BUNDLE_PATH.write_text(_render_demo_function_bundle(source), encoding="utf-8")
+    BUNDLE_PATH.write_text(render_demo_function_bundle(source), encoding="utf-8")
 
 
 def validate_demo_function_registry(bundle: str, references: set[str]) -> None:
@@ -1367,9 +1348,7 @@ def check() -> None:
         mismatch = next(
             (
                 index
-                for index, (actual_line, expected_line) in enumerate(
-                    zip(actual_lines, expected_lines, strict=False), start=1
-                )
+                for index, (actual_line, expected_line) in enumerate(zip(actual_lines, expected_lines, strict=False), start=1)
                 if actual_line != expected_line
             ),
             min(len(actual_lines), len(expected_lines)) + 1,
@@ -1382,7 +1361,7 @@ def check() -> None:
         )
 
     bundle = BUNDLE_PATH.read_text(encoding="utf-8")
-    expected_bundle = _render_demo_function_bundle(bundle)
+    expected_bundle = render_demo_function_bundle(bundle)
     if bundle != expected_bundle:
         raise RuntimeError(
             "docs/src/assets/js/bundle.js demo function registry is stale; run python -m docs.src.utils.docgen generate"

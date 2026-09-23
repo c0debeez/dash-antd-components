@@ -49,7 +49,7 @@ def register_callbacks(app):
             "horizontal_index": Input("grid-playground-horizontal", "value"),
             "vertical_index": Input("grid-playground-vertical", "value"),
             "count_index": Input("grid-playground-count", "value"),
-            "preferences": Input("usage-preferences", "data"),
+            "preferences": Input("preferences", "data"),
         },
     )
     def update_grid(horizontal_index, vertical_index, count_index, preferences):

@@ -7,7 +7,7 @@ import dash_antd_components as dac
 from ...spec import DemoSpec
 
 
-def _data_source(length: int = 20):
+def build_data_source(length: int = 20):
     return [
         {
             "key": str(index),
@@ -19,22 +19,22 @@ def _data_source(length: int = 20):
     ]
 
 
-def _initial_target_keys(data_source):
+def get_initial_target_keys(data_source):
     return [item["key"] for item in data_source if int(item["key"]) > 10]
 
 
 def basic():
-    data_source = _data_source()
+    data_source = build_data_source()
     return dac.Transfer(
         dataSource=data_source,
         titles=["源列表", "目标列表"],
-        targetKeys=_initial_target_keys(data_source),
+        targetKeys=get_initial_target_keys(data_source),
         selectedKeys=[],
     )
 
 
 def one_way():
-    data_source = _data_source()
+    data_source = build_data_source()
     return dac.Flex(
         [
             dac.Transfer(
@@ -60,7 +60,7 @@ def one_way():
 
 
 def search():
-    data_source = _data_source()
+    data_source = build_data_source()
     return dac.Transfer(
         dataSource=data_source,
         showSearch=True,
@@ -71,7 +71,7 @@ def search():
 
 
 def advanced():
-    data_source = _data_source()
+    data_source = build_data_source()
     return dac.Transfer(
         dataSource=data_source,
         showSearch=True,
@@ -84,7 +84,7 @@ def advanced():
 
 
 def custom_item():
-    data_source = _data_source()
+    data_source = build_data_source()
     return dac.Transfer(
         dataSource=data_source,
         styles={"section": {"width": 300, "height": 300}},
@@ -94,17 +94,17 @@ def custom_item():
 
 
 def custom_actions():
-    data_source = _data_source()
+    data_source = build_data_source()
     return dac.Transfer(
         dataSource=data_source,
-        targetKeys=_initial_target_keys(data_source),
+        targetKeys=get_initial_target_keys(data_source),
         selectedKeys=[],
         actions=["移动到右侧", "移动到左侧"],
     )
 
 
 def pagination():
-    data_source = _data_source(40)
+    data_source = build_data_source(40)
     return dac.Transfer(
         dataSource=data_source,
         targetKeys=[item["key"] for item in data_source if int(item["key"]) % 3 == 0],
@@ -115,7 +115,7 @@ def pagination():
 
 
 def select_all_labels():
-    data_source = _data_source(10)
+    data_source = build_data_source(10)
     return dac.Transfer(
         dataSource=data_source,
         targetKeys=[item["key"] for item in data_source if int(item["key"]) % 3 > 1],
@@ -139,10 +139,10 @@ def status():
 
 
 def semantic_style():
-    data_source = _data_source()
+    data_source = build_data_source()
     shared: dict[str, Any] = {
         "dataSource": data_source,
-        "targetKeys": _initial_target_keys(data_source),
+        "targetKeys": get_initial_target_keys(data_source),
         "classNames": {
             "section": "bg-[var(--ant-color-fill-quaternary)]",
             "header": "text-[var(--ant-color-primary)]",
@@ -168,8 +168,8 @@ def semantic_style():
 
 
 def dash_state():
-    data_source = _data_source()
-    initial_target_keys = _initial_target_keys(data_source)
+    data_source = build_data_source()
+    initial_target_keys = get_initial_target_keys(data_source)
     return dac.Flex(
         [
             dac.Transfer(

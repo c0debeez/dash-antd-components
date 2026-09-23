@@ -49,7 +49,7 @@ def register_callbacks(app):
     @app.callback(
         Output("infographic-dynamic", "options"),
         Input("infographic-update-trigger", "n_clicks"),
-        State("usage-locale", "data"),
+        State("locale", "data"),
         prevent_initial_call=True,
     )
     def update_infographic(n_clicks, locale):
@@ -59,7 +59,7 @@ def register_callbacks(app):
     @app.callback(
         Output("infographic-llm-prompt", "value"),
         Output("infographic-llm-hint", "children"),
-        Input("usage-preferences", "data"),
+        Input("preferences", "data"),
     )
     def localize_llm_demo(preferences):
         if normalize_locale(preferences) == "en-us":

@@ -27,17 +27,17 @@ PRESET_COLORS = [
 ]
 
 
-def _square_avatar():
+def square_avatar():
     return dac.Avatar(shape="square", size="large")
 
 
 def basic():
     return dac.Flex(
         [
-            dac.Badge(_square_avatar(), count=5),
-            dac.Badge(_square_avatar(), count=0, showZero=True),
+            dac.Badge(square_avatar(), count=5),
+            dac.Badge(square_avatar(), count=0, showZero=True),
             dac.Badge(
-                _square_avatar(),
+                square_avatar(),
                 count=dac.Icon(icon="clock-circle-outlined", style={"color": "#f5222d"}),
             ),
         ],
@@ -72,10 +72,10 @@ def standalone():
 def overflow():
     return dac.Flex(
         [
-            dac.Badge(_square_avatar(), count=99),
-            dac.Badge(_square_avatar(), count=100),
-            dac.Badge(_square_avatar(), count=99, overflowCount=10),
-            dac.Badge(_square_avatar(), count=1000, overflowCount=999),
+            dac.Badge(square_avatar(), count=99),
+            dac.Badge(square_avatar(), count=100),
+            dac.Badge(square_avatar(), count=99, overflowCount=10),
+            dac.Badge(square_avatar(), count=1000, overflowCount=999),
         ],
         wrap=True,
         gap="large",
@@ -100,7 +100,7 @@ def dynamic():
         [
             dac.Flex(
                 [
-                    dac.Badge(_square_avatar(), id="badge-dynamic-count", count=5),
+                    dac.Badge(square_avatar(), id="badge-dynamic-count", count=5),
                     dac.CompactSpace(
                         [
                             dac.Button(icon=dac.Icon(icon="minus-outlined"), id="badge-decrease"),
@@ -114,7 +114,7 @@ def dynamic():
             ),
             dac.Flex(
                 [
-                    dac.Badge(_square_avatar(), id="badge-dynamic-dot", dot=True),
+                    dac.Badge(square_avatar(), id="badge-dynamic-dot", dot=True),
                     dac.Switch(id="badge-dot-switch", checked=True),
                 ],
                 gap="large",
@@ -145,21 +145,21 @@ def dynamic():
 
 def link():
     return html.A(
-        dac.Badge(_square_avatar(), count=5),
+        dac.Badge(square_avatar(), count=5),
         href="https://ant.design",
         target="_blank",
     )
 
 
 def offset():
-    return dac.Badge(_square_avatar(), count=5, offset=[10, 10])
+    return dac.Badge(square_avatar(), count=5, offset=[10, 10])
 
 
 def sizes():
     return dac.Flex(
         [
-            dac.Badge(_square_avatar(), size="medium", count=5),
-            dac.Badge(_square_avatar(), size="small", count=5),
+            dac.Badge(square_avatar(), size="medium", count=5),
+            dac.Badge(square_avatar(), size="small", count=5),
         ],
         gap="large",
         align="center",
@@ -238,14 +238,14 @@ def semantic_style():
             dac.Flex(
                 [
                     dac.Badge(
-                        _square_avatar(),
+                        square_avatar(),
                         size="small",
                         count=5,
                         classNames={"indicator": "text-[10px]"},
                         styles={"root": {"borderRadius": 8}},
                     ),
                     dac.Badge(
-                        _square_avatar(),
+                        square_avatar(),
                         count=5,
                         classNames={"indicator": "font-bold"},
                         styles={
@@ -281,8 +281,8 @@ def semantic_style():
 def title():
     return dac.Flex(
         [
-            dac.Badge(_square_avatar(), count=5, title="自定义悬停文字"),
-            dac.Badge(_square_avatar(), count=-5, title="负数"),
+            dac.Badge(square_avatar(), count=5, title="自定义悬停文字"),
+            dac.Badge(square_avatar(), count=-5, title="负数"),
         ],
         gap="large",
         align="center",

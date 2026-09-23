@@ -14,14 +14,14 @@ from docs.src.layouts.app import (
     LIBRARY_VERSION,
     MCP_AGENT_GUIDES,
     OPENCODE_MCP_COMMAND,
-    _direction_switch_icon,
-    _language_switch_icon,
-    _overview,
-    _sidebar_items,
-    _theme_switch_icon,
     configure_dash,
+    direction_switch_icon,
+    language_switch_icon,
+    overview,
+    sidebar_items,
+    theme_switch_icon,
 )
-from docs.src.layouts.app.overview import _technology_badges
+from docs.src.layouts.app.overview import technology_badges
 from docs.src.utils.i18n import document_text
 
 
@@ -41,14 +41,14 @@ def _component_by_id(component, component_id: str):
 def test_header_displays_library_version_before_language_switch():
     app = Dash(__name__)
     configure_dash(app)
-    header = cast(Any, _component_by_id(app.layout, "usage-header"))
+    header = cast(Any, _component_by_id(app.layout, "header"))
     controls = header.children[2].children
-    badge = cast(Any, _component_by_id(header, "usage-header-library-version"))
+    badge = cast(Any, _component_by_id(header, "header-library-version"))
 
     assert isinstance(badge, dac.Badge)
     assert cast(Any, badge).count == f"v{LIBRARY_VERSION}"
     assert controls[1] is badge
-    assert controls[2].children.id == "usage-language-trigger"
+    assert controls[2].children.id == "language-trigger"
     assert "bg-white/90!" in header.className
     assert "backdrop-blur-[6px]" in header.className
     assert "fixed inset-x-0 top-0" in header.className
@@ -64,22 +64,35 @@ def test_header_displays_library_version_before_language_switch():
     assert "dark:bg-[#1b2738]!" in search_input.className
     assert "dark:focus-within:border-[#6f9dfe]!" in search_input.className
     assert search_input.suffix.children == "Ctrl K"
-    content_scroll = cast(Any, _component_by_id(app.layout, "usage-content-scroll"))
+    content_scroll = cast(Any, _component_by_id(app.layout, "content-scroll"))
     assert content_scroll.children[0].id == "page-header"
     assert "pt-[calc(4rem+15px)]!" in content_scroll.className
+
+
+def test_demo_code_modal_scrolls_and_wraps_long_lines():
+    app = Dash(__name__)
+    configure_dash(app)
+    modal = cast(Any, _component_by_id(app.layout, "demo-code-modal"))
+    python_prism = cast(Any, _component_by_id(modal, "demo-code-prism"))
+    javascript_prism = cast(Any, _component_by_id(modal, "demo-js-prism"))
+
+    assert modal.styles["body"] == {"flex": 1, "minHeight": 0, "overflowY": "auto"}
+    for prism in (python_prism, javascript_prism):
+        assert prism.wrapLongLines is True
+        assert prism.style["overscrollBehavior"] == "auto"
 
 
 def test_sider_uses_light_theme_and_edge_collapse_control():
     app = Dash(__name__)
     configure_dash(app)
-    sider = cast(Any, _component_by_id(app.layout, "usage-sider"))
-    menu = cast(Any, _component_by_id(sider, "usage-sidebar-menu"))
+    sider = cast(Any, _component_by_id(app.layout, "sider"))
+    menu = cast(Any, _component_by_id(sider, "sidebar-menu"))
     edge_control = sider.children.children[1]
 
     assert sider.theme == "light"
     assert getattr(menu, "theme", None) is None
     edge_button = edge_control.children.children
-    assert edge_button.id == "usage-sider-trigger"
+    assert edge_button.id == "sider-trigger"
     assert edge_button.type == "text"
     assert edge_button.shape == "circle"
     assert "h-6! w-6! min-w-6!" in edge_button.className
@@ -90,8 +103,8 @@ def test_sider_uses_light_theme_and_edge_collapse_control():
 
 
 def test_overview_displays_library_version_before_dash():
-    overview = _overview("en-us")
-    header = overview.children[0]
+    overview_layout = overview("en-us")
+    header = overview_layout.children[0]
     build_info = header.children[2]
     library_button = cast(Any, _component_by_id(header, "usage-library-version"))
 
@@ -102,7 +115,7 @@ def test_overview_displays_library_version_before_dash():
 
 
 def test_overview_displays_backend_and_frontend_build_versions():
-    badges = _technology_badges()
+    badges = technology_badges()
     library_button = cast(Any, _component_by_id(badges, "usage-library-version"))
     dash_badge = cast(Any, _component_by_id(badges, "usage-dash-version"))
     fastapi_badge = cast(Any, _component_by_id(badges, "usage-fastapi-version"))
@@ -155,11 +168,11 @@ def test_overview_displays_backend_and_frontend_build_versions():
 
 
 def test_overview_documents_mcp_setup_and_usage():
-    overview = _overview("en-us")
-    agent_select = cast(Any, _component_by_id(overview, "overview-mcp-agent"))
-    agent_data = cast(Any, _component_by_id(overview, "overview-mcp-agent-data"))
-    command = cast(Any, _component_by_id(overview, "overview-mcp-command"))
-    prompt = cast(Any, _component_by_id(overview, "overview-mcp-prompt"))
+    overview_layout = overview("en-us")
+    agent_select = cast(Any, _component_by_id(overview_layout, "overview-mcp-agent"))
+    agent_data = cast(Any, _component_by_id(overview_layout, "overview-mcp-agent-data"))
+    command = cast(Any, _component_by_id(overview_layout, "overview-mcp-command"))
+    prompt = cast(Any, _component_by_id(overview_layout, "overview-mcp-prompt"))
 
     assert agent_select.value == "codex"
     assert [option["value"] for option in agent_select.options] == ["codex", "claude", "gemini", "opencode"]
@@ -173,8 +186,8 @@ def test_overview_documents_mcp_setup_and_usage():
 
 def test_overview_localizes_every_mcp_agent_guide():
     for locale in ("zh-cn", "en-us"):
-        overview = _overview(locale)
-        agent_data = cast(Any, _component_by_id(overview, "overview-mcp-agent-data"))
+        overview_layout = overview(locale)
+        agent_data = cast(Any, _component_by_id(overview_layout, "overview-mcp-agent-data"))
 
         assert set(agent_data.data) == set(MCP_AGENT_GUIDES)
         assert all(guide["description"] for guide in agent_data.data.values())
@@ -190,48 +203,54 @@ def test_sider_document_describes_current_state_props():
         assert "breakpointBroken" in description
 
 
-def test_extension_pages_do_not_add_nested_content_sidebar_sections():
+def test_extension_pages_are_flat_sidebar_items():
     app = Dash(__name__)
-    extension_group = next(item for item in _sidebar_items(app) if item["key"] == "group-extensions")
+    extension_group = next(item for item in sidebar_items(app) if item["key"] == "group-extensions")
 
     assert [item["key"] for item in extension_group["children"]] == [
-        "group-extensions-antv",
-        "group-extensions-content",
-        "group-extensions-communication",
-        "group-extensions-tools",
-    ]
-    antv_group = extension_group["children"][0]
-    content_group = extension_group["children"][1]
-    communication_group = extension_group["children"][2]
-    tools_group = extension_group["children"][3]
-
-    assert [item["key"] for item in antv_group["children"]] == [
         "chart",
         "infographic",
         "sheet",
-    ]
-    assert "children" not in antv_group["children"][-1]
-    assert [item["key"] for item in content_group["children"]] == [
         "fragment",
         "lottie",
         "pdf",
         "markdown",
         "prism",
-    ]
-    assert [item["key"] for item in communication_group["children"]] == ["event-source", "socket-io"]
-    assert [item["key"] for item in tools_group["children"]] == [
         "countdown",
         "count-up",
         "dnd-kit",
+        "event-source",
+        "socket-io",
         "img-crop",
         "top-progress",
+    ]
+    assert all("children" not in item for item in extension_group["children"])
+
+
+def test_initial_chrome_tracks_the_language_of_localized_content():
+    app = Dash(__name__)
+    configure_dash(app)
+    cast(Any, _component_by_id(app.layout, "sidebar-menu"))
+    search = cast(Any, _component_by_id(app.layout, "search-query"))
+
+    assert getattr(search, "data-locale") == "zh-cn"
+    callback = next(
+        value
+        for key, value in app.callback_map.items()
+        if "sidebar-menu.items" in key and "search-query.data-locale" in key
+    )
+    assert callback["inputs"] == [{"id": "locale", "property": "data"}]
+    breadcrumb_callback = next(value for key, value in app.callback_map.items() if "page-header.items" in key)
+    assert breadcrumb_callback["inputs"] == [
+        {"id": "route", "property": "data"},
+        {"id": "locale", "property": "data"},
     ]
 
 
 def test_chrome_switch_icons_use_icon_components():
-    language_icon = _language_switch_icon()
-    theme_icon = _theme_switch_icon()
-    direction_icon = _direction_switch_icon("rtl")
+    language_icon = language_switch_icon()
+    theme_icon = theme_switch_icon()
+    direction_icon = direction_switch_icon("rtl")
 
     assert isinstance(language_icon, dac.Icon)
     assert language_icon.className == HEADER_ICON_CLASS

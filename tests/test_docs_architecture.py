@@ -6,7 +6,7 @@ from docs import create_app
 from docs.src.callbacks.app.routing import resolve_route
 from docs.src.utils.catalog import PAGES_BY_KEY
 from docs.src.utils.frontmatter import document_sources
-from docs.src.utils.renderer import _render_document_json, clear_document_caches, render_document
+from docs.src.utils.renderer import clear_document_caches, render_document, render_document_json
 
 
 def test_frontmatter_is_the_page_manifest():
@@ -25,13 +25,25 @@ def test_component_layouts_do_not_own_callback_registration():
         assert "register_callbacks" not in functions, path
 
 
+def test_docs_functions_use_public_names():
+    docs_source = Path(__file__).parents[1] / "docs" / "src"
+
+    for path in docs_source.rglob("*.py"):
+        functions = (
+            node
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        )
+        assert all(not function.name.startswith("_") or function.name.startswith("__") for function in functions), path
+
+
 def test_content_callback_only_depends_on_route_and_locale():
     dash_app = create_app({"TESTING": True}).state.dash
-    callback = next(value for key, value in dash_app.callback_map.items() if "usage-content.children" in key)
+    callback = next(value for key, value in dash_app.callback_map.items() if "content.children" in key)
 
     assert callback["inputs"] == [
-        {"id": "usage-route", "property": "data"},
-        {"id": "usage-locale", "property": "data"},
+        {"id": "route", "property": "data"},
+        {"id": "locale", "property": "data"},
     ]
 
 
@@ -51,7 +63,7 @@ def test_document_layout_cache_returns_independent_payloads():
     first = render_document("rate", dash_app.get_relative_path, "zh-cn")
     second = render_document("rate", dash_app.get_relative_path, "zh-cn")
 
-    assert _render_document_json.cache_info().hits == 1
+    assert render_document_json.cache_info().hits == 1
     assert first == second
     assert first is not second
 

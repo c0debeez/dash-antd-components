@@ -13,6 +13,7 @@ app = asgi_app(fastapi_app)
 
 def main() -> None:
     """Run the documentation ASGI application from the docs directory."""
+    fastapi_app.state.dash.enable_dev_tools(debug=True, dev_tools_ui=False)
     uvicorn.run("app:app", host="127.0.0.1", port=8050, reload=True)
 
 

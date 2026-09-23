@@ -4,6 +4,7 @@ from dash import html
 
 import dash_antd_components as dac
 
+from ....utils.markdown import THEME_CALLBACK_JS, THEME_STYLE_CALLBACK_JS
 from ...spec import DemoSpec
 
 SSE_URL = "/markdown-sse?locale=zh-cn"
@@ -122,35 +123,19 @@ See the [Markdown documentation](/components/markdown).
     "inline-code": "Run `uv add dash-antd-components`.",
 }
 
-THEME_CALLBACK_JS = """function (mode, docsTheme) {
-    const triggered = dash_clientside.callback_context.triggered_id;
-    const configuredAlgorithms = Array.isArray(docsTheme?.algorithm)
-        ? docsTheme.algorithm
-        : [docsTheme?.algorithm];
-    const docsMode = configuredAlgorithms.includes("dark") ? "dark" : "light";
-    const resolvedMode = triggered === "markdown-theme-mode" && ["light", "dark"].includes(mode)
-        ? mode
-        : docsMode;
-    const dark = resolvedMode === "dark";
-    return [
-        { algorithm: dark ? "dark" : "default" },
-        resolvedMode,
-        {
-            background: dark ? "#141414" : "#ffffff",
-            border: dark ? "1px solid rgba(255, 255, 255, 0.14)" : "1px solid rgba(5, 5, 5, 0.06)",
-            padding: 16,
-            borderRadius: 6
-        }
-    ];
-}"""
-
 THEME_CALLBACK = f'''app.clientside_callback(
     """{THEME_CALLBACK_JS}""",
     Output("markdown-theme-provider", "theme"),
     Output("markdown-theme-mode", "value"),
-    Output("markdown-theme-container", "style"),
     Input("markdown-theme-mode", "value"),
-    Input("usage-config-provider", "theme"),
+    Input("markdown-docs-theme", "theme"),
+    Input("config-provider", "theme"),
+)
+
+app.clientside_callback(
+    """{THEME_STYLE_CALLBACK_JS}""",
+    Output("markdown-theme-container", "style"),
+    Input("markdown-theme-token", "token"),
 )'''
 
 STREAM_SYNTAX_REQUEST_JS = """function (demo, rerender, preferences) {
@@ -297,7 +282,7 @@ app.clientside_callback(
     Output("markdown-syntax-event-source", "streamData"),
     Input("markdown-syntax-demo", "value"),
     Input("markdown-syntax-rerender", "n_clicks"),
-    Input("usage-preferences", "data"),
+    Input("preferences", "data"),
 )
 
 app.clientside_callback(
@@ -309,7 +294,7 @@ app.clientside_callback(
     Output("markdown-syntax-output", "className"),
     Input("markdown-syntax-event-source", "streamData"),
     Input("markdown-syntax-event-source", "status"),
-    Input("usage-preferences", "data"),
+    Input("preferences", "data"),
 )
 
 @app.server.get("/markdown-syntax-sse")
@@ -357,7 +342,7 @@ app.clientside_callback(
     Input("markdown-sse-source", "streamData"),
     Input("markdown-sse-source", "status"),
     Input("markdown-sse-source", "url"),
-    Input("usage-preferences", "data"),
+    Input("preferences", "data"),
 )
 
 @app.server.get("/markdown-sse")
@@ -399,32 +384,39 @@ def basic():
 
 
 def theme_switching():
-    return dac.Flex(
-        [
-            dac.Segmented(
-                id="markdown-theme-mode",
-                options=[
-                    {"label": "亮色", "value": "light"},
-                    {"label": "暗色", "value": "dark"},
-                ],
-                className="self-start",
-            ),
-            dac.ConfigProvider(
-                html.Div(
-                    dac.Markdown(
-                        id="markdown-theme-output",
-                        content=THEME_CONTENT,
-                        className="x-markdown-auto-theme",
-                    ),
-                    id="markdown-theme-container",
-                    style={"padding": 16},
+    return dac.Fragment(
+        dac.Flex(
+            [
+                dac.Segmented(
+                    id="markdown-theme-mode",
+                    options=[
+                        {"label": "亮色", "value": "light"},
+                        {"label": "暗色", "value": "dark"},
+                    ],
+                    className="self-start",
                 ),
-                id="markdown-theme-provider",
-                theme={"algorithm": "default"},
-            ),
-        ],
-        vertical=True,
-        gap="small",
+                dac.ConfigProvider(
+                    dac.Fragment(
+                        html.Div(
+                            dac.Markdown(
+                                id="markdown-theme-output",
+                                content=THEME_CONTENT,
+                                className="x-markdown-auto-theme",
+                            ),
+                            id="markdown-theme-container",
+                            style={"padding": 16},
+                        ),
+                        id="markdown-theme-token",
+                        tokenKeys=["colorBgContainer", "colorBorderSecondary", "borderRadius"],
+                    ),
+                    id="markdown-theme-provider",
+                    theme={"algorithm": "default"},
+                ),
+            ],
+            vertical=True,
+            gap="small",
+        ),
+        id="markdown-docs-theme",
     )
 
 
@@ -467,7 +459,7 @@ def streaming_syntax():
                         dac.Prism(
                             "",
                             id="markdown-syntax-source",
-                            className="m-0 h-full overflow-auto whitespace-pre-wrap break-words text-xs",
+                            className="m-0 h-full overflow-auto whitespace-pre-wrap wrap-break-words text-xs",
                             language="markdown",
                             theme="system",
                         ),
@@ -549,7 +541,7 @@ DEMOS = (
         "主题切换",
         "切换内置亮色与暗色主题样式",
         theme_switching,
-        javascript=THEME_CALLBACK_JS,
+        javascript=f"{THEME_CALLBACK_JS}\n\n{THEME_STYLE_CALLBACK_JS}",
         python_callback=THEME_CALLBACK,
         wide=True,
     ),

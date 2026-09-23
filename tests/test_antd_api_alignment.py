@@ -103,7 +103,7 @@ def test_popconfirm_uses_callback_specific_counters_instead_of_event():
     props = set(metadata_by_name()["Popconfirm"]["props"])
 
     assert "event" not in props
-    assert {"n_cancel", "n_confirm", "n_popup_clicks"} <= props
+    assert {"n_cancel", "n_confirm"} <= props
 
 
 def test_component_sources_do_not_publish_noop_dash_updates():

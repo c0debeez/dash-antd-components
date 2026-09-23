@@ -4,27 +4,7 @@ from __future__ import annotations
 
 from dash import Input, Output
 
-THEME_CALLBACK_JS = """function (mode, docsTheme) {
-    const triggered = dash_clientside.callback_context.triggered_id;
-    const configuredAlgorithms = Array.isArray(docsTheme?.algorithm)
-        ? docsTheme.algorithm
-        : [docsTheme?.algorithm];
-    const docsMode = configuredAlgorithms.includes("dark") ? "dark" : "light";
-    const resolvedMode = triggered === "markdown-theme-mode" && ["light", "dark"].includes(mode)
-        ? mode
-        : docsMode;
-    const dark = resolvedMode === "dark";
-    return [
-        { algorithm: dark ? "dark" : "default" },
-        resolvedMode,
-        {
-            background: dark ? "#141414" : "#ffffff",
-            border: dark ? "1px solid rgba(255, 255, 255, 0.14)" : "1px solid rgba(5, 5, 5, 0.06)",
-            padding: 16,
-            borderRadius: 6
-        }
-    ];
-}"""
+from ...utils.markdown import THEME_CALLBACK_JS, THEME_STYLE_CALLBACK_JS
 
 STREAM_SYNTAX_REQUEST_JS = """function (demo, rerender, preferences) {
     const locale = preferences?.locale === "en-us" ? "en-us" : "zh-cn";
@@ -87,9 +67,14 @@ def register_callbacks(app):
         THEME_CALLBACK_JS,
         Output("markdown-theme-provider", "theme"),
         Output("markdown-theme-mode", "value"),
-        Output("markdown-theme-container", "style"),
         Input("markdown-theme-mode", "value"),
-        Input("usage-config-provider", "theme"),
+        Input("markdown-docs-theme", "theme"),
+        Input("config-provider", "theme"),
+    )
+    app.clientside_callback(
+        THEME_STYLE_CALLBACK_JS,
+        Output("markdown-theme-container", "style"),
+        Input("markdown-theme-token", "token"),
     )
     app.clientside_callback(
         STREAM_SYNTAX_REQUEST_JS,
@@ -97,7 +82,7 @@ def register_callbacks(app):
         Output("markdown-syntax-event-source", "streamData"),
         Input("markdown-syntax-demo", "value"),
         Input("markdown-syntax-rerender", "n_clicks"),
-        Input("usage-preferences", "data"),
+        Input("preferences", "data"),
     )
     app.clientside_callback(
         STREAM_SYNTAX_RENDER_JS,

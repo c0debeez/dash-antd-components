@@ -106,8 +106,6 @@ export interface CountDownProps extends DashBaseProps {
     n_pause?: number;
     /** Number of stop events. */
     n_stop?: number;
-    /** Number of tick events sent to Dash when emitTicks is true. */
-    n_tick?: number;
     /** Number of completion events. */
     n_complete?: number;
 }

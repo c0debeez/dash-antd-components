@@ -82,7 +82,7 @@ def register_callbacks(app):  # noqa: C901
     app.callback(
         Output("chart-chart-result", "children"),
         Input("chart-chart-type", "value"),
-        State("usage-preferences", "data"),
+        State("preferences", "data"),
         prevent_initial_call=True,
     )(switch_chart)
 
@@ -93,7 +93,7 @@ def register_callbacks(app):  # noqa: C901
         Output("chart-openai-hint", "children"),
         Output("chart-openai-view-code", "children"),
         Output("chart-openai-code-modal", "title"),
-        Input("usage-preferences", "data"),
+        Input("preferences", "data"),
         Input("chart-openai-scenario", "value"),
     )
     def localize_openai_demo(preferences, scenario_key):
@@ -126,7 +126,7 @@ def register_callbacks(app):  # noqa: C901
         Output("chart-openai-code", "data"),
         Output("chart-openai-view-code", "disabled"),
         Input("chart-openai-source", "message"),
-        State("usage-preferences", "data"),
+        State("preferences", "data"),
         prevent_initial_call=True,
     )
     def generate_openai_chart(message, preferences):

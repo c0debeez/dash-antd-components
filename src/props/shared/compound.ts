@@ -464,11 +464,3 @@ export interface TreeSelectNodeProps extends CompoundProps {
     value?: JSONValue;
 }
 
-export interface GridBreakpointProps extends DashBaseProps {
-    /** Whether to refresh values when breakpoints change. */
-    refreshOnChange?: boolean;
-    /** Current responsive screens. */
-    screens?: Record<string, boolean>;
-    /** Active breakpoint names. */
-    activeBreakpoints?: string[];
-}
