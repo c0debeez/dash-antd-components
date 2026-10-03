@@ -1,6 +1,6 @@
 import { Export } from "@antv/s2-react-components/esm/components/export/export";
 import "@antv/s2-react-components/dist/s2-react-components.min.css";
-import useLocale from "antd/es/locale/useLocale";
+import ConfigProvider from "antd/es/config-provider";
 import React, { useContext, useMemo } from "react";
 import { getExtensionLocale } from "locales/extensionLocale";
 import type { SheetExportProps } from "props/extensions/SheetExport";
@@ -10,8 +10,8 @@ import SheetContext from "./sheet/context";
 /** Export menu connected to the nearest parent S2 table. */
 const SheetExport = (props: SheetExportProps) => {
     const sheetInstance = useContext(SheetContext);
-    const [, localeCode] = useLocale("Upload");
-    const labels = useMemo(() => getExtensionLocale(localeCode).s2Export, [localeCode]);
+    const { locale } = useContext(ConfigProvider.ConfigContext);
+    const labels = useMemo(() => getExtensionLocale(locale?.locale).s2Export, [locale?.locale]);
     const {
         id,
         className,

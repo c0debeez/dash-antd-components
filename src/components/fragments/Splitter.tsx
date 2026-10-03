@@ -45,7 +45,7 @@ const Splitter = ({
         [children]
     );
     const [localSizes, setLocalSizes] = useState<Array<number | string | undefined> | undefined>(
-        sizes || (childSizes.some((size) => size !== undefined) ? childSizes : undefined)
+        sizes !== undefined ? sizes : childSizes.some((size) => size !== undefined) ? childSizes : undefined
     );
     const eventCounts = useRef({
         resizes: n_resize_end,
@@ -62,7 +62,7 @@ const Splitter = ({
         );
     }, [n_collapse, n_dragger_double_click, n_resize_end]);
     useEffect(() => {
-        if (sizes) {
+        if (sizes !== undefined) {
             setLocalSizes(sizes);
         }
     }, [sizes]);

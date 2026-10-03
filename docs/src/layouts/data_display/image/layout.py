@@ -109,7 +109,7 @@ def gallery():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "open=False\ncurrent=0",
                             id="image-gallery-state",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -205,9 +205,17 @@ def semantic_style():
             dac.Image(
                 width=160,
                 src=PHOTO_URL,
-                alt="函数样式",
+                alt="Python 样式",
                 preview={"open": False},
-                styles={"function": "image.semanticStyles"},
+                styles={
+                    "root": {
+                        "border": "2px solid var(--ant-color-primary)",
+                        "borderRadius": 8,
+                        "padding": 4,
+                        "transition": "all 0.3s ease",
+                    },
+                    "image": {"borderRadius": 4, "filter": "grayscale(50%)"},
+                },
             ),
         ],
         gap="medium",
@@ -231,7 +239,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "open=False\nn_load=0\nn_error=0",
                             id="image-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -248,29 +256,6 @@ def dash_state():
         align="start",
     )
 
-
-IMAGE_JS = """
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.image = dacfuncs.image || {};
-
-dacfuncs.image.semanticStyles = function (info) {
-    if (info && info.props && info.props.preview) {
-        return {
-            root: {
-                border: "2px solid var(--ant-color-primary)",
-                borderRadius: 8,
-                padding: 4,
-                transition: "all 0.3s ease"
-            },
-            image: {
-                borderRadius: 4,
-                filter: "grayscale(50%)"
-            }
-        };
-    }
-    return {};
-};
-"""
 
 GALLERY_CALLBACK = """
 @app.callback(
@@ -346,9 +331,8 @@ DEMOS = (
         "image-style-class",
         "image",
         "自定义语义结构的样式和类",
-        "通过 classNames 与 styles 定制语义结构。",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=IMAGE_JS,
     ),
     DemoSpec(
         "image-dash-state",

@@ -136,7 +136,7 @@ def search():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "searchValue=None\nsearchSource=None",
                             id="input-search-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -427,30 +427,36 @@ def semantic_style():
             ),
             dac.Input(
                 classNames=class_names,
-                styles={"function": "input.semanticStyles"},
-                placeholder="函数样式",
+                styles={
+                    "root": {"borderColor": "#696fc7", "boxShadow": "0 0 0 3px color-mix(in srgb, #696fc7 25%, transparent)"}
+                },
+                placeholder="Python 样式",
             ),
             dac.TextAreaInput(
                 classNames=class_names,
-                styles={"function": "input.textAreaStyles"},
+                styles={"root": {"borderColor": "#52c41a"}, "textarea": {"resize": "none"}, "count": {"color": "#52c41a"}},
                 value="TextArea",
                 showCount=True,
             ),
             dac.PasswordInput(
                 classNames=class_names,
-                styles={"function": "input.passwordStyles"},
+                styles={"root": {"borderColor": "#fa8c16"}},
                 value="Password",
             ),
             dac.OTPInput(
                 classNames=class_names,
-                styles={"function": "input.otpStyles"},
+                styles={"root": {"borderWidth": 0}, "input": {"borderColor": "#597ef7", "width": 32}},
                 value="",
                 length=6,
                 separator="*",
             ),
             dac.SearchInput(
                 classNames=class_names,
-                styles={"function": "input.searchStyles"},
+                styles={
+                    "root": {"color": "#1677ff", "borderWidth": 0},
+                    "input": {"color": "#1677ff", "borderColor": "#1677ff"},
+                    "button": {"root": {"color": "#1677ff", "borderColor": "#1677ff"}, "icon": {"color": "#1677ff"}},
+                },
                 placeholder="搜索",
                 value="",
             ),
@@ -483,7 +489,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             json.dumps(
                                 {
                                     "value": "",
@@ -534,46 +540,15 @@ dacfuncs.input.countClip = function (value, config) {
     return Array.from(value || "").slice(0, config.max).join("");
 };
 
-dacfuncs.input.semanticStyles = function () {
-    return {
-        root: {
-            borderColor: "#696fc7",
-            boxShadow: "0 0 0 3px color-mix(in srgb, #696fc7 25%, transparent)"
-        }
-    };
-};
 
-dacfuncs.input.textAreaStyles = function (info) {
-    return info && info.props && info.props.showCount
-        ? {
-              root: { borderColor: "#52c41a" },
-              textarea: { resize: "none" },
-              count: { color: "#52c41a" }
-          }
-        : {};
-};
 
-dacfuncs.input.passwordStyles = function () {
-    return { root: { borderColor: "#fa8c16" } };
-};
 
-dacfuncs.input.otpStyles = function () {
-    return {
-        root: { borderWidth: 0 },
-        input: { borderColor: "#597ef7", width: 32 }
-    };
-};
 
-dacfuncs.input.searchStyles = function () {
-    return {
-        root: { color: "#1677ff", borderWidth: 0 },
-        input: { color: "#1677ff", borderColor: "#1677ff" },
-        button: {
-            root: { color: "#1677ff", borderColor: "#1677ff" },
-            icon: { color: "#1677ff" }
-        }
-    };
-};
+
+
+
+
+
 """
 
 SEARCH_CALLBACK = """
@@ -767,9 +742,8 @@ DEMOS = (
         "input-style-class",
         "input",
         "自定义语义结构的样式和类",
-        "通过对象或函数定制五种输入组件的语义结构。",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=INPUT_JS,
         wide=True,
     ),
     DemoSpec(

@@ -8,8 +8,8 @@ from fastapi import FastAPI
 from redis.asyncio import Redis
 
 from .config import Settings, load_settings
+from .extensions.compression import DashCompressionMiddleware
 from .extensions.init_api_client import create_api_client
-from .extensions.init_openai import close_openai_client, create_openai_client
 from .utils.api import API
 
 
@@ -19,11 +19,8 @@ def create_app(config: Mapping[str, Any] | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
-        app.state.openai = create_openai_client(settings)
         app.state.redis = (
-            Redis.from_url(settings.redis_url, decode_responses=True)
-            if settings.redis_url and not settings.testing
-            else None
+            Redis.from_url(settings.redis_url, decode_responses=True) if settings.redis_url and not settings.testing else None
         )
         try:
             async with create_api_client(app) as client:
@@ -33,7 +30,6 @@ def create_app(config: Mapping[str, Any] | None = None) -> FastAPI:
                 finally:
                     app.state.api_client = None
         finally:
-            await close_openai_client(app.state.openai)
             if app.state.redis is not None:
                 await app.state.redis.aclose()
 
@@ -45,7 +41,6 @@ def create_app(config: Mapping[str, Any] | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     app.state.settings = settings
-    app.state.openai = None
     app.state.redis = None
     app.state.api_client = None
 
@@ -54,6 +49,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> FastAPI:
 
     register_api(app)
     register_extensions(app)
+    app.add_middleware(DashCompressionMiddleware)
     return app
 
 

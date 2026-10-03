@@ -1,4 +1,5 @@
 import React from "react";
+import { AsyncBoundary } from "../fragments/AsyncBoundary";
 import type { DroppableProps } from "props/extensions/DndKit";
 
 const LazyDroppable = React.lazy(() =>
@@ -9,9 +10,14 @@ const LazyDroppable = React.lazy(() =>
 
 /** Dash-compatible droppable HTML wrapper powered by @dnd-kit/react. */
 const Droppable = (props: DroppableProps) => (
-    <React.Suspense fallback={null}>
+    <AsyncBoundary
+        componentName="Droppable"
+        group="other"
+        componentProps={props as unknown as Record<string, unknown>}
+        fallback={null}
+    >
         <LazyDroppable {...props} />
-    </React.Suspense>
+    </AsyncBoundary>
 );
 
 export default Droppable;

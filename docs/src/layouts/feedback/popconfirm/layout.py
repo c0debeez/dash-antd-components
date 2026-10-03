@@ -143,11 +143,17 @@ def semantic_style():
                 },
             ),
             dac.Popconfirm(
-                dac.Button("函数样式"),
-                title="函数样式",
+                dac.Button("Python 样式"),
+                title="Python 样式",
                 description="根据组件属性返回样式。",
-                classNames={"function": "popconfirm.semanticClassNames"},
-                styles={"function": "popconfirm.semanticStyles"},
+                classNames={"root": "popconfirm-semantic-function-root", "container": "popconfirm-semantic-function-container"},
+                styles={
+                    "container": {
+                        "border": "2px dashed var(--ant-color-success)",
+                        "boxShadow": "var(--ant-box-shadow-secondary)",
+                    },
+                    "title": {"color": "var(--ant-color-success)"},
+                },
             ),
         ],
         wrap=True,
@@ -171,7 +177,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "open=False\nn_confirm=0\nn_cancel=0",
                             id="popconfirm-state-output",
                             className="m-0 rounded bg-(--ant-color-fill-quaternary) p-3",
@@ -188,26 +194,6 @@ def dash_state():
         align="start",
     )
 
-
-POPCONFIRM_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.popconfirm = dacfuncs.popconfirm || {};
-
-dacfuncs.popconfirm.semanticClassNames = function () {
-    return {
-        root: "popconfirm-semantic-function-root",
-        container: "popconfirm-semantic-function-container"
-    };
-};
-
-dacfuncs.popconfirm.semanticStyles = function () {
-    return {
-        container: {
-            border: "2px dashed var(--ant-color-success)",
-            boxShadow: "var(--ant-box-shadow-secondary)"
-        },
-        title: { color: "var(--ant-color-success)" }
-    };
-};"""
 
 CONDITIONAL_CALLBACK = """@app.callback(
     Output("popconfirm-condition", "disabled"),
@@ -317,9 +303,8 @@ DEMOS = (
         "popconfirm-semantic-style",
         "popconfirm",
         "自定义语义结构的样式和类",
-        "通过对象或命名浏览器函数定制语义结构",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=POPCONFIRM_JS,
     ),
     DemoSpec(
         "popconfirm-dash-state",

@@ -9,6 +9,7 @@ from typing import Callable, Literal, cast
 
 from dash.development.base_component import Component
 
+from ..utils.example_source import format_python_example
 from ..utils.i18n import demo_text, localize_component, localize_source, normalize_locale
 
 FUNCTION_REFERENCE = re.compile(r"""(?:["']function["']|\bfunction)\s*:\s*["'](?P<reference>[^"']+)["']""")
@@ -46,6 +47,10 @@ def defined_names(statement: ast.stmt) -> set[str]:
     names = assigned_names(statement)
     if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
         names.add(statement.name)
+    if isinstance(statement, ast.Import):
+        names.update(alias.asname or alias.name.split(".")[0] for alias in statement.names)
+    if isinstance(statement, ast.ImportFrom) and statement.level == 0 and statement.module != "__future__":
+        names.update(alias.asname or alias.name for alias in statement.names)
     return names
 
 
@@ -53,7 +58,7 @@ def referenced_names(node: ast.AST) -> set[str]:
     return {child.id for child in ast.walk(node) if isinstance(child, ast.Name) and isinstance(child.ctx, ast.Load)}
 
 
-def module_dependency_source(layout: Callable[[], Component], function: ast.AST) -> str:
+def module_dependency_source(layout: Callable[[], Component], function: ast.AST, additional_names: set[str] | None = None) -> str:
     module = inspect.getmodule(layout)
     if module is None:
         return ""
@@ -72,7 +77,7 @@ def module_dependency_source(layout: Callable[[], Component], function: ast.AST)
     if layout_name:
         definitions.pop(layout_name, None)
 
-    required = referenced_names(function) & definitions.keys()
+    required = (referenced_names(function) | (additional_names or set())) & definitions.keys()
     pending = list(required)
     while pending:
         name = pending.pop()
@@ -127,6 +132,7 @@ class DemoSpec:
     translate_python_source: bool = True
     python_preamble: str = ""
     python_source_by_locale: dict[str, str] | None = None
+    python_callback_dependencies: tuple[str, ...] = ()
 
     def title_for(self, locale="zh-cn") -> str:
         return demo_text(self, locale)[0]
@@ -143,10 +149,10 @@ class DemoSpec:
         if self.python_source_by_locale:
             normalized = normalize_locale(locale)
             source = self.python_source_by_locale.get(normalized) or self.python_source_by_locale.get("zh-cn", "")
-            return textwrap.dedent(source).strip()
+            return format_python_example(textwrap.dedent(source).strip())
         if not self.translate_python_source:
-            return self.python_source
-        return localize_source(self.python_source, locale)
+            return format_python_example(self.python_source)
+        return format_python_example(localize_source(self.python_source, locale))
 
     def javascript_source_for(self, locale="zh-cn") -> str:
         return localize_source(self.javascript_source, locale)
@@ -156,7 +162,7 @@ class DemoSpec:
         """Return source-formatted layout code and its Dash callback."""
         source = textwrap.dedent(inspect.getsource(self.layout))
         function = ast.parse(source).body[0]
-        dependencies_source = module_dependency_source(self.layout, function)
+        dependencies_source = module_dependency_source(self.layout, function, set(self.python_callback_dependencies))
         if not isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef)):
             layout_source = source.strip()
         else:

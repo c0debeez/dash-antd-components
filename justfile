@@ -16,11 +16,6 @@ build-js:
 generate:
     pnpm build:backends
 
-# Compile and validate documentation translations
-translate:
-    uv run pnpm translate:compile
-    uv run pnpm translate:check
-
 # Rebuild the bundle on change
 watch:
     pnpm watch

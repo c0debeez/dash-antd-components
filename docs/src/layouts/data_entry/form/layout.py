@@ -1,9 +1,18 @@
 from __future__ import annotations
 
+from inspect import getsource
+from textwrap import dedent, indent
+
 from dash import dcc, html
 
 import dash_antd_components as dac
 
+from ....callbacks.data_entry.form import (
+    DEPENDENCIES_SNAPSHOT_JS,
+    passenger_rows,
+    passenger_validation,
+    register_passenger_callbacks,
+)
 from ...spec import DemoSpec
 
 
@@ -49,7 +58,7 @@ def basic():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "等待提交",
                             id="form-basic-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -399,26 +408,77 @@ def validate_messages():
 def dependencies():
     return dac.Form(
         [
+            dac.Alert(
+                title="先修改确认密码，再修改密码，观察依赖字段的校验反馈",
+                type="info",
+                showIcon=True,
+            ),
             dac.FormItem(
-                dac.PasswordInput(placeholder="请输入密码"),
+                dac.Input(id="form-dependencies-password", placeholder="请输入密码"),
                 label="密码",
                 name="password",
                 rules=[{"required": True, "message": "请输入密码！"}],
             ),
             dac.FormItem(
-                dac.PasswordInput(placeholder="请再次输入密码"),
+                dac.Input(id="form-dependencies-password2", placeholder="请再次输入密码"),
                 label="确认密码",
-                name="confirm",
+                name="password2",
                 dependencies=["password"],
                 rules=[
                     {"required": True, "message": "请确认密码！"},
-                    {"function": "form.confirmPasswordRule"},
+                    {"function": "form.confirmPasswordRule", "options": {"message": "两次输入的密码不一致！"}},
                 ],
             ),
-            dac.FormItem(dac.Button("提交", type="primary", htmlType="submit")),
+            dac.FormItem(
+                dac.Flex(
+                    [
+                        dac.Paragraph("仅在 password2 更新时显示表单值："),
+                        dac.Highlight("{}", id="form-dependencies-values", language="json", copyable=False),
+                    ],
+                    vertical=True,
+                ),
+                noStyle=True,
+            ),
         ],
+        id="form-dependencies",
+        name="dependenciesDemo",
         layout="vertical",
+        autoComplete="off",
         style={"maxWidth": 600},
+    )
+
+
+def callback_validation():
+    return dac.Flex(
+        [
+            dac.Alert(
+                title="示例用户名：dac，密码：123456。可以故意输入错误的用户名或密码，观察不同的校验反馈。",
+                type="info",
+                showIcon=True,
+            ),
+            dac.Form(
+                [
+                    dac.FormItem(
+                        dac.Input(id="form-callback-validation-username"),
+                        id="form-callback-validation-username-item",
+                        label="用户名",
+                        hasFeedback=True,
+                    ),
+                    dac.FormItem(
+                        dac.PasswordInput(id="form-callback-validation-password"),
+                        id="form-callback-validation-password-item",
+                        label="密码",
+                        hasFeedback=True,
+                    ),
+                    dac.FormItem(dac.Button("登录", id="form-callback-validation-submit", type="primary", htmlType="button")),
+                ],
+                layout="vertical",
+                autoComplete="off",
+            ),
+        ],
+        vertical=True,
+        gap="middle",
+        style={"maxWidth": 400},
     )
 
 
@@ -476,71 +536,66 @@ def custom_status():
 
 
 def dynamic_list():
-    return dac.Form(
-        [
-            dcc.Store(id="form-passenger-ids", data=[0]),
-            html.Div(
-                [
-                    html.Div(
-                        [
-                            dac.FormItem(
-                                dac.Input(placeholder="乘客 1"),
-                                name=["passengers", "passenger-0"],
-                                rules=[{"required": True, "whitespace": True, "message": "请输入乘客姓名"}],
-                                style={"flex": 1, "marginBottom": 0},
-                            ),
-                            dac.Button(
-                                "删除",
-                                id={"type": "form-passenger-remove", "index": 0},
-                                htmlType="button",
-                            ),
-                        ],
-                        style={"display": "flex", "gap": 8, "marginBottom": 8, "alignItems": "flex-start"},
-                    )
-                ],
-                id="form-passenger-list",
-            ),
-            dac.Button(
-                "添加乘客",
-                id="form-passenger-add",
-                htmlType="button",
-                type="dashed",
-                block=True,
-            ),
-            html.Div(
-                "至少需要两位乘客",
-                id="form-passenger-errors",
-                style={"color": "var(--ant-color-error)", "marginTop": 8},
-            ),
-            dac.FormItem(
-                dac.Button(
-                    "提交",
-                    id="form-passenger-submit",
-                    type="primary",
-                    htmlType="submit",
-                    disabled=True,
-                )
-            ),
-        ],
-        name="dynamic-form-item",
-        style={"maxWidth": 600},
-    )
-
-
-def error_list():
     return dac.Flex(
         [
-            dac.FormErrorList(
-                errors=["第一条错误信息", "第二条错误信息"],
-                warnings=["这是一条警告信息"],
+            dcc.Store(id="form-passenger-state", data={"ids": [], "nextId": 0}),
+            dcc.Store(
+                id="form-passenger-messages",
+                data={
+                    "label": "乘客",
+                    "placeholder": "乘客姓名",
+                    "requiredMessage": "请填写乘客姓名或删除此项。",
+                    "headValue": "首位乘客",
+                    "removeLabel": "删除",
+                    "minimum": "至少需要两位乘客",
+                },
             ),
-            dac.FormErrorList(
-                help="可使用 help 和 helpStatus 展示单条状态信息",
-                helpStatus="warning",
+            dac.Form(
+                [
+                    html.Div(id="form-passenger-list", children=[]),
+                    dac.FormItem(
+                        [
+                            dac.Button(
+                                "添加乘客",
+                                id="form-passenger-add",
+                                icon=dac.Icon(icon="plus-outlined"),
+                                type="dashed",
+                                htmlType="button",
+                                style={"width": "60%"},
+                            ),
+                            dac.Button(
+                                "在头部添加乘客",
+                                id="form-passenger-add-head",
+                                icon=dac.Icon(icon="plus-outlined"),
+                                type="dashed",
+                                htmlType="button",
+                                style={"width": "60%", "marginTop": 20},
+                            ),
+                            dac.FormErrorList(id="form-passenger-errors", errors=[]),
+                        ]
+                    ),
+                    dac.FormItem(dac.Button("提交", id="form-passenger-submit", type="primary", htmlType="button")),
+                ],
+                id="form-passenger-form",
+                name="dynamic_form_item",
+                wrapperCol={"xs": {"span": 24, "offset": 0}, "sm": {"span": 20, "offset": 4}},
+            ),
+            dac.Collapse(
+                items=[
+                    {
+                        "key": "callback-output",
+                        "label": "回调输出",
+                        "forceRender": True,
+                        "children": dac.Highlight("等待表单提交", id="form-passenger-output", language="json", copyable=False),
+                    }
+                ],
+                bordered=False,
+                expandIconPlacement="end",
             ),
         ],
         vertical=True,
-        gap="medium",
+        gap="middle",
+        style={"maxWidth": 600},
     )
 
 
@@ -586,7 +641,7 @@ def provider():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "等待表单事件",
                             id="form-provider-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -654,13 +709,13 @@ FORM_JS = """
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.form = dacfuncs.form || {};
 
-dacfuncs.form.confirmPasswordRule = function (form) {
+dacfuncs.form.confirmPasswordRule = function (form, options) {
     return {
         validator: function (_, value) {
             if (!value || form.getFieldValue("password") === value) {
                 return Promise.resolve();
             }
-            return Promise.reject(new Error("The passwords do not match"));
+            return Promise.reject(new Error(options.message));
         }
     };
 };
@@ -671,48 +726,51 @@ dacfuncs.form.upperCase = function (value) {
 
 """
 
-DYNAMIC_LIST_CALLBACK = """
-@app.callback(
-    Output("form-passenger-ids", "data"),
-    Output("form-passenger-list", "children"),
-    Output("form-passenger-errors", "children"),
-    Output("form-passenger-submit", "disabled"),
-    Input("form-passenger-add", "n_clicks"),
-    Input({"type": "form-passenger-remove", "index": ALL}, "n_clicks"),
-    State("form-passenger-ids", "data"),
+DEPENDENCIES_CALLBACK = f'''
+app.clientside_callback(
+    """
+{indent(DEPENDENCIES_SNAPSHOT_JS, "    ")}
+    """,
+    Output("form-dependencies-values", "code"),
+    Input("form-dependencies-password2", "value"),
+    State("form-dependencies-password", "value"),
     prevent_initial_call=True,
 )
-def update_passengers(_, __, passenger_ids):
-    passenger_ids = list(passenger_ids or [])
-    triggered = ctx.triggered_id
-    if triggered == "form-passenger-add":
-        passenger_ids.append(max(passenger_ids, default=-1) + 1)
-    elif isinstance(triggered, dict):
-        passenger_ids = [item_id for item_id in passenger_ids if item_id != triggered["index"]]
+'''
 
-    rows = [
-        html.Div(
-            [
-                dac.FormItem(
-                    dac.Input(placeholder=f"乘客 {position + 1}"),
-                    name=["passengers", f"passenger-{item_id}"],
-                    rules=[{"required": True, "whitespace": True, "message": "请输入乘客姓名"}],
-                    style={"flex": 1, "marginBottom": 0},
-                ),
-                dac.Button(
-                    "删除",
-                    id={"type": "form-passenger-remove", "index": item_id},
-                    htmlType="button",
-                ),
-            ],
-            style={"display": "flex", "gap": 8, "marginBottom": 8, "alignItems": "flex-start"},
-        )
-        for position, item_id in enumerate(passenger_ids)
-    ]
-    has_enough_passengers = len(passenger_ids) >= 2
-    error = "" if has_enough_passengers else "至少需要两位乘客"
-    return passenger_ids, rows, error, not has_enough_passengers
+CALLBACK_VALIDATION_CALLBACK = """
+@app.callback(
+    Output("form-callback-validation-username-item", "validateStatus"),
+    Output("form-callback-validation-password-item", "validateStatus"),
+    Output("form-callback-validation-username-item", "help"),
+    Output("form-callback-validation-password-item", "help"),
+    Input("form-callback-validation-submit", "n_clicks"),
+    State("form-callback-validation-username", "value"),
+    State("form-callback-validation-password", "value"),
+    prevent_initial_call=True,
+)
+def validate_credentials(_clicks, username, password):
+    if username and password:
+        if username != "fac":
+            return "error", None, "用户不存在！", None
+        if password != "123456":
+            return None, "error", None, "密码错误！"
+        return None, "success", None, "密码正确！"
+    return (
+        None if username else "error",
+        None if password else "error",
+        None if username else "用户名不能为空！",
+        None if password else "密码不能为空！",
+    )
 """
+
+DYNAMIC_LIST_CALLBACK = "\n\n".join(
+    [
+        getsource(passenger_rows),
+        getsource(passenger_validation),
+        dedent("\n".join(getsource(register_passenger_callbacks).splitlines()[1:])),
+    ]
+)
 
 BASIC_CALLBACK = """
 @app.callback(
@@ -876,9 +934,10 @@ DEMOS = (
         "form-dependencies",
         "form",
         "校验与更新依赖",
-        "dependencies 会在依赖字段变化时重新运行命名规则函数。",
+        "修改密码会重新校验确认密码；客户端回调仅在 password2 更新时刷新表单值。",
         dependencies,
         javascript=FORM_JS,
+        python_callback=DEPENDENCIES_CALLBACK,
     ),
     DemoSpec(
         "form-normalize",
@@ -890,19 +949,26 @@ DEMOS = (
     ),
     DemoSpec("form-status", "form", "校验状态", "手动展示 validating、success、warning 和 error 状态。", custom_status),
     DemoSpec(
+        "form-callback-validation",
+        "form",
+        "回调控制表单验证",
+        "点击登录后，通过 Dash 回调设置 validateStatus 和 help，展示必填、用户名和密码校验反馈。",
+        callback_validation,
+        python_callback=CALLBACK_VALIDATION_CALLBACK,
+    ),
+    DemoSpec(
         "form-list",
         "form",
         "动态增减表单项",
-        "使用 n_clicks 和模式匹配 ID 的 Dash 回调动态增减表单项。",
+        "使用模式匹配回调增减表单项、保留输入值，并通过 FormErrorList.errors 展示列表校验反馈。",
         dynamic_list,
         python_callback=DYNAMIC_LIST_CALLBACK,
-    ),
-    DemoSpec(
-        "form-error-list",
-        "form",
-        "错误列表",
-        "FormErrorList 展示 FormList 规则产生的错误，也可独立展示错误和警告。",
-        error_list,
+        python_preamble=(
+            "import json\n"
+            "from dash import ALL, Input, Output, State, ctx, dcc, html, no_update\n"
+            "from dash.exceptions import PreventUpdate\n"
+            "import dash_antd_components as dac"
+        ),
     ),
     DemoSpec(
         "form-provider",

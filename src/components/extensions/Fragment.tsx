@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useMemo, useRef } from "react";
 import ConfigProvider from "antd/es/config-provider";
-import useBreakpoint from "antd/es/grid/hooks/useBreakpoint";
+import Grid from "antd/es/grid";
 import antdTheme from "antd/es/theme";
 import { FragmentProps } from "props/extensions/Fragment";
 import { sanitizeForDash } from "utils/antd";
@@ -37,7 +37,8 @@ const isDarkColor = (value: unknown) => {
 /** DOM-free container that exposes the nearest Ant Design theme tokens to Dash. */
 const Fragment = ({ setProps, children, tokenKeys, refreshOnChange }: FragmentProps) => {
     const { hashId, token: rawToken } = antdTheme.useToken();
-    const screens = useBreakpoint(refreshOnChange);
+    const screens = Grid.useBreakpoint();
+    void refreshOnChange;
     const config = useContext(ConfigProvider.ConfigContext);
     const token = useMemo(() => {
         const selectedToken =

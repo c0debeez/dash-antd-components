@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from dash import html
+
 import dash_antd_components as dac
 
 from ...spec import DemoSpec
@@ -71,25 +73,32 @@ def search():
 
 
 def advanced():
-    data_source = build_data_source()
+    data_source = [{**item, "title": f"{item['title']}-{item['description']}"} for item in build_data_source()]
     return dac.Transfer(
         dataSource=data_source,
         showSearch=True,
         styles={"section": {"width": 250, "height": 300}},
         actions=["向右", "向左"],
         targetKeys=[item["key"] for item in data_source if int(item["key"]) % 2 == 0],
-        render={"function": "transfer.renderDescription"},
         footer={"function": "transfer.renderFooter"},
     )
 
 
 def custom_item():
-    data_source = build_data_source()
+    data_source = [
+        {
+            **item,
+            "title": html.Span(
+                f"{item['title']} - {item['description']}",
+                className="text-[var(--ant-color-text)]",
+            ),
+        }
+        for item in build_data_source()
+    ]
     return dac.Transfer(
         dataSource=data_source,
         styles={"section": {"width": 300, "height": 300}},
         targetKeys=[item["key"] for item in data_source if int(item["key"]) % 2 == 0],
-        render={"function": "transfer.renderItem"},
     )
 
 
@@ -158,7 +167,13 @@ def semantic_style():
             dac.Transfer(
                 **shared,
                 status="warning",
-                styles={"function": "transfer.warningStyles"},
+                styles={
+                    "section": {
+                        "backgroundColor": "var(--ant-color-warning-bg)",
+                        "borderColor": "var(--ant-color-warning-border)",
+                    },
+                    "header": {"color": "var(--ant-color-warning-text)", "fontWeight": "normal"},
+                },
             ),
         ],
         vertical=True,
@@ -192,7 +207,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             (
                                 f"targetKeys={initial_target_keys!r}\n"
                                 "selectedKeys=[]\n"
@@ -231,9 +246,7 @@ dacfuncs.transfer.filterDescription = function (inputValue, option) {
         .includes(String(inputValue || "").toLowerCase());
 };
 
-dacfuncs.transfer.renderDescription = function (item) {
-    return String(item.title) + "-" + String(item.description);
-};
+
 
 dacfuncs.transfer.renderFooter = function (_, info) {
     var direction = info && info.direction === "left" ? "源列表" : "目标列表";
@@ -244,35 +257,13 @@ dacfuncs.transfer.renderFooter = function (_, info) {
     );
 };
 
-dacfuncs.transfer.renderItem = function (item) {
-    return React.createElement(
-        "span",
-        {
-            className: "text-[var(--ant-color-text)]",
-        },
-        String(item.title) + " - " + String(item.description)
-    );
-};
+
 
 dacfuncs.transfer.targetSelectAllLabel = function (info) {
     return String(info.selectedCount) + "/" + String(info.totalCount);
 };
 
-dacfuncs.transfer.warningStyles = function (info) {
-    if (info && info.props && info.props.status === "warning") {
-        return {
-            section: {
-                backgroundColor: "var(--ant-color-warning-bg)",
-                borderColor: "var(--ant-color-warning-border)"
-            },
-            header: {
-                color: "var(--ant-color-warning-text)",
-                fontWeight: "normal"
-            }
-        };
-    }
-    return {};
-};
+
 """
 
 ONE_WAY_CALLBACK = """
@@ -389,10 +380,9 @@ DEMOS = (
         "transfer-style-class",
         "transfer",
         "自定义语义结构的样式和类",
-        "通过 styles、classNames 对象及命名函数定制语义结构",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
         wide=True,
-        javascript=TRANSFER_JS,
     ),
     DemoSpec(
         "transfer-dash-state",

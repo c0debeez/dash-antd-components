@@ -2,9 +2,11 @@ import React from "react";
 import AntdInput from "antd/es/input";
 import { OTPInputProps } from "props/shared/compound";
 import { renderDashSlotAtPath, resolveAntdProps, useAntdDashEventProps } from "utils/antd";
+import { getLoadingState } from "utils/dash3";
 
 /** Input.OTP */
 const OTPInput = (props: OTPInputProps) => {
+    const { loading_state } = props;
     const resolvedProps = resolveAntdProps(props as unknown as Record<string, unknown>) as React.ComponentProps<
         typeof AntdInput.OTP
     >;
@@ -22,6 +24,7 @@ const OTPInput = (props: OTPInputProps) => {
             {...useAntdDashEventProps({ ...(props as unknown as Record<string, unknown>), value: props.value })}
             separator={separator}
             onInput={(inputValues) => props.setProps?.({ inputValues })}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
         />
     );
 };

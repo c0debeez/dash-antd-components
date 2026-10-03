@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo } from "react";
 import {
     cleanAntdProps,
+    normalizeOptions,
     normalizeUploadFileList,
     renderDashSlot,
     resolveAntdProps,
@@ -8,7 +9,7 @@ import {
     useAntdDashEventProps,
 } from "utils/antd";
 import { DatePickerType, parseDatePickerValue, serializeDatePickerValue } from "utils/datePicker";
-import { getLoadingState } from "utils/dash3";
+import { getContextPath, getLoadingState } from "utils/dash3";
 
 interface CompoundProps {
     component: React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -19,7 +20,12 @@ interface CompoundProps {
 /** Shared runtime for directly renderable Ant Design compound components. */
 export const Compound = ({ component: Component, dashProps, eventMode = "controlled" }: CompoundProps) => {
     const { children, loading_state, setProps } = dashProps;
+    const componentPath = getContextPath();
     const eventProps = useAntdDashEventProps({ ...dashProps, value: dashProps.value });
+    const resolvedProps = resolveAntdProps(dashProps);
+    if (Object.prototype.hasOwnProperty.call(resolvedProps, "options")) {
+        resolvedProps.options = normalizeOptions(resolvedProps.options, [...componentPath, "props", "options"]);
+    }
     const uploadEvents = {
         onChange: (info: { fileList?: unknown[] }) => setProps?.({ fileList: normalizeUploadFileList(info.fileList) }),
         onDrop: (event: React.DragEvent) => setProps?.({ dropInfo: sanitizeForDash(event.dataTransfer) }),
@@ -27,7 +33,7 @@ export const Compound = ({ component: Component, dashProps, eventMode = "control
 
     return (
         <Component
-            {...resolveAntdProps(dashProps)}
+            {...resolvedProps}
             {...(eventMode === "controlled" ? eventProps : eventMode === "upload" ? uploadEvents : {})}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >

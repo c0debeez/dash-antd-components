@@ -153,8 +153,11 @@ INFOGRAPHIC_LLM_PROMPT_EN = (
     "to communicate a continuous growth path."
 )
 
-INFOGRAPHIC_LLM_HINT = "只读示例提示词；点击生成后由 OpenAI 流式生成信息图语法。"
-INFOGRAPHIC_LLM_HINT_EN = "Readonly example prompt; generate to stream Infographic syntax from OpenAI."
+INFOGRAPHIC_LLM_HINT = "点击生成可查看预录制的信息图语法流；演示不会请求 LLM。查看示例代码可了解真实接入方式。"
+INFOGRAPHIC_LLM_HINT_EN = (
+    "Generate a prerecorded Infographic syntax stream; the demo does not call an LLM. "
+    "View the example code for a live integration."
+)
 
 LLM_START_JS = """function (nClicks, prompt) {
     if (!nClicks) return [dash_clientside.no_update, dash_clientside.no_update, dash_clientside.no_update];
@@ -221,7 +224,7 @@ def llm_generation():
             ),
             html.Div(
                 [
-                    dac.Prism(
+                    dac.Highlight(
                         "",
                         id="infographic-llm-syntax",
                         language="plain",
@@ -305,7 +308,7 @@ layout = dac.Flex(
             autoSize={{"minRows": 5, "maxRows": 8}},
         ),
         dac.Button({generate_label!r}, id="infographic-llm-generate", type="primary"),
-        dac.Prism(code="", id="infographic-llm-syntax", language="plain", showLineNumbers=True, theme="system"),
+        dac.Highlight(code="", id="infographic-llm-syntax", language="plain", showLineNumbers=True, theme="system"),
         html.Div(
             dac.Infographic(
                 id="infographic-llm-result",
@@ -444,7 +447,7 @@ DEMOS = (
         "infographic-llm-generation",
         "infographic",
         "LLM 生成信息图",
-        ("使用只读自然语言提示词，通过服务端 OpenAI 调用流式生成信息图语法，并根据当前文档语言展示对应示例代码。"),
+        ("使用只读提示词和预录制结果模拟流式生成信息图语法；示例代码展示真实 LLM 接入方式。"),
         llm_generation,
         wide=True,
         source="dash",

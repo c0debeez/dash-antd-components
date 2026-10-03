@@ -27,7 +27,7 @@ def controlled():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "value='12:08:23'",
                             id="time-picker-controlled-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -183,9 +183,13 @@ def semantic_style():
                 placeholder="对象",
             ),
             dac.TimePicker(
-                classNames={"function": "timePicker.semanticClassNames"},
-                styles={"function": "timePicker.semanticStyles"},
-                placeholder="函数",
+                classNames={"root": "w-[150px]"},
+                styles={
+                    "root": {"borderColor": "var(--ant-purple-6)"},
+                    "suffix": {"color": "var(--ant-purple-6)"},
+                    "popup": {"container": {"border": "1px solid var(--ant-purple-6)", "borderRadius": 8}},
+                },
+                placeholder="Python ",
                 size="large",
             ),
         ],
@@ -213,7 +217,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "value='12:08:23'\nopen=False",
                             id="time-picker-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -239,7 +243,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "value=['12:08:23', '18:30:00']\nopen=False",
                             id="time-range-picker-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -256,29 +260,6 @@ def dash_state():
         align="start",
     )
 
-
-TIME_PICKER_JS = """
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.timePicker = dacfuncs.timePicker || {};
-
-dacfuncs.timePicker.semanticClassNames = () => ({
-    root: "w-[150px]"
-});
-
-dacfuncs.timePicker.semanticStyles = info => {
-    if (!info || !info.props || info.props.size !== "large") return {};
-    return {
-        root: { borderColor: "var(--ant-purple-6)" },
-        suffix: { color: "var(--ant-purple-6)" },
-        popup: {
-            container: {
-                border: "1px solid var(--ant-purple-6)",
-                borderRadius: 8
-            }
-        }
-    };
-};
-"""
 
 CONTROLLED_CALLBACK = """
 @app.callback(
@@ -366,9 +347,8 @@ DEMOS = (
         "time-picker-style-class",
         "time-picker",
         "自定义语义结构的样式和类",
-        "classNames 和 styles 支持对象或命名浏览器函数。",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=TIME_PICKER_JS,
     ),
     DemoSpec(
         "time-picker-dash-state",

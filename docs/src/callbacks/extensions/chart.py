@@ -29,17 +29,17 @@ SALES_DATA = [
 OPENAI_DEMO_COPY = {
     "zh-cn": {
         "message": "Chart 图表已生成",
-        "hint": "选择场景或直接输入自然语言。",
-        "placeholder": "描述分析问题，并提供数据、单位和期望图形",
-        "failure": "OpenAI 请求失败",
+        "hint": "选择场景并生成预录制图表；演示不会请求 LLM。查看示例代码可了解真实接入方式。",
+        "placeholder": "选择预设图表场景",
+        "failure": "图表演示数据不可用",
         "view_code": "查看代码",
         "code_title": "当前 Chart 图表代码",
     },
     "en-us": {
         "message": "Chart generated",
-        "hint": ("Choose a scenario or enter natural language. "),
-        "placeholder": ("Describe the question, data, units, and preferred chart type. "),
-        "failure": "The OpenAI request failed",
+        "hint": "Generate a prerecorded chart; the demo does not call an LLM. View the example code for a live integration.",
+        "placeholder": "Choose a preset chart scenario",
+        "failure": "Chart demo data is unavailable",
         "view_code": "View code",
         "code_title": "Current Chart code",
     },
@@ -158,7 +158,7 @@ def register_callbacks(app):  # noqa: C901
 
     @app.callback(
         Output("chart-openai-code-modal", "open"),
-        Output("chart-openai-code-prism", "code"),
+        Output("chart-openai-code-highlight", "code"),
         Input("chart-openai-view-code", "n_clicks"),
         Input("chart-openai-code-modal", "n_cancel"),
         State("chart-openai-code", "data"),

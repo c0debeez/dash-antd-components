@@ -209,30 +209,20 @@ def semantic_style():
                 active=True,
                 avatar=True,
                 paragraph={"rows": 2},
-                styles={"function": "skeleton.semanticStyles"},
+                styles={
+                    "root": {
+                        "border": "1px solid var(--ant-color-primary-border)",
+                        "borderRadius": "var(--ant-border-radius)",
+                        "padding": 16,
+                    },
+                    "avatar": {"backgroundColor": "var(--ant-color-primary-bg)"},
+                },
             ),
         ],
         vertical=True,
         gap="medium",
     )
 
-
-SKELETON_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.skeleton = dacfuncs.skeleton || {};
-
-dacfuncs.skeleton.semanticStyles = function (info) {
-    if (info && info.props && info.props.active) {
-        return {
-            root: {
-                border: "1px solid var(--ant-color-primary-border)",
-                borderRadius: "var(--ant-border-radius)",
-                padding: 16
-            },
-            avatar: { backgroundColor: "var(--ant-color-primary-bg)" }
-        };
-    }
-    return {};
-};"""
 
 CHILDREN_CALLBACK = """@app.callback(
     Output("skeleton-children-content", "loading"),
@@ -325,8 +315,7 @@ DEMOS = (
         "skeleton-style-class",
         "skeleton",
         "自定义语义结构的样式和类",
-        "通过 classNames 和 styles 定制语义结构",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=SKELETON_JS,
     ),
 )

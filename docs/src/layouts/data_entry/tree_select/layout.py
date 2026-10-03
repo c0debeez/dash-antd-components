@@ -75,21 +75,6 @@ TREE_LINE_DATA = [
     }
 ]
 
-TREE_SELECT_JS = """
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.treeSelect = dacfuncs.treeSelect || {};
-
-dacfuncs.treeSelect.semanticStyles = function (info) {
-    if (info.props.size === "medium") {
-        return {
-            suffix: { color: "var(--ant-color-primary)" },
-            popup: { item: { color: "var(--ant-color-primary-text)" } }
-        };
-    }
-    return {};
-};
-"""
-
 
 def basic():
     return dac.TreeSelect(
@@ -323,9 +308,12 @@ def semantic_style():
             ),
             dac.TreeSelect(
                 **shared,
-                placeholder="函数",
+                placeholder="Python ",
                 size="medium",
-                styles={"function": "treeSelect.semanticStyles"},
+                styles={
+                    "suffix": {"color": "var(--ant-color-primary)"},
+                    "popup": {"item": {"color": "var(--ant-color-primary-text)"}},
+                },
             ),
         ],
         vertical=True,
@@ -360,7 +348,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             id="tree-select-state-output", className="m-0 whitespace-pre-wrap", language="json"
                         ),
                     }
@@ -498,9 +486,8 @@ DEMOS = (
         "tree-select-style-class",
         "tree-select",
         "自定义语义结构的样式和类",
-        "通过 classNames 和 styles 对象或函数定制语义结构",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=TREE_SELECT_JS,
     ),
     DemoSpec(
         "tree-select-dash-state",

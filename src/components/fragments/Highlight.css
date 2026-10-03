@@ -1,0 +1,104 @@
+.dac-highlight {
+    --highlight-bg: #f5f5f5;
+    --highlight-text: rgba(0, 0, 0, 0.88);
+    --highlight-border: color-mix(in srgb, var(--highlight-text) 18%, transparent);
+    --highlight-muted: color-mix(in srgb, var(--highlight-text) 55%, transparent);
+    --highlight-focus: #1677ff;
+    position: relative;
+    box-sizing: border-box;
+    margin: 0;
+    border: 1px solid var(--highlight-border);
+    border-radius: 6px;
+    padding: 12px 16px;
+    overflow: auto;
+    color: var(--highlight-text);
+    background: var(--highlight-bg);
+    font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 12px;
+    line-height: 1.65;
+    tab-size: 4;
+    text-align: left;
+    white-space: pre;
+    word-break: normal;
+    word-spacing: normal;
+    max-width: 100%;
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
+}
+
+.dac-highlight-wrap {
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.dac-highlight[data-copyable="true"] {
+    padding-top: 44px;
+}
+
+.dac-highlight[data-line-numbers="true"] {
+    padding-left: calc(var(--highlight-line-number-digits, 3) * 1ch + 1.5em);
+}
+
+.dac-highlight code {
+    display: block;
+    color: inherit;
+    font: inherit;
+    white-space: inherit;
+}
+
+.dac-highlight-line {
+    display: block;
+    min-height: 1.65em;
+}
+
+.dac-highlight[data-copyable="true"] .dac-highlight-line-numbers {
+    top: 44px;
+}
+
+.dac-highlight-copy-button {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    color: var(--highlight-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.dac-highlight-copy-button:hover {
+    color: var(--highlight-text);
+    background: color-mix(in srgb, var(--highlight-text) 8%, transparent);
+}
+
+.dac-highlight-copy-button:focus-visible {
+    outline: 2px solid var(--highlight-focus);
+    outline-offset: 2px;
+}
+
+.dac-highlight-line-numbers {
+    position: absolute;
+    top: 12px;
+    bottom: 12px;
+    left: 0;
+    box-sizing: content-box;
+    width: calc(var(--highlight-line-number-digits, 3) * 1ch);
+    padding-right: 1em;
+    border-right: 1px solid var(--highlight-border);
+    color: var(--highlight-muted);
+    text-align: right;
+    user-select: none;
+}
+
+.dac-highlight-line-numbers span {
+    display: block;
+    line-height: inherit;
+    white-space: nowrap;
+}

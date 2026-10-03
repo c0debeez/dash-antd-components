@@ -49,6 +49,24 @@ const Menu = (props: MenuProps) => {
         <Component
             {...cleanAntdProps(resolvedProps as unknown as Record<string, unknown>)}
             items={items}
+            itemIcon={
+                typeof resolvedProps.itemIcon === "function"
+                    ? resolvedProps.itemIcon
+                    : renderDashSlotAtPath(resolvedProps.itemIcon as React.ReactNode, [
+                          ...componentPath,
+                          "props",
+                          "itemIcon",
+                      ])
+            }
+            expandIcon={
+                typeof resolvedProps.expandIcon === "function"
+                    ? resolvedProps.expandIcon
+                    : renderDashSlotAtPath(resolvedProps.expandIcon as React.ReactNode, [
+                          ...componentPath,
+                          "props",
+                          "expandIcon",
+                      ])
+            }
             onClick={onClick}
             onSelect={onSelect}
             onDeselect={onDeselect}

@@ -2,7 +2,7 @@ import React from "react";
 import { SheetProps } from "props/extensions/Sheet";
 import { AsyncBoundary } from "../fragments/AsyncBoundary";
 
-const LazySheet = React.lazy(() => import(/* webpackChunkName: "async-s2" */ "../fragments/async/extensions/Sheet"));
+const LazySheet = React.lazy(() => import(/* webpackChunkName: "async-sheet" */ "../fragments/async/extensions/Sheet"));
 
 /** AntV S2 table with dedicated Dash interaction and lifecycle outputs. */
 const Sheet = (props: SheetProps) => (

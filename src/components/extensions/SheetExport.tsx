@@ -3,7 +3,7 @@ import type { SheetExportProps } from "props/extensions/SheetExport";
 import { AsyncBoundary } from "../fragments/AsyncBoundary";
 
 const LazySheetExport = React.lazy(
-    () => import(/* webpackChunkName: "async-s2-export" */ "../fragments/async/extensions/SheetExport")
+    () => import(/* webpackChunkName: "async-sheet-export" */ "../fragments/async/extensions/SheetExport")
 );
 
 /** Export menu for the nearest parent S2 table. */

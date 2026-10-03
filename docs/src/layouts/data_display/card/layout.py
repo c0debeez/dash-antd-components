@@ -258,17 +258,26 @@ def semantic_style():
             ),
             dac.Card(
                 dac.CardMeta(
-                    title="函数样式 Meta 标题",
+                    title="Python 样式 Meta 标题",
                     styles={
                         "title": {"color": "var(--ant-color-primary-text)"},
                         "description": {"color": "var(--ant-color-text-secondary)"},
                     },
                     **shared_meta,
                 ),
-                title="函数样式卡片",
+                title="Python 样式卡片",
                 extra=dac.Button("更多", type="link"),
                 actions=shared_actions,
-                styles={"function": "card.semanticStyles"},
+                styles={
+                    "root": {
+                        "width": 300,
+                        "borderColor": "var(--ant-color-primary-border)",
+                        "borderRadius": 8,
+                        "boxShadow": "0 2px 8px var(--ant-color-fill-secondary)",
+                    },
+                    "title": {"color": "var(--ant-color-primary-text)", "fontSize": 16, "fontWeight": 500},
+                    "extra": {"color": "var(--ant-color-primary-text)"},
+                },
             ),
         ],
         wrap=True,
@@ -300,7 +309,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "activeTabKey='overview'",
                             id="card-state-output",
                             className="m-0 rounded bg-(--ant-color-fill-quaternary) p-3",
@@ -315,30 +324,6 @@ def dash_state():
         vertical=True,
         gap="medium",
     )
-
-
-CARD_JS = """
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.card = dacfuncs.card || {};
-
-dacfuncs.card.semanticStyles = function (info) {
-    var outlined = !info || !info.props || info.props.variant !== "borderless";
-    return {
-        root: {
-            width: 300,
-            borderColor: outlined ? "var(--ant-color-primary-border)" : "transparent",
-            borderRadius: 8,
-            boxShadow: "0 2px 8px var(--ant-color-fill-secondary)"
-        },
-        title: {
-            color: "var(--ant-color-primary-text)",
-            fontSize: 16,
-            fontWeight: 500
-        },
-        extra: { color: "var(--ant-color-primary-text)" }
-    };
-};
-"""
 
 
 LOADING_CALLBACK = """
@@ -420,9 +405,8 @@ DEMOS = (
         "card-style-class",
         "card",
         "自定义语义结构的样式和类",
-        "同时演示 Card 与 CardMeta 的 classNames、styles 对象和命名函数",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=CARD_JS,
     ),
     DemoSpec(
         "card-dash-state",

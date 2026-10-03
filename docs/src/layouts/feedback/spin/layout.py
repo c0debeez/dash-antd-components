@@ -142,7 +142,14 @@ def semantic_style():
     return dac.Flex(
         [
             dac.Spin(**shared, styles={"indicator": {"color": "var(--ant-color-primary)"}}),
-            dac.Spin(**shared, size="small", styles={"function": "spin.semanticStyles"}),
+            dac.Spin(
+                **shared,
+                size="small",
+                styles={
+                    "indicator": {"color": "var(--ant-color-success)"},
+                    "description": {"color": "var(--ant-color-text-secondary)"},
+                },
+            ),
         ],
         align="center",
         gap="medium",
@@ -176,7 +183,7 @@ def dash_state():
             dac.Flex(
                 [
                     dac.Text("回调输出", type="secondary"),
-                    dac.Prism(
+                    dac.Highlight(
                         "spinning=True\npercent=45",
                         id="spin-state-output",
                         className="rounded bg-[var(--ant-color-fill-tertiary)] p-3",
@@ -191,19 +198,6 @@ def dash_state():
         gap="medium",
     )
 
-
-SPIN_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.spin = dacfuncs.spin || {};
-
-dacfuncs.spin.semanticStyles = function (info) {
-    if (info && info.props && info.props.size === "small") {
-        return {
-            indicator: { color: "var(--ant-color-success)" },
-            description: { color: "var(--ant-color-text-secondary)" }
-        };
-    }
-    return {};
-};"""
 
 NESTED_CALLBACK = """@app.callback(
     Output("spin-nested", "spinning"),
@@ -319,9 +313,8 @@ DEMOS = (
         "spin-style-class",
         "spin",
         "自定义语义结构的样式和类",
-        "通过 classNames 和 styles 定制 Spin 的语义结构",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=SPIN_JS,
     ),
     DemoSpec(
         "spin-dash-state",

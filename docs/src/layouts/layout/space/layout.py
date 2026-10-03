@@ -536,39 +536,11 @@ def semantic_style():
             dac.Space(
                 [dac.Button(f"Large Space Button {index}") for index in range(1, 4)],
                 size="large",
-                classNames={"function": "space.semanticClassNames"},
-                styles={"function": "space.semanticStyles"},
+                classNames={"root": "space-horizontal"},
+                styles={"root": {"backgroundColor": "rgba(22,119,255,.08)", "border": "1px solid #1677ff", "padding": 8}},
             ),
         ]
     )
-
-
-SPACE_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.space = dacfuncs.space || {};
-dacfuncs.space.semanticClassNames = function (info) {
-    return {
-        root: info.props.orientation === "vertical"
-            ? "border-2 border-dashed"
-            : "border border-solid"
-    };
-};
-dacfuncs.space.semanticStyles = function (info) {
-    if (info.props.size === "large") {
-        return {
-            root: {
-                backgroundColor: "#e6f7ff",
-                borderColor: "#1890ff",
-                padding: 8
-            }
-        };
-    }
-    return {
-        root: {
-            backgroundColor: "#fff7e6",
-            borderColor: "#fa8c16"
-        }
-    };
-};"""
 
 
 BASE_CALLBACK = """
@@ -611,9 +583,8 @@ DEMOS = (
         "space-style-class",
         "space",
         "自定义语义结构的样式和类",
-        "classNames 和 styles 支持对象及命名函数引用",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=SPACE_JS,
         wide=True,
     ),
 )

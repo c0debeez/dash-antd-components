@@ -19,10 +19,10 @@ from .catalog import CATEGORY_TITLES, PAGES_BY_KEY
 from .frontmatter import document_sources
 from .i18n import category_title, component_api_description, demo_text, document_text, page_title, text, translate
 
-DIRECTIVE = re.compile(r"<!--\s*(demo|api|section):([^>]+?)\s*-->|<!--\s*empty-demo\s*-->")
+DIRECTIVE = re.compile(r"<!--\s*(demo|api|pdf-api|section):([^>]+?)\s*-->|<!--\s*empty-demo\s*-->")
 I18N_BLOCK = re.compile(
     r"<!--\s*i18n:([^>]+?)\s*-->[ \t]*\n.*?"
-    r"(?=\n(?:<!--\s*(?:i18n:|demo:|api:|section:|empty-demo\b)|##\s+API\b)|\Z)",
+    r"(?=\n(?:<!--\s*(?:i18n:|demo:|api:|pdf-api:|section:|empty-demo\b)|##\s+API\b)|\Z)",
     re.DOTALL,
 )
 
@@ -100,8 +100,7 @@ def demo_card(demo, get_relative_path, locale="zh-cn", standalone=False):
         id=demo.id,
         className=(
             "scroll-mt-24 rounded-lg border border-solid border-slate-200 bg-white p-6 shadow-sm "
-            "dark:border-[var(--ant-color-border-secondary)] "
-            "dark:bg-[var(--ant-color-bg-container)]"
+            "dark:border-[#263347] dark:bg-[#101723]"
         ),
         **{"data-usage-demo-id": demo.id},
     )
@@ -237,7 +236,9 @@ def document_layout(key: str, children: list[Component], locale: str) -> Compone
 def render_document_page(key: str, get_relative_path, locale="zh-cn"):
     _, markdown = load_document(key)
     markdown = localize_markdown(markdown, locale)
-    markdown_class_name = "usage-markdown x-markdown-auto-theme" + {"pdf": " pdf-api-markdown"}.get(key, "")
+    markdown_class_name = "usage-markdown x-markdown-auto-theme" + (
+        " pdf-api-markdown" if key == "pdf" or key.startswith("pdf-api") else ""
+    )
     children: list[Component] = []
     pending_cards = []
     cursor = 0
@@ -263,6 +264,11 @@ def render_document_page(key: str, get_relative_path, locale="zh-cn"):
         elif directive == "api":
             flush_cards()
             children.extend(api_table(name.strip(), locale) for name in payload.split(","))
+        elif directive == "pdf-api":
+            from ..layouts.extensions.pdf.api import component_api_markdown
+
+            flush_cards()
+            children.append(dac.Markdown(component_api_markdown(locale, payload), className=markdown_class_name))
         elif directive == "section":
             flush_cards()
             children.append(html.Div(id=payload, className="scroll-mt-24"))

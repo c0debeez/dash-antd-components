@@ -30,11 +30,11 @@ export interface BreadcrumbMenuItem {
     /** Unique menu item key. */
     key: string | number;
     /** Menu item label. Dash components and JSON values are accepted. */
-    label?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    label?: React.ReactNode;
     /** Menu item icon. Dash components and JSON values are accepted. */
-    icon?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    icon?: React.ReactNode;
     /** Extra content displayed at the end of the menu item. */
-    extra?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    extra?: React.ReactNode;
     /** Internal or external link opened by the menu item. */
     href?: string;
     /** Link target used when href is specified. */

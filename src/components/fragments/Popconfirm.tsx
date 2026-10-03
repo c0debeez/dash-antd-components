@@ -6,18 +6,8 @@ import { getLoadingState } from "utils/dash3";
 
 /** Popconfirm */
 const Popconfirm = (props: PopconfirmProps) => {
-    const {
-        cancelText,
-        children,
-        icon,
-        loading_state,
-        n_cancel,
-        n_confirm,
-        okButtonProps,
-        okText,
-        open,
-        setProps,
-    } = props;
+    const { cancelText, children, icon, loading_state, n_cancel, n_confirm, okButtonProps, okText, open, setProps } =
+        props;
     const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
     const Component = AntdPopconfirm as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const retainOpenAfterConfirm =

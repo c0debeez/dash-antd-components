@@ -75,17 +75,22 @@ def show_editable_text(editable_values, component_ids):
         ensure_ascii=False,
     )"""
 
-COPYABLE_CALLBACK = """@app.callback(
-        Output("typography-copyable-output", "children"),
-        Input("typography-copyable-basic", "n_copy"),
-        prevent_initial_call=True,
-    )
-    def show_copy_event(n_copy):
-        if n_copy:
-            return dac.Message(
-                f"Copied {n_copy} time{'s' if n_copy > 1 else ''}!", type="success", key=str(uuid.uuid4())
-            )
-        return no_update"""
+COPYABLE_CALLBACK = """import uuid
+
+from dash import Input, Output, no_update
+
+
+@app.callback(
+    Output("typography-copyable-output", "children"),
+    Input("typography-copyable-basic", "n_copy"),
+    prevent_initial_call=True,
+)
+def show_copy_event(n_copy):
+    if n_copy:
+        return dac.Message(
+            f"Copied {n_copy} time{'s' if n_copy > 1 else ''}!", type="success", key=str(uuid.uuid4())
+        )
+    return no_update"""
 
 ELLIPSIS_CALLBACK = '''app.clientside_callback(
     """function (enabled) {

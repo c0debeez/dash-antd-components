@@ -6,6 +6,7 @@ from dash import Input, Output, State, ctx
 
 import dash_antd_components as dac
 
+from ...layouts.data_entry.checkbox.layout import checkbox_class_names
 from ...utils.i18n import localize_component, normalize_locale
 
 PLAIN_OPTIONS = ["Apple", "Pear", "Orange"]
@@ -44,6 +45,13 @@ def disabled():
 
 
 def register_callbacks(app):
+    @app.callback(
+        Output("checkbox-python-class", "classNames"),
+        Input("checkbox-python-class", "checked"),
+    )
+    def update_checkbox_class_names(checked):
+        return checkbox_class_names(checked)
+
     @app.callback(
         Output("checkbox-controlled", "checked"),
         Output("checkbox-controlled", "disabled"),

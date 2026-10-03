@@ -1,24 +1,4 @@
 /* BEGIN GENERATED DEMO FUNCTIONS */
-// alert-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.alert = dacfuncs.alert || {};
-
-dacfuncs.alert.semanticStyles = function (info) {
-    const type = info && info.props ? info.props.type : undefined;
-    if (type === "success") {
-        return {
-            root: {
-                backgroundColor: "var(--ant-color-success-bg)",
-                borderColor: "var(--ant-color-success-border)"
-            },
-            icon: { color: "var(--ant-color-success)" }
-        };
-    }
-    return {};
-};
-})();
-
 // calendar-custom-header
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
@@ -200,24 +180,6 @@ dacfuncs.calendar.noticeCell = function (current, info, options) {
 };
 })();
 
-// calendar-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.calendar = dacfuncs.calendar || {};
-
-dacfuncs.calendar.semanticStyles = function (info) {
-    return {
-        root: {
-            width: 320,
-            border: "2px solid var(--ant-color-primary-border)",
-            borderRadius: 8,
-            background: "var(--ant-color-primary-bg)"
-        },
-        header: { background: "var(--ant-color-fill-quaternary)" }
-    };
-};
-})();
-
 // calendar-valid-range
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
@@ -225,30 +187,6 @@ dacfuncs.calendar = dacfuncs.calendar || {};
 
 dacfuncs.calendar.disableWeekends = function (current) {
     return current.day() === 0 || current.day() === 6;
-};
-})();
-
-// card-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.card = dacfuncs.card || {};
-
-dacfuncs.card.semanticStyles = function (info) {
-    var outlined = !info || !info.props || info.props.variant !== "borderless";
-    return {
-        root: {
-            width: 300,
-            borderColor: outlined ? "var(--ant-color-primary-border)" : "transparent",
-            borderRadius: 8,
-            boxShadow: "0 2px 8px var(--ant-color-fill-secondary)"
-        },
-        title: {
-            color: "var(--ant-color-primary-text)",
-            fontSize: 16,
-            fontWeight: 500
-        },
-        extra: { color: "var(--ant-color-primary-text)" }
-    };
 };
 })();
 
@@ -280,111 +218,18 @@ dacfuncs.collapse.caretIcon = function (panelProps) {
 };
 })();
 
-// collapse-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.collapse = dacfuncs.collapse || {};
-
-dacfuncs.collapse.semanticStyles = function (info) {
-    if (!info || !info.props || info.props.size !== "large") return {};
-    return {
-        root: {
-            backgroundColor: "var(--ant-color-bg-container)",
-            border: "1px solid var(--ant-color-primary-border)",
-            borderRadius: "var(--ant-border-radius-lg)"
-        },
-        header: {
-            backgroundColor: "var(--ant-color-primary-bg)",
-            padding: "12px 16px",
-            color: "var(--ant-color-text)"
-        }
-    };
-};
-})();
-
-// descriptions-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.descriptions = dacfuncs.descriptions || {};
-
-dacfuncs.descriptions.semanticStyles = function (info) {
-    if (info && info.props && info.props.size === "large") {
-        return {
-            root: {
-                border: "1px solid var(--ant-color-primary-border)",
-                borderRadius: "var(--ant-border-radius)"
-            },
-            label: { color: "var(--ant-color-primary-text)" },
-            content: { color: "var(--ant-color-text)" }
-        };
-    }
-    return {};
-};
-})();
-
-// drawer-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.drawer = dacfuncs.drawer || {};
-
-dacfuncs.drawer.semanticStyles = function (info) {
-    const hasFooter = Boolean(info && info.props && info.props.footer);
-    if (!hasFooter) {
-        return {};
-    }
-    return {
-        header: {
-            padding: 16,
-            borderBottomColor: "var(--ant-color-border-secondary)"
-        },
-        body: {
-            padding: 16,
-            backgroundColor: "var(--ant-color-fill-quaternary)"
-        },
-        footer: {
-            padding: 16,
-            backgroundColor: "var(--ant-color-bg-container)"
-        }
-    };
-};
-})();
-
-// empty-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.empty = dacfuncs.empty || {};
-
-dacfuncs.empty.semanticStyles = function (info) {
-    if (info && info.props && info.props.description) {
-        return {
-            root: {
-                background: "var(--ant-color-primary-bg)",
-                border: "1px solid var(--ant-color-primary-border)",
-                borderRadius: "var(--ant-border-radius)"
-            },
-            description: {
-                color: "var(--ant-color-primary-text)",
-                fontWeight: 600
-            },
-            image: { filter: "hue-rotate(180deg)" }
-        };
-    }
-    return {};
-};
-})();
-
 // form-dependencies
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.form = dacfuncs.form || {};
 
-dacfuncs.form.confirmPasswordRule = function (form) {
+dacfuncs.form.confirmPasswordRule = function (form, options) {
     return {
         validator: function (_, value) {
             if (!value || form.getFieldValue("password") === value) {
                 return Promise.resolve();
             }
-            return Promise.reject(new Error("The passwords do not match"));
+            return Promise.reject(new Error(options.message));
         }
     };
 };
@@ -397,30 +242,6 @@ dacfuncs.form = dacfuncs.form || {};
 
 dacfuncs.form.upperCase = function (value) {
     return typeof value === "string" ? value.toUpperCase() : value;
-};
-})();
-
-// image-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.image = dacfuncs.image || {};
-
-dacfuncs.image.semanticStyles = function (info) {
-    if (info && info.props && info.props.preview) {
-        return {
-            root: {
-                border: "2px solid var(--ant-color-primary)",
-                borderRadius: 8,
-                padding: 4,
-                transition: "all 0.3s ease"
-            },
-            image: {
-                borderRadius: 4,
-                filter: "grayscale(50%)"
-            }
-        };
-    }
-    return {};
 };
 })();
 
@@ -462,24 +283,6 @@ dacfuncs.inputNumber.percentParser = function (value) {
 };
 })();
 
-// input-number-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.inputNumber = dacfuncs.inputNumber || {};
-
-dacfuncs.inputNumber.semanticStyles = function (info) {
-    if (info && info.props && info.props.size === "large") {
-        return {
-            root: {
-                backgroundColor: "color-mix(in srgb, var(--ant-color-bg-container) 50%, transparent)",
-                borderColor: "#722ed1"
-            }
-        };
-    }
-    return {};
-};
-})();
-
 // input-otp
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
@@ -498,53 +301,6 @@ dacfuncs.input.otpSeparator = function (index) {
 };
 })();
 
-// input-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.input = dacfuncs.input || {};
-
-dacfuncs.input.semanticStyles = function () {
-    return {
-        root: {
-            borderColor: "#696fc7",
-            boxShadow: "0 0 0 3px color-mix(in srgb, #696fc7 25%, transparent)"
-        }
-    };
-};
-
-dacfuncs.input.textAreaStyles = function (info) {
-    return info && info.props && info.props.showCount
-        ? {
-              root: { borderColor: "#52c41a" },
-              textarea: { resize: "none" },
-              count: { color: "#52c41a" }
-          }
-        : {};
-};
-
-dacfuncs.input.passwordStyles = function () {
-    return { root: { borderColor: "#fa8c16" } };
-};
-
-dacfuncs.input.otpStyles = function () {
-    return {
-        root: { borderWidth: 0 },
-        input: { borderColor: "#597ef7", width: 32 }
-    };
-};
-
-dacfuncs.input.searchStyles = function () {
-    return {
-        root: { color: "#1677ff", borderWidth: 0 },
-        input: { color: "#1677ff", borderColor: "#1677ff" },
-        button: {
-            root: { color: "#1677ff", borderColor: "#1677ff" },
-            icon: { color: "#1677ff" }
-        }
-    };
-};
-})();
-
 // listy-group
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
@@ -556,23 +312,6 @@ dacfuncs.listy.contactGroup = function(item) {
 
 dacfuncs.listy.groupTitle = function(groupKey) {
   return groupKey;
-};
-})();
-
-// listy-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.listy = dacfuncs.listy || {};
-
-dacfuncs.listy.semanticStyles = function() {
-  return {
-    root: { borderColor: 'var(--ant-color-primary-border)' },
-    groupHeader: {
-      color: 'var(--ant-color-primary-text)',
-      background: 'var(--ant-color-primary-bg)'
-    },
-    item: { minHeight: 48 }
-  };
 };
 })();
 
@@ -619,111 +358,6 @@ window.dashAntdFunctions.mentions.popupRender = function (menu) {
 };
 })();
 
-// mentions-style-class
-(function () {
-window.dashAntdFunctions = window.dashAntdFunctions || {};
-window.dashAntdFunctions.mentions = window.dashAntdFunctions.mentions || {};
-
-window.dashAntdFunctions.mentions.semanticStyles = function (info) {
-    if (info && info.props && info.props.variant === "filled") {
-        return {
-            root: { border: "1px solid var(--ant-color-purple)" },
-            popup: { border: "1px solid var(--ant-color-purple)" }
-        };
-    }
-    return {};
-};
-})();
-
-// message-semantic-style
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.message = dacfuncs.message || {};
-
-var messageDefaultStyles = {
-    root: {
-        backgroundColor: "#f6ffed",
-        border: "2px solid #95de64",
-        borderRadius: 16,
-        boxShadow: "4px 4px 0 #d9f7be"
-    },
-    icon: {
-        color: "#237804"
-    },
-    title: {
-        color: "#237804",
-        fontWeight: 600
-    }
-};
-
-dacfuncs.message.semanticStyles = function (info) {
-    if (info.props.type === "error") {
-        return {
-            root: {
-                ...messageDefaultStyles.root,
-                backgroundColor: "#fff2f0",
-                borderColor: "#ffccc7",
-                boxShadow: "4px 4px 0 #ffccc7"
-            },
-            icon: {
-                color: "#cf1322"
-            },
-            title: {
-                color: "#cf1322",
-                fontWeight: 600
-            }
-        };
-    }
-    return messageDefaultStyles;
-};
-})();
-
-// modal-semantic-style
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.modal = dacfuncs.modal || {};
-
-dacfuncs.modal.semanticClassNames = function () {
-    return {
-        container: "border border-dashed border-[var(--ant-color-success)]"
-    };
-};
-
-dacfuncs.modal.semanticStyles = function () {
-    return {
-        title: { color: "var(--ant-color-success)" },
-        body: { background: "var(--ant-color-success-bg)" }
-    };
-};
-})();
-
-// notification-semantic-style
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.notification = dacfuncs.notification || {};
-
-dacfuncs.notification.semanticClassNames = function () {
-    return {
-        root: "notification-semantic-function-root",
-        title: "notification-semantic-function-title"
-    };
-};
-
-dacfuncs.notification.semanticStyles = function (info) {
-    const success = info && info.props && info.props.type === "success";
-    return {
-        root: {
-            border: "2px dashed " + (
-                success ? "var(--ant-color-success)" : "var(--ant-color-primary)"
-            )
-        },
-        title: {
-            color: success ? "var(--ant-color-success)" : "var(--ant-color-primary)"
-        }
-    };
-};
-})();
-
 // pagination-custom-size-changer
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
@@ -745,52 +379,6 @@ dacfuncs.pagination.sizeChanger = function (props) {
             return React.createElement("option", {key: value, value: value}, value + " 条/页");
         })
     );
-};
-})();
-
-// popconfirm-semantic-style
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.popconfirm = dacfuncs.popconfirm || {};
-
-dacfuncs.popconfirm.semanticClassNames = function () {
-    return {
-        root: "popconfirm-semantic-function-root",
-        container: "popconfirm-semantic-function-container"
-    };
-};
-
-dacfuncs.popconfirm.semanticStyles = function () {
-    return {
-        container: {
-            border: "2px dashed var(--ant-color-success)",
-            boxShadow: "var(--ant-box-shadow-secondary)"
-        },
-        title: { color: "var(--ant-color-success)" }
-    };
-};
-})();
-
-// popover-semantic-style
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.popover = dacfuncs.popover || {};
-
-dacfuncs.popover.semanticClassNames = function () {
-    return {
-        root: "popover-semantic-function-root",
-        container: "popover-semantic-function-container"
-    };
-};
-
-dacfuncs.popover.semanticStyles = function () {
-    return {
-        container: {
-            border: "2px dashed var(--ant-color-success)",
-            boxShadow: "var(--ant-box-shadow-secondary)"
-        },
-        title: { color: "var(--ant-color-success)" }
-    };
 };
 })();
 
@@ -818,68 +406,6 @@ dacfuncs.progress.floorRounding = function (step) {
 };
 })();
 
-// progress-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.progress = dacfuncs.progress || {};
-
-dacfuncs.progress.semanticStyles = function (info) {
-    var active = info && info.props && info.props.status === "active";
-    return {
-        root: {
-            border: "1px solid var(--ant-color-primary-border)",
-            borderRadius: "var(--ant-border-radius)",
-            padding: 16
-        },
-        track: {
-            boxShadow: active ? "0 0 0 2px var(--ant-color-primary-bg)" : "none"
-        },
-        indicator: {
-            color: "var(--ant-color-text)"
-        }
-    };
-};
-})();
-
-// qr-code-semantic-style
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.qrCode = dacfuncs.qrCode || {};
-
-dacfuncs.qrCode.semanticClassNames = function () {
-    return { root: "qr-code-semantic-function-root", cover: "qr-code-semantic-cover" };
-};
-
-dacfuncs.qrCode.semanticStyles = function () {
-    return {
-        root: {
-            border: "2px dashed var(--ant-color-success)",
-            borderRadius: 8
-        },
-        cover: { color: "var(--ant-color-success)" }
-    };
-};
-})();
-
-// radio-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.radio = dacfuncs.radio || {};
-
-dacfuncs.radio.semanticClassNames = function (info) {
-    var checked = Boolean(info && info.props && info.props.checked);
-    return {
-        root: "rounded-md",
-        icon: checked
-            ? "border-[var(--ant-color-warning)] bg-[var(--ant-color-warning)]"
-            : "border-[var(--ant-color-warning)]",
-        label: checked
-            ? "font-bold text-[var(--ant-color-warning)]"
-            : "font-bold text-[var(--ant-color-text-disabled)]"
-    };
-};
-})();
-
 // rate-character-function
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
@@ -892,54 +418,6 @@ dacfuncs.rate.numberCharacter = function (props) {
 dacfuncs.rate.moodCharacter = function (props) {
     var moods = ["☹", "☹", "😐", "☺", "☺"];
     return moods[props && props.index || 0];
-};
-})();
-
-// result-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.result = dacfuncs.result || {};
-
-dacfuncs.result.semanticClassNames = function (info) {
-    var status = info && info.props ? info.props.status : "info";
-    return {
-        root: "rounded border border-[var(--ant-color-border)]",
-        title: status === "success" ? "font-semibold" : ""
-    };
-};
-
-dacfuncs.result.semanticStyles = function (info) {
-    var status = info && info.props ? info.props.status : "info";
-    return {
-        root: {
-            background: "var(--ant-color-bg-container)"
-        },
-        body: {
-            borderRadius: "var(--ant-border-radius)",
-            background: status === "success"
-                ? "var(--ant-color-success-bg)"
-                : "var(--ant-color-info-bg)"
-        }
-    };
-};
-})();
-
-// segmented-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.segmented = dacfuncs.segmented || {};
-
-dacfuncs.segmented.semanticStyles = function (info) {
-    var vertical = Boolean(info && info.props && info.props.vertical);
-    return vertical ? {
-        root: {
-            width: 112,
-            padding: 4,
-            border: "1px solid var(--ant-color-primary-border)"
-        },
-        icon: { color: "var(--ant-color-primary)" },
-        item: { textAlign: "start" }
-    } : {};
 };
 })();
 
@@ -1001,62 +479,6 @@ dacfuncs.select.tokenize = function (input) {
         match = regex.exec(input);
     }
     return tokens.filter(Boolean);
-};
-})();
-
-// select-option-render
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.select = dacfuncs.select || {};
-
-dacfuncs.select.optionRender = function (option) {
-    var dac = window.dash_antd_components;
-    var data = option && option.data ? option.data : {};
-    return React.createElement(
-        dac.Flex,
-        { align: "center", gap: "small" },
-        React.createElement(dac.Text, null, data.emoji),
-        React.createElement(dac.Text, null, data.label + " (" + data.desc + ")")
-    );
-};
-})();
-
-// select-search-filter-option
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.select = dacfuncs.select || {};
-
-dacfuncs.select.filterOption = function (input, option) {
-    return String((option && option.label) || "").toLowerCase().includes(String(input || "").toLowerCase());
-};
-})();
-
-// select-search-sort
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.select = dacfuncs.select || {};
-
-dacfuncs.select.filterSort = function (optionA, optionB) {
-    return String((optionA && optionA.label) || "").toLowerCase().localeCompare(
-        String((optionB && optionB.label) || "").toLowerCase()
-    );
-};
-})();
-
-// select-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.select = dacfuncs.select || {};
-
-dacfuncs.select.semanticStyles = function (info) {
-    if (info && info.props && info.props.variant === "filled") {
-        return {
-            prefix: { color: "var(--ant-purple)" },
-            suffix: { color: "var(--ant-purple)" },
-            popup: { root: { border: "1px solid var(--ant-purple)" } }
-        };
-    }
-    return {};
 };
 })();
 
@@ -1178,38 +600,89 @@ dacfuncs.s2.miniChartTextColor = function (value, cellInfo, _cell, _options, con
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.s2 = dacfuncs.s2 || {};
-
-dacfuncs.s2.percentFormatter = function (value) {
+var s2PopulationHelpers = {};
+s2PopulationHelpers.clamp = function (value, min, max) { return Math.min(max, Math.max(min, value)); };
+s2PopulationHelpers.finiteNumber = function (value) {
     var number = Number(value);
-    if (!Number.isFinite(number)) return String(value);
-    return `${number}${number === 0 ? '' : '%'}`;
+    return Number.isFinite(number) ? number : null;
+};
+s2PopulationHelpers.scaleIndex = function (value, min, max, steps) {
+    var number = s2PopulationHelpers.finiteNumber(value);
+    if (number === null) return 0;
+    return Math.min(steps - 1, Math.floor(s2PopulationHelpers.clamp((number - min) / (max - min), 0, 1) * steps));
+};
+s2PopulationHelpers.formatPercent = function (value, signed) {
+    var number = s2PopulationHelpers.finiteNumber(value);
+    if (number === null) return String(value);
+    return `${signed && number > 0 ? '+' : ''}${number}${number === 0 ? '' : '%'}`;
+};
+s2PopulationHelpers.appendText = function (parent, text, style) {
+    var node = document.createElement('div');
+    node.textContent = String(text);
+    Object.assign(node.style, style || {});
+    parent.appendChild(node);
+    return node;
+};
+s2PopulationHelpers.appendDivider = function (root, token) {
+    var divider = document.createElement('div');
+    divider.style.borderTop = `1px solid ${token.colorSplit}`;
+    divider.style.margin = '8px -12px';
+    root.appendChild(divider);
+};
+s2PopulationHelpers.hierarchyValues = function (items) {
+    return (Array.isArray(items) ? items : []).map(function (item) {
+        return item && item.value !== undefined ? item.value : null;
+    }).filter(function (value) { return value !== null && value !== undefined && value !== ''; });
+};
+s2PopulationHelpers.queryValues = function (query, fieldOrder) {
+    query = query || {};
+    var keys = Array.isArray(fieldOrder) && fieldOrder.length ? fieldOrder : Object.keys(query);
+    return keys.filter(function (key) {
+        return !key.startsWith('$$') && query[key] !== null && query[key] !== undefined && query[key] !== '';
+    }).map(function (key) { return query[key]; });
+};
+s2PopulationHelpers.functionCall = function (argsLike) {
+    var args = Array.from(argsLike);
+    return { args: args.slice(0, -2), context: args[args.length - 1] };
+};
+s2PopulationHelpers.deltaStyle = function (value, token) {
+    var number = s2PopulationHelpers.finiteNumber(value);
+    if (number === null || number === 0) return { background: token.colorFillSecondary, text: token.colorText };
+    var negative = number < 0;
+    var limit = negative ? 50 : 100;
+    var index = s2PopulationHelpers.scaleIndex(Math.abs(number), 0, limit, 6);
+    var colors = negative
+        ? [token.colorSuccessBg, token.colorSuccessBgHover, token.colorSuccessBorder, token.colorSuccessBorderHover, token.colorSuccessHover, token.colorSuccess]
+        : [token.colorErrorBg, token.colorErrorBgHover, token.colorErrorBorder, token.colorErrorBorderHover, token.colorErrorHover, token.colorError];
+    return { background: colors[index], text: index >= 4 ? token.colorTextLightSolid : token.colorText };
 };
 
-dacfuncs.s2.signedPercentFormatter = function (value) {
-    var number = Number(value);
-    if (!Number.isFinite(number)) return String(value);
-    return `${number > 0 ? '+' : ''}${number}${number === 0 ? '' : '%'}`;
-};
+dacfuncs.s2.percentFormatter = function (value) { return s2PopulationHelpers.formatPercent(value, false); };
+
+dacfuncs.s2.signedPercentFormatter = function (value) { return s2PopulationHelpers.formatPercent(value, true); };
 
 dacfuncs.s2.growthText = function (value, _cellInfo, _cell, _options, context) {
-    var number = Number(value);
-    if (!Number.isFinite(number) || number === 0) return {};
+    var number = s2PopulationHelpers.finiteNumber(value);
+    if (number === null || number === 0) return {};
     return { fill: number > 0 ? context.token.colorError : context.token.colorSuccess };
 };
 
 dacfuncs.s2.proportionBackground = function (value) {
     var colors = ['#b8e1ff', '#b4d3fb', '#7daaff', '#5b8ff9', '#3d76dd', '#085ec0', '#0756ae', '#0047a5', '#00318a', '#001d70'];
-    return { fill: colors[Math.min(9, Math.max(0, Math.floor(Number(value) / 10)))] };
+    return { fill: colors[s2PopulationHelpers.scaleIndex(value, 0, 100, colors.length)] };
 };
 
-dacfuncs.s2.proportionText = function (value) { return { fill: Number(value) >= 50 ? '#fff' : '#182230' }; };
-
-dacfuncs.s2.deltaBackground = function (value) {
-    var colors = ['#3e906d', '#70c479', '#96d4a4', '#bee2bc', '#eee5e5', '#f3bba1', '#ee9a77', '#eb7b55', '#e65b37', '#d63d21'];
-    return { fill: colors[Math.min(9, Math.max(0, Math.floor((Number(value) + 50) / 10)))] };
+dacfuncs.s2.proportionText = function (value, _cellInfo, _cell, _options, context) {
+    return { fill: s2PopulationHelpers.scaleIndex(value, 0, 100, 10) >= 5 ? context.token.colorTextLightSolid : context.token.colorText };
 };
 
-dacfuncs.s2.deltaText = function (value) { return { fill: Number(value) >= 20 ? '#fff' : '#182230' }; };
+dacfuncs.s2.deltaBackground = function (value, _cellInfo, _cell, _options, context) {
+    return { fill: s2PopulationHelpers.deltaStyle(value, context.token).background };
+};
+
+dacfuncs.s2.deltaText = function (value, _cellInfo, _cell, _options, context) {
+    return { fill: s2PopulationHelpers.deltaStyle(value, context.token).text };
+};
 
 dacfuncs.s2.populationTooltip = function (cell, defaultOptions, options, context) {
     var token = context.token;
@@ -1220,12 +693,6 @@ dacfuncs.s2.populationTooltip = function (cell, defaultOptions, options, context
     root.style.boxSizing = 'border-box'; root.style.overflow = 'hidden'; root.style.borderRadius = `${token.borderRadiusSM}px`;
     root.style.color = token.colorText; root.style.background = token.colorBgElevated; root.style.fontFamily = token.fontFamily;
     root.style.fontSize = `${token.fontSizeSM}px`;
-    var addText = function (parent, text, style) {
-        var node = document.createElement('div'); node.textContent = String(text); Object.assign(node.style, style || {}); parent.appendChild(node); return node;
-    };
-    var addDivider = function () {
-        var divider = document.createElement('div'); divider.style.borderTop = `1px solid ${token.colorSplit}`; divider.style.margin = '8px -12px'; root.appendChild(divider);
-    };
     if (options.actions && fieldValue && Array.isArray(fieldValue.values)) {
         var actions = document.createElement('div'); actions.style.display = 'grid'; actions.style.gridTemplateColumns = '1fr 1fr';
         actions.style.margin = '-8px -12px 8px'; actions.style.borderBottom = `1px solid ${token.colorSplit}`;
@@ -1236,28 +703,47 @@ dacfuncs.s2.populationTooltip = function (cell, defaultOptions, options, context
         };
         addAction(options.drillLabel, function () { context.emit('tooltip:action', { action: 'drillDown', cell: context.normalizeCell(cell) }); });
         addAction(options.mergeLabel, function () {
-            if (cell.spreadsheet && cell.spreadsheet.interaction) cell.spreadsheet.interaction.mergeCells();
-            context.emit('tooltip:action', { action: 'merge', cell: context.normalizeCell(cell) });
+            var spreadsheet = cell.spreadsheet;
+            var before = spreadsheet && Array.isArray(spreadsheet.options.mergedCellsInfo)
+                ? spreadsheet.options.mergedCellsInfo.length
+                : 0;
+            if (spreadsheet && spreadsheet.interaction) spreadsheet.interaction.mergeCells();
+            var after = spreadsheet && Array.isArray(spreadsheet.options.mergedCellsInfo)
+                ? spreadsheet.options.mergedCellsInfo.length
+                : 0;
+            context.emit('tooltip:action', {
+                action: after > before ? 'merge' : 'mergeRejected',
+                mergedCount: after,
+                cell: context.normalizeCell(cell)
+            });
         });
         root.appendChild(actions);
-        addText(root, fieldValue.label, { fontWeight: String(token.fontWeightStrong), marginBottom: '8px' });
+        s2PopulationHelpers.appendText(root, fieldValue.label, { fontWeight: String(token.fontWeightStrong), marginBottom: '8px' });
         fieldValue.values.forEach(function (item) {
             var row = document.createElement('div'); row.style.display = 'grid'; row.style.gridTemplateColumns = 'minmax(120px, 1fr) auto'; row.style.gap = '16px'; row.style.padding = '3px 0';
-            addText(row, item[0], { color: token.colorTextSecondary });
-            addText(row, `${item[1]} | ${options.ratioLabel}: ${item[2]} | ${options.deltaLabel}: ${item[3]}`, { textAlign: 'right' }); root.appendChild(row);
+            s2PopulationHelpers.appendText(row, item[0], { color: token.colorTextSecondary });
+            s2PopulationHelpers.appendText(row, `${item[1]} | ${options.ratioLabel}: ${item[2]} | ${options.deltaLabel}: ${item[3]}`, { textAlign: 'right' }); root.appendChild(row);
         });
-        addDivider(); addText(root, options.mergeHint, { color: token.colorTextTertiary, fontSize: `${token.fontSizeSM}px` }); return root;
+        s2PopulationHelpers.appendDivider(root, token); s2PopulationHelpers.appendText(root, options.mergeHint, { color: token.colorTextTertiary, fontSize: `${token.fontSizeSM}px` }); return root;
     }
     var tooltipData = defaultOptions && defaultOptions.data ? defaultOptions.data : {};
-    var tooltipTitle = tooltipData.headInfo && tooltipData.headInfo.name ? tooltipData.headInfo.name : options.detailTitle;
-    addText(root, tooltipTitle, { color: token.colorTextSecondary, lineHeight: `${token.lineHeightSM}`, whiteSpace: 'nowrap' });
-    addDivider();
+    var headInfo = tooltipData.headInfo || {};
+    var spreadsheet = cell && cell.spreadsheet;
+    var fields = spreadsheet && spreadsheet.dataCfg && spreadsheet.dataCfg.fields ? spreadsheet.dataCfg.fields : {};
+    var columnPath = s2PopulationHelpers.hierarchyValues(headInfo.cols);
+    var rowPath = s2PopulationHelpers.hierarchyValues(headInfo.rows);
+    if (!columnPath.length) columnPath = s2PopulationHelpers.queryValues(meta.colQuery, fields.columns);
+    if (!rowPath.length) rowPath = s2PopulationHelpers.queryValues(meta.rowQuery, fields.rows);
+    var tooltipTitle = [columnPath.join(options.pathSeparator), rowPath.join(options.pathSeparator)]
+        .filter(Boolean).join(options.groupSeparator) || options.detailTitle;
+    s2PopulationHelpers.appendText(root, tooltipTitle, { color: token.colorTextSecondary, lineHeight: `${token.lineHeightSM}`, whiteSpace: 'nowrap' });
+    s2PopulationHelpers.appendDivider(root, token);
     var details = Array.isArray(tooltipData.details) ? tooltipData.details : [];
     var addDetail = function (name, value) {
         var row = document.createElement('div');
         Object.assign(row.style, { display: 'grid', gridTemplateColumns: 'minmax(80px, 1fr) auto', gap: '24px', alignItems: 'center', lineHeight: `${token.lineHeight}` });
-        addText(row, name, { color: token.colorTextSecondary });
-        addText(row, value, { color: token.colorText, textAlign: 'right' });
+        s2PopulationHelpers.appendText(row, name, { color: token.colorTextSecondary });
+        s2PopulationHelpers.appendText(row, value, { color: token.colorText, textAlign: 'right' });
         root.appendChild(row);
     };
     if (details.length) {
@@ -1265,17 +751,52 @@ dacfuncs.s2.populationTooltip = function (cell, defaultOptions, options, context
             addDetail(detail.name, detail.value);
         });
     } else {
-        var query = Object.assign({}, meta.rowQuery || {}, meta.colQuery || {});
-        Object.keys(query).filter(function (key) { return !key.startsWith('$$'); }).forEach(function (key) {
-            addDetail(key, query[key]);
-        });
-        addDetail(meta.valueField || meta.field || options.detailTitle, cell && cell.getActualText ? cell.getActualText() : fieldValue);
+        var valueField = meta.valueField || meta.field;
+        var fieldMeta = spreadsheet && spreadsheet.dataCfg && Array.isArray(spreadsheet.dataCfg.meta)
+            ? spreadsheet.dataCfg.meta.find(function (item) { return item.field === valueField; })
+            : null;
+        addDetail(fieldMeta && fieldMeta.name ? fieldMeta.name : valueField || options.detailTitle, cell && cell.getActualText ? cell.getActualText() : fieldValue);
     }
     return root;
 };
 
+dacfuncs.s2.populationGridColumnWidth = function (node) {
+    var spreadsheet = node.spreadsheet;
+    var dataTheme = spreadsheet.theme.dataCell;
+    var colTheme = spreadsheet.theme.colCell;
+    var ratios = spreadsheet.options.style.dataCell.valuesCfg.widthPercent.map(function (value) {
+        return value > 1 ? value / 100 : value;
+    });
+    var valueField = spreadsheet.dataCfg.fields.values[0];
+    var contentWidth = 0;
+    spreadsheet.dataCfg.data.forEach(function (record) {
+        if (!spreadsheet.dataCfg.fields.columns.every(function (field) {
+            return !node.query || !(field in node.query) || record[field] === node.query[field];
+        })) return;
+        var value = record[valueField];
+        contentWidth = Math.max(contentWidth, spreadsheet.measureTextWidth(value.label, dataTheme.bolderText));
+        value.values.forEach(function (row) {
+            row.forEach(function (text, index) {
+                var textWidth = Math.max(
+                    spreadsheet.measureTextWidth(String(text), dataTheme.text),
+                    spreadsheet.measureTextWidth(String(text), dataTheme.bolderText),
+                    spreadsheet.measureTextWidth(String(text), dataTheme.minorText)
+                );
+                // S2 reserves icon space even when this metric has no icon condition.
+                contentWidth = Math.max(contentWidth, (textWidth + dataTheme.icon.size + dataTheme.icon.margin.left + 1) / ratios[index]);
+            });
+        });
+    });
+    var dataPadding = dataTheme.cell.padding;
+    var colPadding = colTheme.cell.padding;
+    return Math.ceil(Math.max(
+        contentWidth + dataPadding.left + dataPadding.right + dataTheme.cell.verticalBorderWidth * 2,
+        spreadsheet.measureTextWidth(node.value, colTheme.bolderText) + colPadding.left + colPadding.right
+    ) + 1);
+};
+
 dacfuncs.s2.comparisonDataCell = function () {
-    var args = Array.from(arguments); var context = args[args.length - 1]; var viewMeta = args[0]; var spreadsheet = args[1];
+    var call = s2PopulationHelpers.functionCall(arguments); var context = call.context; var viewMeta = call.args[0]; var spreadsheet = call.args[1];
     class ComparisonDataCell extends context.DataCell {
         initCell() {
             super.initCell(); var valueLength = this.spreadsheet.dataCfg.fields.values.length; if (this.meta.colIndex % valueLength !== 0) return;
@@ -1287,7 +808,7 @@ dacfuncs.s2.comparisonDataCell = function () {
 };
 
 dacfuncs.s2.populationGroupColCell = function () {
-    var args = Array.from(arguments); var context = args[args.length - 1]; var node = args[0]; var spreadsheet = args[1]; var rest = args.slice(2, -2);
+    var call = s2PopulationHelpers.functionCall(arguments); var context = call.context; var node = call.args[0]; var spreadsheet = call.args[1]; var rest = call.args.slice(2);
     class PopulationGroupColCell extends context.ColCell {
         initCell() {
             super.initCell(); var fill = this.meta.value === 'people-group-a' ? '#6385f1' : this.meta.value === 'people-group-b' ? '#74d59d' : null;
@@ -1299,24 +820,6 @@ dacfuncs.s2.populationGroupColCell = function () {
 };
 })();
 
-// slider-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.slider = dacfuncs.slider || {};
-
-dacfuncs.slider.verticalStyles = function (info) {
-    var props = info && info.props || {};
-    if (!props.vertical && props.orientation !== "vertical") {
-        return {};
-    }
-    return {
-        root: { height: 300 },
-        track: { backgroundImage: "linear-gradient(180deg, #722cc0, #722ed1)" },
-        handle: { borderColor: "#722ed1", boxShadow: "0 2px 8px #722ed1" }
-    };
-};
-})();
-
 // slider-tooltip-formatter
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
@@ -1324,22 +827,6 @@ dacfuncs.slider = dacfuncs.slider || {};
 
 dacfuncs.slider.percentFormatter = function (value) {
     return value == null ? "" : value + "%";
-};
-})();
-
-// spin-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.spin = dacfuncs.spin || {};
-
-dacfuncs.spin.semanticStyles = function (info) {
-    if (info && info.props && info.props.size === "small") {
-        return {
-            indicator: { color: "var(--ant-color-success)" },
-            description: { color: "var(--ant-color-text-secondary)" }
-        };
-    }
-    return {};
 };
 })();
 
@@ -1356,105 +843,7 @@ dacfuncs.statistic.countUpFormatter = function (value) {
 };
 })();
 
-// statistic-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.statistic = dacfuncs.statistic || {};
-
-dacfuncs.statistic.semanticStyles = function (info) {
-    var value = Number(info && info.props ? info.props.value : 0);
-    if (!(Number.isFinite(value) && value < 0)) {
-        return {};
-    }
-    return {
-        root: {
-            border: "2px dashed var(--ant-color-border)",
-            borderRadius: 8,
-            padding: 16
-        },
-        title: { color: "var(--ant-color-error-text)" },
-        content: { color: "var(--ant-color-error)" },
-        value: {
-            backgroundColor: "var(--ant-color-error-bg)",
-            borderRadius: 4,
-            paddingInline: 6,
-            userSelect: "none"
-        }
-    };
-};
-})();
-
-// switch-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.switch = dacfuncs.switch || {};
-
-dacfuncs.switch.semanticStyles = function (info) {
-    var isSmall = Boolean(info && info.props && info.props.size === "small");
-    return {
-        root: {
-            backgroundColor: isSmall
-                ? "var(--ant-color-warning)"
-                : "var(--ant-color-success)"
-        },
-        content: {
-            fontWeight: 600
-        },
-        indicator: {
-            boxShadow: "var(--ant-box-shadow-secondary)"
-        }
-    };
-};
-})();
-
-// table-basic
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.table = dacfuncs.table || {};
-
-dacfuncs.table.renderName = function (text) {
-    return React.createElement("a", { href: "#table-basic" }, text);
-};
-
-dacfuncs.table.renderTags = function (tags) {
-    return React.createElement(
-        window.dash_antd_components.Flex,
-        { gap: "small", align: "center", wrap: true },
-        (tags || []).map(function (tag) {
-            return React.createElement(
-                "span",
-                { key: String(tag) },
-                React.createElement(
-                    window.dash_antd_components.Tag,
-                    { color: tag === "loser" ? "volcano" : (tag.length > 5 ? "geekblue" : "green") },
-                    String(tag).toUpperCase()
-                )
-            );
-        })
-    );
-};
-
-dacfuncs.table.renderActions = function (_, record) {
-    return React.createElement(
-        window.dash_antd_components.Space,
-        { size: "medium" },
-        React.createElement("a", null, "邀请 " + record.name),
-        React.createElement("a", null, "删除")
-    );
-};
-})();
-
-// table-bordered
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.table = dacfuncs.table || {};
-
-dacfuncs.table.footer = function (currentPageData) {
-    return "当前页共 " + currentPageData.length + " 条数据";
-};
-})();
-
-// table-column-components
+// table-controlled-filter-sorter
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.table = dacfuncs.table || {};
@@ -1462,67 +851,62 @@ dacfuncs.table = dacfuncs.table || {};
 dacfuncs.table.compareAge = function (left, right) {
     return Number(left.age || 0) - Number(right.age || 0);
 };
-})();
 
-// table-controlled-filter-sorter
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.table = dacfuncs.table || {};
+dacfuncs.table.compareTextLength = function (left, right, sortOrder, options) {
+    return String(left[options.field] || "").length - String(right[options.field] || "").length;
+};
+
+dacfuncs.table.filterName = function (value, record) {
+    return String(record.name || "").includes(String(value));
+};
 
 dacfuncs.table.filterAddress = function (value, record) {
-    return String(record.address || "").indexOf(String(value)) === 0;
+    return String(record.address || "").startsWith(String(value));
 };
 })();
 
-// table-custom-ellipsis
+// table-custom-empty
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.table = dacfuncs.table || {};
 
-dacfuncs.table.renderTooltip = function (value) {
-    return React.createElement(window.dash_antd_components.Tooltip, { title: value }, value);
+dacfuncs.table.filterAgeRange = function (value, record) {
+    return value === "gte35" ? record.age >= 35 : record.age < 18;
+};
+
+dacfuncs.table.filterEmpty = function (componentName) {
+    if (componentName === "Table.filter") {
+        return React.createElement(window.dash_antd_components.Empty, {
+            image: "simple", description: "暂无筛选项"
+        });
+    }
 };
 })();
 
-// table-expand
+// table-dynamic-settings
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.table = dacfuncs.table || {};
 
 dacfuncs.table.expandedRow = function (record) {
-    return React.createElement(
-        "p",
-        { style: { margin: 0 } },
-        "姓名：", record.name, "；住址：", record.address
-    );
+    return React.createElement("p", { style: { margin: 0 } }, record.description);
 };
 
 dacfuncs.table.rowExpandable = function (record) {
-    return Number(record.age || 0) !== 42;
-};
-})();
-
-// table-filter-search
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.table = dacfuncs.table || {};
-
-dacfuncs.table.filterName = function (value, record) {
-    return String(record.name || "").indexOf(String(value)) === 0;
+    return Boolean(record.canExpand);
 };
 
-dacfuncs.table.filterSearch = function (input, item) {
-    return String(item.text || "").toLowerCase().indexOf(String(input || "").toLowerCase()) >= 0;
+dacfuncs.table.cellChanged = function (record, previous, options) {
+    return record[options.field] !== previous[options.field];
 };
-})();
 
-// table-fixed-columns
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.table = dacfuncs.table || {};
-
-dacfuncs.table.renderAction = function () {
-    return React.createElement("a", { href: "#table-fixed-columns" }, "操作");
+dacfuncs.table.dynamicActions = function () {
+    return React.createElement(
+        window.dash_antd_components.Space, { size: "medium" },
+        React.createElement("a", null, "删除"),
+        React.createElement("a", null, "更多操作",
+            React.createElement(window.dash_antd_components.Icon, { icon: "down-outlined" }))
+    );
 };
 })();
 
@@ -1531,26 +915,8 @@ dacfuncs.table.renderAction = function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.table = dacfuncs.table || {};
 
-dacfuncs.table.mergeNameCell = function (_, index) {
-    return index === 0 ? { rowSpan: 2 } : (index === 1 ? { rowSpan: 0 } : {});
-};
-
-dacfuncs.table.mergeAddressCell = function (_, index) {
-    return index === 3 ? { colSpan: 0 } : {};
-};
-})();
-
-// table-multiple-sorter
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.table = dacfuncs.table || {};
-
-dacfuncs.table.compareName = function (left, right) {
-    return String(left.name || "").localeCompare(String(right.name || ""));
-};
-
-dacfuncs.table.compareAddress = function (left, right) {
-    return String(left.address || "").localeCompare(String(right.address || ""));
+dacfuncs.table.cellProps = function (record, index, options) {
+    return (record.cellProps && record.cellProps[options.field]) || {};
 };
 })();
 
@@ -1559,50 +925,32 @@ dacfuncs.table.compareAddress = function (left, right) {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.table = dacfuncs.table || {};
 
-dacfuncs.table.nestedTable = function (record) {
-    return React.createElement(
-        window.dash_antd_components.Table,
-        {
-            size: "small",
-            pagination: false,
-            columns: [
-                { title: "日期", dataIndex: "date", key: "date" },
-                { title: "名称", dataIndex: "name", key: "name" },
-                { title: "状态", dataIndex: "status", key: "status" }
-            ],
-            dataSource: [
-                { key: record.key + "-1", date: "2026-08-01", name: record.name, status: "已完成" },
-                { key: record.key + "-2", date: "2026-08-02", name: record.name, status: "处理中" }
-            ]
-        }
-    );
+dacfuncs.table.expandedContent = function (record) {
+    return record.expandedContent;
 };
 })();
 
-// table-style-class
+// table-row-selection
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.table = dacfuncs.table || {};
 
-dacfuncs.table.semanticStyles = function (info) {
-    var bordered = Boolean(info && info.props && info.props.bordered);
-    return {
-        root: {
-            border: "1px solid var(--ant-color-border-secondary)",
-            borderRadius: "var(--ant-border-radius-lg)",
-            overflow: "hidden"
-        },
-        header: {
-            cell: {
-                background: bordered
-                    ? "var(--ant-color-primary-bg)"
-                    : "var(--ant-color-fill-alter)"
-            }
-        },
-        body: {
-            wrapper: { background: "var(--ant-color-bg-container)" }
-        }
-    };
+dacfuncs.table.checkboxProps = function (record) {
+    return { disabled: Boolean(record.disabled), name: String(record.name || "") };
+};
+})();
+
+// table-virtual
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.table = dacfuncs.table || {};
+
+dacfuncs.table.virtualActions = function () {
+    return React.createElement(
+        window.dash_antd_components.Space, null,
+        React.createElement("a", null, "操作 1"),
+        React.createElement("a", null, "操作 2")
+    );
 };
 })();
 
@@ -1628,102 +976,6 @@ dacfuncs.tabs.popupRender = function (menu, _info, options) {
         ),
         menu
     );
-};
-})();
-
-// tag-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.tag = dacfuncs.tag || {};
-
-dacfuncs.tag.semanticClassNames = function () {
-    return { root: "font-semibold" };
-};
-
-dacfuncs.tag.semanticStyles = function () {
-    return {
-        root: {
-            borderColor: "var(--ant-color-purple-border)",
-            color: "var(--ant-color-purple-text)",
-            background: "var(--ant-color-purple-bg)"
-        }
-    };
-};
-
-dacfuncs.tag.groupClassNames = function () {
-    return { root: "gap-2" };
-};
-
-dacfuncs.tag.groupStyles = function () {
-    return {
-        root: {
-            padding: 8,
-            border: "1px dashed var(--ant-color-border)",
-            borderRadius: "var(--ant-border-radius)"
-        }
-    };
-};
-})();
-
-// time-picker-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.timePicker = dacfuncs.timePicker || {};
-
-dacfuncs.timePicker.semanticClassNames = () => ({
-    root: "w-[150px]"
-});
-
-dacfuncs.timePicker.semanticStyles = info => {
-    if (!info || !info.props || info.props.size !== "large") return {};
-    return {
-        root: { borderColor: "var(--ant-purple-6)" },
-        suffix: { color: "var(--ant-purple-6)" },
-        popup: {
-            container: {
-                border: "1px solid var(--ant-purple-6)",
-                borderRadius: 8
-            }
-        }
-    };
-};
-})();
-
-// timeline-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.timeline = dacfuncs.timeline || {};
-
-dacfuncs.timeline.semanticStyles = function (info) {
-    if (!info || !info.props || info.props.orientation !== "vertical") return {};
-    return {
-        root: {
-            padding: "10px 6px",
-            border: "1px solid var(--ant-color-primary-border)",
-            borderRadius: "var(--ant-border-radius)"
-        },
-        itemIcon: {
-            borderColor: "var(--ant-color-primary)"
-        }
-    };
-};
-})();
-
-// tooltip-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.tooltip = dacfuncs.tooltip || {};
-
-dacfuncs.tooltip.semanticStyles = function (info) {
-    if (!info || !info.props || info.props.arrow) return {};
-    return {
-        container: {
-            backgroundColor: "var(--ant-color-primary)",
-            padding: 12,
-            color: "var(--ant-color-text-light-solid)",
-            borderRadius: "var(--ant-border-radius)"
-        }
-    };
 };
 })();
 
@@ -1766,31 +1018,10 @@ dacfuncs.tour.indicators = function (current, total) {
 };
 })();
 
-// tour-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.tour = dacfuncs.tour || {};
-
-dacfuncs.tour.semanticStyles = function () {
-    return {
-        section: {
-            border: "1px dashed var(--ant-color-warning-border)",
-            background: "var(--ant-color-bg-elevated)"
-        },
-        title: { color: "var(--ant-color-warning-text)" },
-        description: { color: "var(--ant-color-text-secondary)" }
-    };
-};
-})();
-
 // transfer-advanced
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.transfer = dacfuncs.transfer || {};
-
-dacfuncs.transfer.renderDescription = function (item) {
-    return String(item.title) + "-" + String(item.description);
-};
 
 dacfuncs.transfer.renderFooter = function (_, info) {
     var direction = info && info.direction === "left" ? "源列表" : "目标列表";
@@ -1798,22 +1029,6 @@ dacfuncs.transfer.renderFooter = function (_, info) {
         "div",
         { style: { padding: "8px 12px", color: "var(--ant-color-text-secondary)" } },
         direction + "底部"
-    );
-};
-})();
-
-// transfer-custom-item
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.transfer = dacfuncs.transfer || {};
-
-dacfuncs.transfer.renderItem = function (item) {
-    return React.createElement(
-        "span",
-        {
-            className: "text-[var(--ant-color-text)]",
-        },
-        String(item.title) + " - " + String(item.description)
     );
 };
 })();
@@ -1840,28 +1055,6 @@ dacfuncs.transfer.targetSelectAllLabel = function (info) {
 };
 })();
 
-// transfer-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.transfer = dacfuncs.transfer || {};
-
-dacfuncs.transfer.warningStyles = function (info) {
-    if (info && info.props && info.props.status === "warning") {
-        return {
-            section: {
-                backgroundColor: "var(--ant-color-warning-bg)",
-                borderColor: "var(--ant-color-warning-border)"
-            },
-            header: {
-                color: "var(--ant-color-warning-text)",
-                fontWeight: "normal"
-            }
-        };
-    }
-    return {};
-};
-})();
-
 // tree-search
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
@@ -1870,39 +1063,6 @@ dacfuncs.tree = dacfuncs.tree || {};
 dacfuncs.tree.filterNode = function (node, options) {
     var query = String((options && options.query) || "").toLowerCase();
     return Boolean(query) && String(node.title || "").toLowerCase().includes(query);
-};
-})();
-
-// tree-select-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.treeSelect = dacfuncs.treeSelect || {};
-
-dacfuncs.treeSelect.semanticStyles = function (info) {
-    if (info.props.size === "medium") {
-        return {
-            suffix: { color: "var(--ant-color-primary)" },
-            popup: { item: { color: "var(--ant-color-primary-text)" } }
-        };
-    }
-    return {};
-};
-})();
-
-// tree-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.tree = dacfuncs.tree || {};
-
-dacfuncs.tree.semanticStyles = function () {
-    return {
-        root: {
-            padding: "var(--ant-padding-sm)",
-            borderRadius: "var(--ant-border-radius-lg)",
-            border: "1px solid var(--ant-color-primary-border)",
-            background: "var(--ant-color-primary-bg)"
-        }
-    };
 };
 })();
 
@@ -2008,32 +1168,6 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
         },
         originNode
     );
-};
-})();
-
-// upload-style-class
-(function () {
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-
-dacfuncs.upload = dacfuncs.upload || {};
-
-dacfuncs.upload.semanticStyles = function (info) {
-    if (!info || !info.props || !info.props.multiple) {
-        return {};
-    }
-    return {
-        root: { border: "1px solid var(--ant-color-primary)", borderRadius: 6, padding: 12 },
-        item: {
-            borderRadius: 2,
-            backgroundColor: "var(--ant-color-fill-tertiary)",
-            height: 30
-        },
-        trigger: {
-            backgroundColor: "var(--ant-color-primary-bg)",
-            padding: 8,
-            borderRadius: 4
-        }
-    };
 };
 })();
 /* END GENERATED DEMO FUNCTIONS */
@@ -2212,47 +1346,13 @@ dacfuncs.upload.semanticStyles = function (info) {
         );
     };
 
-    dacfuncs.colorPicker.semanticClassNames = function (info) {
-        return {
-            root: info && info.props && info.props.disabled ? "opacity-50" : "font-semibold",
-        };
-    };
 
-    dacfuncs.colorPicker.semanticStyles = function () {
-        return {
-            root: {
-                border: "1px solid var(--ant-color-primary-border)",
-                borderRadius: 6,
-                padding: 8,
-                background: "var(--ant-color-primary-bg)",
-            },
-            description: {
-                color: "var(--ant-color-primary-text)",
-            },
-        };
-    };
 
-    dacfuncs.autoComplete.caseInsensitive = function (inputValue, option) {
-        return String((option && option.value) || "")
-            .toUpperCase()
-            .includes(String(inputValue || "").toUpperCase());
-    };
 
-    dacfuncs.autoComplete.semanticStyles = function (info) {
-        if (info && info.props && info.props.variant === "filled") {
-            return {
-                popup: {
-                    root: {
-                        borderWidth: 1,
-                        borderColor: "var(--ant-color-border)",
-                    },
-                    list: { backgroundColor: "var(--ant-color-bg-elevated)" },
-                    listItem: { color: "var(--ant-color-text)" },
-                },
-            };
-        }
-        return {};
-    };
+
+
+
+
 
     dacfuncs.cascader.lastLabel = function (labels) {
         return labels[labels.length - 1];
@@ -2279,13 +1379,7 @@ dacfuncs.upload.semanticStyles = function (info) {
         return React.createElement(React.Fragment, null, option.label, " (", option.value, ")");
     };
 
-    dacfuncs.cascader.filter = function (inputValue, path) {
-        return path.some(function (option) {
-            return String(option.label || "")
-                .toLowerCase()
-                .includes(String(inputValue || "").toLowerCase());
-        });
-    };
+
 
     dacfuncs.cascader.loadData = function (selectedOptions, _options, context) {
         var target = selectedOptions[selectedOptions.length - 1];
@@ -2327,29 +1421,9 @@ dacfuncs.upload.semanticStyles = function (info) {
         );
     };
 
-    dacfuncs.cascader.semanticStyles = function (info) {
-        if (info && info.props && info.props.variant === "filled") {
-            return {
-                prefix: { color: "var(--ant-color-primary)" },
-                suffix: { color: "var(--ant-color-primary)" },
-                popup: { listItem: { color: "var(--ant-color-primary)" } },
-            };
-        }
-        return {};
-    };
 
-    dacfuncs.checkbox.semanticClassNames = function (info) {
-        var checked = Boolean(info && info.props && info.props.checked);
-        return {
-            root: "rounded-md",
-            icon: checked
-                ? "border-[var(--ant-color-warning)] bg-[var(--ant-color-warning)]"
-                : "border-[var(--ant-color-warning)]",
-            label: checked
-                ? "font-bold text-[var(--ant-color-warning)]"
-                : "font-bold text-[var(--ant-color-text-disabled)]",
-        };
-    };
+
+
 
     dacfuncs.search.input = function () {
         return document.querySelector("#search-query input") || document.getElementById("search-query");
@@ -2580,15 +1654,7 @@ dacfuncs.upload.semanticStyles = function (info) {
         });
     }
 
-    dacfuncs.button.semanticStyles = function (info) {
-        if (info && info.props && info.props.type === "primary") {
-            return {
-                root: { backgroundColor: "#171717" },
-                content: { color: "#ffffff" },
-            };
-        }
-        return {};
-    };
+
 
     dacfuncs.anchor = dacfuncs.anchor || {};
 
@@ -2608,53 +1674,19 @@ dacfuncs.upload.semanticStyles = function (info) {
         window.__dashAntdAnchorActiveLink = link;
     };
 
-    dacfuncs.anchor.semanticStyles = function (info) {
-        return {
-            root: {
-                backgroundColor: info.props.direction === "vertical" ? "rgba(255, 251, 230, 0.5)" : "transparent",
-                minHeight: "100%",
-            },
-        };
-    };
+
 
     dacfuncs.breadcrumb = dacfuncs.breadcrumb || {};
 
-    dacfuncs.breadcrumb.semanticStyles = function (info) {
-        var items = (info && info.props && info.props.items) || [];
-        if (items.length > 2) {
-            return {
-                root: { border: "1px solid #F5EFFF", padding: 8, borderRadius: 4 },
-                item: { color: "#8F87F1" },
-            };
-        }
-        return {};
-    };
+
 
     dacfuncs.dropdown = dacfuncs.dropdown || {};
 
-    dacfuncs.dropdown.semanticStyles = function (info) {
-        var trigger = (info && info.props && info.props.trigger) || [];
-        if (trigger.includes("click")) {
-            return {
-                root: {
-                    borderColor: "#1890ff",
-                    borderRadius: 8,
-                },
-            };
-        }
-        return {};
-    };
+
 
     dacfuncs.menu = dacfuncs.menu || {};
 
-    dacfuncs.menu.semanticStyles = function (info) {
-        var items = (info && info.props && info.props.items) || [];
-        return {
-            root: {
-                backgroundColor: items.length > 1 ? "rgba(240, 249, 255, 0.6)" : "#ffffff",
-            },
-        };
-    };
+
 
     dacfuncs.menu.popupRender = function (node, info) {
         var item = (info && info.item) || {};
@@ -2728,17 +1760,7 @@ dacfuncs.upload.semanticStyles = function (info) {
         return originalElement;
     };
 
-    dacfuncs.pagination.semanticStyles = function (info) {
-        if (info && info.props && info.props.size === "small") {
-            return {
-                item: {
-                    backgroundColor: "rgba(200, 200, 200, 0.3)",
-                    marginInlineEnd: 4,
-                },
-            };
-        }
-        return {};
-    };
+
 
     dacfuncs.steps = dacfuncs.steps || {};
 
@@ -2762,16 +1784,7 @@ dacfuncs.upload.semanticStyles = function (info) {
         );
     };
 
-    dacfuncs.steps.semanticStyles = function (info) {
-        if (info && info.props && info.props.type === "navigation") {
-            return {
-                root: {
-                    borderColor: "#1890ff",
-                },
-            };
-        }
-        return {};
-    };
+
 
     dacfuncs.tabs = dacfuncs.tabs || {};
 
@@ -2833,20 +1846,7 @@ dacfuncs.upload.semanticStyles = function (info) {
         );
     };
 
-    dacfuncs.tabs.semanticStyles = function (info) {
-        if (info && info.props && info.props.type === "card") {
-            return {
-                root: {
-                    backgroundColor: "var(--ant-color-fill-quaternary)",
-                    borderColor: "var(--ant-color-border)",
-                },
-                header: {
-                    textAlign: "start",
-                },
-            };
-        }
-        return {};
-    };
+
 
     dacfuncs.theme.toggleUsage = function (payload) {
         var isDark = Boolean(((payload && payload.n_clicks) || 0) % 2);
@@ -3004,31 +2004,9 @@ dacfuncs.upload.semanticStyles = function (info) {
         return month < minDate.year() * 12 + minDate.month() || month > maxDate.year() * 12 + maxDate.month();
     };
 
-    dacfuncs.datePicker.semanticClassNames = function () {
-        return {
-            root: "w-52",
-        };
-    };
 
-    dacfuncs.datePicker.semanticStyles = function (info) {
-        return {
-            root: {
-                borderColor:
-                    info && info.props && info.props.size === "large"
-                        ? "var(--ant-purple-6)"
-                        : "var(--ant-color-primary)",
-            },
-            input: {
-                fontStyle: "italic",
-            },
-            popup: {
-                container: {
-                    border: "1px solid var(--ant-color-primary-border)",
-                    borderRadius: 8,
-                },
-            },
-        };
-    };
+
+
 
     function createWaveHolder(node) {
         var borderWidth = window.getComputedStyle(node).borderWidth;
@@ -3151,58 +2129,15 @@ dacfuncs.upload.semanticStyles = function (info) {
 
     dacfuncs.divider = dacfuncs.divider || {};
 
-    dacfuncs.divider.classNames = function (info) {
-        if (info && info.props && info.props.titlePlacement === "start") {
-            return {
-                root: "divider-function-root",
-                rail: "!border-blue-500",
-                content: "text-blue-600",
-            };
-        }
-        return {
-            root: "divider-function-root",
-            rail: "!border-slate-400",
-            content: "text-slate-600",
-        };
-    };
 
-    dacfuncs.divider.styles = function (info) {
-        if (info && info.props && info.props.size === "small") {
-            return {
-                root: { opacity: 0.6, cursor: "default" },
-                rail: { borderColor: "#1677ff" },
-                content: { color: "#1677ff" },
-            };
-        }
-        return {
-            root: { backgroundColor: "#fafafa" },
-            rail: { borderColor: "#d9d9d9" },
-            content: { color: "#595959" },
-        };
-    };
+
+
 
     dacfuncs.masonry = dacfuncs.masonry || {};
 
-    dacfuncs.masonry.renderCard = function (item) {
-        var ant = window.dash_antd_components;
 
-        return React.createElement(
-            ant.Card,
-            {
-                size: "small",
-                style: { height: item.data },
-            },
-            item.index + 1
-        );
-    };
 
-    dacfuncs.masonry.renderImage = function (item) {
-        return React.createElement("img", {
-            src: item.data + "?w=523&auto=format",
-            alt: "sample",
-            style: { width: "100%" },
-        });
-    };
+
 
     dacfuncs.masonry.removeItem = function (_event, options) {
         if (!window.dash_clientside || !window.dash_clientside.set_props) {
@@ -3213,46 +2148,17 @@ dacfuncs.upload.semanticStyles = function (info) {
         });
     };
 
-    dacfuncs.masonry.semanticStyles = function (info) {
-        return {
-            root: {
-                border: info.props.columns > 2 ? "2px solid #1890ff" : "2px solid #52c41a",
-                padding: 20,
-                height: 280,
-                backgroundColor: "rgba(240,248,255,.6)",
-            },
-            item: {
-                boxShadow: "0 2px 8px rgba(0,0,0,.1)",
-                border: "1px solid #1890ff",
-            },
-        };
-    };
+
 
     dacfuncs.space = dacfuncs.space || {};
 
-    dacfuncs.space.semanticClassNames = function (info) {
-        return {
-            root: info.props.orientation === "vertical" ? "space-vertical" : "space-horizontal",
-        };
-    };
 
-    dacfuncs.space.semanticStyles = function (info) {
-        return {
-            root: {
-                backgroundColor: info.props.size === "large" ? "rgba(22,119,255,.08)" : "rgba(250,140,22,.08)",
-                border: "1px solid #1677ff",
-                padding: 8,
-            },
-        };
-    };
+
+
 
     dacfuncs.splitter = dacfuncs.splitter || {};
 
-    dacfuncs.splitter.semanticStyles = function (info) {
-        return info.props.orientation === "horizontal"
-            ? { root: { border: "2px dashed #1677ff", marginBottom: 10 } }
-            : {};
-    };
+
 
     dacfuncs.markdown = dacfuncs.markdown || {};
 
@@ -3336,17 +2242,5 @@ dacfuncs.upload.semanticStyles = function (info) {
 
     dacfuncs.skeleton = dacfuncs.skeleton || {};
 
-    dacfuncs.skeleton.semanticStyles = function (info) {
-        if (info && info.props && info.props.active) {
-            return {
-                root: {
-                    border: "1px solid var(--ant-color-primary-border)",
-                    borderRadius: "var(--ant-border-radius)",
-                    padding: 16,
-                },
-                avatar: { backgroundColor: "var(--ant-color-primary-bg)" },
-            };
-        }
-        return {};
-    };
+
 })();

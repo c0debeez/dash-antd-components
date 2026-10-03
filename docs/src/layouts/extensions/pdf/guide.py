@@ -4,11 +4,16 @@
 def usage_markdown(locale):
     english = locale == "en-us"
     introduction = (
-        """## PDF generation and display
+        """# PDF components
 
-`dash-pdf-components` (`import dash_pdf_components as dpc`) exposes one output component, `PDF`, and document
-description components. Python 3.10+ and Dash 3+ are required.
-Install it with `pip install dash-pdf-components` or `uv add dash-pdf-components`.
+`dash-pdf-components` provides PDF rendering, document generation, and PDF.js-based display components for Dash.
+
+## Install
+
+Install `dash-pdf-components` with `pip install dash-pdf-components` or `uv add dash-pdf-components`.
+Then import it as `import dash_pdf_components as dpc`. Python 3.10+ and Dash 3+ are required.
+
+## PDF generation and display
 
 ### Underlying libraries
 
@@ -20,8 +25,8 @@ Install it with `pip install dash-pdf-components` or `uv add dash-pdf-components
 - `previewMode='native'` uses the browser's PDF viewer in an iframe. Its controls and behavior depend on the browser.
 
 Generation and PDF.js display load independently when needed. A file-only viewer does not load the generation engine;
-blob/download generation does not load the PDF.js viewer. Workers, character maps, fonts and WASM resources ship
-locally. Ant Design is optional; `PDFReaderAIO` in the examples provides reader controls using `dash-antd-components`.
+generation with `preview=False` does not load the PDF.js viewer. Workers, character maps, fonts and WASM resources ship
+locally. Ant Design is optional; the composed PDF Reader example provides controls using `dash-antd-components`.
 
 ### Display an existing PDF
 
@@ -30,10 +35,16 @@ Put the PDF in the application's `assets/` directory, then use `get_asset_url`. 
 browser file inputs. Omit `pages` to show `pageNumber`, or set `pages='all'` for continuous reading.
 """
         if english
-        else """## PDF 生成与展示
+        else """# PDF 组件
 
-`dash-pdf-components`（`import dash_pdf_components as dpc`）提供一个输出组件 `PDF` 和一组文档描述组件。
-要求 Python 3.10+、Dash 3+，通过 `pip install dash-pdf-components` 或 `uv add dash-pdf-components` 安装。
+`dash-pdf-components` 为 Dash 提供 PDF 展示、文档生成和基于 PDF.js 的 PDF 阅读组件。
+
+## 安装
+
+使用 `pip install dash-pdf-components` 或 `uv add dash-pdf-components` 安装 `dash-pdf-components`。
+安装后通过 `import dash_pdf_components as dpc` 导入。要求 Python 3.10+、Dash 3+。
+
+## PDF 生成与展示
 
 ### 底层库
 
@@ -48,10 +59,10 @@ browser file inputs. Omit `pages` to show `pageNumber`, or set `pages='all'` for
 
 生成引擎和 PDF.js 展示引擎按需独立加载。
 仅展示已有文件时不加载生成引擎；
-blob/download 生成模式不加载 PDF.js 展示引擎。
+使用 `preview=False` 生成时不加载 PDF.js 展示引擎。
 Worker、字符映射、标准字体和 WASM 资源随包提供，默认本地加载。
 Ant Design 为可选依赖；
-示例中的 `PDFReaderAIO` 使用 `dash-antd-components` 提供阅读工具栏。
+示例中的组合式 PDF Reader 使用 `dash-antd-components` 提供阅读工具栏。
 
 ### 展示已有 PDF
 
@@ -123,30 +134,33 @@ if __name__ == "__main__":
     app.run(debug=True)
 ```"""
     controls = (
-        """### Output modes and generation controls
+        """### Download and generation controls
 
-- `mode='viewer'` generates and displays the document (default). The generated Blob goes directly to the internal viewer.
-- `mode='download'` renders a download link; `fileName`, `downloadLabel` and `downloadOnClick` control download
-  behavior. It can also download an existing `file`.
-- `mode='blob'` generates without a visible viewer and requires `document`. `url` and `size` expose the result. Set
-  `returnBase64=True` to receive PDF Base64 bytes in `data` through a Dash callback.
+`preview=True` displays the PDF by default. Set `preview=False` to generate a `document` without loading the viewer.
+The generated `url` is a browser-local Blob URL: bind it to an `html.A` with `download="report.pdf"` for a direct
+browser download. For a Dash `dcc.Download` callback, enable `returnBase64=True` and return `data` as
+`{'content': data, 'filename': 'report.pdf', 'type': 'application/pdf', 'base64': True}` after the user clicks a button.
+That path transfers PDF bytes through Dash; use it only when the server needs the result or Dash download handling.
+Existing files on the server can be downloaded with `dcc.send_file` without generating them in the browser.
 
 Generation runs automatically when `document` or generation settings change. For manual generation set
-`autoGenerate=False` and change `n_generate`; changing scale, rotation or the output mode reuses the existing generated
+`autoGenerate=False` and change `n_generate`; changing scale, rotation or preview settings reuses the existing generated
 result. Manual mode remains idle until requested. `generating`, `errorData`, `n_render`, `url`, `size` and `data` are
 outputs; `error` is custom error UI.
 """
         if english
-        else """### 输出模式与生成控制
+        else """### 下载与生成控制
 
-- `mode='viewer'` 为默认模式，生成文档后直接展示，生成的 Blob 在内部传入阅读器。
-- `mode='download'` 展示下载链接，使用 `fileName`、`downloadLabel` 和 `downloadOnClick` 控制下载；也支持下载已有 `file`。
-- `mode='blob'` 只生成，不展示阅读器，要求提供 `document`。通过 `url`、`size` 获取结果；
-  设置 `returnBase64=True` 后，Dash 回调可从 `data` 获取 PDF 的 Base64 数据。
+`preview=True` 默认展示 PDF。设置 `preview=False` 可生成 `document` 而不加载阅读器。
+生成后的 `url` 是当前浏览器的 Blob URL，可绑定到带有 `download="report.pdf"` 的 `html.A` 实现直接下载。
+如果使用 Dash 的 `dcc.Download`，需启用 `returnBase64=True`，在用户点击按钮后将 `data` 作为
+`{'content': data, 'filename': 'report.pdf', 'type': 'application/pdf', 'base64': True}` 返回。
+这种方式会通过 Dash 传输 PDF 字节，适用于服务端需要处理结果或需要 Dash 下载流程的场景。
+已有服务端文件可以直接通过 `dcc.send_file` 下载，无需在浏览器重新生成。
 
 默认在 `document` 或生成配置变化时自动生成。
 手动模式设置 `autoGenerate=False`，再修改 `n_generate` 触发；
-调整缩放、旋转或输出模式会复用已有生成结果。
+调整缩放、旋转或预览设置会复用已有生成结果。
 手动模式在收到请求前保持空闲。
 `generating`、`errorData`、`n_render`、`url`、`size`、`data` 为输出属性；
 `error` 用于提供自定义错误界面。
@@ -163,7 +177,7 @@ app.layout = html.Div([
     dpc.PDF(
         id="output",
         document=dpc.Document(dpc.Page(dpc.Text("Report"))),
-        mode="blob",
+        preview=False,
         autoGenerate=False,
         returnBase64=True,
     ),
@@ -210,7 +224,7 @@ and `options.withCredentials` when needed.
 ### Examples and MCP
 
 The examples below include a basic viewer, Ant Design reader controls, all 75 preserved generation documents, and
-download/Base64 output modes. In “Generate PDF”, select a document and view its code to see only that document's
+browser-link/Dash downloads. In “Generate PDF”, select a document and view its code to see only that document's
 standalone example. The docs MCP endpoint `/_mcp` offers `dpc_list_components`, `dpc_get_component`, `dpc_search_props`
 and `dpc_get_examples`; its DPC catalog is separate from DAC.
 """
@@ -244,7 +258,7 @@ PDF.js 加载可通过 `options.httpHeaders`、`options.withCredentials` 配置�
 
 ### 示例与 MCP
 
-下方包含基本展示、Ant Design 阅读工具栏、全部 75 个保留的生成文档和下载/Base64 输出示例。
+下方包含基本展示、Ant Design 阅读工具栏、全部 75 个保留的生成文档和浏览器链接/Dash 下载示例。
 在“生成PDF”中选择文档后，“查看示例代码”只展示该文档的独立示例。
 docs 的 `/_mcp` 接口提供 `dpc_list_components`、`dpc_get_component`、`dpc_search_props`、`dpc_get_examples`；
 dpc 目录与 DAC 分开维护。

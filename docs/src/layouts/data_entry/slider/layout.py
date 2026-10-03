@@ -146,7 +146,7 @@ def events():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "value=30\ncompleteValue=30",
                             id="slider-events-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -293,7 +293,11 @@ def semantic_style():
                 vertical=True,
                 reverse=True,
                 classNames={"handle": "slider-semantic-handle"},
-                styles={"function": "slider.verticalStyles"},
+                styles={
+                    "root": {"height": 300},
+                    "track": {"backgroundImage": "linear-gradient(180deg, #722cc0, #722ed1)"},
+                    "handle": {"borderColor": "#722ed1", "boxShadow": "0 2px 8px #722ed1"},
+                },
             ),
         ],
         vertical=True,
@@ -309,17 +313,7 @@ dacfuncs.slider.percentFormatter = function (value) {
     return value == null ? "" : value + "%";
 };
 
-dacfuncs.slider.verticalStyles = function (info) {
-    var props = info && info.props || {};
-    if (!props.vertical && props.orientation !== "vertical") {
-        return {};
-    }
-    return {
-        root: { height: 300 },
-        track: { backgroundImage: "linear-gradient(180deg, #722cc0, #722ed1)" },
-        handle: { borderColor: "#722ed1", boxShadow: "0 2px 8px #722ed1" }
-    };
-};
+
 """
 
 BASIC_CALLBACK = """
@@ -483,8 +477,7 @@ DEMOS = (
         "slider-style-class",
         "slider",
         "自定义语义结构的样式和类",
-        "通过 classNames 和 styles 对象或函数定制语义结构",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=SLIDER_JS,
     ),
 )

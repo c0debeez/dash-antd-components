@@ -11,6 +11,13 @@ CITY_DATA = {
     "Jiangsu": ["Nanjing", "Suzhou", "Zhenjiang"],
 }
 
+BIG_DATA_CALLBACK_JS = """function(id) {
+    if (!id) return dash_clientside.no_update;
+    return Array.from({length: 100000}, (_, index) => ({
+        label: `item-${index}`, value: index
+    }));
+}"""
+
 
 def placement():
     return dac.Flex(
@@ -41,6 +48,12 @@ def placement():
 
 
 def register_callbacks(app):
+    app.clientside_callback(
+        BIG_DATA_CALLBACK_JS,
+        Output("select-big-data-control", "options"),
+        Input("select-big-data-control", "id"),
+    )
+
     @app.callback(Output("select-city", "options"), Output("select-city", "value"), Input("select-province", "value"))
     def update_cities(province):
         cities = CITY_DATA[province]

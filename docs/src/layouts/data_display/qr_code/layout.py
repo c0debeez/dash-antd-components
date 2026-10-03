@@ -177,8 +177,11 @@ def semantic_style():
             dac.QRCode(
                 value=QR_VALUE,
                 status="scanned",
-                classNames={"function": "qrCode.semanticClassNames"},
-                styles={"function": "qrCode.semanticStyles"},
+                classNames={"root": "qr-code-semantic-function-root", "cover": "qr-code-semantic-cover"},
+                styles={
+                    "root": {"border": "2px dashed var(--ant-color-success)", "borderRadius": 8},
+                    "cover": {"color": "var(--ant-color-success)"},
+                },
             ),
         ],
         wrap=True,
@@ -206,7 +209,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "status='expired'\nn_refresh=0",
                             id="qr-code-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -223,25 +226,6 @@ def dash_state():
         align="center",
     )
 
-
-QR_CODE_JS = """
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.qrCode = dacfuncs.qrCode || {};
-
-dacfuncs.qrCode.semanticClassNames = function () {
-    return { root: "qr-code-semantic-function-root", cover: "qr-code-semantic-cover" };
-};
-
-dacfuncs.qrCode.semanticStyles = function () {
-    return {
-        root: {
-            border: "2px dashed var(--ant-color-success)",
-            borderRadius: 8
-        },
-        cover: { color: "var(--ant-color-success)" }
-    };
-};
-"""
 
 SIZE_CALLBACK = """
 @app.callback(
@@ -323,9 +307,8 @@ DEMOS = (
         "qr-code-semantic-style",
         "qr-code",
         "自定义语义结构的样式和类",
-        "使用对象或命名浏览器函数自定义语义结构",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=QR_CODE_JS,
     ),
     DemoSpec(
         "qr-code-dash-state",

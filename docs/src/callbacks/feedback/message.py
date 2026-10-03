@@ -9,6 +9,8 @@ from dash import ALL, Input, Output, State, ctx, no_update
 
 import dash_antd_components as dac
 
+from ...layouts.feedback.message.layout import message_styles
+
 LOADING_MESSAGE_KEY = str(uuid.uuid4())
 
 UPDATE_MESSAGE_KEY = str(uuid.uuid4())
@@ -188,9 +190,9 @@ def register_callbacks(app):  # noqa: C901
 
     @app.callback(
         Output("message-semantic-object", "children"),
-        Output("message-semantic-function", "children"),
+        Output("message-semantic-python", "children"),
         Input("message-style-object", "n_clicks"),
-        Input("message-style-function", "n_clicks"),
+        Input("message-style-python", "n_clicks"),
         prevent_initial_call=True,
     )
     def show_styled_message(object_clicks, function_clicks):
@@ -214,8 +216,8 @@ def register_callbacks(app):  # noqa: C901
                 no_update,
             )
         return no_update, dac.Message(
-            "This is a message with function styles",
+            "This is a message with Python styles",
             type="error",
-            styles={"function": "message.semanticStyles"},
+            styles=message_styles("error"),
             key=str(uuid.uuid4()),
         )

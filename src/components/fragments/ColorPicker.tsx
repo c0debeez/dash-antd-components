@@ -70,11 +70,11 @@ const ColorPicker = (props: ColorPickerProps) => {
     const lastSyncedValueRef = useRef(value);
 
     useEffect(() => {
-        if (value !== undefined && !popupOpen && value !== lastSyncedValueRef.current) {
+        if (value !== undefined && value !== lastSyncedValueRef.current) {
             lastSyncedValueRef.current = value;
             setLocalValue(value);
         }
-    }, [popupOpen, value]);
+    }, [value]);
     useEffect(() => {
         if (open !== undefined) {
             setPopupOpen(open);

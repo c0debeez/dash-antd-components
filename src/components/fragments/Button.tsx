@@ -1,6 +1,6 @@
 import React from "react";
 import AntdButton from "antd/es/button";
-import useConfig from "antd/es/config-provider/hooks/useConfig";
+import ConfigProvider from "antd/es/config-provider";
 import { ButtonProps } from "props/general/Button";
 import { getLoadingState } from "utils/dash3";
 import { useLinks } from "utils/links";
@@ -34,7 +34,7 @@ const Button = ({
     setProps,
     ...others
 }: ButtonProps) => {
-    const { componentDisabled, componentSize } = useConfig();
+    const { componentDisabled, componentSize } = ConfigProvider.useConfig();
     const buttonSize = size ?? componentSize;
     const debounceWait = debounce === true ? 300 : typeof debounce === "number" ? debounce : 0;
     const isDisabled = Boolean(componentDisabled || disabled);

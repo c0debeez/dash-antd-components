@@ -15,12 +15,11 @@ from typing import Any
 
 import dash_antd_components as dac
 
-from ..config import API_PATH, ASSETS_PATH, MARKDOWN_PATH, REPOSITORY_ROOT, SEMANTIC_DOM_PATH
+from ..config import API_PATH, ASSETS_PATH, DOCS_ROOT, MARKDOWN_PATH, SEMANTIC_DOM_PATH
 from ..metadata import PERSISTED_PROPS_BY_COMPONENT
 from .catalog import CATEGORY_TITLES, COMPONENT_TO_PAGE, PAGES
 
-ROOT = REPOSITORY_ROOT
-METADATA_PATH = ROOT / "dash_antd_components" / "metadata.json"
+METADATA_PATH = Path(inspect.getfile(dac)).resolve().parent / "metadata.json"
 BUNDLE_PATH = ASSETS_PATH / "js" / "bundle.js"
 SCHEMA_VERSION = 2
 
@@ -28,7 +27,17 @@ DEMO_FUNCTIONS_START = "/* BEGIN GENERATED DEMO FUNCTIONS */"
 DEMO_FUNCTIONS_END = "/* END GENERATED DEMO FUNCTIONS */"
 EARLY_LIBRARY_CAPTURE = re.compile(r"(?m)^(?:var|let|const)\s+\w+\s*=\s*window\.dash_antd_components\s*;")
 DEMO_FUNCTION_CATEGORIES = frozenset(
-    {"general", "layout", "navigation", "data-entry", "data-display", "feedback", "other", "extensions"}
+    {
+        "general",
+        "layout",
+        "navigation",
+        "data-entry",
+        "data-display",
+        "feedback",
+        "other",
+        "extensions",
+        "ecosystem",
+    }
 )
 
 INTERNAL_PROPS = {"setProps", "loading_state"}
@@ -355,7 +364,6 @@ EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
     },
     "Select": {
         "allowClear": "False",
-        "autoClearSearchValue": "True",
         "defaultActiveFirstOption": "True",
         "defaultOpen": "False",
         "disabled": "False",
@@ -1201,7 +1209,7 @@ def bundle_without_demo_functions(source: str) -> str:
     has_start = DEMO_FUNCTIONS_START in source
     has_end = DEMO_FUNCTIONS_END in source
     if has_start != has_end:
-        raise RuntimeError("docs/src/assets/js/bundle.js has an incomplete generated demo function section")
+        raise RuntimeError("src/assets/js/bundle.js has an incomplete generated demo function section")
     if not has_start:
         return source
 
@@ -1255,7 +1263,7 @@ def render_demo_function_bundle(source: str) -> str:
 
     unresolved = missing - emitted
     if unresolved:
-        raise RuntimeError(f"Documentation functions are missing from docs/src/assets/js/bundle.js: {sorted(unresolved)}")
+        raise RuntimeError(f"Documentation functions are missing from src/assets/js/bundle.js: {sorted(unresolved)}")
 
     generated = "\n\n".join(sections)
     registry = f"{DEMO_FUNCTIONS_START}\n{generated}\n{DEMO_FUNCTIONS_END}"
@@ -1310,7 +1318,7 @@ if (missing.length) throw new Error(`Documentation Function Props are not callab
 def collect_docs_function_references() -> set[str]:
     """Find literal Function Props in layouts, callbacks, and documentation utilities."""
     references: set[str] = set()
-    for path in (ROOT / "docs" / "src").rglob("*.py"):
+    for path in (DOCS_ROOT / "src").rglob("*.py"):
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         for node in ast.walk(tree):
             if not isinstance(node, ast.Dict):
@@ -1354,17 +1362,17 @@ def check() -> None:
             min(len(actual_lines), len(expected_lines)) + 1,
         )
         raise RuntimeError(
-            f"docs/src/resources/generated/api.json is stale at line {mismatch}; "
+            f"src/resources/generated/api.json is stale at line {mismatch}; "
             f"actual={actual_lines[mismatch - 1 : mismatch]!r} "
             f"expected={expected_lines[mismatch - 1 : mismatch]!r}; "
-            "run python -m docs.src.utils.docgen generate"
+            "run python -m src.utils.docgen generate"
         )
 
     bundle = BUNDLE_PATH.read_text(encoding="utf-8")
     expected_bundle = render_demo_function_bundle(bundle)
     if bundle != expected_bundle:
         raise RuntimeError(
-            "docs/src/assets/js/bundle.js demo function registry is stale; run python -m docs.src.utils.docgen generate"
+            "src/assets/js/bundle.js demo function registry is stale; run python -m src.utils.docgen generate"
         )
 
     from ..layouts.registry import DEMOS

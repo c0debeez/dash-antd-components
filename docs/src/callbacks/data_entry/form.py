@@ -4,9 +4,136 @@ from __future__ import annotations
 
 import json
 
-from dash import ALL, Input, Output, State, ctx, html
+from dash import ALL, Input, Output, State, ctx, no_update
+from dash.exceptions import PreventUpdate
 
 import dash_antd_components as dac
+
+from ...utils.i18n import localize_component, normalize_locale
+
+DEPENDENCIES_SNAPSHOT_JS = """function (password2, password) {
+    if (password2 === null || password2 === undefined) {
+        return window.dash_clientside.no_update;
+    }
+    var values = {};
+    if (password !== null && password !== undefined) {
+        values.password = password;
+    }
+    values.password2 = password2;
+    return JSON.stringify(values, null, 2);
+}"""
+
+
+def credential_validation_feedback(username, password):
+    if username and password:
+        if username != "fac":
+            return "error", None, "用户不存在！", None
+        if password != "123456":  # noqa: S105 - public demonstration credentials, not authentication.
+            return None, "error", None, "密码错误！"
+        return None, "success", None, "密码正确！"
+    return (
+        None if username else "error",
+        None if password else "error",
+        None if username else "用户名不能为空！",
+        None if password else "密码不能为空！",
+    )
+
+
+def passenger_rows(ids, values_by_id, messages):
+    rows = []
+    for position, passenger_id in enumerate(ids):
+        children: list[dac.Input | dac.Button] = [
+            dac.Input(
+                id={"type": "form-passenger-name", "index": passenger_id},
+                value=values_by_id.get(passenger_id, ""),
+                placeholder=messages["placeholder"],
+                style={"width": "60%"},
+            )
+        ]
+        if len(ids) > 1:
+            children.append(
+                dac.Button(
+                    id={"type": "form-passenger-remove", "index": passenger_id},
+                    icon=dac.Icon(icon="minus-circle-outlined"),
+                    htmlType="button",
+                    type="text",
+                    n_clicks=0,
+                    className="form-passenger-remove text-[#999] hover:text-[#777]",
+                    style={"marginInline": "var(--ant-margin-xs)", "fontSize": 24},
+                    **{"aria-label": messages["removeLabel"]},
+                )
+            )
+        rows.append(
+            dac.FormItem(
+                children,
+                id={"type": "form-passenger-item", "index": passenger_id},
+                label=messages["label"] if position == 0 else None,
+                labelCol={"xs": {"span": 24}, "sm": {"span": 4}},
+                wrapperCol={"xs": {"span": 24, "offset": 0}, "sm": {"span": 20, "offset": 0 if position == 0 else 4}},
+                required=False,
+            )
+        )
+    return rows
+
+
+def passenger_validation(values, messages, show_required):
+    invalid = [not isinstance(value, str) or not value.strip() for value in values]
+    statuses = ["error" if show_required and missing else None for missing in invalid]
+    help_messages = [messages["requiredMessage"] if status else None for status in statuses]
+    list_errors = [messages["minimum"]] if len(values) < 2 else []
+    return statuses, help_messages, list_errors, not any(invalid) and not list_errors
+
+
+def register_passenger_callbacks(app):
+    @app.callback(
+        Output("form-passenger-state", "data"),
+        Output("form-passenger-list", "children"),
+        Input("form-passenger-add", "n_clicks"),
+        Input("form-passenger-add-head", "n_clicks"),
+        Input({"type": "form-passenger-remove", "index": ALL}, "n_clicks"),
+        State("form-passenger-state", "data"),
+        State({"type": "form-passenger-name", "index": ALL}, "id"),
+        State({"type": "form-passenger-name", "index": ALL}, "value"),
+        State("form-passenger-messages", "data"),
+        prevent_initial_call=True,
+    )
+    def update_passengers(_add, _head, remove_clicks, state, input_ids, values, messages):
+        ids = list(state["ids"])
+        next_id = state["nextId"]
+        values_by_id = {input_id["index"]: value for input_id, value in zip(input_ids, values, strict=True)}
+        triggered = ctx.triggered_id
+        if triggered in ("form-passenger-add", "form-passenger-add-head"):
+            if triggered == "form-passenger-add-head":
+                ids.insert(0, next_id)
+                values_by_id[next_id] = messages["headValue"]
+            else:
+                ids.append(next_id)
+            next_id += 1
+        elif isinstance(triggered, dict) and any(remove_clicks) and len(ids) > 1:
+            ids.remove(triggered["index"])
+        else:
+            raise PreventUpdate
+        return {"ids": ids, "nextId": next_id}, passenger_rows(ids, values_by_id, messages)
+
+    @app.callback(
+        Output("form-passenger-errors", "errors"),
+        Output({"type": "form-passenger-item", "index": ALL}, "validateStatus"),
+        Output({"type": "form-passenger-item", "index": ALL}, "help"),
+        Output("form-passenger-output", "code"),
+        Input("form-passenger-submit", "n_clicks"),
+        Input("form-passenger-state", "data"),
+        Input({"type": "form-passenger-name", "index": ALL}, "value"),
+        State("form-passenger-messages", "data"),
+        prevent_initial_call=True,
+    )
+    def validate_passengers(clicks, _state, values, messages):
+        statuses, help_messages, errors, valid = passenger_validation(values, messages, bool(clicks))
+        output = (
+            json.dumps({"names": values}, ensure_ascii=False, indent=2)
+            if ctx.triggered_id == "form-passenger-submit" and valid
+            else no_update
+        )
+        return errors, statuses, help_messages, output
 
 
 def layout():
@@ -66,6 +193,36 @@ def disabled():
 
 
 def register_callbacks(app):  # noqa: C901
+    register_passenger_callbacks(app)
+    app.clientside_callback(
+        DEPENDENCIES_SNAPSHOT_JS,
+        Output("form-dependencies-values", "code"),
+        Input("form-dependencies-password2", "value"),
+        State("form-dependencies-password", "value"),
+        prevent_initial_call=True,
+    )
+
+    @app.callback(
+        Output("form-callback-validation-username-item", "validateStatus"),
+        Output("form-callback-validation-password-item", "validateStatus"),
+        Output("form-callback-validation-username-item", "help"),
+        Output("form-callback-validation-password-item", "help"),
+        Input("form-callback-validation-submit", "n_clicks"),
+        State("form-callback-validation-username", "value"),
+        State("form-callback-validation-password", "value"),
+        State("locale", "data"),
+        prevent_initial_call=True,
+    )
+    def validate_credentials(_clicks, username, password, locale):
+        username_status, password_status, username_help, password_help = credential_validation_feedback(username, password)
+        locale = normalize_locale(locale)
+        return (
+            username_status,
+            password_status,
+            localize_component(username_help, locale),
+            localize_component(password_help, locale),
+        )
+
     @app.callback(
         Output("form-basic-output", "code"),
         inputs={
@@ -110,49 +267,6 @@ def register_callbacks(app):  # noqa: C901
     @app.callback(Output("form-size-demo", "size"), Input("form-size-control", "value"))
     def set_form_size(size):
         return size
-
-    @app.callback(
-        Output("form-passenger-ids", "data"),
-        Output("form-passenger-list", "children"),
-        Output("form-passenger-errors", "children"),
-        Output("form-passenger-submit", "disabled"),
-        prevent_initial_call=True,
-        inputs={
-            "_": Input("form-passenger-add", "n_clicks"),
-            "__": Input({"type": "form-passenger-remove", "index": ALL}, "n_clicks"),
-            "passenger_ids": State("form-passenger-ids", "data"),
-        },
-    )
-    def update_passengers(_, __, passenger_ids):
-        passenger_ids = list(passenger_ids or [])
-        triggered = ctx.triggered_id
-        if triggered == "form-passenger-add":
-            passenger_ids.append(max(passenger_ids, default=-1) + 1)
-        elif isinstance(triggered, dict):
-            passenger_ids = [item_id for item_id in passenger_ids if item_id != triggered["index"]]
-
-        rows = [
-            html.Div(
-                [
-                    dac.FormItem(
-                        dac.Input(placeholder=f"乘客 {position + 1}"),
-                        name=["passengers", f"passenger-{item_id}"],
-                        rules=[{"required": True, "whitespace": True, "message": "请输入乘客姓名"}],
-                        style={"flex": 1, "marginBottom": 0},
-                    ),
-                    dac.Button(
-                        "删除",
-                        id={"type": "form-passenger-remove", "index": item_id},
-                        htmlType="button",
-                    ),
-                ],
-                style={"display": "flex", "gap": 8, "marginBottom": 8, "alignItems": "flex-start"},
-            )
-            for position, item_id in enumerate(passenger_ids)
-        ]
-        has_enough_passengers = len(passenger_ids) >= 2
-        error = "" if has_enough_passengers else "至少需要两位乘客"
-        return passenger_ids, rows, error, not has_enough_passengers
 
     @app.callback(
         Output("form-provider-output", "code"),

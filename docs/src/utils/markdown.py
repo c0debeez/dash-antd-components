@@ -12,13 +12,17 @@ THEME_CALLBACK_JS = """function (mode, docsTokenTheme, docsTheme) {
     const dark = resolvedMode === "dark";
     const matchingDocsTheme = resolvedMode === docsMode;
     const fontFamily = docsTheme?.token?.fontFamily;
+    const fontFamilyCode = docsTheme?.token?.fontFamilyCode;
     return [
         matchingDocsTheme
             ? docsTheme
             : {
                 algorithm: dark ? "dark" : "default",
                 inherit: false,
-                ...(fontFamily ? { token: { fontFamily } } : {})
+                token: {
+                    ...(fontFamily ? { fontFamily } : {}),
+                    ...(fontFamilyCode ? { fontFamilyCode } : {})
+                }
             },
         resolvedMode
     ];

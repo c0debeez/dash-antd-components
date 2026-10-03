@@ -5,7 +5,7 @@ import { DataDisplayBaseProps, JSONValue } from "./common";
 
 export interface CardProps extends DataDisplayBaseProps, PersistenceProps, SemanticDOMProps {
     /** Card action nodes. A Python list of Dash components is accepted. */
-    actions?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    actions?: React.ReactNode[];
     /** Ant Design activeTabKey configuration. */
     activeTabKey?: string;
     /** Ant Design cover configuration. */

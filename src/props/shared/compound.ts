@@ -218,7 +218,7 @@ export interface SearchInputProps extends ControlledCompoundProps, SemanticDOMPr
     /** Input size. */
     size?: "small" | "medium" | "large";
     /** Search button content. `true` renders the default search button. */
-    enterButton?: any;
+    enterButton?: boolean | React.ReactNode;
     /** Search icon. */
     searchIcon?: React.ReactNode;
     /** Whether search is loading. */
@@ -463,4 +463,3 @@ export interface TreeSelectNodeProps extends CompoundProps {
     /** Value represented by the tree-select node. */
     value?: JSONValue;
 }
-

@@ -14,6 +14,7 @@ from dash.development.base_component import Component
 
 from ..config import API_PATH, LOCALE_PATH, SEMANTIC_DOM_PATH
 from ..metadata import PERSISTED_PROPS_BY_COMPONENT, component_api_metadata
+from .content_translation import ContentTranslator
 
 DEFAULT_LOCALE = "zh-cn"
 ENGLISH_LOCALE = "en-us"
@@ -700,7 +701,7 @@ ADDITIONAL_API_TRANSLATIONS = {
         "disableDefaultStyles": "禁用全部或指定内置标签样式，默认为 false",
         "ariaLabel": "Markdown 容器的无障碍标签",
     },
-    "Prism": {
+    "Highlight": {
         **COMMON_ADDITIONAL_API_TRANSLATIONS,
         "code": "需要高亮显示的源代码",
         "copyable": "是否显示复制源代码按钮",
@@ -993,16 +994,7 @@ def messages_with_prefix(locale: str, prefix: str) -> dict[str, str]:
 CONTENT_EN = messages_with_prefix(ENGLISH_LOCALE, "content.")
 
 
-def content_pattern() -> re.Pattern[str]:
-    alternatives = []
-    for chinese in sorted(CONTENT_EN, key=len, reverse=True):
-        prefix = r"(?<![\u3400-\u9fff])" if re.match(r"[\u3400-\u9fff]", chinese) else ""
-        suffix = r"(?![\u3400-\u9fff])" if re.search(r"[\u3400-\u9fff]$", chinese) else ""
-        alternatives.append(f"{prefix}{re.escape(chinese)}{suffix}")
-    return re.compile("|".join(alternatives)) if alternatives else re.compile(r"(?!x)x")
-
-
-CONTENT_PATTERN = content_pattern()
+CONTENT_TRANSLATOR = ContentTranslator(CONTENT_EN)
 DEMO_TEXT_EN = {
     demo_id: (
         translate(f"demo.{demo_id}.title", ENGLISH_LOCALE),
@@ -1187,7 +1179,7 @@ EXTENSION_API_DESCRIPTIONS = api_group(
     "Lottie",
 )
 MARKDOWN_API_DESCRIPTIONS = api_descriptions("Markdown")
-PRISM_API_DESCRIPTIONS = api_descriptions("Prism")
+HIGHLIGHT_API_DESCRIPTIONS = api_descriptions("Highlight")
 COUNT_UP_API_DESCRIPTIONS = api_descriptions("CountUp")
 COUNTDOWN_API_DESCRIPTIONS = api_descriptions("CountDown")
 CHART_API_DESCRIPTIONS = api_descriptions("Chart")
@@ -1274,7 +1266,7 @@ COMPONENT_API_DESCRIPTIONS = {
     "HappyProvider": HAPPY_PROVIDER_API_DESCRIPTIONS,
     **EXTENSION_API_DESCRIPTIONS,
     "Markdown": MARKDOWN_API_DESCRIPTIONS,
-    "Prism": PRISM_API_DESCRIPTIONS,
+    "Highlight": HIGHLIGHT_API_DESCRIPTIONS,
     "CountUp": COUNT_UP_API_DESCRIPTIONS,
     "CountDown": COUNTDOWN_API_DESCRIPTIONS,
     "Chart": CHART_API_DESCRIPTIONS,
@@ -1288,7 +1280,7 @@ COMPONENT_API_DESCRIPTIONS = {
 def localize_source(source: str, locale=DEFAULT_LOCALE) -> str:
     if normalize_locale(locale) != ENGLISH_LOCALE:
         return source
-    return CONTENT_PATTERN.sub(lambda match: CONTENT_EN[match.group(0)], source)
+    return CONTENT_TRANSLATOR.replace(source)
 
 
 def localize_component(value: T, locale=DEFAULT_LOCALE) -> T:
@@ -1299,7 +1291,7 @@ def localize_component(value: T, locale=DEFAULT_LOCALE) -> T:
 def localize_component_value(value, locale):
     if isinstance(value, str):
         return (
-            CONTENT_PATTERN.sub(lambda match: CONTENT_EN[match.group(0)], value)
+            CONTENT_TRANSLATOR.replace(value)
             if normalize_locale(locale) == ENGLISH_LOCALE
             else value
         )

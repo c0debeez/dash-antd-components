@@ -9,6 +9,8 @@ from dash.exceptions import PreventUpdate
 
 import dash_antd_components as dac
 
+from ...utils.i18n import localize_component, normalize_locale
+
 ITEM_STYLE = {
     "padding": "12px 16px",
     "border": "1px solid var(--ant-color-border)",
@@ -23,23 +25,27 @@ def register_callbacks(app):
         Output("dnd-basic-source", "children"),
         Output("dnd-basic-target-content", "children"),
         Input("dnd-basic-provider", "dragEvent"),
+        State("preferences", "data"),
         prevent_initial_call=True,
     )
-    def move_to_droppable(event):
+    def move_to_droppable(event, preferences):
         if not event or event["type"] != "dragEnd" or event["canceled"]:
             raise PreventUpdate
 
+        locale = normalize_locale(preferences)
+        draggable_label = localize_component("拖动我", locale)
+        drop_label = localize_component("放到这里", locale)
         draggable = dac.Draggable(
-            "拖动我",
+            draggable_label,
             id="dnd-basic-card",
             dragId="basic-card",
-            data={"label": "拖动我"},
+            data={"label": draggable_label},
             type="card",
             style={**ITEM_STYLE, "width": 120, "textAlign": "center"},
         )
         if (event.get("target") or {}).get("id") == "basic-target":
             return None, draggable
-        return draggable, "放到这里"
+        return draggable, drop_label
 
     @app.callback(
         Output("dnd-sortable-list", "children"),

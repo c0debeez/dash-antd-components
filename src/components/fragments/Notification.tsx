@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
-import useNotification from "antd/es/notification/useNotification";
+import AntdApp from "antd/es/app";
+import notification from "antd/es/notification";
 import { NotificationProps } from "props/feedback";
 import { renderDashSlot } from "utils/antd";
 import { resolveProp } from "utils/funcs";
@@ -85,7 +86,12 @@ const Notification = (props: NotificationProps) => {
             top,
         ]
     );
-    const [localApi, contextHolder] = useNotification(config);
+    const appApi = AntdApp.useApp();
+    const [localApi, contextHolder] = notification.useNotification(config);
+    const hasAppNotification = typeof appApi.notification?.open === "function";
+    const useLocalApi =
+        !hasAppNotification || [top, bottom, maxCount, rtl, stack, getContainer].some((value) => value !== undefined);
+    const api = useLocalApi ? localApi : appApi.notification;
     const counters = useRef({ clicks: n_clicks || 0, closes: n_close || 0 });
 
     useEffect(() => {
@@ -97,23 +103,23 @@ const Notification = (props: NotificationProps) => {
         if (operation === undefined || operation === null) return;
         setProps?.({ operation: null });
         if (operation === "destroy") {
-            localApi.destroy(notificationKey);
+            api.destroy(notificationKey);
             return;
         }
         if (title === undefined || title === null) return;
-        localApi.open({
+        api.open({
             title: renderDashSlot(title),
             description: renderDashSlot(description),
             actions: renderDashSlot(actions),
             type,
             key: notificationKey,
-            duration,
-            placement,
+            ...(duration !== undefined ? { duration } : {}),
+            ...(placement !== undefined ? { placement } : {}),
             icon: renderDashSlot(icon),
             closeIcon: renderDashSlot(closeIcon),
-            closable: resolvedClosable ?? true,
-            showProgress,
-            pauseOnHover,
+            ...(resolvedClosable !== undefined ? { closable: resolvedClosable } : {}),
+            ...(showProgress !== undefined ? { showProgress } : {}),
+            ...(pauseOnHover !== undefined ? { pauseOnHover } : {}),
             role,
             className,
             style,
@@ -130,12 +136,12 @@ const Notification = (props: NotificationProps) => {
         });
     }, [
         actions,
+        api,
         className,
         closeIcon,
         description,
         duration,
         icon,
-        localApi,
         notificationKey,
         operation,
         pauseOnHover,
@@ -151,7 +157,7 @@ const Notification = (props: NotificationProps) => {
         type,
     ]);
 
-    return contextHolder;
+    return useLocalApi ? contextHolder : null;
 };
 
 export default Notification;

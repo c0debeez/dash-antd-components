@@ -1,8 +1,11 @@
 """Dash registration for the FastAPI documentation application."""
 
+from typing import Any, cast
+
 from dash import Dash
 from dash.backends._fastapi import reset_current_request, set_current_request
-from dash_startup_loading_plugin import setup
+from dash_startup_loading_plugin import get_config as get_startup_loading_config
+from dash_startup_loading_plugin import setup as setup_startup_loading
 from fastapi import FastAPI, Request
 
 from ..config import ASSETS_PATH
@@ -15,7 +18,10 @@ configure_docs_mcp()
 def init_dash(app: FastAPI) -> None:
     """Create and bind one Dash application to a FastAPI instance."""
 
-    setup(loader="text-shimmer-wave")
+    if hasattr(get_startup_loading_config(), "background"):
+        cast(Any, setup_startup_loading)(
+            background="#f5f5f5", dark_background="#040609"
+        )
 
     @app.middleware("http")
     async def dash_request_context(request: Request, call_next):
@@ -35,10 +41,12 @@ def init_dash(app: FastAPI) -> None:
         enable_mcp=True,
         update_title="",
         suppress_callback_exceptions=True,
-        title="Dash Ant Design 组件文档",
+        title="Dash Antd Components 组件文档",
         on_error=handle_callback_error,
     )
     configure_dash(dash_app)
+    # Complete Dash's asset scan before concurrent first-page requests arrive.
+    dash_app._setup_server()
     app.state.dash = dash_app
     app.extensions = {"dash": dash_app}  # type: ignore[attr-defined]
 

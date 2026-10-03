@@ -302,7 +302,7 @@ def semantic_style():
             dac.Splitter(
                 [dac.SplitterPanel(description("第一面板")), dac.SplitterPanel(description("第二面板"))],
                 classNames={"root": "shadow-lg"},
-                styles={"function": "splitter.semanticStyles"},
+                styles={},
                 style=SPLITTER_STYLE,
             ),
         ],
@@ -346,7 +346,7 @@ def events():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(id="splitter-events-output", className="whitespace-pre-wrap", language="json"),
+                        "children": dac.Highlight(id="splitter-events-output", className="whitespace-pre-wrap", language="json"),
                     }
                 ],
                 bordered=False,
@@ -356,15 +356,6 @@ def events():
         vertical=True,
         gap="small",
     )
-
-
-SPLITTER_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.splitter = dacfuncs.splitter || {};
-dacfuncs.splitter.semanticStyles = function (info) {
-    return info.props.orientation === "horizontal"
-        ? { root: { border: "2px dashed #1677ff", marginBottom: 10 } }
-        : {};
-};"""
 
 
 CONTROL_CALLBACK = """
@@ -481,9 +472,8 @@ DEMOS = (
         "splitter-style-class",
         "splitter",
         "自定义语义结构的样式和类",
-        "styles 支持对象和命名函数引用",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=SPLITTER_JS,
         wide=True,
     ),
     DemoSpec(

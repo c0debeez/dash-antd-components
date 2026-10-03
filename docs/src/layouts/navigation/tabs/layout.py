@@ -95,20 +95,7 @@ dacfuncs.tabs.draggableTabBar = function (props, DefaultTabBar, options) {
     );
 };
 
-dacfuncs.tabs.semanticStyles = function (info) {
-    if (info && info.props && info.props.type === "card") {
-        return {
-            root: {
-                backgroundColor: "var(--ant-color-fill-quaternary)",
-                borderColor: "var(--ant-color-border)"
-            },
-            header: {
-                textAlign: "start"
-            }
-        };
-    }
-    return {};
-};"""
+"""
 
 BASE_ITEMS = [
     {"key": "1", "label": "标签页 1", "children": "标签页 1 的内容"},
@@ -454,7 +441,10 @@ def semantic_style():
                 **shared,
                 tabPlacement="start",
                 type="card",
-                styles={"function": "tabs.semanticStyles"},
+                styles={
+                    "root": {"backgroundColor": "var(--ant-color-fill-quaternary)", "borderColor": "var(--ant-color-border)"},
+                    "header": {"textAlign": "start"},
+                },
             ),
         ],
         vertical=True,
@@ -483,7 +473,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             json.dumps(
                                 {"activeKey": "1", "clickedKey": None, "n_clicks": 0},
                                 ensure_ascii=False,
@@ -750,9 +740,8 @@ DEMOS = (
         "tabs-style-class",
         "tabs",
         "自定义语义结构的样式和类",
-        "classNames 和 styles 支持对象或命名函数引用",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=TABS_JS,
     ),
     DemoSpec(
         "tabs-dash-state",

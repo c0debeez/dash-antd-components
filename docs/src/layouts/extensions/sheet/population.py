@@ -320,6 +320,8 @@ def tooltip_options(*, actions: bool = False) -> dict[str, Any]:
                 "drillLabel": "下钻",
                 "mergeLabel": "合并",
                 "detailTitle": "数据详情",
+                "pathSeparator": "/",
+                "groupSeparator": "，",
                 "ratioLabel": "环比率",
                 "deltaLabel": "环比差值",
                 "mergeHint": "按住 Shift 多选单元格进行人群合并",
@@ -337,8 +339,9 @@ POPULATION_OPTIONS: dict[str, dict[str, Any]] = {
             "hoverFocus": {"duration": 0},
         },
         "style": {
-            "layoutWidthType": "colAdaptive",
-            "dataCell": {"width": 400, "height": 100, "valuesCfg": {"widthPercent": [40, 20, 20, 20]}},
+            "layoutWidthType": "compact",
+            "colCell": {"width": {"function": "s2.populationGridColumnWidth"}},
+            "dataCell": {"height": 100, "valuesCfg": {"widthPercent": [40, 20, 20, 20]}},
         },
     },
     "single": {
@@ -348,7 +351,7 @@ POPULATION_OPTIONS: dict[str, dict[str, Any]] = {
             "hoverHighlight": False,
             "hoverFocus": {"duration": 0},
         },
-        "style": {"layoutWidthType": "colAdaptive", "colCell": {"hideValue": True}, "dataCell": {"width": 100}},
+        "style": {"layoutWidthType": "compact", "colCell": {"hideValue": True}},
         "conditions": {
             "text": [{"field": "count", "mapping": {"function": "s2.proportionText"}}],
             "background": [{"field": "count", "mapping": {"function": "s2.proportionBackground"}}],
@@ -359,7 +362,7 @@ POPULATION_OPTIONS: dict[str, dict[str, Any]] = {
         "showDefaultHeaderActionIcon": False,
         "frozen": {"rowHeader": False},
         "interaction": {"hoverFocus": {"duration": 0}},
-        "style": {"layoutWidthType": "colAdaptive", "dataCell": {"width": 96}},
+        "style": {"layoutWidthType": "compact"},
         "conditions": {
             "text": [{"field": field, "mapping": {"function": "s2.growthText"}} for field in ("price", "uv", "pv", "click_uv")]
         },
@@ -372,7 +375,7 @@ POPULATION_OPTIONS: dict[str, dict[str, Any]] = {
             "hoverHighlight": False,
             "hoverFocus": {"duration": 0},
         },
-        "style": {"layoutWidthType": "colAdaptive", "dataCell": {"width": 100}},
+        "style": {"layoutWidthType": "compact"},
         "conditions": {
             "text": [{"field": "people-group-delta", "mapping": {"function": "s2.deltaText"}}],
             "background": [{"field": "people-group-delta", "mapping": {"function": "s2.deltaBackground"}}],
@@ -382,7 +385,11 @@ POPULATION_OPTIONS: dict[str, dict[str, Any]] = {
 }
 
 
-def population_config(mode: str, drilled: bool = False) -> tuple[dict[str, Any], dict[str, Any], SheetType, str, str]:
+def population_config(
+    mode: str,
+    drilled: bool = False,
+    merged: bool = False,
+) -> tuple[dict[str, Any], dict[str, Any], SheetType, str, str]:
     if mode == "single":
         return single_population_data_cfg(), POPULATION_OPTIONS[mode], "pivot", "单人群占比表", "颜色越深表示占比越高"
     if mode == "indicator":
@@ -394,38 +401,95 @@ def population_config(mode: str, drilled: bool = False) -> tuple[dict[str, Any],
         POPULATION_OPTIONS["drill"],
         "gridAnalysis",
         "分群下钻表",
-        ("全部 / 下钻结果" if drilled else "悬浮数据单元格查看详情并选择下钻"),
+        (
+            "全部 / 下钻结果"
+            if drilled
+            else "已合并所选单元格，可返回全部恢复原表格"
+            if merged
+            else "悬浮数据单元格查看详情并选择下钻"
+        ),
     )
 
 
 POPULATION_ANALYSIS_JS = r"""var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.s2 = dacfuncs.s2 || {};
+var s2PopulationHelpers = {};
+s2PopulationHelpers.clamp = function (value, min, max) { return Math.min(max, Math.max(min, value)); };
+s2PopulationHelpers.finiteNumber = function (value) {
+    var number = Number(value);
+    return Number.isFinite(number) ? number : null;
+};
+s2PopulationHelpers.scaleIndex = function (value, min, max, steps) {
+    var number = s2PopulationHelpers.finiteNumber(value);
+    if (number === null) return 0;
+    return Math.min(steps - 1, Math.floor(s2PopulationHelpers.clamp((number - min) / (max - min), 0, 1) * steps));
+};
+s2PopulationHelpers.formatPercent = function (value, signed) {
+    var number = s2PopulationHelpers.finiteNumber(value);
+    if (number === null) return String(value);
+    return `${signed && number > 0 ? '+' : ''}${number}${number === 0 ? '' : '%'}`;
+};
+s2PopulationHelpers.appendText = function (parent, text, style) {
+    var node = document.createElement('div');
+    node.textContent = String(text);
+    Object.assign(node.style, style || {});
+    parent.appendChild(node);
+    return node;
+};
+s2PopulationHelpers.appendDivider = function (root, token) {
+    var divider = document.createElement('div');
+    divider.style.borderTop = `1px solid ${token.colorSplit}`;
+    divider.style.margin = '8px -12px';
+    root.appendChild(divider);
+};
+s2PopulationHelpers.hierarchyValues = function (items) {
+    return (Array.isArray(items) ? items : []).map(function (item) {
+        return item && item.value !== undefined ? item.value : null;
+    }).filter(function (value) { return value !== null && value !== undefined && value !== ''; });
+};
+s2PopulationHelpers.queryValues = function (query, fieldOrder) {
+    query = query || {};
+    var keys = Array.isArray(fieldOrder) && fieldOrder.length ? fieldOrder : Object.keys(query);
+    return keys.filter(function (key) {
+        return !key.startsWith('$$') && query[key] !== null && query[key] !== undefined && query[key] !== '';
+    }).map(function (key) { return query[key]; });
+};
+s2PopulationHelpers.functionCall = function (argsLike) {
+    var args = Array.from(argsLike);
+    return { args: args.slice(0, -2), context: args[args.length - 1] };
+};
+s2PopulationHelpers.deltaStyle = function (value, token) {
+    var number = s2PopulationHelpers.finiteNumber(value);
+    if (number === null || number === 0) return { background: token.colorFillSecondary, text: token.colorText };
+    var negative = number < 0;
+    var limit = negative ? 50 : 100;
+    var index = s2PopulationHelpers.scaleIndex(Math.abs(number), 0, limit, 6);
+    var colors = negative
+        ? [token.colorSuccessBg, token.colorSuccessBgHover, token.colorSuccessBorder, token.colorSuccessBorderHover, token.colorSuccessHover, token.colorSuccess]
+        : [token.colorErrorBg, token.colorErrorBgHover, token.colorErrorBorder, token.colorErrorBorderHover, token.colorErrorHover, token.colorError];
+    return { background: colors[index], text: index >= 4 ? token.colorTextLightSolid : token.colorText };
+};
 
-dacfuncs.s2.percentFormatter = function (value) {
-    var number = Number(value);
-    if (!Number.isFinite(number)) return String(value);
-    return `${number}${number === 0 ? '' : '%'}`;
-};
-dacfuncs.s2.signedPercentFormatter = function (value) {
-    var number = Number(value);
-    if (!Number.isFinite(number)) return String(value);
-    return `${number > 0 ? '+' : ''}${number}${number === 0 ? '' : '%'}`;
-};
+dacfuncs.s2.percentFormatter = function (value) { return s2PopulationHelpers.formatPercent(value, false); };
+dacfuncs.s2.signedPercentFormatter = function (value) { return s2PopulationHelpers.formatPercent(value, true); };
 dacfuncs.s2.growthText = function (value, _cellInfo, _cell, _options, context) {
-    var number = Number(value);
-    if (!Number.isFinite(number) || number === 0) return {};
+    var number = s2PopulationHelpers.finiteNumber(value);
+    if (number === null || number === 0) return {};
     return { fill: number > 0 ? context.token.colorError : context.token.colorSuccess };
 };
 dacfuncs.s2.proportionBackground = function (value) {
     var colors = ['#b8e1ff', '#b4d3fb', '#7daaff', '#5b8ff9', '#3d76dd', '#085ec0', '#0756ae', '#0047a5', '#00318a', '#001d70'];
-    return { fill: colors[Math.min(9, Math.max(0, Math.floor(Number(value) / 10)))] };
+    return { fill: colors[s2PopulationHelpers.scaleIndex(value, 0, 100, colors.length)] };
 };
-dacfuncs.s2.proportionText = function (value) { return { fill: Number(value) >= 50 ? '#fff' : '#182230' }; };
-dacfuncs.s2.deltaBackground = function (value) {
-    var colors = ['#3e906d', '#70c479', '#96d4a4', '#bee2bc', '#eee5e5', '#f3bba1', '#ee9a77', '#eb7b55', '#e65b37', '#d63d21'];
-    return { fill: colors[Math.min(9, Math.max(0, Math.floor((Number(value) + 50) / 10)))] };
+dacfuncs.s2.proportionText = function (value, _cellInfo, _cell, _options, context) {
+    return { fill: s2PopulationHelpers.scaleIndex(value, 0, 100, 10) >= 5 ? context.token.colorTextLightSolid : context.token.colorText };
 };
-dacfuncs.s2.deltaText = function (value) { return { fill: Number(value) >= 20 ? '#fff' : '#182230' }; };
+dacfuncs.s2.deltaBackground = function (value, _cellInfo, _cell, _options, context) {
+    return { fill: s2PopulationHelpers.deltaStyle(value, context.token).background };
+};
+dacfuncs.s2.deltaText = function (value, _cellInfo, _cell, _options, context) {
+    return { fill: s2PopulationHelpers.deltaStyle(value, context.token).text };
+};
 
 dacfuncs.s2.populationTooltip = function (cell, defaultOptions, options, context) {
     var token = context.token;
@@ -436,12 +500,6 @@ dacfuncs.s2.populationTooltip = function (cell, defaultOptions, options, context
     root.style.boxSizing = 'border-box'; root.style.overflow = 'hidden'; root.style.borderRadius = `${token.borderRadiusSM}px`;
     root.style.color = token.colorText; root.style.background = token.colorBgElevated; root.style.fontFamily = token.fontFamily;
     root.style.fontSize = `${token.fontSizeSM}px`;
-    var addText = function (parent, text, style) {
-        var node = document.createElement('div'); node.textContent = String(text); Object.assign(node.style, style || {}); parent.appendChild(node); return node;
-    };
-    var addDivider = function () {
-        var divider = document.createElement('div'); divider.style.borderTop = `1px solid ${token.colorSplit}`; divider.style.margin = '8px -12px'; root.appendChild(divider);
-    };
     if (options.actions && fieldValue && Array.isArray(fieldValue.values)) {
         var actions = document.createElement('div'); actions.style.display = 'grid'; actions.style.gridTemplateColumns = '1fr 1fr';
         actions.style.margin = '-8px -12px 8px'; actions.style.borderBottom = `1px solid ${token.colorSplit}`;
@@ -452,28 +510,47 @@ dacfuncs.s2.populationTooltip = function (cell, defaultOptions, options, context
         };
         addAction(options.drillLabel, function () { context.emit('tooltip:action', { action: 'drillDown', cell: context.normalizeCell(cell) }); });
         addAction(options.mergeLabel, function () {
-            if (cell.spreadsheet && cell.spreadsheet.interaction) cell.spreadsheet.interaction.mergeCells();
-            context.emit('tooltip:action', { action: 'merge', cell: context.normalizeCell(cell) });
+            var spreadsheet = cell.spreadsheet;
+            var before = spreadsheet && Array.isArray(spreadsheet.options.mergedCellsInfo)
+                ? spreadsheet.options.mergedCellsInfo.length
+                : 0;
+            if (spreadsheet && spreadsheet.interaction) spreadsheet.interaction.mergeCells();
+            var after = spreadsheet && Array.isArray(spreadsheet.options.mergedCellsInfo)
+                ? spreadsheet.options.mergedCellsInfo.length
+                : 0;
+            context.emit('tooltip:action', {
+                action: after > before ? 'merge' : 'mergeRejected',
+                mergedCount: after,
+                cell: context.normalizeCell(cell)
+            });
         });
         root.appendChild(actions);
-        addText(root, fieldValue.label, { fontWeight: String(token.fontWeightStrong), marginBottom: '8px' });
+        s2PopulationHelpers.appendText(root, fieldValue.label, { fontWeight: String(token.fontWeightStrong), marginBottom: '8px' });
         fieldValue.values.forEach(function (item) {
             var row = document.createElement('div'); row.style.display = 'grid'; row.style.gridTemplateColumns = 'minmax(120px, 1fr) auto'; row.style.gap = '16px'; row.style.padding = '3px 0';
-            addText(row, item[0], { color: token.colorTextSecondary });
-            addText(row, `${item[1]} | ${options.ratioLabel}: ${item[2]} | ${options.deltaLabel}: ${item[3]}`, { textAlign: 'right' }); root.appendChild(row);
+            s2PopulationHelpers.appendText(row, item[0], { color: token.colorTextSecondary });
+            s2PopulationHelpers.appendText(row, `${item[1]} | ${options.ratioLabel}: ${item[2]} | ${options.deltaLabel}: ${item[3]}`, { textAlign: 'right' }); root.appendChild(row);
         });
-        addDivider(); addText(root, options.mergeHint, { color: token.colorTextTertiary, fontSize: `${token.fontSizeSM}px` }); return root;
+        s2PopulationHelpers.appendDivider(root, token); s2PopulationHelpers.appendText(root, options.mergeHint, { color: token.colorTextTertiary, fontSize: `${token.fontSizeSM}px` }); return root;
     }
     var tooltipData = defaultOptions && defaultOptions.data ? defaultOptions.data : {};
-    var tooltipTitle = tooltipData.headInfo && tooltipData.headInfo.name ? tooltipData.headInfo.name : options.detailTitle;
-    addText(root, tooltipTitle, { color: token.colorTextSecondary, lineHeight: `${token.lineHeightSM}`, whiteSpace: 'nowrap' });
-    addDivider();
+    var headInfo = tooltipData.headInfo || {};
+    var spreadsheet = cell && cell.spreadsheet;
+    var fields = spreadsheet && spreadsheet.dataCfg && spreadsheet.dataCfg.fields ? spreadsheet.dataCfg.fields : {};
+    var columnPath = s2PopulationHelpers.hierarchyValues(headInfo.cols);
+    var rowPath = s2PopulationHelpers.hierarchyValues(headInfo.rows);
+    if (!columnPath.length) columnPath = s2PopulationHelpers.queryValues(meta.colQuery, fields.columns);
+    if (!rowPath.length) rowPath = s2PopulationHelpers.queryValues(meta.rowQuery, fields.rows);
+    var tooltipTitle = [columnPath.join(options.pathSeparator), rowPath.join(options.pathSeparator)]
+        .filter(Boolean).join(options.groupSeparator) || options.detailTitle;
+    s2PopulationHelpers.appendText(root, tooltipTitle, { color: token.colorTextSecondary, lineHeight: `${token.lineHeightSM}`, whiteSpace: 'nowrap' });
+    s2PopulationHelpers.appendDivider(root, token);
     var details = Array.isArray(tooltipData.details) ? tooltipData.details : [];
     var addDetail = function (name, value) {
         var row = document.createElement('div');
         Object.assign(row.style, { display: 'grid', gridTemplateColumns: 'minmax(80px, 1fr) auto', gap: '24px', alignItems: 'center', lineHeight: `${token.lineHeight}` });
-        addText(row, name, { color: token.colorTextSecondary });
-        addText(row, value, { color: token.colorText, textAlign: 'right' });
+        s2PopulationHelpers.appendText(row, name, { color: token.colorTextSecondary });
+        s2PopulationHelpers.appendText(row, value, { color: token.colorText, textAlign: 'right' });
         root.appendChild(row);
     };
     if (details.length) {
@@ -481,17 +558,52 @@ dacfuncs.s2.populationTooltip = function (cell, defaultOptions, options, context
             addDetail(detail.name, detail.value);
         });
     } else {
-        var query = Object.assign({}, meta.rowQuery || {}, meta.colQuery || {});
-        Object.keys(query).filter(function (key) { return !key.startsWith('$$'); }).forEach(function (key) {
-            addDetail(key, query[key]);
-        });
-        addDetail(meta.valueField || meta.field || options.detailTitle, cell && cell.getActualText ? cell.getActualText() : fieldValue);
+        var valueField = meta.valueField || meta.field;
+        var fieldMeta = spreadsheet && spreadsheet.dataCfg && Array.isArray(spreadsheet.dataCfg.meta)
+            ? spreadsheet.dataCfg.meta.find(function (item) { return item.field === valueField; })
+            : null;
+        addDetail(fieldMeta && fieldMeta.name ? fieldMeta.name : valueField || options.detailTitle, cell && cell.getActualText ? cell.getActualText() : fieldValue);
     }
     return root;
 };
 
+dacfuncs.s2.populationGridColumnWidth = function (node) {
+    var spreadsheet = node.spreadsheet;
+    var dataTheme = spreadsheet.theme.dataCell;
+    var colTheme = spreadsheet.theme.colCell;
+    var ratios = spreadsheet.options.style.dataCell.valuesCfg.widthPercent.map(function (value) {
+        return value > 1 ? value / 100 : value;
+    });
+    var valueField = spreadsheet.dataCfg.fields.values[0];
+    var contentWidth = 0;
+    spreadsheet.dataCfg.data.forEach(function (record) {
+        if (!spreadsheet.dataCfg.fields.columns.every(function (field) {
+            return !node.query || !(field in node.query) || record[field] === node.query[field];
+        })) return;
+        var value = record[valueField];
+        contentWidth = Math.max(contentWidth, spreadsheet.measureTextWidth(value.label, dataTheme.bolderText));
+        value.values.forEach(function (row) {
+            row.forEach(function (text, index) {
+                var textWidth = Math.max(
+                    spreadsheet.measureTextWidth(String(text), dataTheme.text),
+                    spreadsheet.measureTextWidth(String(text), dataTheme.bolderText),
+                    spreadsheet.measureTextWidth(String(text), dataTheme.minorText)
+                );
+                // S2 reserves icon space even when this metric has no icon condition.
+                contentWidth = Math.max(contentWidth, (textWidth + dataTheme.icon.size + dataTheme.icon.margin.left + 1) / ratios[index]);
+            });
+        });
+    });
+    var dataPadding = dataTheme.cell.padding;
+    var colPadding = colTheme.cell.padding;
+    return Math.ceil(Math.max(
+        contentWidth + dataPadding.left + dataPadding.right + dataTheme.cell.verticalBorderWidth * 2,
+        spreadsheet.measureTextWidth(node.value, colTheme.bolderText) + colPadding.left + colPadding.right
+    ) + 1);
+};
+
 dacfuncs.s2.comparisonDataCell = function () {
-    var args = Array.from(arguments); var context = args[args.length - 1]; var viewMeta = args[0]; var spreadsheet = args[1];
+    var call = s2PopulationHelpers.functionCall(arguments); var context = call.context; var viewMeta = call.args[0]; var spreadsheet = call.args[1];
     class ComparisonDataCell extends context.DataCell {
         initCell() {
             super.initCell(); var valueLength = this.spreadsheet.dataCfg.fields.values.length; if (this.meta.colIndex % valueLength !== 0) return;
@@ -502,7 +614,7 @@ dacfuncs.s2.comparisonDataCell = function () {
     return new ComparisonDataCell(viewMeta, spreadsheet);
 };
 dacfuncs.s2.populationGroupColCell = function () {
-    var args = Array.from(arguments); var context = args[args.length - 1]; var node = args[0]; var spreadsheet = args[1]; var rest = args.slice(2, -2);
+    var call = s2PopulationHelpers.functionCall(arguments); var context = call.context; var node = call.args[0]; var spreadsheet = call.args[1]; var rest = call.args.slice(2);
     class PopulationGroupColCell extends context.ColCell {
         initCell() {
             super.initCell(); var fill = this.meta.value === 'people-group-a' ? '#6385f1' : this.meta.value === 'people-group-b' ? '#74d59d' : null;
@@ -517,6 +629,7 @@ dacfuncs.s2.populationGroupColCell = function () {
 POPULATION_CALLBACK = """
 # population_config uses these named Function Props:
 # {"function": "s2.percentFormatter"}
+# {"function": "s2.populationGridColumnWidth"}
 # {"function": "s2.signedPercentFormatter"}
 # {"function": "s2.growthText"}
 # {"function": "s2.proportionBackground"}
@@ -533,6 +646,7 @@ POPULATION_CALLBACK = """
     Output("sheet-population-title", "children"),
     Output("sheet-population-context", "children"),
     Output("sheet-population-reset", "disabled"),
+    Output("sheet-population-sheet", "key"),
     Output("sheet-population-state", "data"),
     Input("sheet-population-mode", "value"),
     Input("sheet-population-sheet", "eventData"),
@@ -540,18 +654,47 @@ POPULATION_CALLBACK = """
     State("sheet-population-state", "data"),
 )
 def update_population_analysis(mode, event_data, _reset, state):
-    drilled = bool((state or {}).get("drilled"))
+    state = state or {}
+    drilled = bool(state.get("drilled"))
+    merged = bool(state.get("merged"))
+    revision = state.get("revision", 0)
+    revision = revision if isinstance(revision, int) else 0
     detail = (event_data or {}).get("detail") or {}
-    if ctx.triggered_id == "sheet-population-mode" or mode != "drill":
+    if ctx.triggered_id == "sheet-population-mode":
         drilled = False
+        merged = False
+        revision += 1
+    elif mode != "drill":
+        drilled = False
+        merged = False
     elif ctx.triggered_id == "sheet-population-reset":
         drilled = False
+        merged = False
+        revision += 1
     elif (
         ctx.triggered_id == "sheet-population-sheet"
         and (event_data or {}).get("name") == "tooltip:action"
         and detail.get("action") == "drillDown"
     ):
         drilled = True
-    data_cfg, options, sheet_type, title, context = population_config(mode, drilled)
-    return data_cfg, options, sheet_type, title, context, mode != "drill" or not drilled, {"drilled": drilled}
+        merged = False
+        revision += 1
+    elif (
+        ctx.triggered_id == "sheet-population-sheet"
+        and (event_data or {}).get("name") == "tooltip:action"
+        and detail.get("action") == "merge"
+    ):
+        merged = True
+    data_cfg, options, sheet_type, title, context = population_config(mode, drilled, merged)
+    can_reset = mode == "drill" and (drilled or merged)
+    return (
+        data_cfg,
+        options,
+        sheet_type,
+        title,
+        context,
+        not can_reset,
+        f"sheet-population-{revision}",
+        {"drilled": drilled, "merged": merged, "revision": revision},
+    )
 """

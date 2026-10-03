@@ -51,7 +51,7 @@ def closable():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "n_close=0\nn_after_close=0",
                             id="alert-closable-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -234,10 +234,13 @@ def semantic_style():
                 action=dac.Button("操作", size="small"),
             ),
             dac.Alert(
-                title="函数样式",
+                title="Python 样式",
                 type="success",
                 showIcon=True,
-                styles={"function": "alert.semanticStyles"},
+                styles={
+                    "root": {"backgroundColor": "var(--ant-color-success-bg)", "borderColor": "var(--ant-color-success-border)"},
+                    "icon": {"color": "var(--ant-color-success)"},
+                },
             ),
         ]
     )
@@ -260,7 +263,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "n_close=0\nn_after_close=0",
                             id="alert-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -274,25 +277,6 @@ def dash_state():
         ]
     )
 
-
-ALERT_JS = """
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.alert = dacfuncs.alert || {};
-
-dacfuncs.alert.semanticStyles = function (info) {
-    const type = info && info.props ? info.props.type : undefined;
-    if (type === "success") {
-        return {
-            root: {
-                backgroundColor: "var(--ant-color-success-bg)",
-                borderColor: "var(--ant-color-success-border)"
-            },
-            icon: { color: "var(--ant-color-success)" }
-        };
-    }
-    return {};
-};
-"""
 
 CLOSABLE_CALLBACK = """
 @app.callback(
@@ -350,9 +334,8 @@ DEMOS = (
         "alert-style-class",
         "alert",
         "自定义语义结构的样式和类",
-        "classNames 和 styles 支持对象及命名浏览器函数",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=ALERT_JS,
     ),
     DemoSpec(
         "alert-dash-state",

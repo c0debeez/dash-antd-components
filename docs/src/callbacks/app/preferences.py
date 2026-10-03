@@ -6,7 +6,7 @@ import json
 
 from dash import Input, Output, State
 
-from ...layouts.app.common import DARK_THEME, LIGHT_THEME
+from ...utils.fonts import DOCS_FONT_TOKENS
 
 
 def register_callbacks(app) -> None:
@@ -42,7 +42,6 @@ def register_callbacks(app) -> None:
             document.documentElement.classList.toggle('compact', Boolean(value.compact));
             document.documentElement.classList.toggle('happy-work', Boolean(value.happy));
             document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-            document.documentElement.style.backgroundColor = dark ? '#111825' : '#f5f5f5';
             document.documentElement.dir = value.direction;
             return value;
         }""",
@@ -66,7 +65,7 @@ def register_callbacks(app) -> None:
     )
 
     app.clientside_callback(
-        """function(value) {
+        """function(value, currentTheme, currentDirection, currentLocale, currentHappyDisabled, currentSiderTheme) {
             value = Object.assign(
                 {theme:'system', compact:false, happy:false, locale:'zh-cn', direction:'ltr'},
                 value || {}
@@ -92,23 +91,76 @@ def register_callbacks(app) -> None:
             document.documentElement.classList.toggle('compact', Boolean(value.compact));
             document.documentElement.classList.toggle('happy-work', Boolean(value.happy));
             document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-            document.documentElement.style.backgroundColor = dark ? '#111825' : '#f5f5f5';
             document.documentElement.lang = value.locale;
             document.documentElement.dir = value.direction;
-            document.title = english ? 'Dash Ant Design Documentation' : 'Dash Ant Design 组件文档';
-            const baseTheme = dark ? __DARK_THEME__ : __LIGHT_THEME__;
-            const theme = {token: Object.assign({}, baseTheme.token)};
+            document.title = english ? 'Dash Antd Components Documentation' : 'Dash Antd Components 组件文档';
+            const fontTokens = __DOCS_FONT_TOKENS__;
+            const theme = {token: fontTokens};
             const algorithms = [];
             if (dark) algorithms.push('dark');
             if (value.compact) algorithms.push('compact');
             if (algorithms.length === 1) theme.algorithm = algorithms[0];
             if (algorithms.length > 1) theme.algorithm = algorithms;
-            return [theme, value.direction, value.locale, !value.happy, dark ? 'dark' : 'light'];
-        }""".replace("__LIGHT_THEME__", json.dumps(LIGHT_THEME)).replace("__DARK_THEME__", json.dumps(DARK_THEME)),
+            if (dark) {
+                theme.token = {
+                    ...fontTokens,
+                    colorPrimary: '#2f81f7',
+                    colorBgBase: '#040609',
+                    colorBgLayout: '#040609',
+                    colorBgContainer: '#101723',
+                    colorBgElevated: '#172235',
+                    colorBorder: '#2d3e55',
+                    colorBorderSecondary: '#263347',
+                    colorText: '#e6ecf4',
+                    colorTextSecondary: '#aab9cb',
+                    colorTextTertiary: '#8193ac',
+                };
+                theme.components = {
+                    Layout: {
+                        bodyBg: '#040609',
+                        headerBg: 'transparent',
+                        lightSiderBg: '#06090e',
+                        siderBg: '#06090e',
+                    },
+                    Menu: {
+                        itemBg: '#06090e',
+                        subMenuItemBg: '#06090e',
+                        itemColor: '#aab9cb',
+                        itemHoverBg: '#111c2c',
+                        itemSelectedBg: '#0e2a53',
+                        itemSelectedColor: '#4b99ff',
+                        darkItemBg: '#06090e',
+                        darkItemColor: '#aab9cb',
+                        darkItemHoverBg: '#111c2c',
+                        darkItemSelectedBg: '#0e2a53',
+                        darkItemSelectedColor: '#4b99ff',
+                        darkPopupBg: '#101723',
+                    },
+                    Input: {
+                        activeBg: '#101723',
+                        hoverBg: '#101723',
+                        activeBorderColor: '#4777c5',
+                        hoverBorderColor: '#476388',
+                    },
+                };
+            }
+            const noUpdate = dash_clientside.no_update;
+            const siderTheme = dark ? 'dark' : 'light';
+            return [JSON.stringify(theme) === JSON.stringify(currentTheme) ? noUpdate : theme,
+                value.direction === currentDirection ? noUpdate : value.direction,
+                value.locale === currentLocale ? noUpdate : value.locale,
+                !value.happy === currentHappyDisabled ? noUpdate : !value.happy,
+                siderTheme === currentSiderTheme ? noUpdate : siderTheme];
+        }""".replace("__DOCS_FONT_TOKENS__", json.dumps(DOCS_FONT_TOKENS)),
         Output("config-provider", "theme"),
         Output("config-provider", "direction"),
         Output("config-provider", "locale"),
         Output("happy-provider", "disabled"),
         Output("sider", "theme"),
         Input("preferences", "data"),
+        State("config-provider", "theme"),
+        State("config-provider", "direction"),
+        State("config-provider", "locale"),
+        State("happy-provider", "disabled"),
+        State("sider", "theme"),
     )

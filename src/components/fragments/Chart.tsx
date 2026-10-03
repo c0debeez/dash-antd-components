@@ -139,8 +139,8 @@ const withSankeyTooltip = (value: Record<string, unknown>): Record<string, unkno
         ...value,
         ...(Array.isArray(value.children)
             ? {
-                children: value.children.map((child) => (isRecord(child) ? withSankeyTooltip(child) : child)),
-            }
+                  children: value.children.map((child) => (isRecord(child) ? withSankeyTooltip(child) : child)),
+              }
             : {}),
     };
     if (spec.type !== "sankey" || !isRecord(spec.tooltip)) return spec;
@@ -164,8 +164,8 @@ const withSunburstTheme = (value: Record<string, unknown>, token: GlobalToken): 
         ...value,
         ...(Array.isArray(value.children)
             ? {
-                children: value.children.map((child) => (isRecord(child) ? withSunburstTheme(child, token) : child)),
-            }
+                  children: value.children.map((child) => (isRecord(child) ? withSunburstTheme(child, token) : child)),
+              }
             : {}),
     };
     if (spec.type !== "sunburst") return spec;
@@ -280,7 +280,7 @@ const scaleCanvas = (source: HTMLCanvasElement, pixelRatio: number) => {
 
 const resolveExtensionSpec = async (spec: Record<string, unknown>) => {
     if (spec.type !== AUTO_MARK_TYPE) return spec;
-    const { Auto } = await import(/* webpackChunkName: "async-g2-ava" */ "@antv/g2-extension-ava");
+    const { Auto } = await import(/* webpackChunkName: "async-chart-ava" */ "@antv/g2-extension-ava");
     return { ...spec, type: Auto };
 };
 
@@ -316,16 +316,16 @@ const withDataUpdateAnimation = (spec: Record<string, unknown>) => {
         animate === false || update === false
             ? spec
             : {
-                ...spec,
-                animate: {
-                    ...animations,
-                    update: {
-                        ...(typeof duration === "number" ? { duration } : {}),
-                        ...(typeof easing === "string" ? { easing } : {}),
-                        ...updateAnimation,
-                    },
-                },
-            };
+                  ...spec,
+                  animate: {
+                      ...animations,
+                      update: {
+                          ...(typeof duration === "number" ? { duration } : {}),
+                          ...(typeof easing === "string" ? { easing } : {}),
+                          ...updateAnimation,
+                      },
+                  },
+              };
 
     const axis = normalizedSpec.axis;
     if (axis === false) return normalizedSpec;
@@ -466,9 +466,15 @@ const Chart = (props: ChartProps) => {
                 return;
             }
             chart.options(runtimeSpec as never);
-            appliedOptionsRef.current = optionsRef.current;
-            appliedSpecRef.current = spec;
             await chart.render();
+            if (
+                generation === generationRef.current &&
+                request === renderRequestRef.current &&
+                chart === chartRef.current
+            ) {
+                appliedOptionsRef.current = optionsRef.current;
+                appliedSpecRef.current = spec;
+            }
         } catch (error) {
             if (generation === generationRef.current && request === renderRequestRef.current) {
                 console.error(`G2${id ? ` "${id}"` : ""} failed to render.`, error);
@@ -528,13 +534,13 @@ const Chart = (props: ChartProps) => {
                 const selectionState = isRemove
                     ? null
                     : {
-                        mode,
-                        data: records.slice(0, maxItems),
-                        count: records.length,
-                        truncated: records.length > maxItems,
-                        ...(detail.selection === undefined ? {} : { selection: detail.selection }),
-                        timestamp: Date.now(),
-                    };
+                          mode,
+                          data: records.slice(0, maxItems),
+                          count: records.length,
+                          truncated: records.length > maxItems,
+                          ...(detail.selection === undefined ? {} : { selection: detail.selection }),
+                          timestamp: Date.now(),
+                      };
                 setPropsRef.current?.({ selectionState });
                 emitEvent(eventName, "selection", {
                     ...detail,
@@ -573,16 +579,25 @@ const Chart = (props: ChartProps) => {
         const chart = chartRef.current;
         if (!chart || isEqual(appliedOptionsRef.current, optionsRef.current)) return;
         const spec = getResolvedSpec(chart);
+        selectedElementsRef.current.clear();
+        setPropsRef.current?.({ selectionState: null });
         if (canChangeData(appliedSpecRef.current, spec)) {
-            appliedOptionsRef.current = optionsRef.current;
-            appliedSpecRef.current = spec;
+            const expectedOptions = optionsRef.current;
             // changeData keeps the chart instance and lets G2 derive scale domains
             // and component transitions directly from the incoming data window.
-            void chart.changeData(spec.data).catch((error) => {
-                if (chart === chartRef.current) {
-                    console.error(`G2${id ? ` "${id}"` : ""} failed to update data.`, error);
-                }
-            });
+            void chart
+                .changeData(spec.data)
+                .then(() => {
+                    if (chart === chartRef.current && isEqual(optionsRef.current, expectedOptions)) {
+                        appliedOptionsRef.current = expectedOptions;
+                        appliedSpecRef.current = spec;
+                    }
+                })
+                .catch((error) => {
+                    if (chart === chartRef.current) {
+                        console.error(`G2${id ? ` "${id}"` : ""} failed to update data.`, error);
+                    }
+                });
             return;
         }
         void renderChart(chart, spec, generationRef.current);

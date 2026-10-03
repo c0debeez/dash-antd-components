@@ -111,7 +111,7 @@ def close_control():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "n_close=0",
                             id="tag-close-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -144,7 +144,7 @@ def checkable():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "checked=True",
                             id="tag-checkable-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -181,7 +181,7 @@ def checkable_group():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "value='movies'",
                             id="tag-group-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -224,16 +224,28 @@ def semantic_style():
                 },
             ),
             dac.Tag(
-                "函数样式",
+                "Python 样式",
                 color="purple",
-                classNames={"function": "tag.semanticClassNames"},
-                styles={"function": "tag.semanticStyles"},
+                classNames={"root": "font-semibold"},
+                styles={
+                    "root": {
+                        "borderColor": "var(--ant-color-purple-border)",
+                        "color": "var(--ant-color-purple-text)",
+                        "background": "var(--ant-color-purple-bg)",
+                    }
+                },
             ),
             dac.CheckableTagGroup(
                 options=["Python", "React", "Dash"],
                 value="Dash",
-                classNames={"function": "tag.groupClassNames"},
-                styles={"function": "tag.groupStyles"},
+                classNames={"root": "gap-2"},
+                styles={
+                    "root": {
+                        "padding": 8,
+                        "border": "1px dashed var(--ant-color-border)",
+                        "borderRadius": "var(--ant-border-radius)",
+                    }
+                },
             ),
         ],
         vertical=True,
@@ -256,7 +268,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "value='Dashboard'",
                             id="tag-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -272,39 +284,6 @@ def dash_state():
         gap="medium",
     )
 
-
-TAG_JS = """
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.tag = dacfuncs.tag || {};
-
-dacfuncs.tag.semanticClassNames = function () {
-    return { root: "font-semibold" };
-};
-
-dacfuncs.tag.semanticStyles = function () {
-    return {
-        root: {
-            borderColor: "var(--ant-color-purple-border)",
-            color: "var(--ant-color-purple-text)",
-            background: "var(--ant-color-purple-bg)"
-        }
-    };
-};
-
-dacfuncs.tag.groupClassNames = function () {
-    return { root: "gap-2" };
-};
-
-dacfuncs.tag.groupStyles = function () {
-    return {
-        root: {
-            padding: 8,
-            border: "1px dashed var(--ant-color-border)",
-            borderRadius: "var(--ant-border-radius)"
-        }
-    };
-};
-"""
 
 CLOSE_CALLBACK = """
 @app.callback(
@@ -377,9 +356,8 @@ DEMOS = (
         "tag-style-class",
         "tag",
         "自定义语义结构的样式和类",
-        "对象和命名函数都可配置 Tag 与 CheckableTagGroup 的语义样式。",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=TAG_JS,
     ),
     DemoSpec(
         "tag-dash-state",

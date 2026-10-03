@@ -55,7 +55,8 @@ def page_module_names(page_key: str) -> tuple[str, ...]:
     while page.parent is not None:
         page = PAGES_BY_KEY[page.parent]
         module_key = page.key
-    module = f"{__package__}.{module_segment(page.category)}.{module_segment(module_key)}.layout"
+    module_category = "extensions" if module_key == "pdf" else page.category
+    module = f"{__package__}.{module_segment(module_category)}.{module_segment(module_key)}.layout"
     return (module,)
 
 

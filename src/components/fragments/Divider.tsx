@@ -32,7 +32,7 @@ const Divider = ({
             classNames={resolvedClassNames}
             styles={resolvedStyles}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-            {...omit(["setProps"], others)}
+            {...omit(["setProps", "type", "orientationMargin"], others)}
         >
             {children}
         </AntdDivider>

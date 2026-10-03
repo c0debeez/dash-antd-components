@@ -1,5 +1,5 @@
 import { SearchOutlined } from "@ant-design/icons";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AntdButton from "antd/es/button";
 import AntdInput from "antd/es/input";
 import AntdSpace from "antd/es/space";
@@ -13,10 +13,10 @@ import {
     resolveAntdProps,
     sanitizeForDash,
 } from "utils/antd";
-import { getContextPath, getLoadingState } from "utils/dash3";
+import { getContextPath, getLayoutProps, getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 
-const renderTableDashSlot = (slot: React.ReactNode): React.ReactNode => {
+const renderTableDashSlot = (slot: React.ReactNode, path?: unknown[]): React.ReactNode => {
     if (
         slot &&
         typeof slot === "object" &&
@@ -36,14 +36,92 @@ const renderTableDashSlot = (slot: React.ReactNode): React.ReactNode => {
             },
         } as unknown as React.ReactNode);
     }
-    return renderDashSlot(slot);
+    return renderDashSlotAtPath(slot, path);
+};
+
+const EditableCell = ({
+    value,
+    onSave,
+    requiredMessage,
+}: {
+    value: unknown;
+    onSave: (value: string) => void;
+    requiredMessage?: string;
+}) => {
+    const text = value == null ? "" : String(value);
+    const [editing, setEditing] = useState(false);
+    const [draft, setDraft] = useState(text);
+    const [error, setError] = useState(false);
+    const inputRef = useRef<React.ElementRef<typeof AntdInput>>(null);
+    const committing = useRef(false);
+    useEffect(() => {
+        setDraft(text);
+        setEditing(false);
+        setError(false);
+    }, [text]);
+    useEffect(() => {
+        if (editing) inputRef.current?.focus();
+    }, [editing]);
+    const save = () => {
+        if (committing.current) return;
+        if (requiredMessage && !draft.trim()) {
+            setError(true);
+            return;
+        }
+        committing.current = true;
+        setEditing(false);
+        onSave(draft);
+    };
+    return editing ? (
+        <>
+            <AntdInput
+                ref={inputRef}
+                value={draft}
+                variant="filled"
+                status={error ? "error" : undefined}
+                aria-invalid={error}
+                onChange={(event) => {
+                    setDraft(event.target.value);
+                    setError(false);
+                }}
+                onPressEnter={save}
+                onBlur={save}
+            />
+            {error && (
+                <div role="alert" style={{ color: "var(--ant-color-error)" }}>
+                    {requiredMessage}
+                </div>
+            )}
+        </>
+    ) : (
+        <button
+            type="button"
+            onClick={() => {
+                committing.current = false;
+                setDraft(text);
+                setEditing(true);
+            }}
+            style={{
+                padding: "4px 12px",
+                width: "100%",
+                textAlign: "start",
+                cursor: "pointer",
+                background: "transparent",
+                border: "1px solid var(--ant-color-border)",
+                borderRadius: "var(--ant-border-radius-sm)",
+            }}
+        >
+            {text}
+        </button>
+    );
 };
 
 const normalizeColumns = (
     columns: unknown,
     componentPath: unknown[],
-    onEdit?: (record: Record<string, unknown>, dataIndex: string, value: string) => void,
-    activeFilters?: Record<string, unknown>
+    onEdit?: (record: Record<string, unknown>, index: number, dataIndex: string, value: string) => void,
+    activeFilters?: Record<string, unknown>,
+    recordPath?: (record: Record<string, unknown>) => unknown[] | undefined
 ): unknown => {
     const normalized = normalizeItemSlots(columns, ["filterDropdown", "filterIcon", "sortIcon"], componentPath);
     if (!Array.isArray(normalized)) return normalized;
@@ -76,7 +154,7 @@ const normalizeColumns = (
             }: {
                 clearFilters?: () => void;
                 close: () => void;
-                confirm: () => void;
+                confirm: (options?: { closeDropdown: boolean }) => void;
                 selectedKeys: React.Key[];
                 setSelectedKeys: (keys: React.Key[]) => void;
             }) => (
@@ -95,6 +173,9 @@ const normalizeColumns = (
                         </AntdButton>
                         <AntdButton size="small" onClick={() => clearFilters?.()}>
                             重置
+                        </AntdButton>
+                        <AntdButton type="link" size="small" onClick={() => confirm({ closeDropdown: false })}>
+                            筛选
                         </AntdButton>
                         <AntdButton type="link" size="small" onClick={() => close()}>
                             关闭
@@ -128,24 +209,49 @@ const normalizeColumns = (
             }
             delete next.searchable;
         }
-        if (next.editable === true && typeof next.dataIndex === "string") {
+        if (next.editable && typeof next.dataIndex === "string") {
             const dataIndex = next.dataIndex;
-            next.render = (value: unknown, record: Record<string, unknown>) => (
-                <AntdInput
-                    size="small"
-                    value={value == null ? "" : String(value)}
-                    onChange={(event) => onEdit?.(record, dataIndex, event.target.value)}
-                />
-            );
+            const editable = next.editable;
+            const saveOnBlur = typeof editable === "object" && "saveOnBlur" in editable && editable.saveOnBlur === true;
+            const requiredMessage =
+                typeof editable === "object" &&
+                "requiredMessage" in editable &&
+                typeof editable.requiredMessage === "string"
+                    ? editable.requiredMessage
+                    : undefined;
+            next.render = (value: unknown, record: Record<string, unknown>, index: number) =>
+                saveOnBlur ? (
+                    <EditableCell
+                        value={value}
+                        requiredMessage={requiredMessage}
+                        onSave={(text) => onEdit?.(record, index, dataIndex, text)}
+                    />
+                ) : (
+                    <AntdInput
+                        size="small"
+                        value={value == null ? "" : String(value)}
+                        onChange={(event) => onEdit?.(record, index, dataIndex, event.target.value)}
+                    />
+                );
             delete next.editable;
         } else if (typeof next.render === "function") {
             const renderer = next.render as (...args: unknown[]) => React.ReactNode;
             next.render = (...args: unknown[]) => renderDashSlotAtPath(renderer(...args), [...columnPath, "render"]);
         } else if (typeof next.dataIndex === "string" || Array.isArray(next.dataIndex)) {
-            next.render = (value: React.ReactNode) => renderTableDashSlot(value);
+            const dataIndex = Array.isArray(next.dataIndex) ? next.dataIndex : [next.dataIndex];
+            next.render = (value: React.ReactNode, record: Record<string, unknown>) => {
+                const path = recordPath?.(record);
+                return renderTableDashSlot(value, path ? [...path, ...dataIndex] : undefined);
+            };
         }
         if (Array.isArray(next.children)) {
-            next.children = normalizeColumns(next.children, [...columnPath, "children"], onEdit, activeFilters);
+            next.children = normalizeColumns(
+                next.children,
+                [...columnPath, "children"],
+                onEdit,
+                activeFilters,
+                recordPath
+            );
         }
         return next;
     });
@@ -161,40 +267,109 @@ const Table = (props: TableProps) => {
         loading_state,
         rowSelection,
         selectedRowKeys,
+        scrollTo,
         setProps,
         summary,
     } = props;
+    const tableRef = useRef<React.ElementRef<typeof AntdTable>>(null);
+    useEffect(() => {
+        if (scrollTo !== undefined) {
+            tableRef.current?.scrollTo(scrollTo);
+        }
+    }, [scrollTo]);
     const componentPath = getContextPath();
-    const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
-    const {
-        columns: _resolvedColumns,
-        expandable: _resolvedExpandable,
-        rowSelection: _resolvedRowSelection,
-        ...resolvedTableProps
-    } = resolved;
-    resolvedTableProps.title = normalizeRenderProp(resolvedTableProps.title, ["props", "title"], true);
-    resolvedTableProps.footer = normalizeRenderProp(resolvedTableProps.footer, ["props", "footer"], true);
-    void _resolvedColumns;
-    void _resolvedExpandable;
-    void _resolvedRowSelection;
+    const latestProps = useRef(props);
+    latestProps.current = props;
+    const functionContext = useMemo(
+        () => ({
+            get props() {
+                return latestProps.current;
+            },
+        }),
+        []
+    );
+    const resolvedTableProps = resolveAntdProps({
+        ...props,
+        columns: undefined,
+        dataSource: undefined,
+        expandable: undefined,
+        rowSelection: undefined,
+    } as unknown as Record<string, unknown>);
+    resolvedTableProps.title = normalizeRenderProp(
+        resolvedTableProps.title,
+        [...componentPath, "props", "title"],
+        true
+    );
+    resolvedTableProps.footer = normalizeRenderProp(
+        resolvedTableProps.footer,
+        [...componentPath, "props", "footer"],
+        true
+    );
+    if (resolvedTableProps.locale && typeof resolvedTableProps.locale === "object") {
+        const locale = resolvedTableProps.locale as Record<string, unknown>;
+        resolvedTableProps.locale = {
+            ...locale,
+            emptyText: renderDashSlotAtPath(locale.emptyText as React.ReactNode, [
+                ...componentPath,
+                "props",
+                "locale",
+                "emptyText",
+            ]),
+        };
+    }
+    delete resolvedTableProps.scrollTo;
     const [localDataSource, setLocalDataSource] = useState(dataSource);
     useEffect(() => setLocalDataSource(dataSource), [dataSource]);
+    const resolvedRowKey = useMemo(() => resolveProp(props.rowKey, functionContext), [props.rowKey, functionContext]);
+    const getRowKey = useCallback(
+        (record: Record<string, unknown>, index: number): React.Key | undefined => {
+            if (typeof resolvedRowKey === "function") {
+                const key = resolvedRowKey(record, index);
+                return key == null ? index : (key as React.Key);
+            }
+            const key = record[typeof resolvedRowKey === "string" ? resolvedRowKey : "key"];
+            return key == null ? index : (key as React.Key);
+        },
+        [resolvedRowKey]
+    );
     const editCell = useCallback(
-        (record: Record<string, unknown>, dataIndex: string, value: string) => {
+        (record: Record<string, unknown>, recordIndex: number, dataIndex: string, value: string) => {
             if (!Array.isArray(localDataSource)) return;
-            const next = (localDataSource as Array<Record<string, unknown>>).map((item) =>
-                item.key === record.key ? { ...item, [dataIndex]: value } : item
+            const targetKey = getRowKey(record, recordIndex);
+            const next = (localDataSource as Array<Record<string, unknown>>).map((item, index) =>
+                item === record || getRowKey(item, index) === targetKey ? { ...item, [dataIndex]: value } : item
             );
             setLocalDataSource(next);
             setProps?.({ dataSource: next });
         },
-        [localDataSource, setProps]
+        [getRowKey, localDataSource, setProps]
     );
+    const recordPaths = useMemo(() => {
+        const paths = new Map<unknown, unknown[]>();
+        const childrenField = expandable?.childrenColumnName ?? "children";
+        const visit = (rows: unknown, base: unknown[]) => {
+            if (!Array.isArray(rows)) return;
+            rows.forEach((row, index) => {
+                if (!row || typeof row !== "object" || Array.isArray(row)) return;
+                const path = [...base, index];
+                paths.set(row, path);
+                visit(row[childrenField], [...path, childrenField]);
+            });
+        };
+        visit(localDataSource, [...componentPath, "props", "dataSource"]);
+        return paths;
+    }, [componentPath, expandable?.childrenColumnName, localDataSource]);
     const normalizedColumns = useMemo(() => {
-        const functionColumns = resolveProp(columns, { props });
+        const functionColumns = resolveProp(columns, functionContext);
         const activeFilters = props.filters && typeof props.filters === "object" ? props.filters : undefined;
-        return normalizeColumns(functionColumns, [...componentPath, "props", "columns"], editCell, activeFilters);
-    }, [columns, componentPath, editCell, props]);
+        return normalizeColumns(
+            functionColumns,
+            [...componentPath, "props", "columns"],
+            editCell,
+            activeFilters,
+            (record) => recordPaths.get(record)
+        );
+    }, [columns, componentPath, editCell, functionContext, props.filters, recordPaths]);
     const normalizedRowSelection = rowSelection
         ? (() => {
               const selection = resolveProp(rowSelection, { props }) as Record<string, unknown>;
@@ -204,14 +379,25 @@ const Table = (props: TableProps) => {
                         if (!item || typeof item !== "object") return item;
                         const config = item as Record<string, unknown>;
                         const preset = config.preset;
-                        if (!["all", "odd", "even"].includes(String(preset))) return item;
+                        if (preset === "all") return AntdTable.SELECTION_ALL;
+                        if (preset === "invert") return AntdTable.SELECTION_INVERT;
+                        if (preset === "none") return AntdTable.SELECTION_NONE;
+                        if (!["odd", "even"].includes(String(preset))) return item;
                         return {
                             ...config,
                             onSelect: (changeableRowKeys: React.Key[]) => {
                                 const next = changeableRowKeys.filter((_, index) =>
-                                    preset === "all" ? true : preset === "odd" ? index % 2 === 0 : index % 2 === 1
+                                    preset === "odd" ? index % 2 === 0 : index % 2 === 1
                                 );
-                                setProps?.({ selectedRowKeys: next });
+                                const keys = new Set(next);
+                                const rows = (localDataSource ?? []).filter(
+                                    (record, index) =>
+                                        record !== null &&
+                                        typeof record === "object" &&
+                                        !Array.isArray(record) &&
+                                        keys.has(getRowKey(record, index) ?? index)
+                                );
+                                setProps?.({ selectedRowKeys: next, selectedRows: sanitizeForDash(rows) });
                             },
                         };
                     })
@@ -259,13 +445,21 @@ const Table = (props: TableProps) => {
                   expandedRowKeys,
                   ...(typeof expandedRowRender === "function"
                       ? {
-                            expandedRowRender: (...args: unknown[]) =>
-                                renderDashSlotAtPath(expandedRowRender(...args), [
-                                    ...componentPath,
-                                    "props",
-                                    "expandable",
-                                    "expandedRowRender",
-                                ]),
+                            expandedRowRender: (...args: unknown[]) => {
+                                const result = expandedRowRender(...args);
+                                const record = args[0];
+                                const path = recordPaths.get(record);
+                                const field =
+                                    record && typeof record === "object"
+                                        ? Object.entries(record).find(([, value]) => value === result)?.[0]
+                                        : undefined;
+                                return renderDashSlotAtPath(
+                                    result,
+                                    path && field
+                                        ? [...path, field]
+                                        : [...componentPath, "props", "expandable", "expandedRowRender"]
+                                );
+                            },
                         }
                       : {}),
                   ...(typeof expandIcon === "function"
@@ -288,8 +482,27 @@ const Table = (props: TableProps) => {
           })()
         : undefined;
 
+    const summaryLayout = summary === undefined ? undefined : getLayoutProps(componentPath).summary;
+    const summaryProps =
+        summaryLayout &&
+        typeof summaryLayout === "object" &&
+        "namespace" in summaryLayout &&
+        summaryLayout.namespace === "dash_antd_components" &&
+        "type" in summaryLayout &&
+        summaryLayout.type === "TableSummary" &&
+        "props" in summaryLayout &&
+        summaryLayout.props &&
+        typeof summaryLayout.props === "object"
+            ? summaryLayout.props
+            : undefined;
+    const fixedSummary = summaryProps && "fixed" in summaryProps ? summaryProps.fixed : undefined;
+    const summaryFixed =
+        typeof fixedSummary === "boolean" || fixedSummary === "top" || fixedSummary === "bottom"
+            ? fixedSummary
+            : undefined;
     return (
         <AntdTable
+            ref={tableRef}
             {...(resolvedTableProps as React.ComponentProps<typeof AntdTable>)}
             dataSource={localDataSource as React.ComponentProps<typeof AntdTable>["dataSource"]}
             columns={
@@ -302,7 +515,15 @@ const Table = (props: TableProps) => {
             summary={
                 summary === undefined
                     ? undefined
-                    : () => renderDashSlotAtPath(summary, [...componentPath, "props", "summary"])
+                    : () => {
+                          const content = renderDashSlotAtPath(summary, [...componentPath, "props", "summary"]);
+                          // rc-table recognizes fixed summaries by the native Summary element identity.
+                          return summaryProps ? (
+                              <AntdTable.Summary fixed={summaryFixed}>{content}</AntdTable.Summary>
+                          ) : (
+                              content
+                          );
+                      }
             }
             onChange={(paginationInfo, filters, sorter, extra) =>
                 setProps?.({

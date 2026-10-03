@@ -123,7 +123,7 @@ def form_usage():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "等待提交",
                             id="mentions-form-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -256,9 +256,12 @@ def semantic_style():
             dac.Mentions(
                 options=MENTION_OPTIONS,
                 classNames={"root": "w-[300px]"},
-                styles={"function": "mentions.semanticStyles"},
+                styles={
+                    "root": {"border": "1px solid var(--ant-color-purple)"},
+                    "popup": {"border": "1px solid var(--ant-color-purple)"},
+                },
                 variant="filled",
-                placeholder="函数配置",
+                placeholder="Python 配置",
             ),
         ],
         vertical=True,
@@ -290,7 +293,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "value=''\nsearchValue=''\nsearchPrefix=None\nselectedOption=None\n"
                             "selectedPrefix=None\nresizeInfo=None\nn_blur=0\nn_submit=0",
                             id="mentions-state-output",
@@ -324,15 +327,7 @@ window.dashAntdFunctions.mentions.checkMentions = function (_rule, value) {
     return Promise.reject(new Error(message));
 };
 
-window.dashAntdFunctions.mentions.semanticStyles = function (info) {
-    if (info && info.props && info.props.variant === "filled") {
-        return {
-            root: { border: "1px solid var(--ant-color-purple)" },
-            popup: { border: "1px solid var(--ant-color-purple)" }
-        };
-    }
-    return {};
-};
+
 
 window.dashAntdFunctions.mentions.popupRender = function (menu) {
     return React.createElement(
@@ -540,9 +535,8 @@ DEMOS = (
         "mentions-style-class",
         "mentions",
         "自定义语义结构的样式和类",
-        "通过对象或函数配置 root、textarea 和 popup。",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=MENTIONS_JS,
     ),
     DemoSpec(
         "mentions-dash-state",

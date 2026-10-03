@@ -2,6 +2,7 @@ import React from "react";
 import dayjs, { Dayjs } from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import { renderDashSlotAtPath } from "utils/antd";
+import { getContextPath } from "utils/dash3";
 
 dayjs.extend(customParseFormat);
 
@@ -39,6 +40,7 @@ const normalizeTimeValue = (value: unknown, format: string): Dayjs | null | Arra
 /** Convert default and preset time strings before forwarding picker configuration to Ant Design. */
 export const normalizeTimePickerProps = (props: PickerProps, format: string): PickerProps => {
     const normalized = { ...props };
+    const componentPath = getContextPath();
 
     for (const key of ["defaultValue", "defaultOpenValue", "pickerValue"] as const) {
         const value = normalized[key];
@@ -56,7 +58,13 @@ export const normalizeTimePickerProps = (props: PickerProps, format: string): Pi
             const value = item.value;
             return {
                 ...item,
-                label: renderDashSlotAtPath(item.label as React.ReactNode, ["props", "presets", index, "label"]),
+                label: renderDashSlotAtPath(item.label as React.ReactNode, [
+                    ...componentPath,
+                    "props",
+                    "presets",
+                    index,
+                    "label",
+                ]),
                 value:
                     typeof value === "function"
                         ? () => normalizeTimeValue(value(), format)

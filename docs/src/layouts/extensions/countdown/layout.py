@@ -38,7 +38,7 @@ def controls():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(id="countdown-output", language="json"),
+                        "children": dac.Highlight(id="countdown-output", language="json"),
                     }
                 ],
                 bordered=False,
@@ -165,7 +165,10 @@ def update_notice_countdown(status, seconds):
 """
 
 
-CONTROL_CALLBACK = """@app.callback(
+CONTROL_CALLBACK = r"""from dash import Input, Output, ctx
+
+
+@app.callback(
     Output("countdown-control", "operation"),
     Input("countdown-start", "n_clicks"),
     Input("countdown-pause", "n_clicks"),

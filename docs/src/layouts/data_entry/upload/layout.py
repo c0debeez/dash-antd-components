@@ -452,12 +452,16 @@ def semantic_style():
                 },
             ),
             dac.Upload(
-                dac.Button("函数样式", icon=dac.Icon(icon="upload-outlined")),
+                dac.Button("Python 样式", icon=dac.Icon(icon="upload-outlined")),
                 id="upload-style-function-target",
                 action=SERVER_UPLOAD_ACTION,
                 defaultFileList=DEFAULT_FILE_LIST,
                 multiple=True,
-                styles={"function": "upload.semanticStyles"},
+                styles={
+                    "root": {"border": "1px solid var(--ant-color-primary)", "borderRadius": 6, "padding": 12},
+                    "item": {"borderRadius": 2, "backgroundColor": "var(--ant-color-fill-tertiary)", "height": 30},
+                    "trigger": {"backgroundColor": "var(--ant-color-primary-bg)", "padding": 8, "borderRadius": 4},
+                },
             ),
         ],
         vertical=True,
@@ -492,7 +496,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             id="upload-state-output",
                             className="m-0 whitespace-pre-wrap rounded-sm bg-[var(--ant-color-fill-tertiary)] p-3",
                             language="json",
@@ -564,24 +568,7 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
     );
 };
 
-dacfuncs.upload.semanticStyles = function (info) {
-    if (!info || !info.props || !info.props.multiple) {
-        return {};
-    }
-    return {
-        root: { border: "1px solid var(--ant-color-primary)", borderRadius: 6, padding: 12 },
-        item: {
-            borderRadius: 2,
-            backgroundColor: "var(--ant-color-fill-tertiary)",
-            height: 30
-        },
-        trigger: {
-            backgroundColor: "var(--ant-color-primary-bg)",
-            padding: 8,
-            borderRadius: 4
-        }
-    };
-};
+
 """
 
 BASIC_CALLBACK = """
@@ -949,9 +936,8 @@ DEMOS = (
         "upload-style-class",
         "upload",
         "自定义语义结构的样式和类",
-        "通过 styles 对象或函数定制上传区域和文件列表",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=UPLOAD_JS,
     ),
     DemoSpec(
         "upload-dash-state",

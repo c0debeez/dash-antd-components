@@ -106,43 +106,20 @@ def semantic_style():
             dac.Result(
                 id="result-semantic-controlled",
                 status="info",
-                title="classNames 函数",
+                title="classNames Python ",
                 subTitle="动态语义类名",
                 extra=dac.Button("切换状态", id="result-semantic-toggle"),
-                classNames={"function": "result.semanticClassNames"},
-                styles={"function": "result.semanticStyles"},
+                classNames={"root": "rounded border border-[var(--ant-color-border)]", "title": ""},
+                styles={
+                    "root": {"background": "var(--ant-color-bg-container)"},
+                    "body": {"borderRadius": "var(--ant-border-radius)", "background": "var(--ant-color-info-bg)"},
+                },
             ),
         ],
         vertical=True,
         gap="large",
     )
 
-
-RESULT_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.result = dacfuncs.result || {};
-
-dacfuncs.result.semanticClassNames = function (info) {
-    var status = info && info.props ? info.props.status : "info";
-    return {
-        root: "rounded border border-[var(--ant-color-border)]",
-        title: status === "success" ? "font-semibold" : ""
-    };
-};
-
-dacfuncs.result.semanticStyles = function (info) {
-    var status = info && info.props ? info.props.status : "info";
-    return {
-        root: {
-            background: "var(--ant-color-bg-container)"
-        },
-        body: {
-            borderRadius: "var(--ant-border-radius)",
-            background: status === "success"
-                ? "var(--ant-color-success-bg)"
-                : "var(--ant-color-info-bg)"
-        }
-    };
-};"""
 
 RESULT_CALLBACK = """@app.callback(
     Output("result-semantic-controlled", "status"),
@@ -168,9 +145,8 @@ DEMOS = (
         "result-style-class",
         "result",
         "自定义语义结构的样式和类",
-        "通过对象或函数定制 Result 的语义结构",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=RESULT_JS,
         python_callback=RESULT_CALLBACK,
     ),
 )

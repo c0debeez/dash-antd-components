@@ -38,7 +38,7 @@ export interface TopProgressProps extends DashBaseProps {
     spinnerSelector?: string;
     /** Positioning strategy. An empty string lets NProgress detect the best strategy. */
     positionUsing?: "" | "translate3d" | "translate" | "margin";
-    /** Color of the progress bar, peg glow, and spinner. */
+    /** Color of the progress bar, peg glow, and spinner. Defaults to the theme primary color. */
     color?: string;
     /** Height of the progress bar in pixels. */
     height?: number;

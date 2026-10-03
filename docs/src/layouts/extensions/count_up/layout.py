@@ -58,7 +58,7 @@ def controls():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(id="count-up-output", language="json"),
+                        "children": dac.Highlight(id="count-up-output", language="json"),
                     }
                 ],
                 bordered=False,
@@ -71,7 +71,10 @@ def controls():
     )
 
 
-CONTROL_CALLBACK = """@app.callback(
+CONTROL_CALLBACK = r"""from dash import Input, Output, ctx
+
+
+@app.callback(
     Output("count-up-control", "operation"),
     Input("count-up-start", "n_clicks"),
     Input("count-up-pause", "n_clicks"),

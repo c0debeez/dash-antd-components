@@ -52,6 +52,7 @@ const MAX_OPTION_DEPTH = 32;
 const UNSAFE_OPTION_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
 type FunctionRegistry = Record<string, unknown>;
+const reportedMissingFunctions = new Set<string>();
 
 function cloneSafeOptions(value: unknown, depth = 0): unknown {
     if (depth > MAX_OPTION_DEPTH) throw new Error("Function Props options exceed the maximum depth.");
@@ -115,6 +116,18 @@ function reportMissingFunctionProps(functionName: unknown, error: Error): boolea
     }
 }
 
+function warnMissingFunctionProps(functionName: unknown, error: Error) {
+    const key = typeof functionName === "string" ? functionName : error.message;
+    if (reportedMissingFunctions.has(key)) {
+        return;
+    }
+    reportedMissingFunctions.add(key);
+    if (reportMissingFunctionProps(functionName, error)) {
+        return;
+    }
+    console.error(error.message);
+}
+
 function resolveFunctionName(prop: Record<string, unknown>, context: Record<string, unknown> = {}): unknown {
     const options = cloneSafeOptions(prop.options ?? {});
     const registry = getFunctionRegistry();
@@ -124,10 +137,8 @@ function resolveFunctionName(prop: Record<string, unknown>, context: Record<stri
         const error = new Error(
             `FunctionProps${reference} must resolve to an own function in window.dashAntdFunctions.`
         );
-        if (reportMissingFunctionProps(prop.function, error)) {
-            return () => undefined;
-        }
-        throw error;
+        warnMissingFunctionProps(prop.function, error);
+        return () => undefined;
     }
     return (...args: unknown[]) => functionName(...args, options, context);
 }

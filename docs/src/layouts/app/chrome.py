@@ -120,18 +120,23 @@ def theme_menu(locale="zh-cn", theme="system", compact=False, happy=False):
 
 
 def sidebar_items(app, locale="zh-cn"):
+    def page_item(page):
+        descendants = sorted(
+            (child for child in PAGES if child.parent == page.key),
+            key=lambda child: (child.order, child.key),
+        )
+        item: dict[str, Any] = {"key": page.key, "label": page_title(page, locale)}
+        if descendants:
+            item["children"] = [page_item(child) for child in descendants]
+        else:
+            item["href"] = app.get_relative_path(f"/components/{page.key}")
+        return item
+
     groups = []
     for category in CATEGORY_TITLES:
         pages = sorted((page for page in PAGES if page.category == category), key=lambda item: item.order)
         root_pages = [page for page in pages if page.parent is None]
-        children = [
-            {
-                "key": page.key,
-                "label": page_title(page, locale),
-                "href": app.get_relative_path(f"/components/{page.key}"),
-            }
-            for page in root_pages
-        ]
+        children = [page_item(page) for page in root_pages]
         groups.append(
             {
                 "key": f"group-{category}",
@@ -149,6 +154,24 @@ def sidebar_items(app, locale="zh-cn"):
         },
         *groups,
     ]
+
+
+def sidebar_labels(app) -> dict[str, dict[str, str]]:
+    """Build the client-side menu labels from the same catalogs as the initial layout."""
+
+    def collect(items):
+        labels = {}
+        for item in items:
+            labels[item["key"]] = item["label"]
+            labels.update(collect(item.get("children", [])))
+        return labels
+
+    return {locale: collect(sidebar_items(app, locale)) for locale in ("zh-cn", "en-us")}
+
+
+def chrome_labels() -> dict[str, dict[str, str]]:
+    keys = ("language_tooltip", "search_tooltip", "search_placeholder", "collapse_menu")
+    return {locale: {key: text(key, locale) for key in keys} for locale in ("zh-cn", "en-us")}
 
 
 def search_items(app, locale="zh-cn", query="") -> list[dict[str, Any]]:

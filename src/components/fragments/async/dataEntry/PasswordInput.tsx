@@ -2,8 +2,10 @@ import React from "react";
 import AntdInput from "antd/es/input";
 import { PasswordInputProps } from "props/shared/compound";
 import { resolveAntdProps, useAntdDashEventProps } from "utils/antd";
+import { getLoadingState } from "utils/dash3";
 /** Input.Password */
 const PasswordInput = (props: PasswordInputProps) => {
+    const { loading_state } = props;
     const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
     const visibilityToggleConfig =
         props.visibilityToggle && typeof props.visibilityToggle === "object" ? props.visibilityToggle : {};
@@ -20,6 +22,7 @@ const PasswordInput = (props: PasswordInputProps) => {
             {...(resolved as React.ComponentProps<typeof AntdInput.Password>)}
             {...useAntdDashEventProps({ ...(props as unknown as Record<string, unknown>), value: props.value })}
             visibilityToggle={visibilityToggle}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
         />
     );
 };

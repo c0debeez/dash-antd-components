@@ -8,11 +8,11 @@ export interface DropdownMenuItem {
     /** Unique menu item key. */
     key?: string | number;
     /** Menu item label; accepts a Dash component. */
-    label?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    label?: React.ReactNode;
     /** Menu item icon; accepts a Dash component. */
-    icon?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    icon?: React.ReactNode;
     /** Extra content displayed at the end of the item; accepts a Dash component. */
-    extra?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    extra?: React.ReactNode;
     /** Internal or external URL opened when the item is clicked. */
     href?: string;
     /** Link target used when href is specified. */

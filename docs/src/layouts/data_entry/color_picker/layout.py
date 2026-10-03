@@ -294,8 +294,16 @@ def semantic_style():
             dac.ColorPicker(
                 defaultValue="#fa8c16",
                 showText=True,
-                classNames={"function": "colorPicker.semanticClassNames"},
-                styles={"function": "colorPicker.semanticStyles"},
+                classNames={"root": "font-semibold"},
+                styles={
+                    "root": {
+                        "border": "1px solid var(--ant-color-primary-border)",
+                        "borderRadius": 6,
+                        "padding": 8,
+                        "background": "var(--ant-color-primary-bg)",
+                    },
+                    "description": {"color": "var(--ant-color-primary-text)"},
+                },
             ),
         ],
         vertical=True,
@@ -322,7 +330,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "value='#1677ff'\ncompleteValue='#1677ff'\nformat='hex'\nopen=False",
                             id="color-picker-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -387,27 +395,9 @@ dacfuncs.colorPicker.horizontalPanelRender = function (panel, info) {
     );
 };
 
-dacfuncs.colorPicker.semanticClassNames = function (info) {
-    return {
-        root: info && info.props && info.props.disabled
-            ? "opacity-50"
-            : "font-semibold"
-    };
-};
 
-dacfuncs.colorPicker.semanticStyles = function () {
-    return {
-        root: {
-            border: "1px solid var(--ant-color-primary-border)",
-            borderRadius: 6,
-            padding: 8,
-            background: "var(--ant-color-primary-bg)"
-        },
-        description: {
-            color: "var(--ant-color-primary-text)"
-        }
-    };
-};
+
+
 """
 
 CONTROLLED_CALLBACK = '''
@@ -522,9 +512,8 @@ DEMOS = (
         "color-picker-style-class",
         "color-picker",
         "自定义语义结构的样式和类",
-        "通过 classNames 和 styles 对象或函数定制语义结构",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=COLOR_PICKER_JS,
     ),
     DemoSpec(
         "color-picker-dash-state",

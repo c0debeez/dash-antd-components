@@ -8,7 +8,7 @@ import {
     useAntdDashEventProps,
     withDefaultConfigProvider,
 } from "utils/antd";
-import { getLoadingState } from "utils/dash3";
+import { getContextPath, getLoadingState } from "utils/dash3";
 import { isPlainObject, resolveProp } from "utils/funcs";
 
 /** AutoComplete */
@@ -24,6 +24,7 @@ const AutoComplete = (props: AutoCompleteProps) => {
     } = props;
     void _selectedValue;
 
+    const componentPath = getContextPath();
     const functionContext = { component: "AutoComplete", id: antdProps.id, props };
     const resolvedAntdProps = resolveProp(
         cleanAntdProps(antdProps as unknown as Record<string, unknown>),
@@ -31,7 +32,10 @@ const AutoComplete = (props: AutoCompleteProps) => {
     ) as Record<string, unknown>;
     const resolvedOptions = resolveProp(options, functionContext);
     const Component = AntdAutoComplete as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-    const normalizedOptions = useMemo(() => normalizeAutoCompleteOptions(resolvedOptions), [resolvedOptions]);
+    const normalizedOptions = useMemo(
+        () => normalizeAutoCompleteOptions(resolvedOptions, [...componentPath, "props", "options"]),
+        [componentPath, resolvedOptions]
+    );
     const renderedChildren =
         children == null
             ? children

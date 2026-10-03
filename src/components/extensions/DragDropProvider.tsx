@@ -1,4 +1,5 @@
 import React from "react";
+import { AsyncBoundary } from "../fragments/AsyncBoundary";
 import type { DragDropProviderProps } from "props/extensions/DndKit";
 
 const LazyDragDropProvider = React.lazy(() =>
@@ -9,9 +10,14 @@ const LazyDragDropProvider = React.lazy(() =>
 
 /** Dash-compatible drag-and-drop context powered by @dnd-kit/react. */
 const DragDropProvider = (props: DragDropProviderProps) => (
-    <React.Suspense fallback={null}>
+    <AsyncBoundary
+        componentName="DragDropProvider"
+        group="other"
+        componentProps={props as unknown as Record<string, unknown>}
+        fallback={null}
+    >
         <LazyDragDropProvider {...props} />
-    </React.Suspense>
+    </AsyncBoundary>
 );
 
 export default DragDropProvider;

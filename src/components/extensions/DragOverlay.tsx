@@ -1,4 +1,5 @@
 import React from "react";
+import { AsyncBoundary } from "../fragments/AsyncBoundary";
 import type { DragOverlayProps } from "props/extensions/DndKit";
 
 const LazyDragOverlay = React.lazy(() =>
@@ -9,9 +10,14 @@ const LazyDragOverlay = React.lazy(() =>
 
 /** Dash-compatible drag overlay powered by @dnd-kit/react. */
 const DragOverlay = (props: DragOverlayProps) => (
-    <React.Suspense fallback={null}>
+    <AsyncBoundary
+        componentName="DragOverlay"
+        group="other"
+        componentProps={props as unknown as Record<string, unknown>}
+        fallback={null}
+    >
         <LazyDragOverlay {...props} />
-    </React.Suspense>
+    </AsyncBoundary>
 );
 
 export default DragOverlay;

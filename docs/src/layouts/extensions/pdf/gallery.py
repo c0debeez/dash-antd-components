@@ -50,10 +50,7 @@ def get_example(identifier: str) -> tuple[Any, dict[str, Any]]:
         data["fonts"].append(
             {
                 "family": "Roboto",
-                "src": next(
-                    "/assets/official/" + asset.name
-                    for asset in (ROOT.parents[1] / "assets/official").glob("*-Roboto-Regular.ttf")
-                ),
+                "src": localize(RESOURCE_MAP["/fonts/Roboto-Regular.ttf"]),
             }
         )
     configuration = {key: data.get(key) for key in ["fonts", "emojiSource", "hyphenationCallback"]}

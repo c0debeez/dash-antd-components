@@ -162,16 +162,7 @@ dacfuncs.listy.groupTitle = function(groupKey) {
   return groupKey;
 };
 
-dacfuncs.listy.semanticStyles = function() {
-  return {
-    root: { borderColor: 'var(--ant-color-primary-border)' },
-    groupHeader: {
-      color: 'var(--ant-color-primary-text)',
-      background: 'var(--ant-color-primary-bg)'
-    },
-    item: { minHeight: 48 }
-  };
-};
+
 """
 
 
@@ -303,7 +294,11 @@ def semantic_style():
             "item": "listy-semantic-item",
             "groupHeader": "listy-semantic-group-header",
         },
-        styles={"function": "listy.semanticStyles"},
+        styles={
+            "root": {"borderColor": "var(--ant-color-primary-border)"},
+            "groupHeader": {"color": "var(--ant-color-primary-text)", "background": "var(--ant-color-primary-bg)"},
+            "item": {"minHeight": 48},
+        },
     )
 
 
@@ -467,9 +462,8 @@ DEMOS = (
         "listy-style-class",
         "listy",
         "语义化样式",
-        "通过 root、item 和 groupHeader 语义槽位定制样式和类名。",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=LISTY_JS,
     ),
     DemoSpec(
         "listy-scroll-to",

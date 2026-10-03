@@ -16,6 +16,7 @@ import type {
     DroppableProps,
     SortableProps,
 } from "props/extensions/DndKit";
+import { getLoadingState } from "utils/dash3";
 
 const DEFAULT_EVENT_TYPES: DndEventType[] = ["dragStart", "dragOver", "dragEnd"];
 
@@ -171,15 +172,15 @@ export const DragDropProvider = ({
             pointerActivationDistance === undefined
                 ? undefined
                 : [
-                    PointerSensor.configure({
-                        activationConstraints: [
-                            new PointerActivationConstraints.Distance({
-                                value: Math.max(pointerActivationDistance, 0),
-                            }),
-                        ],
-                    }),
-                    KeyboardSensor,
-                ],
+                      PointerSensor.configure({
+                          activationConstraints: [
+                              new PointerActivationConstraints.Distance({
+                                  value: Math.max(pointerActivationDistance, 0),
+                              }),
+                          ],
+                      }),
+                      KeyboardSensor,
+                  ],
         [pointerActivationDistance]
     );
 
@@ -328,7 +329,6 @@ export const Draggable = ({
     tabIndex,
     ...htmlProps
 }: DraggableProps) => {
-    void loading_state;
     void previousDragging;
     void previousDropping;
     void previousDragSource;
@@ -350,6 +350,7 @@ export const Draggable = ({
             tabIndex: disabled ? tabIndex : (tabIndex ?? 0),
             "data-dnd-draggable": dragId,
             "data-dnd-state": isDropping ? "dropping" : isDragging ? "dragging" : "idle",
+            "data-dash-is-loading": getLoadingState(loading_state) || undefined,
             ...(tag === "button" ? { type: "button" } : {}),
         },
         children
@@ -373,7 +374,6 @@ export const Droppable = ({
     className,
     ...htmlProps
 }: DroppableProps) => {
-    void loading_state;
     void previousDropTarget;
     const { ref, isDropTarget } = useDroppable({
         id: dropId,
@@ -393,6 +393,7 @@ export const Droppable = ({
             style,
             "data-dnd-droppable": dropId,
             "data-dnd-state": isDropTarget ? "over" : "idle",
+            "data-dash-is-loading": getLoadingState(loading_state) || undefined,
             ...(tag === "button" ? { type: "button" } : {}),
         },
         children
@@ -429,7 +430,6 @@ export const Sortable = ({
     tabIndex,
     ...htmlProps
 }: SortableProps) => {
-    void loading_state;
     void previousDragging;
     void previousDropping;
     void previousDragSource;
@@ -490,6 +490,7 @@ export const Sortable = ({
         "data-dnd-sortable": sortableId,
         "data-dnd-index": index,
         "data-dnd-state": isDropping ? "dropping" : isDragging ? "dragging" : isDropTarget ? "over" : "idle",
+        "data-dash-is-loading": getLoadingState(loading_state) || undefined,
     };
     if (asChild && !hasHandle && React.isValidElement(children)) {
         const child = children as React.ReactElement<{

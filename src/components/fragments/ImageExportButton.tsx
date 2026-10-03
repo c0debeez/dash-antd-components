@@ -1,7 +1,7 @@
 import CameraOutlined from "@ant-design/icons/CameraOutlined";
 import Button from "antd/es/button";
-import useLocale from "antd/es/locale/useLocale";
-import React from "react";
+import ConfigProvider from "antd/es/config-provider";
+import React, { useContext } from "react";
 import { getExtensionLocale } from "locales/extensionLocale";
 
 interface ImageExportButtonProps {
@@ -12,8 +12,8 @@ interface ImageExportButtonProps {
 
 /** Shared overlay control for browser-side image exports. */
 const ImageExportButton = ({ label, loading, onClick }: ImageExportButtonProps) => {
-    const [, localeCode] = useLocale("Upload");
-    const downloadLabel = label ?? getExtensionLocale(localeCode).downloadImage;
+    const { locale } = useContext(ConfigProvider.ConfigContext);
+    const downloadLabel = label ?? getExtensionLocale(locale?.locale).downloadImage;
 
     return (
         <Button

@@ -219,11 +219,18 @@ def semantic_style():
                 },
             ),
             dac.Tooltip(
-                dac.Button("函数样式", type="primary"),
-                title="函数提示",
+                dac.Button("Python 样式", type="primary"),
+                title="Python 提示",
                 arrow=False,
                 classNames={"root": "tooltip-semantic-root"},
-                styles={"function": "tooltip.semanticStyles"},
+                styles={
+                    "container": {
+                        "backgroundColor": "var(--ant-color-primary)",
+                        "padding": 12,
+                        "color": "var(--ant-color-text-light-solid)",
+                        "borderRadius": "var(--ant-border-radius)",
+                    }
+                },
             ),
         ],
         gap="medium",
@@ -253,7 +260,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "open=False",
                             id="tooltip-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -270,23 +277,6 @@ def dash_state():
         align="start",
     )
 
-
-TOOLTIP_JS = """
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.tooltip = dacfuncs.tooltip || {};
-
-dacfuncs.tooltip.semanticStyles = function (info) {
-    if (!info || !info.props || info.props.arrow) return {};
-    return {
-        container: {
-            backgroundColor: "var(--ant-color-primary)",
-            padding: 12,
-            color: "var(--ant-color-text-light-solid)",
-            borderRadius: "var(--ant-border-radius)"
-        }
-    };
-};
-"""
 
 ARROW_CALLBACK = """
 @app.callback(
@@ -362,9 +352,8 @@ DEMOS = (
         "tooltip-style-class",
         "tooltip",
         "自定义语义结构的样式和类",
-        "通过对象和命名函数定制语义结构并适配主题",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=TOOLTIP_JS,
     ),
     DemoSpec(
         "tooltip-dash-state",

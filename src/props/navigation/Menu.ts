@@ -1,15 +1,14 @@
 import React from "react";
 import { CommonProps } from "props/shared/common";
 import { DashBaseProps, DashStyle, PersistenceProps } from "props/shared/dash";
-import type { MenuTheme } from "antd";
+import type { MenuProps as AntdMenuProps, MenuTheme } from "antd";
 import type { FunctionProps } from "props/shared/compound";
 
-import {
-    MenuDividerType as AntdMenuDividerType,
-    MenuItemGroupType as AntdMenuItemGroupType,
-    MenuItemType as AntdMenuItemType,
-    SubMenuType as AntdSubMenuType,
-} from "antd/es/menu/interface";
+type AntdItemType = NonNullable<NonNullable<AntdMenuProps["items"]>[number]>;
+type AntdMenuDividerType = Extract<AntdItemType, { type: "divider" }>;
+type AntdMenuItemGroupType = Extract<AntdItemType, { type: "group" }>;
+type AntdMenuItemType = Extract<AntdItemType, { type?: "item" }>;
+type AntdSubMenuType = Extract<AntdItemType, { type?: "submenu" }>;
 
 export type MenuMode = "horizontal" | "vertical" | "inline";
 export type TriggerSubMenuAction = "click" | "hover";
@@ -170,9 +169,9 @@ export interface MenuProps extends DashBaseProps, CommonProps, PersistenceProps 
     /** Custom placements for the menu items */
     builtinPlacements?: BuiltinPlacements;
     /** Icon displayed for menu items */
-    itemIcon?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    itemIcon?: React.ReactNode | FunctionProps;
     /** Icon displayed for expanded submenus */
-    expandIcon?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    expandIcon?: React.ReactNode | FunctionProps;
     /** Indicator for overflowed menu items */
     overflowedIndicator?: React.ReactNode;
     /** Whether overflowed menu items are disabled. */

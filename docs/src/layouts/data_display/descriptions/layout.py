@@ -255,7 +255,11 @@ def semantic_style():
             dac.Descriptions(
                 **shared,
                 size="large",
-                styles={"function": "descriptions.semanticStyles"},
+                styles={
+                    "root": {"border": "1px solid var(--ant-color-primary-border)", "borderRadius": "var(--ant-border-radius)"},
+                    "label": {"color": "var(--ant-color-primary-text)"},
+                    "content": {"color": "var(--ant-color-text)"},
+                },
             ),
         ],
         vertical=True,
@@ -311,25 +315,6 @@ def long_text():
         },
     )
 
-
-DESCRIPTIONS_JS = """
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.descriptions = dacfuncs.descriptions || {};
-
-dacfuncs.descriptions.semanticStyles = function (info) {
-    if (info && info.props && info.props.size === "large") {
-        return {
-            root: {
-                border: "1px solid var(--ant-color-primary-border)",
-                borderRadius: "var(--ant-border-radius)"
-            },
-            label: { color: "var(--ant-color-primary-text)" },
-            content: { color: "var(--ant-color-text)" }
-        };
-    }
-    return {};
-};
-"""
 
 SIZE_CALLBACK = """
 @app.callback(
@@ -410,9 +395,8 @@ DEMOS = (
         "descriptions-style-class",
         "descriptions",
         "自定义语义结构的样式和类",
-        "classNames 和 styles 支持对象，styles 也支持命名浏览器函数",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=DESCRIPTIONS_JS,
         wide=True,
     ),
     DemoSpec(

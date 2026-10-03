@@ -181,7 +181,7 @@ def semantic_style():
     return dac.Space(
         [
             dac.Button("对象样式", id="modal-style-object-open"),
-            dac.Button("函数样式", id="modal-style-function-open"),
+            dac.Button("Python 样式", id="modal-style-function-open"),
             dac.Modal(
                 "通过对象定制标题和内容区域。",
                 id="modal-style-object",
@@ -194,12 +194,12 @@ def semantic_style():
                 },
             ),
             dac.Modal(
-                "通过命名浏览器函数返回语义样式。",
+                "通过命名浏览器Python 返回语义样式。",
                 id="modal-style-function",
-                title="函数语义样式",
+                title="Python 语义样式",
                 open=False,
-                classNames={"function": "modal.semanticClassNames"},
-                styles={"function": "modal.semanticStyles"},
+                classNames={"container": "border border-dashed border-[var(--ant-color-success)]"},
+                styles={"title": {"color": "var(--ant-color-success)"}, "body": {"background": "var(--ant-color-success-bg)"}},
             ),
         ],
         wrap=True,
@@ -222,7 +222,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "open=False\nn_confirm=0\nn_cancel=0\nn_after_close=0",
                             id="modal-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -239,24 +239,6 @@ def dash_state():
         align="start",
     )
 
-
-MODAL_JS = """
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.modal = dacfuncs.modal || {};
-
-dacfuncs.modal.semanticClassNames = function () {
-    return {
-        container: "border border-dashed border-[var(--ant-color-success)]"
-    };
-};
-
-dacfuncs.modal.semanticStyles = function () {
-    return {
-        title: { color: "var(--ant-color-success)" },
-        body: { background: "var(--ant-color-success-bg)" }
-    };
-};
-"""
 
 BASIC_CALLBACK = """
 @app.callback(
@@ -501,9 +483,8 @@ DEMOS = (
         "modal-semantic-style",
         "modal",
         "自定义语义结构的样式和类",
-        "classNames 和 styles 支持对象或命名浏览器函数",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=MODAL_JS,
         python_callback=STYLE_CALLBACK,
     ),
     DemoSpec(

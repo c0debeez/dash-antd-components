@@ -6,39 +6,6 @@ import dash_antd_components as dac
 
 from ...spec import DemoSpec
 
-DIVIDER_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.divider = dacfuncs.divider || {};
-
-dacfuncs.divider.classNames = function (info) {
-    if (info && info.props && info.props.titlePlacement === "start") {
-        return {
-            root: "divider-function-root",
-            rail: "!border-blue-500",
-            content: "text-blue-600"
-        };
-    }
-    return {
-        root: "divider-function-root",
-        rail: "!border-slate-400",
-        content: "text-slate-600"
-    };
-};
-
-dacfuncs.divider.styles = function (info) {
-    if (info && info.props && info.props.size === "small") {
-        return {
-            root: { opacity: 0.6, cursor: "default" },
-            rail: { borderColor: "#1677ff" },
-            content: { color: "#1677ff" }
-        };
-    }
-    return {
-        root: { backgroundColor: "#fafafa" },
-        rail: { borderColor: "#d9d9d9" },
-        content: { color: "#595959" }
-    };
-};"""
-
 
 def horizontal():
     text = (
@@ -187,7 +154,7 @@ def component_token():
         ),
         theme={
             "token": {"margin": 24, "marginLG": 48, "lineWidth": 5, "colorSplit": "#1677ff"},
-            "components": {"Divider": {"verticalMarginInline": 16, "textPaddingInline": 16, "orientationMargin": 0.2}},
+            "components": {"Divider": {"verticalMarginInline": 16, "textPaddingInline": 16}},
         },
     )
 
@@ -220,7 +187,7 @@ def semantic_style():
             dac.Divider(
                 "classNames Function",
                 titlePlacement="start",
-                classNames={"function": "divider.classNames"},
+                classNames={"root": "divider-function-root", "rail": "!border-blue-500", "content": "text-blue-600"},
             ),
             dac.Divider(
                 "styles Object",
@@ -230,7 +197,15 @@ def semantic_style():
                     "content": {"color": "#389e0d", "fontStyle": "italic"},
                 },
             ),
-            dac.Divider("styles Function", size="small", styles={"function": "divider.styles"}),
+            dac.Divider(
+                "styles Function",
+                size="small",
+                styles={
+                    "root": {"opacity": 0.6, "cursor": "default"},
+                    "rail": {"borderColor": "#1677ff"},
+                    "content": {"color": "#1677ff"},
+                },
+            ),
         ]
     )
 
@@ -248,8 +223,7 @@ DEMOS = (
         "divider-semantic-style",
         "divider",
         "自定义语义结构的样式和类",
-        "classNames 和 styles 支持对象与命名函数引用",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=DIVIDER_JS,
     ),
 )

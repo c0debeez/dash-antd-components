@@ -39,7 +39,7 @@
         }
       },
       "sourceId": "dac-reference-basic-interval",
-      "sourcePath": "docs/src/resources/chart/references.json"
+      "sourcePath": "src/resources/chart/references.json"
     },
     {
       "id": "dac-reference-line-point",
@@ -92,7 +92,7 @@
         ]
       },
       "sourceId": "dac-reference-line-point",
-      "sourcePath": "docs/src/resources/chart/references.json"
+      "sourcePath": "src/resources/chart/references.json"
     },
     {
       "id": "dac-reference-sunburst",
@@ -134,7 +134,7 @@
         }
       },
       "sourceId": "dac-reference-sunburst",
-      "sourcePath": "docs/src/resources/chart/references.json"
+      "sourcePath": "src/resources/chart/references.json"
     },
     {
       "id": "dac-reference-grouped-bar",
@@ -205,7 +205,7 @@
         }
       },
       "sourceId": "dac-reference-grouped-bar",
-      "sourcePath": "docs/src/resources/chart/references.json"
+      "sourcePath": "src/resources/chart/references.json"
     },
     {
       "id": "dac-reference-heatmap",
@@ -272,7 +272,7 @@
         }
       },
       "sourceId": "dac-reference-heatmap",
-      "sourcePath": "docs/src/resources/chart/references.json"
+      "sourcePath": "src/resources/chart/references.json"
     },
     {
       "id": "dac-reference-donut",
@@ -338,7 +338,7 @@
         }
       },
       "sourceId": "dac-reference-donut",
-      "sourcePath": "docs/src/resources/chart/references.json"
+      "sourcePath": "src/resources/chart/references.json"
     },
     {
       "id": "dac-reference-bubble",
@@ -398,7 +398,7 @@
         }
       },
       "sourceId": "dac-reference-bubble",
-      "sourcePath": "docs/src/resources/chart/references.json"
+      "sourcePath": "src/resources/chart/references.json"
     },
     {
       "id": "dac-reference-pareto",
@@ -579,12 +579,12 @@
         ]
       },
       "sourceId": "dac-reference-pareto",
-      "sourcePath": "docs/src/resources/chart/references.json"
+      "sourcePath": "src/resources/chart/references.json"
     },
     {
       "id": "dac-reference-channel-target",
       "sourceId": "dac-reference-channel-target",
-      "sourcePath": "docs/src/resources/chart/references.json",
+      "sourcePath": "src/resources/chart/references.json",
       "title": "渠道营收与目标 / Channel revenue and target",
       "description": "渠道营收与目标 / Channel revenue and target",
       "category": "view",
@@ -821,7 +821,7 @@
     {
       "id": "dac-reference-normalized-area",
       "sourceId": "dac-reference-normalized-area",
-      "sourcePath": "docs/src/resources/chart/references.json",
+      "sourcePath": "src/resources/chart/references.json",
       "title": "流量来源占比趋势 / Traffic source share trend",
       "description": "流量来源占比趋势 / Traffic source share trend",
       "category": "area",

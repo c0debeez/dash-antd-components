@@ -1,6 +1,7 @@
 import { Skeleton } from "antd";
 import React from "react";
 import type { MarkdownProps } from "props/extensions/Markdown";
+import { AsyncBoundary } from "../fragments/AsyncBoundary";
 
 const LazyMarkdown = React.lazy(() => import(/* webpackChunkName: "async-markdown" */ "../fragments/Markdown"));
 
@@ -11,7 +12,10 @@ const Markdown = (props: MarkdownProps) => {
     const skeletonRows = Math.min(Math.max(lineCount, 2), 5);
 
     return (
-        <React.Suspense
+        <AsyncBoundary
+            componentName="Markdown"
+            group="data-display"
+            componentProps={props as unknown as Record<string, unknown>}
             fallback={
                 <div
                     aria-hidden
@@ -23,7 +27,7 @@ const Markdown = (props: MarkdownProps) => {
             }
         >
             <LazyMarkdown {...props} />
-        </React.Suspense>
+        </AsyncBoundary>
     );
 };
 

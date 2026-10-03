@@ -98,7 +98,7 @@ def controlled():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "value='地图'",
                             id="segmented-controlled-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -268,7 +268,11 @@ def semantic_style():
                 options=options,
                 vertical=True,
                 classNames={"root": "segmented-semantic-root"},
-                styles={"function": "segmented.semanticStyles"},
+                styles={
+                    "root": {"width": 112, "padding": 4, "border": "1px solid var(--ant-color-primary-border)"},
+                    "icon": {"color": "var(--ant-color-primary)"},
+                    "item": {"textAlign": "start"},
+                },
             ),
         ],
         vertical=True,
@@ -292,7 +296,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "value='列表'",
                             id="segmented-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -350,23 +354,6 @@ def show_segmented_state(value):
     return f"value={value!r}"
 """
 
-SEGMENTED_JS = """
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.segmented = dacfuncs.segmented || {};
-
-dacfuncs.segmented.semanticStyles = function (info) {
-    var vertical = Boolean(info && info.props && info.props.vertical);
-    return vertical ? {
-        root: {
-            width: 112,
-            padding: 4,
-            border: "1px solid var(--ant-color-primary-border)"
-        },
-        icon: { color: "var(--ant-color-primary)" },
-        item: { textAlign: "start" }
-    } : {};
-};
-"""
 
 DEMOS = (
     DemoSpec("segmented-basic", "segmented", "基本", "最基本的分段控制器。", basic),
@@ -406,9 +393,8 @@ DEMOS = (
         "segmented-style-class",
         "segmented",
         "自定义语义结构的样式和类",
-        "通过对象和命名函数定制语义节点，并适配亮暗主题。",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=SEGMENTED_JS,
     ),
     DemoSpec(
         "segmented-dash-state",

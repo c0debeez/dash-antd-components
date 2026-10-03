@@ -545,13 +545,17 @@ def population_analysis():
             ),
             dac.Sheet(
                 id="sheet-population-sheet",
+                key="sheet-population-0",
                 dataCfg=cast(SheetDataConfigType, data_cfg),
                 options=cast(SheetOptionsType, options),
                 sheetType=sheet_type,
                 events={"tooltip:action": True},
                 style={"height": 520},
             ),
-            dcc.Store(id="sheet-population-state", data={"drilled": False}),
+            dcc.Store(
+                id="sheet-population-state",
+                data={"drilled": False, "merged": False, "revision": 0},
+            ),
         ],
         vertical=True,
         gap="middle",
@@ -738,7 +742,7 @@ DEMOS = (
         "sheet-dynamic",
         "sheet",
         "动态数据",
-        "普通 Dash 回调可直接替换 dataCfg，并复用 S2 实例重新计算布局。",
+        "普通 Dash 回调可直接替换 dataCfg，并更新 Sheet 表格布局。",
         dynamic,
         wide=True,
     ),
@@ -756,7 +760,7 @@ DEMOS = (
         "sheet-theme",
         "sheet",
         "主题",
-        "切换 S2 内置主题，或选择品牌色并在浏览器端自动生成完整色板。",
+        "默认主题基于当前 ConfigProvider 提供的 Ant Design Theme Token 生成，与 AntV S2 原生 default 主题不同；也可切换 S2 内置主题，或选择品牌色并在浏览器端自动生成完整色板。",
         theme,
         python_callback=THEME_CALLBACK,
         source="dash",
@@ -775,7 +779,7 @@ DEMOS = (
         "sheet",
         "数据联动",
         (
-            "选择 S2 单元格后，根据 selectionState 的行列条件更新右侧图表；"
+            "选择 Sheet 单元格后，根据 selectionState 的行列条件更新右侧图表；"
             "再次点击已选单元格、点击表格空白处或按 Esc 可取消筛选并恢复全部数据。"
         ),
         events,
@@ -802,7 +806,7 @@ DEMOS = (
     DemoSpec(
         "sheet-population-analysis",
         "sheet",
-        "人群分析表",
+        "占比/对比表",
         "使用 Radio 切换分群下钻、单人群占比、指标对比和多人群对比分析。",
         population_analysis,
         python_callback=POPULATION_CALLBACK,

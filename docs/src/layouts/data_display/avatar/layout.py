@@ -197,7 +197,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "n_clicks=0\nn_error=0",
                             id="avatar-state-output",
                             className="m-0 rounded bg-(--ant-color-fill-quaternary) p-3",

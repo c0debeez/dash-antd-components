@@ -1,4 +1,4 @@
-"""Server-side OpenAI integration for the G2 documentation example."""
+"""Offline Chart generation and prerecorded documentation responses."""
 
 from __future__ import annotations
 
@@ -7,17 +7,19 @@ import logging
 import re
 from collections.abc import AsyncIterator
 from copy import deepcopy
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
-from openai import AsyncOpenAI
-from openai.types.chat import ChatCompletionMessageParam
+if TYPE_CHECKING:
+    from openai import AsyncOpenAI
+    from openai.types.chat import ChatCompletionMessageParam
 
 from dash_antd_components.prompts import chart
 from dash_antd_components.validators.chart import validate_options
 
 from ...config import Settings
 from .chart_retrieval import format_chart_retrieval_context, search_chart_examples
-from .llm import LLM_ERROR_EVENT, openai_error_message
+from .llm import LLM_ERROR_EVENT
+from .llm_fixtures import prerecorded_response
 from .sse import sse_event
 
 LOGGER = logging.getLogger(__name__)
@@ -268,22 +270,14 @@ async def generate_chart_options(user_prompt: str, client: AsyncOpenAI, settings
 
 async def generate_chart_events(
     user_prompt: str,
-    client: AsyncOpenAI | None,
-    settings: Settings,
 ) -> AsyncIterator[str]:
-    """Generate validated G2 options as a POST EventSource response."""
+    """Replay validated G2 options as a POST EventSource response."""
     try:
-        if client is None:
-            raise RuntimeError("OPENAI_API_KEY is not configured")
-        if not settings.openai_model:
-            raise RuntimeError("OPENAI_MODEL is not configured")
-        if settings.openai_model.startswith("="):
-            raise ValueError("OPENAI_MODEL 配置无效：模型名称不能以 '=' 开头。")
-        options = await generate_chart_options(user_prompt, client, settings)
+        options = prerecorded_response("chart", user_prompt)
         yield sse_event(0, json.dumps(options, ensure_ascii=False, separators=(",", ":")))
     except Exception as error:
-        LOGGER.exception("OpenAI G2 generation failed")
-        yield sse_event(0, openai_error_message(error, settings), event=LLM_ERROR_EVENT)
+        LOGGER.warning("Chart demo fixture unavailable: %s", error)
+        yield sse_event(0, "This demo only supports its predefined prompts.", event=LLM_ERROR_EVENT)
 
 
 __all__ = [

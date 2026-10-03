@@ -9,7 +9,7 @@ import {
     useAntdDashEventProps,
     withDefaultConfigProvider,
 } from "utils/antd";
-import { getLoadingState } from "utils/dash3";
+import { getContextPath, getLoadingState } from "utils/dash3";
 import { isPlainObject, resolveProp } from "utils/funcs";
 
 type MentionsDashProps = MentionsProps & {
@@ -56,13 +56,17 @@ const Mentions = (props: MentionsProps) => {
     void _selectedOption;
     void _selectedPrefix;
     const Component = AntdMentions as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const componentPath = getContextPath();
     const functionContext = { component: "Mentions", id: antdProps.id, props };
     const resolvedAntdProps = resolveProp(
         cleanAntdProps(antdProps as unknown as Record<string, unknown>),
         functionContext
     ) as Record<string, unknown>;
     const resolvedOptions = resolveProp(options, functionContext);
-    const normalizedOptions = useMemo(() => normalizeOptions(resolvedOptions), [resolvedOptions]);
+    const normalizedOptions = useMemo(
+        () => normalizeOptions(resolvedOptions, [...componentPath, "props", "options"]),
+        [componentPath, resolvedOptions]
+    );
     const resolvedPopupRender = resolvedAntdProps.popupRender;
     const popupRender =
         typeof resolvedPopupRender === "function"

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef } from "react";
 import NProgressLib from "nprogress";
+import { theme as antdTheme } from "antd";
 import { TopProgressProps } from "props/extensions/TopProgress";
 import "nprogress/nprogress.css";
 import { getLoadingStateTree } from "utils/dash3";
@@ -10,6 +11,17 @@ type NProgressOptions = Parameters<typeof NProgressLib.configure>[0] & {
 };
 
 const clampProgress = (value: number): number => Math.min(Math.max(value, 0), 1);
+
+const getSafeCssColor = (value: string | undefined, fallback: string): string => {
+    const candidate = value?.trim();
+    if (!candidate) {
+        return fallback;
+    }
+    if (typeof CSS !== "undefined" && CSS.supports?.("color", candidate)) {
+        return candidate;
+    }
+    return fallback;
+};
 
 /** TopProgress */
 const TopProgress = ({
@@ -35,12 +47,13 @@ const TopProgress = ({
     barSelector = '[role="bar"]',
     spinnerSelector = '[role="spinner"]',
     positionUsing = "",
-    color = "#1677ff",
+    color,
     height = 1,
     zIndex = 99999,
     loading_state,
     ...others
 }: TopProgressProps) => {
+    const { token } = antdTheme.useToken();
     const isLoading = getLoadingStateTree(loading_state);
     const shouldSpin = spinning || isLoading;
     const startTimerRef = useRef<number | null>(null);
@@ -154,21 +167,22 @@ const TopProgress = ({
         [clearTimers]
     );
 
+    const progressColor = getSafeCssColor(color, token.colorPrimary);
     const customStyle = `
             #nprogress .bar {
-                background: ${color};
+                background: ${progressColor};
                 height: ${Math.max(height, 0)}px;
                 z-index: ${zIndex};
             }
             #nprogress .peg {
-                box-shadow: 0 0 10px ${color}, 0 0 5px ${color};
+                box-shadow: 0 0 10px ${progressColor}, 0 0 5px ${progressColor};
             }
             #nprogress .spinner {
                 z-index: ${zIndex};
             }
             #nprogress .spinner-icon {
-                border-top-color: ${color};
-                border-left-color: ${color};
+                border-top-color: ${progressColor};
+                border-left-color: ${progressColor};
             }
         `;
     return (

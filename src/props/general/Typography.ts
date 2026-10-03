@@ -2,8 +2,11 @@
 import React from "react";
 import { DashBaseProps, PersistenceProps } from "props/shared/dash";
 import type { DirectionType } from "antd/es/config-provider";
-import type { BaseType } from "antd/es/typography/Base";
+import type { GetProps } from "antd";
+import type AntdTypography from "antd/es/typography";
 import { CommonProps, FunctionProps } from "props/shared/common";
+
+type TypographyBaseType = NonNullable<GetProps<typeof AntdTypography.Text>["type"]>;
 
 export interface AutoSizeType {
     minRows?: number;
@@ -83,7 +86,7 @@ export interface CopyConfig {
     /** Custom copy icon: [copyIcon, copiedIcon] */
     icon?: React.ReactNode[];
     /** Custom tooltip text, hide when it is false */
-    tooltips?: any;
+    tooltips?: React.ReactNode;
     /** The Mime Type of the text */
     format?: "text/plain" | "text/html";
     /** Set tabIndex of the copy button */
@@ -132,7 +135,7 @@ export interface BlockProps extends TypographyProps, PersistenceProps {
               /** Custom copy icon: [copyIcon, copiedIcon] */
               icon?: React.ReactNode[];
               /** Custom tooltip text, hide when it is false */
-              tooltips?: any;
+              tooltips?: React.ReactNode;
               /** The Mime Type of the text */
               format?: "text/plain" | "text/html";
               /** Set tabIndex of the copy button */
@@ -141,7 +144,7 @@ export interface BlockProps extends TypographyProps, PersistenceProps {
     /** Typography action placement config. */
     actions?: TypographyActionsConfig;
     /** Content type */
-    type?: BaseType;
+    type?: TypographyBaseType;
     /** Disabled content */
     disabled?: boolean;
     /** Display ellipsis when text overflows, can configure rows and expandable by using object. */

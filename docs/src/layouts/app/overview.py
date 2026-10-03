@@ -21,7 +21,7 @@ app = Dash(__name__)
 app.layout = dac.ConfigProvider(
     dac.Flex(
         [
-            dac.Title("Dash Ant Design", level=2),
+            dac.Title("Dash Antd Components", level=2),
             dac.Button("Click me", id="hello-button", type="primary"),
             dac.Text("Ready", id="hello-output"),
         ],
@@ -231,7 +231,7 @@ def overview_code(
     show_line_numbers=False,
 ):
     content = (
-        dac.Prism(
+        dac.Highlight(
             code=code,
             language=language,
             copyable=copyable,
@@ -245,7 +245,7 @@ def overview_code(
             html.Code(code),
             className=(
                 "m-0 min-h-0 flex-1 overflow-x-auto bg-white p-4 font-mono text-sm leading-6 "
-                "text-gray-900 dark:bg-[var(--ant-color-bg-container)] dark:text-[#e6ecf4]"
+                "text-gray-900 dark:bg-[#101723] dark:text-[#e6ecf4]"
             ),
             **({"id": content_id} if content_id else {}),
         )
@@ -257,7 +257,7 @@ def overview_code(
                 className=(
                     "border-0 border-b border-solid border-gray-200 bg-gray-50 px-4 py-2 "
                     "text-xs font-semibold text-gray-600 dark:border-[#2d3e55] "
-                    "dark:bg-[var(--ant-color-bg-elevated)] dark:text-[#aab9cb]"
+                    "dark:bg-[#172235] dark:text-[#aab9cb]"
                 ),
             ),
             content,
@@ -311,7 +311,7 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
         [
             html.Header(
                 [
-                    dac.Title("Dash Ant Design", level=2, className="mb-0"),
+                    dac.Title("Dash Antd Components", level=2, className="mb-0"),
                     dac.Paragraph(
                         text("overview_description", locale),
                         type="secondary",
@@ -332,13 +332,23 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
                 [
                     html.Div(
                         [
-                            dac.Title(text("overview_install", locale), level=3, className="mb-2"),
-                            dac.Paragraph(text("overview_install_description", locale), type="secondary"),
+                            dac.Title(
+                                text("overview_install", locale),
+                                level=3,
+                                className="mb-2",
+                            ),
+                            dac.Paragraph(
+                                text("overview_install_description", locale),
+                                type="secondary",
+                            ),
                             dac.Space(
                                 [
                                     dac.Tag("Python >= 3.9", color="blue"),
                                     dac.Tag("Dash >= 2.0.0", color="cyan"),
-                                    dac.Tag(text("overview_dash_recommended", locale), color="green"),
+                                    dac.Tag(
+                                        text("overview_dash_recommended", locale),
+                                        color="green",
+                                    ),
                                 ],
                                 wrap=True,
                             ),
@@ -379,7 +389,10 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
                                 id="overview-mcp-agent",
                                 value="codex",
                                 options=[{"label": guide["label"], "value": key} for key, guide in mcp_agent_guides.items()],
-                                **cast(Any, {"aria-label": text("overview_mcp_agent_label", locale)}),
+                                **cast(
+                                    Any,
+                                    {"aria-label": text("overview_mcp_agent_label", locale)},
+                                ),
                                 className="w-full sm:w-64",
                             ),
                             dac.Paragraph(
@@ -398,7 +411,11 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
                         language="bash",
                         copyable=True,
                     ),
-                    dac.Title(text("overview_mcp_usage", locale), level=4, className="mb-2 mt-6"),
+                    dac.Title(
+                        text("overview_mcp_usage", locale),
+                        level=4,
+                        className="mb-2 mt-6",
+                    ),
                     dac.Paragraph(text("overview_mcp_usage_description", locale), type="secondary"),
                     overview_code(
                         text("overview_mcp_prompt_label", locale),
@@ -444,7 +461,7 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
                             ),
                             dac.Select(
                                 id="overview-naming-page-size",
-                                value=20,
+                                value=10,
                                 options=naming_page_size_options,
                                 className="w-full md:ml-auto md:w-32",
                             ),
@@ -474,13 +491,13 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
                         dataSource=naming_rows,
                         pagination={
                             "current": 1,
-                            "pageSize": 20,
+                            "pageSize": 10,
                             "showSizeChanger": False,
                             "showQuickJumper": True,
                             "hideOnSinglePage": False,
                             "responsive": True,
                         },
-                        paginationInfo={"current": 1, "pageSize": 20},
+                        paginationInfo={"current": 1, "pageSize": 10},
                         scroll={"x": 720},
                         size="small",
                         bordered=True,
@@ -488,7 +505,7 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
                     html.Div(
                         text("overview_naming_pagination_summary", locale)
                         .replace("{start}", "1")
-                        .replace("{end}", str(min(20, len(naming_rows))))
+                        .replace("{end}", str(min(10, len(naming_rows))))
                         .replace("{total}", str(len(naming_rows))),
                         id="overview-naming-pagination-summary",
                         className="mt-3 text-right text-sm text-gray-500 dark:text-gray-400",
@@ -499,7 +516,10 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
             html.Section(
                 [
                     dac.Title(text("overview_quick_start", locale), level=3, className="mb-2"),
-                    dac.Paragraph(text("overview_quick_start_description", locale), type="secondary"),
+                    dac.Paragraph(
+                        text("overview_quick_start_description", locale),
+                        type="secondary",
+                    ),
                     overview_code(
                         "app.py",
                         OVERVIEW_APP_CODE,
@@ -512,12 +532,19 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
             ),
             html.Section(
                 [
-                    dac.Title(text("overview_common_patterns", locale), level=3, className="mb-5"),
+                    dac.Title(
+                        text("overview_common_patterns", locale),
+                        level=3,
+                        className="mb-5",
+                    ),
                     html.Div(
                         [
                             html.Div(
                                 [
-                                    dac.Icon(icon="apartment-outlined", className="mb-3 text-2xl text-blue-600"),
+                                    dac.Icon(
+                                        icon="apartment-outlined",
+                                        className="mb-3 text-2xl text-blue-600",
+                                    ),
                                     dac.Title(text("overview_composition", locale), level=4),
                                     dac.Paragraph(
                                         text("overview_composition_description", locale),
@@ -525,11 +552,14 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
                                         className="mb-0",
                                     ),
                                 ],
-                                className="rounded-md border border-solid border-gray-200 p-5 dark:border-[#303030]",
+                                className="rounded-md border border-solid border-gray-200 p-5 dark:border-[#263347]",
                             ),
                             html.Div(
                                 [
-                                    dac.Icon(icon="api-outlined", className="mb-3 text-2xl text-blue-600"),
+                                    dac.Icon(
+                                        icon="api-outlined",
+                                        className="mb-3 text-2xl text-blue-600",
+                                    ),
                                     dac.Title(text("overview_callbacks", locale), level=4),
                                     dac.Paragraph(
                                         text("overview_callbacks_description", locale),
@@ -537,11 +567,14 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
                                         className="mb-0",
                                     ),
                                 ],
-                                className="rounded-md border border-solid border-gray-200 p-5 dark:border-[#303030]",
+                                className="rounded-md border border-solid border-gray-200 p-5 dark:border-[#263347]",
                             ),
                             html.Div(
                                 [
-                                    dac.Icon(icon="control-outlined", className="mb-3 text-2xl text-blue-600"),
+                                    dac.Icon(
+                                        icon="control-outlined",
+                                        className="mb-3 text-2xl text-blue-600",
+                                    ),
                                     dac.Title(text("overview_global_config", locale), level=4),
                                     dac.Paragraph(
                                         text("overview_global_config_description", locale),
@@ -549,7 +582,7 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
                                         className="mb-0",
                                     ),
                                 ],
-                                className="rounded-md border border-solid border-gray-200 p-5 dark:border-[#303030]",
+                                className="rounded-md border border-solid border-gray-200 p-5 dark:border-[#263347]",
                             ),
                         ],
                         className="grid gap-4 md:grid-cols-3",
@@ -559,12 +592,20 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
             ),
             html.Section(
                 [
-                    dac.Title(text("overview_function_reference", locale), level=3, className="mb-2"),
+                    dac.Title(
+                        text("overview_function_reference", locale),
+                        level=3,
+                        className="mb-2",
+                    ),
                     dac.Paragraph(
                         text("overview_function_reference_description", locale),
                         type="secondary",
                     ),
-                    dac.Title(text("overview_function_props_how", locale), level=4, className="mb-2"),
+                    dac.Title(
+                        text("overview_function_props_how", locale),
+                        level=4,
+                        className="mb-2",
+                    ),
                     dac.Paragraph(
                         text("overview_function_props_how_description", locale),
                         type="secondary",
@@ -588,7 +629,11 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
                         ],
                         className="grid min-w-0 items-stretch gap-4 lg:grid-cols-2",
                     ),
-                    dac.Title(text("overview_function_props_options", locale), level=4, className="mb-2 mt-6"),
+                    dac.Title(
+                        text("overview_function_props_options", locale),
+                        level=4,
+                        className="mb-2 mt-6",
+                    ),
                     dac.Paragraph(
                         text("overview_function_props_options_description", locale),
                         type="secondary",

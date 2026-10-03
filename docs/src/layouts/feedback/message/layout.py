@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import uuid
+from inspect import getsource
 
 from dash import dcc
 
@@ -141,59 +142,39 @@ def sequence():
     )
 
 
+def message_styles(message_type):
+    styles = {
+        "root": {
+            "backgroundColor": "#f6ffed",
+            "border": "2px solid #95de64",
+            "borderRadius": 16,
+            "boxShadow": "4px 4px 0 #d9f7be",
+        },
+        "icon": {"color": "#237804"},
+        "title": {"color": "#237804", "fontWeight": 600},
+    }
+    if message_type == "error":
+        styles["root"].update(
+            backgroundColor="#fff2f0",
+            borderColor="#ffccc7",
+            boxShadow="4px 4px 0 #ffccc7",
+        )
+        styles["icon"]["color"] = "#cf1322"
+        styles["title"]["color"] = "#cf1322"
+    return styles
+
+
 def semantic_style():
     return dac.Space(
         [
             dac.Button("对象样式", id="message-style-object"),
-            dac.Button("函数样式", id="message-style-function", type="primary"),
+            dac.Button("Python 样式", id="message-style-python", type="primary"),
             dac.Fragment(id="message-semantic-object"),
-            dac.Fragment(id="message-semantic-function"),
+            dac.Fragment(id="message-semantic-python"),
         ],
         wrap=True,
     )
 
-
-MESSAGE_JS = """
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.message = dacfuncs.message || {};
-
-var messageDefaultStyles = {
-    root: {
-        backgroundColor: "#f6ffed",
-        border: "2px solid #95de64",
-        borderRadius: 16,
-        boxShadow: "4px 4px 0 #d9f7be"
-    },
-    icon: {
-        color: "#237804"
-    },
-    title: {
-        color: "#237804",
-        fontWeight: 600
-    }
-};
-
-dacfuncs.message.semanticStyles = function (info) {
-    if (info.props.type === "error") {
-        return {
-            root: {
-                ...messageDefaultStyles.root,
-                backgroundColor: "#fff2f0",
-                borderColor: "#ffccc7",
-                boxShadow: "4px 4px 0 #ffccc7"
-            },
-            icon: {
-                color: "#cf1322"
-            },
-            title: {
-                color: "#cf1322",
-                fontWeight: 600
-            }
-        };
-    }
-    return messageDefaultStyles;
-};
-"""
 
 BASIC_CALLBACK = """
 import uuid
@@ -409,9 +390,9 @@ import uuid
 
 @app.callback(
     Output("message-semantic-object", "children"),
-    Output("message-semantic-function", "children"),
+    Output("message-semantic-python", "children"),
     Input("message-style-object", "n_clicks"),
-    Input("message-style-function", "n_clicks"),
+    Input("message-style-python", "n_clicks"),
     prevent_initial_call=True,
 )
 def show_styled_message(object_clicks, function_clicks):
@@ -432,12 +413,14 @@ def show_styled_message(object_clicks, function_clicks):
             key=str(uuid.uuid4()),
         ), no_update
     return no_update, dac.Message(
-        "This is a message with function styles",
+        "This is a message with Python styles",
         type="error",
-        styles={"function": "message.semanticStyles"},
+        styles=message_styles("error"),
         key=str(uuid.uuid4()),
     )
 """
+
+STYLE_CALLBACK = f"{getsource(message_styles)}\n{STYLE_CALLBACK}"
 
 DEMOS = (
     DemoSpec(
@@ -508,9 +491,8 @@ DEMOS = (
         "message-semantic-style",
         "message",
         "自定义语义结构样式",
-        "styles 支持对象或命名浏览器函数",
+        "在 Python 中根据提示类型计算 styles 字典，再通过 Dash 回调显示提示。",
         semantic_style,
-        javascript=MESSAGE_JS,
         python_callback=STYLE_CALLBACK,
     ),
 )

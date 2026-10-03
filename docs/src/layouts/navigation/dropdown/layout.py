@@ -39,22 +39,6 @@ DropdownPlacement: TypeAlias = Literal[
     "rightBottom",
 ]
 
-STYLE_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.dropdown = dacfuncs.dropdown || {};
-
-dacfuncs.dropdown.semanticStyles = function (info) {
-    var trigger = info && info.props && info.props.trigger || [];
-    if (trigger.includes("click")) {
-        return {
-            root: {
-                borderColor: "#1890ff",
-                borderRadius: 8
-            }
-        };
-    }
-    return {};
-};"""
-
 
 def dropdown_trigger(text):
     return dac.Space([text, dac.Icon(icon="down-outlined")], className="cursor-pointer text-blue-500")
@@ -100,7 +84,14 @@ def placement():
     return dac.Space(
         [
             dac.Space(
-                [dac.Dropdown(dac.Button(value), menu={"items": BASE_ITEMS}, placement=value) for value in row],
+                [
+                    dac.Dropdown(
+                        dac.Button(value),
+                        menu={"items": BASE_ITEMS},
+                        placement=value,
+                    )
+                    for value in row
+                ],
                 wrap=True,
             )
             for row in placements
@@ -392,11 +383,11 @@ def semantic_style():
                 styles=object_styles,
             ),
             dac.Dropdown(
-                dac.Button(dropdown_trigger("函数样式"), type="primary"),
+                dac.Button(dropdown_trigger("Python 样式"), type="primary"),
                 menu={"items": items},
                 placement="bottomLeft",
                 classNames=class_names,
-                styles={"function": "dropdown.semanticStyles"},
+                styles={"root": {"borderColor": "#1890ff", "borderRadius": 8}},
                 trigger=["click"],
             ),
         ],
@@ -528,8 +519,7 @@ DEMOS = (
         "dropdown-style-class",
         "dropdown",
         "自定义语义结构的样式和类",
-        "classNames 支持对象，styles 支持对象或命名函数引用",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=STYLE_JS,
     ),
 )

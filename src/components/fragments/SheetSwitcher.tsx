@@ -1,6 +1,6 @@
 import "@antv/s2-react-components/dist/s2-react-components.min.css";
-import { theme as antdTheme } from "antd";
-import React from "react";
+import { ConfigProvider, theme as antdTheme } from "antd";
+import React, { useContext } from "react";
 import type {
     SheetSwitcherFields,
     SheetSwitcherProps,
@@ -47,6 +47,7 @@ const generateFields = (result: SheetSwitcherResult): SheetSwitcherFields => ({
 /** Dash adapter for the AntV S2 row/column switcher. */
 const SheetSwitcher = (props: SheetSwitcherProps) => {
     const { token } = antdTheme.useToken();
+    const { locale } = useContext(ConfigProvider.ConfigContext);
     const {
         id,
         className,
@@ -143,6 +144,7 @@ const SheetSwitcher = (props: SheetSwitcherProps) => {
                 disabled={disabled}
                 contentTitleText={contentTitleText}
                 resetText={resetText}
+                locale={locale?.locale}
                 innerContentClassName={innerContentClassName}
                 allowExchangeHeader={allowExchangeHeader}
                 onSubmit={onSubmit as never}

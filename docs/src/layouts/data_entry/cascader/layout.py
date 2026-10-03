@@ -256,7 +256,7 @@ def search():
         id="cascader-search",
         options=options,
         placeholder="请选择",
-        showSearch={"filter": {"function": "cascader.filter"}},
+        showSearch=True,
         searchValue="",
         style={"width": 240},
     )
@@ -435,10 +435,14 @@ def semantic_style():
             ),
             dac.Cascader(
                 options=options,
-                placeholder="函数样式",
+                placeholder="Python 样式",
                 variant="filled",
                 classNames={"root": "rounded-lg"},
-                styles={"function": "cascader.semanticStyles"},
+                styles={
+                    "prefix": {"color": "var(--ant-color-primary)"},
+                    "suffix": {"color": "var(--ant-color-primary)"},
+                    "popup": {"listItem": {"color": "var(--ant-color-primary)"}},
+                },
                 prefix=dac.Icon(icon="check-outlined"),
             ),
         ],
@@ -496,7 +500,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             id="cascader-state-output",
                             className="m-0 whitespace-pre-wrap rounded bg-[var(--ant-color-fill-quaternary)] p-4",
                             language="json",
@@ -540,11 +544,7 @@ dacfuncs.cascader.optionWithValue = function (option) {
     return React.createElement("span", null, option.label, " (", option.value, ")");
 };
 
-dacfuncs.cascader.filter = function (inputValue, path) {
-    return path.some(function (option) {
-        return String(option.label || "").toLowerCase().includes(String(inputValue || "").toLowerCase());
-    });
-};
+
 
 dacfuncs.cascader.popupRender = function (menus) {
     return React.createElement(
@@ -556,16 +556,7 @@ dacfuncs.cascader.popupRender = function (menus) {
     );
 };
 
-dacfuncs.cascader.semanticStyles = function (info) {
-    if (info && info.props && info.props.variant === "filled") {
-        return {
-            prefix: { color: "var(--ant-color-primary)" },
-            suffix: { color: "var(--ant-color-primary)" },
-            popup: { listItem: { color: "var(--ant-color-primary)" } }
-        };
-    }
-    return {};
-};"""
+"""
 
 CUSTOM_TRIGGER_CALLBACK = """@app.callback(
     Output("cascader-custom-trigger-text", "children"),
@@ -724,9 +715,8 @@ DEMOS = (
         "cascader-style-class",
         "cascader",
         "自定义语义结构的样式和类",
-        "通过 classNames 和 styles 定制语义结构",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=CASCADER_JS,
     ),
     DemoSpec(
         "cascader-panel",

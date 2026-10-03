@@ -1,5 +1,4 @@
 import { ReloadOutlined, SwapOutlined } from "@ant-design/icons";
-import { i18n } from "@antv/s2";
 import { DragDropProvider, type DragEndEvent, type DragStartEvent, useDroppable } from "@dnd-kit/react";
 import { useSortable } from "@dnd-kit/react/sortable";
 import { Button, Checkbox, Popover } from "antd";
@@ -36,6 +35,20 @@ const cx = (...values: Array<string | undefined | false | Record<string, boolean
                   : []
         )
         .join(" ");
+
+type SwitcherText = "expand" | "title" | "reset" | "cancel" | "submit";
+
+const getSwitcherText = (locale: string | undefined, text: SwitcherText) => {
+    const english = locale?.toLowerCase().startsWith("en");
+    const values: Record<SwitcherText, [string, string]> = {
+        expand: ["展开子项", "Expand children"],
+        title: ["行列切换", "Switch rows and columns"],
+        reset: ["恢复默认", "Reset"],
+        cancel: ["取消", "Cancel"],
+        submit: ["确定", "OK"],
+    };
+    return values[text][english ? 1 : 0];
+};
 
 type PatchedDimensionItemProps = DimensionCommonProps & {
     index: number;
@@ -119,6 +132,7 @@ type PatchedDimensionProps = SwitcherField &
         droppableType: string;
         text: string;
         icon: React.FunctionComponent;
+        locale?: string;
         crossRows?: boolean;
         dragPortalStyle?: React.CSSProperties;
     };
@@ -138,12 +152,14 @@ const PatchedDimension = React.memo((props: PatchedDimensionProps) => {
         crossRows = false,
         selectable = false,
         expandable = false,
-        expandText = i18n("展开子项"),
+        expandText,
+        locale,
         allowEmpty = true,
         items = [],
         droppableType,
         text,
         icon: Icon,
+        dragPortalStyle,
         ...commonProps
     } = props;
     const [expandChildren, setExpandChildren] = React.useState(true);
@@ -170,7 +186,7 @@ const PatchedDimension = React.memo((props: PatchedDimensionProps) => {
                             checked={expandChildren}
                             onChange={(event) => setExpandChildren(event.target.checked)}
                         >
-                            {expandText}
+                            {expandText ?? getSwitcherText(locale, "expand")}
                         </Checkbox>
                     </div>
                 )}
@@ -190,6 +206,7 @@ const PatchedDimension = React.memo((props: PatchedDimensionProps) => {
                         fieldType={fieldType}
                         item={item}
                         droppableType={droppableType}
+                        dragPortalStyle={dragPortalStyle}
                         expandable={expandable}
                         expandChildren={expandChildren}
                         selectable={selectable}
@@ -204,13 +221,15 @@ PatchedDimension.displayName = "PatchedDimension";
 
 type PatchedContentProps = Omit<SwitcherProps, "title" | "icon" | "popover" | "disabled" | "children"> & {
     onToggleVisible: () => void;
+    locale?: string;
     dragPortalStyle?: React.CSSProperties;
 };
 
 const PatchedContent = ({
     innerContentClassName,
-    contentTitleText = i18n("行列切换"),
-    resetText = i18n("恢复默认"),
+    contentTitleText,
+    resetText,
+    locale,
     allowExchangeHeader = true,
     onToggleVisible,
     onSubmit,
@@ -264,13 +283,16 @@ const PatchedContent = ({
     return (
         <DragDropProvider onDragStart={onDragStart} onDragEnd={onDragEnd}>
             <div className={cx(innerContentClassName, getSwitcherClassName("content"))}>
-                <header className={getSwitcherClassName("content", "header")}>{contentTitleText}</header>
+                <header className={getSwitcherClassName("content", "header")}>
+                    {contentTitleText ?? getSwitcherText(locale, "title")}
+                </header>
                 <main className={cx(getSwitcherClassName("content", "main"), getMainLayoutClassName(sheetType))}>
                     {SWITCHER_FIELDS.filter((field) => sheetType !== "table" || field === FieldType.Cols).map(
                         (field) => (
                             <PatchedDimension
                                 {...defaultFields[field]}
                                 {...switcherConfig[field]}
+                                locale={locale}
                                 key={field}
                                 fieldType={field}
                                 items={state[field]}
@@ -295,11 +317,11 @@ const PatchedContent = ({
                         disabled={isEqual(defaultState, state)}
                         onClick={() => setState(defaultState)}
                     >
-                        {resetText}
+                        {resetText ?? getSwitcherText(locale, "reset")}
                     </Button>
                     <div className={getSwitcherClassName("content", "footer", "actions")}>
                         <Button className="action-button" onClick={onToggleVisible}>
-                            {i18n("取消")}
+                            {getSwitcherText(locale, "cancel")}
                         </Button>
                         <Button
                             className="action-button"
@@ -310,7 +332,7 @@ const PatchedContent = ({
                                 onSubmit?.(generateSwitchResult(state));
                             }}
                         >
-                            {i18n("确定")}
+                            {getSwitcherText(locale, "submit")}
                         </Button>
                     </div>
                 </footer>
@@ -319,7 +341,7 @@ const PatchedContent = ({
     );
 };
 
-type SheetSwitcherPatchedProps = SwitcherProps & { dragPortalStyle?: React.CSSProperties };
+type SheetSwitcherPatchedProps = SwitcherProps & { dragPortalStyle?: React.CSSProperties; locale?: string };
 
 export const SheetSwitcherPatched = ({
     title,
@@ -328,6 +350,7 @@ export const SheetSwitcherPatched = ({
     disabled,
     children,
     dragPortalStyle,
+    locale,
     ...contentProps
 }: SheetSwitcherPatchedProps) => {
     const [open, setOpen] = React.useState(false);
@@ -342,6 +365,7 @@ export const SheetSwitcherPatched = ({
             content={
                 <PatchedContent
                     {...contentProps}
+                    locale={locale}
                     dragPortalStyle={dragPortalStyle}
                     onToggleVisible={() => setOpen(false)}
                 />
@@ -354,7 +378,7 @@ export const SheetSwitcherPatched = ({
                     disabled={disabled}
                     icon={icon || <SwapOutlined rotate={90} />}
                 >
-                    {title || i18n("行列切换")}
+                    {title || getSwitcherText(locale, "title")}
                 </Button>
             )}
         </Popover>

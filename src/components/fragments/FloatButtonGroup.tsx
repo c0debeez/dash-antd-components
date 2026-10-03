@@ -24,7 +24,6 @@ const FloatButtonGroup = ({
     styles,
     ...others
 }: FloatButtonGroupProps) => {
-    const isOpenControlledRef = React.useRef(open !== undefined);
     const functionContext = { component: "FloatButtonGroup", id };
     const resolvedClassNames = resolveProp(classNames, functionContext) as typeof classNames;
     const resolvedStyles = resolveProp(styles, functionContext) as typeof styles;
@@ -36,9 +35,7 @@ const FloatButtonGroup = ({
         }
     };
     const onOpenChange = (nextOpen: boolean) => {
-        if (!isOpenControlledRef.current) {
-            setProps?.({ open: nextOpen });
-        }
+        setProps?.({ open: nextOpen });
     };
     const menuProps = trigger ? { trigger, open, onOpenChange } : {};
 

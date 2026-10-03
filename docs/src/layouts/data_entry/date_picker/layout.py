@@ -350,10 +350,14 @@ def semantic_style():
                 },
             ),
             dac.DatePicker(
-                placeholder="函数样式",
+                placeholder="Python 样式",
                 size="large",
-                classNames={"function": "datePicker.semanticClassNames"},
-                styles={"function": "datePicker.semanticStyles"},
+                classNames={"root": "w-52"},
+                styles={
+                    "root": {"borderColor": "var(--ant-purple-6)"},
+                    "input": {"fontStyle": "italic"},
+                    "popup": {"container": {"border": "1px solid var(--ant-color-primary-border)", "borderRadius": 8}},
+                },
             ),
         ],
         vertical=True,
@@ -408,7 +412,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "value='2026-07-30'\nopen=False",
                             id="date-picker-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -434,7 +438,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "value=['2026-07-24', '2026-07-30']\nopen=False",
                             id="date-range-picker-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -514,24 +518,9 @@ dacfuncs.datePicker.disabled6Months = (current, info) => {
         || month > maxDate.year() * 12 + maxDate.month();
 };
 
-dacfuncs.datePicker.semanticClassNames = () => ({
-    root: "w-52"
-});
 
-dacfuncs.datePicker.semanticStyles = info => ({
-    root: {
-        borderColor: info && info.props && info.props.size === "large"
-            ? "var(--ant-purple-6)"
-            : "var(--ant-color-primary)"
-    },
-    input: { fontStyle: "italic" },
-    popup: {
-        container: {
-            border: "1px solid var(--ant-color-primary-border)",
-            borderRadius: 8
-        }
-    }
-});
+
+
 """
 
 SWITCH_CALLBACK = """
@@ -631,9 +620,8 @@ DEMOS = (
         "date-picker-style-class",
         "date-picker",
         "自定义语义结构的样式和类",
-        "classNames 和 styles 支持对象或命名浏览器函数。",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=DATE_JS,
     ),
     DemoSpec("date-picker-placement", "date-picker", "弹出位置", "通过 placement 调整日期面板位置。", placement, wide=True),
     DemoSpec("date-picker-locale", "date-picker", "国际化", "默认语言由 ConfigProvider 提供，也可局部覆盖。", locale),

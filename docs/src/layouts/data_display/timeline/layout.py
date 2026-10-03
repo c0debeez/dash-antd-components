@@ -229,7 +229,14 @@ def semantic_style():
                 items=items,
                 orientation="vertical",
                 classNames={"root": "timeline-semantic-root"},
-                styles={"function": "timeline.semanticStyles"},
+                styles={
+                    "root": {
+                        "padding": "10px 6px",
+                        "border": "1px solid var(--ant-color-primary-border)",
+                        "borderRadius": "var(--ant-border-radius)",
+                    },
+                    "itemIcon": {"borderColor": "var(--ant-color-primary)"},
+                },
             ),
         ],
         vertical=True,
@@ -269,7 +276,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "mode='start'\nreverse=False",
                             id="timeline-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -285,25 +292,6 @@ def dash_state():
         gap="medium",
     )
 
-
-TIMELINE_JS = """
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.timeline = dacfuncs.timeline || {};
-
-dacfuncs.timeline.semanticStyles = function (info) {
-    if (!info || !info.props || info.props.orientation !== "vertical") return {};
-    return {
-        root: {
-            padding: "10px 6px",
-            border: "1px solid var(--ant-color-primary-border)",
-            borderRadius: "var(--ant-border-radius)"
-        },
-        itemIcon: {
-            borderColor: "var(--ant-color-primary)"
-        }
-    };
-};
-"""
 
 REVERSE_CALLBACK = """
 @app.callback(
@@ -377,9 +365,8 @@ DEMOS = (
         "timeline-style-class",
         "timeline",
         "自定义语义结构的样式和类",
-        "通过对象和命名函数定制语义结构并适配主题",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=TIMELINE_JS,
         wide=True,
     ),
     DemoSpec(

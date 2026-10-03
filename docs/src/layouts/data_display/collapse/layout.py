@@ -200,7 +200,18 @@ def semantic_style():
                 activeKey=["2"],
                 size="large",
                 classNames={"root": "collapse-semantic-root"},
-                styles={"function": "collapse.semanticStyles"},
+                styles={
+                    "root": {
+                        "backgroundColor": "var(--ant-color-bg-container)",
+                        "border": "1px solid var(--ant-color-primary-border)",
+                        "borderRadius": "var(--ant-border-radius-lg)",
+                    },
+                    "header": {
+                        "backgroundColor": "var(--ant-color-primary-bg)",
+                        "padding": "12px 16px",
+                        "color": "var(--ant-color-text)",
+                    },
+                },
             ),
         ],
         vertical=True,
@@ -225,7 +236,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "activeKey=['1']",
                             id="collapse-state-output",
                             className="m-0 rounded bg-(--ant-color-fill-quaternary) p-3",
@@ -254,21 +265,7 @@ dacfuncs.collapse.caretIcon = function (panelProps) {
     });
 };
 
-dacfuncs.collapse.semanticStyles = function (info) {
-    if (!info || !info.props || info.props.size !== "large") return {};
-    return {
-        root: {
-            backgroundColor: "var(--ant-color-bg-container)",
-            border: "1px solid var(--ant-color-primary-border)",
-            borderRadius: "var(--ant-border-radius-lg)"
-        },
-        header: {
-            backgroundColor: "var(--ant-color-primary-bg)",
-            padding: "12px 16px",
-            color: "var(--ant-color-text)"
-        }
-    };
-};
+
 """
 
 EXTRA_CALLBACK = """
@@ -324,9 +321,8 @@ DEMOS = (
         "collapse-style-class",
         "collapse",
         "自定义语义结构的样式和类",
-        "通过 styles 对象和命名函数定制亮暗主题下的语义结构",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=COLLAPSE_JS,
     ),
     DemoSpec(
         "collapse-dash-state",

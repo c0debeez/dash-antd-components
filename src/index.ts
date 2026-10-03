@@ -85,7 +85,7 @@ import TopProgress from "components/extensions/TopProgress";
 import Pagination from "components/core/navigation/Pagination";
 import SplitterPanel from "components/core/layout/SplitterPanel";
 import Paragraph from "components/core/general/Paragraph";
-import Prism from "components/core/general/Prism";
+import Highlight from "components/core/general/Highlight";
 import Popconfirm from "components/core/feedback/Popconfirm";
 import Popover from "components/core/dataDisplay/Popover";
 import Progress from "components/core/feedback/Progress";
@@ -289,7 +289,7 @@ export {
     Pagination,
     SplitterPanel,
     Paragraph,
-    Prism,
+    Highlight,
     Popconfirm,
     Popover,
     Progress,

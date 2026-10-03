@@ -118,7 +118,7 @@ def controlled():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "expandedKeys=['0-0']\nselectedKeys=[]\ncheckedKeys=[]",
                             id="tree-controlled-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -336,7 +336,14 @@ def semantic_style():
             dac.Tree(
                 treeData=TREE_DATA,
                 defaultExpandAll=True,
-                styles={"function": "tree.semanticStyles"},
+                styles={
+                    "root": {
+                        "padding": "var(--ant-padding-sm)",
+                        "borderRadius": "var(--ant-border-radius-lg)",
+                        "border": "1px solid var(--ant-color-primary-border)",
+                        "background": "var(--ant-color-primary-bg)",
+                    }
+                },
             ),
         ],
         vertical=True,
@@ -364,7 +371,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "selectedKeys=[]\ncheckedKeys=[]\nexpandedKeys=['0-0']\neventKey=None",
                             id="tree-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -402,21 +409,6 @@ dacfuncs.tree.switcherIcon = function (nodeProps) {
 };
 """
 
-TREE_SEMANTIC_STYLES_JS = """
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.tree = dacfuncs.tree || {};
-
-dacfuncs.tree.semanticStyles = function () {
-    return {
-        root: {
-            padding: "var(--ant-padding-sm)",
-            borderRadius: "var(--ant-border-radius-lg)",
-            border: "1px solid var(--ant-color-primary-border)",
-            background: "var(--ant-color-primary-bg)"
-        }
-    };
-};
-"""
 
 CONTROLLED_CALLBACK = """
 from dash import ctx
@@ -649,9 +641,8 @@ DEMOS = (
         "tree-style-class",
         "tree",
         "自定义语义结构的样式和类",
-        "通过对象或命名函数定制 Tree，并适配亮暗主题。",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=TREE_SEMANTIC_STYLES_JS,
     ),
     DemoSpec(
         "tree-dash-state",

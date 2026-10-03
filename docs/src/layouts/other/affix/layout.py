@@ -39,7 +39,7 @@ def change_callback():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "affixed=False",
                             id="affix-change-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -117,7 +117,7 @@ def dynamic_offset():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "offsetTop=40\naffixed=False",
                             id="affix-offset-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",

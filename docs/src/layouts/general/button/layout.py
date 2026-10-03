@@ -10,19 +10,6 @@ import dash_antd_components as dac
 from ...other.config_provider.layout import CONFIG_WAVE_JS
 from ...spec import DemoSpec
 
-BUTTON_SEMANTIC_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.button = dacfuncs.button || {};
-
-dacfuncs.button.semanticStyles = function (info) {
-    return {
-        root: {
-            boxShadow: info && info.props && info.props.type === "primary"
-                ? "0 2px 8px rgba(22, 119, 255, 0.35)"
-                : "none"
-        }
-    };
-};"""
-
 ICON_PLACEMENT_CALLBACK = """app.clientside_callback(
     "function(value, ids) { return (ids || []).map(() => value); }",
     Output({"type": "button-icon-placement-demo", "index": ALL}, "iconPlacement"),
@@ -542,7 +529,7 @@ def semantic():
                 "Function",
                 type="primary",
                 classNames={"root": "h-auto rounded-md border border-solid px-4 py-2"},
-                styles={"function": "button.semanticStyles"},
+                styles={"root": {"backgroundColor": "#171717"}, "content": {"color": "#ffffff"}},
             ),
         ],
         gap="small",
@@ -637,9 +624,8 @@ DEMOS = (
         "button-semantic",
         "button",
         "自定义语义样式",
-        "定制 root、icon 和 content。",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic,
-        javascript=BUTTON_SEMANTIC_JS,
     ),
     DemoSpec(
         "button-debounce",

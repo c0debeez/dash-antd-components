@@ -145,14 +145,7 @@ SUBMENU_THEME_ITEMS = [
 STYLE_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.menu = dacfuncs.menu || {};
 
-dacfuncs.menu.semanticStyles = function (info) {
-    var items = info && info.props && info.props.items || [];
-    return {
-        root: {
-            backgroundColor: items.length > 1 ? "rgba(240, 249, 255, 0.6)" : "rgba(255, 255, 255)"
-        }
-    };
-};
+
 
 dacfuncs.menu.popupRender = function (node, info) {
     var item = info && info.item || {};
@@ -435,7 +428,7 @@ def semantic_style():
                 mode="inline",
                 items=items,
                 classNames=class_names,
-                styles={"function": "menu.semanticStyles"},
+                styles={"root": {"backgroundColor": "rgba(240, 249, 255, 0.6)"}},
             ),
         ],
         vertical=True,
@@ -673,9 +666,8 @@ DEMOS = (
         "menu-style-class",
         "menu",
         "自定义语义结构的样式和类",
-        "classNames 支持对象，styles 支持对象或命名函数引用",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=STYLE_JS,
     ),
     DemoSpec(
         "menu-custom-popup",

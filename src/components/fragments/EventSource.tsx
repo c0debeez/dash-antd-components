@@ -112,13 +112,35 @@ const EventSource = ({
     const streamDataThrottleRef = useRef(streamDataThrottle);
     const streamDataTimerRef = useRef<number | null>(null);
     const statusRef = useRef<EventSourceProps["status"]>(_status);
+    const mountedRef = useRef(true);
     useEffect(() => {
         setPropsRef.current = setProps;
     }, [setProps]);
 
+    const emitProps = useCallback((updates: Record<string, unknown>) => {
+        if (mountedRef.current) {
+            setPropsRef.current?.(updates);
+        }
+    }, []);
+
+    const clearStreamDataTimer = useCallback(() => {
+        if (streamDataTimerRef.current !== null) {
+            window.clearTimeout(streamDataTimerRef.current);
+            streamDataTimerRef.current = null;
+        }
+    }, []);
+
     useEffect(() => {
         streamDataThrottleRef.current = Math.max(streamDataThrottle, 0);
     }, [streamDataThrottle]);
+
+    useEffect(
+        () => () => {
+            mountedRef.current = false;
+            clearStreamDataTimer();
+        },
+        [clearStreamDataTimer]
+    );
 
     const clearReconnectTimer = useCallback(() => {
         if (reconnectTimerRef.current === null) {
@@ -128,52 +150,53 @@ const EventSource = ({
         reconnectTimerRef.current = null;
     }, []);
 
-    const emitStatus = useCallback((nextStatus: EventSourceProps["status"]) => {
-        if (!nextStatus || statusRef.current === nextStatus) {
-            return;
-        }
-
-        const updates: Record<string, unknown> = { status: nextStatus };
-
-        statusRef.current = nextStatus;
-        setPropsRef.current?.(updates);
-    }, []);
-
-    const publishStreamData = useCallback((force = false) => {
-        const publish = () => {
-            streamDataTimerRef.current = null;
-            setPropsRef.current?.({ streamData: streamDataRef.current });
-        };
-
-        if (force) {
-            if (streamDataTimerRef.current !== null) {
-                window.clearTimeout(streamDataTimerRef.current);
+    const emitStatus = useCallback(
+        (nextStatus: EventSourceProps["status"]) => {
+            if (!nextStatus || statusRef.current === nextStatus) {
+                return;
             }
-            publish();
-            return;
-        }
 
-        if (streamDataTimerRef.current !== null) {
-            return;
-        }
+            const updates: Record<string, unknown> = { status: nextStatus };
 
-        const throttle = streamDataThrottleRef.current;
-        if (throttle === 0) {
-            publish();
-            return;
-        }
+            statusRef.current = nextStatus;
+            emitProps(updates);
+        },
+        [emitProps]
+    );
 
-        streamDataTimerRef.current = window.setTimeout(publish, throttle);
-    }, []);
+    const publishStreamData = useCallback(
+        (force = false) => {
+            const publish = () => {
+                streamDataTimerRef.current = null;
+                emitProps({ streamData: streamDataRef.current });
+            };
+
+            if (force) {
+                clearStreamDataTimer();
+                publish();
+                return;
+            }
+
+            if (streamDataTimerRef.current !== null) {
+                return;
+            }
+
+            const throttle = streamDataThrottleRef.current;
+            if (throttle === 0) {
+                publish();
+                return;
+            }
+
+            streamDataTimerRef.current = window.setTimeout(publish, throttle);
+        },
+        [clearStreamDataTimer, emitProps]
+    );
 
     const resetStreamData = useCallback(() => {
-        if (streamDataTimerRef.current !== null) {
-            window.clearTimeout(streamDataTimerRef.current);
-            streamDataTimerRef.current = null;
-        }
+        clearStreamDataTimer();
         streamDataRef.current = "";
-        setPropsRef.current?.({ streamData: "" });
-    }, []);
+        emitProps({ streamData: "" });
+    }, [clearStreamDataTimer, emitProps]);
 
     const emitMessage = useCallback(
         (data: string | null, eventName: string | null, lastEventId: string | null) => {
@@ -190,21 +213,24 @@ const EventSource = ({
                 timestamp: Date.now(),
             };
 
-            setPropsRef.current?.({
+            emitProps({
                 data,
                 message,
                 event: message.event,
                 lastEventId,
             });
         },
-        [publishStreamData]
+        [emitProps, publishStreamData]
     );
 
-    const emitError = useCallback((error: Error | Event) => {
-        setPropsRef.current?.({
-            errorEvent: serializeError(error),
-        });
-    }, []);
+    const emitError = useCallback(
+        (error: Error | Event) => {
+            emitProps({
+                errorEvent: serializeError(error),
+            });
+        },
+        [emitProps]
+    );
 
     const closeConnection = useCallback(
         (explicit = true, emitDisconnected = true, flushStreamData = true) => {
@@ -212,6 +238,8 @@ const EventSource = ({
             clearReconnectTimer();
             if (flushStreamData) {
                 publishStreamData(true);
+            } else {
+                clearStreamDataTimer();
             }
             eventSourceRef.current?.close();
             eventSourceRef.current = null;
@@ -221,7 +249,7 @@ const EventSource = ({
                 emitStatus("DISCONNECTED");
             }
         },
-        [clearReconnectTimer, emitStatus, publishStreamData]
+        [clearReconnectTimer, clearStreamDataTimer, emitStatus, publishStreamData]
     );
 
     const scheduleReconnect = useCallback(() => {
@@ -402,8 +430,8 @@ const EventSource = ({
         } else if (operation === "open") {
             openConnection();
         }
-        setPropsRef.current?.({ operation: null });
-    }, [closeConnection, openConnection, operation]);
+        emitProps({ operation: null });
+    }, [closeConnection, emitProps, openConnection, operation]);
 
     return (
         <span

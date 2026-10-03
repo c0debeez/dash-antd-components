@@ -233,7 +233,7 @@ def change_event():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             id="anchor-change-output",
                             className="m-0 whitespace-pre-wrap text-sm",
                             language="json",
@@ -302,7 +302,7 @@ def semantic_style():
                             "itemTitle": "demo-anchor-title",
                             "indicator": "demo-anchor-indicator",
                         },
-                        styles={"function": "anchor.semanticStyles"},
+                        styles={"root": {"backgroundColor": "transparent", "minHeight": "100%"}},
                         items=[
                             {"key": "part-1", "href": "#anchor-style-part-1", "title": "第一部分"},
                             {"key": "part-2", "href": "#anchor-style-part-2", "title": "第二部分"},
@@ -322,14 +322,7 @@ dacfuncs.anchor = dacfuncs.anchor || {};
 dacfuncs.anchor.fixedHighlight = function (_activeLink, options) {
     return options.href;
 };
-dacfuncs.anchor.semanticStyles = function (info) {
-    return {
-        root: {
-            backgroundColor: info.props.direction === "vertical" ? "rgba(255, 251, 230, 0.5)" : "transparent",
-            minHeight: "100%"
-        }
-    };
-};"""
+"""
 
 
 CLICK_CALLBACK = """
@@ -414,9 +407,8 @@ DEMOS = (
         "anchor-style-class",
         "anchor",
         "自定义语义结构的样式和类",
-        "classNames 支持对象，styles 支持对象或命名函数引用",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=ANCHOR_JS,
         wide=True,
     ),
 )

@@ -9,7 +9,7 @@ import {
     useAntdDashEventProps,
     withDefaultConfigProvider,
 } from "utils/antd";
-import { getLoadingState } from "utils/dash3";
+import { getContextPath, getLoadingState } from "utils/dash3";
 import { isPlainObject, resolveProp } from "utils/funcs";
 
 type SelectDashProps = SelectProps & {
@@ -18,18 +18,22 @@ type SelectDashProps = SelectProps & {
     removeIcon?: React.ReactNode;
     selectedOption?: unknown;
     selectedValue?: unknown;
+    autoClearSearchValue?: boolean;
+    filterOption?: boolean | unknown;
+    filterSort?: unknown;
+    optionFilterProp?: string | string[];
 };
 
 /** Select */
 const Select = (props: SelectProps) => {
     const dashProps = props as SelectDashProps;
     const {
-        autoClearSearchValue,
+        autoClearSearchValue: _autoClearSearchValue,
         children,
-        filterOption,
-        filterSort,
+        filterOption: _filterOption,
+        filterSort: _filterSort,
         loading_state,
-        optionFilterProp,
+        optionFilterProp: _optionFilterProp,
         options,
         searchValue,
         selectedOption: _selectedOption,
@@ -39,7 +43,12 @@ const Select = (props: SelectProps) => {
     } = dashProps;
     void _selectedOption;
     void _selectedValue;
+    void _autoClearSearchValue;
+    void _filterOption;
+    void _filterSort;
+    void _optionFilterProp;
 
+    const componentPath = getContextPath();
     const functionContext = { component: "Select", id: antdProps.id, props };
     const resolvedAntdProps = resolveProp(
         cleanAntdProps(antdProps as unknown as Record<string, unknown>),
@@ -47,7 +56,10 @@ const Select = (props: SelectProps) => {
     ) as Record<string, unknown>;
     const resolvedOptions = resolveProp(options, functionContext);
     const Component = AntdSelect as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-    const normalizedOptions = useMemo(() => normalizeOptions(resolvedOptions), [resolvedOptions]);
+    const normalizedOptions = useMemo(
+        () => normalizeOptions(resolvedOptions, [...componentPath, "props", "options"]),
+        [componentPath, resolvedOptions]
+    );
     const dashEventProps = useAntdDashEventProps({
         ...(props as unknown as Record<string, unknown>),
         value: props.value,
@@ -58,16 +70,6 @@ const Select = (props: SelectProps) => {
         [resolvedShowSearch]
     );
     const resolvedAllowClear = resolvedAntdProps.allowClear;
-    const legacySearchConfig = resolveProp(
-        {
-            autoClearSearchValue,
-            filterOption,
-            filterSort,
-            optionFilterProp,
-        },
-        functionContext
-    ) as Record<string, unknown>;
-
     const onSearch = useCallback(
         (nextSearchValue: string) => {
             if (typeof showSearchConfig.onSearch === "function") {
@@ -155,20 +157,16 @@ const Select = (props: SelectProps) => {
     const showSearch =
         resolvedShowSearch === false
             ? false
-            : resolvedShowSearch === true ||
-                isPlainObject(resolvedShowSearch) ||
-                Object.values(legacySearchConfig).some((value) => value !== undefined) ||
-                searchValue !== undefined
+            : resolvedShowSearch === true || isPlainObject(resolvedShowSearch) || searchValue !== undefined
               ? {
-                    ...Object.fromEntries(
-                        Object.entries(legacySearchConfig).filter(([, value]) => value !== undefined)
-                    ),
                     ...showSearchConfig,
                     ...(searchValue === undefined ? {} : { searchValue }),
                     ...(showSearchConfig.searchIcon == null
                         ? {}
                         : {
                               searchIcon: renderDashSlotAtPath(showSearchConfig.searchIcon as React.ReactNode, [
+                                  ...componentPath,
+                                  "props",
                                   "showSearch",
                                   "searchIcon",
                               ]),
@@ -183,6 +181,8 @@ const Select = (props: SelectProps) => {
                   ? {}
                   : {
                         clearIcon: renderDashSlotAtPath(resolvedAllowClear.clearIcon as React.ReactNode, [
+                            ...componentPath,
+                            "props",
                             "allowClear",
                             "clearIcon",
                         ]),

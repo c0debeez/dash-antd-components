@@ -211,7 +211,7 @@ export const setPersistence = <P>(
     const persistence = { persisted_props: props, persistence_type: "local" };
 
     if (parseFloat(React.version.substring(0, React.version.lastIndexOf("."))) < 18.3) {
-        Component.defaultProps = persistence;
+        (Component as unknown as { defaultProps?: typeof persistence }).defaultProps = persistence;
     } else {
         Component.dashPersistence = persistence;
     }

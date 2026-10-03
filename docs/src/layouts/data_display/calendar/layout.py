@@ -174,7 +174,7 @@ def lunar_dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             id="calendar-lunar-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
@@ -214,7 +214,15 @@ def semantic_style():
             dac.Calendar(
                 fullscreen=False,
                 value="2026-07-01",
-                styles={"function": "calendar.semanticStyles"},
+                styles={
+                    "root": {
+                        "width": 320,
+                        "border": "2px solid var(--ant-color-primary-border)",
+                        "borderRadius": 8,
+                        "background": "var(--ant-color-primary-bg)",
+                    },
+                    "header": {"background": "var(--ant-color-fill-quaternary)"},
+                },
             ),
         ],
         vertical=True,
@@ -237,7 +245,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "value='2026-07-15'\nmode='month'\nselectSource=None",
                             id="calendar-state-output",
                             className="m-0 rounded bg-(--ant-color-fill-quaternary) p-3",
@@ -425,17 +433,7 @@ dacfuncs.calendar.disableWeekends = function (current) {
     return current.day() === 0 || current.day() === 6;
 };
 
-dacfuncs.calendar.semanticStyles = function (info) {
-    return {
-        root: {
-            width: 320,
-            border: "2px solid var(--ant-color-primary-border)",
-            borderRadius: 8,
-            background: "var(--ant-color-primary-bg)"
-        },
-        header: { background: "var(--ant-color-fill-quaternary)" }
-    };
-};
+
 """
 
 
@@ -551,9 +549,8 @@ DEMOS = (
         "calendar-style-class",
         "calendar",
         "自定义语义结构的样式和类",
-        "通过 classNames、styles 对象和命名函数定制语义结构",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=CALENDAR_JS,
     ),
     DemoSpec(
         "calendar-dash-state",

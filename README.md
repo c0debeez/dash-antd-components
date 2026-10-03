@@ -10,144 +10,91 @@ pip install dash-ant-design
 
 ## Usage
 
-```python
-import dash_antd_components as dac
-```
-
-The PDF renderer is distributed separately as `dash-pdf-components`. It follows React-PDF's `Document` and `Page` structure and intentionally leaves the toolbar to Dash components:
+Import the generated Python package as `dash_antd_components`:
 
 ```python
-from dash import Dash, Input, Output, State, ctx, no_update
+from dash import Dash, Input, Output, callback, html
 
 import dash_antd_components as dac
-import dash_pdf_components as dpc
-
-PDF_URL = "/assets/document.pdf"
 
 app = Dash(__name__)
-app.layout = dac.Flex(
-    [
-        dac.Space(
-            [
-                dac.Tooltip(
-                    dac.Button(
-                        id="pdf-previous",
-                        icon=dac.Icon(icon="left-outlined", ariaLabel="上一页"),
-                        shape="circle",
-                    ),
-                    title="上一页",
-                ),
-                dac.InputNumber(id="pdf-page-number", value=1, min=1, precision=0),
-                dac.Tooltip(
-                    dac.Button(
-                        id="pdf-next",
-                        icon=dac.Icon(icon="right-outlined", ariaLabel="下一页"),
-                        shape="circle",
-                    ),
-                    title="下一页",
-                ),
-                dac.Slider(id="pdf-scale", value=1, min=0.5, max=2, step=0.1, style={"width": 180}),
-                dac.Tooltip(
-                    dac.Button(
-                        id="pdf-rotate",
-                        icon=dac.Icon(icon="rotate-right-outlined", ariaLabel="旋转"),
-                        shape="circle",
-                    ),
-                    title="旋转",
-                ),
-                dac.Tooltip(
-                    dac.Button(
-                        icon=dac.Icon(icon="download-outlined", ariaLabel="下载"),
-                        shape="circle",
-                        href=PDF_URL,
-                        target="_blank",
-                    ),
-                    title="下载",
-                ),
-            ],
-            wrap=True,
-        ),
-        dpc.Document(
-            dpc.Page(id="pdf-page", pageNumber=1, scale=1, rotate=0),
-            id="pdf-document",
-            file=PDF_URL,
-        ),
-    ],
-    vertical=True,
-    gap="middle",
+
+app.layout = dac.ConfigProvider(
+    dac.Space(
+        [
+            dac.Input(id="name", placeholder="Your name", value="Dash"),
+            dac.Button("Greet", id="greet", type="primary"),
+            html.Div(id="message"),
+        ],
+        direction="vertical",
+        size="middle",
+    )
 )
 
 
-@app.callback(
-    Output("pdf-page", "pageNumber"),
-    Output("pdf-page-number", "value"),
-    Input("pdf-previous", "n_clicks"),
-    Input("pdf-next", "n_clicks"),
-    Input("pdf-page-number", "value"),
-    Input("pdf-document", "itemClickData"),
-    State("pdf-page", "pageNumber"),
-    State("pdf-document", "numPages"),
-)
-def change_pdf_page(_, __, requested_page, item_click_data, current_page, num_pages):
-    page = int(current_page or 1)
-    if ctx.triggered_id == "pdf-previous":
-        page -= 1
-    elif ctx.triggered_id == "pdf-next":
-        page += 1
-    elif ctx.triggered_id == "pdf-document" and item_click_data:
-        return no_update, int(item_click_data["pageNumber"])
-    elif requested_page is not None:
-        page = int(requested_page)
-    page = max(1, min(page, int(num_pages or page)))
-    return page, page
+@callback(Output("message", "children"), Input("greet", "n_clicks"), Input("name", "value"))
+def greet(n_clicks, name):
+    if not n_clicks:
+        return "Click the button to start."
+    return f"Hello, {name or 'Dash'}!"
 
 
-@app.callback(Output("pdf-page", "scale"), Input("pdf-scale", "value"))
-def scale_pdf(value):
-    return value
-
-
-@app.callback(Output("pdf-page", "rotate"), Input("pdf-rotate", "n_clicks"))
-def rotate_pdf(n_clicks):
-    return ((n_clicks or 0) * 90) % 360
+if __name__ == "__main__":
+    app.run(debug=True)
 ```
 
-The complete reader is available in the docs application's **Extensions / PDF** page
-(`/components/pdf`), with Chinese and English controls.
+### Chart
+
+`dac.Chart` wraps AntV G2 v5. Pass a JSON-safe G2 options dictionary through the `options` prop:
+
+```python
+chart_options = {
+    "type": "interval",
+    "data": [
+        {"category": "A", "value": 40},
+        {"category": "B", "value": 65},
+        {"category": "C", "value": 52},
+    ],
+    "encode": {"x": "category", "y": "value", "color": "category"},
+    "axis": {"y": {"title": "Value"}},
+}
+
+chart = dac.Chart(id="sales-chart", options=chart_options, style={"height": 360})
+```
+
+### Sheet
+
+`dac.Sheet` wraps AntV S2. Provide `dataCfg` with fields and records, plus optional S2 `options`:
+
+```python
+sheet_data = {
+    "fields": {"rows": ["province"], "columns": ["type"], "values": ["sales"]},
+    "data": [
+        {"province": "Zhejiang", "type": "Furniture", "sales": 1200},
+        {"province": "Zhejiang", "type": "Office", "sales": 950},
+        {"province": "Jiangsu", "type": "Furniture", "sales": 880},
+    ],
+    "meta": [
+        {"field": "province", "name": "Province"},
+        {"field": "type", "name": "Category"},
+        {"field": "sales", "name": "Sales"},
+    ],
+}
+
+sheet = dac.Sheet(
+    id="sales-sheet",
+    dataCfg=sheet_data,
+    options={"width": 720, "height": 360},
+)
+```
 
 ## Documentation development
 
-The documentation source is split by responsibility:
-
-- `docs/src/resources/markdown/<category>/<component>.md` contains page prose and `demo`/`api` directives.
-- `docs/src/layouts/<category>/<component>/` contains executable Dash layouts.
-- `docs/src/callbacks/` contains callbacks registered by the documentation application.
-- `docs/src/utils/catalog.py`, `frontmatter.py`, and `renderer.py` discover, parse, and render documentation sources.
-- `docs/src/resources/` contains non-public Markdown, locale catalogs, and source fonts.
-- `docs/src/assets/` contains static files served directly by Dash.
-- `docs/src/components/` is reserved for reusable Dash AIO or documentation-only components when needed.
-- `docs/src/__init__.py` provides the FastAPI application factory and lifespan resources.
-- `docs/src/extensions/` registers Dash, ASGI Socket.IO, and OpenAI integrations.
-- `docs/src/api/` contains backend API services; `docs/src/utils/` contains translation helpers, the API client, and documentation generation tools.
-- `docs/src/resources/generated/api.json` is generated from component metadata and Python signatures.
-- `docs/app.py` provides the ASGI and local Uvicorn development entry point.
-
-Regenerate and validate the API documentation after changing component metadata:
-
-```bash
-pnpm run build:docs
-pnpm run check:docs
-cd docs
-python app.py
-```
-
-Translation catalogs are maintained through the package scripts:
-
-```bash
-pnpm run translate:update
-pnpm run translate:compile
-pnpm run translate:check
-```
+The documentation application and Vercel root live in [`docs/`](docs/).
+Python dependencies use the root docs dependency group and shared environment;
+JavaScript tooling uses the root `package.json` and pnpm lockfile.
+`docs/requirements.txt` is generated for deployment. After rebuilding components,
+run `pnpm run build:docs` and `pnpm run check:docs` from the repository root.
 
 The persisted `usage-preferences` store is the source of truth for the Dash UI locale. A saved locale wins;
 otherwise the initial page selects the first supported browser language and falls back to `zh-cn`. Dash callbacks
@@ -170,26 +117,13 @@ through the following tools:
 - `dac_search_props`
 - `dac_get_examples`
 - `dac_search_chart_examples`
-- `dpc_get_library_info`
-- `dpc_list_components`
-- `dpc_get_component`
-- `dpc_search_props`
-- `dpc_get_examples`
-
-The `dpc_*` tools query the installed `dash-pdf-components` package independently
-of DAC: all 31 public components, typed properties, bilingual PDF descriptions,
-and nested PDF.js options. `dpc_get_examples` searches the 75 preserved generation
-examples and four PDF documentation demos. Use `query="svg"` to search, or
-`example_id="playground-svg"` to retrieve that document's standalone Python source
-and required asset paths. `component="Svg"` limits results to documents using
-`dpc.Svg`; `dpc.Text` remains distinct from `dac.Text`.
 
 Examples of MCP tool arguments:
 
 ```json
-{"name": "dpc_get_component", "arguments": {"component": "PDF", "prop": "document", "locale": "zh-cn"}}
-{"name": "dpc_search_props", "arguments": {"query": "生成", "component": "PDF"}}
-{"name": "dpc_get_examples", "arguments": {"example_id": "playground-svg"}}
+{"name": "dac_get_component", "arguments": {"component": "Button", "locale": "en"}}
+{"name": "dac_search_props", "arguments": {"query": "loading", "component": "Button"}}
+{"name": "dac_get_examples", "arguments": {"component": "Chart", "locale": "en"}}
 ```
 
 `dac_search_chart_examples` searches a bundled, JSON-safe G2 example index by
@@ -198,7 +132,7 @@ local index before calling the model. Rebuild the corpus from AntV's Content
 Retrieval Service when upstream examples change:
 
 ```bash
-pnpm generate:chart-retrieval
+pnpm run docs:generate:chart-retrieval
 ```
 
 The generated corpus is checked into
@@ -236,17 +170,14 @@ Other Streamable HTTP MCP clients can use:
 
 ## React compatibility
 
-The JavaScript bundle is built and tested with React 19.2.4 by default while remaining compatible with React 18.3.1. React is provided by Dash at runtime and is not bundled or selected when this package is imported.
-
-React 19 requires a Dash version that includes Plotly Dash PR #3880. Until that support is released, the test suite uses the same `umd-react` resources and compatibility shim as that PR without changing the package's stable Dash dependency.
+The package requires Dash 3 or newer. React is provided by Dash at runtime and is not bundled or selected when this package is imported. The JavaScript bundle supports React 18.3.1 and React 19.
 
 ```bash
 REACT_VERSION=19.2.4 python app.py
 ```
 
-To run an application or the compatibility suite with React 18:
+To run an application with React 18:
 
 ```bash
 REACT_VERSION=18.3.1 python app.py
-pnpm run test:react18
 ```

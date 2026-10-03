@@ -50,14 +50,14 @@ export interface TableExpandableConfig {
 export interface TableProps extends Omit<DataDisplayBaseProps, "children">, PersistenceProps, SemanticDOMProps {
     /** Ant Design bordered configuration. */
     bordered?: boolean;
-    /** Table column definitions. Set `searchable: true` for a built-in search filter dropdown or `editable: true` for an inline editable cell. */
+    /** Table column definitions. Set `searchable: true` for a built-in search filter dropdown or `editable: true` for immediate inline editing. Use `editable: {saveOnBlur: true, requiredMessage: "..."}` to edit on click, save on blur/Enter, and reject an empty value. */
     columns?: JSONValue[];
     /** Default configuration applied to every column. */
     column?: Record<string, JSONValue>;
     /** Ant Design components configuration. */
     components?: Record<string, JSONValue>;
-    /** Table row data. */
-    dataSource?: JSONValue[];
+    /** Table row records. Cell values may be JSON data or Dash components, including callback-enabled controls. */
+    dataSource?: Array<Record<string, JSONValue | DashNode>>;
     /** Ant Design expandable configuration. */
     expandable?: TableExpandableConfig;
     /** Fixed footer content or a named render function reference. */
@@ -66,8 +66,8 @@ export interface TableProps extends Omit<DataDisplayBaseProps, "children">, Pers
     getPopupContainer?: FunctionProps;
     /** Whether to show a loading state. */
     loading?: boolean | Record<string, JSONValue>;
-    /** Ant Design locale configuration. */
-    locale?: Record<string, JSONValue>;
+    /** Locale overrides. `emptyText` accepts text or a Dash component. */
+    locale?: Record<string, JSONValue | DashNode>;
     /** Ant Design pagination configuration. */
     pagination?: boolean | Record<string, JSONValue>;
     /** Ant Design rowClassName configuration. */
@@ -76,10 +76,12 @@ export interface TableProps extends Omit<DataDisplayBaseProps, "children">, Pers
     rowKey?: string | FunctionProps;
     /** Whether table rows highlight on hover. */
     rowHoverable?: boolean;
-    /** Ant Design rowSelection configuration. */
+    /** Row selection configuration. Custom selections accept `preset: "all" | "invert" | "none" | "odd" | "even"`. Changes publish selectedRowKeys and selectedRows. */
     rowSelection?: Record<string, JSONValue>;
     /** Ant Design scroll configuration. */
     scroll?: Record<string, JSONValue>;
+    /** Scroll to a row index, row key, or vertical pixel offset. */
+    scrollTo?: { index?: number; key?: Key; top?: number };
     /** Ant Design showHeader configuration. */
     showHeader?: boolean;
     /** Ant Design showSorterTooltip configuration. */

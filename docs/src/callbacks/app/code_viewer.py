@@ -2,20 +2,86 @@
 
 from __future__ import annotations
 
+from pprint import pformat
 from typing import Any, cast
 
 from dash import ALL, Input, Output, State, ctx, no_update
 
 from ...layouts.registry import get_demo
-from ...utils.i18n import normalize_locale, text
+from ...layouts.spec import DemoSpec, focused_javascript_source
+from ...utils.example_source import format_python_example
+from ...utils.i18n import localize_component, normalize_locale, text
+
+
+def selected_demo_source(
+    demo: DemoSpec,
+    locale: str,
+    chart_type: str | None = None,
+    sheet_mode: str | None = None,
+    sheet_metric: str | None = None,
+    sheet_theme: str | None = None,
+    sheet_color: str | None = None,
+    pdf_selection: list[str] | None = None,
+) -> str:
+    if demo.id == "chart-gallery":
+        from ...layouts.extensions.chart.layout import CHART_EXAMPLES
+        from ...layouts.spec import DemoSpec
+
+        label, factory = CHART_EXAMPLES.get(chart_type or "radar", CHART_EXAMPLES["radar"])
+        example = DemoSpec(
+            demo.id, demo.page, label, demo.description, factory, python_preamble="import dash_antd_components as dac"
+        )
+        return example.python_source_for(locale)
+    if demo.id == "sheet-dynamic":
+        from ...layouts.extensions.sheet.layout import pivot_data
+
+        values = ("sales",) if sheet_metric == "sales" else ("sales", "profit")
+        data_cfg = localize_component(pivot_data(values), locale)
+        return (
+            "import dash_antd_components as dac\n\n"
+            f"data_cfg = {pformat(data_cfg, width=100)}\n\n"
+            'sheet = dac.Sheet(dataCfg=data_cfg, style={"height": 400})'
+        )
+    if demo.id == "sheet-theme":
+        from ...callbacks.extensions.sheet import sheet_theme_update
+        from ...layouts.extensions.sheet.layout import pivot_data
+
+        name = sheet_theme if sheet_theme in {"default", "colorful", "gray", "dark", "custom"} else "default"
+        theme_cfg, theme_color, _ = sheet_theme_update(name, sheet_color)
+        data_cfg = localize_component(pivot_data(), locale)
+        return (
+            "import dash_antd_components as dac\n\n"
+            f"data_cfg = {pformat(data_cfg, width=100)}\n\n"
+            f"theme_cfg = {pformat(theme_cfg)}\n"
+            f"theme_color = {theme_color!r}\n\n"
+            "sheet = dac.Sheet(dataCfg=data_cfg, themeCfg=theme_cfg, themeColor=theme_color, "
+            'options={"hierarchyType": "grid", "frozen": {"rowHeader": True}}, style={"height": 420})'
+        )
+    if demo.id == "sheet-population-analysis":
+        from ...layouts.extensions.sheet.population import population_config
+
+        mode = sheet_mode if sheet_mode in {"drill", "single", "indicator", "multiple"} else "drill"
+        data_cfg, options, sheet_type, _, _ = population_config(mode)
+        data_cfg = localize_component(data_cfg, locale)
+        return (
+            "import dash_antd_components as dac\n\n"
+            f"data_cfg = {pformat(data_cfg, width=100)}\n\n"
+            f"options = {pformat(options, width=100)}\n\n"
+            f"sheet = dac.Sheet(dataCfg=data_cfg, options=options, sheetType={sheet_type!r})"
+        )
+    if demo.id == "pdf-generation":
+        from ...layouts.extensions.pdf.source import gallery_source
+
+        return gallery_source(locale, next(iter(pdf_selection or []), "playground-svg"))
+    return demo.python_source_for(locale)
 
 
 def register_callbacks(app) -> None:
     @app.callback(
         Output("demo-code-modal", "open"),
         Output("demo-code-modal", "title"),
-        Output("demo-code-prism", "code"),
-        Output("demo-js-prism", "code"),
+        Output("demo-code-highlight", "code"),
+        Output("demo-js-highlight", "code"),
         Output("demo-js-section", "hidden"),
         Output({"type": "demo-more", "index": ALL}, "selectedKeys"),
         inputs={
@@ -23,10 +89,17 @@ def register_callbacks(app) -> None:
             "_cancel": Input("demo-code-modal", "n_cancel"),
             "locale_value": State("locale", "data"),
             "pdf_selection": State({"type": "pdf-generation-selection", "index": ALL}, "data"),
+            "chart_type": State("chart-chart-type", "value", allow_optional=True),
+            "sheet_mode": State("sheet-population-mode", "value", allow_optional=True),
+            "sheet_metric": State("sheet-metric-control", "value", allow_optional=True),
+            "sheet_theme": State("sheet-theme-control", "value", allow_optional=True),
+            "sheet_color": State("sheet-theme-color", "completeValue", allow_optional=True),
         },
         prevent_initial_call=True,
     )
-    def show_code(_selected_keys, _cancel, locale_value, pdf_selection):
+    def show_code(
+        _selected_keys, _cancel, locale_value, pdf_selection, chart_type, sheet_mode, sheet_metric, sheet_theme, sheet_color
+    ):
         locale = normalize_locale(locale_value)
         triggered = ctx.triggered_id
         unchanged_dropdowns = [no_update for _ in _selected_keys]
@@ -42,12 +115,10 @@ def register_callbacks(app) -> None:
         demo = get_demo(demo_id)
         if "code" not in selected or demo is None:
             return no_update, no_update, no_update, no_update, no_update, unchanged_dropdowns
-        python_source = demo.python_source_for(locale)
-        if demo_id == "pdf-generation":
-            from ...layouts.extensions.pdf.source import gallery_source
-
-            python_source = gallery_source(locale, next(iter(pdf_selection), "playground-svg"))
-        javascript = demo.javascript_source_for(locale)
+        python_source = format_python_example(
+            selected_demo_source(demo, locale, chart_type, sheet_mode, sheet_metric, sheet_theme, sheet_color, pdf_selection)
+        )
+        javascript = focused_javascript_source(demo.javascript_source_for(locale), python_source)
         return (
             True,
             f"{demo.title_for(locale)} · {text('code_title', locale)}",

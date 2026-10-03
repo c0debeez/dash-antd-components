@@ -1,8 +1,20 @@
 import React from "react";
-import OTPInputComponent from "../../fragments/async/dataEntry/OTPInput";
 import { OTPInputProps } from "props/shared/compound";
+import { AsyncBoundary } from "../../fragments/AsyncBoundary";
+
+const LazyOTPInput = React.lazy(
+    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/OTPInput")
+);
 
 /** Input.OTP */
-const OTPInput = (props: OTPInputProps) => <OTPInputComponent {...props} />;
+const OTPInput = (props: OTPInputProps) => (
+    <AsyncBoundary
+        componentName="OTPInput"
+        group="data-entry"
+        componentProps={props as unknown as Record<string, unknown>}
+    >
+        <LazyOTPInput {...props} />
+    </AsyncBoundary>
+);
 
 export default OTPInput;

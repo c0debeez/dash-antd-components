@@ -40,7 +40,14 @@ def dynamic_card(key: int, height: int):
 def rendered_items(heights=HEIGHTS) -> list[MasonryItemType]:
     return cast(
         list[MasonryItemType],
-        [{"key": f"item-{index}", "data": height} for index, height in enumerate(heights)],
+        [
+            {
+                "key": f"item-{index}",
+                "data": height,
+                "children": dac.Card(str(index + 1), size="small", style={"height": height}),
+            }
+            for index, height in enumerate(heights)
+        ],
     )
 
 
@@ -100,7 +107,6 @@ def basic():
         columns=COLUMNS,
         gutter=GUTTER,
         items=items,
-        itemRender={"function": "masonry.renderCard"},
     )
 
 
@@ -110,7 +116,6 @@ def responsive():
         columns={"xs": 1, "sm": 2, "md": 3, "lg": 4},
         gutter={"xs": 8, "sm": 12, "md": 16},
         items=rendered_items(heights),
-        itemRender={"function": "masonry.renderCard"},
     )
 
 
@@ -136,8 +141,14 @@ def images():
     return dac.Masonry(
         columns=COLUMNS,
         gutter=GUTTER,
-        items=[{"key": f"item-{index}", "data": url} for index, url in enumerate(image_urls)],
-        itemRender={"function": "masonry.renderImage"},
+        items=[
+            {
+                "key": f"item-{index}",
+                "data": url,
+                "children": html.Img(src=f"{url}?w=523&auto=format", alt="sample", style={"width": "100%"}),
+            }
+            for index, url in enumerate(image_urls)
+        ],
     )
 
 
@@ -180,7 +191,6 @@ def semantic_style():
                         columns=COLUMNS,
                         gutter=GUTTER,
                         items=items,
-                        itemRender={"function": "masonry.renderCard"},
                         classNames=class_names,
                         styles={
                             "root": {
@@ -201,14 +211,21 @@ def semantic_style():
             dac.Divider(),
             html.Div(
                 [
-                    dac.Title("classNames 和 styles 函数", level=4),
+                    dac.Title("classNames 和 styles Python ", level=4),
                     dac.Masonry(
                         columns=3,
                         gutter=12,
                         items=items[:6],
-                        itemRender={"function": "masonry.renderCard"},
                         classNames=class_names,
-                        styles={"function": "masonry.semanticStyles"},
+                        styles={
+                            "root": {
+                                "border": "2px solid #1890ff",
+                                "padding": 20,
+                                "height": 280,
+                                "backgroundColor": "rgba(240,248,255,.6)",
+                            },
+                            "item": {"boxShadow": "0 2px 8px rgba(0,0,0,.1)", "border": "1px solid #1890ff"},
+                        },
                     ),
                 ]
             ),
@@ -216,30 +233,6 @@ def semantic_style():
         vertical=True,
         gap=24,
     )
-
-
-MASONRY_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.masonry = dacfuncs.masonry || {};
-dacfuncs.masonry.renderCard = function ({ data, index }) {
-    var dac = window.dash_antd_components;
-    return React.createElement(dac.Card, { size: "small", style: { height: data } }, index + 1);
-};
-dacfuncs.masonry.renderImage = function ({ data }) {
-    return React.createElement("img", {
-        src: `${data}?w=523&auto=format`, alt: "sample", style: { width: "100%" }
-    });
-};
-dacfuncs.masonry.semanticStyles = function (info) {
-    return {
-        root: {
-            border: info.props.columns > 2 ? "2px solid #1890ff" : "2px solid #52c41a",
-            padding: 20,
-            height: 280,
-            backgroundColor: "rgba(240,248,255,.6)"
-        },
-        item: { boxShadow: "0 2px 8px rgba(0,0,0,.1)", border: "1px solid #1890ff" }
-    };
-};"""
 
 
 DYNAMIC_CALLBACK = """
@@ -342,7 +335,6 @@ DEMOS = (
         "基础用法",
         "通过 columns 设置列数，gutter 设置间距",
         basic,
-        javascript=MASONRY_JS,
         wide=True,
     ),
     DemoSpec(
@@ -351,7 +343,6 @@ DEMOS = (
         "响应式",
         "按断点设置列数和间距",
         responsive,
-        javascript=MASONRY_JS,
         wide=True,
     ),
     DemoSpec(
@@ -360,7 +351,6 @@ DEMOS = (
         "图片",
         "图片加载后动态调整项目位置",
         images,
-        javascript=MASONRY_JS,
         wide=True,
     ),
     DemoSpec(
@@ -377,9 +367,8 @@ DEMOS = (
         "masonry-style-class",
         "masonry",
         "自定义语义结构的样式和类",
-        "classNames 和 styles 支持对象及命名函数引用",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=MASONRY_JS,
         wide=True,
     ),
 )

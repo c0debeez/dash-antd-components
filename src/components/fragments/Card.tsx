@@ -2,13 +2,18 @@ import React from "react";
 import AntdCard from "antd/es/card";
 import { CardProps } from "props/dataDisplay/Card";
 import { normalizeItemSlots, renderDashSlot, resolveAntdProps } from "utils/antd";
-import { getLoadingState } from "utils/dash3";
+import { getContextPath, getLoadingState } from "utils/dash3";
 
 /** Card */
 const Card = (props: CardProps) => {
     const { actions, activeTabKey, children, cover, extra, loading_state, setProps, tabBarExtraContent, title } = props;
+    const componentPath = getContextPath();
     const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
-    const tabList = normalizeItemSlots(resolved.tabList, ["label", "tab", "icon", "children"]);
+    const tabList = normalizeItemSlots(
+        resolved.tabList,
+        ["label", "tab", "icon", "children"],
+        [...componentPath, "props", "tabList"]
+    );
     const Component = AntdCard as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
     return (

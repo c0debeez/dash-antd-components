@@ -9,32 +9,42 @@ import {
     sanitizeForDash,
     withDefaultConfigProvider,
 } from "utils/antd";
-import { getLoadingState } from "utils/dash3";
+import { getContextPath, getLoadingState } from "utils/dash3";
 import { isPlainObject, resolveProp } from "utils/funcs";
+
+type CascaderDashProps = CascaderProps & {
+    autoClearSearchValue?: boolean;
+};
 
 /** Cascader */
 const Cascader = (props: CascaderProps) => {
+    const dashProps = props as CascaderDashProps;
     const {
         children,
+        autoClearSearchValue: _autoClearSearchValue,
         loading_state,
         loadedOptions: _loadedOptions,
         options,
-        searchValue: _searchValue,
+        searchValue,
         selectedOptions: _selectedOptions,
         setProps,
         ...antdProps
-    } = props;
-    void _searchValue;
+    } = dashProps;
+    void _autoClearSearchValue;
     void _selectedOptions;
     void _loadedOptions;
     const Component = AntdCascader as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const componentPath = getContextPath();
     const functionContext = { component: "Cascader", id: antdProps.id, props };
     const resolvedAntdProps = resolveProp(
         cleanAntdProps(antdProps as unknown as Record<string, unknown>),
         functionContext
     ) as Record<string, unknown>;
     const resolvedOptions = resolveProp(options, functionContext);
-    const normalizedOptions = useMemo(() => normalizeOptions(resolvedOptions), [resolvedOptions]);
+    const normalizedOptions = useMemo(
+        () => normalizeOptions(resolvedOptions, [...componentPath, "props", "options"]),
+        [componentPath, resolvedOptions]
+    );
     const resolvedOptionRender = resolvedAntdProps.optionRender;
     const resolvedDisplayRender = resolvedAntdProps.displayRender;
     const resolvedTagRender = resolvedAntdProps.tagRender;
@@ -110,14 +120,17 @@ const Cascader = (props: CascaderProps) => {
                   ? {}
                   : {
                         searchIcon: renderDashSlotAtPath(resolvedShowSearch.searchIcon as React.ReactNode, [
+                            ...componentPath,
+                            "props",
                             "showSearch",
                             "searchIcon",
                         ]),
                     }),
+              ...(searchValue === undefined ? {} : { searchValue }),
               onSearch,
           }
-        : resolvedShowSearch === true
-          ? { onSearch }
+        : resolvedShowSearch === true || searchValue !== undefined
+          ? { ...(searchValue === undefined ? {} : { searchValue }), onSearch }
           : resolvedShowSearch;
     const allowClear = isPlainObject(resolvedAllowClear)
         ? {
@@ -126,6 +139,8 @@ const Cascader = (props: CascaderProps) => {
                   ? {}
                   : {
                         clearIcon: renderDashSlotAtPath(resolvedAllowClear.clearIcon as React.ReactNode, [
+                            ...componentPath,
+                            "props",
                             "allowClear",
                             "clearIcon",
                         ]),

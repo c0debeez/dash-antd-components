@@ -24,7 +24,7 @@ def _static_type(annotation: str) -> TypeGenerator:
 
 _ICON_MODULE_DIR = Path(__file__).parent / "node_modules" / "@ant-design" / "icons" / "es" / "icons"
 _CSSTYPE_PATH = Path(__file__).parent / "node_modules" / "csstype" / "index.d.ts"
-_SEMANTIC_DOM_PATH = Path(__file__).parent / "docs" / "src" / "resources" / "generated" / "semantic-dom.json"
+_SEMANTIC_DOM_PATH = Path(__file__).parent / "dash_antd_components" / "semantic-dom.json"
 
 
 def _kebab_icon_name(name: str) -> str:
@@ -161,6 +161,24 @@ string_or_string_mapping_prop = _static_type("typing.Union[str, typing.Dict[str,
 string_or_mapping_prop = _static_type("typing.Union[str, typing.Dict[str, typing.Any]]")
 slider_marks_prop = _static_type("typing.Mapping[typing.Any, typing.Any]")
 table_sorter_result_prop = _static_type("typing.Union[TableSorterResult, typing.Sequence[TableSorterResult]]")
+
+
+def table_cell_mapping_type() -> TypeInfo:
+    return {
+        "name": "objectOf",
+        "value": {"name": "union", "value": [{"name": "any"}, {"name": "node", "raw": "ReactNode"}]},
+    }
+
+
+def table_data_source_prop(type_info: TypeInfo, component_name: str, prop_name: str) -> str:
+    # Preserve record-cell node paths so controls added by callbacks enter Dash's ID index.
+    type_info.update({"name": "arrayOf", "value": table_cell_mapping_type()})
+    return "typing.Sequence[typing.Mapping[str, typing.Any]]"
+
+
+def table_locale_prop(type_info: TypeInfo, component_name: str, prop_name: str) -> str:
+    type_info.update(table_cell_mapping_type())
+    return "typing.Mapping[str, typing.Any]"
 
 _MENU_TYPE_IMPORTS = """from dash.development.base_component import ComponentType as DashComponentType
 
@@ -635,6 +653,37 @@ MessageGlobalConfigType = TypedDict(
 
 message_global_config_prop = _static_type("typing.Union[MessageGlobalConfigType, typing.Mapping[str, typing.Any]]")
 
+_NOTIFICATION_GLOBAL_CONFIG_TYPE_IMPORTS = """NotificationStackConfigType = TypedDict(
+    "NotificationStackConfigType",
+    {
+        "threshold": NotRequired[int],
+    },
+    total=False,
+)
+NotificationGlobalConfigType = TypedDict(
+    "NotificationGlobalConfigType",
+    {
+        "top": NotRequired[NumberType],
+        "bottom": NotRequired[NumberType],
+        "duration": NotRequired[typing.Union[NumberType, bool]],
+        "showProgress": NotRequired[bool],
+        "pauseOnHover": NotRequired[bool],
+        "prefixCls": NotRequired[str],
+        "getContainer": NotRequired[typing.Union[str, FunctionPropsType]],
+        "placement": NotRequired[typing.Literal['top', 'topLeft', 'topRight', 'bottom', 'bottomLeft', 'bottomRight']],
+        "maxCount": NotRequired[int],
+        "rtl": NotRequired[bool],
+        "stack": NotRequired[typing.Union[bool, NotificationStackConfigType]],
+        "classNames": NotRequired[typing.Union[FunctionPropsType, typing.Mapping[str, str]]],
+        "styles": NotRequired[typing.Union[FunctionPropsType, typing.Mapping[str, typing.Any]]],
+    },
+    total=False,
+)"""
+
+notification_global_config_prop = _static_type(
+    "typing.Union[NotificationGlobalConfigType, typing.Mapping[str, typing.Any]]"
+)
+
 _MESSAGE_CONFIG_TYPE_IMPORTS = """MessageStackConfigType = TypedDict(
     "MessageStackConfigType",
     {
@@ -736,7 +785,7 @@ def _semantic_type_imports(definitions: dict[str, dict[str, Any]]) -> str:
 
 
 custom_imports: dict[str, list[str]] = {
-    "App": [_FUNCTION_PROPS_TYPE_IMPORTS, _MESSAGE_GLOBAL_CONFIG_TYPE_IMPORTS],
+    "App": [_FUNCTION_PROPS_TYPE_IMPORTS, _MESSAGE_GLOBAL_CONFIG_TYPE_IMPORTS, _NOTIFICATION_GLOBAL_CONFIG_TYPE_IMPORTS],
     "Message": [_FUNCTION_PROPS_TYPE_IMPORTS, _MESSAGE_CONFIG_TYPE_IMPORTS],
     "Icon": [_ICON_NAME_IMPORTS],
     "ColorPicker": [_COLOR_PICKER_TYPE_IMPORTS],
@@ -757,7 +806,7 @@ custom_imports: dict[str, list[str]] = {
 custom_props: dict[str, dict[str, TypeGenerator]] = {
     "*": _with_style({}),
     "Alert": _with_semantic_styles({"closable": bool_or_mapping_prop}),
-    "App": _with_semantic_styles({"message": message_global_config_prop, "notification": mapping_prop}),
+    "App": _with_semantic_styles({"message": message_global_config_prop, "notification": notification_global_config_prop}),
     "Avatar": _with_semantic_styles({"size": avatar_size_prop}),
     "AvatarGroup": _with_semantic_styles({"max": mapping_prop, "size": avatar_size_prop}),
     "BorderBeam": _with_semantic_styles({"color": string_or_mapping_sequence_prop}),
@@ -853,6 +902,7 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
         {
             "displayRender": function_props,
             "fieldNames": mapping_prop,
+            "showSearch": bool_or_mapping_prop,
             "value": json_value_prop,
             "options": item_sequence_prop,
         }
@@ -931,10 +981,9 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
     "Select": _with_semantic_styles(
         {
             "defaultValue": json_value_prop,
-            "filterOption": function_props_or_bool,
-            "filterSort": function_props,
             "optionRender": function_props,
             "popupRender": function_props,
+            "showSearch": bool_or_mapping_prop,
             "tagRender": function_props,
             "value": json_value_prop,
             "options": option_sequence_prop,
@@ -993,9 +1042,9 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "treeData": item_sequence_prop,
             "defaultValue": json_value_prop,
             "fieldNames": mapping_prop,
-            "filterTreeNode": function_props_or_bool,
             "getPopupContainer": function_props,
             "loadData": function_props_or_bool,
+            "showSearch": bool_or_mapping_prop,
             "treeDataSimpleMode": bool_or_mapping_prop,
             "treeLine": bool_or_mapping_prop,
             "treeTitleRender": function_props,
@@ -1036,7 +1085,11 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
     "QRCode": _with_semantic_styles({"statusRender": react_node_or_function_props}),
     "Table": _with_semantic_styles(
         {
+            "dataSource": table_data_source_prop,
             "footer": react_node_or_function_props,
+            "locale": table_locale_prop,
+            "pagination": bool_or_mapping_prop,
+            "rowSelection": mapping_prop,
             "sorter": table_sorter_result_prop,
             "title": react_node_or_function_props,
         }

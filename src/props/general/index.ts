@@ -1,4 +1,4 @@
 export * from "./Button";
+export * from "./Highlight";
 export * from "./Icon";
-export * from "./Prism";
 export * from "./Typography";

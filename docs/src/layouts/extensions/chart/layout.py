@@ -61,16 +61,6 @@ OPENAI_PROMPT_SCENARIOS = {
             "prompt": "Show this year's smart-home market share: Nebula Tech 32%, Horizon Intelligence 24%, Aurora Home 18%, CloudLink 14%, and Other brands 12%. Create a donut chart ordered from largest to smallest, show the brand and percentage outside each section, keep the center open, and explain the brand colors on the right. Colors must remain clear on light and dark pages, and pointing at a section should show its details in English.",  # noqa: E501
         },
     },
-    "campaign-performance": {
-        "zh-cn": {
-            "label": "营销活动投入产出",
-            "prompt": "请比较 6 个营销活动的投入、转化率和新增客户数。数据依次为投入（万元）、转化率和新增客户数：搜索广告 80、6.8%、920 人；短视频 65、8.4%、1080 人；内容营销 42、5.6%、610 人；线下活动 95、4.2%、760 人；邮件营销 18、9.1%、380 人；渠道合作 72、7.3%、860 人。请用气泡散点图展示，横向表示投入，纵向表示转化率，气泡大小只表示新增客户数的相对差异，颜色区分活动。气泡应保持适中、互不遮挡，使图表信息清晰可读；指向气泡时显示活动名称和全部数据。",  # noqa: E501
-        },
-        "en-us": {
-            "label": "Campaign investment and return",
-            "prompt": "Compare investment, conversion rate, and new customers for six campaigns. The values are investment in CNY 10k, conversion rate, and new customers, respectively: search ads 80, 6.8%, 920; short video 65, 8.4%, 1080; content marketing 42, 5.6%, 610; events 95, 4.2%, 760; email 18, 9.1%, 380; partnerships 72, 7.3%, 860. Use a bubble scatter chart with investment horizontally, conversion rate vertically, bubble size showing only the relative differences in new customers, and color distinguishing campaigns. Keep bubbles moderate and separate so the chart remains clear and readable; show the campaign and all values when someone points at a bubble.",  # noqa: E501
-        },
-    },
     "service-heatmap": {
         "zh-cn": {
             "label": "客服工单热力分布",
@@ -154,7 +144,7 @@ OPENAI_PROMPT_SCENARIOS = {
 }
 OPENAI_CHART_PROMPT = OPENAI_PROMPT_SCENARIOS["revenue-target"]["zh-cn"]["prompt"]
 OPENAI_CHART_PROMPT_EN = OPENAI_PROMPT_SCENARIOS["revenue-target"]["en-us"]["prompt"]
-OPENAI_FORMAT_HINT = "选择场景或直接输入自然语言，说明分析问题、单位和期望图形。"
+OPENAI_FORMAT_HINT = "选择场景并生成预录制图表；演示不会请求 LLM。查看示例代码可了解真实接入方式。"
 
 
 AREA_DATA = [
@@ -765,17 +755,16 @@ def openai_generated_chart():
                 options=[
                     {"label": scenario["zh-cn"]["label"], "value": key} for key, scenario in OPENAI_PROMPT_SCENARIOS.items()
                 ],
-                showSearch=True,
-                optionFilterProp="label",
+                showSearch={"optionFilterProp": "label"},
                 style={"width": 280},
             ),
             dac.TextAreaInput(
                 id="chart-openai-prompt",
                 value=OPENAI_CHART_PROMPT,
-                placeholder="描述分析问题，并提供数据、单位和期望图形；支持自然语言、表格、列表或 JSON",
+                placeholder="选择预设图表场景",
                 autoSize={"minRows": 3, "maxRows": 6},
                 maxLength=4000,
-                readOnly=False,
+                readOnly=True,
                 showCount=True,
             ),
             dac.Text(OPENAI_FORMAT_HINT, id="chart-openai-hint", type="secondary"),
@@ -805,8 +794,8 @@ def openai_generated_chart():
             ),
             dcc.Store(id="chart-openai-code", storage_type="memory"),
             dac.Modal(
-                dac.Prism(
-                    id="chart-openai-code-prism",
+                dac.Highlight(
+                    id="chart-openai-code-highlight",
                     code="",
                     language="python",
                     copyable=True,
@@ -1288,7 +1277,7 @@ def events():
                         "label": "回调输出",
                         "forceRender": True,
                         "children": html.Div(
-                            dac.Prism(
+                            dac.Highlight(
                                 "点击、悬停或拖拽选择数据点",
                                 id="chart-events-output",
                                 language="json",
@@ -1489,7 +1478,7 @@ DEMOS = (
         "chart-basic",
         "chart",
         "基础使用",
-        "使用 G2 Spec 声明柱状图，并通过内置导出按钮下载图片。",
+        "使用 Chart 的 AntV G2 规范声明柱状图，并通过内置导出按钮下载图片。",
         basic,
         wide=True,
     ),
@@ -1514,7 +1503,7 @@ DEMOS = (
         "chart-openai",
         "chart",
         "LLM 生成图表",
-        "使用内置 G2 Prompt 将自然语言需求转换为 JSON-safe G2 Spec，并在 Dash 回调中渲染图表。",
+        "使用预录制的 LLM 结果演示将自然语言需求转换为 JSON-safe 的 AntV G2 规范；查看示例代码展示真实接入方式。",
         openai_generated_chart,
         wide=True,
         python_source_by_locale=CHART_OPENAI_SOURCES,
@@ -1554,7 +1543,7 @@ DEMOS = (
         "chart-function-props",
         "chart",
         "Function Props",
-        "在 G2 Spec 内使用 dashAntdFunctions 格式化提示内容。",
+        "在 Chart 的 AntV G2 规范内使用 dashAntdFunctions 格式化提示内容。",
         function_props,
         wide=True,
         javascript=CHART_FUNCTIONS,

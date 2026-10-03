@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import AntdTree from "antd/es/tree";
 import { TreeProps } from "props/dataDisplay/Tree";
 import { normalizeItemSlots, renderDashSlotAtPath, resolveAntdProps, sanitizeForDash } from "utils/antd";
@@ -20,6 +20,9 @@ export const useTreeProps = (props: TreeProps): React.ComponentProps<typeof Antd
             [...componentPath, "props", "treeData"]
         );
     }, [componentPath, props, treeData]);
+    useEffect(() => {
+        requestedLoadKeys.current = new Set(Array.isArray(props.loadedKeys) ? (props.loadedKeys as React.Key[]) : []);
+    }, [props.loadedKeys, treeData]);
     const resolvedTitleRender = resolved.titleRender;
     const titleRender =
         typeof resolvedTitleRender === "function"

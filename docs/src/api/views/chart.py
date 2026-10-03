@@ -1,6 +1,6 @@
 """Local G2 generation and example retrieval API."""
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Query
 from fastapi.responses import StreamingResponse
 
 from ..schemas.chart import ChartExampleResult, ChartExampleSearchResponse, ChartGenerateRequest
@@ -12,10 +12,9 @@ router = APIRouter(prefix="/api/chart", tags=["Chart"])
 
 
 @router.post("/generate")
-async def generate_chart(payload: ChartGenerateRequest, request: Request) -> StreamingResponse:
-    """Generate validated options through a POST EventSource response."""
-    settings = request.app.state.settings
-    return sse_response(generate_chart_events(payload.prompt, request.app.state.openai, settings), 0)
+async def generate_chart(payload: ChartGenerateRequest) -> StreamingResponse:
+    """Replay validated demo options through a POST EventSource response."""
+    return sse_response(generate_chart_events(payload.prompt), 0)
 
 
 @router.get("/examples", response_model=ChartExampleSearchResponse)

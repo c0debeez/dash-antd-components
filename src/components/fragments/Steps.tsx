@@ -39,7 +39,13 @@ const Steps = (props: StepsProps) => {
             items={normalizedItems}
             iconRender={
                 resolvedIconRender
-                    ? (index, info) => renderDashSlotAtPath(resolvedIconRender(index, info), ["iconRender", index])
+                    ? (index, info) =>
+                          renderDashSlotAtPath(resolvedIconRender(index, info), [
+                              ...componentPath,
+                              "props",
+                              "iconRender",
+                              index,
+                          ])
                     : undefined
             }
             classNames={resolvedClassNames}

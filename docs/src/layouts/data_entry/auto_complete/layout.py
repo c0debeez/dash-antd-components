@@ -70,7 +70,7 @@ def case_insensitive():
             {"value": "Downing Street"},
             {"value": "Wall Street"},
         ],
-        showSearch={"filterOption": {"function": "autoComplete.caseInsensitive"}},
+        showSearch={"filterOption": True},
         style={"width": 200},
         placeholder="尝试输入 b",
     )
@@ -250,8 +250,14 @@ def semantic_style():
             dac.AutoComplete(
                 **shared,
                 variant="filled",
-                placeholder="函数样式",
-                styles={"function": "autoComplete.semanticStyles"},
+                placeholder="Python 样式",
+                styles={
+                    "popup": {
+                        "root": {"borderWidth": 1, "borderColor": "var(--ant-color-border)"},
+                        "list": {"backgroundColor": "var(--ant-color-bg-elevated)"},
+                        "listItem": {"color": "var(--ant-color-text)"},
+                    }
+                },
             ),
         ],
         vertical=True,
@@ -281,7 +287,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             id="auto-complete-state-output",
                             className="m-0 whitespace-pre-wrap rounded bg-[var(--ant-color-fill-quaternary)] p-4",
                             language="json",
@@ -296,29 +302,6 @@ def dash_state():
         gap="medium",
     )
 
-
-AUTO_COMPLETE_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.autoComplete = dacfuncs.autoComplete || {};
-
-dacfuncs.autoComplete.caseInsensitive = function (inputValue, option) {
-    return String(option?.value || "").toUpperCase().includes(String(inputValue || "").toUpperCase());
-};
-
-dacfuncs.autoComplete.semanticStyles = function (info) {
-    if (info?.props?.variant === "filled") {
-        return {
-            popup: {
-                root: {
-                    borderWidth: 1,
-                    borderColor: "var(--ant-color-border)"
-                },
-                list: { backgroundColor: "var(--ant-color-bg-elevated)" },
-                listItem: { color: "var(--ant-color-text)" }
-            }
-        };
-    }
-    return {};
-};"""
 
 REPEAT_HELPER = """def _repeat_options(search_text):
     if not search_text:
@@ -504,7 +487,6 @@ DEMOS = (
         "不区分大小写",
         "通过 showSearch.filterOption 使用命名浏览器函数筛选",
         case_insensitive,
-        javascript=AUTO_COMPLETE_JS,
     ),
     DemoSpec(
         "auto-complete-certain-category",
@@ -552,9 +534,8 @@ DEMOS = (
         "auto-complete-style-class",
         "auto-complete",
         "自定义语义结构的样式和类",
-        "通过 classNames 和 styles 定制语义结构",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=AUTO_COMPLETE_JS,
     ),
     DemoSpec(
         "auto-complete-dash-state",

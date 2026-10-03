@@ -1,7 +1,5 @@
 """Shared behavior for OpenAI-backed SSE endpoints."""
 
-from openai import APIConnectionError, APIStatusError, APITimeoutError
-
 from ...config import Settings
 
 LLM_ERROR_EVENT = "llm-error"
@@ -9,6 +7,11 @@ LLM_ERROR_EVENT = "llm-error"
 
 def openai_error_message(error: Exception, settings: Settings) -> str:
     """Return an actionable, credential-safe message for the browser."""
+    detail = str(error)
+    if isinstance(error, (RuntimeError, ValueError)) and detail.startswith("OPENAI_"):
+        return detail
+    from openai import APIConnectionError, APIStatusError, APITimeoutError
+
     if isinstance(error, APITimeoutError):
         return "OpenAI 兼容服务响应超时，请稍后重试。"
     if isinstance(error, APIConnectionError):
@@ -20,7 +23,6 @@ def openai_error_message(error: Exception, settings: Settings) -> str:
                 f"{settings.openai_model!r}。请检查 OPENAI_BASE_URL 和 OPENAI_MODEL。"
             )
         return f"OpenAI 兼容服务请求失败（HTTP {error.status_code}），请检查服务配置后重试。"
-    detail = str(error)
     if detail.startswith("OPENAI_"):
         return detail
     return "OpenAI 生成失败，请检查输入和服务配置后重试。"

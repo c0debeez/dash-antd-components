@@ -1,4 +1,4 @@
-"""Expose the complete, reusable AIO implementation as a standalone example."""
+"""Expose the composed PDF reader as a standalone example."""
 
 import ast
 import keyword
@@ -9,18 +9,29 @@ from ....utils.i18n import localize_source
 
 def advanced_source(locale):
     directory = Path(__file__).parent
-    source = (directory / "aio.py").read_text()
-    source += "\nfrom dash import Dash, get_asset_url, no_update\n"
+    source = (directory / "reader.py").read_text()
+    source += "\nfrom uuid import uuid4\nfrom dash import Dash, Input, Output, State, ctx, get_asset_url, no_update\n"
     for path, names in (
         (directory / "layout.py", {"advanced"}),
-        (directory.parents[2] / "callbacks/extensions/pdf.py", {"change_example", "register_callbacks"}),
+        (
+            directory.parents[2] / "callbacks/extensions/pdf.py",
+            {
+                "triggered_reader_part",
+                "navigate",
+                "zoom",
+                "render_settings",
+                "reader_status",
+                "unlock",
+                "password_prompt",
+                "inherit_reader_theme",
+                "register_reader_callbacks",
+                "change_example",
+                "change_reading_mode",
+            },
+        ),
     ):
         for statement in ast.parse(path.read_text()).body:
             if isinstance(statement, ast.FunctionDef) and statement.name in names:
-                if statement.name == "register_callbacks":
-                    statement.body = [
-                        node for node in statement.body if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-                    ]
                 source += "\n\n" + ast.unparse(statement)
     source += f"""
 
@@ -29,7 +40,22 @@ app.layout = dac.ConfigProvider(
     advanced(),
     locale={"en_US" if locale == "en-us" else "zh_CN"!r},
 )
-register_callbacks(app)
+register_reader_callbacks(app, "advanced")
+app.callback(
+    Output(reader_id("advanced", "document"), "pages"),
+    Input("pdf-example-reading-mode", "value"),
+)(change_reading_mode)
+app.callback(
+    Output(reader_id("advanced", "document"), "file"),
+    Output(reader_id("advanced", "config"), "data"),
+    Input("pdf-example-upload", "contents"),
+    Input("pdf-example-reset", "n_clicks"),
+    Input("pdf-example-encrypted", "n_clicks"),
+    Input(reader_id("advanced", "password-prompt"), "n_cancel"),
+    State("pdf-example-upload", "filename"),
+    State(reader_id("advanced", "config"), "data"),
+    prevent_initial_call=True,
+)(change_example)
 
 if __name__ == "__main__":
     app.run(debug=True)
@@ -64,7 +90,11 @@ def gallery_source(locale, identifier="playground-svg"):
         if isinstance(value, list):
             return group("[", [expression(item, depth + 1) for item in value], "]")
         if isinstance(value, dict):
-            return group("{", [f"{key!r}: {expression(item, depth + 1)}" for key, item in value.items()], "}")
+            return group(
+                "{",
+                [f"{key!r}: {expression(item, depth + 1)}" for key, item in value.items()],
+                "}",
+            )
         if isinstance(value, str) and "/assets/" in value and value.startswith("/"):
             return f"get_asset_url({value.split('/assets/', 1)[1]!r})"
         return repr(value)
@@ -80,24 +110,3 @@ def gallery_source(locale, identifier="playground-svg"):
         "if __name__ == '__main__':\n    app.run(debug=True)\n"
     )
     return source
-
-
-def outputs_source(locale):
-    directory = Path(__file__).parent
-    source = "from dash import Dash, Input, Output, html\nimport dash_pdf_components as dpc\nimport dash_antd_components as dac\n"
-    tree = ast.parse((directory / "layout.py").read_text())
-    source += "\n" + ast.unparse(
-        next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "generation_outputs")
-    )
-    source += "\napp = Dash(__name__)\napp.layout = generation_outputs()\n"
-    tree = ast.parse((directory.parents[2] / "callbacks/extensions/pdf.py").read_text())
-    registration = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "register_callbacks")
-    for statement in registration.body:
-        if isinstance(statement, ast.FunctionDef) and statement.name in {
-            "generate_download",
-            "generate_base64",
-            "receive_base64",
-        }:
-            source += "\n" + ast.unparse(statement) + "\n"
-    source += "\nif __name__ == '__main__':\n    app.run(debug=True)\n"
-    return localize_source(source, locale)

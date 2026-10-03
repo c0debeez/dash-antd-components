@@ -199,8 +199,7 @@ def locale():
                 id="config-provider-locale-control",
                 options=LOCALE_OPTIONS,
                 value="zh_CN",
-                showSearch=True,
-                optionFilterProp="label",
+                showSearch={"optionFilterProp": "label"},
                 className="w-full max-w-96",
             ),
             dac.ConfigProvider(
@@ -422,7 +421,7 @@ def theme_token():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "{}",
                             id="config-provider-theme-token-output",
                             className=(

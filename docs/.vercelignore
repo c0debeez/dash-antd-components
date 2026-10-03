@@ -2,6 +2,12 @@
 **/*.po
 # Local build sources; Vercel only needs the generated assets
 src/resources/fonts/alibaba-sans.woff2
-src/styles/tailwind.css
+src/resources/styles/tailwind.css
 *.log
 src/resources/locales/docs.pot
+tests/
+.venv/
+node_modules/
+.env.local
+.vercel/
+public/assets/

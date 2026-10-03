@@ -7,10 +7,15 @@ import React, { useMemo } from "react";
 import type { MarkdownProps } from "props/extensions/Markdown";
 import { getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
-import { highlightCode } from "utils/prism";
+import {
+    getHighlightRootStyle,
+    HighlightedCode,
+    normalizeHighlightLanguage,
+    resolveHighlightTheme,
+} from "utils/highlight";
 import { isDarkColor } from "utils/theme";
+import "./Highlight.css";
 import "./Markdown.css";
-import "./Prism.css";
 
 type MarkdownThemeStyle = React.CSSProperties & Record<`--${string}`, string | number>;
 
@@ -24,13 +29,17 @@ const MarkdownCode = (props: ComponentProps) => {
 
     const source = React.Children.toArray(children).join("").replace(/\n$/, "");
     const requestedLanguage = lang || className?.match(/(?:^|\s)language-([^\s]+)/)?.[1];
-    const highlighted = highlightCode(source, requestedLanguage);
-    const resolvedTheme = isDarkColor(token.colorBgBase) ? "dark" : "light";
+    const language = normalizeHighlightLanguage(requestedLanguage);
+    const resolvedTheme = resolveHighlightTheme("system", token);
 
     return (
-        <code className={`dac-prism dac-markdown-code language-${highlighted.language}`} data-theme={resolvedTheme}>
-            <span className="dac-markdown-code-content" dangerouslySetInnerHTML={{ __html: highlighted.html }} />
-        </code>
+        <HighlightedCode
+            className="dac-highlight dac-markdown-code"
+            code={source}
+            language={language}
+            style={getHighlightRootStyle(token, resolvedTheme.theme, true)}
+            theme={resolvedTheme.theme}
+        />
     );
 };
 

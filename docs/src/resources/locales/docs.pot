@@ -1,13 +1,13 @@
-# English (United States) translations for Dash Ant Design Documentation.
+# English (United States) translations for Dash Antd Components Documentation.
 # Copyright (C) 2026 ORGANIZATION
-# This file is distributed under the same license as the Dash Ant Design
+# This file is distributed under the same license as the Dash Antd Components
 # Documentation project.
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Dash Ant Design Documentation 0.2.0\n"
+"Project-Id-Version: Dash Antd Components Documentation 0.2.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-08-01 12:52+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -27,16 +27,115 @@ msgstr ""
 msgid "page.pdf.title"
 msgstr ""
 
+msgid "page.pdf-examples.title"
+msgstr ""
+
+msgid "page.pdf-api.title"
+msgstr ""
+
+msgid "page.pdf-api-pdf.title"
+msgstr ""
+
+msgid "page.pdf-api-document.title"
+msgstr ""
+
+msgid "page.pdf-api-page.title"
+msgstr ""
+
+msgid "page.pdf-api-view.title"
+msgstr ""
+
+msgid "page.pdf-api-text.title"
+msgstr ""
+
+msgid "page.pdf-api-image.title"
+msgstr ""
+
+msgid "page.pdf-api-image-background.title"
+msgstr ""
+
+msgid "page.pdf-api-link.title"
+msgstr ""
+
+msgid "page.pdf-api-note.title"
+msgstr ""
+
+msgid "page.pdf-api-canvas.title"
+msgstr ""
+
+msgid "page.pdf-api-svg.title"
+msgstr ""
+
+msgid "page.pdf-api-line.title"
+msgstr ""
+
+msgid "page.pdf-api-polyline.title"
+msgstr ""
+
+msgid "page.pdf-api-polygon.title"
+msgstr ""
+
+msgid "page.pdf-api-path.title"
+msgstr ""
+
+msgid "page.pdf-api-rect.title"
+msgstr ""
+
+msgid "page.pdf-api-circle.title"
+msgstr ""
+
+msgid "page.pdf-api-ellipse.title"
+msgstr ""
+
+msgid "page.pdf-api-tspan.title"
+msgstr ""
+
+msgid "page.pdf-api-g.title"
+msgstr ""
+
+msgid "page.pdf-api-defs.title"
+msgstr ""
+
+msgid "page.pdf-api-clip-path.title"
+msgstr ""
+
+msgid "page.pdf-api-marker.title"
+msgstr ""
+
+msgid "page.pdf-api-linear-gradient.title"
+msgstr ""
+
+msgid "page.pdf-api-radial-gradient.title"
+msgstr ""
+
+msgid "page.pdf-api-stop.title"
+msgstr ""
+
+msgid "page.pdf-api-field-set.title"
+msgstr ""
+
+msgid "page.pdf-api-text-input.title"
+msgstr ""
+
+msgid "page.pdf-api-checkbox.title"
+msgstr ""
+
+msgid "page.pdf-api-select.title"
+msgstr ""
+
+msgid "page.pdf-api-list.title"
+msgstr ""
+
 msgid "demo.pdf-reader.title"
 msgstr ""
 
 msgid "demo.pdf-reader.description"
 msgstr ""
 
-msgid "document.pdf.block-1"
+msgid "document.pdf-examples.block-1"
 msgstr ""
 
-msgid "document.pdf.block-2"
+msgid "document.pdf.block-1"
 msgstr ""
 
 msgid "content.上传 PDF"
@@ -10542,6 +10641,9 @@ msgstr ""
 msgid "category.extensions"
 msgstr ""
 
+msgid "category.ecosystem"
+msgstr ""
+
 msgid "category.feedback"
 msgstr ""
 
@@ -10670,7 +10772,7 @@ msgid ""
 msgstr ""
 
 msgid ""
-"content.## Dash Ant Design\n"
+"content.## Dash Antd Components\n"
 "\n"
 "组件、流式 Markdown 和 Dash 回调可以在同一应用中使用。\n"
 "\n"
@@ -10689,7 +10791,7 @@ msgid ""
 "\n"
 "<welcome\n"
 "  data-icon=\"/assets/images/logo.svg\"\n"
-"  title=\"你好，我是 Dash Ant Design\"\n"
+"  title=\"你好，我是 Dash Antd Components\"\n"
 "  data-description=\"基于 Ant Design 的 Dash 组件库\"\n"
 "></welcome>\n"
 msgstr ""
@@ -11078,7 +11180,7 @@ msgid "content.也可以指定附加内容的位置，或同时显示在两侧"
 msgstr ""
 
 msgid ""
-"content.了解更多：[Dash Ant Design](https://github.com/ant-design/ant-design)"
+"content.了解更多：[Dash Antd Components](https://github.com/ant-design/ant-design)"
 msgstr ""
 
 msgid "content.二月"
@@ -11195,7 +11297,7 @@ msgstr ""
 msgid "content.你好，Ant Design！"
 msgstr ""
 
-msgid "content.你好，我是 Dash Ant Design"
+msgid "content.你好，我是 Dash Antd Components"
 msgstr ""
 
 msgid "content.你好，用户 1"
@@ -14209,24 +14311,6 @@ msgstr ""
 msgid "content.背景使用模糊遮罩。"
 msgstr ""
 
-msgid "content.胡彦凯"
-msgstr ""
-
-msgid "content.胡彦博"
-msgstr ""
-
-msgid "content.胡彦安"
-msgstr ""
-
-msgid "content.胡彦斌"
-msgstr ""
-
-msgid "content.胡彦杰"
-msgstr ""
-
-msgid "content.胡彦祖"
-msgstr ""
-
 msgid "content.自动"
 msgstr ""
 
@@ -16984,6 +17068,12 @@ msgstr ""
 msgid "demo.empty-style-class.title"
 msgstr ""
 
+msgid "demo.event-source-native.description"
+msgstr ""
+
+msgid "demo.event-source-native.title"
+msgstr ""
+
 msgid "demo.event-source-get.description"
 msgstr ""
 
@@ -17107,6 +17197,39 @@ msgstr ""
 msgid "demo.form-dependencies.description"
 msgstr ""
 
+msgid "demo.form-callback-validation.title"
+msgstr ""
+
+msgid "demo.form-callback-validation.description"
+msgstr ""
+
+msgid "content.先修改确认密码，再修改密码，观察依赖字段的校验反馈"
+msgstr ""
+
+msgid "content.仅在 password2 更新时显示表单值："
+msgstr ""
+
+msgid "content.两次输入的密码不一致！"
+msgstr ""
+
+msgid "content.示例用户名：dac，密码：123456。可以故意输入错误的用户名或密码，观察不同的校验反馈。"
+msgstr ""
+
+msgid "content.用户不存在！"
+msgstr ""
+
+msgid "content.密码错误！"
+msgstr ""
+
+msgid "content.密码正确！"
+msgstr ""
+
+msgid "content.用户名不能为空！"
+msgstr ""
+
+msgid "content.密码不能为空！"
+msgstr ""
+
 msgid "demo.form-dependencies.title"
 msgstr ""
 
@@ -17114,12 +17237,6 @@ msgid "demo.form-disabled.description"
 msgstr ""
 
 msgid "demo.form-disabled.title"
-msgstr ""
-
-msgid "demo.form-error-list.description"
-msgstr ""
-
-msgid "demo.form-error-list.title"
 msgstr ""
 
 msgid "demo.form-inline-login.description"
@@ -17141,6 +17258,24 @@ msgid "demo.form-layout.title"
 msgstr ""
 
 msgid "demo.form-list.description"
+msgstr ""
+
+msgid "content.乘客"
+msgstr ""
+
+msgid "content.乘客姓名"
+msgstr ""
+
+msgid "content.请填写乘客姓名或删除此项。"
+msgstr ""
+
+msgid "content.在头部添加乘客"
+msgstr ""
+
+msgid "content.首位乘客"
+msgstr ""
+
+msgid "content.等待表单提交"
 msgstr ""
 
 msgid "demo.form-list.title"
@@ -22749,9 +22884,6 @@ msgstr ""
 msgid "content.发送"
 msgstr ""
 
-msgid "document.socket-io.block-1"
-msgstr ""
-
 msgid "page.socket-io.title"
 msgstr ""
 
@@ -22951,9 +23083,6 @@ msgid "content.选择奇数行"
 msgstr ""
 
 msgid "content.胡姓用户"
-msgstr ""
-
-msgid "content.胡"
 msgstr ""
 
 msgid "content.按年龄降序"
@@ -23858,19 +23987,13 @@ msgstr ""
 msgid "demo.pdf-generation.description"
 msgstr ""
 
-msgid "demo.pdf-output-modes.title"
-msgstr ""
-
-msgid "demo.pdf-output-modes.description"
-msgstr ""
-
 msgid "content.75 个官方示例：选择文档后由 PDF 组件生成并展示。"
 msgstr ""
 
-msgid "content.生成下载文件"
+msgid "content.生成 PDF"
 msgstr ""
 
-msgid "content.生成 Base64"
+msgid "content.使用 Dash 下载"
 msgstr ""
 
 msgid "content.下载报告"
@@ -23931,6 +24054,9 @@ msgid "content.信用卡额度"
 msgstr ""
 
 msgid "content.全部 / 下钻结果"
+msgstr ""
+
+msgid "content.已合并所选单元格，可返回全部恢复原表格"
 msgstr ""
 
 msgid "content.分群下钻表"
@@ -24131,20 +24257,344 @@ msgstr ""
 msgid "content.悬浮数据单元格查看详情并选择下钻"
 msgstr ""
 
-msgid "page.prism.title"
+msgid "page.highlight.title"
 msgstr ""
 
-msgid "demo.prism-basic.title"
+msgid "demo.highlight-basic.title"
 msgstr ""
 
-msgid "demo.prism-basic.description"
+msgid "demo.highlight-basic.description"
 msgstr ""
 
-msgid "demo.prism-options.title"
+msgid "demo.highlight-options.title"
 msgstr ""
 
-msgid "demo.prism-options.description"
+msgid "demo.highlight-options.description"
 msgstr ""
 
-msgid "document.prism.block-1"
+msgid "document.highlight.block-1"
+msgstr ""
+
+msgid "content.Python 样式"
+msgstr ""
+
+msgid "content.通过命名浏览器Python 返回语义样式。"
+msgstr ""
+
+msgid "content.Python 语义样式"
+msgstr ""
+
+msgid "content.自定义Python 样式"
+msgstr ""
+
+msgid "content.Python 配置"
+msgstr ""
+
+msgid "content.Python 样式卡片"
+msgstr ""
+
+msgid "content.Python 样式 Meta 标题"
+msgstr ""
+
+msgid "content.Python 提示"
+msgstr ""
+
+msgid "content.classNames 和 styles Python "
+msgstr ""
+
+msgid "content.Python 回调类名"
+msgstr ""
+
+msgid "content.当前页共 3 条数据"
+msgstr ""
+
+msgid "content.严格选择（CheckStrictly）"
+msgstr ""
+
+msgid "content.更多数据"
+msgstr ""
+
+msgid "content.老约翰·布朗"
+msgstr ""
+
+msgid "content.约翰·布朗"
+msgstr ""
+
+msgid "content.小约翰·布朗"
+msgstr ""
+
+msgid "content.吉米·布朗"
+msgstr ""
+
+msgid "content.老吉姆·格林"
+msgstr ""
+
+msgid "content.吉姆·格林"
+msgstr ""
+
+msgid "content.小吉姆·格林"
+msgstr ""
+
+msgid "content.老吉米·格林"
+msgstr ""
+
+msgid "content.乔·布莱克"
+msgstr ""
+
+msgid "content.爱德华·金 "
+msgstr ""
+
+msgid "content.伦敦公园巷 "
+msgstr ""
+
+msgid "content.纽约湖畔公园 1 号"
+msgstr ""
+
+msgid "content.纽约湖畔公园 2 号"
+msgstr ""
+
+msgid "content.纽约湖畔公园 3 号"
+msgstr ""
+
+msgid "content.伦敦湖畔公园 1 号"
+msgstr ""
+
+msgid "content.伦敦湖畔公园 2 号"
+msgstr ""
+
+msgid "content.伦敦湖畔公园 3 号"
+msgstr ""
+
+msgid "content.伦敦湖畔公园 4 号"
+msgstr ""
+
+msgid "content.悉尼湖畔公园 1 号"
+msgstr ""
+
+msgid "api.Table.scrollTo"
+msgstr ""
+
+msgid "content.平台"
+msgstr ""
+
+msgid "content.版本"
+msgstr ""
+
+msgid "content.可展开"
+msgstr ""
+
+msgid "content.固定表头"
+msgstr ""
+
+msgid "content.表格布局"
+msgstr ""
+
+msgid "content.姓"
+msgstr ""
+
+msgid "content.名"
+msgstr ""
+
+msgid "content.热心"
+msgstr ""
+
+msgid "content.开发工程师"
+msgstr ""
+
+msgid "content.可爱"
+msgstr ""
+
+msgid "content.酷"
+msgstr ""
+
+msgid "content.教师"
+msgstr ""
+
+msgid "content.工程师"
+msgstr ""
+
+msgid "content.设计师"
+msgstr ""
+
+msgid "content.经理"
+msgstr ""
+
+msgid "content.禁用用户"
+msgstr ""
+
+msgid "content.不可展开"
+msgstr ""
+
+msgid "content.清空选择"
+msgstr ""
+
+msgid "content.反选当前页"
+msgstr ""
+
+msgid "content.清除筛选"
+msgstr ""
+
+msgid "content.语文成绩"
+msgstr ""
+
+msgid "content.数学成绩"
+msgstr ""
+
+msgid "content.英语成绩"
+msgstr ""
+
+msgid "content.现金资产"
+msgstr ""
+
+msgid "content.表尾"
+msgstr ""
+
+msgid "content.行标题"
+msgstr ""
+
+msgid "content.家庭电话"
+msgstr ""
+
+msgid "content.手机"
+msgstr ""
+
+msgid "content.街道"
+msgstr ""
+
+msgid "content.街区"
+msgstr ""
+
+msgid "content.楼栋"
+msgstr ""
+
+msgid "content.门牌号"
+msgstr ""
+
+msgid "content.公司"
+msgstr ""
+
+msgid "content.公司地址"
+msgstr ""
+
+msgid "content.公司名称"
+msgstr ""
+
+msgid "content.新增一行"
+msgstr ""
+
+msgid "content.确定删除这一行吗？"
+msgstr ""
+
+msgid "content.请输入姓名。"
+msgstr ""
+
+msgid "content.确定取消修改吗？"
+msgstr ""
+
+msgid "content.请填写姓名、年龄和住址。"
+msgstr ""
+
+msgid "content.点击姓名单元格进行编辑，按回车或移出焦点保存；空姓名不会保存。"
+msgstr ""
+
+msgid "content.生产环境应用"
+msgstr ""
+
+msgid "content.屏幕应用"
+msgstr ""
+
+msgid "content.已升级：56"
+msgstr ""
+
+msgid "content.升级状态"
+msgstr ""
+
+msgid "content.升级次数"
+msgstr ""
+
+msgid "content.创建人"
+msgstr ""
+
+msgid "content.切换数据"
+msgstr ""
+
+msgid "content.暂无数据，请点击上方按钮重新加载。"
+msgstr ""
+
+msgid "content.暂无筛选项"
+msgstr ""
+
+msgid "content.余额"
+msgstr ""
+
+msgid "content.总结"
+msgstr ""
+
+msgid "content.这是固定的总结栏。"
+msgstr ""
+
+msgid "content.凡事有始必有终。"
+msgstr ""
+
+msgid "content.在表格上统一设置列属性，避免重复配置。"
+msgstr ""
+
+msgid "content.单列仍然可以覆盖默认对齐方式等共享属性。"
+msgstr ""
+
+msgid "content.很长很长的列标题"
+msgstr ""
+
+msgid "content.（靠近地铁站，步行约十分钟可达，请从公园南门进入）"
+msgstr ""
+
+msgid "content.分组 "
+msgstr ""
+
+msgid "content.空数据"
+msgstr ""
+
+msgid "content.少量"
+msgstr ""
+
+msgid "content.大量"
+msgstr ""
+
+msgid "content.滚动到第 1000 行"
+msgstr ""
+
+msgid "content.滚动内容"
+msgstr ""
+
+msgid "content.固定右侧"
+msgstr ""
+
+msgid "content.省略文本"
+msgstr ""
+
+msgid "content.横向滚动"
+msgstr ""
+
+msgid "content.顶部分页"
+msgstr ""
+
+msgid "content.底部分页"
+msgstr ""
+
+msgid "content.这里是标题"
+msgstr ""
+
+msgid "content.这里是页脚"
+msgstr ""
+
+msgid "content.对象样式页脚"
+msgstr ""
+
+msgid "content.按尺寸配置样式"
+msgstr ""
+
+msgid "content.按尺寸配置样式页脚"
+msgstr ""
+
+msgid "content.列 "
 msgstr ""

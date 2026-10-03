@@ -73,7 +73,7 @@ def change_on_wheel():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "value=3\nstepInfo=None",
                             id="input-number-wheel-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -266,8 +266,13 @@ def semantic_style():
             ),
             dac.InputNumber(
                 **shared,
-                styles={"function": "inputNumber.semanticStyles"},
-                placeholder="函数",
+                styles={
+                    "root": {
+                        "backgroundColor": "color-mix(in srgb, var(--ant-color-bg-container) 50%, transparent)",
+                        "borderColor": "#722ed1",
+                    }
+                },
+                placeholder="Python ",
                 size="large",
             ),
         ],
@@ -296,7 +301,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "value=3\nn_submit=0\nn_blur=0\nstepValue=None\nstepInfo=None",
                             id="input-number-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -336,17 +341,7 @@ dacfuncs.inputNumber.percentParser = function (value) {
     return String(value || "").replace("%", "");
 };
 
-dacfuncs.inputNumber.semanticStyles = function (info) {
-    if (info && info.props && info.props.size === "large") {
-        return {
-            root: {
-                backgroundColor: "color-mix(in srgb, var(--ant-color-bg-container) 50%, transparent)",
-                borderColor: "#722ed1"
-            }
-        };
-    }
-    return {};
-};
+
 """
 
 DISABLED_CALLBACK = """
@@ -540,9 +535,8 @@ DEMOS = (
         "input-number-style-class",
         "input-number",
         "自定义语义结构的样式和类",
-        "通过 classNames 和 styles 对象或函数定制语义结构。",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=INPUT_NUMBER_JS,
     ),
     DemoSpec(
         "input-number-dash-state",

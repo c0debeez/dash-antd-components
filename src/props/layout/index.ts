@@ -23,16 +23,12 @@ export type DividerStyles = Partial<Record<DividerSemanticDOM, React.CSSProperti
 export interface DividerProps extends DashBaseProps, CommonProps {
     /** The wrapped title. */
     children?: React.ReactNode;
-    /** Horizontal or vertical direction. Deprecated by Ant Design; use orientation instead. Default: horizontal */
-    type?: AntdDividerProps["type"];
     /** Horizontal or vertical orientation. Default: horizontal */
     orientation?: AntdDividerProps["orientation"];
     /** Whether the divider is vertical. orientation takes precedence when both are set. Default: false */
     vertical?: AntdDividerProps["vertical"];
     /** The placement of the title inside the divider. Default: center */
     titlePlacement?: DividerTitlePlacement;
-    /** Margin between the title and its nearest rail. Deprecated by Ant Design; use styles.content.margin instead. */
-    orientationMargin?: AntdDividerProps["orientationMargin"];
     /** Whether the line is dashed. Default: false */
     dashed?: AntdDividerProps["dashed"];
     /** Whether the line is dashed, dotted or solid. Default: solid */

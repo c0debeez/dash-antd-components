@@ -8,20 +8,6 @@ import dash_antd_components as dac
 
 from ...spec import DemoSpec
 
-BREADCRUMB_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.breadcrumb = dacfuncs.breadcrumb || {};
-
-dacfuncs.breadcrumb.semanticStyles = function (info) {
-    var items = info && info.props && info.props.items || [];
-    if (items.length > 2) {
-        return {
-            root: { border: "1px solid #F5EFFF", padding: 8, borderRadius: 4 },
-            item: { color: "#8F87F1" }
-        };
-    }
-    return {};
-};"""
-
 
 def basic():
     return dac.Breadcrumb(
@@ -147,7 +133,7 @@ def semantic_style():
             dac.Breadcrumb(
                 items=items,
                 classNames=class_names,
-                styles={"function": "breadcrumb.semanticStyles"},
+                styles={"root": {"border": "1px solid #F5EFFF", "padding": 8, "borderRadius": 4}, "item": {"color": "#8F87F1"}},
                 **function_aria,
             ),
         ],
@@ -204,9 +190,8 @@ DEMOS = (
         "breadcrumb-style-class",
         "breadcrumb",
         "自定义语义结构的样式和类",
-        "classNames 支持对象，styles 支持对象或命名函数引用",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=BREADCRUMB_JS,
     ),
     DemoSpec(
         "breadcrumb-click-state",

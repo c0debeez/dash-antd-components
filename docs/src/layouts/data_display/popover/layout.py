@@ -172,11 +172,17 @@ def semantic_style():
                 },
             ),
             dac.Popover(
-                dac.Button("函数样式"),
+                dac.Button("Python 样式"),
                 title=TITLE,
                 content=CONTENT,
-                classNames={"function": "popover.semanticClassNames"},
-                styles={"function": "popover.semanticStyles"},
+                classNames={"root": "popover-semantic-function-root", "container": "popover-semantic-function-container"},
+                styles={
+                    "container": {
+                        "border": "2px dashed var(--ant-color-success)",
+                        "boxShadow": "var(--ant-box-shadow-secondary)",
+                    },
+                    "title": {"color": "var(--ant-color-success)"},
+                },
             ),
         ]
     )
@@ -200,7 +206,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "open=False",
                             id="popover-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -217,28 +223,6 @@ def dash_state():
         align="start",
     )
 
-
-POPOVER_JS = """
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.popover = dacfuncs.popover || {};
-
-dacfuncs.popover.semanticClassNames = function () {
-    return {
-        root: "popover-semantic-function-root",
-        container: "popover-semantic-function-container"
-    };
-};
-
-dacfuncs.popover.semanticStyles = function () {
-    return {
-        container: {
-            border: "2px dashed var(--ant-color-success)",
-            boxShadow: "var(--ant-box-shadow-secondary)"
-        },
-        title: { color: "var(--ant-color-success)" }
-    };
-};
-"""
 
 CONTROLLED_CALLBACK = """
 @app.callback(
@@ -290,9 +274,8 @@ DEMOS = (
         "popover-semantic-style",
         "popover",
         "自定义语义结构的样式和类",
-        "通过对象或命名浏览器函数自定义语义结构",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=POPOVER_JS,
     ),
     DemoSpec(
         "popover-dash-state",

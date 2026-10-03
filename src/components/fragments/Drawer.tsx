@@ -53,7 +53,6 @@ const Drawer = (props: DrawerProps) => {
     return (
         <Component
             {...resolved}
-            zIndex={resolved.zIndex ?? 1300}
             open={open}
             title={renderDashSlot(title)}
             extra={renderDashSlot(extra)}

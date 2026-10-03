@@ -1,4 +1,4 @@
-"""Schemas for OpenAI-backed Infographic generation."""
+"""Schemas for the prerecorded Infographic demo stream."""
 
 from typing import Annotated
 

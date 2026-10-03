@@ -126,7 +126,7 @@ def dynamic():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "count=5\ndot=True",
                             id="badge-dynamic-output",
                             className="m-0 rounded bg-(--ant-color-fill-quaternary) p-3",

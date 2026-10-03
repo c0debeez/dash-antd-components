@@ -27,6 +27,7 @@ import { useDeepCompareSignal } from "utils/useDeepCompareSignal";
 import { useResizeObserver } from "utils/useResizeObserver";
 import { getVisualizationColorScheme } from "utils/visualizationTheme";
 import { resolveStrategyOptions } from "./sheet/strategy";
+import { resolveSheetThemeFonts } from "./sheet/fonts";
 import SheetContext from "./sheet/context";
 
 const S2_FUNCTION_CONSTRUCTORS = { ColCell, DataCell, Line, Rect };
@@ -46,6 +47,9 @@ const S2_TEXT_SLOTS = ["text", "bolderText", "seriesText", "measureText", "minor
 const S2_THEME_NAMES = new Set<ThemeName>(["default", "colorful", "gray", "dark"]);
 const S2_HEADER_CELL_TYPES = new Set(["cornerCell", "colCell", "seriesNumberCell", "axisColCell", "axisCornerCell"]);
 const S2_DATA_CELL_TYPES = new Set(["dataCell", "mergedCell"]);
+
+const getTokenThemeName = (token: GlobalToken): "dark" | "default" =>
+    getVisualizationColorScheme(token) === "dark" ? "dark" : "default";
 
 class GridAnalysisDataCell extends DataCell {
     public drawTextShape() {
@@ -87,7 +91,7 @@ const getFontThemeCfg = (name: ThemeName, fontFamily: string): ThemeCfg => ({
 });
 
 const getDefaultThemeCfg = (token: GlobalToken): ThemeCfg => {
-    const name: ThemeName = "default";
+    const name = getTokenThemeName(token);
     const textTheme = {
         fill: token.colorText,
         fontFamily: token.fontFamily,
@@ -295,9 +299,11 @@ const getDefaultThemeCfg = (token: GlobalToken): ThemeCfg => {
 
 const getThemeCfg = (token: GlobalToken, themeCfg: SheetProps["themeCfg"] = {}, themeColor?: string | null) => {
     const defaultTheme: ThemeName = "default";
-    const baseTheme = themeCfg.name ? getFontThemeCfg(themeCfg.name, token.fontFamily) : getDefaultThemeCfg(token);
+    const useTokenTheme = !themeCfg.name || themeCfg.name === defaultTheme;
+    const baseTheme = useTokenTheme ? getDefaultThemeCfg(token) : getFontThemeCfg(themeCfg.name, token.fontFamily);
     const configured = merge({}, baseTheme, themeCfg) as ThemeCfg;
-    const brandColor = themeColor ?? (themeCfg.name ? undefined : token.colorPrimary);
+    if (useTokenTheme) configured.name = getTokenThemeName(token);
+    const brandColor = themeColor ?? (useTokenTheme ? token.colorPrimary : undefined);
     if (brandColor && !themeCfg.palette) {
         const name = configured.name && S2_THEME_NAMES.has(configured.name) ? configured.name : defaultTheme;
         configured.palette = generatePalette({ ...getPalette(name), brandColor });
@@ -463,7 +469,7 @@ const Sheet = (props: SheetProps) => {
     const appliedDataCfgRef = useRef<SheetProps["dataCfg"] | null>(null);
     const appliedOptionsRef = useRef<SheetProps["options"] | null>(null);
     const appliedThemeCfgRef = useRef<ThemeCfg | null>(null);
-    const defaultTheme = getVisualizationColorScheme(token) === "dark" ? "dark" : "default";
+    const defaultTheme = getTokenThemeName(token);
     tokenRef.current = token;
     themeRef.current = defaultTheme;
     emitEventRef.current = emitEvent;
@@ -529,8 +535,19 @@ const Sheet = (props: SheetProps) => {
         );
         sheetRef.current = sheet;
         setSheetInstance(sheet);
-        sheet.setThemeCfg(resolvedThemeCfgRef.current);
+        sheet.setThemeCfg(resolveSheetThemeFonts(resolvedThemeCfgRef.current, container));
         appliedThemeCfgRef.current = resolvedThemeCfgRef.current;
+
+        const onFontsLoaded = () => {
+            if (sheet.destroyed) return;
+            sheet.measureText.cache.clear?.();
+            sheet.setThemeCfg(resolveSheetThemeFonts(resolvedThemeCfgRef.current, container));
+            sheet
+                .render(true)
+                .catch((error) => console.error(`S2${id ? ` "${id}"` : ""} failed to update fonts.`, error));
+        };
+        const fonts = container.ownerDocument.fonts;
+        fonts.addEventListener("loadingdone", onFontsLoaded);
 
         const onClick = (payload: unknown) => {
             const cell = normalizeCellEvent(sheet, payload);
@@ -593,6 +610,7 @@ const Sheet = (props: SheetProps) => {
         sheet.render().catch((error) => console.error(`S2${id ? ` "${id}"` : ""} failed to render.`, error));
 
         return () => {
+            fonts.removeEventListener("loadingdone", onFontsLoaded);
             container.removeEventListener("pointerleave", onPointerLeave);
             sheet.destroy();
             if (sheetRef.current === sheet) {
@@ -639,9 +657,10 @@ const Sheet = (props: SheetProps) => {
 
     useEffect(() => {
         const sheet = sheetRef.current;
+        const container = rootRef.current;
         const nextThemeCfg = resolvedThemeCfgRef.current;
-        if (!sheet || sheet.destroyed || isEqual(appliedThemeCfgRef.current, nextThemeCfg)) return;
-        sheet.setThemeCfg(nextThemeCfg);
+        if (!sheet || sheet.destroyed || !container || isEqual(appliedThemeCfgRef.current, nextThemeCfg)) return;
+        sheet.setThemeCfg(resolveSheetThemeFonts(nextThemeCfg, container));
         sheet
             .render(true)
             .then(() => {
@@ -728,7 +747,7 @@ const Sheet = (props: SheetProps) => {
                 dir={dir}
                 lang={lang}
                 hidden={hidden}
-                data-dac-s2-theme={resolvedThemeCfg.name ?? defaultTheme}
+                data-dac-sheet-theme={resolvedThemeCfg.name ?? defaultTheme}
                 data-dash-is-loading={getLoadingState(loading_state) || undefined}
             >
                 {children}

@@ -79,8 +79,16 @@ def semantic_style():
             ),
             dac.Empty(
                 **shared,
-                description="函数样式",
-                styles={"function": "empty.semanticStyles"},
+                description="Python 样式",
+                styles={
+                    "root": {
+                        "background": "var(--ant-color-primary-bg)",
+                        "border": "1px solid var(--ant-color-primary-border)",
+                        "borderRadius": "var(--ant-border-radius)",
+                    },
+                    "description": {"color": "var(--ant-color-primary-text)", "fontWeight": 600},
+                    "image": {"filter": "hue-rotate(180deg)"},
+                },
             ),
         ],
         vertical=True,
@@ -141,29 +149,6 @@ def global_config():
         ]
     )
 
-
-EMPTY_JS = """
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.empty = dacfuncs.empty || {};
-
-dacfuncs.empty.semanticStyles = function (info) {
-    if (info && info.props && info.props.description) {
-        return {
-            root: {
-                background: "var(--ant-color-primary-bg)",
-                border: "1px solid var(--ant-color-primary-border)",
-                borderRadius: "var(--ant-border-radius)"
-            },
-            description: {
-                color: "var(--ant-color-primary-text)",
-                fontWeight: 600
-            },
-            image: { filter: "hue-rotate(180deg)" }
-        };
-    }
-    return {};
-};
-"""
 
 GLOBAL_CONFIG_CALLBACK = """
 @app.callback(
@@ -226,9 +211,8 @@ DEMOS = (
         "empty-style-class",
         "empty",
         "自定义语义结构的样式和类",
-        "classNames 和 styles 支持对象，styles 也支持命名浏览器函数",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=EMPTY_JS,
         wide=True,
     ),
 )

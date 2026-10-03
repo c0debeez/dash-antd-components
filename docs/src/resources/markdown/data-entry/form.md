@@ -34,10 +34,9 @@ components: [Form, FormItem, FormList, FormProvider, FormErrorList]
 <!-- demo:form-normalize -->
 
 <!-- demo:form-status -->
+<!-- demo:form-callback-validation -->
 
 <!-- demo:form-list -->
-
-<!-- demo:form-error-list -->
 
 <!-- demo:form-provider -->
 

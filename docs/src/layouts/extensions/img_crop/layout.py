@@ -146,7 +146,7 @@ def modal_config():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "确认次数：0\n取消次数：0",
                             id="img-crop-modal-state",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",

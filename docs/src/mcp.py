@@ -1,4 +1,4 @@
-"""MCP tools for the Dash Ant Design documentation application."""
+"""MCP tools for the Dash Antd Components documentation application."""
 
 from __future__ import annotations
 
@@ -7,12 +7,11 @@ import inspect
 import json
 from functools import lru_cache
 from importlib.resources import files
-from typing import Any, Literal, TypeAlias
-
-import dash_pdf_components as dpc
-from dash.mcp import configure_mcp_server, mcp_enabled
+from typing import Any, Literal
 
 import dash_antd_components as dac
+import dash_pdf_components as dpc
+from dash.mcp import configure_mcp_server, mcp_enabled
 
 from .api.services.chart_retrieval import search_chart_examples
 from .config import API_PATH
@@ -28,7 +27,7 @@ from .utils.catalog import CATEGORY_TITLES, PAGES_BY_KEY
 from .utils.docgen import annotation_text, metadata_python_type
 from .utils.i18n import category_title, component_api_description, page_title
 
-Locale: TypeAlias = Literal["zh-cn", "en-us"]
+type Locale = Literal["zh-cn", "en-us"]
 
 SUPPORTED_LOCALES: tuple[Locale, ...] = ("zh-cn", "en-us")
 MCP_TOOL_NAMES = (
@@ -52,15 +51,15 @@ def api_payload() -> dict[str, Any]:
     return json.loads(API_PATH.read_text(encoding="utf-8"))
 
 
-def locale(locale: str) -> Locale:
+def validate_locale(locale: str) -> Locale:
     if locale not in SUPPORTED_LOCALES:
         raise ValueError(f"Unsupported locale {locale}; expected one of {list(SUPPORTED_LOCALES)}")
     return locale
 
 
-def limit(value: int, *, maximum: int) -> int:
+def validate_limit(value: int, *, maximum: int) -> int:
     if isinstance(value, bool) or not isinstance(value, int):
-        raise ValueError("limit must be an integer")
+        raise TypeError("limit must be an integer")
     if value < 1 or value > maximum:
         raise ValueError(f"limit must be between 1 and {maximum}")
     return value
@@ -78,7 +77,7 @@ def component_suggestions(component: str) -> list[str]:
     return list(dict.fromkeys([*contains, *close]))[:8]
 
 
-def component(component: str) -> dict[str, Any]:
+def get_component_definition(component: str) -> dict[str, Any]:
     definition = component_catalog().get(component)
     if definition is None:
         suggestions = component_suggestions(component)
@@ -139,8 +138,8 @@ def list_components(
     limit: int = 50,
 ) -> list[dict[str, str]]:
     """List valid DAC components, optionally filtered by name, localized description, page, or category."""
-    selected_locale = locale(locale)
-    selected_limit = limit(limit, maximum=100)
+    selected_locale = validate_locale(locale)
+    selected_limit = validate_limit(limit, maximum=100)
     if category is not None and category not in CATEGORY_TITLES:
         raise ValueError(f"Unknown category {category!r}; expected one of {list(CATEGORY_TITLES)}")
 
@@ -175,8 +174,8 @@ def get_component(
     include_deprecated: bool = False,
 ) -> dict[str, Any]:
     """Return authoritative localized documentation for a DAC component or one of its public properties."""
-    selected_locale = locale(locale)
-    definition = component(component)
+    selected_locale = validate_locale(locale)
+    definition = get_component_definition(component)
     props = [
         localized_prop(component, item, selected_locale)
         for item in definition.get("props", [])
@@ -207,13 +206,15 @@ def search_props(
     limit: int = 30,
 ) -> list[dict[str, Any]]:
     """Search DAC property names, localized descriptions, Python/React types, and global configuration keys."""
-    selected_locale = locale(locale)
-    selected_limit = limit(limit, maximum=50)
+    selected_locale = validate_locale(locale)
+    selected_limit = validate_limit(limit, maximum=50)
     keyword = query.strip().casefold()
     if not keyword:
         raise ValueError("query must not be empty")
 
-    selected_components = {component: component(component)} if component is not None else component_catalog()
+    selected_components = (
+        {component: get_component_definition(component)} if component is not None else component_catalog()
+    )
     matches: list[tuple[int, str, str, dict[str, Any]]] = []
     for component_name, definition in selected_components.items():
         for item in definition.get("props", []):
@@ -248,9 +249,9 @@ def get_examples(
     limit: int = 20,
 ) -> dict[str, Any]:
     """List localized examples for a DAC component, or return the Python and JavaScript source for one example ID."""
-    selected_locale = locale(locale)
-    selected_limit = limit(limit, maximum=50)
-    definition = component(component)
+    selected_locale = validate_locale(locale)
+    selected_limit = validate_limit(limit, maximum=50)
+    definition = get_component_definition(component)
     page = definition["page"]
     examples = sorted((demo for demo in DEMOS.values() if demo.page == page), key=lambda demo: demo.id)
 
@@ -289,7 +290,7 @@ def get_examples(
 @mcp_enabled(name="dac_search_chart_examples", expose_docstring=True)
 def search_chart_options(query: str, limit: int = 5) -> list[dict[str, Any]]:
     """Search bundled JSON-safe dac.Chart options by natural-language chart intent and data requirements."""
-    selected_limit = limit(limit, maximum=20)
+    selected_limit = validate_limit(limit, maximum=20)
     normalized_query = query.strip()
     if not normalized_query:
         raise ValueError("query must not be empty")
@@ -311,14 +312,22 @@ def pdf_components() -> dict[str, dict[str, Any]]:
             if property_name == "setProps":
                 continue
             parameter = parameters.get(
-                property_name, inspect.Parameter("wildcard", inspect.Parameter.KEYWORD_ONLY, default=None, annotation=Any)
+                property_name,
+                inspect.Parameter(
+                    "wildcard",
+                    inspect.Parameter.KEYWORD_ONLY,
+                    default=None,
+                    annotation=Any,
+                ),
             )
             props.append(
                 {
                     "property": property_name,
                     "description": prop.get("description", ""),
                     "python_type": (
-                        annotation_text(parameter.annotation) if property_name in parameters else metadata_python_type(prop)
+                        annotation_text(parameter.annotation)
+                        if property_name in parameters
+                        else metadata_python_type(prop)
                     ),
                     "react_type": prop.get("type", {}).get("raw") or prop.get("type", {}).get("name", "any"),
                     "required": bool(prop.get("required")),
@@ -328,7 +337,11 @@ def pdf_components() -> dict[str, dict[str, Any]]:
                     "effective_default": prop.get("defaultValue", {}).get("value"),
                 }
             )
-        components[name] = {"name": name, "description": definitions[name].get("description", ""), "props": props}
+        components[name] = {
+            "name": name,
+            "description": definitions[name].get("description", ""),
+            "props": props,
+        }
     return components
 
 
@@ -374,7 +387,7 @@ def get_pdf_library_info() -> dict[str, Any]:
         "library_version": dpc.__version__,
         "component_count": len(pdf_components()),
         "generation_example_count": len(MANIFEST),
-        "example_count": len(MANIFEST) + sum(demo.page == "pdf" for demo in DEMOS.values()),
+        "example_count": len(MANIFEST) + sum(is_pdf_demo(demo.page) for demo in DEMOS.values()),
         "docs_path": "/components/pdf",
         "supported_locales": list(SUPPORTED_LOCALES),
         "tools": [name for name in MCP_TOOL_NAMES if name.startswith("dpc_")],
@@ -391,11 +404,16 @@ def pdf_description(name: str, locale: Locale) -> str:
     return PDF_PRIMITIVES[name][0 if locale == "zh-cn" else 1]
 
 
+def is_pdf_demo(page: str) -> bool:
+    """Return whether a demo belongs to the PDF documentation page family."""
+    return page == "pdf" or page.startswith("pdf-")
+
+
 @mcp_enabled(name="dpc_list_components", expose_docstring=True)
 def list_pdf_components(query: str | None = None, locale: Locale = "zh-cn", limit: int = 50) -> list[dict[str, Any]]:
     """List DPC PDF output and document primitives (Document, Page, Text, SVG, forms); separate from same-name DAC components."""
-    locale(locale)
-    selected_limit = limit(limit, maximum=100)
+    validate_locale(locale)
+    selected_limit = validate_limit(limit, maximum=100)
     keyword = (query or "").strip().casefold()
     return [
         {
@@ -414,7 +432,7 @@ def list_pdf_components(query: str | None = None, locale: Locale = "zh-cn", limi
 @mcp_enabled(name="dpc_get_component", expose_docstring=True)
 def get_pdf_component(component: str, prop: str | None = None, locale: Locale = "zh-cn") -> dict[str, Any]:
     """Return DPC property descriptions, Python/React types, defaults and PDF nested options; accepts PDF or dpc.PDF."""
-    selected_locale = locale(locale)
+    selected_locale = validate_locale(locale)
     definition = pdf_component(component)
     name = definition["name"]
     props = pdf_props(name, selected_locale)
@@ -436,10 +454,12 @@ def get_pdf_component(component: str, prop: str | None = None, locale: Locale = 
 
 
 @mcp_enabled(name="dpc_search_props", expose_docstring=True)
-def search_pdf_props(query: str, component: str | None = None, locale: Locale = "zh-cn", limit: int = 30) -> list[dict[str, Any]]:
+def search_pdf_props(
+    query: str, component: str | None = None, locale: Locale = "zh-cn", limit: int = 30
+) -> list[dict[str, Any]]:
     """Search DPC property names, descriptions and Python/React types, optionally scoped to PDF or a document primitive."""
-    selected_locale = locale(locale)
-    selected_limit = limit(limit, maximum=50)
+    selected_locale = validate_locale(locale)
+    selected_limit = validate_limit(limit, maximum=50)
     keyword = query.strip().casefold()
     if not keyword:
         raise ValueError("query must not be empty")
@@ -464,7 +484,11 @@ def pdf_example_index() -> list[dict[str, Any]]:
         if isinstance(value, list):
             return set().union(*(nodes(item) for item in value))
         if isinstance(value, dict):
-            own = {value["type"]} if value.get("namespace") in {"dash_pdf_components", "dash_pdf_renderer_components"} else set()
+            own = (
+                {value["type"]}
+                if value.get("namespace") in {"dash_pdf_components", "dash_pdf_renderer_components"}
+                else set()
+            )
             return own.union(*(nodes(item) for item in value.values()))
         return set()
 
@@ -486,14 +510,18 @@ def pdf_example_index() -> list[dict[str, Any]]:
 
 @mcp_enabled(name="dpc_get_examples", expose_docstring=True)
 def get_pdf_examples(
-    component: str = "PDF", example_id: str | None = None, query: str | None = None, locale: Locale = "zh-cn", limit: int = 20
+    component: str = "PDF",
+    example_id: str | None = None,
+    query: str | None = None,
+    locale: Locale = "zh-cn",
+    limit: int = 20,
 ) -> dict[str, Any]:
     """Search 75 DPC generation examples and PDF docs demos.
 
     An example ID returns its standalone Python code and required browser assets.
     """
-    selected_locale = locale(locale)
-    selected_limit = limit(limit, maximum=100)
+    selected_locale = validate_locale(locale)
+    selected_limit = validate_limit(limit, maximum=100)
     name = pdf_component(component)["name"]
     examples = [item for item in pdf_example_index() if name in item["components"]]
     if name == "PDF":
@@ -508,7 +536,7 @@ def get_pdf_examples(
                 "_search": f"{demo.id} {demo.title_for(selected_locale)} {demo.description_for(selected_locale)}".casefold(),
             }
             for demo in DEMOS.values()
-            if demo.page == "pdf"
+            if is_pdf_demo(demo.page)
         ]
     if example_id is not None:
         selected = [item for item in examples if item["id"] == example_id]
@@ -552,7 +580,10 @@ def get_pdf_examples(
                 []
                 if demo
                 else [
-                    {"path": "assets/official/", "description": "Preserved local images, fonts and emoji assets"},
+                    {
+                        "path": "assets/official/",
+                        "description": "Preserved local images, fonts and emoji assets",
+                    },
                     {
                         "path": "assets/js/pdf-official-examples.js",
                         "docs_path": "/assets/js/pdf-official-examples.js",

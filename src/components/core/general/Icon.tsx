@@ -5,6 +5,7 @@ import { useDebounceFn } from "ahooks";
 import { IconProps } from "props/general/Icon";
 import { renderDashSlotAtPath } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
+import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 import "./Icon.css";
 
 const AsyncOutlinedIcon = React.lazy(
@@ -130,9 +131,9 @@ const Icon = ({ children, icon, twoToneColor, ...props }: IconProps) => {
 
     const VariantIcon = ICON_VARIANTS[iconVariant(icon)];
     return (
-        <React.Suspense fallback={placeholder}>
+        <AsyncBoundary componentName="Icon" group="data-display" componentProps={props} fallback={placeholder}>
             <VariantIcon {...props} icon={icon} twoToneColor={twoToneColor} />
-        </React.Suspense>
+        </AsyncBoundary>
     );
 };
 

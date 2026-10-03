@@ -13,7 +13,7 @@ license-files = ["LICENSE"]
 classifiers = ["Framework :: Dash", "Framework :: Flask"]
 requires-python = ">=3.10"
 dependencies = [
-    "dash>=2.0.0",
+    "dash>=3.0.0",
 ]
 
 [project.urls]
@@ -33,23 +33,35 @@ dash_antd_components = ["*.map"]
 
 [dependency-groups]
 dev = [
-    "babel>=2.18.0",
-    "dash-pdf-components>=0.2.2",
     "dash-startup-loading-plugin",
-    "dash[async,fastapi,testing]==4.5.0rc0",
+    "dash[testing]==4.4.1",
     "fonttools[woff]==4.64.0",
+    "ruff>=0.9.0",
+]
+docs = [
+    "dash[async,fastapi]==4.4.1",
+    "dash-pdf-components>=0.3.0",
+    "dash-startup-loading-plugin>=2.0.0",
+    "babel>=2.18.0",
+    "fastapi>=0.141.1",
     "httpx>=0.28.1",
     "openai==3.7.0",
     "orjson>=3.11.5",
-    "pydantic>=2.13.5",
     "pydantic-settings>=2.12.0",
     "python-dotenv>=1.1.0",
     "python-multipart>=0.0.22",
     "python-socketio>=5.16.1",
-    "pyyaml>=6.0.2",
     "redis>=6.0.0",
+    "ruff>=0.9.0",
     "uvicorn[standard]>=0.41.0",
 ]
+
+[tool.uv.dependency-groups]
+docs = { requires-python = ">=3.13" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["docs"]
 
 [tool.ruff]
 line-length = 130
@@ -97,19 +109,6 @@ target-version = "py310"
     "E501", # line too long
     "W605",
 ]
-
-[tool.pyright]
-include = ["docs"]
-exclude = [
-    "docs/src/resources/generated/**",
-    "docs/src/resources/locales/**",
-    "**/node_modules",
-    "**/__pycache__",
-    "**/.*",
-    ".venv",
-]
-pythonVersion = "3.10"
-typeCheckingMode = "standard"
 
 [tool.uv.sources]
 dash-startup-loading-plugin = { path = "../dash-startup-loading-plugin", editable = true }

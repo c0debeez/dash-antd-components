@@ -466,13 +466,13 @@ def playground():
                 id="grid-playground-another-row",
                 gutter=[16, 16],
             ),
-            dac.Prism(
+            dac.Highlight(
                 f"dac.Row(\n    [\n{initial_col_code}\n{initial_col_code}\n    ],\n    gutter=[16, 16],\n)",
                 id="grid-playground-code",
                 style=code_style,
                 language="python",
             ),
-            dac.Prism(
+            dac.Highlight(
                 f"dac.Row(\n    [\n{initial_col_code}\n    ],\n    gutter=[16, 16],\n)",
                 id="grid-playground-another-code",
                 style=code_style,

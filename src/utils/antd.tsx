@@ -488,22 +488,35 @@ export const normalizeAutoCompleteOptions = (options: unknown, basePath?: unknow
     });
 };
 
-export const normalizeTransferDataSource = (dataSource: unknown): unknown => {
+export const normalizeTransferDataSource = (dataSource: unknown, basePath?: unknown[]): unknown => {
     if (!Array.isArray(dataSource)) {
         return dataSource;
     }
 
-    return dataSource.map((item) => {
+    return dataSource.map((item, index) => {
         if (!item || typeof item !== "object") {
             return item;
         }
 
         const option = item as AntdOption;
         const label = getOptionLabel(option);
+        const labelField =
+            option.label != null
+                ? "label"
+                : option.title != null
+                  ? "title"
+                  : option.children != null
+                    ? "children"
+                    : option.value != null
+                      ? "value"
+                      : "key";
         return {
             ...option,
             title: option.title ?? label,
-            label,
+            label: renderDashSlotAtPath(
+                label as React.ReactNode,
+                basePath ? [...basePath, index, labelField] : undefined
+            ),
             description: option.description ?? label,
         };
     });
@@ -553,6 +566,14 @@ const isDashComponentDescriptor = (value: unknown): value is { namespace: string
         "props" in value
     );
 };
+
+const isDashRenderedElement = (value: unknown): boolean =>
+    React.isValidElement(value) &&
+    !!value.props &&
+    typeof value.props === "object" &&
+    ("_passedComponent" in value.props || "_dashprivate_layout" in value.props);
+
+const isDashSlotValue = (value: unknown): boolean => isDashComponentDescriptor(value) || isDashRenderedElement(value);
 
 export const renderDashSlot = (slot: React.ReactNode): React.ReactNode => {
     return renderDashSlotAtPath(slot);
@@ -610,8 +631,7 @@ export const normalizeMenuItems = <T,>(items: T, basePath?: unknown[]): T => {
                 // Ant Design clones the icon element to attach its semantic
                 // menu-item-icon class. A native slot keeps that class outside
                 // the Dash component boundary so the built-in icon spacing applies.
-                normalized[prop] =
-                    prop === "icon" && isDashComponentDescriptor(option[prop]) ? <span>{slot}</span> : slot;
+                normalized[prop] = prop === "icon" && isDashSlotValue(option[prop]) ? <span>{slot}</span> : slot;
             }
         });
 

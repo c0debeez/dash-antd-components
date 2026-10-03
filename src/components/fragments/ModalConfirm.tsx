@@ -1,22 +1,34 @@
-import { useContext, useEffect } from "react";
-import AntdAppContext from "antd/es/app/context";
-import useModal from "antd/es/modal/useModal";
+import { useEffect, useRef } from "react";
+import AntdApp from "antd/es/app";
+import AntdModal from "antd/es/modal";
 import { ModalConfirmProps } from "props/feedback";
 import { renderDashSlot, resolveAntdProps } from "utils/antd";
 
 /** Functional modal bridge */
 const ModalConfirm = (props: ModalConfirmProps) => {
     const { cancelText, content, icon, n_cancel, n_confirm, okText, open, setProps, title, type = "confirm" } = props;
-    const app = useContext(AntdAppContext);
-    const [localApi, contextHolder] = useModal();
-    const api = typeof app.modal?.confirm === "function" ? app.modal : localApi;
+    const appApi = AntdApp.useApp();
+    const [localApi, contextHolder] = AntdModal.useModal();
+    const api = typeof appApi.modal?.confirm === "function" ? appApi.modal : localApi;
+    const propsRef = useRef(props);
+    const apiRef = useRef(api);
+    const openedRef = useRef(false);
+
+    propsRef.current = props;
+    apiRef.current = api;
 
     useEffect(() => {
-        if (!open) return;
+        if (!open) {
+            openedRef.current = false;
+            return;
+        }
+        if (openedRef.current) return;
+        openedRef.current = true;
         setProps?.({ open: false });
-        const method = api[type] || api.confirm;
+        const currentProps = propsRef.current;
+        const method = apiRef.current[type] || apiRef.current.confirm;
         method({
-            ...resolveAntdProps(props as unknown as Record<string, unknown>),
+            ...resolveAntdProps(currentProps as unknown as Record<string, unknown>),
             title: renderDashSlot(title),
             content: renderDashSlot(content),
             icon: renderDashSlot(icon),
@@ -29,7 +41,7 @@ const ModalConfirm = (props: ModalConfirmProps) => {
                 setProps?.({ confirmed: false, n_cancel: (n_cancel || 0) + 1 });
             },
         });
-    }, [api, cancelText, content, icon, n_cancel, n_confirm, okText, open, props, setProps, title, type]);
+    }, [cancelText, content, icon, n_cancel, n_confirm, okText, open, setProps, title, type]);
 
     return contextHolder;
 };

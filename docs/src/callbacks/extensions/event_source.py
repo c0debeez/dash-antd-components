@@ -5,32 +5,31 @@ from __future__ import annotations
 import asyncio
 from collections.abc import AsyncIterator
 
-from dash import Input, Output, Patch, State, ctx
+from dash import Input, Output, State, ctx, set_props
 
 
 async def simulate_openai_stream(prompt: str) -> AsyncIterator[str]:
     """Yield mock token deltas using the same async iteration shape as an OpenAI stream."""
     tokens = (
         f"主题：{prompt}\n\n",
-        "Dash 4.5 开始支持原生流式回调。",
-        "服务端只需定义 async def 生成器，",
-        "每次 yield 都会立即推送到浏览器；",
-        "yield Patch 时，客户端只应用增量变化。\n\n",
+        "Dash WebSocket 回调可以逐段推送内容。",
+        "服务端通过 set_props 更新输出，",
+        "浏览器会立即显示新内容。\n\n",
         "这种方式适合同一 Dash 应用中的模型输出、阶段性分析和实时日志，",
         "无需额外维护 SSE 路由。",
-        "多个流还会共享浏览器连接，标签页关闭时自动取消对应任务。",
+        "停止按钮或标签页关闭时，生成任务会结束。",
     )
     for token in tokens:
         await asyncio.sleep(0.08)
         yield token
 
 
-def register_callbacks(app):  # noqa: C901 - keeps the page's related stream controls together
+def register_callbacks(app):
     @app.callback(
-        Output("event-source-native-output", "children"),
         Input("event-source-native-start", "n_clicks"),
         State("event-source-native-input", "value"),
-        State("event-source-native-stream-id", "data"),
+        State("event-source-native-stop", "n_clicks"),
+        websocket=True,
         running=[
             (Output("event-source-native-start", "loading"), True, False),
             (Output("event-source-native-start", "disabled"), True, False),
@@ -38,31 +37,18 @@ def register_callbacks(app):  # noqa: C901 - keeps the page's related stream con
         ],
         prevent_initial_call=True,
     )
-    async def stream_with_dash(_, prompt, stream_id):
-        cancel_key = f"docs:event-source:{stream_id}:cancel"
-        await ctx.shared_storage.adelete(cancel_key)
-        try:
-            yield ""
-            async for token in simulate_openai_stream(prompt):
-                if await ctx.shared_storage.aget(cancel_key, False):
-                    return
-                patch = Patch()
-                patch += token
-                yield patch
-        finally:
-            await ctx.shared_storage.adelete(cancel_key)
-
-    @app.callback(
-        Input("event-source-native-stop", "n_clicks"),
-        State("event-source-native-stream-id", "data"),
-        prevent_initial_call=True,
-    )
-    async def stop_stream(_, stream_id):
-        await ctx.shared_storage.aset(
-            f"docs:event-source:{stream_id}:cancel",
-            True,
-            ttl=300,
-        )
+    async def stream_with_dash(_, prompt, stop_clicks):
+        websocket = ctx.websocket
+        output = ""
+        set_props("event-source-native-output", {"children": output})
+        async for token in simulate_openai_stream(prompt or ""):
+            if websocket and (
+                websocket.is_shutdown
+                or (await websocket.get_prop("event-source-native-stop", "n_clicks") or 0) != (stop_clicks or 0)
+            ):
+                break
+            output += token
+            set_props("event-source-native-output", {"children": output})
 
     for prefix in ("event-source-get", "event-source-post"):
         outputs = [Output(prefix, "operation")]

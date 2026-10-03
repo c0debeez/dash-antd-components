@@ -48,7 +48,7 @@ THEME_CONTENT = """# 主题演示
 """
 
 STREAM_DEMOS = {
-    "mixed": """## Dash Ant Design
+    "mixed": """## Dash Antd Components
 
 组件、流式 Markdown 和 Dash 回调可以在同一应用中使用。
 
@@ -67,14 +67,14 @@ STREAM_DEMOS = {
 
 <welcome
   data-icon="/assets/images/logo.svg"
-  title="你好，我是 Dash Ant Design"
+  title="你好，我是 Dash Antd Components"
   data-description="基于 Ant Design 的 Dash 组件库"
 ></welcome>
 """,
-    "link": "了解更多：[Dash Ant Design](https://github.com/ant-design/ant-design)",
-    "image": "![Dash Ant Design](/assets/images/logo.svg)",
+    "link": "了解更多：[Dash Antd Components](https://github.com/ant-design/ant-design)",
+    "image": "![Dash Antd Components](/assets/images/logo.svg)",
     "html": (
-        '<welcome data-icon="/assets/images/logo.svg" title="你好，我是 Dash Ant Design" '
+        '<welcome data-icon="/assets/images/logo.svg" title="你好，我是 Dash Antd Components" '
         'data-description="基于 Ant Design 的 Dash 组件库"></welcome>'
     ),
     "table": """| Package | Description |
@@ -86,7 +86,7 @@ STREAM_DEMOS = {
 }
 
 STREAM_DEMOS_EN = {
-    "mixed": """## Dash Ant Design
+    "mixed": """## Dash Antd Components
 
 Components, streaming Markdown, and Dash callbacks can be used in one application.
 
@@ -105,14 +105,14 @@ See the [Markdown documentation](/components/markdown).
 
 <welcome
   data-icon="/assets/images/logo.svg"
-  title="Hello, I'm Dash Ant Design"
+  title="Hello, I'm Dash Antd Components"
   data-description="Dash components based on Ant Design"
 ></welcome>
 """,
-    "link": "Learn more: [Dash Ant Design](https://github.com/ant-design/ant-design).",
-    "image": "![Dash Ant Design](/assets/images/logo.svg)",
+    "link": "Learn more: [Dash Antd Components](https://github.com/ant-design/ant-design).",
+    "image": "![Dash Antd Components](/assets/images/logo.svg)",
     "html": (
-        '<welcome data-icon="/assets/images/logo.svg" title="Hello, I\'m Dash Ant Design" '
+        '<welcome data-icon="/assets/images/logo.svg" title="Hello, I\'m Dash Antd Components" '
         'data-description="Dash components based on Ant Design"></welcome>'
     ),
     "table": """| Package | Description |
@@ -456,7 +456,7 @@ def streaming_syntax():
             html.Div(
                 [
                     dac.Card(
-                        dac.Prism(
+                        dac.Highlight(
                             "",
                             id="markdown-syntax-source",
                             className="m-0 h-full overflow-auto whitespace-pre-wrap wrap-break-words text-xs",

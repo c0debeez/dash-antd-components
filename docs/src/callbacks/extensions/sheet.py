@@ -102,29 +102,50 @@ def sheet_theme_update(theme_name, theme_color):
 
 def population_analysis_update(mode, event_data, state, locale, triggered_id):
     mode = mode or "drill"
-    drilled = bool((state or {}).get("drilled"))
+    state = state or {}
+    drilled = bool(state.get("drilled"))
+    merged = bool(state.get("merged"))
+    revision = state.get("revision", 0)
+    revision = revision if isinstance(revision, int) else 0
     detail = (event_data or {}).get("detail") or {}
-    if triggered_id == "sheet-population-mode" or mode != "drill":
+    if triggered_id == "sheet-population-mode":
         drilled = False
+        merged = False
+        revision += 1
+    elif mode != "drill":
+        drilled = False
+        merged = False
     elif triggered_id == "sheet-population-reset":
         drilled = False
+        merged = False
+        revision += 1
     elif (
         triggered_id == "sheet-population-sheet"
         and (event_data or {}).get("name") == "tooltip:action"
         and detail.get("action") == "drillDown"
     ):
         drilled = True
+        merged = False
+        revision += 1
+    elif (
+        triggered_id == "sheet-population-sheet"
+        and (event_data or {}).get("name") == "tooltip:action"
+        and detail.get("action") == "merge"
+    ):
+        merged = True
 
-    data_cfg, options, sheet_type, title, context = population_config(mode, drilled)
+    data_cfg, options, sheet_type, title, context = population_config(mode, drilled, merged)
     normalized_locale = normalize_locale(locale)
+    can_reset = mode == "drill" and (drilled or merged)
     return (
         localize_component(data_cfg, normalized_locale),
         localize_component(options, normalized_locale),
         sheet_type,
         localize_component(title, normalized_locale),
         localize_component(context, normalized_locale),
-        mode != "drill" or not drilled,
-        {"drilled": drilled},
+        not can_reset,
+        f"sheet-population-{revision}",
+        {"drilled": drilled, "merged": merged, "revision": revision},
     )
 
 
@@ -194,6 +215,7 @@ def register_callbacks(app):
         Output("sheet-population-title", "children"),
         Output("sheet-population-context", "children"),
         Output("sheet-population-reset", "disabled"),
+        Output("sheet-population-sheet", "key"),
         Output("sheet-population-state", "data"),
         Input("sheet-population-mode", "value"),
         Input("sheet-population-sheet", "eventData"),

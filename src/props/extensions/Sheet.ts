@@ -136,7 +136,7 @@ export interface SheetProps extends DashBaseProps {
     loading?: boolean;
     /** Sheet implementation. Grid analysis renders structured multi-value cells; strategy supports KPI cells and mini charts. Defaults to pivot. */
     sheetType?: "pivot" | "table" | "gridAnalysis" | "strategy";
-    /** JSON-safe S2 theme configuration. When name is omitted, it follows ConfigProvider. */
+    /** JSON-safe S2 theme configuration. Omitted name or name="default" follows ConfigProvider tokens. */
     themeCfg?: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Brand color used to generate an S2 theme palette. Explicit palette values take priority. */
     themeColor?: string | null;

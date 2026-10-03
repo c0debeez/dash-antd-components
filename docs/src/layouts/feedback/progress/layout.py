@@ -273,7 +273,15 @@ def semantic_style():
             dac.Progress(
                 percent=82,
                 status="active",
-                styles={"function": "progress.semanticStyles"},
+                styles={
+                    "root": {
+                        "border": "1px solid var(--ant-color-primary-border)",
+                        "borderRadius": "var(--ant-border-radius)",
+                        "padding": 16,
+                    },
+                    "track": {"boxShadow": "0 0 0 2px var(--ant-color-primary-bg)"},
+                    "indicator": {"color": "var(--ant-color-text)"},
+                },
             ),
         ],
         vertical=True,
@@ -299,25 +307,6 @@ dacfuncs.progress.floorRounding = function (step) {
     return Math.floor(step);
 };"""
 
-PROGRESS_SEMANTIC_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.progress = dacfuncs.progress || {};
-
-dacfuncs.progress.semanticStyles = function (info) {
-    var active = info && info.props && info.props.status === "active";
-    return {
-        root: {
-            border: "1px solid var(--ant-color-primary-border)",
-            borderRadius: "var(--ant-border-radius)",
-            padding: 16
-        },
-        track: {
-            boxShadow: active ? "0 0 0 2px var(--ant-color-primary-bg)" : "none"
-        },
-        indicator: {
-            color: "var(--ant-color-text)"
-        }
-    };
-};"""
 
 PROGRESS_CALLBACK = """@app.callback(
     Output("progress-dynamic-line", "percent"),
@@ -391,8 +380,7 @@ DEMOS = (
         "progress-style-class",
         "progress",
         "自定义语义结构的样式和类",
-        "通过 classNames 和 styles 定制语义结构",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=PROGRESS_SEMANTIC_JS,
     ),
 )

@@ -53,6 +53,16 @@ def check_all():
     )
 
 
+def checkbox_class_names(checked):
+    return {
+        "root": "rounded-md",
+        "icon": (
+            "border-[var(--ant-color-warning)] bg-[var(--ant-color-warning)]" if checked else "border-[var(--ant-color-warning)]"
+        ),
+        "label": ("font-bold text-[var(--ant-color-warning)]" if checked else "font-bold text-[var(--ant-color-text-disabled)]"),
+    }
+
+
 def semantic_style():
     return dac.Flex(
         [
@@ -65,9 +75,10 @@ def semantic_style():
                 },
             ),
             dac.Checkbox(
-                "函数类名",
+                "Python 回调类名",
+                id="checkbox-python-class",
                 checked=True,
-                classNames={"function": "checkbox.semanticClassNames"},
+                classNames=checkbox_class_names(True),
             ),
         ],
         vertical=True,
@@ -139,7 +150,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "checked=False\nn_blur=0",
                             id="checkbox-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -156,22 +167,13 @@ def dash_state():
     )
 
 
-CHECKBOX_JS = """
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.checkbox = dacfuncs.checkbox || {};
-
-dacfuncs.checkbox.semanticClassNames = function (info) {
-    var checked = Boolean(info && info.props && info.props.checked);
-    return {
-        root: "rounded-md",
-        icon: checked
-            ? "border-[var(--ant-color-warning)] bg-[var(--ant-color-warning)]"
-            : "border-[var(--ant-color-warning)]",
-        label: checked
-            ? "font-bold text-[var(--ant-color-warning)]"
-            : "font-bold text-[var(--ant-color-text-disabled)]"
-    };
-};
+SEMANTIC_CALLBACK = """
+@app.callback(
+    Output("checkbox-python-class", "classNames"),
+    Input("checkbox-python-class", "checked"),
+)
+def update_checkbox_class_names(checked):
+    return checkbox_class_names(checked)
 """
 
 CONTROLLED_CALLBACK = """
@@ -256,9 +258,9 @@ DEMOS = (
         "checkbox-style-class",
         "checkbox",
         "自定义语义结构的样式和类",
-        "通过 styles 对象和 classNames 函数定制语义结构",
+        "使用 Python 字典配置样式，通过 Dash 回调根据选中状态更新类名。",
         semantic_style,
-        javascript=CHECKBOX_JS,
+        python_callback=SEMANTIC_CALLBACK,
     ),
     DemoSpec("checkbox-disabled", "checkbox", "不可用", "展示禁用、半选和已选中状态", disabled),
     DemoSpec("checkbox-group", "checkbox", "Checkbox 组", "使用字符串或对象配置一组复选框", group),

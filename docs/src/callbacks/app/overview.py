@@ -33,7 +33,7 @@ def register_callbacks(app) -> None:
                 return groupMatches && queryMatches;
             });
             const pageInfo = paginationInfo && typeof paginationInfo === 'object' ? paginationInfo : {};
-            const pageSize = Math.max(1, Number(selectedPageSize) || 20);
+            const pageSize = Math.max(1, Number(selectedPageSize) || 10);
             const triggeredId = dash_clientside.callback_context.triggered_id;
             const requestedPage = triggeredId === 'overview-naming-table' ? Number(pageInfo.current) || 1 : 1;
             const pageCount = Math.max(1, Math.ceil(filteredRows.length / pageSize));

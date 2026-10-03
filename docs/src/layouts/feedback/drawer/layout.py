@@ -85,7 +85,7 @@ def resizable():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "drawerSize=None\nn_resize_start=0\nn_resize_end=0",
                             id="drawer-resizable-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -105,7 +105,7 @@ def resizable():
                                 "key": "callback-output",
                                 "label": "回调输出",
                                 "forceRender": True,
-                                "children": dac.Prism(id="drawer-resizable-inner", language="json"),
+                                "children": dac.Highlight(id="drawer-resizable-inner", language="json"),
                             }
                         ],
                         bordered=False,
@@ -416,7 +416,7 @@ def semantic_style():
     return dac.Space(
         [
             dac.Button("对象样式", id="drawer-style-open"),
-            dac.Button("函数样式", id="drawer-style-fn-open", type="primary"),
+            dac.Button("Python 样式", id="drawer-style-fn-open", type="primary"),
             dac.Drawer(
                 shared_content,
                 id="drawer-style",
@@ -432,7 +432,7 @@ def semantic_style():
             dac.Drawer(
                 shared_content,
                 id="drawer-style-fn",
-                title="自定义函数样式",
+                title="自定义Python 样式",
                 size=500,
                 open=False,
                 footer=dac.Flex(
@@ -440,7 +440,11 @@ def semantic_style():
                     justify="flex-end",
                     gap="small",
                 ),
-                styles={"function": "drawer.semanticStyles"},
+                styles={
+                    "header": {"padding": 16, "borderBottomColor": "var(--ant-color-border-secondary)"},
+                    "body": {"padding": 16, "backgroundColor": "var(--ant-color-fill-quaternary)"},
+                    "footer": {"padding": 16, "backgroundColor": "var(--ant-color-bg-container)"},
+                },
             ),
         ],
         wrap=True,
@@ -457,7 +461,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "open=False\nn_close=0\ndrawerSize=None\nn_resize_end=0",
                             id="drawer-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -483,39 +487,6 @@ def dash_state():
         gap="medium",
         align="start",
     )
-
-
-OPEN_JS = """
-function (nClicks) {
-    return nClicks ? true : dash_clientside.no_update;
-}
-"""
-
-DRAWER_JS = """
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.drawer = dacfuncs.drawer || {};
-
-dacfuncs.drawer.semanticStyles = function (info) {
-    const hasFooter = Boolean(info && info.props && info.props.footer);
-    if (!hasFooter) {
-        return {};
-    }
-    return {
-        header: {
-            padding: 16,
-            borderBottomColor: "var(--ant-color-border-secondary)"
-        },
-        body: {
-            padding: 16,
-            backgroundColor: "var(--ant-color-fill-quaternary)"
-        },
-        footer: {
-            padding: 16,
-            backgroundColor: "var(--ant-color-bg-container)"
-        }
-    };
-};
-"""
 
 
 def open_callback_source(button_id, drawer_id):
@@ -738,9 +709,8 @@ DEMOS = (
         "drawer-style-class",
         "drawer",
         "自定义语义结构的样式和类",
-        "classNames 和 styles 支持对象及命名浏览器函数",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=DRAWER_JS,
         python_callback=(
             open_callback_source("drawer-style-open", "drawer-style")
             + open_callback_source("drawer-style-fn-open", "drawer-style-fn")

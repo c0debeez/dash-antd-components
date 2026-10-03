@@ -9,7 +9,7 @@ import {
     resolveAntdProps,
     withDefaultConfigProvider,
 } from "utils/antd";
-import { getLoadingState } from "utils/dash3";
+import { getContextPath, getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 
 type TransferDashProps = TransferProps & {
@@ -25,7 +25,11 @@ type TransferDashProps = TransferProps & {
 const Transfer = (props: TransferDashProps) => {
     const { children, dataSource, loading_state, render, setProps, ...antdProps } = props;
     const Component = AntdTransfer as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-    const normalizedDataSource = useMemo(() => normalizeTransferDataSource(dataSource), [dataSource]);
+    const componentPath = getContextPath();
+    const normalizedDataSource = useMemo(
+        () => normalizeTransferDataSource(dataSource, [...componentPath, "props", "dataSource"]),
+        [componentPath, dataSource]
+    );
     const resolvedProps = useMemo(() => {
         const resolved = resolveAntdProps(antdProps as Record<string, unknown>);
         const context = { props };

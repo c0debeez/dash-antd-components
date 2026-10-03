@@ -34,16 +34,7 @@ dacfuncs.steps.customDot = function (dot, info, options, context) {
     );
 };
 
-dacfuncs.steps.semanticStyles = function (info) {
-    if (info && info.props && info.props.type === "navigation") {
-        return {
-            root: {
-                borderColor: "#1890ff"
-            }
-        };
-    }
-    return {};
-};"""
+"""
 
 BASIC_ITEMS = [
     {"title": "已完成", "content": "这是内容"},
@@ -399,7 +390,7 @@ def semantic_style():
             dac.Steps(
                 **shared,
                 type="navigation",
-                styles={"function": "steps.semanticStyles"},
+                styles={"root": {"borderColor": "#1890ff"}},
             ),
         ],
         vertical=True,
@@ -570,9 +561,8 @@ DEMOS = (
         "steps-style-class",
         "steps",
         "自定义语义结构的样式和类",
-        "classNames 支持对象，styles 支持对象或命名函数引用",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=STEPS_JS,
     ),
     DemoSpec(
         "steps-dash-state",

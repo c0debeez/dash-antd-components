@@ -248,6 +248,16 @@ def solid():
     )
 
 
+def radio_class_names(checked):
+    return {
+        "root": "rounded-md",
+        "icon": (
+            "border-[var(--ant-color-warning)] bg-[var(--ant-color-warning)]" if checked else "border-[var(--ant-color-warning)]"
+        ),
+        "label": ("font-bold text-[var(--ant-color-warning)]" if checked else "font-bold text-[var(--ant-color-text-disabled)]"),
+    }
+
+
 def semantic_style():
     return dac.Flex(
         [
@@ -259,11 +269,11 @@ def semantic_style():
                 styles={"icon": {"borderRadius": 6}, "label": {"color": "var(--ant-color-primary)"}},
             ),
             dac.Radio(
-                "函数类名",
-                id="radio-function-class",
+                "Python 回调类名",
+                id="radio-python-class",
                 name="radio-style-class",
                 checked=False,
-                classNames={"function": "radio.semanticClassNames"},
+                classNames=radio_class_names(False),
             ),
         ],
         vertical=True,
@@ -289,7 +299,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "value='Apple'",
                             id="radio-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -305,24 +315,6 @@ def dash_state():
         gap="middle",
     )
 
-
-RADIO_JS = """
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.radio = dacfuncs.radio || {};
-
-dacfuncs.radio.semanticClassNames = function (info) {
-    var checked = Boolean(info && info.props && info.props.checked);
-    return {
-        root: "rounded-md",
-        icon: checked
-            ? "border-[var(--ant-color-warning)] bg-[var(--ant-color-warning)]"
-            : "border-[var(--ant-color-warning)]",
-        label: checked
-            ? "font-bold text-[var(--ant-color-warning)]"
-            : "font-bold text-[var(--ant-color-text-disabled)]"
-    };
-};
-"""
 
 DISABLED_CALLBACK = """
 @app.callback(
@@ -348,14 +340,16 @@ def show_radio_more_input(value):
 SEMANTIC_CALLBACK = """
 @app.callback(
     Output("radio-object-style", "checked"),
-    Output("radio-function-class", "checked"),
-    Input("radio-object-style", "value"),
-    Input("radio-function-class", "value"),
+    Output("radio-python-class", "checked"),
+    Output("radio-python-class", "classNames"),
+    Input("radio-object-style", "checked"),
+    Input("radio-python-class", "checked"),
     prevent_initial_call=True,
 )
 def synchronize_semantic_radios(_, __):
     selected = ctx.triggered_id
-    return selected == "radio-object-style", selected == "radio-function-class"
+    checked = selected == "radio-python-class"
+    return selected == "radio-object-style", checked, radio_class_names(checked)
 """
 
 STATE_CALLBACK = """
@@ -409,9 +403,8 @@ DEMOS = (
         "radio-style-class",
         "radio",
         "自定义语义结构的样式和类",
-        "通过 styles 对象和 classNames 函数定制语义结构。",
+        "使用 Python 字典配置样式，通过 Dash 回调根据选中状态更新类名。",
         semantic_style,
-        javascript=RADIO_JS,
         python_callback=SEMANTIC_CALLBACK,
     ),
     DemoSpec(

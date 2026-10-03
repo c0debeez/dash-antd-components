@@ -12,11 +12,15 @@ import {
 } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
 import { isPlainObject, resolveProp } from "utils/funcs";
+import { AsyncBoundary } from "./AsyncBoundary";
 
 type TreeSelectDashProps = TreeSelectProps & {
     changeExtra?: unknown;
     loadedNode?: unknown;
     searchValue?: string;
+    autoClearSearchValue?: boolean;
+    filterTreeNode?: boolean | unknown;
+    treeNodeFilterProp?: string;
     selectExtra?: unknown;
     selectedLabels?: unknown;
     selectedNode?: unknown;
@@ -46,9 +50,9 @@ const TreeNodeIcon = ({ icon }: { icon: string }) => {
           ? AsyncTwoToneIcon
           : AsyncOutlinedIcon;
     return (
-        <React.Suspense fallback={null}>
+        <AsyncBoundary componentName="TreeSelectIcon" group="data-entry" fallback={null}>
             <VariantIcon icon={icon as IconProps["icon"]} />
-        </React.Suspense>
+        </AsyncBoundary>
     );
 };
 
@@ -80,6 +84,8 @@ const TreeSelect = (props: TreeSelectProps) => {
     const {
         changeExtra: _changeExtra,
         children,
+        autoClearSearchValue: _autoClearSearchValue,
+        filterTreeNode: _filterTreeNode,
         loadedNode: _loadedNode,
         loading_state,
         searchValue,
@@ -89,6 +95,7 @@ const TreeSelect = (props: TreeSelectProps) => {
         selectedValue: _selectedValue,
         setProps,
         treeData,
+        treeNodeFilterProp: _treeNodeFilterProp,
         ...antdProps
     } = dashProps;
     void _changeExtra;
@@ -97,6 +104,9 @@ const TreeSelect = (props: TreeSelectProps) => {
     void _selectedLabels;
     void _selectedNode;
     void _selectedValue;
+    void _autoClearSearchValue;
+    void _filterTreeNode;
+    void _treeNodeFilterProp;
 
     const Component = AntdTreeSelect as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const componentPath = getContextPath();
@@ -255,13 +265,15 @@ const TreeSelect = (props: TreeSelectProps) => {
         [resolvedAntdProps, setProps]
     );
     const showSearch =
-        resolvedShowSearch === true || isPlainObject(resolvedShowSearch)
-            ? {
-                  ...showSearchConfig,
-                  ...(searchValue === undefined ? {} : { searchValue }),
-                  onSearch,
-              }
-            : resolvedShowSearch;
+        resolvedShowSearch === false
+            ? false
+            : resolvedShowSearch === true || isPlainObject(resolvedShowSearch) || searchValue !== undefined
+              ? {
+                    ...showSearchConfig,
+                    ...(searchValue === undefined ? {} : { searchValue }),
+                    onSearch,
+                }
+              : resolvedShowSearch;
     const allowClear = isPlainObject(resolvedAllowClear)
         ? {
               ...resolvedAllowClear,
@@ -269,6 +281,8 @@ const TreeSelect = (props: TreeSelectProps) => {
                   ? {}
                   : {
                         clearIcon: renderDashSlotAtPath(resolvedAllowClear.clearIcon as React.ReactNode, [
+                            ...componentPath,
+                            "props",
                             "allowClear",
                             "clearIcon",
                         ]),

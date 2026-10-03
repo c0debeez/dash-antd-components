@@ -20,6 +20,7 @@ CATEGORY_TITLES = {
     "feedback": "反馈",
     "other": "其他",
     "extensions": "扩展组件",
+    "ecosystem": "生态组件",
 }
 
 CATEGORY_ICONS: dict[str, IconName] = {
@@ -31,6 +32,7 @@ CATEGORY_ICONS: dict[str, IconName] = {
     "feedback": "notification-outlined",
     "other": "setting-outlined",
     "extensions": "api-outlined",
+    "ecosystem": "deployment-unit-outlined",
 }
 
 
@@ -116,7 +118,7 @@ REACT_COMPONENT_NAME_OVERRIDES = {
     "CountUp": "react-countup.CountUp",
     "CountDown": "react-countdown.Countdown",
     "TopProgress": "nprogress",
-    "Prism": "PrismJS",
+    "Highlight": "prism-react-renderer.Highlight",
     "Fragment": "React.Fragment",
     "Chart": "@antv/g2.Chart",
     "Infographic": "@antv/infographic.Infographic",

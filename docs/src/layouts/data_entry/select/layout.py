@@ -6,6 +6,7 @@ from dash import html
 
 import dash_antd_components as dac
 
+from ....callbacks.data_entry.select import BIG_DATA_CALLBACK_JS
 from ...spec import DemoSpec
 
 PERSON_OPTIONS = [
@@ -72,7 +73,7 @@ def search():
 
 def custom_search():
     return dac.Select(
-        showSearch={"filterOption": {"function": "select.filterOption"}},
+        showSearch={"optionFilterProp": "label"},
         placeholder="选择一个人",
         options=[
             {"value": "1", "label": "Jack"},
@@ -129,38 +130,51 @@ def sizes():
 
 
 def option_render():
+    options = [
+        {"label": "Happy", "value": "happy", "emoji": "😄", "desc": "Feeling Good"},
+        {"label": "Sad", "value": "sad", "emoji": "😢", "desc": "Feeling Blue"},
+        {"label": "Angry", "value": "angry", "emoji": "😡", "desc": "Furious"},
+        {"label": "Cool", "value": "cool", "emoji": "😎", "desc": "Chilling"},
+        {"label": "Sleepy", "value": "sleepy", "emoji": "😴", "desc": "Need Sleep"},
+    ]
     return dac.Select(
         mode="multiple",
         style={"width": "100%"},
         placeholder="请选择当前心情",
         defaultValue=["happy"],
         options=[
-            {"label": "Happy", "value": "happy", "emoji": "😄", "desc": "Feeling Good"},
-            {"label": "Sad", "value": "sad", "emoji": "😢", "desc": "Feeling Blue"},
-            {"label": "Angry", "value": "angry", "emoji": "😡", "desc": "Furious"},
-            {"label": "Cool", "value": "cool", "emoji": "😎", "desc": "Chilling"},
-            {"label": "Sleepy", "value": "sleepy", "emoji": "😴", "desc": "Need Sleep"},
+            {
+                **option,
+                "title": option["label"],
+                "label": dac.Flex(
+                    [dac.Text(option["emoji"]), dac.Text(f"{option['label']} ({option['desc']})")],
+                    align="center",
+                    gap="small",
+                ),
+            }
+            for option in options
         ],
-        optionRender={"function": "select.optionRender"},
+        optionLabelProp="title",
+        showSearch={"optionFilterProp": "title"},
     )
 
 
 def search_sort():
     return dac.Select(
-        showSearch={
-            "optionFilterProp": "label",
-            "filterSort": {"function": "select.filterSort"},
-        },
+        showSearch={"optionFilterProp": "label"},
         style={"width": 220},
         placeholder="搜索并选择",
-        options=[
-            {"value": "1", "label": "Not Identified"},
-            {"value": "2", "label": "Closed"},
-            {"value": "3", "label": "Communicated"},
-            {"value": "4", "label": "Identified"},
-            {"value": "5", "label": "Resolved"},
-            {"value": "6", "label": "Cancelled"},
-        ],
+        options=sorted(
+            [
+                {"value": "1", "label": "Not Identified"},
+                {"value": "2", "label": "Closed"},
+                {"value": "3", "label": "Communicated"},
+                {"value": "4", "label": "Identified"},
+                {"value": "5", "label": "Resolved"},
+                {"value": "6", "label": "Cancelled"},
+            ],
+            key=lambda option: option["label"].casefold(),
+        ),
     )
 
 
@@ -388,11 +402,12 @@ def responsive():
 
 def big_data():
     return dac.Select(
+        id="select-big-data-control",
         showSearch={"optionFilterProp": "label"},
         style={"width": 240},
         placeholder="搜索十万条数据",
         virtual=True,
-        options=[{"label": f"item-{index}", "value": index} for index in range(100_000)],
+        options=[],
     )
 
 
@@ -484,8 +499,12 @@ def semantic_style():
                 options=options,
                 classNames={"root": "rounded-lg"},
                 prefix=dac.Icon(icon="meh-outlined"),
-                styles={"function": "select.semanticStyles"},
-                placeholder="函数样式",
+                styles={
+                    "prefix": {"color": "var(--ant-purple)"},
+                    "suffix": {"color": "var(--ant-purple)"},
+                    "popup": {"root": {"border": "1px solid var(--ant-purple)"}},
+                },
+                placeholder="Python 样式",
                 variant="filled",
                 style={"width": 300, "maxWidth": "100%"},
             ),
@@ -518,7 +537,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             id="select-state-output",
                             className="m-0 whitespace-pre-wrap rounded bg-[var(--ant-color-fill-quaternary)] p-4",
                             language="json",
@@ -537,26 +556,11 @@ def dash_state():
 SELECT_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.select = dacfuncs.select || {};
 
-dacfuncs.select.filterOption = function (input, option) {
-    return String((option && option.label) || "").toLowerCase().includes(String(input || "").toLowerCase());
-};
 
-dacfuncs.select.filterSort = function (optionA, optionB) {
-    return String((optionA && optionA.label) || "").toLowerCase().localeCompare(
-        String((optionB && optionB.label) || "").toLowerCase()
-    );
-};
 
-dacfuncs.select.optionRender = function (option) {
-    var dac = window.dash_antd_components;
-    var data = option && option.data ? option.data : {};
-    return React.createElement(
-        dac.Flex,
-        { align: "center", gap: "small" },
-        React.createElement(dac.Text, null, data.emoji),
-        React.createElement(dac.Text, null, data.label + " (" + data.desc + ")")
-    );
-};
+
+
+
 
 dacfuncs.select.tokenize = function (input) {
     var tokens = [];
@@ -595,16 +599,7 @@ dacfuncs.select.labelRender = function (props) {
     return props.label ? props.value : React.createElement("span", null, "无匹配选项");
 };
 
-dacfuncs.select.semanticStyles = function (info) {
-    if (info && info.props && info.props.variant === "filled") {
-        return {
-            prefix: { color: "var(--ant-purple)" },
-            suffix: { color: "var(--ant-purple)" },
-            popup: { root: { border: "1px solid var(--ant-purple)" } }
-        };
-    }
-    return {};
-};"""
+"""
 
 COORDINATE_CALLBACK = """@app.callback(
     Output("select-city", "options"),
@@ -656,7 +651,7 @@ DEMOS = (
         "select-search-filter-option",
         "select",
         "自定义搜索",
-        "通过命名浏览器函数自定义选项过滤",
+        "使用 showSearch 配置按 label 字段过滤，无需浏览器函数。",
         custom_search,
         javascript=SELECT_JS,
     ),
@@ -673,7 +668,7 @@ DEMOS = (
         "select-option-render",
         "select",
         "自定义下拉选项",
-        "通过 optionRender 自定义选项内容",
+        "使用 Python 构建选项 label，并保留搜索文本与选中标签。",
         option_render,
         javascript=SELECT_JS,
         wide=True,
@@ -682,7 +677,7 @@ DEMOS = (
         "select-search-sort",
         "select",
         "带排序的搜索",
-        "过滤后使用命名函数对结果排序",
+        "使用 Python sorted 预先排序选项，再由 Select 处理搜索。",
         search_sort,
         javascript=SELECT_JS,
     ),
@@ -766,7 +761,20 @@ DEMOS = (
         responsive,
         wide=True,
     ),
-    DemoSpec("select-big-data", "select", "大数据", "虚拟滚动流畅展示十万条选项", big_data),
+    DemoSpec(
+        "select-big-data",
+        "select",
+        "大数据",
+        "虚拟滚动流畅展示十万条选项",
+        big_data,
+        python_callback=(
+            "app.clientside_callback(\n"
+            f'    """{BIG_DATA_CALLBACK_JS}""",\n'
+            '    Output("select-big-data-control", "options"),\n'
+            '    Input("select-big-data-control", "id"),\n'
+            ")"
+        ),
+    ),
     DemoSpec("select-status", "select", "自定义状态", "展示错误和警告校验状态", status),
     DemoSpec(
         "select-placement",
@@ -781,9 +789,8 @@ DEMOS = (
         "select-style-class",
         "select",
         "自定义语义结构的样式和类",
-        "通过 classNames 和 styles 对象或函数定制语义结构",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=SELECT_JS,
     ),
     DemoSpec(
         "select-dash-state",

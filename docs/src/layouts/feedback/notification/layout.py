@@ -197,7 +197,7 @@ def semantic_style():
             dac.Space(
                 [
                     dac.Button("对象样式", id="notification-style-object"),
-                    dac.Button("函数样式", id="notification-style-function"),
+                    dac.Button("Python 样式", id="notification-style-function"),
                 ],
                 wrap=True,
             ),
@@ -214,8 +214,11 @@ def semantic_style():
             notification(
                 "notification-style-function-notice",
                 type="success",
-                classNames={"function": "notification.semanticClassNames"},
-                styles={"function": "notification.semanticStyles"},
+                classNames={"root": "notification-semantic-function-root", "title": "notification-semantic-function-title"},
+                styles={
+                    "root": {"border": "2px dashed var(--ant-color-success)"},
+                    "title": {"color": "var(--ant-color-success)"},
+                },
             ),
         ]
     )
@@ -255,7 +258,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "operation=None\nn_clicks=0\nn_close=0",
                             id="notification-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -272,30 +275,6 @@ def dash_state():
         align="start",
     )
 
-
-NOTIFICATION_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.notification = dacfuncs.notification || {};
-
-dacfuncs.notification.semanticClassNames = function () {
-    return {
-        root: "notification-semantic-function-root",
-        title: "notification-semantic-function-title"
-    };
-};
-
-dacfuncs.notification.semanticStyles = function (info) {
-    const success = info && info.props && info.props.type === "success";
-    return {
-        root: {
-            border: "2px dashed " + (
-                success ? "var(--ant-color-success)" : "var(--ant-color-primary)"
-            )
-        },
-        title: {
-            color: success ? "var(--ant-color-success)" : "var(--ant-color-primary)"
-        }
-    };
-};"""
 
 TRIGGER_CALLBACK = """@app.callback(
     Output({"type": "notification-basic", "kind": ALL}, "operation"),
@@ -497,9 +476,8 @@ DEMOS = (
         "notification-semantic-style",
         "notification",
         "自定义语义结构的样式和类",
-        "通过对象或命名浏览器函数定制通知语义结构",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=NOTIFICATION_JS,
         python_callback=STYLE_CALLBACK,
     ),
     DemoSpec(

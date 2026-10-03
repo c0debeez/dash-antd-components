@@ -173,7 +173,7 @@ def dash_config():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "duration=6, size=100, color=#1677ff",
                             id="border-beam-state",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",

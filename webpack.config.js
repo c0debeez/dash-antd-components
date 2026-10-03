@@ -5,14 +5,14 @@ const WebpackDashDynamicImport = require("@plotly/webpack-dash-dynamic-import");
 const dashLibraryName = "dash_antd_components";
 const antDesignIconModules = path.join(path.dirname(require.resolve("@ant-design/icons/package.json")), "es/icons");
 const visualizationChunks = new Set([
-    "async-g2",
+    "async-chart",
     "async-infographic",
-    "async-s2",
-    "async-s2-export",
-    "async-s2-switcher",
+    "async-sheet",
+    "async-sheet-export",
+    "async-sheet-switcher",
 ]);
-const sheetChunks = new Set(["async-s2", "async-s2-export", "async-s2-switcher"]);
-const prismChunks = new Set(["async-markdown", "async-prism"]);
+const sheetChunks = new Set(["async-sheet", "async-sheet-export", "async-sheet-switcher"]);
+const highlightChunks = new Set(["async-highlight", "async-markdown"]);
 
 module.exports = (env = {}) => {
     const isDevelopment = env.development === true || env.development === "true";
@@ -50,8 +50,6 @@ module.exports = (env = {}) => {
             umd: "react-dom/client",
             root: "ReactDOM",
         },
-        "react/jsx-runtime": "ReactJSXRuntime",
-        "react/jsx-dev-runtime": "ReactJSXRuntime",
     };
 
     return {
@@ -98,7 +96,7 @@ module.exports = (env = {}) => {
                     default: false,
                     defaultVendors: false,
                     visualizationCommon: {
-                        name: "async-antv-shared",
+                        name: "async-visualization-common",
                         chunks: (chunk) => visualizationChunks.has(chunk.name),
                         minChunks: 2,
                         priority: 30,
@@ -106,26 +104,26 @@ module.exports = (env = {}) => {
                         enforce: true,
                     },
                     sheetCore: {
-                        name: "async-s2-core",
+                        name: "async-sheet-core",
                         chunks: (chunk) => sheetChunks.has(chunk.name),
                         minChunks: 2,
                         priority: 20,
                         reuseExistingChunk: true,
                         enforce: true,
                     },
-                    prismShared: {
-                        name: "async-prism-shared",
+                    highlightShared: {
+                        name: "async-highlight-shared",
                         test: (module) => {
                             const resource = module.resource || "";
                             return (
-                                resource.includes(`${path.sep}prismjs${path.sep}`) ||
-                                resource.endsWith(`${path.sep}src${path.sep}utils${path.sep}prism.ts`) ||
+                                resource.includes(`${path.sep}prism-react-renderer${path.sep}`) ||
+                                resource.endsWith(`${path.sep}src${path.sep}utils${path.sep}highlight.tsx`) ||
                                 resource.endsWith(
-                                    `${path.sep}src${path.sep}components${path.sep}fragments${path.sep}Prism.css`
+                                    `${path.sep}src${path.sep}components${path.sep}fragments${path.sep}Highlight.css`
                                 )
                             );
                         },
-                        chunks: (chunk) => prismChunks.has(chunk.name),
+                        chunks: (chunk) => highlightChunks.has(chunk.name),
                         minChunks: 2,
                         priority: 40,
                         reuseExistingChunk: true,

@@ -45,17 +45,7 @@ dacfuncs.pagination.sizeChanger = function (props) {
     );
 };
 
-dacfuncs.pagination.semanticStyles = function (info) {
-    if (info && info.props && info.props.size === "small") {
-        return {
-            item: {
-                backgroundColor: "rgba(200, 200, 200, 0.3)",
-                marginInlineEnd: 4
-            }
-        };
-    }
-    return {};
-};"""
+"""
 
 TOTAL_ITEMS = {
     "function": "pagination.totalItems",
@@ -220,7 +210,7 @@ def semantic_style():
             dac.Pagination(
                 **shared,
                 size="small",
-                styles={"function": "pagination.semanticStyles"},
+                styles={"item": {"backgroundColor": "rgba(200, 200, 200, 0.3)", "marginInlineEnd": 4}},
             ),
         ],
         vertical=True,
@@ -301,9 +291,8 @@ DEMOS = (
         "pagination-style-class",
         "pagination",
         "自定义语义结构的样式和类",
-        "classNames 支持对象，styles 支持对象或命名函数引用",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=PAGINATION_JS,
     ),
     DemoSpec(
         "pagination-dash-state",

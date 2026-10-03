@@ -62,13 +62,12 @@ const Dropdown = ({
     const resolvedMenu = resolveProp(menu, functionContext) as AntdDropdownMenu | undefined;
     const onOpenChange = useCallback(
         (nextOpen: boolean, info: { source: "trigger" | "menu" }) => {
-            if (open === undefined || nextOpen === open) return;
             setProps?.({
                 open: nextOpen,
                 openChangeSource: info.source,
             });
         },
-        [open, setProps]
+        [setProps]
     );
     const onClick = useCallback(
         (info: MenuClickInfo) => {
@@ -139,7 +138,7 @@ const Dropdown = ({
             getPopupContainer={
                 popupContainer ? () => document.querySelector(popupContainer) as HTMLElement : () => document.body
             }
-            open={open}
+            {...(open !== undefined ? { open } : {})}
             onOpenChange={onOpenChange}
             placement={placement}
             classNames={resolvedClassNames}

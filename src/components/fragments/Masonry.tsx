@@ -44,7 +44,12 @@ const Masonry = (props: MasonryProps) => {
             return itemChildren.get(itemKey);
         }
         return typeof resolvedItemRender === "function"
-            ? renderDashSlotAtPath(resolvedItemRender(item) as React.ReactNode, ["itemRender", itemKey])
+            ? renderDashSlotAtPath(resolvedItemRender(item) as React.ReactNode, [
+                  ...componentPath,
+                  "props",
+                  "itemRender",
+                  itemKey,
+              ])
             : null;
     };
     const handleLayoutChange = (layoutData: Array<{ key: string | number; column: number }>) => {

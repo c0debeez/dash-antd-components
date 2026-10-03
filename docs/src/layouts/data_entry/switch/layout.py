@@ -95,7 +95,11 @@ def semantic_style():
                 checkedChildren="on",
                 unCheckedChildren="off",
                 defaultChecked=True,
-                styles={"function": "switch.semanticStyles"},
+                styles={
+                    "root": {"backgroundColor": "var(--ant-color-success)"},
+                    "content": {"fontWeight": 600},
+                    "indicator": {"boxShadow": "var(--ant-box-shadow-secondary)"},
+                },
                 classNames={"root": "min-w-12"},
             ),
             dac.Switch(
@@ -130,7 +134,7 @@ def dash_state():
                         "key": "callback-output",
                         "label": "回调输出",
                         "forceRender": True,
-                        "children": dac.Prism(
+                        "children": dac.Highlight(
                             "checked=True",
                             id="switch-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
@@ -147,28 +151,6 @@ def dash_state():
         align="flex-start",
     )
 
-
-SWITCH_JS = """
-var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.switch = dacfuncs.switch || {};
-
-dacfuncs.switch.semanticStyles = function (info) {
-    var isSmall = Boolean(info && info.props && info.props.size === "small");
-    return {
-        root: {
-            backgroundColor: isSmall
-                ? "var(--ant-color-warning)"
-                : "var(--ant-color-success)"
-        },
-        content: {
-            fontWeight: 600
-        },
-        indicator: {
-            boxShadow: "var(--ant-box-shadow-secondary)"
-        }
-    };
-};
-"""
 
 DISABLED_CALLBACK = """
 @app.callback(
@@ -213,9 +195,8 @@ DEMOS = (
         "switch-style-class",
         "switch",
         "自定义语义结构的样式和类",
-        "通过 styles 对象或函数与 classNames 定制 Switch 的语义结构",
+        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        javascript=SWITCH_JS,
     ),
     DemoSpec(
         "switch-dash-state",

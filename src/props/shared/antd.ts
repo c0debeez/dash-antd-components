@@ -120,13 +120,29 @@ export interface AlertErrorBoundaryProps extends AntdComponentProps, SemanticDOM
     description?: React.ReactNode;
 }
 
+export interface AppNotificationConfig {
+    top?: number;
+    bottom?: number;
+    duration?: number | false;
+    showProgress?: boolean;
+    pauseOnHover?: boolean;
+    prefixCls?: string;
+    getContainer?: string | FunctionProps;
+    placement?: "top" | "topLeft" | "topRight" | "bottom" | "bottomLeft" | "bottomRight";
+    maxCount?: number;
+    rtl?: boolean;
+    stack?: boolean | { threshold?: number };
+    classNames?: Record<string, string> | FunctionProps;
+    styles?: Record<string, React.CSSProperties> | FunctionProps;
+}
+
 export interface AppProps extends AntdComponentProps {
-    /** Host element name, or false to avoid creating a wrapper element. */
+    /** Host element name, or false to omit the root element. With false, root styles, class names, and DOM attributes cannot be applied. */
     component?: string | false;
     /** Message instance configuration shared by all descendant Message components. Python typing is supplied by dash_prop_typing.py. */
     message?: any;
-    /** Notification instance configuration. */
-    notification?: any;
+    /** Notification instance configuration shared by descendant Notification components. Python typing is supplied by dash_prop_typing.py. */
+    notification?: AppNotificationConfig;
 }
 
 export interface AutoCompleteProps
@@ -274,8 +290,6 @@ export interface CascaderProps
     defaultOpen?: boolean;
     /** Whether multiple selection is enabled. */
     multiple?: boolean;
-    /** Whether the search text is cleared after selecting an option in multiple mode. */
-    autoClearSearchValue?: boolean;
     /** Search configuration. Named function references are supported for filter, render, and sort. */
     showSearch?:
         | boolean
@@ -331,7 +345,7 @@ export interface CascaderProps
     optionRender?: FunctionProps;
     /** Selected option paths emitted after a value change. Multiple mode returns one option-object array per path. */
     selectedOptions?: Array<Record<string, JSONValue>> | Array<Array<Record<string, JSONValue>>>;
-    /** Current search text emitted by the search input. */
+    /** Current search text emitted by the search input (read-only Dash output). */
     searchValue?: string;
     /** Option path that most recently requested asynchronous children. */
     loadedOptions?: Array<Record<string, JSONValue>>;
@@ -1146,7 +1160,7 @@ export interface MentionsProps
     /** Placeholder text. */
     placeholder?: string;
     /** Mention prefix. */
-    prefix?: any;
+    prefix?: string | string[];
     /** Split text. */
     split?: string;
     /** Whether to allow clearing. */
@@ -1519,8 +1533,6 @@ export interface SelectProps
     optionLabelProp?: string;
     /** Maximum selected tag count. */
     maxTagCount?: number | "responsive";
-    /** Whether the search text is cleared after selecting an option. */
-    autoClearSearchValue?: boolean;
     /** Whether the first matching option is active by default. */
     defaultActiveFirstOption?: boolean;
     /** Initial uncontrolled popup visibility. */
@@ -1531,10 +1543,6 @@ export interface SelectProps
     fieldNames?: Record<string, string>;
     /** Named function returning the popup container. */
     getPopupContainer?: FunctionProps;
-    /** Whether or how options are filtered. */
-    filterOption?: boolean | any;
-    /** Named function reference used to sort filtered options. */
-    filterSort?: any;
     /** Whether to display a loading indicator. */
     loading?: boolean;
     /** Height of the virtualized option list. */
@@ -1551,8 +1559,6 @@ export interface SelectProps
     menuItemSelectedIcon?: React.ReactNode;
     /** Content displayed when no options are available. */
     notFoundContent?: React.ReactNode;
-    /** Option field used when filtering. */
-    optionFilterProp?: string | string[];
     /** Named function reference used to render dropdown options. */
     optionRender?: any;
     /** Named function reference used to render the selected label. */
@@ -1565,7 +1571,7 @@ export interface SelectProps
     prefix?: React.ReactNode;
     /** Custom remove icon in multiple or tags mode. */
     removeIcon?: React.ReactNode;
-    /** Controlled search input value. */
+    /** Current search text emitted by the search input (read-only Dash output). */
     searchValue?: string;
     /** Popup placement. */
     placement?: "bottomLeft" | "bottomRight" | "topLeft" | "topRight";
@@ -1966,14 +1972,14 @@ export interface TreeSelectProps
     placeholder?: string;
     /** Whether multiple selection is enabled. */
     multiple?: boolean;
-    /** Whether the search text is cleared after selecting an option in multiple mode. */
-    autoClearSearchValue?: boolean;
     /** Whether search is enabled. */
     showSearch?:
         | boolean
         | {
+              autoClearSearchValue?: boolean;
               filterTreeNode?: boolean | FunctionProps;
               searchValue?: string;
+              treeNodeFilterProp?: string;
               searchIcon?: React.ReactNode;
           };
     /** Tree checkable mode. */
@@ -1988,8 +1994,6 @@ export interface TreeSelectProps
     defaultValue?: JSONValue;
     /** Mapping between custom tree data fields and TreeSelect fields. */
     fieldNames?: any;
-    /** Whether or how tree nodes are filtered. */
-    filterTreeNode?: boolean | any;
     /** Whether selected values include their labels. */
     labelInValue?: boolean;
     /** Enable Dash async-load events, or provide a named browser loader for synchronous Ant Design integration. */
@@ -2044,8 +2048,6 @@ export interface TreeSelectProps
     treeIcon?: boolean | React.ReactNode;
     /** Whether to show connecting lines, or line configuration. */
     treeLine?: boolean | any;
-    /** Tree node field used when filtering. */
-    treeNodeFilterProp?: string;
     /** Tree node field used as the selected label. */
     treeNodeLabelProp?: string;
     /** Named function reference used to render tree node titles. */
@@ -2064,7 +2066,7 @@ export interface TreeSelectProps
     selectedNode?: JSONValue;
     /** Additional metadata emitted by the latest select event. */
     selectExtra?: JSONValue;
-    /** Current controlled search text. */
+    /** Current search text emitted by the search input (read-only Dash output). */
     searchValue?: string;
     /** Most recently loaded tree node. */
     loadedNode?: JSONValue;

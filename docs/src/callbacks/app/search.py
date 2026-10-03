@@ -5,6 +5,7 @@ from dash import Input, Output, State, no_update
 from ...layouts.app.chrome import search_items
 from ...utils.catalog import PAGES_BY_KEY
 from ...utils.i18n import normalize_locale, text
+from ...utils.locale_patch import localized_patch
 
 
 def register_callbacks(app) -> None:
@@ -15,19 +16,23 @@ def register_callbacks(app) -> None:
         Output("search-results-panel", "hidden"),
         Input("search-query", "value"),
         Input("locale", "data"),
+        State("search-results", "items"),
+        State("search-results", "activeKey"),
     )
-    def search_results(value, locale_value):
+    def search_results(value, locale_value, previous_items, active_key):
         locale = normalize_locale(locale_value)
         items = search_items(app, locale, value or "")
         if not items:
+            empty_items = [{"key": "__empty", "label": text("search_empty", locale), "disabled": True}]
             return (
-                [{"key": "__empty", "label": text("search_empty", locale), "disabled": True}],
+                localized_patch(previous_items, empty_items),
                 "__empty",
                 [],
                 not bool(value),
             )
-        first_key = items[0]["children"][0]["key"]
-        return items, first_key, [first_key], not bool(value)
+        keys = {item["key"] for group in items for item in group["children"]}
+        selected_key = active_key if active_key in keys else items[0]["children"][0]["key"]
+        return localized_patch(previous_items, items), selected_key, [selected_key], not bool(value)
 
     @app.callback(
         Output("location", "href"),

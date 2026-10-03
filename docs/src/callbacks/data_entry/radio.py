@@ -6,6 +6,8 @@ from dash import Input, Output, State, ctx
 
 import dash_antd_components as dac
 
+from ...layouts.data_entry.radio.layout import radio_class_names
+
 
 def disabled():
     return dac.Flex(
@@ -70,14 +72,16 @@ def register_callbacks(app):
 
     @app.callback(
         Output("radio-object-style", "checked"),
-        Output("radio-function-class", "checked"),
+        Output("radio-python-class", "checked"),
+        Output("radio-python-class", "classNames"),
         Input("radio-object-style", "checked"),
-        Input("radio-function-class", "checked"),
+        Input("radio-python-class", "checked"),
         prevent_initial_call=True,
     )
     def synchronize_semantic_radios(_, __):
         selected = ctx.triggered_id
-        return selected == "radio-object-style", selected == "radio-function-class"
+        checked = selected == "radio-python-class"
+        return selected == "radio-object-style", checked, radio_class_names(checked)
 
     @app.callback(
         Output("radio-state-output", "code"),

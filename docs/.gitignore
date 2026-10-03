@@ -1,2 +1,10 @@
-.vercel
-.env*
+.venv/
+node_modules/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+.pyright/
+dist/
+public/assets/
+.env
+.env.*

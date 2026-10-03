@@ -2,9 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "fastapi",
   "fluid": true,
+  "buildCommand": "python scripts/prepare_vercel.py",
   "functions": {
     "app.py": {
-      "maxDuration": 300
+      "maxDuration": 300,
+      "excludeFiles": "src/assets/official/**"
     }
   }
 }
