@@ -1,4 +1,17 @@
 /* BEGIN GENERATED DEMO FUNCTIONS */
+// alert-error-boundary
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.alertBoundary = dacfuncs.alertBoundary || {};
+
+dacfuncs.alertBoundary.renderValue = function(value) {
+  if (value === '__render_error__') {
+    throw new Error('Intentional render error');
+  }
+  return value;
+};
+})();
+
 // calendar-custom-header
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};

@@ -31,6 +31,8 @@ components: [Alert, AlertErrorBoundary]
 
 <!-- demo:alert-error-boundary -->
 
+<!-- i18n:document.alert.block-3 -->
+
 <!-- demo:alert-style-class -->
 
 <!-- demo:alert-dash-state -->

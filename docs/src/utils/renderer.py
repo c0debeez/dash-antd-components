@@ -94,6 +94,7 @@ def demo_card(demo, get_relative_path, locale="zh-cn", standalone=False):
             dac.AlertErrorBoundary(
                 demo.layout_for(locale),
                 title=translate("content.页面加载失败", locale),
+                description=translate("content.请刷新页面或联系管理员。", locale),
             ),
         ],
         id=demo.id,

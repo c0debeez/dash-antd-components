@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
-from dash import Dash, Input, Output, html
+from dash import Dash, Input, Output, ctx, html
 from fastapi.testclient import TestClient
 from selenium.webdriver import ActionChains
 from selenium.webdriver.common.by import By
@@ -66,6 +66,7 @@ from src.layouts.extensions.sheet.population import (
     POPULATION_ANALYSIS_JS,
     population_config,
 )
+from src.layouts.feedback.alert.layout import boundary_content, error_boundary
 from src.layouts.feedback.message.layout import global_config as message_global_config
 from src.layouts.general.button.layout import DEMOS as BUTTON_DEMOS
 from src.layouts.general.button.layout import DOWNLOAD_CALLBACK, browser_action
@@ -574,6 +575,34 @@ def test_function_prop_error_is_isolated_from_sibling_demo(dash_duo):
 
     dash_duo.start_server(app)
     dash_duo.wait_for_text_to_equal("#healthy-demo .ant-statistic-content", "42", timeout=30)
+
+
+def test_alert_error_boundary_demo_catches_render_error_and_remounts(dash_duo):
+    assets = Path(__file__).parents[1] / "src" / "assets"
+    app = Dash(__name__, assets_folder=str(assets))
+    app.layout = html.Div([error_boundary(), html.Div("Healthy", id="healthy-boundary-sibling")])
+
+    @app.callback(
+        Output("alert-boundary-host", "children"),
+        Input("alert-boundary-trigger", "n_clicks"),
+        Input("alert-boundary-reset", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def update_boundary(trigger_clicks, reset_clicks):
+        revision = (trigger_clicks or 0) + (reset_clicks or 0)
+        return boundary_content(fail=ctx.triggered_id == "alert-boundary-trigger", revision=revision)
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#alert-boundary-host .ant-table-cell", "正常显示", timeout=30)
+    dash_duo.find_element("#alert-boundary-trigger").click()
+    fallback = dash_duo.wait_for_element("#alert-boundary-fallback-1.ant-alert-error", timeout=15)
+    assert "组件渲染失败" in fallback.text
+    assert "点击重置以重新挂载组件。" in fallback.text
+    assert dash_duo.find_element("#healthy-boundary-sibling").text == "Healthy"
+
+    dash_duo.find_element("#alert-boundary-reset").click()
+    dash_duo.wait_for_text_to_equal("#alert-boundary-host .ant-table-cell", "正常显示", timeout=15)
+    assert dash_duo.find_elements(".ant-alert-error") == []
 
 
 def test_infographic_document_references_every_registered_demo():

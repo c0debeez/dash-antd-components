@@ -14173,6 +14173,18 @@ msgstr ""
 msgid "content.组件渲染失败"
 msgstr ""
 
+msgid "content.渲染内容"
+msgstr ""
+
+msgid "content.正常显示"
+msgstr ""
+
+msgid "content.触发渲染错误"
+msgstr ""
+
+msgid "content.点击重置以重新挂载组件。"
+msgstr ""
+
 msgid "content.组件生成的像素样式会按 rootValue 转换为 rem。"
 msgstr ""
 
@@ -20762,6 +20774,9 @@ msgid "document.alert.block-1"
 msgstr ""
 
 msgid "document.alert.block-2"
+msgstr ""
+
+msgid "document.alert.block-3"
 msgstr ""
 
 msgid "document.anchor.block-1"

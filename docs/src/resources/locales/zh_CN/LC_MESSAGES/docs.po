@@ -14660,6 +14660,18 @@ msgstr "组件库"
 msgid "content.组件渲染失败"
 msgstr "组件渲染失败"
 
+msgid "content.渲染内容"
+msgstr "渲染内容"
+
+msgid "content.正常显示"
+msgstr "正常显示"
+
+msgid "content.触发渲染错误"
+msgstr "触发渲染错误"
+
+msgid "content.点击重置以重新挂载组件。"
+msgstr "点击重置以重新挂载组件。"
+
 msgid "content.组件生成的像素样式会按 rootValue 转换为 rem。"
 msgstr "组件生成的像素样式会按 rootValue 转换为 rem。"
 
@@ -15910,7 +15922,7 @@ msgid "demo.alert-description.title"
 msgstr "辅助性文字"
 
 msgid "demo.alert-error-boundary.description"
-msgstr "AlertErrorBoundary 为子组件提供统一的 React 错误回退界面"
+msgstr "触发子组件渲染错误并重置错误边界"
 
 msgid "demo.alert-error-boundary.title"
 msgstr "React 错误处理"
@@ -21254,6 +21266,11 @@ msgstr "本页展示 `Alert, AlertErrorBoundary` 的常用用法、状态配置�
 
 msgid "document.alert.block-2"
 msgstr "`Alert, AlertErrorBoundary` 的属性与 Ant Design 语义保持一致；函数型配置使用已注册的浏览器函数引用。"
+
+msgid "document.alert.block-3"
+msgstr ""
+"`AlertErrorBoundary` 包裹可能在 React 渲染或生命周期中报错的子组件，并在出错后显示错误提示。它不会捕获事件处理函数、异步任务或 Dash Python 回调中的错误。出错后修改子组件属性不会清除错误状态；需要重新挂载边界，本示例通过“重置”按钮演示这一过程。\n\n"
+"`title` 和 `description` 控制错误提示内容。未设置 `description` 时，Ant Design 默认显示 React 组件堆栈；面向用户的页面建议显式设置安全的说明文字。`id` 仅应用于出错后显示的提示，不是始终存在的根节点。"
 
 msgid "document.anchor.block-1"
 msgstr ""

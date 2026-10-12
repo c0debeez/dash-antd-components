@@ -585,7 +585,33 @@
           "category": "component",
           "constructor_default": "None",
           "deprecated": false,
-          "description": "Fallback error title.",
+          "description": "Components protected from React render and lifecycle errors.",
+          "effective_default": "-",
+          "global_config": "-",
+          "property": "children",
+          "python_type": "Union[None, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], dash.development.base_component.Component, float, int, str]",
+          "react_type": "ReactNode",
+          "required": false,
+          "version": "-"
+        },
+        {
+          "category": "dash",
+          "constructor_default": "None",
+          "deprecated": false,
+          "description": "ID applied to the fallback Alert after an error, not to a persistent root element.",
+          "effective_default": "-",
+          "global_config": "-",
+          "property": "id",
+          "python_type": "Union[None, dict, str]",
+          "react_type": "string",
+          "required": false,
+          "version": "-"
+        },
+        {
+          "category": "component",
+          "constructor_default": "None",
+          "deprecated": false,
+          "description": "Fallback error title. Defaults to the error message.",
           "effective_default": "-",
           "global_config": "-",
           "property": "title",
@@ -598,51 +624,12 @@
           "category": "component",
           "constructor_default": "None",
           "deprecated": false,
-          "description": "Fallback error description.",
+          "description": "Fallback error description. Defaults to the React component stack.",
           "effective_default": "-",
           "global_config": "-",
           "property": "description",
           "python_type": "Union[None, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], dash.development.base_component.Component, float, int, str]",
           "react_type": "ReactNode",
-          "required": false,
-          "version": "-"
-        },
-        {
-          "category": "component",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "The children of this component.",
-          "effective_default": "-",
-          "global_config": "-",
-          "property": "children",
-          "python_type": "Union[None, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], dash.development.base_component.Component, float, int, str]",
-          "react_type": "any",
-          "required": false,
-          "version": "-"
-        },
-        {
-          "category": "component",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "Whether the component is disabled.",
-          "effective_default": "-",
-          "global_config": "-",
-          "property": "disabled",
-          "python_type": "Optional[bool]",
-          "react_type": "boolean",
-          "required": false,
-          "version": "-"
-        },
-        {
-          "category": "dash",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "Unique ID to identify this component in Dash callbacks.",
-          "effective_default": "-",
-          "global_config": "-",
-          "property": "id",
-          "python_type": "Union[None, dict, str]",
-          "react_type": "string",
           "required": false,
           "version": "-"
         },
@@ -658,97 +645,6 @@
           "react_type": "Key",
           "required": false,
           "version": "-"
-        },
-        {
-          "category": "common",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "CSS style",
-          "effective_default": "-",
-          "global_config": "-",
-          "property": "style",
-          "python_type": "Union[Mapping[str, Union[str, NumberType, None]], None, StyleType]",
-          "react_type": "DashStyle",
-          "required": false,
-          "version": "-"
-        },
-        {
-          "category": "common",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "className of the component",
-          "effective_default": "-",
-          "global_config": "-",
-          "property": "className",
-          "python_type": "Optional[str]",
-          "react_type": "string",
-          "required": false,
-          "version": "-"
-        },
-        {
-          "category": "common",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "Whether the component should receive focus when mounted. Default: false",
-          "effective_default": "-",
-          "global_config": "-",
-          "property": "autoFocus",
-          "python_type": "Optional[bool]",
-          "react_type": "boolean",
-          "required": false,
-          "version": "-"
-        },
-        {
-          "category": "common",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "Set the prefixCls of component.",
-          "effective_default": "-",
-          "global_config": "-",
-          "property": "prefixCls",
-          "python_type": "Optional[str]",
-          "react_type": "string",
-          "required": false,
-          "version": "-"
-        },
-        {
-          "category": "common",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "Set the root class name of component.",
-          "effective_default": "-",
-          "global_config": "-",
-          "property": "rootClassName",
-          "python_type": "Optional[str]",
-          "react_type": "string",
-          "required": false,
-          "version": "-"
-        },
-        {
-          "category": "component",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "Semantic DOM class names, supplied as an object or named function reference.",
-          "effective_default": "-",
-          "global_config": "-",
-          "property": "classNames",
-          "python_type": "Union[FunctionPropsType, Mapping[str, str], None, SemanticClassNamesType]",
-          "react_type": "Record<string, any> | FunctionProps",
-          "required": false,
-          "version": "6.0.0"
-        },
-        {
-          "category": "component",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "Semantic DOM inline styles, supplied as an object or named function reference.",
-          "effective_default": "-",
-          "global_config": "-",
-          "property": "styles",
-          "python_type": "Union[FunctionPropsType, Mapping[str, Any], None, SemanticStylesType]",
-          "react_type": "Record<string, any> | FunctionProps",
-          "required": false,
-          "version": "6.0.0"
         }
       ]
     },
@@ -25599,19 +25495,6 @@
           "version": "-"
         },
         {
-          "category": "component",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "The children of this component.",
-          "effective_default": "-",
-          "global_config": "-",
-          "property": "children",
-          "python_type": "Union[None, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], dash.development.base_component.Component, float, int, str]",
-          "react_type": "any",
-          "required": false,
-          "version": "-"
-        },
-        {
           "category": "dash",
           "constructor_default": "None",
           "deprecated": false,
@@ -25634,6 +25517,19 @@
           "property": "key",
           "python_type": "Union[None, NumberType, str]",
           "react_type": "Key",
+          "required": false,
+          "version": "-"
+        },
+        {
+          "category": "component",
+          "constructor_default": "None",
+          "deprecated": false,
+          "description": "The children of this component.",
+          "effective_default": "-",
+          "global_config": "-",
+          "property": "children",
+          "python_type": "Union[None, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], dash.development.base_component.Component, float, int, str]",
+          "react_type": "any",
           "required": false,
           "version": "-"
         },
@@ -33660,19 +33556,6 @@
           "version": "-"
         },
         {
-          "category": "component",
-          "constructor_default": "None",
-          "deprecated": false,
-          "description": "The children of this component.",
-          "effective_default": "-",
-          "global_config": "-",
-          "property": "children",
-          "python_type": "Union[None, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], dash.development.base_component.Component, float, int, str]",
-          "react_type": "any",
-          "required": false,
-          "version": "-"
-        },
-        {
           "category": "dash",
           "constructor_default": "None",
           "deprecated": false,
@@ -33695,6 +33578,19 @@
           "property": "key",
           "python_type": "Union[None, NumberType, str]",
           "react_type": "Key",
+          "required": false,
+          "version": "-"
+        },
+        {
+          "category": "component",
+          "constructor_default": "None",
+          "deprecated": false,
+          "description": "The children of this component.",
+          "effective_default": "-",
+          "global_config": "-",
+          "property": "children",
+          "python_type": "Union[None, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], dash.development.base_component.Component, float, int, str]",
+          "react_type": "any",
           "required": false,
           "version": "-"
         },
@@ -46820,6 +46716,6 @@
       ]
     }
   },
-  "metadata_sha256": "605ef9d9f8e96f3883f5c5f1c518e341a9f19e46902a7a5c2a705edfa388411f",
+  "metadata_sha256": "a50a4594768f5bbe9037f8bc5ad93af6e8fa4329d729a2ffb7674b6d2f172283",
   "schema_version": 2
 }
