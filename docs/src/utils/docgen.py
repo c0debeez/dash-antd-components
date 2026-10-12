@@ -121,6 +121,14 @@ COMMON_PROPS = {
 }
 
 EFFECTIVE_DEFAULTS: dict[str, dict[str, str]] = {
+    "DragDropProvider": {
+        "eventTypes": "['dragEnd']",
+        "dragMoveThrottle": "50",
+    },
+    "Draggable": {"tag": "'div'", "disabled": "False"},
+    "Droppable": {"tag": "'div'", "disabled": "False"},
+    "Sortable": {"tag": "'div'", "asChild": "False", "disabled": "False", "handleAriaLabel": "'Drag item'"},
+    "DragOverlay": {"tag": "'div'", "disabled": "False"},
     "Chart": {
         "options": "{}",
         "responsive": "'auto'",

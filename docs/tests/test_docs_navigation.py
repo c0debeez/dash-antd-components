@@ -1,6 +1,7 @@
+from inspect import unwrap
 from typing import Any, cast
 
-from dash import Dash
+from dash import Dash, no_update
 from src.layouts.app import (
     ANTD_VERSION,
     CLAUDE_MCP_COMMAND,
@@ -41,6 +42,55 @@ def _component_by_id(component, component_id: str):
     return None
 
 
+def test_document_loading_uses_skeleton_and_top_progress_for_route_and_locale_updates():
+    app = Dash(__name__)
+    configure_dash(app)
+    placeholder = cast(Any, _component_by_id(app.layout, "document-placeholder"))
+    content = cast(Any, _component_by_id(app.layout, "content"))
+
+    assert all(isinstance(item, dac.Skeleton) for item in placeholder.children)
+    assert _component_by_id(app.layout, "document-spin") is None
+    assert isinstance(_component_by_id(app.layout, "top-progress"), dac.TopProgress)
+    assert content.hidden is True
+    assert "display" not in placeholder.style
+    route_callback = next(item for item in app._callback_list if "content.children" in item["output"])
+    assert route_callback["running"] == {
+        "running": {
+            "top-progress.spinning": True,
+            "document-placeholder.hidden": False,
+            "content.hidden": True,
+        },
+        "runningOff": {
+            "top-progress.spinning": False,
+            "document-placeholder.hidden": True,
+            "content.hidden": False,
+        },
+    }
+
+
+def test_initial_navigation_avoids_redundant_server_responses():
+    app = Dash(__name__)
+    configure_dash(app)
+    navigation = next(item for item in app._callback_list if "sidebar-menu.activeKey" in item["output"])
+    localization = next(item for item in app._callback_list if "language-trigger.icon" in item["output"])
+    assert navigation["clientside_function"]
+    assert localization["clientside_function"]
+    assert "language-trigger.icon" not in app.callback_map
+    for output in ("route.data", "search-results.items", "page-header.items", "direction-tooltip.title"):
+        callback = next(item for item in app._callback_list if output in item["output"])
+        assert callback["clientside_function"]
+
+    render = next(
+        unwrap(callback["callback"])
+        for key, callback in app.callback_map.items()
+        if "content.data-route-ready" in key
+    )
+    route = {"kind": "overview", "key": None}
+    assert render(route, "zh-cn", "false", "zh-cn") == (no_update, "overview", "zh-cn")
+    assert render(route, "en-us", "false", "zh-cn")[0] is not no_update
+    assert render(route, "zh-cn", "overview", "zh-cn") == (no_update, no_update, no_update)
+
+
 def test_header_displays_library_version_next_to_brand_and_centers_search():
     app = Dash(__name__)
     configure_dash(app)
@@ -63,8 +113,8 @@ def test_header_displays_library_version_next_to_brand_and_centers_search():
     assert "dark:bg-transparent! dark:backdrop-blur-[6px]" in header.className
     assert "dark:text-[#e6ecf4]!" in header.className
     layout = cast(Any, _component_by_id(app.layout, "usage-layout"))
-    assert "dark:bg-[#040609]!" in layout.className
-    assert "dark:bg-[#040609]!" in layout.children[7].className
+    assert "dark:bg-[#0b1018]!" in layout.className
+    assert any("dark:bg-[#0b1018]!" in getattr(child, "className", "") for child in layout.children)
     assert _component_by_id(header, "usage-menu-trigger") is None
     assert isinstance(header.children[0], dac.Link)
     assert header.children[0].href == app.get_relative_path("/")
@@ -78,8 +128,8 @@ def test_header_displays_library_version_next_to_brand_and_centers_search():
     content_scroll = cast(Any, _component_by_id(app.layout, "content-scroll"))
     assert content_scroll.children[0].id == "page-header"
     assert content_scroll.style["marginTop"] == "var(--usage-header-height)"
-    assert "bg-[#f5f5f5]" in content_scroll.className
-    assert "dark:bg-[#040609]" in content_scroll.className
+    assert "bg-[#f7f9fc]" in content_scroll.className
+    assert "dark:bg-[#0b1018]" in content_scroll.className
     assert "pt-5!" in content_scroll.className
 
 
@@ -128,13 +178,14 @@ def test_config_provider_uses_dark_layout_theme_tokens():
     app = Dash(__name__)
     configure_dash(app)
     provider = cast(Any, _component_by_id(app.layout, "config-provider"))
-    assert provider.theme == {"token": DOCS_FONT_TOKENS}
+    assert provider.theme == {"token": {**DOCS_FONT_TOKENS, "colorBgLayout": "#f7f9fc"}}
 
     preference_script = next(script for script in app._inline_scripts if "const fontTokens =" in script)
     assert "theme.algorithm = algorithms" in preference_script
     assert "if (dark) {" in preference_script
     assert "colorBgContainer: '#101723'" in preference_script
-    assert "colorBgLayout: '#040609'" in preference_script
+    assert "colorBgLayout: '#0b1018'" in preference_script
+    assert "colorBgLayout: '#f7f9fc'" in preference_script
     assert "lightSiderBg: '#06090e'" in preference_script
     assert "darkItemSelectedBg: '#0e2a53'" in preference_script
 
@@ -142,10 +193,12 @@ def test_config_provider_uses_dark_layout_theme_tokens():
 def test_overview_displays_dash_version_before_backend_versions():
     overview_layout = overview("en-us")
     header = overview_layout.children[0]
-    build_info = header.children[2]
+    build_info = _component_by_id(header, "build-info")
     library_button = _component_by_id(header, "usage-library-version")
 
     assert library_button is None
+    assert "Dash, Ant Design, and FastAPI" in header.children[2].children
+    assert build_info is not None
     assert build_info.children[0].children.id == "usage-dash-version"
     assert build_info.children[1].children.id == "usage-fastapi-version"
 

@@ -3422,13 +3422,15 @@ msgid "api.DragDropProvider.className"
 msgstr "组件根元素的 CSS 类名"
 
 msgid "api.DragDropProvider.dragEvent"
-msgstr "最近一次可 JSON 序列化的拖拽生命周期事件"
+msgstr "eventTypes 选中的最近一次可 JSON 序列化的拖拽事件"
 
 msgid "api.DragDropProvider.dragMoveThrottle"
-msgstr "两次 dragMove 更新之间的最小毫秒数"
+msgstr "两次 dragMove 更新之间的最小毫秒数；默认 50，首次更新立即发布；设为 0 将发布每次移动事件"
 
 msgid "api.DragDropProvider.eventTypes"
-msgstr "发布到 dragEvent 的生命周期事件类型；默认不发布 dragMove，以避免每次指针移动都触发 Dash 更新"
+msgstr ""
+"发布到 dragEvent 的事件类型：beforeDragStart、collision、dragStart、dragMove、dragOver"
+" 或 dragEnd。默认仅发布 dragEnd；传入列表会替换默认值，传入 [] 可关闭事件发布"
 
 msgid "api.DragDropProvider.id"
 msgstr "用于 Dash 回调识别组件的唯一 ID"
@@ -3455,7 +3457,7 @@ msgid "api.DragOverlay.className"
 msgstr "组件根元素的 CSS 类名"
 
 msgid "api.DragOverlay.disabled"
-msgstr "是否禁用组件"
+msgstr "是否禁用拖拽浮层；默认 false"
 
 msgid "api.DragOverlay.dropAnimation"
 msgstr "放置动画配置；设为 null 可禁用动画"
@@ -3470,7 +3472,7 @@ msgid "api.DragOverlay.style"
 msgstr "拖拽浮层元素的内联样式"
 
 msgid "api.DragOverlay.tag"
-msgstr "拖拽浮层渲染的 HTML 元素标签"
+msgstr "拖拽浮层渲染的 HTML 元素标签；默认 div"
 
 msgid "api.Draggable.alignment"
 msgstr "拖拽浮层的水平和垂直对齐方式"
@@ -3485,7 +3487,7 @@ msgid "api.Draggable.data"
 msgstr "附加到拖拽实体的可 JSON 序列化数据"
 
 msgid "api.Draggable.disabled"
-msgstr "是否禁用组件"
+msgstr "是否禁用拖拽；默认 false"
 
 msgid "api.Draggable.dragId"
 msgstr "在最近一层 DragDropProvider 中唯一的拖拽项标识"
@@ -3509,7 +3511,7 @@ msgid "api.Draggable.style"
 msgstr "组件根元素的内联样式"
 
 msgid "api.Draggable.tag"
-msgstr "包装器渲染的 HTML 元素标签"
+msgstr "包装器渲染的 HTML 元素标签；默认 div"
 
 msgid "api.Draggable.type"
 msgstr "供放置目标 accept 规则使用的实体类型"
@@ -3739,7 +3741,7 @@ msgid "api.Droppable.data"
 msgstr "附加到拖拽实体的可 JSON 序列化数据"
 
 msgid "api.Droppable.disabled"
-msgstr "是否禁用组件"
+msgstr "是否禁用放置目标；默认 false"
 
 msgid "api.Droppable.dropId"
 msgstr "在最近一层 DragDropProvider 中唯一的放置目标标识"
@@ -3757,7 +3759,7 @@ msgid "api.Droppable.style"
 msgstr "组件根元素的内联样式"
 
 msgid "api.Droppable.tag"
-msgstr "包装器渲染的 HTML 元素标签"
+msgstr "包装器渲染的 HTML 元素标签；默认 div"
 
 msgid "api.Droppable.type"
 msgstr "供放置目标 accept 规则使用的实体类型"
@@ -7938,7 +7940,7 @@ msgid "api.Sortable.alignment"
 msgstr "拖拽浮层的水平和垂直对齐方式"
 
 msgid "api.Sortable.asChild"
-msgstr "是否克隆唯一 React 子节点并直接附加排序行为，而不渲染包装元素"
+msgstr "是否克隆唯一 React 子节点并直接附加排序行为，而不渲染包装元素；默认 false"
 
 msgid "api.Sortable.children"
 msgstr "排序项内容"
@@ -7953,7 +7955,7 @@ msgid "api.Sortable.data"
 msgstr "附加到拖拽实体的可 JSON 序列化数据"
 
 msgid "api.Sortable.disabled"
-msgstr "禁用拖拽和放置角色，或分别禁用其中一种角色"
+msgstr "禁用拖拽和放置角色，或分别禁用其中一种角色；默认 false"
 
 msgid "api.Sortable.group"
 msgstr "可选的排序分组标识"
@@ -7962,7 +7964,7 @@ msgid "api.Sortable.handle"
 msgstr "专用拖拽手柄按钮内容；省略时可从整个排序项开始拖拽"
 
 msgid "api.Sortable.handleAriaLabel"
-msgstr "生成的拖拽手柄按钮的无障碍标签"
+msgstr "生成的拖拽手柄按钮的无障碍标签；默认 Drag item"
 
 msgid "api.Sortable.handleClassName"
 msgstr "生成的拖拽手柄按钮 CSS 类名"
@@ -7998,7 +8000,7 @@ msgid "api.Sortable.style"
 msgstr "组件根元素的内联样式"
 
 msgid "api.Sortable.tag"
-msgstr "包装器渲染的 HTML 元素标签"
+msgstr "包装器渲染的 HTML 元素标签；默认 div"
 
 msgid "api.Sortable.transition"
 msgstr "排序动画配置；设为 null 可禁用过渡"
@@ -23233,6 +23235,9 @@ msgstr "运行要求"
 
 msgid "ui.overview_requirements_description"
 msgstr "需要 Python 3.9 或更高版本；Dash 最低版本为 2.0.0，推荐使用 Dash 3.0.3 或更高版本。"
+
+msgid "ui.overview_technology_note"
+msgstr "本文档站点基于 Dash、Ant Design 和 FastAPI 构建，当前使用版本："
 
 msgid "ui.property"
 msgstr "属性"

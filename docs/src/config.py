@@ -4,10 +4,11 @@ import inspect
 from pathlib import Path
 from typing import Any, Mapping
 
-import dash_antd_components as dac
 from dotenv import load_dotenv
-from pydantic import Field, HttpUrl
+from pydantic import AliasChoices, Field, HttpUrl
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+import dash_antd_components as dac
 
 SOURCE_ROOT = Path(__file__).resolve().parent
 DOCS_ROOT = SOURCE_ROOT.parent
@@ -36,6 +37,7 @@ class Settings(BaseSettings):
     )
 
     testing: bool = False
+    dev_tools: bool = Field(default=False, validation_alias=AliasChoices("dev_tools", "DOCS_DEV_TOOLS"))
     api_title: str = "OpenAPI Documentation"
     api_version: str = "v0.0.1"
     backend_api_url: HttpUrl | None = None

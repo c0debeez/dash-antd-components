@@ -2,70 +2,54 @@
 
 from __future__ import annotations
 
-from dash import ClientsideFunction, Input, Output, State, ctx
-
-from ...layouts.app.chrome import (
-    breadcrumb,
-    direction_switch_icon,
-    language_switch_icon,
-    theme_menu,
-)
-from ...utils.catalog import PAGES_BY_KEY
-from ...utils.i18n import normalize_locale, text
-from ...utils.locale_patch import localized_patch
-
-
-def route_key(route) -> str:
-    key = (route or {}).get("key")
-    return key if key in PAGES_BY_KEY else "overview"
+from dash import ClientsideFunction, Input, Output, State
 
 
 def register_callbacks(app) -> None:
-    @app.callback(
+    app.clientside_callback(
+        """function(route, collapsed, items) {
+            function ancestorsOf(nodes, key, ancestors) {
+                for (const item of nodes || []) {
+                    if (item.key === key) return ancestors;
+                    const found = ancestorsOf(item.children, key, [...ancestors, item.key]);
+                    if (found) return found;
+                }
+                return null;
+            }
+            let key = route && route.key;
+            let ancestors = ancestorsOf(items, key, []);
+            if (!ancestors) {
+                key = 'overview';
+                ancestors = [];
+            }
+            return [key, [key], collapsed ? [] : ancestors.reverse()];
+        }""",
         Output("sidebar-menu", "activeKey"),
         Output("sidebar-menu", "selectedKeys"),
         Output("sidebar-menu", "openKeys"),
         Input("route", "data"),
         Input("sider", "collapsed"),
+        State("sidebar-menu", "items"),
     )
-    def sync_navigation(route, collapsed):
-        key = route_key(route)
-        page = PAGES_BY_KEY.get(key)
-        open_keys = [] if collapsed or page is None else [f"group-{page.category}"]
-        while not collapsed and page is not None and page.parent:
-            open_keys.append(page.parent)
-            page = PAGES_BY_KEY[page.parent]
-        return key, [key], open_keys
 
-    @app.callback(
+    app.clientside_callback(
+        ClientsideFunction(namespace="docs", function_name="syncBreadcrumb"),
         Output("page-header", "items"),
         Output("page-header", "data-locale"),
         Input("route", "data"),
         Input("locale", "data"),
+        State("navigation-index", "data"),
+        State("sidebar-labels", "data"),
         State("page-header", "items"),
     )
-    def sync_breadcrumb(route, locale_value, previous_items):
-        key = route_key(route)
-        locale = normalize_locale(locale_value)
-        items = breadcrumb(app, None if key == "overview" else key, locale)
-        if set(ctx.triggered_prop_ids) == {"locale.data"}:
-            return localized_patch(previous_items, items), locale
-        return items, locale
-
-    @app.callback(
-        Output("language-trigger", "icon"),
-        Input("locale", "data"),
-    )
-    def localize_language_icon(locale_value):
-        return language_switch_icon(normalize_locale(locale_value))
 
     app.clientside_callback(
-        """function(localeValue, labelsByLocale, chromeByLocale, previousItems, previousLocale) {
+        """function(localeValue, labelsByLocale, chromeByLocale, previousItems, previousLocale, previousIcon) {
             const locale = localeValue === 'en-us' ? 'en-us' : 'zh-cn';
             const labels = labelsByLocale && labelsByLocale[locale];
             const chrome = chromeByLocale && chromeByLocale[locale];
             if (!labels || !chrome || !Array.isArray(previousItems)) {
-                return Array(9).fill(dash_clientside.no_update);
+                return Array(10).fill(dash_clientside.no_update);
             }
             const localize = (items) => {
                 let changed = false;
@@ -82,11 +66,19 @@ def register_callbacks(app) -> None:
                 return changed ? next : items;
             };
             const items = localize(previousItems);
+            const icon = previousIcon ? JSON.parse(JSON.stringify(previousIcon)) : null;
+            const spans = icon && icon.props && icon.props.children &&
+                icon.props.children.props && icon.props.children.props.children;
+            if (Array.isArray(spans) && spans.length === 2) {
+                spans[0].props.children = locale === 'en-us' ? 'En' : '中';
+                spans[1].props.children = locale === 'en-us' ? '中' : 'En';
+            }
             return [items === previousItems ? dash_clientside.no_update : items,
                 previousLocale === locale ? dash_clientside.no_update : locale,
                 chrome.language_tooltip, chrome.language_tooltip,
                 chrome.search_placeholder, locale, chrome.search_tooltip,
-                chrome.search_tooltip, chrome.collapse_menu];
+                chrome.search_tooltip, chrome.collapse_menu,
+                spans ? icon : dash_clientside.no_update];
         }""",
         Output("sidebar-menu", "items"),
         Output("sidebar-menu", "data-locale"),
@@ -97,14 +89,17 @@ def register_callbacks(app) -> None:
         Output("search-tooltip", "title"),
         Output("search-button-mobile", "aria-label"),
         Output("sider-tooltip", "title"),
+        Output("language-trigger", "icon"),
         Input("locale", "data"),
         State("sidebar-labels", "data"),
         State("chrome-labels", "data"),
         State("sidebar-menu", "items"),
         State("sidebar-menu", "data-locale"),
+        State("language-trigger", "icon"),
     )
 
-    @app.callback(
+    app.clientside_callback(
+        ClientsideFunction(namespace="docs", function_name="updateAppearanceChrome"),
         Output("direction-tooltip", "title"),
         Output("direction-trigger", "aria-label"),
         Output("direction-trigger", "icon"),
@@ -112,29 +107,9 @@ def register_callbacks(app) -> None:
         Input("preferences", "data"),
         State("locale", "data"),
         State("theme-menu", "menu"),
+        State("chrome-labels", "data"),
+        State("direction-trigger", "icon"),
     )
-    def update_appearance_chrome(preferences, locale_value, previous_menu):
-        preferences = preferences if isinstance(preferences, dict) else {}
-        locale = normalize_locale(preferences.get("locale", locale_value))
-        direction = preferences.get("direction", "ltr")
-        direction_tooltip = text(
-            "direction_rtl_tooltip" if direction == "rtl" else "direction_ltr_tooltip",
-            locale,
-        )
-        return (
-            direction_tooltip,
-            direction_tooltip,
-            direction_switch_icon(direction),
-            localized_patch(
-                previous_menu,
-                theme_menu(
-                    locale,
-                    preferences.get("theme", "system"),
-                    bool(preferences.get("compact", False)),
-                    bool(preferences.get("happy", False)),
-                ),
-            ),
-        )
 
     app.clientside_callback(
         ClientsideFunction(namespace="docs", function_name="toggleSider"),

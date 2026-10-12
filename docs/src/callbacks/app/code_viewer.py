@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
 from pprint import pformat
-from typing import Any, cast
 
 from dash import ALL, Input, Output, State, ctx, no_update
 
@@ -76,6 +76,32 @@ def selected_demo_source(
     return demo.python_source_for(locale)
 
 
+@lru_cache(maxsize=512)
+def demo_code(
+    demo_id: str,
+    locale: str,
+    chart_type: str | None,
+    sheet_mode: str | None,
+    sheet_metric: str | None,
+    sheet_theme: str | None,
+    sheet_color: str | None,
+    pdf_selection: str | None,
+) -> tuple[str, str]:
+    demo = get_demo(demo_id)
+    if demo is None:
+        raise KeyError(demo_id)
+    python_source = selected_demo_source(
+        demo, locale, chart_type, sheet_mode, sheet_metric, sheet_theme, sheet_color,
+        [pdf_selection] if pdf_selection else None,
+    )
+    if demo_id in {"sheet-dynamic", "sheet-theme", "sheet-population-analysis", "pdf-generation"}:
+        python_source = format_python_example(python_source)
+    javascript = demo.javascript_source_for(locale)
+    if demo_id in {"chart-gallery", "sheet-dynamic", "sheet-theme", "sheet-population-analysis", "pdf-generation"}:
+        javascript = focused_javascript_source(javascript, python_source)
+    return python_source, javascript
+
+
 def register_callbacks(app) -> None:
     @app.callback(
         Output("demo-code-modal", "open"),
@@ -83,10 +109,11 @@ def register_callbacks(app) -> None:
         Output("demo-code-highlight", "code"),
         Output("demo-js-highlight", "code"),
         Output("demo-js-section", "hidden"),
-        Output({"type": "demo-more", "index": ALL}, "selectedKeys"),
         inputs={
-            "_selected_keys": Input({"type": "demo-more", "index": ALL}, "selectedKeys"),
+            "_clicks": Input({"type": "demo-more", "index": ALL}, "n_clicks"),
             "_cancel": Input("demo-code-modal", "n_cancel"),
+            "active_keys": State({"type": "demo-more", "index": ALL}, "activeKey"),
+            "dropdown_ids": State({"type": "demo-more", "index": ALL}, "id"),
             "locale_value": State("locale", "data"),
             "pdf_selection": State({"type": "pdf-generation-selection", "index": ALL}, "data"),
             "chart_type": State("chart-chart-type", "value", allow_optional=True),
@@ -98,32 +125,34 @@ def register_callbacks(app) -> None:
         prevent_initial_call=True,
     )
     def show_code(
-        _selected_keys, _cancel, locale_value, pdf_selection, chart_type, sheet_mode, sheet_metric, sheet_theme, sheet_color
+        _clicks, _cancel, active_keys, dropdown_ids, locale_value, pdf_selection,
+        chart_type, sheet_mode, sheet_metric, sheet_theme, sheet_color,
     ):
         locale = normalize_locale(locale_value)
         triggered = ctx.triggered_id
-        unchanged_dropdowns = [no_update for _ in _selected_keys]
         if triggered == "demo-code-modal":
-            return False, no_update, no_update, no_update, no_update, [[] for _ in _selected_keys]
+            return False, no_update, no_update, no_update, no_update
         if not isinstance(triggered, dict):
-            return no_update, no_update, no_update, no_update, no_update, unchanged_dropdowns
+            return no_update, no_update, no_update, no_update, no_update
         demo_id = triggered.get("index")
         if not isinstance(demo_id, str):
-            return no_update, no_update, no_update, no_update, no_update, unchanged_dropdowns
-        triggered_props = cast(list[dict[str, Any]], ctx.triggered)
-        selected = triggered_props[0].get("value") or []
-        demo = get_demo(demo_id)
-        if "code" not in selected or demo is None:
-            return no_update, no_update, no_update, no_update, no_update, unchanged_dropdowns
-        python_source = format_python_example(
-            selected_demo_source(demo, locale, chart_type, sheet_mode, sheet_metric, sheet_theme, sheet_color, pdf_selection)
+            return no_update, no_update, no_update, no_update, no_update
+        selected = next(
+            (key for key, item in zip(active_keys or [], dropdown_ids or [], strict=False)
+             if isinstance(item, dict) and item.get("index") == demo_id),
+            None,
         )
-        javascript = focused_javascript_source(demo.javascript_source_for(locale), python_source)
+        demo = get_demo(demo_id)
+        if selected != "code" or demo is None:
+            return no_update, no_update, no_update, no_update, no_update
+        python_source, javascript = demo_code(
+            demo_id, locale, chart_type, sheet_mode, sheet_metric, sheet_theme, sheet_color,
+            next(iter(pdf_selection or []), None),
+        )
         return (
             True,
             f"{demo.title_for(locale)} · {text('code_title', locale)}",
             python_source,
             javascript,
             not bool(javascript),
-            [[] for _ in _selected_keys],
         )

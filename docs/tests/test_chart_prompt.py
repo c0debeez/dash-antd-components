@@ -454,6 +454,48 @@ def test_every_chart_demo_prompt_has_valid_prerecorded_options():
             assert options.get("type") != "view" or options.get("children")
 
 
+def test_curated_chart_demos_have_renderable_data_and_expected_marks():
+    expected_types = {
+        "market-share": "interval",
+        "service-heatmap": "cell",
+        "conversion-flow": "sankey",
+        "product-radar": "view",
+        "delivery-boxplot": "boxplot",
+        "defect-pareto": "spaceLayer",
+    }
+    for scenario, chart_type in expected_types.items():
+        for item in OPENAI_PROMPT_SCENARIOS[scenario].values():
+            options = prerecorded_response("chart", item["prompt"])
+            assert options["type"] == chart_type
+            assert options["animate"] is False
+
+            if scenario == "market-share":
+                assert [row["share"] for row in options["data"]] == [0.32, 0.24, 0.18, 0.14, 0.12]
+            elif scenario == "service-heatmap":
+                assert len(options["data"]) == 35
+                assert len({row["weekday"] for row in options["data"]}) == 7
+                assert len({row["period"] for row in options["data"]}) == 5
+                assert all(isinstance(row[options["encode"]["color"]], int) for row in options["data"])
+            elif scenario == "conversion-flow":
+                links = options["data"]["value"]["links"]
+                assert links and sum(link["value"] for link in links if link["value"] in (2750, 1280)) >= 4030
+            elif scenario == "product-radar":
+                assert len(options["data"]) == 12
+                assert {child["type"] for child in options["children"]} >= {"area", "line", "point"}
+            elif scenario == "delivery-boxplot":
+                assert len(options["data"]) == 36
+                assert len({row[options["encode"]["x"]] for row in options["data"]}) == 4
+            else:
+                assert [view["type"] for view in options["children"]] == ["view", "view"]
+                assert [view["scale"]["y"]["domain"] for view in options["children"]] == [[0, 200], [0, 1.08]]
+                assert [child["type"] for view in options["children"] for child in view["children"]] == [
+                    "interval", "line", "point"
+                ]
+                assert sum(row["count"] for row in options["data"]) == 500
+                assert options["data"][-1]["pct"] == 1
+                assert options["data"][-1]["pctLabel"] == "100.0%"
+
+
 def test_chart_openai_runtime_calls_backend_api():
     from src.callbacks.extensions import chart as chart_callbacks
 

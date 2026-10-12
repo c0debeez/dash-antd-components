@@ -1,5 +1,6 @@
 """ASGI and local development entry point for the documentation project."""
 
+import os
 from pathlib import Path
 
 import uvicorn
@@ -12,6 +13,8 @@ app = asgi_app(fastapi_app)
 
 def main() -> None:
     """Run the documentation ASGI application from the project root."""
+    # Uvicorn reload imports app:app in a child process; pass the local dev setting to it.
+    os.environ["DOCS_DEV_TOOLS"] = "true"
     uvicorn.run(
         "app:app",
         host="127.0.0.1",

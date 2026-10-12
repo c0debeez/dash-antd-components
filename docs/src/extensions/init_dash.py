@@ -1,5 +1,7 @@
 """Dash registration for the FastAPI documentation application."""
 
+import json
+from functools import wraps
 from typing import Any, cast
 
 from dash import Dash
@@ -15,13 +17,29 @@ from ..mcp import configure_docs_mcp
 configure_docs_mcp()
 
 
+def fix_devtools_plus_callback_metadata() -> None:
+    """Serialize Dash component values in the 0.1.4 callback metadata route."""
+
+    from dash._utils import to_json
+    from dash_devtools_plus import plugin
+
+    original = plugin._callback_metadata
+    if getattr(original, "_docs_json_safe", False):
+        return
+
+    @wraps(original)
+    def json_safe_callback_metadata(dash_app: Dash) -> list[dict[str, Any]]:
+        return json.loads(to_json(original(dash_app)))
+
+    json_safe_callback_metadata._docs_json_safe = True  # type: ignore[attr-defined]
+    plugin._callback_metadata = json_safe_callback_metadata
+
+
 def init_dash(app: FastAPI) -> None:
     """Create and bind one Dash application to a FastAPI instance."""
 
     if hasattr(get_startup_loading_config(), "background"):
-        cast(Any, setup_startup_loading)(
-            background="#f5f5f5", dark_background="#040609"
-        )
+        cast(Any, setup_startup_loading)(background="#f7f9fc", dark_background="#0b1018")
 
     @app.middleware("http")
     async def dash_request_context(request: Request, call_next):
@@ -45,6 +63,9 @@ def init_dash(app: FastAPI) -> None:
         on_error=handle_callback_error,
     )
     configure_dash(dash_app)
+    if app.state.settings.dev_tools:
+        fix_devtools_plus_callback_metadata()
+        dash_app.enable_dev_tools(debug=True, dev_tools_ui=True, first_run=False)
     # Complete Dash's asset scan before concurrent first-page requests arrive.
     dash_app._setup_server()
     app.state.dash = dash_app

@@ -83,7 +83,6 @@ def demo_card(demo, get_relative_path, locale="zh-cn", standalone=False):
                         dac.Button(icon=dac.Icon(icon="more-outlined"), type="text", shape="circle"),
                         id={"type": "demo-more", "index": demo.id},
                         menu={
-                            "selectable": True,
                             "items": menu_items,
                         },
                         trigger=["click"],
@@ -305,8 +304,10 @@ def clear_document_caches() -> None:
     render_document_json.cache_clear()
     load_document.cache_clear()
     api_index.cache_clear()
+    document_search_index.cache_clear()
 
 
+@lru_cache(maxsize=8)
 def document_search_index(get_relative_path, locale="zh-cn"):
     result = []
     for page in PAGES_BY_KEY.values():
@@ -319,4 +320,4 @@ def document_search_index(get_relative_path, locale="zh-cn"):
                 "keywords": (f"{page.key} {page.title} {page_title(page, 'en-us')} {' '.join(page.components)}").lower(),
             }
         )
-    return result
+    return tuple(result)

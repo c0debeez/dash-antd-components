@@ -170,8 +170,34 @@ def sidebar_labels(app) -> dict[str, dict[str, str]]:
 
 
 def chrome_labels() -> dict[str, dict[str, str]]:
-    keys = ("language_tooltip", "search_tooltip", "search_placeholder", "collapse_menu")
+    keys = (
+        "language_tooltip", "search_tooltip", "search_placeholder", "search_empty", "collapse_menu",
+        "direction_ltr_tooltip", "direction_rtl_tooltip", "system_theme", "light_theme", "dark_theme",
+        "compact_theme", "happy_theme",
+    )
     return {locale: {key: text(key, locale) for key in keys} for locale in ("zh-cn", "en-us")}
+
+
+def navigation_index(app) -> dict[str, Any]:
+    """Ship compact route and search metadata once for local chrome callbacks."""
+    from ..registry import demo_pages
+
+    keywords = {item["key"]: item["keywords"] for item in document_search_index(app.get_relative_path)}
+    return {
+        "base": app.get_relative_path("/"),
+        "pages": {
+            page.key: {"parent": page.parent, "category": page.category, "icon": page.icon}
+            for page in PAGES
+        },
+        "demos": demo_pages(),
+        "categories": [{"key": category, "icon": CATEGORY_ICONS[category]} for category in CATEGORY_TITLES],
+        "search": [
+            {"key": page.key, "category": category, "keywords": keywords[page.key]}
+            for category in CATEGORY_TITLES
+            for page in sorted(PAGES, key=lambda item: item.order)
+            if page.category == category
+        ],
+    }
 
 
 def search_items(app, locale="zh-cn", query="") -> list[dict[str, Any]]:

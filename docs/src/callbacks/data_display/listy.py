@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 
-from dash import Input, Output, State, ctx, no_update
+from dash import ClientsideFunction, Input, Output, State, ctx, no_update
 
 from ...layouts.data_display.listy.layout import sortable_item
 
@@ -39,6 +39,12 @@ def apply_listy_reorder(event, items):
 
 
 def register_callbacks(app):
+    app.clientside_callback(
+        ClientsideFunction(namespace="docs", function_name="populateVirtualListy"),
+        Output("listy-virtual-demo", "items"),
+        Input("listy-virtual-demo", "id"),
+    )
+
     @app.callback(
         Output("listy-drag-sorting-list", "items"),
         Input("listy-drag-sorting-provider", "dragEvent"),

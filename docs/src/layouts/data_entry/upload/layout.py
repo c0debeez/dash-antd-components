@@ -361,7 +361,6 @@ def sortable_file_list():
         ),
         id="upload-sortable-provider",
         eventTypes=["dragEnd"],
-        pointerActivationDistance=10,
     )
 
 

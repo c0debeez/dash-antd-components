@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dash import ALL, Input, Output, State, ctx, no_update
+from dash import ALL, ClientsideFunction, Input, Output, State, ctx, no_update
 from dash.exceptions import PreventUpdate
 
 from ...layouts.data_display.table.layout import (
@@ -20,7 +20,6 @@ from ...layouts.data_display.table.layout import (
     sorted_score_rows,
     sticky_summary,
     virtual_columns,
-    virtual_rows,
 )
 from ...utils.i18n import localize_component, normalize_locale
 
@@ -301,16 +300,14 @@ def register_callbacks(app):  # noqa: C901
     def update_sticky_summary(fixed_top, preferences):
         return localized(sticky_summary(fixed_top), preferences)
 
-    @app.callback(
+    app.clientside_callback(
+        ClientsideFunction(namespace="docs", function_name="updateVirtualTableData"),
         Output("table-virtual", "dataSource"),
         Output("table-virtual-scroll", "disabled"),
         Input("table-virtual-count", "value"),
         Input("table-virtual-empty", "checked"),
         State("preferences", "data"),
-        prevent_initial_call=True,
     )
-    def update_virtual_data(count, empty, preferences):
-        return localized(virtual_rows(0 if empty else count), preferences), empty or count < 1000
 
     @app.callback(
         Output("table-virtual", "columns"),

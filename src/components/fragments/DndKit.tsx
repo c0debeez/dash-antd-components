@@ -18,7 +18,7 @@ import type {
 } from "props/extensions/DndKit";
 import { getLoadingState } from "utils/dash3";
 
-const DEFAULT_EVENT_TYPES: DndEventType[] = ["dragStart", "dragOver", "dragEnd"];
+const DEFAULT_EVENT_TYPES: DndEventType[] = ["dragEnd"];
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -157,7 +157,7 @@ const serializeEvent = (type: DndEventType, value: unknown, operationValue?: unk
 export const DragDropProvider = ({
     children,
     eventTypes = DEFAULT_EVENT_TYPES,
-    dragMoveThrottle = 100,
+    dragMoveThrottle = 50,
     pointerActivationDistance,
     setProps,
 }: DragDropProviderProps) => {
@@ -166,6 +166,7 @@ export const DragDropProvider = ({
     const dragMoveThrottleRef = useRef(Math.max(dragMoveThrottle, 0));
     const moveTimerRef = useRef<number | null>(null);
     const pendingMoveRef = useRef<unknown>(null);
+    const lastMovePublishedAtRef = useRef<number | null>(null);
     const eventTypesKey = useMemo(() => eventTypes.join("\u0000"), [eventTypes]);
     const sensors = useMemo(
         () =>
@@ -222,20 +223,29 @@ export const DragDropProvider = ({
 
     const publishMove = useCallback(
         (value: unknown) => {
+            if (!enabledEventsRef.current.has("dragMove")) {
+                return;
+            }
             pendingMoveRef.current = value;
-            if (!enabledEventsRef.current.has("dragMove") || moveTimerRef.current !== null) {
+            if (moveTimerRef.current !== null) {
                 return;
             }
             const flush = () => {
                 moveTimerRef.current = null;
                 const pending = pendingMoveRef.current;
                 pendingMoveRef.current = null;
+                lastMovePublishedAtRef.current = performance.now();
                 publish("dragMove", pending);
             };
-            if (dragMoveThrottleRef.current === 0) {
+            const elapsed =
+                lastMovePublishedAtRef.current === null
+                    ? dragMoveThrottleRef.current
+                    : performance.now() - lastMovePublishedAtRef.current;
+            const remaining = Math.max(dragMoveThrottleRef.current - elapsed, 0);
+            if (remaining === 0) {
                 flush();
             } else {
-                moveTimerRef.current = window.setTimeout(flush, dragMoveThrottleRef.current);
+                moveTimerRef.current = window.setTimeout(flush, remaining);
             }
         },
         [publish]
@@ -255,8 +265,9 @@ export const DragDropProvider = ({
             if (moveTimerRef.current !== null) {
                 window.clearTimeout(moveTimerRef.current);
                 moveTimerRef.current = null;
-                pendingMoveRef.current = null;
             }
+            pendingMoveRef.current = null;
+            lastMovePublishedAtRef.current = null;
             publish("dragEnd", value);
         },
         [publish]
@@ -267,7 +278,10 @@ export const DragDropProvider = ({
             sensors={sensors}
             onBeforeDragStart={(event) => publish("beforeDragStart", event)}
             onCollision={(event, manager) => publish("collision", event, manager.dragOperation)}
-            onDragStart={(event) => publish("dragStart", event)}
+            onDragStart={(event) => {
+                lastMovePublishedAtRef.current = null;
+                publish("dragStart", event);
+            }}
             onDragMove={publishMove}
             onDragOver={(event) => publish("dragOver", event)}
             onDragEnd={finishDrag}

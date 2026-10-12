@@ -38,6 +38,7 @@ def test_docs_app_main_runs_the_uvicorn_development_server(monkeypatch):
         "enable_dev_tools",
         lambda **kwargs: dev_tool_calls.append(kwargs),
     )
+    monkeypatch.delenv("DOCS_DEV_TOOLS", raising=False)
 
     main()
 
@@ -53,6 +54,7 @@ def test_docs_app_main_runs_the_uvicorn_development_server(monkeypatch):
         )
     ]
     assert dev_tool_calls == []
+    assert os.environ["DOCS_DEV_TOOLS"] == "true"
 
 
 def test_vercel_configures_the_documentation_fastapi_function():

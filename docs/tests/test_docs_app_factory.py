@@ -27,6 +27,49 @@ def test_create_app_configures_fastapi_integrations():
     assert app.openapi_url == "/api/openapi.json"
 
 
+def test_dash_dev_tools_are_enabled_only_when_requested(monkeypatch):
+    monkeypatch.setenv("DASH_HOT_RELOAD", "false")
+    monkeypatch.delenv("DOCS_DEV_TOOLS", raising=False)
+    for enabled in (False, True):
+        app = create_app({"TESTING": True, "DEV_TOOLS": enabled})
+        assert app.state.dash._config()["ui"] is enabled
+
+    monkeypatch.setenv("DOCS_DEV_TOOLS", "true")
+    assert create_app({"TESTING": True}).state.dash._config()["ui"] is True
+
+
+def test_devtools_plus_callback_metadata_serializes_running_components():
+    with TestClient(create_app({"TESTING": True, "DEV_TOOLS": True})) as client:
+        response = client.get("/_dash-devtools-plus/callbacks")
+
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store, max-age=0"
+    callback = next(
+        item
+        for item in response.json()
+        if "message-update.children" in item.get("running", {}).get("running", {})
+    )
+    message = callback["running"]["running"]["message-update.children"]
+    assert message["namespace"] == "dash_antd_components"
+    assert message["type"] == "Message"
+
+    with TestClient(create_app({"TESTING": True, "DEV_TOOLS": False})) as client:
+        assert client.get("/_dash-devtools-plus/callbacks").status_code == 404
+
+
+def test_callback_graph_shows_app_callbacks_without_disabling_examples():
+    dash_app = create_app({"TESTING": True, "DEV_TOOLS": True}).state.dash
+    visible = [callback for callback in dash_app._callback_list if not callback.get("hidden")]
+    example = next(
+        callback for callback in dash_app._callback_list if callback["output"] == "select-big-data-control.options"
+    )
+
+    assert 0 < len(visible) < 50
+    assert any("content.children" in callback["output"] for callback in visible)
+    assert example["hidden"] is True
+    assert example["output"] in dash_app.callback_map
+
+
 def test_dash_translations_use_explicit_normalized_locale():
     create_app({"TESTING": True})
 
@@ -106,6 +149,67 @@ def test_docs_static_assets_are_grouped_by_file_type():
     assert b"/assets/js/bundle.js" in index
     assert index.count(b"/assets/js/bundle.js") == 1
     assert index.index(b"/assets/js/bundle.js") < index.index(b"dash_renderer")
+
+
+def test_navigation_and_virtual_table_clientside_assets_are_registered():
+    app = create_app({"TESTING": True})
+    callbacks = app.state.dash._callback_list
+    expected = {
+        "parseRoute": "route.data",
+        "searchResults": "search-results.items",
+        "syncBreadcrumb": "page-header.items",
+        "updateAppearanceChrome": "direction-tooltip.title",
+        "updateVirtualTableData": "table-virtual.dataSource",
+        "populateVirtualListy": "listy-virtual-demo.items",
+    }
+    for function_name, output in expected.items():
+        assert any(
+            output in callback["output"]
+            and callback.get("clientside_function") == {"namespace": "docs", "function_name": function_name}
+            for callback in callbacks
+        )
+
+    with TestClient(app) as client:
+        index = client.get("/").text
+        for filename in ("navigation.js", "table-virtual.js", "listy-virtual.js"):
+            assert f"/assets/js/{filename}" in index
+            assert client.get(f"/assets/js/{filename}").status_code == 200
+
+
+def test_route_render_callback_returns_ready_state_and_document_content():
+    app = create_app({"TESTING": True})
+    callback = next(item for item in app.state.dash._callback_list if "content.data-route-ready" in item["output"])
+    outputs = [
+        {"id": "content", "property": property_name}
+        for property_name in ("children", "data-route-ready", "data-rendered-locale")
+    ]
+
+    def request(route, previous_ready):
+        return {
+            "output": callback["output"],
+            "outputs": outputs,
+            "changedPropIds": ["route.data"],
+            "inputs": [
+                {"id": "route", "property": "data", "value": route},
+                {"id": "locale", "property": "data", "value": "zh-cn"},
+            ],
+            "state": [
+                {"id": "content", "property": "data-route-ready", "value": previous_ready},
+                {"id": "content", "property": "data-rendered-locale", "value": "zh-cn"},
+            ],
+        }
+
+    with TestClient(app) as client:
+        overview = client.post("/_dash-update-component", json=request({"kind": "overview", "key": None}, "false"))
+        component = client.post(
+            "/_dash-update-component", json=request({"kind": "component", "key": "button"}, "overview")
+        )
+
+    assert overview.status_code == 200
+    assert overview.json()["response"]["content"]["data-route-ready"] == "overview"
+    assert component.status_code == 200
+    assert component.json()["response"]["content"]["data-route-ready"] == "button"
+    assert component.json()["response"]["content"]["children"]
 
 
 def test_sse_routes_are_registered_on_the_fastapi_app(monkeypatch):

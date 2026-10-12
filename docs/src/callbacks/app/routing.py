@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Literal, TypedDict
 
-from dash import Input, Output, ctx, no_update
+from dash import ClientsideFunction, Input, Output, State, no_update
 
 from ...layouts.app.cache import render_overview, render_standalone_demo
 from ...layouts.app.pages import not_found
@@ -41,41 +41,48 @@ def resolve_route(pathname: str | None, hash_value: str | None) -> tuple[Route, 
 
 
 def register_callbacks(app) -> None:
-    @app.callback(
+    app.clientside_callback(
+        ClientsideFunction(namespace="docs", function_name="parseRoute"),
         Output("route", "data"),
         Output("location", "pathname"),
         Input("location", "pathname"),
         Input("location", "hash"),
+        State("navigation-index", "data"),
+        State("route", "data"),
     )
-    def parse_route(pathname, hash_value):
-        path = (pathname or "/").rstrip("/") or "/"
-        if set(ctx.triggered_prop_ids) == {"location.hash"} and "/components/" in path:
-            return no_update, no_update
-        route, canonical_path = resolve_route(pathname, hash_value)
-        if canonical_path is None:
-            return route, no_update
-        return route, app.get_relative_path(canonical_path)
 
     @app.callback(
         Output("content", "children"),
         Output("content", "data-route-ready"),
+        Output("content", "data-rendered-locale"),
         Input("route", "data"),
         Input("locale", "data"),
-        running=[(Output("top-progress", "spinning"), True, False)],
+        State("content", "data-route-ready"),
+        State("content", "data-rendered-locale"),
+        running=[
+            (Output("top-progress", "spinning"), True, False),
+            (Output("document-placeholder", "hidden"), False, True),
+            (Output("content", "hidden"), True, False),
+        ],
     )
-    def render_route(route: Route | None, locale_value: Any):
+    def render_route(route: Route | None, locale_value: Any, ready: str | None, rendered_locale: str | None):
         locale = normalize_locale(locale_value)
         route = route or {"kind": "overview", "key": None}
         key = route.get("key")
+        route_id = "overview" if route["kind"] == "overview" else key
+        if ready != "false" and ready == route_id and rendered_locale == locale:
+            return no_update, no_update, no_update
         if route["kind"] == "overview":
-            return render_overview(app.get_relative_path, locale), "overview"
+            if ready == "false" and locale == "zh-cn":
+                return no_update, "overview", locale
+            return render_overview(app.get_relative_path, locale), "overview", locale
         if route["kind"] == "example" and isinstance(key, str):
             demo = get_demo(key)
             if demo is not None:
-                return render_standalone_demo(key, app.get_relative_path, locale), key
+                return render_standalone_demo(key, app.get_relative_path, locale), key, locale
         if route["kind"] == "component" and isinstance(key, str) and key in PAGES_BY_KEY:
-            return render_document(key, app.get_relative_path, locale), key
-        return not_found(locale, app.get_relative_path), "not-found"
+            return render_document(key, app.get_relative_path, locale), key, locale
+        return not_found(locale, app.get_relative_path), "not-found", locale
 
     app.clientside_callback(
         """function(route) {

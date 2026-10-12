@@ -84,18 +84,19 @@ export interface DragDropProviderProps extends DashBaseProps {
     /** Components that participate in this drag-and-drop context. */
     children?: React.ReactNode;
     /**
-     * Lifecycle events published to dragEvent. Drag movement is omitted by
-     * default to avoid issuing a Dash update for every pointer movement.
+     * Events published to dragEvent: beforeDragStart, collision, dragStart,
+     * dragMove, dragOver, or dragEnd. Defaults to dragEnd only. Supplying a
+     * list replaces that default; use [] to disable event publication.
      */
     eventTypes?: DndEventType[];
-    /** Minimum interval in milliseconds between dragMove updates. */
+    /** Minimum interval between dragMove updates in milliseconds. Defaults to 50; the first update is immediate. Set to 0 to publish every move. */
     dragMoveThrottle?: number;
     /**
      * Pointer movement in pixels required before dragging starts. When
      * omitted, DndKit's default pointer activation constraints are used.
      */
     pointerActivationDistance?: number;
-    /** Latest JSON-safe drag lifecycle event. */
+    /** Latest JSON-safe event selected by eventTypes. */
     dragEvent?: DndEventSnapshot | null;
     /** Identifier of the active draggable, or null while idle. */
     activeId?: DndIdentifier | null;
@@ -108,13 +109,13 @@ export interface DragDropProviderProps extends DashBaseProps {
 export interface DndElementProps extends DashBaseProps {
     /** Component content. */
     children?: React.ReactNode;
-    /** HTML element rendered by the wrapper. */
+    /** HTML element rendered by the wrapper. Defaults to div. */
     tag?: DndTag;
     /** JSON-safe data attached to the drag-and-drop entity. */
     data?: DndData;
     /** Entity type used by droppable accept rules. */
     type?: DndEntityType;
-    /** Whether interaction is disabled. */
+    /** Whether interaction is disabled. Defaults to false. */
     disabled?: boolean;
 }
 
@@ -154,7 +155,7 @@ export interface SortableProps extends Omit<DndElementProps, "disabled"> {
     index: number;
     /**
      * Clone the single React child and attach sortable behavior directly to
-     * it instead of rendering a wrapper element.
+     * it instead of rendering a wrapper element. Defaults to false.
      */
     asChild?: boolean;
     /**
@@ -162,7 +163,7 @@ export interface SortableProps extends Omit<DndElementProps, "disabled"> {
      * the entire sortable element starts dragging.
      */
     handle?: React.ReactNode;
-    /** Accessible label for the generated drag handle button. */
+    /** Accessible label for the generated drag handle button. Defaults to "Drag item". */
     handleAriaLabel?: string;
     /** CSS class applied to the generated drag handle button. */
     handleClassName?: string;
@@ -172,7 +173,7 @@ export interface SortableProps extends Omit<DndElementProps, "disabled"> {
     group?: DndIdentifier;
     /** Draggable types accepted by this sortable target. */
     accept?: string | number | Array<string | number>;
-    /** Disable both roles, or disable dragging and dropping independently. */
+    /** Disable both roles, or disable dragging and dropping independently. Defaults to false. */
     disabled?:
         | boolean
         | {
@@ -212,9 +213,9 @@ export interface SortableProps extends Omit<DndElementProps, "disabled"> {
 export interface DragOverlayProps extends DashBaseProps {
     /** Overlay content rendered only while a drag operation is active. */
     children?: React.ReactNode;
-    /** HTML element rendered for the overlay. */
+    /** HTML element rendered for the overlay. Defaults to div. */
     tag?: DndTag;
-    /** Whether the overlay is disabled. */
+    /** Whether the overlay is disabled. Defaults to false. */
     disabled?: boolean;
     /** Drop animation configuration, or null to disable the animation. */
     dropAnimation?: {

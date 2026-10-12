@@ -17,6 +17,7 @@ from .chrome import (
     chrome_labels,
     direction_switch_icon,
     language_switch_icon,
+    navigation_index,
     search_items,
     sidebar_items,
     sidebar_labels,
@@ -38,7 +39,7 @@ from .overview import overview
 
 def index_string():
     return r"""<!DOCTYPE html>
-<html class="bg-[#f5f5f5] dark:bg-[#040609]">
+<html class="bg-[#f7f9fc] dark:bg-[#0b1018]">
   <head>
     {%metas%}<title>{%title%}</title>{%favicon%}{%css%}
     <script>
@@ -108,9 +109,9 @@ def index_string():
       })();
     </script>
     <style>html,body,#react-entry-point{height:100%;overflow:hidden;overscroll-behavior-x:contain} :root[lang="en-us"] [data-locale]:not([data-locale="en-us"]),:root[lang="zh-cn"] [data-locale]:not([data-locale="zh-cn"]){visibility:hidden!important} #usage-layout{display:flex;flex-direction:row;height:100vh;min-height:0;overflow:hidden} #sider{transition:width .2s,flex-basis .2s,min-width .2s,max-width .2s!important} #sider>.ant-layout-sider-children{height:100%} #sidebar-menu .ant-menu-item-icon{display:inline-flex;align-items:center;justify-content:center;width:1em;min-width:1em;height:1em} :root.usage-standalone #sider,:root.usage-standalone #header{display:none!important} :root #content[data-route-ready="false"]{visibility:hidden} :root.usage-standalone #content-scroll{padding-top:1.25rem!important}</style>
-    <style>:root{--usage-header-height:4rem;--layout-bg:#f5f5f5} @media(prefers-color-scheme:dark){:root{--layout-bg:#040609}} :root.light{--layout-bg:#f5f5f5} :root.dark{--layout-bg:#040609} #usage-layout>.ant-layout{min-width:0;flex:1;height:100vh} :root:not([data-initial-chrome-locale]) #react-entry-point [data-locale]{visibility:visible!important}</style>
+    <style>:root{--usage-header-height:4rem;--layout-bg:#f7f9fc} @media(prefers-color-scheme:dark){:root{--layout-bg:#0b1018}} :root.light{--layout-bg:#f7f9fc} :root.dark{--layout-bg:#0b1018} #usage-layout>.ant-layout{min-width:0;flex:1;height:100vh} :root:not([data-initial-chrome-locale]) #react-entry-point [data-locale]{visibility:visible!important}</style>
   </head>
-  <body class="bg-[#f5f5f5] dark:bg-[#040609]">
+  <body class="bg-[#f7f9fc] dark:bg-[#0b1018]">
   {%app_entry%}
    <footer>{%config%}{%scripts%}{%renderer%}</footer></body>
 </html>"""
@@ -145,6 +146,7 @@ def configure_dash(app: Dash) -> None:
                                 ),
                                 dcc.Store(id="sidebar-labels", data=sidebar_labels(app)),
                                 dcc.Store(id="chrome-labels", data=chrome_labels()),
+                                dcc.Store(id="navigation-index", data=navigation_index(app)),
                                 dcc.Store(
                                     id="route",
                                     data={"kind": "overview", "key": None},
@@ -284,7 +286,7 @@ def configure_dash(app: Dash) -> None:
                                                                     ),
                                                                     allowClear=True,
                                                                     autoFocus=False,
-                                                                    debounce=150,
+                                                                    debounce=250,
                                                                     prefix=dac.Icon(
                                                                         id="search-input-icon",
                                                                         icon="search-outlined",
@@ -475,10 +477,43 @@ def configure_dash(app: Dash) -> None:
                                                     ),
                                                 ),
                                                 dac.HappyProvider(
-                                                    html.Main(
-                                                        id="content",
-                                                        children=overview(get_relative_path=app.get_relative_path),
-                                                        **_data(route_ready="false"),
+                                                    html.Div(
+                                                        [
+                                                            html.Div(
+                                                                [
+                                                                    dac.Skeleton(
+                                                                        active=True,
+                                                                        paragraph={"rows": 2},
+                                                                        style={"marginBottom": 32},
+                                                                    ),
+                                                                    dac.Skeleton(
+                                                                        active=True,
+                                                                        paragraph={"rows": 5},
+                                                                        style={"marginBottom": 32},
+                                                                    ),
+                                                                    dac.Skeleton(
+                                                                        active=True,
+                                                                        paragraph={"rows": 4},
+                                                                    ),
+                                                                ],
+                                                                id="document-placeholder",
+                                                                role="status",
+                                                                style={
+                                                                    "width": "100%",
+                                                                    "maxWidth": 1024,
+                                                                    "margin": "0 auto",
+                                                                    "minHeight": "60vh",
+                                                                },
+                                                                **{"aria-label": "Loading document"},
+                                                            ),
+                                                            html.Main(
+                                                                id="content",
+                                                                hidden=True,
+                                                                children=overview(get_relative_path=app.get_relative_path),
+                                                                **_data(route_ready="false", rendered_locale="zh-cn"),
+                                                            ),
+                                                        ],
+                                                        style={"width": "100%"},
                                                     ),
                                                     id="happy-provider",
                                                     disabled=True,
@@ -491,11 +526,11 @@ def configure_dash(app: Dash) -> None:
                                             },
                                             className=(
                                                 "min-h-0 flex-none overflow-y-auto "
-                                                "bg-[#f5f5f5] p-5 pt-5! md:p-8 md:pt-8! dark:bg-[#040609]"
+                                                "bg-[#f7f9fc] p-5 pt-5! md:p-8 md:pt-8! dark:bg-[#0b1018]"
                                             ),
                                         ),
                                     ],
-                                    className=("relative h-screen min-w-0 dark:bg-[#040609]!"),
+                                    className=("relative h-screen min-w-0 dark:bg-[#0b1018]!"),
                                 ),
                                 dac.Modal(
                                     [
@@ -563,13 +598,13 @@ def configure_dash(app: Dash) -> None:
                             ],
                             id="usage-layout",
                             hasSider=True,
-                            className="dark:bg-[#040609]!",
+                            className="dark:bg-[#0b1018]!",
                             style={"height": "100vh", "minHeight": 0, "overflow": "hidden"},
                         ),
                         component="div",
                     ),
                     id="config-provider",
-                    theme={"token": DOCS_FONT_TOKENS},
+                    theme={"token": {**DOCS_FONT_TOKENS, "colorBgLayout": "#f7f9fc"}},
                     direction="ltr",
                     locale="zh-cn",
                 ),

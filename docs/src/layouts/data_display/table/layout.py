@@ -143,7 +143,9 @@ FILTER_DATA = [{**row, "name": name} for row, name in zip(DATA[:4], ("李明", "
 
 SCORE_DATA = [
     {"key": row["key"], "name": row["name"], "chinese": chinese, "math": math, "english": english}
-    for row, (chinese, math, english) in zip(FILTER_DATA, [(98, 60, 70), (98, 66, 89), (98, 90, 70), (88, 99, 89)], strict=True)
+    for row, (chinese, math, english) in zip(
+        FILTER_DATA, [(98, 60, 70), (98, 66, 89), (98, 90, 70), (88, 99, 89)], strict=True
+    )
 ]
 
 
@@ -228,7 +230,9 @@ def controlled_columns(filters=None, sorter=None):
                 {
                     "filters": [{"text": value, "value": value} for value in values],
                     "filteredValue": filters.get(field),
-                    "onFilter": {"function": "table.filterName"} if field == "name" else {"function": "table.filterAddress"},
+                    "onFilter": {"function": "table.filterName"}
+                    if field == "name"
+                    else {"function": "table.filterAddress"},
                 }
                 if values
                 else {}
@@ -346,7 +350,9 @@ def row_edit_rows(rows, editing_key=None):
             ]
         else:
             actions = [
-                dac.Button("编辑", id={"type": "table-row-edit", "key": key}, type="link", disabled=editing_key is not None)
+                dac.Button(
+                    "编辑", id={"type": "table-row-edit", "key": key}, type="link", disabled=editing_key is not None
+                )
             ]
         rendered.append({**row, **cells, "operation": dac.Space(actions)})
     return rendered
@@ -480,7 +486,10 @@ def sticky_summary(fixed_top=False):
             [
                 dac.TableSummaryCell(
                     dac.Switch(
-                        id="table-sticky-top", checked=fixed_top, checkedChildren="固定在顶部", unCheckedChildren="固定在顶部"
+                        id="table-sticky-top",
+                        checked=fixed_top,
+                        checkedChildren="固定在顶部",
+                        unCheckedChildren="固定在顶部",
                     ),
                     index=0,
                     colSpan=2,
@@ -557,7 +566,10 @@ def column_definitions():
 
 
 def row_selection():
-    rows = [*DATA[:3], {"key": "4", "name": "禁用用户", "age": 99, "address": "杭州市西湖区湖底公园 2 号", "disabled": True}]
+    rows = [
+        *DATA[:3],
+        {"key": "4", "name": "禁用用户", "age": 99, "address": "杭州市西湖区湖底公园 2 号", "disabled": True},
+    ]
     return dac.Flex(
         [
             dac.RadioGroup(
@@ -568,7 +580,11 @@ def row_selection():
             ),
             dac.Divider(),
             dac.Table(
-                id="table-selection", columns=BASIC_COLUMNS, dataSource=rows, rowSelection=selection_config(), selectedRowKeys=[]
+                id="table-selection",
+                columns=BASIC_COLUMNS,
+                dataSource=rows,
+                rowSelection=selection_config(),
+                selectedRowKeys=[],
             ),
             dac.Collapse(
                 items=[
@@ -656,7 +672,11 @@ def multiple_sorter():
             BASIC_COLUMNS[0],
             *[
                 {"title": title, "dataIndex": field, "key": field, "sorter": {"multiple": priority}}
-                for title, field, priority in [("语文成绩", "chinese", 3), ("数学成绩", "math", 2), ("英语成绩", "english", 1)]
+                for title, field, priority in [
+                    ("语文成绩", "chinese", 3),
+                    ("数学成绩", "math", 2),
+                    ("英语成绩", "english", 1),
+                ]
             ],
         ],
         dataSource=sorted_score_rows(None),
@@ -749,7 +769,10 @@ def expandable():
         id="table-expand",
         columns=[*BASIC_COLUMNS, {"title": "操作", "dataIndex": "action", "key": "action"}],
         dataSource=expandable_rows(),
-        expandable={"expandedRowRender": {"function": "table.expandedRow"}, "rowExpandable": {"function": "table.rowExpandable"}},
+        expandable={
+            "expandedRowRender": {"function": "table.expandedRow"},
+            "rowExpandable": {"function": "table.rowExpandable"},
+        },
         expandedRowKeys=[],
     )
 
@@ -942,7 +965,10 @@ def auto_height():
 
 def fixed_columns():
     return dac.Table(
-        columns=fixed_column_definitions(), dataSource=action_rows(DATA[:2]), scroll={"x": "max-content"}, pagination=False
+        columns=fixed_column_definitions(),
+        dataSource=action_rows(DATA[:2]),
+        scroll={"x": "max-content"},
+        pagination=False,
     )
 
 
@@ -962,7 +988,9 @@ def stacked_fixed_columns():
 
 def fixed_header_columns():
     return dac.Table(
-        columns=fixed_column_definitions(), dataSource=action_rows(generated_rows(100)), scroll={"x": "max-content", "y": 275}
+        columns=fixed_column_definitions(),
+        dataSource=action_rows(generated_rows(100)),
+        scroll={"x": "max-content", "y": 275},
     )
 
 
@@ -1052,7 +1080,11 @@ def editable_cells():
                 style={"width": "100%"},
                 tableLayout="fixed",
                 columns=[
-                    {**BASIC_COLUMNS[0], "width": "30%", "editable": {"saveOnBlur": True, "requiredMessage": "请输入姓名。"}},
+                    {
+                        **BASIC_COLUMNS[0],
+                        "width": "30%",
+                        "editable": {"saveOnBlur": True, "requiredMessage": "请输入姓名。"},
+                    },
                     {**BASIC_COLUMNS[1], "width": "15%"},
                     {**BASIC_COLUMNS[2], "width": "35%"},
                     {"title": "操作", "dataIndex": "operation", "key": "operation", "width": "20%"},
@@ -1076,7 +1108,10 @@ def editable_rows():
             dac.Table(
                 id="table-editable-row",
                 bordered=True,
-                columns=[{**column, "width": width} for column, width in zip(BASIC_COLUMNS, ("25%", "15%", "40%"), strict=True)]
+                columns=[
+                    {**column, "width": width}
+                    for column, width in zip(BASIC_COLUMNS, ("25%", "15%", "40%"), strict=True)
+                ]
                 + [{"title": "操作", "dataIndex": "operation", "key": "operation"}],
                 dataSource=row_edit_rows(rows),
             ),
@@ -1184,14 +1219,19 @@ def drag_sort_rows():
         dac.Table(id="table-drag-rows", columns=BASIC_COLUMNS, dataSource=rows, pagination=False),
         id="table-drag-rows-provider",
         eventTypes=["dragEnd"],
-        pointerActivationDistance=10,
     )
 
 
 def drag_sort_columns():
     columns = [
         {"title": title, "dataIndex": field, "key": field}
-        for title, field in [("姓名", "name"), ("性别", "genderLabel"), ("年龄", "age"), ("邮箱", "email"), ("住址", "address")]
+        for title, field in [
+            ("姓名", "name"),
+            ("性别", "genderLabel"),
+            ("年龄", "age"),
+            ("邮箱", "email"),
+            ("住址", "address"),
+        ]
     ]
     sortable_columns = [
         {
@@ -1224,7 +1264,6 @@ def drag_sort_columns():
         ),
         id="table-drag-columns-provider",
         eventTypes=["dragEnd"],
-        pointerActivationDistance=10,
     )
 
 
@@ -1258,7 +1297,6 @@ def drag_handle_rows():
         dac.Table(id="table-drag-handle", columns=columns, dataSource=rows, pagination=False),
         id="table-drag-handle-provider",
         eventTypes=["dragEnd"],
-        pointerActivationDistance=10,
     )
 
 
@@ -1283,7 +1321,9 @@ def unified_column_config():
 
 
 def custom_ellipsis_tooltip():
-    return dac.Table(columns=ellipsis_columns(tooltip=True), dataSource=ellipsis_rows(tooltip=True), tableLayout="fixed")
+    return dac.Table(
+        columns=ellipsis_columns(tooltip=True), dataSource=ellipsis_rows(tooltip=True), tableLayout="fixed"
+    )
 
 
 def custom_empty():
@@ -1355,7 +1395,9 @@ def virtual_list():
             dac.Space(
                 [
                     *[
-                        dac.Switch(id=f"table-virtual-{name}", checked=checked, checkedChildren=label, unCheckedChildren=label)
+                        dac.Switch(
+                            id=f"table-virtual-{name}", checked=checked, checkedChildren=label, unCheckedChildren=label
+                        )
                         for name, label, checked in [
                             ("bordered", "边框", True),
                             ("fixed", "固定列", True),
@@ -1379,7 +1421,7 @@ def virtual_list():
             dac.Table(
                 id="table-virtual",
                 columns=virtual_columns(),
-                dataSource=virtual_rows(10000),
+                dataSource=virtual_rows(4),
                 rowKey="id",
                 bordered=True,
                 virtual=True,
@@ -1396,7 +1438,11 @@ def virtual_list():
 
 def responsive():
     return dac.Table(
-        columns=[BASIC_COLUMNS[0], {**BASIC_COLUMNS[1], "responsive": ["md"]}, {**BASIC_COLUMNS[2], "responsive": ["lg"]}],
+        columns=[
+            BASIC_COLUMNS[0],
+            {**BASIC_COLUMNS[1], "responsive": ["md"]},
+            {**BASIC_COLUMNS[2], "responsive": ["lg"]},
+        ],
         dataSource=DATA[:3],
     )
 
@@ -1404,9 +1450,13 @@ def responsive():
 def pagination():
     return dac.Flex(
         [
-            dac.RadioGroup(id="table-pagination-top", options=["topStart", "topCenter", "topEnd", "none"], value="topStart"),
             dac.RadioGroup(
-                id="table-pagination-bottom", options=["bottomStart", "bottomCenter", "bottomEnd", "none"], value="bottomEnd"
+                id="table-pagination-top", options=["topStart", "topCenter", "topEnd", "none"], value="topStart"
+            ),
+            dac.RadioGroup(
+                id="table-pagination-bottom",
+                options=["bottomStart", "bottomCenter", "bottomEnd", "none"],
+                value="bottomEnd",
             ),
             dac.Table(
                 id="table-pagination-demo",
@@ -1460,7 +1510,8 @@ def dynamic_settings():
                 ]
                 + [
                     dac.FormItem(
-                        dac.RadioGroup(id=f"table-dynamic-{name}", options=options, value=value, optionType="button"), label=label
+                        dac.RadioGroup(id=f"table-dynamic-{name}", options=options, value=value, optionType="button"),
+                        label=label,
                     )
                     for name, label, options, value in choices
                 ],
@@ -1688,7 +1739,9 @@ def callback_source(*names):
 
     source = (Path(__file__).parents[3] / "callbacks/data_display/table.py").read_text()
     register = next(
-        node for node in ast.parse(source).body if isinstance(node, ast.FunctionDef) and node.name == "register_callbacks"
+        node
+        for node in ast.parse(source).body
+        if isinstance(node, ast.FunctionDef) and node.name == "register_callbacks"
     )
     callbacks = {node.name: node for node in register.body if isinstance(node, ast.FunctionDef)}
     snippets = ["from dash import ALL, Input, Output, State, ctx, no_update\nfrom dash.exceptions import PreventUpdate"]
@@ -1968,7 +2021,11 @@ DEMOS = (
         javascript=TABLE_JS,
     ),
     DemoSpec(
-        "table-summary", "table", "总结栏", "计算借款、还款和余额，并使用 TableSummary 演示普通总结栏和固定总结栏。", summary
+        "table-summary",
+        "table",
+        "总结栏",
+        "计算借款、还款和余额，并使用 TableSummary 演示普通总结栏和固定总结栏。",
+        summary,
     ),
     DemoSpec(
         "table-virtual",
@@ -1976,7 +2033,7 @@ DEMOS = (
         "虚拟列表",
         "展示一万行数据，可切换固定列、边框、展开、空数据和数据量，并滚动到指定行。",
         virtual_list,
-        python_callback=callback_source("update_virtual_data", "update_virtual_options", "scroll_virtual_table"),
+        python_callback=callback_source("update_virtual_options", "scroll_virtual_table"),
         javascript=TABLE_JS,
         wide=True,
     ),
@@ -2053,5 +2110,6 @@ def update_row_sortable_indices(rows):
 
 
 DEMOS = tuple(
-    replace(demo, python_callback_dependencies=tuple(referenced_names(ast.parse(demo.python_callback)))) for demo in DEMOS
+    replace(demo, python_callback_dependencies=tuple(referenced_names(ast.parse(demo.python_callback))))
+    for demo in DEMOS
 )

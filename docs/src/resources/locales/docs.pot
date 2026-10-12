@@ -21682,6 +21682,9 @@ msgstr ""
 msgid "ui.overview_requirements_description"
 msgstr ""
 
+msgid "ui.overview_technology_note"
+msgstr ""
+
 msgid "ui.property"
 msgstr ""
 

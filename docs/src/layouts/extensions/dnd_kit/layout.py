@@ -139,27 +139,23 @@ BASIC_DROP_CALLBACK = """
     Output("dnd-basic-source", "children"),
     Output("dnd-basic-target-content", "children"),
     Input("dnd-basic-provider", "dragEvent"),
-    State("preferences", "data"),
     prevent_initial_call=True,
 )
-def move_to_droppable(event, preferences):
+def move_to_droppable(event):
     if not event or event["type"] != "dragEnd" or event["canceled"]:
         raise PreventUpdate
 
-    english = (preferences or {}).get("locale") == "en-us"
-    draggable_label = "Drag me" if english else "拖动我"
-    drop_label = "Drop here" if english else "放到这里"
     draggable = dac.Draggable(
-        draggable_label,
+        "拖动我",
         id="dnd-basic-card",
         dragId="basic-card",
-        data={"label": draggable_label},
+        data={"label": "拖动我"},
         type="card",
         style={**ITEM_STYLE, "width": 120, "textAlign": "center"},
     )
     if (event.get("target") or {}).get("id") == "basic-target":
         return None, draggable
-    return draggable, drop_label
+    return draggable, "放到这里"
 """
 
 

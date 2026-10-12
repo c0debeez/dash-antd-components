@@ -217,7 +217,7 @@ def technology_badges(get_relative_path=lambda path: path):
         gap=4,
         align="center",
         wrap=True,
-        className="mt-4",
+        className="mt-2",
     )
 
 
@@ -316,6 +316,11 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
                         text("overview_description", locale),
                         type="secondary",
                         className="mb-0 mt-2 text-sm",
+                    ),
+                    dac.Paragraph(
+                        text("overview_technology_note", locale),
+                        type="secondary",
+                        className="mb-0 mt-4 text-sm",
                     ),
                     technology_badges(get_relative_path),
                 ],

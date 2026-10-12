@@ -95,7 +95,7 @@ def register_callbacks(app) -> None:
             document.documentElement.dir = value.direction;
             document.title = english ? 'Dash Antd Components Documentation' : 'Dash Antd Components 组件文档';
             const fontTokens = __DOCS_FONT_TOKENS__;
-            const theme = {token: fontTokens};
+            const theme = {token: {...fontTokens, colorBgLayout: '#f7f9fc'}};
             const algorithms = [];
             if (dark) algorithms.push('dark');
             if (value.compact) algorithms.push('compact');
@@ -105,8 +105,8 @@ def register_callbacks(app) -> None:
                 theme.token = {
                     ...fontTokens,
                     colorPrimary: '#2f81f7',
-                    colorBgBase: '#040609',
-                    colorBgLayout: '#040609',
+                    colorBgBase: '#0b1018',
+                    colorBgLayout: '#0b1018',
                     colorBgContainer: '#101723',
                     colorBgElevated: '#172235',
                     colorBorder: '#2d3e55',
@@ -117,7 +117,7 @@ def register_callbacks(app) -> None:
                 };
                 theme.components = {
                     Layout: {
-                        bodyBg: '#040609',
+                        bodyBg: '#0b1018',
                         headerBg: 'transparent',
                         lightSiderBg: '#06090e',
                         siderBg: '#06090e',

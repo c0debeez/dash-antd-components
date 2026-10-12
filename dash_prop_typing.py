@@ -1207,7 +1207,9 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
     "DragDropProvider": _with_style(
         {
             "dragEvent": mapping_prop,
-            "eventTypes": string_sequence_prop,
+            "eventTypes": _static_type(
+                "typing.Sequence[typing.Literal['beforeDragStart', 'collision', 'dragStart', 'dragMove', 'dragOver', 'dragEnd']]"
+            ),
         }
     ),
     "Draggable": _with_style({"data": mapping_prop}),

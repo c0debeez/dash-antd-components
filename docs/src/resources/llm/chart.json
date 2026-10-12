@@ -876,43 +876,50 @@
     ]
   },
   "5188abc25f70da1600d510eda6005fc1a5b4ff9ae3b265a3bb21b4071307bad9": {
-    "type": "view",
-    "data": {
-      "value": [
-        {
-          "品牌": "星云科技",
-          "份额": 0.32,
-          "displayLabel": "星云科技 32%"
-        },
-        {
-          "品牌": "远景智能",
-          "份额": 0.24,
-          "displayLabel": "远景智能 24%"
-        },
-        {
-          "品牌": "启明家居",
-          "份额": 0.18,
-          "displayLabel": "启明家居 18%"
-        },
-        {
-          "品牌": "云栖互联",
-          "份额": 0.14,
-          "displayLabel": "云栖互联 14%"
-        },
-        {
-          "品牌": "其他品牌",
-          "份额": 0.12,
-          "displayLabel": "其他品牌 12%"
-        }
-      ]
+    "type": "interval",
+    "data": [
+      {
+        "brand": "星云科技",
+        "share": 0.32,
+        "displayLabel": "星云科技 32%"
+      },
+      {
+        "brand": "远景智能",
+        "share": 0.24,
+        "displayLabel": "远景智能 24%"
+      },
+      {
+        "brand": "启明家居",
+        "share": 0.18,
+        "displayLabel": "启明家居 18%"
+      },
+      {
+        "brand": "云栖互联",
+        "share": 0.14,
+        "displayLabel": "云栖互联 14%"
+      },
+      {
+        "brand": "其他品牌",
+        "share": 0.12,
+        "displayLabel": "其他品牌 12%"
+      }
+    ],
+    "encode": {
+      "y": "share",
+      "color": "brand"
     },
+    "transform": [
+      {
+        "type": "stackY"
+      }
+    ],
     "coordinate": {
       "type": "theta",
-      "innerRadius": 0.6
+      "innerRadius": 0.6,
+      "outerRadius": 0.85
     },
     "scale": {
       "color": {
-        "type": "ordinal",
         "domain": [
           "星云科技",
           "远景智能",
@@ -921,85 +928,66 @@
           "其他品牌"
         ],
         "range": [
-          "#4C6FFF",
-          "#22C3A6",
-          "#F5A623",
-          "#B45BFF",
-          "#8C9BAB"
+          "#3B82F6",
+          "#10B981",
+          "#F59E0B",
+          "#8B5CF6",
+          "#94A3B8"
+        ]
+      },
+      "y": {
+        "type": "linear",
+        "domain": [
+          0,
+          1
         ]
       }
     },
-    "children": [
+    "labels": [
       {
-        "type": "interval",
-        "encode": {
-          "y": "份额",
-          "color": "品牌"
-        },
-        "labels": [
-          {
-            "text": "displayLabel",
-            "position": "outside",
-            "style": {
-              "fontSize": 12
-            }
-          }
-        ],
-        "tooltip": {
-          "title": "品牌",
-          "items": [
-            {
-              "field": "份额",
-              "name": "市场份额",
-              "valueFormatter": ".1%"
-            }
-          ]
-        },
+        "text": "displayLabel",
+        "position": "outside",
         "style": {
-          "stroke": "#ffffff",
-          "lineWidth": 2
+          "fontSize": 12
         }
-      },
-      {
-        "type": "text",
-        "data": [
-          {
-            "text": "品牌份额",
-            "x": "50%",
-            "y": "52%"
-          }
-        ],
-        "encode": {
-          "x": "x",
-          "y": "y",
-          "text": "text"
-        },
-        "style": {
-          "fontSize": 16,
-          "fontWeight": "bold",
-          "fill": "#333333",
-          "textAlign": "center"
-        },
-        "tooltip": false
       }
     ],
     "legend": {
       "color": {
+        "title": "品牌",
         "position": "right",
-        "title": "品牌"
+        "layout": {
+          "justifyContent": "center"
+        }
       }
+    },
+    "tooltip": {
+      "title": "brand",
+      "items": [
+        {
+          "field": "share",
+          "name": "市场份额",
+          "valueFormatter": ".1%"
+        }
+      ]
     },
     "interaction": {
       "tooltip": {
-        "shared": false
+        "shared": false,
+        "series": false,
+        "name": true
       }
     },
-    "title": {
-      "text": "今年智能家居市场品牌份额",
-      "style": {
-        "fontSize": 16
+    "axis": {
+      "y": {
+        "title": false,
+        "labelFormatter": ".0%"
+      },
+      "x": {
+        "title": false
       }
-    }
+    },
+    "animate": false
   },
   "65b879462c5a1cae0f89ae966021d5b70122879fd1fc1959a6c93715f57372f4": {
     "type": "interval",
@@ -1030,59 +1018,50 @@
         "displayLabel": "Other brands 12%"
       }
     ],
-    "coordinate": {
-      "type": "theta",
-      "innerRadius": 0.6,
-      "outerRadius": 0.85
-    },
     "encode": {
       "y": "share",
       "color": "brand"
     },
-    "scale": {
-      "color": {
-        "type": "ordinal",
-        "domain": [
-          "Nebula Tech",
-          "Horizon Intelligence",
-          "Aurora Home",
-          "CloudLink",
-          "Other brands"
-        ],
-        "range": [
-          "#2F80ED",
-          "#27AE60",
-          "#F2994A",
-          "#9B51E0",
-          "#9AA5B1"
-        ]
-      },
-      "y": {
-        "domain": [
-          0,
-          1
-        ]
+    "transform": [
+      {
+        "type": "stackY"
       }
+    ],
+    "coordinate": {
+      "type": "theta",
+      "innerRadius": 0.6
     },
     "labels": [
       {
         "text": "displayLabel",
         "position": "outside",
-        "fontSize": 12
+        "style": {
+          "fontSize": 12,
+          "dy": -12
+        }
       }
     ],
-    "legend": {
+    "scale": {
       "color": {
-        "position": "right",
-        "title": "Brand"
+        "type": "ordinal",
+        "range": [
+          "#2B6CB0",
+          "#2C7A7B",
+          "#6B46C1",
+          "#B7791F",
+          "#4A5568"
+        ]
       }
     },
-    "axis": {
-      "y": {
-        "title": false,
-        "label": false,
-        "grid": false,
-        "tick": false
+    "legend": {
+      "color": {
+        "title": "Brand",
+        "position": "right"
+      }
+    },
+    "interaction": {
+      "tooltip": {
+        "shared": false
       }
     },
     "tooltip": {
@@ -1090,20 +1069,12 @@
       "items": [
         {
           "field": "share",
-          "name": "Smart-home market share",
-          "valueFormatter": ".1%"
+          "name": "Market share",
+          "valueFormatter": ".0%"
         }
       ]
     },
-    "interaction": {
-      "tooltip": {
-        "shared": false
-      }
-    },
-    "style": {
-      "stroke": "#ffffff",
-      "lineWidth": 1.5
-    }
+    "animate": false
   },
   "15dea35289dea4cb124db8240922dde5304fe8978624d528ce2eb35e6396b5ec": {
     "type": "cell",
@@ -1299,8 +1270,7 @@
           "周五",
           "周六",
           "周日"
-        ],
-        "title": "星期"
+        ]
       },
       "y": {
         "domain": [
@@ -1309,12 +1279,11 @@
           "中午",
           "下午",
           "晚间"
-        ],
-        "title": "时段"
+        ]
       },
       "color": {
         "type": "sequential",
-        "title": "工单数量"
+        "palette": "Blues"
       }
     },
     "axis": {
@@ -1327,33 +1296,16 @@
     },
     "legend": {
       "color": {
-        "title": "工单数量"
+        "title": "工单数量",
+        "position": "right"
       }
     },
-    "interaction": {
-      "tooltip": {
-        "items": [
-          {
-            "field": "weekday",
-            "name": "星期"
-          },
-          {
-            "field": "period",
-            "name": "时段"
-          },
-          {
-            "field": "tickets",
-            "name": "工单数量"
-          }
-        ]
-      }
+    "style": {
+      "inset": 2
     },
     "tooltip": {
+      "title": "weekday",
       "items": [
-        {
-          "field": "weekday",
-          "name": "星期"
-        },
         {
           "field": "period",
           "name": "时段"
@@ -1363,187 +1315,16 @@
           "name": "工单数量"
         }
       ]
-    }
+    },
+    "interaction": {
+      "tooltip": {
+        "shared": false
+      }
+    },
+    "animate": false
   },
   "a8059ad49fd0dac75e695438f18b6b0a36ad91c47339291428af32d958665bae": {
     "type": "cell",
-    "data": [
-        {
-          "weekday": "Monday",
-          "period": "Early morning",
-          "count": 18
-        },
-        {
-          "weekday": "Tuesday",
-          "period": "Early morning",
-          "count": 16
-        },
-        {
-          "weekday": "Wednesday",
-          "period": "Early morning",
-          "count": 20
-        },
-        {
-          "weekday": "Thursday",
-          "period": "Early morning",
-          "count": 22
-        },
-        {
-          "weekday": "Friday",
-          "period": "Early morning",
-          "count": 25
-        },
-        {
-          "weekday": "Saturday",
-          "period": "Early morning",
-          "count": 30
-        },
-        {
-          "weekday": "Sunday",
-          "period": "Early morning",
-          "count": 28
-        },
-        {
-          "weekday": "Monday",
-          "period": "Morning",
-          "count": 42
-        },
-        {
-          "weekday": "Tuesday",
-          "period": "Morning",
-          "count": 45
-        },
-        {
-          "weekday": "Wednesday",
-          "period": "Morning",
-          "count": 39
-        },
-        {
-          "weekday": "Thursday",
-          "period": "Morning",
-          "count": 51
-        },
-        {
-          "weekday": "Friday",
-          "period": "Morning",
-          "count": 58
-        },
-        {
-          "weekday": "Saturday",
-          "period": "Morning",
-          "count": 36
-        },
-        {
-          "weekday": "Sunday",
-          "period": "Morning",
-          "count": 32
-        },
-        {
-          "weekday": "Monday",
-          "period": "Noon",
-          "count": 55
-        },
-        {
-          "weekday": "Tuesday",
-          "period": "Noon",
-          "count": 61
-        },
-        {
-          "weekday": "Wednesday",
-          "period": "Noon",
-          "count": 57
-        },
-        {
-          "weekday": "Thursday",
-          "period": "Noon",
-          "count": 63
-        },
-        {
-          "weekday": "Friday",
-          "period": "Noon",
-          "count": 68
-        },
-        {
-          "weekday": "Saturday",
-          "period": "Noon",
-          "count": 49
-        },
-        {
-          "weekday": "Sunday",
-          "period": "Noon",
-          "count": 46
-        },
-        {
-          "weekday": "Monday",
-          "period": "Afternoon",
-          "count": 64
-        },
-        {
-          "weekday": "Tuesday",
-          "period": "Afternoon",
-          "count": 70
-        },
-        {
-          "weekday": "Wednesday",
-          "period": "Afternoon",
-          "count": 66
-        },
-        {
-          "weekday": "Thursday",
-          "period": "Afternoon",
-          "count": 74
-        },
-        {
-          "weekday": "Friday",
-          "period": "Afternoon",
-          "count": 82
-        },
-        {
-          "weekday": "Saturday",
-          "period": "Afternoon",
-          "count": 58
-        },
-        {
-          "weekday": "Sunday",
-          "period": "Afternoon",
-          "count": 53
-        },
-        {
-          "weekday": "Monday",
-          "period": "Evening",
-          "count": 38
-        },
-        {
-          "weekday": "Tuesday",
-          "period": "Evening",
-          "count": 44
-        },
-        {
-          "weekday": "Wednesday",
-          "period": "Evening",
-          "count": 41
-        },
-        {
-          "weekday": "Thursday",
-          "period": "Evening",
-          "count": 47
-        },
-        {
-          "weekday": "Friday",
-          "period": "Evening",
-          "count": 56
-        },
-        {
-          "weekday": "Saturday",
-          "period": "Evening",
-          "count": 72
-        },
-        {
-          "weekday": "Sunday",
-          "period": "Evening",
-          "count": 69
-        }
-    ],
     "encode": {
       "x": "weekday",
       "y": "period",
@@ -1571,7 +1352,15 @@
         ]
       },
       "color": {
-        "type": "sequential"
+        "type": "sequential",
+        "domain": [
+          16,
+          82
+        ],
+        "range": [
+          "#f7fbff",
+          "#08306b"
+        ]
       }
     },
     "axis": {
@@ -1584,12 +1373,9 @@
     },
     "legend": {
       "color": {
-        "title": "Support tickets"
+        "title": "Tickets",
+        "labelFormatter": ".0f"
       }
-    },
-    "style": {
-      "stroke": "#ffffff",
-      "lineWidth": 1
     },
     "tooltip": {
       "items": [
@@ -1603,15 +1389,194 @@
         },
         {
           "field": "count",
-          "name": "Tickets"
+          "name": "Tickets",
+          "valueFormatter": ".0f"
         }
       ]
     },
-    "interaction": {
-      "tooltip": {
-        "shared": false
+    "style": {
+      "inset": 1,
+      "stroke": "#ffffff",
+      "lineWidth": 1
+    },
+    "data": [
+      {
+        "weekday": "Monday",
+        "period": "Early morning",
+        "count": 18
+      },
+      {
+        "weekday": "Tuesday",
+        "period": "Early morning",
+        "count": 16
+      },
+      {
+        "weekday": "Wednesday",
+        "period": "Early morning",
+        "count": 20
+      },
+      {
+        "weekday": "Thursday",
+        "period": "Early morning",
+        "count": 22
+      },
+      {
+        "weekday": "Friday",
+        "period": "Early morning",
+        "count": 25
+      },
+      {
+        "weekday": "Saturday",
+        "period": "Early morning",
+        "count": 30
+      },
+      {
+        "weekday": "Sunday",
+        "period": "Early morning",
+        "count": 28
+      },
+      {
+        "weekday": "Monday",
+        "period": "Morning",
+        "count": 42
+      },
+      {
+        "weekday": "Tuesday",
+        "period": "Morning",
+        "count": 45
+      },
+      {
+        "weekday": "Wednesday",
+        "period": "Morning",
+        "count": 39
+      },
+      {
+        "weekday": "Thursday",
+        "period": "Morning",
+        "count": 51
+      },
+      {
+        "weekday": "Friday",
+        "period": "Morning",
+        "count": 58
+      },
+      {
+        "weekday": "Saturday",
+        "period": "Morning",
+        "count": 36
+      },
+      {
+        "weekday": "Sunday",
+        "period": "Morning",
+        "count": 32
+      },
+      {
+        "weekday": "Monday",
+        "period": "Noon",
+        "count": 55
+      },
+      {
+        "weekday": "Tuesday",
+        "period": "Noon",
+        "count": 61
+      },
+      {
+        "weekday": "Wednesday",
+        "period": "Noon",
+        "count": 57
+      },
+      {
+        "weekday": "Thursday",
+        "period": "Noon",
+        "count": 63
+      },
+      {
+        "weekday": "Friday",
+        "period": "Noon",
+        "count": 68
+      },
+      {
+        "weekday": "Saturday",
+        "period": "Noon",
+        "count": 49
+      },
+      {
+        "weekday": "Sunday",
+        "period": "Noon",
+        "count": 46
+      },
+      {
+        "weekday": "Monday",
+        "period": "Afternoon",
+        "count": 64
+      },
+      {
+        "weekday": "Tuesday",
+        "period": "Afternoon",
+        "count": 70
+      },
+      {
+        "weekday": "Wednesday",
+        "period": "Afternoon",
+        "count": 66
+      },
+      {
+        "weekday": "Thursday",
+        "period": "Afternoon",
+        "count": 74
+      },
+      {
+        "weekday": "Friday",
+        "period": "Afternoon",
+        "count": 82
+      },
+      {
+        "weekday": "Saturday",
+        "period": "Afternoon",
+        "count": 58
+      },
+      {
+        "weekday": "Sunday",
+        "period": "Afternoon",
+        "count": 53
+      },
+      {
+        "weekday": "Monday",
+        "period": "Evening",
+        "count": 38
+      },
+      {
+        "weekday": "Tuesday",
+        "period": "Evening",
+        "count": 44
+      },
+      {
+        "weekday": "Wednesday",
+        "period": "Evening",
+        "count": 41
+      },
+      {
+        "weekday": "Thursday",
+        "period": "Evening",
+        "count": 47
+      },
+      {
+        "weekday": "Friday",
+        "period": "Evening",
+        "count": 56
+      },
+      {
+        "weekday": "Saturday",
+        "period": "Evening",
+        "count": 72
+      },
+      {
+        "weekday": "Sunday",
+        "period": "Evening",
+        "count": 69
       }
-    }
+    ],
+    "animate": false
   },
   "19d2f98e729dad5eabb6ef5130ec3a444424d99949d61973668323e1ff3fa8f3": {
     "type": "interval",
@@ -1877,58 +1842,20 @@
     "type": "sankey",
     "data": {
       "value": {
-        "nodes": [
-          {
-            "name": "首页访问"
-          },
-          {
-            "name": "浏览商品"
-          },
-          {
-            "name": "搜索"
-          },
-          {
-            "name": "直接离开"
-          },
-          {
-            "name": "离开（浏览商品后）"
-          },
-          {
-            "name": "离开（搜索后）"
-          },
-          {
-            "name": "加入购物车"
-          },
-          {
-            "name": "直接下单"
-          },
-          {
-            "name": "提交订单（来自购物车）"
-          },
-          {
-            "name": "提交订单（直接下单）"
-          },
-          {
-            "name": "支付成功（购物车）"
-          },
-          {
-            "name": "支付成功（直接下单）"
-          }
-        ],
         "links": [
           {
-            "source": "首页访问",
+            "source": "访问首页",
             "target": "浏览商品",
             "value": 7600
           },
           {
-            "source": "首页访问",
+            "source": "访问首页",
             "target": "直接离开",
             "value": 2700
           },
           {
-            "source": "首页访问",
-            "target": "搜索",
+            "source": "访问首页",
+            "target": "进入搜索",
             "value": 1700
           },
           {
@@ -1938,7 +1865,7 @@
           },
           {
             "source": "浏览商品",
-            "target": "离开（浏览商品后）",
+            "target": "离开",
             "value": 2100
           },
           {
@@ -1947,95 +1874,82 @@
             "value": 1400
           },
           {
-            "source": "搜索",
+            "source": "进入搜索",
             "target": "浏览商品",
             "value": 900
           },
           {
-            "source": "搜索",
-            "target": "离开（搜索后）",
+            "source": "进入搜索",
+            "target": "离开",
             "value": 500
           },
           {
-            "source": "搜索",
+            "source": "进入搜索",
             "target": "直接下单",
             "value": 300
           },
           {
             "source": "加入购物车",
-            "target": "提交订单（来自购物车）",
+            "target": "提交订单",
             "value": 3200
           },
           {
-            "source": "直接下单",
-            "target": "提交订单（直接下单）",
-            "value": 1500
-          },
-          {
-            "source": "提交订单（来自购物车）",
-            "target": "支付成功（购物车）",
+            "source": "提交订单",
+            "target": "成功支付",
             "value": 2750
           },
           {
-            "source": "提交订单（直接下单）",
-            "target": "支付成功（直接下单）",
+            "source": "直接下单",
+            "target": "成功支付",
             "value": 1280
           }
         ]
       }
     },
-    "encode": {
-      "source": "source",
-      "target": "target",
-      "value": "value",
-      "color": "source"
-    },
-    "style": {
-      "nodeStroke": "#ffffff",
-      "nodeStrokeWidth": 1.5,
-      "linkFillOpacity": 0.45,
-      "labelFontSize": 12,
-      "labelFill": "#1f1f1f"
+    "layout": {
+      "nodeAlign": "justify",
+      "nodePadding": 0.03
     },
     "scale": {
       "color": {
         "type": "ordinal",
+        "domain": [
+          "访问首页",
+          "浏览商品",
+          "进入搜索",
+          "加入购物车",
+          "提交订单",
+          "直接下单",
+          "成功支付",
+          "直接离开",
+          "离开"
+        ],
         "range": [
           "#5B8FF9",
-          "#61DDAA",
+          "#5AD8A6",
+          "#5D7092",
           "#F6BD16",
-          "#7262FD",
-          "#78D3F8",
-          "#9661BC",
-          "#F6903D",
-          "#008685",
-          "#F08BB4",
           "#E8684A",
           "#6DC8EC",
-          "#9270CA"
+          "#9270CA",
+          "#C2C2C2",
+          "#D8D8D8"
         ]
       }
     },
-    "axis": false,
-    "legend": false,
-    "interaction": {
-      "tooltip": {
-        "shared": true,
-        "series": true,
-        "name": true,
-        "items": [
-          {
-            "channel": "y",
-            "field": "value",
-            "name": "人数",
-            "valueFormatter": ",.0f"
-          }
-        ]
-      }
+    "style": {
+      "labelSpacing": 4,
+      "labelFontSize": 12,
+      "nodeLineWidth": 1.2,
+      "linkFillOpacity": 0.4
     },
     "tooltip": {
       "title": "source",
       "items": [
+        {
+          "field": "source",
+          "name": "起点"
+        },
         {
           "field": "target",
           "name": "终点"
@@ -2047,53 +1961,13 @@
         }
       ]
     },
-    "labels": [
-      {
-        "text": "value",
-        "formatter": ",.0f",
-        "style": {
-          "fontSize": 11
-        }
-      }
-    ],
-    "title": "电商活动用户转化流向（桑基图，重点路径为最终支付成功）"
+    "legend": false,
+    "animate": false
   },
   "b4e6d7f468b9b843fadf1fb25340fcba593cbaef86a05413127a11242b6a3062": {
     "type": "sankey",
     "data": {
       "value": {
-        "nodes": [
-          {
-            "name": "Homepage visitors"
-          },
-          {
-            "name": "Viewed products"
-          },
-          {
-            "name": "Search"
-          },
-          {
-            "name": "Added to cart"
-          },
-          {
-            "name": "Left after homepage"
-          },
-          {
-            "name": "Left after product view"
-          },
-          {
-            "name": "Left after search"
-          },
-          {
-            "name": "Submitted order"
-          },
-          {
-            "name": "Direct order"
-          },
-          {
-            "name": "Payment successful"
-          }
-        ],
         "links": [
           {
             "source": "Homepage visitors",
@@ -2102,13 +1976,13 @@
           },
           {
             "source": "Homepage visitors",
-            "target": "Search",
-            "value": 1700
+            "target": "Left",
+            "value": 2700
           },
           {
             "source": "Homepage visitors",
-            "target": "Left after homepage",
-            "value": 2700
+            "target": "Searched",
+            "value": 1700
           },
           {
             "source": "Viewed products",
@@ -2117,28 +1991,28 @@
           },
           {
             "source": "Viewed products",
-            "target": "Direct order",
-            "value": 1400
-          },
-          {
-            "source": "Viewed products",
-            "target": "Left after product view",
+            "target": "Left",
             "value": 2100
           },
           {
-            "source": "Search",
+            "source": "Viewed products",
+            "target": "Ordered directly",
+            "value": 1400
+          },
+          {
+            "source": "Searched",
             "target": "Viewed products",
             "value": 900
           },
           {
-            "source": "Search",
-            "target": "Direct order",
-            "value": 300
+            "source": "Searched",
+            "target": "Left",
+            "value": 500
           },
           {
-            "source": "Search",
-            "target": "Left after search",
-            "value": 500
+            "source": "Searched",
+            "target": "Ordered directly",
+            "value": 300
           },
           {
             "source": "Added to cart",
@@ -2146,183 +2020,152 @@
             "value": 3200
           },
           {
-            "source": "Direct order",
-            "target": "Payment successful",
+            "source": "Submitted order",
+            "target": "Paid (cart)",
+            "value": 2750
+          },
+          {
+            "source": "Ordered directly",
+            "target": "Paid (direct)",
             "value": 1280
           }
         ]
       }
     },
-    "encode": {
-      "source": "source",
-      "target": "target",
-      "value": "value",
-      "color": "target"
+    "layout": {
+      "nodeAlign": "center",
+      "nodePadding": 0.03,
+      "nodeWidth": 0.02
     },
     "scale": {
       "color": {
-        "domain": [
-          "Homepage visitors",
-          "Viewed products",
-          "Search",
-          "Added to cart",
-          "Left after homepage",
-          "Left after product view",
-          "Left after search",
-          "Submitted order",
-          "Direct order",
-          "Payment successful"
-        ],
-        "range": [
-          "#5B8FF9",
-          "#5AD8A6",
-          "#F6BD16",
-          "#E8684A",
-          "#9270CA",
-          "#FF9D4D",
-          "#269A99",
-          "#FF99C3",
-          "#6DC8EC",
-          "#1E9493"
-        ]
+        "type": "ordinal"
       }
     },
     "style": {
-      "nodeStroke": "#ffffff",
-      "nodeLineWidth": 1,
+      "labelSpacing": 4,
+      "labelFontWeight": "bold",
+      "labelFontSize": 12,
+      "nodeLineWidth": 1.2,
       "linkFillOpacity": 0.35
     },
     "legend": false,
-    "tooltip": {
-      "items": [
-        {
-          "field": "source",
-          "name": "Source"
-        },
-        {
-          "field": "target",
-          "name": "Destination"
-        },
-        {
-          "field": "value",
-          "name": "Count"
-        }
-      ]
-    }
+    "interaction": {
+      "tooltip": {
+        "shared": true,
+        "series": true,
+        "name": true,
+        "items": [
+          {
+            "field": "source",
+            "name": "Source"
+          },
+          {
+            "field": "target",
+            "name": "Destination"
+          },
+          {
+            "field": "value",
+            "name": "Count"
+          }
+        ]
+      }
+    },
+    "animate": false
   },
   "5a6905dc5cc2d9fcafec8e6f7681df2a649d017b702800aaaa76e74c9d8b522b": {
     "type": "view",
     "data": [
       {
-        "capability": "易用性",
-        "product": "产品 A",
+        "item": "易用性",
+        "type": "产品A",
         "score": 88
       },
       {
-        "capability": "性能",
-        "product": "产品 A",
+        "item": "性能",
+        "type": "产品A",
         "score": 76
       },
       {
-        "capability": "稳定性",
-        "product": "产品 A",
+        "item": "稳定性",
+        "type": "产品A",
         "score": 91
       },
       {
-        "capability": "功能完整度",
-        "product": "产品 A",
+        "item": "功能完整度",
+        "type": "产品A",
         "score": 82
       },
       {
-        "capability": "服务",
-        "product": "产品 A",
+        "item": "服务",
+        "type": "产品A",
         "score": 79
       },
       {
-        "capability": "性价比",
-        "product": "产品 A",
+        "item": "性价比",
+        "type": "产品A",
         "score": 85
       },
       {
-        "capability": "易用性",
-        "product": "产品 B",
+        "item": "易用性",
+        "type": "产品B",
         "score": 74
       },
       {
-        "capability": "性能",
-        "product": "产品 B",
+        "item": "性能",
+        "type": "产品B",
         "score": 90
       },
       {
-        "capability": "稳定性",
-        "product": "产品 B",
+        "item": "稳定性",
+        "type": "产品B",
         "score": 83
       },
       {
-        "capability": "功能完整度",
-        "product": "产品 B",
+        "item": "功能完整度",
+        "type": "产品B",
         "score": 92
       },
       {
-        "capability": "服务",
-        "product": "产品 B",
+        "item": "服务",
+        "type": "产品B",
         "score": 86
       },
       {
-        "capability": "性价比",
-        "product": "产品 B",
+        "item": "性价比",
+        "type": "产品B",
         "score": 72
       }
     ],
     "coordinate": {
-      "type": "radar",
+      "type": "polar",
       "outerRadius": 0.8
     },
     "scale": {
       "x": {
-        "domain": [
-          "易用性",
-          "性能",
-          "稳定性",
-          "功能完整度",
-          "服务",
-          "性价比"
-        ],
         "padding": 0.5,
         "align": 0
       },
       "y": {
-        "domain": [
-          0,
-          100
-        ],
-        "nice": true
+        "tickCount": 5,
+        "domainMin": 0,
+        "domainMax": 100
       },
       "color": {
-        "domain": [
-          "产品 A",
-          "产品 B"
-        ],
         "range": [
-          "#2F6BFF",
-          "#FF8A3D"
+          "#2563EB",
+          "#059669"
         ]
       }
-    },
-    "encode": {
-      "x": "capability",
-      "y": "score",
-      "color": "product"
     },
     "axis": {
       "x": {
         "title": false,
-        "tick": false,
-        "grid": true
+        "grid": true,
+        "tick": false
       },
       "y": {
         "title": false,
-        "labelFormatter": ".0f",
         "zIndex": 1
       }
     },
@@ -2331,158 +2174,166 @@
         "title": "产品"
       }
     },
-    "tooltip": {
-      "items": [
-        {
-          "field": "product",
-          "name": "产品"
-        },
-        {
-          "field": "capability",
-          "name": "能力名称"
-        },
-        {
-          "field": "score",
-          "name": "分数",
-          "valueFormatter": ".0f"
-        }
-      ]
-    },
     "interaction": {
       "tooltip": {
-        "shared": true
+        "shared": true,
+        "series": true,
+        "name": true
       }
     },
     "children": [
       {
         "type": "area",
+        "encode": {
+          "x": "item",
+          "y": "score",
+          "color": "type"
+        },
         "style": {
           "fillOpacity": 0.2
-        }
+        },
+        "tooltip": {
+          "items": [
+            {
+              "name": "能力",
+              "field": "item"
+            },
+            {
+              "name": "产品",
+              "field": "type"
+            },
+            {
+              "name": "评分",
+              "field": "score"
+            }
+          ]
+        },
+        "animate": false
       },
       {
         "type": "line",
+        "encode": {
+          "x": "item",
+          "y": "score",
+          "color": "type"
+        },
         "style": {
-          "lineWidth": 2
-        }
+          "lineWidth": 3
+        },
+        "tooltip": false,
+        "animate": false
       },
       {
         "type": "point",
         "encode": {
-          "size": {
-            "value": 3
-          }
-        }
+          "x": "item",
+          "y": "score",
+          "color": "type"
+        },
+        "tooltip": false,
+        "animate": false
       }
-    ]
+    ],
+    "animate": false
   },
   "b8716679328f6e0bff269c4145019871147838a4ba58525c1c9c0b59056de169": {
     "type": "view",
-    "coordinate": {
-      "type": "radar",
-      "outerRadius": 0.8
-    },
     "data": [
       {
-        "product": "Product A",
         "capability": "Usability",
+        "product": "Product A",
         "score": 88
       },
       {
-        "product": "Product A",
         "capability": "Performance",
+        "product": "Product A",
         "score": 76
       },
       {
-        "product": "Product A",
         "capability": "Reliability",
+        "product": "Product A",
         "score": 91
       },
       {
-        "product": "Product A",
         "capability": "Feature completeness",
+        "product": "Product A",
         "score": 82
       },
       {
-        "product": "Product A",
         "capability": "Service",
+        "product": "Product A",
         "score": 79
       },
       {
-        "product": "Product A",
         "capability": "Value",
+        "product": "Product A",
         "score": 85
       },
       {
-        "product": "Product B",
         "capability": "Usability",
+        "product": "Product B",
         "score": 74
       },
       {
-        "product": "Product B",
         "capability": "Performance",
+        "product": "Product B",
         "score": 90
       },
       {
-        "product": "Product B",
         "capability": "Reliability",
+        "product": "Product B",
         "score": 83
       },
       {
-        "product": "Product B",
         "capability": "Feature completeness",
+        "product": "Product B",
         "score": 92
       },
       {
-        "product": "Product B",
         "capability": "Service",
+        "product": "Product B",
         "score": 86
       },
       {
-        "product": "Product B",
         "capability": "Value",
+        "product": "Product B",
         "score": 72
       }
     ],
-    "encode": {
-      "x": "capability",
-      "y": "score",
-      "color": "product"
+    "coordinate": {
+      "type": "polar",
+      "outerRadius": 0.8
     },
     "scale": {
-      "y": {
-        "domain": [
-          0,
-          100
-        ],
-        "nice": true
-      },
-      "color": {
-        "range": [
-          "#1f77b4",
-          "#ff7f0e"
-        ]
-      },
       "x": {
         "padding": 0.5,
         "align": 0
+      },
+      "y": {
+        "tickCount": 5,
+        "domainMin": 0,
+        "domainMax": 100
+      },
+      "color": {
+        "domain": [
+          "Product A",
+          "Product B"
+        ],
+        "range": [
+          "#2563EB",
+          "#059669"
+        ]
       }
     },
     "axis": {
       "x": {
+        "grid": true,
         "title": false,
-        "labelFontSize": 12,
-        "tick": false,
-        "grid": true
+        "tick": false
       },
       "y": {
-        "title": false,
-        "labelFormatter": ".0f",
-        "domain": [
-          0,
-          100
-        ],
-        "zIndex": 1
+        "zIndex": 1,
+        "title": false
       }
     },
     "legend": {
@@ -2492,7 +2343,9 @@
     },
     "interaction": {
       "tooltip": {
-        "shared": false
+        "shared": true,
+        "series": true,
+        "name": true
       }
     },
     "children": [
@@ -2506,7 +2359,24 @@
         "style": {
           "fillOpacity": 0.2
         },
-        "tooltip": false
+        "tooltip": {
+          "items": [
+            {
+              "field": "product",
+              "name": "Product"
+            },
+            {
+              "field": "capability",
+              "name": "Capability"
+            },
+            {
+              "field": "score",
+              "name": "Score",
+              "valueFormatter": ".0f"
+            }
+          ]
+        },
+        "animate": false
       },
       {
         "type": "line",
@@ -2516,22 +2386,10 @@
           "color": "product"
         },
         "style": {
-          "lineWidth": 2
+          "lineWidth": 3
         },
-        "tooltip": {
-          "title": "capability",
-          "items": [
-            {
-              "name": "Product",
-              "field": "product"
-            },
-            {
-              "name": "Score",
-              "field": "score",
-              "valueFormatter": ".0f"
-            }
-          ]
-        }
+        "tooltip": false,
+        "animate": false
       },
       {
         "type": "point",
@@ -2541,26 +2399,14 @@
           "color": "product"
         },
         "style": {
-          "size": 4,
-          "fill": "white",
-          "strokeWidth": 2
+          "fill": "#ffffff",
+          "lineWidth": 2
         },
-        "tooltip": {
-          "title": "capability",
-          "items": [
-            {
-              "name": "Product",
-              "field": "product"
-            },
-            {
-              "name": "Score",
-              "field": "score",
-              "valueFormatter": ".0f"
-            }
-          ]
-        }
+        "tooltip": false,
+        "animate": false
       }
-    ]
+    ],
+    "animate": false
   },
   "280a77fafb630609da2d326e17aaefe2dc5502c99f926c6029740ab2919f9a22": {
     "type": "treemap",
@@ -2726,242 +2572,197 @@
     }
   },
   "0b939351b1ca7d6b7032cf6ab55b188d8d56d8096521c95d6729db6a38479132": {
-    "type": "view",
-    "data": {
-      "value": [
-        {
-          "center": "东区",
-          "duration": 18,
-          "type": "distribution"
-        },
-        {
-          "center": "东区",
-          "duration": 20,
-          "type": "distribution"
-        },
-        {
-          "center": "东区",
-          "duration": 21,
-          "type": "distribution"
-        },
-        {
-          "center": "东区",
-          "duration": 22,
-          "type": "distribution"
-        },
-        {
-          "center": "东区",
-          "duration": 23,
-          "type": "distribution"
-        },
-        {
-          "center": "东区",
-          "duration": 24,
-          "type": "distribution"
-        },
-        {
-          "center": "东区",
-          "duration": 25,
-          "type": "distribution"
-        },
-        {
-          "center": "东区",
-          "duration": 27,
-          "type": "distribution"
-        },
-        {
-          "center": "东区",
-          "duration": 31,
-          "type": "distribution"
-        },
-        {
-          "center": "南区",
-          "duration": 16,
-          "type": "distribution"
-        },
-        {
-          "center": "南区",
-          "duration": 18,
-          "type": "distribution"
-        },
-        {
-          "center": "南区",
-          "duration": 19,
-          "type": "distribution"
-        },
-        {
-          "center": "南区",
-          "duration": 19,
-          "type": "distribution"
-        },
-        {
-          "center": "南区",
-          "duration": 20,
-          "type": "distribution"
-        },
-        {
-          "center": "南区",
-          "duration": 21,
-          "type": "distribution"
-        },
-        {
-          "center": "南区",
-          "duration": 22,
-          "type": "distribution"
-        },
-        {
-          "center": "南区",
-          "duration": 24,
-          "type": "distribution"
-        },
-        {
-          "center": "南区",
-          "duration": 29,
-          "type": "distribution"
-        },
-        {
-          "center": "西区",
-          "duration": 21,
-          "type": "distribution"
-        },
-        {
-          "center": "西区",
-          "duration": 23,
-          "type": "distribution"
-        },
-        {
-          "center": "西区",
-          "duration": 24,
-          "type": "distribution"
-        },
-        {
-          "center": "西区",
-          "duration": 26,
-          "type": "distribution"
-        },
-        {
-          "center": "西区",
-          "duration": 27,
-          "type": "distribution"
-        },
-        {
-          "center": "西区",
-          "duration": 29,
-          "type": "distribution"
-        },
-        {
-          "center": "西区",
-          "duration": 31,
-          "type": "distribution"
-        },
-        {
-          "center": "西区",
-          "duration": 34,
-          "type": "distribution"
-        },
-        {
-          "center": "西区",
-          "duration": 38,
-          "type": "distribution"
-        },
-        {
-          "center": "北区",
-          "duration": 17,
-          "type": "distribution"
-        },
-        {
-          "center": "北区",
-          "duration": 19,
-          "type": "distribution"
-        },
-        {
-          "center": "北区",
-          "duration": 20,
-          "type": "distribution"
-        },
-        {
-          "center": "北区",
-          "duration": 22,
-          "type": "distribution"
-        },
-        {
-          "center": "北区",
-          "duration": 22,
-          "type": "distribution"
-        },
-        {
-          "center": "北区",
-          "duration": 23,
-          "type": "distribution"
-        },
-        {
-          "center": "北区",
-          "duration": 25,
-          "type": "distribution"
-        },
-        {
-          "center": "北区",
-          "duration": 26,
-          "type": "distribution"
-        },
-        {
-          "center": "北区",
-          "duration": 35,
-          "type": "distribution"
-        }
-      ]
-    },
-    "coordinate": {
-      "transform": [
-        {
-          "type": "transpose"
-        }
-      ]
-    },
-    "children": [
+    "type": "boxplot",
+    "data": [
       {
-        "type": "boxplot",
-        "encode": {
-          "x": "center",
-          "y": "duration",
-          "color": "center"
-        },
-        "style": {
-          "boxSize": 0.6,
-          "stroke": "#1f77b4",
-          "fill": "#1f77b4",
-          "fillOpacity": 0.3
-        },
-        "axis": {
-          "x": {
-            "title": "配送中心",
-            "labelFontSize": 12
-          },
-          "y": {
-            "title": "配送时长（小时）",
-            "labelFontSize": 12
-          }
-        },
-        "legend": {
-          "color": false
-        },
-        "tooltip": {
-          "items": [
-            {
-              "field": "center",
-              "name": "配送中心"
-            },
-            {
-              "field": "duration",
-              "name": "配送时长（小时）"
-            }
-          ]
-        }
+        "center": "东区",
+        "hours": 18
+      },
+      {
+        "center": "东区",
+        "hours": 20
+      },
+      {
+        "center": "东区",
+        "hours": 21
+      },
+      {
+        "center": "东区",
+        "hours": 22
+      },
+      {
+        "center": "东区",
+        "hours": 23
+      },
+      {
+        "center": "东区",
+        "hours": 24
+      },
+      {
+        "center": "东区",
+        "hours": 25
+      },
+      {
+        "center": "东区",
+        "hours": 27
+      },
+      {
+        "center": "东区",
+        "hours": 31
+      },
+      {
+        "center": "南区",
+        "hours": 16
+      },
+      {
+        "center": "南区",
+        "hours": 18
+      },
+      {
+        "center": "南区",
+        "hours": 19
+      },
+      {
+        "center": "南区",
+        "hours": 19
+      },
+      {
+        "center": "南区",
+        "hours": 20
+      },
+      {
+        "center": "南区",
+        "hours": 21
+      },
+      {
+        "center": "南区",
+        "hours": 22
+      },
+      {
+        "center": "南区",
+        "hours": 24
+      },
+      {
+        "center": "南区",
+        "hours": 29
+      },
+      {
+        "center": "西区",
+        "hours": 21
+      },
+      {
+        "center": "西区",
+        "hours": 23
+      },
+      {
+        "center": "西区",
+        "hours": 24
+      },
+      {
+        "center": "西区",
+        "hours": 26
+      },
+      {
+        "center": "西区",
+        "hours": 27
+      },
+      {
+        "center": "西区",
+        "hours": 29
+      },
+      {
+        "center": "西区",
+        "hours": 31
+      },
+      {
+        "center": "西区",
+        "hours": 34
+      },
+      {
+        "center": "西区",
+        "hours": 38
+      },
+      {
+        "center": "北区",
+        "hours": 17
+      },
+      {
+        "center": "北区",
+        "hours": 19
+      },
+      {
+        "center": "北区",
+        "hours": 20
+      },
+      {
+        "center": "北区",
+        "hours": 22
+      },
+      {
+        "center": "北区",
+        "hours": 22
+      },
+      {
+        "center": "北区",
+        "hours": 23
+      },
+      {
+        "center": "北区",
+        "hours": 25
+      },
+      {
+        "center": "北区",
+        "hours": 26
+      },
+      {
+        "center": "北区",
+        "hours": 35
       }
-    ]
+    ],
+    "encode": {
+      "x": "center",
+      "y": "hours",
+      "color": "center"
+    },
+    "scale": {
+      "y": {
+        "nice": true
+      }
+    },
+    "axis": {
+      "x": {
+        "title": "配送中心"
+      },
+      "y": {
+        "title": "配送时长（小时）",
+        "labelFormatter": ".0f"
+      }
+    },
+    "legend": {
+      "color": {
+        "title": false
+      }
+    },
+    "tooltip": {
+      "items": [
+        {
+          "field": "center",
+          "name": "配送中心"
+        },
+        {
+          "field": "hours",
+          "name": "配送时长（小时）",
+          "valueFormatter": ".1f"
+        }
+      ]
+    },
+    "style": {
+      "fillOpacity": 0.3
+    },
+    "animate": false
   },
   "219f8061134a49710600ce3a1f0473d368a8640c4070ec8d0f7465c378bcdf5f": {
-    "type": "view",
+    "type": "boxplot",
     "data": [
       {
         "center": "East",
@@ -3108,448 +2909,385 @@
         "hours": 35
       }
     ],
-    "children": [
-      {
-        "type": "boxplot",
-        "encode": {
-          "x": "center",
-          "y": "hours",
-          "color": "center",
-          "size": 36
-        },
-        "scale": {
-          "y": {
-            "nice": true,
-            "zero": false
-          }
-        },
-        "style": {
-          "boxFill": "#6baed6",
-          "boxStroke": "#2171b5",
-          "lineWidth": 1.2
-        },
-        "labels": [
-          {
-            "text": "hours",
-            "position": "top",
-            "fontSize": 10,
-            "offset": 6
-          }
-        ],
-        "axis": {
-          "x": {
-            "title": "Fulfillment Center",
-            "labelFontSize": 12,
-            "titleFontSize": 13
-          },
-          "y": {
-            "title": "Delivery Time (hours)",
-            "labelFontSize": 12,
-            "titleFontSize": 13
-          }
-        },
-        "legend": false,
-        "tooltip": {
-          "title": "center"
-        }
-      }
-    ],
-    "interaction": {
-      "tooltip": {
-        "shared": false,
-        "showMarkers": false
-      }
-    },
-    "padding": "auto",
-    "title": {
-      "text": "Delivery-Time Distribution by Fulfillment Center (Last Week)",
-      "fontSize": 16,
-      "fontWeight": 500,
-      "anchor": "middle",
-      "offset": 12
-    }
-  },
-  "7ead129aff16a27aba1413124b14261e5f34a93c551ff8bae6224f09b4d27980": {
-    "type": "view",
-    "data": [
-      {
-        "cause": "装配偏差",
-        "count": 168,
-        "cumulativeShare": 0.336
-      },
-      {
-        "cause": "表面瑕疵",
-        "count": 126,
-        "cumulativeShare": 0.588
-      },
-      {
-        "cause": "尺寸超差",
-        "count": 84,
-        "cumulativeShare": 0.756
-      },
-      {
-        "cause": "包装破损",
-        "count": 62,
-        "cumulativeShare": 0.88
-      },
-      {
-        "cause": "材料问题",
-        "count": 38,
-        "cumulativeShare": 0.956
-      },
-      {
-        "cause": "其他",
-        "count": 22,
-        "cumulativeShare": 1.0
-      }
-    ],
-    "scale": {
-      "y": {
-        "domain": [
-          0,
-          180
-        ],
-        "nice": true
-      }
+    "encode": {
+      "x": "center",
+      "y": "hours",
+      "color": "center"
     },
     "axis": {
       "x": {
-        "title": "质量问题原因"
+        "title": "Fulfillment center"
       },
       "y": {
-        "title": "数量（条）",
-        "labelFormatter": ",.0f"
-      }
-    },
-    "children": [
-      {
-        "type": "interval",
-        "encode": {
-          "x": "cause",
-          "y": "count",
-          "color": {
-            "value": "#5B8FF9"
-          }
-        },
-        "style": {
-          "maxWidth": 48
-        },
-        "tooltip": {
-          "items": [
-            {
-              "field": "cause",
-              "name": "原因"
-            },
-            {
-              "field": "count",
-              "name": "数量",
-              "valueFormatter": ",.0f"
-            }
-          ]
-        }
-      },
-      {
-        "type": "line",
-        "encode": {
-          "x": "cause",
-          "y": "cumulativeShare",
-          "shape": {
-            "value": "smooth"
-          }
-        },
-        "scale": {
-          "y": {
-            "independent": true,
-            "domain": [
-              0,
-              1
-            ],
-            "nice": true
-          }
-        },
-        "style": {
-          "stroke": "#F6BD16",
-          "lineWidth": 2.5
-        },
-        "axis": {
-          "y": {
-            "title": "累计占比",
-            "labelFormatter": ".0%",
-            "position": "right"
-          }
-        },
-        "tooltip": {
-          "items": [
-            {
-              "field": "cause",
-              "name": "原因"
-            },
-            {
-              "field": "cumulativeShare",
-              "name": "累计占比",
-              "valueFormatter": ".1%"
-            }
-          ]
-        }
-      },
-      {
-        "type": "point",
-        "encode": {
-          "x": "cause",
-          "y": "cumulativeShare",
-          "shape": {
-            "value": "circle"
-          },
-          "size": {
-            "value": 4
-          }
-        },
-        "scale": {
-          "y": {
-            "independent": true,
-            "domain": [
-              0,
-              1
-            ],
-            "nice": true
-          }
-        },
-        "style": {
-          "fill": "#F6BD16",
-          "stroke": "#F6BD16"
-        },
-        "tooltip": {
-          "items": [
-            {
-              "field": "cause",
-              "name": "原因"
-            },
-            {
-              "field": "cumulativeShare",
-              "name": "累计占比",
-              "valueFormatter": ".1%"
-            }
-          ]
-        }
-      }
-    ],
-    "interaction": {
-      "tooltip": {
-        "shared": true
-      }
-    },
-    "legend": false
-  },
-  "00e63319ce2274256eac2f03bef8c18a3bcd2084dd6ee9ca4a7badbcc4fb8361": {
-    "type": "view",
-    "data": [
-      {
-        "cause": "Assembly variance",
-        "count": 168,
-        "cumulativeShare": 0.336
-      },
-      {
-        "cause": "Surface defects",
-        "count": 126,
-        "cumulativeShare": 0.588
-      },
-      {
-        "cause": "Dimensional variance",
-        "count": 84,
-        "cumulativeShare": 0.756
-      },
-      {
-        "cause": "Damaged packaging",
-        "count": 62,
-        "cumulativeShare": 0.88
-      },
-      {
-        "cause": "Material issues",
-        "count": 38,
-        "cumulativeShare": 0.956
-      },
-      {
-        "cause": "Other",
-        "count": 22,
-        "cumulativeShare": 1
-      }
-    ],
-    "scale": {
-      "x": {
-        "domain": [
-          "Assembly variance",
-          "Surface defects",
-          "Dimensional variance",
-          "Damaged packaging",
-          "Material issues",
-          "Other"
-        ]
-      },
-      "y": {
-        "nice": true,
-        "domain": [
-          0,
-          200
-        ]
-      },
-      "y2": {
-        "independent": true,
-        "domain": [
-          0,
-          1
-        ],
-        "nice": true
-      },
-      "color": {
-        "domain": [
-          "Issue count",
-          "Cumulative share"
-        ],
-        "range": [
-          "#5B8FF9",
-          "#F6BD16"
-        ]
-      }
-    },
-    "axis": {
-      "x": {
-        "title": "Cause",
-        "labelAutoRotate": true,
-        "labelAutoHide": true
-      },
-      "y": {
-        "title": "Issue count",
-        "labelFormatter": ",.0f"
-      },
-      "y2": {
-        "title": "Cumulative share",
-        "labelFormatter": ".0%"
+        "title": "Delivery time (hours)"
       }
     },
     "legend": {
       "color": {
-        "title": false
+        "title": "Fulfillment center"
       }
     },
     "tooltip": {
-      "shared": true
+      "title": "center",
+      "items": [
+        {
+          "field": "hours",
+          "name": "Delivery time (hours)",
+          "valueFormatter": ".1f"
+        }
+      ]
     },
-    "interaction": {
-      "tooltip": {
-        "shared": true,
-        "series": true,
-        "name": true
+    "scale": {
+      "y": {
+        "nice": true
       }
     },
+    "style": {
+      "box": {
+        "stroke": "#5B8FF9"
+      },
+      "point": {
+        "stroke": "#5B8FF9",
+        "fill": "#5B8FF9"
+      }
+    },
+    "animate": false
+  },
+  "7ead129aff16a27aba1413124b14261e5f34a93c551ff8bae6224f09b4d27980": {
+    "type": "spaceLayer",
+    "data": [
+      {
+        "category": "装配偏差",
+        "count": 168,
+        "pct": 0.336,
+        "pctLabel": "33.6%"
+      },
+      {
+        "category": "表面瑕疵",
+        "count": 126,
+        "pct": 0.588,
+        "pctLabel": "58.8%"
+      },
+      {
+        "category": "尺寸超差",
+        "count": 84,
+        "pct": 0.756,
+        "pctLabel": "75.6%"
+      },
+      {
+        "category": "包装破损",
+        "count": 62,
+        "pct": 0.88,
+        "pctLabel": "88.0%"
+      },
+      {
+        "category": "材料问题",
+        "count": 38,
+        "pct": 0.956,
+        "pctLabel": "95.6%"
+      },
+      {
+        "category": "其他",
+        "count": 22,
+        "pct": 1,
+        "pctLabel": "100.0%"
+      }
+    ],
     "children": [
       {
-        "type": "interval",
-        "encode": {
-          "x": "cause",
-          "y": "count",
-          "color": {
-            "value": "Issue count"
+        "type": "view",
+        "scale": {
+          "y": {
+            "domain": [
+              0,
+              200
+            ]
           }
         },
-        "style": {
-          "fill": "#5B8FF9"
-        },
-        "tooltip": {
-          "items": [
-            {
-              "field": "cause",
-              "name": "Cause"
+        "children": [
+          {
+            "type": "interval",
+            "encode": {
+              "x": "category",
+              "y": "count",
+              "color": "category"
             },
-            {
-              "field": "count",
-              "name": "Issue count",
-              "valueFormatter": ",.0f"
-            }
-          ]
-        }
+            "axis": {
+              "y": {
+                "title": "数量（条）",
+                "position": "left"
+              },
+              "x": {
+                "title": false
+              }
+            },
+            "tooltip": {
+              "title": "category",
+              "items": [
+                {
+                  "field": "count",
+                  "name": "数量（条）",
+                  "valueFormatter": ",.0f"
+                }
+              ]
+            },
+            "labels": [
+              {
+                "text": "count",
+                "position": "top"
+              }
+            ],
+            "animate": false
+          }
+        ]
       },
       {
-        "type": "line",
-        "encode": {
-          "x": "cause",
-          "y": "cumulativeShare",
-          "color": {
-            "value": "Cumulative share"
+        "type": "view",
+        "axis": {
+          "x": false,
+          "y": {
+            "title": "累计占比",
+            "position": "right",
+            "labelFormatter": ".0%",
+            "grid": false
+          }
+        },
+        "scale": {
+          "y": {
+            "domain": [
+              0,
+              1.08
+            ]
+          }
+        },
+        "children": [
+          {
+            "type": "line",
+            "encode": {
+              "x": "category",
+              "y": "pct"
+            },
+            "axis": {
+              "y": {
+                "title": "累计占比",
+                "position": "right",
+                "labelFormatter": ".0%",
+                "grid": false
+              },
+              "x": false
+            },
+            "tooltip": {
+              "title": "category",
+              "items": [
+                {
+                  "field": "pct",
+                  "name": "累计占比",
+                  "valueFormatter": ".1%"
+                }
+              ]
+            },
+            "style": {
+              "stroke": "#C2410C",
+              "lineWidth": 3
+            },
+            "animate": false,
+            "labels": [
+              {
+                "text": "pctLabel",
+                "position": "top"
+              }
+            ]
           },
-          "shape": {
-            "value": "smooth"
-          }
-        },
-        "scale": {
-          "y": {
-            "key": "y2",
-            "independent": true,
-            "domain": [
-              0,
-              1
-            ],
-            "nice": true
-          }
-        },
-        "style": {
-          "lineWidth": 2,
-          "stroke": "#F6BD16"
-        },
-        "tooltip": {
-          "items": [
-            {
-              "field": "cause",
-              "name": "Cause"
+          {
+            "type": "point",
+            "encode": {
+              "x": "category",
+              "y": "pct"
             },
-            {
-              "field": "cumulativeShare",
-              "name": "Cumulative share",
-              "valueFormatter": ".1%"
+            "style": {
+              "fill": "#C2410C",
+              "stroke": "#C2410C",
+              "r": 3
+            },
+            "tooltip": false,
+            "animate": false,
+            "axis": {
+              "x": false,
+              "y": false
             }
-          ]
-        }
+          }
+        ]
+      }
+    ],
+    "animate": false
+  },
+  "00e63319ce2274256eac2f03bef8c18a3bcd2084dd6ee9ca4a7badbcc4fb8361": {
+    "type": "spaceLayer",
+    "data": [
+      {
+        "category": "Assembly variance",
+        "count": 168,
+        "pct": 0.336,
+        "pctLabel": "33.6%"
       },
       {
-        "type": "point",
-        "encode": {
-          "x": "cause",
-          "y": "cumulativeShare",
-          "color": {
-            "value": "Cumulative share"
+        "category": "Surface defects",
+        "count": 126,
+        "pct": 0.588,
+        "pctLabel": "58.8%"
+      },
+      {
+        "category": "Dimensional variance",
+        "count": 84,
+        "pct": 0.756,
+        "pctLabel": "75.6%"
+      },
+      {
+        "category": "Damaged packaging",
+        "count": 62,
+        "pct": 0.88,
+        "pctLabel": "88.0%"
+      },
+      {
+        "category": "Material issues",
+        "count": 38,
+        "pct": 0.956,
+        "pctLabel": "95.6%"
+      },
+      {
+        "category": "Other",
+        "count": 22,
+        "pct": 1,
+        "pctLabel": "100.0%"
+      }
+    ],
+    "children": [
+      {
+        "type": "view",
+        "scale": {
+          "y": {
+            "domain": [
+              0,
+              200
+            ]
+          }
+        },
+        "children": [
+          {
+            "type": "interval",
+            "encode": {
+              "x": "category",
+              "y": "count",
+              "color": "category"
+            },
+            "axis": {
+              "y": {
+                "title": "Issue count",
+                "position": "left"
+              },
+              "x": {
+                "title": false
+              }
+            },
+            "tooltip": {
+              "title": "category",
+              "items": [
+                {
+                  "field": "count",
+                  "name": "Count",
+                  "valueFormatter": ",.0f"
+                }
+              ]
+            },
+            "labels": [
+              {
+                "text": "count",
+                "position": "top"
+              }
+            ],
+            "animate": false
+          }
+        ]
+      },
+      {
+        "type": "view",
+        "axis": {
+          "x": false,
+          "y": {
+            "title": "Cumulative share",
+            "position": "right",
+            "labelFormatter": ".0%",
+            "grid": false
           }
         },
         "scale": {
           "y": {
-            "key": "y2",
-            "independent": true,
             "domain": [
               0,
-              1
-            ],
-            "nice": true
+              1.08
+            ]
           }
         },
-        "style": {
-          "fill": "#F6BD16",
-          "stroke": "#F6BD16",
-          "lineWidth": 2,
-          "r": 3
-        },
-        "tooltip": {
-          "items": [
-            {
-              "field": "cause",
-              "name": "Cause"
+        "children": [
+          {
+            "type": "line",
+            "encode": {
+              "x": "category",
+              "y": "pct"
             },
-            {
-              "field": "cumulativeShare",
-              "name": "Cumulative share",
-              "valueFormatter": ".1%"
+            "axis": {
+              "y": {
+                "title": "Cumulative share",
+                "position": "right",
+                "labelFormatter": ".0%",
+                "grid": false
+              },
+              "x": false
+            },
+            "tooltip": {
+              "title": "category",
+              "items": [
+                {
+                  "field": "pct",
+                  "name": "Cumulative share",
+                  "valueFormatter": ".1%"
+                }
+              ]
+            },
+            "style": {
+              "stroke": "#C2410C",
+              "lineWidth": 3
+            },
+            "animate": false,
+            "labels": [
+              {
+                "text": "pctLabel",
+                "position": "top"
+              }
+            ]
+          },
+          {
+            "type": "point",
+            "encode": {
+              "x": "category",
+              "y": "pct"
+            },
+            "style": {
+              "fill": "#C2410C",
+              "stroke": "#C2410C",
+              "r": 3
+            },
+            "tooltip": false,
+            "animate": false,
+            "axis": {
+              "x": false,
+              "y": false
             }
-          ]
-        }
+          }
+        ]
       }
-    ]
+    ],
+    "animate": false
   },
   "5bd290bf276a641e08ab2022e487965dbb9c7667c3d369eda2a1de66a84a1d0c": {
     "type": "view",

@@ -454,9 +454,9 @@ def test_generation_code_modal_uses_selection(example, monkeypatch):
     from types import SimpleNamespace
 
     from dash import Dash
-
     from src.callbacks.app import code_viewer
     from src.layouts.extensions.pdf.source import gallery_source
+    from src.utils.example_source import format_python_example
 
     app = Dash(__name__)
     code_viewer.register_callbacks(app)
@@ -466,19 +466,20 @@ def test_generation_code_modal_uses_selection(example, monkeypatch):
         "ctx",
         SimpleNamespace(
             triggered_id={"type": "demo-more", "index": "pdf-generation"},
-            triggered=[{"value": ["code"]}],
         ),
     )
     result = callback(
-        [["code"]], None, "zh-cn", ["playground-text"], None, None, None, None, None
+        [1], None, ["code"], [{"type": "demo-more", "index": "pdf-generation"}],
+        "zh-cn", ["playground-text"], None, None, None, None, None,
     )
     assert result[0] is True
-    assert result[2] == gallery_source("zh-cn", "playground-text")
+    assert result[2] == format_python_example(gallery_source("zh-cn", "playground-text"))
     assert "生成PDF" in result[1]
     result = callback(
-        [["code"]], None, "zh-cn", ["playground-svg"], None, None, None, None, None
+        [2], None, ["code"], [{"type": "demo-more", "index": "pdf-generation"}],
+        "zh-cn", ["playground-svg"], None, None, None, None, None,
     )
-    assert result[2] == gallery_source("zh-cn", "playground-svg")
+    assert result[2] == format_python_example(gallery_source("zh-cn", "playground-svg"))
 
 
 @pytest.mark.parametrize("locale", ["zh-cn", "en-us"])

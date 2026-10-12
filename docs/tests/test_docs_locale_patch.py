@@ -1,7 +1,7 @@
 from dash import Dash, Patch, no_update
-
 from src.layouts.app.chrome import search_items, sidebar_items, theme_menu
 from src.utils.locale_patch import localized_patch, serialized_tree
+from src.utils.renderer import clear_document_caches, document_search_index
 
 
 def test_locale_patch_updates_labels_without_replacing_menu_items():
@@ -39,3 +39,12 @@ def test_locale_patch_preserves_search_and_theme_menu_structure():
         operations = patch.to_plotly_json()["operations"]
         assert operations
         assert all(len(operation["location"]) > 1 for operation in operations)
+
+
+def test_search_index_is_reused_between_queries_and_cleared_with_documents():
+    app = Dash(__name__)
+    first = document_search_index(app.get_relative_path, "en-us")
+    assert first is document_search_index(app.get_relative_path, "en-us")
+
+    clear_document_caches()
+    assert document_search_index(app.get_relative_path, "en-us") is not first

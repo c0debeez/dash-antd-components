@@ -5,6 +5,7 @@ import inspect
 import re
 import textwrap
 from dataclasses import dataclass
+from functools import cached_property
 from typing import Callable, Literal, cast
 
 from dash.development.base_component import Component
@@ -157,7 +158,7 @@ class DemoSpec:
     def javascript_source_for(self, locale="zh-cn") -> str:
         return localize_source(self.javascript_source, locale)
 
-    @property
+    @cached_property
     def python_source(self) -> str:
         """Return source-formatted layout code and its Dash callback."""
         source = textwrap.dedent(inspect.getsource(self.layout))
@@ -184,7 +185,7 @@ class DemoSpec:
             if part.strip()
         )
 
-    @property
+    @cached_property
     def javascript_source(self) -> str:
         """Return JavaScript without string-literal indentation or blank edges."""
         source = textwrap.dedent(self.javascript).strip()

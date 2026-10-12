@@ -216,7 +216,10 @@ def overflow_popup():
     return dac.Tabs(
         defaultActiveKey="1",
         style={"maxWidth": 480},
-        items=[{"key": str(index), "label": f"标签页 {index}", "children": f"标签页 {index} 的内容"} for index in range(1, 13)],
+        items=[
+            {"key": str(index), "label": f"标签页 {index}", "children": f"标签页 {index} 的内容"}
+            for index in range(1, 13)
+        ],
         more={
             "trigger": "click",
             "popupRender": {
@@ -401,7 +404,6 @@ def draggable_tabs():
         ),
         id="tabs-draggable-provider",
         eventTypes=["dragEnd"],
-        pointerActivationDistance=10,
     )
 
 
@@ -442,7 +444,10 @@ def semantic_style():
                 tabPlacement="start",
                 type="card",
                 styles={
-                    "root": {"backgroundColor": "var(--ant-color-fill-quaternary)", "borderColor": "var(--ant-color-border)"},
+                    "root": {
+                        "backgroundColor": "var(--ant-color-fill-quaternary)",
+                        "borderColor": "var(--ant-color-border)",
+                    },
                     "header": {"textAlign": "start"},
                 },
             ),

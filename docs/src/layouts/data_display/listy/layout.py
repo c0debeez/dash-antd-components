@@ -20,7 +20,9 @@ class Notification(TypedDict):
 
 
 BASIC_ITEMS = [{"id": index, "children": f"Item {index}"} for index in range(20)]
-VIRTUAL_ITEMS = [{"id": index, "children": f"Virtual item {index}"} for index in range(10_000)]
+
+def virtual_items(count: int):
+    return [{"id": index, "children": f"Virtual item {index}"} for index in range(count)]
 CONTACTS: list[Contact] = [
     {"id": index, "name": name}
     for index, name in enumerate(
@@ -121,7 +123,9 @@ def notification_items():
                     dac.Avatar(
                         item["user"][0],
                         style={
-                            "backgroundColor": NOTIFICATION_COLORS[USERS.index(item["user"]) % len(NOTIFICATION_COLORS)],
+                            "backgroundColor": NOTIFICATION_COLORS[
+                                USERS.index(item["user"]) % len(NOTIFICATION_COLORS)
+                            ],
                             "flex": "none",
                         },
                     ),
@@ -191,7 +195,8 @@ def item_field():
 
 def virtual():
     return dac.Listy(
-        items=VIRTUAL_ITEMS,
+        id="listy-virtual-demo",
+        items=virtual_items(4),
         height=400,
         rowKey="id",
         virtual=True,
@@ -226,7 +231,6 @@ def drag_sorting():
         ),
         id="listy-drag-sorting-provider",
         eventTypes=["dragEnd"],
-        pointerActivationDistance=1,
     )
 
 

@@ -3656,15 +3656,18 @@ msgid "api.DragDropProvider.className"
 msgstr "className of the component"
 
 msgid "api.DragDropProvider.dragEvent"
-msgstr "Latest JSON-safe drag lifecycle event."
+msgstr "Latest JSON-safe event selected by eventTypes."
 
 msgid "api.DragDropProvider.dragMoveThrottle"
-msgstr "Minimum interval in milliseconds between dragMove updates."
+msgstr ""
+"Minimum interval between dragMove updates in milliseconds. Defaults to "
+"50; the first update is immediate. Set to 0 to publish every move."
 
 msgid "api.DragDropProvider.eventTypes"
 msgstr ""
-"Lifecycle events published to dragEvent. Drag movement is omitted by "
-"default to avoid issuing a Dash update for every pointer movement."
+"Events published to dragEvent: beforeDragStart, collision, dragStart, "
+"dragMove, dragOver, or dragEnd. Defaults to dragEnd only. Supplying a "
+"list replaces that default; use [] to disable event publication."
 
 msgid "api.DragDropProvider.id"
 msgstr "Unique ID to identify this component in Dash callbacks."
@@ -3696,7 +3699,7 @@ msgid "api.DragOverlay.className"
 msgstr "className of the component"
 
 msgid "api.DragOverlay.disabled"
-msgstr "Whether the overlay is disabled."
+msgstr "Whether the overlay is disabled. Defaults to false."
 
 msgid "api.DragOverlay.dropAnimation"
 msgstr "Drop animation configuration, or null to disable the animation."
@@ -3714,7 +3717,7 @@ msgid "api.DragOverlay.style"
 msgstr "CSS style applied to the overlay element."
 
 msgid "api.DragOverlay.tag"
-msgstr "HTML element rendered for the overlay."
+msgstr "HTML element rendered for the overlay. Defaults to div."
 
 msgid "api.Draggable.alignment"
 msgstr "Horizontal and vertical overlay alignment."
@@ -3729,7 +3732,7 @@ msgid "api.Draggable.data"
 msgstr "JSON-safe data attached to the drag-and-drop entity."
 
 msgid "api.Draggable.disabled"
-msgstr "Whether interaction is disabled."
+msgstr "Whether interaction is disabled. Defaults to false."
 
 msgid "api.Draggable.dragId"
 msgstr "Identifier unique within the nearest DragDropProvider."
@@ -3756,7 +3759,7 @@ msgid "api.Draggable.style"
 msgstr "CSS style"
 
 msgid "api.Draggable.tag"
-msgstr "HTML element rendered by the wrapper."
+msgstr "HTML element rendered by the wrapper. Defaults to div."
 
 msgid "api.Draggable.type"
 msgstr "Entity type used by droppable accept rules."
@@ -3993,7 +3996,7 @@ msgid "api.Droppable.data"
 msgstr "JSON-safe data attached to the drag-and-drop entity."
 
 msgid "api.Droppable.disabled"
-msgstr "Whether interaction is disabled."
+msgstr "Whether interaction is disabled. Defaults to false."
 
 msgid "api.Droppable.dropId"
 msgstr "Identifier unique within the nearest DragDropProvider."
@@ -4014,7 +4017,7 @@ msgid "api.Droppable.style"
 msgstr "CSS style"
 
 msgid "api.Droppable.tag"
-msgstr "HTML element rendered by the wrapper."
+msgstr "HTML element rendered by the wrapper. Defaults to div."
 
 msgid "api.Droppable.type"
 msgstr "Entity type used by droppable accept rules."
@@ -8517,7 +8520,7 @@ msgstr "Horizontal and vertical overlay alignment."
 msgid "api.Sortable.asChild"
 msgstr ""
 "Clone the single React child and attach sortable behavior directly to it "
-"instead of rendering a wrapper element."
+"instead of rendering a wrapper element. Defaults to false."
 
 msgid "api.Sortable.children"
 msgstr "Component content."
@@ -8532,7 +8535,9 @@ msgid "api.Sortable.data"
 msgstr "JSON-safe data attached to the drag-and-drop entity."
 
 msgid "api.Sortable.disabled"
-msgstr "Disable both roles, or disable dragging and dropping independently."
+msgstr ""
+"Disable both roles, or disable dragging and dropping independently. "
+"Defaults to false."
 
 msgid "api.Sortable.group"
 msgstr "Optional sortable group identifier."
@@ -8543,7 +8548,9 @@ msgstr ""
 " entire sortable element starts dragging."
 
 msgid "api.Sortable.handleAriaLabel"
-msgstr "Accessible label for the generated drag handle button."
+msgstr ""
+"Accessible label for the generated drag handle button. Defaults to Drag "
+"item."
 
 msgid "api.Sortable.handleClassName"
 msgstr "CSS class applied to the generated drag handle button."
@@ -8582,7 +8589,7 @@ msgid "api.Sortable.style"
 msgstr "CSS style"
 
 msgid "api.Sortable.tag"
-msgstr "HTML element rendered by the wrapper."
+msgstr "HTML element rendered by the wrapper. Defaults to div."
 
 msgid "api.Sortable.transition"
 msgstr "Sort animation configuration, or null to disable transitions."
@@ -24887,6 +24894,11 @@ msgid "ui.overview_requirements_description"
 msgstr ""
 "Requires Python 3.9 or later and Dash 2.0.0 or later; Dash 3.0.3 or later"
 " is recommended."
+
+msgid "ui.overview_technology_note"
+msgstr ""
+"This documentation site is built with Dash, Ant Design, and FastAPI. "
+"Current versions:"
 
 msgid "ui.property"
 msgstr "Property"
