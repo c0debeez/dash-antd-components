@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from dash import html
-
 import dash_antd_components as dac
 
 from ...spec import DemoSpec
@@ -203,47 +201,6 @@ def title_alignment():
     )
 
 
-ERROR_BOUNDARY_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.alertBoundary = dacfuncs.alertBoundary || {};
-dacfuncs.alertBoundary.renderValue = function(value) {
-  if (value === '__render_error__') {
-    throw new Error('Intentional render error');
-  }
-  return value;
-};
-"""
-
-
-def boundary_content(fail=False, revision=0):
-    return dac.AlertErrorBoundary(
-        dac.Table(
-            columns=[{"title": "渲染内容", "dataIndex": "value", "render": {"function": "alertBoundary.renderValue"}}],
-            dataSource=[{"key": "example", "value": "__render_error__" if fail else "正常显示"}],
-            pagination=False,
-            size="small",
-        ),
-        id=f"alert-boundary-fallback-{revision}",
-        key=f"alert-boundary-{revision}",
-        title="组件渲染失败",
-        description="点击重置以重新挂载组件。",
-    )
-
-
-def error_boundary():
-    return stack(
-        [
-            dac.Flex(
-                [
-                    dac.Button("触发渲染错误", id="alert-boundary-trigger", danger=True),
-                    dac.Button("重置", id="alert-boundary-reset"),
-                ],
-                gap="small",
-            ),
-            html.Div(boundary_content(), id="alert-boundary-host"),
-        ]
-    )
-
-
 def semantic_style():
     return stack(
         [
@@ -325,19 +282,6 @@ def show_alert_state(n_close, n_after_close):
     return f"n_close={n_close}\\nn_after_close={n_after_close}"
 """
 
-ERROR_BOUNDARY_CALLBACK = """
-@app.callback(
-    Output("alert-boundary-host", "children"),
-    Input("alert-boundary-trigger", "n_clicks"),
-    Input("alert-boundary-reset", "n_clicks"),
-    prevent_initial_call=True,
-)
-def update_error_boundary(trigger_clicks, reset_clicks):
-    revision = (trigger_clicks or 0) + (reset_clicks or 0)
-    return boundary_content(fail=ctx.triggered_id == "alert-boundary-trigger", revision=revision)
-"""
-
-
 DEMOS = (
     DemoSpec("alert-basic", "alert", "基本", "最简单的成功提示", basic),
     DemoSpec("alert-style", "alert", "四种样式", "支持成功、信息、警告和错误四种类型", styles),
@@ -361,16 +305,6 @@ DEMOS = (
         "自定义标题对齐",
         "通过语义样式让换行标题的图标、操作和关闭按钮对齐首行",
         title_alignment,
-    ),
-    DemoSpec(
-        "alert-error-boundary",
-        "alert",
-        "React 错误处理",
-        "触发子组件渲染错误并重置错误边界",
-        error_boundary,
-        javascript=ERROR_BOUNDARY_JS,
-        python_callback=ERROR_BOUNDARY_CALLBACK,
-        source="dash",
     ),
     DemoSpec(
         "alert-style-class",

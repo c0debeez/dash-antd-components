@@ -1,6 +1,5 @@
 import Affix from "components/core/other/Affix";
 import Alert from "components/core/feedback/Alert";
-import AlertErrorBoundary from "components/core/feedback/AlertErrorBoundary";
 import Anchor from "components/core/navigation/Anchor";
 import App from "components/core/other/App";
 import AutoComplete from "components/core/dataEntry/AutoComplete";
@@ -204,7 +203,6 @@ setPersistence(UploadDragger, ["fileList"]);
 export {
     Affix,
     Alert,
-    AlertErrorBoundary,
     Anchor,
     App,
     AutoComplete,

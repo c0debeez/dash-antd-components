@@ -381,9 +381,6 @@ msgstr "PDF 加载失败"
 msgid "content.目录"
 msgstr "目录"
 
-msgid "content.页面加载失败"
-msgstr "页面加载失败"
-
 msgid "content.此文档没有目录"
 msgstr "此文档没有目录"
 
@@ -516,49 +513,6 @@ msgstr "警报类型"
 
 msgid "api.Alert.variant"
 msgstr "警报视觉变体"
-
-msgid "api.AlertErrorBoundary.autoFocus"
-msgstr "组件挂载时是否自动聚焦"
-
-msgid "api.AlertErrorBoundary.children"
-msgstr "自定义触发元素"
-
-msgid "api.AlertErrorBoundary.className"
-msgstr "组件根节点的类名"
-
-msgid "api.AlertErrorBoundary.classNames"
-msgstr ""
-"语义化 DOM CSS 类名配置，支持对象或命名函数引用。可配置节点：actions, close, description, icon, "
-"root, section, title"
-
-msgid "api.AlertErrorBoundary.description"
-msgstr "回退错误描述"
-
-msgid "api.AlertErrorBoundary.disabled"
-msgstr "组件是否被禁用"
-
-msgid "api.AlertErrorBoundary.id"
-msgstr "Dash 回调中标识组件的唯一 ID"
-
-msgid "api.AlertErrorBoundary.key"
-msgstr "React 渲染列表时使用的唯一键"
-
-msgid "api.AlertErrorBoundary.prefixCls"
-msgstr "设置组件 CSS 类名前缀"
-
-msgid "api.AlertErrorBoundary.rootClassName"
-msgstr "设置组件根节点类名"
-
-msgid "api.AlertErrorBoundary.style"
-msgstr "组件根节点的行内样式"
-
-msgid "api.AlertErrorBoundary.styles"
-msgstr ""
-"语义化 DOM 内联样式配置，支持对象或命名函数引用。可配置节点：actions, close, description, icon, root,"
-" section, title"
-
-msgid "api.AlertErrorBoundary.title"
-msgstr "后备错误标题"
 
 msgid "api.Anchor.activeLink"
 msgstr "当前高亮锚点的 href"
@@ -11330,9 +11284,6 @@ msgstr "7 天范围"
 msgid "content.8 位验证码"
 msgstr "8 位验证码"
 
-msgid "content.AlertErrorBoundary 会捕获子组件渲染阶段的 React 错误。"
-msgstr "AlertErrorBoundary 会捕获子组件渲染阶段的 React 错误。"
-
 msgid "content.Ant Design"
 msgstr "Ant Design"
 
@@ -12274,9 +12225,6 @@ msgstr "受控页签"
 
 msgid "content.受控预览图片"
 msgstr "受控预览图片"
-
-msgid "content.受错误边界保护的子组件"
-msgstr "受错误边界保护的子组件"
 
 msgid "content.另一个输入框"
 msgstr "另一个输入框"
@@ -14657,21 +14605,6 @@ msgstr "组件分隔符"
 msgid "content.组件库"
 msgstr "组件库"
 
-msgid "content.组件渲染失败"
-msgstr "组件渲染失败"
-
-msgid "content.渲染内容"
-msgstr "渲染内容"
-
-msgid "content.正常显示"
-msgstr "正常显示"
-
-msgid "content.触发渲染错误"
-msgstr "触发渲染错误"
-
-msgid "content.点击重置以重新挂载组件。"
-msgstr "点击重置以重新挂载组件。"
-
 msgid "content.组件生成的像素样式会按 rootValue 转换为 rem。"
 msgstr "组件生成的像素样式会按 rootValue 转换为 rem。"
 
@@ -15037,9 +14970,6 @@ msgstr "详情"
 
 msgid "content.请再次输入密码"
 msgstr "请再次输入密码"
-
-msgid "content.请刷新页面或联系管理员。"
-msgstr "请刷新页面或联系管理员。"
 
 msgid "content.请检查并修改以下信息后再重新提交。"
 msgstr "请检查并修改以下信息后再重新提交。"
@@ -15920,12 +15850,6 @@ msgstr "使用 description 展示更完整的说明"
 
 msgid "demo.alert-description.title"
 msgstr "辅助性文字"
-
-msgid "demo.alert-error-boundary.description"
-msgstr "触发子组件渲染错误并重置错误边界"
-
-msgid "demo.alert-error-boundary.title"
-msgstr "React 错误处理"
 
 msgid "demo.alert-filled.description"
 msgstr "使用 variant 切换描边和填充样式"
@@ -21262,15 +21186,10 @@ msgid "document.affix.block-2"
 msgstr "`Affix` 的属性与 Ant Design 语义保持一致；函数型配置使用已注册的浏览器函数引用。"
 
 msgid "document.alert.block-1"
-msgstr "本页展示 `Alert, AlertErrorBoundary` 的常用用法、状态配置以及与 Dash 回调的集成方式。"
+msgstr "本页展示 `Alert` 的常用用法、状态配置以及与 Dash 回调的集成方式。"
 
 msgid "document.alert.block-2"
-msgstr "`Alert, AlertErrorBoundary` 的属性与 Ant Design 语义保持一致；函数型配置使用已注册的浏览器函数引用。"
-
-msgid "document.alert.block-3"
-msgstr ""
-"`AlertErrorBoundary` 包裹可能在 React 渲染或生命周期中报错的子组件，并在出错后显示错误提示。它不会捕获事件处理函数、异步任务或 Dash Python 回调中的错误。出错后修改子组件属性不会清除错误状态；需要重新挂载边界，本示例通过“重置”按钮演示这一过程。\n\n"
-"`title` 和 `description` 控制错误提示内容。未设置 `description` 时，Ant Design 默认显示 React 组件堆栈；面向用户的页面建议显式设置安全的说明文字。`id` 仅应用于出错后显示的提示，不是始终存在的根节点。"
+msgstr "`Alert` 的属性与 Ant Design 语义保持一致；函数型配置使用已注册的浏览器函数引用。"
 
 msgid "document.anchor.block-1"
 msgstr ""

@@ -4,7 +4,7 @@ title: Alert 警告提示
 category: feedback
 order: 10
 icon: appstore-outlined
-components: [Alert, AlertErrorBoundary]
+components: [Alert]
 ---
 
 <!-- i18n:document.alert.block-1 -->
@@ -29,16 +29,12 @@ components: [Alert, AlertErrorBoundary]
 
 <!-- demo:alert-title-alignment -->
 
-<!-- demo:alert-error-boundary -->
-
-<!-- i18n:document.alert.block-3 -->
-
 <!-- demo:alert-style-class -->
 
 <!-- demo:alert-dash-state -->
 
 ## API
 
-<!-- api:Alert,AlertErrorBoundary -->
+<!-- api:Alert -->
 
 <!-- i18n:document.alert.block-2 -->

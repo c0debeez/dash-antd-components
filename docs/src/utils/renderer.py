@@ -17,7 +17,7 @@ from ..config import API_PATH
 from ..layouts.registry import DEMOS
 from .catalog import CATEGORY_TITLES, PAGES_BY_KEY
 from .frontmatter import document_sources
-from .i18n import category_title, component_api_description, demo_text, document_text, page_title, text, translate
+from .i18n import category_title, component_api_description, demo_text, document_text, page_title, text
 
 DIRECTIVE = re.compile(r"<!--\s*(demo|api|pdf-api|section):([^>]+?)\s*-->|<!--\s*empty-demo\s*-->")
 I18N_BLOCK = re.compile(
@@ -91,11 +91,7 @@ def demo_card(demo, get_relative_path, locale="zh-cn", standalone=False):
                 ],
                 className="mb-5 flex items-start justify-between gap-4",
             ),
-            dac.AlertErrorBoundary(
-                demo.layout_for(locale),
-                title=translate("content.页面加载失败", locale),
-                description=translate("content.请刷新页面或联系管理员。", locale),
-            ),
+            demo.layout_for(locale),
         ],
         id=demo.id,
         className=(

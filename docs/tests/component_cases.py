@@ -164,7 +164,6 @@ REQUIRED_PROPS: dict[str, dict[str, Any]] = {
 
 
 CHILDREN_COMPONENTS = {
-    "AlertErrorBoundary",
     "App",
     "Avatar",
     "BackTop",

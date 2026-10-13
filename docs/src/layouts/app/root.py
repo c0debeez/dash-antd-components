@@ -453,7 +453,7 @@ def configure_dash(app: Dash) -> None:
                                             id="header",
                                             style={"height": "var(--usage-header-height)"},
                                             className=(
-                                                "fixed inset-x-0 top-0 z-[1200] "
+                                                "fixed inset-x-0 top-0 z-[900] "
                                                 "flex items-center gap-2 "
                                                 "justify-between border-b border-solid "
                                                 "border-[#f0f0f0] bg-white! px-3 md:px-5 "

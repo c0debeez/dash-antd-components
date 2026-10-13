@@ -97,7 +97,6 @@ REACT_COMPONENT_NAME_OVERRIDES = {
     "CheckableTag": "Tag.CheckableTag",
     "CheckableTagGroup": "Tag.CheckableTagGroup",
     "DirectoryTree": "Tree.DirectoryTree",
-    "AlertErrorBoundary": "Alert.ErrorBoundary",
     "Message": "message.useMessage",
     "ModalConfirm": "Modal.confirm",
     "Notification": "notification.useNotification",

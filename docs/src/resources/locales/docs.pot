@@ -180,9 +180,6 @@ msgstr ""
 msgid "content.目录"
 msgstr ""
 
-msgid "content.页面加载失败"
-msgstr ""
-
 msgid "content.此文档没有目录"
 msgstr ""
 
@@ -310,45 +307,6 @@ msgid "api.Alert.type"
 msgstr ""
 
 msgid "api.Alert.variant"
-msgstr ""
-
-msgid "api.AlertErrorBoundary.autoFocus"
-msgstr ""
-
-msgid "api.AlertErrorBoundary.children"
-msgstr ""
-
-msgid "api.AlertErrorBoundary.className"
-msgstr ""
-
-msgid "api.AlertErrorBoundary.classNames"
-msgstr ""
-
-msgid "api.AlertErrorBoundary.description"
-msgstr ""
-
-msgid "api.AlertErrorBoundary.disabled"
-msgstr ""
-
-msgid "api.AlertErrorBoundary.id"
-msgstr ""
-
-msgid "api.AlertErrorBoundary.key"
-msgstr ""
-
-msgid "api.AlertErrorBoundary.prefixCls"
-msgstr ""
-
-msgid "api.AlertErrorBoundary.rootClassName"
-msgstr ""
-
-msgid "api.AlertErrorBoundary.style"
-msgstr ""
-
-msgid "api.AlertErrorBoundary.styles"
-msgstr ""
-
-msgid "api.AlertErrorBoundary.title"
 msgstr ""
 
 msgid "api.Anchor.activeLink"
@@ -10836,9 +10794,6 @@ msgstr ""
 msgid "content.8 位验证码"
 msgstr ""
 
-msgid "content.AlertErrorBoundary 会捕获子组件渲染阶段的 React 错误。"
-msgstr ""
-
 msgid "content.Ant Design"
 msgstr ""
 
@@ -11777,9 +11732,6 @@ msgid "content.受控页签"
 msgstr ""
 
 msgid "content.受控预览图片"
-msgstr ""
-
-msgid "content.受错误边界保护的子组件"
 msgstr ""
 
 msgid "content.另一个输入框"
@@ -14170,21 +14122,6 @@ msgstr ""
 msgid "content.组件库"
 msgstr ""
 
-msgid "content.组件渲染失败"
-msgstr ""
-
-msgid "content.渲染内容"
-msgstr ""
-
-msgid "content.正常显示"
-msgstr ""
-
-msgid "content.触发渲染错误"
-msgstr ""
-
-msgid "content.点击重置以重新挂载组件。"
-msgstr ""
-
 msgid "content.组件生成的像素样式会按 rootValue 转换为 rem。"
 msgstr ""
 
@@ -14550,9 +14487,6 @@ msgid "content.详情"
 msgstr ""
 
 msgid "content.请再次输入密码"
-msgstr ""
-
-msgid "content.请刷新页面或联系管理员。"
 msgstr ""
 
 msgid "content.请检查并修改以下信息后再重新提交。"
@@ -15434,12 +15368,6 @@ msgid "demo.alert-description.description"
 msgstr ""
 
 msgid "demo.alert-description.title"
-msgstr ""
-
-msgid "demo.alert-error-boundary.description"
-msgstr ""
-
-msgid "demo.alert-error-boundary.title"
 msgstr ""
 
 msgid "demo.alert-filled.description"
@@ -20774,9 +20702,6 @@ msgid "document.alert.block-1"
 msgstr ""
 
 msgid "document.alert.block-2"
-msgstr ""
-
-msgid "document.alert.block-3"
 msgstr ""
 
 msgid "document.anchor.block-1"

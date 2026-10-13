@@ -113,17 +113,6 @@ export interface AlertProps extends AntdComponentProps, SemanticDOMProps {
     n_after_close?: number;
 }
 
-export interface AlertErrorBoundaryProps extends Pick<DashBaseProps, "id" | "key"> {
-    /** Components protected from React render and lifecycle errors. */
-    children?: React.ReactNode;
-    /** ID applied to the fallback Alert after an error, not to a persistent root element. */
-    id?: string;
-    /** Fallback error title. Defaults to the error message. */
-    title?: React.ReactNode;
-    /** Fallback error description. Defaults to the React component stack. */
-    description?: React.ReactNode;
-}
-
 export interface AppNotificationConfig {
     top?: number;
     bottom?: number;

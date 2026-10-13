@@ -4,10 +4,11 @@ import socket
 from dash_startup_loading_plugin import get_config, reset_config
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.wait import WebDriverWait
+from src.callbacks.app import preferences
+from src.config import ASSETS_PATH
+from src.layouts.app.root import index_string
 
 from src import create_app
-from src.callbacks.app import preferences
-from src.layouts.app.root import index_string
 
 
 def test_docs_startup_loading_matches_layout_background():
@@ -45,6 +46,13 @@ def test_docs_startup_preserves_layout_constraints_without_app_loading_overrides
     assert ':root[lang="en-us"] [data-locale]:not([data-locale="en-us"])' in index
     assert ':root[lang="zh-cn"] [data-locale]:not([data-locale="zh-cn"])' in index
     assert "#sidebar-menu .ant-menu-item-selected" not in index
+
+
+def test_header_layer_stays_below_drawer():
+    app = create_app({"TESTING": True})
+    header = next(component for component in app.state.dash.layout._traverse_ids() if component.id == "header")
+    assert "z-[900]" in header.className
+    assert ".z-\\[900\\]{z-index:900}" in (ASSETS_PATH / "css" / "bundle.css").read_text(encoding="utf-8")
 
 
 def test_theme_callbacks_do_not_override_root_background():

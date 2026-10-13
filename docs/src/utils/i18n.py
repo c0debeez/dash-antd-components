@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import copy
 import json
-import re
 from functools import lru_cache
 from typing import TypeVar, cast
 
@@ -1130,7 +1129,7 @@ PAGINATION_API_DESCRIPTIONS = api_descriptions("Pagination")
 STEPS_API_DESCRIPTIONS = api_descriptions("Steps")
 TABS_API_DESCRIPTIONS = api_descriptions("Tabs")
 TAB_PANE_API_DESCRIPTIONS = api_descriptions("TabPane")
-ALERT_API_DESCRIPTIONS = api_group("Alert", "AlertErrorBoundary")
+ALERT_API_DESCRIPTIONS = api_descriptions("Alert")
 DRAWER_API_DESCRIPTIONS = api_descriptions("Drawer")
 MESSAGE_API_DESCRIPTIONS = api_descriptions("Message")
 MODAL_API_DESCRIPTIONS = api_group("Modal", "ModalConfirm")

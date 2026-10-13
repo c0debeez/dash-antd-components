@@ -1,6 +1,5 @@
 export type {
     AlertProps,
-    AlertErrorBoundaryProps,
     DrawerProps,
     MessageProps,
     ModalProps,
