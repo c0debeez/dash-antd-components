@@ -58,13 +58,7 @@ def test_header_layer_stays_below_drawer():
 def test_theme_callbacks_do_not_override_root_background():
     source = preferences.register_callbacks.__code__.co_consts
 
-    assert (
-        all(
-            "document.documentElement.style.backgroundColor" not in value
-            for value in source
-            if isinstance(value, str)
-        )
-    )
+    assert all("document.documentElement.style.backgroundColor" not in value for value in source if isinstance(value, str))
 
 
 def test_english_preferences_do_not_flash_chinese_chrome(dash_duo):
@@ -149,9 +143,7 @@ def test_language_switch_preserves_sidebar_menu_nodes(dash_duo):
     server = create_app()
     dash_duo.start_server(server.state.dash)
     WebDriverWait(dash_duo.driver, 30).until(
-        lambda driver: driver.execute_script(
-            "return document.querySelector('#sidebar-menu .ant-menu-item-selected') !== null"
-        )
+        lambda driver: driver.execute_script("return document.querySelector('#sidebar-menu .ant-menu-item-selected') !== null")
     )
     dash_duo.driver.execute_script(
         """
@@ -161,9 +153,7 @@ def test_language_switch_preserves_sidebar_menu_nodes(dash_duo):
     )
     dash_duo.find_element("#language-trigger").click()
     WebDriverWait(dash_duo.driver, 30).until(
-        lambda driver: driver.execute_script(
-            "return document.getElementById('sidebar-menu')?.dataset.locale === 'en-us'"
-        )
+        lambda driver: driver.execute_script("return document.getElementById('sidebar-menu')?.dataset.locale === 'en-us'")
     )
     assert dash_duo.driver.execute_script(
         """

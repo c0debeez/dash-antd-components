@@ -42,6 +42,85 @@
     line-height: 1;
 }
 
+.listy-drag-sorting-handle {
+    background: transparent;
+    cursor: move;
+    transition:
+        background-color 0.2s,
+        color 0.2s;
+}
+
+.listy-drag-sorting-handle:hover {
+    background: var(--ant-color-fill-tertiary);
+}
+
+.listy-drag-sorting-handle:active {
+    background: var(--ant-color-fill-secondary);
+}
+
+.listy-drag-sorting-handle:focus-visible {
+    outline: 2px solid var(--ant-color-primary);
+    outline-offset: 1px;
+}
+
+[data-dnd-state="dragging"] .listy-drag-sorting-handle {
+    cursor: grabbing !important;
+}
+
+.listy-drag-sorting-list .ant-listy-item:has([data-dnd-state="dragging"]) {
+    position: relative;
+    z-index: 1;
+    background: var(--ant-color-fill-tertiary);
+}
+
+.table-drag-rows-demo .ant-table-tbody tr:has([data-dnd-state="dragging"]),
+.table-drag-handle-demo .ant-table-tbody tr:has([data-dnd-state="dragging"]) {
+    position: relative;
+    z-index: 9999;
+    background: var(--ant-color-fill-tertiary);
+}
+
+.table-drag-rows-demo tr[data-dnd-dragging],
+.table-drag-handle-demo tr[data-dnd-dragging] {
+    display: table !important;
+    table-layout: fixed;
+}
+
+.table-drag-columns-demo .ant-table-thead th:has([data-dnd-state="dragging"]) {
+    position: relative;
+    z-index: 9999;
+    opacity: 0.6;
+    background: var(--ant-color-fill-secondary);
+}
+
+.table-drag-columns-demo .ant-table-thead th:has([data-dnd-state="over"]) {
+    box-shadow: inset 2px 0 var(--ant-color-primary);
+}
+
+.table-drag-columns-demo .ant-table-thead:has(th:nth-child(1) [data-dnd-state="over"]) ~ .ant-table-tbody td:nth-child(1),
+.table-drag-columns-demo .ant-table-thead:has(th:nth-child(2) [data-dnd-state="over"]) ~ .ant-table-tbody td:nth-child(2),
+.table-drag-columns-demo .ant-table-thead:has(th:nth-child(3) [data-dnd-state="over"]) ~ .ant-table-tbody td:nth-child(3),
+.table-drag-columns-demo .ant-table-thead:has(th:nth-child(4) [data-dnd-state="over"]) ~ .ant-table-tbody td:nth-child(4),
+.table-drag-columns-demo .ant-table-thead:has(th:nth-child(5) [data-dnd-state="over"]) ~ .ant-table-tbody td:nth-child(5) {
+    background: var(--ant-color-fill-tertiary);
+}
+
+.table-drag-handle-control {
+    background: transparent;
+    border-radius: var(--ant-border-radius-sm);
+    transition: background-color 0.2s;
+}
+
+.table-drag-handle-control:hover,
+.table-drag-handle-control:focus-visible {
+    background: var(--ant-color-fill-tertiary);
+}
+
+.table-drag-handle-control:focus-visible {
+    outline: 2px solid var(--ant-color-primary);
+    outline-offset: 1px;
+}
+
 :root.dark .usage-markdown table {
     border-color: var(--ant-color-border-secondary);
     background: var(--ant-color-bg-container);

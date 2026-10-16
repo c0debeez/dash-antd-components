@@ -643,7 +643,6 @@ DEMOS = (
         "getContainer=False 时抽屉挂载在当前位置",
         render_in_current,
         python_callback=open_callback_source("drawer-current-open", "drawer-current"),
-        wide=True,
     ),
     DemoSpec(
         "drawer-form",
@@ -652,7 +651,6 @@ DEMOS = (
         "在抽屉中完成临时的数据录入任务",
         form_in_drawer,
         python_callback=FORM_CALLBACK,
-        wide=True,
     ),
     DemoSpec(
         "drawer-profile",
@@ -661,7 +659,6 @@ DEMOS = (
         "使用 Descriptions 在抽屉中展示用户资料",
         profile,
         python_callback=open_callback_source("drawer-profile-open", "drawer-profile"),
-        wide=True,
     ),
     DemoSpec(
         "drawer-nested",
@@ -681,7 +678,6 @@ DEMOS = (
         "size 支持预设值、数字、像素、百分比和视口单位",
         sizes,
         python_callback=open_callback_source("drawer-size-open", "drawer-size") + SIZE_CALLBACK,
-        wide=True,
     ),
     DemoSpec(
         "drawer-mask",

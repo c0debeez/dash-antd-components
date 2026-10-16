@@ -66,6 +66,14 @@ def direction_switch_icon(direction="ltr"):
 
 def theme_menu(locale="zh-cn", theme="system", compact=False, happy=False):
     current_theme = theme if theme in {"system", "light", "dark"} else "system"
+
+    def badge(key, selected):
+        return dac.Badge(
+            id=f"{key}-badge",
+            status="processing",
+            style={} if selected else {"display": "none"},
+        )
+
     items: tuple[tuple[str, IconName, str], ...] = (
         ("theme-system", "sync-outlined", "system_theme"),
         ("theme-light", "sun-outlined", "light_theme"),
@@ -78,7 +86,7 @@ def theme_menu(locale="zh-cn", theme="system", compact=False, happy=False):
             "label": html.Span(
                 [
                     html.Span(text(label_key, locale), className="usage-theme-menu-label-text"),
-                    dac.Badge(status="processing") if key == f"theme-{current_theme}" else None,
+                    badge(key, key == f"theme-{current_theme}"),
                 ],
                 className="inline-flex items-center gap-2",
             ),
@@ -94,7 +102,7 @@ def theme_menu(locale="zh-cn", theme="system", compact=False, happy=False):
                 "label": html.Span(
                     [
                         html.Span(text("compact_theme", locale), className="usage-theme-menu-label-text"),
-                        dac.Badge(status="processing") if compact else None,
+                        badge("theme-compact", compact),
                     ],
                     className="inline-flex items-center gap-2",
                 ),
@@ -106,7 +114,7 @@ def theme_menu(locale="zh-cn", theme="system", compact=False, happy=False):
                 "label": html.Span(
                     [
                         html.Span(text("happy_theme", locale), className="usage-theme-menu-label-text"),
-                        dac.Badge(status="processing") if happy else None,
+                        badge("theme-happy", happy),
                     ],
                     className="inline-flex items-center gap-2",
                 ),
@@ -171,9 +179,19 @@ def sidebar_labels(app) -> dict[str, dict[str, str]]:
 
 def chrome_labels() -> dict[str, dict[str, str]]:
     keys = (
-        "language_tooltip", "search_tooltip", "search_placeholder", "search_empty", "collapse_menu",
-        "direction_ltr_tooltip", "direction_rtl_tooltip", "system_theme", "light_theme", "dark_theme",
-        "compact_theme", "happy_theme",
+        "language_tooltip",
+        "search_tooltip",
+        "search_placeholder",
+        "search_empty",
+        "collapse_menu",
+        "expand_menu",
+        "direction_ltr_tooltip",
+        "direction_rtl_tooltip",
+        "system_theme",
+        "light_theme",
+        "dark_theme",
+        "compact_theme",
+        "happy_theme",
     )
     return {locale: {key: text(key, locale) for key in keys} for locale in ("zh-cn", "en-us")}
 
@@ -185,10 +203,7 @@ def navigation_index(app) -> dict[str, Any]:
     keywords = {item["key"]: item["keywords"] for item in document_search_index(app.get_relative_path)}
     return {
         "base": app.get_relative_path("/"),
-        "pages": {
-            page.key: {"parent": page.parent, "category": page.category, "icon": page.icon}
-            for page in PAGES
-        },
+        "pages": {page.key: {"parent": page.parent, "category": page.category, "icon": page.icon} for page in PAGES},
         "demos": demo_pages(),
         "categories": [{"key": category, "icon": CATEGORY_ICONS[category]} for category in CATEGORY_TITLES],
         "search": [

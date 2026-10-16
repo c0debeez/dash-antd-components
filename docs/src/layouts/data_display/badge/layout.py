@@ -347,15 +347,14 @@ DEMOS = (
     DemoSpec("badge-offset", "badge", "自定义位置偏移", "通过 offset 调整徽标位置", offset),
     DemoSpec("badge-size", "badge", "大小", "设置数字徽标的中号和小号尺寸", sizes),
     DemoSpec("badge-status", "badge", "状态点", "展示五种预设状态及其文字", status),
-    DemoSpec("badge-colorful", "badge", "多彩徽标", "使用预设颜色或自定义颜色值", colorful, wide=True),
-    DemoSpec("badge-ribbon", "badge", "缎带", "在卡片上展示不同颜色的缎带徽标", ribbon, wide=True),
+    DemoSpec("badge-colorful", "badge", "多彩徽标", "使用预设颜色或自定义颜色值", colorful),
+    DemoSpec("badge-ribbon", "badge", "缎带", "在卡片上展示不同颜色的缎带徽标", ribbon),
     DemoSpec(
         "badge-style-class",
         "badge",
         "自定义语义结构的样式和类",
         "通过 classNames 和 styles 定制 Badge 与 Ribbon",
         semantic_style,
-        wide=True,
     ),
     DemoSpec("badge-title", "badge", "自定义标题", "设置鼠标悬停时显示的原生 title", title),
 )

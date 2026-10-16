@@ -1379,9 +1379,7 @@ def check() -> None:
     bundle = BUNDLE_PATH.read_text(encoding="utf-8")
     expected_bundle = render_demo_function_bundle(bundle)
     if bundle != expected_bundle:
-        raise RuntimeError(
-            "src/assets/js/bundle.js demo function registry is stale; run python -m src.utils.docgen generate"
-        )
+        raise RuntimeError("src/assets/js/bundle.js demo function registry is stale; run python -m src.utils.docgen generate")
 
     from ..layouts.registry import DEMOS
     from ..layouts.spec import FUNCTION_REFERENCE

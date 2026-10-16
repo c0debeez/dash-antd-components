@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dash-ant-design"
-version = "0.2.0"
+version = "0.1.1"
 description = "Ant Design components for Plotly Dash"
 authors = [{ name = "C0deBeez", email = "ethan.zhang2016@gmail.com" }]
 readme = "README.md"
@@ -36,7 +36,6 @@ dev = [
     "babel>=2.18.0",
     "dash-devtools-plus>=0.1.4",
     "dash-pdf-components>=0.3.0",
-    "dash-startup-loading-plugin",
     "dash[fastapi,testing]==4.4.1",
     "fonttools[woff]==4.64.0",
     "httpx>=0.28.1",
@@ -53,7 +52,6 @@ dev = [
 docs = [
     "dash[async,fastapi]==4.4.1",
     "dash-pdf-components>=0.3.0",
-    "dash-startup-loading-plugin>=2.0.0",
     "babel>=2.18.0",
     "fastapi>=0.141.1",
     "httpx>=0.28.1",
@@ -66,10 +64,14 @@ docs = [
     "redis>=6.0.0",
     "ruff>=0.9.0",
     "uvicorn[standard]>=0.41.0",
+    "dash-splash-plugin",
 ]
 
 [tool.uv.dependency-groups]
 docs = { requires-python = ">=3.13" }
+
+[tool.uv.sources]
+dash-splash-plugin = { path = "../dash-splash-plugin", editable = true }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -121,6 +123,3 @@ target-version = "py310"
     "E501", # line too long
     "W605",
 ]
-
-[tool.uv.sources]
-dash-startup-loading-plugin = { path = "../dash-startup-loading-plugin", editable = true }

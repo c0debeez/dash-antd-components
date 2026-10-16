@@ -301,7 +301,7 @@ DEMOS = (
         download,
         python_callback=DOWNLOAD_CALLBACK,
     ),
-    DemoSpec("qr-code-error-level", "qr-code", "纠错比例", "比较四种纠错等级", error_level, wide=True),
+    DemoSpec("qr-code-error-level", "qr-code", "纠错比例", "比较四种纠错等级", error_level),
     DemoSpec("qr-code-advanced", "qr-code", "高级用法", "结合 Popover 展示紧凑二维码", advanced),
     DemoSpec(
         "qr-code-semantic-style",

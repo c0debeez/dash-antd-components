@@ -475,7 +475,6 @@ DEMOS = (
         "前缀/后缀",
         "在输入框中添加前缀、后缀或紧凑组合。",
         prefix_suffix,
-        wide=True,
     ),
     DemoSpec(
         "input-number-controls",
@@ -491,9 +490,8 @@ DEMOS = (
         "使用浏览器端回调实现 React ref 的聚焦和光标选项。",
         focus,
         python_callback=FOCUS_CALLBACK,
-        wide=True,
     ),
-    DemoSpec("input-number-size", "input-number", "三种大小", "展示大、中、小三种尺寸。", sizes, wide=True),
+    DemoSpec("input-number-size", "input-number", "三种大小", "展示大、中、小三种尺寸。", sizes),
     DemoSpec(
         "input-number-digit",
         "input-number",
@@ -546,6 +544,5 @@ DEMOS = (
         dash_state,
         python_callback=STATE_CALLBACK,
         source="dash",
-        wide=True,
     ),
 )

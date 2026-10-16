@@ -4,7 +4,7 @@ import subprocess
 import pytest
 from ruff import find_ruff_bin
 from src.layouts.registry import DEMOS
-from src.utils.example_source import format_python_example
+from src.utils.example_source import format_python_example, variable_annotations
 
 
 def test_imports_move_to_header_and_functions_are_separated():
@@ -55,11 +55,74 @@ def test_empty_source_and_invalid_source():
         format_python_example("def invalid(:")
 
 
+def test_variable_annotations_become_assignments_without_losing_values_or_comments():
+    source = """from typing import Literal
+
+# Available button colors.
+colors: tuple[
+    Literal["default", "primary"], ...
+] = (
+    "default",  # Follow the default palette.
+    "primary",
+)
+
+def build():
+    颜色: list[str] = ["亮色", "暗色"]
+    (selected): str = (
+        "primary"
+    )
+    return 颜色, selected
+"""
+    formatted = format_python_example(source)
+    assert "from typing import Literal" not in formatted
+    assert "colors = (" in formatted
+    assert '颜色 = ["亮色", "暗色"]' in formatted
+    assert "# Available button colors." in formatted
+    assert "# Follow the default palette." in formatted
+    assert not list(variable_annotations(ast.parse(formatted)))
+    original, simplified = {}, {}
+    exec(source, original)  # noqa: S102 - executes only this test's fixed source fixture.
+    exec(formatted, simplified)  # noqa: S102 - executes only the formatted fixed fixture.
+    assert original["colors"] == simplified["colors"]
+    assert original["build"]() == simplified["build"]()
+
+
+def test_class_field_annotations_remain_available_at_runtime():
+    source = """from typing import Literal, TypedDict
+
+class Options(TypedDict):
+    mode: Literal["light", "dark"]
+
+class Settings:
+    mode: Literal["light", "dark"] = "light"
+
+options: Options = {"mode": "dark"}
+"""
+    formatted = format_python_example(source)
+    assert "Literal" in formatted
+    namespace = {}
+    exec(formatted, namespace)  # noqa: S102 - verifies the fixed fixture's runtime field definitions.
+    assert namespace["Options"].__required_keys__ == {"mode"}
+    assert "mode" in namespace["Settings"].__annotations__
+    assert namespace["options"] == {"mode": "dark"}
+
+
+def test_example_dependencies_exclude_types_used_only_in_variable_annotations():
+    button = DEMOS["button-color-variant"].python_source_for("zh-cn")
+    table = DEMOS["table-basic"].python_source_for("zh-cn")
+    assert "colors = (" in button
+    assert "Literal" not in button
+    assert "DATA = [" in table
+    assert "TableRow" not in table
+    assert "TypedDict" not in table
+
+
 @pytest.mark.parametrize("locale", ["zh-cn", "en-us"])
 def test_all_demo_sources_have_header_imports_and_standard_spacing(locale, tmp_path):
     for demo in DEMOS.values():
         source = demo.python_source_for(locale)
         tree = ast.parse(source)
+        assert not list(variable_annotations(tree)), demo.id
         body_started = False
         for index, statement in enumerate(tree.body):
             if index == 0 and isinstance(statement, ast.Expr) and isinstance(statement.value, ast.Constant):

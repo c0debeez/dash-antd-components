@@ -6,6 +6,8 @@ from typing import Any, Literal, TypedDict
 
 from dash import ClientsideFunction, Input, Output, State, no_update
 
+import dash_antd_components as dac
+
 from ...layouts.app.cache import render_overview, render_standalone_demo
 from ...layouts.app.pages import not_found
 from ...layouts.registry import get_demo
@@ -51,12 +53,20 @@ def register_callbacks(app) -> None:
         State("route", "data"),
     )
 
+    app.clientside_callback(
+        ClientsideFunction(namespace="docs", function_name="loadPdfOfficialExamples"),
+        Output("pdf-official-script-status", "data"),
+        Input("route", "data"),
+        State("navigation-index", "data"),
+    )
+
     @app.callback(
         Output("content", "children"),
         Output("content", "data-route-ready"),
         Output("content", "data-rendered-locale"),
         Input("route", "data"),
         Input("locale", "data"),
+        Input("pdf-official-script-status", "data"),
         State("content", "data-route-ready"),
         State("content", "data-rendered-locale"),
         running=[
@@ -65,11 +75,29 @@ def register_callbacks(app) -> None:
             (Output("content", "hidden"), True, False),
         ],
     )
-    def render_route(route: Route | None, locale_value: Any, ready: str | None, rendered_locale: str | None):
+    def render_route(
+        route: Route | None,
+        locale_value: Any,
+        pdf_script_status: str | None,
+        ready: str | None,
+        rendered_locale: str | None,
+    ):
         locale = normalize_locale(locale_value)
         route = route or {"kind": "overview", "key": None}
         key = route.get("key")
         route_id = "overview" if route["kind"] == "overview" else key
+        needs_pdf_script = (route["kind"] == "component" and key == "pdf-examples") or (
+            route["kind"] == "example" and key == "pdf-generation"
+        )
+        if needs_pdf_script and pdf_script_status != "ready":
+            if pdf_script_status == "error":
+                message = (
+                    "Failed to load PDF examples. Refresh the page to retry."
+                    if locale == "en-us"
+                    else "PDF 示例脚本加载失败，请刷新页面重试。"
+                )
+                return dac.Alert(title=message, type="error", showIcon=True), "pdf-error", locale
+            return dac.Skeleton(active=True, paragraph={"rows": 6}), "pdf-loading", locale
         if ready != "false" and ready == route_id and rendered_locale == locale:
             return no_update, no_update, no_update
         if route["kind"] == "overview":

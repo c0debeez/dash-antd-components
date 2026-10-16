@@ -581,7 +581,7 @@ DEMOS = (
         size,
         python_callback=SIZE_CALLBACK,
     ),
-    DemoSpec("button-disabled", "button", "不可用状态", "disabled 禁用按钮。", disabled, wide=True),
+    DemoSpec("button-disabled", "button", "不可用状态", "disabled 禁用按钮。", disabled),
     DemoSpec(
         "button-loading",
         "button",
@@ -600,7 +600,7 @@ DEMOS = (
     ),
     DemoSpec("button-ghost", "button", "幽灵按钮", "透明背景按钮。", ghost),
     DemoSpec("button-danger", "button", "危险按钮", "危险操作样式。", danger),
-    DemoSpec("button-block", "button", "Block 按钮", "按钮填满父容器。", block, wide=True),
+    DemoSpec("button-block", "button", "Block 按钮", "按钮填满父容器。", block),
     DemoSpec("button-gradient", "button", "渐变按钮", "使用语义类名定制按钮。", gradient),
     DemoSpec(
         "button-wave",
@@ -666,14 +666,21 @@ def browser_action():
 
 LOADING_CALLBACK = """@app.callback(
     Input("feedback-auto-spin-demo", "n_clicks"),
-    running=[
-        (Output("feedback-auto-spin-demo", "loading"), True, False),
-        (Output("feedback-auto-spin-demo", "children"), "处理中", "按钮示例"),
-    ],
+    running=[(Output("feedback-auto-spin-demo", "loading"), True, False)],
     prevent_initial_call=True,
 )
 def update_loading(_):
-    time.sleep(1)"""
+    time.sleep(1)
+
+app.clientside_callback(
+    '''function(loading, locale) {
+        const english = locale === 'en-us';
+        return loading ? (english ? 'Processing' : '处理中') : (english ? 'Button demo' : '按钮示例');
+    }''',
+    Output("feedback-auto-spin-demo", "children"),
+    Input("feedback-auto-spin-demo", "loading"),
+    Input("locale", "data"),
+)"""
 
 DOWNLOAD_CALLBACK = """from fastapi.responses import Response
 

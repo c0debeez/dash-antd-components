@@ -1,14 +1,8 @@
 import React from "react";
 import { AffixProps } from "props/other";
-import { AsyncBoundary } from "../../fragments/AsyncBoundary";
-
-const LazyAffix = React.lazy(() => import(/* webpackChunkName: "async-other" */ "../../fragments/Affix"));
+import AffixRuntime from "../../fragments/Affix";
 
 /** Affix */
-const Affix = (props: AffixProps) => (
-    <AsyncBoundary componentName="Affix" group="other" componentProps={props as unknown as Record<string, unknown>}>
-        <LazyAffix {...props} />
-    </AsyncBoundary>
-);
+const Affix = (props: AffixProps) => <AffixRuntime {...props} />;
 
 export default Affix;

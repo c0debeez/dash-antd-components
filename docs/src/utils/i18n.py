@@ -1289,11 +1289,7 @@ def localize_component(value: T, locale=DEFAULT_LOCALE) -> T:
 
 def localize_component_value(value, locale):
     if isinstance(value, str):
-        return (
-            CONTENT_TRANSLATOR.replace(value)
-            if normalize_locale(locale) == ENGLISH_LOCALE
-            else value
-        )
+        return CONTENT_TRANSLATOR.replace(value) if normalize_locale(locale) == ENGLISH_LOCALE else value
     if isinstance(value, list):
         return [localize_component_value(item, locale) for item in value]
     if isinstance(value, tuple):

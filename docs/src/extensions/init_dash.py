@@ -6,8 +6,7 @@ from typing import Any, cast
 
 from dash import Dash
 from dash.backends._fastapi import reset_current_request, set_current_request
-from dash_startup_loading_plugin import get_config as get_startup_loading_config
-from dash_startup_loading_plugin import setup as setup_startup_loading
+from dash_splash_plugin import setup
 from fastapi import FastAPI, Request
 
 from ..config import ASSETS_PATH
@@ -38,8 +37,7 @@ def fix_devtools_plus_callback_metadata() -> None:
 def init_dash(app: FastAPI) -> None:
     """Create and bind one Dash application to a FastAPI instance."""
 
-    if hasattr(get_startup_loading_config(), "background"):
-        cast(Any, setup_startup_loading)(background="#f7f9fc", dark_background="#0b1018")
+    setup(background="#f7f9fc", dark_background="#0b1018")
 
     @app.middleware("http")
     async def dash_request_context(request: Request, call_next):
@@ -56,6 +54,7 @@ def init_dash(app: FastAPI) -> None:
         server=app,  # type:ignore
         backend="fastapi",
         assets_folder=str(ASSETS_PATH),
+        assets_ignore=r"^pdf-official-examples\.js$",
         enable_mcp=True,
         update_title="",
         suppress_callback_exceptions=True,

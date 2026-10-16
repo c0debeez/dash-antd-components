@@ -8,6 +8,8 @@ from dash import Input, Output, State, ctx, html, no_update
 
 import dash_antd_components as dac
 
+from ...utils.i18n import normalize_locale
+
 ASYNC_USERS = [
     {
         "login": "afc163",
@@ -65,12 +67,14 @@ def register_callbacks(app):
             "_": Input("mentions-form", "n_finish_failed"),
             "values": State("mentions-form", "values"),
             "errors": State("mentions-form", "errorFields"),
+            "locale": State("locale", "data"),
         },
     )
-    def show_mention_form_result(n_submit, _, values, errors):
+    def show_mention_form_result(n_submit, _, values, errors, locale):
+        english = normalize_locale(locale) == "en-us"
         if ctx.triggered_id == "mentions-form" and n_submit:
-            return f"提交成功：{values!r}"
-        return f"校验失败：{errors!r}"
+            return f"Submitted successfully: {values!r}" if english else f"提交成功：{values!r}"
+        return f"Validation failed: {errors!r}" if english else f"校验失败：{errors!r}"
 
     @app.callback(
         Output("mentions-form-coders", "value"),

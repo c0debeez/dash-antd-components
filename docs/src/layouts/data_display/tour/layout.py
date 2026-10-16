@@ -456,7 +456,6 @@ DEMOS = (
         "依次展示引导卡片支持的十二种位置。",
         placement,
         python_callback=PLACEMENT_CALLBACK,
-        wide=True,
     ),
     DemoSpec(
         "tour-mask",
@@ -491,7 +490,6 @@ DEMOS = (
         "动态调整高亮区域的间距和圆角。",
         custom_gap,
         python_callback=GAP_CALLBACK,
-        wide=True,
     ),
     DemoSpec(
         "tour-style-class",

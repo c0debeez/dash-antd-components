@@ -9,6 +9,8 @@ from dash import Input, Output, State, ctx, html, no_update
 
 import dash_antd_components as dac
 
+from ...utils.i18n import localize_component, normalize_locale
+
 UPLOAD_COMPONENT_IDS = (
     "upload-avatar-card",
     "upload-avatar-circle",
@@ -79,17 +81,21 @@ def register_callbacks(app):  # noqa: C901
     @app.callback(
         Output("upload-basic-message", "children"),
         Input("upload-basic-target", "changedFile"),
+        State("locale", "data"),
         prevent_initial_call=True,
     )
-    def show_basic_upload_status(changed_file):
+    def show_basic_upload_status(changed_file, locale):
         if not changed_file or changed_file.get("status") == "uploading":
             return no_update
 
-        name = changed_file.get("name") or "未命名文件"
+        english = normalize_locale(locale) == "en-us"
+        name = changed_file.get("name") or ("Unnamed file" if english else "未命名文件")
         if changed_file.get("status") == "done":
-            return dac.Message(f"文件 {name} 上传成功", type="success", key=changed_file.get("uid"))
+            message = f"File {name} uploaded successfully" if english else f"文件 {name} 上传成功"
+            return dac.Message(message, type="success", key=changed_file.get("uid"))
         if changed_file.get("status") == "error":
-            return dac.Message(f"文件 {name} 上传失败", type="error", key=changed_file.get("uid"))
+            message = f"Failed to upload file {name}" if english else f"文件 {name} 上传失败"
+            return dac.Message(message, type="error", key=changed_file.get("uid"))
         return no_update
 
     @app.callback(
@@ -98,34 +104,35 @@ def register_callbacks(app):  # noqa: C901
         inputs={
             "card_file": Input("upload-avatar-card", "changedFile"),
             "circle_file": Input("upload-avatar-circle", "changedFile"),
+            "locale": State("locale", "data"),
         },
     )
-    def update_avatar(card_file, circle_file):
+    def update_avatar(card_file, circle_file, locale):
         file = card_file if ctx.triggered_id == "upload-avatar-card" else circle_file
         if not file:
             return no_update
 
         validation_error = avatar_validation_error(file)
         if validation_error:
-            return dac.Message(validation_error, type="error", key=file.get("uid"))
+            return dac.Message(localize_component(validation_error, locale), type="error", key=file.get("uid"))
 
         return no_update
 
-    def avatar_trigger(loading=False):
+    def avatar_trigger(loading=False, locale="zh-cn"):
         return html.Button(
             [
                 dac.Icon(icon="loading-outlined" if loading else "plus-outlined"),
-                html.Div("上传", style={"marginTop": 8}),
+                html.Div(localize_component("上传", locale), style={"marginTop": 8}),
             ],
             type="button",
             style={"border": 0, "background": "none"},
         )
 
-    def avatar_result(file, component_id, round_avatar=False):
+    def avatar_result(file, component_id, round_avatar=False, locale="zh-cn"):
         if not file:
             return no_update
         if file.get("status") == "uploading":
-            return avatar_trigger(loading=True)
+            return avatar_trigger(loading=True, locale=locale)
         preview_src = file.get("thumbUrl") or file.get("url")
         if file.get("status") != "done" or not preview_src:
             return no_update
@@ -187,14 +194,15 @@ def register_callbacks(app):  # noqa: C901
             inputs={
                 "file": Input(component_id, "changedFile"),
                 "_": Input(f"{component_id}-delete-button", "n_clicks", allow_optional=True),
+                "locale": State("locale", "data"),
             },
         )
-        def update_avatar_state(file, _):
+        def update_avatar_state(file, _, locale):
             if ctx.triggered_id == f"{component_id}-delete-button":
-                return avatar_trigger(), []
+                return avatar_trigger(locale=locale), []
             if file and (file.get("status") == "error" or avatar_validation_error(file)):
-                return avatar_trigger(), []
-            return avatar_result(file, component_id, round_avatar), no_update
+                return avatar_trigger(locale=locale), []
+            return avatar_result(file, component_id, round_avatar, locale), no_update
 
     register_avatar_state("upload-avatar-card")
     register_avatar_state("upload-avatar-circle", round_avatar=True)

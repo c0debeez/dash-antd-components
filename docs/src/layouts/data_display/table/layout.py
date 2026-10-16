@@ -5,10 +5,10 @@ from dataclasses import replace
 from typing import Any, Literal, TypedDict
 
 from dash import dcc, html
-from dash.exceptions import PreventUpdate
 
 import dash_antd_components as dac
 
+from ....utils.clientside_source import bundled_clientside_script
 from ...spec import DemoSpec, referenced_names
 
 
@@ -46,6 +46,7 @@ BASIC_COLUMNS = [
     {"title": "年龄", "dataIndex": "age", "key": "age"},
     {"title": "住址", "dataIndex": "address", "key": "address"},
 ]
+TABLE_DRAG_TRANSITION = {"duration": 200, "easing": "cubic-bezier(0.25, 1, 0.5, 1)", "idle": True}
 
 HIDDEN_COLUMNS = [{"title": f"列 {index}", "dataIndex": "address", "key": str(index)} for index in range(1, 9)]
 
@@ -143,9 +144,7 @@ FILTER_DATA = [{**row, "name": name} for row, name in zip(DATA[:4], ("李明", "
 
 SCORE_DATA = [
     {"key": row["key"], "name": row["name"], "chinese": chinese, "math": math, "english": english}
-    for row, (chinese, math, english) in zip(
-        FILTER_DATA, [(98, 60, 70), (98, 66, 89), (98, 90, 70), (88, 99, 89)], strict=True
-    )
+    for row, (chinese, math, english) in zip(FILTER_DATA, [(98, 60, 70), (98, 66, 89), (98, 90, 70), (88, 99, 89)], strict=True)
 ]
 
 
@@ -230,9 +229,7 @@ def controlled_columns(filters=None, sorter=None):
                 {
                     "filters": [{"text": value, "value": value} for value in values],
                     "filteredValue": filters.get(field),
-                    "onFilter": {"function": "table.filterName"}
-                    if field == "name"
-                    else {"function": "table.filterAddress"},
+                    "onFilter": {"function": "table.filterName"} if field == "name" else {"function": "table.filterAddress"},
                 }
                 if values
                 else {}
@@ -350,9 +347,7 @@ def row_edit_rows(rows, editing_key=None):
             ]
         else:
             actions = [
-                dac.Button(
-                    "编辑", id={"type": "table-row-edit", "key": key}, type="link", disabled=editing_key is not None
-                )
+                dac.Button("编辑", id={"type": "table-row-edit", "key": key}, type="link", disabled=editing_key is not None)
             ]
         rendered.append({**row, **cells, "operation": dac.Space(actions)})
     return rendered
@@ -1108,10 +1103,7 @@ def editable_rows():
             dac.Table(
                 id="table-editable-row",
                 bordered=True,
-                columns=[
-                    {**column, "width": width}
-                    for column, width in zip(BASIC_COLUMNS, ("25%", "15%", "40%"), strict=True)
-                ]
+                columns=[{**column, "width": width} for column, width in zip(BASIC_COLUMNS, ("25%", "15%", "40%"), strict=True)]
                 + [{"title": "操作", "dataIndex": "operation", "key": "operation"}],
                 dataSource=row_edit_rows(rows),
             ),
@@ -1208,17 +1200,28 @@ def drag_sort_rows():
                 row["name"],
                 sortableId=row["key"],
                 index=index,
+                elementSelector="tr",
                 group="table-drag-rows",
                 data={"key": row["key"]},
                 style={"cursor": "move", "minHeight": 24, "width": "100%"},
+                transition=TABLE_DRAG_TRANSITION,
             ),
         }
         for index, row in enumerate(DATA[:3])
     ]
     return dac.DragDropProvider(
-        dac.Table(id="table-drag-rows", columns=BASIC_COLUMNS, dataSource=rows, pagination=False),
+        dac.Table(
+            id="table-drag-rows",
+            className="table-drag-rows-demo",
+            rowKey="key",
+            columns=BASIC_COLUMNS,
+            dataSource=rows,
+            pagination=False,
+        ),
         id="table-drag-rows-provider",
         eventTypes=["dragEnd"],
+        pointerActivationDistance=1,
+        axis="vertical",
     )
 
 
@@ -1240,10 +1243,12 @@ def drag_sort_columns():
                 column["title"],
                 sortableId=column["key"],
                 index=index,
+                elementSelector="th",
                 group="table-drag-columns",
                 data={"key": column["key"]},
                 tag="span",
                 style={"cursor": "move", "display": "block", "width": "100%"},
+                transition=TABLE_DRAG_TRANSITION,
             ),
         }
         for index, column in enumerate(columns)
@@ -1251,6 +1256,8 @@ def drag_sort_columns():
     return dac.DragDropProvider(
         dac.Table(
             id="table-drag-columns",
+            className="table-drag-columns-demo",
+            rowKey="key",
             columns=sortable_columns,
             dataSource=[
                 {
@@ -1261,9 +1268,12 @@ def drag_sort_columns():
                 }
                 for index, row in enumerate(DATA[:3])
             ],
+            pagination=False,
         ),
         id="table-drag-columns-provider",
         eventTypes=["dragEnd"],
+        pointerActivationDistance=1,
+        axis="horizontal",
     )
 
 
@@ -1272,8 +1282,9 @@ def drag_handle_rows():
         {
             "title": "",
             "key": "sort",
-            "width": 48,
+            "width": 80,
             "dataIndex": "sort",
+            "align": "center",
         },
         *BASIC_COLUMNS,
     ]
@@ -1283,20 +1294,32 @@ def drag_handle_rows():
             "sort": dac.Sortable(
                 sortableId=row["key"],
                 index=index,
+                elementSelector="tr",
                 group="table-drag-handle",
                 data={"key": row["key"]},
                 handle=dac.Icon(icon="holder-outlined", style={"color": "var(--ant-color-text-tertiary)"}),
                 handleAriaLabel="拖拽排序",
-                handleStyle={"border": 0, "background": "transparent", "padding": 0},
+                handleClassName="table-drag-handle-control",
+                handleStyle={"width": 24, "height": 24, "padding": 0, "border": 0},
                 style={"minHeight": 24, "width": "100%"},
+                transition=TABLE_DRAG_TRANSITION,
             ),
         }
         for index, row in enumerate(DATA[:3])
     ]
     return dac.DragDropProvider(
-        dac.Table(id="table-drag-handle", columns=columns, dataSource=rows, pagination=False),
+        dac.Table(
+            id="table-drag-handle",
+            className="table-drag-handle-demo",
+            rowKey="key",
+            columns=columns,
+            dataSource=rows,
+            pagination=False,
+        ),
         id="table-drag-handle-provider",
         eventTypes=["dragEnd"],
+        pointerActivationDistance=1,
+        axis="vertical",
     )
 
 
@@ -1321,9 +1344,7 @@ def unified_column_config():
 
 
 def custom_ellipsis_tooltip():
-    return dac.Table(
-        columns=ellipsis_columns(tooltip=True), dataSource=ellipsis_rows(tooltip=True), tableLayout="fixed"
-    )
+    return dac.Table(columns=ellipsis_columns(tooltip=True), dataSource=ellipsis_rows(tooltip=True), tableLayout="fixed")
 
 
 def custom_empty():
@@ -1395,9 +1416,7 @@ def virtual_list():
             dac.Space(
                 [
                     *[
-                        dac.Switch(
-                            id=f"table-virtual-{name}", checked=checked, checkedChildren=label, unCheckedChildren=label
-                        )
+                        dac.Switch(id=f"table-virtual-{name}", checked=checked, checkedChildren=label, unCheckedChildren=label)
                         for name, label, checked in [
                             ("bordered", "边框", True),
                             ("fixed", "固定列", True),
@@ -1450,9 +1469,7 @@ def responsive():
 def pagination():
     return dac.Flex(
         [
-            dac.RadioGroup(
-                id="table-pagination-top", options=["topStart", "topCenter", "topEnd", "none"], value="topStart"
-            ),
+            dac.RadioGroup(id="table-pagination-top", options=["topStart", "topCenter", "topEnd", "none"], value="topStart"),
             dac.RadioGroup(
                 id="table-pagination-bottom",
                 options=["bottomStart", "bottomCenter", "bottomEnd", "none"],
@@ -1701,6 +1718,35 @@ dacfuncs.table.dynamicActions = function () {
     );
 };
 """
+TABLE_DRAG_ROWS_JS = bundled_clientside_script("table-drag-rows.js")
+TABLE_DRAG_COLUMNS_JS = bundled_clientside_script("table-drag-columns.js")
+TABLE_DRAG_ROWS_CALLBACK = """
+app.clientside_callback(
+    ClientsideFunction(namespace="docs", function_name="reorderTableRows"),
+    Output("table-drag-rows", "dataSource"),
+    Input("table-drag-rows-provider", "dragEvent"),
+    State("table-drag-rows", "dataSource"),
+    prevent_initial_call=True,
+)
+"""
+TABLE_DRAG_COLUMNS_CALLBACK = """
+app.clientside_callback(
+    ClientsideFunction(namespace="docs", function_name="reorderTableColumns"),
+    Output("table-drag-columns", "columns"),
+    Input("table-drag-columns-provider", "dragEvent"),
+    State("table-drag-columns", "columns"),
+    prevent_initial_call=True,
+)
+"""
+TABLE_DRAG_HANDLE_CALLBACK = """
+app.clientside_callback(
+    ClientsideFunction(namespace="docs", function_name="reorderTableRows"),
+    Output("table-drag-handle", "dataSource"),
+    Input("table-drag-handle-provider", "dragEvent"),
+    State("table-drag-handle", "dataSource"),
+    prevent_initial_call=True,
+)
+"""
 
 
 def callback_source(*names):
@@ -1739,9 +1785,7 @@ def callback_source(*names):
 
     source = (Path(__file__).parents[3] / "callbacks/data_display/table.py").read_text()
     register = next(
-        node
-        for node in ast.parse(source).body
-        if isinstance(node, ast.FunctionDef) and node.name == "register_callbacks"
+        node for node in ast.parse(source).body if isinstance(node, ast.FunctionDef) and node.name == "register_callbacks"
     )
     callbacks = {node.name: node for node in register.body if isinstance(node, ast.FunctionDef)}
     snippets = ["from dash import ALL, Input, Output, State, ctx, no_update\nfrom dash.exceptions import PreventUpdate"]
@@ -1973,27 +2017,33 @@ DEMOS = (
         "table-drag-sort",
         "table",
         "拖拽排序",
-        "使用 DragDropProvider 和 Sortable，通过 Dash 回调调整行顺序。",
+        "使用 DragDropProvider 和 Sortable，在浏览器端调整行顺序。",
         drag_sort_rows,
-        python_callback=callback_source("reorder_table_rows"),
+        python_callback=TABLE_DRAG_ROWS_CALLBACK,
+        javascript=TABLE_DRAG_ROWS_JS,
+        python_preamble="from dash import ClientsideFunction, Input, Output, State",
         wide=True,
     ),
     DemoSpec(
         "table-column-drag-sort",
         "table",
         "列拖拽排序",
-        "在列标题中直接使用 Sortable，并通过 Dash 回调调整列顺序。",
+        "在列标题中使用 Sortable，在浏览器端调整列顺序。",
         drag_sort_columns,
-        python_callback=callback_source("reorder_table_columns"),
+        python_callback=TABLE_DRAG_COLUMNS_CALLBACK,
+        javascript=TABLE_DRAG_COLUMNS_JS,
+        python_preamble="from dash import ClientsideFunction, Input, Output, State",
         wide=True,
     ),
     DemoSpec(
         "table-drag-handle",
         "table",
         "拖拽手柄列",
-        "使用 Sortable.handle 作为拖拽手柄，并通过 Dash 回调调整行顺序。",
+        "使用 Sortable.handle 作为拖拽手柄，在浏览器端调整行顺序。",
         drag_handle_rows,
-        python_callback=callback_source("reorder_table_rows_with_handle"),
+        python_callback=TABLE_DRAG_HANDLE_CALLBACK,
+        javascript=TABLE_DRAG_ROWS_JS,
+        python_preamble="from dash import ClientsideFunction, Input, Output, State",
         wide=True,
     ),
     DemoSpec("table-ellipsis", "table", "单元格自动省略", "固定布局下省略超出列宽的文本。", ellipsis),
@@ -2084,32 +2134,6 @@ DEMOS = (
 )
 
 
-def reorder_from_drag_event(event, items):
-    if not event or event.get("type") != "dragEnd" or event.get("canceled"):
-        raise PreventUpdate
-    source = event.get("source") or {}
-    source_key = (source.get("data") or {}).get("key", source.get("id"))
-    target_index = source.get("index")
-    reordered = list(items or [])
-    source_index = next(
-        (index for index, item in enumerate(reordered) if str(item.get("key")) == str(source_key)),
-        None,
-    )
-    if source_index is None or not isinstance(target_index, int) or not (0 <= target_index < len(reordered)):
-        raise PreventUpdate
-    reordered.insert(target_index, reordered.pop(source_index))
-    return reordered
-
-
-def update_row_sortable_indices(rows):
-    for index, row in enumerate(rows):
-        for value in row.values():
-            if isinstance(value, dict) and value.get("type") == "Sortable":
-                value["props"]["index"] = index
-    return rows
-
-
 DEMOS = tuple(
-    replace(demo, python_callback_dependencies=tuple(referenced_names(ast.parse(demo.python_callback))))
-    for demo in DEMOS
+    replace(demo, python_callback_dependencies=tuple(referenced_names(ast.parse(demo.python_callback)))) for demo in DEMOS
 )

@@ -52,10 +52,14 @@ def register_callbacks(app):
         source = [basic_source, clear_source, addon_source, button_source, large_source][index]
         return f"searchValue={search_value!r}\nsearchSource={source!r}"
 
-    @app.callback(Output("input-numeric-tooltip-popup", "title"), Input("input-numeric-tooltip", "value"))
-    def format_numeric_tooltip(value):
+    @app.callback(
+        Output("input-numeric-tooltip-popup", "title"),
+        Input("input-numeric-tooltip", "value"),
+        State("locale", "data"),
+    )
+    def format_numeric_tooltip(value, locale):
         if value in (None, ""):
-            return "请输入数字"
+            return localize_component("请输入数字", locale)
         try:
             return f"{float(value):,}"
         except (TypeError, ValueError):

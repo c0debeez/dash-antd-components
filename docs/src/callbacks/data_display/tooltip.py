@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
-from dash import Input, Output
+from dash import Input, Output, State
 
 import dash_antd_components as dac
+
+from ...utils.i18n import localize_component
 
 
 def disabled():
@@ -28,10 +30,15 @@ def register_callbacks(app):
         Output("tooltip-disabled", "title"),
         Output("tooltip-disabled-button", "children"),
         Input("tooltip-disabled-button", "n_clicks"),
+        State("locale", "data"),
     )
-    def toggle_tooltip(n_clicks):
+    def toggle_tooltip(n_clicks, locale):
         disabled = not bool((n_clicks or 0) % 2)
-        return (None, "启用") if disabled else ("提示文字", "禁用")
+        return (
+            (None, localize_component("启用", locale))
+            if disabled
+            else (localize_component("提示文字", locale), localize_component("禁用", locale))
+        )
 
     @app.callback(
         Output("tooltip-state", "open"),

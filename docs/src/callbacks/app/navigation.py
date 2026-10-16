@@ -49,7 +49,7 @@ def register_callbacks(app) -> None:
             const labels = labelsByLocale && labelsByLocale[locale];
             const chrome = chromeByLocale && chromeByLocale[locale];
             if (!labels || !chrome || !Array.isArray(previousItems)) {
-                return Array(10).fill(dash_clientside.no_update);
+                return Array(9).fill(dash_clientside.no_update);
             }
             const localize = (items) => {
                 let changed = false;
@@ -77,7 +77,7 @@ def register_callbacks(app) -> None:
                 previousLocale === locale ? dash_clientside.no_update : locale,
                 chrome.language_tooltip, chrome.language_tooltip,
                 chrome.search_placeholder, locale, chrome.search_tooltip,
-                chrome.search_tooltip, chrome.collapse_menu,
+                chrome.search_tooltip,
                 spans ? icon : dash_clientside.no_update];
         }""",
         Output("sidebar-menu", "items"),
@@ -88,7 +88,6 @@ def register_callbacks(app) -> None:
         Output("search-query", "data-locale"),
         Output("search-tooltip", "title"),
         Output("search-button-mobile", "aria-label"),
-        Output("sider-tooltip", "title"),
         Output("language-trigger", "icon"),
         Input("locale", "data"),
         State("sidebar-labels", "data"),
@@ -112,11 +111,27 @@ def register_callbacks(app) -> None:
     )
 
     app.clientside_callback(
+        ClientsideFunction(namespace="docs", function_name="updateThemeBadges"),
+        Output("theme-system-badge", "style"),
+        Output("theme-light-badge", "style"),
+        Output("theme-dark-badge", "style"),
+        Output("theme-compact-badge", "style"),
+        Output("theme-happy-badge", "style"),
+        Input("preferences", "data"),
+    )
+
+    app.clientside_callback(
         ClientsideFunction(namespace="docs", function_name="toggleSider"),
-        Output("sider", "collapsed"),
+        Output("sidebar-collapse-state", "data"),
         Input("sider-trigger", "n_clicks"),
         State("sider", "collapsed"),
         prevent_initial_call=True,
+    )
+
+    app.clientside_callback(
+        "function(collapsed) { return Boolean(collapsed); }",
+        Output("sider", "collapsed"),
+        Input("sidebar-collapse-state", "data"),
     )
 
     app.clientside_callback(
@@ -128,13 +143,20 @@ def register_callbacks(app) -> None:
     )
 
     app.clientside_callback(
-        """function(collapsed) {
-            return {
+        """function(collapsed, localeValue, chromeByLocale) {
+            const locale = localeValue === 'en-us' ? 'en-us' : 'zh-cn';
+            const chrome = chromeByLocale && chromeByLocale[locale];
+            const label = collapsed ? chrome?.expand_menu : chrome?.collapse_menu;
+            return [{
                 namespace: 'dash_antd_components',
                 type: 'Icon',
-                props: {icon: collapsed ? 'right-outlined' : 'left-outlined'}
-            };
+                props: {icon: collapsed ? 'menu-unfold-outlined' : 'menu-fold-outlined'}
+            }, label || dash_clientside.no_update, label || dash_clientside.no_update];
         }""",
         Output("sider-trigger", "icon"),
+        Output("sider-tooltip", "title"),
+        Output("sider-trigger", "aria-label"),
         Input("sider", "collapsed"),
+        Input("locale", "data"),
+        State("chrome-labels", "data"),
     )

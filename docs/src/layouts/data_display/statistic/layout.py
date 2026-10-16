@@ -387,7 +387,6 @@ DEMOS = (
         "展示倒计时、正计时、自定义格式和完成次数。",
         timer,
         python_callback=TIMER_FINISH_CALLBACK,
-        wide=True,
     ),
     DemoSpec(
         "statistic-component-token",

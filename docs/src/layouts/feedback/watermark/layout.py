@@ -262,7 +262,6 @@ DEMOS = (
         "使用 inherit 控制弹出组件是否继承水印",
         modal_drawer,
         python_callback=OVERLAY_CALLBACK,
-        wide=True,
     ),
     DemoSpec(
         "watermark-dash-state",

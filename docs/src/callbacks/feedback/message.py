@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import time
 import uuid
 
 from dash import ALL, Input, Output, State, ctx, no_update
@@ -10,6 +9,7 @@ from dash import ALL, Input, Output, State, ctx, no_update
 import dash_antd_components as dac
 
 from ...layouts.feedback.message.layout import message_styles
+from ...utils.i18n import localize_component, normalize_locale
 
 LOADING_MESSAGE_KEY = str(uuid.uuid4())
 
@@ -28,11 +28,12 @@ def register_callbacks(app):  # noqa: C901
     @app.callback(
         Output("message-duration", "children"),
         Input("message-duration-long", "n_clicks"),
+        State("locale", "data"),
         prevent_initial_call=True,
     )
-    def show_duration_message(n_clicks):
+    def show_duration_message(n_clicks, locale):
         return dac.Message(
-            "这是一条成功提示，将在 10 秒后关闭",
+            localize_component("这是一条成功提示，将在 10 秒后关闭", locale),
             type="success",
             duration=10,
             key=str(uuid.uuid4()),
@@ -43,12 +44,13 @@ def register_callbacks(app):  # noqa: C901
         Output("message-loading-timer", "disabled"),
         Output("message-loading-timer", "n_intervals"),
         Input("message-loading-open", "n_clicks"),
+        State("locale", "data"),
         prevent_initial_call=True,
     )
-    def show_loading_message(n_clicks):
+    def show_loading_message(n_clicks, locale):
         return (
             dac.Message(
-                "正在执行操作...",
+                localize_component("正在执行操作...", locale),
                 type="loading",
                 duration=0,
                 key=LOADING_MESSAGE_KEY,
@@ -78,27 +80,30 @@ def register_callbacks(app):  # noqa: C901
     @app.callback(
         Output("message-type", "children"),
         Input({"type": "message-type-button", "index": ALL}, "n_clicks"),
+        State("locale", "data"),
         prevent_initial_call=True,
     )
-    def show_typed_message(clicks):
+    def show_typed_message(clicks, locale):
         triggered_id = ctx.triggered_id
         if not isinstance(triggered_id, dict):
             return no_update
         message_type = triggered_id["index"]
         labels = {"success": "操作成功", "error": "操作失败", "warning": "请注意"}
-        return dac.Message(labels[message_type], type=message_type, key=str(uuid.uuid4()))
+        return dac.Message(localize_component(labels[message_type], locale), type=message_type, key=str(uuid.uuid4()))
 
     @app.callback(
         Output("message-config-notice", "content"),
         Output("message-config-notice", "operation"),
         Input("message-config-open", "n_clicks"),
         Input("message-config-destroy", "n_clicks"),
+        State("locale", "data"),
         prevent_initial_call=True,
     )
-    def configure_message(open_clicks, destroy_clicks):
+    def configure_message(open_clicks, destroy_clicks, locale):
         if ctx.triggered_id == "message-config-destroy":
             return no_update, "destroy"
-        return f"第 {open_clicks} 条配置提示", None
+        content = f"Configured message #{open_clicks}" if normalize_locale(locale) == "en-us" else f"第 {open_clicks} 条配置提示"
+        return content, None
 
     @app.callback(
         Output("message-stack-app", "message"),
@@ -114,9 +119,10 @@ def register_callbacks(app):  # noqa: C901
         Input("message-stack-open", "n_clicks"),
         Input("message-stack-destroy", "n_clicks"),
         State("message-stack", "children"),
+        State("locale", "data"),
         prevent_initial_call=True,
     )
-    def update_stacked_messages(count, destroy_clicks, children):
+    def update_stacked_messages(count, destroy_clicks, children, locale):
         if ctx.triggered_id == "message-stack-destroy":
             return [], dac.Message(operation="destroy")
         notices = children if isinstance(children, list) else ([] if children is None else [children])
@@ -124,7 +130,9 @@ def register_callbacks(app):  # noqa: C901
             [
                 *notices,
                 dac.Message(
-                    f"第 {count} 条堆叠提示" if count % 2 else f"第 {count} 条内容稍长的堆叠提示",
+                    (f"Stacked message #{count}" if count % 2 else f"Stacked message #{count} with longer content")
+                    if normalize_locale(locale) == "en-us"
+                    else (f"第 {count} 条堆叠提示" if count % 2 else f"第 {count} 条内容稍长的堆叠提示"),
                     type="info",
                     duration=0,
                     key=str(uuid.uuid4()),
@@ -134,32 +142,40 @@ def register_callbacks(app):  # noqa: C901
         )
 
     @app.callback(
+        Output("message-update", "children"),
+        Output("message-update-timer", "disabled"),
+        Output("message-update-timer", "n_intervals"),
         Input("message-update-open", "n_clicks"),
-        running=[
-            (
-                Output("message-update", "children"),
-                dac.Message("正在处理...", type="loading", key=UPDATE_MESSAGE_KEY),
-                dac.Message(
-                    "提示内容已更新",
-                    type="success",
-                    duration=2,
-                    key=UPDATE_MESSAGE_KEY,
-                ),
-            )
-        ],
+        State("locale", "data"),
         prevent_initial_call=True,
     )
-    def update_message(n_clicks):
-        time.sleep(1)
+    def start_message_update(n_clicks, locale):
+        return dac.Message(localize_component("正在处理...", locale), type="loading", key=UPDATE_MESSAGE_KEY), False, 0
+
+    @app.callback(
+        Output("message-update", "children", allow_duplicate=True),
+        Output("message-update-timer", "disabled", allow_duplicate=True),
+        Input("message-update-timer", "n_intervals"),
+        State("locale", "data"),
+        prevent_initial_call=True,
+    )
+    def finish_message_update(n_intervals, locale):
+        if not n_intervals:
+            return no_update, no_update
+        return (
+            dac.Message(localize_component("提示内容已更新", locale), type="success", duration=2, key=UPDATE_MESSAGE_KEY),
+            True,
+        )
 
     @app.callback(
         Output("message-sequence-first-host", "children"),
         Input("message-sequence-open", "n_clicks"),
+        State("locale", "data"),
         prevent_initial_call=True,
     )
-    def start_message_sequence(n_clicks):
+    def start_message_sequence(n_clicks, locale):
         return dac.Message(
-            "正在执行操作...",
+            localize_component("正在执行操作...", locale),
             id="message-sequence-first",
             type="loading",
             duration=1.5,
@@ -169,11 +185,12 @@ def register_callbacks(app):  # noqa: C901
     @app.callback(
         Output("message-sequence-second-host", "children"),
         Input("message-sequence-first", "n_close"),
+        State("locale", "data"),
         prevent_initial_call=True,
     )
-    def continue_message_sequence(n_close):
+    def continue_message_sequence(n_close, locale):
         return dac.Message(
-            "加载完成",
+            localize_component("加载完成", locale),
             id="message-sequence-second",
             type="success",
             duration=1.5,
@@ -183,10 +200,11 @@ def register_callbacks(app):  # noqa: C901
     @app.callback(
         Output("message-sequence-third-host", "children"),
         Input("message-sequence-second", "n_close"),
+        State("locale", "data"),
         prevent_initial_call=True,
     )
-    def finish_message_sequence(n_close):
-        return dac.Message("操作已完成", type="info", duration=1.5, key=str(uuid.uuid4()))
+    def finish_message_sequence(n_close, locale):
+        return dac.Message(localize_component("操作已完成", locale), type="info", duration=1.5, key=str(uuid.uuid4()))
 
     @app.callback(
         Output("message-semantic-object", "children"),

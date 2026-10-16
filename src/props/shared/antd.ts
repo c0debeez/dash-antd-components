@@ -203,25 +203,22 @@ export interface AvatarProps extends AntdComponentProps {
     icon?: React.ReactNode;
 }
 
-export interface BorderBeamGradientStop {
-    /** CSS color at this gradient stop. */
-    color: string;
-    /** Stop position in the inclusive range from 0 to 100. */
-    percent: number;
-}
-
-export interface BorderBeamProps extends AntdComponentProps {
-    /** Animation duration in seconds. */
+export interface BorderBeamProps extends DashBaseProps {
+    /** Content decorated by the border beam. */
+    children?: React.ReactNode;
+    /** Prefix used for Ant Design CSS classes. */
+    prefixCls?: string;
+    /** Time in seconds for one full loop. Default: 6. */
     duration?: number;
     /** Number of evenly distributed beams rendered around the border. Default: 1 */
     count?: number;
-    /** Border beam color or gradient stops. */
-    color?: string | any[];
-    /** Width of the animated line. */
+    /** A solid color or gradient stops with percent values from 0 to 100. */
+    color?: string | Array<{ color: string; percent: number }>;
+    /** Width of the animated line. Default: 1px. */
     lineWidth?: number | string;
-    /** Distance between the beam layer and the container edge. */
+    /** Distance between the beam layer and the container edge; use 0 for clipped containers. */
     outset?: number | string;
-    /** Length of the visible beam segment. */
+    /** Size of the visible beam segment. Default: 100px. */
     size?: number | string;
 }
 

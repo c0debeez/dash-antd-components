@@ -921,7 +921,6 @@ DEMOS = (
         "校验时机与非阻塞校验",
         "演示 validateTrigger、validateDebounce、validateFirst 和 warningOnly。",
         validation,
-        wide=True,
     ),
     DemoSpec(
         "form-validate-messages",
@@ -977,7 +976,6 @@ DEMOS = (
         "FormProvider 汇总具名子表单的字段变化与提交事件。",
         provider,
         python_callback=PROVIDER_CALLBACK,
-        wide=True,
     ),
     DemoSpec("form-inline-login", "form", "内联登录栏", "使用 inline 布局创建紧凑登录表单。", inline_login, wide=True),
     DemoSpec(

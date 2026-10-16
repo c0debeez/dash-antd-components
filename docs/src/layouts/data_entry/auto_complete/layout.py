@@ -495,7 +495,6 @@ DEMOS = (
         "使用分组选项展示确定类目的查询结果",
         certain_category,
         python_callback=CERTAIN_CALLBACK,
-        wide=True,
     ),
     DemoSpec(
         "auto-complete-uncertain-category",
@@ -504,7 +503,6 @@ DEMOS = (
         "搜索时动态生成带附加信息的建议项",
         uncertain_category,
         python_callback=UNCERTAIN_CALLBACK,
-        wide=True,
     ),
     DemoSpec(
         "auto-complete-status",

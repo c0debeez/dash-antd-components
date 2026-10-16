@@ -1172,6 +1172,402 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
 })();
 /* END GENERATED DEMO FUNCTIONS */
 
+// navigation.js
+(function () {
+    (() => {
+        window.dash_clientside = window.dash_clientside || {};
+        window.dash_clientside.docs = window.dash_clientside.docs || {};
+
+        const docsChrome = window.dash_clientside.docs;
+        const docsNoUpdate = () => window.dash_clientside.no_update;
+        const docsComponent = (type, props, namespace = 'dash_antd_components') => ({ namespace, type, props });
+        const docsPath = (index, path) => `${(index.base || '/').replace(/\/$/, '')}${path}`;
+
+        docsChrome.parseRoute = function (pathname, hash, index, previousRoute) {
+            if (!index) return [docsNoUpdate(), docsNoUpdate()];
+            const path = (pathname || '/').replace(/\/+$/, '') || '/';
+            const triggered = window.dash_clientside.callback_context.triggered || [];
+            const routeResult = (route, nextPath = docsNoUpdate()) => [
+                previousRoute && previousRoute.kind === route.kind && previousRoute.key === route.key
+                    ? docsNoUpdate() : route,
+                nextPath,
+            ];
+            if (triggered.length === 1 && triggered[0].prop_id === 'location.hash' && path.includes('/components/')) {
+                return [docsNoUpdate(), docsNoUpdate()];
+            }
+            if (path === '/') return routeResult({ kind: 'overview', key: null });
+            if (path.includes('/examples/')) {
+                const key = path.split('/').pop();
+                if (Object.hasOwn(index.demos, key)) return routeResult({ kind: 'example', key });
+            }
+            if (path.includes('/components/')) {
+                const key = path.split('/').pop();
+                if (Object.hasOwn(index.pages, key)) return routeResult({ kind: 'component', key });
+            }
+            if (path.endsWith('/components') && hash) {
+                const legacyKey = hash.replace(/^#+/, '');
+                const pageKey = index.demos[legacyKey] || legacyKey;
+                if (Object.hasOwn(index.pages, pageKey)) {
+                    return routeResult({ kind: 'component', key: pageKey }, docsPath(index, `/components/${pageKey}`));
+                }
+            }
+            return routeResult({ kind: 'not-found', key: null });
+        };
+
+        let pdfOfficialExamplesPromise;
+        docsChrome.loadPdfOfficialExamples = function (route, index) {
+            const needsExamples = route && (
+                (route.kind === 'component' && route.key === 'pdf-examples') ||
+                (route.kind === 'example' && route.key === 'pdf-generation')
+            );
+            if (!needsExamples || !index) return docsNoUpdate();
+            if (!pdfOfficialExamplesPromise) {
+                pdfOfficialExamplesPromise = new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = docsPath(index, '/assets/js/pdf-official-examples.js');
+                    script.onload = () => {
+                        if (window.dashPdfComponentsFunctions?.official) resolve();
+                        else {
+                            script.remove();
+                            reject(new Error('PDF official examples did not register'));
+                        }
+                    };
+                    script.onerror = () => {
+                        script.remove();
+                        reject(new Error('Failed to load PDF official examples'));
+                    };
+                    document.head.appendChild(script);
+                }).catch(() => {
+                    pdfOfficialExamplesPromise = undefined;
+                    return 'error';
+                });
+            }
+            return pdfOfficialExamplesPromise.then(result => result === 'error' ? 'error' : 'ready');
+        };
+
+        docsChrome.searchResults = function (value, localeValue, previousItems, activeKey, index, labelsByLocale, chromeByLocale) {
+            const query = (value || '').trim().toLowerCase();
+            if (!index) return [docsNoUpdate(), docsNoUpdate(), docsNoUpdate(), true];
+            const locale = localeValue === 'en-us' ? 'en-us' : 'zh-cn';
+            const labels = labelsByLocale[locale];
+            const chrome = chromeByLocale[locale];
+            const groups = [];
+            const matchedKeys = new Set();
+            for (const category of index.categories) {
+                const children = index.search.filter(item => item.category === category.key && item.keywords.includes(query))
+                    .map(item => {
+                        matchedKeys.add(item.key);
+                        return {
+                            key: item.key,
+                            label: docsComponent('Span', { 'data-search-key': item.key, children: labels[item.key] }, 'dash_html_components'),
+                            extra: labels[`group-${category.key}`],
+                        };
+                    });
+                if (children.length) {
+                    groups.push({
+                        key: `search-group-${category.key}`, type: 'group',
+                        label: labels[`group-${category.key}`], children
+                    });
+                }
+            }
+            if (!groups.length) {
+                return [[{ key: '__empty', label: chrome.search_empty, disabled: true }], '__empty', [], false];
+            }
+            const selectedKey = matchedKeys.has(activeKey) ? activeKey : groups[0].children[0].key;
+            return [groups, selectedKey, [selectedKey], !value];
+        };
+
+        docsChrome.openSearchResult = function (_clicks, activeKey, index) {
+            if (!index || !Object.hasOwn(index.pages, activeKey)) return [docsNoUpdate(), docsNoUpdate()];
+            return [docsPath(index, `/components/${activeKey}`), ''];
+        };
+
+        docsChrome.syncBreadcrumb = function (route, localeValue, index, labelsByLocale, previousItems) {
+            if (!index) return [docsNoUpdate(), docsNoUpdate()];
+            const locale = localeValue === 'en-us' ? 'en-us' : 'zh-cn';
+            const labels = labelsByLocale[locale];
+            const space = (icon, label) => docsComponent('Space', {
+                children: [docsComponent('Icon', { children: null, icon }), label], size: 'small',
+            });
+            const items = [{ key: 'home', title: space('dashboard-outlined', labels.overview), href: docsPath(index, '/') }];
+            const key = route && route.key;
+            const page = index.pages[key];
+            if (page) {
+                items[0].className = 'max-md:hidden';
+                const category = index.categories.find(item => item.key === page.category);
+                items.push({
+                    key: `category-${page.category}`,
+                    title: space(category.icon, labels[`group-${page.category}`])
+                });
+                const ancestors = [];
+                let parent = page.parent;
+                while (parent && index.pages[parent]) {
+                    ancestors.unshift(parent);
+                    parent = index.pages[parent].parent;
+                }
+                for (const ancestor of ancestors) {
+                    items.push({
+                        key: `page-${ancestor}`, title: space(index.pages[ancestor].icon, labels[ancestor]),
+                        href: docsPath(index, `/components/${ancestor}`)
+                    });
+                }
+                items.push({ key: `page-${key}`, title: space(page.icon, labels[key]) });
+            }
+            return [JSON.stringify(items) === JSON.stringify(previousItems) ? docsNoUpdate() : items, locale];
+        };
+
+        docsChrome.updateAppearanceChrome = function (preferences, localeValue, previousMenu, chromeByLocale, previousIcon) {
+            const value = preferences && typeof preferences === 'object' ? preferences : {};
+            const locale = value.locale === 'en-us' || value.locale === 'zh-cn' ? value.locale :
+                localeValue === 'en-us' ? 'en-us' : 'zh-cn';
+            const labels = chromeByLocale[locale];
+            const direction = value.direction === 'rtl' ? 'rtl' : 'ltr';
+            const tooltip = labels[direction === 'rtl' ? 'direction_rtl_tooltip' : 'direction_ltr_tooltip'];
+            const icon = previousIcon ? JSON.parse(JSON.stringify(previousIcon)) : docsComponent('Icon', { icon: 'swap-outlined' });
+            icon.props.style = { ...icon.props.style, transform: direction === 'rtl' ? 'scaleX(-1)' : 'scaleX(1)' };
+            if (!previousMenu || !Array.isArray(previousMenu.items)) {
+                return [tooltip, tooltip, icon, docsNoUpdate()];
+            }
+            const menu = JSON.parse(JSON.stringify(previousMenu));
+            const menuLabels = {
+                'theme-system': 'system_theme', 'theme-light': 'light_theme',
+                'theme-dark': 'dark_theme', 'theme-compact': 'compact_theme', 'theme-happy': 'happy_theme'
+            };
+            for (const item of menu.items) {
+                const labelKey = menuLabels[item.key];
+                if (!labelKey) continue;
+                const children = item.label.props.children;
+                children[0].props.children = labels[labelKey];
+            }
+            return [tooltip, tooltip, icon,
+                JSON.stringify(menu) === JSON.stringify(previousMenu) ? docsNoUpdate() : menu];
+        };
+
+        docsChrome.updateThemeBadges = function (preferences) {
+            const value = preferences || {};
+            const theme = ['system', 'light', 'dark'].includes(value.theme) ? value.theme : 'system';
+            return [theme === 'system', theme === 'light', theme === 'dark', value.compact, value.happy]
+                .map(selected => selected ? {} : { display: 'none' });
+        };
+    })();
+
+})();
+
+// table-virtual.js
+(function () {
+    window.dash_clientside = window.dash_clientside || {};
+    window.dash_clientside.docs = window.dash_clientside.docs || {};
+
+    window.dash_clientside.docs.updateVirtualTableData = function (count, empty, preferences) {
+        const length = empty ? 0 : Math.max(0, Math.min(10000, Number(count) || 0));
+        const english = preferences && preferences.locale === 'en-us';
+        const rows = Array.from({ length }, (_, index) => ({
+            id: index,
+            firstName: `小明 ${index.toString(16)}`,
+            lastName: '王',
+            age: 25 + index % 10,
+            group: `${english ? 'Group' : '分组'} ${Math.floor(index / 4)}`,
+            address1: `北京市公园路 ${index} 号`,
+            address2: `上海市公园路 ${index} 号`,
+            address3: `杭州市公园路 ${index} 号`,
+            description: `北京市公园路 ${index} 号`,
+            canExpand: index % 2 === 0,
+            cellProps: {
+                group: { rowSpan: index % 4 === 0 ? 4 : 0 },
+                age: { colSpan: index % 4 === 0 ? 2 : 1 },
+                address1: { colSpan: index % 4 === 0 ? 0 : 1 },
+            },
+        }));
+        return [rows, Boolean(empty) || length < 1000];
+    };
+
+})();
+
+// listy-virtual.js
+(function () {
+    window.dash_clientside = window.dash_clientside || {};
+    window.dash_clientside.docs = window.dash_clientside.docs || {};
+
+    window.dash_clientside.docs.populateVirtualListy = function (id) {
+        if (!id) return window.dash_clientside.no_update;
+        return Array.from({ length: 10000 }, (_, index) => ({ id: index, children: `Virtual item ${index}` }));
+    };
+
+})();
+
+// listy-drag-sorting.js
+(function () {
+    window.dash_clientside = window.dash_clientside || {};
+    window.dash_clientside.docs = window.dash_clientside.docs || {};
+
+    window.dash_clientside.docs.reorderListyItems = function (event, items) {
+        const noUpdate = window.dash_clientside.no_update;
+        if (!event || event.type !== "dragEnd" || event.canceled || !Array.isArray(items)) {
+            return noUpdate;
+        }
+
+        const sourceId = event.source && event.source.id;
+        const targetId = event.target && event.target.id;
+        if (sourceId == null || targetId == null || sourceId === targetId) {
+            return noUpdate;
+        }
+
+        const sourceIndex = items.findIndex((item) => item.id === sourceId);
+        const targetIndex = items.findIndex((item) => item.id === targetId);
+        if (sourceIndex < 0 || targetIndex < 0) {
+            return noUpdate;
+        }
+
+        const reordered = items.slice();
+        reordered.splice(targetIndex, 0, reordered.splice(sourceIndex, 1)[0]);
+        return reordered.map((item, index) => {
+            const child = item.children;
+            if (!child || typeof child !== "object" || !child.props) {
+                return item;
+            }
+            return {
+                ...item,
+                children: { ...child, props: { ...child.props, index } },
+            };
+        });
+    };
+
+})();
+
+// table-drag-rows.js
+(function () {
+    window.dash_clientside = window.dash_clientside || {};
+    window.dash_clientside.docs = window.dash_clientside.docs || {};
+
+    window.dash_clientside.docs.reorderTableRows = function (event, rows) {
+        const noUpdate = window.dash_clientside.no_update;
+        if (!event || event.type !== "dragEnd" || event.canceled || !Array.isArray(rows)) {
+            return noUpdate;
+        }
+
+        const sourceId = event.source && event.source.id;
+        const targetId = event.target && event.target.id;
+        if (sourceId == null) {
+            return noUpdate;
+        }
+
+        const sourceIndex = rows.findIndex((row) => String(row.key) === String(sourceId));
+        const sortedIndex = event.source && event.source.index;
+        const targetIndex = Number.isInteger(sortedIndex)
+            ? sortedIndex
+            : rows.findIndex((row) => String(row.key) === String(targetId));
+        if (sourceIndex < 0 || targetIndex < 0 || targetIndex >= rows.length || sourceIndex === targetIndex) {
+            return noUpdate;
+        }
+
+        const reordered = rows.slice();
+        reordered.splice(targetIndex, 0, reordered.splice(sourceIndex, 1)[0]);
+        return reordered.map((row, index) => {
+            const field = row.name && row.name.type === "Sortable" ? "name" : "sort";
+            const sortable = row[field];
+            if (!sortable || sortable.type !== "Sortable" || !sortable.props) {
+                return row;
+            }
+            return { ...row, [field]: { ...sortable, props: { ...sortable.props, index } } };
+        });
+    };
+
+})();
+
+// table-drag-columns.js
+(function () {
+    window.dash_clientside = window.dash_clientside || {};
+    window.dash_clientside.docs = window.dash_clientside.docs || {};
+
+    window.dash_clientside.docs.reorderTableColumns = function (event, columns) {
+        const noUpdate = window.dash_clientside.no_update;
+        if (!event || event.type !== "dragEnd" || event.canceled || !Array.isArray(columns)) {
+            return noUpdate;
+        }
+
+        const sourceId = event.source && event.source.id;
+        const targetId = event.target && event.target.id;
+        if (sourceId == null) {
+            return noUpdate;
+        }
+
+        const sourceIndex = columns.findIndex((column) => String(column.key) === String(sourceId));
+        const sortedIndex = event.source && event.source.index;
+        const targetIndex = Number.isInteger(sortedIndex)
+            ? sortedIndex
+            : columns.findIndex((column) => String(column.key) === String(targetId));
+        if (sourceIndex < 0 || targetIndex < 0 || targetIndex >= columns.length || sourceIndex === targetIndex) {
+            return noUpdate;
+        }
+
+        const reordered = columns.slice();
+        reordered.splice(targetIndex, 0, reordered.splice(sourceIndex, 1)[0]);
+        return reordered.map((column, index) => {
+            const title = column.title;
+            if (!title || title.type !== "Sortable" || !title.props) {
+                return column;
+            }
+            return { ...column, title: { ...title, props: { ...title.props, index } } };
+        });
+    };
+
+    // dnd-kit's optimistic sorting reorders header cells in the DOM before dragEnd.
+    // Keep each body row in the same order without sending dragMove events to Dash.
+    if (typeof document !== "undefined" && !window.dash_clientside.docs.tableColumnPreviewInstalled) {
+        window.dash_clientside.docs.tableColumnPreviewInstalled = true;
+        document.addEventListener("pointerdown", (event) => {
+            const target = event.target;
+            const handle = target instanceof Element && target.closest(".table-drag-columns-demo [data-dnd-sortable]");
+            if (!handle) return;
+
+            const table = handle.closest(".table-drag-columns-demo");
+            const headers = [...table.querySelectorAll(".ant-table-thead th")];
+            const rows = [...table.querySelectorAll(".ant-table-tbody tr")];
+            const columnIds = headers.map((header) => header.querySelector("[data-dnd-sortable]")?.dataset.dndSortable);
+            const cellsByRow = rows.map((row) => new Map(columnIds.map((id, index) => [id, row.cells[index]])));
+            let releasedAt = null;
+            const release = () => {
+                releasedAt = performance.now();
+            };
+            window.addEventListener("pointerup", release, { once: true });
+            window.addEventListener("pointercancel", release, { once: true });
+
+            const frame = (now) => {
+                if (!table.isConnected) {
+                    window.removeEventListener("pointerup", release);
+                    window.removeEventListener("pointercancel", release);
+                    return;
+                }
+                const currentIds = [...table.querySelectorAll(".ant-table-thead th")].map(
+                    (header) => header.querySelector("[data-dnd-sortable]")?.dataset.dndSortable
+                );
+                for (const [index, row] of rows.entries()) {
+                    if (!row.isConnected) continue;
+                    const cells = currentIds.map((id) => cellsByRow[index].get(id));
+                    if (cells.some((cell) => !cell)) continue;
+                    if (cells.some((cell, cellIndex) => row.cells[cellIndex] !== cell)) {
+                        row.append(...cells);
+                    }
+                }
+                if (releasedAt === null || now - releasedAt < 500) {
+                    requestAnimationFrame(frame);
+                }
+            };
+            requestAnimationFrame(frame);
+        });
+    }
+
+})();
+
+// pdf-renderer.js
+(function () {
+    window.dashPdfComponentsFunctions = Object.assign(window.dashPdfComponentsFunctions || {}, {
+        gallery: {
+            status: state => state.error ? `Error: ${state.error}` : state.loading ? "Generating…" : `Ready: ${state.size} bytes`,
+        },
+    });
+
+})();
 (function () {
     var dacfuncs = (window.dashAntdFunctions = window.dashAntdFunctions || {});
     dacfuncs.button = dacfuncs.button || {};
@@ -2151,15 +2547,7 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
 
 
     dacfuncs.space = dacfuncs.space || {};
-
-
-
-
-
     dacfuncs.splitter = dacfuncs.splitter || {};
-
-
-
     dacfuncs.markdown = dacfuncs.markdown || {};
 
     dacfuncs.markdown.incompleteImage = function () {
@@ -2239,8 +2627,6 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
             )
         );
     };
-
     dacfuncs.skeleton = dacfuncs.skeleton || {};
-
 
 })();

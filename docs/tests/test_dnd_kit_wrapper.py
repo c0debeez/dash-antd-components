@@ -1,0 +1,275 @@
+from pathlib import Path
+
+import pytest
+from dash import Dash, Input, Output, html
+from selenium.webdriver import ActionChains
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from src.callbacks.data_display.table import register_callbacks as register_table_callbacks
+from src.callbacks.data_entry.upload import register_callbacks as register_upload_callbacks
+from src.callbacks.navigation.tabs import register_callbacks as register_tabs_callbacks
+from src.layouts.data_display.table.layout import drag_handle_rows, drag_sort_columns, drag_sort_rows
+
+import dash_antd_components as dac
+
+DOCS_ASSETS_FOLDER = str(Path(__file__).parents[1] / "src" / "assets")
+
+
+def test_table_drag_examples_select_their_dom_targets():
+    rows = drag_sort_rows().children.dataSource
+    columns = drag_sort_columns().children.columns
+    handle_rows = drag_handle_rows().children.dataSource
+
+    assert all(row["name"].elementSelector == "tr" for row in rows)
+    assert all(column["title"].elementSelector == "th" for column in columns)
+    assert all(row["sort"].elementSelector == "tr" for row in handle_rows)
+
+
+def test_table_drag_examples_use_axis_constraints_and_clientside_callbacks():
+    row_provider = drag_sort_rows()
+    column_provider = drag_sort_columns()
+    handle_provider = drag_handle_rows()
+    providers = (row_provider, column_provider, handle_provider)
+    assert [(provider.axis, provider.pointerActivationDistance) for provider in providers] == [
+        ("vertical", 1),
+        ("horizontal", 1),
+        ("vertical", 1),
+    ]
+    assert all(provider.eventTypes == ["dragEnd"] for provider in providers)
+
+    app = Dash(__name__, suppress_callback_exceptions=True)
+    register_table_callbacks(app)
+    for target in ("table-drag-rows.dataSource", "table-drag-columns.columns", "table-drag-handle.dataSource"):
+        assert target in app.callback_map
+        registration = next(item for item in app._callback_list if item["output"] == target)
+        assert registration["clientside_function"]["namespace"] == "docs"
+
+
+@pytest.mark.parametrize(
+    ("layout", "source_selector", "target_selector", "item_selector", "expected_first"),
+    [
+        (drag_sort_rows, '[data-dnd-sortable="1"]', '[data-dnd-sortable="3"]', "#table-drag-rows tbody tr", "2"),
+        (
+            drag_sort_columns,
+            '[data-dnd-sortable="name"]',
+            '[data-dnd-sortable="age"]',
+            "#table-drag-columns thead th",
+            "性别",
+        ),
+        (drag_handle_rows, '[data-dnd-handle="1"]', '[data-dnd-handle="3"]', "#table-drag-handle tbody tr", "2"),
+    ],
+)
+def test_table_drag_examples_reorder_without_server_callbacks(
+    dash_duo, layout, source_selector, target_selector, item_selector, expected_first
+):
+    app = Dash(__name__, assets_folder=DOCS_ASSETS_FOLDER, suppress_callback_exceptions=True)
+    app.layout = layout()
+    register_table_callbacks(app)
+
+    dash_duo.start_server(app)
+    source = dash_duo.wait_for_element(source_selector, timeout=30)
+    dash_duo.wait_for_element(target_selector, timeout=30)
+    actions = ActionChains(dash_duo.driver).move_to_element(source).click_and_hold()
+    if layout is drag_sort_columns:
+        actions.move_by_offset(70, 0).pause(0.2).move_by_offset(130, 0)
+    else:
+        actions.move_by_offset(0, 35).pause(0.2).move_by_offset(0, 70)
+    actions.pause(0.2).release().perform()
+
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda driver: (
+            driver.find_elements(By.CSS_SELECTOR, item_selector)
+            and (
+                driver.find_elements(By.CSS_SELECTOR, item_selector)[0].get_attribute("data-row-key")
+                or driver.find_elements(By.CSS_SELECTOR, item_selector)[0].text
+            )
+            == expected_first
+        )
+    )
+    if layout is drag_sort_columns:
+        source = WebDriverWait(dash_duo.driver, 10).until(
+            lambda driver: next(
+                (
+                    element
+                    for element in driver.find_elements(By.CSS_SELECTOR, source_selector)
+                    if element.rect["width"] > 0 and not element.get_attribute("data-dnd-state") == "dragging"
+                ),
+                None,
+            )
+        )
+        (
+            ActionChains(dash_duo.driver)
+            .move_to_element(source)
+            .click_and_hold()
+            .move_by_offset(-70, 0)
+            .pause(0.2)
+            .move_by_offset(-130, 0)
+            .pause(0.2)
+            .release()
+            .perform()
+        )
+        WebDriverWait(dash_duo.driver, 10).until(
+            lambda driver: (
+                driver.find_element(By.CSS_SELECTOR, "#table-drag-columns thead th:nth-child(3)").text == "姓名"
+                and driver.find_element(By.CSS_SELECTOR, "#table-drag-columns tbody tr:first-child td:nth-child(3)").text
+                == "胡彦斌"
+            )
+        )
+    assert dash_duo.get_logs() == []
+
+
+@pytest.mark.parametrize(
+    ("layout", "source_selector", "target_selector", "moving_selector", "follower_selector", "axis"),
+    [
+        (
+            drag_sort_columns,
+            '[data-dnd-sortable="name"]',
+            '[data-dnd-sortable="age"]',
+            "#table-drag-columns thead th:first-child",
+            "#table-drag-columns tbody tr:first-child td:first-child",
+            "x",
+        ),
+        (
+            drag_handle_rows,
+            '[data-dnd-handle="1"]',
+            '[data-dnd-handle="3"]',
+            '#table-drag-handle tbody tr[data-row-key="1"]',
+            '#table-drag-handle tbody tr[data-row-key="1"] td:nth-child(2)',
+            "y",
+        ),
+    ],
+)
+def test_table_drag_preview_moves_body_before_release(
+    dash_duo, layout, source_selector, target_selector, moving_selector, follower_selector, axis
+):
+    app = Dash(__name__, assets_folder=DOCS_ASSETS_FOLDER, suppress_callback_exceptions=True)
+    app.layout = layout()
+    register_table_callbacks(app)
+
+    dash_duo.start_server(app)
+    source = dash_duo.wait_for_element(source_selector, timeout=30)
+    dash_duo.wait_for_element(target_selector, timeout=30)
+    moving = dash_duo.driver.find_element(By.CSS_SELECTOR, moving_selector)
+    follower = dash_duo.driver.find_element(By.CSS_SELECTOR, follower_selector)
+    initial_moving = moving.rect[axis]
+    initial_follower = follower.rect[axis]
+
+    if axis == "x":
+        (
+            ActionChains(dash_duo.driver)
+            .move_to_element(source)
+            .click_and_hold()
+            .move_by_offset(70, 0)
+            .pause(0.3)
+            .move_by_offset(60, 0)
+            .pause(0.3)
+            .perform()
+        )
+        WebDriverWait(dash_duo.driver, 10).until(
+            lambda driver: (
+                driver.find_element(By.CSS_SELECTOR, "#table-drag-columns thead th:first-child").text == "性别"
+                and driver.find_element(By.CSS_SELECTOR, "#table-drag-columns tbody tr:first-child td:first-child").text == "男"
+            )
+        )
+    else:
+        (
+            ActionChains(dash_duo.driver)
+            .move_to_element(source)
+            .click_and_hold()
+            .move_by_offset(0, 35)
+            .pause(0.2)
+            .move_by_offset(0, 35)
+            .pause(0.2)
+            .perform()
+        )
+        WebDriverWait(dash_duo.driver, 10).until(lambda _: abs(moving.rect[axis] - initial_moving) > 1)
+        assert moving.rect["height"] > 20
+        WebDriverWait(dash_duo.driver, 10).until(
+            lambda _: abs((follower.rect[axis] - initial_follower) - (moving.rect[axis] - initial_moving)) < 2
+        )
+    ActionChains(dash_duo.driver).release().perform()
+    assert dash_duo.get_logs() == []
+
+
+def test_tabs_drag_event_updates_items_and_tab_bar_keys():
+    app = Dash(__name__, suppress_callback_exceptions=True)
+    register_tabs_callbacks(app)
+    callback = next(
+        entry["callback"].__wrapped__ for key, entry in app.callback_map.items() if "tabs-draggable-demo.items" in key
+    )
+    event = {"type": "dragEnd", "canceled": False, "source": {"id": "tabs-draggable-a", "data": {"key": "a"}, "index": 2}}
+
+    items, render_tab_bar = callback(event, [{"key": key} for key in ("a", "b", "c")])
+
+    assert [item["key"] for item in items] == ["b", "c", "a"]
+    assert render_tab_bar["options"]["keys"] == ["b", "c", "a"]
+
+
+def test_upload_drag_event_updates_file_order():
+    app = Dash(__name__, suppress_callback_exceptions=True)
+    register_upload_callbacks(app)
+    callback = app.callback_map["upload-sortable-target.fileList"]["callback"].__wrapped__
+    event = {"type": "dragEnd", "canceled": False, "source": {"id": "a", "data": {"uid": "a"}, "index": 2}}
+
+    result = callback(event, [{"uid": uid} for uid in ("a", "b", "c")])
+
+    assert [item["uid"] for item in result] == ["b", "c", "a"]
+
+
+def test_provider_state_is_available_when_drag_events_are_disabled(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.DragDropProvider(
+                [
+                    dac.Draggable("Drag", dragId="source", id="dnd-state-source"),
+                    dac.Droppable("Drop", dropId="target", id="dnd-state-target"),
+                ],
+                id="dnd-state-provider",
+                eventTypes=[],
+                pointerActivationDistance=1,
+            ),
+            html.Div(id="dnd-state-output"),
+        ]
+    )
+
+    @app.callback(
+        Output("dnd-state-output", "children"),
+        Input("dnd-state-provider", "status"),
+        Input("dnd-state-provider", "activeId"),
+        Input("dnd-state-provider", "overId"),
+    )
+    def show_state(status, active_id, over_id):
+        return f"{status}:{active_id}:{over_id}"
+
+    dash_duo.start_server(app)
+    source = dash_duo.wait_for_element("#dnd-state-source")
+    target = dash_duo.wait_for_element("#dnd-state-target")
+    ActionChains(dash_duo.driver).click_and_hold(source).move_by_offset(20, 0).perform()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: driver.find_element(By.ID, "dnd-state-output").text.startswith("dragging:source:")
+    )
+    ActionChains(dash_duo.driver).move_to_element(target).release().perform()
+    dash_duo.wait_for_text_to_equal("#dnd-state-output", "idle:None:None", timeout=10)
+    assert dash_duo.get_logs() == []
+
+
+def test_sortable_button_with_handle_has_no_nested_button(dash_duo):
+    app = Dash(__name__)
+    app.layout = dac.DragDropProvider(
+        dac.Sortable(
+            "Item",
+            sortableId="item",
+            index=0,
+            tag="button",
+            handle="Move",
+            handleAriaLabel="Move item",
+        )
+    )
+
+    dash_duo.start_server(app)
+    button = dash_duo.wait_for_element('button[data-dnd-sortable="item"]')
+    assert button.get_attribute("data-dnd-handle") == "item"
+    assert button.get_attribute("aria-label") == "Move item"
+    assert button.find_elements(By.TAG_NAME, "button") == []
+    assert dash_duo.get_logs() == []

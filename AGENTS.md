@@ -8,8 +8,8 @@ This file is the operational handoff for agents working in this repository. Read
 - The docs application and Vercel root live in `docs/`. Python uses the root docs dependency group, `uv.lock`, and `.venv`; deployment uses generated `docs/requirements.txt` with `-e ..`. JavaScript uses the root `package.json` and pnpm lockfile. Do not add nested package manifests or docs dependencies to the component's published runtime requirements.
 - Do not commit or stage changes unless explicitly asked; leave the worktree dirty and summarize your edits (files touched, commands run, remaining failures) in your final handoff message.
 - Work with edits already present in a file. Do not use `git checkout --`, `git reset --hard`, or broad generated-file cleanup.
-- Current package version is `0.2.0`; the React package is `dash-ant-design` and the Python namespace is `dash_antd_components`.
-- Ant Design is pinned to `^6.6.5`. Dash supports `>=3.0.0`; docs development currently uses Dash 4.
+- Current package version is `0.1.1`; the React package is `dash-ant-design` and the Python namespace is `dash_antd_components`.
+- Ant Design is pinned to `^6.6.6`. Dash supports `>=3.0.0`; docs development currently uses Dash 4.
 - G6, L7, and X6 sources/docs/tests are currently removed in the worktree. Treat this as existing project direction, not collateral to restore.
 - Legacy public compound wrappers are being removed in favor of modern JSON APIs: Tabs `items`, Collapse `items`, Timeline `items`, Menu `items`, Table `columns`, and Tree `treeData`. Do not remove legitimate child APIs such as Layout, Card, Skeleton, Typography, or Table summary components.
 
@@ -24,7 +24,7 @@ This file is the operational handoff for agents working in this repository. Read
 - Markdown remains the streaming prose renderer. Highlight is the dedicated source-code renderer based on prism-react-renderer, with copy, line-number, wrap, language, and theme props. The former public Prism component is removed without an alias.
 - Highlight and Markdown share `src/utils/highlight.tsx`; language grammars and aliases are registered only there. Webpack emits `async-highlight-shared.js`.
 - Chart, Sheet, and Infographic share deep comparison, resize observation, browser download, and theme helpers under `src/utils/`.
-- Webpack emits a broad `async-visualization-common.js` for modules used by at least two visualization entry chunks. This replaces the narrow `async-antv-shared.js` package-name allowlist and captures Lodash, event emitters, AntV internals, and shared exports.
+- Webpack emits a broad `async-viz.js` for modules used by at least two visualization entry chunks. This replaces the narrow `async-antv-shared.js` package-name allowlist and captures Lodash, event emitters, AntV internals, and shared exports.
 - `SheetSwitcherPatched` uses `@dnd-kit/react`, consistent with `src/components/fragments/DndKit.tsx`. Direct `react-beautiful-dnd` and `@types/react-beautiful-dnd` dependencies are removed; S2 may still retain them transitively.
 - Unused `@reactuses/core` is removed.
 - JavaScript and backend builds complete successfully. Docs builds, translation checks, and Pyright pass through root scripts; several inherited tests still need follow-up. Browser tests were attempted previously but ChromeDriver reset the session connection before the first browser assertion; rerun them in a working browser environment.

@@ -9,6 +9,8 @@ from dash import Input, Output, State, html
 
 import dash_antd_components as dac
 
+from ...utils.i18n import localize_component
+
 TREE_DATA = [
     {
         "value": "parent 1",
@@ -89,9 +91,10 @@ def register_callbacks(app):
         Output("tree-select-async", "treeData"),
         Input("tree-select-async", "loadedNode"),
         State("tree-select-async", "treeData"),
+        State("locale", "data"),
         prevent_initial_call=True,
     )
-    def append_tree_nodes(node, tree_data):
+    def append_tree_nodes(node, tree_data, locale):
         if not node or node.get("isLeaf"):
             return tree_data
         parent_id = node.get("id", node.get("value"))
@@ -106,7 +109,7 @@ def register_callbacks(app):
                 "id": node_id,
                 "pId": parent_id,
                 "value": node_id,
-                "title": "树节点" if is_leaf else "展开以加载",
+                "title": localize_component("树节点" if is_leaf else "展开以加载", locale),
                 "isLeaf": is_leaf,
             }
 

@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import time
 
-from dash import ALL, Input, Output, ctx, no_update
+from dash import ALL, Input, Output, State, ctx, no_update
+
+from ...utils.i18n import localize_component
 
 
 def register_callbacks(app):  # noqa: C901
@@ -83,9 +85,12 @@ def register_callbacks(app):  # noqa: C901
         Output("modal-confirm", "content"),
         Output("modal-confirm", "open"),
         prevent_initial_call=True,
-        inputs={"_": Input({"type": "modal-confirm-method", "index": ALL}, "n_clicks")},
+        inputs={
+            "_": Input({"type": "modal-confirm-method", "index": ALL}, "n_clicks"),
+            "locale": State("locale", "data"),
+        },
     )
-    def show_confirm_modal(_):
+    def show_confirm_modal(_, locale):
         triggered_id = ctx.triggered_id
         if not isinstance(triggered_id, dict):
             return no_update, no_update, no_update, no_update
@@ -97,7 +102,12 @@ def register_callbacks(app):  # noqa: C901
             "warning": "请注意",
             "error": "操作失败",
         }
-        return modal_type, titles[modal_type], "这是函数式模态框的内容。", True
+        return (
+            modal_type,
+            localize_component(titles[modal_type], locale),
+            localize_component("这是函数式模态框的内容。", locale),
+            True,
+        )
 
     @app.callback(
         Output("modal-async", "open"),

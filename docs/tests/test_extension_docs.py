@@ -39,9 +39,10 @@ def test_dnd_api_events_and_defaults_match_runtime():
 
     assert provider["eventTypes"]["effective_default"] == "['dragEnd']"
     assert provider["dragMoveThrottle"]["effective_default"] == "50"
-    assert "Literal['beforeDragStart', 'collision', 'dragStart', 'dragMove', 'dragOver', 'dragEnd']" in provider[
-        "eventTypes"
-    ]["python_type"]
+    assert (
+        "Literal['beforeDragStart', 'collision', 'dragStart', 'dragMove', 'dragOver', 'dragEnd']"
+        in provider["eventTypes"]["python_type"]
+    )
     assert "Defaults to dragEnd only" in provider["eventTypes"]["description"]
     for component_name in ("Draggable", "Droppable", "Sortable", "DragOverlay"):
         props = {prop["property"]: prop for prop in components[component_name]["props"]}
@@ -49,6 +50,6 @@ def test_dnd_api_events_and_defaults_match_runtime():
     for component_name in ("Draggable", "Droppable", "Sortable", "DragOverlay"):
         props = {prop["property"]: prop for prop in components[component_name]["props"]}
         assert props["disabled"]["effective_default"] == "False"
-    assert {prop["property"]: prop for prop in components["Sortable"]["props"]}[
-        "handleAriaLabel"
-    ]["effective_default"] == "'Drag item'"
+    assert {prop["property"]: prop for prop in components["Sortable"]["props"]}["handleAriaLabel"][
+        "effective_default"
+    ] == "'Drag item'"

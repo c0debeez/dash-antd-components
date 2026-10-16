@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
-from dash import Input, Output
+from dash import Input, Output, State
 
 import dash_antd_components as dac
+
+from ...utils.i18n import localize_component
 
 
 def success():
@@ -24,8 +26,10 @@ def register_callbacks(app):
         Output("result-semantic-controlled", "status"),
         Output("result-semantic-controlled", "title"),
         Input("result-semantic-toggle", "n_clicks"),
+        State("locale", "data"),
         prevent_initial_call=True,
     )
-    def toggle_result_status(n_clicks):
+    def toggle_result_status(n_clicks, locale):
         success = n_clicks % 2 == 1
-        return ("success", "操作成功") if success else ("info", "等待下一步操作")
+        status, title = ("success", "操作成功") if success else ("info", "等待下一步操作")
+        return status, localize_component(title, locale)

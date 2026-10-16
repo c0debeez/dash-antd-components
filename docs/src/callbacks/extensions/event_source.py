@@ -7,18 +7,31 @@ from collections.abc import AsyncIterator
 
 from dash import Input, Output, State, ctx, set_props
 
+from ...utils.i18n import normalize_locale
 
-async def simulate_openai_stream(prompt: str) -> AsyncIterator[str]:
+
+async def simulate_openai_stream(prompt: str, locale="zh-cn") -> AsyncIterator[str]:
     """Yield mock token deltas using the same async iteration shape as an OpenAI stream."""
-    tokens = (
-        f"主题：{prompt}\n\n",
-        "Dash WebSocket 回调可以逐段推送内容。",
-        "服务端通过 set_props 更新输出，",
-        "浏览器会立即显示新内容。\n\n",
-        "这种方式适合同一 Dash 应用中的模型输出、阶段性分析和实时日志，",
-        "无需额外维护 SSE 路由。",
-        "停止按钮或标签页关闭时，生成任务会结束。",
-    )
+    if normalize_locale(locale) == "en-us":
+        tokens = (
+            f"Topic: {prompt}\n\n",
+            "Dash WebSocket callbacks can stream content in segments.",
+            "The server updates the output with set_props, ",
+            "and the browser displays each new segment immediately.\n\n",
+            "This works for model output, staged analysis, and live logs in one Dash app, ",
+            "without a separate SSE route.",
+            "The task ends when you stop it or close the tab.",
+        )
+    else:
+        tokens = (
+            f"主题：{prompt}\n\n",
+            "Dash WebSocket 回调可以逐段推送内容。",
+            "服务端通过 set_props 更新输出，",
+            "浏览器会立即显示新内容。\n\n",
+            "这种方式适合同一 Dash 应用中的模型输出、阶段性分析和实时日志，",
+            "无需额外维护 SSE 路由。",
+            "停止按钮或标签页关闭时，生成任务会结束。",
+        )
     for token in tokens:
         await asyncio.sleep(0.08)
         yield token
@@ -29,6 +42,7 @@ def register_callbacks(app):
         Input("event-source-native-start", "n_clicks"),
         State("event-source-native-input", "value"),
         State("event-source-native-stop", "n_clicks"),
+        State("locale", "data"),
         websocket=True,
         running=[
             (Output("event-source-native-start", "loading"), True, False),
@@ -37,11 +51,11 @@ def register_callbacks(app):
         ],
         prevent_initial_call=True,
     )
-    async def stream_with_dash(_, prompt, stop_clicks):
+    async def stream_with_dash(_, prompt, stop_clicks, locale):
         websocket = ctx.websocket
         output = ""
         set_props("event-source-native-output", {"children": output})
-        async for token in simulate_openai_stream(prompt or ""):
+        async for token in simulate_openai_stream(prompt or "", locale):
             if websocket and (
                 websocket.is_shutdown
                 or (await websocket.get_prop("event-source-native-stop", "n_clicks") or 0) != (stop_clicks or 0)

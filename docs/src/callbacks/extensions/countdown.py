@@ -8,6 +8,8 @@ from dash import Input, Output, State, ctx, html, no_update
 
 import dash_antd_components as dac
 
+from ...utils.i18n import localize_component, normalize_locale
+
 
 def register_callbacks(app):  # noqa: C901
     @app.callback(
@@ -27,25 +29,30 @@ def register_callbacks(app):  # noqa: C901
         Output("countdown-ten-second-output", "children"),
         Input("countdown-ten-second", "status"),
         Input("countdown-ten-second", "seconds"),
+        State("locale", "data"),
     )
-    def update_ten_second_countdown(status, seconds):
+    def update_ten_second_countdown(status, seconds, locale):
         if status != "started" or seconds == 0:
             return None
 
-        return f"还剩 {seconds} 秒"
+        return f"{seconds} seconds remaining" if normalize_locale(locale) == "en-us" else f"还剩 {seconds} 秒"
 
     @app.callback(
         Output("countdown-notice-container", "children"),
         Input("countdown-notice-refresh", "n_clicks"),
+        State("locale", "data"),
         prevent_initial_call=True,
     )
-    def refresh_notice_countdown(_):
+    def refresh_notice_countdown(_, locale):
         return html.Div(
             [
                 html.Div(
-                    (
-                        "用户须知：请在继续操作前完整阅读本说明。"
-                        "本段内容用于演示阅读倒计时，实际项目中请替换为正式的服务条款、隐私说明和数据处理规则。"
+                    localize_component(
+                        (
+                            "用户须知：请在继续操作前完整阅读本说明。"
+                            "本段内容用于演示阅读倒计时，实际项目中请替换为正式的服务条款、隐私说明和数据处理规则。"
+                        ),
+                        locale,
                     )
                     * 8,
                     style={
@@ -56,7 +63,7 @@ def register_callbacks(app):  # noqa: C901
                     },
                 ),
                 dac.Button(
-                    "我已知晓用户须知内容（10s）",
+                    localize_component("我已知晓用户须知内容（10s）", locale),
                     id="countdown-notice-button",
                     type="primary",
                     block=True,
@@ -82,12 +89,18 @@ def register_callbacks(app):  # noqa: C901
         Output("countdown-notice-button", "disabled"),
         Input("countdown-notice-timer", "status"),
         Input("countdown-notice-timer", "seconds"),
+        State("locale", "data"),
     )
-    def update_notice_countdown(status, seconds):
+    def update_notice_countdown(status, seconds, locale):
         if status == "completed" or seconds == 0:
-            return "我已知晓用户须知内容", False
+            return localize_component("我已知晓用户须知内容", locale), False
 
-        return f"我已知晓用户须知内容（{seconds or 10}s）", True
+        label = (
+            f"I have read the user notice ({seconds or 10}s)"
+            if normalize_locale(locale) == "en-us"
+            else f"我已知晓用户须知内容（{seconds or 10}s）"
+        )
+        return label, True
 
     @app.callback(
         Output("countdown-control", "operation"),

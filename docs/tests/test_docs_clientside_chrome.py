@@ -3,7 +3,6 @@
 import json
 import shutil
 import subprocess
-from pathlib import Path
 
 import pytest
 from dash import Dash
@@ -20,6 +19,7 @@ from src.layouts.app.chrome import (
 from src.layouts.data_display.listy.layout import virtual_items
 from src.layouts.data_display.table.layout import virtual_rows
 from src.utils.catalog import PAGES
+from src.utils.clientside_source import bundled_clientside_script
 from src.utils.i18n import localize_component, text
 from src.utils.locale_patch import serialized_tree
 from src.utils.renderer import render_document_json
@@ -32,7 +32,7 @@ def test_clientside_chrome_matches_python_layout_builders():
     nested_page = next(page for page in PAGES if page.parent)
     demo_id, demo_page = next(iter(index["demos"].items()))
     payload = {
-        "asset": str(Path(__file__).resolve().parents[1] / "src/assets/js/navigation.js"),
+        "script": bundled_clientside_script("navigation.js"),
         "index": index,
         "labels": sidebar_labels(app),
         "chrome": chrome_labels(),
@@ -47,7 +47,7 @@ def test_clientside_chrome_matches_python_layout_builders():
         const data = JSON.parse(fs.readFileSync(0, 'utf8'));
         const noUpdate = {noUpdate: true};
         global.window = {dash_clientside: {callback_context: {triggered: []}}};
-        require(data.asset);
+        eval(data.script);
         window.dash_clientside.no_update = noUpdate;
         const chrome = window.dash_clientside.docs;
         const route = (path, hash, triggered, previousRoute) => {
@@ -74,6 +74,7 @@ def test_clientside_chrome_matches_python_layout_builders():
             appearance: chrome.updateAppearanceChrome(
                 {locale: 'en-us', direction: 'rtl', theme: 'dark', compact: true, happy: true},
                 'en-us', data.menu, data.chrome, data.icon),
+            themeBadges: chrome.updateThemeBadges({theme: 'dark', compact: true, happy: true}),
             searchLink: chrome.openSearchResult(1, 'button', data.index),
         };
         process.stdout.write(JSON.stringify(result));
@@ -104,24 +105,22 @@ def test_clientside_chrome_matches_python_layout_builders():
     assert actual["search"][0] == serialized_tree(search_items(app, "en-us", "button"))
     assert actual["searchEmpty"][0] == serialized_tree(search_items(app, "zh-cn"))
     assert actual["searchEmpty"][3] is True
-    assert actual["searchMissing"][0] == [
-        {"key": "__empty", "label": text("search_empty", "en-us"), "disabled": True}
-    ]
+    assert actual["searchMissing"][0] == [{"key": "__empty", "label": text("search_empty", "en-us"), "disabled": True}]
     assert actual["breadcrumb"] == [serialized_tree(breadcrumb(app, nested_page.key, "en-us")), "en-us"]
     assert actual["appearance"][:2] == [text("direction_rtl_tooltip", "en-us")] * 2
     assert actual["appearance"][2] == serialized_tree(direction_switch_icon("rtl"))
-    assert actual["appearance"][3] == serialized_tree(theme_menu("en-us", "dark", True, True))
+    assert actual["appearance"][3] == serialized_tree(theme_menu("en-us"))
+    assert actual["themeBadges"] == [{"display": "none"}, {"display": "none"}, {}, {}, {}]
     assert actual["searchLink"] == [app.get_relative_path("/components/button"), ""]
     assert resolve_route(f"/examples/{demo_id}", None)[0] == actual["example"][0]
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node.js is required for clientside callback tests")
 def test_virtual_table_rows_are_generated_without_shipping_ten_thousand_rows():
-    asset = Path(__file__).resolve().parents[1] / "src/assets/js/table-virtual.js"
+    source = bundled_clientside_script("table-virtual.js")
     script = """
-        const asset = process.argv[1];
         global.window = {dash_clientside: {}};
-        require(asset);
+        eval(process.argv[1]);
         const update = window.dash_clientside.docs.updateVirtualTableData;
         const zh = update(4, false, {locale: 'zh-cn'});
         const en = update(4, false, {locale: 'en-us'});
@@ -133,7 +132,7 @@ def test_virtual_table_rows_are_generated_without_shipping_ten_thousand_rows():
     node = shutil.which("node")
     assert node is not None
     result = subprocess.run(  # noqa: S603 - executes only this repository's test script
-        [node, "-e", script, str(asset)],
+        [node, "-e", script, source],
         text=True,
         capture_output=True,
         check=True,
@@ -154,10 +153,10 @@ def test_virtual_table_rows_are_generated_without_shipping_ten_thousand_rows():
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node.js is required for clientside callback tests")
 def test_virtual_listy_items_are_generated_on_mount():
-    asset = Path(__file__).resolve().parents[1] / "src/assets/js/listy-virtual.js"
+    source = bundled_clientside_script("listy-virtual.js")
     script = """
         global.window = {dash_clientside: {no_update: {noUpdate: true}}};
-        require(process.argv[1]);
+        eval(process.argv[1]);
         const items = window.dash_clientside.docs.populateVirtualListy('listy-virtual-demo');
         process.stdout.write(JSON.stringify({length: items.length, first: items[0], last: items.at(-1),
             missing: window.dash_clientside.docs.populateVirtualListy(null)}));
@@ -165,7 +164,7 @@ def test_virtual_listy_items_are_generated_on_mount():
     node = shutil.which("node")
     assert node is not None
     result = subprocess.run(  # noqa: S603 - executes only this repository's test script
-        [node, "-e", script, str(asset)],
+        [node, "-e", script, source],
         text=True,
         capture_output=True,
         check=True,

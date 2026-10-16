@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from dash import Input, Output
+from dash import Input, Output, State
+
+from ...utils.i18n import localize_component
 
 
 def register_callbacks(app):
@@ -14,12 +16,13 @@ def register_callbacks(app):
         Output("segmented-dynamic", "options"),
         Output("segmented-load-more", "disabled"),
         Input("segmented-load-more", "n_clicks"),
+        State("locale", "data"),
     )
-    def load_segmented_options(n_clicks):
+    def load_segmented_options(n_clicks, locale):
         options = ["每日", "每周", "每月"]
         if n_clicks:
-            return [*options, "每季度", "每年"], True
-        return options, False
+            return localize_component([*options, "每季度", "每年"], locale), True
+        return localize_component(options, locale), False
 
     @app.callback(
         Output("segmented-controlled-output", "code"),

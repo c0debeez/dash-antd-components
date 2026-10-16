@@ -443,7 +443,7 @@ def show_tree_select_state(value, search, selected, expanded):
 
 DEMOS = (
     DemoSpec("tree-select-basic", "tree-select", "基本", "最简单的树选择用法", basic),
-    DemoSpec("tree-select-multiple", "tree-select", "多选", "支持从树形数据中选择多个值", multiple, wide=True),
+    DemoSpec("tree-select-multiple", "tree-select", "多选", "支持从树形数据中选择多个值", multiple),
     DemoSpec("tree-select-tree-data", "tree-select", "从数据直接生成", "使用 treeData 生成树结构", tree_data),
     DemoSpec("tree-select-checkable", "tree-select", "可勾选", "使用复选框选择并仅回填父节点", checkable),
     DemoSpec(
@@ -470,7 +470,7 @@ DEMOS = (
         placement,
         python_callback=PLACEMENT_CALLBACK,
     ),
-    DemoSpec("tree-select-variant", "tree-select", "形态变体", "展示四种选择框形态", variants, wide=True),
+    DemoSpec("tree-select-variant", "tree-select", "形态变体", "展示四种选择框形态", variants),
     DemoSpec("tree-select-status", "tree-select", "自定义状态", "展示错误和警告校验状态", status),
     DemoSpec(
         "tree-select-max-count",
@@ -479,9 +479,8 @@ DEMOS = (
         "限制最多选择三项并同步显示当前数量",
         max_count,
         python_callback=MAX_COUNT_CALLBACK,
-        wide=True,
     ),
-    DemoSpec("tree-select-suffix", "tree-select", "前后缀", "自定义前缀和后缀图标", prefix_suffix, wide=True),
+    DemoSpec("tree-select-suffix", "tree-select", "前后缀", "自定义前缀和后缀图标", prefix_suffix),
     DemoSpec(
         "tree-select-style-class",
         "tree-select",
@@ -497,6 +496,5 @@ DEMOS = (
         dash_state,
         python_callback=STATE_CALLBACK,
         source="dash",
-        wide=True,
     ),
 )

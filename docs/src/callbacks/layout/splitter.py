@@ -8,6 +8,8 @@ from dash import Input, Output, ctx, no_update
 
 import dash_antd_components as dac
 
+from ...utils.i18n import localize_component
+
 
 def description(text, style=None):
     return dac.Flex(
@@ -50,10 +52,17 @@ def register_callbacks(app):
     def update_splitter_motion(motion):
         return {"motion": motion}, {"motion": motion}
 
-    @app.callback(Output("splitter-icon-display", "children"), Input("splitter-icon-mode", "value"))
-    def update_collapsible_icon(mode):
+    @app.callback(
+        Output("splitter-icon-display", "children"),
+        Input("splitter-icon-mode", "value"),
+        Input("locale", "data"),
+    )
+    def update_collapsible_icon(mode, locale):
         value = {"start": True, "end": True, "showCollapsibleIcon": mode}
-        return [dac.SplitterPanel(description(label), collapsible=value) for label in ("第一面板", "第二面板", "第三面板")]
+        return [
+            dac.SplitterPanel(description(localize_component(label, locale)), collapsible=value)
+            for label in ("第一面板", "第二面板", "第三面板")
+        ]
 
     app.clientside_callback(
         "function () { return ['30%', '40%', '30%']; }",

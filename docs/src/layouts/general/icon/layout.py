@@ -1,11 +1,57 @@
-from dash import get_asset_url, html
+from dash import dcc, get_asset_url, html
 
 import dash_antd_components as dac
 from dash_antd_components.icons import CompassTwoTone, HeartFilled, HomeOutlined, StarFilled
 
 from ...spec import DemoSpec
+from .catalog import PAGE_SIZE, catalog_grid, filtered_icons
 
 CUSTOM_SVG_PREAMBLE = "from dash import get_asset_url, html"
+
+
+def catalog():
+    records = filtered_icons()[:PAGE_SIZE]
+    return html.Div(
+        [
+            dac.Flex(
+                [
+                    dac.Segmented(
+                        id="icon-catalog-style",
+                        options=[
+                            {"label": "全部", "value": "all"},
+                            {"label": "线框风格", "value": "outlined"},
+                            {"label": "实底风格", "value": "filled"},
+                            {"label": "双色风格", "value": "twotone"},
+                        ],
+                        value="all",
+                    ),
+                    dac.SearchInput(
+                        id="icon-catalog-query",
+                        placeholder="搜索图标名称",
+                        allowClear=True,
+                        value="",
+                        className="w-full sm:max-w-60",
+                    ),
+                ],
+                gap="middle",
+                wrap=True,
+                align="center",
+                className="mb-6",
+            ),
+            html.Div(id="icon-catalog-grid", children=catalog_grid(records)),
+            dac.Pagination(
+                id="icon-catalog-pagination",
+                current=1,
+                pageSize=PAGE_SIZE,
+                total=len(filtered_icons()),
+                showSizeChanger=False,
+                align="center",
+                className="mt-6",
+            ),
+            dcc.Store(id="icon-catalog-copy-result"),
+            dac.Fragment(id="icon-catalog-feedback"),
+        ]
+    )
 
 
 def basic():
@@ -126,6 +172,24 @@ def iconfont_multiple():
 
 
 DEMOS = (
+    DemoSpec(
+        "icon-catalog",
+        "icon",
+        "图标列表",
+        "按风格浏览或搜索内置图标，点击图标复制 Python 图标工厂代码。",
+        catalog,
+        wide=True,
+        python_source_by_locale={
+            "zh-cn": """import dash_antd_components as dac
+from dash_antd_components.icons import ArrowDownOutlined, HomeOutlined
+
+layout = dac.Space([ArrowDownOutlined(), HomeOutlined()], size="large")""",
+            "en-us": """import dash_antd_components as dac
+from dash_antd_components.icons import ArrowDownOutlined, HomeOutlined
+
+layout = dac.Space([ArrowDownOutlined(), HomeOutlined()], size="large")""",
+        },
+    ),
     DemoSpec(
         "icon-basic",
         "icon",

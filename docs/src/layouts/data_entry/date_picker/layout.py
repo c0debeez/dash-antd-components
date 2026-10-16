@@ -613,9 +613,7 @@ DEMOS = (
     ),
     DemoSpec("date-picker-size", "date-picker", "三种大小", "提供大、默认和小三种尺寸。", sizes),
     DemoSpec("date-picker-status", "date-picker", "自定义状态", "使用 error 或 warning 校验状态。", status),
-    DemoSpec(
-        "date-picker-variant", "date-picker", "形态变体", "支持 outlined、filled、borderless 和 underlined。", variants, wide=True
-    ),
+    DemoSpec("date-picker-variant", "date-picker", "形态变体", "支持 outlined、filled、borderless 和 underlined。", variants),
     DemoSpec(
         "date-picker-style-class",
         "date-picker",
@@ -623,7 +621,7 @@ DEMOS = (
         "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
     ),
-    DemoSpec("date-picker-placement", "date-picker", "弹出位置", "通过 placement 调整日期面板位置。", placement, wide=True),
+    DemoSpec("date-picker-placement", "date-picker", "弹出位置", "通过 placement 调整日期面板位置。", placement),
     DemoSpec("date-picker-locale", "date-picker", "国际化", "默认语言由 ConfigProvider 提供，也可局部覆盖。", locale),
     DemoSpec(
         "date-picker-dash-state",
@@ -633,6 +631,5 @@ DEMOS = (
         dash_state,
         python_callback=STATE_CALLBACK,
         source="dash",
-        wide=True,
     ),
 )

@@ -4,6 +4,7 @@ from typing import TypedDict
 
 import dash_antd_components as dac
 
+from ....utils.clientside_source import bundled_clientside_script
 from ...spec import DemoSpec
 
 
@@ -21,8 +22,11 @@ class Notification(TypedDict):
 
 BASIC_ITEMS = [{"id": index, "children": f"Item {index}"} for index in range(20)]
 
+
 def virtual_items(count: int):
     return [{"id": index, "children": f"Virtual item {index}"} for index in range(count)]
+
+
 CONTACTS: list[Contact] = [
     {"id": index, "name": name}
     for index, name in enumerate(
@@ -87,10 +91,11 @@ SORTABLE_HANDLE_STYLE = {
     "height": 24,
     "padding": 0,
     "border": 0,
-    "background": "transparent",
-    "color": "inherit",
+    "borderRadius": "var(--ant-border-radius-sm)",
+    "color": "var(--ant-color-text)",
     "cursor": "move",
 }
+SORTABLE_HANDLE_CLASS_NAME = "listy-drag-sorting-handle"
 
 
 def contact_items():
@@ -123,9 +128,7 @@ def notification_items():
                     dac.Avatar(
                         item["user"][0],
                         style={
-                            "backgroundColor": NOTIFICATION_COLORS[
-                                USERS.index(item["user"]) % len(NOTIFICATION_COLORS)
-                            ],
+                            "backgroundColor": NOTIFICATION_COLORS[USERS.index(item["user"]) % len(NOTIFICATION_COLORS)],
                             "flex": "none",
                         },
                     ),
@@ -210,11 +213,15 @@ def sortable_item(item_id: int, index: int):
             f"Item {item_id}",
             sortableId=item_id,
             index=index,
+            elementSelector=".ant-listy-item",
             group="listy-drag-sorting",
             data={"id": item_id},
             handle=dac.Icon(icon="holder-outlined"),
+            handleAriaLabel=f"拖动 Item {item_id}",
+            handleClassName=SORTABLE_HANDLE_CLASS_NAME,
             handleStyle=SORTABLE_HANDLE_STYLE,
             style=SORTABLE_ITEM_STYLE,
+            transition={"duration": 200, "easing": "cubic-bezier(0.25, 1, 0.5, 1)", "idle": True},
         ),
     }
 
@@ -231,6 +238,8 @@ def drag_sorting():
         ),
         id="listy-drag-sorting-provider",
         eventTypes=["dragEnd"],
+        pointerActivationDistance=1,
+        axis="vertical",
     )
 
 
@@ -375,38 +384,15 @@ def load_more_items(position, items):
 """
 
 DRAG_SORTING_CALLBACK = """
-@app.callback(
+app.clientside_callback(
+    ClientsideFunction(namespace="docs", function_name="reorderListyItems"),
     Output("listy-drag-sorting-list", "items"),
     Input("listy-drag-sorting-provider", "dragEvent"),
     State("listy-drag-sorting-list", "items"),
     prevent_initial_call=True,
 )
-def reorder_listy_items(event, items):
-    if not event or event["type"] != "dragEnd" or event["canceled"]:
-        return no_update
-
-    source = event.get("source") or {}
-    target = event.get("target") or {}
-    source_id = source.get("id")
-    target_id = target.get("id")
-    if target_id is None or source_id == target_id:
-        return no_update
-
-    item_ids = [item["id"] for item in items]
-    source_index = next(
-        (index for index, item_id in enumerate(item_ids) if item_id == source_id),
-        None,
-    )
-    target_index = next(
-        (index for index, item_id in enumerate(item_ids) if item_id == target_id),
-        None,
-    )
-    if source_index is None or target_index is None:
-        return no_update
-
-    item_ids.insert(target_index, item_ids.pop(source_index))
-    return [_sortable_item(item_id, index) for index, item_id in enumerate(item_ids)]
 """
+DRAG_SORTING_JS = bundled_clientside_script("listy-drag-sorting.js")
 
 
 DEMOS = (
@@ -438,6 +424,7 @@ DEMOS = (
         "使用 DndKit 和独立拖拽手柄调整列表项顺序。",
         drag_sorting,
         python_callback=DRAG_SORTING_CALLBACK,
+        javascript=DRAG_SORTING_JS,
     ),
     DemoSpec(
         "listy-group",

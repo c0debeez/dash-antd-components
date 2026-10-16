@@ -579,7 +579,7 @@ def table_content():
 
 
 DEMOS = (
-    DemoSpec("typography-basic", "typography", "基础", "文本、标题、段落和链接的组合用法。", basic, wide=True),
+    DemoSpec("typography-basic", "typography", "基础", "文本、标题、段落和链接的组合用法。", basic),
     DemoSpec("typography-title", "typography", "标题组件", "展示 h1 到 h5 五个级别的标题。", title_levels),
     DemoSpec("typography-text", "typography", "文本与链接", "展示文本的状态、装饰和链接样式。", text_styles),
     DemoSpec(

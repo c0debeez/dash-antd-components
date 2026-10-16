@@ -489,7 +489,9 @@ def test_curated_chart_demos_have_renderable_data_and_expected_marks():
                 assert [view["type"] for view in options["children"]] == ["view", "view"]
                 assert [view["scale"]["y"]["domain"] for view in options["children"]] == [[0, 200], [0, 1.08]]
                 assert [child["type"] for view in options["children"] for child in view["children"]] == [
-                    "interval", "line", "point"
+                    "interval",
+                    "line",
+                    "point",
                 ]
                 assert sum(row["count"] for row in options["data"]) == 500
                 assert options["data"][-1]["pct"] == 1

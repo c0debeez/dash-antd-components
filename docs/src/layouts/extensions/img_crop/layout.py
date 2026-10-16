@@ -214,7 +214,6 @@ DEMOS = (
         "裁切比例与形状",
         "设置固定宽高比、圆形裁切区域和九宫格辅助线",
         crop_shape,
-        wide=True,
     ),
     DemoSpec(
         "img-crop-controls",

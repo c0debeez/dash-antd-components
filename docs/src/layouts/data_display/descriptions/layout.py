@@ -356,7 +356,6 @@ DEMOS = (
         "通过控件同步切换带边框和无边框描述列表的尺寸",
         size,
         python_callback=SIZE_CALLBACK,
-        wide=True,
     ),
     DemoSpec(
         "descriptions-responsive",
@@ -389,7 +388,6 @@ DEMOS = (
         "动态切换边框和布局，并设置条目或整体语义样式",
         styles,
         python_callback=STYLE_CALLBACK,
-        wide=True,
     ),
     DemoSpec(
         "descriptions-style-class",
@@ -397,7 +395,6 @@ DEMOS = (
         "自定义语义结构的样式和类",
         "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        wide=True,
     ),
     DemoSpec(
         "descriptions-rich-content",

@@ -172,7 +172,6 @@ DEMOS = (
         "滚动容器",
         "使用 CSS 选择器 target 监听指定的垂直滚动容器",
         scroll_container,
-        wide=True,
     ),
     DemoSpec(
         "affix-dynamic-offset",

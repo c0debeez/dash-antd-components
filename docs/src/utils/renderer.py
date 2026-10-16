@@ -25,6 +25,11 @@ I18N_BLOCK = re.compile(
     r"(?=\n(?:<!--\s*(?:i18n:|demo:|api:|pdf-api:|section:|empty-demo\b)|##\s+API\b)|\Z)",
     re.DOTALL,
 )
+PARAMETER_TABLE_PAGES = frozenset({"markdown", "message", "anchor", "breadcrumb", "dropdown", "menu"})
+PARAMETER_TABLE = re.compile(
+    r"^\|[^\n]+\|\n\|(?:[ \t:-]+\|){4,5}[ \t]*\n(?:\|[^\n]+\|(?:\n|$))+",
+    re.MULTILINE,
+)
 
 DOCUMENT_ANCHORS: dict[str, dict[str, list[tuple[str, str]]]] = {}
 
@@ -105,12 +110,79 @@ def demo_card(demo, get_relative_path, locale="zh-cn", standalone=False):
     return card
 
 
-def api_table(component_name: str, locale="zh-cn"):
-    component = api_index()[component_name]
+def api_table_widget(columns, rows, index, scroll_width):
+    """Render API cells with the shared single-line overflow tooltip behavior."""
     cell_display = {
         "ellipsis": {"showTitle": False},
         "render": {"function": "docs.apiTableCell"},
     }
+    return dac.Table(
+        id={"type": "api-table", "index": index},
+        className="**:data-dac-ref-target:block! **:data-dac-ref-target:w-full!",
+        columns=[{**column, **cell_display} for column in columns],
+        dataSource=rows,
+        pagination=False,
+        rowKey="property",
+        size="small",
+        scroll={"x": scroll_width},
+        tableLayout="fixed",
+    )
+
+
+def parameter_table_blocks(markdown: str, page_key: str, class_name: str, start_index: int = 0):
+    """Render localized nested prop tables with the same cells as generated API tables."""
+    fields = ("property", "description", "type", "default", "version")
+    widths = (180, 420, 420, 180, 120)
+    blocks = []
+    cursor = 0
+    table_count = 0
+
+    def cell_text(value: str) -> str:
+        return re.sub(r"\\([|<>])", r"\1", value.strip().replace("`", ""))
+
+    for match in PARAMETER_TABLE.finditer(markdown):
+        prose = markdown[cursor : match.start()]
+        if prose.strip():
+            blocks.append(dac.Markdown(prose, className=class_name))
+
+        lines = match.group().splitlines()
+        headers = [cell_text(cell) for cell in re.split(r"(?<!\\)\|", lines[0][1:-1])]
+        column_count = len(headers)
+        rows = [[cell_text(cell) for cell in re.split(r"(?<!\\)\|", line[1:-1])] for line in lines[2:]]
+        if column_count not in (4, 5) or any(len(row) != column_count for row in rows):
+            blocks.append(dac.Markdown(match.group(), className=class_name))
+        else:
+            columns = [
+                {
+                    "title": title,
+                    "dataIndex": field,
+                    "key": field,
+                    "width": width,
+                    **({"fixed": "left"} if field == "property" else {}),
+                }
+                for title, field, width in zip(headers, fields[:column_count], widths[:column_count], strict=True)
+            ]
+            data = [{**dict(zip(fields[:column_count], values, strict=True)), "key": values[0]} for values in rows]
+            blocks.append(
+                api_table_widget(columns, data, f"{page_key}-params-{start_index + table_count}", sum(widths[:column_count]))
+            )
+            table_count += 1
+        cursor = match.end()
+
+    tail = markdown[cursor:]
+    if tail.strip():
+        blocks.append(dac.Markdown(tail, className=class_name))
+    return blocks, table_count
+
+
+def document_prose_blocks(prose: str, page_key: str, class_name: str, table_index: int):
+    if page_key in PARAMETER_TABLE_PAGES:
+        return parameter_table_blocks(prose, page_key, class_name, table_index)
+    return [dac.Markdown(prose, className=class_name)], 0
+
+
+def api_table(component_name: str, locale="zh-cn"):
+    component = api_index()[component_name]
     columns = [
         {
             "title": text("property", locale),
@@ -118,35 +190,30 @@ def api_table(component_name: str, locale="zh-cn"):
             "key": "property",
             "width": 180,
             "fixed": "left",
-            **cell_display,
         },
         {
             "title": text("description", locale),
             "dataIndex": "description",
             "key": "description",
             "width": 420,
-            **cell_display,
         },
         {
             "title": text("type", locale),
             "dataIndex": "type",
             "key": "type",
             "width": 420,
-            **cell_display,
         },
         {
             "title": text("default", locale),
             "dataIndex": "default",
             "key": "default",
             "width": 180,
-            **cell_display,
         },
         {
             "title": text("global_config", locale),
             "dataIndex": "global_config",
             "key": "global_config",
             "width": 200,
-            **cell_display,
         },
     ]
     rows = [
@@ -167,20 +234,52 @@ def api_table(component_name: str, locale="zh-cn"):
     return html.Div(
         [
             dac.Title(component_name, level=4),
-            dac.Table(
-                id={"type": "api-table", "index": component_name},
-                className="**:data-dac-ref-target:block! **:data-dac-ref-target:w-full!",
-                columns=columns,
-                dataSource=rows,
-                pagination=False,
-                rowKey="property",
-                size="small",
-                scroll={"x": 1500},
-                tableLayout="fixed",
-            ),
+            api_table_widget(columns, rows, component_name, 1500),
         ],
         className="mb-8",
     )
+
+
+def pdf_api_blocks(component_name: str, locale: str, markdown_class_name: str):
+    """Keep the PDF Markdown source for MCP, but render its API tables like DAC."""
+    from ..layouts.extensions.pdf.api import component_api_markdown
+
+    markdown = component_api_markdown(locale, component_name)
+    table_pattern = re.compile(
+        r"^\|[^\n]+\|\n\|(?:[ \t:-]+\|){4}[ \t]*\n(?:\|[^\n]+\|(?:\n|$))+",
+        re.MULTILINE,
+    )
+    fields = ("property", "description", "type", "default")
+    widths = (180, 420, 420, 180)
+    columns = [
+        {
+            "title": text(field, locale),
+            "dataIndex": field,
+            "key": field,
+            "width": width,
+            **({"fixed": "left"} if field == "property" else {}),
+        }
+        for field, width in zip(fields, widths, strict=True)
+    ]
+    blocks = []
+    cursor = 0
+    for index, match in enumerate(table_pattern.finditer(markdown)):
+        prose = markdown[cursor : match.start()]
+        if prose.strip():
+            blocks.append(dac.Markdown(prose, className=markdown_class_name))
+        rows = []
+        for line in match.group().splitlines()[2:]:
+            # Python union types contain escaped pipes in the Markdown source.
+            cells = re.split(r"(?<!\\)\|", line.strip()[1:-1])
+            values = [cell.strip().replace(r"\|", "|").strip("`") for cell in cells]
+            row = dict(zip(fields, values, strict=True))
+            rows.append({**row, "key": row["property"]})
+        blocks.append(api_table_widget(columns, rows, f"pdf-{component_name}-{index}", sum(widths)))
+        cursor = match.end()
+    tail = markdown[cursor:]
+    if tail.strip():
+        blocks.append(dac.Markdown(tail, className=markdown_class_name))
+    return blocks
 
 
 def demo_grid(entries):
@@ -193,17 +292,28 @@ def demo_grid(entries):
             className="grid grid-cols-1 items-start gap-5 md:grid-cols-2",
         )
 
-    return html.Div(
-        [
-            html.Div(
-                card,
-                className="mb-5 inline-block w-full break-inside-avoid",
-                style={"columnSpan": "all"} if demo.wide else {},
-            )
-            for demo, card in entries
-        ],
-        className="columns-1 gap-5 xl:columns-2",
-    )
+    def columns_grid(cards):
+        return html.Div(
+            [html.Div(card, className="mb-5 inline-block w-full break-inside-avoid") for card in cards],
+            className="columns-1 gap-5 xl:columns-2",
+        )
+
+    if not any(demo.wide for demo, _ in entries):
+        return columns_grid([card for _, card in entries])
+
+    sections = []
+    regular_cards = []
+    for demo, card in entries:
+        if demo.wide:
+            if regular_cards:
+                sections.append(columns_grid(regular_cards))
+                regular_cards = []
+            sections.append(html.Div(card, className="mb-5 w-full"))
+        else:
+            regular_cards.append(card)
+    if regular_cards:
+        sections.append(columns_grid(regular_cards))
+    return html.Div(sections, className="w-full")
 
 
 def document_layout(key: str, children: list[Component], locale: str) -> Component:
@@ -229,6 +339,21 @@ def document_layout(key: str, children: list[Component], locale: str) -> Compone
     )
 
 
+def document_directive_content(directive: str | None, payload: str, locale: str, markdown_class_name: str):
+    if directive == "demo":
+        demo = DEMOS.get(payload)
+        if demo is None:
+            raise KeyError(f"Unknown demo directive: {payload}")
+        return demo, []
+    if directive == "api":
+        return None, [api_table(name.strip(), locale) for name in payload.split(",")]
+    if directive == "pdf-api":
+        return None, pdf_api_blocks(payload, locale, markdown_class_name)
+    if directive == "section":
+        return None, [html.Div(id=payload, className="scroll-mt-24")]
+    return None, [dac.Empty(description=text("demo_pending", locale), image="simple", className="py-12")]
+
+
 def render_document_page(key: str, get_relative_path, locale="zh-cn"):
     _, markdown = load_document(key)
     markdown = localize_markdown(markdown, locale)
@@ -238,6 +363,13 @@ def render_document_page(key: str, get_relative_path, locale="zh-cn"):
     children: list[Component] = []
     pending_cards = []
     cursor = 0
+    parameter_table_count = 0
+
+    def append_prose(prose: str) -> None:
+        nonlocal parameter_table_count
+        blocks, count = document_prose_blocks(prose, key, markdown_class_name, parameter_table_count)
+        children.extend(blocks)
+        parameter_table_count += count
 
     def flush_cards():
         grid = demo_grid(pending_cards)
@@ -249,34 +381,21 @@ def render_document_page(key: str, get_relative_path, locale="zh-cn"):
         prose = markdown[cursor : match.start()]
         if prose.strip():
             flush_cards()
-            children.append(dac.Markdown(prose, className=markdown_class_name))
+            append_prose(prose)
         directive = match.group(1)
         payload = (match.group(2) or "").strip()
-        if directive == "demo":
-            demo = DEMOS.get(payload)
-            if demo is None:
-                raise KeyError(f"Unknown demo directive: {payload}")
+        demo, blocks = document_directive_content(directive, payload, locale, markdown_class_name)
+        if demo is not None:
             pending_cards.append((demo, demo_card(demo, get_relative_path, locale)))
-        elif directive == "api":
-            flush_cards()
-            children.extend(api_table(name.strip(), locale) for name in payload.split(","))
-        elif directive == "pdf-api":
-            from ..layouts.extensions.pdf.api import component_api_markdown
-
-            flush_cards()
-            children.append(dac.Markdown(component_api_markdown(locale, payload), className=markdown_class_name))
-        elif directive == "section":
-            flush_cards()
-            children.append(html.Div(id=payload, className="scroll-mt-24"))
         else:
             flush_cards()
-            children.append(dac.Empty(description=text("demo_pending", locale), image="simple", className="py-12"))
+            children.extend(blocks)
         cursor = match.end()
 
     tail = markdown[cursor:]
     if tail.strip():
         flush_cards()
-        children.append(dac.Markdown(tail, className=markdown_class_name))
+        append_prose(tail)
     flush_cards()
     return document_layout(key, children, locale)
 

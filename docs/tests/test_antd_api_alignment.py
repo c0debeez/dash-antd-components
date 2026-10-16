@@ -55,9 +55,7 @@ def test_every_export_has_a_documented_page_and_every_page_has_examples():
     assert documented == set(dac.__all__)
     pages_with_examples = {demo.page for demo in DEMOS.values()}
     assert {
-        page.key
-        for page in PAGES
-        if page.package == "dash-antd-components" and page.key not in {"pdf", "pdf-api"}
+        page.key for page in PAGES if page.package == "dash-antd-components" and page.key not in {"pdf", "pdf-api"}
     } <= pages_with_examples
 
 

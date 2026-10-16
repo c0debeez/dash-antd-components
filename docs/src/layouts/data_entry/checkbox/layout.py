@@ -264,7 +264,7 @@ DEMOS = (
     ),
     DemoSpec("checkbox-disabled", "checkbox", "不可用", "展示禁用、半选和已选中状态", disabled),
     DemoSpec("checkbox-group", "checkbox", "Checkbox 组", "使用字符串或对象配置一组复选框", group),
-    DemoSpec("checkbox-layout", "checkbox", "布局", "通过 Grid 布局 CheckboxGroup 的子项", layout, wide=True),
+    DemoSpec("checkbox-layout", "checkbox", "布局", "通过 Grid 布局 CheckboxGroup 的子项", layout),
     DemoSpec(
         "checkbox-dash-state",
         "checkbox",

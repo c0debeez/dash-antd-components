@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from dash import Input, Output
+from dash import Input, Output, State
+
+from ...utils.i18n import localize_component
 
 
 def register_callbacks(app):
@@ -10,8 +12,9 @@ def register_callbacks(app):
         Output("breadcrumb-click-output", "children"),
         Input("breadcrumb-click-demo", "activeKey"),
         Input("breadcrumb-click-demo", "n_clicks"),
+        State("locale", "data"),
     )
-    def show_clicked_breadcrumb(active_key, count):
+    def show_clicked_breadcrumb(active_key, count, locale):
         if not active_key:
-            return "尚未点击"
+            return localize_component("尚未点击", locale)
         return f"activeKey={active_key}, n_clicks={count}"

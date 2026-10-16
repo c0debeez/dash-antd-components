@@ -96,6 +96,8 @@ export interface DragDropProviderProps extends DashBaseProps {
      * omitted, DndKit's default pointer activation constraints are used.
      */
     pointerActivationDistance?: number;
+    /** Restrict pointer dragging to one axis. Omit for unrestricted movement. */
+    axis?: "horizontal" | "vertical";
     /** Latest JSON-safe event selected by eventTypes. */
     dragEvent?: DndEventSnapshot | null;
     /** Identifier of the active draggable, or null while idle. */
@@ -153,9 +155,13 @@ export interface SortableProps extends Omit<DndElementProps, "disabled"> {
     sortableId: DndIdentifier;
     /** Current zero-based index within the sortable group. */
     index: number;
+    /** CSS selector for an ancestor to move instead of the rendered element, such as tr or .ant-listy-item. Falls back to the rendered element when unmatched. */
+    elementSelector?: string;
     /**
      * Clone the single React child and attach sortable behavior directly to
-     * it instead of rendering a wrapper element. Defaults to false.
+     * it instead of rendering a wrapper element. With a handle, the child
+     * must be a native button, div, span, li, section, or article; other
+     * children use a wrapper. Defaults to false.
      */
     asChild?: boolean;
     /**

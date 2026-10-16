@@ -460,8 +460,8 @@ def show_dropdown_selection(selected_keys):
 DEMOS = (
     DemoSpec("dropdown-basic", "dropdown", "基本", "最简单的下拉菜单", basic),
     DemoSpec("dropdown-extra", "dropdown", "额外节点", "带有快捷方式的下拉菜单", extra),
-    DemoSpec("dropdown-placement", "dropdown", "弹出位置", "支持 12 个弹出位置", placement, wide=True),
-    DemoSpec("dropdown-arrow", "dropdown", "箭头", "显示下拉菜单箭头", arrow, wide=True),
+    DemoSpec("dropdown-placement", "dropdown", "弹出位置", "支持 12 个弹出位置", placement),
+    DemoSpec("dropdown-arrow", "dropdown", "箭头", "显示下拉菜单箭头", arrow),
     DemoSpec("dropdown-item", "dropdown", "其他元素", "分割线和不可用菜单项", item),
     DemoSpec(
         "dropdown-arrow-center",
@@ -469,7 +469,6 @@ DEMOS = (
         "箭头指向",
         "让箭头指向目标元素的中心",
         arrow_center,
-        wide=True,
     ),
     DemoSpec("dropdown-trigger", "dropdown", "触发方式", "将默认移入触发改为点击触发", trigger),
     DemoSpec(
@@ -486,7 +485,6 @@ DEMOS = (
         "带下拉框的按钮",
         "组合按钮和相关功能菜单",
         dropdown_button,
-        wide=True,
     ),
     DemoSpec("dropdown-custom", "dropdown", "扩展菜单", "使用 popupRender 扩展菜单内容", custom_dropdown),
     DemoSpec("dropdown-sub-menu", "dropdown", "多级菜单", "菜单支持多个层级", sub_menu),

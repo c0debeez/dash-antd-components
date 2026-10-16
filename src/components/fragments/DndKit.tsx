@@ -1,6 +1,7 @@
+import { RestrictToHorizontalAxis, RestrictToVerticalAxis } from "@dnd-kit/abstract/modifiers";
 import { DragDropProvider as DndProvider, DragOverlay as DndOverlay, useDraggable, useDroppable } from "@dnd-kit/react";
 import { useSortable } from "@dnd-kit/react/sortable";
-import { KeyboardSensor, PointerActivationConstraints, PointerSensor } from "@dnd-kit/dom";
+import { Feedback, KeyboardSensor, PointerActivationConstraints, PointerSensor } from "@dnd-kit/dom";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
     DndCollisionSnapshot,
@@ -19,6 +20,7 @@ import type {
 import { getLoadingState } from "utils/dash3";
 
 const DEFAULT_EVENT_TYPES: DndEventType[] = ["dragEnd"];
+const HANDLE_CHILD_TAGS = new Set(["article", "button", "div", "li", "section", "span"]);
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -159,6 +161,7 @@ export const DragDropProvider = ({
     eventTypes = DEFAULT_EVENT_TYPES,
     dragMoveThrottle = 50,
     pointerActivationDistance,
+    axis,
     setProps,
 }: DragDropProviderProps) => {
     const setPropsRef = useRef(setProps);
@@ -167,6 +170,11 @@ export const DragDropProvider = ({
     const moveTimerRef = useRef<number | null>(null);
     const pendingMoveRef = useRef<unknown>(null);
     const lastMovePublishedAtRef = useRef<number | null>(null);
+    const stateRef = useRef({
+        activeId: null as DndIdentifier | null,
+        overId: null as DndIdentifier | null,
+        status: "idle",
+    });
     const eventTypesKey = useMemo(() => eventTypes.join("\u0000"), [eventTypes]);
     const sensors = useMemo(
         () =>
@@ -198,27 +206,41 @@ export const DragDropProvider = ({
     }, [dragMoveThrottle]);
 
     const publish = useCallback((type: DndEventType, value: unknown, operation?: unknown) => {
-        if (!enabledEventsRef.current.has(type)) {
+        const publishEvent = enabledEventsRef.current.has(type);
+        const updateState =
+            type === "beforeDragStart" || type === "dragStart" || type === "dragOver" || type === "dragEnd";
+        if (!publishEvent && !updateState) {
             return;
         }
         const dragEvent = serializeEvent(type, value, operation);
-        const updates: UnknownRecord = {
-            dragEvent,
-        };
+        const updates: UnknownRecord = publishEvent ? { dragEvent } : {};
+        let nextState = stateRef.current;
         if (type === "beforeDragStart") {
-            updates.activeId = dragEvent.source?.id ?? null;
-            updates.overId = dragEvent.target?.id ?? null;
-            updates.status = "initializing";
-        } else if (type === "dragStart" || type === "dragMove" || type === "dragOver") {
-            updates.activeId = dragEvent.source?.id ?? null;
-            updates.overId = dragEvent.target?.id ?? null;
-            updates.status = "dragging";
+            nextState = {
+                activeId: dragEvent.source?.id ?? null,
+                overId: dragEvent.target?.id ?? null,
+                status: "initializing",
+            };
+        } else if (type === "dragStart" || type === "dragOver") {
+            nextState = {
+                activeId: dragEvent.source?.id ?? null,
+                overId: dragEvent.target?.id ?? null,
+                status: "dragging",
+            };
         } else if (type === "dragEnd") {
-            updates.activeId = null;
-            updates.overId = null;
-            updates.status = "idle";
+            nextState = { activeId: null, overId: null, status: "idle" };
         }
-        setPropsRef.current?.(updates);
+        if (
+            nextState.activeId !== stateRef.current.activeId ||
+            nextState.overId !== stateRef.current.overId ||
+            nextState.status !== stateRef.current.status
+        ) {
+            Object.assign(updates, nextState);
+            stateRef.current = nextState;
+        }
+        if (Object.keys(updates).length > 0) {
+            setPropsRef.current?.(updates);
+        }
     }, []);
 
     const publishMove = useCallback(
@@ -276,6 +298,13 @@ export const DragDropProvider = ({
     return (
         <DndProvider
             sensors={sensors}
+            modifiers={
+                axis === "vertical"
+                    ? [RestrictToVerticalAxis]
+                    : axis === "horizontal"
+                      ? [RestrictToHorizontalAxis]
+                      : undefined
+            }
             onBeforeDragStart={(event) => publish("beforeDragStart", event)}
             onCollision={(event, manager) => publish("collision", event, manager.dragOperation)}
             onDragStart={(event) => {
@@ -309,19 +338,16 @@ const elementStyle = (style: React.CSSProperties | undefined, disabled: boolean,
     ...style,
 });
 
-const resolveSortableElement = (element: Element | null): Element | null => {
-    if (!element) {
-        return null;
+const resolveSortableElement = (element: Element | null, selector?: string): Element | null => {
+    if (!element || !selector) {
+        return element;
     }
-    const listItem = element.closest(".ant-listy-item");
-    if (listItem) {
-        return listItem;
+    try {
+        return element.closest(selector) ?? element;
+    } catch (error) {
+        console.warn(`Invalid Sortable elementSelector: ${selector}`, error);
+        return element;
     }
-    const cell = element.closest("td, th");
-    if (cell?.tagName === "TD") {
-        return cell.closest("tr") ?? element;
-    }
-    return cell ?? element;
 };
 
 /** Draggable runtime implementation. */
@@ -418,6 +444,7 @@ export const Droppable = ({
 export const Sortable = ({
     sortableId,
     index,
+    elementSelector,
     children,
     asChild = false,
     handle,
@@ -449,14 +476,23 @@ export const Sortable = ({
     void previousDragSource;
     void previousDropTarget;
     const hasHandle = handle !== undefined && handle !== null;
+    const child = asChild && React.isValidElement(children) ? children : null;
+    const cloneChild =
+        child && (!hasHandle || (typeof child.type === "string" && HANDLE_CHILD_TAGS.has(child.type))) ? child : null;
+    const requiresWrapper = Boolean(child && !cloneChild);
+    const selfHandle = hasHandle && (cloneChild ? cloneChild.type === "button" : tag === "button");
     const [renderedElement, setRenderedElement] = useState<Element | null>(null);
     const [element, setElement] = useState<Element | null>(null);
-    const handleRef = useRef<HTMLButtonElement | null>(null);
-    const { isDragging, isDropping, isDragSource, isDropTarget } = useSortable({
+    const {
+        ref: sortableRef,
+        handleRef: sortableHandleRef,
+        isDragging,
+        isDropping,
+        isDragSource,
+        isDropTarget,
+    } = useSortable({
         id: sortableId,
         index,
-        element,
-        handle: hasHandle ? handleRef : undefined,
         data,
         type,
         group,
@@ -465,21 +501,43 @@ export const Sortable = ({
         disabled,
         transition,
         alignment,
+        plugins:
+            elementSelector === "tr" || elementSelector === "th"
+                ? (defaults) => [...defaults, Feedback.configure({ feedback: "move" })]
+                : undefined,
     });
     const fullyDisabled = disabled === true || (typeof disabled === "object" && disabled.draggable === true);
     const sortableStyle = elementStyle(style, fullyDisabled, isDragging);
+    if (hasHandle && !selfHandle && style?.touchAction === undefined) {
+        sortableStyle.touchAction = undefined;
+    }
     if (isDragging) {
         sortableStyle.position = "relative";
         sortableStyle.zIndex = 1;
     }
-    if (hasHandle && style?.cursor === undefined) {
+    if (hasHandle && !selfHandle && style?.cursor === undefined) {
         sortableStyle.cursor = "default";
     }
     usePublishElementState(setProps, { isDragging, isDropping, isDragSource, isDropTarget });
-    const setSortableElement = useCallback((node: Element | null) => {
-        setRenderedElement(node);
-        setElement(resolveSortableElement(node));
-    }, []);
+    useEffect(() => {
+        if (requiresWrapper) {
+            console.warn(
+                "Sortable asChild with a handle requires a supported native container; rendering a wrapper instead."
+            );
+        }
+    }, [requiresWrapper]);
+    const setSortableElement = useCallback(
+        (node: Element | null) => {
+            if (selfHandle) {
+                sortableHandleRef(node instanceof HTMLButtonElement ? node : null);
+            }
+            const sortableElement = resolveSortableElement(node, elementSelector);
+            sortableRef(sortableElement);
+            setRenderedElement(node);
+            setElement(sortableElement);
+        },
+        [elementSelector, selfHandle, sortableHandleRef, sortableRef]
+    );
     useEffect(() => {
         if (!(element instanceof HTMLElement) || element === renderedElement) {
             return;
@@ -488,8 +546,8 @@ export const Sortable = ({
         const previousTouchAction = element.style.touchAction;
         if (!hasHandle) {
             element.style.cursor = fullyDisabled ? "not-allowed" : isDragging ? "grabbing" : "move";
+            element.style.touchAction = "none";
         }
-        element.style.touchAction = "none";
         return () => {
             element.style.cursor = previousCursor;
             element.style.touchAction = previousTouchAction;
@@ -505,51 +563,88 @@ export const Sortable = ({
         "data-dnd-index": index,
         "data-dnd-state": isDropping ? "dropping" : isDragging ? "dragging" : isDropTarget ? "over" : "idle",
         "data-dash-is-loading": getLoadingState(loading_state) || undefined,
+        ...(selfHandle
+            ? {
+                  "aria-label": handleAriaLabel,
+                  "data-dnd-handle": sortableId,
+                  disabled: fullyDisabled,
+              }
+            : {}),
     };
-    if (asChild && !hasHandle && React.isValidElement(children)) {
-        const child = children as React.ReactElement<{
+    const handleButton =
+        hasHandle && !selfHandle ? (
+            <button
+                ref={sortableHandleRef}
+                type="button"
+                aria-label={handleAriaLabel}
+                className={handleClassName}
+                disabled={fullyDisabled}
+                data-dnd-handle={sortableId}
+                style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flex: "0 0 auto",
+                    touchAction: "none",
+                    cursor: fullyDisabled ? "not-allowed" : isDragging ? "grabbing" : "grab",
+                    ...handleStyle,
+                }}
+            >
+                {handle}
+            </button>
+        ) : null;
+    if (cloneChild) {
+        const childProps = cloneChild.props as {
             className?: string;
             style?: React.CSSProperties;
             tabIndex?: number;
-        }>;
-        return React.cloneElement(child, {
-            ...elementProps,
-            className: [child.props.className, className].filter(Boolean).join(" ") || undefined,
-            style: {
-                ...child.props.style,
-                ...sortableStyle,
+            children?: React.ReactNode;
+            disabled?: boolean;
+            "aria-label"?: string;
+        };
+        return React.cloneElement(
+            cloneChild,
+            {
+                ...elementProps,
+                ...(selfHandle
+                    ? {
+                          disabled: fullyDisabled || childProps.disabled,
+                          "aria-label": childProps["aria-label"] ?? handleAriaLabel,
+                      }
+                    : {}),
+                className:
+                    [childProps.className, className, ...(selfHandle ? [handleClassName] : [])]
+                        .filter(Boolean)
+                        .join(" ") || undefined,
+                style: {
+                    ...childProps.style,
+                    ...sortableStyle,
+                    ...(selfHandle ? handleStyle : {}),
+                },
+                tabIndex: fullyDisabled ? childProps.tabIndex : (childProps.tabIndex ?? tabIndex ?? 0),
             },
-            tabIndex: fullyDisabled ? child.props.tabIndex : (child.props.tabIndex ?? tabIndex ?? 0),
-        });
+            hasHandle ? (
+                <>
+                    {childProps.children}
+                    {selfHandle ? handle : handleButton}
+                </>
+            ) : (
+                childProps.children
+            )
+        );
     }
     return React.createElement(
         tag,
         {
             ...elementProps,
+            className: [className, ...(selfHandle ? [handleClassName] : [])].filter(Boolean).join(" ") || undefined,
+            style: { ...sortableStyle, ...(selfHandle ? handleStyle : {}) },
             ...(tag === "button" ? { type: "button" } : {}),
         },
         hasHandle ? (
             <>
                 {children}
-                <button
-                    ref={handleRef}
-                    type="button"
-                    aria-label={handleAriaLabel}
-                    className={handleClassName}
-                    disabled={fullyDisabled}
-                    data-dnd-handle={sortableId}
-                    style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        flex: "0 0 auto",
-                        touchAction: "none",
-                        cursor: fullyDisabled ? "not-allowed" : isDragging ? "grabbing" : "grab",
-                        ...handleStyle,
-                    }}
-                >
-                    {handle}
-                </button>
+                {selfHandle ? handle : handleButton}
             </>
         ) : (
             children

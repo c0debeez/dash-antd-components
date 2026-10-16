@@ -7,7 +7,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Dash Antd Components Documentation 0.2.0\n"
+"Project-Id-Version: Dash Antd Components Documentation 0.1.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-08-01 12:52+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -744,9 +744,6 @@ msgstr ""
 msgid "api.Badge.title"
 msgstr ""
 
-msgid "api.BorderBeam.autoFocus"
-msgstr ""
-
 msgid "api.BorderBeam.children"
 msgstr ""
 
@@ -754,9 +751,6 @@ msgid "api.BorderBeam.className"
 msgstr ""
 
 msgid "api.BorderBeam.color"
-msgstr ""
-
-msgid "api.BorderBeam.disabled"
 msgstr ""
 
 msgid "api.BorderBeam.duration"
@@ -775,9 +769,6 @@ msgid "api.BorderBeam.outset"
 msgstr ""
 
 msgid "api.BorderBeam.prefixCls"
-msgstr ""
-
-msgid "api.BorderBeam.rootClassName"
 msgstr ""
 
 msgid "api.BorderBeam.size"
@@ -21403,6 +21394,9 @@ msgstr ""
 msgid "ui.collapse_menu"
 msgstr ""
 
+msgid "ui.expand_menu"
+msgstr ""
+
 msgid "ui.compact_theme"
 msgstr ""
 
@@ -24540,4 +24534,55 @@ msgid "content.按尺寸配置样式页脚"
 msgstr ""
 
 msgid "content.列 "
+msgstr ""
+
+msgid "content.森林"
+msgstr ""
+
+msgid "content.余烬"
+msgstr ""
+
+msgid "content.星云"
+msgstr ""
+
+msgid "content.全部"
+msgstr ""
+
+msgid "content.线框风格"
+msgstr ""
+
+msgid "content.实底风格"
+msgstr ""
+
+msgid "content.双色风格"
+msgstr ""
+
+msgid "content.搜索图标名称"
+msgstr ""
+
+msgid "content.方向性图标"
+msgstr ""
+
+msgid "content.网站通用图标"
+msgstr ""
+
+msgid "content.提示建议性图标"
+msgstr ""
+
+msgid "content.编辑类图标"
+msgstr ""
+
+msgid "content.数据类图标"
+msgstr ""
+
+msgid "content.品牌和标识类图标"
+msgstr ""
+
+msgid "content.没有匹配的图标"
+msgstr ""
+
+msgid "demo.icon-catalog.title"
+msgstr ""
+
+msgid "demo.icon-catalog.description"
 msgstr ""

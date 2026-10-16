@@ -543,7 +543,6 @@ DEMOS = (
         theme_switching,
         javascript=f"{THEME_CALLBACK_JS}\n\n{THEME_STYLE_CALLBACK_JS}",
         python_callback=THEME_CALLBACK,
-        wide=True,
     ),
     DemoSpec(
         "markdown-streaming-syntax",

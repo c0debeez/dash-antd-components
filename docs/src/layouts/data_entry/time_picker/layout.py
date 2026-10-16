@@ -339,7 +339,6 @@ DEMOS = (
         "形态变体",
         "支持 outlined、filled、borderless 和 underlined。",
         variants,
-        wide=True,
     ),
     DemoSpec("time-picker-status", "time-picker", "自定义状态", "使用 error 或 warning 校验状态。", status),
     DemoSpec("time-picker-prefix-suffix", "time-picker", "前缀和后缀", "通过 prefix 和 suffixIcon 自定义图标。", prefix_suffix),
@@ -358,6 +357,5 @@ DEMOS = (
         dash_state,
         python_callback=STATE_CALLBACK,
         source="dash",
-        wide=True,
     ),
 )

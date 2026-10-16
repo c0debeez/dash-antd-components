@@ -267,7 +267,6 @@ DEMOS = (
         "位置",
         "支持十二个方向，并可让箭头指向目标中心",
         placement,
-        wide=True,
     ),
     DemoSpec(
         "popconfirm-conditional",

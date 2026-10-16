@@ -315,7 +315,7 @@ def update_tooltip_state(opened):
 DEMOS = (
     DemoSpec("tooltip-basic", "tooltip", "基本", "最简单的文字提示用法", basic),
     DemoSpec("tooltip-unique", "tooltip", "平滑过渡", "同一配置范围内只显示一个文字提示", unique),
-    DemoSpec("tooltip-placement", "tooltip", "位置", "文字提示支持十二个方向", placement, wide=True),
+    DemoSpec("tooltip-placement", "tooltip", "位置", "文字提示支持十二个方向", placement),
     DemoSpec(
         "tooltip-arrow",
         "tooltip",
@@ -330,9 +330,8 @@ DEMOS = (
         "贴边偏移",
         "靠近容器边缘时自动调整浮层和箭头位置",
         auto_adjust,
-        wide=True,
     ),
-    DemoSpec("tooltip-colorful", "tooltip", "多彩文字提示", "使用预设色和自定义色展示提示", colorful, wide=True),
+    DemoSpec("tooltip-colorful", "tooltip", "多彩文字提示", "使用预设色和自定义色展示提示", colorful),
     DemoSpec(
         "tooltip-disabled",
         "tooltip",

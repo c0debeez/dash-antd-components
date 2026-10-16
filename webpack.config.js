@@ -96,7 +96,7 @@ module.exports = (env = {}) => {
                     default: false,
                     defaultVendors: false,
                     visualizationCommon: {
-                        name: "async-visualization-common",
+                        name: "async-viz",
                         chunks: (chunk) => visualizationChunks.has(chunk.name),
                         minChunks: 2,
                         priority: 30,

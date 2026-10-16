@@ -341,7 +341,6 @@ DEMOS = (
         "水平布局",
         "比较水平时间轴的三种排列方式",
         horizontal,
-        wide=True,
     ),
     DemoSpec("timeline-custom-icon", "timeline", "自定义时间轴点", "使用图标自定义时间轴节点", custom_icon),
     DemoSpec("timeline-mode-end", "timeline", "另一侧时间轴点", "将时间轴点放置在内容另一侧", mode_end),
@@ -367,7 +366,6 @@ DEMOS = (
         "自定义语义结构的样式和类",
         "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        wide=True,
     ),
     DemoSpec(
         "timeline-dash-state",

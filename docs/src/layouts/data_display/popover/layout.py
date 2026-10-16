@@ -252,7 +252,6 @@ DEMOS = (
         "位置",
         "气泡卡片支持十二个方向",
         placement,
-        wide=True,
     ),
     DemoSpec("popover-arrow", "popover", "箭头展示", "控制箭头显示及其指向位置", arrow),
     DemoSpec(

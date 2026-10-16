@@ -656,14 +656,13 @@ DEMOS = (
         "允许只选择父级选项",
         change_on_select,
     ),
-    DemoSpec("cascader-multiple", "cascader", "多选", "一次选择多个级联选项", multiple, wide=True),
+    DemoSpec("cascader-multiple", "cascader", "多选", "一次选择多个级联选项", multiple),
     DemoSpec(
         "cascader-checked-strategy",
         "cascader",
         "自定义回填方式",
         "通过 showCheckedStrategy 控制多选回填方式",
         checked_strategy,
-        wide=True,
     ),
     DemoSpec("cascader-size", "cascader", "大小", "展示大、中、小三种尺寸", sizes),
     DemoSpec(
@@ -673,7 +672,6 @@ DEMOS = (
         "自定义路径回填内容和下拉选项",
         custom_render,
         javascript=CASCADER_JS,
-        wide=True,
     ),
     DemoSpec(
         "cascader-search",
@@ -725,7 +723,6 @@ DEMOS = (
         "直接展示单选和多选级联面板",
         panel,
         python_callback=PANEL_CALLBACK,
-        wide=True,
     ),
     DemoSpec(
         "cascader-dash-state",
@@ -735,7 +732,6 @@ DEMOS = (
         dash_state,
         python_callback=STATE_CALLBACK,
         source="dash",
-        wide=True,
     ),
 )
 

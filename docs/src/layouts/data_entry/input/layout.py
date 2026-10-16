@@ -673,7 +673,7 @@ DEMOS = (
     DemoSpec("input-basic", "input", "基本使用", "基础输入框。", basic),
     DemoSpec("input-size", "input", "三种大小", "展示大、默认和小尺寸。", sizes),
     DemoSpec("input-variant", "input", "形态变体", "展示四种输入框形态。", variants),
-    DemoSpec("input-compact", "input", "紧凑模式", "通过 CompactSpace 组合相关控件。", compact, wide=True),
+    DemoSpec("input-compact", "input", "紧凑模式", "通过 CompactSpace 组合相关控件。", compact),
     DemoSpec(
         "input-search",
         "input",
@@ -681,7 +681,6 @@ DEMOS = (
         "搜索动作通过 searchValue 和 searchSource 暴露给 Dash。",
         search,
         python_callback=SEARCH_CALLBACK,
-        wide=True,
     ),
     DemoSpec("input-search-loading", "input", "搜索框加载中", "展示搜索按钮的加载状态。", search_loading),
     DemoSpec("input-textarea", "input", "文本域", "用于多行文本输入。", text_area),
@@ -699,7 +698,6 @@ DEMOS = (
         "展示格式化、长度、掩码、变体和分隔符。",
         otp,
         javascript=INPUT_JS,
-        wide=True,
     ),
     DemoSpec(
         "input-tooltip",
@@ -736,7 +734,6 @@ DEMOS = (
         "通过浏览器端回调控制焦点和光标位置。",
         focus,
         python_callback=FOCUS_CALLBACK,
-        wide=True,
     ),
     DemoSpec(
         "input-style-class",
@@ -744,7 +741,6 @@ DEMOS = (
         "自定义语义结构的样式和类",
         "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        wide=True,
     ),
     DemoSpec(
         "input-dash-state",
@@ -754,6 +750,5 @@ DEMOS = (
         dash_state,
         python_callback=STATE_CALLBACK,
         source="dash",
-        wide=True,
     ),
 )

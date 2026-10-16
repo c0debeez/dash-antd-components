@@ -2,14 +2,12 @@ import json
 import time
 from pathlib import Path
 
-import dash_antd_components as dac
 import pytest
-from dash import Dash, Input, Output, html, no_update
+from dash import Dash, Input, Output, html
+from selenium.webdriver import ActionChains
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
-
-from src.callbacks.data_display.listy import apply_listy_reorder
 from src.callbacks.data_display.listy import (
     register_callbacks as register_listy_callbacks,
 )
@@ -34,6 +32,8 @@ from src.layouts.extensions.sheet.layout import export as sheet_export
 from src.layouts.extensions.sheet.layout import kpi_trend as sheet_kpi_trend
 from src.layouts.extensions.sheet.layout import mini_chart as sheet_mini_chart
 from src.layouts.extensions.sheet.layout import table as sheet_table
+
+import dash_antd_components as dac
 
 from .component_cases import ASSETS_FOLDER, component_id, make_case
 
@@ -463,31 +463,18 @@ def test_listy_documented_renderers_and_infinite_loading(dash_duo):
 def test_listy_drag_sorting_example_reorders_items():
     provider = drag_sorting()
     items = provider.children.items
-    event = {
-        "type": "dragEnd",
-        "canceled": False,
-        "source": {"id": 1, "index": 3, "initialIndex": 1},
-        "target": {"id": 3, "index": 3},
-    }
-
-    reordered = apply_listy_reorder(event, items)
-
-    assert [item["id"] for item in reordered[:5]] == [0, 2, 3, 1, 4]
-    assert [item["children"].index for item in reordered] == list(range(20))
+    assert [item["id"] for item in items] == list(range(20))
+    assert [item["children"].index for item in items] == list(range(20))
+    assert all(item["children"].handleClassName == "listy-drag-sorting-handle" for item in items)
+    assert all(item["children"].elementSelector == ".ant-listy-item" for item in items)
+    assert all(item["children"].transition["idle"] for item in items)
     assert provider.pointerActivationDistance == 1
+    assert provider.axis == "vertical"
     assert provider.eventTypes == ["dragEnd"]
-
-    same_row = {
-        "type": "dragEnd",
-        "canceled": False,
-        "source": {"id": 1, "index": 1, "initialIndex": 1},
-        "target": {"id": 1, "index": 1},
-    }
-    assert apply_listy_reorder(same_row, items) is no_update
 
 
 def test_listy_drag_sorting_example_supports_keyboard_reorder(dash_duo):
-    app = Dash(__name__)
+    app = Dash(__name__, assets_folder=DOCS_ASSETS_FOLDER)
     app.layout = drag_sorting()
     register_listy_callbacks(app)
 
@@ -509,6 +496,34 @@ def test_listy_drag_sorting_example_supports_keyboard_reorder(dash_duo):
     labels = [row.text for row in dash_duo.driver.find_elements(By.CSS_SELECTOR, ".listy-drag-sorting-list .ant-listy-item")]
     assert len(labels) == 20
     assert len(set(labels)) == 20
+    assert set(labels) == {f"Item {index}" for index in range(20)}
+    assert dash_duo.get_logs() == []
+
+
+def test_listy_drag_sorting_example_supports_pointer_reorder(dash_duo):
+    app = Dash(__name__, assets_folder=DOCS_ASSETS_FOLDER)
+    app.layout = drag_sorting()
+    register_listy_callbacks(app)
+
+    dash_duo.start_server(app)
+    source = dash_duo.wait_for_element('[data-dnd-handle="0"]', timeout=30)
+    target = dash_duo.wait_for_element('[data-dnd-handle="2"]', timeout=30)
+    row = dash_duo.driver.find_elements(By.CSS_SELECTOR, ".listy-drag-sorting-list .ant-listy-item")[0]
+    assert dash_duo.driver.execute_script("return arguments[0].style.touchAction", row) != "none"
+    assert dash_duo.driver.execute_script("return getComputedStyle(arguments[0]).touchAction", source) == "none"
+    background = dash_duo.driver.execute_script("return getComputedStyle(arguments[0]).backgroundColor", source)
+    ActionChains(dash_duo.driver).move_to_element(source).perform()
+    WebDriverWait(dash_duo.driver, 5).until(
+        lambda driver: driver.execute_script("return getComputedStyle(arguments[0]).backgroundColor", source) != background
+    )
+    assert dash_duo.driver.execute_script("return getComputedStyle(arguments[0]).cursor", source) == "move"
+    ActionChains(dash_duo.driver).move_to_element(source).click_and_hold().move_to_element(target).pause(0.2).release().perform()
+
+    WebDriverWait(dash_duo.driver, 30).until(
+        lambda driver: driver.find_elements(By.CSS_SELECTOR, ".listy-drag-sorting-list .ant-listy-item")[0].text != "Item 0"
+    )
+    labels = [row.text for row in dash_duo.driver.find_elements(By.CSS_SELECTOR, ".listy-drag-sorting-list .ant-listy-item")]
+    assert len(labels) == 20
     assert set(labels) == {f"Item {index}" for index in range(20)}
     assert dash_duo.get_logs() == []
 

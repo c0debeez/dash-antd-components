@@ -6,6 +6,8 @@ from dash import Input, Output, State, ctx, html, no_update
 
 import dash_antd_components as dac
 
+from ...utils.i18n import localize_component
+
 
 def alert():
     return dac.Alert(
@@ -89,8 +91,9 @@ def register_callbacks(app):
         Output("spin-state-output", "code"),
         Input("spin-state-spinning", "checked"),
         Input("spin-state-percent", "value"),
+        State("locale", "data"),
     )
-    def update_spin_state(spinning, percent):
-        description = f"{percent}%" if spinning else "已停止"
+    def update_spin_state(spinning, percent, locale):
+        description = f"{percent}%" if spinning else localize_component("已停止", locale)
         state = f"spinning={spinning}\npercent={percent}"
         return spinning, percent, description, state

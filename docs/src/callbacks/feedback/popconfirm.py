@@ -8,6 +8,8 @@ from dash import Input, Output, State, ctx, no_update
 
 import dash_antd_components as dac
 
+from ...utils.i18n import normalize_locale
+
 
 def register_callbacks(app):
     @app.callback(Output("popconfirm-condition", "disabled"), Input("popconfirm-condition-switch", "checked"))
@@ -19,25 +21,28 @@ def register_callbacks(app):
         Input("popconfirm-condition-button", "n_clicks"),
         Input("popconfirm-condition", "n_confirm"),
         State("popconfirm-condition-switch", "checked"),
+        State("locale", "data"),
         prevent_initial_call=True,
     )
-    def show_conditional_result(_, confirms, direct):
+    def show_conditional_result(_, confirms, direct, locale):
+        english = normalize_locale(locale) == "en-us"
         if ctx.triggered_id == "popconfirm-condition-button" and direct:
-            return "已直接执行"
+            return "Executed directly" if english else "已直接执行"
         if ctx.triggered_id == "popconfirm-condition":
-            return f"已确认执行 {confirms} 次"
+            return f"Confirmed {confirms} times" if english else f"已确认执行 {confirms} 次"
         return no_update
 
     @app.callback(
         Output("popconfirm-async", "open"),
         Output("popconfirm-async-output", "children"),
         Input("popconfirm-async", "n_confirm"),
+        State("locale", "data"),
         prevent_initial_call=True,
         running=[(Output("popconfirm-async", "okButtonProps"), {"loading": True}, {"loading": False})],
     )
-    def submit_popconfirm(_):
+    def submit_popconfirm(_, locale):
         time.sleep(1)
-        return False, dac.Message("已确认执行", type="success")
+        return False, dac.Message("Confirmed" if normalize_locale(locale) == "en-us" else "已确认执行", type="success")
 
     @app.callback(
         Output("popconfirm-state-output", "code"),

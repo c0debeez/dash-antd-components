@@ -573,11 +573,11 @@ DEMOS = (
     DemoSpec("space-base", "space", "基本用法", "相邻组件保持统一间距", base, python_callback=BASE_CALLBACK),
     DemoSpec("space-vertical", "space", "垂直间距", "使用 orientation 设置垂直排列", vertical),
     DemoSpec("space-size", "space", "间距大小", "使用预设值或数值动态设置间距", size, python_callback=SIZE_CALLBACK),
-    DemoSpec("space-align", "space", "对齐", "配置行内元素的垂直对齐方式", align, wide=True),
+    DemoSpec("space-align", "space", "对齐", "配置行内元素的垂直对齐方式", align),
     DemoSpec("space-wrap", "space", "自动换行", "水平空间不足时自动换行", wrap),
     DemoSpec("space-separator", "space", "分隔符", "使用 separator 在相邻项目之间插入内容", separator),
-    DemoSpec("space-compact", "space", "紧凑布局组合", "合并表单控件边框并支持 AddonSpace", compact, wide=True),
-    DemoSpec("space-compact-buttons", "space", "Button 紧凑布局", "紧密连接一组按钮", compact_buttons, wide=True),
+    DemoSpec("space-compact", "space", "紧凑布局组合", "合并表单控件边框并支持 AddonSpace", compact),
+    DemoSpec("space-compact-buttons", "space", "Button 紧凑布局", "紧密连接一组按钮", compact_buttons),
     DemoSpec("space-compact-vertical", "space", "垂直方向紧凑布局", "垂直连接不同类型的按钮", compact_vertical),
     DemoSpec(
         "space-style-class",
@@ -585,6 +585,5 @@ DEMOS = (
         "自定义语义结构的样式和类",
         "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        wide=True,
     ),
 )

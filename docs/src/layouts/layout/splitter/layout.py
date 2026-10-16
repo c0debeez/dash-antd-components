@@ -435,7 +435,7 @@ def show_splitter_events(sizes, collapsed, changes, collapses, index, double_cli
 
 
 DEMOS = (
-    DemoSpec("splitter-basic", "splitter", "基本用法", "使用 defaultSize、min 和 max 设置面板尺寸", basic, wide=True),
+    DemoSpec("splitter-basic", "splitter", "基本用法", "使用 defaultSize、min 和 max 设置面板尺寸", basic),
     DemoSpec(
         "splitter-control",
         "splitter",
@@ -443,9 +443,8 @@ DEMOS = (
         "通过 sizes 回调同步面板尺寸并控制是否可拖拽",
         controlled,
         python_callback=CONTROL_CALLBACK,
-        wide=True,
     ),
-    DemoSpec("splitter-vertical", "splitter", "垂直方向", "垂直分隔两个面板", vertical, wide=True),
+    DemoSpec("splitter-vertical", "splitter", "垂直方向", "垂直分隔两个面板", vertical),
     DemoSpec(
         "splitter-collapsible",
         "splitter",
@@ -453,7 +452,6 @@ DEMOS = (
         "配置折叠按钮和折叠动画",
         collapsible,
         python_callback=MOTION_CALLBACK,
-        wide=True,
     ),
     DemoSpec(
         "splitter-collapsible-icon",
@@ -462,19 +460,17 @@ DEMOS = (
         "配置折叠图标的显示模式",
         collapsible_icon,
         python_callback=ICON_CALLBACK,
-        wide=True,
     ),
     DemoSpec("splitter-multiple", "splitter", "多面板", "在一个 Splitter 中放置多个面板", multiple, wide=True),
     DemoSpec("splitter-group", "splitter", "复杂组合", "嵌套水平与垂直 Splitter", group, wide=True),
-    DemoSpec("splitter-lazy", "splitter", "延迟渲染模式", "拖动时延迟更新面板内容", lazy, wide=True),
-    DemoSpec("splitter-customize", "splitter", "自定义样式", "通过组件 Token、图标和样式自定义拖拽条", customize, wide=True),
+    DemoSpec("splitter-lazy", "splitter", "延迟渲染模式", "拖动时延迟更新面板内容", lazy),
+    DemoSpec("splitter-customize", "splitter", "自定义样式", "通过组件 Token、图标和样式自定义拖拽条", customize),
     DemoSpec(
         "splitter-style-class",
         "splitter",
         "自定义语义结构的样式和类",
         "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        wide=True,
     ),
     DemoSpec(
         "splitter-reset",
@@ -483,7 +479,6 @@ DEMOS = (
         "双击拖拽条恢复默认面板尺寸",
         reset,
         python_callback=RESET_CALLBACK,
-        wide=True,
     ),
     DemoSpec(
         "splitter-events",
@@ -493,6 +488,5 @@ DEMOS = (
         events,
         python_callback=EVENT_CALLBACK,
         source="dash",
-        wide=True,
     ),
 )

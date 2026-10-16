@@ -407,7 +407,6 @@ DEMOS = (
         "与数字输入框双向同步整数和小数值",
         input_number,
         python_callback=INPUT_NUMBER_CALLBACK,
-        wide=True,
     ),
     DemoSpec(
         "slider-icon",
@@ -433,7 +432,7 @@ DEMOS = (
         events,
         python_callback=EVENT_CALLBACK,
     ),
-    DemoSpec("slider-mark", "slider", "带标签的滑块", "使用 marks 标注分段式滑块", marks, wide=True),
+    DemoSpec("slider-mark", "slider", "带标签的滑块", "使用 marks 标注分段式滑块", marks),
     DemoSpec("slider-vertical", "slider", "垂直", "垂直方向的单值、范围和刻度滑块", vertical),
     DemoSpec(
         "slider-show-tooltip",

@@ -29,10 +29,7 @@ def assert_no_browser_errors(dash_duo, ignored_network_hosts=()):
         logs = [
             entry
             for entry in logs
-            if not (
-                entry.get("source") == "network"
-                and any(host in entry.get("message", "") for host in ignored_network_hosts)
-            )
+            if not (entry.get("source") == "network" and any(host in entry.get("message", "") for host in ignored_network_hosts))
         ]
     assert logs == []
 
@@ -65,9 +62,7 @@ def test_tree_default_keys_do_not_become_controlled(dash_duo):
     for tree_id in ("tree-default-keys", "tree-controlled-keys"):
         selector = f"#{tree_id}"
         WebDriverWait(dash_duo.driver, 10).until(
-            lambda driver, selector=selector: (
-                len(driver.find_elements(By.CSS_SELECTOR, f"{selector} .ant-tree-title")) == 2
-            )
+            lambda driver, selector=selector: len(driver.find_elements(By.CSS_SELECTOR, f"{selector} .ant-tree-title")) == 2
         )
         assert len(dash_duo.find_elements(f"{selector} .ant-tree-checkbox-checked")) == 1
         assert len(dash_duo.find_elements(f"{selector} .ant-tree-node-selected")) == 1
@@ -93,9 +88,7 @@ def test_upload_sortable_list_removes_each_file_on_first_click(dash_duo):
         port = port_socket.getsockname()[1]
     dash_duo.start_server(app, port=port)
     remove_selector = ".ant-upload-list-item-action"
-    WebDriverWait(dash_duo.driver, 10).until(
-        lambda driver: len(driver.find_elements(By.CSS_SELECTOR, remove_selector)) == 3
-    )
+    WebDriverWait(dash_duo.driver, 10).until(lambda driver: len(driver.find_elements(By.CSS_SELECTOR, remove_selector)) == 3)
 
     for expected_count in (2, 1):
         dash_duo.driver.find_elements(By.CSS_SELECTOR, remove_selector)[0].click()
@@ -205,9 +198,7 @@ def test_tree_select_line_demo_shows_node_icons(dash_duo):
         port = port_socket.getsockname()[1]
     dash_duo.driver.execute_cdp_cmd("Network.setCacheDisabled", {"cacheDisabled": True})
     dash_duo.start_server(app, port=port)
-    selector = WebDriverWait(dash_duo.driver, 10).until(
-        lambda driver: driver.find_element(By.ID, "tested-tree-select-line")
-    )
+    selector = WebDriverWait(dash_duo.driver, 10).until(lambda driver: driver.find_element(By.ID, "tested-tree-select-line"))
     selector.click()
     WebDriverWait(dash_duo.driver, 10).until(
         lambda driver: len(driver.find_elements(By.CSS_SELECTOR, ".ant-select-tree [role=treeitem]")) == 2
@@ -263,9 +254,7 @@ def test_tree_select_load_data_waits_for_dash_tree_update(dash_duo):
     dash_duo.start_server(app, port=port)
     dash_duo.find_element("#tested-tree-select-async").click()
     switcher = WebDriverWait(dash_duo.driver, 10).until(
-        lambda driver: driver.find_element(
-            By.CSS_SELECTOR, ".ant-select-tree [role=treeitem] .ant-select-tree-switcher"
-        )
+        lambda driver: driver.find_element(By.CSS_SELECTOR, ".ant-select-tree [role=treeitem] .ant-select-tree-switcher")
     )
     switcher.click()
     WebDriverWait(dash_duo.driver, 3).until(
@@ -360,9 +349,7 @@ def test_chart_builtin_button_exports_image_in_browser(dash_duo):
     )
 
     dash_duo.find_element("#tested-chart-export .dac-image-export-button").click()
-    WebDriverWait(dash_duo.driver, 30).until(
-        lambda driver: driver.execute_script("return window.__testedG2Export") is not None
-    )
+    WebDriverWait(dash_duo.driver, 30).until(lambda driver: driver.execute_script("return window.__testedG2Export") is not None)
     exported = dash_duo.driver.execute_script("return window.__testedG2Export")
 
     assert exported["type"] == "image/png"
@@ -416,9 +403,7 @@ def test_chart_auto_loads_ava_chunk_and_renders(dash_duo):
     WebDriverWait(dash_duo.driver, 30).until(
         lambda driver: any(
             "async-chart-ava.js" in resource
-            for resource in driver.execute_script(
-                "return performance.getEntriesByType('resource').map((entry) => entry.name);"
-            )
+            for resource in driver.execute_script("return performance.getEntriesByType('resource').map((entry) => entry.name);")
         )
     )
     canvas = dash_duo.wait_for_element("#tested-chart-auto canvas", timeout=30)
@@ -583,13 +568,9 @@ data
     assert visible_dark_text
     assert all(item["fill"] == "rgb(255, 255, 255)" for item in visible_dark_text), visible_dark_text
     dash_duo.find_element("#tested-infographic-update").click()
-    WebDriverWait(dash_duo.driver, 30).until(
-        lambda _: "Updated" in dash_duo.find_element("#tested-infographic svg").text
-    )
+    WebDriverWait(dash_duo.driver, 30).until(lambda _: "Updated" in dash_duo.find_element("#tested-infographic svg").text)
 
-    resources = dash_duo.driver.execute_script(
-        "return performance.getEntriesByType('resource').map((entry) => entry.name);"
-    )
+    resources = dash_duo.driver.execute_script("return performance.getEntriesByType('resource').map((entry) => entry.name);")
     assert any("async-infographic.js" in resource for resource in resources)
     assert_no_browser_errors(dash_duo)
 
@@ -689,9 +670,7 @@ def test_infographic_swot_tracks_config_provider_theme(dash_duo):
 
     dash_duo.find_element("#tested-infographic-swot-theme").click()
     WebDriverWait(dash_duo.driver, 30).until(
-        lambda _driver: (
-            dash_duo.find_element("#tested-infographic-swot-themed svg").get_attribute("outerHTML") != initial_svg
-        )
+        lambda _driver: dash_duo.find_element("#tested-infographic-swot-themed svg").get_attribute("outerHTML") != initial_svg
     )
     themed_svg = dash_duo.find_element("#tested-infographic-swot-themed svg")
     themed_text_fills = dash_duo.driver.execute_script(
@@ -842,9 +821,7 @@ def test_sheet_grid_analysis_tooltip_drills_down_and_resets(dash_duo):
 
     for mode_label, value_field_count in (("单人群占比表", 1), ("多人群对比表", 3)):
         next(
-            label
-            for label in dash_duo.find_elements("#sheet-population-mode .ant-radio-wrapper")
-            if label.text == mode_label
+            label for label in dash_duo.find_elements("#sheet-population-mode .ant-radio-wrapper") if label.text == mode_label
         ).click()
         tooltip_expectation = WebDriverWait(dash_duo.driver, 20).until(
             lambda driver, expected_count=value_field_count: driver.execute_script(
@@ -968,14 +945,11 @@ def test_sheet_async_render_update_event_and_dark_theme(dash_duo):
     dash_duo.driver.execute_script("document.getElementById('tested-s2').style.width = '520px'")
     WebDriverWait(dash_duo.driver, 30).until(
         lambda driver: (
-            driver.execute_script("return document.querySelector('#tested-s2 canvas').__s2_instance__.options.width")
-            == 520
+            driver.execute_script("return document.querySelector('#tested-s2 canvas').__s2_instance__.options.width") == 520
         )
     )
     assert (
-        dash_duo.driver.execute_script(
-            "return document.querySelector('#tested-s2 canvas').__s2_instance__.options.height"
-        )
+        dash_duo.driver.execute_script("return document.querySelector('#tested-s2 canvas').__s2_instance__.options.height")
         == initial_height
     )
 
@@ -1021,9 +995,7 @@ def test_sheet_async_render_update_event_and_dark_theme(dash_duo):
             """
         )
     )
-    resources = dash_duo.driver.execute_script(
-        "return performance.getEntriesByType('resource').map((entry) => entry.name);"
-    )
+    resources = dash_duo.driver.execute_script("return performance.getEntriesByType('resource').map((entry) => entry.name);")
     assert any("async-sheet.js" in resource for resource in resources)
     assert_no_browser_errors(dash_duo)
 
@@ -1075,11 +1047,7 @@ def test_sheet_export_supports_custom_and_default_triggers(dash_duo):
     dash_duo.find_element("#tested-sheet-default-export button").click()
     download_item = WebDriverWait(dash_duo.driver, 10).until(
         lambda driver: next(
-            (
-                item
-                for item in driver.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu-item")
-                if item.text == "Download raw"
-            ),
+            (item for item in driver.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu-item") if item.text == "Download raw"),
             None,
         )
     )
@@ -1134,9 +1102,7 @@ def test_sheet_switcher_submits_visible_fields_and_loading_overlay(dash_duo):
     row_item = dash_duo.find_element(".antv-sheet-switcher-normal-list")
     original_left = row_item.rect["x"]
     ActionChains(dash_duo.driver).move_to_element(row_item).click_and_hold().move_by_offset(0, 24).perform()
-    dragged_item = dash_duo.wait_for_element(
-        ".antv-sheet-switcher-content .antv-sheet-switcher-normal-list.dragging", timeout=10
-    )
+    dragged_item = dash_duo.wait_for_element(".antv-sheet-switcher-content .antv-sheet-switcher-normal-list.dragging", timeout=10)
     assert abs(dragged_item.rect["x"] - original_left) < 10
     ActionChains(dash_duo.driver).release().perform()
     checkboxes = WebDriverWait(dash_duo.driver, 10).until(
@@ -1145,9 +1111,7 @@ def test_sheet_switcher_submits_visible_fields_and_loading_overlay(dash_duo):
     checkboxes[1].click()
     dash_duo.find_element(".antv-sheet-switcher-content .ant-btn-primary").click()
     WebDriverWait(dash_duo.driver, 10).until(
-        lambda driver: (
-            json.loads(driver.find_element(By.ID, "tested-sheet-switcher-fields").text)["values"] == ["sales"]
-        )
+        lambda driver: json.loads(driver.find_element(By.ID, "tested-sheet-switcher-fields").text)["values"] == ["sales"]
     )
     assert_no_browser_errors(dash_duo)
 
@@ -1388,9 +1352,7 @@ def test_config_provider_switches_builtin_locale_and_dayjs_calendar_data(dash_du
 
     dash_duo.start_server(app)
     placeholder = dash_duo.wait_for_element("#tested-locale-placeholder")
-    WebDriverWait(dash_duo.driver, 30).until(
-        lambda _: placeholder.get_attribute("placeholder") == "Sélectionner une date"
-    )
+    WebDriverWait(dash_duo.driver, 30).until(lambda _: placeholder.get_attribute("placeholder") == "Sélectionner une date")
     loaded_resources = dash_duo.driver.execute_script(
         "return performance.getEntriesByType('resource').map((entry) => entry.name);"
     )
@@ -1701,9 +1663,7 @@ def test_image_preview_is_controlled_by_dash_open_state(dash_duo):
     dash_duo.start_server(app)
     dash_duo.wait_for_text_to_equal("#controlled-image-output", "open: False")
     assert not [
-        element
-        for element in dash_duo.driver.find_elements(By.CSS_SELECTOR, ".ant-image-preview-wrap")
-        if element.is_displayed()
+        element for element in dash_duo.driver.find_elements(By.CSS_SELECTOR, ".ant-image-preview-wrap") if element.is_displayed()
     ]
 
     dash_duo.find_element("#controlled-image-button").click()
@@ -1714,9 +1674,7 @@ def test_image_preview_is_controlled_by_dash_open_state(dash_duo):
     WebDriverWait(dash_duo.driver, 10).until(
         lambda driver: (
             not [
-                element
-                for element in driver.find_elements(By.CSS_SELECTOR, ".ant-image-preview-wrap")
-                if element.is_displayed()
+                element for element in driver.find_elements(By.CSS_SELECTOR, ".ant-image-preview-wrap") if element.is_displayed()
             ]
         )
     )
@@ -1770,9 +1728,7 @@ def test_dropdown_reports_open_click_and_selection_state(dash_duo):
             items
             if len(
                 items := [
-                    item
-                    for item in driver.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu-item")
-                    if item.is_displayed()
+                    item for item in driver.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu-item") if item.is_displayed()
                 ]
             )
             == 2
@@ -1856,9 +1812,7 @@ def test_float_button_group_reports_controlled_open_state(dash_duo):
 
     dash_duo.find_element("#float-button-open-control").click()
     dash_duo.wait_for_text_to_equal("#float-button-open-output", "open: False")
-    WebDriverWait(dash_duo.driver, 10).until(
-        lambda _driver: len(group.find_elements(By.CSS_SELECTOR, ".ant-float-btn")) == 1
-    )
+    WebDriverWait(dash_duo.driver, 10).until(lambda _driver: len(group.find_elements(By.CSS_SELECTOR, ".ant-float-btn")) == 1)
 
     trigger.click()
     dash_duo.wait_for_text_to_equal("#float-button-open-output", "open: False")
@@ -2217,11 +2171,7 @@ def test_navigation_items_use_dash_client_side_routing(dash_duo):
     dash_duo.find_element("#navigation-dropdown-trigger").click()
     dropdown_link = WebDriverWait(dash_duo.driver, 5).until(
         lambda driver: next(
-            (
-                element
-                for element in driver.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu-item")
-                if element.is_displayed()
-            ),
+            (element for element in driver.find_elements(By.CSS_SELECTOR, ".ant-dropdown-menu-item") if element.is_displayed()),
             False,
         )
     )
@@ -2266,11 +2216,7 @@ def test_react_runtime_overlays_slider_and_carousel(dash_duo):
     select.click()
     select_popup = WebDriverWait(dash_duo.driver, 5).until(
         lambda driver: next(
-            (
-                element
-                for element in driver.find_elements(By.CSS_SELECTOR, ".ant-select-dropdown")
-                if element.is_displayed()
-            ),
+            (element for element in driver.find_elements(By.CSS_SELECTOR, ".ant-select-dropdown") if element.is_displayed()),
             False,
         ),
     )
@@ -2296,11 +2242,7 @@ def test_react_runtime_overlays_slider_and_carousel(dash_duo):
     date_picker.click()
     date_popup = WebDriverWait(dash_duo.driver, 5).until(
         lambda driver: next(
-            (
-                element
-                for element in driver.find_elements(By.CSS_SELECTOR, ".ant-picker-dropdown")
-                if element.is_displayed()
-            ),
+            (element for element in driver.find_elements(By.CSS_SELECTOR, ".ant-picker-dropdown") if element.is_displayed()),
             False,
         ),
     )

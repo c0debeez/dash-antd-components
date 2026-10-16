@@ -6,6 +6,8 @@ from dash import Input, Output, State
 
 import dash_antd_components as dac
 
+from ...utils.i18n import localize_component, normalize_locale
+
 TREE_DATA = [
     {
         "title": "parent 1",
@@ -138,16 +140,20 @@ def register_drag_callback(app):
             "drop_info": Input("tree-draggable", "dropInfo"),
             "target_key": Input("tree-draggable", "eventKey"),
             "tree_data": State("tree-draggable", "treeData"),
+            "locale": State("locale", "data"),
         },
     )
-    def reorder_tree(drop_info, target_key, tree_data):
+    def reorder_tree(drop_info, target_key, tree_data, locale):
         from dash import no_update
 
         if not drop_info or target_key is None:
             return no_update, no_update
         updated = move_tree_node(tree_data, drop_info, target_key)
         drag_key = (drop_info.get("dragNode") or {}).get("key")
-        return updated, f"已将 {drag_key} 放置到 {target_key}"
+        message = (
+            f"Moved {drag_key} to {target_key}" if normalize_locale(locale) == "en-us" else f"已将 {drag_key} 放置到 {target_key}"
+        )
+        return updated, message
 
 
 def register_async_callback(app):
@@ -158,9 +164,10 @@ def register_async_callback(app):
         inputs={
             "node": Input("tree-async", "loadedNode"),
             "tree_data": State("tree-async", "treeData"),
+            "locale": State("locale", "data"),
         },
     )
-    def append_async_nodes(node, tree_data):
+    def append_async_nodes(node, tree_data, locale):
         from dash import no_update
 
         if not node or node.get("isLeaf"):
@@ -170,10 +177,11 @@ def register_async_callback(app):
         for node in updated:
             if str(node.get("key")) == loaded_key and not node.get("children"):
                 node["children"] = [
-                    {"title": "子节点", "key": f"{loaded_key}-0", "isLeaf": True},
-                    {"title": "子节点", "key": f"{loaded_key}-1", "isLeaf": True},
+                    {"title": localize_component("子节点", locale), "key": f"{loaded_key}-0", "isLeaf": True},
+                    {"title": localize_component("子节点", locale), "key": f"{loaded_key}-1", "isLeaf": True},
                 ]
-        return updated, f"已加载节点 {loaded_key}"
+        message = f"Loaded node {loaded_key}" if normalize_locale(locale) == "en-us" else f"已加载节点 {loaded_key}"
+        return updated, message
 
 
 def register_search_callback(app):

@@ -561,9 +561,7 @@ def test_button_loading_icon_is_config_provider_only():
     ).to_plotly_json()["props"]
     assert props["button"]["loadingIcon"] is icon
 
-    api = json.loads(
-        (Path(__file__).parents[1] / "src" / "resources" / "generated" / "api.json").read_text(encoding="utf-8")
-    )
+    api = json.loads((Path(__file__).parents[1] / "src" / "resources" / "generated" / "api.json").read_text(encoding="utf-8"))
     loading_icon = next(prop for prop in api["components"]["Button"]["props"] if prop["property"] == "loadingIcon")
     assert loading_icon["category"] == "config"
     assert loading_icon["constructor_default"] == "not a Button argument"

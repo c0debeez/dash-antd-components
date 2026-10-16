@@ -212,9 +212,7 @@ def search_props(
     if not keyword:
         raise ValueError("query must not be empty")
 
-    selected_components = (
-        {component: get_component_definition(component)} if component is not None else component_catalog()
-    )
+    selected_components = {component: get_component_definition(component)} if component is not None else component_catalog()
     matches: list[tuple[int, str, str, dict[str, Any]]] = []
     for component_name, definition in selected_components.items():
         for item in definition.get("props", []):
@@ -325,9 +323,7 @@ def pdf_components() -> dict[str, dict[str, Any]]:
                     "property": property_name,
                     "description": prop.get("description", ""),
                     "python_type": (
-                        annotation_text(parameter.annotation)
-                        if property_name in parameters
-                        else metadata_python_type(prop)
+                        annotation_text(parameter.annotation) if property_name in parameters else metadata_python_type(prop)
                     ),
                     "react_type": prop.get("type", {}).get("raw") or prop.get("type", {}).get("name", "any"),
                     "required": bool(prop.get("required")),
@@ -454,9 +450,7 @@ def get_pdf_component(component: str, prop: str | None = None, locale: Locale = 
 
 
 @mcp_enabled(name="dpc_search_props", expose_docstring=True)
-def search_pdf_props(
-    query: str, component: str | None = None, locale: Locale = "zh-cn", limit: int = 30
-) -> list[dict[str, Any]]:
+def search_pdf_props(query: str, component: str | None = None, locale: Locale = "zh-cn", limit: int = 30) -> list[dict[str, Any]]:
     """Search DPC property names, descriptions and Python/React types, optionally scoped to PDF or a document primitive."""
     selected_locale = validate_locale(locale)
     selected_limit = validate_limit(limit, maximum=50)
@@ -484,11 +478,7 @@ def pdf_example_index() -> list[dict[str, Any]]:
         if isinstance(value, list):
             return set().union(*(nodes(item) for item in value))
         if isinstance(value, dict):
-            own = (
-                {value["type"]}
-                if value.get("namespace") in {"dash_pdf_components", "dash_pdf_renderer_components"}
-                else set()
-            )
+            own = {value["type"]} if value.get("namespace") in {"dash_pdf_components", "dash_pdf_renderer_components"} else set()
             return own.union(*(nodes(item) for item in value.values()))
         return set()
 

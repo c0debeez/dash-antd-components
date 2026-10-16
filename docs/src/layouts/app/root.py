@@ -144,6 +144,7 @@ def configure_dash(app: Dash) -> None:
                                     id="locale",
                                     data="zh-cn",
                                 ),
+                                dcc.Store(id="sidebar-collapse-state", data=False, storage_type="local"),
                                 dcc.Store(id="sidebar-labels", data=sidebar_labels(app)),
                                 dcc.Store(id="chrome-labels", data=chrome_labels()),
                                 dcc.Store(id="navigation-index", data=navigation_index(app)),
@@ -151,6 +152,7 @@ def configure_dash(app: Dash) -> None:
                                     id="route",
                                     data={"kind": "overview", "key": None},
                                 ),
+                                dcc.Store(id="pdf-official-script-status", data="idle"),
                                 dac.Sider(
                                     html.Div(
                                         [
@@ -186,14 +188,14 @@ def configure_dash(app: Dash) -> None:
                                                     dac.Button(
                                                         id="sider-trigger",
                                                         type="text",
-                                                        shape="circle",
+                                                        shape="default",
                                                         icon=dac.Icon(
-                                                            icon="left-outlined",
+                                                            icon="menu-fold-outlined",
                                                             style={
-                                                                "width": 12,
-                                                                "height": 12,
+                                                                "fontSize": 14,
                                                             },
                                                         ),
+                                                        **{"aria-label": text("collapse_menu", "zh-cn")},
                                                         className=(
                                                             "h-6! w-6! min-w-6! p-0! "
                                                             "border border-solid border-[#f0f0f0] bg-white! "
@@ -230,9 +232,6 @@ def configure_dash(app: Dash) -> None:
                                     collapsed=False,
                                     collapsible=True,
                                     trigger=None,
-                                    persistence=True,
-                                    persisted_props=["collapsed"],
-                                    persistence_type="local",
                                     className=(
                                         "border-r border-solid border-[#f0f0f0] "
                                         "bg-white! dark:border-[#263347] dark:bg-[#06090e]!"
@@ -249,7 +248,7 @@ def configure_dash(app: Dash) -> None:
                                                             className="size-8 shrink-0",
                                                         ),
                                                         html.Span(
-                                                            "Dash Antd Components",
+                                                            "Dash Ant Design",
                                                             className=(
                                                                 "hidden whitespace-nowrap text-lg font-semibold "
                                                                 "lg:inline pointer-events-none"

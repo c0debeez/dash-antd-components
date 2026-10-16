@@ -9,7 +9,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Dash Antd Components Documentation 0.2.0\n"
+"Project-Id-Version: Dash Antd Components Documentation 0.1.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-08-01 12:52+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -1033,23 +1033,17 @@ msgstr "Ant Design text configuration."
 msgid "api.Badge.title"
 msgstr "Title content."
 
-msgid "api.BorderBeam.autoFocus"
-msgstr "Whether the component should receive focus when mounted. Default: false"
-
 msgid "api.BorderBeam.children"
-msgstr "The children of this component."
+msgstr "Content decorated by the border beam."
 
 msgid "api.BorderBeam.className"
-msgstr "className of the component"
+msgstr "CSS class for the beam effect."
 
 msgid "api.BorderBeam.color"
-msgstr "Border beam color or gradient stops."
-
-msgid "api.BorderBeam.disabled"
-msgstr "Whether the component is disabled."
+msgstr "A solid color or gradient stops with percent values from 0 to 100."
 
 msgid "api.BorderBeam.duration"
-msgstr "Animation duration in seconds."
+msgstr "Time in seconds for one full loop. Default: 6."
 
 msgid "api.BorderBeam.id"
 msgstr "Unique ID to identify this component in Dash callbacks."
@@ -1061,22 +1055,21 @@ msgstr ""
 "and-keys.html for more info"
 
 msgid "api.BorderBeam.lineWidth"
-msgstr "Width of the animated line."
+msgstr "Width of the animated line. Default: 1px."
 
 msgid "api.BorderBeam.outset"
-msgstr "Distance between the beam layer and the container edge."
+msgstr ""
+"Distance between the beam layer and the container edge; use 0 for clipped"
+" containers."
 
 msgid "api.BorderBeam.prefixCls"
 msgstr "Set the prefixCls of component."
 
-msgid "api.BorderBeam.rootClassName"
-msgstr "Set the root class name of component."
-
 msgid "api.BorderBeam.size"
-msgstr "Length of the visible beam segment."
+msgstr "Size of the visible beam segment. Default: 100px."
 
 msgid "api.BorderBeam.style"
-msgstr "CSS style"
+msgstr "Inline style for the beam effect."
 
 msgid "api.Breadcrumb.activeKey"
 msgstr "Key of the most recently clicked breadcrumb or menu item."
@@ -14402,7 +14395,7 @@ msgid "content.日本公主将与平民结婚。"
 msgstr "Japanese princess to marry commoner."
 
 msgid "content.日落"
-msgstr "sunset"
+msgstr "Sunset"
 
 msgid "content.日语 · ja_JP"
 msgstr "Japanese · ja_JP"
@@ -14879,7 +14872,7 @@ msgid "content.浙江省杭州市西湖区万塘路 18 号"
 msgstr "No. 18, Wantang Road, Xihu District, Hangzhou City, Zhejiang Province"
 
 msgid "content.海洋"
-msgstr "ocean"
+msgstr "Ocean"
 
 msgid "content.深圳市南山区湖底公园 1 号"
 msgstr "No. 1, Hudi Park, Nanshan District, Shenzhen"
@@ -17075,8 +17068,8 @@ msgstr "Animation duration"
 
 msgid "demo.border-beam-gradient.description"
 msgstr ""
-"color supports a solid color string or an array of gradient stops with "
-"percent"
+"Switch between six gradients; color percent values use the 0 to 100 input"
+" range"
 
 msgid "demo.border-beam-gradient.title"
 msgstr "gradient color"
@@ -17098,7 +17091,9 @@ msgid "demo.border-beam-line-width.title"
 msgstr "Line width"
 
 msgid "demo.border-beam-size.description"
-msgstr "size controls the length of the visible segment of the streamer"
+msgstr ""
+"size controls the visible beam segment; numeric values are treated as "
+"pixels"
 
 msgid "demo.border-beam-size.title"
 msgstr "Size"
@@ -21147,7 +21142,7 @@ msgid "demo.table-column-config.title"
 msgstr "Shared column configuration"
 
 msgid "demo.table-column-drag-sort.description"
-msgstr "Use the built-in dnd-kit integration to sort columns."
+msgstr "Drag column headers to reorder them immediately in the browser."
 
 msgid "demo.table-column-drag-sort.title"
 msgstr "Column drag sorting"
@@ -21195,13 +21190,15 @@ msgid "demo.table-dash-state.title"
 msgstr "Dash status callback"
 
 msgid "demo.table-drag-handle.description"
-msgstr "Display a drag handle and sort table rows."
+msgstr ""
+"Use a dedicated drag handle to reorder table rows immediately in the "
+"browser."
 
 msgid "demo.table-drag-handle.title"
 msgstr "Drag handle"
 
 msgid "demo.table-drag-sort.description"
-msgstr "Use the built-in dnd-kit integration to sort rows."
+msgstr "Drag table rows to reorder them immediately in the browser."
 
 msgid "demo.table-drag-sort.title"
 msgstr "Drag sorting"
@@ -22520,13 +22517,28 @@ msgstr ""
 
 msgid "document.border-beam.block-1"
 msgstr ""
-"This page demonstrates common `BorderBeam` usage, state configuration, "
-"and integration with Dash callbacks."
+"Add a continuously moving decorative highlight to a container border.\n"
+"\n"
+"## When to use\n"
+"\n"
+"Use it for login panels, featured cards, AI modules, or important "
+"actions. The beam is decorative; it must not replace focus, validation, "
+"or status borders."
 
 msgid "document.border-beam.block-2"
 msgstr ""
-"`BorderBeam` follows Ant Design prop semantics; function-valued options "
-"use registered browser function references."
+"`count` defaults to 1 and accepts positive integers; `duration` defaults "
+"to 6 seconds; `size` defaults to 100px; `lineWidth` defaults to 1px. "
+"Numeric `size`, `lineWidth`, and `outset` values are treated as pixels.\n"
+"\n"
+"`color` accepts a solid color or an array of `{color, percent}` stops. "
+"The input range for `percent` is 0 to 100; the component reserves space "
+"for a transparent tail. For clipped containers, try `outset=0`.\n"
+"\n"
+"The decorative beam is hidden when reduced motion is enabled. `size` is "
+"the side length of a square gradient layer, not the border path length. "
+"Keep it well below twice the container's shorter side to avoid covering "
+"opposite edges at once."
 
 msgid "document.breadcrumb.block-1"
 msgstr ""
@@ -24542,7 +24554,10 @@ msgid "ui.code_title"
 msgstr "Demo code"
 
 msgid "ui.collapse_menu"
-msgstr "Expand/collapse menu"
+msgstr "Collapse menu"
+
+msgid "ui.expand_menu"
+msgstr "Expand menu"
 
 msgid "ui.compact_theme"
 msgstr "Compact theme"
@@ -28091,3 +28106,54 @@ msgstr "Styles by size footer"
 
 msgid "content.列 "
 msgstr "Column "
+
+msgid "content.森林"
+msgstr "Forest"
+
+msgid "content.余烬"
+msgstr "Ember"
+
+msgid "content.星云"
+msgstr "Nebula"
+
+msgid "content.全部"
+msgstr "All"
+
+msgid "content.线框风格"
+msgstr "Outlined"
+
+msgid "content.实底风格"
+msgstr "Filled"
+
+msgid "content.双色风格"
+msgstr "Two-tone"
+
+msgid "content.搜索图标名称"
+msgstr "Search icons"
+
+msgid "content.方向性图标"
+msgstr "Directional Icons"
+
+msgid "content.网站通用图标"
+msgstr "General Website Icons"
+
+msgid "content.提示建议性图标"
+msgstr "Suggested Actions and Status Icons"
+
+msgid "content.编辑类图标"
+msgstr "Editing Icons"
+
+msgid "content.数据类图标"
+msgstr "Data Icons"
+
+msgid "content.品牌和标识类图标"
+msgstr "Brand and Logo Icons"
+
+msgid "content.没有匹配的图标"
+msgstr "No matching icons"
+
+msgid "demo.icon-catalog.title"
+msgstr "Icon Catalog"
+
+msgid "demo.icon-catalog.description"
+msgstr "Browse icons by style or name. Click an icon to copy its Python icon factory code."

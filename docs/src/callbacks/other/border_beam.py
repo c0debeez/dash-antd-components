@@ -2,50 +2,19 @@
 
 from __future__ import annotations
 
-from dash import Input, Output, html
+from dash import Input, Output
 
-import dash_antd_components as dac
-
-
-def panel(title, description, *, class_name="min-h-36"):
-    return html.Div(
-        [
-            dac.Title(title, level=5, className="m-0"),
-            dac.Paragraph(description, className="mb-0 text-[var(--ant-color-text-secondary)]"),
-        ],
-        className=(
-            f"{class_name} relative flex flex-col justify-center rounded-lg "
-            "border border-solid border-[var(--ant-color-border)] "
-            "bg-[var(--ant-color-bg-container)] p-6"
-        ),
-    )
-
-
-def duration():
-    return dac.Flex(
-        [
-            dac.BorderBeam(panel("快速", "3 秒", class_name="min-h-28 min-w-44"), duration=3),
-            dac.BorderBeam(panel("默认", "6 秒", class_name="min-h-28 min-w-44"), duration=6),
-            dac.BorderBeam(panel("缓慢", "12 秒", class_name="min-h-28 min-w-44"), duration=12),
-        ],
-        gap="middle",
-        wrap=True,
-    )
-
-
-def size():
-    return dac.Flex(
-        [
-            dac.BorderBeam(panel("紧凑", "56px", class_name="min-h-28 min-w-44"), size=56),
-            dac.BorderBeam(panel("默认", "100px", class_name="min-h-28 min-w-44"), size=100),
-            dac.BorderBeam(panel("扩展", "160px", class_name="min-h-28 min-w-44"), size=160),
-        ],
-        gap="middle",
-        wrap=True,
-    )
+from ...layouts.other.border_beam.layout import GRADIENT_PALETTES
 
 
 def register_callbacks(app):
+    @app.callback(
+        Output("border-beam-gradient-preview", "color"),
+        Input("border-beam-palette", "value"),
+    )
+    def select_border_beam_palette(palette):
+        return GRADIENT_PALETTES.get(palette, GRADIENT_PALETTES["ocean"])
+
     @app.callback(
         Output("border-beam-dash", "duration"),
         Output("border-beam-dash", "size"),

@@ -126,6 +126,7 @@ def update():
         [
             dac.Button("打开并更新提示", id="message-update-open", type="primary"),
             dac.Fragment(id="message-update"),
+            dcc.Interval(id="message-update-timer", interval=1_000, max_intervals=1, n_intervals=0, disabled=True),
         ],
         wrap=True,
     )
@@ -320,29 +321,39 @@ def configure_message_stack(enabled, threshold):
 """
 
 UPDATE_CALLBACK = """
-import time
 import uuid
 
 UPDATE_MESSAGE_KEY = str(uuid.uuid4())
 
 @app.callback(
+    Output("message-update", "children"),
+    Output("message-update-timer", "disabled"),
+    Output("message-update-timer", "n_intervals"),
     Input("message-update-open", "n_clicks"),
-    running=[
-        (
-            Output("message-update", "children"),
-            dac.Message("正在处理...", type="loading", key=UPDATE_MESSAGE_KEY),
-            dac.Message(
-                "提示内容已更新",
-                type="success",
-                duration=2,
-                key=UPDATE_MESSAGE_KEY,
-            ),
-        )
-    ],
+    State("locale", "data"),
     prevent_initial_call=True,
 )
-def update_message(n_clicks):
-    time.sleep(1)
+def start_message_update(n_clicks, locale):
+    return (
+        dac.Message(localize_component("正在处理...", locale), type="loading", key=UPDATE_MESSAGE_KEY),
+        False,
+        0,
+    )
+
+@app.callback(
+    Output("message-update", "children", allow_duplicate=True),
+    Output("message-update-timer", "disabled", allow_duplicate=True),
+    Input("message-update-timer", "n_intervals"),
+    State("locale", "data"),
+    prevent_initial_call=True,
+)
+def finish_message_update(n_intervals, locale):
+    if not n_intervals:
+        return no_update, no_update
+    return (
+        dac.Message(localize_component("提示内容已更新", locale), type="success", duration=2, key=UPDATE_MESSAGE_KEY),
+        True,
+    )
 """
 
 SEQUENCE_CALLBACK = """

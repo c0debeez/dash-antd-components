@@ -37,14 +37,9 @@ def test_infographic_service_streams_prerecorded_syntax():
 
 def test_infographic_service_streams_unknown_prompt_errors_for_dash_on_error():
     async def collect_events():
-        return [
-            event
-            async for event in generate_infographic_events("Build an infographic")
-        ]
+        return [event async for event in generate_infographic_events("Build an infographic")]
 
-    assert asyncio.run(collect_events()) == [
-        "id: 0\nevent: llm-error\ndata: This demo only supports its predefined prompts.\n\n"
-    ]
+    assert asyncio.run(collect_events()) == ["id: 0\nevent: llm-error\ndata: This demo only supports its predefined prompts.\n\n"]
 
 
 def test_documented_openai_example_switches_source_by_locale():

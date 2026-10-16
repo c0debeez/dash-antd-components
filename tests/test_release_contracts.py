@@ -78,13 +78,14 @@ def test_generated_async_resources_match_packaged_chunks():
     registered = {resource["relative_package_path"] for resource in dac._js_dist if resource.get("async") == "lazy"}
 
     assert packaged == registered
+    assert "async-other.js" not in packaged
     assert {
         "async-chart.js",
         "async-chart-ava.js",
         "async-sheet.js",
         "async-sheet-export.js",
         "async-sheet-switcher.js",
-        "async-visualization-common.js",
+        "async-viz.js",
     } <= packaged
     assert not any(re.fullmatch(r"async-(?:g2|s2)(?:-.+)?\.js", name) for name in packaged)
     assert all(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*\.js", name) for name in packaged)
@@ -95,7 +96,7 @@ def test_package_versions_are_synchronized():
     package_info = json.loads((PACKAGE / "package-info.json").read_text(encoding="utf-8"))
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
 
-    assert package["version"] == package_info["version"] == dac.__version__ == "0.2.0"
+    assert package["version"] == package_info["version"] == dac.__version__ == "0.1.1"
     assert package["peerDependencies"]["react"] == "^18.3.1 || ^19.0.0"
     assert package["peerDependencies"]["react-dom"] == "^18.3.1 || ^19.0.0"
     assert '"dash>=3.0.0"' in pyproject

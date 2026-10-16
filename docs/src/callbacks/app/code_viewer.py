@@ -91,7 +91,13 @@ def demo_code(
     if demo is None:
         raise KeyError(demo_id)
     python_source = selected_demo_source(
-        demo, locale, chart_type, sheet_mode, sheet_metric, sheet_theme, sheet_color,
+        demo,
+        locale,
+        chart_type,
+        sheet_mode,
+        sheet_metric,
+        sheet_theme,
+        sheet_color,
         [pdf_selection] if pdf_selection else None,
     )
     if demo_id in {"sheet-dynamic", "sheet-theme", "sheet-population-analysis", "pdf-generation"}:
@@ -125,8 +131,17 @@ def register_callbacks(app) -> None:
         prevent_initial_call=True,
     )
     def show_code(
-        _clicks, _cancel, active_keys, dropdown_ids, locale_value, pdf_selection,
-        chart_type, sheet_mode, sheet_metric, sheet_theme, sheet_color,
+        _clicks,
+        _cancel,
+        active_keys,
+        dropdown_ids,
+        locale_value,
+        pdf_selection,
+        chart_type,
+        sheet_mode,
+        sheet_metric,
+        sheet_theme,
+        sheet_color,
     ):
         locale = normalize_locale(locale_value)
         triggered = ctx.triggered_id
@@ -138,15 +153,24 @@ def register_callbacks(app) -> None:
         if not isinstance(demo_id, str):
             return no_update, no_update, no_update, no_update, no_update
         selected = next(
-            (key for key, item in zip(active_keys or [], dropdown_ids or [], strict=False)
-             if isinstance(item, dict) and item.get("index") == demo_id),
+            (
+                key
+                for key, item in zip(active_keys or [], dropdown_ids or [], strict=False)
+                if isinstance(item, dict) and item.get("index") == demo_id
+            ),
             None,
         )
         demo = get_demo(demo_id)
         if selected != "code" or demo is None:
             return no_update, no_update, no_update, no_update, no_update
         python_source, javascript = demo_code(
-            demo_id, locale, chart_type, sheet_mode, sheet_metric, sheet_theme, sheet_color,
+            demo_id,
+            locale,
+            chart_type,
+            sheet_mode,
+            sheet_metric,
+            sheet_theme,
+            sheet_color,
             next(iter(pdf_selection or []), None),
         )
         return (

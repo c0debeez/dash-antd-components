@@ -842,7 +842,7 @@ testing = [
 
 [[package]]
 name = "dash-ant-design"
-version = "0.2.0"
+version = "0.1.1"
 source = { editable = "." }
 dependencies = [
     { name = "dash" },
@@ -854,7 +854,6 @@ dev = [
     { name = "dash", extra = ["fastapi", "testing"] },
     { name = "dash-devtools-plus" },
     { name = "dash-pdf-components" },
-    { name = "dash-startup-loading-plugin" },
     { name = "fonttools", extra = ["woff"] },
     { name = "httpx" },
     { name = "openai" },
@@ -872,7 +871,7 @@ docs = [
     { name = "babel", marker = "python_full_version >= '3.13'" },
     { name = "dash", extra = ["async", "fastapi"], marker = "python_full_version >= '3.13'" },
     { name = "dash-pdf-components", marker = "python_full_version >= '3.13'" },
-    { name = "dash-startup-loading-plugin", marker = "python_full_version >= '3.13'" },
+    { name = "dash-splash-plugin", marker = "python_full_version >= '3.13'" },
     { name = "fastapi", marker = "python_full_version >= '3.13'" },
     { name = "httpx", marker = "python_full_version >= '3.13'" },
     { name = "openai", marker = "python_full_version >= '3.13'" },
@@ -895,7 +894,6 @@ dev = [
     { name = "dash", extras = ["fastapi", "testing"], specifier = "==4.4.1" },
     { name = "dash-devtools-plus", specifier = ">=0.1.4" },
     { name = "dash-pdf-components", specifier = ">=0.3.0" },
-    { name = "dash-startup-loading-plugin", editable = "../dash-startup-loading-plugin" },
     { name = "fonttools", extras = ["woff"], specifier = "==4.64.0" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "openai", specifier = ">=3.7.0" },
@@ -912,7 +910,7 @@ docs = [
     { name = "babel", marker = "python_full_version >= '3.13'", specifier = ">=2.18.0" },
     { name = "dash", extras = ["async", "fastapi"], marker = "python_full_version >= '3.13'", specifier = "==4.4.1" },
     { name = "dash-pdf-components", marker = "python_full_version >= '3.13'", specifier = ">=0.3.0" },
-    { name = "dash-startup-loading-plugin", marker = "python_full_version >= '3.13'", editable = "../dash-startup-loading-plugin" },
+    { name = "dash-splash-plugin", marker = "python_full_version >= '3.13'", editable = "../dash-splash-plugin" },
     { name = "fastapi", marker = "python_full_version >= '3.13'", specifier = ">=0.141.1" },
     { name = "httpx", marker = "python_full_version >= '3.13'", specifier = ">=0.28.1" },
     { name = "openai", marker = "python_full_version >= '3.13'", specifier = "==3.7.0" },
@@ -952,12 +950,12 @@ wheels = [
 ]
 
 [[package]]
-name = "dash-startup-loading-plugin"
-version = "2.0.1"
-source = { editable = "../dash-startup-loading-plugin" }
+name = "dash-splash-plugin"
+version = "3.0.0"
+source = { editable = "../dash-splash-plugin" }
 dependencies = [
-    { name = "dash" },
-    { name = "typing-extensions" },
+    { name = "dash", marker = "python_full_version >= '3.13'" },
+    { name = "typing-extensions", marker = "python_full_version >= '3.13'" },
 ]
 
 [package.metadata]

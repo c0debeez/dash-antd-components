@@ -7,6 +7,8 @@ from dash import Input, Output, State
 import dash_antd_components as dac
 from dash_antd_components.Icon import IconName
 
+from ...utils.i18n import localize_component, normalize_locale
+
 
 def menu_icon(name: IconName):
     return dac.Icon(icon=name)
@@ -71,11 +73,15 @@ def register_callbacks(app):
         Input("menu-theme-switch", "checked"),
     )(lambda checked: "dark" if checked else "light")
 
-    @app.callback(Output("menu-submenu-theme-demo", "items"), Input("menu-submenu-theme-switch", "checked"))
-    def change_submenu_theme(checked):
+    @app.callback(
+        Output("menu-submenu-theme-demo", "items"),
+        Input("menu-submenu-theme-switch", "checked"),
+        State("locale", "data"),
+    )
+    def change_submenu_theme(checked, locale):
         items = [dict(item) for item in SUBMENU_THEME_ITEMS]
         items[0] = {**items[0], "theme": "dark" if checked else "light"}
-        return items
+        return localize_component(items, locale)
 
     @app.callback(
         Output("menu-switch-demo", "mode"),
@@ -92,7 +98,10 @@ def register_callbacks(app):
             "active_key": Input("menu-state-demo", "activeKey"),
             "selected_keys": Input("menu-state-demo", "selectedKeys"),
             "open_keys": Input("menu-state-demo", "openKeys"),
+            "locale": State("locale", "data"),
         },
     )
-    def show_menu_state(active_key, selected_keys, open_keys):
+    def show_menu_state(active_key, selected_keys, open_keys, locale):
+        if normalize_locale(locale) == "en-us":
+            return f"Clicked: {active_key or '-'}; selected: {selected_keys or []}; expanded: {open_keys or []}"
         return f"点击：{active_key or '-'}；选择：{selected_keys or []}；展开：{open_keys or []}"

@@ -66,14 +66,21 @@ def register_button_callbacks(app):
 def register_action_callbacks(app):
     @app.callback(
         Input("feedback-auto-spin-demo", "n_clicks"),
-        running=[
-            (Output("feedback-auto-spin-demo", "loading"), True, False),
-            (Output("feedback-auto-spin-demo", "children"), "处理中", "按钮示例"),
-        ],
+        running=[(Output("feedback-auto-spin-demo", "loading"), True, False)],
         prevent_initial_call=True,
     )
     def auto_spin(_):
         time.sleep(1)
+
+    app.clientside_callback(
+        """function(loading, locale) {
+            const english = locale === 'en-us';
+            return loading ? (english ? 'Processing' : '处理中') : (english ? 'Button demo' : '按钮示例');
+        }""",
+        Output("feedback-auto-spin-demo", "children"),
+        Input("feedback-auto-spin-demo", "loading"),
+        Input("locale", "data"),
+    )
 
     @app.callback(
         Output("feedback-download", "data"),

@@ -379,9 +379,8 @@ DEMOS = (
         "垂直排列 RadioGroup，并在更多选项后显示输入框。",
         vertical,
         python_callback=VERTICAL_CALLBACK,
-        wide=True,
     ),
-    DemoSpec("radio-block", "radio", "Block 单选组合", "让 RadioGroup 撑满父容器。", block, wide=True),
+    DemoSpec("radio-block", "radio", "Block 单选组合", "让 RadioGroup 撑满父容器。", block),
     DemoSpec(
         "radio-options",
         "radio",
@@ -389,7 +388,7 @@ DEMOS = (
         "通过 options 和 optionType 配置单选框。",
         options,
     ),
-    DemoSpec("radio-button", "radio", "按钮样式", "按钮样式的单选组合。", button, wide=True),
+    DemoSpec("radio-button", "radio", "按钮样式", "按钮样式的单选组合。", button),
     DemoSpec(
         "radio-name",
         "radio",
@@ -397,8 +396,8 @@ DEMOS = (
         "为组内原生单选输入设置相同的 name。",
         with_name,
     ),
-    DemoSpec("radio-size", "radio", "大小", "大、中、小三种按钮尺寸。", size, wide=True),
-    DemoSpec("radio-solid", "radio", "填底的按钮样式", "实色填底的单选按钮样式。", solid, wide=True),
+    DemoSpec("radio-size", "radio", "大小", "大、中、小三种按钮尺寸。", size),
+    DemoSpec("radio-solid", "radio", "填底的按钮样式", "实色填底的单选按钮样式。", solid),
     DemoSpec(
         "radio-style-class",
         "radio",

@@ -196,7 +196,6 @@ DEMOS = (
         "内置图片",
         "Dash 使用 default 和 simple 字符串对应 Ant Design 的两种内置图片",
         image_aliases,
-        wide=True,
     ),
     DemoSpec(
         "empty-global-config",
@@ -205,7 +204,6 @@ DEMOS = (
         "通过 ConfigProvider.renderEmpty 统一设置组件的空状态，并使用 Dash 回调切换默认样式",
         global_config,
         python_callback=GLOBAL_CONFIG_CALLBACK,
-        wide=True,
     ),
     DemoSpec(
         "empty-style-class",
@@ -213,6 +211,5 @@ DEMOS = (
         "自定义语义结构的样式和类",
         "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
-        wide=True,
     ),
 )

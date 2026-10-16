@@ -495,7 +495,6 @@ DEMOS = (
         form_usage,
         javascript=MENTIONS_JS,
         python_callback=FORM_CALLBACK,
-        wide=True,
     ),
     DemoSpec(
         "mentions-prefix",
@@ -546,6 +545,5 @@ DEMOS = (
         dash_state,
         python_callback=STATE_CALLBACK,
         source="dash",
-        wide=True,
     ),
 )

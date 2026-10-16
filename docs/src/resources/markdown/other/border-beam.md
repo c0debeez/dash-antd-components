@@ -13,6 +13,8 @@ components: [BorderBeam]
 
 <!-- demo:border-beam-hover -->
 
+<!-- demo:border-beam-count -->
+
 <!-- demo:border-beam-custom-container -->
 
 <!-- demo:border-beam-gradient -->
@@ -22,8 +24,6 @@ components: [BorderBeam]
 <!-- demo:border-beam-size -->
 
 <!-- demo:border-beam-line-width -->
-
-<!-- demo:border-beam-count -->
 
 <!-- demo:border-beam-dash-config -->
 

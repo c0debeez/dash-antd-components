@@ -6,6 +6,8 @@ from dash import Input, Output, State, ctx, html, no_update
 
 import dash_antd_components as dac
 
+from ...utils.i18n import normalize_locale
+
 BASIC_ITEMS = [
     {"title": "已完成", "content": "这是内容"},
     {"title": "进行中", "content": "这是内容", "subTitle": "剩余 00:00:08"},
@@ -38,9 +40,10 @@ def register_callbacks(app):
             "_prev_clicks": Input("steps-max-count-prev", "n_clicks"),
             "_next_clicks": Input("steps-max-count-next", "n_clicks"),
             "current": State("steps-max-count-steps", "current"),
+            "locale": State("locale", "data"),
         },
     )
-    def update_max_count(count, _prev_clicks, _next_clicks, current):
+    def update_max_count(count, _prev_clicks, _next_clicks, current, locale):
         count = int(count or 3)
         if ctx.triggered_id == "steps-max-count-prev":
             current = max((current or 0) - 1, 0)
@@ -49,7 +52,8 @@ def register_callbacks(app):
         else:
             current = (count - 1) // 2
 
-        items = [{"title": f"步骤 {index}"} for index in range(1, count + 1)]
+        english = normalize_locale(locale) == "en-us"
+        items = [{"title": f"Step {index}" if english else f"步骤 {index}"} for index in range(1, count + 1)]
         return items, current, current <= 0, current >= count - 1
 
     @app.callback(

@@ -90,8 +90,7 @@ def test_reader_navigation(example, instance):
     key = next(
         key
         for key in app.callback_map
-        if reader_id(instance, "document") in key
-        and key.endswith(f"...{reader_id(instance, 'page')}.value..")
+        if reader_id(instance, "document") in key and key.endswith(f"...{reader_id(instance, 'page')}.value..")
     )
     inputs = [
         ("previous", "n_clicks", 0),
@@ -109,10 +108,7 @@ def test_reader_navigation(example, instance):
                 {"id": part("document"), "property": "pageNumber"},
                 {"id": part("page"), "property": "value"},
             ],
-            "inputs": [
-                {"id": part(name), "property": prop, "value": value}
-                for name, prop, value in inputs
-            ],
+            "inputs": [{"id": part(name), "property": prop, "value": value} for name, prop, value in inputs],
             "state": [
                 {"id": part("document"), "property": "numPages", "value": 4},
                 {"id": part("document"), "property": "pages", "value": None},
@@ -132,11 +128,7 @@ def test_continuous_scroll_does_not_write_page_number_back(example):
 
     app = example
     part = lambda name: reader_id("first", name)
-    key = next(
-        key
-        for key in app.callback_map
-        if part("document") in key and key.endswith(f"...{part('page')}.value..")
-    )
+    key = next(key for key in app.callback_map if part("document") in key and key.endswith(f"...{part('page')}.value.."))
     inputs = [
         ("previous", "n_clicks", 0),
         ("next", "n_clicks", 0),
@@ -153,10 +145,7 @@ def test_continuous_scroll_does_not_write_page_number_back(example):
                 {"id": part("document"), "property": "pageNumber"},
                 {"id": part("page"), "property": "value"},
             ],
-            "inputs": [
-                {"id": part(name), "property": prop, "value": value}
-                for name, prop, value in inputs
-            ],
+            "inputs": [{"id": part(name), "property": prop, "value": value} for name, prop, value in inputs],
             "state": [
                 {"id": part("document"), "property": "numPages", "value": 4},
                 {"id": part("document"), "property": "pages", "value": "all"},
@@ -182,10 +171,7 @@ def test_reader_password_and_theme(example):
 
     assert render_settings("fit", 1) == (1, 90)
     assert render_settings("1.5", 4) == (1.5, 0)
-    assert (
-        reader_status(None, 1, None, {"reason": "need-password"}, "demo.pdf")[4]
-        is False
-    )
+    assert reader_status(None, 1, None, {"reason": "need-password"}, "demo.pdf")[4] is False
     assert reader_status(None, 1, None, None, None)[4] is False
     assert reader_status(None, 1, None, None, "demo.pdf")[4] is True
     assert reader_status(4, 1, None, None, "demo.pdf")[4] is False
@@ -193,17 +179,13 @@ def test_reader_password_and_theme(example):
         ("en-US", "Incorrect password. Try again."),
         ("zh-CN", "密码错误，请重试。"),
     ]:
-        opened, reopen_style, message, password = password_prompt(
-            {"reason": "incorrect-password"}, locale
-        )
+        opened, reopen_style, message, password = password_prompt({"reason": "incorrect-password"}, locale)
         assert opened is True
         assert reopen_style == {}
         assert message.content == text
         assert message.type == "error"
         assert password is None
-        _, _, next_message, next_password = password_prompt(
-            {"reason": "incorrect-password"}, locale
-        )
+        _, _, next_message, next_password = password_prompt({"reason": "incorrect-password"}, locale)
         assert next_message.key != message.key
         assert next_password is None
     assert password_prompt(None, "en-US") == (
@@ -218,12 +200,13 @@ def test_reader_password_and_theme(example):
         None,
         no_update,
     )
-    assert password_prompt(
-        {"reason": "need-password"}, "en-US", show_reopen=False
-    ) == (True, {"display": "none"}, None, no_update)
-    opened, reopen_style, message, password = password_prompt(
-        {"reason": "incorrect-password"}, "en-US", show_reopen=False
+    assert password_prompt({"reason": "need-password"}, "en-US", show_reopen=False) == (
+        True,
+        {"display": "none"},
+        None,
+        no_update,
     )
+    opened, reopen_style, message, password = password_prompt({"reason": "incorrect-password"}, "en-US", show_reopen=False)
     assert opened is True
     assert reopen_style == {"display": "none"}
     assert message.type == "error"
@@ -239,9 +222,7 @@ def test_reader_password_and_theme(example):
     assert style["colorScheme"] == "dark"
     assert style["height"] == 500
     assert style["backgroundColor"] == "#141414"
-    _, style = inherit_reader_theme(
-        {"colorBgContainer": "#ffffff"}, "en-US", "light", style
-    )
+    _, style = inherit_reader_theme({"colorBgContainer": "#ffffff"}, "en-US", "light", style)
     assert style["backgroundColor"] == "#ffffff"
 
 
@@ -286,10 +267,7 @@ def test_closing_password_mask_resets_advanced_example(monkeypatch):
             {"fileName": "demo.pdf"},
         )
 
-    assert (
-        'Input(reader_id("advanced", "password-prompt"), "n_cancel")'
-        in advanced_source("en-us")
-    )
+    assert 'Input(reader_id("advanced", "password-prompt"), "n_cancel")' in advanced_source("en-us")
 
 
 @pytest.mark.parametrize("locale", ["zh-cn", "en-us"])
@@ -327,9 +305,7 @@ assert any(
     for item in callback['inputs']
 )
 """
-    environment = {
-        key: value for key, value in os.environ.items() if key != "REACT_VERSION"
-    }
+    environment = {key: value for key, value in os.environ.items() if key != "REACT_VERSION"}
     result = subprocess.run(
         [sys.executable, "-c", script],
         capture_output=True,
@@ -379,9 +355,7 @@ app.layout = advanced()
 assert app.server.test_client().get('/_dash-layout').status_code == 200
 assert len(app.callback_map) == 25
 """
-    environment = {
-        key: value for key, value in os.environ.items() if key != "REACT_VERSION"
-    }
+    environment = {key: value for key, value in os.environ.items() if key != "REACT_VERSION"}
     result = subprocess.run(
         [sys.executable, "-c", script],
         capture_output=True,
@@ -469,15 +443,33 @@ def test_generation_code_modal_uses_selection(example, monkeypatch):
         ),
     )
     result = callback(
-        [1], None, ["code"], [{"type": "demo-more", "index": "pdf-generation"}],
-        "zh-cn", ["playground-text"], None, None, None, None, None,
+        [1],
+        None,
+        ["code"],
+        [{"type": "demo-more", "index": "pdf-generation"}],
+        "zh-cn",
+        ["playground-text"],
+        None,
+        None,
+        None,
+        None,
+        None,
     )
     assert result[0] is True
     assert result[2] == format_python_example(gallery_source("zh-cn", "playground-text"))
     assert "生成PDF" in result[1]
     result = callback(
-        [2], None, ["code"], [{"type": "demo-more", "index": "pdf-generation"}],
-        "zh-cn", ["playground-svg"], None, None, None, None, None,
+        [2],
+        None,
+        ["code"],
+        [{"type": "demo-more", "index": "pdf-generation"}],
+        "zh-cn",
+        ["playground-svg"],
+        None,
+        None,
+        None,
+        None,
+        None,
     )
     assert result[2] == format_python_example(gallery_source("zh-cn", "playground-svg"))
 
@@ -513,9 +505,7 @@ def test_full_pdf_api_and_guide_translations_match_public_components(locale):
             assert PROPERTIES[prop][0] and PROPERTIES[prop][1]
             assert re.search(r"[\u3400-\u9fff]", PROPERTIES[prop][0])
             assert not re.search(r"[\u3400-\u9fff]", PROPERTIES[prop][1])
-        mcp_props = {
-            row["property"] for row in get_pdf_component(name, locale=locale)["props"]
-        }
+        mcp_props = {row["property"] for row in get_pdf_component(name, locale=locale)["props"]}
         assert mcp_props == public_props
     assert "**{'break': True}" in api
     assert "break" not in inspect.signature(dpc.View.__init__).parameters

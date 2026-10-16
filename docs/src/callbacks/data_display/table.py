@@ -28,31 +28,6 @@ def localized(value, preferences):
     return localize_component(value, normalize_locale(preferences))
 
 
-def reorder_from_drag_event(event, items):
-    if not event or event.get("type") != "dragEnd" or event.get("canceled"):
-        raise PreventUpdate
-    source = event.get("source") or {}
-    source_key = (source.get("data") or {}).get("key", source.get("id"))
-    target_index = source.get("index")
-    reordered = list(items or [])
-    source_index = next(
-        (index for index, item in enumerate(reordered) if str(item.get("key")) == str(source_key)),
-        None,
-    )
-    if source_index is None or not isinstance(target_index, int) or not (0 <= target_index < len(reordered)):
-        raise PreventUpdate
-    reordered.insert(target_index, reordered.pop(source_index))
-    return reordered
-
-
-def update_row_sortable_indices(rows):
-    for index, row in enumerate(rows):
-        for value in row.values():
-            if isinstance(value, dict) and value.get("type") == "Sortable":
-                value["props"]["index"] = index
-    return rows
-
-
 def register_callbacks(app):  # noqa: C901
     @app.callback(
         Output("table-auto-height-control", "dataSource"),
@@ -239,37 +214,29 @@ def register_callbacks(app):  # noqa: C901
             row["operation"] = localized(row["operation"], preferences)
         return rendered, records, editing_key, ""
 
-    @app.callback(
+    app.clientside_callback(
+        ClientsideFunction(namespace="docs", function_name="reorderTableRows"),
         Output("table-drag-rows", "dataSource"),
         Input("table-drag-rows-provider", "dragEvent"),
         State("table-drag-rows", "dataSource"),
         prevent_initial_call=True,
     )
-    def reorder_table_rows(event, rows):
-        return update_row_sortable_indices(reorder_from_drag_event(event, rows))
 
-    @app.callback(
+    app.clientside_callback(
+        ClientsideFunction(namespace="docs", function_name="reorderTableColumns"),
         Output("table-drag-columns", "columns"),
         Input("table-drag-columns-provider", "dragEvent"),
         State("table-drag-columns", "columns"),
         prevent_initial_call=True,
     )
-    def reorder_table_columns(event, columns):
-        reordered = [dict(column) for column in reorder_from_drag_event(event, columns)]
-        for index, column in enumerate(reordered):
-            title = column.get("title")
-            if isinstance(title, dict) and isinstance(title.get("props"), dict):
-                title["props"]["index"] = index
-        return reordered
 
-    @app.callback(
+    app.clientside_callback(
+        ClientsideFunction(namespace="docs", function_name="reorderTableRows"),
         Output("table-drag-handle", "dataSource"),
         Input("table-drag-handle-provider", "dragEvent"),
         State("table-drag-handle", "dataSource"),
         prevent_initial_call=True,
     )
-    def reorder_table_rows_with_handle(event, rows):
-        return update_row_sortable_indices(reorder_from_drag_event(event, rows))
 
     @app.callback(
         Output("table-pagination-demo", "pagination"),

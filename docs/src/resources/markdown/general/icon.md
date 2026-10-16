@@ -9,6 +9,8 @@ components: [Icon, IconFont]
 
 <!-- i18n:document.icon.block-1 -->
 
+<!-- demo:icon-catalog -->
+
 <!-- demo:icon-basic -->
 
 <!-- demo:icon-factories -->

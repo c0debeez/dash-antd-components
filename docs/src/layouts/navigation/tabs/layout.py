@@ -216,10 +216,7 @@ def overflow_popup():
     return dac.Tabs(
         defaultActiveKey="1",
         style={"maxWidth": 480},
-        items=[
-            {"key": str(index), "label": f"标签页 {index}", "children": f"标签页 {index} 的内容"}
-            for index in range(1, 13)
-        ],
+        items=[{"key": str(index), "label": f"标签页 {index}", "children": f"标签页 {index} 的内容"} for index in range(1, 13)],
         more={
             "trigger": "click",
             "popupRender": {

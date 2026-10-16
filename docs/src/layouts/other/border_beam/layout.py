@@ -6,6 +6,39 @@ import dash_antd_components as dac
 
 from ...spec import DemoSpec
 
+GRADIENT_PALETTES = {
+    "ocean": [
+        {"color": "#1677ff", "percent": 0},
+        {"color": "#36cfc9", "percent": 52},
+        {"color": "#95de64", "percent": 100},
+    ],
+    "sunset": [
+        {"color": "#ff7a45", "percent": 0},
+        {"color": "#ff4d4f", "percent": 49},
+        {"color": "#ff85c0", "percent": 100},
+    ],
+    "aurora": [
+        {"color": "#7c3aed", "percent": 0},
+        {"color": "#06b6d4", "percent": 57},
+        {"color": "#67e8f9", "percent": 100},
+    ],
+    "forest": [
+        {"color": "#22c55e", "percent": 0},
+        {"color": "#a3e635", "percent": 54},
+        {"color": "#facc15", "percent": 100},
+    ],
+    "ember": [
+        {"color": "#fa541c", "percent": 0},
+        {"color": "#ff7875", "percent": 46},
+        {"color": "#ffd666", "percent": 100},
+    ],
+    "nebula": [
+        {"color": "#2f54eb", "percent": 0},
+        {"color": "#722ed1", "percent": 44},
+        {"color": "#ff85c0", "percent": 100},
+    ],
+}
+
 
 def panel(title, description, *, class_name="min-h-36"):
     return html.Div(
@@ -58,42 +91,30 @@ def custom_container():
 
 
 def gradient():
-    palettes = [
-        (
-            "海洋",
-            [
-                {"color": "#1677ff", "percent": 0},
-                {"color": "#36cfc9", "percent": 52},
-                {"color": "#95de64", "percent": 100},
-            ],
-        ),
-        (
-            "日落",
-            [
-                {"color": "#ff4d4f", "percent": 0},
-                {"color": "#faad14", "percent": 55},
-                {"color": "#fadb14", "percent": 100},
-            ],
-        ),
-        (
-            "极光",
-            [
-                {"color": "#722ed1", "percent": 0},
-                {"color": "#eb2f96", "percent": 48},
-                {"color": "#13c2c2", "percent": 100},
-            ],
-        ),
-    ]
     return dac.Flex(
         [
+            dac.Segmented(
+                id="border-beam-palette",
+                options=[
+                    {"label": "海洋", "value": "ocean"},
+                    {"label": "日落", "value": "sunset"},
+                    {"label": "极光", "value": "aurora"},
+                    {"label": "森林", "value": "forest"},
+                    {"label": "余烬", "value": "ember"},
+                    {"label": "星云", "value": "nebula"},
+                ],
+                value="ocean",
+                block=True,
+            ),
             dac.BorderBeam(
-                panel(name, "停靠点使用公开的 0 到 100 输入范围。", class_name="min-h-32"),
-                color=colors,
-            )
-            for name, colors in palettes
+                panel("BorderBeam", "停靠点使用公开的 0 到 100 输入范围。", class_name="min-h-40"),
+                id="border-beam-gradient-preview",
+                color=GRADIENT_PALETTES["ocean"],
+            ),
         ],
         gap="middle",
-        wrap=True,
+        vertical=True,
+        style={"maxWidth": 560},
     )
 
 
@@ -167,22 +188,11 @@ def dash_config():
                 size=100,
                 color="#1677ff",
             ),
-            dac.Collapse(
-                items=[
-                    {
-                        "key": "callback-output",
-                        "label": "回调输出",
-                        "forceRender": True,
-                        "children": dac.Highlight(
-                            "duration=6, size=100, color=#1677ff",
-                            id="border-beam-state",
-                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                            language="json",
-                        ),
-                    }
-                ],
-                bordered=False,
-                expandIconPlacement="end",
+            dac.Highlight(
+                "duration=6, size=100, color=#1677ff",
+                id="border-beam-state",
+                className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
+                language="text",
             ),
         ],
         vertical=True,
@@ -233,8 +243,17 @@ DEMOS = (
         "border-beam-gradient",
         "border-beam",
         "渐变色",
-        "color 支持单色字符串或带 percent 的渐变停靠点数组",
+        "切换六组渐变配色，color 的 percent 使用 0 到 100 的输入范围",
         gradient,
+        python_callback="""
+@app.callback(
+    Output("border-beam-gradient-preview", "color"),
+    Input("border-beam-palette", "value"),
+)
+def select_border_beam_palette(palette):
+    return GRADIENT_PALETTES.get(palette, GRADIENT_PALETTES["ocean"])
+""",
+        python_callback_dependencies=("GRADIENT_PALETTES",),
     ),
     DemoSpec(
         "border-beam-duration",
@@ -247,7 +266,7 @@ DEMOS = (
         "border-beam-size",
         "border-beam",
         "尺寸",
-        "size 控制流光可见段的长度",
+        "size 控制流光可见段的尺寸，数字值按像素处理",
         size,
     ),
     DemoSpec(

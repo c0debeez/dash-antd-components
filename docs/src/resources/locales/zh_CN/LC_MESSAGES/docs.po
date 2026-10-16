@@ -9,7 +9,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Dash Antd Components Documentation 0.2.0\n"
+"Project-Id-Version: Dash Antd Components Documentation 0.1.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-08-01 12:52+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -953,23 +953,17 @@ msgstr "Ant Design 文本配置"
 msgid "api.Badge.title"
 msgstr "标题内容"
 
-msgid "api.BorderBeam.autoFocus"
-msgstr "组件挂载时是否自动聚焦"
-
 msgid "api.BorderBeam.children"
-msgstr "自定义触发元素"
+msgstr "被流光装饰的内容"
 
 msgid "api.BorderBeam.className"
-msgstr "组件根节点的类名"
+msgstr "流光效果节点的类名"
 
 msgid "api.BorderBeam.color"
-msgstr "边框光束颜色或渐变停止点"
-
-msgid "api.BorderBeam.disabled"
-msgstr "组件是否被禁用"
+msgstr "单色或渐变停靠点数组，percent 取值为 0 到 100"
 
 msgid "api.BorderBeam.duration"
-msgstr "动画持续时间（以秒为单位）"
+msgstr "流光完成一圈的秒数，默认 6 秒"
 
 msgid "api.BorderBeam.id"
 msgstr "Dash 回调中标识组件的唯一 ID"
@@ -978,22 +972,19 @@ msgid "api.BorderBeam.key"
 msgstr "React 渲染列表时使用的唯一键"
 
 msgid "api.BorderBeam.lineWidth"
-msgstr "动画线的宽度"
+msgstr "流光线宽，默认 1px"
 
 msgid "api.BorderBeam.outset"
-msgstr "梁层与容器边缘之间的距离"
+msgstr "流光层相对容器边缘的外扩距离；裁剪容器可设为 0"
 
 msgid "api.BorderBeam.prefixCls"
 msgstr "设置组件 CSS 类名前缀"
 
-msgid "api.BorderBeam.rootClassName"
-msgstr "设置组件根节点类名"
-
 msgid "api.BorderBeam.size"
-msgstr "可见光束段的长度"
+msgstr "可见流光段尺寸，默认 100px"
 
 msgid "api.BorderBeam.style"
-msgstr "组件根节点的行内样式"
+msgstr "流光效果节点的行内样式"
 
 msgid "api.Breadcrumb.activeKey"
 msgstr "最近点击的面包屑或菜单项 key"
@@ -16188,7 +16179,7 @@ msgid "demo.border-beam-duration.title"
 msgstr "动画时长"
 
 msgid "demo.border-beam-gradient.description"
-msgstr "color 支持单色字符串或带 percent 的渐变停靠点数组"
+msgstr "切换六组渐变配色，color 的 percent 使用 0 到 100 的输入范围"
 
 msgid "demo.border-beam-gradient.title"
 msgstr "渐变色"
@@ -16206,7 +16197,7 @@ msgid "demo.border-beam-line-width.title"
 msgstr "线宽"
 
 msgid "demo.border-beam-size.description"
-msgstr "size 控制流光可见段的长度"
+msgstr "size 控制流光可见段的尺寸，数字值按像素处理"
 
 msgid "demo.border-beam-size.title"
 msgstr "尺寸"
@@ -20070,7 +20061,7 @@ msgid "demo.table-column-config.title"
 msgstr "统一列配置"
 
 msgid "demo.table-column-drag-sort.description"
-msgstr "使用内置 dnd-kit 列拖拽排序。"
+msgstr "拖动列标题，在浏览器端即时调整列顺序。"
 
 msgid "demo.table-column-drag-sort.title"
 msgstr "列拖拽排序"
@@ -20112,13 +20103,13 @@ msgid "demo.table-dash-state.title"
 msgstr "Dash 状态回调"
 
 msgid "demo.table-drag-handle.description"
-msgstr "显示拖拽手柄并对表格行排序。"
+msgstr "使用独立拖拽手柄，在浏览器端即时调整行顺序。"
 
 msgid "demo.table-drag-handle.title"
 msgstr "拖拽手柄列"
 
 msgid "demo.table-drag-sort.description"
-msgstr "使用内置 dnd-kit 行拖拽排序。"
+msgstr "拖动表格行，在浏览器端即时调整行顺序。"
 
 msgid "demo.table-drag-sort.title"
 msgstr "拖拽排序"
@@ -21314,10 +21305,23 @@ msgstr ""
 "用于定制语义化结构；Badge 的语义节点为 `root`、`indicator`，Ribbon 还包含 `content`。"
 
 msgid "document.border-beam.block-1"
-msgstr "本页展示 `BorderBeam` 的常用用法、状态配置以及与 Dash 回调的集成方式。"
+msgstr ""
+"为容器边框添加持续流动的装饰性高亮效果。\n"
+"\n"
+"## 何时使用\n"
+"\n"
+"适合登录面板、推荐卡片、AI 模块或重点操作区域。流光仅用于视觉强调，不应替代焦点态、校验态或业务状态边框。"
 
 msgid "document.border-beam.block-2"
-msgstr "`BorderBeam` 的属性与 Ant Design 语义保持一致；函数型配置使用已注册的浏览器函数引用。"
+msgstr ""
+"`count` 默认为 1，仅接受正整数；`duration` 默认为 6 秒；`size` 默认为 100px；`lineWidth` 默认为 "
+"1px。数字类型的 `size`、`lineWidth` 和 `outset` 均按像素处理。\n"
+"\n"
+"`color` 可传单色字符串或 `{color, percent}` 停靠点数组；`percent` 的输入范围是 0 到 "
+"100，组件会在尾部保留透明过渡。容器被裁剪时可尝试 `outset=0`。\n"
+"\n"
+"开启系统减少动态效果设置后，装饰性流光会隐藏。`size` "
+"表示方形渐变层的边长，而非边框路径长度；为避免同时覆盖对边，应使它明显小于容器短边的两倍。"
 
 msgid "document.breadcrumb.block-1"
 msgstr ""
@@ -22932,7 +22936,10 @@ msgid "ui.code_title"
 msgstr "示例代码"
 
 msgid "ui.collapse_menu"
-msgstr "展开/收起菜单"
+msgstr "收起菜单"
+
+msgid "ui.expand_menu"
+msgstr "展开菜单"
 
 msgid "ui.compact_theme"
 msgstr "紧凑主题"
@@ -26212,3 +26219,54 @@ msgstr "按尺寸配置样式页脚"
 
 msgid "content.列 "
 msgstr "列 "
+
+msgid "content.森林"
+msgstr "森林"
+
+msgid "content.余烬"
+msgstr "余烬"
+
+msgid "content.星云"
+msgstr "星云"
+
+msgid "content.全部"
+msgstr "全部"
+
+msgid "content.线框风格"
+msgstr "线框风格"
+
+msgid "content.实底风格"
+msgstr "实底风格"
+
+msgid "content.双色风格"
+msgstr "双色风格"
+
+msgid "content.搜索图标名称"
+msgstr "搜索图标名称"
+
+msgid "content.方向性图标"
+msgstr "方向性图标"
+
+msgid "content.网站通用图标"
+msgstr "网站通用图标"
+
+msgid "content.提示建议性图标"
+msgstr "提示建议性图标"
+
+msgid "content.编辑类图标"
+msgstr "编辑类图标"
+
+msgid "content.数据类图标"
+msgstr "数据类图标"
+
+msgid "content.品牌和标识类图标"
+msgstr "品牌和标识类图标"
+
+msgid "content.没有匹配的图标"
+msgstr "没有匹配的图标"
+
+msgid "demo.icon-catalog.title"
+msgstr "图标列表"
+
+msgid "demo.icon-catalog.description"
+msgstr "按风格浏览或搜索内置图标，点击图标复制 Python 图标工厂代码。"

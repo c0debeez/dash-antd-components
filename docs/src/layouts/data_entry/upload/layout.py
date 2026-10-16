@@ -888,7 +888,6 @@ DEMOS = (
         "图片列表样式",
         "对比 text、picture 和 picture-card 列表",
         picture_style,
-        wide=True,
     ),
     DemoSpec(
         "upload-controlled-file-list",
@@ -946,6 +945,5 @@ DEMOS = (
         dash_state,
         python_callback=STATE_CALLBACK,
         source="dash",
-        wide=True,
     ),
 )

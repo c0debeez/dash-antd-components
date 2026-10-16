@@ -80,11 +80,7 @@ def test_initial_navigation_avoids_redundant_server_responses():
         callback = next(item for item in app._callback_list if output in item["output"])
         assert callback["clientside_function"]
 
-    render = next(
-        unwrap(callback["callback"])
-        for key, callback in app.callback_map.items()
-        if "content.data-route-ready" in key
-    )
+    render = next(unwrap(callback["callback"]) for key, callback in app.callback_map.items() if "content.data-route-ready" in key)
     route = {"kind": "overview", "key": None}
     assert render(route, "zh-cn", "false", "zh-cn") == (no_update, "overview", "zh-cn")
     assert render(route, "en-us", "false", "zh-cn")[0] is not no_update
@@ -158,7 +154,7 @@ def test_sider_uses_light_theme_and_edge_collapse_control():
     edge_button = edge_control.children.children
     assert edge_button.id == "sider-trigger"
     assert edge_button.type == "text"
-    assert edge_button.shape == "circle"
+    assert edge_button.shape == "default"
     assert "h-6! w-6! min-w-6!" in edge_button.className
     assert "dark:border-[#2d3e55] dark:bg-[#101723]!" in edge_button.className
     assert "dark:border-[#263347] dark:bg-[#06090e]!" in sider.className

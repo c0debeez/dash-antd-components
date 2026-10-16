@@ -8,6 +8,8 @@ from dash import ALL, Input, Output, State
 
 import dash_antd_components as dac
 
+from ...utils.i18n import localize_component
+
 
 def active():
     return dac.Skeleton(active=True)
@@ -57,13 +59,14 @@ def register_callbacks(app):
         Output("skeleton-children-toggle", "children"),
         Input("skeleton-children-toggle", "n_clicks"),
         State("skeleton-children-content", "loading"),
+        State("locale", "data"),
         prevent_initial_call=True,
     )
-    def toggle_skeleton_content(_, loading):
+    def toggle_skeleton_content(_, loading, locale):
         if not loading:
             time.sleep(1)
         next_loading = not loading
-        return next_loading, "显示内容" if next_loading else "重新加载"
+        return next_loading, localize_component("显示内容" if next_loading else "重新加载", locale)
 
     @app.callback(
         Output({"type": "skeleton-list-item", "index": ALL}, "loading"),

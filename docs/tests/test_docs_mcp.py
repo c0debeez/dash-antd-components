@@ -47,9 +47,7 @@ def test_library_info_matches_generated_catalog_and_examples():
 
 
 def test_component_tools_filter_and_localize_results():
-    matches = list_components(
-        query="Button", category="general", locale="en-us", limit=10
-    )
+    matches = list_components(query="Button", category="general", locale="en-us", limit=10)
     assert any(item["name"] == "Button" for item in matches)
     assert all(item["category"] == "general" for item in matches)
 
@@ -72,10 +70,7 @@ def test_prop_search_prefers_exact_property_names_and_can_scope_component():
 
 def test_component_details_hide_deprecated_props_unless_requested():
     current_names = {item["property"] for item in get_component("Divider")["props"]}
-    all_names = {
-        item["property"]
-        for item in get_component("Divider", include_deprecated=True)["props"]
-    }
+    all_names = {item["property"] for item in get_component("Divider", include_deprecated=True)["props"]}
 
     assert "type" not in current_names
     assert "type" in all_names
@@ -194,27 +189,16 @@ def test_dpc_catalog_matches_installed_components_and_keeps_namespaces_separate(
     assert info["generation_example_count"] == 75
     assert {item["name"] for item in list_pdf_components()} == set(dpc.__all__)
     assert get_library_info()["companion_libraries"][0] == info
-    assert (
-        get_pdf_component("dpc.PDF", prop="document")["props"][0]["property"]
-        == "document"
-    )
-    assert (
-        get_pdf_component("PDF", prop="mode")["props"][0]["effective_default"]
-        == "viewer"
-    )
-    assert (
-        get_pdf_component("Text", prop="renderTemplate")["qualified_name"] == "dpc.Text"
-    )
+    assert get_pdf_component("dpc.PDF", prop="document")["props"][0]["property"] == "document"
+    assert get_pdf_component("PDF", prop="mode")["props"][0]["effective_default"] == "viewer"
+    assert get_pdf_component("Text", prop="renderTemplate")["qualified_name"] == "dpc.Text"
     assert get_pdf_component("PDF", prop="aria-*")["props"][0]["property"] == "aria-*"
     assert get_component("Text")["name"] == "Text"
     options = get_pdf_component("PDF", prop="options")["props"][0]["nested_props"]
     assert "httpHeaders" in {row["property"] for row in options}
     results = search_pdf_props("生成", component="PDF")
     assert any(row["property"] == "n_generate" for row in results)
-    assert (
-        search_pdf_props("renderTemplate", component="Text")[0]["property"]
-        == "renderTemplate"
-    )
+    assert search_pdf_props("renderTemplate", component="Text")[0]["property"] == "renderTemplate"
     chinese = get_pdf_component("PDF", prop="document", locale="zh-cn")
     english = get_pdf_component("PDF", prop="document", locale="en-us")
     assert chinese["props"][0]["description"] != english["props"][0]["description"]
@@ -227,10 +211,7 @@ def test_dpc_examples_search_all_preserved_documents_and_return_selected_source(
     assert inventory["matching_count"] == 79
     assert len(inventory["examples"]) == 79
     assert "python_source" not in inventory["examples"][0]
-    assert any(
-        item["id"] == "playground-svg"
-        for item in get_pdf_examples(query="svg")["examples"]
-    )
+    assert any(item["id"] == "playground-svg" for item in get_pdf_examples(query="svg")["examples"])
     svg = get_pdf_examples("Svg", example_id="playground-svg")["examples"][0]
     assert "dpc.Svg(" in svg["python_source"]
     assert "playground-svg.pdf" in svg["python_source"]
@@ -256,9 +237,7 @@ def test_dpc_examples_search_all_preserved_documents_and_return_selected_source(
 )
 def test_dpc_tools_work_through_mcp_protocol(tool, arguments, expected):
     client = TestClient(create_app())
-    _, response = _post_mcp(
-        client, 1, "tools/call", {"name": tool, "arguments": arguments}
-    )
+    _, response = _post_mcp(client, 1, "tools/call", {"name": tool, "arguments": arguments})
     assert response["result"]["isError"] is False
     result = response["result"]["structuredContent"]["result"]
     assert result

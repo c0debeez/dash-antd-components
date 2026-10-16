@@ -10,7 +10,7 @@ from typing import Callable, Literal, cast
 
 from dash.development.base_component import Component
 
-from ..utils.example_source import format_python_example
+from ..utils.example_source import format_python_example, referenced_names, strip_variable_annotations
 from ..utils.i18n import demo_text, localize_component, localize_source, normalize_locale
 
 FUNCTION_REFERENCE = re.compile(r"""(?:["']function["']|\bfunction)\s*:\s*["'](?P<reference>[^"']+)["']""")
@@ -53,10 +53,6 @@ def defined_names(statement: ast.stmt) -> set[str]:
     if isinstance(statement, ast.ImportFrom) and statement.level == 0 and statement.module != "__future__":
         names.update(alias.asname or alias.name for alias in statement.names)
     return names
-
-
-def referenced_names(node: ast.AST) -> set[str]:
-    return {child.id for child in ast.walk(node) if isinstance(child, ast.Name) and isinstance(child.ctx, ast.Load)}
 
 
 def module_dependency_source(layout: Callable[[], Component], function: ast.AST, additional_names: set[str] | None = None) -> str:
@@ -179,10 +175,12 @@ class DemoSpec:
                 else:
                     rendered.append(dedent_statement(source, statement))
             layout_source = "\n".join(rendered)
-        return "\n\n".join(
-            textwrap.dedent(part).strip()
-            for part in (self.python_preamble, dependencies_source, layout_source, self.python_callback)
-            if part.strip()
+        return strip_variable_annotations(
+            "\n\n".join(
+                textwrap.dedent(part).strip()
+                for part in (self.python_preamble, dependencies_source, layout_source, self.python_callback)
+                if part.strip()
+            )
         )
 
     @cached_property

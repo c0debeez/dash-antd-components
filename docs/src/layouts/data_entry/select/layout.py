@@ -662,7 +662,7 @@ DEMOS = (
         "同时按照 label 和自定义字段进行匹配",
         multi_field_search,
     ),
-    DemoSpec("select-multiple", "select", "多选", "选择多个选项并支持清除", multiple, wide=True),
+    DemoSpec("select-multiple", "select", "多选", "选择多个选项并支持清除", multiple),
     DemoSpec("select-size", "select", "三种大小", "展示大、中、小三种选择框尺寸", sizes),
     DemoSpec(
         "select-option-render",
@@ -671,7 +671,6 @@ DEMOS = (
         "使用 Python 构建选项 label，并保留搜索文本与选中标签。",
         option_render,
         javascript=SELECT_JS,
-        wide=True,
     ),
     DemoSpec(
         "select-search-sort",
@@ -681,7 +680,7 @@ DEMOS = (
         search_sort,
         javascript=SELECT_JS,
     ),
-    DemoSpec("select-tags", "select", "标签", "输入内容创建新标签", tags, wide=True),
+    DemoSpec("select-tags", "select", "标签", "输入内容创建新标签", tags),
     DemoSpec("select-optgroup", "select", "分组", "使用嵌套 options 对选项分组", option_group),
     DemoSpec(
         "select-coordinate",
@@ -704,7 +703,6 @@ DEMOS = (
         "自动分词",
         "使用分隔符数组将输入内容拆分为标签",
         automatic_tokenization,
-        wide=True,
     ),
     DemoSpec(
         "select-custom-tokenization",
@@ -713,9 +711,8 @@ DEMOS = (
         "使用命名函数将带引号的粘贴文本拆分为标签",
         custom_tokenization,
         javascript=SELECT_JS,
-        wide=True,
     ),
-    DemoSpec("select-users", "select", "搜索用户", "使用带头像的组件标签选择用户", select_users, wide=True),
+    DemoSpec("select-users", "select", "搜索用户", "使用带头像的组件标签选择用户", select_users),
     DemoSpec("select-suffix", "select", "前后缀", "自定义选择框的 prefix 和 suffixIcon", prefix_suffix),
     DemoSpec(
         "select-custom-popup",
@@ -732,7 +729,6 @@ DEMOS = (
         "使用 Dash 回调从菜单中移除已经选择的项目",
         hide_selected,
         python_callback=HIDE_SELECTED_CALLBACK,
-        wide=True,
     ),
     DemoSpec("select-variant", "select", "形态变体", "展示四种选择框形态", variants),
     DemoSpec(
@@ -742,7 +738,6 @@ DEMOS = (
         "通过 tagRender 自定义多选标签",
         custom_tag,
         javascript=SELECT_JS,
-        wide=True,
     ),
     DemoSpec(
         "select-custom-label",
@@ -751,7 +746,6 @@ DEMOS = (
         "labelRender 可为不存在的选项提供回填内容",
         custom_label,
         javascript=SELECT_JS,
-        wide=True,
     ),
     DemoSpec(
         "select-responsive",
@@ -759,7 +753,6 @@ DEMOS = (
         "响应式 maxTagCount",
         "自动或固定折叠超出空间的标签",
         responsive,
-        wide=True,
     ),
     DemoSpec(
         "select-big-data",
@@ -784,7 +777,7 @@ DEMOS = (
         placement,
         python_callback=PLACEMENT_CALLBACK,
     ),
-    DemoSpec("select-max-count", "select", "最大选中数量", "限制多选模式下最多选择三项", max_count, wide=True),
+    DemoSpec("select-max-count", "select", "最大选中数量", "限制多选模式下最多选择三项", max_count),
     DemoSpec(
         "select-style-class",
         "select",

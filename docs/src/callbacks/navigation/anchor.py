@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from dash import Input, Output
+from dash import Input, Output, State
+
+from ...utils.i18n import localize_component
 
 
 def register_callbacks(app):
@@ -10,10 +12,11 @@ def register_callbacks(app):
         Output("anchor-click-output", "children"),
         Input("anchor-click-demo", "clickedLink"),
         Input("anchor-click-demo", "n_clicks"),
+        State("locale", "data"),
     )
-    def show_clicked_anchor(clicked_link, count):
+    def show_clicked_anchor(clicked_link, count, locale):
         if not clicked_link:
-            return "尚未点击"
+            return localize_component("尚未点击", locale)
         return f"clickedLink={clicked_link}, n_clicks={count}"
 
     @app.callback(

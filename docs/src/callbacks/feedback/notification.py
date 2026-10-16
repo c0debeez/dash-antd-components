@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dash import ALL, Input, Output, State, ctx, no_update
 
+from ...utils.i18n import normalize_locale
+
 
 def register_open_callbacks(app):
     @app.callback(
@@ -60,12 +62,18 @@ def register_content_callbacks(app):
         Output("notification-update-notice", "description"),
         Output("notification-update-notice", "operation"),
         Input("notification-update-open", "n_clicks"),
+        State("locale", "data"),
         prevent_initial_call=True,
     )
-    def update_notification(n_clicks):
+    def update_notification(n_clicks, locale):
+        english = normalize_locale(locale) == "en-us"
         return (
-            f"通知已更新 {n_clicks} 次",
-            "相同 notificationKey 会更新现有通知，而不是创建新通知。",
+            f"Notification updated {n_clicks} times" if english else f"通知已更新 {n_clicks} 次",
+            (
+                "The same notificationKey updates an existing notification instead of creating another."
+                if english
+                else "相同 notificationKey 会更新现有通知，而不是创建新通知。"
+            ),
             "open",
         )
 
@@ -74,10 +82,12 @@ def register_content_callbacks(app):
         Output("notification-stack-notice", "title"),
         Output("notification-stack-notice", "operation"),
         Input("notification-stack-open", "n_clicks"),
+        State("locale", "data"),
         prevent_initial_call=True,
     )
-    def open_stacked_notification(n_clicks):
-        return f"stack-{n_clicks}", f"通知 {n_clicks}", "open"
+    def open_stacked_notification(n_clicks, locale):
+        title = f"Notification {n_clicks}" if normalize_locale(locale) == "en-us" else f"通知 {n_clicks}"
+        return f"stack-{n_clicks}", title, "open"
 
     @app.callback(
         Output("notification-progress-pause-notice", "operation"),

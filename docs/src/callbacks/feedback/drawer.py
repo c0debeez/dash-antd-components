@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
-from dash import Input, Output, ctx
+from dash import Input, Output, State, ctx
 
 import dash_antd_components as dac
+
+from ...utils.i18n import normalize_locale
 
 
 def content():
@@ -97,11 +99,13 @@ def register_callbacks(app):
             "size": Input("drawer-resizable", "drawerSize"),
             "starts": Input("drawer-resizable", "n_resize_start"),
             "ends": Input("drawer-resizable", "n_resize_end"),
+            "locale": State("locale", "data"),
         },
     )
-    def show_resize_state(size, starts, ends):
+    def show_resize_state(size, starts, ends, locale):
         text = f"drawerSize={size!r}\nn_resize_start={starts}\nn_resize_end={ends}"
-        return text, f"当前尺寸：{size!r}"
+        status = f"Current size: {size!r}" if normalize_locale(locale) == "en-us" else f"当前尺寸：{size!r}"
+        return text, status
 
     @app.callback(Output("drawer-loading", "loading"), Input("drawer-loading-control", "checked"))
     def update_drawer_loading(loading):
