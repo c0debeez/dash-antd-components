@@ -1468,6 +1468,7 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
             if (!sortable || sortable.type !== "Sortable" || !sortable.props) {
                 return row;
             }
+            if (sortable.props.index === index) return row;
             return { ...row, [field]: { ...sortable, props: { ...sortable.props, index } } };
         });
     };
@@ -1507,6 +1508,7 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
             if (!title || title.type !== "Sortable" || !title.props) {
                 return column;
             }
+            if (title.props.index === index) return column;
             return { ...column, title: { ...title, props: { ...title.props, index } } };
         });
     };
@@ -1525,22 +1527,84 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
             const rows = [...table.querySelectorAll(".ant-table-tbody tr")];
             const columnIds = headers.map((header) => header.querySelector("[data-dnd-sortable]")?.dataset.dndSortable);
             const cellsByRow = rows.map((row) => new Map(columnIds.map((id, index) => [id, row.cells[index]])));
-            let releasedAt = null;
-            const release = () => {
-                releasedAt = performance.now();
+            const activeId = handle.dataset.dndSortable;
+            const activeIndex = columnIds.indexOf(activeId);
+            let pointerX = event.clientX;
+            let released = false;
+            let frameId = null;
+            const clearPreview = () => {
+                for (const cell of table.querySelectorAll('[data-column-drag]')) {
+                    cell.removeAttribute('data-column-drag');
+                }
             };
+            const cleanup = () => {
+                observer.disconnect();
+                if (frameId !== null) cancelAnimationFrame(frameId);
+                window.removeEventListener("pointermove", move);
+                window.removeEventListener("pointerup", release);
+                window.removeEventListener("pointercancel", release);
+                window.removeEventListener("keydown", keydown);
+                window.removeEventListener("blur", release);
+                clearPreview();
+            };
+            const schedule = () => {
+                if (frameId === null) frameId = requestAnimationFrame(frame);
+            };
+            const move = (event) => {
+                pointerX = event.clientX;
+                schedule();
+            };
+            const release = () => {
+                released = true;
+                schedule();
+            };
+            const keydown = (event) => {
+                if (event.key === "Escape") release();
+            };
+            window.addEventListener("pointermove", move);
             window.addEventListener("pointerup", release, { once: true });
             window.addEventListener("pointercancel", release, { once: true });
+            window.addEventListener("keydown", keydown);
+            window.addEventListener("blur", release, { once: true });
 
-            const frame = (now) => {
+            const frame = () => {
+                frameId = null;
                 if (!table.isConnected) {
-                    window.removeEventListener("pointerup", release);
-                    window.removeEventListener("pointercancel", release);
+                    cleanup();
                     return;
                 }
-                const currentIds = [...table.querySelectorAll(".ant-table-thead th")].map(
+                const currentHeaders = [...table.querySelectorAll(".ant-table-thead th")];
+                const currentIds = currentHeaders.map(
                     (header) => header.querySelector("[data-dnd-sortable]")?.dataset.dndSortable
                 );
+                const dragging = table.querySelector('th[data-dnd-dragging]');
+                // A click must not produce drag styling; cancellation must restore the original cells.
+                if (!dragging || released) clearPreview();
+                let overId = null;
+                let distance = Infinity;
+                if (dragging && !released) {
+                    for (const header of currentHeaders) {
+                        const id = header.querySelector('[data-dnd-sortable]')?.dataset.dndSortable;
+                        if (id === activeId) continue;
+                        const bounds = header.getBoundingClientRect();
+                        const nextDistance = Math.abs(pointerX - (bounds.left + bounds.width / 2));
+                        if (nextDistance < distance) {
+                            distance = nextDistance;
+                            overId = id;
+                        }
+                    }
+                }
+                const direction = columnIds.indexOf(overId) > activeIndex ? "after" : "before";
+                const mark = (cell, id) => {
+                    if (!dragging || released || !cell) return;
+                    const state = id === activeId ? 'active' : id === overId ? direction : null;
+                    if (state && cell.getAttribute('data-column-drag') !== state) {
+                        cell.setAttribute('data-column-drag', state);
+                    } else if (!state && cell.hasAttribute('data-column-drag')) {
+                        cell.removeAttribute('data-column-drag');
+                    }
+                };
+                currentHeaders.forEach((header, index) => mark(header, currentIds[index]));
                 for (const [index, row] of rows.entries()) {
                     if (!row.isConnected) continue;
                     const cells = currentIds.map((id) => cellsByRow[index].get(id));
@@ -1548,12 +1612,18 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
                     if (cells.some((cell, cellIndex) => row.cells[cellIndex] !== cell)) {
                         row.append(...cells);
                     }
+                    cells.forEach((cell, index) => mark(cell, currentIds[index]));
                 }
-                if (releasedAt === null || now - releasedAt < 500) {
-                    requestAnimationFrame(frame);
-                }
+                if (released && !dragging) cleanup();
             };
-            requestAnimationFrame(frame);
+            const observer = new MutationObserver(schedule);
+            observer.observe(table, {
+                childList: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: ['data-dnd-state', 'data-dnd-dragging'],
+            });
+            schedule();
         });
     }
 

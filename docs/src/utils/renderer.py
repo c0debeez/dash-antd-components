@@ -96,11 +96,13 @@ def demo_card(demo, get_relative_path, locale="zh-cn", standalone=False):
                 ],
                 className="mb-5 flex items-start justify-between gap-4",
             ),
-            demo.layout_for(locale),
+            html.Div(demo.layout_for(locale), className="usage-pagination-demo")
+            if demo.id.startswith("pagination-")
+            else demo.layout_for(locale),
         ],
         id=demo.id,
         className=(
-            "scroll-mt-24 rounded-lg border border-solid border-slate-200 bg-white p-6 shadow-sm "
+            "min-w-0 scroll-mt-24 rounded-lg border border-solid border-slate-200 bg-white p-6 shadow-sm "
             "dark:border-[#263347] dark:bg-[#101723]"
         ),
         **{"data-usage-demo-id": demo.id},
@@ -294,17 +296,17 @@ def demo_grid(entries):
 
     def columns_grid(cards):
         return html.Div(
-            [html.Div(card, className="mb-5 inline-block w-full break-inside-avoid") for card in cards],
+            [html.Div(card, className="mb-5 inline-block w-full min-w-0 break-inside-avoid") for card in cards],
             className="columns-1 gap-5 xl:columns-2",
         )
 
-    if not any(demo.wide for demo, _ in entries):
+    if not any(demo.id == "icon-catalog" for demo, _ in entries):
         return columns_grid([card for _, card in entries])
 
     sections = []
     regular_cards = []
     for demo, card in entries:
-        if demo.wide:
+        if demo.id == "icon-catalog":
             if regular_cards:
                 sections.append(columns_grid(regular_cards))
                 regular_cards = []

@@ -46,7 +46,7 @@ BASIC_COLUMNS = [
     {"title": "年龄", "dataIndex": "age", "key": "age"},
     {"title": "住址", "dataIndex": "address", "key": "address"},
 ]
-TABLE_DRAG_TRANSITION = {"duration": 200, "easing": "cubic-bezier(0.25, 1, 0.5, 1)", "idle": True}
+TABLE_DRAG_TRANSITION = {"duration": 150, "easing": "cubic-bezier(0.25, 1, 0.5, 1)", "idle": False}
 
 HIDDEN_COLUMNS = [{"title": f"列 {index}", "dataIndex": "address", "key": str(index)} for index in range(1, 9)]
 
@@ -1297,11 +1297,11 @@ def drag_handle_rows():
                 elementSelector="tr",
                 group="table-drag-handle",
                 data={"key": row["key"]},
+                tag="button",
                 handle=dac.Icon(icon="holder-outlined", style={"color": "var(--ant-color-text-tertiary)"}),
                 handleAriaLabel="拖拽排序",
                 handleClassName="table-drag-handle-control",
-                handleStyle={"width": 24, "height": 24, "padding": 0, "border": 0},
-                style={"minHeight": 24, "width": "100%"},
+                handleStyle={"width": 24, "height": 24, "padding": 0, "border": 0, "cursor": "move"},
                 transition=TABLE_DRAG_TRANSITION,
             ),
         }

@@ -21,6 +21,15 @@ import { getLoadingState } from "utils/dash3";
 
 const DEFAULT_EVENT_TYPES: DndEventType[] = ["dragEnd"];
 const HANDLE_CHILD_TAGS = new Set(["article", "button", "div", "li", "section", "span"]);
+// Keep table geometry through the placeholder and commit a drop without an extra animation.
+const tableRowSortablePlugins: NonNullable<Parameters<typeof useSortable>[0]["plugins"]> = (defaults) => [
+    ...defaults,
+    Feedback.configure({ feedback: "default", dropAnimation: null }),
+];
+const tableHeaderSortablePlugins: NonNullable<Parameters<typeof useSortable>[0]["plugins"]> = (defaults) => [
+    ...defaults,
+    Feedback.configure({ feedback: "move", dropAnimation: null }),
+];
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -502,9 +511,11 @@ export const Sortable = ({
         transition,
         alignment,
         plugins:
-            elementSelector === "tr" || elementSelector === "th"
-                ? (defaults) => [...defaults, Feedback.configure({ feedback: "move" })]
-                : undefined,
+            elementSelector === "tr"
+                ? tableRowSortablePlugins
+                : elementSelector === "th"
+                  ? tableHeaderSortablePlugins
+                  : undefined,
     });
     const fullyDisabled = disabled === true || (typeof disabled === "object" && disabled.draggable === true);
     const sortableStyle = elementStyle(style, fullyDisabled, isDragging);

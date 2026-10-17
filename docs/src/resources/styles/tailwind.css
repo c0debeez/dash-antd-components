@@ -26,6 +26,25 @@
     }
 }
 
+.usage-pagination-demo {
+    min-width: 0;
+}
+
+.usage-pagination-demo .ant-pagination {
+    max-width: 100%;
+    overflow-x: auto;
+    padding-block: 2px;
+}
+
+.usage-pagination-demo .ant-pagination > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.usage-pagination-demo .ant-pagination-options {
+    white-space: nowrap;
+}
+
 .usage-header-version .ant-badge-count {
     display: inline-flex;
     min-width: 0;
@@ -89,23 +108,43 @@
 .table-drag-columns-demo .ant-table-thead th:has([data-dnd-state="dragging"]) {
     position: relative;
     z-index: 9999;
-    opacity: 0.6;
     background: var(--ant-color-fill-secondary);
 }
 
-.table-drag-columns-demo .ant-table-thead th:has([data-dnd-state="over"]) {
-    box-shadow: inset 2px 0 var(--ant-color-primary);
+.table-drag-columns-demo [data-column-drag="active"] {
+    opacity: 0.5;
+    background: var(--ant-color-fill-secondary);
 }
 
-.table-drag-columns-demo .ant-table-thead:has(th:nth-child(1) [data-dnd-state="over"]) ~ .ant-table-tbody td:nth-child(1),
-.table-drag-columns-demo .ant-table-thead:has(th:nth-child(2) [data-dnd-state="over"]) ~ .ant-table-tbody td:nth-child(2),
-.table-drag-columns-demo .ant-table-thead:has(th:nth-child(3) [data-dnd-state="over"]) ~ .ant-table-tbody td:nth-child(3),
-.table-drag-columns-demo .ant-table-thead:has(th:nth-child(4) [data-dnd-state="over"]) ~ .ant-table-tbody td:nth-child(4),
-.table-drag-columns-demo .ant-table-thead:has(th:nth-child(5) [data-dnd-state="over"]) ~ .ant-table-tbody td:nth-child(5) {
-    background: var(--ant-color-fill-tertiary);
+.table-drag-columns-demo [data-column-drag="before"] {
+    position: relative;
+}
+
+.table-drag-columns-demo [data-column-drag="after"] {
+    position: relative;
+}
+
+.table-drag-columns-demo [data-column-drag="before"]::after,
+.table-drag-columns-demo [data-column-drag="after"]::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    border-inline-start: 1px dashed var(--ant-color-text-tertiary);
+    pointer-events: none;
+}
+
+.table-drag-columns-demo [data-column-drag="before"]::after {
+    inset-inline-start: 0;
+}
+
+.table-drag-columns-demo [data-column-drag="after"]::after {
+    inset-inline-end: 0;
 }
 
 .table-drag-handle-control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     background: transparent;
     border-radius: var(--ant-border-radius-sm);
     transition: background-color 0.2s;

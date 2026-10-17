@@ -23,6 +23,7 @@ def test_table_drag_examples_select_their_dom_targets():
     assert all(row["name"].elementSelector == "tr" for row in rows)
     assert all(column["title"].elementSelector == "th" for column in columns)
     assert all(row["sort"].elementSelector == "tr" for row in handle_rows)
+    assert all(row["sort"].tag == "button" for row in handle_rows)
 
 
 def test_table_drag_examples_use_axis_constraints_and_clientside_callbacks():
@@ -69,6 +70,13 @@ def test_table_drag_examples_reorder_without_server_callbacks(
     dash_duo.start_server(app)
     source = dash_duo.wait_for_element(source_selector, timeout=30)
     dash_duo.wait_for_element(target_selector, timeout=30)
+    row_geometry = """
+        return [...document.querySelectorAll(arguments[0])]
+            .filter(row => !row.hasAttribute('data-dnd-placeholder'))
+            .map(row => ({key: row.dataset.rowKey, height: row.getBoundingClientRect().height,
+                widths: [...row.cells].map(cell => cell.getBoundingClientRect().width)}));
+    """
+    initial_rows = dash_duo.driver.execute_script(row_geometry, item_selector) if layout is not drag_sort_columns else []
     actions = ActionChains(dash_duo.driver).move_to_element(source).click_and_hold()
     if layout is drag_sort_columns:
         actions.move_by_offset(70, 0).pause(0.2).move_by_offset(130, 0)
@@ -115,6 +123,13 @@ def test_table_drag_examples_reorder_without_server_callbacks(
                 == "胡彦斌"
             )
         )
+    else:
+        final_rows = dash_duo.driver.execute_script(row_geometry, item_selector)
+        initial_by_key = {row["key"]: row for row in initial_rows}
+        assert len(final_rows) == len(initial_rows)
+        for row in final_rows:
+            assert row["height"] == pytest.approx(initial_by_key[row["key"]]["height"], abs=1)
+            assert row["widths"] == pytest.approx(initial_by_key[row["key"]]["widths"], abs=1)
     assert dash_duo.get_logs() == []
 
 
@@ -153,6 +168,10 @@ def test_table_drag_preview_moves_body_before_release(
     follower = dash_duo.driver.find_element(By.CSS_SELECTOR, follower_selector)
     initial_moving = moving.rect[axis]
     initial_follower = follower.rect[axis]
+    initial_height = moving.rect["height"]
+    initial_widths = dash_duo.driver.execute_script(
+        "return [...arguments[0].cells || []].map(cell => cell.getBoundingClientRect().width)", moving
+    )
 
     if axis == "x":
         (
@@ -171,6 +190,11 @@ def test_table_drag_preview_moves_body_before_release(
                 and driver.find_element(By.CSS_SELECTOR, "#table-drag-columns tbody tr:first-child td:first-child").text == "男"
             )
         )
+        assert len(dash_duo.driver.find_elements(By.CSS_SELECTOR, '#table-drag-columns tbody [data-column-drag="active"]')) == 3
+        assert dash_duo.driver.find_elements(
+            By.CSS_SELECTOR,
+            '#table-drag-columns thead [data-column-drag="before"], #table-drag-columns thead [data-column-drag="after"]',
+        )
     else:
         (
             ActionChains(dash_duo.driver)
@@ -183,11 +207,65 @@ def test_table_drag_preview_moves_body_before_release(
             .perform()
         )
         WebDriverWait(dash_duo.driver, 10).until(lambda _: abs(moving.rect[axis] - initial_moving) > 1)
-        assert moving.rect["height"] > 20
+        assert moving.rect[axis] - initial_moving == pytest.approx(70, abs=3)
+        assert moving.rect["height"] == pytest.approx(initial_height, abs=1)
+        assert dash_duo.driver.execute_script(
+            "return [...arguments[0].cells].map(cell => cell.getBoundingClientRect().width)", moving
+        ) == pytest.approx(initial_widths, abs=1)
         WebDriverWait(dash_duo.driver, 10).until(
             lambda _: abs((follower.rect[axis] - initial_follower) - (moving.rect[axis] - initial_moving)) < 2
         )
     ActionChains(dash_duo.driver).release().perform()
+    if axis == "x":
+        WebDriverWait(dash_duo.driver, 10).until(
+            lambda driver: not driver.find_elements(By.CSS_SELECTOR, "#table-drag-columns [data-column-drag]")
+        )
+    assert dash_duo.get_logs() == []
+
+
+@pytest.mark.parametrize("layout", [drag_sort_rows, drag_handle_rows])
+def test_table_drag_keeps_multiline_rows_stable(dash_duo, layout):
+    provider = layout()
+    provider.children.dataSource[0]["address"] = "Long text " * 40
+    app = Dash(__name__, assets_folder=DOCS_ASSETS_FOLDER, suppress_callback_exceptions=True)
+    app.layout = html.Div(provider, style={"width": 600, "maxWidth": "100%"})
+    register_table_callbacks(app)
+    dash_duo.start_server(app)
+
+    table_id = provider.children.id
+    row = dash_duo.wait_for_element(f'#{table_id} tr[data-row-key="1"]', timeout=30)
+    selector = '[data-dnd-handle="1"]' if layout is drag_handle_rows else '[data-dnd-sortable="1"]'
+    handle = row.find_element(By.CSS_SELECTOR, selector)
+    height = row.rect["height"]
+    widths = dash_duo.driver.execute_script("return [...arguments[0].cells].map(cell => cell.getBoundingClientRect().width)", row)
+    assert height > 80
+    ActionChains(dash_duo.driver).move_to_element(handle).click_and_hold().move_by_offset(0, 30).pause(0.2).perform()
+    assert row.rect["height"] == pytest.approx(height, abs=1)
+    assert dash_duo.driver.execute_script(
+        "return [...arguments[0].cells].map(cell => cell.getBoundingClientRect().width)", row
+    ) == pytest.approx(widths, abs=1)
+    ActionChains(dash_duo.driver).release().perform()
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: not driver.find_elements(By.CSS_SELECTOR, f"#{table_id} [data-dnd-dragging]")
+    )
+    assert row.rect["height"] == pytest.approx(height, abs=1)
+    assert not dash_duo.driver.find_elements(By.CSS_SELECTOR, f"#{table_id} [data-dnd-placeholder]")
+    assert dash_duo.get_logs() == []
+
+
+def test_table_handle_does_not_activate_from_other_cells(dash_duo):
+    app = Dash(__name__, assets_folder=DOCS_ASSETS_FOLDER, suppress_callback_exceptions=True)
+    app.layout = drag_handle_rows()
+    register_table_callbacks(app)
+    dash_duo.start_server(app)
+    handle = dash_duo.wait_for_element('#table-drag-handle [data-dnd-handle="1"]', timeout=30)
+    assert handle.tag_name == "button"
+    assert dash_duo.driver.execute_script("return arguments[0].parentElement.tagName", handle) == "TD"
+    name = dash_duo.driver.find_element(By.CSS_SELECTOR, '#table-drag-handle tr[data-row-key="1"] td:nth-child(2)')
+    ActionChains(dash_duo.driver).move_to_element(name).click_and_hold().move_by_offset(0, 70).pause(0.2).perform()
+    assert not dash_duo.driver.find_elements(By.CSS_SELECTOR, "#table-drag-handle [data-dnd-dragging]")
+    ActionChains(dash_duo.driver).release().perform()
+    assert dash_duo.driver.find_element(By.CSS_SELECTOR, "#table-drag-handle tbody tr").get_attribute("data-row-key") == "1"
     assert dash_duo.get_logs() == []
 
 
