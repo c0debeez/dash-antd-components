@@ -1,3 +1,8 @@
+/* Feedback injects its own overlay styles only when the first drag starts. */
+[data-dnd-overlay]:not([data-dnd-dragging]) {
+    display: none;
+}
+
 [data-dac-sortable-table-row][data-dnd-dragging] {
     display: table !important;
     table-layout: fixed;

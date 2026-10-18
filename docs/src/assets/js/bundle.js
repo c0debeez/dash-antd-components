@@ -1411,6 +1411,65 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
 
 })();
 
+// dnd-sort-order.js
+(function () {
+    window.dash_clientside = window.dash_clientside || {};
+    window.dash_clientside.docs = window.dash_clientside.docs || {};
+
+    // Optimistic sortables report the final source.index even when the target is the source itself.
+    window.dash_clientside.docs.reorderDragItems = function (event, items, getId) {
+        const noUpdate = window.dash_clientside.no_update;
+        if (!event || event.type !== "dragEnd" || event.canceled || !Array.isArray(items)) return noUpdate;
+        const source = event.source;
+        const target = event.target;
+        if (!source || source.id == null || !target || target.id == null) return noUpdate;
+        const ids = items.map(getId);
+        if (new Set(ids).size !== ids.length) return noUpdate;
+        const from = ids.indexOf(source.id);
+        const targetIndex = ids.indexOf(target.id);
+        if (from < 0 || targetIndex < 0) return noUpdate;
+        const to = Number.isInteger(source.index) ? source.index : targetIndex;
+        if (to < 0 || to >= items.length || from === to) return noUpdate;
+        const next = items.slice();
+        next.splice(to, 0, next.splice(from, 1)[0]);
+        return next;
+    };
+
+})();
+
+// dnd-sortable.js
+(function () {
+    window.dash_clientside = window.dash_clientside || {};
+    window.dash_clientside.docs = window.dash_clientside.docs || {};
+
+    window.dash_clientside.docs.reorderSortableChildren = function (event, children, previous) {
+        const noUpdate = window.dash_clientside.no_update;
+        const next = window.dash_clientside.docs.reorderDragItems(
+            event, children, item => item.props.sortableId,
+        );
+        const items = next === noUpdate ? noUpdate : next.map((item, index) =>
+            item.props.index === index ? item : { ...item, props: { ...item.props, index } }
+        );
+        const order = items === noUpdate ? noUpdate : {
+            session: previous && previous.session || (window.crypto && window.crypto.randomUUID
+                ? window.crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)),
+            revision: (previous && previous.revision || 0) + 1,
+            ids: items.map(item => item.props.sortableId),
+        };
+        return [items, event ? JSON.stringify(event, null, 2) : noUpdate, order];
+    };
+
+    window.dash_clientside.docs.sortableSaveStatus = function (order, response, saved) {
+        const noUpdate = window.dash_clientside.no_update;
+        if (!order) return [noUpdate, noUpdate];
+        const matches = record => record && record.session === order.session && record.revision === order.revision;
+        const accepted = matches(response) ? response : matches(saved) ? saved : null;
+        const status = accepted ? accepted.error ? "error" : "saved" : "pending";
+        return [accepted && !accepted.error ? accepted : noUpdate, JSON.stringify({ status, ...order }, null, 2)];
+    };
+
+})();
+
 // listy-drag-sorting.js
 (function () {
     window.dash_clientside = window.dash_clientside || {};
@@ -1418,29 +1477,14 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
 
     window.dash_clientside.docs.reorderListyItems = function (event, items) {
         const noUpdate = window.dash_clientside.no_update;
-        if (!event || event.type !== "dragEnd" || event.canceled || !Array.isArray(items)) {
-            return noUpdate;
-        }
-
-        const sourceId = event.source && event.source.id;
-        const targetId = event.target && event.target.id;
-        if (sourceId == null || targetId == null || sourceId === targetId) {
-            return noUpdate;
-        }
-
-        const sourceIndex = items.findIndex((item) => item.id === sourceId);
-        const targetIndex = items.findIndex((item) => item.id === targetId);
-        if (sourceIndex < 0 || targetIndex < 0) {
-            return noUpdate;
-        }
-
-        const reordered = items.slice();
-        reordered.splice(targetIndex, 0, reordered.splice(sourceIndex, 1)[0]);
+        const reordered = window.dash_clientside.docs.reorderDragItems(event, items, item => item.id);
+        if (reordered === noUpdate) return noUpdate;
         return reordered.map((item, index) => {
             const child = item.children;
             if (!child || typeof child !== "object" || !child.props) {
                 return item;
             }
+            if (child.props.index === index) return item;
             return {
                 ...item,
                 children: { ...child, props: { ...child.props, index } },
@@ -1457,27 +1501,8 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
 
     window.dash_clientside.docs.reorderTableRows = function (event, rows) {
         const noUpdate = window.dash_clientside.no_update;
-        if (!event || event.type !== "dragEnd" || event.canceled || !Array.isArray(rows)) {
-            return noUpdate;
-        }
-
-        const sourceId = event.source && event.source.id;
-        const targetId = event.target && event.target.id;
-        if (sourceId == null) {
-            return noUpdate;
-        }
-
-        const sourceIndex = rows.findIndex((row) => String(row.key) === String(sourceId));
-        const sortedIndex = event.source && event.source.index;
-        const targetIndex = Number.isInteger(sortedIndex)
-            ? sortedIndex
-            : rows.findIndex((row) => String(row.key) === String(targetId));
-        if (sourceIndex < 0 || targetIndex < 0 || targetIndex >= rows.length || sourceIndex === targetIndex) {
-            return noUpdate;
-        }
-
-        const reordered = rows.slice();
-        reordered.splice(targetIndex, 0, reordered.splice(sourceIndex, 1)[0]);
+        const reordered = window.dash_clientside.docs.reorderDragItems(event, rows, row => row.key);
+        if (reordered === noUpdate) return noUpdate;
         return reordered.map((row, index) => {
             const field = row.name && row.name.type === "Sortable" ? "name" : "sort";
             const sortable = row[field];
@@ -1486,48 +1511,6 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
             }
             if (sortable.props.index === index) return row;
             return { ...row, [field]: { ...sortable, props: { ...sortable.props, index } } };
-        });
-    };
-
-})();
-
-// table-drag-columns.js
-(function () {
-    window.dash_clientside = window.dash_clientside || {};
-    window.dash_clientside.docs = window.dash_clientside.docs || {};
-
-    window.dash_clientside.docs.reorderTableColumns = function (event, columns) {
-        const noUpdate = window.dash_clientside.no_update;
-        if (!event || event.type !== "dragEnd" || event.canceled || !Array.isArray(columns)) {
-            return noUpdate;
-        }
-
-        const sourceId = event.source && event.source.id;
-        const targetId = event.target && event.target.id;
-        if (sourceId == null) {
-            return noUpdate;
-        }
-
-        const sourceIndex = columns.findIndex((column) => String(column.key) === String(sourceId));
-        const sortedIndex = event.source && event.source.index;
-        const targetIndex = targetId != null && String(targetId) !== String(sourceId)
-            ? columns.findIndex((column) => String(column.key) === String(targetId))
-            : Number.isInteger(sortedIndex)
-            ? sortedIndex
-            : columns.findIndex((column) => String(column.key) === String(targetId));
-        if (sourceIndex < 0 || targetIndex < 0 || targetIndex >= columns.length || sourceIndex === targetIndex) {
-            return noUpdate;
-        }
-
-        const reordered = columns.slice();
-        reordered.splice(targetIndex, 0, reordered.splice(sourceIndex, 1)[0]);
-        return reordered.map((column, index) => {
-            const title = column.title;
-            if (!title || title.type !== "Sortable" || !title.props) {
-                return column;
-            }
-            if (title.props.index === index) return column;
-            return { ...column, title: { ...title, props: { ...title.props, index } } };
         });
     };
 

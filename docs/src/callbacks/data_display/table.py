@@ -223,14 +223,6 @@ def register_callbacks(app):  # noqa: C901
     )
 
     app.clientside_callback(
-        ClientsideFunction(namespace="docs", function_name="reorderTableColumns"),
-        Output("table-drag-columns", "columns"),
-        Input("table-drag-columns-provider", "dragEvent"),
-        State("table-drag-columns", "columns"),
-        prevent_initial_call=True,
-    )
-
-    app.clientside_callback(
         ClientsideFunction(namespace="docs", function_name="reorderTableRows"),
         Output("table-drag-handle", "dataSource"),
         Input("table-drag-handle-provider", "dragEvent"),

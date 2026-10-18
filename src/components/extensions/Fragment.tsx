@@ -60,8 +60,10 @@ const Fragment = ({ setProps, children, tokenKeys, refreshOnChange }: FragmentPr
     );
     const locale = normalizeLocaleName(config.locale?.locale);
     const theme = isDarkColor(rawToken.colorBgContainer) ? "dark" : "light";
-    const serializedConfig = JSON.stringify({ token, hashId, locale, theme, screens });
-    const previousConfig = useRef("");
+    const tokenSignature = useMemo(() => JSON.stringify(token), [token]);
+    const screensSignature = useMemo(() => JSON.stringify(screens), [screens]);
+    const breakpointsSignature = useMemo(() => JSON.stringify(activeBreakpoints), [activeBreakpoints]);
+    const previousConfig = useRef<Record<string, unknown>>({});
     const setPropsRef = useRef(setProps);
 
     useEffect(() => {
@@ -69,11 +71,34 @@ const Fragment = ({ setProps, children, tokenKeys, refreshOnChange }: FragmentPr
     }, [setProps]);
 
     useEffect(() => {
-        if (serializedConfig !== previousConfig.current) {
-            previousConfig.current = serializedConfig;
-            setPropsRef.current?.({ token, hashId, locale, theme, screens, activeBreakpoints });
+        const signatures = {
+            token: tokenSignature,
+            hashId,
+            locale,
+            theme,
+            screens: screensSignature,
+            activeBreakpoints: breakpointsSignature,
+        };
+        const values = { token, hashId, locale, theme, screens, activeBreakpoints };
+        const updates: Record<string, unknown> = {};
+        for (const key of Object.keys(signatures) as Array<keyof typeof signatures>) {
+            if (signatures[key] !== previousConfig.current[key]) updates[key] = values[key];
         }
-    }, [activeBreakpoints, hashId, locale, screens, serializedConfig, theme, token]);
+        if (Object.keys(updates).length) {
+            previousConfig.current = signatures;
+            setPropsRef.current?.(updates);
+        }
+    }, [
+        activeBreakpoints,
+        breakpointsSignature,
+        hashId,
+        locale,
+        screens,
+        screensSignature,
+        theme,
+        token,
+        tokenSignature,
+    ]);
 
     return <>{children}</>;
 };

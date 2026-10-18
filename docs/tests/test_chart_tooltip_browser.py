@@ -35,12 +35,12 @@ def test_sankey_json_tooltip_resolves_source_and_target_nodes(dash_duo):
     ActionChains(dash_duo.driver).move_to_element(canvas).perform()
 
     def tooltip_has_endpoints(driver):
-        text = " ".join(element.text for element in driver.find_elements(By.CSS_SELECTOR, ".chart-tooltip"))
+        text = " ".join(element.text for element in driver.find_elements(By.CSS_SELECTOR, ".g2-tooltip"))
         return all(value in text for value in ("来源", "访问", "目标", "支付", "数值", "10"))
 
     WebDriverWait(dash_duo.driver, 15).until(tooltip_has_endpoints)
     assert "undefined" not in " ".join(
-        element.text for element in dash_duo.driver.find_elements(By.CSS_SELECTOR, ".chart-tooltip")
+        element.text for element in dash_duo.driver.find_elements(By.CSS_SELECTOR, ".g2-tooltip")
     )
     assert dash_duo.get_logs() == []
 
@@ -72,12 +72,12 @@ def test_generated_tooltip_series_and_responsive_canvas(dash_duo, tmp_path, dark
     )
 
     def tooltip_complete(driver):
-        text = " ".join(element.text for element in driver.find_elements(By.CSS_SELECTOR, ".chart-tooltip"))
+        text = " ".join(element.text for element in driver.find_elements(By.CSS_SELECTOR, ".g2-tooltip"))
         return all(name in text for name in expected) and "undefined" not in text and "NaN" not in text
 
     ActionChains(dash_duo.driver).move_to_element(canvas).perform()
     WebDriverWait(dash_duo.driver, 15).until(tooltip_complete)
-    text = " ".join(element.text for element in dash_duo.driver.find_elements(By.CSS_SELECTOR, ".chart-tooltip"))
+    text = " ".join(element.text for element in dash_duo.driver.find_elements(By.CSS_SELECTOR, ".g2-tooltip"))
     if "target" in reference_id:
         month = next(row["month"] for row in options["data"] if row["month"] in text)
         values = [f"{row['revenue']:.1f}" for row in options["data"] if row["month"] == month]

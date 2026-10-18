@@ -5,6 +5,7 @@ import antdTheme from "antd/es/theme";
 import ConfigProvider from "antd/es/config-provider";
 import type { SortableProps } from "props/extensions/DndKit";
 import { renderDashSlot } from "utils/antd";
+import "./DndKit.css";
 
 export type TableColumnDragConfig = Pick<
     SortableProps,
@@ -78,16 +79,42 @@ const BodyCell = ({ dragConfig, dragIndex, style, ...props }: CellProps) => {
     return <td {...props} style={{ ...style, ...(dragConfig ? cellStyle(context, dragConfig.sortableId) : {}) }} />;
 };
 
-/** React owns header/body ordering; only the final Dash columns prop commits a new order. */
-const TableSortableColumns = ({ table, configs }: { table: React.ReactElement; configs: TableColumnDragConfig[] }) => {
+/** Bridge the drop-to-Dash commit without letting optimistic DOM sorting split headers from cells. */
+const TableSortableColumns = ({
+    table,
+    configs,
+    onOrderChange,
+}: {
+    table: React.ReactElement;
+    configs: TableColumnDragConfig[];
+    onOrderChange: (ids: Array<string | number>) => void;
+}) => {
     const { token } = antdTheme.useToken();
     const { direction } = useContext(ConfigProvider.ConfigContext);
+    const tableProps = table.props as { columns: Array<Record<string, unknown>>; components?: Record<string, unknown> };
     const [state, setState] = useState<DragState>({ active: null, over: null });
-    const ids = useMemo(() => configs.map((config) => config.sortableId), [configs]);
+    const [drag, setDrag] = useState<{
+        configs: TableColumnDragConfig[];
+        columns: Array<Record<string, unknown>>;
+    } | null>(null);
+    const [pending, setPending] = useState<{
+        basis: TableColumnDragConfig[];
+        ids: Array<string | number>;
+    } | null>(null);
+    const displayedConfigs = drag?.configs ?? configs;
+    const displayedColumns = drag?.columns ?? tableProps.columns;
+    // A new columns prop acknowledges the drop or explicitly replaces the local order.
+    const ids = useMemo(
+        () => (pending?.basis === displayedConfigs ? pending.ids : displayedConfigs.map((config) => config.sortableId)),
+        [displayedConfigs, pending]
+    );
     useDragDropMonitor({
         onDragStart(event) {
             const id = event.operation.source?.id;
-            if (id !== undefined && ids.includes(id)) setState({ active: id, over: id });
+            if (id !== undefined && ids.includes(id)) {
+                setDrag({ configs, columns: tableProps.columns });
+                setState({ active: id, over: id });
+            }
         },
         onDragOver(event) {
             const active = event.operation.source?.id;
@@ -100,7 +127,21 @@ const TableSortableColumns = ({ table, configs }: { table: React.ReactElement; c
                 previous.active === active && previous.over === over ? previous : { active, over }
             );
         },
-        onDragEnd() {
+        onDragEnd(event) {
+            const source = event.operation.source?.id;
+            const target = event.operation.target?.id;
+            const unchanged = drag?.configs === configs;
+            setDrag(null);
+            if (unchanged && !event.canceled && source !== undefined && target !== undefined) {
+                const from = ids.indexOf(source);
+                const to = ids.indexOf(target);
+                if (from >= 0 && to >= 0 && from !== to) {
+                    const next = [...ids];
+                    next.splice(to, 0, next.splice(from, 1)[0]);
+                    setPending({ basis: configs, ids: next });
+                    onOrderChange(next);
+                }
+            }
             setState({ active: null, over: null });
         },
     });
@@ -114,26 +155,27 @@ const TableSortableColumns = ({ table, configs }: { table: React.ReactElement; c
         }),
         [direction, ids, state, token.colorFillSecondary, token.colorTextTertiary]
     );
-    const tableProps = table.props as { columns: Array<Record<string, unknown>>; components?: Record<string, unknown> };
-    const columns = useMemo(
-        () =>
-            tableProps.columns.map((column, index) => {
-                const attach =
-                    (original: unknown) =>
-                    (...args: unknown[]) => ({
-                        ...(typeof original === "function" ? original(...args) : {}),
-                        dragConfig: configs[index],
-                        dragIndex: index,
-                    });
-                return {
-                    ...column,
-                    title: renderDashSlot(configs[index].children),
-                    onHeaderCell: attach(column.onHeaderCell),
-                    onCell: attach(column.onCell),
-                };
-            }),
-        [configs, tableProps.columns]
-    );
+    const columns = useMemo(() => {
+        const indices = new Map(displayedConfigs.map((config, index) => [config.sortableId, index]));
+        return ids.map((id, index) => {
+            const originalIndex = indices.get(id)!;
+            const column = displayedColumns[originalIndex];
+            const config = displayedConfigs[originalIndex];
+            const attach =
+                (original: unknown) =>
+                (...args: unknown[]) => ({
+                    ...(typeof original === "function" ? original(...args) : {}),
+                    dragConfig: config,
+                    dragIndex: index,
+                });
+            return {
+                ...column,
+                title: renderDashSlot(config.children),
+                onHeaderCell: attach(column.onHeaderCell),
+                onCell: attach(column.onCell),
+            };
+        });
+    }, [displayedConfigs, ids, displayedColumns]);
     const components = useMemo(
         () => ({
             ...tableProps.components,
@@ -142,7 +184,7 @@ const TableSortableColumns = ({ table, configs }: { table: React.ReactElement; c
         }),
         [tableProps.components]
     );
-    const active = configs.find((config) => config.sortableId === state.active);
+    const active = displayedConfigs.find((config) => config.sortableId === state.active);
     return (
         <Context.Provider value={context}>
             {React.cloneElement(table, { columns, components })}

@@ -202,6 +202,15 @@ export const DragDropProvider = ({
                   ],
         [pointerActivationDistance]
     );
+    const modifiers = useMemo(
+        () =>
+            axis === "vertical"
+                ? [RestrictToVerticalAxis]
+                : axis === "horizontal"
+                  ? [RestrictToHorizontalAxis]
+                  : undefined,
+        [axis]
+    );
 
     useEffect(() => {
         setPropsRef.current = setProps;
@@ -314,13 +323,7 @@ export const DragDropProvider = ({
     return (
         <DndProvider
             sensors={sensors}
-            modifiers={
-                axis === "vertical"
-                    ? [RestrictToVerticalAxis]
-                    : axis === "horizontal"
-                      ? [RestrictToHorizontalAxis]
-                      : undefined
-            }
+            modifiers={modifiers}
             onBeforeDragStart={(event) => publish("beforeDragStart", event)}
             onCollision={(event, manager) => publish("collision", event, manager.dragOperation)}
             onDragStart={(event) => {
@@ -341,7 +344,7 @@ const usePublishElementState = (
     current: UnknownRecord,
     enabled = true
 ) => {
-    const currentKey = JSON.stringify(current);
+    const currentKey = enabled ? JSON.stringify(current) : "";
     const previousKeyRef = useRef(currentKey);
     useEffect(() => {
         if (currentKey === previousKeyRef.current) {

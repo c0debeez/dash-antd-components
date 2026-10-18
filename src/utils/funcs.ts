@@ -130,17 +130,24 @@ function warnMissingFunctionProps(functionName: unknown, error: Error) {
 
 function resolveFunctionName(prop: Record<string, unknown>, context: Record<string, unknown> = {}): unknown {
     const options = cloneSafeOptions(prop.options ?? {});
-    const registry = getFunctionRegistry();
-    const functionName = getRegisteredFunction(registry, prop.function);
-    if (!isFunction(functionName)) {
-        const reference = typeof prop.function === "string" ? ` "${prop.function}"` : "";
+    const path = prop.function;
+    const reportMissing = () => {
+        const reference = typeof path === "string" ? ` "${path}"` : "";
         const error = new Error(
             `FunctionProps${reference} must resolve to an own function in window.dashAntdFunctions.`
         );
-        warnMissingFunctionProps(prop.function, error);
-        return () => undefined;
-    }
-    return (...args: unknown[]) => functionName(...args, options, context);
+        warnMissingFunctionProps(path, error);
+    };
+    if (!isFunction(getRegisteredFunction(getFunctionRegistry(), path))) reportMissing();
+    // Memoized adapters must also see functions registered or replaced after resolution.
+    return (...args: unknown[]) => {
+        const callback = getRegisteredFunction(getFunctionRegistry(), path);
+        if (!isFunction(callback)) {
+            reportMissing();
+            return undefined;
+        }
+        return callback(...args, options, context);
+    };
 }
 
 /**
@@ -159,10 +166,17 @@ function isDashComponentDescriptor(value: unknown): value is Record<string, unkn
     );
 }
 
-function resolvePropInternal(prop: unknown, context: Record<string, unknown>, visited: WeakSet<object>): unknown {
+function resolvePropInternal(
+    prop: unknown,
+    context: Record<string, unknown>,
+    visited: WeakMap<object, unknown>
+): unknown {
+    if (prop && typeof prop === "object" && visited.has(prop)) return visited.get(prop);
     // If it is a Function Props object.
     if (isPlainObject(prop) && "function" in prop) {
-        return resolveFunctionName(prop, context);
+        const resolved = resolveFunctionName(prop, context);
+        visited.set(prop, resolved);
+        return resolved;
     }
     // Dash component descriptors are converted by the owning component after
     // function resolution. React elements may contain cyclic owner metadata.
@@ -170,22 +184,42 @@ function resolvePropInternal(prop: unknown, context: Record<string, unknown>, vi
         return prop;
     }
     if (Array.isArray(prop)) {
-        return prop.map((value) => resolvePropInternal(value, context, visited));
+        visited.set(prop, prop);
+        let result = prop;
+        prop.forEach((value, index) => {
+            const resolved = resolvePropInternal(value, context, visited);
+            if (resolved !== value) {
+                if (result === prop) result = prop.slice();
+                result[index] = resolved;
+            }
+        });
+        visited.set(prop, result);
+        return result;
     }
     // If it's a plain object, recurse into its properties
     if (isPlainObject(prop)) {
-        if (visited.has(prop)) {
-            return prop;
+        visited.set(prop, prop);
+        let result = prop;
+        for (const key of Object.keys(prop)) {
+            const value = prop[key];
+            const resolved = resolvePropInternal(value, context, visited);
+            if (resolved !== value) {
+                if (result === prop) result = { ...prop };
+                Object.defineProperty(result, key, {
+                    value: resolved,
+                    enumerable: true,
+                    writable: true,
+                    configurable: true,
+                });
+            }
         }
-        visited.add(prop);
-        return Object.fromEntries(
-            Object.entries(prop).map(([key, value]) => [key, resolvePropInternal(value, context, visited)])
-        );
+        visited.set(prop, result);
+        return result;
     }
     // Otherwise, return as-is (primitive, array, etc.)
     return prop;
 }
 
 export function resolveProp(prop: unknown, context: Record<string, unknown> = {}): unknown {
-    return resolvePropInternal(prop, context, new WeakSet());
+    return resolvePropInternal(prop, context, new WeakMap());
 }

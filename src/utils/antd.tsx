@@ -714,7 +714,7 @@ export const normalizeTypographyCopyable = (
         return { onCopy: state.onCopy };
     }
 
-    const normalized = resolveProp(copyable, context) as Record<string, unknown>;
+    const normalized = { ...(resolveProp(copyable, context) as Record<string, unknown>) };
     if (state.onCopy) {
         normalized.onCopy = state.onCopy;
     }
@@ -758,7 +758,7 @@ export const normalizeTypographyEditable = (
         };
     }
 
-    const normalized = resolveProp(editable, context) as Record<string, unknown>;
+    const normalized = { ...(resolveProp(editable, context) as Record<string, unknown>) };
     if (state.text !== undefined) {
         normalized.text = state.text;
     }
@@ -810,7 +810,7 @@ export const normalizeTypographyEllipsis = (
         };
     }
 
-    const normalized = resolveProp(ellipsis, context) as Record<string, unknown>;
+    const normalized = { ...(resolveProp(ellipsis, context) as Record<string, unknown>) };
     if (state.expanded !== undefined) {
         normalized.expanded = state.expanded;
     }

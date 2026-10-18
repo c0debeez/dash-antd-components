@@ -4,6 +4,7 @@ import { ImageExporter } from "@antv/g";
 import { Classic, ClassicDark } from "@antv/g2/esm/theme/index";
 import { theme as antdTheme, type GlobalToken } from "antd";
 import isEqual from "lodash/isEqual";
+import cloneDeep from "lodash/cloneDeep";
 import merge from "lodash/merge";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { ChartEventDetail, ChartProps } from "props/extensions/Chart";
@@ -389,10 +390,11 @@ const Chart = (props: ChartProps) => {
     } = props;
     void [_eventData, _selectionState, _viewState];
 
+    const defaultTheme = useMemo(() => getDefaultTheme(token), [token]);
     const rootRef = useRef<HTMLDivElement>(null);
     const chartRef = useRef<InstanceType<typeof AntVChart> | null>(null);
     const optionsRef = useRef(options);
-    const defaultThemeRef = useRef(getDefaultTheme(token));
+    const defaultThemeRef = useRef(defaultTheme);
     const propsRef = useRef(props);
     const setPropsRef = useRef(setProps);
     const responsiveRef = useRef(responsive);
@@ -404,9 +406,12 @@ const Chart = (props: ChartProps) => {
     const [exporting, setExporting] = useState(false);
     const functionContextRef = useRef<Record<string, unknown>>({ component: "Chart", id, props, chart: null });
     const selectedElementsRef = useRef(new Map<string, unknown>());
-    const { emit: emitEvent, getOptions: getEventOptions } = useDashEventPublisher("g2", events, setProps);
+    const {
+        emit: emitEvent,
+        emitLazy: emitLazyEvent,
+        getOptions: getEventOptions,
+    } = useDashEventPublisher("g2", events, setProps);
     const optionsSignal = useDeepCompareSignal(options);
-    const defaultTheme = getDefaultTheme(token);
     const themeSignal = useDeepCompareSignal(defaultTheme);
     const configSignal = useDeepCompareSignal({ responsive, imageExport: Boolean(imageExport) });
 
@@ -430,7 +435,11 @@ const Chart = (props: ChartProps) => {
     );
 
     const getResolvedSpec = (chart: InstanceType<typeof AntVChart>) => {
-        const resolvedOptions = resolveProp(optionsRef.current, functionContextRef.current) as Record<string, unknown>;
+        // Engines may mutate their options; keep their working copy outside Dash state.
+        const resolvedOptions = resolveProp(cloneDeep(optionsRef.current), functionContextRef.current) as Record<
+            string,
+            unknown
+        >;
         const autoFit = resolveResponsive(responsiveRef.current, resolvedOptions);
         let spec: Record<string, unknown> = { ...resolvedOptions, autoFit };
         if (spec.theme === undefined) {
@@ -497,19 +506,19 @@ const Chart = (props: ChartProps) => {
         functionContext.chart = chart;
 
         chart.on("element:click", (event) => {
-            emitEvent("element:click", "pointer", normalizeEventDetail(event));
+            emitLazyEvent("element:click", "pointer", () => normalizeEventDetail(event));
         });
         chart.on("plot:click", (event) => {
             const source = event && typeof event === "object" ? (event as Record<string, any>) : {}; // eslint-disable-line @typescript-eslint/no-explicit-any
             if (source.target?.className === PLOT_CLASS_NAME) {
-                emitEvent("plot:click", "pointer", normalizeEventDetail(event));
+                emitLazyEvent("plot:click", "pointer", () => normalizeEventDetail(event));
             }
         });
         chart.on("element:pointerover", (event) => {
-            emitEvent("element:pointerover", "pointer", normalizeEventDetail(event));
+            emitLazyEvent("element:pointerover", "pointer", () => normalizeEventDetail(event));
         });
         chart.on("element:pointerout", (event) => {
-            emitEvent("element:pointerout", "pointer", normalizeEventDetail(event));
+            emitLazyEvent("element:pointerout", "pointer", () => normalizeEventDetail(event));
         });
         SELECTION_EVENTS.forEach((eventName) => {
             chart.on(eventName, (event) => {
@@ -573,7 +582,7 @@ const Chart = (props: ChartProps) => {
         };
         // Theme changes recreate the runtime so extension interactions do not retain stale token values.
         // configSignal and themeSignal intentionally represent deep comparisons.
-    }, [configSignal, emitEvent, getEventOptions, themeSignal]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [configSignal, emitEvent, emitLazyEvent, getEventOptions, themeSignal]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
         const chart = chartRef.current;

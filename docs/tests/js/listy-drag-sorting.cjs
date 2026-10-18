@@ -4,6 +4,7 @@ const bundleSource = require("./bundle-source.cjs");
 
 const noUpdate = {};
 const window = { dash_clientside: { no_update: noUpdate } };
+vm.runInNewContext(bundleSource("dnd-sort-order.js"), { window });
 const source = bundleSource("listy-drag-sorting.js");
 vm.runInNewContext(source, { window });
 const reorder = window.dash_clientside.docs.reorderListyItems;
@@ -33,5 +34,11 @@ assert.equal(reorder(event(1, 1), items), noUpdate);
 assert.equal(reorder(event(1, 99), items), noUpdate);
 assert.equal(reorder(null, items), noUpdate);
 assert.equal(reorder({ type: "dragMove" }, items), noUpdate);
+assert.deepEqual(Array.from(reorder({ ...event(1, 1), source: { id: 1, index: 3 } }, items), item => item.id), [0, 2, 3, 1]);
+assert.equal(reorder({ ...event(1, 1), source: { id: 1, index: 9 } }, items), noUpdate);
+assert.equal(reorder({ ...event(1, 1), target: null, source: { id: 1, index: 3 } }, items), noUpdate);
+const second = reorder({ ...event(1, 1), source: { id: 1, index: 0 } }, result);
+assert.deepEqual(Array.from(second, item => item.id), [1, 0, 2, 3]);
+assert.deepEqual(Array.from(second, item => item.children.props.index), [0, 1, 2, 3]);
 
 console.log("Listy clientside sorting tests passed");

@@ -391,7 +391,7 @@ app.clientside_callback(
     prevent_initial_call=True,
 )
 """
-DRAG_SORTING_JS = bundled_clientside_script("listy-drag-sorting.js")
+DRAG_SORTING_JS = bundled_clientside_script("dnd-sort-order.js") + "\n" + bundled_clientside_script("listy-drag-sorting.js")
 
 
 DEMOS = (

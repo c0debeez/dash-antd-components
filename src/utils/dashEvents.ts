@@ -32,6 +32,15 @@ export const useDashEventPublisher = (
     eventsRef.current = events;
     setPropsRef.current = setProps;
 
+    useEffect(() => {
+        debounceTimersRef.current.forEach((timer, name) => {
+            if (!getEventSubscription(events, name)) {
+                clearTimeout(timer);
+                debounceTimersRef.current.delete(name);
+            }
+        });
+    }, [events]);
+
     useEffect(
         () => () => {
             debounceTimersRef.current.forEach(clearTimeout);
@@ -41,7 +50,10 @@ export const useDashEventPublisher = (
     );
 
     const emitNow = useCallback(
-        (name: string, category: EventCategory, detail: unknown) => {
+        (name: string, category: EventCategory, detail: unknown, createDetail?: () => unknown) => {
+            if (!getEventSubscription(eventsRef.current, name) || !setPropsRef.current) return;
+            const resolvedDetail = createDetail ? createDetail() : detail;
+            if (createDetail && resolvedDetail === undefined) return;
             sequenceRef.current += 1;
             lastEmittedRef.current.set(name, Date.now());
             setPropsRef.current?.({
@@ -52,7 +64,7 @@ export const useDashEventPublisher = (
                     category,
                     sequence: sequenceRef.current,
                     timestamp: Date.now(),
-                    ...(detail === undefined ? {} : { detail }),
+                    ...(resolvedDetail === undefined ? {} : { detail: resolvedDetail }),
                 } satisfies DashEventData,
             });
         },
@@ -60,33 +72,41 @@ export const useDashEventPublisher = (
     );
 
     const emit = useCallback(
-        (name: string, category: EventCategory, detail?: unknown) => {
+        (name: string, category: EventCategory, detail?: unknown, createDetail?: () => unknown) => {
             const subscription = getEventSubscription(eventsRef.current, name);
-            if (!subscription) return;
+            if (!subscription || !setPropsRef.current) return;
 
             const debounce = normalizeDelay(subscription.debounce);
+            const pending = debounceTimersRef.current.get(name);
+            if (pending !== undefined) {
+                clearTimeout(pending);
+                debounceTimersRef.current.delete(name);
+            }
             if (debounce) {
-                const pending = debounceTimersRef.current.get(name);
-                if (pending) clearTimeout(pending);
                 debounceTimersRef.current.set(
                     name,
                     setTimeout(() => {
                         debounceTimersRef.current.delete(name);
-                        emitNow(name, category, detail);
+                        emitNow(name, category, detail, createDetail);
                     }, debounce)
                 );
                 return;
             }
 
             const throttle = normalizeDelay(subscription.throttle);
-            const previous = lastEmittedRef.current.get(name) ?? 0;
-            if (throttle && Date.now() - previous < throttle) return;
-            emitNow(name, category, detail);
+            const previous = lastEmittedRef.current.get(name);
+            if (throttle && previous !== undefined && Date.now() - previous < throttle) return;
+            emitNow(name, category, detail, createDetail);
         },
         [emitNow]
     );
 
     const getOptions = useCallback((name: string) => getEventSubscription(eventsRef.current, name), []);
+    const emitLazy = useCallback(
+        (name: string, category: EventCategory, createDetail: () => unknown) =>
+            emit(name, category, undefined, createDetail),
+        [emit]
+    );
 
-    return { emit, getOptions };
+    return { emit, emitLazy, getOptions };
 };

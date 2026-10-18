@@ -50,7 +50,7 @@ export interface TableExpandableConfig {
 export interface TableProps extends Omit<DataDisplayBaseProps, "children">, PersistenceProps, SemanticDOMProps {
     /** Ant Design bordered configuration. */
     bordered?: boolean;
-    /** Table column definitions. Set `searchable: true` for a built-in search filter dropdown or `editable: true` for immediate inline editing. Use `editable: {saveOnBlur: true, requiredMessage: "..."}` to edit on click, save on blur/Enter, and reject an empty value. */
+    /** Table column definitions. Set `searchable: true` for a built-in search filter dropdown or `editable: true` for immediate inline editing. Use `editable: {saveOnBlur: true, requiredMessage: "..."}` to edit on click, save on blur/Enter, and reject an empty value. Flat columns with plain Sortable titles automatically publish reordered columns on drop; no sorting callback is needed. Custom components, virtual tables, grouped headers and titles with callback IDs or custom handles/feedback retain their own sorting behavior. */
     columns?: JSONValue[];
     /** Default configuration applied to every column. */
     column?: Record<string, JSONValue>;

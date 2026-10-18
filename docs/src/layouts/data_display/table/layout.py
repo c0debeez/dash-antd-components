@@ -1268,7 +1268,7 @@ def drag_sort_columns():
                     "genderLabel": "男" if index % 2 == 0 else "女",
                     "email": f"user{index}@example.com",
                 }
-                for index, row in enumerate(DATA[:3])
+                for index, row in enumerate(DATA)
             ],
             pagination=False,
         ),
@@ -1721,23 +1721,13 @@ dacfuncs.table.dynamicActions = function () {
     );
 };
 """
-TABLE_DRAG_ROWS_JS = bundled_clientside_script("table-drag-rows.js")
-TABLE_DRAG_COLUMNS_JS = bundled_clientside_script("table-drag-columns.js")
+TABLE_DRAG_ROWS_JS = bundled_clientside_script("dnd-sort-order.js") + "\n" + bundled_clientside_script("table-drag-rows.js")
 TABLE_DRAG_ROWS_CALLBACK = """
 app.clientside_callback(
     ClientsideFunction(namespace="docs", function_name="reorderTableRows"),
     Output("table-drag-rows", "dataSource"),
     Input("table-drag-rows-provider", "dragEvent"),
     State("table-drag-rows", "dataSource"),
-    prevent_initial_call=True,
-)
-"""
-TABLE_DRAG_COLUMNS_CALLBACK = """
-app.clientside_callback(
-    ClientsideFunction(namespace="docs", function_name="reorderTableColumns"),
-    Output("table-drag-columns", "columns"),
-    Input("table-drag-columns-provider", "dragEvent"),
-    State("table-drag-columns", "columns"),
     prevent_initial_call=True,
 )
 """
@@ -2033,9 +2023,6 @@ DEMOS = (
         "列拖拽排序",
         "在列标题中使用 Sortable，在浏览器端调整列顺序。",
         drag_sort_columns,
-        python_callback=TABLE_DRAG_COLUMNS_CALLBACK,
-        javascript=TABLE_DRAG_COLUMNS_JS,
-        python_preamble="from dash import ClientsideFunction, Input, Output, State",
         wide=True,
     ),
     DemoSpec(

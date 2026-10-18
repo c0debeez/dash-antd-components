@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import json
-
-from dash import Input, Output, State, no_update
+from dash import ClientsideFunction, Input, Output, State
 from dash.exceptions import PreventUpdate
 
 import dash_antd_components as dac
@@ -47,33 +45,34 @@ def register_callbacks(app):
             return None, draggable
         return draggable, drop_label
 
-    @app.callback(
+    app.clientside_callback(
+        ClientsideFunction(namespace="docs", function_name="reorderSortableChildren"),
         Output("dnd-sortable-list", "children"),
         Output("dnd-sortable-event", "code"),
+        Output("dnd-sortable-order", "data"),
         Input("dnd-sortable-provider", "dragEvent"),
         State("dnd-sortable-list", "children"),
+        State("dnd-sortable-order", "data"),
         prevent_initial_call=True,
     )
-    def move_sortable_item(event, children):
-        if not event:
+
+    @app.callback(
+        Output("dnd-sortable-save-response", "data"),
+        Input("dnd-sortable-order", "data"),
+        prevent_initial_call=True,
+    )
+    def save_sortable_order(order):
+        """Validate the final order; the demo persists its acknowledgment in localStorage."""
+        if not order or len(order.get("ids", [])) != 5 or set(order["ids"]) != {f"sortable-{item}" for item in range(1, 6)}:
             raise PreventUpdate
+        return {"session": order["session"], "revision": order["revision"], "ids": order["ids"]}
 
-        event_output = json.dumps(event, ensure_ascii=False, indent=2)
-        if event["type"] != "dragEnd" or event["canceled"]:
-            return no_update, event_output
-
-        source = event.get("source") or {}
-        source_id = source.get("id")
-        target_index = source.get("index")
-        items = [{**item, "props": {**item["props"]}} for item in children]
-        source_index = next(
-            (index for index, item in enumerate(items) if str(item["props"].get("sortableId")) == str(source_id)),
-            None,
-        )
-        if source_index is None or not isinstance(target_index, int) or source_index == target_index:
-            return no_update, event_output
-        moved_item = items.pop(source_index)
-        items.insert(target_index, moved_item)
-        for index, item in enumerate(items):
-            item["props"]["index"] = index
-        return items, event_output
+    app.clientside_callback(
+        ClientsideFunction(namespace="docs", function_name="sortableSaveStatus"),
+        Output("dnd-sortable-saved", "data"),
+        Output("dnd-sortable-save-status", "code"),
+        Input("dnd-sortable-order", "data"),
+        Input("dnd-sortable-save-response", "data"),
+        State("dnd-sortable-saved", "data"),
+        prevent_initial_call=True,
+    )

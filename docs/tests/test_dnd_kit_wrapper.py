@@ -26,17 +26,24 @@ def test_dnd_configuration_is_json_serializable():
     assert props["dropAnimation"] == {"duration": 80}
 
 
-def test_column_adapter_preserves_selection_cells(dash_duo):
+@pytest.mark.parametrize("mode", ["default", "dark"])
+def test_column_adapter_preserves_selection_cells(dash_duo, mode):
     provider = drag_sort_columns()
     provider.children.rowSelection = {"selectedRowKeys": []}
     app = Dash(__name__, assets_folder=DOCS_ASSETS_FOLDER, suppress_callback_exceptions=True)
-    app.layout = provider
+    app.layout = dac.ConfigProvider(provider, theme={"algorithm": mode})
     register_table_callbacks(app)
     dash_duo.start_server(app)
     dash_duo.wait_for_element('#table-drag-columns [data-dnd-sortable="name"]', timeout=30)
-    assert len(dash_duo.driver.find_elements(By.CSS_SELECTOR, "#table-drag-columns input[type=checkbox]")) == 4
+    assert (
+        len(dash_duo.driver.find_elements(By.CSS_SELECTOR, "#table-drag-columns input[type=checkbox]"))
+        == len(provider.children.dataSource) + 1
+    )
     assert len(dash_duo.driver.find_elements(By.CSS_SELECTOR, "#table-drag-columns th[data-dnd-sortable]")) == 5
     assert "胡彦斌" in dash_duo.driver.find_element(By.CSS_SELECTOR, "#table-drag-columns tbody").text
+    assert dash_duo.driver.execute_script(
+        "return [...document.querySelectorAll('[data-dnd-overlay]')].every(node => node.getBoundingClientRect().height === 0)"
+    )
     assert dash_duo.get_logs() == []
 
 
@@ -61,14 +68,15 @@ def test_table_drag_examples_use_axis_constraints_and_clientside_callbacks():
         ("horizontal", 1),
         ("vertical", 1),
     ]
-    assert all(provider.eventTypes == ["dragEnd"] for provider in providers)
+    assert all(getattr(provider, "eventTypes", ["dragEnd"]) == ["dragEnd"] for provider in providers)
 
     app = Dash(__name__, suppress_callback_exceptions=True)
     register_table_callbacks(app)
-    for target in ("table-drag-rows.dataSource", "table-drag-columns.columns", "table-drag-handle.dataSource"):
+    for target in ("table-drag-rows.dataSource", "table-drag-handle.dataSource"):
         assert target in app.callback_map
         registration = next(item for item in app._callback_list if item["output"] == target)
         assert registration["clientside_function"]["namespace"] == "docs"
+    assert "table-drag-columns.columns" not in app.callback_map
 
 
 @pytest.mark.parametrize(
@@ -102,6 +110,30 @@ def test_table_drag_examples_reorder_without_server_callbacks(
                 widths: [...row.cells].map(cell => cell.getBoundingClientRect().width)}));
     """
     initial_rows = dash_duo.driver.execute_script(row_geometry, item_selector) if layout is not drag_sort_columns else []
+    dash_duo.driver.execute_script(
+        """
+        const selector = arguments[0], expected = arguments[1];
+        const fetch = window.fetch;
+        window.dragMetrics = {requests: 0, frames: 0};
+        window.fetch = function(input, ...args) {
+            if (String(input).includes('_dash-update-component')) window.dragMetrics.requests++;
+            return fetch.call(this, input, ...args);
+        };
+        window.addEventListener('pointerup', () => {
+            const started = performance.now();
+            const sample = () => {
+                window.dragMetrics.frames++;
+                const first = document.querySelector(selector);
+                if (first && (first.dataset.rowKey || first.innerText) === expected) {
+                    window.dragMetrics.dropMs = performance.now() - started;
+                } else if (performance.now() - started < 2000) requestAnimationFrame(sample);
+            };
+            requestAnimationFrame(sample);
+        }, {once: true, capture: true});
+        """,
+        item_selector,
+        expected_first,
+    )
     actions = ActionChains(dash_duo.driver).move_to_element(source).click_and_hold()
     if layout is drag_sort_columns:
         actions.move_by_offset(3, 0).pause(0.2).move_to_element(target)
@@ -158,6 +190,10 @@ def test_table_drag_examples_reorder_without_server_callbacks(
         for row in final_rows:
             assert row["height"] == pytest.approx(initial_by_key[row["key"]]["height"], abs=1)
             assert row["widths"] == pytest.approx(initial_by_key[row["key"]]["widths"], abs=1)
+    metrics = dash_duo.driver.execute_script("return window.dragMetrics")
+    assert metrics["requests"] == 0
+    assert metrics["dropMs"] < 150
+    print(f"{layout.__name__}: {metrics}")
     assert dash_duo.get_logs() == []
 
 
@@ -226,6 +262,9 @@ def test_table_drag_preview_moves_body_before_release(
             )
         )
         assert dash_duo.driver.find_elements(By.CSS_SELECTOR, "[data-dnd-overlay][data-dnd-dragging]")
+        assert dash_duo.driver.execute_script(
+            "return document.querySelector('[data-dnd-overlay][data-dnd-dragging]').getBoundingClientRect().height > 0"
+        )
     else:
         (
             ActionChains(dash_duo.driver)
@@ -250,6 +289,9 @@ def test_table_drag_preview_moves_body_before_release(
     if axis == "x":
         WebDriverWait(dash_duo.driver, 10).until(
             lambda driver: not driver.find_elements(By.CSS_SELECTOR, "[data-dnd-overlay][data-dnd-dragging]")
+        )
+        assert dash_duo.driver.execute_script(
+            "return [...document.querySelectorAll('[data-dnd-overlay]')].every(node => node.getBoundingClientRect().height === 0)"
         )
     assert dash_duo.get_logs() == []
 

@@ -16,6 +16,7 @@ import {
 } from "@antv/s2";
 import { Spin, theme as antdTheme, type GlobalToken } from "antd";
 import isEqual from "lodash/isEqual";
+import cloneDeep from "lodash/cloneDeep";
 import merge from "lodash/merge";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { SheetCellData, SheetProps } from "props/extensions/Sheet";
@@ -32,6 +33,7 @@ import SheetContext from "./sheet/context";
 
 const S2_FUNCTION_CONSTRUCTORS = { ColCell, DataCell, Line, Rect };
 const MAX_SELECTED_CELLS = 500;
+const EMPTY_THEME_CFG: NonNullable<SheetProps["themeCfg"]> = {};
 const S2_CELL_TYPES = [
     "cornerCell",
     "rowCell",
@@ -312,10 +314,10 @@ const getThemeCfg = (token: GlobalToken, themeCfg: SheetProps["themeCfg"] = {}, 
 };
 
 const resolveOptions = (options: SheetProps["options"] = {}, context: Record<string, unknown>) =>
-    resolveProp(options, context);
+    resolveProp(cloneDeep(options), context);
 
 const resolveDataCfg = (dataCfg: SheetProps["dataCfg"], context: Record<string, unknown>) =>
-    resolveProp(dataCfg, context);
+    resolveProp(cloneDeep(dataCfg), context);
 
 const resolveSheetOptions = (
     sheetType: SheetProps["sheetType"],
@@ -442,7 +444,7 @@ const Sheet = (props: SheetProps) => {
         adaptive,
         loading = false,
         sheetType = "pivot",
-        themeCfg = {},
+        themeCfg = EMPTY_THEME_CFG,
         themeColor,
         eventData: _eventData,
         selectionState: _selectionState,
@@ -464,7 +466,11 @@ const Sheet = (props: SheetProps) => {
     const tokenRef = useRef(token);
     const themeRef = useRef<"dark" | "default">("default");
     const functionContextRef = useRef<Record<string, unknown> | null>(null);
-    const { emit: emitEvent, getOptions: getEventOptions } = useDashEventPublisher("s2", events, setProps);
+    const {
+        emit: emitEvent,
+        emitLazy: emitLazyEvent,
+        getOptions: getEventOptions,
+    } = useDashEventPublisher("s2", events, setProps);
     const emitEventRef = useRef(emitEvent);
     const appliedDataCfgRef = useRef<SheetProps["dataCfg"] | null>(null);
     const appliedOptionsRef = useRef<SheetProps["options"] | null>(null);
@@ -489,10 +495,13 @@ const Sheet = (props: SheetProps) => {
         };
     }
     const functionContext = functionContextRef.current;
-    const resolvedThemeCfg =
-        sheetType === "gridAnalysis"
-            ? (merge({}, getThemeCfg(token, themeCfg, themeColor), getGridAnalysisThemeCfg(token)) as ThemeCfg)
-            : getThemeCfg(token, themeCfg, themeColor);
+    const resolvedThemeCfg = useMemo(
+        () =>
+            sheetType === "gridAnalysis"
+                ? (merge({}, getThemeCfg(token, themeCfg, themeColor), getGridAnalysisThemeCfg(token)) as ThemeCfg)
+                : getThemeCfg(token, themeCfg, themeColor),
+        [token, themeCfg, themeColor, sheetType]
+    );
     const resolvedThemeCfgRef = useRef(resolvedThemeCfg);
     resolvedThemeCfgRef.current = resolvedThemeCfg;
     const instanceSignal = useDeepCompareSignal({ sheetType });
@@ -550,16 +559,22 @@ const Sheet = (props: SheetProps) => {
         fonts.addEventListener("loadingdone", onFontsLoaded);
 
         const onClick = (payload: unknown) => {
-            const cell = normalizeCellEvent(sheet, payload);
-            if (cell) emitEvent("cell:click", "pointer", { cell });
+            emitLazyEvent("cell:click", "pointer", () => {
+                const cell = normalizeCellEvent(sheet, payload);
+                return cell ? { cell } : undefined;
+            });
         };
         const onDoubleClick = (payload: unknown) => {
-            const cell = normalizeCellEvent(sheet, payload);
-            if (cell) emitEvent("cell:doubleClick", "pointer", { cell });
+            emitLazyEvent("cell:doubleClick", "pointer", () => {
+                const cell = normalizeCellEvent(sheet, payload);
+                return cell ? { cell } : undefined;
+            });
         };
         const onHover = (payload: unknown) => {
-            const cell = normalizeCellEvent(sheet, payload);
-            if (cell) emitEvent("cell:hover", "pointer", { cell });
+            emitLazyEvent("cell:hover", "pointer", () => {
+                const cell = normalizeCellEvent(sheet, payload);
+                return cell ? { cell } : undefined;
+            });
         };
         const onPointerLeave = () => {
             emitEvent("cell:pointerleave", "pointer");
@@ -619,7 +634,7 @@ const Sheet = (props: SheetProps) => {
             }
         };
         // instanceSignal intentionally recreates the S2 instance.
-    }, [emitEvent, functionContext, getEventOptions, id, instanceSignal, sheetType]);
+    }, [emitEvent, emitLazyEvent, functionContext, getEventOptions, id, instanceSignal, sheetType]);
 
     useResizeObserver(
         () => {

@@ -26,6 +26,7 @@ This file is the operational handoff for agents working in this repository. Read
 - Chart, Sheet, and Infographic share deep comparison, resize observation, browser download, and theme helpers under `src/utils/`.
 - Webpack emits a broad `async-viz.js` for modules used by at least two visualization entry chunks. This replaces the narrow `async-antv-shared.js` package-name allowlist and captures Lodash, event emitters, AntV internals, and shared exports.
 - `SheetSwitcherPatched` uses `@dnd-kit/react`, consistent with `src/components/fragments/DndKit.tsx`. Direct `react-beautiful-dnd` and `@types/react-beautiful-dnd` dependencies are removed; S2 may still retain them transitively.
+- DndKit drag feedback stays in React. The Table flat-column adapter commits `columns` through `setProps` on drop; do not register a second column-reorder callback. Table rows, Listy, and generic sortable demos commit through synchronous clientside callbacks in `docs/src/assets/js/bundle.js`. Optimistic sortables use the final `source.index`, even when the target is the source itself. Sortable save callbacks receive only final business IDs and revisions; save acknowledgments must not rebuild the list or overwrite newer orders.
 - Unused `@reactuses/core` is removed.
 - JavaScript and backend builds complete successfully. Docs builds, translation checks, and Pyright pass through root scripts; several inherited tests still need follow-up. Browser tests were attempted previously but ChromeDriver reset the session connection before the first browser assertion; rerun them in a working browser environment.
 - If browser tests cannot run in this environment, do not treat this as a blocker: complete static validation, state explicitly in your handoff which `dash_duo` tests were not executed, and do not mark browser-facing behavior as verified.
@@ -84,6 +85,9 @@ The local `plotly-dash-component-converter` skill is the baseline. Apply this se
 
 ## Dash Boundary Rules
 
+- `resolveProp` preserves unchanged JSON object/array references. Adapters that write to a resolved configuration must copy that configuration first; Chart/Sheet clone engine inputs at the runtime boundary. Function wrappers look up the current registry at invocation so memoized adapters support late registration and replacement.
+- Use `useDashEventPublisher().emitLazy` for optional expensive event normalization. Factories run only for accepted events; returning `undefined` suppresses an invalid event. Controlled selection/sort/filter state remains independent of event subscriptions.
+- Fragment publishes changed fields only. Visualization default themes are memoized by token/configuration. Additional locale resources are grouped by language (`async-locale-fr`, etc.); keep generated lazy resource discovery aligned with emitted chunks.
 - Public props cross a JSON boundary. Allow strings, numbers, booleans, null, arrays, plain objects, and intentional Dash component slots.
 - Never emit React events, DOM nodes, class instances, Date, Map, Set, functions, or cyclic values through `setProps`.
 - Normalize events into stable records with a name/type, JSON-safe detail, and timestamp. Use `useDashEventPublisher` for Chart/Sheet event streams.
