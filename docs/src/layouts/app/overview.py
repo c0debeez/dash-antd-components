@@ -237,7 +237,7 @@ def overview_code(
             copyable=copyable,
             showLineNumbers=show_line_numbers,
             theme="system",
-            className="min-h-0 flex-1 rounded-none",
+            className="overview-source min-h-0 flex-1 rounded-none border-0!",
             **({"id": content_id} if content_id else {}),
         )
         if language
@@ -245,7 +245,7 @@ def overview_code(
             html.Code(code),
             className=(
                 "m-0 min-h-0 flex-1 overflow-x-auto bg-white p-4 font-mono text-sm leading-6 "
-                "text-gray-900 dark:bg-[#101723] dark:text-[#e6ecf4]"
+                "text-gray-900 dark:bg-[#161b22] dark:text-[#e6edf3]"
             ),
             **({"id": content_id} if content_id else {}),
         )
@@ -255,16 +255,16 @@ def overview_code(
             html.Div(
                 label,
                 className=(
-                    "border-0 border-b border-solid border-gray-200 bg-gray-50 px-4 py-2 "
-                    "text-xs font-semibold text-gray-600 dark:border-[#2d3e55] "
-                    "dark:bg-[#172235] dark:text-[#aab9cb]"
+                    "border-0 border-b border-solid border-[#dfe3e8] bg-[#f5f6f7] px-4 py-2 "
+                    "text-xs font-semibold text-gray-600 dark:border-[#30363d] "
+                    "dark:bg-[#191f27] dark:text-[#b1bac4]"
                 ),
             ),
             content,
         ],
         className=(
             "flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-md border border-solid "
-            "border-gray-200 dark:border-[#2d3e55]"
+            "border-[#dfe3e8] dark:border-[#30363d]"
         ),
     )
 
@@ -348,11 +348,11 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
                             ),
                             dac.Space(
                                 [
-                                    dac.Tag("Python >= 3.9", color="blue"),
-                                    dac.Tag("Dash >= 2.0.0", color="cyan"),
+                                    dac.Tag("Python >= 3.9"),
+                                    dac.Tag("Dash >= 2.0.0"),
                                     dac.Tag(
                                         text("overview_dash_recommended", locale),
-                                        color="green",
+                                        color="blue",
                                     ),
                                 ],
                                 wrap=True,
@@ -557,7 +557,7 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
                                         className="mb-0",
                                     ),
                                 ],
-                                className="rounded-md border border-solid border-gray-200 p-5 dark:border-[#263347]",
+                                className="rounded-md border border-solid border-gray-200 p-5 dark:border-[#262e38]",
                             ),
                             html.Div(
                                 [
@@ -572,7 +572,7 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
                                         className="mb-0",
                                     ),
                                 ],
-                                className="rounded-md border border-solid border-gray-200 p-5 dark:border-[#263347]",
+                                className="rounded-md border border-solid border-gray-200 p-5 dark:border-[#262e38]",
                             ),
                             html.Div(
                                 [
@@ -587,7 +587,7 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
                                         className="mb-0",
                                     ),
                                 ],
-                                className="rounded-md border border-solid border-gray-200 p-5 dark:border-[#263347]",
+                                className="rounded-md border border-solid border-gray-200 p-5 dark:border-[#262e38]",
                             ),
                         ],
                         className="grid gap-4 md:grid-cols-3",

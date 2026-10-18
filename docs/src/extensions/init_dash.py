@@ -2,7 +2,7 @@
 
 import json
 from functools import wraps
-from typing import Any, cast
+from typing import Any
 
 from dash import Dash
 from dash.backends._fastapi import reset_current_request, set_current_request
@@ -12,6 +12,7 @@ from fastapi import FastAPI, Request
 from ..config import ASSETS_PATH
 from ..layouts.app import configure_dash, handle_callback_error
 from ..mcp import configure_docs_mcp
+from ..utils.theme import DOCS_DARK_THEME, DOCS_LIGHT_THEME
 
 configure_docs_mcp()
 
@@ -37,7 +38,11 @@ def fix_devtools_plus_callback_metadata() -> None:
 def init_dash(app: FastAPI) -> None:
     """Create and bind one Dash application to a FastAPI instance."""
 
-    setup(background="#f7f9fc", dark_background="#0b1018", loader="antd")
+    setup(
+        background=DOCS_LIGHT_THEME["token"]["colorBgLayout"],
+        dark_background=DOCS_DARK_THEME["token"]["colorBgLayout"],
+        loader="antd",
+    )
 
     @app.middleware("http")
     async def dash_request_context(request: Request, call_next):

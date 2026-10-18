@@ -151,11 +151,13 @@ def register_callbacks(app) -> None:
                 namespace: 'dash_antd_components',
                 type: 'Icon',
                 props: {icon: collapsed ? 'menu-unfold-outlined' : 'menu-fold-outlined'}
-            }, label || dash_clientside.no_update, label || dash_clientside.no_update];
+            }, label || dash_clientside.no_update, label || dash_clientside.no_update,
+                collapsed ? 'false' : 'true'];
         }""",
         Output("sider-trigger", "icon"),
         Output("sider-tooltip", "title"),
         Output("sider-trigger", "aria-label"),
+        Output("sider-trigger", "aria-expanded"),
         Input("sider", "collapsed"),
         Input("locale", "data"),
         State("chrome-labels", "data"),

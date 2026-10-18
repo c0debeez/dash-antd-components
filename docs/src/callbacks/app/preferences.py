@@ -6,7 +6,7 @@ import json
 
 from dash import Input, Output, State
 
-from ...utils.fonts import DOCS_FONT_TOKENS
+from ...utils.theme import DOCS_DARK_THEME, DOCS_LIGHT_THEME
 
 
 def register_callbacks(app) -> None:
@@ -94,56 +94,12 @@ def register_callbacks(app) -> None:
             document.documentElement.lang = value.locale;
             document.documentElement.dir = value.direction;
             document.title = english ? 'Dash Antd Components Documentation' : 'Dash Antd Components 组件文档';
-            const fontTokens = __DOCS_FONT_TOKENS__;
-            const theme = {token: {...fontTokens, colorBgLayout: '#f7f9fc'}};
+            const theme = dark ? __DOCS_DARK_THEME__ : __DOCS_LIGHT_THEME__;
             const algorithms = [];
             if (dark) algorithms.push('dark');
             if (value.compact) algorithms.push('compact');
             if (algorithms.length === 1) theme.algorithm = algorithms[0];
             if (algorithms.length > 1) theme.algorithm = algorithms;
-            if (dark) {
-                theme.token = {
-                    ...fontTokens,
-                    colorPrimary: '#2f81f7',
-                    colorBgBase: '#0b1018',
-                    colorBgLayout: '#0b1018',
-                    colorBgContainer: '#101723',
-                    colorBgElevated: '#172235',
-                    colorBorder: '#2d3e55',
-                    colorBorderSecondary: '#263347',
-                    colorText: '#e6ecf4',
-                    colorTextSecondary: '#aab9cb',
-                    colorTextTertiary: '#8193ac',
-                };
-                theme.components = {
-                    Layout: {
-                        bodyBg: '#0b1018',
-                        headerBg: 'transparent',
-                        lightSiderBg: '#06090e',
-                        siderBg: '#06090e',
-                    },
-                    Menu: {
-                        itemBg: '#06090e',
-                        subMenuItemBg: '#06090e',
-                        itemColor: '#aab9cb',
-                        itemHoverBg: '#111c2c',
-                        itemSelectedBg: '#0e2a53',
-                        itemSelectedColor: '#4b99ff',
-                        darkItemBg: '#06090e',
-                        darkItemColor: '#aab9cb',
-                        darkItemHoverBg: '#111c2c',
-                        darkItemSelectedBg: '#0e2a53',
-                        darkItemSelectedColor: '#4b99ff',
-                        darkPopupBg: '#101723',
-                    },
-                    Input: {
-                        activeBg: '#101723',
-                        hoverBg: '#101723',
-                        activeBorderColor: '#4777c5',
-                        hoverBorderColor: '#476388',
-                    },
-                };
-            }
             const noUpdate = dash_clientside.no_update;
             const siderTheme = dark ? 'dark' : 'light';
             return [JSON.stringify(theme) === JSON.stringify(currentTheme) ? noUpdate : theme,
@@ -151,7 +107,9 @@ def register_callbacks(app) -> None:
                 value.locale === currentLocale ? noUpdate : value.locale,
                 !value.happy === currentHappyDisabled ? noUpdate : !value.happy,
                 siderTheme === currentSiderTheme ? noUpdate : siderTheme];
-        }""".replace("__DOCS_FONT_TOKENS__", json.dumps(DOCS_FONT_TOKENS)),
+        }""".replace("__DOCS_DARK_THEME__", json.dumps(DOCS_DARK_THEME)).replace(
+            "__DOCS_LIGHT_THEME__", json.dumps(DOCS_LIGHT_THEME)
+        ),
         Output("config-provider", "theme"),
         Output("config-provider", "direction"),
         Output("config-provider", "locale"),

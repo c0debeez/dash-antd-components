@@ -23,8 +23,8 @@ from src.layouts.app import (
 from src.layouts.app.chrome import chrome_labels, sidebar_labels
 from src.layouts.app.overview import technology_badges
 from src.layouts.registry import page_module_names
-from src.utils.fonts import DOCS_FONT_TOKENS
 from src.utils.i18n import document_text
+from src.utils.theme import DOCS_DARK_THEME, DOCS_LIGHT_THEME
 
 import dash_antd_components as dac
 
@@ -82,9 +82,9 @@ def test_initial_navigation_avoids_redundant_server_responses():
 
     render = next(unwrap(callback["callback"]) for key, callback in app.callback_map.items() if "content.data-route-ready" in key)
     route = {"kind": "overview", "key": None}
-    assert render(route, "zh-cn", "false", "zh-cn") == (no_update, "overview", "zh-cn")
-    assert render(route, "en-us", "false", "zh-cn")[0] is not no_update
-    assert render(route, "zh-cn", "overview", "zh-cn") == (no_update, no_update, no_update)
+    assert render(route, "zh-cn", "idle", "false", "zh-cn") == (no_update, "overview", "zh-cn")
+    assert render(route, "en-us", "idle", "false", "zh-cn")[0] is not no_update
+    assert render(route, "zh-cn", "idle", "overview", "zh-cn") == (no_update, no_update, no_update)
 
 
 def test_header_displays_library_version_next_to_brand_and_centers_search():
@@ -104,29 +104,31 @@ def test_header_displays_library_version_next_to_brand_and_centers_search():
     assert "md:top-1/2" in search_container.className
     assert "md:-translate-y-1/2" in search_container.className
     assert "fixed inset-x-0 top-0" in header.className
-    assert "border-[#f0f0f0] bg-white!" in header.className
-    assert "dark:border-[rgba(111,157,254,0.18)]!" in header.className
-    assert "dark:bg-transparent! dark:backdrop-blur-[6px]" in header.className
-    assert "dark:text-[#e6ecf4]!" in header.className
+    assert "border-[#e4e8ec]" in header.className
+    assert "dark:border-[#262e38]!" in header.className
+    assert "bg-white/85!" not in header.className
+    assert "dark:bg-[#0d1117]/85!" not in header.className
+    assert "dark:text-[#e6edf3]!" in header.className
     layout = cast(Any, _component_by_id(app.layout, "usage-layout"))
-    assert "dark:bg-[#0b1018]!" in layout.className
-    assert any("dark:bg-[#0b1018]!" in getattr(child, "className", "") for child in layout.children)
+    assert "dark:bg-[#0d1117]!" in layout.className
+    assert any("dark:bg-[#0d1117]!" in getattr(child, "className", "") for child in layout.children)
     assert _component_by_id(header, "usage-menu-trigger") is None
     assert isinstance(header.children[0], dac.Link)
     assert header.children[0].href == app.get_relative_path("/")
     assert header.children[0].children[0].src.endswith("/assets/images/logo.svg")
-    assert header.children[0].children[1].children == "Dash Antd Components"
+    assert header.children[0].children[1].children == "Dash Ant Design"
     search_input = cast(Any, _component_by_id(header, "search-query"))
     assert "rounded-full!" in search_input.className
-    assert "dark:border-[#2d3e55]! dark:bg-[#101723]!" in search_input.className
-    assert "dark:focus-within:border-[#4777c5]!" in search_input.className
+    assert "dark:border-[#30363d]! dark:bg-[#161b22]!" in search_input.className
+    assert "dark:focus-within:border-[#58a6ff]!" in search_input.className
     assert search_input.suffix.children == "Ctrl K"
     content_scroll = cast(Any, _component_by_id(app.layout, "content-scroll"))
     assert content_scroll.children[0].id == "page-header"
-    assert content_scroll.style["marginTop"] == "var(--usage-header-height)"
-    assert "bg-[#f7f9fc]" in content_scroll.className
-    assert "dark:bg-[#0b1018]" in content_scroll.className
-    assert "pt-5!" in content_scroll.className
+    assert content_scroll.style["height"] == "100vh"
+    assert "marginTop" not in content_scroll.style
+    assert "bg-[#f7f8f9]" in content_scroll.className
+    assert "dark:bg-[#0d1117]" in content_scroll.className
+    assert "pt-5!" not in content_scroll.className
 
 
 def test_demo_code_modal_scrolls_and_wraps_long_lines():
@@ -155,14 +157,14 @@ def test_sider_uses_light_theme_and_edge_collapse_control():
     assert edge_button.id == "sider-trigger"
     assert edge_button.type == "text"
     assert edge_button.shape == "default"
-    assert "h-6! w-6! min-w-6!" in edge_button.className
-    assert "dark:border-[#2d3e55] dark:bg-[#101723]!" in edge_button.className
-    assert "dark:border-[#263347] dark:bg-[#06090e]!" in sider.className
-    assert "dark:bg-[#06090e]!" in menu.className
-    assert "dark:[&_.ant-menu-sub]:bg-[#06090e]!" in menu.className
-    assert "dark:[&_.ant-menu-item-selected]:bg-[#0e2a53]!" in menu.className
-    assert "dark:[&_.ant-menu-item-selected]:text-[#4b99ff]!" in menu.className
-    assert "shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)" in edge_button.className
+    assert getattr(edge_button, "aria-controls") == "sidebar-menu"
+    assert getattr(edge_button, "aria-expanded") == "true"
+    assert "-end-3.5" in edge_control.className
+    assert "dark:border-[#262e38] dark:bg-[#10151c]!" in sider.className
+    assert "dark:bg-[#10151c]!" in menu.className
+    assert "dark:[&_.ant-menu-sub]:bg-[#10151c]!" in menu.className
+    assert "dark:[&_.ant-menu-item-selected]:bg-[#172940]!" in menu.className
+    assert "dark:[&_.ant-menu-item-selected]:text-[#79b8ff]!" in menu.className
     assert "pt-8" not in menu.className
     assert len(sider.children.children) == 2
     assert sider.style["height"] == "calc(100vh - var(--usage-header-height))"
@@ -174,16 +176,34 @@ def test_config_provider_uses_dark_layout_theme_tokens():
     app = Dash(__name__)
     configure_dash(app)
     provider = cast(Any, _component_by_id(app.layout, "config-provider"))
-    assert provider.theme == {"token": {**DOCS_FONT_TOKENS, "colorBgLayout": "#f7f9fc"}}
+    assert provider.theme == DOCS_LIGHT_THEME
 
-    preference_script = next(script for script in app._inline_scripts if "const fontTokens =" in script)
+    preference_script = next(script for script in app._inline_scripts if "const theme = dark" in script)
     assert "theme.algorithm = algorithms" in preference_script
-    assert "if (dark) {" in preference_script
-    assert "colorBgContainer: '#101723'" in preference_script
-    assert "colorBgLayout: '#0b1018'" in preference_script
-    assert "colorBgLayout: '#f7f9fc'" in preference_script
-    assert "lightSiderBg: '#06090e'" in preference_script
-    assert "darkItemSelectedBg: '#0e2a53'" in preference_script
+    assert '"colorBgContainer": "#161b22"' in preference_script
+    assert '"colorBgLayout": "#0d1117"' in preference_script
+    assert '"colorBgLayout": "#f7f8f9"' in preference_script
+    assert '"lightSiderBg": "#10151c"' in preference_script
+    assert '"darkItemSelectedBg": "#172940"' in preference_script
+
+
+def test_document_palette_text_contrast():
+    def luminance(color):
+        channels = [int(color[index : index + 2], 16) / 255 for index in (1, 3, 5)]
+        linear = [value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4 for value in channels]
+        return sum(value * weight for value, weight in zip(linear, (0.2126, 0.7152, 0.0722), strict=True))
+
+    for theme, keyword in ((DOCS_LIGHT_THEME, "#a6264c"), (DOCS_DARK_THEME, "#f0a4bc")):
+        tokens = theme["token"]
+        pairs = [
+            (tokens["colorText"], tokens["colorBgLayout"]),
+            (tokens["colorTextSecondary"], tokens["colorBgLayout"]),
+            (tokens["colorText"], tokens["colorInfoBg"]),
+            (keyword, tokens["colorBgContainer"]),
+        ]
+        for foreground, background in pairs:
+            lighter, darker = sorted((luminance(foreground), luminance(background)), reverse=True)
+            assert (lighter + 0.05) / (darker + 0.05) >= 4.5
 
 
 def test_overview_displays_dash_version_before_backend_versions():

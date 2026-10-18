@@ -103,8 +103,9 @@ def demo_card(demo, get_relative_path, locale="zh-cn", standalone=False):
         ],
         id=demo.id,
         className=(
-            "min-w-0 scroll-mt-24 rounded-lg border border-solid border-slate-200 bg-white p-6 shadow-sm "
-            "dark:border-[#263347] dark:bg-[#101723]"
+            "min-w-0 scroll-mt-24 rounded-lg border border-solid border-[var(--ant-color-border-secondary)] "
+            "bg-white p-6 shadow-[0_1px_3px_rgba(31,35,40,0.04)] dark:shadow-sm "
+            "dark:border-[#262e38] dark:bg-[#161b22]"
         ),
         **{"data-usage-demo-id": demo.id},
     )

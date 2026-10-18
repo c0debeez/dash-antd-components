@@ -185,11 +185,98 @@
     opacity: 1;
 }
 
+#sider-trigger {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    padding: 0;
+    border: 1px solid var(--ant-color-border-secondary);
+    border-radius: 6px;
+    background: var(--ant-color-bg-container);
+    color: var(--ant-color-text-secondary);
+    box-shadow: none;
+    transition: background-color 120ms, color 120ms, border-color 120ms;
+}
+
+#sider-trigger::after {
+    /* Extend the hit target to 36px without enlarging the visible control. */
+    content: "";
+    position: absolute;
+    inset: -5px;
+}
+
+#sider-trigger:hover {
+    background: var(--ant-color-fill-secondary);
+    color: var(--ant-color-text);
+    border-color: var(--ant-color-border);
+}
+
+#sider-trigger:focus-visible {
+    outline: 2px solid var(--ant-color-primary);
+    outline-offset: 3px;
+}
+
+#header {
+    background-color: color-mix(in srgb, var(--layout-bg) 72%, transparent);
+    background-image: radial-gradient(transparent 1px, color-mix(in srgb, var(--layout-bg) 35%, transparent) 1px);
+    background-size: 4px 4px;
+    -webkit-backdrop-filter: saturate(50%) blur(12px);
+    backdrop-filter: saturate(50%) blur(12px);
+}
+
+#content-scroll {
+    /* Scroll content behind the fixed translucent header so its blur is visible. */
+    padding-top: calc(var(--usage-header-height) + 1.25rem);
+    scroll-padding-top: var(--usage-header-height);
+}
+
+#content-scroll[data-scrollbar-proxy] {
+    scrollbar-width: none;
+}
+
+#content-scroll[data-scrollbar-proxy]::-webkit-scrollbar {
+    display: none;
+}
+
+#document-scrollbar {
+    position: fixed;
+    inset-inline-end: 0;
+    bottom: 0;
+    width: 16px;
+    overflow-x: hidden;
+    overflow-y: scroll;
+    overscroll-behavior: contain;
+    z-index: 899;
+    scrollbar-color: #8c959f transparent;
+    scrollbar-width: thin;
+}
+
+:root.dark #document-scrollbar {
+    scrollbar-color: #484f58 transparent;
+}
+
+.overview-source .token.keyword {
+    color: #a6264c !important;
+}
+
+:root.dark .overview-source .token.keyword {
+    color: #f0a4bc !important;
+}
+
+#document-scrollbar > div {
+    width: 1px;
+    pointer-events: none;
+}
+
 #header[hidden]+#content-scroll {
     padding-top: 1.25rem !important;
 }
 
 @media (min-width: 48rem) {
+    #content-scroll {
+        padding-top: calc(var(--usage-header-height) + 2rem);
+    }
+
     #header[hidden]+#content-scroll {
         padding-top: 2rem !important;
     }

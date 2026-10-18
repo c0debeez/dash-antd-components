@@ -10,8 +10,8 @@ import dash_antd_components as dac
 
 from ...callbacks import register_callbacks
 from ...metadata import LIBRARY_VERSION
-from ...utils.fonts import DOCS_FONT_TOKENS
 from ...utils.i18n import text
+from ...utils.theme import DOCS_LIGHT_THEME
 from .chrome import (
     breadcrumb,
     chrome_labels,
@@ -39,7 +39,7 @@ from .overview import overview
 
 def index_string():
     return r"""<!DOCTYPE html>
-<html class="bg-[#f7f9fc] dark:bg-[#0b1018]">
+<html class="bg-[#f7f8f9] dark:bg-[#0d1117]">
   <head>
     {%metas%}<title>{%title%}</title>{%favicon%}{%css%}
     <script>
@@ -109,9 +109,9 @@ def index_string():
       })();
     </script>
     <style>html,body,#react-entry-point{height:100%;overflow:hidden;overscroll-behavior-x:contain} :root[lang="en-us"] [data-locale]:not([data-locale="en-us"]),:root[lang="zh-cn"] [data-locale]:not([data-locale="zh-cn"]){visibility:hidden!important} #usage-layout{display:flex;flex-direction:row;height:100vh;min-height:0;overflow:hidden} #sider{transition:width .2s,flex-basis .2s,min-width .2s,max-width .2s!important} #sider>.ant-layout-sider-children{height:100%} #sidebar-menu .ant-menu-item-icon{display:inline-flex;align-items:center;justify-content:center;width:1em;min-width:1em;height:1em} :root.usage-standalone #sider,:root.usage-standalone #header{display:none!important} :root #content[data-route-ready="false"]{visibility:hidden} :root.usage-standalone #content-scroll{padding-top:1.25rem!important}</style>
-    <style>:root{--usage-header-height:4rem;--layout-bg:#f7f9fc} @media(prefers-color-scheme:dark){:root{--layout-bg:#0b1018}} :root.light{--layout-bg:#f7f9fc} :root.dark{--layout-bg:#0b1018} #usage-layout>.ant-layout{min-width:0;flex:1;height:100vh} :root:not([data-initial-chrome-locale]) #react-entry-point [data-locale]{visibility:visible!important}</style>
+    <style>:root{--usage-header-height:4rem;--layout-bg:#f7f8f9} @media(prefers-color-scheme:dark){:root{--layout-bg:#0d1117}} :root.light{--layout-bg:#f7f8f9} :root.dark{--layout-bg:#0d1117} #usage-layout>.ant-layout{min-width:0;flex:1;height:100vh} :root:not([data-initial-chrome-locale]) #react-entry-point [data-locale]{visibility:visible!important}</style>
   </head>
-  <body class="bg-[#f7f9fc] dark:bg-[#0b1018]">
+  <body class="bg-[#f7f8f9] dark:bg-[#0d1117]">
   {%app_entry%}
    <footer>{%config%}{%scripts%}{%renderer%}</footer></body>
 </html>"""
@@ -172,13 +172,13 @@ def configure_dash(app: Dash) -> None:
                                                 defaultOpenKeys=[],
                                                 triggerSubMenuAction="click",
                                                 className=(
-                                                    "border-0 dark:bg-[#06090e]! "
-                                                    "dark:text-[#aab9cb]! "
-                                                    "dark:[&_.ant-menu-sub]:bg-[#06090e]! "
-                                                    "dark:[&_.ant-menu-item]:text-[#aab9cb]! "
-                                                    "dark:[&_.ant-menu-submenu-title]:text-[#aab9cb]! "
-                                                    "dark:[&_.ant-menu-item-selected]:bg-[#0e2a53]! "
-                                                    "dark:[&_.ant-menu-item-selected]:text-[#4b99ff]! "
+                                                    "border-0 dark:bg-[#10151c]! "
+                                                    "dark:text-[#b1bac4]! "
+                                                    "dark:[&_.ant-menu-sub]:bg-[#10151c]! "
+                                                    "dark:[&_.ant-menu-item]:text-[#b1bac4]! "
+                                                    "dark:[&_.ant-menu-submenu-title]:text-[#b1bac4]! "
+                                                    "dark:[&_.ant-menu-item-selected]:bg-[#172940]! "
+                                                    "dark:[&_.ant-menu-item-selected]:text-[#79b8ff]! "
                                                     "![scrollbar-width:none] "
                                                     "[&::-webkit-scrollbar]:!hidden"
                                                 ),
@@ -195,20 +195,17 @@ def configure_dash(app: Dash) -> None:
                                                                 "fontSize": 14,
                                                             },
                                                         ),
-                                                        **{"aria-label": text("collapse_menu", "zh-cn")},
-                                                        className=(
-                                                            "h-6! w-6! min-w-6! p-0! "
-                                                            "border border-solid border-[#f0f0f0] bg-white! "
-                                                            "dark:border-[#2d3e55] dark:bg-[#101723]! "
-                                                            "shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05),0_1px_4px_-1px_rgba(25,15,15,0.07),0_0_1px_0_rgba(0,0,0,0.08)] "
-                                                            "dark:shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4),0_1px_4px_-1px_rgba(0,0,0,0.24),0_0_0_1px_rgba(255,255,255,0.14)]"
-                                                        ),
+                                                        **{
+                                                            "aria-label": text("collapse_menu", "zh-cn"),
+                                                            "aria-expanded": "true",
+                                                            "aria-controls": "sidebar-menu",
+                                                        },
                                                     ),
                                                     id="sider-tooltip",
                                                     title=text("collapse_menu", "zh-cn"),
                                                     placement="right",
                                                 ),
-                                                className="absolute -right-3 top-2 z-1210",
+                                                className="absolute -end-3.5 top-1.5 z-1210",
                                             ),
                                         ],
                                         className="relative flex h-full min-h-0 flex-col",
@@ -233,8 +230,8 @@ def configure_dash(app: Dash) -> None:
                                     collapsible=True,
                                     trigger=None,
                                     className=(
-                                        "border-r border-solid border-[#f0f0f0] "
-                                        "bg-white! dark:border-[#263347] dark:bg-[#06090e]!"
+                                        "border-r border-solid border-[#e4e8ec] "
+                                        "bg-white! dark:border-[#262e38] dark:bg-[#10151c]!"
                                     ),
                                 ),
                                 dac.Layout(
@@ -300,18 +297,24 @@ def configure_dash(app: Dash) -> None:
                                                                         "Ctrl K",
                                                                         className=(
                                                                             "hidden min-w-12 rounded-md border border-solid "
-                                                                            "border-[#f0f0f0] bg-[#f5f5f5] px-1.5 py-0.5 "
-                                                                            "dark:border-[#2d3e55] dark:bg-[#172235] "
+                                                                            "border-[#e4e8ec] bg-[#f0f3f6] px-1.5 py-0.5 "
+                                                                            "dark:border-[#30363d] dark:bg-[#1c232d] "
                                                                             "text-center font-mono text-[11px] font-medium "
                                                                             "leading-4 md:inline"
                                                                         ),
                                                                     ),
                                                                     className=(
                                                                         "h-10! w-full rounded-full! px-3.5! "
-                                                                        "dark:border-[#2d3e55]! dark:bg-[#101723]! "
-                                                                        "dark:focus-within:border-[#4777c5]! "
-                                                                        "dark:[&_.ant-input]:text-[#e6ecf4]! "
-                                                                        "dark:[&_.ant-input::placeholder]:text-[#8193ac]! "
+                                                                        "border-[#c8cfd7]! hover:border-[#8c959f]! "
+                                                                        "focus-within:border-[#1677ff]! "
+                                                                        "bg-[#f7f8f9]! hover:bg-white! focus-within:bg-white! "
+                                                                        "dark:border-[#30363d]! dark:bg-[#161b22]! "
+                                                                        "dark:hover:border-[#6e7681]! "
+                                                                        "dark:hover:bg-[#161b22]! "
+                                                                        "dark:focus-within:bg-[#161b22]! "
+                                                                        "dark:focus-within:border-[#58a6ff]! "
+                                                                        "dark:[&_.ant-input]:text-[#e6edf3]! "
+                                                                        "dark:[&_.ant-input::placeholder]:text-[#8b949e]! "
                                                                         "[&_.ant-input]:text-sm [&_.ant-input]:font-medium "
                                                                         "[&_.ant-input-prefix]:me-2.5! "
                                                                         "[&_.ant-input-suffix]:ms-2! "
@@ -327,10 +330,10 @@ def configure_dash(app: Dash) -> None:
                                                                         selectable=True,
                                                                         className=(
                                                                             "max-h-[360px] overflow-x-hidden overflow-y-auto "
-                                                                            "border-0 px-2 py-2 dark:bg-[#101723]! "
-                                                                            "dark:[&_.ant-menu-item]:text-[#aab9cb]! "
-                                                                            "dark:[&_.ant-menu-item-selected]:bg-[#0e2a53]! "
-                                                                            "dark:[&_.ant-menu-item-selected]:text-[#4b99ff]! "
+                                                                            "border-0 px-2 py-2 dark:bg-[#161b22]! "
+                                                                            "dark:[&_.ant-menu-item]:text-[#b1bac4]! "
+                                                                            "dark:[&_.ant-menu-item-selected]:bg-[#172940]! "
+                                                                            "dark:[&_.ant-menu-item-selected]:text-[#79b8ff]! "
                                                                             "[&_.ant-menu-item]:!my-0.5 "
                                                                             "[&_.ant-menu-item]:!h-10 "
                                                                             "[&_.ant-menu-item]:!leading-10"
@@ -342,7 +345,7 @@ def configure_dash(app: Dash) -> None:
                                                                         "absolute left-0 right-0 top-[calc(100%+8px)] "
                                                                         "z-[1300] overflow-hidden rounded-lg border border-solid "
                                                                         "border-[#f0f0f0] bg-white shadow-lg "
-                                                                        "dark:border-[#2d3e55] dark:bg-[#101723]"
+                                                                        "dark:border-[#30363d] dark:bg-[#161b22]"
                                                                     ),
                                                                 ),
                                                             ],
@@ -445,7 +448,7 @@ def configure_dash(app: Dash) -> None:
                                                         "[&_.ant-btn]:!items-center "
                                                         "[&_.ant-btn]:!justify-center "
                                                         "[&_.ant-btn]:!p-0 "
-                                                        "dark:[&_.ant-btn]:text-[#aab9cb]!"
+                                                        "dark:[&_.ant-btn]:text-[#b1bac4]!"
                                                     ),
                                                 ),
                                             ],
@@ -455,10 +458,9 @@ def configure_dash(app: Dash) -> None:
                                                 "fixed inset-x-0 top-0 z-[900] "
                                                 "flex items-center gap-2 "
                                                 "justify-between border-b border-solid "
-                                                "border-[#f0f0f0] bg-white! px-3 md:px-5 "
-                                                "dark:border-[rgba(111,157,254,0.18)]! "
-                                                "dark:bg-transparent! dark:backdrop-blur-[6px] "
-                                                "dark:text-[#e6ecf4]!"
+                                                "border-[#e4e8ec] px-3 md:px-5 "
+                                                "dark:border-[#262e38]! "
+                                                "dark:text-[#e6edf3]!"
                                             ),
                                         ),
                                         dac.Content(
@@ -520,16 +522,15 @@ def configure_dash(app: Dash) -> None:
                                             ],
                                             id="content-scroll",
                                             style={
-                                                "height": "calc(100vh - var(--usage-header-height))",
-                                                "marginTop": "var(--usage-header-height)",
+                                                "height": "100vh",
                                             },
                                             className=(
                                                 "min-h-0 flex-none overflow-y-auto "
-                                                "bg-[#f7f9fc] p-5 pt-5! md:p-8 md:pt-8! dark:bg-[#0b1018]"
+                                                "bg-[#f7f8f9] p-5 md:p-8 dark:bg-[#0d1117]"
                                             ),
                                         ),
                                     ],
-                                    className=("relative h-screen min-w-0 dark:bg-[#0b1018]!"),
+                                    className=("relative h-screen min-w-0 dark:bg-[#0d1117]!"),
                                 ),
                                 dac.Modal(
                                     [
@@ -597,13 +598,13 @@ def configure_dash(app: Dash) -> None:
                             ],
                             id="usage-layout",
                             hasSider=True,
-                            className="dark:bg-[#0b1018]!",
+                            className="dark:bg-[#0d1117]!",
                             style={"height": "100vh", "minHeight": 0, "overflow": "hidden"},
                         ),
                         component="div",
                     ),
                     id="config-provider",
-                    theme={"token": {**DOCS_FONT_TOKENS, "colorBgLayout": "#f7f9fc"}},
+                    theme=DOCS_LIGHT_THEME,
                     direction="ltr",
                     locale="zh-cn",
                 ),

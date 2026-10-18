@@ -1188,6 +1188,91 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
 })();
 /* END GENERATED DEMO FUNCTIONS */
 
+(function installDocumentScrollbar() {
+    if (typeof document.getElementById !== "function"
+        || typeof ResizeObserver === "undefined"
+        || typeof MutationObserver === "undefined") return;
+
+    function mount() {
+        var content = document.getElementById("content-scroll");
+        var header = document.getElementById("header");
+        if (!content || !header) return false;
+        if (document.getElementById("document-scrollbar")) return true;
+
+        var scrollbar = document.createElement("div");
+        scrollbar.id = "document-scrollbar";
+        scrollbar.setAttribute("aria-hidden", "true");
+        scrollbar.tabIndex = -1;
+        var spacer = document.createElement("div");
+        scrollbar.appendChild(spacer);
+        document.body.appendChild(scrollbar);
+        content.dataset.scrollbarProxy = "true";
+        var frame = 0;
+
+        function contentRange() {
+            return Math.max(0, content.scrollHeight - content.clientHeight);
+        }
+
+        function proxyRange() {
+            return Math.max(0, scrollbar.scrollHeight - scrollbar.clientHeight);
+        }
+
+        function syncScrollbar() {
+            var range = contentRange();
+            var top = range ? content.scrollTop / range * proxyRange() : 0;
+            if (Math.abs(scrollbar.scrollTop - top) > 0.5) scrollbar.scrollTop = top;
+        }
+
+        function measure() {
+            frame = 0;
+            var headerBottom = Math.max(0, header.getBoundingClientRect().bottom);
+            scrollbar.style.top = headerBottom + "px";
+            scrollbar.hidden = contentRange() <= 0;
+            // Scale the proxy viewport to preserve the native thumb's size ratio.
+            var height = content.clientHeight
+                ? content.scrollHeight / content.clientHeight * scrollbar.clientHeight
+                : 0;
+            spacer.style.height = height + "px";
+            syncScrollbar();
+        }
+
+        function scheduleMeasure() {
+            if (!frame) frame = requestAnimationFrame(measure);
+        }
+
+        content.addEventListener("scroll", syncScrollbar, { passive: true });
+        scrollbar.addEventListener("scroll", function () {
+            var range = proxyRange();
+            var top = range ? scrollbar.scrollTop / range * contentRange() : 0;
+            if (Math.abs(content.scrollTop - top) > 1) content.scrollTop = top;
+        }, { passive: true });
+        var resize = new ResizeObserver(scheduleMeasure);
+        resize.observe(content);
+        resize.observe(header);
+        function observeChildren() {
+            resize.disconnect();
+            resize.observe(content);
+            resize.observe(header);
+            Array.from(content.children).forEach(function (child) { resize.observe(child); });
+            scheduleMeasure();
+        }
+        new MutationObserver(observeChildren).observe(content, { childList: true, subtree: true });
+        new MutationObserver(scheduleMeasure).observe(document.documentElement, {
+            attributes: true, attributeFilter: ["class", "dir"]
+        });
+        window.addEventListener("resize", scheduleMeasure, { passive: true });
+        observeChildren();
+        return true;
+    }
+
+    if (!mount()) {
+        var observer = new MutationObserver(function () {
+            if (mount()) observer.disconnect();
+        });
+        observer.observe(document.documentElement, { childList: true, subtree: true });
+    }
+})();
+
 // navigation.js
 (function () {
     (() => {

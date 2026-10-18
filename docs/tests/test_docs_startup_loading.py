@@ -1,7 +1,7 @@
 import json
 import socket
 
-from dash_startup_loading_plugin import get_config, reset_config
+from dash_splash_plugin import get_config, reset_config
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.wait import WebDriverWait
 from src.callbacks.app import preferences
@@ -15,15 +15,15 @@ def test_docs_startup_loading_matches_layout_background():
     try:
         create_app()
         config = get_config()
-        assert config.loader == "default"
+        assert config.loader == "antd"
         if hasattr(config, "background"):
-            assert config.background == "#f7f9fc"
-            assert config.dark_background == "#0b1018"
-        assert config.loader_color is None
-        assert config.loader_dark_color is None
+            assert config.background == "#f7f8f9"
+            assert config.dark_background == "#0d1117"
+        assert config.color == "#1890ff"
+        assert config.dark_color is None
         index = index_string()
-        assert ":root.light{--layout-bg:#f7f9fc}" in index
-        assert ":root.dark{--layout-bg:#0b1018}" in index
+        assert ":root.light{--layout-bg:#f7f8f9}" in index
+        assert ":root.dark{--layout-bg:#0d1117}" in index
     finally:
         reset_config()
 
@@ -32,14 +32,14 @@ def test_docs_startup_preserves_layout_constraints_without_app_loading_overrides
     index = index_string()
 
     assert "#usage-layout{display:flex;flex-direction:row;height:100vh" in index
-    assert '<html class="bg-[#f7f9fc] dark:bg-[#0b1018]">' in index
-    assert '<body class="bg-[#f7f9fc] dark:bg-[#0b1018]">' in index
+    assert '<html class="bg-[#f7f8f9] dark:bg-[#0d1117]">' in index
+    assert '<body class="bg-[#f7f8f9] dark:bg-[#0d1117]">' in index
     assert "#sider{transition:width" in index
     assert "usage-initializing" not in index
     assert "#sidebar-menu .ant-menu-item-icon" in index
     assert "classList.toggle('dark'" in index
     assert "style.colorScheme" in index
-    assert "--layout-bg:#0b1018" in index
+    assert "--layout-bg:#0d1117" in index
     assert "--sider-bg" not in index
     assert "html,body,#react-entry-point" in index
     assert "--usage-header-height:4rem" in index

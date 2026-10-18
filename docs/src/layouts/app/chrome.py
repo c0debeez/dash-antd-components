@@ -25,8 +25,8 @@ def language_switch_icon(locale="zh-cn"):
                     "En" if english else "中",
                     className=(
                         "absolute left-0 top-0 z-20 flex h-4 min-w-4 items-center justify-center "
-                        "border border-solid border-black bg-black px-0.5 text-[10px] font-semibold "
-                        "leading-none text-white dark:border-white dark:bg-white dark:text-black"
+                        "rounded-xs border border-solid border-current bg-white px-0.5 text-[10px] font-medium "
+                        "leading-none dark:bg-[#161b22]"
                     ),
                 ),
                 html.Span(
@@ -34,7 +34,7 @@ def language_switch_icon(locale="zh-cn"):
                     className=(
                         "absolute bottom-0 right-0 z-10 flex h-3 min-w-3.5 items-center justify-center "
                         "border border-solid border-current bg-white px-px text-[8px] font-medium "
-                        "leading-none dark:bg-[#141414]"
+                        "rounded-xs leading-none dark:bg-[#161b22]"
                     ),
                 ),
             ],
