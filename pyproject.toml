@@ -35,7 +35,6 @@ dash_antd_components = ["*.map"]
 dev = [
     "babel>=2.18.0",
     "dash-devtools-plus>=0.1.4",
-    "dash-pdf-components>=0.3.0",
     "dash[fastapi,testing]==4.4.1",
     "fonttools[woff]==4.64.0",
     "httpx>=0.28.1",

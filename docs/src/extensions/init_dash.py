@@ -37,7 +37,7 @@ def fix_devtools_plus_callback_metadata() -> None:
 def init_dash(app: FastAPI) -> None:
     """Create and bind one Dash application to a FastAPI instance."""
 
-    setup(background="#f7f9fc", dark_background="#0b1018")
+    setup(background="#f7f9fc", dark_background="#0b1018", loader="antd")
 
     @app.middleware("http")
     async def dash_request_context(request: Request, call_next):
