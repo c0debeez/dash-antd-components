@@ -140,7 +140,6 @@ def uncertain_category():
     return dac.AutoComplete(
         dac.SearchInput(size="large", placeholder="请输入", enterButton=True),
         id="auto-complete-uncertain",
-        popupMatchSelectWidth=True,
         style={"width": 300, "maxWidth": "100%"},
         options=[],
     )

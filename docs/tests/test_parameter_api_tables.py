@@ -11,6 +11,7 @@ TABLE_COUNTS = {
     "breadcrumb": 2,
     "dropdown": 3,
     "menu": 4,
+    "tree-select": 2,
 }
 
 

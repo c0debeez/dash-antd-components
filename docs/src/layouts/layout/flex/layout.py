@@ -106,7 +106,7 @@ def gap():
                 value="small",
                 options=["small", "medium", "large", "customize"],
             ),
-            dac.Slider(id="flex-gap-slider", value=0, min=0, max=100, style={"display": "none"}),
+            dac.Slider(id="flex-gap-slider", value=0, style={"display": "none"}),
             dac.Flex(
                 [
                     dac.Button("Primary", type="primary"),

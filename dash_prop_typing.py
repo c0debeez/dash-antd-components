@@ -1048,6 +1048,7 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "treeDataSimpleMode": bool_or_mapping_prop,
             "treeLine": bool_or_mapping_prop,
             "treeTitleRender": function_props,
+            "switcherIcon": react_node_or_function_props,
             "value": json_value_prop,
         }
     ),

@@ -1,0 +1,4 @@
+[data-dac-sortable-table-row][data-dnd-dragging] {
+    display: table !important;
+    table-layout: fixed;
+}

@@ -96,7 +96,6 @@ def custom_trigger():
             dac.Cascader(
                 dac.Link("切换城市"),
                 id="cascader-custom-trigger",
-                value=None,
                 options=OPTIONS,
             ),
         ]
@@ -463,15 +462,12 @@ def panel():
             dac.CascaderPanel(
                 id="cascader-panel-single",
                 options=OPTIONS,
-                value=None,
-                disabled=False,
             ),
             dac.CascaderPanel(
                 id="cascader-panel-multiple",
                 multiple=True,
                 options=OPTIONS,
                 value=[],
-                disabled=False,
             ),
         ],
         vertical=True,
@@ -485,7 +481,6 @@ def dash_state():
         [
             dac.Cascader(
                 id="cascader-state",
-                value=None,
                 options=OPTIONS,
                 allowClear=True,
                 showSearch=True,

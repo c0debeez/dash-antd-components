@@ -3111,6 +3111,9 @@ msgstr ""
 msgid "api.DragDropProvider.activeId"
 msgstr ""
 
+msgid "api.DragDropProvider.axis"
+msgstr ""
+
 msgid "api.DragDropProvider.children"
 msgstr ""
 
@@ -3136,6 +3139,9 @@ msgid "api.DragDropProvider.overId"
 msgstr ""
 
 msgid "api.DragDropProvider.pointerActivationDistance"
+msgstr ""
+
+msgid "api.DragDropProvider.publishState"
 msgstr ""
 
 msgid "api.DragDropProvider.status"
@@ -3199,6 +3205,9 @@ msgid "api.Draggable.isDropping"
 msgstr ""
 
 msgid "api.Draggable.key"
+msgstr ""
+
+msgid "api.Draggable.publishState"
 msgstr ""
 
 msgid "api.Draggable.style"
@@ -3439,6 +3448,9 @@ msgid "api.Droppable.isDropTarget"
 msgstr ""
 
 msgid "api.Droppable.key"
+msgstr ""
+
+msgid "api.Droppable.publishState"
 msgstr ""
 
 msgid "api.Droppable.style"
@@ -7566,6 +7578,15 @@ msgstr ""
 msgid "api.Sortable.disabled"
 msgstr ""
 
+msgid "api.Sortable.dropAnimation"
+msgstr ""
+
+msgid "api.Sortable.elementSelector"
+msgstr ""
+
+msgid "api.Sortable.feedback"
+msgstr ""
+
 msgid "api.Sortable.group"
 msgstr ""
 
@@ -7600,6 +7621,9 @@ msgid "api.Sortable.isDropping"
 msgstr ""
 
 msgid "api.Sortable.key"
+msgstr ""
+
+msgid "api.Sortable.publishState"
 msgstr ""
 
 msgid "api.Sortable.sortableId"
@@ -23333,9 +23357,6 @@ msgstr ""
 msgid "content.配送时长分布"
 msgstr ""
 
-msgid "content.质量问题帕累托分析"
-msgstr ""
-
 msgid "content.流量来源占比趋势"
 msgstr ""
 
@@ -24585,4 +24606,7 @@ msgid "demo.icon-catalog.title"
 msgstr ""
 
 msgid "demo.icon-catalog.description"
+msgstr ""
+
+msgid "content.通过对象或命名函数配置 classNames 和 styles，自定义语义结构的类名与样式。"
 msgstr ""

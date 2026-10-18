@@ -237,7 +237,6 @@ def drag_sorting():
             rowKey="id",
         ),
         id="listy-drag-sorting-provider",
-        eventTypes=["dragEnd"],
         pointerActivationDistance=1,
         axis="vertical",
     )

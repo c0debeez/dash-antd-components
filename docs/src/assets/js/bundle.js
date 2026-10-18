@@ -1066,6 +1066,22 @@ dacfuncs.tree.filterNode = function (node, options) {
 };
 })();
 
+// tree-select-style-class
+(function () {
+window.dashAntdFunctions = window.dashAntdFunctions || {};
+window.dashAntdFunctions.treeSelect = window.dashAntdFunctions.treeSelect || {};
+
+window.dashAntdFunctions.treeSelect.semanticStyles = function (info) {
+    if (info.props.size !== "medium") {
+        return {};
+    }
+    return {
+        suffix: { color: "var(--ant-color-purple)" },
+        popup: { item: { color: "var(--ant-color-purple)" } }
+    };
+};
+})();
+
 // tree-switcher-icon
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
@@ -1494,7 +1510,9 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
 
         const sourceIndex = columns.findIndex((column) => String(column.key) === String(sourceId));
         const sortedIndex = event.source && event.source.index;
-        const targetIndex = Number.isInteger(sortedIndex)
+        const targetIndex = targetId != null && String(targetId) !== String(sourceId)
+            ? columns.findIndex((column) => String(column.key) === String(targetId))
+            : Number.isInteger(sortedIndex)
             ? sortedIndex
             : columns.findIndex((column) => String(column.key) === String(targetId));
         if (sourceIndex < 0 || targetIndex < 0 || targetIndex >= columns.length || sourceIndex === targetIndex) {
@@ -1512,120 +1530,6 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
             return { ...column, title: { ...title, props: { ...title.props, index } } };
         });
     };
-
-    // dnd-kit's optimistic sorting reorders header cells in the DOM before dragEnd.
-    // Keep each body row in the same order without sending dragMove events to Dash.
-    if (typeof document !== "undefined" && !window.dash_clientside.docs.tableColumnPreviewInstalled) {
-        window.dash_clientside.docs.tableColumnPreviewInstalled = true;
-        document.addEventListener("pointerdown", (event) => {
-            const target = event.target;
-            const handle = target instanceof Element && target.closest(".table-drag-columns-demo [data-dnd-sortable]");
-            if (!handle) return;
-
-            const table = handle.closest(".table-drag-columns-demo");
-            const headers = [...table.querySelectorAll(".ant-table-thead th")];
-            const rows = [...table.querySelectorAll(".ant-table-tbody tr")];
-            const columnIds = headers.map((header) => header.querySelector("[data-dnd-sortable]")?.dataset.dndSortable);
-            const cellsByRow = rows.map((row) => new Map(columnIds.map((id, index) => [id, row.cells[index]])));
-            const activeId = handle.dataset.dndSortable;
-            const activeIndex = columnIds.indexOf(activeId);
-            let pointerX = event.clientX;
-            let released = false;
-            let frameId = null;
-            const clearPreview = () => {
-                for (const cell of table.querySelectorAll('[data-column-drag]')) {
-                    cell.removeAttribute('data-column-drag');
-                }
-            };
-            const cleanup = () => {
-                observer.disconnect();
-                if (frameId !== null) cancelAnimationFrame(frameId);
-                window.removeEventListener("pointermove", move);
-                window.removeEventListener("pointerup", release);
-                window.removeEventListener("pointercancel", release);
-                window.removeEventListener("keydown", keydown);
-                window.removeEventListener("blur", release);
-                clearPreview();
-            };
-            const schedule = () => {
-                if (frameId === null) frameId = requestAnimationFrame(frame);
-            };
-            const move = (event) => {
-                pointerX = event.clientX;
-                schedule();
-            };
-            const release = () => {
-                released = true;
-                schedule();
-            };
-            const keydown = (event) => {
-                if (event.key === "Escape") release();
-            };
-            window.addEventListener("pointermove", move);
-            window.addEventListener("pointerup", release, { once: true });
-            window.addEventListener("pointercancel", release, { once: true });
-            window.addEventListener("keydown", keydown);
-            window.addEventListener("blur", release, { once: true });
-
-            const frame = () => {
-                frameId = null;
-                if (!table.isConnected) {
-                    cleanup();
-                    return;
-                }
-                const currentHeaders = [...table.querySelectorAll(".ant-table-thead th")];
-                const currentIds = currentHeaders.map(
-                    (header) => header.querySelector("[data-dnd-sortable]")?.dataset.dndSortable
-                );
-                const dragging = table.querySelector('th[data-dnd-dragging]');
-                // A click must not produce drag styling; cancellation must restore the original cells.
-                if (!dragging || released) clearPreview();
-                let overId = null;
-                let distance = Infinity;
-                if (dragging && !released) {
-                    for (const header of currentHeaders) {
-                        const id = header.querySelector('[data-dnd-sortable]')?.dataset.dndSortable;
-                        if (id === activeId) continue;
-                        const bounds = header.getBoundingClientRect();
-                        const nextDistance = Math.abs(pointerX - (bounds.left + bounds.width / 2));
-                        if (nextDistance < distance) {
-                            distance = nextDistance;
-                            overId = id;
-                        }
-                    }
-                }
-                const direction = columnIds.indexOf(overId) > activeIndex ? "after" : "before";
-                const mark = (cell, id) => {
-                    if (!dragging || released || !cell) return;
-                    const state = id === activeId ? 'active' : id === overId ? direction : null;
-                    if (state && cell.getAttribute('data-column-drag') !== state) {
-                        cell.setAttribute('data-column-drag', state);
-                    } else if (!state && cell.hasAttribute('data-column-drag')) {
-                        cell.removeAttribute('data-column-drag');
-                    }
-                };
-                currentHeaders.forEach((header, index) => mark(header, currentIds[index]));
-                for (const [index, row] of rows.entries()) {
-                    if (!row.isConnected) continue;
-                    const cells = currentIds.map((id) => cellsByRow[index].get(id));
-                    if (cells.some((cell) => !cell)) continue;
-                    if (cells.some((cell, cellIndex) => row.cells[cellIndex] !== cell)) {
-                        row.append(...cells);
-                    }
-                    cells.forEach((cell, index) => mark(cell, currentIds[index]));
-                }
-                if (released && !dragging) cleanup();
-            };
-            const observer = new MutationObserver(schedule);
-            observer.observe(table, {
-                childList: true,
-                subtree: true,
-                attributes: true,
-                attributeFilter: ['data-dnd-state', 'data-dnd-dragging'],
-            });
-            schedule();
-        });
-    }
 
 })();
 

@@ -30,6 +30,22 @@
     min-width: 0;
 }
 
+.usage-transfer-demo {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.usage-transfer-demo .ant-transfer {
+    min-width: 360px;
+}
+
+.usage-infographic-demo [data-element-type="title"] > span {
+    white-space: nowrap !important;
+    flex-wrap: nowrap !important;
+    word-break: normal !important;
+}
+
 .usage-pagination-demo .ant-pagination {
     max-width: 100%;
     overflow-x: auto;
@@ -97,48 +113,6 @@
     position: relative;
     z-index: 9999;
     background: var(--ant-color-fill-tertiary);
-}
-
-.table-drag-rows-demo tr[data-dnd-dragging],
-.table-drag-handle-demo tr[data-dnd-dragging] {
-    display: table !important;
-    table-layout: fixed;
-}
-
-.table-drag-columns-demo .ant-table-thead th:has([data-dnd-state="dragging"]) {
-    position: relative;
-    z-index: 9999;
-    background: var(--ant-color-fill-secondary);
-}
-
-.table-drag-columns-demo [data-column-drag="active"] {
-    opacity: 0.5;
-    background: var(--ant-color-fill-secondary);
-}
-
-.table-drag-columns-demo [data-column-drag="before"] {
-    position: relative;
-}
-
-.table-drag-columns-demo [data-column-drag="after"] {
-    position: relative;
-}
-
-.table-drag-columns-demo [data-column-drag="before"]::after,
-.table-drag-columns-demo [data-column-drag="after"]::after {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    border-inline-start: 1px dashed var(--ant-color-text-tertiary);
-    pointer-events: none;
-}
-
-.table-drag-columns-demo [data-column-drag="before"]::after {
-    inset-inline-start: 0;
-}
-
-.table-drag-columns-demo [data-column-drag="after"]::after {
-    inset-inline-end: 0;
 }
 
 .table-drag-handle-control {

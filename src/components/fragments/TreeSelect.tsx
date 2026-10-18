@@ -4,7 +4,6 @@ import { TreeSelectProps } from "props/dataEntry/TreeSelect";
 import type { IconProps } from "props/general/Icon";
 import {
     cleanAntdProps,
-    normalizeItemSlots,
     renderDashSlotAtPath,
     sanitizeForDash,
     useAntdDashEventProps,
@@ -59,21 +58,37 @@ const TreeNodeIcon = ({ icon }: { icon: string }) => {
 const isBuiltInIconName = (icon: unknown): icon is string =>
     typeof icon === "string" && /-(outlined|filled|twotone)$/.test(icon);
 
-const normalizeTreeIconNames = (items: unknown): unknown => {
+const normalizeTreeData = (items: unknown, fieldNames: Record<string, unknown>, basePath: unknown[]): unknown => {
     if (!Array.isArray(items)) {
         return items;
     }
 
-    return items.map((item) => {
-        if (!item || typeof item !== "object") {
+    const labelField = typeof fieldNames.label === "string" ? fieldNames.label : "title";
+    const childrenField = typeof fieldNames.children === "string" ? fieldNames.children : "children";
+    return items.map((item, index) => {
+        if (!isPlainObject(item)) {
             return item;
         }
 
-        const node = item as Record<string, unknown>;
+        const node = { ...item };
+        const itemPath = [...basePath, index];
+        [labelField, "title", "label", "icon", "switcherIcon"].forEach((field) => {
+            if (!Object.prototype.hasOwnProperty.call(item, field)) return;
+            const value = item[field];
+            node[field] =
+                field === "icon" && isBuiltInIconName(value) ? (
+                    <TreeNodeIcon icon={value} />
+                ) : typeof value === "function" ? (
+                    (...args: unknown[]) => renderDashSlotAtPath(value(...args), [...itemPath, field])
+                ) : (
+                    renderDashSlotAtPath(value as React.ReactNode, [...itemPath, field])
+                );
+        });
         return {
             ...node,
-            ...(isBuiltInIconName(node.icon) ? { icon: <TreeNodeIcon icon={node.icon} /> } : {}),
-            ...(Array.isArray(node.children) ? { children: normalizeTreeIconNames(node.children) } : {}),
+            ...(Array.isArray(node[childrenField])
+                ? { [childrenField]: normalizeTreeData(node[childrenField], fieldNames, [...itemPath, childrenField]) }
+                : {}),
         };
     });
 };
@@ -116,14 +131,15 @@ const TreeSelect = (props: TreeSelectProps) => {
         functionContext
     ) as Record<string, unknown>;
     const resolvedTreeData = resolveProp(treeData, functionContext);
+    const resolvedFieldNames = resolvedAntdProps.fieldNames;
     const normalizedTreeData = useMemo(
         () =>
-            normalizeItemSlots(
-                normalizeTreeIconNames(resolvedTreeData),
-                ["title", "icon", "switcherIcon"],
-                [...componentPath, "props", "treeData"]
-            ),
-        [componentPath, resolvedTreeData]
+            normalizeTreeData(resolvedTreeData, isPlainObject(resolvedFieldNames) ? resolvedFieldNames : {}, [
+                ...componentPath,
+                "props",
+                "treeData",
+            ]),
+        [componentPath, resolvedFieldNames, resolvedTreeData]
     );
     const dashEventProps = useAntdDashEventProps({
         ...(props as unknown as Record<string, unknown>),
@@ -226,6 +242,10 @@ const TreeSelect = (props: TreeSelectProps) => {
         },
         [resolvedAntdProps, setProps]
     );
+    const onTreeLoad = useCallback(
+        (keys: unknown) => setProps?.({ treeLoadedKeys: sanitizeForDash(keys) }),
+        [setProps]
+    );
     const loadData = useCallback(
         async (node: unknown) => {
             if (typeof resolvedLoadData === "function") {
@@ -267,10 +287,13 @@ const TreeSelect = (props: TreeSelectProps) => {
     const showSearch =
         resolvedShowSearch === false
             ? false
-            : resolvedShowSearch === true || isPlainObject(resolvedShowSearch) || searchValue !== undefined
+            : resolvedShowSearch === true ||
+                isPlainObject(resolvedShowSearch) ||
+                searchValue !== undefined ||
+                resolvedAntdProps.multiple ||
+                resolvedAntdProps.treeCheckable
               ? {
                     ...showSearchConfig,
-                    ...(searchValue === undefined ? {} : { searchValue }),
                     onSearch,
                 }
               : resolvedShowSearch;
@@ -290,6 +313,22 @@ const TreeSelect = (props: TreeSelectProps) => {
           }
         : resolvedAllowClear;
     const resolvedTitleRender = resolvedAntdProps.treeTitleRender;
+    const resolvedSwitcherIcon = resolvedAntdProps.switcherIcon;
+    const switcherIcon =
+        typeof resolvedSwitcherIcon === "function"
+            ? (...args: unknown[]) => renderDashSlotAtPath(resolvedSwitcherIcon(...args), ["switcherIcon"])
+            : renderDashSlotAtPath(resolvedSwitcherIcon as React.ReactNode, ["switcherIcon"]);
+    const resolvedTreeLine = resolvedAntdProps.treeLine;
+    const leafIcon = isPlainObject(resolvedTreeLine) ? resolvedTreeLine.showLeafIcon : undefined;
+    const treeLine = isPlainObject(resolvedTreeLine)
+        ? {
+              ...resolvedTreeLine,
+              showLeafIcon:
+                  typeof leafIcon === "function"
+                      ? (...args: unknown[]) => renderDashSlotAtPath(leafIcon(...args), ["treeLine", "showLeafIcon"])
+                      : renderDashSlotAtPath(leafIcon as React.ReactNode, ["treeLine", "showLeafIcon"]),
+          }
+        : resolvedTreeLine;
     const treeTitleRender =
         typeof resolvedTitleRender === "function"
             ? (node: unknown) =>
@@ -333,15 +372,19 @@ const TreeSelect = (props: TreeSelectProps) => {
             {...resolvedAntdProps}
             {...dashEventProps}
             allowClear={allowClear}
-            loadData={resolvedLoadData === undefined ? undefined : loadData}
+            loadData={resolvedLoadData === true || typeof resolvedLoadData === "function" ? loadData : undefined}
             maxTagPlaceholder={maxTagPlaceholder}
+            notFoundContent={renderDashSlotAtPath(resolvedAntdProps.notFoundContent as React.ReactNode, [
+                "notFoundContent",
+            ])}
             prefix={renderDashSlotAtPath(resolvedAntdProps.prefix as React.ReactNode, ["prefix"])}
             popupRender={popupRender}
             showSearch={showSearch}
             suffixIcon={renderDashSlotAtPath(resolvedAntdProps.suffixIcon as React.ReactNode, ["suffixIcon"])}
-            switcherIcon={renderDashSlotAtPath(resolvedAntdProps.switcherIcon as React.ReactNode, ["switcherIcon"])}
+            switcherIcon={switcherIcon}
             tagRender={typeof resolvedTagRender === "function" ? tagRender : undefined}
             treeTitleRender={treeTitleRender}
+            treeLine={treeLine}
             treeData={normalizedTreeData}
             onChange={onChange}
             onClear={onClear}
@@ -350,6 +393,7 @@ const TreeSelect = (props: TreeSelectProps) => {
             onPopupScroll={onPopupScroll}
             onSelect={onSelect}
             onTreeExpand={onTreeExpand}
+            onTreeLoad={onTreeLoad}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
             {children}

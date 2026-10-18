@@ -342,7 +342,7 @@ def test_chart_openai_demo_documents_server_side_generation():
 
     assert children[0].id == "chart-openai-scenario"
     assert children[0].value == "revenue-target"
-    assert len(children[0].options) == 11
+    assert len(children[0].options) == 10
     assert children[0].showSearch == {"optionFilterProp": "label"}
     assert children[1].id == "chart-openai-prompt"
     assert children[1].readOnly is True
@@ -363,7 +363,7 @@ def test_chart_openai_demo_documents_server_side_generation():
     assert children[7].body == {"prompt": OPENAI_CHART_PROMPT}
     assert children[7].events == ["llm-error"]
     assert children[1].value == OPENAI_CHART_PROMPT
-    assert len(OPENAI_PROMPT_SCENARIOS) == 11
+    assert len(OPENAI_PROMPT_SCENARIOS) == 10
     assert {scenario["zh-cn"]["label"] for scenario in OPENAI_PROMPT_SCENARIOS.values()} == {
         "渠道营收与目标",
         "用户增长趋势",
@@ -374,7 +374,6 @@ def test_chart_openai_demo_documents_server_side_generation():
         "产品能力对比",
         "产品组合矩形树图",
         "配送时长分布",
-        "质量问题帕累托分析",
         "流量来源占比趋势",
     }
     scenario_prompts = [localized["prompt"] for scenario in OPENAI_PROMPT_SCENARIOS.values() for localized in scenario.values()]
@@ -384,6 +383,7 @@ def test_chart_openai_demo_documents_server_side_generation():
         for term in ("tooltip", "legend", "axis", "axes", "图例", "横轴", "纵轴")
     )
     assert "campaign-performance" not in OPENAI_PROMPT_SCENARIOS
+    assert "defect-pareto" not in OPENAI_PROMPT_SCENARIOS
     assert "我想比较今年前四个月" in OPENAI_CHART_PROMPT
     assert "1 月线上 42" in OPENAI_CHART_PROMPT
     assert "分组柱状图" in OPENAI_CHART_PROMPT
@@ -461,7 +461,6 @@ def test_curated_chart_demos_have_renderable_data_and_expected_marks():
         "conversion-flow": "sankey",
         "product-radar": "view",
         "delivery-boxplot": "boxplot",
-        "defect-pareto": "spaceLayer",
     }
     for scenario, chart_type in expected_types.items():
         for item in OPENAI_PROMPT_SCENARIOS[scenario].values():
@@ -485,17 +484,6 @@ def test_curated_chart_demos_have_renderable_data_and_expected_marks():
             elif scenario == "delivery-boxplot":
                 assert len(options["data"]) == 36
                 assert len({row[options["encode"]["x"]] for row in options["data"]}) == 4
-            else:
-                assert [view["type"] for view in options["children"]] == ["view", "view"]
-                assert [view["scale"]["y"]["domain"] for view in options["children"]] == [[0, 200], [0, 1.08]]
-                assert [child["type"] for view in options["children"] for child in view["children"]] == [
-                    "interval",
-                    "line",
-                    "point",
-                ]
-                assert sum(row["count"] for row in options["data"]) == 500
-                assert options["data"][-1]["pct"] == 1
-                assert options["data"][-1]["pctLabel"] == "100.0%"
 
 
 def test_chart_openai_runtime_calls_backend_api():

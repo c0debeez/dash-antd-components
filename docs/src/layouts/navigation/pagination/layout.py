@@ -54,15 +54,15 @@ TOTAL_ITEMS = {
 
 
 def basic():
-    return dac.Pagination(defaultCurrent=1, total=50)
+    return dac.Pagination(total=50)
 
 
 def align():
     return dac.Flex(
         [
-            dac.Pagination(align="start", defaultCurrent=1, total=50),
-            dac.Pagination(align="center", defaultCurrent=1, total=50),
-            dac.Pagination(align="end", defaultCurrent=1, total=50),
+            dac.Pagination(align="start", total=50),
+            dac.Pagination(align="center", total=50),
+            dac.Pagination(align="end", total=50),
         ],
         vertical=True,
         gap="medium",
@@ -160,7 +160,6 @@ def total():
                 total=85,
                 showTotal=TOTAL_ITEMS,
                 defaultPageSize=20,
-                defaultCurrent=1,
             ),
             dac.Pagination(
                 total=85,
@@ -169,7 +168,6 @@ def total():
                     "options": {"suffix": "条数据"},
                 },
                 defaultPageSize=20,
-                defaultCurrent=1,
             ),
         ],
         vertical=True,

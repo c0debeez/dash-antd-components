@@ -205,7 +205,7 @@ def locale():
             dac.ConfigProvider(
                 dac.Flex(
                     [
-                        dac.Pagination(defaultCurrent=1, total=50, showSizeChanger=True),
+                        dac.Pagination(total=50, showSizeChanger=True),
                         dac.DatePicker(),
                         dac.DateRangePicker(),
                         dac.TimePicker(),

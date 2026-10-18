@@ -26,7 +26,7 @@ def duration():
 def formatting():
     return dac.Space(
         [
-            dac.CountUp(end=112893, separator=","),
+            dac.CountUp(end=112893),
             dac.CountUp(end=112893.56, decimals=2, prefix="CNY ", duration=3),
         ],
         size="large",
@@ -39,10 +39,8 @@ def controls():
         [
             dac.CountUp(
                 id="count-up-control",
-                start=0,
                 end=50000,
                 duration=5,
-                separator=",",
             ),
             dac.Space(
                 [

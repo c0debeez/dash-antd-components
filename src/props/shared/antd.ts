@@ -1956,13 +1956,13 @@ export interface TreeProps extends AntdComponentProps, SemanticDOMProps {
 
 export interface TreeSelectProps
     extends AntdComponentProps, ControlledValueProps, DebounceProps, OpenStateProps, SemanticDOMProps {
-    /** Tree node data. */
+    /** Tree node data with globally unique values. Use title, value, key, children and optional disabled, disableCheckbox, selectable, checkable, isLeaf or icon fields. */
     treeData?: any;
     /** Placeholder text. */
     placeholder?: string;
-    /** Whether multiple selection is enabled. */
+    /** Enable multiple selection. Automatically enabled by treeCheckable. Default: false. */
     multiple?: boolean;
-    /** Whether search is enabled. */
+    /** Enable search or configure filtering and controlled search text. Defaults to false for single selection and true for multiple selection. */
     showSearch?:
         | boolean
         | {
@@ -1970,7 +1970,7 @@ export interface TreeSelectProps
               filterTreeNode?: boolean | FunctionProps;
               searchValue?: string;
               treeNodeFilterProp?: string;
-              searchIcon?: React.ReactNode;
+              onSearch?: FunctionProps;
           };
     /** Tree checkable mode. */
     treeCheckable?: boolean;
@@ -1982,17 +1982,17 @@ export interface TreeSelectProps
     getPopupContainer?: FunctionProps;
     /** Initial uncontrolled selected value. */
     defaultValue?: JSONValue;
-    /** Mapping between custom tree data fields and TreeSelect fields. */
-    fieldNames?: any;
-    /** Whether selected values include their labels. */
+    /** Custom label, value and children field names for treeData. */
+    fieldNames?: { label?: string; value?: string; children?: string };
+    /** Return {value, label, halfChecked} objects instead of raw values. Forced to true by treeCheckStrictly. Default: false. */
     labelInValue?: boolean;
-    /** Enable Dash async-load events, or provide a named browser loader for synchronous Ant Design integration. */
+    /** Set true to publish loadedNode and wait for a Dash treeData update, or provide a named async browser loader. False disables loading. Loading is not triggered while searching. */
     loadData?: boolean | FunctionProps;
-    /** Maximum number of values that can be selected. */
+    /** Maximum selected items in multiple mode. Ineffective with SHOW_PARENT, or SHOW_ALL without treeCheckStrictly. */
     maxCount?: number;
     /** Height of the virtualized popup list. */
     listHeight?: number;
-    /** Maximum number of selected tags to display. */
+    /** Maximum visible tags. The responsive mode has a rendering performance cost. */
     maxTagCount?: number | "responsive";
     /** Content rendered for omitted selected tags. */
     maxTagPlaceholder?: React.ReactNode | FunctionProps;
@@ -2006,42 +2006,42 @@ export interface TreeSelectProps
     prefix?: React.ReactNode;
     /** TreeSelect size. */
     size?: "small" | "medium" | "large";
-    /** Whether the popup matches the select width, or its fixed width. */
+    /** Match the selector width or set a numeric popup width. False also disables virtual scrolling. Default: true. */
     popupMatchSelectWidth?: boolean | number;
     /** Named function used to render popup content. */
     popupRender?: FunctionProps;
-    /** Strategy used to display checked tree nodes. */
+    /** Checked-node display strategy: SHOW_ALL includes parents, SHOW_PARENT collapses fully checked descendants, SHOW_CHILD shows leaves. Default: SHOW_CHILD. */
     showCheckedStrategy?: "SHOW_PARENT" | "SHOW_ALL" | "SHOW_CHILD";
     /** Custom selector suffix icon. */
     suffixIcon?: React.ReactNode;
-    /** Custom tree switcher icon. */
-    switcherIcon?: React.ReactNode;
+    /** Custom tree switcher icon or named function receiving the tree node props. */
+    switcherIcon?: React.ReactNode | FunctionProps;
     /** Named function used to render selected tags. */
     tagRender?: FunctionProps;
     /** Validation status. */
     status?: "error" | "warning";
-    /** Whether parent and child checks are independent. */
+    /** Make parent and child checks independent and force labelInValue to true. Default: false. */
     treeCheckStrictly?: boolean;
     /** Action that expands a tree node. */
     treeExpandAction?: false | "click" | "doubleClick";
-    /** Controlled keys of asynchronously loaded tree nodes. */
+    /** Controlled keys of asynchronously loaded nodes. Updated after loadData completes. */
     treeLoadedKeys?: Array<string | number>;
-    /** Whether treeData uses simple mode, or its field mapping. */
-    treeDataSimpleMode?: boolean | any;
+    /** Use flat {id, pId, value, title} treeData, optionally mapping id, pId and rootPId. Default: false. */
+    treeDataSimpleMode?: boolean | { id?: string; pId?: string; rootPId?: string | number | null };
     /** Whether all tree nodes are expanded initially. */
     treeDefaultExpandAll?: boolean;
     /** Tree node keys expanded initially. */
     treeDefaultExpandedKeys?: any[];
     /** Controlled expanded tree node keys. */
     treeExpandedKeys?: any[];
-    /** Whether to show tree icons, or a custom icon. */
-    treeIcon?: boolean | React.ReactNode;
-    /** Whether to show connecting lines, or line configuration. */
-    treeLine?: boolean | any;
+    /** Show icons configured on treeData nodes. No default node icon is provided. Default: false. */
+    treeIcon?: boolean;
+    /** Show connecting lines, optionally configuring showLeafIcon. Default: false. */
+    treeLine?: boolean | { showLeafIcon?: boolean | React.ReactNode | FunctionProps };
     /** Tree node field used as the selected label. */
     treeNodeLabelProp?: string;
     /** Named function reference used to render tree node titles. */
-    treeTitleRender?: any;
+    treeTitleRender?: FunctionProps;
     /** Input appearance variant. */
     variant?: "outlined" | "borderless" | "filled" | "underlined";
     /** Whether virtual scrolling is enabled. */
@@ -2056,9 +2056,9 @@ export interface TreeSelectProps
     selectedNode?: JSONValue;
     /** Additional metadata emitted by the latest select event. */
     selectExtra?: JSONValue;
-    /** Current search text emitted by the search input (read-only Dash output). */
+    /** Latest search text published to Dash. Control search text through showSearch.searchValue instead. */
     searchValue?: string;
-    /** Most recently loaded tree node. */
+    /** Tree node whose expansion most recently requested asynchronous loading. */
     loadedNode?: JSONValue;
 }
 

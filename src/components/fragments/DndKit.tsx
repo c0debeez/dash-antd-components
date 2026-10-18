@@ -18,18 +18,10 @@ import type {
     SortableProps,
 } from "props/extensions/DndKit";
 import { getLoadingState } from "utils/dash3";
+import "./DndKit.css";
 
 const DEFAULT_EVENT_TYPES: DndEventType[] = ["dragEnd"];
 const HANDLE_CHILD_TAGS = new Set(["article", "button", "div", "li", "section", "span"]);
-// Keep table geometry through the placeholder and commit a drop without an extra animation.
-const tableRowSortablePlugins: NonNullable<Parameters<typeof useSortable>[0]["plugins"]> = (defaults) => [
-    ...defaults,
-    Feedback.configure({ feedback: "default", dropAnimation: null }),
-];
-const tableHeaderSortablePlugins: NonNullable<Parameters<typeof useSortable>[0]["plugins"]> = (defaults) => [
-    ...defaults,
-    Feedback.configure({ feedback: "move", dropAnimation: null }),
-];
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -48,25 +40,31 @@ const asCoordinates = (value: unknown): DndCoordinates | null => {
 };
 
 const cloneJsonValue = (value: unknown, visited = new WeakSet<object>(), depth = 0): unknown => {
-    if (value === null || ["boolean", "number", "string"].includes(typeof value)) {
+    if (value === null || ["boolean", "string"].includes(typeof value)) {
         return value;
     }
+    if (typeof value === "number") return Number.isFinite(value) ? value : null;
     if (depth > 16) {
         return null;
-    }
-    if (Array.isArray(value)) {
-        return value.map((item) => cloneJsonValue(item, visited, depth + 1));
     }
     const record = asRecord(value);
     if (!record || visited.has(record)) {
         return null;
     }
     visited.add(record);
-    return Object.fromEntries(
+    if (Array.isArray(value)) {
+        const result = value.map((item) => cloneJsonValue(item, visited, depth + 1));
+        visited.delete(record);
+        return result;
+    }
+    if (![Object.prototype, null].includes(Object.getPrototypeOf(record))) return null;
+    const result = Object.fromEntries(
         Object.entries(record)
             .filter(([, item]) => !["function", "symbol", "undefined"].includes(typeof item))
             .map(([key, item]) => [key, cloneJsonValue(item, visited, depth + 1)])
     );
+    visited.delete(record);
+    return result;
 };
 
 const serializeData = (value: unknown): DndData | null => {
@@ -168,6 +166,7 @@ const serializeEvent = (type: DndEventType, value: unknown, operationValue?: unk
 export const DragDropProvider = ({
     children,
     eventTypes = DEFAULT_EVENT_TYPES,
+    publishState = true,
     dragMoveThrottle = 50,
     pointerActivationDistance,
     axis,
@@ -175,9 +174,11 @@ export const DragDropProvider = ({
 }: DragDropProviderProps) => {
     const setPropsRef = useRef(setProps);
     const enabledEventsRef = useRef(new Set(eventTypes));
+    const publishStateRef = useRef(publishState);
+    publishStateRef.current = publishState;
     const dragMoveThrottleRef = useRef(Math.max(dragMoveThrottle, 0));
     const moveTimerRef = useRef<number | null>(null);
-    const pendingMoveRef = useRef<unknown>(null);
+    const pendingMoveRef = useRef<DndEventSnapshot | null>(null);
     const lastMovePublishedAtRef = useRef<number | null>(null);
     const stateRef = useRef({
         activeId: null as DndIdentifier | null,
@@ -214,50 +215,56 @@ export const DragDropProvider = ({
         dragMoveThrottleRef.current = Math.max(dragMoveThrottle, 0);
     }, [dragMoveThrottle]);
 
-    const publish = useCallback((type: DndEventType, value: unknown, operation?: unknown) => {
-        const publishEvent = enabledEventsRef.current.has(type);
-        const updateState =
-            type === "beforeDragStart" || type === "dragStart" || type === "dragOver" || type === "dragEnd";
-        if (!publishEvent && !updateState) {
-            return;
-        }
-        const dragEvent = serializeEvent(type, value, operation);
-        const updates: UnknownRecord = publishEvent ? { dragEvent } : {};
-        let nextState = stateRef.current;
-        if (type === "beforeDragStart") {
-            nextState = {
-                activeId: dragEvent.source?.id ?? null,
-                overId: dragEvent.target?.id ?? null,
-                status: "initializing",
-            };
-        } else if (type === "dragStart" || type === "dragOver") {
-            nextState = {
-                activeId: dragEvent.source?.id ?? null,
-                overId: dragEvent.target?.id ?? null,
-                status: "dragging",
-            };
-        } else if (type === "dragEnd") {
-            nextState = { activeId: null, overId: null, status: "idle" };
-        }
-        if (
-            nextState.activeId !== stateRef.current.activeId ||
-            nextState.overId !== stateRef.current.overId ||
-            nextState.status !== stateRef.current.status
-        ) {
-            Object.assign(updates, nextState);
-            stateRef.current = nextState;
-        }
-        if (Object.keys(updates).length > 0) {
-            setPropsRef.current?.(updates);
-        }
-    }, []);
+    const publish = useCallback(
+        (type: DndEventType, value: unknown, operation?: unknown, snapshot?: DndEventSnapshot) => {
+            const publishEvent = enabledEventsRef.current.has(type);
+            const updateState =
+                type === "beforeDragStart" || type === "dragStart" || type === "dragOver" || type === "dragEnd";
+            if (!publishEvent && !updateState) {
+                return;
+            }
+            const dragEvent = publishEvent ? (snapshot ?? serializeEvent(type, value, operation)) : undefined;
+            const currentOperation = asRecord(operation) || asRecord(asRecord(value)?.operation);
+            const sourceId = dragEvent?.source?.id ?? asIdentifier(asRecord(currentOperation?.source)?.id);
+            const targetId = dragEvent?.target?.id ?? asIdentifier(asRecord(currentOperation?.target)?.id);
+            const updates: UnknownRecord = publishEvent ? { dragEvent } : {};
+            let nextState = stateRef.current;
+            if (type === "beforeDragStart") {
+                nextState = {
+                    activeId: sourceId,
+                    overId: targetId,
+                    status: "initializing",
+                };
+            } else if (type === "dragStart" || type === "dragOver") {
+                nextState = {
+                    activeId: sourceId,
+                    overId: targetId,
+                    status: "dragging",
+                };
+            } else if (type === "dragEnd") {
+                nextState = { activeId: null, overId: null, status: "idle" };
+            }
+            if (
+                nextState.activeId !== stateRef.current.activeId ||
+                nextState.overId !== stateRef.current.overId ||
+                nextState.status !== stateRef.current.status
+            ) {
+                if (publishStateRef.current) Object.assign(updates, nextState);
+                stateRef.current = nextState;
+            }
+            if (Object.keys(updates).length > 0) {
+                setPropsRef.current?.(updates);
+            }
+        },
+        []
+    );
 
     const publishMove = useCallback(
         (value: unknown) => {
             if (!enabledEventsRef.current.has("dragMove")) {
                 return;
             }
-            pendingMoveRef.current = value;
+            pendingMoveRef.current = serializeEvent("dragMove", value);
             if (moveTimerRef.current !== null) {
                 return;
             }
@@ -266,7 +273,7 @@ export const DragDropProvider = ({
                 const pending = pendingMoveRef.current;
                 pendingMoveRef.current = null;
                 lastMovePublishedAtRef.current = performance.now();
-                publish("dragMove", pending);
+                if (pending) publish("dragMove", null, undefined, pending);
             };
             const elapsed =
                 lastMovePublishedAtRef.current === null
@@ -329,16 +336,21 @@ export const DragDropProvider = ({
     );
 };
 
-const usePublishElementState = (setProps: ((props: UnknownRecord) => void) | undefined, current: UnknownRecord) => {
+const usePublishElementState = (
+    setProps: ((props: UnknownRecord) => void) | undefined,
+    current: UnknownRecord,
+    enabled = true
+) => {
     const currentKey = JSON.stringify(current);
     const previousKeyRef = useRef(currentKey);
     useEffect(() => {
         if (currentKey === previousKeyRef.current) {
             return;
         }
+        if (!enabled) return;
         previousKeyRef.current = currentKey;
         setProps?.(current);
-    }, [current, currentKey, setProps]);
+    }, [current, currentKey, enabled, setProps]);
 };
 
 const elementStyle = (style: React.CSSProperties | undefined, disabled: boolean, active: boolean) => ({
@@ -361,6 +373,7 @@ const resolveSortableElement = (element: Element | null, selector?: string): Ele
 
 /** Draggable runtime implementation. */
 export const Draggable = ({
+    publishState = true,
     dragId,
     children,
     tag = "div",
@@ -388,7 +401,7 @@ export const Draggable = ({
         disabled,
         alignment,
     });
-    usePublishElementState(setProps, { isDragging, isDropping, isDragSource });
+    usePublishElementState(setProps, { isDragging, isDropping, isDragSource }, publishState);
     return React.createElement(
         tag,
         {
@@ -408,6 +421,7 @@ export const Draggable = ({
 
 /** Droppable runtime implementation. */
 export const Droppable = ({
+    publishState = true,
     dropId,
     children,
     tag = "div",
@@ -432,7 +446,7 @@ export const Droppable = ({
         collisionPriority,
         disabled,
     });
-    usePublishElementState(setProps, { isDropTarget });
+    usePublishElementState(setProps, { isDropTarget }, publishState);
     return React.createElement(
         tag,
         {
@@ -451,6 +465,9 @@ export const Droppable = ({
 
 /** Sortable runtime implementation. */
 export const Sortable = ({
+    publishState = true,
+    feedback,
+    dropAnimation,
     sortableId,
     index,
     elementSelector,
@@ -492,6 +509,22 @@ export const Sortable = ({
     const selfHandle = hasHandle && (cloneChild ? cloneChild.type === "button" : tag === "button");
     const [renderedElement, setRenderedElement] = useState<Element | null>(null);
     const [element, setElement] = useState<Element | null>(null);
+    useEffect(() => {
+        if (element?.tagName !== "TR" || element.hasAttribute("data-dac-sortable-table-row")) return;
+        element.setAttribute("data-dac-sortable-table-row", "");
+        return () => element.removeAttribute("data-dac-sortable-table-row");
+    }, [element]);
+    const plugins = useMemo<NonNullable<Parameters<typeof useSortable>[0]["plugins"]>>(() => {
+        const tableElement = element?.tagName === "TR" || element?.tagName === "TH";
+        const mode = feedback ?? (element?.tagName === "TH" ? "move" : "default");
+        return (defaults) => [
+            ...defaults,
+            Feedback.configure({
+                feedback: mode,
+                dropAnimation: dropAnimation === undefined && tableElement ? null : dropAnimation,
+            }),
+        ];
+    }, [dropAnimation, element, feedback]);
     const {
         ref: sortableRef,
         handleRef: sortableHandleRef,
@@ -510,12 +543,7 @@ export const Sortable = ({
         disabled,
         transition,
         alignment,
-        plugins:
-            elementSelector === "tr"
-                ? tableRowSortablePlugins
-                : elementSelector === "th"
-                  ? tableHeaderSortablePlugins
-                  : undefined,
+        plugins,
     });
     const fullyDisabled = disabled === true || (typeof disabled === "object" && disabled.draggable === true);
     const sortableStyle = elementStyle(style, fullyDisabled, isDragging);
@@ -529,7 +557,7 @@ export const Sortable = ({
     if (hasHandle && !selfHandle && style?.cursor === undefined) {
         sortableStyle.cursor = "default";
     }
-    usePublishElementState(setProps, { isDragging, isDropping, isDragSource, isDropTarget });
+    usePublishElementState(setProps, { isDragging, isDropping, isDragSource, isDropTarget }, publishState);
     useEffect(() => {
         if (requiresWrapper) {
             console.warn(
@@ -564,9 +592,28 @@ export const Sortable = ({
             element.style.touchAction = previousTouchAction;
         };
     }, [element, fullyDisabled, hasHandle, isDragging, renderedElement]);
+    const childRef = child
+        ? ((Number.parseInt(React.version, 10) >= 19
+              ? (child.props as { ref?: React.Ref<Element> }).ref
+              : (child as unknown as { ref?: React.Ref<Element> }).ref) ?? null)
+        : null;
+    const childRefCleanup = useRef<(() => void) | null>(null);
+    const composedRef = useCallback(
+        (node: Element | null) => {
+            setSortableElement(node);
+            if (node === null && childRefCleanup.current) {
+                childRefCleanup.current();
+                childRefCleanup.current = null;
+            } else if (typeof childRef === "function") {
+                const cleanup: unknown = childRef(node);
+                if (typeof cleanup === "function") childRefCleanup.current = cleanup as () => void;
+            } else if (childRef) (childRef as React.MutableRefObject<Element | null>).current = node;
+        },
+        [childRef, setSortableElement]
+    );
     const elementProps = {
         ...htmlProps,
-        ref: setSortableElement,
+        ref: composedRef,
         className,
         style: sortableStyle,
         tabIndex: hasHandle || fullyDisabled ? tabIndex : (tabIndex ?? 0),
@@ -671,8 +718,35 @@ export const DragOverlay = ({
     dropAnimation,
     className,
     style,
-}: DragOverlayProps) => (
-    <DndOverlay tag={tag} disabled={disabled} dropAnimation={dropAnimation} className={className} style={style}>
-        {children}
-    </DndOverlay>
-);
+    setProps,
+    loading_state,
+    ...htmlProps
+}: DragOverlayProps) => {
+    void setProps;
+    const rootProps = useRef(htmlProps);
+    rootProps.current = {
+        ...htmlProps,
+        "data-dash-is-loading": getLoadingState(loading_state) || undefined,
+    } as typeof htmlProps;
+    // Upstream forwards only visual props, so adapt its tag without introducing another DOM node.
+    const Root = useMemo(
+        () =>
+            React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
+                function DragOverlayRoot(overlayProps, ref) {
+                    return React.createElement(tag, { ...rootProps.current, ...overlayProps, ref });
+                }
+            ),
+        [tag]
+    );
+    return (
+        <DndOverlay
+            tag={Root as unknown as string}
+            disabled={disabled}
+            dropAnimation={dropAnimation}
+            className={className}
+            style={style}
+        >
+            {children}
+        </DndOverlay>
+    );
+};

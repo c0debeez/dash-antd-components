@@ -85,9 +85,7 @@ def dash_state():
             ),
             dac.Slider(
                 id="carousel-go-to",
-                min=0,
                 max=3,
-                step=1,
                 value=0,
                 marks={index: str(index + 1) for index in range(4)},
             ),

@@ -15,6 +15,10 @@ import {
 } from "utils/antd";
 import { getContextPath, getLayoutProps, getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
+import type { TableColumnDragConfig } from "./TableSortableColumns";
+import { AsyncBoundary } from "./AsyncBoundary";
+
+const LazyTableSortableColumns = React.lazy(() => import(/* webpackChunkName: "async-dnd" */ "./TableSortableColumns"));
 
 const renderTableDashSlot = (slot: React.ReactNode, path?: unknown[]): React.ReactNode => {
     if (
@@ -370,6 +374,29 @@ const Table = (props: TableProps) => {
             (record) => recordPaths.get(record)
         );
     }, [columns, componentPath, editCell, functionContext, props.filters, recordPaths]);
+    const sortableColumns = useMemo(() => {
+        if (!Array.isArray(columns) || columns.length === 0 || props.components || props.virtual) return null;
+        const configs: TableColumnDragConfig[] = [];
+        for (const column of columns) {
+            const title = column?.title as unknown as {
+                namespace?: string;
+                type?: string;
+                props?: TableColumnDragConfig;
+            };
+            if (
+                column.children ||
+                title?.namespace !== "dash_antd_components" ||
+                title.type !== "Sortable" ||
+                !title.props
+            )
+                return null;
+            // Callback-enabled slots and custom handle/feedback compositions retain their public wrapper.
+            if (["id", "handle", "asChild", "feedback", "dropAnimation"].some((key) => key in title.props)) return null;
+            configs.push(title.props);
+        }
+        if (new Set(configs.map((config) => config.sortableId)).size !== configs.length) return null;
+        return configs;
+    }, [columns, props.components, props.virtual]);
     const normalizedRowSelection = rowSelection
         ? (() => {
               const selection = resolveProp(rowSelection, { props }) as Record<string, unknown>;
@@ -500,7 +527,7 @@ const Table = (props: TableProps) => {
         typeof fixedSummary === "boolean" || fixedSummary === "top" || fixedSummary === "bottom"
             ? fixedSummary
             : undefined;
-    return (
+    const table = (
         <AntdTable
             ref={tableRef}
             {...(resolvedTableProps as React.ComponentProps<typeof AntdTable>)}
@@ -535,6 +562,17 @@ const Table = (props: TableProps) => {
             }
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         />
+    );
+    return sortableColumns ? (
+        <AsyncBoundary
+            componentName="Table"
+            group="data-display"
+            componentProps={props as unknown as Record<string, unknown>}
+        >
+            <LazyTableSortableColumns table={table} configs={sortableColumns} />
+        </AsyncBoundary>
+    ) : (
+        table
     );
 };
 

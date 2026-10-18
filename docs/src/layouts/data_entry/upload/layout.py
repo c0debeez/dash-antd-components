@@ -119,7 +119,6 @@ def basic():
             dac.Upload(
                 dac.Button("点击上传", icon=dac.Icon(icon="upload-outlined")),
                 id="upload-basic-target",
-                name="file",
                 action=SERVER_UPLOAD_ACTION,
                 headers={"authorization": "authorization-text"},
             ),
@@ -259,7 +258,6 @@ def drag():
             ),
         ],
         id="upload-drag-target",
-        name="file",
         action=SERVER_UPLOAD_ACTION,
         multiple=True,
     )
@@ -360,7 +358,6 @@ def sortable_file_list():
             itemRender={"function": "upload.sortableItem"},
         ),
         id="upload-sortable-provider",
-        eventTypes=["dragEnd"],
     )
 
 
@@ -418,7 +415,6 @@ def progress():
     return dac.Upload(
         dac.Button("点击上传", icon=dac.Icon(icon="upload-outlined")),
         id="upload-progress-target",
-        name="file",
         action=SERVER_UPLOAD_ACTION,
         headers={"authorization": "authorization-text"},
         progress={

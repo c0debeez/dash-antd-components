@@ -95,7 +95,6 @@ def dynamic_offset():
                     dac.Text("顶部偏移"),
                     dac.Slider(
                         id="affix-offset-control",
-                        min=0,
                         max=160,
                         value=40,
                         className="min-w-56 flex-1",

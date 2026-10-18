@@ -406,7 +406,6 @@ def big_data():
         showSearch={"optionFilterProp": "label"},
         style={"width": 240},
         placeholder="搜索十万条数据",
-        virtual=True,
         options=[],
     )
 
@@ -519,7 +518,6 @@ def dash_state():
         [
             dac.Select(
                 id="select-state",
-                value=None,
                 persistence=True,
                 persisted_props=["value"],
                 persistence_type="local",

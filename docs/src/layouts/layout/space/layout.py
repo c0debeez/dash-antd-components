@@ -61,8 +61,6 @@ def size():
             dac.Slider(
                 id="space-custom-size",
                 value=0,
-                min=0,
-                max=100,
                 style={"display": "none"},
             ),
             html.Br(),

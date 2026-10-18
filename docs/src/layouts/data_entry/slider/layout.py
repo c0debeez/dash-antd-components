@@ -60,7 +60,6 @@ def input_number():
                     dac.Col(
                         dac.Slider(
                             id="slider-decimal",
-                            min=0,
                             max=1,
                             step=0.01,
                             value=0,
@@ -97,7 +96,6 @@ def icon_slider():
             ),
             dac.Slider(
                 id="slider-icon-control",
-                min=0,
                 max=20,
                 value=0,
                 style={"flex": 1},

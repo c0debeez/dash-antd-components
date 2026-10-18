@@ -6,6 +6,17 @@ export type DndEntityType = string | number;
 export type DndData = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 export type DndTag = "div" | "span" | "button" | "li" | "section" | "article";
 export type DndEventType = "beforeDragStart" | "collision" | "dragStart" | "dragMove" | "dragOver" | "dragEnd";
+export interface DndFeedbackProps {
+    /** Visual feedback mode. Omit to select the default for the resolved HTML element. */
+    feedback?: "default" | "move" | "clone" | "none";
+    /** Drop animation timing, or null to finish immediately. Separate from the sortable transition. */
+    dropAnimation?: {
+        /** Animation duration in milliseconds. */
+        duration?: number;
+        /** CSS easing function. */
+        easing?: string;
+    } | null;
+}
 
 export interface DndCoordinates {
     /** Horizontal coordinate. */
@@ -89,6 +100,8 @@ export interface DragDropProviderProps extends DashBaseProps {
      * list replaces that default; use [] to disable event publication.
      */
     eventTypes?: DndEventType[];
+    /** Publish activeId, overId and status to Dash. Defaults to true; false does not disable dragEvent. */
+    publishState?: boolean;
     /** Minimum interval between dragMove updates in milliseconds. Defaults to 50; the first update is immediate. Set to 0 to publish every move. */
     dragMoveThrottle?: number;
     /**
@@ -109,6 +122,8 @@ export interface DragDropProviderProps extends DashBaseProps {
 }
 
 export interface DndElementProps extends DashBaseProps {
+    /** Publish this element's drag/drop state flags to Dash. Defaults to true; local visual feedback is unaffected. */
+    publishState?: boolean;
     /** Component content. */
     children?: React.ReactNode;
     /** HTML element rendered by the wrapper. Defaults to div. */
@@ -150,7 +165,7 @@ export interface DroppableProps extends DndElementProps {
     isDropTarget?: boolean;
 }
 
-export interface SortableProps extends Omit<DndElementProps, "disabled"> {
+export interface SortableProps extends Omit<DndElementProps, "disabled">, DndFeedbackProps {
     /** Identifier unique within the nearest DragDropProvider. */
     sortableId: DndIdentifier;
     /** Current zero-based index within the sortable group. */

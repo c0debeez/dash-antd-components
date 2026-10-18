@@ -175,9 +175,9 @@ def custom_gap():
             dac.Flex(
                 [
                     html.Span("圆角："),
-                    dac.Slider(id="tour-gap-radius", value=8, min=0, max=24, style={"width": 160}),
+                    dac.Slider(id="tour-gap-radius", value=8, max=24, style={"width": 160}),
                     html.Span("间距："),
-                    dac.Slider(id="tour-gap-offset", value=10, min=0, max=30, style={"width": 160}),
+                    dac.Slider(id="tour-gap-offset", value=10, max=30, style={"width": 160}),
                 ],
                 align="center",
                 gap="small",

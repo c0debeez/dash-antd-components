@@ -121,16 +121,6 @@ OPENAI_PROMPT_SCENARIOS = {
             "prompt": "Compare delivery-time distributions for four fulfillment centers over the past week, in hours. East samples: 18, 20, 21, 22, 23, 24, 25, 27, 31; South: 16, 18, 19, 19, 20, 21, 22, 24, 29; West: 21, 23, 24, 26, 27, 29, 31, 34, 38; North: 17, 19, 20, 22, 22, 23, 25, 26, 35. Use box plots to show medians, main ranges, and outliers for easy comparison, and show the center and statistics when someone points at a plot.",  # noqa: E501
         },
     },
-    "defect-pareto": {
-        "zh-cn": {
-            "label": "质量问题帕累托分析",
-            "prompt": "请分析本月 500 条质量问题的主要原因：装配偏差 168 条、表面瑕疵 126 条、尺寸超差 84 条、包装破损 62 条、材料问题 38 条、其他 22 条。按数量从高到低排列，用柱形表示每类问题数量，并叠加一条从左到右累计到 100% 的折线和数据点。数量和累计占比需要容易区分，指向图形时显示原因、数量和累计占比。",  # noqa: E501
-        },
-        "en-us": {
-            "label": "Quality issue Pareto analysis",
-            "prompt": "Analyze 500 quality issues reported this month: assembly variance 168, surface defects 126, dimensional variance 84, damaged packaging 62, material issues 38, and other 22. Sort categories from largest to smallest, use columns for issue counts, and overlay a line with points that accumulates to 100% from left to right. Keep counts and cumulative percentage easy to distinguish, and show cause, count, and cumulative percentage when someone points at the chart.",  # noqa: E501
-        },
-    },
     "traffic-composition": {
         "zh-cn": {
             "label": "流量来源占比趋势",

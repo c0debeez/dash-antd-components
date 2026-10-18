@@ -68,7 +68,7 @@ def search():
         showSearch=True,
         filterOption={"function": "transfer.filterDescription"},
         targetKeys=[item["key"] for item in data_source if int(item["key"]) % 2 == 0],
-        styles={"section": {"width": 280}},
+        styles={"section": {"flex": "1 1 0", "minWidth": 0, "maxWidth": 280}},
     )
 
 
@@ -77,7 +77,7 @@ def advanced():
     return dac.Transfer(
         dataSource=data_source,
         showSearch=True,
-        styles={"section": {"width": 250, "height": 300}},
+        styles={"section": {"flex": "1 1 0", "minWidth": 0, "maxWidth": 250, "height": 300}},
         actions=["向右", "向左"],
         targetKeys=[item["key"] for item in data_source if int(item["key"]) % 2 == 0],
         footer={"function": "transfer.renderFooter"},
@@ -97,7 +97,7 @@ def custom_item():
     ]
     return dac.Transfer(
         dataSource=data_source,
-        styles={"section": {"width": 300, "height": 300}},
+        styles={"section": {"flex": "1 1 0", "minWidth": 0, "maxWidth": 300, "height": 300}},
         targetKeys=[item["key"] for item in data_source if int(item["key"]) % 2 == 0],
     )
 
@@ -199,7 +199,7 @@ def dash_state():
                 sourceSelectedKeys=[],
                 targetSelectedKeys=[],
                 showSearch=True,
-                styles={"section": {"width": 260}},
+                styles={"section": {"flex": "1 1 0", "minWidth": 0, "maxWidth": 260}},
             ),
             dac.Collapse(
                 items=[

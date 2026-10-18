@@ -400,7 +400,6 @@ def draggable_tabs():
             },
         ),
         id="tabs-draggable-provider",
-        eventTypes=["dragEnd"],
     )
 
 

@@ -442,17 +442,17 @@ def playground():
         [
             html.Span(["水平间隔（px）：", html.Code(16, id="grid-playground-horizontal-value")]),
             html.Div(
-                dac.Slider(id="grid-playground-horizontal", min=0, max=5, step=None, value=1, marks=marks),
+                dac.Slider(id="grid-playground-horizontal", max=5, step=None, value=1, marks=marks),
                 style={"width": "50%"},
             ),
             html.Span(["垂直间隔（px）：", html.Code(16, id="grid-playground-vertical-value")]),
             html.Div(
-                dac.Slider(id="grid-playground-vertical", min=0, max=5, step=None, value=1, marks=marks),
+                dac.Slider(id="grid-playground-vertical", max=5, step=None, value=1, marks=marks),
                 style={"width": "50%"},
             ),
             html.Span("列数："),
             html.Div(
-                dac.Slider(id="grid-playground-count", min=0, max=5, step=None, value=2, marks=count_marks),
+                dac.Slider(id="grid-playground-count", max=5, step=None, value=2, marks=count_marks),
                 style={"width": "50%", "marginBottom": 48},
             ),
             dac.Row(

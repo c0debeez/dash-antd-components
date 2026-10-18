@@ -16,18 +16,15 @@ TREE_DATA = [
             {
                 "value": "parent 1-0",
                 "title": "parent 1-0",
-                "children": [
-                    {"value": "leaf1", "title": "leaf1"},
-                    {"value": "leaf2", "title": "leaf2"},
-                ],
+                "children": [{"value": f"leaf{index}", "title": f"leaf{index}"} for index in range(1, 7)],
             },
             {
                 "value": "parent 1-1",
                 "title": "parent 1-1",
                 "children": [
                     {
-                        "value": "leaf3",
-                        "title": html.B("leaf3", style={"color": "#08c"}),
+                        "value": "leaf11",
+                        "title": html.B("leaf11", style={"color": "#08c"}),
                     }
                 ],
             },
@@ -78,20 +75,19 @@ TREE_LINE_DATA = [
 
 def basic():
     return dac.TreeSelect(
-        value=None,
         treeData=TREE_DATA,
         showSearch=True,
         placeholder="请选择",
         allowClear=True,
         treeDefaultExpandAll=True,
+        styles={"popup": {"root": {"maxHeight": 400, "overflow": "auto"}}},
         style={"width": "100%"},
     )
 
 
 def multiple():
     return dac.TreeSelect(
-        value=[],
-        showSearch=True,
+        showSearch={"treeNodeFilterProp": "title"},
         multiple=True,
         treeData=TREE_DATA,
         treeDefaultExpandAll=True,
@@ -103,7 +99,6 @@ def multiple():
 
 def tree_data():
     return dac.TreeSelect(
-        value=None,
         treeData=[
             {
                 "title": "Node1",
@@ -135,7 +130,6 @@ def checkable():
 def async_load():
     return dac.TreeSelect(
         id="tree-select-async",
-        value=None,
         treeDataSimpleMode=True,
         treeData=[
             {"id": 1, "pId": 0, "value": "1", "title": "展开以加载", "isLeaf": False},
@@ -176,7 +170,6 @@ def tree_line():
             ),
             dac.TreeSelect(
                 id="tree-select-line-target",
-                value=None,
                 treeData=TREE_LINE_DATA,
                 treeIcon=False,
                 treeLine={"showLeafIcon": False},
@@ -200,7 +193,6 @@ def placement():
             ),
             dac.TreeSelect(
                 id="tree-select-placement-target",
-                value=None,
                 treeData=TREE_DATA,
                 placement="topLeft",
                 popupMatchSelectWidth=False,
@@ -218,7 +210,7 @@ def placement():
 def variants():
     return dac.Flex(
         [
-            dac.TreeSelect(value=None, placeholder="请选择", variant=variant, style={"width": "100%"})
+            dac.TreeSelect(placeholder="请选择", variant=variant, style={"width": "100%"})
             for variant in ("borderless", "filled", "outlined", "underlined")
         ],
         vertical=True,
@@ -230,7 +222,7 @@ def variants():
 def status():
     return dac.Flex(
         [
-            dac.TreeSelect(value=None, status="error", placeholder="错误", style={"width": "100%"}),
+            dac.TreeSelect(status="error", placeholder="错误", style={"width": "100%"}),
             dac.TreeSelect(
                 value=[],
                 status="warning",
@@ -269,7 +261,6 @@ def max_count():
 
 def prefix_suffix():
     shared: dict[str, Any] = {
-        "value": None,
         "showSearch": True,
         "treeData": TREE_DATA,
         "treeDefaultExpandAll": True,
@@ -290,7 +281,6 @@ def prefix_suffix():
 
 def semantic_style():
     shared: dict[str, Any] = {
-        "value": None,
         "treeData": TREE_DATA,
         "classNames": {"root": "tree-select-semantic-root"},
         "style": {"width": 300, "maxWidth": "100%"},
@@ -308,12 +298,9 @@ def semantic_style():
             ),
             dac.TreeSelect(
                 **shared,
-                placeholder="Python ",
+                placeholder="函数",
                 size="medium",
-                styles={
-                    "suffix": {"color": "var(--ant-color-primary)"},
-                    "popup": {"item": {"color": "var(--ant-color-primary-text)"}},
-                },
+                styles={"function": "treeSelect.semanticStyles"},
             ),
         ],
         vertical=True,
@@ -326,19 +313,17 @@ def dash_state():
         [
             dac.TreeSelect(
                 id="tree-select-state",
-                value=None,
                 persistence=True,
                 persisted_props=["value"],
                 persistence_type="local",
                 treeData=TREE_DATA,
-                showSearch={"searchValue": ""},
+                showSearch={"treeNodeFilterProp": "title"},
                 searchValue="",
                 open=False,
                 selectedValue=None,
                 selectedNode=None,
                 treeExpandedKeys=[],
                 allowClear=True,
-                treeDefaultExpandAll=True,
                 placeholder="搜索并选择",
                 style={"width": "100%"},
             ),
@@ -361,6 +346,22 @@ def dash_state():
         gap="medium",
         className="w-full",
     )
+
+
+TREE_SELECT_JS = """
+window.dashAntdFunctions = window.dashAntdFunctions || {};
+window.dashAntdFunctions.treeSelect = window.dashAntdFunctions.treeSelect || {};
+
+window.dashAntdFunctions.treeSelect.semanticStyles = function (info) {
+    if (info.props.size !== "medium") {
+        return {};
+    }
+    return {
+        suffix: { color: "var(--ant-color-purple)" },
+        popup: { item: { color: "var(--ant-color-purple)" } }
+    };
+};
+"""
 
 
 ASYNC_CALLBACK = """import time
@@ -485,8 +486,9 @@ DEMOS = (
         "tree-select-style-class",
         "tree-select",
         "自定义语义结构的样式和类",
-        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
+        "通过对象或命名函数配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
+        javascript=TREE_SELECT_JS,
     ),
     DemoSpec(
         "tree-select-dash-state",

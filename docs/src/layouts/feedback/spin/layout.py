@@ -70,7 +70,7 @@ def progress():
                 gap="medium",
                 wrap=True,
             ),
-            dac.Slider(id="spin-progress-value", value=30, min=0, max=100, style={"maxWidth": 360}),
+            dac.Slider(id="spin-progress-value", value=30, style={"maxWidth": 360}),
         ],
         vertical=True,
         gap="medium",
@@ -170,8 +170,6 @@ def dash_state():
                     dac.Slider(
                         id="spin-state-percent",
                         value=45,
-                        min=0,
-                        max=100,
                         style={"width": 220},
                     ),
                 ],

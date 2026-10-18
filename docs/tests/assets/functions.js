@@ -34,3 +34,11 @@ dacfuncs.testButtonStyles = function () {
         },
     };
 };
+
+dacfuncs.testTreeSwitcher = function (node) {
+    return {
+        namespace: "dash_html_components",
+        type: "Span",
+        props: { children: node.expanded ? "-" : "+", className: "test-tree-switcher" }
+    };
+};

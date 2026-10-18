@@ -4,6 +4,7 @@ import pytest
 from dash import Dash, Input, Output, html
 from selenium.webdriver import ActionChains
 from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 from src.callbacks.data_display.table import register_callbacks as register_table_callbacks
 from src.callbacks.data_entry.upload import register_callbacks as register_upload_callbacks
@@ -13,6 +14,30 @@ from src.layouts.data_display.table.layout import drag_handle_rows, drag_sort_co
 import dash_antd_components as dac
 
 DOCS_ASSETS_FOLDER = str(Path(__file__).parents[1] / "src" / "assets")
+
+
+def test_dnd_configuration_is_json_serializable():
+    provider = dac.DragDropProvider(publishState=False, eventTypes=["dragEnd"])
+    sortable = dac.Sortable(sortableId=0, index=0, feedback="clone", dropAnimation={"duration": 80}, publishState=False)
+    assert provider.to_plotly_json()["props"]["publishState"] is False
+    props = sortable.to_plotly_json()["props"]
+    assert props["sortableId"] == 0
+    assert props["feedback"] == "clone"
+    assert props["dropAnimation"] == {"duration": 80}
+
+
+def test_column_adapter_preserves_selection_cells(dash_duo):
+    provider = drag_sort_columns()
+    provider.children.rowSelection = {"selectedRowKeys": []}
+    app = Dash(__name__, assets_folder=DOCS_ASSETS_FOLDER, suppress_callback_exceptions=True)
+    app.layout = provider
+    register_table_callbacks(app)
+    dash_duo.start_server(app)
+    dash_duo.wait_for_element('#table-drag-columns [data-dnd-sortable="name"]', timeout=30)
+    assert len(dash_duo.driver.find_elements(By.CSS_SELECTOR, "#table-drag-columns input[type=checkbox]")) == 4
+    assert len(dash_duo.driver.find_elements(By.CSS_SELECTOR, "#table-drag-columns th[data-dnd-sortable]")) == 5
+    assert "胡彦斌" in dash_duo.driver.find_element(By.CSS_SELECTOR, "#table-drag-columns tbody").text
+    assert dash_duo.get_logs() == []
 
 
 def test_table_drag_examples_select_their_dom_targets():
@@ -69,7 +94,7 @@ def test_table_drag_examples_reorder_without_server_callbacks(
 
     dash_duo.start_server(app)
     source = dash_duo.wait_for_element(source_selector, timeout=30)
-    dash_duo.wait_for_element(target_selector, timeout=30)
+    target = dash_duo.wait_for_element(target_selector, timeout=30)
     row_geometry = """
         return [...document.querySelectorAll(arguments[0])]
             .filter(row => !row.hasAttribute('data-dnd-placeholder'))
@@ -79,7 +104,7 @@ def test_table_drag_examples_reorder_without_server_callbacks(
     initial_rows = dash_duo.driver.execute_script(row_geometry, item_selector) if layout is not drag_sort_columns else []
     actions = ActionChains(dash_duo.driver).move_to_element(source).click_and_hold()
     if layout is drag_sort_columns:
-        actions.move_by_offset(70, 0).pause(0.2).move_by_offset(130, 0)
+        actions.move_by_offset(3, 0).pause(0.2).move_to_element(target)
     else:
         actions.move_by_offset(0, 35).pause(0.2).move_by_offset(0, 70)
     actions.pause(0.2).release().perform()
@@ -95,6 +120,9 @@ def test_table_drag_examples_reorder_without_server_callbacks(
         )
     )
     if layout is drag_sort_columns:
+        WebDriverWait(dash_duo.driver, 10).until(
+            lambda driver: driver.find_element(By.CSS_SELECTOR, "#table-drag-columns thead th:nth-child(3)").text == "姓名"
+        )
         source = WebDriverWait(dash_duo.driver, 10).until(
             lambda driver: next(
                 (
@@ -109,17 +137,17 @@ def test_table_drag_examples_reorder_without_server_callbacks(
             ActionChains(dash_duo.driver)
             .move_to_element(source)
             .click_and_hold()
-            .move_by_offset(-70, 0)
+            .move_by_offset(-3, 0)
             .pause(0.2)
-            .move_by_offset(-130, 0)
+            .move_to_element(dash_duo.driver.find_element(By.CSS_SELECTOR, "#table-drag-columns thead th:first-child"))
             .pause(0.2)
             .release()
             .perform()
         )
         WebDriverWait(dash_duo.driver, 10).until(
             lambda driver: (
-                driver.find_element(By.CSS_SELECTOR, "#table-drag-columns thead th:nth-child(3)").text == "姓名"
-                and driver.find_element(By.CSS_SELECTOR, "#table-drag-columns tbody tr:first-child td:nth-child(3)").text
+                driver.find_element(By.CSS_SELECTOR, "#table-drag-columns thead th:first-child").text == "姓名"
+                and driver.find_element(By.CSS_SELECTOR, "#table-drag-columns tbody tr:first-child td:first-child").text
                 == "胡彦斌"
             )
         )
@@ -186,15 +214,18 @@ def test_table_drag_preview_moves_body_before_release(
         )
         WebDriverWait(dash_duo.driver, 10).until(
             lambda driver: (
-                driver.find_element(By.CSS_SELECTOR, "#table-drag-columns thead th:first-child").text == "性别"
-                and driver.find_element(By.CSS_SELECTOR, "#table-drag-columns tbody tr:first-child td:first-child").text == "男"
+                driver.find_element(By.CSS_SELECTOR, "#table-drag-columns thead th:first-child").text == "姓名"
+                and driver.find_element(By.CSS_SELECTOR, "#table-drag-columns tbody tr:first-child td:first-child").text
+                == "胡彦斌"
             )
         )
-        assert len(dash_duo.driver.find_elements(By.CSS_SELECTOR, '#table-drag-columns tbody [data-column-drag="active"]')) == 3
-        assert dash_duo.driver.find_elements(
-            By.CSS_SELECTOR,
-            '#table-drag-columns thead [data-column-drag="before"], #table-drag-columns thead [data-column-drag="after"]',
+        WebDriverWait(dash_duo.driver, 10).until(
+            lambda driver: driver.execute_script(
+                "return [...document.querySelectorAll('#table-drag-columns tbody td:first-child')]"
+                ".every(cell => getComputedStyle(cell).opacity === '0.5')"
+            )
         )
+        assert dash_duo.driver.find_elements(By.CSS_SELECTOR, "[data-dnd-overlay][data-dnd-dragging]")
     else:
         (
             ActionChains(dash_duo.driver)
@@ -218,7 +249,7 @@ def test_table_drag_preview_moves_body_before_release(
     ActionChains(dash_duo.driver).release().perform()
     if axis == "x":
         WebDriverWait(dash_duo.driver, 10).until(
-            lambda driver: not driver.find_elements(By.CSS_SELECTOR, "#table-drag-columns [data-column-drag]")
+            lambda driver: not driver.find_elements(By.CSS_SELECTOR, "[data-dnd-overlay][data-dnd-dragging]")
         )
     assert dash_duo.get_logs() == []
 
@@ -266,6 +297,27 @@ def test_table_handle_does_not_activate_from_other_cells(dash_duo):
     assert not dash_duo.driver.find_elements(By.CSS_SELECTOR, "#table-drag-handle [data-dnd-dragging]")
     ActionChains(dash_duo.driver).release().perform()
     assert dash_duo.driver.find_element(By.CSS_SELECTOR, "#table-drag-handle tbody tr").get_attribute("data-row-key") == "1"
+    assert dash_duo.get_logs() == []
+
+
+def test_table_row_feedback_works_without_docs_styles(dash_duo):
+    provider = drag_handle_rows()
+    provider.children.className = "standalone-table"
+    for row in provider.children.dataSource:
+        row["sort"].elementSelector = ".ant-table-row"
+    app = Dash(__name__)
+    app.layout = html.Div(provider, style={"width": 600})
+    dash_duo.start_server(app)
+    handle = dash_duo.wait_for_element('[data-dnd-handle="1"]')
+    row = dash_duo.driver.find_element(By.CSS_SELECTOR, 'tr[data-row-key="1"]')
+    height = row.rect["height"]
+    widths = dash_duo.driver.execute_script("return [...arguments[0].cells].map(cell => cell.getBoundingClientRect().width)", row)
+    ActionChains(dash_duo.driver).click_and_hold(handle).move_by_offset(0, 30).pause(0.2).perform()
+    assert row.rect["height"] == pytest.approx(height, abs=1)
+    assert dash_duo.driver.execute_script(
+        "return [...arguments[0].cells].map(cell => cell.getBoundingClientRect().width)", row
+    ) == pytest.approx(widths, abs=1)
+    ActionChains(dash_duo.driver).release().perform()
     assert dash_duo.get_logs() == []
 
 
@@ -350,4 +402,138 @@ def test_sortable_button_with_handle_has_no_nested_button(dash_duo):
     assert button.get_attribute("data-dnd-handle") == "item"
     assert button.get_attribute("aria-label") == "Move item"
     assert button.find_elements(By.TAG_NAME, "button") == []
+    assert dash_duo.get_logs() == []
+
+
+def test_state_publication_can_be_disabled_without_disabling_drag_events(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.DragDropProvider(
+                dac.Sortable("Move", id="quiet-item", sortableId=0, index=0, publishState=False, isDragging=False),
+                id="quiet-provider",
+                publishState=False,
+                status="idle",
+                pointerActivationDistance=1,
+            ),
+            html.Div(id="quiet-output"),
+        ]
+    )
+
+    @app.callback(
+        Output("quiet-output", "children"),
+        Input("quiet-provider", "dragEvent"),
+        Input("quiet-provider", "status"),
+        Input("quiet-item", "isDragging"),
+    )
+    def show(event, status, dragging):
+        return f"{event['type'] if event else 'none'}:{status}:{dragging}"
+
+    dash_duo.start_server(app)
+    item = dash_duo.wait_for_element("#quiet-item")
+    dash_duo.wait_for_text_to_equal("#quiet-output", "none:idle:False")
+    ActionChains(dash_duo.driver).click_and_hold(item).move_by_offset(25, 0).pause(0.2).perform()
+    assert item.get_attribute("data-dnd-state") == "dragging"
+    assert dash_duo.driver.find_element(By.ID, "quiet-output").text == "none:idle:False"
+    ActionChains(dash_duo.driver).release().perform()
+    dash_duo.wait_for_text_to_equal("#quiet-output", "dragEnd:idle:False")
+    assert dash_duo.get_logs() == []
+
+
+def test_drag_overlay_preserves_standard_root_attributes(dash_duo):
+    app = Dash(__name__)
+    app.layout = dac.DragDropProvider(
+        [
+            dac.Sortable("Item", sortableId="item", index=0),
+            dac.DragOverlay(
+                "Preview",
+                id="overlay-root",
+                tag="span",
+                role="status",
+                tabIndex=-1,
+                lang="en",
+                **{"aria-label": "Drag preview", "data-probe": "overlay"},
+            ),
+        ]
+    )
+    dash_duo.start_server(app)
+    overlay = dash_duo.wait_for_element("#overlay-root")
+    assert overlay.tag_name == "span"
+    assert overlay.get_attribute("role") == "status"
+    assert overlay.get_attribute("aria-label") == "Drag preview"
+    assert overlay.get_attribute("data-probe") == "overlay"
+    assert overlay.get_attribute("tabindex") == "-1"
+    assert overlay.get_attribute("data-dnd-overlay") == "true"
+    assert dash_duo.get_logs() == []
+
+
+def test_sortable_as_child_preserves_native_child_ref(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.DragDropProvider(
+                html.Div(
+                    dac.Table(
+                        columns=[{"dataIndex": "name", "render": {"function": "tests.refChild"}}],
+                        dataSource=[{"key": "1", "name": "Child"}],
+                        pagination=False,
+                    ),
+                    id="ref-host",
+                )
+            ),
+            dac.Button("Clear", id="clear-ref"),
+        ]
+    )
+    app.index_string = app.index_string.replace(
+        "{%renderer%}",
+        """<script>
+        window.refCalls = [];
+        window.dashAntdFunctions = {tests: {refChild: function () {
+            const ref = node => { window.refCalls.push(node ? 'attached' : 'detached'); };
+            const child = React.createElement('button', {ref}, 'Child');
+            return React.createElement(window.dash_antd_components.Sortable,
+                {sortableId: 'ref', index: 0, asChild: true, setProps: () => {}}, child);
+        }}};
+    </script>{%renderer%}""",
+    )
+
+    @app.callback(Output("ref-host", "children"), Input("clear-ref", "n_clicks"), prevent_initial_call=True)
+    def clear(_clicks):
+        return []
+
+    dash_duo.start_server(app)
+    dash_duo.wait_for_element('[data-dnd-sortable="ref"]')
+    WebDriverWait(dash_duo.driver, 10).until(lambda driver: driver.execute_script("return window.refCalls.includes('attached')"))
+    dash_duo.find_element("#clear-ref").click()
+    WebDriverWait(dash_duo.driver, 10).until(lambda driver: driver.execute_script("return window.refCalls.at(-1) === 'detached'"))
+    assert dash_duo.driver.execute_script("return window.refCalls.at(-1)") == "detached"
+    assert dash_duo.get_logs() == []
+
+
+@pytest.mark.parametrize(
+    "finish_key, title, value",
+    [
+        (Keys.ESCAPE, "姓名", "胡彦斌"),
+        (Keys.SPACE, "性别", "男"),
+    ],
+)
+def test_column_keyboard_commit_or_cancel(dash_duo, finish_key, title, value):
+    app = Dash(__name__, assets_folder=DOCS_ASSETS_FOLDER, suppress_callback_exceptions=True)
+    app.layout = drag_sort_columns()
+    register_table_callbacks(app)
+    dash_duo.start_server(app)
+    source = dash_duo.wait_for_element('#table-drag-columns [data-dnd-sortable="name"]', timeout=30)
+    source.send_keys(Keys.SPACE)
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: driver.find_elements(By.CSS_SELECTOR, "[data-dnd-overlay][data-dnd-dragging]")
+    )
+    source.send_keys(Keys.ARROW_RIGHT)
+    source.send_keys(finish_key)
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: not driver.find_elements(By.CSS_SELECTOR, "[data-dnd-overlay][data-dnd-dragging]")
+    )
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: driver.find_element(By.CSS_SELECTOR, "#table-drag-columns thead th:first-child").text == title
+    )
+    assert dash_duo.driver.find_element(By.CSS_SELECTOR, "#table-drag-columns tbody tr:first-child td:first-child").text == value
     assert dash_duo.get_logs() == []

@@ -91,16 +91,17 @@ data
 
 
 def basic():
-    return dac.Infographic(options=BASIC_SYNTAX, style={"height": 360})
+    return dac.Infographic(options=BASIC_SYNTAX, className="usage-infographic-demo", style={"height": 360})
 
 
 def swot():
-    return dac.Infographic(options=SWOT_SYNTAX, style={"height": 560})
+    return dac.Infographic(options=SWOT_SYNTAX, className="usage-infographic-demo", style={"height": 560})
 
 
 def json_options():
     return dac.Infographic(
         options=JSON_OPTIONS,
+        className="usage-infographic-demo",
         config={"padding": 24, "editable": False},
         style={"height": 360},
     )
@@ -110,7 +111,9 @@ def dynamic():
     return dac.Flex(
         [
             dac.Button("切换内容", id="infographic-update-trigger", type="primary"),
-            dac.Infographic(id="infographic-dynamic", options=BASIC_SYNTAX, style={"height": 360}),
+            dac.Infographic(
+                id="infographic-dynamic", options=BASIC_SYNTAX, className="usage-infographic-demo", style={"height": 360}
+            ),
         ],
         vertical=True,
         gap="middle",
@@ -120,6 +123,7 @@ def dynamic():
 def editable():
     return dac.Infographic(
         options=BASIC_SYNTAX,
+        className="usage-infographic-demo",
         config={"editable": True},
         style={"height": 360},
     )
@@ -128,6 +132,7 @@ def editable():
 def export_image():
     return dac.Infographic(
         options=BASIC_SYNTAX,
+        className="usage-infographic-demo",
         export={
             "format": "png",
             "filename": "dash-infographic",
@@ -237,6 +242,7 @@ def llm_generation():
                         dac.Infographic(
                             id="infographic-llm-result",
                             options="",
+                            className="usage-infographic-demo",
                             export={"format": "png", "filename": "openai-infographic"},
                             style={"height": "100%", "width": "100%"},
                         ),
@@ -313,6 +319,7 @@ layout = dac.Flex(
             dac.Infographic(
                 id="infographic-llm-result",
                 options="",
+                className="usage-infographic-demo",
                 export={{"format": "png", "filename": "openai-infographic"}},
                 style={{"height": 520, "width": "100%"}},
             )

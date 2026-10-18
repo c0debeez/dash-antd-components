@@ -447,7 +447,6 @@ def semantic_style():
                 classNames=class_names,
                 styles={"root": {"borderWidth": 0}, "input": {"borderColor": "#597ef7", "width": 32}},
                 value="",
-                length=6,
                 separator="*",
             ),
             dac.SearchInput(

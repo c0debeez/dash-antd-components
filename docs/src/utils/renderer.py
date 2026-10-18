@@ -25,7 +25,7 @@ I18N_BLOCK = re.compile(
     r"(?=\n(?:<!--\s*(?:i18n:|demo:|api:|pdf-api:|section:|empty-demo\b)|##\s+API\b)|\Z)",
     re.DOTALL,
 )
-PARAMETER_TABLE_PAGES = frozenset({"markdown", "message", "anchor", "breadcrumb", "dropdown", "menu"})
+PARAMETER_TABLE_PAGES = frozenset({"markdown", "message", "anchor", "breadcrumb", "dropdown", "menu", "tree-select"})
 PARAMETER_TABLE = re.compile(
     r"^\|[^\n]+\|\n\|(?:[ \t:-]+\|){4,5}[ \t]*\n(?:\|[^\n]+\|(?:\n|$))+",
     re.MULTILINE,
@@ -55,6 +55,9 @@ def localize_markdown(markdown: str, locale="zh-cn") -> str:
 
 def demo_card(demo, get_relative_path, locale="zh-cn", standalone=False):
     title, description = demo_text(demo, locale)
+    content = demo.layout_for(locale)
+    if demo.id.startswith(("pagination-", "transfer-")):
+        content = html.Div(content, className=f"usage-{demo.id.split('-', 1)[0]}-demo")
     menu_items = [
         {
             "key": "code",
@@ -96,9 +99,7 @@ def demo_card(demo, get_relative_path, locale="zh-cn", standalone=False):
                 ],
                 className="mb-5 flex items-start justify-between gap-4",
             ),
-            html.Div(demo.layout_for(locale), className="usage-pagination-demo")
-            if demo.id.startswith("pagination-")
-            else demo.layout_for(locale),
+            content,
         ],
         id=demo.id,
         className=(

@@ -105,7 +105,7 @@ def form_usage():
                         dac.Space(
                             [
                                 dac.Button("提交", htmlType="submit", type="primary"),
-                                dac.Button("重置", id="mentions-form-reset", htmlType="button"),
+                                dac.Button("重置", id="mentions-form-reset"),
                             ],
                             wrap=True,
                         ),
