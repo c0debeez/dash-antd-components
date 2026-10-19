@@ -39,7 +39,7 @@ from .overview import overview
 
 def index_string():
     return r"""<!DOCTYPE html>
-<html class="bg-[#f7f8f9] dark:bg-[#0d1117]">
+<html class="bg-white dark:bg-[#0d1117]">
   <head>
     {%metas%}<title>{%title%}</title>{%favicon%}{%css%}
     <script>
@@ -109,9 +109,9 @@ def index_string():
       })();
     </script>
     <style>html,body,#react-entry-point{height:100%;overflow:hidden;overscroll-behavior-x:contain} :root[lang="en-us"] [data-locale]:not([data-locale="en-us"]),:root[lang="zh-cn"] [data-locale]:not([data-locale="zh-cn"]){visibility:hidden!important} #usage-layout{display:flex;flex-direction:row;height:100vh;min-height:0;overflow:hidden} #sider{transition:width .2s,flex-basis .2s,min-width .2s,max-width .2s!important} #sider>.ant-layout-sider-children{height:100%} #sidebar-menu .ant-menu-item-icon{display:inline-flex;align-items:center;justify-content:center;width:1em;min-width:1em;height:1em} :root.usage-standalone #sider,:root.usage-standalone #header{display:none!important} :root #content[data-route-ready="false"]{visibility:hidden} :root.usage-standalone #content-scroll{padding-top:1.25rem!important}</style>
-    <style>:root{--usage-header-height:4rem;--layout-bg:#f7f8f9} @media(prefers-color-scheme:dark){:root{--layout-bg:#0d1117}} :root.light{--layout-bg:#f7f8f9} :root.dark{--layout-bg:#0d1117} #usage-layout>.ant-layout{min-width:0;flex:1;height:100vh} :root:not([data-initial-chrome-locale]) #react-entry-point [data-locale]{visibility:visible!important}</style>
+    <style>:root{--usage-header-height:4rem;--layout-bg:#ffffff} @media(prefers-color-scheme:dark){:root{--layout-bg:#0d1117}} :root.light{--layout-bg:#ffffff} :root.dark{--layout-bg:#0d1117} #usage-layout>.ant-layout{min-width:0;flex:1;height:100vh} :root:not([data-initial-chrome-locale]) #react-entry-point [data-locale]{visibility:visible!important}</style>
   </head>
-  <body class="bg-[#f7f8f9] dark:bg-[#0d1117]">
+  <body class="bg-white dark:bg-[#0d1117]">
   {%app_entry%}
    <footer>{%config%}{%scripts%}{%renderer%}</footer></body>
 </html>"""
@@ -526,7 +526,7 @@ def configure_dash(app: Dash) -> None:
                                             },
                                             className=(
                                                 "min-h-0 flex-none overflow-y-auto "
-                                                "bg-[#f7f8f9] p-5 md:p-8 dark:bg-[#0d1117]"
+                                                "bg-white p-5 md:p-8 dark:bg-[#0d1117]"
                                             ),
                                         ),
                                     ],

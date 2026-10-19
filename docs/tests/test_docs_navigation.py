@@ -126,7 +126,7 @@ def test_header_displays_library_version_next_to_brand_and_centers_search():
     assert content_scroll.children[0].id == "page-header"
     assert content_scroll.style["height"] == "100vh"
     assert "marginTop" not in content_scroll.style
-    assert "bg-[#f7f8f9]" in content_scroll.className
+    assert "bg-white" in content_scroll.className
     assert "dark:bg-[#0d1117]" in content_scroll.className
     assert "pt-5!" not in content_scroll.className
 
@@ -182,7 +182,7 @@ def test_config_provider_uses_dark_layout_theme_tokens():
     assert "theme.algorithm = algorithms" in preference_script
     assert '"colorBgContainer": "#161b22"' in preference_script
     assert '"colorBgLayout": "#0d1117"' in preference_script
-    assert '"colorBgLayout": "#f7f8f9"' in preference_script
+    assert '"colorBgLayout": "#ffffff"' in preference_script
     assert '"lightSiderBg": "#10151c"' in preference_script
     assert '"darkItemSelectedBg": "#172940"' in preference_script
 

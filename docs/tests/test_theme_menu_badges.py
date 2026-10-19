@@ -46,7 +46,7 @@ def test_theme_menu_badges_follow_selection_and_language_changes(dash_duo, tmp_p
         driver.find_element(By.CSS_SELECTOR, selector).click()
         wait.until(lambda browser, selected=expected: selected_badges() == selected)
         if mode in {"light", "dark"}:
-            expected_background = "rgb(247, 248, 249)" if mode == "light" else "rgb(13, 17, 23)"
+            expected_background = "rgb(255, 255, 255)" if mode == "light" else "rgb(13, 17, 23)"
             wait.until(
                 lambda browser, expected=expected_background: (
                     browser.execute_script("return getComputedStyle(document.querySelector('#content-scroll')).backgroundColor")
@@ -63,9 +63,13 @@ def test_theme_menu_badges_follow_selection_and_language_changes(dash_duo, tmp_p
                     image: style.backgroundImage, size: style.backgroundSize};"""
             )
             assert header_style["blur"] == "saturate(0.5) blur(12px)"
-            assert abs(header_style["alpha"] - 184) <= 1
-            assert "radial-gradient(" in header_style["image"]
-            assert header_style["size"] == "4px 4px"
+            if mode == "light":
+                assert abs(header_style["alpha"] - 217) <= 1
+                assert header_style["image"] == "none"
+            else:
+                assert abs(header_style["alpha"] - 184) <= 1
+                assert "radial-gradient(" in header_style["image"]
+                assert header_style["size"] == "4px 4px"
             wait.until(
                 lambda browser: browser.execute_script(
                     "return Boolean(document.querySelector('.overview-source .token.keyword'))"

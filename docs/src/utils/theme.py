@@ -7,7 +7,7 @@ DOCS_LIGHT_THEME = {
         **DOCS_FONT_TOKENS,
         "colorPrimary": "#1677ff",
         "colorBgBase": "#ffffff",
-        "colorBgLayout": "#f7f8f9",
+        "colorBgLayout": "#ffffff",
         "colorBgContainer": "#ffffff",
         "colorBgElevated": "#ffffff",
         "colorBorder": "#d0d7de",
@@ -28,8 +28,8 @@ DOCS_LIGHT_THEME = {
     },
     "components": {
         "Layout": {
-            "bodyBg": "#f7f8f9",
-            "headerBg": "transparent",
+            "bodyBg": "#ffffff",
+            "headerBg": "#ffffff",
             "lightSiderBg": "#ffffff",
         },
         "Menu": {
