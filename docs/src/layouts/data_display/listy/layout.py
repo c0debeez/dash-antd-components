@@ -221,7 +221,8 @@ def sortable_item(item_id: int, index: int):
             handleClassName=SORTABLE_HANDLE_CLASS_NAME,
             handleStyle=SORTABLE_HANDLE_STYLE,
             style=SORTABLE_ITEM_STYLE,
-            transition={"duration": 200, "easing": "cubic-bezier(0.25, 1, 0.5, 1)", "idle": True},
+            dropAnimation=None,
+            transition={"duration": 200, "easing": "cubic-bezier(0.25, 1, 0.5, 1)", "idle": False},
         ),
     }
 

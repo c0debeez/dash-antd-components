@@ -22361,7 +22361,7 @@ msgstr "Custom progress style"
 msgid "demo.upload-sortable-list.description"
 msgstr ""
 "Drag upload list items with DndKit and update the fileList order through "
-"a Dash callback."
+"a clientside callback."
 
 msgid "demo.upload-sortable-list.title"
 msgstr "Drag sorting of upload list"

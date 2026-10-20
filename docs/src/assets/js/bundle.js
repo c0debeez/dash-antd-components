@@ -1178,6 +1178,7 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
         {
             sortableId: file.uid,
             index: Math.max(index, 0),
+            elementSelector: ".ant-upload-list-item-container",
             group: "upload-file-list",
             data: { uid: file.uid },
             style: { cursor: "move" }
@@ -1185,6 +1186,20 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
         originNode
     );
 };
+
+
+
+// upload-drag-sorting.js
+(function () {
+    window.dash_clientside = window.dash_clientside || {};
+    window.dash_clientside.docs = window.dash_clientside.docs || {};
+
+    window.dash_clientside.docs.reorderUploadFiles = function (event, fileList) {
+        return window.dash_clientside.docs.reorderDragItems(
+            event, fileList, file => String(file.uid)
+        );
+    };
+})();
 })();
 /* END GENERATED DEMO FUNCTIONS */
 
@@ -1520,6 +1535,33 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
         return next;
     };
 
+})();
+
+// tabs-drag-sorting.js
+(function () {
+    window.dash_clientside = window.dash_clientside || {};
+    window.dash_clientside.docs = window.dash_clientside.docs || {};
+
+    window.dash_clientside.docs.reorderTabs = function (event, items) {
+        const noUpdate = window.dash_clientside.no_update;
+        const reordered = window.dash_clientside.docs.reorderDragItems(
+            event,
+            items,
+            item => "tabs-draggable-" + item.key
+        );
+        if (reordered === noUpdate) return [noUpdate, noUpdate];
+        return [
+            reordered,
+            {
+                function: "tabs.draggableTabBar",
+                options: {
+                    idPrefix: "tabs-draggable-",
+                    group: "tabs-draggable",
+                    keys: reordered.map(item => item.key),
+                },
+            },
+        ];
+    };
 })();
 
 // dnd-sortable.js
@@ -2268,7 +2310,10 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
                             sortableId: options.idPrefix + tabKey,
                             index: options.keys.indexOf(tabKey),
                             group: options.group,
+                            data: { key: tabKey },
                             asChild: true,
+                            dropAnimation: null,
+                            transition: { duration: 200, idle: false },
                             className:
                                 "data-[dnd-state=dragging]:text-[var(--ant-color-primary)] " +
                                 "data-[dnd-state=dragging]:opacity-70",

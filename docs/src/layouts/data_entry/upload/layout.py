@@ -555,6 +555,7 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
         {
             sortableId: file.uid,
             index: Math.max(index, 0),
+            elementSelector: ".ant-upload-list-item-container",
             group: "upload-file-list",
             data: { uid: file.uid },
             style: { cursor: "move" }
@@ -615,29 +616,26 @@ def limit_recent_files(file_list):
 """
 
 SORTABLE_CALLBACK = """
-@app.callback(
+app.clientside_callback(
+    ClientsideFunction(namespace="docs", function_name="reorderUploadFiles"),
     Output("upload-sortable-target", "fileList"),
     Input("upload-sortable-provider", "dragEvent"),
     State("upload-sortable-target", "fileList"),
     prevent_initial_call=True,
 )
-def reorder_upload_list(event, file_list):
-    if not event or event.get("type") != "dragEnd" or event.get("canceled"):
-        return no_update
+"""
+SORTABLE_JS = UPLOAD_JS + """
+// upload-drag-sorting.js
+(function () {
+    window.dash_clientside = window.dash_clientside || {};
+    window.dash_clientside.docs = window.dash_clientside.docs || {};
 
-    source = event.get("source") or {}
-    source_uid = (source.get("data") or {}).get("uid", source.get("id"))
-    target_index = source.get("index")
-    reordered = list(file_list or [])
-    source_index = next(
-        (index for index, file in enumerate(reordered) if str(file.get("uid")) == str(source_uid)),
-        None,
-    )
-    if source_index is None or not isinstance(target_index, int) or not (0 <= target_index < len(reordered)):
-        return no_update
-
-    reordered.insert(target_index, reordered.pop(source_index))
-    return reordered
+    window.dash_clientside.docs.reorderUploadFiles = function (event, fileList) {
+        return window.dash_clientside.docs.reorderDragItems(
+            event, fileList, file => String(file.uid)
+        );
+    };
+})();
 """
 
 AVATAR_CALLBACK = """
@@ -897,10 +895,10 @@ DEMOS = (
         "upload-sortable-list",
         "upload",
         "上传列表拖拽排序",
-        "使用 DndKit 拖拽上传列表项，并通过 Dash 回调更新 fileList 顺序",
+        "使用 DndKit 拖拽上传列表项，并通过客户端回调更新 fileList 顺序",
         sortable_file_list,
         python_callback=SORTABLE_CALLBACK,
-        javascript=UPLOAD_JS,
+        javascript=SORTABLE_JS,
     ),
     DemoSpec(
         "upload-custom-list",

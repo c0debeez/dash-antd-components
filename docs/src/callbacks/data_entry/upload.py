@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from dash import Input, Output, State, ctx, html, no_update
+from dash import ClientsideFunction, Input, Output, State, ctx, html, no_update
 
 import dash_antd_components as dac
 
@@ -225,29 +225,13 @@ def register_callbacks(app):  # noqa: C901
     def limit_recent_files(file_list):
         return (file_list or [])[-2:]
 
-    @app.callback(
+    app.clientside_callback(
+        ClientsideFunction(namespace="docs", function_name="reorderUploadFiles"),
         Output("upload-sortable-target", "fileList"),
         Input("upload-sortable-provider", "dragEvent"),
         State("upload-sortable-target", "fileList"),
         prevent_initial_call=True,
     )
-    def reorder_upload_list(event, file_list):
-        if not event or event.get("type") != "dragEnd" or event.get("canceled"):
-            return no_update
-
-        source = event.get("source") or {}
-        source_uid = (source.get("data") or {}).get("uid", source.get("id"))
-        target_index = source.get("index")
-        reordered = list(file_list or [])
-        source_index = next(
-            (index for index, file in enumerate(reordered) if str(file.get("uid")) == str(source_uid)),
-            None,
-        )
-        if source_index is None or not isinstance(target_index, int) or not (0 <= target_index < len(reordered)):
-            return no_update
-
-        reordered.insert(target_index, reordered.pop(source_index))
-        return reordered
 
     @app.callback(
         Output("upload-state-output", "code"),

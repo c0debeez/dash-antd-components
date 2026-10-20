@@ -78,6 +78,8 @@ dacfuncs.tabs.draggableTabBar = function (props, DefaultTabBar, options) {
                             group: options.group,
                             data: {key: tabKey},
                             asChild: true,
+                            dropAnimation: null,
+                            transition: {duration: 200, idle: false},
                             className: (
                                 "data-[dnd-state=dragging]:text-[var(--ant-color-primary)] " +
                                 "data-[dnd-state=dragging]:opacity-70"
@@ -596,37 +598,40 @@ def add_custom_tab(n_clicks, items):
 """
 
 DRAGGABLE_CALLBACK = """
-@app.callback(
+app.clientside_callback(
+    ClientsideFunction(namespace="docs", function_name="reorderTabs"),
     Output("tabs-draggable-demo", "items"),
     Output("tabs-draggable-demo", "renderTabBar"),
     Input("tabs-draggable-provider", "dragEvent"),
     State("tabs-draggable-demo", "items"),
     prevent_initial_call=True,
 )
-def reorder_tabs(event, items):
-    if not event or event["type"] != "dragEnd" or event["canceled"]:
-        raise PreventUpdate
+"""
+DRAGGABLE_JS = TABS_JS + """
+// tabs-drag-sorting.js
+(function () {
+    window.dash_clientside = window.dash_clientside || {};
+    window.dash_clientside.docs = window.dash_clientside.docs || {};
 
-    source = event.get("source") or {}
-    source_key = (source.get("data") or {}).get("key", source.get("id"))
-    target_index = source.get("index")
-    reordered = [{**item} for item in items]
-    source_index = next(
-        (index for index, item in enumerate(reordered) if str(item.get("key")) == str(source_key)),
-        None,
-    )
-    if source_index is None or not isinstance(target_index, int) or source_index == target_index:
-        raise PreventUpdate
-    moved_item = reordered.pop(source_index)
-    reordered.insert(target_index, moved_item)
-    return reordered, {
-        "function": "tabs.draggableTabBar",
-        "options": {
-            "idPrefix": "tabs-draggable-",
-            "group": "tabs-draggable",
-            "keys": [item["key"] for item in reordered],
-        },
-    }
+    window.dash_clientside.docs.reorderTabs = function (event, items) {
+        const noUpdate = window.dash_clientside.no_update;
+        const reordered = window.dash_clientside.docs.reorderDragItems(
+            event, items, item => "tabs-draggable-" + item.key
+        );
+        if (reordered === noUpdate) return [noUpdate, noUpdate];
+        return [
+            reordered,
+            {
+                function: "tabs.draggableTabBar",
+                options: {
+                    idPrefix: "tabs-draggable-",
+                    group: "tabs-draggable",
+                    keys: reordered.map(item => item.key),
+                },
+            },
+        ];
+    };
+})();
 """
 
 STATE_CALLBACK = """
@@ -734,7 +739,7 @@ DEMOS = (
         "可拖拽标签",
         "结合 DndKit 的 Sortable 拖拽调整页签顺序",
         draggable_tabs,
-        javascript=TABS_JS,
+        javascript=DRAGGABLE_JS,
         python_callback=DRAGGABLE_CALLBACK,
     ),
     DemoSpec(

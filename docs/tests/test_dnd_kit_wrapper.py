@@ -367,25 +367,20 @@ def test_tabs_drag_event_updates_items_and_tab_bar_keys():
     app = Dash(__name__, suppress_callback_exceptions=True)
     register_tabs_callbacks(app)
     callback = next(
-        entry["callback"].__wrapped__ for key, entry in app.callback_map.items() if "tabs-draggable-demo.items" in key
+        entry for entry in app._callback_list if "tabs-draggable-demo.items" in entry["output"]
     )
-    event = {"type": "dragEnd", "canceled": False, "source": {"id": "tabs-draggable-a", "data": {"key": "a"}, "index": 2}}
-
-    items, render_tab_bar = callback(event, [{"key": key} for key in ("a", "b", "c")])
-
-    assert [item["key"] for item in items] == ["b", "c", "a"]
-    assert render_tab_bar["options"]["keys"] == ["b", "c", "a"]
+    assert callback["clientside_function"] == {"namespace": "docs", "function_name": "reorderTabs"}
+    assert callback["inputs"] == [{"id": "tabs-draggable-provider", "property": "dragEvent"}]
+    assert callback["state"] == [{"id": "tabs-draggable-demo", "property": "items"}]
 
 
 def test_upload_drag_event_updates_file_order():
     app = Dash(__name__, suppress_callback_exceptions=True)
     register_upload_callbacks(app)
-    callback = app.callback_map["upload-sortable-target.fileList"]["callback"].__wrapped__
-    event = {"type": "dragEnd", "canceled": False, "source": {"id": "a", "data": {"uid": "a"}, "index": 2}}
-
-    result = callback(event, [{"uid": uid} for uid in ("a", "b", "c")])
-
-    assert [item["uid"] for item in result] == ["b", "c", "a"]
+    callback = next(entry for entry in app._callback_list if entry["output"] == "upload-sortable-target.fileList")
+    assert callback["clientside_function"] == {"namespace": "docs", "function_name": "reorderUploadFiles"}
+    assert callback["inputs"] == [{"id": "upload-sortable-provider", "property": "dragEvent"}]
+    assert callback["state"] == [{"id": "upload-sortable-target", "property": "fileList"}]
 
 
 def test_provider_state_is_available_when_drag_events_are_disabled(dash_duo):

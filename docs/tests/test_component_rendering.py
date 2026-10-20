@@ -467,10 +467,11 @@ def test_listy_drag_sorting_example_reorders_items():
     assert [item["children"].index for item in items] == list(range(20))
     assert all(item["children"].handleClassName == "listy-drag-sorting-handle" for item in items)
     assert all(item["children"].elementSelector == ".ant-listy-item" for item in items)
-    assert all(item["children"].transition["idle"] for item in items)
+    assert all(item["children"].dropAnimation is None for item in items)
+    assert all(item["children"].transition["idle"] is False for item in items)
     assert provider.pointerActivationDistance == 1
     assert provider.axis == "vertical"
-    assert provider.eventTypes == ["dragEnd"]
+    assert "eventTypes" not in provider.to_plotly_json()["props"]
 
 
 def test_listy_drag_sorting_example_supports_keyboard_reorder(dash_duo):

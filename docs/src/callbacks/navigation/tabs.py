@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from typing import cast
 
-from dash import Input, Output, State, ctx
+from dash import ClientsideFunction, Input, Output, State, ctx
 from dash.exceptions import PreventUpdate
 
 import dash_antd_components as dac
@@ -149,37 +149,14 @@ def register_callbacks(app):  # noqa: C901
             return edit_items(add_clicks, "add", None, items, active_key, locale)
         return edit_items(editAction, action, target_key, items, active_key, locale)
 
-    @app.callback(
+    app.clientside_callback(
+        ClientsideFunction(namespace="docs", function_name="reorderTabs"),
         Output("tabs-draggable-demo", "items"),
         Output("tabs-draggable-demo", "renderTabBar"),
         Input("tabs-draggable-provider", "dragEvent"),
         State("tabs-draggable-demo", "items"),
         prevent_initial_call=True,
     )
-    def reorder_tabs(event, items):
-        if not event or event["type"] != "dragEnd" or event["canceled"]:
-            raise PreventUpdate
-
-        source = event.get("source") or {}
-        source_key = (source.get("data") or {}).get("key", source.get("id"))
-        target_index = source.get("index")
-        reordered = [{**item} for item in items]
-        source_index = next(
-            (index for index, item in enumerate(reordered) if str(item.get("key")) == str(source_key)),
-            None,
-        )
-        if source_index is None or not isinstance(target_index, int) or source_index == target_index:
-            raise PreventUpdate
-        moved_item = reordered.pop(source_index)
-        reordered.insert(target_index, moved_item)
-        return reordered, {
-            "function": "tabs.draggableTabBar",
-            "options": {
-                "idPrefix": "tabs-draggable-",
-                "group": "tabs-draggable",
-                "keys": [item["key"] for item in reordered],
-            },
-        }
 
     @app.callback(
         Output("tabs-state-output", "code"),

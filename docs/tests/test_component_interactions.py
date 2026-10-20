@@ -11,7 +11,9 @@ from selenium.webdriver import ActionChains
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
+from src.callbacks.data_entry.upload import register_callbacks as register_upload_callbacks
 from src.callbacks.extensions.sheet import population_analysis_update
+from src.layouts.data_entry.upload.layout import sortable_file_list
 from src.layouts.extensions.infographic.layout import SWOT_SYNTAX
 from src.layouts.extensions.sheet.layout import mini_chart as sheet_mini_chart
 from src.layouts.extensions.sheet.layout import population_analysis as sheet_population_analysis
@@ -95,6 +97,51 @@ def test_upload_sortable_list_removes_each_file_on_first_click(dash_duo):
         WebDriverWait(dash_duo.driver, 10).until(
             lambda driver, count=expected_count: len(driver.find_elements(By.CSS_SELECTOR, remove_selector)) == count
         )
+
+    assert_no_browser_errors(dash_duo)
+
+
+def test_upload_sortable_list_removes_only_selected_file_after_reorder(dash_duo):
+    app = Dash(
+        __name__,
+        assets_folder=str(Path(__file__).parents[1] / "src" / "assets"),
+        suppress_callback_exceptions=True,
+    )
+    app.layout = html.Div([sortable_file_list(), html.Pre(id="upload-sort-order")])
+    register_upload_callbacks(app)
+    app.clientside_callback(
+        "files => files.map(file => file.uid).join(',')",
+        Output("upload-sort-order", "children"),
+        Input("upload-sortable-target", "fileList"),
+    )
+    dash_duo.start_server(app)
+
+    source = dash_duo.wait_for_element('[data-dnd-sortable="-1"]', timeout=30)
+    target = dash_duo.find_element('[data-dnd-sortable="-3"]')
+    ActionChains(dash_duo.driver).move_to_element_with_offset(source, 12, 10).click_and_hold().move_by_offset(
+        0, 4
+    ).pause(0.1).move_to_element(target).pause(0.2).release().perform()
+
+    def file_order(driver):
+        return driver.execute_script(
+            "return [...document.querySelectorAll('.ant-upload-list-item-container')]"
+            ".map(item => [...item.querySelectorAll('[data-dnd-sortable]')]"
+            ".map(sortable => sortable.getAttribute('data-dnd-sortable')))"
+        )
+
+    dash_duo.wait_for_text_to_equal("#upload-sort-order", "-2,-3,-1,-4,-5")
+    WebDriverWait(dash_duo.driver, 10).until(lambda driver: file_order(driver) == [["-2"], ["-3"], ["-1"], ["-4"], ["-5"]])
+    for removed_id, remaining in [
+        ("-1", [["-2"], ["-3"], ["-4"], ["-5"]]),
+        ("-3", [["-2"], ["-4"], ["-5"]]),
+    ]:
+        container = dash_duo.driver.find_element(
+            By.CSS_SELECTOR,
+            f'.ant-upload-list-item-container:has([data-dnd-sortable="{removed_id}"])',
+        )
+        container.find_element(By.CSS_SELECTOR, ".ant-upload-list-item-action").click()
+        dash_duo.wait_for_text_to_equal("#upload-sort-order", ",".join(group[0] for group in remaining))
+        WebDriverWait(dash_duo.driver, 10).until(lambda driver, expected=remaining: file_order(driver) == expected)
 
     assert_no_browser_errors(dash_duo)
 

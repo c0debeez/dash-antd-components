@@ -21172,7 +21172,7 @@ msgid "demo.upload-progress.title"
 msgstr "自定义进度条样式"
 
 msgid "demo.upload-sortable-list.description"
-msgstr "使用 DndKit 拖拽上传列表项，并通过 Dash 回调更新 fileList 顺序"
+msgstr "使用 DndKit 拖拽上传列表项，并通过客户端回调更新 fileList 顺序"
 
 msgid "demo.upload-sortable-list.title"
 msgstr "上传列表拖拽排序"
