@@ -16,6 +16,8 @@ import CardGrid from "components/core/dataDisplay/CardGrid";
 import CardMeta from "components/core/dataDisplay/CardMeta";
 import Carousel from "components/core/dataDisplay/Carousel";
 import Chart from "components/extensions/Chart";
+import AudioPlayer from "components/extensions/AudioPlayer";
+import VideoPlayer from "components/extensions/VideoPlayer";
 import Infographic from "components/extensions/Infographic";
 import Lottie from "components/extensions/Lottie";
 import Sheet from "components/extensions/Sheet";
@@ -219,6 +221,8 @@ export {
     CardMeta,
     Carousel,
     Chart,
+    AudioPlayer,
+    VideoPlayer,
     Infographic,
     Lottie,
     Sheet,

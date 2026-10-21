@@ -798,8 +798,10 @@ custom_imports: dict[str, list[str]] = {
     "Listy": [_FUNCTION_PROPS_TYPE_IMPORTS, _LISTY_TYPE_IMPORTS],
     "Masonry": [_MASONRY_TYPE_IMPORTS],
     "Chart": [_EVENT_TYPE_IMPORTS, _CHART_TYPE_IMPORTS],
+    "AudioPlayer": [_EVENT_TYPE_IMPORTS],
     "Infographic": [_INFOGRAPHIC_CONFIG_TYPE_IMPORTS],
     "Sheet": [_EVENT_TYPE_IMPORTS, _SHEET_TYPE_IMPORTS],
+    "VideoPlayer": [_EVENT_TYPE_IMPORTS],
     "SocketIO": [_SOCKET_IO_OPTIONS_TYPE_IMPORTS],
 }
 
@@ -1178,6 +1180,7 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "export": _static_type("typing.Union[bool, ChartImageExportConfig]"),
         }
     ),
+    "AudioPlayer": _with_style({"events": _static_type("EventSubscriptionsType")}),
     "Lottie": _with_style({"src": lottie_src_prop}),
     "Infographic": _with_style(
         {
@@ -1199,6 +1202,7 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
         }
     ),
     "SheetExport": _with_style({"dropdown": mapping_prop}),
+    "VideoPlayer": _with_style({"events": _static_type("EventSubscriptionsType")}),
     "SocketIO": _with_style(
         {
             "auth": mapping_prop,

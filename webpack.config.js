@@ -142,6 +142,7 @@ module.exports = (env = {}) => {
                 },
                 {
                     test: /\.css$/,
+                    sideEffects: true,
                     use: [
                         {
                             loader: "style-loader",

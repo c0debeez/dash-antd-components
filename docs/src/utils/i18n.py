@@ -456,6 +456,22 @@ COMMON_API_TRANSLATIONS = {
     "rootClassName": ("组件根元素的 CSS 类名", "CSS class name of the component root element"),
 }
 
+MEDIA_API_TRANSLATIONS = {
+    "playlist": ("音频曲目列表，每项需提供稳定的 id 和媒体 URL", "Audio tracks, each with a stable ID and media URL"),
+    "initialTrackId": ("初始曲目 ID，默认播放列表第一项", "Initial track ID. Defaults to the first playlist item"),
+    "source": ("视频源：src URL、mp4/hls/dash 类型和可选稳定 key", "Video URL, mp4/hls/dash engine and optional stable key"),
+    "poster": ("视频封面图 URL", "Video poster URL"),
+    "tracks": ("WebVTT 字幕轨道列表", "WebVTT subtitle tracks"),
+    "controls": ("是否显示播放器控制界面，默认 true", "Whether to show the player controls. Defaults to true"),
+    "autoplay": ("是否自动播放，默认 false；可能被浏览器阻止", "Whether to autoplay. Defaults to false; browsers may block it"),
+    "loop": ("是否循环播放，默认 false", "Whether to loop playback. Defaults to false"),
+    "preload": ("浏览器预加载策略：none、metadata 或 auto，默认 metadata", "Browser preload policy: none, metadata or auto. Defaults to metadata"),
+    "command": ("包含递增 seq 和 action 的命令；可选 value 与 sourceKey", "Command with increasing seq and action; optional value and sourceKey"),
+    "commandResult": ("最近一次处理的命令序号、成功状态和错误说明，只读", "Last handled command sequence, success status and error reason. Read-only"),
+    "events": ("订阅事件名或事件选项；timeupdate 需显式订阅，最短间隔 500 毫秒", "Subscribed event names or options; timeupdate is opt-in and limited to at least 500 ms"),
+    "eventData": ("最近一次已订阅的 JSON 安全播放事件，只读", "Latest subscribed JSON-safe playback event. Read-only"),
+}
+
 TYPOGRAPHY_INTERACTION_API_TRANSLATIONS = {
     "n_copy": "内容复制次数，只读",
     "editing": "当前是否处于编辑状态，只读",
@@ -932,6 +948,8 @@ def component_api_description(  # noqa: C901
     additional_translation = ADDITIONAL_API_TRANSLATIONS.get(component_name, {}).get(property_name)
     if additional_translation and normalized == DEFAULT_LOCALE:
         return additional_translation.rstrip("。.")
+    if component_name in {"AudioPlayer", "VideoPlayer"} and property_name in MEDIA_API_TRANSLATIONS:
+        return MEDIA_API_TRANSLATIONS[property_name][0 if normalized == DEFAULT_LOCALE else 1]
     event_counter_translation = EVENT_COUNTER_API_TRANSLATIONS.get(property_name)
     if event_counter_translation:
         return event_counter_translation[0 if normalized == DEFAULT_LOCALE else 1]

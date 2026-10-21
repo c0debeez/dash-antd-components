@@ -28326,3 +28326,48 @@ msgstr ""
 
 msgid "content.通过对象或命名函数配置 classNames 和 styles，自定义语义结构的类名与样式。"
 msgstr "Configure semantic class names and styles with objects or named functions."
+
+msgid "page.audio-player.title"
+msgstr "AudioPlayer"
+
+msgid "page.video-player.title"
+msgstr "VideoPlayer"
+
+msgid "document.audio-player.block-1"
+msgstr "AudioPlayer wraps Video.js 10 for browser-side playback and track switching. Pass a JSON-safe playlist with stable IDs. Playback, pause, end, error and track changes are emitted by default; subscribe to timeupdate explicitly for throttled progress. Send imperative actions through a command object with an increasing seq and read commandResult for acknowledgement. Browser autoplay policy still applies."
+
+msgid "document.video-player.block-1"
+msgstr "VideoPlayer wraps Video.js 10 and loads MP4, HLS or DASH playback engines according to source.type. HLS and DASH adapters are separate lazy chunks and are not downloaded by AudioPlayer. Use WebVTT tracks for subtitles. Commands use an increasing seq; sourceKey rejects stale commands after source changes. Progress events are optional and throttled. Remote demo streams require network access and CORS support."
+
+msgid "demo.audio-player-playlist.title"
+msgstr "Playlist"
+
+msgid "demo.audio-player-playlist.description"
+msgstr "Track switching stays in the browser; Dash receives only subscribed events."
+
+msgid "demo.audio-player-command.title"
+msgstr "Commands and Events"
+
+msgid "demo.audio-player-command.description"
+msgstr "An increasing seq executes each command once; progress events are at least 500 ms apart."
+
+msgid "demo.video-player-sources.title"
+msgstr "Media Sources"
+
+msgid "demo.video-player-sources.description"
+msgstr "MP4, HLS and DASH load their respective playback engines by source type."
+
+msgid "demo.video-player-command.title"
+msgstr "Commands and Events"
+
+msgid "demo.video-player-command.description"
+msgstr "Playback controls stay in the browser; only subscribed events and command results return to Dash."
+
+msgid "content.下一曲"
+msgstr "Next Track"
+
+msgid "content.跳到 10 秒"
+msgstr "Seek to 10 s"
+
+msgid "content.跳到 3 秒"
+msgstr "Seek to 3 s"

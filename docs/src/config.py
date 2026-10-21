@@ -4,11 +4,10 @@ import inspect
 from pathlib import Path
 from typing import Any, Mapping
 
+import dash_antd_components as dac
 from dotenv import load_dotenv
 from pydantic import AliasChoices, Field, HttpUrl
 from pydantic_settings import BaseSettings, SettingsConfigDict
-
-import dash_antd_components as dac
 
 SOURCE_ROOT = Path(__file__).resolve().parent
 DOCS_ROOT = SOURCE_ROOT.parent

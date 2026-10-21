@@ -26387,3 +26387,48 @@ msgstr "按风格浏览或搜索内置图标，点击图标复制 Python 图标�
 
 msgid "content.通过对象或命名函数配置 classNames 和 styles，自定义语义结构的类名与样式。"
 msgstr "通过对象或命名函数配置 classNames 和 styles，自定义语义结构的类名与样式。"
+
+msgid "page.audio-player.title"
+msgstr "AudioPlayer 音频播放器"
+
+msgid "page.video-player.title"
+msgstr "VideoPlayer 视频播放器"
+
+msgid "document.audio-player.block-1"
+msgstr "AudioPlayer 基于 Video.js 10 封装，播放和曲目切换在浏览器内完成。playlist 使用稳定的曲目 ID 和 JSON 安全数据。默认回传播放、暂停、结束、错误及曲目切换事件；进度事件需显式订阅并受节流限制。命令使用递增的 seq，通过 commandResult 获取执行结果。自动播放仍受浏览器策略约束。"
+
+msgid "document.video-player.block-1"
+msgstr "VideoPlayer 基于 Video.js 10 封装，依据 source.type 选择 MP4、HLS 或 DASH 引擎。HLS 和 DASH 是独立懒加载资源，不会在音频页面下载。字幕使用 WebVTT 轨道。命令使用递增的 seq；sourceKey 可拒绝资源切换后的旧命令。进度事件可选且受节流限制。远程示例流需要网络及 CORS 支持。"
+
+msgid "demo.audio-player-playlist.title"
+msgstr "播放列表"
+
+msgid "demo.audio-player-playlist.description"
+msgstr "曲目切换在浏览器内完成，Dash 只接收已订阅的事件。"
+
+msgid "demo.audio-player-command.title"
+msgstr "命令与事件"
+
+msgid "demo.audio-player-command.description"
+msgstr "递增 seq 只执行一次命令；进度事件至少间隔 500 毫秒。"
+
+msgid "demo.video-player-sources.title"
+msgstr "媒体源"
+
+msgid "demo.video-player-sources.description"
+msgstr "MP4、HLS 和 DASH 按源类型加载对应引擎。"
+
+msgid "demo.video-player-command.title"
+msgstr "命令与事件"
+
+msgid "demo.video-player-command.description"
+msgstr "播放控制在浏览器内完成；只有订阅的事件和命令回执返回 Dash。"
+
+msgid "content.下一曲"
+msgstr "下一曲"
+
+msgid "content.跳到 10 秒"
+msgstr "跳到 10 秒"
+
+msgid "content.跳到 3 秒"
+msgstr "跳到 3 秒"

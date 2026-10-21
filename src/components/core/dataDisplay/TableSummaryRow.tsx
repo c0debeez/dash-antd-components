@@ -1,6 +1,6 @@
 import React from "react";
-import { TableSummaryRowProps } from "props/shared/compound";
-import { AsyncBoundary } from "../../fragments/AsyncBoundary";
+import {TableSummaryRowProps} from "props/shared/compound";
+import {AsyncBoundary} from "../../fragments/AsyncBoundary";
 
 const LazyTableSummaryRow = React.lazy(
     () => import(/* webpackChunkName: "async-table" */ "../../fragments/async/dataDisplay/TableSummaryRow")

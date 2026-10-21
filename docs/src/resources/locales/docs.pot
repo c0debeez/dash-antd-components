@@ -24613,3 +24613,48 @@ msgstr ""
 
 msgid "content.通过对象或命名函数配置 classNames 和 styles，自定义语义结构的类名与样式。"
 msgstr ""
+
+msgid "page.audio-player.title"
+msgstr ""
+
+msgid "page.video-player.title"
+msgstr ""
+
+msgid "document.audio-player.block-1"
+msgstr ""
+
+msgid "document.video-player.block-1"
+msgstr ""
+
+msgid "demo.audio-player-playlist.title"
+msgstr ""
+
+msgid "demo.audio-player-playlist.description"
+msgstr ""
+
+msgid "demo.audio-player-command.title"
+msgstr ""
+
+msgid "demo.audio-player-command.description"
+msgstr ""
+
+msgid "demo.video-player-sources.title"
+msgstr ""
+
+msgid "demo.video-player-sources.description"
+msgstr ""
+
+msgid "demo.video-player-command.title"
+msgstr ""
+
+msgid "demo.video-player-command.description"
+msgstr ""
+
+msgid "content.下一曲"
+msgstr ""
+
+msgid "content.跳到 10 秒"
+msgstr ""
+
+msgid "content.跳到 3 秒"
+msgstr ""

@@ -17,7 +17,7 @@ export interface DashEventData {
     /** Event schema version. */
     schemaVersion: 1;
     /** Component runtime that emitted the event. */
-    source: "g2" | "s2";
+    source: "g2" | "s2" | "audio" | "video";
     /** Original public event name. */
     name: string;
     /** Stable semantic category for cross-component event handling. */
