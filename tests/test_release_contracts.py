@@ -86,6 +86,8 @@ def test_generated_async_resources_match_packaged_chunks():
         "async-sheet-export.js",
         "async-sheet-switcher.js",
         "async-viz.js",
+        "async-dnd-shared.js",
+        "async-media-shared.js",
     } <= packaged
     assert not any(re.fullmatch(r"async-(?:g2|s2)(?:-.+)?\.js", name) for name in packaged)
     assert all(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*\.js", name) for name in packaged)

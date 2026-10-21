@@ -6,6 +6,7 @@ const dashLibraryName = "dash_antd_components";
 const antDesignIconModules = path.join(path.dirname(require.resolve("@ant-design/icons/package.json")), "es/icons");
 const visualizationChunks = new Set([
     "async-chart",
+    "async-chart-ava",
     "async-infographic",
     "async-sheet",
     "async-sheet-export",
@@ -13,6 +14,8 @@ const visualizationChunks = new Set([
 ]);
 const sheetChunks = new Set(["async-sheet", "async-sheet-export", "async-sheet-switcher"]);
 const highlightChunks = new Set(["async-highlight", "async-markdown"]);
+const mediaChunks = new Set(["async-audio-player", "async-video-player"]);
+const dndChunks = new Set(["async-dnd", "async-sheet-switcher"]);
 
 module.exports = (env = {}) => {
     const isDevelopment = env.development === true || env.development === "true";
@@ -130,6 +133,23 @@ module.exports = (env = {}) => {
                         chunks: (chunk) => highlightChunks.has(chunk.name),
                         minChunks: 2,
                         priority: 40,
+                        reuseExistingChunk: true,
+                        enforce: true,
+                    },
+                    mediaShared: {
+                        name: "async-media-shared",
+                        chunks: (chunk) => mediaChunks.has(chunk.name),
+                        minChunks: 2,
+                        priority: 35,
+                        reuseExistingChunk: true,
+                        enforce: true,
+                    },
+                    dndShared: {
+                        name: "async-dnd-shared",
+                        test: /[\\/]@dnd-kit[\\/]/,
+                        chunks: (chunk) => dndChunks.has(chunk.name),
+                        minChunks: 2,
+                        priority: 35,
                         reuseExistingChunk: true,
                         enforce: true,
                     },

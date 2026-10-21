@@ -18,7 +18,13 @@ def test_media_components_are_json_safe_python_exports():
 
 def test_media_engines_are_registered_as_separate_lazy_chunks():
     resources = {resource.get("relative_package_path"): resource for resource in dac._js_dist}
-    for name in ("async-audio-player.js", "async-video-player.js", "async-video-hls.js", "async-video-dash.js"):
+    for name in (
+        "async-audio-player.js",
+        "async-video-player.js",
+        "async-media-shared.js",
+        "async-video-hls.js",
+        "async-video-dash.js",
+    ):
         assert resources[name]["async"] == "lazy"
         assert (ROOT / "dash_antd_components" / name).is_file()
 
