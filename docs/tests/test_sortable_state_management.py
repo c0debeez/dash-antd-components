@@ -13,6 +13,15 @@ from src.layouts.extensions.dnd_kit.layout import sortable
 ASSETS = str(Path(__file__).parents[1] / "src/assets")
 
 
+def test_sortable_example_has_no_post_drop_animation():
+    demo = sortable()
+    sortable_list = next(child for child in demo.children.children if getattr(child, "id", None) == "dnd-sortable-list")
+    for item in sortable_list.children:
+        props = item.to_plotly_json()["props"]
+        assert props["dropAnimation"] is None
+        assert props["transition"]["idle"] is False
+
+
 def test_sortable_commits_while_server_save_is_blocked(dash_duo):
     app = Dash(__name__, assets_folder=ASSETS, suppress_callback_exceptions=True)
     app.layout = sortable()

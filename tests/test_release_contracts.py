@@ -86,6 +86,7 @@ def test_generated_async_resources_match_packaged_chunks():
         "async-sheet-export.js",
         "async-sheet-switcher.js",
         "async-viz.js",
+        "async-viz-canvas.js",
         "async-dnd-shared.js",
         "async-media-shared.js",
     } <= packaged

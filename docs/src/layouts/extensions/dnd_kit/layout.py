@@ -184,6 +184,8 @@ def sortable():
                             handleStyle=SORTABLE_HANDLE_STYLE,
                             className=SORTABLE_ITEM_CLASS_NAME,
                             style=SORTABLE_ITEM_STYLE,
+                            dropAnimation=None,
+                            transition={"duration": 200, "easing": "cubic-bezier(0.25, 1, 0.5, 1)", "idle": False},
                             publishState=False,
                         )
                         for index, item in enumerate(items)

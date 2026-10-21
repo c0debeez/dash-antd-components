@@ -32,6 +32,7 @@ def test_transfer_examples_fit_two_columns_and_narrow_screens(dash_duo, locale):
         driver.set_window_size(width, 1000)
         report = driver.execute_script("""
             return {pageOverflow: document.documentElement.scrollWidth > innerWidth,
+                oneWaySwitchWidth: document.querySelector('#case-transfer-one-way .ant-switch').getBoundingClientRect().width,
                 examples: [...document.querySelectorAll('.usage-transfer-demo')].map(viewport => {
                     const card = viewport.closest('section').getBoundingClientRect();
                     const rect = viewport.getBoundingClientRect();
@@ -42,6 +43,7 @@ def test_transfer_examples_fit_two_columns_and_narrow_screens(dash_duo, locale):
                 })};
         """)
         assert not report["pageOverflow"], report
+        assert report["oneWaySwitchWidth"] < 160, report
         assert len(report["examples"]) == len(DEMOS)
         assert all(item["contained"] and not item["clipped"] for item in report["examples"]), report
         if width >= 1200:

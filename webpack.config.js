@@ -13,6 +13,7 @@ const visualizationChunks = new Set([
     "async-sheet-switcher",
 ]);
 const sheetChunks = new Set(["async-sheet", "async-sheet-export", "async-sheet-switcher"]);
+const canvasChunks = new Set(["async-chart", ...sheetChunks]);
 const highlightChunks = new Set(["async-highlight", "async-markdown"]);
 const mediaChunks = new Set(["async-audio-player", "async-video-player"]);
 const dndChunks = new Set(["async-dnd", "async-sheet-switcher"]);
@@ -102,6 +103,15 @@ module.exports = (env = {}) => {
                 cacheGroups: {
                     default: false,
                     defaultVendors: false,
+                    antvCanvasShared: {
+                        name: "async-viz-canvas",
+                        test: /[\\/]node_modules[\\/](?:@antv[\\/](?:g|g-[^\\/]+)|html2canvas|gl-matrix)[\\/]/,
+                        chunks: (chunk) => canvasChunks.has(chunk.name),
+                        minChunks: 2,
+                        priority: 45,
+                        reuseExistingChunk: true,
+                        enforce: true,
+                    },
                     visualizationCommon: {
                         name: "async-viz",
                         chunks: (chunk) => visualizationChunks.has(chunk.name),

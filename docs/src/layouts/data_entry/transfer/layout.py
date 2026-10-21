@@ -53,6 +53,7 @@ def one_way():
                 checked=False,
                 checkedChildren="禁用",
                 unCheckedChildren="禁用",
+                style={"alignSelf": "flex-start"},
             ),
         ],
         vertical=True,
