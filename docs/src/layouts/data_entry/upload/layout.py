@@ -358,6 +358,7 @@ def sortable_file_list():
             itemRender={"function": "upload.sortableItem"},
         ),
         id="upload-sortable-provider",
+        publishState=False,
     )
 
 
@@ -558,6 +559,9 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
             elementSelector: ".ant-upload-list-item-container",
             group: "upload-file-list",
             data: { uid: file.uid },
+            publishState: false,
+            dropAnimation: null,
+            transition: { duration: 200, idle: false },
             style: { cursor: "move" }
         },
         originNode

@@ -80,6 +80,7 @@ dacfuncs.tabs.draggableTabBar = function (props, DefaultTabBar, options) {
                             asChild: true,
                             dropAnimation: null,
                             transition: {duration: 200, idle: false},
+                            publishState: false,
                             className: (
                                 "data-[dnd-state=dragging]:text-[var(--ant-color-primary)] " +
                                 "data-[dnd-state=dragging]:opacity-70"
@@ -402,6 +403,7 @@ def draggable_tabs():
             },
         ),
         id="tabs-draggable-provider",
+        publishState=False,
     )
 
 

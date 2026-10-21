@@ -1181,6 +1181,9 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
             elementSelector: ".ant-upload-list-item-container",
             group: "upload-file-list",
             data: { uid: file.uid },
+            publishState: false,
+            dropAnimation: null,
+            transition: { duration: 200, idle: false },
             style: { cursor: "move" }
         },
         originNode
@@ -2314,6 +2317,7 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
                             asChild: true,
                             dropAnimation: null,
                             transition: { duration: 200, idle: false },
+                            publishState: false,
                             className:
                                 "data-[dnd-state=dragging]:text-[var(--ant-color-primary)] " +
                                 "data-[dnd-state=dragging]:opacity-70",

@@ -178,7 +178,8 @@ export const DragDropProvider = ({
     publishStateRef.current = publishState;
     const dragMoveThrottleRef = useRef(Math.max(dragMoveThrottle, 0));
     const moveTimerRef = useRef<number | null>(null);
-    const pendingMoveRef = useRef<DndEventSnapshot | null>(null);
+    // dnd-kit supplies an operation snapshot; defer JSON conversion until this sample is published.
+    const pendingMoveRef = useRef<unknown>(null);
     const lastMovePublishedAtRef = useRef<number | null>(null);
     const stateRef = useRef({
         activeId: null as DndIdentifier | null,
@@ -273,7 +274,7 @@ export const DragDropProvider = ({
             if (!enabledEventsRef.current.has("dragMove")) {
                 return;
             }
-            pendingMoveRef.current = serializeEvent("dragMove", value);
+            pendingMoveRef.current = value;
             if (moveTimerRef.current !== null) {
                 return;
             }
@@ -282,7 +283,7 @@ export const DragDropProvider = ({
                 const pending = pendingMoveRef.current;
                 pendingMoveRef.current = null;
                 lastMovePublishedAtRef.current = performance.now();
-                if (pending) publish("dragMove", null, undefined, pending);
+                if (pending) publish("dragMove", pending);
             };
             const elapsed =
                 lastMovePublishedAtRef.current === null

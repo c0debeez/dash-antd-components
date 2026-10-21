@@ -1,6 +1,6 @@
 ---
 key: dnd-kit
-title: DndKit 拖拽排序
+title: 拖拽与排序
 category: extensions
 order: 110
 icon: drag-outlined

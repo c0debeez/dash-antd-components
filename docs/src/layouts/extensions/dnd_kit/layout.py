@@ -77,6 +77,7 @@ def basic():
         dragId="basic-card",
         data={"label": "拖动我"},
         type="card",
+        publishState=False,
         style={**ITEM_STYLE, "width": 120, "textAlign": "center"},
     )
     return dac.DragDropProvider(
@@ -88,6 +89,7 @@ def basic():
                         id="dnd-basic-source",
                         dropId="basic-source",
                         accept="card",
+                        publishState=False,
                         style={"minWidth": 120, "minHeight": 48},
                     ),
                     dac.Droppable(
@@ -104,6 +106,7 @@ def basic():
                         id="dnd-basic-target",
                         dropId="basic-target",
                         accept="card",
+                        publishState=False,
                         className=(
                             "border-[var(--ant-color-border)] "
                             "data-[dnd-state=over]:border-[#1eb99d] "
@@ -132,6 +135,7 @@ def basic():
             ),
         ],
         id="dnd-basic-provider",
+        publishState=False,
     )
 
 
@@ -152,6 +156,7 @@ def move_to_droppable(event):
         dragId="basic-card",
         data={"label": "拖动我"},
         type="card",
+        publishState=False,
         style={**ITEM_STYLE, "width": 120, "textAlign": "center"},
     )
     if (event.get("target") or {}).get("id") == "basic-target":

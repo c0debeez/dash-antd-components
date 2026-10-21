@@ -223,6 +223,7 @@ def sortable_item(item_id: int, index: int):
             style=SORTABLE_ITEM_STYLE,
             dropAnimation=None,
             transition={"duration": 200, "easing": "cubic-bezier(0.25, 1, 0.5, 1)", "idle": False},
+            publishState=False,
         ),
     }
 
@@ -240,6 +241,7 @@ def drag_sorting():
         id="listy-drag-sorting-provider",
         pointerActivationDistance=1,
         axis="vertical",
+        publishState=False,
     )
 
 

@@ -477,6 +477,44 @@ def test_state_publication_can_be_disabled_without_disabling_drag_events(dash_du
     assert dash_duo.get_logs() == []
 
 
+def test_throttled_drag_move_publishes_serialized_event(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.DragDropProvider(
+                dac.Draggable("Move", dragId="move-item", publishState=False),
+                id="move-provider",
+                eventTypes=["dragMove"],
+                publishState=False,
+                dragMoveThrottle=50,
+                pointerActivationDistance=1,
+            ),
+            html.Div(id="move-output"),
+        ]
+    )
+
+    @app.callback(Output("move-output", "children"), Input("move-provider", "dragEvent"))
+    def show(event):
+        if not event:
+            return "waiting"
+        return f"{event['type']}:{event['source']['id']}:{bool(event['position'])}"
+
+    dash_duo.start_server(app)
+    item = dash_duo.wait_for_element('[data-dnd-draggable="move-item"]')
+    (
+        ActionChains(dash_duo.driver)
+        .click_and_hold(item)
+        .move_by_offset(20, 0)
+        .pause(0.15)
+        .move_by_offset(20, 0)
+        .pause(0.15)
+        .perform()
+    )
+    dash_duo.wait_for_text_to_equal("#move-output", "dragMove:move-item:True")
+    ActionChains(dash_duo.driver).release().perform()
+    assert dash_duo.get_logs() == []
+
+
 def test_drag_overlay_preserves_standard_root_attributes(dash_duo):
     app = Dash(__name__)
     app.layout = dac.DragDropProvider(
