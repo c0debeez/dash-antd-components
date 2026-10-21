@@ -46,7 +46,6 @@ const DATA_DISPLAY_HEIGHTS: Record<string, number> = {
     Sheet: 450,
     Calendar: 256,
     Breadcrumb: 24,
-    LunarCalendar: 384,
     Card: 96,
     CardGrid: 96,
     Carousel: 160,

@@ -5122,67 +5122,6 @@ msgstr "设置文本语义类型"
 msgid "api.Link.underline"
 msgstr "添加下划线样式"
 
-msgid "api.LunarCalendar.autoFocus"
-msgstr "组件挂载时是否自动聚焦"
-
-msgid "api.LunarCalendar.children"
-msgstr "组件内容"
-
-msgid "api.LunarCalendar.className"
-msgstr "组件根节点的类名"
-
-msgid "api.LunarCalendar.classNames"
-msgstr ""
-"语义化 DOM CSS 类名配置，支持对象或命名函数引用。可配置节点：body, content, header, item, "
-"itemContent, root"
-
-msgid "api.LunarCalendar.defaultValue"
-msgstr "非受控模式下的初始 ISO 日期"
-
-msgid "api.LunarCalendar.fullscreen"
-msgstr "是否使用全屏日历模式，默认为 false"
-
-msgid "api.LunarCalendar.id"
-msgstr "Dash 回调中标识组件的唯一 ID"
-
-msgid "api.LunarCalendar.key"
-msgstr "React 渲染列表时使用的唯一键"
-
-msgid "api.LunarCalendar.mode"
-msgstr "受控日历面板模式，可选 month 或 year"
-
-msgid "api.LunarCalendar.persisted_props"
-msgstr "用户交互后需要持久化的受控属性列表，默认为 value"
-
-msgid "api.LunarCalendar.persistence"
-msgstr "是否启用用户交互状态持久化"
-
-msgid "api.LunarCalendar.persistence_type"
-msgstr "持久化存储类型：local、session 或 memory，默认为 local"
-
-msgid "api.LunarCalendar.prefixCls"
-msgstr "设置组件 CSS 类名前缀"
-
-msgid "api.LunarCalendar.rootClassName"
-msgstr "设置组件根节点附加类名"
-
-msgid "api.LunarCalendar.selectSource"
-msgstr "最近一次选择事件的来源：year、month、date 或 customize"
-
-msgid "api.LunarCalendar.style"
-msgstr "组件根节点的 CSS 行内样式"
-
-msgid "api.LunarCalendar.styles"
-msgstr ""
-"语义化 DOM 内联样式配置，支持对象或命名函数引用。可配置节点：body, content, header, item, "
-"itemContent, root"
-
-msgid "api.LunarCalendar.validRange"
-msgstr "允许选择的起止 ISO 日期范围，包含边界"
-
-msgid "api.LunarCalendar.value"
-msgstr "受控 ISO 日期字符串"
-
 msgid "api.Markdown.ariaLabel"
 msgstr "设置 Dash 包裹元素的无障碍标签"
 
@@ -16436,18 +16375,6 @@ msgstr "在连续日期单元格中展示跨日事件"
 
 msgid "demo.calendar-event-range.title"
 msgstr "跨日期事件"
-
-msgid "demo.calendar-lunar-state.description"
-msgstr "通过 Dash 回调读取农历日历的日期、面板模式和选择来源"
-
-msgid "demo.calendar-lunar-state.title"
-msgstr "农历日历 Dash 状态"
-
-msgid "demo.calendar-lunar.description"
-msgstr "显示农历日期、节气、法定节假日及农历年月选择器"
-
-msgid "demo.calendar-lunar.title"
-msgstr "农历日历"
 
 msgid "demo.calendar-notice.description"
 msgstr "通过 cellRender 在日期和月份单元格中展示数据"

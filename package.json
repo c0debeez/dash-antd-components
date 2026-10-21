@@ -124,7 +124,6 @@
         "dayjs": "^1.11.21",
         "lodash": "4.17.23",
         "lottie-react": "^3.1.0",
-        "lunar-typescript": "^1.8.6",
         "nprogress": "^0.2.0",
         "prism-react-renderer": "^2.4.1",
         "react-countdown": "2.3.6",

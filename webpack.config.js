@@ -54,6 +54,10 @@ module.exports = (env = {}) => {
 
     return {
         output,
+        cache: {
+            type: "filesystem",
+            buildDependencies: { config: [__filename] },
+        },
         devtool: isDevelopment ? "source-map" : false,
         mode,
         entry,
@@ -82,7 +86,7 @@ module.exports = (env = {}) => {
                     extractComments: false,
                     terserOptions: {
                         compress: {
-                            passes: 2,
+                            passes: 1,
                             pure_getters: true,
                         },
                         format: { comments: false },

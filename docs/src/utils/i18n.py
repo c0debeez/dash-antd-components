@@ -1115,7 +1115,6 @@ UPLOAD_API_DESCRIPTIONS = api_group("Upload", "UploadDragger")
 AVATAR_API_DESCRIPTIONS = api_group("Avatar", "AvatarGroup")
 BADGE_API_DESCRIPTIONS = api_group("Badge", "Ribbon")
 CALENDAR_API_DESCRIPTIONS = api_descriptions("Calendar")
-LUNAR_CALENDAR_API_DESCRIPTIONS = api_descriptions("LunarCalendar")
 CARD_API_DESCRIPTIONS = api_group("Card", "CardGrid", "CardMeta")
 CAROUSEL_API_DESCRIPTIONS = api_descriptions("Carousel")
 COLLAPSE_API_DESCRIPTIONS = api_group("Collapse", "CollapsePanel")
@@ -1228,7 +1227,6 @@ COMPONENT_API_DESCRIPTIONS = {
     **AVATAR_API_DESCRIPTIONS,
     **BADGE_API_DESCRIPTIONS,
     "Calendar": CALENDAR_API_DESCRIPTIONS,
-    "LunarCalendar": LUNAR_CALENDAR_API_DESCRIPTIONS,
     **CARD_API_DESCRIPTIONS,
     "Carousel": CAROUSEL_API_DESCRIPTIONS,
     **COLLAPSE_API_DESCRIPTIONS,

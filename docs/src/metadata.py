@@ -48,7 +48,6 @@ PERSISTED_PROPS_BY_COMPONENT: dict[str, tuple[str, ...]] = {
     "Input": ("value",),
     "InputNumber": ("value",),
     "Link": ("editableText",),
-    "LunarCalendar": ("value",),
     "Mentions": ("value",),
     "Menu": ("selectedKeys", "openKeys"),
     "Modal": ("open",),

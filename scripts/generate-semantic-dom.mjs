@@ -197,7 +197,6 @@ semanticDOM.Timeline = {
     classNames: without(semanticDOM.Steps.classNames, "itemSubtitle"),
     styles: without(semanticDOM.Steps.styles, "itemSubtitle"),
 };
-semanticDOM.LunarCalendar = structuredClone(semanticDOM.Calendar);
 semanticDOM.ModalConfirm = structuredClone(semanticDOM.Modal);
 semanticDOM.Message = {
     classNames: Object.fromEntries(

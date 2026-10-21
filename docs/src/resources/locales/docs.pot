@@ -4830,63 +4830,6 @@ msgstr ""
 msgid "api.Link.underline"
 msgstr ""
 
-msgid "api.LunarCalendar.autoFocus"
-msgstr ""
-
-msgid "api.LunarCalendar.children"
-msgstr ""
-
-msgid "api.LunarCalendar.className"
-msgstr ""
-
-msgid "api.LunarCalendar.classNames"
-msgstr ""
-
-msgid "api.LunarCalendar.defaultValue"
-msgstr ""
-
-msgid "api.LunarCalendar.fullscreen"
-msgstr ""
-
-msgid "api.LunarCalendar.id"
-msgstr ""
-
-msgid "api.LunarCalendar.key"
-msgstr ""
-
-msgid "api.LunarCalendar.mode"
-msgstr ""
-
-msgid "api.LunarCalendar.persisted_props"
-msgstr ""
-
-msgid "api.LunarCalendar.persistence"
-msgstr ""
-
-msgid "api.LunarCalendar.persistence_type"
-msgstr ""
-
-msgid "api.LunarCalendar.prefixCls"
-msgstr ""
-
-msgid "api.LunarCalendar.rootClassName"
-msgstr ""
-
-msgid "api.LunarCalendar.selectSource"
-msgstr ""
-
-msgid "api.LunarCalendar.style"
-msgstr ""
-
-msgid "api.LunarCalendar.styles"
-msgstr ""
-
-msgid "api.LunarCalendar.validRange"
-msgstr ""
-
-msgid "api.LunarCalendar.value"
-msgstr ""
-
 msgid "api.Markdown.ariaLabel"
 msgstr ""
 
@@ -15932,18 +15875,6 @@ msgid "demo.calendar-event-range.description"
 msgstr ""
 
 msgid "demo.calendar-event-range.title"
-msgstr ""
-
-msgid "demo.calendar-lunar-state.description"
-msgstr ""
-
-msgid "demo.calendar-lunar-state.title"
-msgstr ""
-
-msgid "demo.calendar-lunar.description"
-msgstr ""
-
-msgid "demo.calendar-lunar.title"
 msgstr ""
 
 msgid "demo.calendar-notice.description"

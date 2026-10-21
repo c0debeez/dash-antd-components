@@ -8,7 +8,6 @@ export * from "./Fragment";
 export * from "./Chart";
 export * from "./Infographic";
 export * from "./Lottie";
-export * from "./LunarCalendar";
 export * from "./Markdown";
 export * from "./Sheet";
 export * from "./SheetExport";

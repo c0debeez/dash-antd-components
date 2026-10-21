@@ -32,14 +32,3 @@ def register_callbacks(app):
     )
     def show_calendar_state(value, mode, source):
         return f"value={value!r}\nmode={mode!r}\nselectSource={source!r}"
-
-    @app.callback(
-        Output("calendar-lunar-state-output", "code"),
-        inputs={
-            "value": Input("calendar-lunar-state", "value"),
-            "mode": Input("calendar-lunar-state", "mode"),
-            "source": Input("calendar-lunar-state", "selectSource"),
-        },
-    )
-    def show_lunar_calendar_state(value, mode, source):
-        return f"value={value!r}\nmode={mode!r}\nselectSource={source!r}"

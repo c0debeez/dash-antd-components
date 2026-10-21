@@ -156,41 +156,6 @@ def event_range():
     )
 
 
-def lunar_calendar():
-    return dac.LunarCalendar()
-
-
-def lunar_dash_state():
-    return dac.Flex(
-        [
-            dac.LunarCalendar(
-                id="calendar-lunar-state",
-                value="2026-08-02",
-                persistence=True,
-            ),
-            dac.Collapse(
-                items=[
-                    {
-                        "key": "callback-output",
-                        "label": "回调输出",
-                        "forceRender": True,
-                        "children": dac.Highlight(
-                            id="calendar-lunar-state-output",
-                            className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
-                            language="json",
-                        ),
-                    }
-                ],
-                bordered=False,
-                expandIconPlacement="end",
-            ),
-        ],
-        vertical=True,
-        gap="middle",
-        align="start",
-    )
-
-
 def valid_range():
     return dac.Calendar(
         value="2026-07-15",
@@ -467,22 +432,6 @@ def show_calendar_state(value, mode, source):
     )
 """
 
-LUNAR_STATE_CALLBACK = """
-@app.callback(
-    Output("calendar-lunar-state-output", "code"),
-    Input("calendar-lunar-state", "value"),
-    Input("calendar-lunar-state", "mode"),
-    Input("calendar-lunar-state", "selectSource"),
-)
-def show_lunar_calendar_state(value, mode, source):
-    return (
-        f"value={value!r}\\n"
-        f"mode={mode!r}\\n"
-        f"selectSource={source!r}"
-    )
-"""
-
-
 DEMOS = (
     DemoSpec("calendar-basic", "calendar", "基本", "一个通用的日历面板，支持年/月切换", basic),
     DemoSpec(
@@ -518,24 +467,6 @@ DEMOS = (
         "在连续日期单元格中展示跨日事件",
         event_range,
         javascript=CALENDAR_JS,
-    ),
-    DemoSpec(
-        "calendar-lunar",
-        "calendar",
-        "农历日历",
-        "显示农历日期、节气、法定节假日及农历年月选择器",
-        lunar_calendar,
-        wide=True,
-    ),
-    DemoSpec(
-        "calendar-lunar-state",
-        "calendar",
-        "农历日历 Dash 状态",
-        "通过 Dash 回调读取农历日历的日期、面板模式和选择来源",
-        lunar_dash_state,
-        python_callback=LUNAR_STATE_CALLBACK,
-        source="dash",
-        wide=True,
     ),
     DemoSpec(
         "calendar-valid-range",

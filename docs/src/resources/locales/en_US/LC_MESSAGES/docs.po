@@ -5491,67 +5491,6 @@ msgstr "Set the semantic text type."
 msgid "api.Link.underline"
 msgstr "Add underline styling."
 
-msgid "api.LunarCalendar.autoFocus"
-msgstr "Whether the component receives focus when mounted."
-
-msgid "api.LunarCalendar.children"
-msgstr "Component content."
-
-msgid "api.LunarCalendar.className"
-msgstr "CSS class name of the component root."
-
-msgid "api.LunarCalendar.classNames"
-msgstr ""
-"Semantic DOM CSS class name configuration as an object or named function "
-"reference. Slots: body, content, header, item, itemContent, root."
-
-msgid "api.LunarCalendar.defaultValue"
-msgstr "Initial ISO date when the component is uncontrolled."
-
-msgid "api.LunarCalendar.fullscreen"
-msgstr "Whether to use the fullscreen calendar layout. Defaults to false."
-
-msgid "api.LunarCalendar.id"
-msgstr "Unique ID used to identify the component in Dash callbacks."
-
-msgid "api.LunarCalendar.key"
-msgstr "Unique key used by React when rendering lists."
-
-msgid "api.LunarCalendar.mode"
-msgstr "Controlled calendar panel mode: month or year."
-
-msgid "api.LunarCalendar.persisted_props"
-msgstr "Controlled properties persisted after user interaction. Defaults to value."
-
-msgid "api.LunarCalendar.persistence"
-msgstr "Whether to enable persistence for user-controlled state"
-
-msgid "api.LunarCalendar.persistence_type"
-msgstr "Persistence storage type: local, session, or memory. Defaults to local"
-
-msgid "api.LunarCalendar.prefixCls"
-msgstr "CSS class name prefix for the component."
-
-msgid "api.LunarCalendar.rootClassName"
-msgstr "Additional CSS class name for the component root."
-
-msgid "api.LunarCalendar.selectSource"
-msgstr "Source of the latest selection event: year, month, date, or customize."
-
-msgid "api.LunarCalendar.style"
-msgstr "Inline CSS styles for the component root."
-
-msgid "api.LunarCalendar.styles"
-msgstr ""
-"Semantic DOM inline style configuration as an object or named function "
-"reference. Slots: body, content, header, item, itemContent, root."
-
-msgid "api.LunarCalendar.validRange"
-msgstr "Inclusive start and end ISO date range."
-
-msgid "api.LunarCalendar.value"
-msgstr "Controlled ISO date string."
-
 msgid "api.Markdown.ariaLabel"
 msgstr "Set the accessible label on the Dash wrapper element."
 
@@ -17356,22 +17295,6 @@ msgstr "Display cross-day events in consecutive date cells"
 
 msgid "demo.calendar-event-range.title"
 msgstr "cross-date events"
-
-msgid "demo.calendar-lunar-state.description"
-msgstr ""
-"Read the lunar date, panel mode, and selection source through Dash "
-"callbacks."
-
-msgid "demo.calendar-lunar-state.title"
-msgstr "Lunar calendar Dash state"
-
-msgid "demo.calendar-lunar.description"
-msgstr ""
-"Display lunar dates, solar terms, statutory holidays, and lunar year and "
-"month selectors"
-
-msgid "demo.calendar-lunar.title"
-msgstr "lunar calendar"
 
 msgid "demo.calendar-notice.description"
 msgstr "Display data in date and month cells through cellRender"
