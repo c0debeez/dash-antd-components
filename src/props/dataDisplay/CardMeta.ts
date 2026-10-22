@@ -3,7 +3,7 @@ import { SemanticDOMProps } from "props/shared/common";
 import { DataDisplayBaseProps } from "./common";
 
 export interface CardMetaProps extends DataDisplayBaseProps, SemanticDOMProps {
-    /** Ant Design avatar configuration. */
+    /** Avatar or icon */
     avatar?: React.ReactNode;
     /** Description content. */
     description?: React.ReactNode;

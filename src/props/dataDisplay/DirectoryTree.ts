@@ -1,6 +1,6 @@
 import { TreeProps } from "./Tree";
 
 export interface DirectoryTreeProps extends TreeProps {
-    /** Ant Design expandAction configuration. */
+    /** Directory opening logic, options: false | click | doubleClick */
     expandAction?: false | "click" | "doubleClick";
 }

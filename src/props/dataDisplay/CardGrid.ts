@@ -1,6 +1,6 @@
 import { DataDisplayBaseProps } from "./common";
 
 export interface CardGridProps extends DataDisplayBaseProps {
-    /** Ant Design hoverable configuration. */
+    /** Lift up when hovering card grid */
     hoverable?: boolean;
 }

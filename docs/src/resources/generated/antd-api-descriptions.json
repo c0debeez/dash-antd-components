@@ -1,0 +1,4752 @@
+{
+  "AddonSpace": {
+    "children": {
+      "zh-cn": "自定义内容",
+      "en-us": "Custom content"
+    }
+  },
+  "Affix": {
+    "offsetBottom": {
+      "zh-cn": "距离窗口底部达到指定偏移量后触发",
+      "en-us": "Offset from the bottom of the viewport (in pixels)"
+    },
+    "offsetTop": {
+      "zh-cn": "距离窗口顶部达到指定偏移量后触发",
+      "en-us": "Offset from the top of the viewport (in pixels)"
+    },
+    "target": {
+      "zh-cn": "设置 Affix 需要监听其滚动事件的元素，值为一个返回对应 DOM 元素的函数",
+      "en-us": "Specifies the scrollable area DOM node"
+    }
+  },
+  "Alert": {
+    "action": {
+      "zh-cn": "自定义操作项",
+      "en-us": "The action of Alert"
+    },
+    "banner": {
+      "zh-cn": "是否用作顶部公告",
+      "en-us": "Whether to show as banner"
+    },
+    "classNames": {
+      "zh-cn": "自定义组件内部各语义化结构的类名。支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function"
+    },
+    "closable": {
+      "zh-cn": "可关闭配置",
+      "en-us": "The config of closable"
+    },
+    "description": {
+      "zh-cn": "警告提示的辅助性文字介绍",
+      "en-us": "Additional content of Alert"
+    },
+    "icon": {
+      "zh-cn": "自定义图标，showIcon 为 true 时有效",
+      "en-us": "Custom icon, effective when showIcon is true"
+    },
+    "showIcon": {
+      "zh-cn": "是否显示辅助图标",
+      "en-us": "Whether to show icon"
+    },
+    "styles": {
+      "zh-cn": "自定义组件内部各语义化结构的内联样式。支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function"
+    },
+    "title": {
+      "zh-cn": "警告提示内容",
+      "en-us": "Content of Alert"
+    },
+    "type": {
+      "zh-cn": "指定警告提示的样式，有四种选择 success、info、warning、error",
+      "en-us": "Type of Alert styles, options: success, info, warning, error"
+    },
+    "variant": {
+      "zh-cn": "警告提示样式变体",
+      "en-us": "Variant of Alert style"
+    }
+  },
+  "Anchor": {
+    "affix": {
+      "zh-cn": "固定模式",
+      "en-us": "Fixed mode of Anchor"
+    },
+    "bounds": {
+      "zh-cn": "锚点区域边界",
+      "en-us": "Bounding distance of anchor area"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "direction": {
+      "zh-cn": "设置导航方向",
+      "en-us": "Set Anchor direction"
+    },
+    "getCurrentAnchor": {
+      "zh-cn": "自定义高亮的锚点",
+      "en-us": "Customize the anchor highlight"
+    },
+    "items": {
+      "zh-cn": "数据化配置选项内容，支持通过 children 嵌套",
+      "en-us": "Data configuration option content, support nesting through children"
+    },
+    "offsetTop": {
+      "zh-cn": "距离窗口顶部达到指定偏移量后触发",
+      "en-us": "Pixels to offset from top when calculating position of scroll"
+    },
+    "replace": {
+      "zh-cn": "替换浏览器历史记录中项目的 href 而不是推送它",
+      "en-us": "Replace items' href in browser history instead of pushing it"
+    },
+    "showInkInFixed": {
+      "zh-cn": "affix={false} 时是否显示小方块",
+      "en-us": "Whether show ink-square when affix={false}"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "targetOffset": {
+      "zh-cn": "锚点滚动偏移量，默认与 offsetTop 相同，例子",
+      "en-us": "Anchor scroll offset, default as offsetTop, example"
+    }
+  },
+  "App": {
+    "component": {
+      "zh-cn": "设置渲染元素，为 false 则不创建 DOM 节点",
+      "en-us": "Config render element, if false will not create DOM node"
+    },
+    "message": {
+      "zh-cn": "App 内 Message 的全局配置",
+      "en-us": "Global config for Message"
+    },
+    "notification": {
+      "zh-cn": "App 内 Notification 的全局配置",
+      "en-us": "Global config for Notification"
+    }
+  },
+  "AutoComplete": {
+    "allowClear": {
+      "zh-cn": "支持清除",
+      "en-us": "Show clear button"
+    },
+    "backfill": {
+      "zh-cn": "使用键盘选择选项的时候把选中项回填到输入框中",
+      "en-us": "If backfill selected item the input when using keyboard"
+    },
+    "children": {
+      "zh-cn": "自定义输入框",
+      "en-us": "Customize input element"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "defaultActiveFirstOption": {
+      "zh-cn": "是否默认高亮第一个选项",
+      "en-us": "Whether active first option by default"
+    },
+    "defaultOpen": {
+      "zh-cn": "是否默认展开下拉菜单",
+      "en-us": "Initial open state of dropdown"
+    },
+    "defaultValue": {
+      "zh-cn": "指定默认选中的条目",
+      "en-us": "Initial selected option"
+    },
+    "disabled": {
+      "zh-cn": "是否禁用",
+      "en-us": "Whether disabled select"
+    },
+    "getPopupContainer": {
+      "zh-cn": "菜单渲染父节点。默认渲染到 body 上，如果你遇到菜单滚动定位问题，试试修改为滚动的区域，并相对其定位。示例",
+      "en-us": "Parent node of the dropdown. Default to body, if you encountered positioning problems during scroll, try changing to the scrollable area and position relative to it. Example"
+    },
+    "notFoundContent": {
+      "zh-cn": "当下拉列表为空时显示的内容",
+      "en-us": "Specify content to show when no result matches"
+    },
+    "open": {
+      "zh-cn": "是否展开下拉菜单",
+      "en-us": "Controlled open state of dropdown"
+    },
+    "options": {
+      "zh-cn": "数据化配置选项内容，相比 jsx 定义会获得更好的渲染性能",
+      "en-us": "Select options. Will get better perf than jsx definition"
+    },
+    "placeholder": {
+      "zh-cn": "输入框提示",
+      "en-us": "The placeholder of input"
+    },
+    "popupMatchSelectWidth": {
+      "zh-cn": "下拉菜单和选择器同宽。默认将设置 min-width，当值小于选择框宽度时会被忽略。false 时会关闭虚拟滚动",
+      "en-us": "Determine whether the dropdown menu and the select input are the same width. Default set min-width same as input. Will ignore when value less than select width. false will disable virtual scroll"
+    },
+    "popupRender": {
+      "zh-cn": "自定义下拉框内容",
+      "en-us": "Customize dropdown content"
+    },
+    "showSearch": {
+      "zh-cn": "搜索配置",
+      "en-us": "search for configuration"
+    },
+    "size": {
+      "zh-cn": "控件大小",
+      "en-us": "The size of the input box"
+    },
+    "status": {
+      "zh-cn": "设置校验状态",
+      "en-us": "Set validation status"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "value": {
+      "zh-cn": "指定当前选中的条目",
+      "en-us": "Selected option"
+    },
+    "variant": {
+      "zh-cn": "形态变体",
+      "en-us": "Variants of input"
+    },
+    "virtual": {
+      "zh-cn": "设置 false 时关闭虚拟滚动",
+      "en-us": "Disable virtual scroll when set to false"
+    }
+  },
+  "Avatar": {
+    "alt": {
+      "zh-cn": "图像无法显示时的替代文本",
+      "en-us": "This attribute defines the alternative text describing the image"
+    },
+    "crossOrigin": {
+      "zh-cn": "CORS 属性设置",
+      "en-us": "CORS settings attributes"
+    },
+    "draggable": {
+      "zh-cn": "图片是否允许拖动",
+      "en-us": "Whether the picture is allowed to be dragged"
+    },
+    "gap": {
+      "zh-cn": "字符类型距离左右两侧边界单位像素",
+      "en-us": "Letter type unit distance between left and right sides"
+    },
+    "icon": {
+      "zh-cn": "设置头像的自定义图标",
+      "en-us": "Custom icon type for an icon avatar"
+    },
+    "shape": {
+      "zh-cn": "指定头像的形状",
+      "en-us": "The shape of avatar"
+    },
+    "size": {
+      "zh-cn": "设置头像的大小",
+      "en-us": "The size of the avatar"
+    },
+    "src": {
+      "zh-cn": "图片类头像的资源地址或者图片元素",
+      "en-us": "The address of the image for an image avatar or image element"
+    },
+    "srcSet": {
+      "zh-cn": "设置图片类头像响应式资源地址",
+      "en-us": "A list of sources to use for different screen resolutions"
+    }
+  },
+  "AvatarGroup": {
+    "max": {
+      "zh-cn": "设置最多显示相关配置",
+      "en-us": "Set maximum display related configurations"
+    },
+    "shape": {
+      "zh-cn": "设置头像的形状",
+      "en-us": "The shape of the avatar"
+    },
+    "size": {
+      "zh-cn": "设置头像的大小",
+      "en-us": "The size of the avatar"
+    }
+  },
+  "AvatarSkeleton": {
+    "active": {
+      "zh-cn": "是否展示动画效果，只在独立使用头像时有效",
+      "en-us": "Show animation effect, only valid when used avatar independently"
+    },
+    "shape": {
+      "zh-cn": "指定头像的形状",
+      "en-us": "Set the shape of avatar"
+    },
+    "size": {
+      "zh-cn": "设置头像占位图的大小",
+      "en-us": "Set the size of avatar"
+    }
+  },
+  "BackTop": {
+    "duration": {
+      "zh-cn": "回到顶部所需时间（ms）；开启“减弱动态效果”（prefers-reduced-motion: reduce）时不生效",
+      "en-us": "Time to return to top (ms). This property is ignored when enables reduced motion (prefers-reduced-motion: reduce)"
+    },
+    "showProgress": {
+      "zh-cn": "在 BackTop 按钮边缘展示当前滚动进度环",
+      "en-us": "Show the current scroll progress ring around the BackTop button edge"
+    },
+    "target": {
+      "zh-cn": "设置需要监听其滚动事件的元素",
+      "en-us": "Specifies the scrollable area dom node"
+    },
+    "visibilityHeight": {
+      "zh-cn": "滚动高度达到此参数值才出现 BackTop",
+      "en-us": "The BackTop button will not show until the scroll height reaches this value"
+    }
+  },
+  "Badge": {
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "color": {
+      "zh-cn": "自定义小圆点的颜色",
+      "en-us": "Customize Badge dot color"
+    },
+    "count": {
+      "zh-cn": "展示的数字，大于 overflowCount 时显示为 ${overflowCount}+，为 0 时隐藏",
+      "en-us": "Number to show in badge"
+    },
+    "dot": {
+      "zh-cn": "不展示数字，只有一个小红点",
+      "en-us": "Whether to display a red dot instead of count"
+    },
+    "offset": {
+      "zh-cn": "设置状态点的位置偏移",
+      "en-us": "Set offset of the badge dot"
+    },
+    "overflowCount": {
+      "zh-cn": "展示封顶的数字值",
+      "en-us": "Max count to show"
+    },
+    "showZero": {
+      "zh-cn": "当数值为 0 时，是否展示 Badge",
+      "en-us": "Whether to show badge when count is zero"
+    },
+    "size": {
+      "zh-cn": "在设置了 count 的前提下有效，设置小圆点的大小",
+      "en-us": "If count is set, size sets the size of badge"
+    },
+    "status": {
+      "zh-cn": "设置 Badge 为状态点",
+      "en-us": "Set Badge as a status dot"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "text": {
+      "zh-cn": "在设置了 status 的前提下有效，设置状态点的文本",
+      "en-us": "If status is set, text sets the display text of the status dot"
+    },
+    "title": {
+      "zh-cn": "设置鼠标放在状态点上时显示的文字。设置为 null 或 false 时移除原生 tooltip",
+      "en-us": "Text to show when hovering over the badge. Set to null or false to remove the native tooltip"
+    }
+  },
+  "BorderBeam": {
+    "children": {
+      "zh-cn": "装饰内容",
+      "en-us": "Decorated content"
+    },
+    "color": {
+      "zh-cn": "流光颜色配置，支持单色字符串或渐变停靠点数组。percent 使用 0 ~ 100 的输入区间，组件会在内部为尾部透明过渡预留空间",
+      "en-us": "Beam color configuration. Supports a single color string or gradient stops. percent uses the 0 ~ 100 input range and BorderBeam reserves tail space for the transparent fade"
+    },
+    "count": {
+      "zh-cn": "流光数量",
+      "en-us": "Number of beams"
+    },
+    "duration": {
+      "zh-cn": "流光完成一圈动画的时间，单位秒",
+      "en-us": "Time in seconds for the beam to complete one loop"
+    },
+    "lineWidth": {
+      "zh-cn": "流光线宽，数字类型按像素处理",
+      "en-us": "Width of the beam line. Numbers are treated as pixels"
+    },
+    "outset": {
+      "zh-cn": "流光层相对容器边缘的外扩距离，遇到裁剪容器时可设为 0",
+      "en-us": "Outset distance of the beam layer from the container edge. Set to 0 for clipped containers"
+    },
+    "size": {
+      "zh-cn": "流光可见段的尺寸，数字类型按像素处理",
+      "en-us": "Size of the visible beam segment. Numbers are treated as pixels"
+    }
+  },
+  "Breadcrumb": {
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "dropdownIcon": {
+      "zh-cn": "自定义下拉图标",
+      "en-us": "Custom dropdown icon"
+    },
+    "itemRender": {
+      "zh-cn": "自定义链接函数，和 react-router 配合使用，详见示例",
+      "en-us": "Custom item renderer, work with react-router, see example"
+    },
+    "items": {
+      "zh-cn": "路由栈信息（>=5.3.0 推荐使用，旧版请使用 Breadcrumb.Item 子组件方式）",
+      "en-us": "The routing stack information of router (>=5.3.0 recommended, use Breadcrumb.Item children for older versions)"
+    },
+    "params": {
+      "zh-cn": "路由的参数",
+      "en-us": "Routing parameters"
+    },
+    "separator": {
+      "zh-cn": "分隔符自定义",
+      "en-us": "Custom separator"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    }
+  },
+  "Button": {
+    "autoInsertSpace": {
+      "zh-cn": "我们默认提供两个汉字之间的空格，可以设置 autoInsertSpace 为 false 关闭",
+      "en-us": "We add a space between two Chinese characters by default, which removed by setting autoInsertSpace to false."
+    },
+    "block": {
+      "zh-cn": "将按钮宽度调整为其父宽度的选项",
+      "en-us": "Option to fit button width to its parent width"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "color": {
+      "zh-cn": "设置按钮的颜色",
+      "en-us": "Set button color"
+    },
+    "danger": {
+      "zh-cn": "语法糖，设置危险按钮。当设置 color 时会以后者为准",
+      "en-us": "Syntactic sugar. Set the danger status of button. will follow color if provided"
+    },
+    "disabled": {
+      "zh-cn": "设置按钮失效状态",
+      "en-us": "Disabled state of button"
+    },
+    "ghost": {
+      "zh-cn": "幽灵属性，使按钮背景透明",
+      "en-us": "Make background transparent and invert text and border colors"
+    },
+    "href": {
+      "zh-cn": "点击跳转的地址，指定此属性 button 的行为和 a 链接一致",
+      "en-us": "Redirect url of link button"
+    },
+    "htmlType": {
+      "zh-cn": "设置 button 原生的 type 值，可选值请参考 HTML 标准",
+      "en-us": "Set the original html type of button, see: MDN"
+    },
+    "icon": {
+      "zh-cn": "设置按钮的图标组件",
+      "en-us": "Set the icon component of button"
+    },
+    "iconPlacement": {
+      "zh-cn": "设置按钮图标组件的位置",
+      "en-us": "Set the icon position of button"
+    },
+    "loading": {
+      "zh-cn": "设置按钮载入状态",
+      "en-us": "Set the loading status of button"
+    },
+    "loadingIcon": {
+      "zh-cn": "（仅支持全局配置）设置按钮的加载图标",
+      "en-us": "(Only supports global configuration) Set the loading icon of button"
+    },
+    "shape": {
+      "zh-cn": "设置按钮形状",
+      "en-us": "Can be used to set button shape"
+    },
+    "size": {
+      "zh-cn": "设置按钮大小",
+      "en-us": "Set the size of button"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "target": {
+      "zh-cn": "相当于 a 链接的 target 属性，href 存在时生效",
+      "en-us": "Same as target attribute of a, works when href is specified"
+    },
+    "type": {
+      "zh-cn": "语法糖，设置按钮类型。当设置 variant 与 color 时以后者为准",
+      "en-us": "Syntactic sugar. Set button type. Will follow variant & color if provided"
+    },
+    "variant": {
+      "zh-cn": "设置按钮的变体",
+      "en-us": "Set button variant"
+    }
+  },
+  "ButtonSkeleton": {
+    "active": {
+      "zh-cn": "是否展示动画效果",
+      "en-us": "Show animation effect"
+    },
+    "block": {
+      "zh-cn": "将按钮宽度调整为其父宽度的选项",
+      "en-us": "Option to fit button width to its parent width"
+    },
+    "shape": {
+      "zh-cn": "指定按钮的形状",
+      "en-us": "Set the shape of button"
+    },
+    "size": {
+      "zh-cn": "设置按钮的大小",
+      "en-us": "Set the size of button"
+    }
+  },
+  "Calendar": {
+    "cellRender": {
+      "zh-cn": "自定义单元格的内容",
+      "en-us": "Customize cell content"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "defaultValue": {
+      "zh-cn": "默认展示的日期",
+      "en-us": "The date selected by default"
+    },
+    "disabledDate": {
+      "zh-cn": "不可选择的日期，参数为当前 value，注意使用时不要直接修改",
+      "en-us": "Function that specifies the dates that cannot be selected, currentDate is same dayjs object as value prop which you shouldn't mutate it (https://github.com/ant-design/ant-design/issues/30987)"
+    },
+    "fullCellRender": {
+      "zh-cn": "自定义单元格的内容",
+      "en-us": "Customize cell content"
+    },
+    "fullscreen": {
+      "zh-cn": "是否全屏显示",
+      "en-us": "Whether to display in full-screen"
+    },
+    "headerRender": {
+      "zh-cn": "自定义头部内容",
+      "en-us": "Render custom header in panel"
+    },
+    "locale": {
+      "zh-cn": "国际化配置",
+      "en-us": "The calendar's locale"
+    },
+    "mode": {
+      "zh-cn": "初始模式",
+      "en-us": "The display mode of the calendar"
+    },
+    "showWeek": {
+      "zh-cn": "是否显示周数列",
+      "en-us": "Whether to display week number"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "validRange": {
+      "zh-cn": "设置可以显示的日期",
+      "en-us": "To set valid range"
+    },
+    "value": {
+      "zh-cn": "展示日期",
+      "en-us": "The current selected date"
+    }
+  },
+  "Card": {
+    "actions": {
+      "zh-cn": "卡片操作组，位置在卡片底部",
+      "en-us": "The action list, shows at the bottom of the Card"
+    },
+    "activeTabKey": {
+      "zh-cn": "当前激活页签的 key",
+      "en-us": "Current TabPane's key"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "cover": {
+      "zh-cn": "卡片封面",
+      "en-us": "Card cover"
+    },
+    "defaultActiveTabKey": {
+      "zh-cn": "初始化选中页签的 key，如果没有设置 activeTabKey",
+      "en-us": "Initial active TabPane's key, if activeTabKey is not set"
+    },
+    "extra": {
+      "zh-cn": "卡片右上角的操作区域",
+      "en-us": "Content to render in the top-right corner of the card"
+    },
+    "hoverable": {
+      "zh-cn": "鼠标移过时可浮起",
+      "en-us": "Lift up when hovering card"
+    },
+    "loading": {
+      "zh-cn": "当卡片内容还在加载中时，可以用 loading 展示一个占位",
+      "en-us": "Shows a loading indicator while the contents of the card are being fetched"
+    },
+    "size": {
+      "zh-cn": "card 的尺寸",
+      "en-us": "Size of card"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "tabBarExtraContent": {
+      "zh-cn": "tab bar 上额外的元素",
+      "en-us": "Extra content in tab bar"
+    },
+    "tabList": {
+      "zh-cn": "页签标题列表",
+      "en-us": "List of TabPane's head"
+    },
+    "tabProps": {
+      "zh-cn": "Tabs",
+      "en-us": "Tabs"
+    },
+    "title": {
+      "zh-cn": "卡片标题",
+      "en-us": "Card title"
+    },
+    "type": {
+      "zh-cn": "卡片类型，可设置为 inner 或 不设置",
+      "en-us": "Card style type, can be set to inner or not set"
+    },
+    "variant": {
+      "zh-cn": "形态变体",
+      "en-us": "Variants of Card"
+    }
+  },
+  "CardGrid": {
+    "hoverable": {
+      "zh-cn": "鼠标移过时可浮起",
+      "en-us": "Lift up when hovering card grid"
+    }
+  },
+  "CardMeta": {
+    "avatar": {
+      "zh-cn": "头像/图标",
+      "en-us": "Avatar or icon"
+    },
+    "description": {
+      "zh-cn": "描述内容",
+      "en-us": "Description content"
+    },
+    "title": {
+      "zh-cn": "标题内容",
+      "en-us": "Title content"
+    }
+  },
+  "Carousel": {
+    "adaptiveHeight": {
+      "zh-cn": "高度自适应",
+      "en-us": "Adjust the slide's height automatically"
+    },
+    "arrows": {
+      "zh-cn": "是否显示箭头",
+      "en-us": "Whether to show switch arrows"
+    },
+    "autoplay": {
+      "zh-cn": "是否自动切换，如果为 object 可以指定 dotDuration 来展示指示点进度条",
+      "en-us": "Whether to scroll automatically, you can specify autoplay={{ dotDuration: true }} to display the progress bar"
+    },
+    "autoplaySpeed": {
+      "zh-cn": "自动切换的间隔（毫秒）",
+      "en-us": "Delay between each auto scroll (in milliseconds)"
+    },
+    "dotPlacement": {
+      "zh-cn": "面板指示点位置，可选 top bottom start end",
+      "en-us": "The position of the dots, which can be one of top bottom start end"
+    },
+    "dots": {
+      "zh-cn": "是否显示面板指示点，如果为 object 则可以指定 dotsClass",
+      "en-us": "Whether to show the dots at the bottom of the gallery, object for dotsClass"
+    },
+    "draggable": {
+      "zh-cn": "是否启用拖拽切换",
+      "en-us": "Enable scrollable via dragging on desktop"
+    },
+    "easing": {
+      "zh-cn": "动画效果",
+      "en-us": "Transition interpolation function name"
+    },
+    "effect": {
+      "zh-cn": "动画效果函数",
+      "en-us": "Transition effect"
+    },
+    "fade": {
+      "zh-cn": "使用渐变切换动效",
+      "en-us": "Whether to use fade transition"
+    },
+    "infinite": {
+      "zh-cn": "是否无限循环切换（实现方式是复制两份 children 元素，如果子元素有副作用则可能会引发 bug）",
+      "en-us": "Infinitely wrap around contents"
+    },
+    "speed": {
+      "zh-cn": "切换动效的时间（毫秒）",
+      "en-us": "Animation speed in milliseconds"
+    },
+    "waitForAnimate": {
+      "zh-cn": "是否等待切换动画",
+      "en-us": "Whether to wait for the animation when switching"
+    }
+  },
+  "Cascader": {
+    "allowClear": {
+      "zh-cn": "支持清除",
+      "en-us": "Show clear button"
+    },
+    "changeOnSelect": {
+      "zh-cn": "单选时生效（multiple 下始终都可以选择），点选每级菜单选项值都会发生变化。",
+      "en-us": "Change value on each selection if set to true, see above demo for details"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "defaultOpen": {
+      "zh-cn": "是否默认展示浮层",
+      "en-us": "Initial visible of cascader popup"
+    },
+    "defaultValue": {
+      "zh-cn": "默认的选中项",
+      "en-us": "Initial selected value"
+    },
+    "disabled": {
+      "zh-cn": "禁用",
+      "en-us": "Whether disabled select"
+    },
+    "displayRender": {
+      "zh-cn": "选择后展示的渲染函数",
+      "en-us": "The render function of displaying selected options"
+    },
+    "expandIcon": {
+      "zh-cn": "自定义次级菜单展开图标",
+      "en-us": "Customize the current item expand icon"
+    },
+    "expandTrigger": {
+      "zh-cn": "次级菜单的展开方式，可选 'click' 和 'hover'",
+      "en-us": "expand current item when click or hover, one of click hover"
+    },
+    "fieldNames": {
+      "zh-cn": "自定义 options 中 label value children 的字段",
+      "en-us": "Custom field name for label and value and children"
+    },
+    "getPopupContainer": {
+      "zh-cn": "菜单渲染父节点。默认渲染到 body 上，如果你遇到菜单滚动定位问题，试试修改为滚动的区域，并相对其定位。示例",
+      "en-us": "Parent Node which the selector should be rendered to. Default to body. When position issues happen, try to modify it into scrollable content and position it relative. example"
+    },
+    "loadData": {
+      "zh-cn": "用于动态加载选项，无法与 showSearch 一起使用",
+      "en-us": "To load option lazily, and it cannot work with showSearch"
+    },
+    "loadingIcon": {
+      "zh-cn": "自定义的加载图标",
+      "en-us": "Customize the loading icon"
+    },
+    "maxTagCount": {
+      "zh-cn": "最多显示多少个 tag，响应式模式会对性能产生损耗",
+      "en-us": "Max tag count to show. responsive will cost render performance"
+    },
+    "maxTagPlaceholder": {
+      "zh-cn": "隐藏 tag 时显示的内容",
+      "en-us": "Placeholder for not showing tags"
+    },
+    "maxTagTextLength": {
+      "zh-cn": "最大显示的 tag 文本长度",
+      "en-us": "Max tag text length to show"
+    },
+    "multiple": {
+      "zh-cn": "支持多选节点",
+      "en-us": "Support multiple or not"
+    },
+    "notFoundContent": {
+      "zh-cn": "当下拉列表为空时显示的内容",
+      "en-us": "Specify content to show when no result matches"
+    },
+    "open": {
+      "zh-cn": "控制浮层显隐",
+      "en-us": "Set visible of cascader popup"
+    },
+    "optionRender": {
+      "zh-cn": "自定义渲染下拉选项",
+      "en-us": "Customize the rendering dropdown options"
+    },
+    "options": {
+      "zh-cn": "可选项数据源",
+      "en-us": "The data options of cascade"
+    },
+    "placeholder": {
+      "zh-cn": "输入框占位文本",
+      "en-us": "The input placeholder"
+    },
+    "placement": {
+      "zh-cn": "浮层预设位置",
+      "en-us": "Use preset popup align config from builtinPlacements"
+    },
+    "popupRender": {
+      "zh-cn": "自定义下拉框内容",
+      "en-us": "Customize dropdown content"
+    },
+    "prefix": {
+      "zh-cn": "自定义前缀",
+      "en-us": "The custom prefix"
+    },
+    "removeIcon": {
+      "zh-cn": "自定义的多选框清除图标",
+      "en-us": "The custom remove icon"
+    },
+    "searchValue": {
+      "zh-cn": "设置搜索的值，需要与 showSearch 配合使用",
+      "en-us": "Set search value, Need work with showSearch"
+    },
+    "showCheckedStrategy": {
+      "zh-cn": "定义选中项回填的方式（仅在 multiple 为 true 时生效）。Cascader.SHOW_CHILD: 只显示选中的子节点。Cascader.SHOW_PARENT: 只显示父节点（当父节点下所有子节点都选中时）。",
+      "en-us": "The way to show selected items in the box (only effective when multiple is true). Cascader.SHOW_CHILD: just show child treeNode. Cascader.SHOW_PARENT: just show parent treeNode (when all child treeNode under the parent treeNode are checked)"
+    },
+    "showSearch": {
+      "zh-cn": "在选择框中显示搜索框",
+      "en-us": "Whether show search input"
+    },
+    "size": {
+      "zh-cn": "输入框大小",
+      "en-us": "The input size"
+    },
+    "status": {
+      "zh-cn": "设置校验状态",
+      "en-us": "Set validation status"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "suffixIcon": {
+      "zh-cn": "自定义的选择框后缀图标",
+      "en-us": "The custom suffix icon"
+    },
+    "tagRender": {
+      "zh-cn": "自定义 tag 内容 render，仅在多选时生效",
+      "en-us": "Custom render function for tags in multiple mode"
+    },
+    "value": {
+      "zh-cn": "指定选中项",
+      "en-us": "The selected value"
+    },
+    "variant": {
+      "zh-cn": "形态变体",
+      "en-us": "Variants of selector"
+    }
+  },
+  "CheckableTag": {
+    "checked": {
+      "zh-cn": "设置标签的选中状态",
+      "en-us": "Checked status of Tag"
+    },
+    "icon": {
+      "zh-cn": "设置图标",
+      "en-us": "Set the icon of tag"
+    }
+  },
+  "CheckableTagGroup": {
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "defaultValue": {
+      "zh-cn": "初始选中值",
+      "en-us": "Initial value"
+    },
+    "disabled": {
+      "zh-cn": "禁用选中",
+      "en-us": "Disable check/uncheck"
+    },
+    "multiple": {
+      "zh-cn": "多选模式",
+      "en-us": "Multiple select mode"
+    },
+    "options": {
+      "zh-cn": "选项列表。对象类型的选项支持为每一项单独设置 className 和 style",
+      "en-us": "Option list. Object options support per-item className and style."
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "value": {
+      "zh-cn": "选中值",
+      "en-us": "Value of checked tag(s)"
+    }
+  },
+  "Checkbox": {
+    "checked": {
+      "zh-cn": "指定当前是否选中",
+      "en-us": "Specifies whether the checkbox is selected"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "defaultChecked": {
+      "zh-cn": "初始是否选中",
+      "en-us": "Specifies the initial state: whether or not the checkbox is selected"
+    },
+    "disabled": {
+      "zh-cn": "失效状态",
+      "en-us": "If disable checkbox"
+    },
+    "indeterminate": {
+      "zh-cn": "设置 indeterminate 状态，只负责样式控制",
+      "en-us": "The indeterminate checked state of checkbox"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    }
+  },
+  "CheckboxGroup": {
+    "className": {
+      "zh-cn": "选项的类名",
+      "en-us": "className of the option"
+    },
+    "defaultValue": {
+      "zh-cn": "默认选中的选项",
+      "en-us": "Default selected value"
+    },
+    "disabled": {
+      "zh-cn": "整组失效",
+      "en-us": "If disable all checkboxes"
+    },
+    "name": {
+      "zh-cn": "CheckboxGroup 下所有 input[type=\"checkbox\"] 的 name 属性",
+      "en-us": "The name property of all input[type=\"checkbox\"] children"
+    },
+    "options": {
+      "zh-cn": "指定可选项",
+      "en-us": "Specifies options"
+    },
+    "style": {
+      "zh-cn": "选项的样式",
+      "en-us": "styles of the option"
+    },
+    "title": {
+      "zh-cn": "选项的 title",
+      "en-us": "title of the option"
+    },
+    "value": {
+      "zh-cn": "指定选中的选项",
+      "en-us": "Used for setting the currently selected value"
+    }
+  },
+  "Col": {
+    "flex": {
+      "zh-cn": "flex 布局属性。数字类型对应 'flex: n n auto'；字符串类型直接透传（例如纯数字字符串 'n' 对应 'flex: n 1 0'）",
+      "en-us": "Flex layout style. Number for 'flex: n n auto', string is applied directly (e.g. pure number string 'n' for 'flex: n 1 0')"
+    },
+    "lg": {
+      "zh-cn": "窗口宽度 ≥ 992px 响应式栅格，可为栅格数或一个包含其他属性的对象",
+      "en-us": "screen ≥ 992px, could be a span value or an object containing above props"
+    },
+    "md": {
+      "zh-cn": "窗口宽度 ≥ 768px 响应式栅格，可为栅格数或一个包含其他属性的对象",
+      "en-us": "screen ≥ 768px, could be a span value or an object containing above props"
+    },
+    "offset": {
+      "zh-cn": "栅格左侧的间隔格数，间隔内不可以有栅格",
+      "en-us": "The number of cells to offset Col from the left"
+    },
+    "order": {
+      "zh-cn": "栅格顺序",
+      "en-us": "Raster order"
+    },
+    "pull": {
+      "zh-cn": "栅格向左移动格数",
+      "en-us": "The number of cells that raster is moved to the left"
+    },
+    "push": {
+      "zh-cn": "栅格向右移动格数",
+      "en-us": "The number of cells that raster is moved to the right"
+    },
+    "sm": {
+      "zh-cn": "窗口宽度 ≥ 576px 响应式栅格，可为栅格数或一个包含其他属性的对象",
+      "en-us": "screen ≥ 576px, could be a span value or an object containing above props"
+    },
+    "span": {
+      "zh-cn": "栅格占位格数，为 0 时相当于 display: none",
+      "en-us": "Raster number of cells to occupy, 0 corresponds to display: none"
+    },
+    "xl": {
+      "zh-cn": "窗口宽度 ≥ 1200px 响应式栅格，可为栅格数或一个包含其他属性的对象",
+      "en-us": "screen ≥ 1200px, could be a span value or an object containing above props"
+    },
+    "xs": {
+      "zh-cn": "窗口宽度 < 576px 响应式栅格，可为栅格数或一个包含其他属性的对象",
+      "en-us": "screen < 576px and also default setting, could be a span value or an object containing above props"
+    },
+    "xxl": {
+      "zh-cn": "窗口宽度 ≥ 1600px 响应式栅格，可为栅格数或一个包含其他属性的对象",
+      "en-us": "screen ≥ 1600px, could be a span value or an object containing above props"
+    },
+    "xxxl": {
+      "zh-cn": "窗口宽度 ≥ 1920px 响应式栅格，可为栅格数或一个包含其他属性的对象",
+      "en-us": "screen ≥ 1920px, could be a span value or an object containing above props"
+    }
+  },
+  "Collapse": {
+    "accordion": {
+      "zh-cn": "手风琴模式",
+      "en-us": "If true, Collapse renders as Accordion"
+    },
+    "activeKey": {
+      "zh-cn": "当前激活 tab 面板的 key",
+      "en-us": "Key of the active panel"
+    },
+    "bordered": {
+      "zh-cn": "带边框风格的折叠面板",
+      "en-us": "Toggles rendering of the border around the collapse block"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "collapsible": {
+      "zh-cn": "所有子面板是否可折叠或指定可折叠触发区域",
+      "en-us": "Specify how to trigger Collapse. Either by clicking icon or by clicking any area in header or disable collapse functionality itself"
+    },
+    "defaultActiveKey": {
+      "zh-cn": "初始化选中面板的 key",
+      "en-us": "Key of the initial active panel"
+    },
+    "destroyOnHidden": {
+      "zh-cn": "销毁折叠隐藏的面板",
+      "en-us": "Destroy Inactive Panel"
+    },
+    "expandIcon": {
+      "zh-cn": "自定义切换图标",
+      "en-us": "Customize the collapse expand icon"
+    },
+    "expandIconPlacement": {
+      "zh-cn": "设置图标位置",
+      "en-us": "Set expand icon placement"
+    },
+    "ghost": {
+      "zh-cn": "使折叠面板透明且无边框",
+      "en-us": "Make the collapse borderless and its background transparent"
+    },
+    "items": {
+      "zh-cn": "折叠项目内容",
+      "en-us": "collapse items content"
+    },
+    "size": {
+      "zh-cn": "设置折叠面板大小",
+      "en-us": "Set the size of collapse"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    }
+  },
+  "ColorPicker": {
+    "allowClear": {
+      "zh-cn": "允许清除选择的颜色",
+      "en-us": "Allow clearing color selected"
+    },
+    "arrow": {
+      "zh-cn": "配置弹出的箭头",
+      "en-us": "Configuration for popup arrow"
+    },
+    "children": {
+      "zh-cn": "颜色选择器的触发器",
+      "en-us": "Trigger of ColorPicker"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "defaultFormat": {
+      "zh-cn": "颜色格式默认的值",
+      "en-us": "Default format of color"
+    },
+    "defaultValue": {
+      "zh-cn": "颜色默认的值",
+      "en-us": "Default value of color"
+    },
+    "destroyOnHidden": {
+      "zh-cn": "关闭后是否销毁弹窗",
+      "en-us": "Whether destroy dom when close"
+    },
+    "disabled": {
+      "zh-cn": "禁用颜色选择器",
+      "en-us": "Disable ColorPicker"
+    },
+    "disabledAlpha": {
+      "zh-cn": "禁用透明度",
+      "en-us": "Disable Alpha"
+    },
+    "disabledFormat": {
+      "zh-cn": "禁用选择颜色格式",
+      "en-us": "Disable format of color"
+    },
+    "format": {
+      "zh-cn": "颜色格式",
+      "en-us": "Format of color"
+    },
+    "mode": {
+      "zh-cn": "选择器模式，用于配置单色与渐变",
+      "en-us": "Configure single or gradient color"
+    },
+    "open": {
+      "zh-cn": "是否显示弹出窗口",
+      "en-us": "Whether to show popup"
+    },
+    "panelRender": {
+      "zh-cn": "自定义渲染面板",
+      "en-us": "Custom Render Panel"
+    },
+    "placement": {
+      "zh-cn": "弹出窗口的位置",
+      "en-us": "Placement of popup"
+    },
+    "presets": {
+      "zh-cn": "预设的颜色",
+      "en-us": "Preset colors"
+    },
+    "showText": {
+      "zh-cn": "显示颜色文本",
+      "en-us": "Show color text"
+    },
+    "size": {
+      "zh-cn": "设置触发器大小",
+      "en-us": "Setting the trigger size"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "trigger": {
+      "zh-cn": "颜色选择器的触发模式",
+      "en-us": "ColorPicker trigger mode"
+    },
+    "value": {
+      "zh-cn": "颜色的值",
+      "en-us": "Value of color"
+    }
+  },
+  "CompactSpace": {
+    "block": {
+      "zh-cn": "将宽度调整为父元素宽度的选项",
+      "en-us": "Option to fit width to its parent\\'s width"
+    },
+    "orientation": {
+      "zh-cn": "指定排列方向",
+      "en-us": "Set direction of layout"
+    },
+    "size": {
+      "zh-cn": "子组件大小",
+      "en-us": "Set child component size"
+    },
+    "vertical": {
+      "zh-cn": "是否垂直，和 orientation 同时配置以 orientation 优先",
+      "en-us": "Orientation, Simultaneously configure with orientation and prioritize orientation"
+    }
+  },
+  "ConfigProvider": {
+    "componentDisabled": {
+      "zh-cn": "设置 antd 组件禁用状态",
+      "en-us": "Config antd component disabled"
+    },
+    "componentSize": {
+      "zh-cn": "设置 antd 组件大小",
+      "en-us": "Config antd component size"
+    },
+    "csp": {
+      "zh-cn": "设置 Content Security Policy 配置",
+      "en-us": "Set Content Security Policy config"
+    },
+    "direction": {
+      "zh-cn": "设置文本展示方向。 示例",
+      "en-us": "Set direction of layout. See demo"
+    },
+    "getPopupContainer": {
+      "zh-cn": "弹出框（Select, Tooltip, Menu 等等）渲染父节点，默认渲染到 body 上。",
+      "en-us": "To set the container of the popup element. The default is to create a div element in body"
+    },
+    "getTargetContainer": {
+      "zh-cn": "配置 Affix、Anchor 滚动监听容器。",
+      "en-us": "Config Affix, Anchor scroll target container"
+    },
+    "iconPrefixCls": {
+      "zh-cn": "设置图标统一样式前缀",
+      "en-us": "Set icon prefix className"
+    },
+    "locale": {
+      "zh-cn": "语言包配置，语言包可到 antd/locale 目录下寻找",
+      "en-us": "Language package setting, you can find the packages in antd/locale"
+    },
+    "popupMatchSelectWidth": {
+      "zh-cn": "下拉菜单和选择器同宽。默认将设置 min-width，当值小于选择框宽度时会被忽略。false 时会关闭虚拟滚动",
+      "en-us": "Determine whether the dropdown menu and the select input are the same width. Default set min-width same as input. Will ignore when value less than select width. false will disable virtual scroll"
+    },
+    "popupOverflow": {
+      "zh-cn": "Select 类组件弹层展示逻辑，默认为可视区域滚动，可配置成滚动区域滚动",
+      "en-us": "Select like component popup logic. Can set to show in viewport or follow window scroll"
+    },
+    "prefixCls": {
+      "zh-cn": "设置统一样式前缀",
+      "en-us": "Set prefix className"
+    },
+    "renderEmpty": {
+      "zh-cn": "自定义组件空状态。参考 空状态",
+      "en-us": "Set empty content of components. Ref Empty"
+    },
+    "theme": {
+      "zh-cn": "设置主题，参考 定制主题",
+      "en-us": "Set theme, ref Customize Theme"
+    },
+    "variant": {
+      "zh-cn": "设置全局输入组件形态变体",
+      "en-us": "Set variant of data entry components"
+    },
+    "virtual": {
+      "zh-cn": "设置 false 时关闭虚拟滚动",
+      "en-us": "Disable virtual scroll when set to false"
+    },
+    "warning": {
+      "zh-cn": "设置警告等级，strict 为 false 时会将废弃相关信息聚合为单条信息",
+      "en-us": "Config warning level, when strict is false, it will aggregate deprecated information into a single message"
+    }
+  },
+  "DatePicker": {
+    "defaultPickerValue": {
+      "zh-cn": "默认面板日期，每次面板打开时会被重置到该日期",
+      "en-us": "Default panel date, will be reset when panel open"
+    },
+    "defaultValue": {
+      "zh-cn": "默认日期，如果开始时间或结束时间为 null 或者 undefined，日期范围将是一个开区间",
+      "en-us": "To set default date, if start time or end time is null or undefined, the date range will be an open interval"
+    },
+    "disabledTime": {
+      "zh-cn": "不可选择的时间",
+      "en-us": "To specify the time that cannot be selected"
+    },
+    "format": {
+      "zh-cn": "展示的日期格式，配置参考 dayjs#format。",
+      "en-us": "To set the date format. refer to dayjs#format"
+    },
+    "multiple": {
+      "zh-cn": "是否为多选，不支持 showTime",
+      "en-us": "Enable multiple selection. Not support showTime"
+    },
+    "pickerValue": {
+      "zh-cn": "面板日期，可以用于受控切换面板所在日期。配合 onPanelChange 使用。",
+      "en-us": "Panel date. Used for controlled switching of panel date. Work with onPanelChange"
+    },
+    "renderExtraFooter": {
+      "zh-cn": "在面板中添加额外的页脚",
+      "en-us": "Render extra footer in panel"
+    },
+    "showNow": {
+      "zh-cn": "显示当前日期时间的快捷选择",
+      "en-us": "Show the fast access of current datetime"
+    },
+    "showTime": {
+      "zh-cn": "增加时间选择功能",
+      "en-us": "To provide an additional time selection"
+    },
+    "showWeek": {
+      "zh-cn": "DatePicker 下展示当前周",
+      "en-us": "Show week info when in DatePicker"
+    },
+    "value": {
+      "zh-cn": "日期",
+      "en-us": "To set date"
+    }
+  },
+  "Descriptions": {
+    "bordered": {
+      "zh-cn": "是否展示边框",
+      "en-us": "Whether to display the border"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "colon": {
+      "zh-cn": "配置 Descriptions.Item 的 colon 的默认值。表示是否显示 label 后面的冒号",
+      "en-us": "Change default props colon value of Descriptions.Item. Indicates whether the colon after the label is displayed"
+    },
+    "column": {
+      "zh-cn": "一行的 DescriptionItems 数量，可以写成数字或支持响应式的对象写法 { xs: 8, sm: 16, md: 24}",
+      "en-us": "The number of DescriptionItems in a row, could be an object (like { xs: 8, sm: 16, md: 24}) or a number"
+    },
+    "extra": {
+      "zh-cn": "描述列表的操作区域，显示在右上方",
+      "en-us": "The action area of the description list, placed at the top-right"
+    },
+    "items": {
+      "zh-cn": "描述列表项内容",
+      "en-us": "Describe the contents of the list item"
+    },
+    "layout": {
+      "zh-cn": "描述布局",
+      "en-us": "Define description layout"
+    },
+    "size": {
+      "zh-cn": "设置列表的大小。可以设置为 medium 、small, 或不填",
+      "en-us": "Set the size of the list. Can be set to medium,small, or not filled"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "title": {
+      "zh-cn": "描述列表的标题，显示在最顶部",
+      "en-us": "The title of the description list, placed at the top"
+    }
+  },
+  "DirectoryTree": {
+    "expandAction": {
+      "zh-cn": "目录展开逻辑，可选：false | click | doubleClick",
+      "en-us": "Directory opening logic, options: false | click | doubleClick"
+    }
+  },
+  "Divider": {
+    "children": {
+      "zh-cn": "嵌套的标题",
+      "en-us": "The wrapped title"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "dashed": {
+      "zh-cn": "是否虚线",
+      "en-us": "Whether line is dashed"
+    },
+    "orientation": {
+      "zh-cn": "水平或垂直类型",
+      "en-us": "Whether line is horizontal or vertical"
+    },
+    "plain": {
+      "zh-cn": "文字是否显示为普通正文样式",
+      "en-us": "Divider text show as plain style"
+    },
+    "size": {
+      "zh-cn": "间距大小，仅对水平布局有效",
+      "en-us": "The size of divider. Only valid for horizontal layout"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "titlePlacement": {
+      "zh-cn": "分割线标题的位置",
+      "en-us": "The position of title inside divider"
+    },
+    "variant": {
+      "zh-cn": "分割线是虚线、点线还是实线",
+      "en-us": "Whether line is dashed, dotted or solid"
+    },
+    "vertical": {
+      "zh-cn": "是否垂直，和 orientation 同时配置以 orientation 优先",
+      "en-us": "Orientation, Simultaneously configure with orientation and prioritize orientation"
+    }
+  },
+  "Drawer": {
+    "className": {
+      "zh-cn": "Drawer 容器外层 className 设置，如果需要设置最外层，请使用 rootClassName",
+      "en-us": "Config Drawer Panel className. Use rootClassName if want to config top DOM style"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义 Drawer 组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the Drawer component. Supports object or function."
+    },
+    "closable": {
+      "zh-cn": "是否显示关闭按钮。可通过 placement 配置其位置",
+      "en-us": "Whether to show a close button. The position can be configured with placement"
+    },
+    "destroyOnHidden": {
+      "zh-cn": "关闭时销毁 Drawer 里的子元素",
+      "en-us": "Whether to unmount child components on closing drawer or not"
+    },
+    "drawerRender": {
+      "zh-cn": "自定义渲染抽屉",
+      "en-us": "Custom drawer content render"
+    },
+    "extra": {
+      "zh-cn": "抽屉右上角的操作区域",
+      "en-us": "Extra actions area at corner"
+    },
+    "focusable": {
+      "zh-cn": "抽屉内焦点管理的配置",
+      "en-us": "Configuration for focus management in the Drawer"
+    },
+    "footer": {
+      "zh-cn": "抽屉的页脚",
+      "en-us": "The footer for Drawer"
+    },
+    "forceRender": {
+      "zh-cn": "预渲染 Drawer 内元素",
+      "en-us": "Pre-render Drawer component forcibly"
+    },
+    "getContainer": {
+      "zh-cn": "指定 Drawer 挂载的节点，**并在容器内展现**，false 为挂载在当前位置",
+      "en-us": "mounted node and display window for Drawer"
+    },
+    "keyboard": {
+      "zh-cn": "是否支持键盘 esc 关闭",
+      "en-us": "Whether support press esc to close"
+    },
+    "loading": {
+      "zh-cn": "显示骨架屏",
+      "en-us": "Show the Skeleton"
+    },
+    "mask": {
+      "zh-cn": "遮罩效果",
+      "en-us": "Mask effect"
+    },
+    "maxSize": {
+      "zh-cn": "可拖拽的最大尺寸（宽度或高度，取决于 placement）",
+      "en-us": "Maximum size (width or height depending on placement) when resizable"
+    },
+    "open": {
+      "zh-cn": "Drawer 是否可见",
+      "en-us": "Whether the Drawer dialog is visible or not"
+    },
+    "placement": {
+      "zh-cn": "抽屉的方向",
+      "en-us": "The placement of the Drawer"
+    },
+    "push": {
+      "zh-cn": "用于设置多层 Drawer 的推动行为",
+      "en-us": "Nested drawers push behavior"
+    },
+    "resizable": {
+      "zh-cn": "是否启用拖拽改变尺寸",
+      "en-us": "Enable resizable by dragging"
+    },
+    "rootStyle": {
+      "zh-cn": "可用于设置 Drawer 最外层容器的样式，和 style 的区别是作用节点包括 mask",
+      "en-us": "Style of wrapper element which **contains mask** compare to style"
+    },
+    "size": {
+      "zh-cn": "预设抽屉宽度（或高度），default 378px 和 large 736px，或自定义数字",
+      "en-us": "preset size of drawer, default 378px and large 736px, or a custom number"
+    },
+    "style": {
+      "zh-cn": "Drawer 面板的样式，如需仅配置 body 部分，请使用 styles.body",
+      "en-us": "Style of Drawer panel. Use styles.body if want to config body only"
+    },
+    "styles": {
+      "zh-cn": "用于自定义 Drawer 组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the Drawer component. Supports object or function."
+    },
+    "title": {
+      "zh-cn": "标题",
+      "en-us": "The title for Drawer"
+    },
+    "zIndex": {
+      "zh-cn": "设置 Drawer 的 z-index",
+      "en-us": "The z-index of the Drawer"
+    }
+  },
+  "Dropdown": {
+    "arrow": {
+      "zh-cn": "下拉框箭头是否显示",
+      "en-us": "Whether the dropdown arrow should be visible"
+    },
+    "autoAdjustOverflow": {
+      "zh-cn": "下拉框被遮挡时自动调整位置",
+      "en-us": "Whether to adjust dropdown placement automatically when dropdown is off screen"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义 Dropdown 组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the Dropdown component. Supports object or function."
+    },
+    "destroyOnHidden": {
+      "zh-cn": "关闭后是否销毁 Dropdown",
+      "en-us": "Whether destroy dropdown when hidden"
+    },
+    "disabled": {
+      "zh-cn": "菜单是否禁用",
+      "en-us": "Whether the dropdown menu is disabled"
+    },
+    "menu": {
+      "zh-cn": "菜单配置项",
+      "en-us": "The menu props"
+    },
+    "open": {
+      "zh-cn": "菜单是否显示",
+      "en-us": "Whether the dropdown menu is currently open"
+    },
+    "placement": {
+      "zh-cn": "菜单弹出位置：top topLeft topRight bottom bottomLeft bottomRight left leftTop leftBottom right rightTop rightBottom",
+      "en-us": "Placement of popup menu: top topLeft topRight bottom bottomLeft bottomRight left leftTop leftBottom right rightTop rightBottom"
+    },
+    "popupRender": {
+      "zh-cn": "自定义弹出框内容",
+      "en-us": "Customize popup content"
+    },
+    "styles": {
+      "zh-cn": "用于自定义 Dropdown 组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the Dropdown component. Supports object or function."
+    },
+    "trigger": {
+      "zh-cn": "触发下拉的行为，移动端不支持 hover",
+      "en-us": "The trigger mode which executes the dropdown action. Note that hover can't be used on touchscreens"
+    }
+  },
+  "Empty": {
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "description": {
+      "zh-cn": "自定义描述内容",
+      "en-us": "Customize description"
+    },
+    "image": {
+      "zh-cn": "设置显示图片，为 string 时表示自定义图片地址。",
+      "en-us": "Customize image. Will treat as image url when string provided"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    }
+  },
+  "Flex": {
+    "align": {
+      "zh-cn": "设置元素在交叉轴方向上的对齐方式",
+      "en-us": "Sets the alignment of elements in the direction of the cross axis"
+    },
+    "component": {
+      "zh-cn": "自定义元素类型",
+      "en-us": "custom element type"
+    },
+    "flex": {
+      "zh-cn": "flex CSS 简写属性",
+      "en-us": "flex CSS shorthand properties"
+    },
+    "gap": {
+      "zh-cn": "设置网格之间的间隙",
+      "en-us": "Sets the gap between grids"
+    },
+    "justify": {
+      "zh-cn": "设置元素在主轴方向上的对齐方式",
+      "en-us": "Sets the alignment of elements in the direction of the main axis"
+    },
+    "orientation": {
+      "zh-cn": "主轴的方向类型",
+      "en-us": "direction of the flex"
+    },
+    "vertical": {
+      "zh-cn": "flex 主轴的方向是否垂直，使用 flex-direction: column",
+      "en-us": "Is direction of the flex vertical, use flex-direction: column"
+    },
+    "wrap": {
+      "zh-cn": "设置元素单行显示还是多行显示",
+      "en-us": "Set whether the element is displayed in a single line or in multiple lines"
+    }
+  },
+  "FloatButtonGroup": {
+    "closeIcon": {
+      "zh-cn": "自定义关闭按钮",
+      "en-us": "Customize close button icon"
+    },
+    "open": {
+      "zh-cn": "受控展开，需配合 trigger 一起使用",
+      "en-us": "Whether the menu is visible or not, use it with trigger"
+    },
+    "placement": {
+      "zh-cn": "自定义菜单弹出位置",
+      "en-us": "Customize menu animation placement"
+    },
+    "shape": {
+      "zh-cn": "设置包含的 FloatButton 按钮形状",
+      "en-us": "Setting button shape of children"
+    },
+    "trigger": {
+      "zh-cn": "触发方式（有触发方式为菜单模式）",
+      "en-us": "Which action can trigger menu open/close"
+    }
+  },
+  "Form": {
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "clearOnDestroy": {
+      "zh-cn": "当表单被卸载时清空表单值",
+      "en-us": "Clear form values when the form is unmounted"
+    },
+    "colon": {
+      "zh-cn": "配置 Form.Item 的 colon 的默认值。表示是否显示 label 后面的冒号 (只有在属性 layout 为 horizontal 时有效)",
+      "en-us": "Configure the default value of colon for Form.Item. Indicates whether the colon after the label is displayed (only effective when prop layout is horizontal)"
+    },
+    "component": {
+      "zh-cn": "设置 Form 渲染元素，为 false 则不创建 DOM 节点",
+      "en-us": "Set the Form rendering element. Do not create a DOM node for false"
+    },
+    "disabled": {
+      "zh-cn": "设置表单组件禁用，仅对 antd 组件有效",
+      "en-us": "Set form component disable, only available for antd components"
+    },
+    "feedbackIcons": {
+      "zh-cn": "当 Form.Item 有 hasFeedback 属性时可以自定义图标",
+      "en-us": "Can be passed custom icons while Form.Item element has hasFeedback"
+    },
+    "fields": {
+      "zh-cn": "通过状态管理（如 redux）控制表单字段，如非强需求不推荐使用。查看示例",
+      "en-us": "Control of form fields through state management (such as redux). Not recommended for non-strong demand. View example"
+    },
+    "initialValues": {
+      "zh-cn": "表单默认值，只有初始化以及重置时生效",
+      "en-us": "Set value by Form initialization or reset"
+    },
+    "labelAlign": {
+      "zh-cn": "label 标签的文本对齐方式",
+      "en-us": "The text align of label of all items"
+    },
+    "labelCol": {
+      "zh-cn": "label 标签布局，同 <Col> 组件，设置 span offset 值，如 {span: 3, offset: 12} 或 sm: {span: 3, offset: 12}",
+      "en-us": "Label layout, like <Col> component. Set span offset value like {span: 3, offset: 12} or sm: {span: 3, offset: 12}"
+    },
+    "labelWrap": {
+      "zh-cn": "label 标签的文本换行方式",
+      "en-us": "whether label can be wrap"
+    },
+    "layout": {
+      "zh-cn": "表单布局。horizontal 布局默认在视口宽度不超过 575px 时将标签和控件上下排列，可通过 labelCol 和 wrapperCol 的 xs 配置自定义窄屏下的列宽",
+      "en-us": "Form layout. By default, horizontal stacks labels above controls when the viewport width is 575px or less. Use the xs settings in labelCol and wrapperCol to customize column widths on narrow screens"
+    },
+    "name": {
+      "zh-cn": "表单名称，会作为表单字段 id 前缀使用",
+      "en-us": "Form name. Will be the prefix of Field id"
+    },
+    "preserve": {
+      "zh-cn": "当字段被删除时保留字段值。你可以通过 getFieldsValue(true) 来获取保留字段值",
+      "en-us": "Keep field value even when field removed. You can get the preserve field value by getFieldsValue(true)"
+    },
+    "requiredMark": {
+      "zh-cn": "必选样式，可以切换为必选或者可选展示样式。此为 Form 配置，Form.Item 无法单独配置",
+      "en-us": "Required mark style. Can use required mark or optional mark. You can not config to single Form.Item since this is a Form level config"
+    },
+    "scrollToFirstError": {
+      "zh-cn": "提交失败自动滚动到第一个错误字段",
+      "en-us": "Auto scroll to first failed field when submit"
+    },
+    "size": {
+      "zh-cn": "设置字段组件的尺寸（仅限 antd 组件）",
+      "en-us": "Set field component size (antd components only)"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "tooltip": {
+      "zh-cn": "配置提示属性",
+      "en-us": "Config tooltip props"
+    },
+    "validateMessages": {
+      "zh-cn": "验证提示模板，说明见下",
+      "en-us": "Validation prompt template, description see below"
+    },
+    "validateTrigger": {
+      "zh-cn": "统一设置字段触发验证的时机",
+      "en-us": "Config field validate trigger"
+    },
+    "variant": {
+      "zh-cn": "表单内控件变体",
+      "en-us": "Variant of components inside form"
+    },
+    "wrapperCol": {
+      "zh-cn": "需要为输入控件设置布局样式时，使用该属性，用法同 labelCol",
+      "en-us": "The layout for input controls, same as labelCol"
+    }
+  },
+  "Image": {
+    "alt": {
+      "zh-cn": "图像描述",
+      "en-us": "Image description"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "fallback": {
+      "zh-cn": "加载失败容错地址",
+      "en-us": "Fallback URL when load fails"
+    },
+    "height": {
+      "zh-cn": "图像高度",
+      "en-us": "Image height"
+    },
+    "placeholder": {
+      "zh-cn": "加载占位，支持 ReactNode 或配置对象",
+      "en-us": "Loading placeholder, supports ReactNode or config object"
+    },
+    "preview": {
+      "zh-cn": "预览参数，为 false 时禁用",
+      "en-us": "Preview configuration; set to false to disable"
+    },
+    "src": {
+      "zh-cn": "图片地址",
+      "en-us": "Image URL"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "width": {
+      "zh-cn": "图像宽度",
+      "en-us": "Image width"
+    }
+  },
+  "Input": {
+    "allowClear": {
+      "zh-cn": "可以点击清除图标删除内容",
+      "en-us": "Whether to show a clear icon to remove input content"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "count": {
+      "zh-cn": "字符计数配置",
+      "en-us": "Character count config"
+    },
+    "defaultValue": {
+      "zh-cn": "输入框默认内容",
+      "en-us": "The initial input content"
+    },
+    "disabled": {
+      "zh-cn": "是否禁用状态，默认为 false",
+      "en-us": "Whether the input is disabled"
+    },
+    "id": {
+      "zh-cn": "输入框的 id",
+      "en-us": "The ID for input"
+    },
+    "maxLength": {
+      "zh-cn": "最大长度",
+      "en-us": "The maximum number of characters in Input"
+    },
+    "prefix": {
+      "zh-cn": "带有前缀图标的 input",
+      "en-us": "The prefix icon for the Input"
+    },
+    "showCount": {
+      "zh-cn": "是否展示字数",
+      "en-us": "Whether to show character count"
+    },
+    "size": {
+      "zh-cn": "控件大小。注：标准表单内的输入框大小限制为 medium",
+      "en-us": "The size of the input box. Note: in the context of a form, the medium size is used"
+    },
+    "status": {
+      "zh-cn": "设置校验状态",
+      "en-us": "Set validation status"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "suffix": {
+      "zh-cn": "带有后缀图标的 input",
+      "en-us": "The suffix icon for the Input"
+    },
+    "type": {
+      "zh-cn": "声明 input 类型，同原生 input 标签的 type 属性，见：MDN(请直接使用 Input.TextArea 代替 type=\"textarea\")",
+      "en-us": "The type of input, see: MDN( use Input.TextArea instead of type=\"textarea\")"
+    },
+    "value": {
+      "zh-cn": "输入框内容",
+      "en-us": "The input content value"
+    },
+    "variant": {
+      "zh-cn": "形态变体",
+      "en-us": "Variants of Input"
+    }
+  },
+  "InputNumber": {
+    "changeOnBlur": {
+      "zh-cn": "是否在失去焦点时，触发 onChange 事件（例如值超出范围时，重新限制回范围并触发事件）",
+      "en-us": "Trigger onChange when blur. e.g. reset value in range by blur"
+    },
+    "changeOnWheel": {
+      "zh-cn": "允许鼠标滚轮改变数值",
+      "en-us": "Allows control with mouse wheel"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "controls": {
+      "zh-cn": "是否显示增减按钮，也可设置自定义箭头图标",
+      "en-us": "Whether to show +- controls, or set custom arrow icons"
+    },
+    "decimalSeparator": {
+      "zh-cn": "小数点",
+      "en-us": "Decimal separator"
+    },
+    "defaultValue": {
+      "zh-cn": "初始值",
+      "en-us": "The initial value"
+    },
+    "disabled": {
+      "zh-cn": "禁用",
+      "en-us": "If the input is disabled"
+    },
+    "formatter": {
+      "zh-cn": "指定输入框展示值的格式",
+      "en-us": "Specifies the format of the value presented"
+    },
+    "keyboard": {
+      "zh-cn": "是否启用键盘快捷行为",
+      "en-us": "If keyboard behavior is enabled"
+    },
+    "max": {
+      "zh-cn": "最大值",
+      "en-us": "The max value"
+    },
+    "min": {
+      "zh-cn": "最小值",
+      "en-us": "The min value"
+    },
+    "mode": {
+      "zh-cn": "展示输入框或拨轮",
+      "en-us": "Show input or spinner"
+    },
+    "parser": {
+      "zh-cn": "指定从 formatter 里转换回数字的方式，和 formatter 搭配使用",
+      "en-us": "Specifies the value extracted from formatter"
+    },
+    "placeholder": {
+      "zh-cn": "占位符",
+      "en-us": "Placeholder"
+    },
+    "precision": {
+      "zh-cn": "数值精度，配置 formatter 时会以 formatter 为准",
+      "en-us": "The precision of input value. Will use formatter when config of formatter"
+    },
+    "prefix": {
+      "zh-cn": "带有前缀图标的 input",
+      "en-us": "The prefix icon for the Input"
+    },
+    "readOnly": {
+      "zh-cn": "只读",
+      "en-us": "If the input is readonly"
+    },
+    "size": {
+      "zh-cn": "输入框大小",
+      "en-us": "The height of input box"
+    },
+    "status": {
+      "zh-cn": "设置校验状态",
+      "en-us": "Set validation status"
+    },
+    "step": {
+      "zh-cn": "每次改变步数，可以为小数",
+      "en-us": "The number to which the current value is increased or decreased. It can be an integer or decimal"
+    },
+    "stringMode": {
+      "zh-cn": "字符值模式，开启后支持高精度小数。同时 onChange 将返回 string 类型",
+      "en-us": "Set value as string to support high precision decimals. Will return string value by onChange"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "suffix": {
+      "zh-cn": "带有后缀图标的 input",
+      "en-us": "The suffix icon for the Input"
+    },
+    "value": {
+      "zh-cn": "当前值",
+      "en-us": "The current value of the component"
+    },
+    "variant": {
+      "zh-cn": "形态变体",
+      "en-us": "Variants of Input"
+    }
+  },
+  "InputSkeleton": {
+    "active": {
+      "zh-cn": "是否展示动画效果",
+      "en-us": "Show animation effect"
+    },
+    "size": {
+      "zh-cn": "设置输入框的大小",
+      "en-us": "Set the size of input"
+    }
+  },
+  "Layout": {
+    "hasSider": {
+      "zh-cn": "表示子元素里有 Sider，一般不用指定。可用于服务端渲染时避免样式闪动",
+      "en-us": "Whether contain Sider in children, don't have to assign it normally. Useful in ssr avoid style flickering"
+    }
+  },
+  "Listy": {
+    "classNames": {
+      "zh-cn": "语义化结构 class",
+      "en-us": "Semantic class names"
+    },
+    "group": {
+      "zh-cn": "分组配置，见下方 Group",
+      "en-us": "Grouping config, see Group below"
+    },
+    "height": {
+      "zh-cn": "滚动容器高度，内容超出后滚动",
+      "en-us": "Height of the scroll container; content scrolls when it overflows"
+    },
+    "itemRender": {
+      "zh-cn": "渲染单行",
+      "en-us": "Render a single row"
+    },
+    "items": {
+      "zh-cn": "列表数据源",
+      "en-us": "Data source of the list"
+    },
+    "rowKey": {
+      "zh-cn": "每一项的唯一键，字段名或取值函数",
+      "en-us": "Unique key of an item, a field name or a getter"
+    },
+    "sticky": {
+      "zh-cn": "分组标题是否吸顶",
+      "en-us": "Whether group headers stick to the top"
+    },
+    "styles": {
+      "zh-cn": "语义化结构 style",
+      "en-us": "Semantic inline styles"
+    },
+    "virtual": {
+      "zh-cn": "是否开启虚拟滚动，仅渲染视口内的行，需配合 height 使用",
+      "en-us": "Whether to enable virtual scrolling, rendering only rows in view, requires height"
+    }
+  },
+  "Masonry": {
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "columns": {
+      "zh-cn": "列数，可以是固定值或响应式配置",
+      "en-us": "Number of columns, can be a fixed value or a responsive configuration"
+    },
+    "fresh": {
+      "zh-cn": "是否持续监听子项尺寸变化",
+      "en-us": "Whether to continuously monitor the size changes of child items"
+    },
+    "gutter": {
+      "zh-cn": "间距，可以是固定值、响应式配置或水平垂直间距配置",
+      "en-us": "Spacing, can be a fixed value, responsive configuration, or a configuration for horizontal and vertical spacing"
+    },
+    "itemRender": {
+      "zh-cn": "自定义项渲染",
+      "en-us": "Custom item rendering function"
+    },
+    "items": {
+      "zh-cn": "瀑布流项",
+      "en-us": "Masonry items"
+    },
+    "styles": {
+      "zh-cn": "语义化结构 style，支持对象和函数形式",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    }
+  },
+  "Menu": {
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "defaultOpenKeys": {
+      "zh-cn": "初始展开的 SubMenu 菜单项 key 数组",
+      "en-us": "Array with the keys of default opened sub menus"
+    },
+    "defaultSelectedKeys": {
+      "zh-cn": "初始选中的菜单项 key 数组",
+      "en-us": "Array with the keys of default selected menu items"
+    },
+    "expandIcon": {
+      "zh-cn": "自定义展开图标",
+      "en-us": "custom expand icon of submenu"
+    },
+    "forceSubMenuRender": {
+      "zh-cn": "在子菜单展示之前就渲染进 DOM",
+      "en-us": "Render submenu into DOM before it becomes visible"
+    },
+    "inlineCollapsed": {
+      "zh-cn": "inline 时菜单是否收起状态",
+      "en-us": "Specifies the collapsed status when menu is inline mode"
+    },
+    "inlineIndent": {
+      "zh-cn": "inline 模式的菜单缩进宽度",
+      "en-us": "Indent (in pixels) of inline menu items on each level"
+    },
+    "items": {
+      "zh-cn": "菜单内容",
+      "en-us": "Menu item content"
+    },
+    "mode": {
+      "zh-cn": "菜单类型，现在支持垂直、水平、和内嵌模式三种",
+      "en-us": "Type of menu"
+    },
+    "multiple": {
+      "zh-cn": "是否允许多选",
+      "en-us": "Allows selection of multiple items"
+    },
+    "openKeys": {
+      "zh-cn": "当前展开的 SubMenu 菜单项 key 数组",
+      "en-us": "Array with the keys of currently opened sub-menus"
+    },
+    "overflowedIndicator": {
+      "zh-cn": "用于自定义 Menu 水平空间不足时的省略收缩的图标",
+      "en-us": "Customized the ellipsis icon when menu is collapsed horizontally"
+    },
+    "popupRender": {
+      "zh-cn": "自定义子菜单的弹出框",
+      "en-us": "Custom popup renderer for submenu"
+    },
+    "selectable": {
+      "zh-cn": "是否允许选中",
+      "en-us": "Allows selecting menu items"
+    },
+    "selectedKeys": {
+      "zh-cn": "当前选中的菜单项 key 数组",
+      "en-us": "Array with the keys of currently selected menu items"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "subMenuCloseDelay": {
+      "zh-cn": "用户鼠标离开子菜单后关闭延时，单位：秒",
+      "en-us": "Delay time to hide submenu when mouse leaves (in seconds)"
+    },
+    "subMenuOpenDelay": {
+      "zh-cn": "用户鼠标进入子菜单后开启延时，单位：秒",
+      "en-us": "Delay time to show submenu when mouse enters, (in seconds)"
+    },
+    "theme": {
+      "zh-cn": "主题颜色",
+      "en-us": "Color theme of the menu"
+    },
+    "tooltip": {
+      "zh-cn": "配置 inline 折叠时的 MenuItem 悬浮提示，设为 false 可关闭",
+      "en-us": "Config tooltip props for menu items in inline collapsed mode. Set to false to disable."
+    },
+    "triggerSubMenuAction": {
+      "zh-cn": "SubMenu 展开/关闭的触发行为",
+      "en-us": "Which action can trigger submenu open/close"
+    }
+  },
+  "Message": {
+    "className": {
+      "zh-cn": "自定义 CSS class",
+      "en-us": "Customized CSS class"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "content": {
+      "zh-cn": "提示内容",
+      "en-us": "The content of the message"
+    },
+    "duration": {
+      "zh-cn": "自动关闭的延时，单位秒。设为 0 时不自动关闭",
+      "en-us": "Time(seconds) before auto-dismiss, don't dismiss if set to 0"
+    },
+    "icon": {
+      "zh-cn": "自定义图标",
+      "en-us": "Customized Icon"
+    },
+    "key": {
+      "zh-cn": "当前提示的唯一标志",
+      "en-us": "The unique identifier of the Message"
+    },
+    "pauseOnHover": {
+      "zh-cn": "悬停时是否暂停计时器",
+      "en-us": "keep the timer running or not on hover"
+    },
+    "style": {
+      "zh-cn": "自定义内联样式",
+      "en-us": "Customized inline style"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    }
+  },
+  "Modal": {
+    "cancelButtonProps": {
+      "zh-cn": "cancel 按钮 props",
+      "en-us": "The cancel button props"
+    },
+    "cancelText": {
+      "zh-cn": "取消按钮文字",
+      "en-us": "Text of the Cancel button"
+    },
+    "centered": {
+      "zh-cn": "垂直居中展示 Modal",
+      "en-us": "Centered Modal"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义 Modal 组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the Modal component. Supports object or function."
+    },
+    "closable": {
+      "zh-cn": "是否显示右上角的关闭按钮",
+      "en-us": "Whether a close (x) button is visible on top right or not"
+    },
+    "closeIcon": {
+      "zh-cn": "自定义关闭图标。5.7.0：设置为 null 或 false 时隐藏关闭按钮",
+      "en-us": "Custom close icon. 5.7.0: close button will be hidden when setting to null or false"
+    },
+    "confirmLoading": {
+      "zh-cn": "确定按钮 loading",
+      "en-us": "Whether to apply loading visual effect for OK button or not"
+    },
+    "destroyOnHidden": {
+      "zh-cn": "关闭时销毁 Modal 里的子元素",
+      "en-us": "Whether to unmount child components on onClose"
+    },
+    "focusable": {
+      "zh-cn": "对话框内焦点管理的配置",
+      "en-us": "Configuration for focus management in the Modal"
+    },
+    "footer": {
+      "zh-cn": "底部内容，当不需要默认底部按钮时，可以设为 footer={null}",
+      "en-us": "Footer content, set as footer={null} when you don't need default buttons"
+    },
+    "forceRender": {
+      "zh-cn": "强制渲染 Modal",
+      "en-us": "Force render Modal"
+    },
+    "getContainer": {
+      "zh-cn": "指定 Modal 挂载的节点，但依旧为全屏展示，false 为挂载在当前位置",
+      "en-us": "The mounted node for Modal but still display at fullscreen"
+    },
+    "keyboard": {
+      "zh-cn": "是否支持键盘 esc 关闭",
+      "en-us": "Whether support press esc to close"
+    },
+    "loading": {
+      "zh-cn": "显示骨架屏",
+      "en-us": "Show the skeleton"
+    },
+    "mask": {
+      "zh-cn": "遮罩效果",
+      "en-us": "Mask effect"
+    },
+    "modalRender": {
+      "zh-cn": "自定义渲染对话框",
+      "en-us": "Custom modal content render"
+    },
+    "okButtonProps": {
+      "zh-cn": "ok 按钮 props",
+      "en-us": "The ok button props"
+    },
+    "okText": {
+      "zh-cn": "确认按钮文字",
+      "en-us": "Text of the OK button"
+    },
+    "okType": {
+      "zh-cn": "确认按钮类型",
+      "en-us": "Button type of the OK button"
+    },
+    "open": {
+      "zh-cn": "对话框是否可见",
+      "en-us": "Whether the modal dialog is visible or not"
+    },
+    "scrollLock": {
+      "zh-cn": "弹窗打开时是否锁定body滚动",
+      "en-us": "Whether to lock body scroll when modal opens"
+    },
+    "style": {
+      "zh-cn": "可用于设置浮层的样式，调整浮层位置等",
+      "en-us": "Style of floating layer, typically used at least for adjusting the position"
+    },
+    "styles": {
+      "zh-cn": "用于自定义 Modal 组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the Modal component. Supports object or function."
+    },
+    "title": {
+      "zh-cn": "标题",
+      "en-us": "The modal dialog's title"
+    },
+    "width": {
+      "zh-cn": "宽度",
+      "en-us": "Width of the modal dialog"
+    },
+    "wrapClassName": {
+      "zh-cn": "对话框外层容器的类名",
+      "en-us": "The class name of the container of the modal dialog"
+    },
+    "zIndex": {
+      "zh-cn": "设置 Modal 的 z-index",
+      "en-us": "The z-index of the Modal"
+    }
+  },
+  "ModalConfirm": {
+    "cancelButtonProps": {
+      "zh-cn": "cancel 按钮 props",
+      "en-us": "The cancel button props"
+    },
+    "cancelText": {
+      "zh-cn": "设置 Modal.confirm 取消按钮文字",
+      "en-us": "Text of the Cancel button with Modal.confirm"
+    },
+    "centered": {
+      "zh-cn": "垂直居中展示 Modal",
+      "en-us": "Centered Modal"
+    },
+    "className": {
+      "zh-cn": "容器类名",
+      "en-us": "The className of container"
+    },
+    "closable": {
+      "zh-cn": "是否显示右上角的关闭按钮",
+      "en-us": "Whether a close (x) button is visible on top right of the confirm dialog or not"
+    },
+    "closeIcon": {
+      "zh-cn": "自定义关闭图标",
+      "en-us": "Custom close icon"
+    },
+    "content": {
+      "zh-cn": "内容",
+      "en-us": "Content"
+    },
+    "icon": {
+      "zh-cn": "自定义图标",
+      "en-us": "Custom icon"
+    },
+    "keyboard": {
+      "zh-cn": "是否支持键盘 esc 关闭",
+      "en-us": "Whether support press esc to close"
+    },
+    "mask": {
+      "zh-cn": "遮罩效果",
+      "en-us": "Mask effect"
+    },
+    "okButtonProps": {
+      "zh-cn": "ok 按钮 props",
+      "en-us": "The ok button props"
+    },
+    "okText": {
+      "zh-cn": "确认按钮文字",
+      "en-us": "Text of the OK button"
+    },
+    "okType": {
+      "zh-cn": "确认按钮类型",
+      "en-us": "Button type of the OK button"
+    },
+    "style": {
+      "zh-cn": "可用于设置浮层的样式，调整浮层位置等",
+      "en-us": "Style of floating layer, typically used at least for adjusting the position"
+    },
+    "title": {
+      "zh-cn": "标题",
+      "en-us": "Title"
+    },
+    "width": {
+      "zh-cn": "宽度",
+      "en-us": "Width of the modal dialog"
+    },
+    "zIndex": {
+      "zh-cn": "设置 Modal 的 z-index",
+      "en-us": "The z-index of the Modal"
+    }
+  },
+  "Notification": {
+    "actions": {
+      "zh-cn": "自定义按钮组",
+      "en-us": "Customized button group"
+    },
+    "bottom": {
+      "zh-cn": "消息从底部弹出时，距离底部的位置，单位像素",
+      "en-us": "Distance from the bottom of the viewport, when placement is bottom bottomRight or bottomLeft (unit: pixels)"
+    },
+    "className": {
+      "zh-cn": "自定义 CSS class",
+      "en-us": "Customized CSS class"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "closable": {
+      "zh-cn": "是否显示右上角的关闭按钮",
+      "en-us": "Whether to show the close button"
+    },
+    "closeIcon": {
+      "zh-cn": "自定义关闭图标",
+      "en-us": "Custom close icon"
+    },
+    "description": {
+      "zh-cn": "通知提醒内容，必选",
+      "en-us": "The content of notification box (required)"
+    },
+    "duration": {
+      "zh-cn": "默认 4.5 秒后自动关闭，配置为 0 | false 则不会自动关闭",
+      "en-us": "Time in seconds before Notification is closed. When set to 0 or false, it will never be closed automatically"
+    },
+    "getContainer": {
+      "zh-cn": "配置渲染节点的输出位置",
+      "en-us": "Return the mount node for Notification"
+    },
+    "icon": {
+      "zh-cn": "自定义图标",
+      "en-us": "Customized icon"
+    },
+    "key": {
+      "zh-cn": "当前通知唯一标志",
+      "en-us": "The unique identifier of the Notification"
+    },
+    "maxCount": {
+      "zh-cn": "最大显示数，超过限制时，最早的消息会被自动关闭",
+      "en-us": "Max Notification show, drop oldest if exceed limit"
+    },
+    "pauseOnHover": {
+      "zh-cn": "悬停时是否暂停计时器",
+      "en-us": "keep the timer running or not on hover"
+    },
+    "placement": {
+      "zh-cn": "弹出位置，可选 top | topLeft | topRight | bottom | bottomLeft | bottomRight",
+      "en-us": "Position of Notification, can be one of top | topLeft | topRight | bottom | bottomLeft | bottomRight"
+    },
+    "props": {
+      "zh-cn": "透传至通知 div 上的 props 对象，支持传入 data-* aria-* 或 role 作为对象的属性。需要注意的是，虽然在 TypeScript 类型中声明的类型支持传入 data-* 作为对象的属性，但目前只允许传入 data-testid 作为对象的属性。 详见 https://github.com/microsoft/TypeScript/issues/28960",
+      "en-us": "An object that can contain data-*, aria-*, or role props, to be put on the notification div. This currently only allows data-testid instead of data-* in TypeScript. See https://github.com/microsoft/TypeScript/issues/28960."
+    },
+    "rtl": {
+      "zh-cn": "是否开启 RTL 模式",
+      "en-us": "Whether to enable RTL mode"
+    },
+    "showProgress": {
+      "zh-cn": "显示自动关闭通知框的进度条",
+      "en-us": "Show progress bar for auto-closing notification"
+    },
+    "stack": {
+      "zh-cn": "堆叠模式，超过阈值时会将所有消息收起",
+      "en-us": "Notifications will be stacked when amount is over threshold"
+    },
+    "style": {
+      "zh-cn": "自定义内联样式",
+      "en-us": "Customized inline style"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "title": {
+      "zh-cn": "通知提醒标题",
+      "en-us": "The title of notification box"
+    },
+    "top": {
+      "zh-cn": "消息从顶部弹出时，距离顶部的位置，单位像素",
+      "en-us": "Distance from the top of the viewport, when placement is top topRight or topLeft (unit: pixels)"
+    }
+  },
+  "OTPInput": {
+    "autoComplete": {
+      "zh-cn": "输入元素的 autocomplete 属性，例如 one-time-code 可用于 OTP 自动填充",
+      "en-us": "The autocomplete attribute for input elements, e.g. one-time-code for OTP autofill"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "defaultValue": {
+      "zh-cn": "默认值",
+      "en-us": "Default value"
+    },
+    "disabled": {
+      "zh-cn": "是否禁用",
+      "en-us": "Whether the input is disabled"
+    },
+    "formatter": {
+      "zh-cn": "格式化展示，留空字段会被   填充",
+      "en-us": "Format display, blank fields will be filled with"
+    },
+    "length": {
+      "zh-cn": "输入元素数量",
+      "en-us": "The number of input elements"
+    },
+    "mask": {
+      "zh-cn": "自定义展示，和 formatter 的区别是不会修改原始值",
+      "en-us": "Custom display, the original value will not be modified"
+    },
+    "separator": {
+      "zh-cn": "分隔符，在指定索引的输入框后渲染分隔符",
+      "en-us": "render the separator after the input box of the specified index"
+    },
+    "size": {
+      "zh-cn": "输入框大小",
+      "en-us": "The size of the input box"
+    },
+    "status": {
+      "zh-cn": "设置校验状态",
+      "en-us": "Set validation status"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "value": {
+      "zh-cn": "输入框内容",
+      "en-us": "The input content value"
+    },
+    "variant": {
+      "zh-cn": "形态变体",
+      "en-us": "Variants of Input"
+    }
+  },
+  "Pagination": {
+    "align": {
+      "zh-cn": "对齐方式",
+      "en-us": "Align"
+    },
+    "classNames": {
+      "zh-cn": "自定义组件内部各语义化结构的类名。支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function"
+    },
+    "components": {
+      "zh-cn": "自定义内部组件",
+      "en-us": "Customize internal components"
+    },
+    "current": {
+      "zh-cn": "当前页数",
+      "en-us": "Current page number"
+    },
+    "defaultCurrent": {
+      "zh-cn": "默认的当前页数",
+      "en-us": "Default initial page number"
+    },
+    "defaultPageSize": {
+      "zh-cn": "默认的每页条数",
+      "en-us": "Default number of data items per page"
+    },
+    "disabled": {
+      "zh-cn": "禁用分页",
+      "en-us": "Disable pagination"
+    },
+    "hideOnSinglePage": {
+      "zh-cn": "只有一页时是否隐藏分页器",
+      "en-us": "Whether to hide pager on single page"
+    },
+    "itemRender": {
+      "zh-cn": "用于自定义页码的结构，可用于优化 SEO",
+      "en-us": "To customize item's innerHTML"
+    },
+    "pageSize": {
+      "zh-cn": "每页条数",
+      "en-us": "Number of data items per page"
+    },
+    "pageSizeOptions": {
+      "zh-cn": "指定每页可以显示多少条",
+      "en-us": "Specify the sizeChanger options"
+    },
+    "responsive": {
+      "zh-cn": "当 size 未指定时，根据屏幕宽度自动调整尺寸",
+      "en-us": "If size is not specified, Pagination would resize according to the width of the window"
+    },
+    "showLessItems": {
+      "zh-cn": "是否显示较少页面内容",
+      "en-us": "Show less page items"
+    },
+    "showQuickJumper": {
+      "zh-cn": "是否可以快速跳转至某页",
+      "en-us": "Determine whether you can jump to pages directly"
+    },
+    "showSizeChanger": {
+      "zh-cn": "是否展示 pageSize 切换器",
+      "en-us": "Determine whether to show pageSize select"
+    },
+    "showTitle": {
+      "zh-cn": "是否显示原生 tooltip 页码提示",
+      "en-us": "Show page item's title"
+    },
+    "showTotal": {
+      "zh-cn": "用于显示数据总量和当前数据顺序",
+      "en-us": "To display the total number and range"
+    },
+    "simple": {
+      "zh-cn": "当添加该属性时，显示为简单分页",
+      "en-us": "Whether to use simple mode"
+    },
+    "size": {
+      "zh-cn": "组件尺寸",
+      "en-us": "Component size"
+    },
+    "styles": {
+      "zh-cn": "自定义组件内部各语义化结构的内联样式。支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function"
+    },
+    "total": {
+      "zh-cn": "数据总数",
+      "en-us": "Total number of data items"
+    },
+    "totalBoundaryShowSizeChanger": {
+      "zh-cn": "当 total 大于该值时，showSizeChanger 默认为 true",
+      "en-us": "When total larger than it, showSizeChanger will be true"
+    }
+  },
+  "Paragraph": {
+    "actions": {
+      "zh-cn": "配置操作栏",
+      "en-us": "Configure the operation bar"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "code": {
+      "zh-cn": "添加代码样式",
+      "en-us": "Code style"
+    },
+    "copyable": {
+      "zh-cn": "是否可拷贝，为对象时可进行各种自定义",
+      "en-us": "Whether to be copyable, customize it via setting an object"
+    },
+    "delete": {
+      "zh-cn": "添加删除线样式",
+      "en-us": "Deleted line style"
+    },
+    "disabled": {
+      "zh-cn": "禁用文本",
+      "en-us": "Disabled content"
+    },
+    "editable": {
+      "zh-cn": "是否可编辑，为对象时可对编辑进行控制",
+      "en-us": "If editable. Can control edit state when is object"
+    },
+    "ellipsis": {
+      "zh-cn": "自动溢出省略，为对象时可设置省略行数、是否可展开、添加后缀等",
+      "en-us": "Display ellipsis when text overflows, can configure rows and expandable by using object"
+    },
+    "italic": {
+      "zh-cn": "是否斜体",
+      "en-us": "Italic style"
+    },
+    "mark": {
+      "zh-cn": "添加标记样式",
+      "en-us": "Marked style"
+    },
+    "strong": {
+      "zh-cn": "是否加粗",
+      "en-us": "Bold style"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "type": {
+      "zh-cn": "文本类型",
+      "en-us": "Content type"
+    },
+    "underline": {
+      "zh-cn": "添加下划线样式",
+      "en-us": "Underlined style"
+    }
+  },
+  "PasswordInput": {
+    "classNames": {
+      "zh-cn": "语义化结构 class",
+      "en-us": "Semantic DOM class"
+    },
+    "iconRender": {
+      "zh-cn": "自定义切换按钮",
+      "en-us": "Custom toggle button"
+    },
+    "styles": {
+      "zh-cn": "语义化结构 style",
+      "en-us": "Semantic DOM style"
+    },
+    "variant": {
+      "zh-cn": "形态变体",
+      "en-us": "Variants of Input"
+    },
+    "visibilityToggle": {
+      "zh-cn": "是否显示切换按钮或者控制密码显隐",
+      "en-us": "Whether show toggle button or control password visible"
+    }
+  },
+  "Popconfirm": {
+    "cancelButtonProps": {
+      "zh-cn": "cancel 按钮 props",
+      "en-us": "The cancel button props"
+    },
+    "cancelText": {
+      "zh-cn": "取消按钮文字",
+      "en-us": "The text of the Cancel button"
+    },
+    "description": {
+      "zh-cn": "确认内容的详细描述",
+      "en-us": "The description of the confirmation box title"
+    },
+    "disabled": {
+      "zh-cn": "阻止点击 Popconfirm 子元素时弹出确认框",
+      "en-us": "Whether show popconfirm when click its childrenNode"
+    },
+    "icon": {
+      "zh-cn": "自定义弹出气泡 Icon 图标",
+      "en-us": "Customize icon of confirmation"
+    },
+    "okButtonProps": {
+      "zh-cn": "ok 按钮 props",
+      "en-us": "The ok button props"
+    },
+    "okText": {
+      "zh-cn": "确认按钮文字",
+      "en-us": "The text of the Confirm button"
+    },
+    "okType": {
+      "zh-cn": "确认按钮类型",
+      "en-us": "Button type of the Confirm button"
+    },
+    "showCancel": {
+      "zh-cn": "是否显示取消按钮",
+      "en-us": "Show cancel button"
+    },
+    "title": {
+      "zh-cn": "确认框标题",
+      "en-us": "The title of the confirmation box"
+    }
+  },
+  "Progress": {
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "format": {
+      "zh-cn": "内容的模板函数",
+      "en-us": "The template function of the content"
+    },
+    "percent": {
+      "zh-cn": "百分比",
+      "en-us": "To set the completion percentage"
+    },
+    "railColor": {
+      "zh-cn": "未完成的分段的颜色",
+      "en-us": "The color of unfilled part"
+    },
+    "showInfo": {
+      "zh-cn": "是否显示进度数值或状态图标",
+      "en-us": "Whether to display the progress value and the status icon"
+    },
+    "size": {
+      "zh-cn": "进度条的尺寸",
+      "en-us": "Progress size"
+    },
+    "status": {
+      "zh-cn": "状态，可选：success exception normal active(仅限 line)",
+      "en-us": "To set the status of the Progress, options: success exception normal active(line only)"
+    },
+    "strokeColor": {
+      "zh-cn": "进度条的色彩",
+      "en-us": "The color of progress bar"
+    },
+    "strokeLinecap": {
+      "zh-cn": "进度条的样式",
+      "en-us": "To set the style of the progress linecap"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "success": {
+      "zh-cn": "成功进度条相关配置",
+      "en-us": "Configs of successfully progress bar"
+    },
+    "type": {
+      "zh-cn": "类型，可选 line circle dashboard",
+      "en-us": "To set the type, options: line circle dashboard"
+    }
+  },
+  "QRCode": {
+    "bgColor": {
+      "zh-cn": "二维码背景颜色",
+      "en-us": "QRCode Background Color"
+    },
+    "boostLevel": {
+      "zh-cn": "如果启用，自动提升纠错等级，结果的纠错级别可能会高于指定的纠错级别",
+      "en-us": "If enabled, the Error Correction Level of the result may be higher than the specified Error Correction Level"
+    },
+    "bordered": {
+      "zh-cn": "是否有边框",
+      "en-us": "Whether has border style"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "color": {
+      "zh-cn": "二维码颜色",
+      "en-us": "QRCode Color"
+    },
+    "errorLevel": {
+      "zh-cn": "二维码纠错等级",
+      "en-us": "Error Code Level"
+    },
+    "icon": {
+      "zh-cn": "二维码中图片的地址（目前只支持图片地址）",
+      "en-us": "include image url (only image link are supported)"
+    },
+    "iconSize": {
+      "zh-cn": "二维码中图片的大小",
+      "en-us": "include image size"
+    },
+    "marginSize": {
+      "zh-cn": "留白（安静区）大小（单位为模块数），0 表示无留白",
+      "en-us": "Quiet zone size (in modules). 0 means no margin"
+    },
+    "size": {
+      "zh-cn": "二维码大小",
+      "en-us": "QRCode size"
+    },
+    "status": {
+      "zh-cn": "二维码状态",
+      "en-us": "QRCode status"
+    },
+    "statusRender": {
+      "zh-cn": "自定义状态渲染器",
+      "en-us": "custom status render"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "type": {
+      "zh-cn": "渲染类型",
+      "en-us": "render type"
+    },
+    "value": {
+      "zh-cn": "扫描后的文本",
+      "en-us": "scanned text"
+    }
+  },
+  "RadioGroup": {
+    "block": {
+      "zh-cn": "将 RadioGroup 宽度调整为其父宽度的选项",
+      "en-us": "Option to fit RadioGroup width to its parent width"
+    },
+    "buttonStyle": {
+      "zh-cn": "RadioButton 的风格样式，目前有描边和填色两种风格",
+      "en-us": "The style type of radio button"
+    },
+    "defaultValue": {
+      "zh-cn": "默认选中的值",
+      "en-us": "Default selected value"
+    },
+    "disabled": {
+      "zh-cn": "禁选所有子单选器",
+      "en-us": "Disable all radio buttons"
+    },
+    "name": {
+      "zh-cn": "RadioGroup 下所有 input[type=\"radio\"] 的 name 属性。若未设置，则将回退到随机生成的名称",
+      "en-us": "The name property of all input[type=\"radio\"] children. If not set, it will fallback to a randomly generated name"
+    },
+    "optionType": {
+      "zh-cn": "用于设置 Radio options 类型",
+      "en-us": "Set Radio optionType"
+    },
+    "options": {
+      "zh-cn": "以配置形式设置子元素",
+      "en-us": "Set children optional"
+    },
+    "orientation": {
+      "zh-cn": "排列方向",
+      "en-us": "Orientation"
+    },
+    "size": {
+      "zh-cn": "大小，只对按钮样式生效",
+      "en-us": "The size of radio button style"
+    },
+    "value": {
+      "zh-cn": "用于设置当前选中的值",
+      "en-us": "Used for setting the currently selected value"
+    },
+    "vertical": {
+      "zh-cn": "值为 true，Radio Group 为垂直方向。与 orientation 同时存在，以 orientation 优先",
+      "en-us": "If true, the Radio group will be vertical. Simultaneously existing with orientation, orientation takes priority"
+    }
+  },
+  "Rate": {
+    "allowClear": {
+      "zh-cn": "是否允许再次点击后清除",
+      "en-us": "Whether to allow clear when click again"
+    },
+    "allowHalf": {
+      "zh-cn": "是否允许半选",
+      "en-us": "Whether to allow semi selection"
+    },
+    "character": {
+      "zh-cn": "自定义字符",
+      "en-us": "The custom character of rate"
+    },
+    "count": {
+      "zh-cn": "star 总数",
+      "en-us": "Star count"
+    },
+    "defaultValue": {
+      "zh-cn": "默认值",
+      "en-us": "The default value"
+    },
+    "disabled": {
+      "zh-cn": "只读，无法进行交互",
+      "en-us": "If read only, unable to interact"
+    },
+    "keyboard": {
+      "zh-cn": "支持使用键盘操作",
+      "en-us": "Support keyboard operation"
+    },
+    "size": {
+      "zh-cn": "星星尺寸",
+      "en-us": "Star size"
+    },
+    "tooltips": {
+      "zh-cn": "自定义每项的提示信息",
+      "en-us": "Customize tooltip by each character"
+    },
+    "value": {
+      "zh-cn": "当前数，受控值",
+      "en-us": "The current value"
+    }
+  },
+  "Result": {
+    "classNames": {
+      "zh-cn": "自定义组件内部各语义化结构的类名。支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function"
+    },
+    "extra": {
+      "zh-cn": "操作区",
+      "en-us": "Operating area"
+    },
+    "icon": {
+      "zh-cn": "自定义 icon",
+      "en-us": "Custom back icon"
+    },
+    "status": {
+      "zh-cn": "结果的状态，决定图标和颜色",
+      "en-us": "Result status, decide icons and colors"
+    },
+    "styles": {
+      "zh-cn": "自定义组件内部各语义化结构的内联样式。支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function"
+    },
+    "subTitle": {
+      "zh-cn": "subTitle 文字",
+      "en-us": "The subTitle"
+    },
+    "title": {
+      "zh-cn": "title 文字",
+      "en-us": "The title"
+    }
+  },
+  "Ribbon": {
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "color": {
+      "zh-cn": "自定义缎带的颜色",
+      "en-us": "Customize Ribbon color"
+    },
+    "placement": {
+      "zh-cn": "缎带的位置，start 和 end 随文字方向（RTL 或 LTR）变动",
+      "en-us": "The placement of the Ribbon, start and end follow text direction (RTL or LTR)"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "text": {
+      "zh-cn": "缎带中填入的内容",
+      "en-us": "Content inside the Ribbon"
+    }
+  },
+  "Row": {
+    "align": {
+      "zh-cn": "垂直对齐方式",
+      "en-us": "Vertical alignment"
+    },
+    "gutter": {
+      "zh-cn": "栅格间隔，可以写成字符串CSS单位或支持响应式的对象写法来设置水平间隔 { xs: 8, sm: 16, md: 24}。或者使用数组形式同时设置 [水平间距, 垂直间距]",
+      "en-us": "Spacing between grids, could be a string CSS units or a object like { xs: 8, sm: 16, md: 24}. Or you can use array to make horizontal and vertical spacing work at the same time [horizontal, vertical]"
+    },
+    "justify": {
+      "zh-cn": "水平排列方式",
+      "en-us": "Horizontal arrangement"
+    },
+    "wrap": {
+      "zh-cn": "是否自动换行",
+      "en-us": "Auto wrap line"
+    }
+  },
+  "SearchInput": {
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "enterButton": {
+      "zh-cn": "是否有确认按钮，可设为按钮文字。该属性会与 addonAfter 冲突。",
+      "en-us": "false displays the default button color, true uses the primary color, or you can provide a custom button. Conflicts with addonAfter."
+    },
+    "loading": {
+      "zh-cn": "搜索 loading",
+      "en-us": "Search box with loading"
+    },
+    "searchIcon": {
+      "zh-cn": "自定义搜索图标",
+      "en-us": "Customize the search icon"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "variant": {
+      "zh-cn": "形态变体",
+      "en-us": "Variants of Input"
+    }
+  },
+  "Segmented": {
+    "block": {
+      "zh-cn": "将宽度调整为父元素宽度的选项",
+      "en-us": "Option to fit width to its parent\\'s width"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义 Segmented 组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the Segmented component. Supports object or function."
+    },
+    "defaultValue": {
+      "zh-cn": "默认选中的值",
+      "en-us": "Default selected value"
+    },
+    "disabled": {
+      "zh-cn": "是否禁用",
+      "en-us": "Disable all segments"
+    },
+    "name": {
+      "zh-cn": "Segmented 下所有 input[type=\"radio\"] 的 name 属性。若未设置，则将回退到随机生成的名称",
+      "en-us": "The name property of all input[type=\"radio\"] children. if not set, it will fallback to a randomly generated name"
+    },
+    "options": {
+      "zh-cn": "数据化配置选项内容",
+      "en-us": "Set children optional"
+    },
+    "orientation": {
+      "zh-cn": "排列方向",
+      "en-us": "Orientation"
+    },
+    "shape": {
+      "zh-cn": "形状",
+      "en-us": "shape of Segmented"
+    },
+    "size": {
+      "zh-cn": "控件尺寸",
+      "en-us": "The size of the Segmented."
+    },
+    "styles": {
+      "zh-cn": "用于自定义 Segmented 组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the Segmented component. Supports object or function."
+    },
+    "value": {
+      "zh-cn": "当前选中的值",
+      "en-us": "Currently selected value"
+    },
+    "vertical": {
+      "zh-cn": "排列方向，与 orientation 同时存在，以 orientation 优先",
+      "en-us": "Orientation. Simultaneously existing with orientation, orientation takes priority"
+    }
+  },
+  "Select": {
+    "allowClear": {
+      "zh-cn": "自定义清除按钮",
+      "en-us": "Customize clear icon"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义 Select 组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the Select component. Supports object or function."
+    },
+    "defaultActiveFirstOption": {
+      "zh-cn": "是否默认高亮第一个选项",
+      "en-us": "Whether active first option by default"
+    },
+    "defaultOpen": {
+      "zh-cn": "是否默认展开下拉菜单",
+      "en-us": "Initial open state of dropdown"
+    },
+    "defaultValue": {
+      "zh-cn": "指定默认选中的条目",
+      "en-us": "Initial selected option"
+    },
+    "disabled": {
+      "zh-cn": "是否禁用",
+      "en-us": "Whether disabled select"
+    },
+    "fieldNames": {
+      "zh-cn": "自定义节点 label、value、options、groupLabel 的字段",
+      "en-us": "Customize node label, value, options，groupLabel field name"
+    },
+    "getPopupContainer": {
+      "zh-cn": "菜单渲染父节点。默认渲染到 body 上，如果你遇到菜单滚动定位问题，试试修改为滚动的区域，并相对其定位。示例",
+      "en-us": "Parent Node which the selector should be rendered to. Default to body. When position issues happen, try to modify it into scrollable content and position it relative. Example"
+    },
+    "labelInValue": {
+      "zh-cn": "是否把每个选项的 label 包装到 value 中，会把 Select 的 value 类型从 string 变为 { value: string, label: ReactNode } 的格式",
+      "en-us": "Whether to embed label in value, turn the format of value from string to { value: string, label: ReactNode }"
+    },
+    "labelRender": {
+      "zh-cn": "自定义当前选中的 label 内容 render （LabelInValueType的定义见 LabelInValueType）",
+      "en-us": "Customize selected label render (LabelInValueType definition see LabelInValueType)"
+    },
+    "listHeight": {
+      "zh-cn": "设置弹窗滚动高度",
+      "en-us": "Config popup height"
+    },
+    "loading": {
+      "zh-cn": "加载中状态",
+      "en-us": "Indicate loading state"
+    },
+    "loadingIcon": {
+      "zh-cn": "自定义的加载图标",
+      "en-us": "Customize the loading icon"
+    },
+    "maxCount": {
+      "zh-cn": "指定可选中的最多 items 数量，仅在 mode 为 multiple 或 tags 时生效",
+      "en-us": "The max number of items can be selected, only applies when mode is multiple or tags"
+    },
+    "maxTagCount": {
+      "zh-cn": "最多显示多少个 tag，响应式模式会对性能产生损耗",
+      "en-us": "Max tag count to show. responsive will cost render performance"
+    },
+    "maxTagPlaceholder": {
+      "zh-cn": "隐藏 tag 时显示的内容",
+      "en-us": "Placeholder for not showing tags"
+    },
+    "maxTagTextLength": {
+      "zh-cn": "最大显示的 tag 文本长度",
+      "en-us": "Max tag text length to show"
+    },
+    "menuItemSelectedIcon": {
+      "zh-cn": "自定义多选时当前选中的条目图标",
+      "en-us": "The custom menuItemSelected icon with multiple options"
+    },
+    "mode": {
+      "zh-cn": "设置 Select 的模式为多选或标签",
+      "en-us": "Set mode of Select"
+    },
+    "notFoundContent": {
+      "zh-cn": "当下拉列表为空时显示的内容",
+      "en-us": "Specify content to show when no result matches"
+    },
+    "open": {
+      "zh-cn": "是否展开下拉菜单",
+      "en-us": "Controlled open state of dropdown"
+    },
+    "optionLabelProp": {
+      "zh-cn": "回填到选择框的 Option 的属性值，默认是 Option 的子元素。比如在子元素需要高亮效果时，此值可以设为 value。示例",
+      "en-us": "Which prop value of option will render as content of select. Example"
+    },
+    "optionRender": {
+      "zh-cn": "自定义渲染下拉选项",
+      "en-us": "Customize the rendering dropdown options"
+    },
+    "options": {
+      "zh-cn": "数据化配置选项内容，相比 jsx 定义会获得更好的渲染性能",
+      "en-us": "Select options. Will get better perf than jsx definition"
+    },
+    "placeholder": {
+      "zh-cn": "选择框默认文本",
+      "en-us": "Placeholder of select"
+    },
+    "placement": {
+      "zh-cn": "选择框弹出的位置",
+      "en-us": "The position where the selection box pops up"
+    },
+    "popupMatchSelectWidth": {
+      "zh-cn": "下拉菜单和选择器同宽。默认将设置 min-width，当值小于选择框宽度时会被忽略。false 时会关闭虚拟滚动",
+      "en-us": "Determine whether the popup menu and the select input are the same width. Default set min-width same as input. Will ignore when value less than select width. false will disable virtual scroll"
+    },
+    "popupRender": {
+      "zh-cn": "自定义下拉框内容",
+      "en-us": "Customize dropdown content"
+    },
+    "prefix": {
+      "zh-cn": "自定义前缀",
+      "en-us": "The custom prefix"
+    },
+    "removeIcon": {
+      "zh-cn": "自定义的多选框清除图标",
+      "en-us": "The custom remove icon"
+    },
+    "searchValue": {
+      "zh-cn": "控制搜索文本",
+      "en-us": "The current input \"search\" text"
+    },
+    "showSearch": {
+      "zh-cn": "配置是否可搜索",
+      "en-us": "Whether select is searchable"
+    },
+    "size": {
+      "zh-cn": "选择框大小",
+      "en-us": "Size of Select input"
+    },
+    "status": {
+      "zh-cn": "设置校验状态",
+      "en-us": "Set validation status"
+    },
+    "styles": {
+      "zh-cn": "用于自定义 Select 组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the Select component. Supports object or function."
+    },
+    "suffixIcon": {
+      "zh-cn": "自定义的选择框后缀图标。以防止图标被用于其他交互，替换的图标默认不会响应展开、收缩事件，可以通过添加 pointer-events: none 样式透传。",
+      "en-us": "The custom suffix icon. Custom icons will not respond to clicks to open, because the replaced icon may be designed for other interactions. You can use pointer-events: none style to bypass"
+    },
+    "tagRender": {
+      "zh-cn": "自定义 tag 内容 render，仅在 mode 为 multiple 或 tags 时生效",
+      "en-us": "Customize tag render, only applies when mode is set to multiple or tags"
+    },
+    "tokenSeparators": {
+      "zh-cn": "自动分词的分隔符或自定义分词函数，仅在 mode=\"tags\" 或 mode=\"multiple\" 时生效",
+      "en-us": "Separator used to tokenize, only applies when mode=\"tags\" or mode=\"multiple\""
+    },
+    "value": {
+      "zh-cn": "指定当前选中的条目，多选时为一个数组。（value 数组引用未变化时，Select 不会更新）",
+      "en-us": "Current selected option (considered as a immutable array)"
+    },
+    "variant": {
+      "zh-cn": "形态变体",
+      "en-us": "Variants of selector"
+    },
+    "virtual": {
+      "zh-cn": "设置 false 时关闭虚拟滚动",
+      "en-us": "Disable virtual scroll when set to false"
+    }
+  },
+  "Sider": {
+    "breakpoint": {
+      "zh-cn": "触发响应式布局的断点",
+      "en-us": "Breakpoints of the responsive layout"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义 Sider 组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the Sider component, supports object or function"
+    },
+    "collapsed": {
+      "zh-cn": "当前收起状态",
+      "en-us": "To set the current status"
+    },
+    "collapsedWidth": {
+      "zh-cn": "收缩宽度，设置为 0 会出现特殊 trigger",
+      "en-us": "Width of the collapsed sidebar, by setting to 0 a special trigger will appear"
+    },
+    "collapsible": {
+      "zh-cn": "是否可收起",
+      "en-us": "Whether can be collapsed"
+    },
+    "defaultCollapsed": {
+      "zh-cn": "是否默认收起",
+      "en-us": "To set the initial status"
+    },
+    "reverseArrow": {
+      "zh-cn": "翻转折叠提示箭头的方向，当 Sider 在右边时可以使用",
+      "en-us": "Reverse direction of arrow, for a sider that expands from the right"
+    },
+    "styles": {
+      "zh-cn": "用于自定义 Sider 组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the Sider component, supports object or function"
+    },
+    "theme": {
+      "zh-cn": "主题颜色",
+      "en-us": "Color theme of the sidebar"
+    },
+    "trigger": {
+      "zh-cn": "自定义 trigger，设置为 null 时隐藏 trigger",
+      "en-us": "Specify the customized trigger, set to null to hide the trigger"
+    },
+    "width": {
+      "zh-cn": "宽度",
+      "en-us": "Width of the sidebar"
+    },
+    "zeroWidthTriggerStyle": {
+      "zh-cn": "指定当 collapsedWidth 为 0 时出现的特殊 trigger 的样式",
+      "en-us": "To customize the styles of the special trigger that appears when collapsedWidth is 0"
+    }
+  },
+  "Skeleton": {
+    "active": {
+      "zh-cn": "是否展示动画效果",
+      "en-us": "Show animation effect"
+    },
+    "avatar": {
+      "zh-cn": "是否显示头像占位图",
+      "en-us": "Show avatar placeholder"
+    },
+    "loading": {
+      "zh-cn": "为 true 时，显示占位图。反之则直接展示子组件",
+      "en-us": "Display the skeleton when true"
+    },
+    "paragraph": {
+      "zh-cn": "是否显示段落占位图",
+      "en-us": "Show paragraph placeholder"
+    },
+    "round": {
+      "zh-cn": "为 true 时，段落和标题显示圆角",
+      "en-us": "Show paragraph and title radius when true"
+    },
+    "title": {
+      "zh-cn": "是否显示标题占位图",
+      "en-us": "Show title placeholder"
+    }
+  },
+  "Slider": {
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "defaultValue": {
+      "zh-cn": "设置初始取值。当 range 为 false 时，使用 number，否则用 \\[number, number]",
+      "en-us": "The default value of the slider. When range is false, use number, otherwise, use \\[number, number]"
+    },
+    "disabled": {
+      "zh-cn": "值为 true 时，滑块为禁用状态。该属性也可以是一个数组，用于禁用 range 模式下特定的 handle，例如 [true, false, true] 会禁用第一个和第三个 handle。当任意 handle 被禁用时，editable 模式将自动禁用",
+      "en-us": "If true, the slider will not be interactive. This prop can also be an array to disable specific handles in range mode, e.g. [true, false, true] disables first and third handles. When any rendered handle is disabled, editable mode will be disabled"
+    },
+    "dots": {
+      "zh-cn": "是否只能拖拽到刻度上",
+      "en-us": "Whether the thumb can only be dragged to tick marks"
+    },
+    "included": {
+      "zh-cn": "marks 不为空对象时有效，值为 true 时表示值为包含关系，false 表示并列",
+      "en-us": "Takes effect when marks is not null. True means containment and false means coordinative"
+    },
+    "keyboard": {
+      "zh-cn": "支持使用键盘操作 handler",
+      "en-us": "Support using keyboard to move handlers"
+    },
+    "marks": {
+      "zh-cn": "刻度标记，key 的类型必须为 number 且取值在闭区间 \\[min, max] 内，每个标签可以单独设置样式",
+      "en-us": "Tick marks of Slider. The type of key must be number, and must be in closed interval \\[min, max]. Each mark can declare its own style"
+    },
+    "max": {
+      "zh-cn": "最大值",
+      "en-us": "The maximum value the slider can slide to"
+    },
+    "min": {
+      "zh-cn": "最小值",
+      "en-us": "The minimum value the slider can slide to"
+    },
+    "orientation": {
+      "zh-cn": "排列方向",
+      "en-us": "Orientation"
+    },
+    "range": {
+      "zh-cn": "双滑块模式",
+      "en-us": "Enable dual thumb mode for range selection"
+    },
+    "reverse": {
+      "zh-cn": "反向坐标轴",
+      "en-us": "Reverse the component"
+    },
+    "step": {
+      "zh-cn": "步长，取值必须大于 0，并且可被 (max - min) 整除。当 marks 不为空对象时，可以设置 step 为 null，此时 Slider 的可选值仅有 marks、min 和 max",
+      "en-us": "The granularity the slider can step through values. Must be greater than 0, and be divisible by (max - min). When step is null and marks exist, valid points will only be marks, min and max"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "tooltip": {
+      "zh-cn": "设置 Tooltip 相关属性",
+      "en-us": "The tooltip related props"
+    },
+    "value": {
+      "zh-cn": "设置当前取值。当 range 为 false 时，使用 number，否则用 \\[number, number]",
+      "en-us": "The value of slider. When range is false, use number, otherwise, use \\[number, number]"
+    },
+    "vertical": {
+      "zh-cn": "值为 true 时，Slider 为垂直方向。与 orientation 同时存在，以 orientation 优先",
+      "en-us": "If true, the slider will be vertical. Simultaneously existing with orientation, orientation takes priority"
+    }
+  },
+  "Space": {
+    "align": {
+      "zh-cn": "对齐方式",
+      "en-us": "Align items"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "orientation": {
+      "zh-cn": "间距方向",
+      "en-us": "The space direction"
+    },
+    "separator": {
+      "zh-cn": "设置分隔符",
+      "en-us": "Set separator"
+    },
+    "size": {
+      "zh-cn": "间距大小",
+      "en-us": "The space size"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "vertical": {
+      "zh-cn": "是否垂直，和 orientation 同时配置以 orientation 优先",
+      "en-us": "Orientation, Simultaneously configure with orientation and prioritize orientation"
+    },
+    "wrap": {
+      "zh-cn": "是否自动换行，仅在 horizontal 时有效",
+      "en-us": "Auto wrap line, when horizontal effective"
+    }
+  },
+  "Spin": {
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "delay": {
+      "zh-cn": "延迟显示加载效果的时间（防止闪烁）",
+      "en-us": "Specifies a delay in milliseconds for loading state (prevent flush)"
+    },
+    "description": {
+      "zh-cn": "可以自定义描述文案",
+      "en-us": "Customize description content"
+    },
+    "fullscreen": {
+      "zh-cn": "显示带有 Spin 组件的背景",
+      "en-us": "Display a backdrop with the Spin component"
+    },
+    "indicator": {
+      "zh-cn": "加载指示符",
+      "en-us": "React node of the spinning indicator"
+    },
+    "percent": {
+      "zh-cn": "展示进度，当设置 percent=\"auto\" 时会预估一个永远不会停止的进度",
+      "en-us": "The progress percentage, when set to auto, it will be an indeterminate progress"
+    },
+    "size": {
+      "zh-cn": "组件大小，可选值为 small medium large",
+      "en-us": "The size of Spin, options: small, medium and large"
+    },
+    "spinning": {
+      "zh-cn": "是否为加载中状态",
+      "en-us": "Whether Spin is visible"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    }
+  },
+  "Splitter": {
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "collapsible": {
+      "zh-cn": "motion 是否开启折叠动画，icon 自定义折叠图标",
+      "en-us": "motion to enable collapse animation, icon to customize collapse icons"
+    },
+    "destroyOnHidden": {
+      "zh-cn": "折叠时（size 为 0）销毁面板内容，应用于所有面板，可在单个面板上覆盖",
+      "en-us": "Destroy panel content when collapsed (size is 0). Applies to all panels, can be overridden per panel"
+    },
+    "draggerIcon": {
+      "zh-cn": "拖拽图标",
+      "en-us": "custom dragger icon"
+    },
+    "lazy": {
+      "zh-cn": "延迟渲染模式",
+      "en-us": "Lazy mode"
+    },
+    "orientation": {
+      "zh-cn": "布局方向",
+      "en-us": "Orientation direction"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "vertical": {
+      "zh-cn": "排列方向，与 orientation 同时存在，以 orientation 优先",
+      "en-us": "Orientation. Simultaneously existing with orientation, orientation takes priority"
+    }
+  },
+  "Statistic": {
+    "classNames": {
+      "zh-cn": "用于自定义 Statistic 组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the Statistic component. Supports object or function."
+    },
+    "decimalSeparator": {
+      "zh-cn": "设置小数点",
+      "en-us": "The decimal separator"
+    },
+    "formatter": {
+      "zh-cn": "自定义数值展示",
+      "en-us": "Customize value display logic"
+    },
+    "groupSeparator": {
+      "zh-cn": "设置千分位标识符",
+      "en-us": "Group separator"
+    },
+    "loading": {
+      "zh-cn": "数值是否加载中",
+      "en-us": "Loading status of Statistic"
+    },
+    "precision": {
+      "zh-cn": "数值精度",
+      "en-us": "The precision of input value"
+    },
+    "prefix": {
+      "zh-cn": "设置数值的前缀",
+      "en-us": "The prefix node of value"
+    },
+    "styles": {
+      "zh-cn": "用于自定义 Statistic 组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the Statistic component. Supports object or function."
+    },
+    "suffix": {
+      "zh-cn": "设置数值的后缀",
+      "en-us": "The suffix node of value"
+    },
+    "title": {
+      "zh-cn": "数值的标题",
+      "en-us": "Display title"
+    },
+    "value": {
+      "zh-cn": "数值内容",
+      "en-us": "Display value"
+    }
+  },
+  "StatisticTimer": {
+    "format": {
+      "zh-cn": "格式化倒计时展示，参考 dayjs",
+      "en-us": "Format as dayjs"
+    },
+    "prefix": {
+      "zh-cn": "设置数值的前缀",
+      "en-us": "The prefix node of value"
+    },
+    "suffix": {
+      "zh-cn": "设置数值的后缀",
+      "en-us": "The suffix node of value"
+    },
+    "title": {
+      "zh-cn": "数值的标题",
+      "en-us": "Display title"
+    },
+    "type": {
+      "zh-cn": "计时类型，倒计时或者正计时",
+      "en-us": "Timer direction, count down or count up"
+    },
+    "value": {
+      "zh-cn": "countdown 模式下为目标时间，countup 模式下为起始时间（毫秒时间戳）",
+      "en-us": "Target time for countdown, or start time for countup (timestamp in ms)"
+    }
+  },
+  "Steps": {
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "current": {
+      "zh-cn": "指定当前步骤，从 0 开始记数。在子 Step 元素中，可以通过 status 属性覆盖状态",
+      "en-us": "To set the current step, counting from 0. You can overwrite this state by using status of Step"
+    },
+    "iconRender": {
+      "zh-cn": "自定义渲染图标，请优先使用 items.icon",
+      "en-us": "Custom render icon, please use items.icon first"
+    },
+    "initial": {
+      "zh-cn": "起始序号，从 0 开始记数",
+      "en-us": "Set the initial step, counting from 0"
+    },
+    "items": {
+      "zh-cn": "配置选项卡内容",
+      "en-us": "StepItem content"
+    },
+    "maxCount": {
+      "zh-cn": "最大可见步骤项数量（>= 3）。超出数量的步骤区间会聚合成禁用的省略号步骤。",
+      "en-us": "Maximum number of step items to display (>= 3). Hidden ranges are collapsed into disabled ellipsis steps."
+    },
+    "orientation": {
+      "zh-cn": "指定步骤条方向。目前支持水平（horizontal）和竖直（vertical）两种方向",
+      "en-us": "To specify the orientation of the step bar, horizontal or vertical"
+    },
+    "percent": {
+      "zh-cn": "当前 process 步骤显示的进度条进度（只对基本类型的 Steps 生效）",
+      "en-us": "Progress circle percentage of current step in process status (only works on basic Steps)"
+    },
+    "responsive": {
+      "zh-cn": "当屏幕宽度小于 532px 时自动变为垂直模式",
+      "en-us": "Change to vertical direction when screen width smaller than 532px"
+    },
+    "size": {
+      "zh-cn": "指定大小，目前支持普通（medium）和迷你（small）",
+      "en-us": "To specify the size of the step bar, medium and small are currently supported"
+    },
+    "status": {
+      "zh-cn": "指定当前步骤的状态，可选 wait process finish error",
+      "en-us": "To specify the status of current step, can be set to one of the following values: wait process finish error"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "titlePlacement": {
+      "zh-cn": "指定标签放置位置，默认水平放图标右侧，可选 vertical 放图标下方",
+      "en-us": "Place title and content with horizontal or vertical direction"
+    },
+    "type": {
+      "zh-cn": "步骤条类型，可选 default dot inline navigation panel",
+      "en-us": "Type of steps, can be set to one of the following values: default dot inline navigation panel"
+    },
+    "variant": {
+      "zh-cn": "设置样式变体",
+      "en-us": "Config style variant"
+    }
+  },
+  "Switch": {
+    "checked": {
+      "zh-cn": "指定当前是否选中",
+      "en-us": "Determine whether the Switch is checked"
+    },
+    "checkedChildren": {
+      "zh-cn": "选中时的内容",
+      "en-us": "The content to be shown when the state is checked"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "defaultChecked": {
+      "zh-cn": "初始是否选中",
+      "en-us": "Whether to set the initial state"
+    },
+    "defaultValue": {
+      "zh-cn": "defaultChecked 的别名",
+      "en-us": "Alias for defaultChecked"
+    },
+    "disabled": {
+      "zh-cn": "是否禁用",
+      "en-us": "Disable switch"
+    },
+    "loading": {
+      "zh-cn": "加载中的开关",
+      "en-us": "Loading state of switch"
+    },
+    "size": {
+      "zh-cn": "开关大小，可选值：medium small",
+      "en-us": "The size of the Switch, options: medium small"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "unCheckedChildren": {
+      "zh-cn": "非选中时的内容",
+      "en-us": "The content to be shown when the state is unchecked"
+    },
+    "value": {
+      "zh-cn": "checked 的别名",
+      "en-us": "Alias for checked"
+    }
+  },
+  "Table": {
+    "bordered": {
+      "zh-cn": "是否展示外边框和列边框",
+      "en-us": "Whether to show all table borders"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "column": {
+      "zh-cn": "统一列配置，仅在单列未声明同名属性时生效",
+      "en-us": "Shared props applied to columns when the same property is not defined on the column itself"
+    },
+    "columns": {
+      "zh-cn": "表格列的配置描述，具体项见下表",
+      "en-us": "Columns of table"
+    },
+    "components": {
+      "zh-cn": "覆盖默认的 table 元素",
+      "en-us": "Override default table elements"
+    },
+    "dataSource": {
+      "zh-cn": "数据数组",
+      "en-us": "Data record array to be displayed"
+    },
+    "expandable": {
+      "zh-cn": "配置展开属性",
+      "en-us": "Config expandable content"
+    },
+    "footer": {
+      "zh-cn": "表格尾部",
+      "en-us": "Table footer renderer"
+    },
+    "getPopupContainer": {
+      "zh-cn": "设置表格内各类浮层的渲染节点，如筛选菜单",
+      "en-us": "The render container of dropdowns in table"
+    },
+    "loading": {
+      "zh-cn": "页面是否加载中",
+      "en-us": "Loading status of table"
+    },
+    "locale": {
+      "zh-cn": "默认文案设置，目前包括排序、过滤、空数据文案",
+      "en-us": "The i18n text including filter, sort, empty text, etc"
+    },
+    "pagination": {
+      "zh-cn": "分页器，参考配置项或 pagination 文档，设为 false 时不展示和进行分页",
+      "en-us": "Config of pagination. You can ref table pagination config or full pagination document, hide it by setting it to false"
+    },
+    "rowClassName": {
+      "zh-cn": "表格行的类名",
+      "en-us": "Row's className"
+    },
+    "rowHoverable": {
+      "zh-cn": "表格行是否开启 hover 交互",
+      "en-us": "Row hover"
+    },
+    "rowKey": {
+      "zh-cn": "表格行 key 的取值，可以是字符串或一个函数",
+      "en-us": "Row's unique key, could be a string or function that returns a string"
+    },
+    "rowSelection": {
+      "zh-cn": "表格行是否可选择，配置项",
+      "en-us": "Row selection config"
+    },
+    "scroll": {
+      "zh-cn": "表格是否可滚动，也可以指定滚动区域的宽、高，配置项",
+      "en-us": "Whether the table can be scrollable, config"
+    },
+    "showHeader": {
+      "zh-cn": "是否显示表头",
+      "en-us": "Whether to show table header"
+    },
+    "showSorterTooltip": {
+      "zh-cn": "表头是否显示下一次排序的 tooltip 提示。当参数类型为对象时，将被设置为 Tooltip 的属性",
+      "en-us": "The header show next sorter direction tooltip. It will be set as the property of Tooltip if its type is object"
+    },
+    "size": {
+      "zh-cn": "表格大小",
+      "en-us": "Size of table"
+    },
+    "sortDirections": {
+      "zh-cn": "支持的排序方式，取值为 ascend descend",
+      "en-us": "Supported sort way, could be ascend, descend"
+    },
+    "sticky": {
+      "zh-cn": "设置粘性头部和滚动条",
+      "en-us": "Set sticky header and scroll bar"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "summary": {
+      "zh-cn": "总结栏",
+      "en-us": "Summary content"
+    },
+    "tableLayout": {
+      "zh-cn": "表格元素的 table-layout 属性，设为 fixed 表示内容不会影响列的布局",
+      "en-us": "The table-layout attribute of table element"
+    },
+    "title": {
+      "zh-cn": "表格标题",
+      "en-us": "Table title renderer"
+    },
+    "virtual": {
+      "zh-cn": "支持虚拟列表",
+      "en-us": "Support virtual list"
+    }
+  },
+  "Tabs": {
+    "activeKey": {
+      "zh-cn": "当前激活 tab 面板的 key",
+      "en-us": "Current TabPane's key"
+    },
+    "addIcon": {
+      "zh-cn": "自定义添加按钮，设置 type=\"editable-card\" 时有效",
+      "en-us": "Customize add icon, only works with type=\"editable-card\""
+    },
+    "animated": {
+      "zh-cn": "是否使用动画切换 Tabs",
+      "en-us": "Whether to change tabs with animation."
+    },
+    "centered": {
+      "zh-cn": "标签居中展示",
+      "en-us": "Centers tabs"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "defaultActiveKey": {
+      "zh-cn": "初始化选中面板的 key，如果没有设置 activeKey",
+      "en-us": "Initial active TabPane's key, if activeKey is not set"
+    },
+    "destroyOnHidden": {
+      "zh-cn": "被隐藏时是否销毁 DOM 结构",
+      "en-us": "Whether destroy inactive TabPane when change tab"
+    },
+    "hideAdd": {
+      "zh-cn": "是否隐藏加号图标，在 type=\"editable-card\" 时有效",
+      "en-us": "Hide plus icon or not. Only works while type=\"editable-card\""
+    },
+    "indicator": {
+      "zh-cn": "自定义指示条的长度和对齐方式",
+      "en-us": "Customize size and align of indicator"
+    },
+    "items": {
+      "zh-cn": "配置选项卡内容",
+      "en-us": "Configure tab content"
+    },
+    "more": {
+      "zh-cn": "自定义折叠菜单属性",
+      "en-us": "Customize the collapse menu"
+    },
+    "removeIcon": {
+      "zh-cn": "自定义删除按钮，设置 type=\"editable-card\" 时有效",
+      "en-us": "The custom icon of remove, only works with type=\"editable-card\""
+    },
+    "renderTabBar": {
+      "zh-cn": "替换 TabBar，用于二次封装标签头",
+      "en-us": "Replace the TabBar"
+    },
+    "size": {
+      "zh-cn": "大小，提供 large medium 和 small 三种大小",
+      "en-us": "Preset tab bar size"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "tabBarExtraContent": {
+      "zh-cn": "tab bar 上额外的元素",
+      "en-us": "Extra content in tab bar"
+    },
+    "tabBarGutter": {
+      "zh-cn": "tabs 之间的间隙",
+      "en-us": "The gap between tabs"
+    },
+    "tabBarStyle": {
+      "zh-cn": "tab bar 的样式对象",
+      "en-us": "Tab bar style object"
+    },
+    "tabPlacement": {
+      "zh-cn": "页签位置，可选值有 top end bottom start",
+      "en-us": "Placement of tabs"
+    },
+    "type": {
+      "zh-cn": "页签的基本样式，可选 line、card editable-card 类型",
+      "en-us": "Basic style of tabs"
+    }
+  },
+  "Tag": {
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "closeIcon": {
+      "zh-cn": "自定义关闭按钮。5.7.0：设置为 null 或 false 时隐藏关闭按钮",
+      "en-us": "Custom close icon. 5.7.0: close button will be hidden when setting to null or false"
+    },
+    "color": {
+      "zh-cn": "标签色",
+      "en-us": "Color of the Tag"
+    },
+    "disabled": {
+      "zh-cn": "是否禁用标签",
+      "en-us": "Whether the tag is disabled"
+    },
+    "href": {
+      "zh-cn": "点击跳转的地址，指定此属性tag组件会渲染成  标签",
+      "en-us": "The address to jump when clicking, when this property is specified, the tag component will be rendered as an  tag"
+    },
+    "icon": {
+      "zh-cn": "设置图标",
+      "en-us": "Set the icon of tag"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "target": {
+      "zh-cn": "相当于 a 标签的 target 属性，href 存在时生效",
+      "en-us": "Same as target attribute of a, works when href is specified"
+    },
+    "variant": {
+      "zh-cn": "标签变体",
+      "en-us": "Variant of the tag"
+    }
+  },
+  "Text": {
+    "actions": {
+      "zh-cn": "配置操作栏",
+      "en-us": "Configure the operation bar"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "code": {
+      "zh-cn": "添加代码样式",
+      "en-us": "Code style"
+    },
+    "copyable": {
+      "zh-cn": "是否可拷贝，为对象时可进行各种自定义",
+      "en-us": "Whether to be copyable, customize it via setting an object"
+    },
+    "delete": {
+      "zh-cn": "添加删除线样式",
+      "en-us": "Deleted line style"
+    },
+    "disabled": {
+      "zh-cn": "禁用文本",
+      "en-us": "Disabled content"
+    },
+    "editable": {
+      "zh-cn": "是否可编辑，为对象时可对编辑进行控制",
+      "en-us": "If editable. Can control edit state when is object"
+    },
+    "ellipsis": {
+      "zh-cn": "自动溢出省略，为对象时不能设置省略行数、是否可展开、onExpand 展开事件。不同于 Typography.Paragraph，Text 组件自身不带 100% 宽度样式，因而默认情况下初次缩略后宽度便不再变化。如果需要自适应宽度，请手动配置宽度样式",
+      "en-us": "Display ellipsis when text overflows, can't configure expandable, rows and onExpand by using object. Diff with Typography.Paragraph, Text do not have 100% width style which means it will fix width on the first ellipsis. If you want to have responsive ellipsis, please set width manually"
+    },
+    "italic": {
+      "zh-cn": "是否斜体",
+      "en-us": "Italic style"
+    },
+    "keyboard": {
+      "zh-cn": "添加键盘样式",
+      "en-us": "Keyboard style"
+    },
+    "mark": {
+      "zh-cn": "添加标记样式",
+      "en-us": "Marked style"
+    },
+    "strong": {
+      "zh-cn": "是否加粗",
+      "en-us": "Bold style"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "type": {
+      "zh-cn": "文本类型",
+      "en-us": "Content type"
+    },
+    "underline": {
+      "zh-cn": "添加下划线样式",
+      "en-us": "Underlined style"
+    }
+  },
+  "TextAreaInput": {
+    "autoSize": {
+      "zh-cn": "自适应内容高度，可设置为 true | false 或对象：{ minRows: 2, maxRows: 6 }",
+      "en-us": "Height auto size feature, can be set to true | false or an object { minRows: 2, maxRows: 6 }"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    }
+  },
+  "TimePicker": {
+    "allowClear": {
+      "zh-cn": "自定义清除按钮",
+      "en-us": "Customize clear icon"
+    },
+    "cellRender": {
+      "zh-cn": "自定义单元格的内容",
+      "en-us": "Custom rendering function for picker cells"
+    },
+    "changeOnScroll": {
+      "zh-cn": "在滚动时改变选择值",
+      "en-us": "Trigger selection when scroll the column"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "defaultValue": {
+      "zh-cn": "默认时间",
+      "en-us": "To set default time"
+    },
+    "disabled": {
+      "zh-cn": "禁用全部操作",
+      "en-us": "Determine whether the TimePicker is disabled"
+    },
+    "disabledTime": {
+      "zh-cn": "不可选择的时间",
+      "en-us": "To specify the time that cannot be selected"
+    },
+    "format": {
+      "zh-cn": "展示的时间格式",
+      "en-us": "To set the time format"
+    },
+    "getPopupContainer": {
+      "zh-cn": "定义浮层的容器，默认为 body 上新建 div",
+      "en-us": "To set the container of the floating layer, while the default is to create a div element in body"
+    },
+    "hideDisabledOptions": {
+      "zh-cn": "隐藏禁止选择的选项",
+      "en-us": "Whether hide the options that can not be selected"
+    },
+    "hourStep": {
+      "zh-cn": "小时选项间隔",
+      "en-us": "Interval between hours in picker"
+    },
+    "inputReadOnly": {
+      "zh-cn": "设置输入框为只读（避免在移动设备上打开虚拟键盘）",
+      "en-us": "Set the readonly attribute of the input tag (avoids virtual keyboard on touch devices)"
+    },
+    "minuteStep": {
+      "zh-cn": "分钟选项间隔",
+      "en-us": "Interval between minutes in picker"
+    },
+    "needConfirm": {
+      "zh-cn": "是否需要确认按钮，为 false 时失去焦点即代表选择",
+      "en-us": "Need click confirm button to trigger value change"
+    },
+    "open": {
+      "zh-cn": "面板是否打开",
+      "en-us": "Whether to popup panel"
+    },
+    "placeholder": {
+      "zh-cn": "没有值的时候显示的内容",
+      "en-us": "Display when there's no value"
+    },
+    "placement": {
+      "zh-cn": "选择框弹出的位置",
+      "en-us": "The position where the selection box pops up"
+    },
+    "prefix": {
+      "zh-cn": "自定义前缀",
+      "en-us": "The custom prefix"
+    },
+    "previewValue": {
+      "zh-cn": "当用户选择时间悬停选项时，输入字段的值会发生临时更改",
+      "en-us": "When the user selects the time hover option, the value of the input field undergoes a temporary change"
+    },
+    "renderExtraFooter": {
+      "zh-cn": "选择框底部显示自定义的内容",
+      "en-us": "Called from time picker panel to render some addon to its bottom"
+    },
+    "secondStep": {
+      "zh-cn": "秒选项间隔",
+      "en-us": "Interval between seconds in picker"
+    },
+    "showNow": {
+      "zh-cn": "面板是否显示“此刻”按钮",
+      "en-us": "Whether to show Now button on panel"
+    },
+    "size": {
+      "zh-cn": "输入框大小，large 高度为 40px，small 为 24px，默认是 32px",
+      "en-us": "To determine the size of the input box, the height of large and small, are 40px and 24px respectively, while default size is 32px"
+    },
+    "status": {
+      "zh-cn": "设置校验状态",
+      "en-us": "Set validation status"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "suffixIcon": {
+      "zh-cn": "自定义的选择框后缀图标",
+      "en-us": "The custom suffix icon"
+    },
+    "use12Hours": {
+      "zh-cn": "使用 12 小时制，为 true 时 format 默认为 h:mm:ss a",
+      "en-us": "Display as 12 hours format, with default format h:mm:ss a"
+    },
+    "value": {
+      "zh-cn": "当前时间",
+      "en-us": "To set time"
+    },
+    "variant": {
+      "zh-cn": "形态变体",
+      "en-us": "Variants of picker"
+    }
+  },
+  "Timeline": {
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "items": {
+      "zh-cn": "选项配置",
+      "en-us": "Each node of timeline"
+    },
+    "mode": {
+      "zh-cn": "通过设置 mode 可以改变时间轴和内容的相对位置",
+      "en-us": "By sending alternate the timeline will distribute the nodes to the left and right"
+    },
+    "orientation": {
+      "zh-cn": "设置时间轴的方向",
+      "en-us": "Set the direction of the timeline"
+    },
+    "reverse": {
+      "zh-cn": "节点排序",
+      "en-us": "Whether reverse nodes or not"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "titleSpan": {
+      "zh-cn": "设置标题占比空间，为到 dot 中心点距离 <InlinePopover previewURL=\"https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*1NJISa7bpqgAAAAAR5AAAAgAerJ8AQ/original\"></InlinePopover>",
+      "en-us": "Set the title span space. It is the distance to the center of the dot <InlinePopover previewURL=\"https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*1NJISa7bpqgAAAAAR5AAAAgAerJ8AQ/original\"></InlinePopover>"
+    },
+    "variant": {
+      "zh-cn": "设置样式变体",
+      "en-us": "Config style variant"
+    }
+  },
+  "Title": {
+    "actions": {
+      "zh-cn": "配置操作栏",
+      "en-us": "Configure the operation bar"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "code": {
+      "zh-cn": "添加代码样式",
+      "en-us": "Code style"
+    },
+    "copyable": {
+      "zh-cn": "是否可拷贝，为对象时可进行各种自定义",
+      "en-us": "Whether to be copyable, customize it via setting an object"
+    },
+    "delete": {
+      "zh-cn": "添加删除线样式",
+      "en-us": "Deleted line style"
+    },
+    "disabled": {
+      "zh-cn": "禁用文本",
+      "en-us": "Disabled content"
+    },
+    "editable": {
+      "zh-cn": "是否可编辑，为对象时可对编辑进行控制",
+      "en-us": "If editable. Can control edit state when is object"
+    },
+    "ellipsis": {
+      "zh-cn": "自动溢出省略，为对象时可设置省略行数、是否可展开、添加后缀等",
+      "en-us": "Display ellipsis when text overflows, can configure rows and expandable by using object"
+    },
+    "italic": {
+      "zh-cn": "是否斜体",
+      "en-us": "Italic style"
+    },
+    "level": {
+      "zh-cn": "重要程度，相当于 h1、h2、h3、h4、h5",
+      "en-us": "Set content importance. Match with h1, h2, h3, h4, h5"
+    },
+    "mark": {
+      "zh-cn": "添加标记样式",
+      "en-us": "Marked style"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "type": {
+      "zh-cn": "文本类型",
+      "en-us": "Content type"
+    },
+    "underline": {
+      "zh-cn": "添加下划线样式",
+      "en-us": "Underlined style"
+    }
+  },
+  "Tooltip": {
+    "classNames": {
+      "zh-cn": "语义化结构 class",
+      "en-us": "Semantic DOM class"
+    },
+    "color": {
+      "zh-cn": "设置背景颜色，使用该属性后内部文字颜色将自适应",
+      "en-us": "The background color. After using this attribute, the internal text color will adapt automatically"
+    },
+    "styles": {
+      "zh-cn": "语义化结构 style",
+      "en-us": "Semantic DOM style"
+    },
+    "title": {
+      "zh-cn": "提示文字",
+      "en-us": "The text shown in the tooltip"
+    }
+  },
+  "Tour": {
+    "actionsRender": {
+      "zh-cn": "自定义操作按钮",
+      "en-us": "custom action"
+    },
+    "arrow": {
+      "zh-cn": "是否显示箭头，包含是否指向元素中心的配置",
+      "en-us": "Whether to show the arrow, including the configuration whether to point to the center of the element"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "closeIcon": {
+      "zh-cn": "自定义关闭按钮",
+      "en-us": "Customize close icon"
+    },
+    "current": {
+      "zh-cn": "当前处于哪一步",
+      "en-us": "What is the current step"
+    },
+    "disabledInteraction": {
+      "zh-cn": "禁用高亮区域交互",
+      "en-us": "Disable interaction on highlighted area."
+    },
+    "gap": {
+      "zh-cn": "控制高亮区域的圆角边框和显示间距",
+      "en-us": "Control the radius of the highlighted area and the offset between highlighted area and the element."
+    },
+    "getPopupContainer": {
+      "zh-cn": "设置 Tour 浮层的渲染节点，默认是 body",
+      "en-us": "Set the rendering node of Tour floating layer"
+    },
+    "indicatorsRender": {
+      "zh-cn": "自定义指示器",
+      "en-us": "custom indicator"
+    },
+    "keyboard": {
+      "zh-cn": "是否启用键盘快捷行为",
+      "en-us": "Whether to enable keyboard shortcuts"
+    },
+    "mask": {
+      "zh-cn": "是否启用蒙层，也可传入配置改变蒙层样式和填充色",
+      "en-us": "Whether to enable masking, change mask style and fill color by pass custom props"
+    },
+    "open": {
+      "zh-cn": "打开引导",
+      "en-us": "Open tour"
+    },
+    "placement": {
+      "zh-cn": "引导卡片相对于目标元素的位置",
+      "en-us": "Position of the guide card relative to the target element"
+    },
+    "scrollIntoViewOptions": {
+      "zh-cn": "是否支持当前元素滚动到视窗内，也可传入配置指定滚动视窗的相关参数",
+      "en-us": "support pass custom scrollIntoView options"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "type": {
+      "zh-cn": "类型，影响底色与文字颜色",
+      "en-us": "Type, affects the background color and text color"
+    },
+    "zIndex": {
+      "zh-cn": "Tour 的层级",
+      "en-us": "Tour's zIndex"
+    }
+  },
+  "Transfer": {
+    "actions": {
+      "zh-cn": "操作文案集合，顺序从上至下。当为字符串数组时使用默认的按钮，当为 ReactNode 数组时直接使用自定义元素",
+      "en-us": "A set of operations that are sorted from top to bottom. When an array of strings is provided, default buttons will be used; when an array of ReactNode is provided, custom elements will be used"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "dataSource": {
+      "zh-cn": "数据源，其中的数据将会被渲染到左边一栏中，targetKeys 中指定的除外",
+      "en-us": "Used for setting the source data. The elements that are part of this array will be present the left column. Except the elements whose keys are included in targetKeys prop"
+    },
+    "disabled": {
+      "zh-cn": "是否禁用",
+      "en-us": "Whether disabled transfer"
+    },
+    "filterOption": {
+      "zh-cn": "根据搜索内容进行筛选，接收 inputValue option direction 三个参数，(direction 自5.9.0+支持)，当 option 符合筛选条件时，应返回 true，反之则返回 false",
+      "en-us": "A function to determine whether an item should show in search result list, only works when searching, (add direction support since 5.9.0+)"
+    },
+    "footer": {
+      "zh-cn": "底部渲染函数",
+      "en-us": "A function used for rendering the footer"
+    },
+    "locale": {
+      "zh-cn": "各种语言",
+      "en-us": "The i18n text including filter, empty text, item unit, etc"
+    },
+    "oneWay": {
+      "zh-cn": "展示为单向样式",
+      "en-us": "Display as single direction style"
+    },
+    "pagination": {
+      "zh-cn": "使用分页样式，自定义渲染列表下无效",
+      "en-us": "Use pagination. Not work in render props"
+    },
+    "render": {
+      "zh-cn": "每行数据渲染函数，该函数的入参为 dataSource 中的项，返回值为 ReactElement。或者返回一个普通对象，其中 label 字段为 ReactElement，value 字段为 title",
+      "en-us": "The function to generate the item shown on a column. Based on an record (element of the dataSource array), this function should return a React element which is generated from that record. Also, it can return a plain object with value and label, label is a React element and value is for title"
+    },
+    "selectAllLabels": {
+      "zh-cn": "自定义顶部多选框标题的集合",
+      "en-us": "A set of customized labels for select all checkboxes on the header"
+    },
+    "selectedKeys": {
+      "zh-cn": "设置哪些项应该被选中",
+      "en-us": "A set of keys of selected items"
+    },
+    "selectionsIcon": {
+      "zh-cn": "自定义下拉菜单图标",
+      "en-us": "custom dropdown icon"
+    },
+    "showSearch": {
+      "zh-cn": "是否显示搜索框，或可对两侧搜索框进行配置",
+      "en-us": "If included, a search box is shown on each column"
+    },
+    "showSelectAll": {
+      "zh-cn": "是否展示全选勾选框",
+      "en-us": "Show select all checkbox on the header"
+    },
+    "status": {
+      "zh-cn": "设置校验状态",
+      "en-us": "Set validation status"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "targetKeys": {
+      "zh-cn": "显示在右侧框数据的 key 集合",
+      "en-us": "A set of keys of elements that are listed on the right column"
+    },
+    "titles": {
+      "zh-cn": "标题集合，顺序从左至右",
+      "en-us": "A set of titles that are sorted from left to right"
+    }
+  },
+  "Tree": {
+    "allowDrop": {
+      "zh-cn": "是否允许拖拽时放置在该节点",
+      "en-us": "Whether to allow dropping on the node"
+    },
+    "autoExpandParent": {
+      "zh-cn": "是否自动展开父节点",
+      "en-us": "Whether to automatically expand a parent treeNode"
+    },
+    "blockNode": {
+      "zh-cn": "是否节点占据一行",
+      "en-us": "Whether treeNode fill remaining horizontal space"
+    },
+    "checkStrictly": {
+      "zh-cn": "checkable 状态下节点选择完全受控（父子节点选中状态不再关联）",
+      "en-us": "Check treeNode precisely; parent treeNode and children treeNodes are not associated"
+    },
+    "checkable": {
+      "zh-cn": "节点前添加 Checkbox 复选框",
+      "en-us": "Add a Checkbox before the treeNodes"
+    },
+    "checkedKeys": {
+      "zh-cn": "（受控）选中复选框的树节点（注意：父子节点有关联，如果传入父节点 key，则子节点自动选中；相应当子节点 key 都传入，父节点也自动选中。当设置 checkable 和 checkStrictly，它是一个有checked和halfChecked属性的对象，并且父子节点的选中与否不再关联",
+      "en-us": "(Controlled) Specifies the keys of the checked treeNodes (PS: When this specifies the key of a treeNode which is also a parent treeNode, all the children treeNodes of will be checked; and vice versa, when it specifies the key of a treeNode which is a child treeNode, its parent treeNode will also be checked. When checkable and checkStrictly is true, its object has checked and halfChecked property. Regardless of whether the child or parent treeNode is checked, they won't impact each other"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "defaultCheckedKeys": {
+      "zh-cn": "默认选中复选框的树节点",
+      "en-us": "Specifies the keys of the default checked treeNodes"
+    },
+    "defaultExpandAll": {
+      "zh-cn": "默认展开所有树节点",
+      "en-us": "Whether to expand all treeNodes by default"
+    },
+    "defaultExpandParent": {
+      "zh-cn": "默认展开父节点",
+      "en-us": "If auto expand parent treeNodes when init"
+    },
+    "defaultExpandedKeys": {
+      "zh-cn": "默认展开指定的树节点",
+      "en-us": "Specify the keys of the default expanded treeNodes"
+    },
+    "defaultSelectedKeys": {
+      "zh-cn": "默认选中的树节点",
+      "en-us": "Specifies the keys of the default selected treeNodes"
+    },
+    "disabled": {
+      "zh-cn": "将树禁用",
+      "en-us": "Whether the tree is disabled"
+    },
+    "draggable": {
+      "zh-cn": "设置节点可拖拽，可以通过 icon: false 关闭拖拽提示图标",
+      "en-us": "Specifies whether this Tree or the node is draggable. Use icon: false to disable drag handler icon"
+    },
+    "expandedKeys": {
+      "zh-cn": "（受控）展开指定的树节点",
+      "en-us": "(Controlled) Specifies the keys of the expanded treeNodes"
+    },
+    "fieldNames": {
+      "zh-cn": "自定义节点 title、key、children 的字段",
+      "en-us": "Customize node title, key, children field name"
+    },
+    "filterTreeNode": {
+      "zh-cn": "按需筛选树节点（高亮），返回 true",
+      "en-us": "Defines a function to filter (highlight) treeNodes. When the function returns true, the corresponding treeNode will be highlighted"
+    },
+    "height": {
+      "zh-cn": "设置虚拟滚动容器高度，设置后内部节点不再支持横向滚动",
+      "en-us": "Config virtual scroll height. Will not support horizontal scroll when enabled"
+    },
+    "icon": {
+      "zh-cn": "在标题之前插入自定义图标。需要设置 showIcon 为 true",
+      "en-us": "Insert a custom icon before the title. Need to set showIcon to true"
+    },
+    "loadData": {
+      "zh-cn": "异步加载数据",
+      "en-us": "Load data asynchronously"
+    },
+    "loadedKeys": {
+      "zh-cn": "（受控）已经加载的节点，需要配合 loadData 使用",
+      "en-us": "(Controlled) Set loaded tree nodes. Need to work with loadData"
+    },
+    "multiple": {
+      "zh-cn": "支持点选多个节点（节点本身）",
+      "en-us": "Allows selecting multiple treeNodes"
+    },
+    "selectable": {
+      "zh-cn": "是否可选中",
+      "en-us": "Whether it can be selected"
+    },
+    "selectedKeys": {
+      "zh-cn": "（受控）设置选中的树节点，多选需设置 multiple 为 true",
+      "en-us": "(Controlled) Specifies the keys of the selected treeNodes, multiple selection needs to set multiple to true"
+    },
+    "showIcon": {
+      "zh-cn": "控制是否展示 icon 节点，没有默认样式",
+      "en-us": "Controls whether to display the icon node (no default style)"
+    },
+    "showLine": {
+      "zh-cn": "是否展示连接线",
+      "en-us": "Shows a connecting line"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "switcherIcon": {
+      "zh-cn": "自定义树节点的展开/折叠图标（showLine 下不会自动 rotate）",
+      "en-us": "Customize expand/collapse icons for tree nodes (Will not rotate automatically in showLine mode)"
+    },
+    "switcherLoadingIcon": {
+      "zh-cn": "自定义树节点的加载图标",
+      "en-us": "Customize loading icons for tree nodes"
+    },
+    "titleRender": {
+      "zh-cn": "自定义渲染节点",
+      "en-us": "Customize tree node title render"
+    },
+    "treeData": {
+      "zh-cn": "treeNodes 数据，如果设置则不需要手动构造 TreeNode 节点（key 在整个树范围内唯一）",
+      "en-us": "The treeNodes data Array, if set it then you need not to construct children TreeNode. (key should be unique across the whole array)"
+    },
+    "virtual": {
+      "zh-cn": "设置 false 时关闭虚拟滚动",
+      "en-us": "Disable virtual scroll when set to false"
+    }
+  },
+  "TreeSelect": {
+    "allowClear": {
+      "zh-cn": "自定义清除按钮",
+      "en-us": "Customize clear icon"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "defaultOpen": {
+      "zh-cn": "是否默认展开下拉菜单",
+      "en-us": "Initial open state of dropdown"
+    },
+    "defaultValue": {
+      "zh-cn": "指定默认选中的条目",
+      "en-us": "To set the initial selected treeNode(s)"
+    },
+    "disabled": {
+      "zh-cn": "是否禁用",
+      "en-us": "Disabled or not"
+    },
+    "fieldNames": {
+      "zh-cn": "自定义节点 label、value、children 的字段",
+      "en-us": "Customize node label, value, children field name"
+    },
+    "getPopupContainer": {
+      "zh-cn": "菜单渲染父节点。默认渲染到 body 上，如果你遇到菜单滚动定位问题，试试修改为滚动的区域，并相对其定位。示例",
+      "en-us": "To set the container of the dropdown menu. The default is to create a div element in body, you can reset it to the scrolling area and make a relative reposition. example"
+    },
+    "labelInValue": {
+      "zh-cn": "是否把每个选项的 label 包装到 value 中，会把 value 类型从 string 变为 {value: string, label: ReactNode, halfChecked: boolean(选项列表是否为半选状态，并且不会展示到值中) } 的格式",
+      "en-us": "Whether to embed label in value, turn the format of value from string to {value: string, label: ReactNode, halfChecked: boolean (Is the option list in a semi selected state and not displayed in the values)}"
+    },
+    "listHeight": {
+      "zh-cn": "设置弹窗滚动高度",
+      "en-us": "Config popup height"
+    },
+    "loadData": {
+      "zh-cn": "异步加载数据。在过滤时不会调用以防止网络堵塞，可参考 FAQ 获得更多内容",
+      "en-us": "Load data asynchronously. Will not load when filtering. Check FAQ for more info"
+    },
+    "maxCount": {
+      "zh-cn": "指定可选中的最多 items 数量，仅在 multiple=true 时生效。如果此时 (showCheckedStrategy = 'SHOW_ALL' 且未开启 treeCheckStrictly)，或使用 showCheckedStrategy = 'SHOW_PARENT'，则maxCount无效。",
+      "en-us": "The maximum number of items that can be selected. Only takes effect when multiple=true. If (showCheckedStrategy = 'SHOW_ALL' and treeCheckStrictly is disabled) or showCheckedStrategy = 'SHOW_PARENT' is used, maxCount will not take effect."
+    },
+    "maxTagCount": {
+      "zh-cn": "最多显示多少个 tag，响应式模式会对性能产生损耗",
+      "en-us": "Max tag count to show. responsive will cost render performance"
+    },
+    "maxTagPlaceholder": {
+      "zh-cn": "隐藏 tag 时显示的内容",
+      "en-us": "Placeholder for not showing tags"
+    },
+    "maxTagTextLength": {
+      "zh-cn": "最大显示的 tag 文本长度",
+      "en-us": "Max tag text length to show"
+    },
+    "multiple": {
+      "zh-cn": "支持多选（当设置 treeCheckable 时自动变为 true）",
+      "en-us": "Support multiple or not, will be true when enable treeCheckable"
+    },
+    "notFoundContent": {
+      "zh-cn": "当下拉列表为空时显示的内容",
+      "en-us": "Specify content to show when no result matches"
+    },
+    "open": {
+      "zh-cn": "是否展开下拉菜单",
+      "en-us": "Controlled open state of dropdown"
+    },
+    "placeholder": {
+      "zh-cn": "选择框默认文字",
+      "en-us": "Placeholder of the select input"
+    },
+    "placement": {
+      "zh-cn": "选择框弹出的位置",
+      "en-us": "The position where the selection box pops up"
+    },
+    "popupMatchSelectWidth": {
+      "zh-cn": "下拉菜单和选择器同宽。默认将设置 min-width，当值小于选择框宽度时会被忽略。false 时会关闭虚拟滚动",
+      "en-us": "Determine whether the popup menu and the select input are the same width. Default set min-width same as input. Will ignore when value less than select width. false will disable virtual scroll"
+    },
+    "popupRender": {
+      "zh-cn": "自定义下拉框内容",
+      "en-us": "Customize dropdown content"
+    },
+    "prefix": {
+      "zh-cn": "自定义前缀",
+      "en-us": "The custom prefix"
+    },
+    "searchValue": {
+      "zh-cn": "搜索框的值，可以通过 onSearch 获取用户输入",
+      "en-us": "Work with onSearch to make search value controlled"
+    },
+    "showCheckedStrategy": {
+      "zh-cn": "配置 treeCheckable 时，定义选中项回填的方式。TreeSelect.SHOW_ALL: 显示所有选中节点(包括父节点)。TreeSelect.SHOW_PARENT: 只显示父节点(当父节点下所有子节点都选中时)。 默认只显示子节点",
+      "en-us": "The way show selected item in box when treeCheckable set. **Default:** just show child nodes. **TreeSelect.SHOW_ALL:** show all checked treeNodes (include parent treeNode). **TreeSelect.SHOW_PARENT:** show checked treeNodes (just show parent treeNode)"
+    },
+    "showSearch": {
+      "zh-cn": "是否支持搜索框",
+      "en-us": "Support search or not"
+    },
+    "size": {
+      "zh-cn": "选择框大小",
+      "en-us": "To set the size of the select input"
+    },
+    "status": {
+      "zh-cn": "设置校验状态",
+      "en-us": "Set validation status"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "suffixIcon": {
+      "zh-cn": "自定义的选择框后缀图标",
+      "en-us": "The custom suffix icon"
+    },
+    "switcherIcon": {
+      "zh-cn": "自定义树节点的展开/折叠图标",
+      "en-us": "Customize collapse/expand icon of tree node"
+    },
+    "tagRender": {
+      "zh-cn": "自定义 tag 内容，多选时生效",
+      "en-us": "Customize tag render when multiple"
+    },
+    "treeCheckStrictly": {
+      "zh-cn": "checkable 状态下节点选择完全受控（父子节点选中状态不再关联），会使得 labelInValue 强制为 true",
+      "en-us": "Whether to check nodes precisely (in the checkable mode), means parent and child nodes are not associated, and it will make labelInValue be true"
+    },
+    "treeCheckable": {
+      "zh-cn": "显示 Checkbox",
+      "en-us": "Whether to show checkbox on the treeNodes"
+    },
+    "treeData": {
+      "zh-cn": "treeNodes 数据，如果设置则不需要手动构造 TreeNode 节点（value 在整个树范围内唯一）",
+      "en-us": "Data of the treeNodes, manual construction work is no longer needed if this property has been set(ensure the Uniqueness of each value)"
+    },
+    "treeDataSimpleMode": {
+      "zh-cn": "使用简单格式的 treeData，具体设置参考可设置的类型 (此时 treeData 应变为这样的数据结构: \\[{id:1, pId:0, value:'1', title:\"test1\",...},...]， pId 是父节点的 id)",
+      "en-us": "Enable simple mode of treeData. Changes the treeData schema to: \\[{id:1, pId:0, value:'1', title:\"test1\",...},...] where pId is parent node's id). It is possible to replace the default id and pId keys by providing object to treeDataSimpleMode"
+    },
+    "treeDefaultExpandAll": {
+      "zh-cn": "默认展开所有树节点",
+      "en-us": "Whether to expand all treeNodes by default"
+    },
+    "treeDefaultExpandedKeys": {
+      "zh-cn": "默认展开的树节点",
+      "en-us": "Default expanded treeNodes"
+    },
+    "treeExpandAction": {
+      "zh-cn": "点击节点 title 时的展开逻辑，可选：false | click | doubleClick",
+      "en-us": "Tree title open logic when click, optional: false | click | doubleClick"
+    },
+    "treeExpandedKeys": {
+      "zh-cn": "设置展开的树节点",
+      "en-us": "Set expanded keys"
+    },
+    "treeIcon": {
+      "zh-cn": "是否展示 TreeNode title 前的图标，没有默认样式，如设置为 true，需要自行定义图标相关样式",
+      "en-us": "Shows the icon before a TreeNode's title. There is no default style; you must set a custom style for it if set to true"
+    },
+    "treeLine": {
+      "zh-cn": "是否展示线条样式，请参考 Tree - showLine",
+      "en-us": "Show the line. Ref Tree - showLine"
+    },
+    "treeLoadedKeys": {
+      "zh-cn": "（受控）已经加载的节点，需要配合 loadData 使用",
+      "en-us": "(Controlled) Set loaded tree nodes, work with loadData only"
+    },
+    "treeNodeLabelProp": {
+      "zh-cn": "作为显示的 prop 设置",
+      "en-us": "Will render as content of select"
+    },
+    "treeTitleRender": {
+      "zh-cn": "自定义渲染节点",
+      "en-us": "Customize tree node title render"
+    },
+    "value": {
+      "zh-cn": "指定当前选中的条目",
+      "en-us": "To set the current selected treeNode(s)"
+    },
+    "variant": {
+      "zh-cn": "形态变体",
+      "en-us": "Variants of selector"
+    },
+    "virtual": {
+      "zh-cn": "设置 false 时关闭虚拟滚动",
+      "en-us": "Disable virtual scroll when set to false"
+    }
+  },
+  "TreeSelectNode": {
+    "checkable": {
+      "zh-cn": "当树为 Checkbox 时，设置独立节点是否展示 Checkbox",
+      "en-us": "When Tree is checkable, set TreeNode display Checkbox or not"
+    },
+    "disableCheckbox": {
+      "zh-cn": "禁掉 Checkbox",
+      "en-us": "Disables the checkbox of the treeNode"
+    },
+    "disabled": {
+      "zh-cn": "是否禁用",
+      "en-us": "Disabled or not"
+    },
+    "isLeaf": {
+      "zh-cn": "是否是叶子节点",
+      "en-us": "Leaf node or not"
+    },
+    "key": {
+      "zh-cn": "此项必须设置（其值在整个树范围内唯一）",
+      "en-us": "Required property (unless using treeDataSimpleMode), should be unique in the tree"
+    },
+    "selectable": {
+      "zh-cn": "是否可选",
+      "en-us": "Whether can be selected"
+    },
+    "title": {
+      "zh-cn": "树节点显示的内容",
+      "en-us": "Content showed on the treeNodes"
+    },
+    "value": {
+      "zh-cn": "默认根据此属性值进行筛选（其值在整个树范围内唯一）",
+      "en-us": "Will be treated as treeNodeFilterProp by default, should be unique in the tree"
+    }
+  },
+  "Upload": {
+    "accept": {
+      "zh-cn": "接受上传的文件类型，详见 input accept Attribute",
+      "en-us": "File types that can be accepted. See input accept Attribute"
+    },
+    "action": {
+      "zh-cn": "上传的地址",
+      "en-us": "Uploading URL"
+    },
+    "beforeUpload": {
+      "zh-cn": "上传文件之前的钩子，参数为上传的文件，若返回 false 则停止上传。支持返回一个 Promise 对象，Promise 对象 reject 时则停止上传，resolve 时开始上传（ resolve 传入 File 或 Blob 对象则上传 resolve 传入对象）；也可以返回 Upload.LIST_IGNORE，此时列表中将不展示此文件。 **注意：IE9 不支持该方法**",
+      "en-us": "Hook function which will be executed before uploading. Uploading will be stopped with false or a rejected Promise returned. When returned value is Upload.LIST_IGNORE, the list of files that have been uploaded will ignore it. **Warning：this function is not supported in IE9**"
+    },
+    "classNames": {
+      "zh-cn": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
+      "en-us": "Customize class for each semantic structure inside the component. Supports object or function."
+    },
+    "customRequest": {
+      "zh-cn": "通过覆盖默认的上传行为，可以自定义自己的上传实现",
+      "en-us": "Override for the default xhr behavior allowing for additional customization and the ability to implement your own XMLHttpRequest"
+    },
+    "data": {
+      "zh-cn": "上传所需额外参数或返回上传额外参数的方法",
+      "en-us": "Uploading extra params or function which can return uploading extra params"
+    },
+    "defaultFileList": {
+      "zh-cn": "默认已经上传的文件列表",
+      "en-us": "Default list of files that have been uploaded"
+    },
+    "directory": {
+      "zh-cn": "支持上传文件夹（caniuse）",
+      "en-us": "Support upload whole directory (caniuse)"
+    },
+    "disabled": {
+      "zh-cn": "是否禁用。对于自定义 Upload children 时，请同时将 disabled 属性传给 child node，以确保禁用状态的渲染效果保持一致",
+      "en-us": "Disable upload button. When customizing Upload children, please pass the disabled attribute to the child node at the same time to ensure the disabled rendering effect is consistent."
+    },
+    "fileList": {
+      "zh-cn": "已经上传的文件列表（受控），使用此参数时，如果遇到 onChange 只调用一次的问题，请参考 #2423",
+      "en-us": "List of files that have been uploaded (controlled). Here is a common issue #2423 when using it"
+    },
+    "headers": {
+      "zh-cn": "设置上传的请求头部，IE10 以上有效",
+      "en-us": "Set request headers, valid above IE10"
+    },
+    "iconRender": {
+      "zh-cn": "自定义显示 icon",
+      "en-us": "Custom show icon"
+    },
+    "isImageUrl": {
+      "zh-cn": "自定义缩略图是否使用  标签进行显示",
+      "en-us": "Customize if render  in thumbnail"
+    },
+    "itemRender": {
+      "zh-cn": "自定义上传列表项",
+      "en-us": "Custom item of uploadList"
+    },
+    "listType": {
+      "zh-cn": "上传列表的内建样式，支持四种基本样式 text, picture, picture-card 和 picture-circle",
+      "en-us": "Built-in stylesheets, support for four types: text, picture, picture-card or picture-circle"
+    },
+    "maxCount": {
+      "zh-cn": "限制上传数量。当为 1 时，始终用最新上传的文件代替当前文件",
+      "en-us": "Limit the number of uploaded files. Will replace current one when maxCount is 1"
+    },
+    "method": {
+      "zh-cn": "上传请求的 http method",
+      "en-us": "The http method of upload request"
+    },
+    "multiple": {
+      "zh-cn": "是否支持多选文件，ie10+ 支持。开启后按住 ctrl 可选择多个文件",
+      "en-us": "Whether to support selected multiple files. IE10+ supported. You can select multiple files with CTRL holding down while multiple is set to be true"
+    },
+    "name": {
+      "zh-cn": "发到后台的文件参数名",
+      "en-us": "The name of uploading file"
+    },
+    "openFileDialogOnClick": {
+      "zh-cn": "点击打开文件对话框",
+      "en-us": "Click open file dialog"
+    },
+    "pastable": {
+      "zh-cn": "是否支持粘贴文件",
+      "en-us": "Support paste file"
+    },
+    "previewFile": {
+      "zh-cn": "自定义文件预览逻辑",
+      "en-us": "Customize preview file logic"
+    },
+    "progress": {
+      "zh-cn": "自定义进度条样式",
+      "en-us": "Custom progress bar"
+    },
+    "showUploadList": {
+      "zh-cn": "是否展示文件列表, 可设为一个对象，用于单独设定 extra(5.20.0+), showPreviewIcon, showRemoveIcon, showDownloadIcon, removeIcon 和 downloadIcon",
+      "en-us": "Whether to show default upload list, could be an object to specify extra, showPreviewIcon, showRemoveIcon, showDownloadIcon, removeIcon and downloadIcon individually"
+    },
+    "styles": {
+      "zh-cn": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
+      "en-us": "Customize inline style for each semantic structure inside the component. Supports object or function."
+    },
+    "withCredentials": {
+      "zh-cn": "上传请求时是否携带 cookie",
+      "en-us": "The ajax upload with cookie sent"
+    }
+  },
+  "Watermark": {
+    "content": {
+      "zh-cn": "水印文字内容",
+      "en-us": "Watermark text content"
+    },
+    "font": {
+      "zh-cn": "文字样式",
+      "en-us": "Text style"
+    },
+    "gap": {
+      "zh-cn": "水印之间的间距",
+      "en-us": "The spacing between watermarks"
+    },
+    "height": {
+      "zh-cn": "水印的高度，content 的默认值为自身的高度",
+      "en-us": "The height of the watermark, the default value of content is its own height"
+    },
+    "image": {
+      "zh-cn": "图片源，建议导出 2 倍或 3 倍图，优先级高 (支持 base64 格式)",
+      "en-us": "Image source, it is recommended to export 2x or 3x image, high priority (support base64 format)"
+    },
+    "inherit": {
+      "zh-cn": "是否将水印传导给弹出组件如 Modal、Drawer",
+      "en-us": "Pass the watermark to the pop-up component such as Modal, Drawer"
+    },
+    "offset": {
+      "zh-cn": "水印距离容器左上角的偏移量，默认为 gap/2",
+      "en-us": "The offset of the watermark from the upper left corner of the container. The default is gap/2"
+    },
+    "rotate": {
+      "zh-cn": "水印绘制时，旋转的角度，单位 °",
+      "en-us": "When the watermark is drawn, the rotation Angle, unit °"
+    },
+    "width": {
+      "zh-cn": "水印的宽度，content 的默认值为自身的宽度",
+      "en-us": "The width of the watermark, the default value of content is its own width"
+    },
+    "zIndex": {
+      "zh-cn": "追加的水印元素的 z-index",
+      "en-us": "The z-index of the appended watermark element"
+    }
+  }
+}

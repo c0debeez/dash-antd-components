@@ -4,21 +4,21 @@ import { DataDisplayBaseProps, JSONValue } from "./common";
 export interface QRCodeProps extends DataDisplayBaseProps, SemanticDOMProps {
     /** Render QR modules with boosted error correction when possible. */
     boostLevel?: boolean;
-    /** Ant Design bgColor configuration. */
+    /** QRCode Background Color */
     bgColor?: string;
-    /** Ant Design bordered configuration. */
+    /** Whether has border style */
     bordered?: boolean;
-    /** Ant Design color configuration. */
+    /** QRCode Color */
     color?: string;
-    /** Ant Design errorLevel configuration. */
+    /** Error Code Level */
     errorLevel?: "L" | "M" | "Q" | "H";
     /** Icon content. */
     icon?: string;
-    /** Ant Design iconSize configuration. */
+    /** include image size */
     iconSize?: number | { width: number; height: number };
-    /** Ant Design imageSettings configuration. */
+    /** Settings for the image placed in the QR code center */
     imageSettings?: Record<string, JSONValue>;
-    /** Ant Design marginSize configuration. */
+    /** Quiet zone size (in modules). 0 means no margin */
     marginSize?: number;
     /** Component size. */
     size?: number;

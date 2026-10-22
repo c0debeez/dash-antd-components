@@ -3,21 +3,21 @@ import { PersistenceProps } from "props/shared/dash";
 import { DataDisplayBaseProps, JSONValue } from "./common";
 
 export interface CalendarProps extends DataDisplayBaseProps, PersistenceProps, SemanticDOMProps {
-    /** Ant Design cellRender configuration. */
+    /** Customize cell content */
     cellRender?: FunctionProps;
-    /** Ant Design disabledDate configuration. */
+    /** Function that specifies the dates that cannot be selected, currentDate is same dayjs object as value prop which you shouldn't mutate it (https://github.com/ant-design/ant-design/issues/30987) */
     disabledDate?: FunctionProps;
-    /** Ant Design fullCellRender configuration. */
+    /** Customize cell content */
     fullCellRender?: FunctionProps;
-    /** Ant Design fullscreen configuration. */
+    /** Whether to display in full-screen */
     fullscreen?: boolean;
-    /** Ant Design headerRender configuration. */
+    /** Render custom header in panel */
     headerRender?: FunctionProps;
-    /** Ant Design locale configuration. */
+    /** The calendar's locale */
     locale?: Record<string, JSONValue>;
-    /** Ant Design mode configuration. */
+    /** The display mode of the calendar */
     mode?: "month" | "year";
-    /** Ant Design showWeek configuration. */
+    /** Whether to display week number */
     showWeek?: boolean;
     /** ISO date string. */
     defaultValue?: string | null;

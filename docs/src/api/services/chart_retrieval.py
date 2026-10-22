@@ -25,6 +25,7 @@ CHART_ALIASES = {
     "横向条形": "bar interval transpose",
     "雷达图": "radar polar line area",
     "矩形树图": "treemap",
+    "气泡图": "bubble point",
     "散点图": "scatter point",
     "桑基图": "sankey",
     "旭日图": "sunburst",
@@ -38,6 +39,7 @@ CHART_INTENTS = {
     "area": {"area"},
     "bar": {"interval"},
     "bars": {"interval"},
+    "bubble": {"point"},
     "box": {"box", "boxplot"},
     "cell": {"cell", "heatmap"},
     "donut": {"interval"},
@@ -146,7 +148,14 @@ class ChartExampleIndex:
             cosine = dot / (query_norm * document.norm) if query_norm and document.norm else 0
             overlap = len(query_set & document.terms) / len(query_set)
             type_match = bool(intended_types & option_types(document.example.get("options")))
+            options = document.example.get("options", {})
+            bubble_match = "bubble" in query_set and options.get("type") == "point" and "size" in options.get("encode", {})
+            bubble_title_match = bubble_match and "bubble" in document.example.get("title", "").casefold()
             score = 0.75 * cosine + 0.15 * overlap + 0.1 * type_match
+            if bubble_match:
+                score += (1 - score) * 0.15
+            if bubble_title_match:
+                score += (1 - score) * 0.05
             if score >= 0.12:
                 ranked.append((score, document.example))
         ranked.sort(key=lambda item: (-item[0], item[1]["id"]))

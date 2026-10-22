@@ -40,5 +40,4 @@ for (const suffix of variants) {
     if (!existsSync(file) || readFileSync(file, "utf8") !== content) {
         writeFileSync(file, content);
     }
-    console.log(`Generated ${icons.length} ${theme} icons.`);
 }

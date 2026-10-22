@@ -2,17 +2,17 @@ import React from "react";
 import { DataDisplayBaseProps } from "./common";
 
 export interface AvatarProps extends DataDisplayBaseProps {
-    /** Ant Design alt configuration. */
+    /** This attribute defines the alternative text describing the image */
     alt?: string;
-    /** Ant Design crossOrigin configuration. */
+    /** CORS settings attributes */
     crossOrigin?: "anonymous" | "use-credentials" | "";
     /** Whether the avatar image can be dragged. */
     draggable?: boolean | "true" | "false";
-    /** Ant Design gap configuration. */
+    /** Letter type unit distance between left and right sides */
     gap?: number;
     /** Icon content. */
     icon?: React.ReactNode;
-    /** Ant Design shape configuration. */
+    /** The shape of avatar */
     shape?: "circle" | "square";
     /** Component size. */
     size?:
@@ -22,9 +22,9 @@ export interface AvatarProps extends DataDisplayBaseProps {
         | "default"
         | "large"
         | { xs?: number; sm?: number; md?: number; lg?: number; xl?: number; xxl?: number };
-    /** Ant Design src configuration. */
+    /** The address of the image for an image avatar or image element */
     src?: string | React.ReactNode;
-    /** Ant Design srcSet configuration. */
+    /** A list of sources to use for different screen resolutions */
     srcSet?: string;
     /** Number of avatar clicks. */
     n_clicks?: number;

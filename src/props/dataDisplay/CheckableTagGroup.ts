@@ -7,7 +7,7 @@ export interface CheckableTagGroupProps extends DataDisplayBaseProps, Persistenc
     defaultValue?: Key | Key[] | null;
     /** Whether the component is disabled. */
     disabled?: boolean;
-    /** Ant Design multiple configuration. */
+    /** Multiple select mode */
     multiple?: boolean;
     /** Component option definitions. */
     options?: Array<Key | Record<string, JSONValue>>;

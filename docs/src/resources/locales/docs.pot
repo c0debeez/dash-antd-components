@@ -24544,3 +24544,126 @@ msgstr ""
 
 msgid "content.跳到 3 秒"
 msgstr ""
+
+msgid "content.甘特图"
+msgstr ""
+
+msgid "content.任务"
+msgstr ""
+
+msgid "content.天数"
+msgstr ""
+
+msgid "content.阶段"
+msgstr ""
+
+msgid "content.验收"
+msgstr ""
+
+msgid "content.界面设计"
+msgstr ""
+
+msgid "content.前端开发"
+msgstr ""
+
+msgid "content.后端开发"
+msgstr ""
+
+msgid "content.测试验收"
+msgstr ""
+
+msgid "content.开始（天）"
+msgstr ""
+
+msgid "content.结束（天）"
+msgstr ""
+
+msgid "content.分组柱状图"
+msgstr ""
+
+msgid "content.堆叠柱状图"
+msgstr ""
+
+msgid "content.箱形图"
+msgstr ""
+
+msgid "content.矩形树图"
+msgstr ""
+
+msgid "content.气泡图"
+msgstr ""
+
+msgid "content.产品组合"
+msgstr ""
+
+msgid "content.产品 C"
+msgstr ""
+
+msgid "content.产品 D"
+msgstr ""
+
+msgid "content.产品 E"
+msgstr ""
+
+msgid "content.销售额（万元）"
+msgstr ""
+
+msgid "content.配送时长（分钟）"
+msgstr ""
+
+msgid "content.订单数"
+msgstr ""
+
+msgid "content.区间起点"
+msgstr ""
+
+msgid "content.区间终点"
+msgstr ""
+
+msgid "content.响应时间（分钟）"
+msgstr ""
+
+msgid "content.下四分位数"
+msgstr ""
+
+msgid "content.中位数"
+msgstr ""
+
+msgid "content.上四分位数"
+msgstr ""
+
+msgid "content.营收（万元）"
+msgstr ""
+
+msgid "content.浏览"
+msgstr ""
+
+msgid "content.加购"
+msgstr ""
+
+msgid "content.下单"
+msgstr ""
+
+msgid "content.用户数"
+msgstr ""
+
+msgid "content.转化率"
+msgstr ""
+
+msgid "content.完成率（%）"
+msgstr ""
+
+msgid "content.实际值"
+msgstr ""
+
+msgid "content.目标值"
+msgstr ""
+
+msgid "content.投入（万元）"
+msgstr ""
+
+msgid "content.产出（万元）"
+msgstr ""
+
+msgid "content.业务类型"
+msgstr ""

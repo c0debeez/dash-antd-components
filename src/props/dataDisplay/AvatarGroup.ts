@@ -1,9 +1,9 @@
 import { DataDisplayBaseProps, JSONValue } from "./common";
 
 export interface AvatarGroupProps extends DataDisplayBaseProps {
-    /** Ant Design max configuration. */
+    /** Set maximum display related configurations */
     max?: { count?: number; style?: Record<string, JSONValue>; popover?: Record<string, JSONValue> };
-    /** Ant Design shape configuration. */
+    /** The shape of the avatar */
     shape?: "circle" | "square";
     /** Component size. */
     size?:

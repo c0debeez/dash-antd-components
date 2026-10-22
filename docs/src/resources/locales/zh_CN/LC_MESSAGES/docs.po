@@ -481,7 +481,7 @@ msgid "api.AutoComplete.virtual"
 msgstr "是否启用选项列表虚拟滚动"
 
 msgid "api.Avatar.alt"
-msgstr "Ant Design 替代配置"
+msgstr "图像无法显示时的替代文本"
 
 msgid "api.Avatar.autoFocus"
 msgstr "组件挂载时是否自动聚焦"
@@ -493,13 +493,13 @@ msgid "api.Avatar.className"
 msgstr "组件根节点的类名"
 
 msgid "api.Avatar.crossOrigin"
-msgstr "Ant Design 跨源配置"
+msgstr "CORS 属性设置"
 
 msgid "api.Avatar.draggable"
-msgstr "Ant Design 可拖动配置"
+msgstr "图片是否允许拖动"
 
 msgid "api.Avatar.gap"
-msgstr "Ant Design 间隙配置"
+msgstr "字符类型距离左右两侧边界单位像素"
 
 msgid "api.Avatar.icon"
 msgstr "图标内容"
@@ -520,16 +520,16 @@ msgid "api.Avatar.rootClassName"
 msgstr "设置组件根节点类名"
 
 msgid "api.Avatar.shape"
-msgstr "Ant Design 形状配置"
+msgstr "指定头像的形状"
 
 msgid "api.Avatar.size"
 msgstr "组件尺寸"
 
 msgid "api.Avatar.src"
-msgstr "Ant Design src 配置"
+msgstr "图片类头像的资源地址或者图片元素"
 
 msgid "api.Avatar.srcSet"
-msgstr "Ant Design srcSet 配置"
+msgstr "设置图片类头像响应式资源地址"
 
 msgid "api.Avatar.style"
 msgstr "JSON 安全的 CSS 样式对象"
@@ -550,7 +550,7 @@ msgid "api.AvatarGroup.key"
 msgstr "React 渲染列表时使用的唯一键"
 
 msgid "api.AvatarGroup.max"
-msgstr "Ant Design 最大配置"
+msgstr "设置最多显示相关配置"
 
 msgid "api.AvatarGroup.prefixCls"
 msgstr "设置组件 CSS 类名前缀"
@@ -559,7 +559,7 @@ msgid "api.AvatarGroup.rootClassName"
 msgstr "设置组件根节点类名"
 
 msgid "api.AvatarGroup.shape"
-msgstr "Ant Design 形状配置"
+msgstr "设置头像的形状"
 
 msgid "api.AvatarGroup.size"
 msgstr "组件尺寸"
@@ -652,13 +652,13 @@ msgid "api.Badge.classNames"
 msgstr "语义化 DOM CSS 类名配置，支持对象或命名函数引用。可配置节点：indicator, root"
 
 msgid "api.Badge.color"
-msgstr "Ant Design 颜色配置"
+msgstr "自定义小圆点的颜色"
 
 msgid "api.Badge.count"
-msgstr "Ant Design 计数配置"
+msgstr "展示的数字，大于 overflowCount 时显示为 ${overflowCount}+，为 0 时隐藏"
 
 msgid "api.Badge.dot"
-msgstr "Ant Design 点配置"
+msgstr "不展示数字，只有一个小红点"
 
 msgid "api.Badge.id"
 msgstr "Dash 回调中标识组件的唯一 ID"
@@ -667,10 +667,10 @@ msgid "api.Badge.key"
 msgstr "React 渲染列表时使用的唯一键"
 
 msgid "api.Badge.offset"
-msgstr "Ant Design 偏移配置"
+msgstr "设置状态点的位置偏移"
 
 msgid "api.Badge.overflowCount"
-msgstr "Ant Design的overflowCount配置"
+msgstr "展示封顶的数字值"
 
 msgid "api.Badge.prefixCls"
 msgstr "设置组件 CSS 类名前缀"
@@ -679,10 +679,10 @@ msgid "api.Badge.rootClassName"
 msgstr "设置组件根节点类名"
 
 msgid "api.Badge.scrollNumberPrefixCls"
-msgstr "Ant 设计的scrollNumberPrefixCls 配置"
+msgstr "数字角标的 CSS 类名前缀"
 
 msgid "api.Badge.showZero"
-msgstr "Ant Design展示了零配置"
+msgstr "当数值为 0 时，是否展示 Badge"
 
 msgid "api.Badge.size"
 msgstr "组件尺寸"
@@ -697,7 +697,7 @@ msgid "api.Badge.styles"
 msgstr "语义化 DOM 内联样式配置，支持对象或命名函数引用。可配置节点：indicator, root"
 
 msgid "api.Badge.text"
-msgstr "Ant Design 文本配置"
+msgstr "在设置了 status 的前提下有效，设置状态点的文本"
 
 msgid "api.Badge.title"
 msgstr "标题内容"
@@ -874,7 +874,7 @@ msgid "api.Calendar.autoFocus"
 msgstr "组件挂载时是否自动聚焦"
 
 msgid "api.Calendar.cellRender"
-msgstr "Ant Design cell渲染配置"
+msgstr "自定义单元格的内容"
 
 msgid "api.Calendar.children"
 msgstr "组件内容"
@@ -891,16 +891,16 @@ msgid "api.Calendar.defaultValue"
 msgstr "ISO 日期字符串"
 
 msgid "api.Calendar.disabledDate"
-msgstr "Ant Design 禁用日期配置"
+msgstr "不可选择的日期，参数为当前 value，注意使用时不要直接修改"
 
 msgid "api.Calendar.fullCellRender"
-msgstr "Ant Design fullCellRender 配置"
+msgstr "自定义单元格的内容"
 
 msgid "api.Calendar.fullscreen"
-msgstr "Ant Design 全屏配置"
+msgstr "是否全屏显示"
 
 msgid "api.Calendar.headerRender"
-msgstr "Ant Design headerRender 配置"
+msgstr "自定义头部内容"
 
 msgid "api.Calendar.id"
 msgstr "Dash 回调中标识组件的唯一 ID"
@@ -909,10 +909,10 @@ msgid "api.Calendar.key"
 msgstr "React 渲染列表时使用的唯一键"
 
 msgid "api.Calendar.locale"
-msgstr "Ant Design 语言环境配置"
+msgstr "国际化配置"
 
 msgid "api.Calendar.mode"
-msgstr "Ant Design 模式配置"
+msgstr "初始模式"
 
 msgid "api.Calendar.persisted_props"
 msgstr "用户交互后需要持久化的受控属性列表，默认为 value"
@@ -933,7 +933,7 @@ msgid "api.Calendar.selectSource"
 msgstr "来源由 Calendar onSelect 报告"
 
 msgid "api.Calendar.showWeek"
-msgstr "Ant Design showWeek 配置"
+msgstr "是否显示周数列"
 
 msgid "api.Calendar.style"
 msgstr "JSON 安全的 CSS 样式对象"
@@ -953,7 +953,7 @@ msgid "api.Card.actions"
 msgstr "卡牌动作节点。接受 Dash 组件的 Python 列表"
 
 msgid "api.Card.activeTabKey"
-msgstr "Ant设计的activeTabKey配置"
+msgstr "当前激活页签的 key"
 
 msgid "api.Card.autoFocus"
 msgstr "组件挂载时是否自动聚焦"
@@ -970,16 +970,16 @@ msgstr ""
 "root, title"
 
 msgid "api.Card.cover"
-msgstr "Ant Design 封面配置"
+msgstr "卡片封面"
 
 msgid "api.Card.defaultActiveTabKey"
-msgstr "Ant Design 默认的ActiveTabKey 配置"
+msgstr "初始化选中页签的 key，如果没有设置 activeTabKey"
 
 msgid "api.Card.extra"
-msgstr "Ant Design 额外配置"
+msgstr "卡片右上角的操作区域"
 
 msgid "api.Card.hoverable"
-msgstr "Ant Design 悬停配置"
+msgstr "鼠标移过时可浮起"
 
 msgid "api.Card.id"
 msgstr "Dash 回调中标识组件的唯一 ID"
@@ -1017,13 +1017,13 @@ msgstr ""
 "root, title"
 
 msgid "api.Card.tabBarExtraContent"
-msgstr "Ant Design tabBarExtraContent 配置"
+msgstr "tab bar 上额外的元素"
 
 msgid "api.Card.tabList"
-msgstr "Ant Design tabList 配置"
+msgstr "页签标题列表"
 
 msgid "api.Card.tabProps"
-msgstr "Ant Design tabProps 配置"
+msgstr "传递给卡片页签的 Tabs 属性"
 
 msgid "api.Card.title"
 msgstr "标题内容"
@@ -1032,7 +1032,7 @@ msgid "api.Card.type"
 msgstr "卡型。 Ant Design 目前接受“inner”"
 
 msgid "api.Card.variant"
-msgstr "Ant Design 变体配置"
+msgstr "形态变体"
 
 msgid "api.CardGrid.autoFocus"
 msgstr "组件挂载时是否自动聚焦"
@@ -1044,7 +1044,7 @@ msgid "api.CardGrid.className"
 msgstr "组件根节点的类名"
 
 msgid "api.CardGrid.hoverable"
-msgstr "Ant Design 悬停配置"
+msgstr "鼠标移过时可浮起"
 
 msgid "api.CardGrid.id"
 msgstr "Dash 回调中标识组件的唯一 ID"
@@ -1065,7 +1065,7 @@ msgid "api.CardMeta.autoFocus"
 msgstr "组件挂载时是否自动聚焦"
 
 msgid "api.CardMeta.avatar"
-msgstr "Ant Design 头像配置"
+msgstr "头像/图标"
 
 msgid "api.CardMeta.children"
 msgstr "组件内容"
@@ -1103,31 +1103,31 @@ msgid "api.CardMeta.title"
 msgstr "标题内容"
 
 msgid "api.Carousel.accessibility"
-msgstr "Ant Design 辅助功能配置"
+msgstr "是否允许使用键盘切换幻灯片"
 
 msgid "api.Carousel.adaptiveHeight"
-msgstr "Ant Design的adaptiveHeight配置"
+msgstr "高度自适应"
 
 msgid "api.Carousel.appendDots"
 msgstr "用于附加轮播点的命名函数"
 
 msgid "api.Carousel.arrows"
-msgstr "Ant Design 箭头配置"
+msgstr "是否显示箭头"
 
 msgid "api.Carousel.autoFocus"
 msgstr "组件挂载时是否自动聚焦"
 
 msgid "api.Carousel.autoplay"
-msgstr "Ant Design 自动播放配置"
+msgstr "是否自动切换，如果为 object 可以指定 dotDuration 来展示指示点进度条"
 
 msgid "api.Carousel.autoplaySpeed"
-msgstr "Ant Design autoplaySpeed 配置"
+msgstr "自动切换的间隔（毫秒）"
 
 msgid "api.Carousel.centerMode"
-msgstr "Ant Design center模式配置"
+msgstr "是否将当前幻灯片居中并显示相邻幻灯片的一部分"
 
 msgid "api.Carousel.centerPadding"
-msgstr "Ant Design 中心Padding 配置"
+msgstr "居中模式下当前幻灯片两侧的留白"
 
 msgid "api.Carousel.children"
 msgstr "组件内容"
@@ -1136,7 +1136,7 @@ msgid "api.Carousel.className"
 msgstr "组件根节点的类名"
 
 msgid "api.Carousel.cssEase"
-msgstr "Ant Design cssEase 配置"
+msgstr "幻灯片切换动画的 CSS 缓动函数"
 
 msgid "api.Carousel.current"
 msgstr "当前幻灯片索引报告给 Dash"
@@ -1145,55 +1145,55 @@ msgid "api.Carousel.customPaging"
 msgstr "用于呈现分页控件的命名函数"
 
 msgid "api.Carousel.dotPlacement"
-msgstr "Ant Design dotPlacement 配置"
+msgstr "面板指示点位置，可选 top bottom start end"
 
 msgid "api.Carousel.dots"
-msgstr "Ant Design 点配置"
+msgstr "是否显示面板指示点，如果为 object 则可以指定 dotsClass"
 
 msgid "api.Carousel.draggable"
-msgstr "Ant Design 可拖动配置"
+msgstr "是否启用拖拽切换"
 
 msgid "api.Carousel.easing"
-msgstr "Ant Design 缓动配置"
+msgstr "动画效果"
 
 msgid "api.Carousel.edgeFriction"
-msgstr "Ant Design 边缘摩擦配置"
+msgstr "滑动超出首张或末张幻灯片时的阻力系数"
 
 msgid "api.Carousel.effect"
-msgstr "Ant Design效果配置"
+msgstr "动画效果函数"
 
 msgid "api.Carousel.fade"
-msgstr "Ant Design 淡入淡出配置"
+msgstr "使用渐变切换动效"
 
 msgid "api.Carousel.focusOnSelect"
-msgstr "Ant Design focusOnSelect 配置"
+msgstr "点击幻灯片时是否将其设为当前项"
 
 msgid "api.Carousel.id"
 msgstr "Dash 回调中标识组件的唯一 ID"
 
 msgid "api.Carousel.infinite"
-msgstr "Ant Design 无限配置"
+msgstr "是否无限循环切换（实现方式是复制两份 children 元素，如果子元素有副作用则可能会引发 bug）"
 
 msgid "api.Carousel.initialSlide"
-msgstr "Ant Design 初始Slide 配置"
+msgstr "初始显示的幻灯片索引，从 0 开始"
 
 msgid "api.Carousel.key"
 msgstr "React 渲染列表时使用的唯一键"
 
 msgid "api.Carousel.lazyLoad"
-msgstr "Ant设计的lazyLoad配置"
+msgstr "幻灯片懒加载策略：ondemand、progressive 或 anticipated"
 
 msgid "api.Carousel.nextArrow"
 msgstr "自定义下一个箭头节点"
 
 msgid "api.Carousel.pauseOnDotsHover"
-msgstr "Ant Design的pauseOnDotsHover配置"
+msgstr "鼠标悬停在导航点上时是否暂停自动播放"
 
 msgid "api.Carousel.pauseOnFocus"
-msgstr "Ant Design的pauseOnFocus配置"
+msgstr "幻灯片获得焦点时是否暂停自动播放"
 
 msgid "api.Carousel.pauseOnHover"
-msgstr "Ant Design的pauseOnHover配置"
+msgstr "鼠标悬停在轮播区域时是否暂停自动播放"
 
 msgid "api.Carousel.prefixCls"
 msgstr "设置组件 CSS 类名前缀"
@@ -1202,7 +1202,7 @@ msgid "api.Carousel.prevArrow"
 msgstr "自定义上一个箭头节点"
 
 msgid "api.Carousel.previous"
-msgstr "Ant Design 之前的配置"
+msgstr "切换后回传的上一张幻灯片索引"
 
 msgid "api.Carousel.responsive"
 msgstr "响应式光滑设置"
@@ -1226,31 +1226,31 @@ msgid "api.Carousel.slidesPerRow"
 msgstr "每行幻灯片"
 
 msgid "api.Carousel.slidesToScroll"
-msgstr "Ant Design SlidesToScroll 配置"
+msgstr "每次切换前进的幻灯片数量"
 
 msgid "api.Carousel.slidesToShow"
-msgstr "Ant Design SlidesToShow 配置"
+msgstr "同时显示的幻灯片数量"
 
 msgid "api.Carousel.speed"
-msgstr "Ant Design 速度配置"
+msgstr "切换动效的时间（毫秒）"
 
 msgid "api.Carousel.style"
 msgstr "JSON 安全的 CSS 样式对象"
 
 msgid "api.Carousel.swipe"
-msgstr "Ant Design 滑动配置"
+msgstr "是否允许滑动切换幻灯片"
 
 msgid "api.Carousel.swipeToSlide"
-msgstr "Ant Design swipeToSlide 配置"
+msgstr "是否允许一次滑动直接切换到最近的幻灯片"
 
 msgid "api.Carousel.touchMove"
-msgstr "Ant Design touchMove 配置"
+msgstr "是否允许通过触摸手势移动幻灯片"
 
 msgid "api.Carousel.touchThreshold"
 msgstr "触摸滑动阈值"
 
 msgid "api.Carousel.useCSS"
-msgstr "Ant Design 使用CSS 配置"
+msgstr "是否使用 CSS transition 实现切换动画"
 
 msgid "api.Carousel.useTransform"
 msgstr "是否使用 CSS 变换"
@@ -1259,13 +1259,13 @@ msgid "api.Carousel.variableWidth"
 msgstr "幻灯片是否使用可变宽度"
 
 msgid "api.Carousel.vertical"
-msgstr "Ant Design 垂直配置"
+msgstr "是否纵向排列幻灯片"
 
 msgid "api.Carousel.verticalSwiping"
 msgstr "是否启用垂直滑动"
 
 msgid "api.Carousel.waitForAnimate"
-msgstr "Ant 设计 waitForAnimate 配置"
+msgstr "是否等待切换动画"
 
 msgid "api.Cascader.allowClear"
 msgstr "是否支持清除，或配置清除图标"
@@ -1505,7 +1505,7 @@ msgid "api.CheckableTag.autoFocus"
 msgstr "组件挂载时是否自动聚焦"
 
 msgid "api.CheckableTag.checked"
-msgstr "Ant Design 检查了配置"
+msgstr "设置标签的选中状态"
 
 msgid "api.CheckableTag.children"
 msgstr "组件内容"
@@ -1571,7 +1571,7 @@ msgid "api.CheckableTagGroup.key"
 msgstr "React 渲染列表时使用的唯一键"
 
 msgid "api.CheckableTagGroup.multiple"
-msgstr "Ant Design 多种配置"
+msgstr "多选模式"
 
 msgid "api.CheckableTagGroup.options"
 msgstr "组件选项定义"
@@ -1781,16 +1781,16 @@ msgid "api.Col.xxxl"
 msgstr "窗口宽度至少 1920px 时的响应式配置"
 
 msgid "api.Collapse.accordion"
-msgstr "Ant Design 手风琴配置"
+msgstr "手风琴模式"
 
 msgid "api.Collapse.activeKey"
-msgstr "Ant Design activeKey 配置"
+msgstr "当前激活 tab 面板的 key"
 
 msgid "api.Collapse.autoFocus"
 msgstr "组件挂载时是否自动聚焦"
 
 msgid "api.Collapse.bordered"
-msgstr "Ant Design 边框配置"
+msgstr "带边框风格的折叠面板"
 
 msgid "api.Collapse.children"
 msgstr "组件内容"
@@ -1802,22 +1802,22 @@ msgid "api.Collapse.classNames"
 msgstr "语义化 DOM CSS 类名配置，支持对象或命名函数引用。可配置节点：body, header, icon, root, title"
 
 msgid "api.Collapse.collapsible"
-msgstr "Ant Design 可折叠配置"
+msgstr "所有子面板是否可折叠或指定可折叠触发区域"
 
 msgid "api.Collapse.defaultActiveKey"
 msgstr "初始不受控制的活动键"
 
 msgid "api.Collapse.destroyOnHidden"
-msgstr "Ant 设计 destroyOnHidden 配置"
+msgstr "销毁折叠隐藏的面板"
 
 msgid "api.Collapse.expandIcon"
 msgstr "固定展开图标或命名渲染函数引用"
 
 msgid "api.Collapse.expandIconPlacement"
-msgstr "Ant Design ExpandIconPlacement 配置"
+msgstr "设置图标位置"
 
 msgid "api.Collapse.ghost"
-msgstr "Ant Design 幽灵配置"
+msgstr "使折叠面板透明且无边框"
 
 msgid "api.Collapse.id"
 msgstr "Dash 回调中标识组件的唯一 ID"
@@ -2841,7 +2841,7 @@ msgid "api.Descriptions.autoFocus"
 msgstr "组件挂载时是否自动聚焦"
 
 msgid "api.Descriptions.bordered"
-msgstr "Ant Design 边框配置"
+msgstr "是否展示边框"
 
 msgid "api.Descriptions.children"
 msgstr "组件内容"
@@ -2855,13 +2855,13 @@ msgstr ""
 "title"
 
 msgid "api.Descriptions.colon"
-msgstr "Ant Design 冒号配置"
+msgstr "配置 Descriptions.Item 的 colon 的默认值。表示是否显示 label 后面的冒号"
 
 msgid "api.Descriptions.column"
-msgstr "Ant Design 列配置"
+msgstr "一行的 DescriptionItems 数量，可以写成数字或支持响应式的对象写法 { xs: 8, sm: 16, md: 24}"
 
 msgid "api.Descriptions.extra"
-msgstr "Ant Design 额外配置"
+msgstr "描述列表的操作区域，显示在右上方"
 
 msgid "api.Descriptions.id"
 msgstr "Dash 回调中标识组件的唯一 ID"
@@ -2873,7 +2873,7 @@ msgid "api.Descriptions.key"
 msgstr "React 渲染列表时使用的唯一键"
 
 msgid "api.Descriptions.layout"
-msgstr "Ant Design 布局配置"
+msgstr "描述布局"
 
 msgid "api.Descriptions.prefixCls"
 msgstr "设置组件 CSS 类名前缀"
@@ -2896,22 +2896,22 @@ msgid "api.Descriptions.title"
 msgstr "标题内容"
 
 msgid "api.DirectoryTree.allowDrop"
-msgstr "Ant Design 的allowDrop 配置"
+msgstr "是否允许拖拽时放置在该节点"
 
 msgid "api.DirectoryTree.autoExpandParent"
-msgstr "Ant Design autoExpandParent 配置"
+msgstr "是否自动展开父节点"
 
 msgid "api.DirectoryTree.autoFocus"
 msgstr "组件挂载时是否自动聚焦"
 
 msgid "api.DirectoryTree.blockNode"
-msgstr "Ant Design blockNode 配置"
+msgstr "是否节点占据一行"
 
 msgid "api.DirectoryTree.checkStrictly"
-msgstr "Ant Design检查严格配置"
+msgstr "checkable 状态下节点选择完全受控（父子节点选中状态不再关联）"
 
 msgid "api.DirectoryTree.checkable"
-msgstr "Ant Design 可检查配置"
+msgstr "节点前添加 Checkbox 复选框"
 
 msgid "api.DirectoryTree.checkedKeys"
 msgstr "受控检查键"
@@ -2931,25 +2931,25 @@ msgstr ""
 "itemTitle, root"
 
 msgid "api.DirectoryTree.defaultCheckedKeys"
-msgstr "Ant Design defaultCheckedKeys 配置"
+msgstr "默认选中复选框的树节点"
 
 msgid "api.DirectoryTree.defaultExpandAll"
-msgstr "Ant Design 默认ExpandAll 配置"
+msgstr "默认展开所有树节点"
 
 msgid "api.DirectoryTree.defaultExpandParent"
-msgstr "Ant Design defaultExpandParent 配置"
+msgstr "默认展开父节点"
 
 msgid "api.DirectoryTree.defaultExpandedKeys"
-msgstr "Ant Design defaultExpandedKeys 配置"
+msgstr "默认展开指定的树节点"
 
 msgid "api.DirectoryTree.defaultSelectedKeys"
-msgstr "Ant Design defaultSelectedKeys 配置"
+msgstr "默认选中的树节点"
 
 msgid "api.DirectoryTree.disabled"
 msgstr "组件是否被禁用"
 
 msgid "api.DirectoryTree.draggable"
-msgstr "Ant Design 可拖动配置"
+msgstr "设置节点可拖拽，可以通过 icon: false 关闭拖拽提示图标"
 
 msgid "api.DirectoryTree.dropInfo"
 msgstr "最近一次拖放操作的详细数据，只读"
@@ -2961,22 +2961,22 @@ msgid "api.DirectoryTree.eventType"
 msgstr "最近一次树交互类型，只读"
 
 msgid "api.DirectoryTree.expandAction"
-msgstr "Ant Design 的 ExpandAction 配置"
+msgstr "目录展开逻辑，可选：false | click | doubleClick"
 
 msgid "api.DirectoryTree.expandedKeys"
 msgstr "受控扩展键"
 
 msgid "api.DirectoryTree.fieldNames"
-msgstr "Ant Design fieldNames 配置"
+msgstr "自定义节点 title、key、children 的字段"
 
 msgid "api.DirectoryTree.filterTreeNode"
-msgstr "Ant Design 的filterTreeNode 配置"
+msgstr "按需筛选树节点（高亮），返回 true"
 
 msgid "api.DirectoryTree.halfCheckedKeys"
 msgstr "最近一次勾选操作产生的半选节点键，只读"
 
 msgid "api.DirectoryTree.height"
-msgstr "Ant Design 高度配置"
+msgstr "设置虚拟滚动容器高度，设置后内部节点不再支持横向滚动"
 
 msgid "api.DirectoryTree.icon"
 msgstr "图标内容"
@@ -2988,7 +2988,7 @@ msgid "api.DirectoryTree.key"
 msgstr "React 渲染列表时使用的唯一键"
 
 msgid "api.DirectoryTree.loadData"
-msgstr "Ant Design loadData 配置"
+msgstr "异步加载数据"
 
 msgid "api.DirectoryTree.loadedKeys"
 msgstr "受控加载的键"
@@ -2997,7 +2997,7 @@ msgid "api.DirectoryTree.loadedNode"
 msgstr "最近一次异步加载的节点数据，只读"
 
 msgid "api.DirectoryTree.multiple"
-msgstr "Ant Design 多种配置"
+msgstr "支持点选多个节点（节点本身）"
 
 msgid "api.DirectoryTree.persisted_props"
 msgstr "用户交互后需要持久化的受控属性列表，默认为 selectedKeys, checkedKeys, expandedKeys"
@@ -3015,7 +3015,7 @@ msgid "api.DirectoryTree.rootClassName"
 msgstr "设置组件根节点类名"
 
 msgid "api.DirectoryTree.selectable"
-msgstr "Ant Design 可选配置"
+msgstr "是否可选中"
 
 msgid "api.DirectoryTree.selectedKeys"
 msgstr "控制选定的键"
@@ -3024,10 +3024,10 @@ msgid "api.DirectoryTree.selectedNodes"
 msgstr "最近一次选择操作涉及的节点数据，只读"
 
 msgid "api.DirectoryTree.showIcon"
-msgstr "Ant Design showIcon 配置"
+msgstr "控制是否展示 icon 节点，没有默认样式"
 
 msgid "api.DirectoryTree.showLine"
-msgstr "Ant Design showLine 配置"
+msgstr "是否展示连接线"
 
 msgid "api.DirectoryTree.style"
 msgstr "JSON 安全的 CSS 样式对象"
@@ -3038,16 +3038,16 @@ msgstr ""
 " root"
 
 msgid "api.DirectoryTree.switcherIcon"
-msgstr "Ant Design 切换器图标配置"
+msgstr "自定义树节点的展开/折叠图标（showLine 下不会自动 rotate）"
 
 msgid "api.DirectoryTree.titleRender"
-msgstr "Ant Design标题渲染配置"
+msgstr "自定义渲染节点"
 
 msgid "api.DirectoryTree.treeData"
 msgstr "树节点定义"
 
 msgid "api.DirectoryTree.virtual"
-msgstr "Ant Design 虚拟配置"
+msgstr "设置 false 时关闭虚拟滚动"
 
 msgid "api.Divider.autoFocus"
 msgstr "组件挂载时是否自动获得焦点"
@@ -4305,7 +4305,7 @@ msgid "api.IconFont.type"
 msgstr "iconfont.cn 项目中定义的图标类型"
 
 msgid "api.Image.alt"
-msgstr "Ant Design 替代配置"
+msgstr "图像描述"
 
 msgid "api.Image.autoFocus"
 msgstr "组件挂载时是否自动聚焦"
@@ -4324,10 +4324,10 @@ msgstr ""
 "popup.body, popup.close, popup.footer, popup.mask, popup.root, root"
 
 msgid "api.Image.fallback"
-msgstr "Ant Design 后备配置"
+msgstr "加载失败容错地址"
 
 msgid "api.Image.height"
-msgstr "Ant Design 高度配置"
+msgstr "图像高度"
 
 msgid "api.Image.id"
 msgstr "Dash 回调中标识组件的唯一 ID"
@@ -4348,22 +4348,22 @@ msgid "api.Image.persistence_type"
 msgstr "持久化存储类型：local、session 或 memory，默认为 local"
 
 msgid "api.Image.placeholder"
-msgstr "Ant Design 占位符配置"
+msgstr "加载占位，支持 ReactNode 或配置对象"
 
 msgid "api.Image.prefixCls"
 msgstr "设置组件 CSS 类名前缀"
 
 msgid "api.Image.preview"
-msgstr "Ant Design 预览配置"
+msgstr "预览参数，为 false 时禁用"
 
 msgid "api.Image.previewCurrent"
-msgstr "Ant Design 预览当前配置"
+msgstr "回传给 Dash 的当前预览图片索引"
 
 msgid "api.Image.rootClassName"
 msgstr "设置组件根节点类名"
 
 msgid "api.Image.src"
-msgstr "Ant Design src 配置"
+msgstr "图片地址"
 
 msgid "api.Image.style"
 msgstr "JSON 安全的 CSS 样式对象"
@@ -4376,7 +4376,7 @@ msgstr ""
 "popup.body, popup.close, popup.footer, popup.mask, popup.root, root"
 
 msgid "api.Image.width"
-msgstr "Ant Design 宽度配置"
+msgstr "图像宽度"
 
 msgid "api.ImagePreviewGroup.autoFocus"
 msgstr "组件挂载时是否自动聚焦"
@@ -4398,7 +4398,7 @@ msgid "api.ImagePreviewGroup.current"
 msgstr "受控当前指数"
 
 msgid "api.ImagePreviewGroup.fallback"
-msgstr "Ant Design 后备配置"
+msgstr "图片加载失败时显示的备用图片地址"
 
 msgid "api.ImagePreviewGroup.id"
 msgstr "Dash 回调中标识组件的唯一 ID"
@@ -4425,7 +4425,7 @@ msgid "api.ImagePreviewGroup.prefixCls"
 msgstr "设置组件 CSS 类名前缀"
 
 msgid "api.ImagePreviewGroup.preview"
-msgstr "Ant Design 预览配置"
+msgstr "是否启用预览及预览弹窗配置"
 
 msgid "api.ImagePreviewGroup.rootClassName"
 msgstr "设置组件根节点类名"
@@ -6208,13 +6208,13 @@ msgid "api.Popconfirm.zIndex"
 msgstr "弹出 z 索引"
 
 msgid "api.Popover.align"
-msgstr "Ant Design 对齐配置"
+msgstr "弹出层的对齐配置"
 
 msgid "api.Popover.arrow"
-msgstr "Ant Design 箭头配置"
+msgstr "是否显示箭头，或将箭头指向目标中心"
 
 msgid "api.Popover.autoAdjustOverflow"
-msgstr "Ant Design autoAdjustOverflow 配置"
+msgstr "弹出层超出可视区域时是否自动调整位置"
 
 msgid "api.Popover.autoFocus"
 msgstr "组件挂载时是否自动聚焦"
@@ -6229,22 +6229,22 @@ msgid "api.Popover.classNames"
 msgstr "语义化 DOM CSS 类名配置，支持对象或命名函数引用。可配置节点：arrow, container, content, root, title"
 
 msgid "api.Popover.color"
-msgstr "Ant Design 颜色配置"
+msgstr "设置背景颜色，使用该属性后内部文字颜色将自适应"
 
 msgid "api.Popover.content"
-msgstr "Ant Design 内容配置"
+msgstr "气泡卡片中显示的内容"
 
 msgid "api.Popover.defaultOpen"
-msgstr "Ant Design 默认开启配置"
+msgstr "弹出层初始是否打开"
 
 msgid "api.Popover.destroyOnHidden"
-msgstr "Ant 设计 destroyOnHidden 配置"
+msgstr "隐藏弹出层时是否卸载其内容"
 
 msgid "api.Popover.fresh"
-msgstr "Ant Design 全新配置"
+msgstr "弹出层隐藏时是否继续更新内容"
 
 msgid "api.Popover.getPopupContainer"
-msgstr "Ant 设计 getPopupContainer 配置"
+msgstr "返回弹出层挂载容器的命名函数"
 
 msgid "api.Popover.id"
 msgstr "Dash 回调中标识组件的唯一 ID"
@@ -6253,10 +6253,10 @@ msgid "api.Popover.key"
 msgstr "React 渲染列表时使用的唯一键"
 
 msgid "api.Popover.mouseEnterDelay"
-msgstr "Ant Design mouseEnterDelay 配置"
+msgstr "鼠标移入后打开弹出层的延迟，单位为秒"
 
 msgid "api.Popover.mouseLeaveDelay"
-msgstr "Ant 设计 mouseLeaveDelay 配置"
+msgstr "鼠标移出后关闭弹出层的延迟，单位为秒"
 
 msgid "api.Popover.open"
 msgstr "受控的弹出或覆盖状态"
@@ -6289,10 +6289,10 @@ msgid "api.Popover.title"
 msgstr "标题内容"
 
 msgid "api.Popover.trigger"
-msgstr "Ant Design 触发器配置"
+msgstr "触发弹出层的方式：hover、focus、click 或 contextMenu"
 
 msgid "api.Popover.zIndex"
-msgstr "Ant Design zIndex 配置"
+msgstr "弹出层的堆叠层级"
 
 msgid "api.Progress.autoFocus"
 msgstr "组件挂载时是否自动聚焦"
@@ -6379,13 +6379,13 @@ msgid "api.QRCode.autoFocus"
 msgstr "组件挂载时是否自动聚焦"
 
 msgid "api.QRCode.bgColor"
-msgstr "Ant Design bgColor 配置"
+msgstr "二维码背景颜色"
 
 msgid "api.QRCode.boostLevel"
 msgstr "尽可能使用增强的纠错功能渲染 QR 模块"
 
 msgid "api.QRCode.bordered"
-msgstr "Ant Design 边框配置"
+msgstr "是否有边框"
 
 msgid "api.QRCode.children"
 msgstr "组件内容"
@@ -6397,28 +6397,28 @@ msgid "api.QRCode.classNames"
 msgstr "语义化 DOM CSS 类名配置，支持对象或命名函数引用。可配置节点：cover, root"
 
 msgid "api.QRCode.color"
-msgstr "Ant Design 颜色配置"
+msgstr "二维码颜色"
 
 msgid "api.QRCode.errorLevel"
-msgstr "Ant Design errorLevel 配置"
+msgstr "二维码纠错等级"
 
 msgid "api.QRCode.icon"
 msgstr "图标内容"
 
 msgid "api.QRCode.iconSize"
-msgstr "Ant Design 图标大小配置"
+msgstr "二维码中图片的大小"
 
 msgid "api.QRCode.id"
 msgstr "Dash 回调中标识组件的唯一 ID"
 
 msgid "api.QRCode.imageSettings"
-msgstr "Ant Design imageSettings 配置"
+msgstr "二维码中心图片的配置"
 
 msgid "api.QRCode.key"
 msgstr "React 渲染列表时使用的唯一键"
 
 msgid "api.QRCode.marginSize"
-msgstr "Ant Design marginSize 配置"
+msgstr "留白（安静区）大小（单位为模块数），0 表示无留白"
 
 msgid "api.QRCode.prefixCls"
 msgstr "设置组件 CSS 类名前缀"
@@ -6759,7 +6759,7 @@ msgid "api.Ribbon.classNames"
 msgstr "语义化 DOM CSS 类名配置，支持对象或命名函数引用。可配置节点：content, indicator, root"
 
 msgid "api.Ribbon.color"
-msgstr "Ant Design 颜色配置"
+msgstr "自定义缎带的颜色"
 
 msgid "api.Ribbon.id"
 msgstr "Dash 回调中标识组件的唯一 ID"
@@ -6783,7 +6783,7 @@ msgid "api.Ribbon.styles"
 msgstr "语义化 DOM 内联样式配置，支持对象或命名函数引用。可配置节点：content, indicator, root"
 
 msgid "api.Ribbon.text"
-msgstr "Ant Design 文本配置"
+msgstr "缎带中填入的内容"
 
 msgid "api.Row.align"
 msgstr "垂直对齐方式，支持按断点配置"
@@ -6940,7 +6940,7 @@ msgid "api.Segmented.autoFocus"
 msgstr "组件挂载时是否自动聚焦"
 
 msgid "api.Segmented.block"
-msgstr "Ant Design 块配置"
+msgstr "将宽度调整为父元素宽度的选项"
 
 msgid "api.Segmented.children"
 msgstr "组件内容"
@@ -6970,7 +6970,7 @@ msgid "api.Segmented.options"
 msgstr "组件选项定义"
 
 msgid "api.Segmented.orientation"
-msgstr "Ant Design 定向配置"
+msgstr "排列方向"
 
 msgid "api.Segmented.persisted_props"
 msgstr "用户交互后需要持久化的受控属性列表，默认为 value"
@@ -6988,7 +6988,7 @@ msgid "api.Segmented.rootClassName"
 msgstr "设置组件根节点类名"
 
 msgid "api.Segmented.shape"
-msgstr "Ant Design 形状配置"
+msgstr "形状"
 
 msgid "api.Segmented.size"
 msgstr "组件尺寸"
@@ -7003,7 +7003,7 @@ msgid "api.Segmented.value"
 msgstr "受控组件值"
 
 msgid "api.Segmented.vertical"
-msgstr "Ant Design 垂直配置"
+msgstr "排列方向，与 orientation 同时存在，以 orientation 优先"
 
 msgid "api.Select.allowClear"
 msgstr "是否显示清除按钮；也可通过 clearIcon 自定义图标"
@@ -7915,13 +7915,13 @@ msgstr ""
 " title, value"
 
 msgid "api.Statistic.decimalSeparator"
-msgstr "Ant Design 小数分隔符配置"
+msgstr "设置小数点"
 
 msgid "api.Statistic.formatter"
-msgstr "Ant Design 格式化程序配置"
+msgstr "自定义数值展示"
 
 msgid "api.Statistic.groupSeparator"
-msgstr "Ant Design 组分隔符配置"
+msgstr "设置千分位标识符"
 
 msgid "api.Statistic.id"
 msgstr "Dash 回调中标识组件的唯一 ID"
@@ -7933,10 +7933,10 @@ msgid "api.Statistic.loading"
 msgstr "是否显示加载状态"
 
 msgid "api.Statistic.precision"
-msgstr "Ant Design 精准配置"
+msgstr "数值精度"
 
 msgid "api.Statistic.prefix"
-msgstr "Ant Design 前缀配置"
+msgstr "设置数值的前缀"
 
 msgid "api.Statistic.prefixCls"
 msgstr "设置组件 CSS 类名前缀"
@@ -7953,7 +7953,7 @@ msgstr ""
 "title, value"
 
 msgid "api.Statistic.suffix"
-msgstr "Ant Design 后缀配置"
+msgstr "设置数值的后缀"
 
 msgid "api.Statistic.title"
 msgstr "标题内容"
@@ -7962,7 +7962,7 @@ msgid "api.Statistic.value"
 msgstr "显示值，支持数字、字符串或 Dash 组件"
 
 msgid "api.Statistic.valueRender"
-msgstr "Ant Design valueRender 配置"
+msgstr "用于渲染统计数值的命名函数"
 
 msgid "api.StatisticTimer.autoFocus"
 msgstr "组件挂载时是否自动聚焦"
@@ -7979,16 +7979,16 @@ msgstr ""
 " title, value"
 
 msgid "api.StatisticTimer.decimalSeparator"
-msgstr "Ant Design 小数分隔符配置"
+msgstr "设置小数点"
 
 msgid "api.StatisticTimer.format"
-msgstr "Ant Design 格式配置"
+msgstr "格式化倒计时展示，参考 dayjs"
 
 msgid "api.StatisticTimer.formatter"
-msgstr "Ant Design 格式化程序配置"
+msgstr "自定义数值展示"
 
 msgid "api.StatisticTimer.groupSeparator"
-msgstr "Ant Design 组分隔符配置"
+msgstr "设置千分位标识符"
 
 msgid "api.StatisticTimer.id"
 msgstr "Dash 回调中标识组件的唯一 ID"
@@ -8000,10 +8000,10 @@ msgid "api.StatisticTimer.loading"
 msgstr "是否显示加载状态"
 
 msgid "api.StatisticTimer.precision"
-msgstr "Ant Design 精准配置"
+msgstr "数值精度"
 
 msgid "api.StatisticTimer.prefix"
-msgstr "Ant Design 前缀配置"
+msgstr "设置数值的前缀"
 
 msgid "api.StatisticTimer.prefixCls"
 msgstr "设置组件 CSS 类名前缀"
@@ -8020,7 +8020,7 @@ msgstr ""
 "title, value"
 
 msgid "api.StatisticTimer.suffix"
-msgstr "Ant Design 后缀配置"
+msgstr "设置数值的后缀"
 
 msgid "api.StatisticTimer.title"
 msgstr "标题内容"
@@ -8032,7 +8032,7 @@ msgid "api.StatisticTimer.value"
 msgstr "目标时间戳，单位为毫秒"
 
 msgid "api.StatisticTimer.valueRender"
-msgstr "Ant Design valueRender 配置"
+msgstr "用于渲染计时数值的命名函数"
 
 msgid "api.Steps.autoFocus"
 msgstr "挂载后是否自动获取焦点"
@@ -8334,7 +8334,7 @@ msgid "api.Table.autoFocus"
 msgstr "组件挂载时是否自动聚焦"
 
 msgid "api.Table.bordered"
-msgstr "Ant Design 边框配置"
+msgstr "是否展示外边框和列边框"
 
 msgid "api.Table.children"
 msgstr "组件内容"
@@ -8359,22 +8359,22 @@ msgstr ""
 "components、虚拟表格、分组表头，以及带回调 ID、自定义手柄或反馈的标题保留自己的排序逻辑。"
 
 msgid "api.Table.components"
-msgstr "Ant Design 组件配置"
+msgstr "覆盖默认的 table 元素"
 
 msgid "api.Table.currentDataSource"
-msgstr "Ant Design currentDataSource 配置"
+msgstr "当前筛选和排序后的表格数据"
 
 msgid "api.Table.dataSource"
 msgstr "表格行数据。单元格值可以是 JSON 数据或 Dash 组件。"
 
 msgid "api.Table.expandable"
-msgstr "Ant Design 可扩展配置"
+msgstr "配置展开属性"
 
 msgid "api.Table.expandedRowKeys"
-msgstr "Ant Design 扩展了RowKeys 配置"
+msgstr "已展开行的键列表"
 
 msgid "api.Table.filters"
-msgstr "Ant Design 过滤器配置"
+msgstr "回传给 Dash 的当前列筛选条件"
 
 msgid "api.Table.footer"
 msgstr "固定页脚内容或命名渲染函数引用"
@@ -8392,10 +8392,10 @@ msgid "api.Table.locale"
 msgstr "语言环境配置；emptyText 支持文本或 Dash 组件。"
 
 msgid "api.Table.pagination"
-msgstr "Ant Design 分页配置"
+msgstr "分页器，参考配置项或 pagination 文档，设为 false 时不展示和进行分页"
 
 msgid "api.Table.paginationInfo"
-msgstr "Ant Design paginationInfo 配置"
+msgstr "回传给 Dash 的当前分页状态"
 
 msgid "api.Table.persisted_props"
 msgstr "用户交互后需要持久化的受控属性列表，默认为 selectedRowKeys, expandedRowKeys"
@@ -8413,13 +8413,13 @@ msgid "api.Table.rootClassName"
 msgstr "设置组件根节点类名"
 
 msgid "api.Table.rowClassName"
-msgstr "Ant Design rowClassName 配置"
+msgstr "表格行的类名"
 
 msgid "api.Table.rowHoverable"
 msgstr "鼠标悬停时是否高亮表格行。"
 
 msgid "api.Table.rowKey"
-msgstr "Ant Design rowKey 配置"
+msgstr "表格行 key 的取值，可以是字符串或一个函数"
 
 msgid "api.Table.rowSelection"
 msgstr ""
@@ -8427,31 +8427,31 @@ msgstr ""
 "selectedRows。"
 
 msgid "api.Table.scroll"
-msgstr "Ant Design 滚动配置"
+msgstr "表格是否可滚动，也可以指定滚动区域的宽、高，配置项"
 
 msgid "api.Table.selectedRowKeys"
-msgstr "Ant Design selectedRowKeys 配置"
+msgstr "已选中行的键列表"
 
 msgid "api.Table.selectedRows"
-msgstr "Ant Design selectedRows 配置"
+msgstr "已选中行的数据记录"
 
 msgid "api.Table.showHeader"
-msgstr "Ant Design showHeader 配置"
+msgstr "是否显示表头"
 
 msgid "api.Table.showSorterTooltip"
-msgstr "Ant Design showSorterTooltip 配置"
+msgstr "表头是否显示下一次排序的 tooltip 提示。当参数类型为对象时，将被设置为 Tooltip 的属性"
 
 msgid "api.Table.size"
 msgstr "组件尺寸"
 
 msgid "api.Table.sortDirections"
-msgstr "Ant Design sortDirections 配置"
+msgstr "支持的排序方式，取值为 ascend descend"
 
 msgid "api.Table.sorter"
-msgstr "Ant Design 排序器配置"
+msgstr "当前排序结果；多列排序时为结果数组"
 
 msgid "api.Table.sticky"
-msgstr "Ant Design 粘性配置"
+msgstr "设置粘性头部和滚动条"
 
 msgid "api.Table.style"
 msgstr "JSON 安全的 CSS 样式对象"
@@ -8466,13 +8466,13 @@ msgid "api.Table.summary"
 msgstr "在 Ant Design 摘要上下文中呈现的表格摘要内容"
 
 msgid "api.Table.tableLayout"
-msgstr "Ant Design tableLayout 配置"
+msgstr "表格元素的 table-layout 属性，设为 fixed 表示内容不会影响列的布局"
 
 msgid "api.Table.title"
 msgstr "固定标题内容或命名渲染函数引用"
 
 msgid "api.Table.virtual"
-msgstr "Ant Design 虚拟配置"
+msgstr "支持虚拟列表"
 
 msgid "api.TableColumn.align"
 msgstr "单元格文本对齐"
@@ -8782,19 +8782,19 @@ msgid "api.Tag.classNames"
 msgstr "语义化 DOM CSS 类名配置，支持对象或命名函数引用。可配置节点：close, content, icon, root"
 
 msgid "api.Tag.closable"
-msgstr "Ant Design 可关闭配置"
+msgstr "是否显示标签的关闭按钮"
 
 msgid "api.Tag.closeIcon"
-msgstr "Ant Design closeIcon 配置"
+msgstr "自定义关闭按钮。5.7.0：设置为 null 或 false 时隐藏关闭按钮"
 
 msgid "api.Tag.color"
-msgstr "Ant Design 颜色配置"
+msgstr "标签色"
 
 msgid "api.Tag.disabled"
 msgstr "组件是否被禁用"
 
 msgid "api.Tag.href"
-msgstr "Ant Design href 配置"
+msgstr "点击跳转的地址，指定此属性tag组件会渲染成  标签"
 
 msgid "api.Tag.icon"
 msgstr "图标内容"
@@ -8818,10 +8818,10 @@ msgid "api.Tag.styles"
 msgstr "语义化 DOM 内联样式配置，支持对象或命名函数引用。可配置节点：close, content, icon, root"
 
 msgid "api.Tag.target"
-msgstr "Ant Design 目标配置"
+msgstr "相当于 a 标签的 target 属性，href 存在时生效"
 
 msgid "api.Tag.variant"
-msgstr "Ant Design 变体配置"
+msgstr "标签变体"
 
 msgid "api.Text.actions"
 msgstr "设置编辑和复制操作的位置"
@@ -9358,16 +9358,16 @@ msgid "api.Timeline.key"
 msgstr "React 渲染列表时使用的唯一键"
 
 msgid "api.Timeline.mode"
-msgstr "Ant Design 模式配置"
+msgstr "通过设置 mode 可以改变时间轴和内容的相对位置"
 
 msgid "api.Timeline.orientation"
-msgstr "Ant Design 定向配置"
+msgstr "设置时间轴的方向"
 
 msgid "api.Timeline.prefixCls"
 msgstr "设置组件 CSS 类名前缀"
 
 msgid "api.Timeline.reverse"
-msgstr "Ant Design 反向配置"
+msgstr "节点排序"
 
 msgid "api.Timeline.rootClassName"
 msgstr "设置组件根节点类名"
@@ -9381,10 +9381,12 @@ msgstr ""
 " itemRail, itemSection, itemTitle, itemWrapper, root"
 
 msgid "api.Timeline.titleSpan"
-msgstr "Ant Design titleSpan 配置"
+msgstr ""
+"设置标题占比空间，为到 dot 中心点距离 <InlinePopover "
+"previewURL=\"https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*1NJISa7bpqgAAAAAR5AAAAgAerJ8AQ/original\"></InlinePopover>"
 
 msgid "api.Timeline.variant"
-msgstr "Ant Design 变体配置"
+msgstr "设置样式变体"
 
 msgid "api.TimelineItem.autoFocus"
 msgstr "组件挂载时是否自动聚焦"
@@ -9538,13 +9540,13 @@ msgid "api.Title.underline"
 msgstr "添加下划线样式"
 
 msgid "api.Tooltip.align"
-msgstr "Ant Design 对齐配置"
+msgstr "弹出层的对齐配置"
 
 msgid "api.Tooltip.arrow"
-msgstr "Ant Design 箭头配置"
+msgstr "是否显示箭头，或将箭头指向目标中心"
 
 msgid "api.Tooltip.autoAdjustOverflow"
-msgstr "Ant Design autoAdjustOverflow 配置"
+msgstr "弹出层超出可视区域时是否自动调整位置"
 
 msgid "api.Tooltip.autoFocus"
 msgstr "组件挂载时是否自动聚焦"
@@ -9559,19 +9561,19 @@ msgid "api.Tooltip.classNames"
 msgstr "语义化 DOM CSS 类名配置，支持对象或命名函数引用。可配置节点：arrow, container, root"
 
 msgid "api.Tooltip.color"
-msgstr "Ant Design 颜色配置"
+msgstr "设置背景颜色，使用该属性后内部文字颜色将自适应"
 
 msgid "api.Tooltip.defaultOpen"
-msgstr "Ant Design 默认开启配置"
+msgstr "弹出层初始是否打开"
 
 msgid "api.Tooltip.destroyOnHidden"
-msgstr "Ant 设计 destroyOnHidden 配置"
+msgstr "隐藏弹出层时是否卸载其内容"
 
 msgid "api.Tooltip.fresh"
-msgstr "Ant Design 全新配置"
+msgstr "弹出层隐藏时是否继续更新内容"
 
 msgid "api.Tooltip.getPopupContainer"
-msgstr "Ant 设计 getPopupContainer 配置"
+msgstr "返回弹出层挂载容器的命名函数"
 
 msgid "api.Tooltip.id"
 msgstr "Dash 回调中标识组件的唯一 ID"
@@ -9580,10 +9582,10 @@ msgid "api.Tooltip.key"
 msgstr "React 渲染列表时使用的唯一键"
 
 msgid "api.Tooltip.mouseEnterDelay"
-msgstr "Ant Design mouseEnterDelay 配置"
+msgstr "鼠标移入后打开弹出层的延迟，单位为秒"
 
 msgid "api.Tooltip.mouseLeaveDelay"
-msgstr "Ant 设计 mouseLeaveDelay 配置"
+msgstr "鼠标移出后关闭弹出层的延迟，单位为秒"
 
 msgid "api.Tooltip.open"
 msgstr "受控的弹出或覆盖状态"
@@ -9616,10 +9618,10 @@ msgid "api.Tooltip.title"
 msgstr "标题内容"
 
 msgid "api.Tooltip.trigger"
-msgstr "Ant Design 触发器配置"
+msgstr "触发弹出层的方式：hover、focus、click 或 contextMenu"
 
 msgid "api.Tooltip.zIndex"
-msgstr "Ant Design zIndex 配置"
+msgstr "弹出层的堆叠层级"
 
 msgid "api.TopProgress.barSelector"
 msgstr "在进度条模板中定位进度条元素的 CSS 选择器"
@@ -9697,10 +9699,10 @@ msgid "api.TopProgress.zIndex"
 msgstr "进度条和旋转指示器的 CSS 层叠顺序"
 
 msgid "api.Tour.actionsRender"
-msgstr "Ant Design actions渲染配置"
+msgstr "自定义操作按钮"
 
 msgid "api.Tour.arrow"
-msgstr "Ant Design 箭头配置"
+msgstr "是否显示箭头，包含是否指向元素中心的配置"
 
 msgid "api.Tour.autoFocus"
 msgstr "组件挂载时是否自动聚焦"
@@ -9717,31 +9719,31 @@ msgstr ""
 "footer, header, indicator, indicators, mask, root, section, title"
 
 msgid "api.Tour.closeIcon"
-msgstr "Ant Design closeIcon 配置"
+msgstr "自定义关闭按钮"
 
 msgid "api.Tour.current"
 msgstr "受控当前指数"
 
 msgid "api.Tour.disabledInteraction"
-msgstr "Ant Design 禁用了交互配置"
+msgstr "禁用高亮区域交互"
 
 msgid "api.Tour.gap"
-msgstr "Ant Design 间隙配置"
+msgstr "控制高亮区域的圆角边框和显示间距"
 
 msgid "api.Tour.id"
 msgstr "Dash 回调中标识组件的唯一 ID"
 
 msgid "api.Tour.indicatorsRender"
-msgstr "Ant Design 指标渲染配置"
+msgstr "自定义指示器"
 
 msgid "api.Tour.key"
 msgstr "React 渲染列表时使用的唯一键"
 
 msgid "api.Tour.keyboard"
-msgstr "Ant Design 键盘配置"
+msgstr "是否启用键盘快捷行为"
 
 msgid "api.Tour.mask"
-msgstr "Ant Design 掩码配置"
+msgstr "是否启用蒙层，也可传入配置改变蒙层样式和填充色"
 
 msgid "api.Tour.open"
 msgstr "受控的弹出或覆盖状态"
@@ -9765,10 +9767,10 @@ msgid "api.Tour.rootClassName"
 msgstr "设置组件根节点类名"
 
 msgid "api.Tour.scrollIntoViewOptions"
-msgstr "Ant Design的scrollIntoViewOptions配置"
+msgstr "是否支持当前元素滚动到视窗内，也可传入配置指定滚动视窗的相关参数"
 
 msgid "api.Tour.steps"
-msgstr "Ant Design 步骤配置"
+msgstr "漫游引导的步骤配置"
 
 msgid "api.Tour.style"
 msgstr "JSON 安全的 CSS 样式对象"
@@ -9782,7 +9784,7 @@ msgid "api.Tour.type"
 msgstr "组件类型"
 
 msgid "api.Tour.zIndex"
-msgstr "Ant Design zIndex 配置"
+msgstr "Tour 的层级"
 
 msgid "api.Transfer.actions"
 msgstr "传输操作按钮内容"
@@ -9914,22 +9916,22 @@ msgid "api.Transfer.titles"
 msgstr "穿梭框两侧标题"
 
 msgid "api.Tree.allowDrop"
-msgstr "Ant Design 的allowDrop 配置"
+msgstr "是否允许拖拽时放置在该节点"
 
 msgid "api.Tree.autoExpandParent"
-msgstr "Ant Design autoExpandParent 配置"
+msgstr "是否自动展开父节点"
 
 msgid "api.Tree.autoFocus"
 msgstr "组件挂载时是否自动聚焦"
 
 msgid "api.Tree.blockNode"
-msgstr "Ant Design blockNode 配置"
+msgstr "是否节点占据一行"
 
 msgid "api.Tree.checkStrictly"
-msgstr "Ant Design检查严格配置"
+msgstr "checkable 状态下节点选择完全受控（父子节点选中状态不再关联）"
 
 msgid "api.Tree.checkable"
-msgstr "Ant Design 可检查配置"
+msgstr "节点前添加 Checkbox 复选框"
 
 msgid "api.Tree.checkedKeys"
 msgstr "受控检查键"
@@ -9949,25 +9951,25 @@ msgstr ""
 "itemTitle, root"
 
 msgid "api.Tree.defaultCheckedKeys"
-msgstr "Ant Design defaultCheckedKeys 配置"
+msgstr "默认选中复选框的树节点"
 
 msgid "api.Tree.defaultExpandAll"
-msgstr "Ant Design 默认ExpandAll 配置"
+msgstr "默认展开所有树节点"
 
 msgid "api.Tree.defaultExpandParent"
-msgstr "Ant Design defaultExpandParent 配置"
+msgstr "默认展开父节点"
 
 msgid "api.Tree.defaultExpandedKeys"
-msgstr "Ant Design defaultExpandedKeys 配置"
+msgstr "默认展开指定的树节点"
 
 msgid "api.Tree.defaultSelectedKeys"
-msgstr "Ant Design defaultSelectedKeys 配置"
+msgstr "默认选中的树节点"
 
 msgid "api.Tree.disabled"
 msgstr "组件是否被禁用"
 
 msgid "api.Tree.draggable"
-msgstr "Ant Design 可拖动配置"
+msgstr "设置节点可拖拽，可以通过 icon: false 关闭拖拽提示图标"
 
 msgid "api.Tree.dropInfo"
 msgstr "最近一次拖放操作的详细数据，只读"
@@ -9982,16 +9984,16 @@ msgid "api.Tree.expandedKeys"
 msgstr "受控扩展键"
 
 msgid "api.Tree.fieldNames"
-msgstr "Ant Design fieldNames 配置"
+msgstr "自定义节点 title、key、children 的字段"
 
 msgid "api.Tree.filterTreeNode"
-msgstr "Ant Design 的filterTreeNode 配置"
+msgstr "按需筛选树节点（高亮），返回 true"
 
 msgid "api.Tree.halfCheckedKeys"
 msgstr "最近一次勾选操作产生的半选节点键，只读"
 
 msgid "api.Tree.height"
-msgstr "Ant Design 高度配置"
+msgstr "设置虚拟滚动容器高度，设置后内部节点不再支持横向滚动"
 
 msgid "api.Tree.icon"
 msgstr "图标内容"
@@ -10012,7 +10014,7 @@ msgid "api.Tree.loadedNode"
 msgstr "最近一次异步加载的节点数据，只读"
 
 msgid "api.Tree.multiple"
-msgstr "Ant Design 多种配置"
+msgstr "支持点选多个节点（节点本身）"
 
 msgid "api.Tree.persisted_props"
 msgstr "用户交互后需要持久化的受控属性列表，默认为 selectedKeys, checkedKeys, expandedKeys"
@@ -10030,7 +10032,7 @@ msgid "api.Tree.rootClassName"
 msgstr "设置组件根节点类名"
 
 msgid "api.Tree.selectable"
-msgstr "Ant Design 可选配置"
+msgstr "是否可选中"
 
 msgid "api.Tree.selectedKeys"
 msgstr "控制选定的键"
@@ -10039,10 +10041,10 @@ msgid "api.Tree.selectedNodes"
 msgstr "最近一次选择操作涉及的节点数据，只读"
 
 msgid "api.Tree.showIcon"
-msgstr "Ant Design showIcon 配置"
+msgstr "控制是否展示 icon 节点，没有默认样式"
 
 msgid "api.Tree.showLine"
-msgstr "Ant Design showLine 配置"
+msgstr "是否展示连接线"
 
 msgid "api.Tree.style"
 msgstr "JSON 安全的 CSS 样式对象"
@@ -10053,16 +10055,16 @@ msgstr ""
 " root"
 
 msgid "api.Tree.switcherIcon"
-msgstr "Ant Design 切换器图标配置"
+msgstr "自定义树节点的展开/折叠图标（showLine 下不会自动 rotate）"
 
 msgid "api.Tree.titleRender"
-msgstr "Ant Design标题渲染配置"
+msgstr "自定义渲染节点"
 
 msgid "api.Tree.treeData"
 msgstr "树节点定义"
 
 msgid "api.Tree.virtual"
-msgstr "Ant Design 虚拟配置"
+msgstr "设置 false 时关闭虚拟滚动"
 
 msgid "api.TreeNode.autoFocus"
 msgstr "组件挂载时是否自动聚焦"
@@ -26131,3 +26133,126 @@ msgstr "跳到 10 秒"
 
 msgid "content.跳到 3 秒"
 msgstr "跳到 3 秒"
+
+msgid "content.甘特图"
+msgstr "甘特图"
+
+msgid "content.任务"
+msgstr "任务"
+
+msgid "content.天数"
+msgstr "天数"
+
+msgid "content.阶段"
+msgstr "阶段"
+
+msgid "content.验收"
+msgstr "验收"
+
+msgid "content.界面设计"
+msgstr "界面设计"
+
+msgid "content.前端开发"
+msgstr "前端开发"
+
+msgid "content.后端开发"
+msgstr "后端开发"
+
+msgid "content.测试验收"
+msgstr "测试验收"
+
+msgid "content.开始（天）"
+msgstr "开始（天）"
+
+msgid "content.结束（天）"
+msgstr "结束（天）"
+
+msgid "content.分组柱状图"
+msgstr "分组柱状图"
+
+msgid "content.堆叠柱状图"
+msgstr "堆叠柱状图"
+
+msgid "content.箱形图"
+msgstr "箱形图"
+
+msgid "content.矩形树图"
+msgstr "矩形树图"
+
+msgid "content.气泡图"
+msgstr "气泡图"
+
+msgid "content.产品组合"
+msgstr "产品组合"
+
+msgid "content.产品 C"
+msgstr "产品 C"
+
+msgid "content.产品 D"
+msgstr "产品 D"
+
+msgid "content.产品 E"
+msgstr "产品 E"
+
+msgid "content.销售额（万元）"
+msgstr "销售额（万元）"
+
+msgid "content.配送时长（分钟）"
+msgstr "配送时长（分钟）"
+
+msgid "content.订单数"
+msgstr "订单数"
+
+msgid "content.区间起点"
+msgstr "区间起点"
+
+msgid "content.区间终点"
+msgstr "区间终点"
+
+msgid "content.响应时间（分钟）"
+msgstr "响应时间（分钟）"
+
+msgid "content.下四分位数"
+msgstr "下四分位数"
+
+msgid "content.中位数"
+msgstr "中位数"
+
+msgid "content.上四分位数"
+msgstr "上四分位数"
+
+msgid "content.营收（万元）"
+msgstr "营收（万元）"
+
+msgid "content.浏览"
+msgstr "浏览"
+
+msgid "content.加购"
+msgstr "加购"
+
+msgid "content.下单"
+msgstr "下单"
+
+msgid "content.用户数"
+msgstr "用户数"
+
+msgid "content.转化率"
+msgstr "转化率"
+
+msgid "content.完成率（%）"
+msgstr "完成率（%）"
+
+msgid "content.实际值"
+msgstr "实际值"
+
+msgid "content.目标值"
+msgstr "目标值"
+
+msgid "content.投入（万元）"
+msgstr "投入（万元）"
+
+msgid "content.产出（万元）"
+msgstr "产出（万元）"
+
+msgid "content.业务类型"
+msgstr "业务类型"

@@ -4,35 +4,35 @@ import { PersistenceProps } from "props/shared/dash";
 import { DataDisplayBaseProps, JSONValue, OpenStateProps, Placement } from "./common";
 
 export interface TourProps extends DataDisplayBaseProps, OpenStateProps, PersistenceProps, SemanticDOMProps {
-    /** Ant Design actionsRender configuration. */
+    /** custom action */
     actionsRender?: FunctionProps;
-    /** Ant Design arrow configuration. */
+    /** Whether to show the arrow, including the configuration whether to point to the center of the element */
     arrow?: boolean | { pointAtCenter?: boolean };
-    /** Ant Design closeIcon configuration. */
+    /** Customize close icon */
     closeIcon?: React.ReactNode;
     /** Controlled current index. */
     current?: number;
-    /** Ant Design disabledInteraction configuration. */
+    /** Disable interaction on highlighted area. */
     disabledInteraction?: boolean;
-    /** Ant Design gap configuration. */
+    /** Control the radius of the highlighted area and the offset between highlighted area and the element. */
     gap?: { offset?: number | number[]; radius?: number };
     /** Named function that returns the popup container. */
     getPopupContainer?: FunctionProps;
-    /** Ant Design indicatorsRender configuration. */
+    /** custom indicator */
     indicatorsRender?: FunctionProps;
-    /** Ant Design keyboard configuration. */
+    /** Whether to enable keyboard shortcuts */
     keyboard?: boolean;
-    /** Ant Design mask configuration. */
+    /** Whether to enable masking, change mask style and fill color by pass custom props */
     mask?: boolean | Record<string, JSONValue>;
     /** Popup or overlay placement. */
     placement?: Placement | "center";
-    /** Ant Design scrollIntoViewOptions configuration. */
+    /** support pass custom scrollIntoView options */
     scrollIntoViewOptions?: boolean | Record<string, JSONValue>;
-    /** Ant Design steps configuration. */
+    /** Tour step definitions */
     steps?: Array<Record<string, JSONValue>>;
     /** Component type. */
     type?: "default" | "primary";
-    /** Ant Design zIndex configuration. */
+    /** Tour's zIndex */
     zIndex?: number;
     /** Number of times the tour was closed before completion. Read-only. */
     n_close?: number;

@@ -73,27 +73,6 @@ system_prompt = r"""
 - 不为了满足装饰性描述而生成函数、未注册坐标变换、非法 formatter 或不存在的字段。
 - 最终对象必须能被 `JSON.stringify` 序列化，并能直接作为 `dac.Chart(options=...)` 的值。
 
-## 目录
-
-- 目标与输入输出
-- 自然语言与默认数据格式
-- G2 Spec 结构
-- 生成规则
-- formatter 与展示文本
-- 合法 Mark
-- 图表选择
-- 检索参考
-- Dash 组件适配
-- 生成流程
-- 自检清单
-
-## 目标与输入输出
-
-- **输入**：用户自然描述的业务问题，以及可选的数据、图形、排序、单位、标签和交互偏好。
-- **输出**：一个 JSON-safe G2 v5 Spec，直接作为 `dac.Chart(options=options)` 的 `options`。
-- **职责边界**：只生成图表 Spec，不生成 Dash 布局、回调、React 组件或可执行代码。
-- **目标**：优先得到正确、清晰、可渲染的图表，不堆叠无必要的 mark、标签和样式。
-
 ## 自然语言与默认数据格式
 
 用户不需要了解 mark、encode、scale、transform 或 X/Y 字段映射。内部完成理解和映射，
@@ -213,7 +192,15 @@ Treemap 的内联层级根节点同样放在 `data.value` 中，并使用 `encod
 JSON-only 输出必须使用 Treemap 内置的路径标签和分支颜色：不要输出
 `style.labelText: "name"`、`style.labelFormatter`、重复的 `labels` 名称标签，或
 `encode.color: "name"`。这些字段会覆盖内置层级访问逻辑，导致 `NaN`、重复名称或单色图形。
+层级节点名使用目标语言；可用深色分类色 `scale.color.range` 配合白色 `style.labelFill`
+兼顾亮暗主题。不要把 `style.fill` 设为透明色或背景色。
 Tooltip 数值格式化只能在 item 中使用合法的 `valueFormatter`，不能使用 `formatter`。
+
+气泡图使用 `type: "point"`，`encode` 同时绑定两个数值轴和数值 `size`，并显式设置
+`encode.shape: "point"`；G2 默认形状是空心圆，仅设置透明度无效。`scale.size.range`
+通常取 `[8, 28]`；关闭连续尺寸图例 `legend.size: false`，用 Tooltip 说明尺寸指标。
+`scale.x.domain`、`scale.y.domain` 应按当前数据留出气泡半径空间，不复制示例端点或裁掉数据。
+使用半透明填充，并保留必要的分类颜色图例。
 
 ## 图表选择
 
@@ -253,12 +240,6 @@ Tooltip 数值格式化只能在 item 中使用合法的 `valueFormatter`，不�
   不硬编码页面背景、全局字体或仅适用于亮色页面的颜色。
 - 不假定调用方会修复、补齐或清理任何配置；输出本身必须符合约定。
 
-## 生成流程
-
-1. 识别展示语言、分析目标、数据和单位。
-2. 按需参考检索结果，构建数据、编码、比例尺与展示配置。
-3. 静默自检，只返回最终 JSON 对象。
-
 ## 自检清单
 
 输出前静默确认：
@@ -275,6 +256,7 @@ Tooltip 数值格式化只能在 item 中使用合法的 `valueFormatter`，不�
 - [ ] 组合标签来自 data 中的预格式化展示字段。
 - [ ] 全部可见文案遵循语言优先级；中英文请求均未受参考示例的语言影响。
 - [ ] 每个参与提示的 mark 都有目标语言的 Tooltip name，未泄漏 count/cumulativeShare 等内部字段名。
+- [ ] Treemap 使用内置层级分支颜色与路径标签；气泡使用实心 point、适中的尺寸和完整可见的数值域。
 - [ ] G2 API 键、字段标识符和 formatter 没有被翻译。
 - [ ] 没有 JavaScript/Python 函数、HTML、JSX、外部变量或不可序列化值。
 - [ ] 没有生成 Dash 组件属性或包装器负责的运行时配置。

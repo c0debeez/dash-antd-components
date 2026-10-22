@@ -6,30 +6,30 @@ import { DataDisplayBaseProps, JSONValue } from "./common";
 export interface CardProps extends DataDisplayBaseProps, PersistenceProps, SemanticDOMProps {
     /** Card action nodes. A Python list of Dash components is accepted. */
     actions?: React.ReactNode[];
-    /** Ant Design activeTabKey configuration. */
+    /** Current TabPane's key */
     activeTabKey?: string;
-    /** Ant Design cover configuration. */
+    /** Card cover */
     cover?: React.ReactNode;
-    /** Ant Design defaultActiveTabKey configuration. */
+    /** Initial active TabPane's key, if activeTabKey is not set */
     defaultActiveTabKey?: string;
-    /** Ant Design extra configuration. */
+    /** Content to render in the top-right corner of the card */
     extra?: React.ReactNode;
-    /** Ant Design hoverable configuration. */
+    /** Lift up when hovering card */
     hoverable?: boolean;
     /** Whether to show a loading state. */
     loading?: boolean;
     /** Component size. */
     size?: "small" | "medium";
-    /** Ant Design tabBarExtraContent configuration. */
+    /** Extra content in tab bar */
     tabBarExtraContent?: React.ReactNode;
-    /** Ant Design tabList configuration. */
+    /** List of TabPane's head */
     tabList?: Array<Record<string, JSONValue>>;
-    /** Ant Design tabProps configuration. */
+    /** Tabs */
     tabProps?: Record<string, JSONValue>;
     /** Title content. */
     title?: React.ReactNode;
     /** Card type. Ant Design currently accepts "inner". */
     type?: string;
-    /** Ant Design variant configuration. */
+    /** Variants of Card */
     variant?: "outlined" | "borderless";
 }

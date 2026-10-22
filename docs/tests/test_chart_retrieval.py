@@ -2,10 +2,11 @@ import json
 from pathlib import Path
 
 from fastapi.testclient import TestClient
-
-from src import create_app
 from src.api.services.chart_retrieval import load_chart_index, search_chart_examples
 from src.config import CHART_REFERENCES_PATH
+
+from dash_antd_components.validators.chart import validate_options
+from src import create_app
 
 ROOT = Path(__file__).parents[1]
 CORPUS_PATH = ROOT / "src" / "resources" / "chart" / "examples.json"
@@ -48,6 +49,28 @@ def test_local_chart_retrieval_ranks_chart_intent_without_network():
     assert heatmap[0]["options"]["type"] == "cell"
     assert sankey[0]["options"]["type"] == "sankey"
     assert all(0 < result["score"] <= 1 for result in donut + heatmap + sankey)
+
+
+def test_treemap_and_bubble_queries_find_renderable_references():
+    load_chart_index.cache_clear()
+    for query, reference_id in (
+        ("矩形树图", "dac-reference-treemap"),
+        ("treemap", "dac-reference-treemap"),
+        ("气泡图", "dac-reference-bubble"),
+        ("bubble chart", "dac-reference-bubble"),
+    ):
+        reference = search_chart_examples(query, 1)[0]
+        assert reference["id"] == reference_id
+        assert validate_options(reference["options"]) == []
+
+    treemap = search_chart_examples("treemap", 1)[0]["options"]
+    assert treemap["encode"] == {"value": "value"}
+    assert treemap["style"]["labelFill"] == "#fff"
+
+    bubble = search_chart_examples("bubble chart", 1)[0]["options"]
+    assert bubble["encode"]["shape"] == "point"
+    assert bubble["legend"]["size"] is False
+    assert bubble["scale"]["size"]["range"] == [10, 28]
 
 
 def test_maintained_references_are_indexed_without_replacing_generated_examples():

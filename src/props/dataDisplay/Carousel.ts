@@ -3,55 +3,55 @@ import { FunctionProps } from "props/shared/common";
 import { DataDisplayBaseProps, JSONValue } from "./common";
 
 export interface CarouselProps extends DataDisplayBaseProps {
-    /** Ant Design accessibility configuration. */
+    /** Enable keyboard navigation between slides */
     accessibility?: boolean;
-    /** Ant Design adaptiveHeight configuration. */
+    /** Adjust the slide's height automatically */
     adaptiveHeight?: boolean;
     /** Named function used to append carousel dots. */
     appendDots?: FunctionProps;
-    /** Ant Design arrows configuration. */
+    /** Whether to show switch arrows */
     arrows?: boolean;
-    /** Ant Design autoplay configuration. */
+    /** Whether to scroll automatically, you can specify autoplay={{ dotDuration: true }} to display the progress bar */
     autoplay?: boolean | { dotDuration?: boolean };
-    /** Ant Design autoplaySpeed configuration. */
+    /** Delay between each auto scroll (in milliseconds) */
     autoplaySpeed?: number;
-    /** Ant Design centerMode configuration. */
+    /** Center the active slide and show parts of adjacent slides */
     centerMode?: boolean;
-    /** Ant Design centerPadding configuration. */
+    /** Padding around the centered slide */
     centerPadding?: string;
-    /** Ant Design cssEase configuration. */
+    /** CSS timing function for slide transitions */
     cssEase?: string;
     /** Named function used to render paging controls. */
     customPaging?: FunctionProps;
-    /** Ant Design dotPlacement configuration. */
+    /** The position of the dots, which can be one of top bottom start end */
     dotPlacement?: "top" | "bottom" | "start" | "end";
-    /** Ant Design dots configuration. */
+    /** Whether to show the dots at the bottom of the gallery, object for dotsClass */
     dots?: boolean | { className?: string };
-    /** Ant Design draggable configuration. */
+    /** Enable scrollable via dragging on desktop */
     draggable?: boolean;
-    /** Ant Design easing configuration. */
+    /** Transition interpolation function name */
     easing?: string;
-    /** Ant Design edgeFriction configuration. */
+    /** Resistance when swiping beyond the first or last slide */
     edgeFriction?: number;
-    /** Ant Design effect configuration. */
+    /** Transition effect */
     effect?: "scrollx" | "fade";
-    /** Ant Design fade configuration. */
+    /** Whether to use fade transition */
     fade?: boolean;
-    /** Ant Design focusOnSelect configuration. */
+    /** Select a slide when it is clicked */
     focusOnSelect?: boolean;
-    /** Ant Design infinite configuration. */
+    /** Infinitely wrap around contents */
     infinite?: boolean;
-    /** Ant Design initialSlide configuration. */
+    /** Zero-based index of the initially displayed slide */
     initialSlide?: number;
-    /** Ant Design lazyLoad configuration. */
+    /** Slide loading strategy: ondemand, progressive or anticipated */
     lazyLoad?: "ondemand" | "progressive" | "anticipated";
     /** Custom next arrow node. */
     nextArrow?: React.ReactNode;
-    /** Ant Design pauseOnDotsHover configuration. */
+    /** Pause autoplay while hovering over the navigation dots */
     pauseOnDotsHover?: boolean;
-    /** Ant Design pauseOnFocus configuration. */
+    /** Pause autoplay when a slide receives focus */
     pauseOnFocus?: boolean;
-    /** Ant Design pauseOnHover configuration. */
+    /** Pause autoplay while hovering over the carousel */
     pauseOnHover?: boolean;
     /** Custom previous arrow node. */
     prevArrow?: React.ReactNode;
@@ -65,36 +65,36 @@ export interface CarouselProps extends DataDisplayBaseProps {
     slide?: string;
     /** Slides per row. */
     slidesPerRow?: number;
-    /** Ant Design slidesToScroll configuration. */
+    /** Number of slides advanced per navigation action */
     slidesToScroll?: number;
-    /** Ant Design slidesToShow configuration. */
+    /** Number of slides visible at once */
     slidesToShow?: number;
-    /** Ant Design speed configuration. */
+    /** Animation speed in milliseconds */
     speed?: number;
     /** Slide index forwarded to Ant Design slickGoTo. */
     slickGoTo?: number;
-    /** Ant Design swipe configuration. */
+    /** Allow swiping between slides */
     swipe?: boolean;
-    /** Ant Design swipeToSlide configuration. */
+    /** Allow a swipe to advance directly to the nearest slide */
     swipeToSlide?: boolean;
-    /** Ant Design touchMove configuration. */
+    /** Allow touch gestures to move slides */
     touchMove?: boolean;
     /** Touch swipe threshold. */
     touchThreshold?: number;
-    /** Ant Design useCSS configuration. */
+    /** Use CSS transitions for slide animation */
     useCSS?: boolean;
     /** Whether to use CSS transforms. */
     useTransform?: boolean;
     /** Whether slides use variable widths. */
     variableWidth?: boolean;
-    /** Ant Design vertical configuration. */
+    /** Arrange slides vertically */
     vertical?: boolean;
     /** Whether vertical swiping is enabled. */
     verticalSwiping?: boolean;
-    /** Ant Design waitForAnimate configuration. */
+    /** Whether to wait for the animation when switching */
     waitForAnimate?: boolean;
     /** Current slide index reported to Dash. */
     current?: number;
-    /** Ant Design previous configuration. */
+    /** Previous slide index reported after a change */
     previous?: number;
 }

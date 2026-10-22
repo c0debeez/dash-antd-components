@@ -630,6 +630,61 @@ PIE_DATA = [
 
 PIE_COLORS = ["#5B8FF9", "#5AD8A6", "#F6BD16", "#E8684A", "#6DC8EC"]
 
+GANTT_DATA = [
+    {"task": "需求分析", "phase": "规划", "start": 1, "end": 4},
+    {"task": "界面设计", "phase": "规划", "start": 3, "end": 7},
+    {"task": "前端开发", "phase": "开发", "start": 6, "end": 13},
+    {"task": "后端开发", "phase": "开发", "start": 5, "end": 14},
+    {"task": "测试验收", "phase": "验收", "start": 13, "end": 17},
+]
+
+COMPARISON_DATA = [
+    {"month": month, "product": product, "sales": sales}
+    for month, first, second in (("一月", 42, 31), ("二月", 48, 35), ("三月", 55, 39), ("四月", 61, 44))
+    for product, sales in (("产品 A", first), ("产品 B", second))
+]
+
+HISTOGRAM_DATA = [
+    {"start": start, "end": start + 10, "count": count}
+    for start, count in ((0, 4), (10, 12), (20, 27), (30, 38), (40, 29), (50, 16), (60, 7))
+]
+
+BOX_DATA = [
+    {"product": "产品 A", "min": 18, "q1": 27, "median": 34, "q3": 42, "max": 53, "stats": [18, 27, 34, 42, 53]},
+    {"product": "产品 B", "min": 22, "q1": 32, "median": 39, "q3": 47, "max": 58, "stats": [22, 32, 39, 47, 58]},
+    {"product": "产品 C", "min": 14, "q1": 24, "median": 31, "q3": 40, "max": 49, "stats": [14, 24, 31, 40, 49]},
+]
+
+TREEMAP_DATA = {
+    "name": "产品组合",
+    "children": [
+        {"name": "软件", "children": [{"name": "产品 A", "value": 86}, {"name": "产品 B", "value": 64}]},
+        {"name": "服务", "children": [{"name": "产品 C", "value": 72}, {"name": "产品 D", "value": 49}]},
+    ],
+}
+
+FUNNEL_DATA = [
+    {"stage": "访问", "users": 1200, "rate": "100%"},
+    {"stage": "浏览", "users": 860, "rate": "71.7%"},
+    {"stage": "加购", "users": 490, "rate": "40.8%"},
+    {"stage": "下单", "users": 310, "rate": "25.8%"},
+    {"stage": "支付", "users": 245, "rate": "20.4%"},
+]
+
+BULLET_DATA = [
+    {"metric": "产品 A", "maximum": 100, "actual": 74, "target": 80},
+    {"metric": "产品 B", "maximum": 100, "actual": 91, "target": 85},
+    {"metric": "产品 C", "maximum": 100, "actual": 63, "target": 75},
+]
+
+BUBBLE_DATA = [
+    {"product": "产品 A", "input": 32, "output": 55, "users": 18, "group": "软件"},
+    {"product": "产品 B", "input": 45, "output": 72, "users": 26, "group": "软件"},
+    {"product": "产品 C", "input": 58, "output": 66, "users": 34, "group": "服务"},
+    {"product": "产品 D", "input": 67, "output": 87, "users": 42, "group": "服务"},
+    {"product": "产品 E", "input": 76, "output": 79, "users": 31, "group": "软件"},
+]
+
 SCATTER_DATA = [
     {"name": "Alpha", "x": 12, "y": 28, "group": "A"},
     {"name": "Beta", "x": 19, "y": 43, "group": "A"},
@@ -1161,6 +1216,200 @@ def pie_chart():
     )
 
 
+def gantt_chart():
+    return dac.Chart(
+        id={"type": "chart-theme-chart", "index": "gantt"},
+        options={
+            "type": "interval",
+            "data": GANTT_DATA,
+            "encode": {"x": "task", "y": "start", "y1": "end", "color": "phase"},
+            "coordinate": {"transform": [{"type": "transpose"}]},
+            "axis": {"x": {"title": "任务"}, "y": {"title": "天数"}},
+            "legend": {"color": {"title": "阶段"}},
+            "tooltip": tooltip_items(
+                ("task", "任务"),
+                ("phase", "阶段"),
+                ("start", "开始（天）"),
+                ("end", "结束（天）"),
+            ),
+        },
+        responsive=True,
+        style={"height": 400, "width": "100%"},
+    )
+
+
+def grouped_column_chart():
+    return dac.Chart(
+        id={"type": "chart-theme-chart", "index": "grouped-column"},
+        options={
+            "type": "interval",
+            "data": COMPARISON_DATA,
+            "encode": {"x": "month", "y": "sales", "color": "product"},
+            "transform": [{"type": "dodgeX"}],
+            "axis": {"x": {"title": "月份"}, "y": {"title": "销售额（万元）"}},
+            "legend": {"color": {"title": "产品"}},
+            "tooltip": tooltip_items(("month", "月份"), ("product", "产品"), ("sales", "销售额（万元）")),
+        },
+        responsive=True,
+        style={"height": 400, "width": "100%"},
+    )
+
+
+def stacked_column_chart():
+    return dac.Chart(
+        id={"type": "chart-theme-chart", "index": "stacked-column"},
+        options={
+            "type": "interval",
+            "data": COMPARISON_DATA,
+            "encode": {"x": "month", "y": "sales", "color": "product"},
+            "transform": [{"type": "stackY"}],
+            "axis": {"x": {"title": "月份"}, "y": {"title": "销售额（万元）"}},
+            "legend": {"color": {"title": "产品"}},
+            "tooltip": tooltip_items(("month", "月份"), ("product", "产品"), ("sales", "销售额（万元）")),
+        },
+        responsive=True,
+        style={"height": 400, "width": "100%"},
+    )
+
+
+def histogram_chart():
+    return dac.Chart(
+        id={"type": "chart-theme-chart", "index": "histogram"},
+        options={
+            "type": "rect",
+            "data": HISTOGRAM_DATA,
+            "encode": {"x": "start", "x1": "end", "y": "count"},
+            "axis": {"x": {"title": "配送时长（分钟）"}, "y": {"title": "订单数"}},
+            "tooltip": tooltip_items(("start", "区间起点"), ("end", "区间终点"), ("count", "订单数")),
+        },
+        responsive=True,
+        style={"height": 400, "width": "100%"},
+    )
+
+
+def box_chart():
+    return dac.Chart(
+        id={"type": "chart-theme-chart", "index": "box"},
+        options={
+            "type": "box",
+            "data": BOX_DATA,
+            "encode": {"x": "product", "y": "stats", "color": "product"},
+            "axis": {"x": {"title": "产品"}, "y": {"title": "响应时间（分钟）"}},
+            "legend": {"color": {"title": "产品"}},
+            "tooltip": tooltip_items(
+                ("product", "产品"),
+                ("min", "最小值"),
+                ("q1", "下四分位数"),
+                ("median", "中位数"),
+                ("q3", "上四分位数"),
+                ("max", "最大值"),
+            ),
+        },
+        responsive=True,
+        style={"height": 400, "width": "100%"},
+    )
+
+
+def treemap_chart():
+    return dac.Chart(
+        id={"type": "chart-theme-chart", "index": "treemap"},
+        options={
+            "type": "treemap",
+            "data": {"value": TREEMAP_DATA},
+            "layout": {"tile": "treemapSquarify", "paddingInner": 3},
+            "encode": {"value": "value"},
+            "scale": {"color": {"range": ["#1765c1", "#087f6b"]}},
+            "legend": False,
+            "style": {"labelFontSize": 12, "labelFill": "#fff"},
+            "tooltip": {"title": False, "items": [{"field": "value", "name": "营收（万元）"}]},
+        },
+        responsive=True,
+        style={"height": 400, "width": "100%"},
+    )
+
+
+def funnel_chart():
+    return dac.Chart(
+        id={"type": "chart-theme-chart", "index": "funnel"},
+        options={
+            "type": "interval",
+            "data": FUNNEL_DATA,
+            "encode": {"x": "stage", "y": "users", "color": "stage", "shape": "funnel"},
+            "transform": [{"type": "symmetryY"}],
+            "coordinate": {"transform": [{"type": "transpose"}]},
+            "scale": {"x": {"padding": 0}},
+            "axis": False,
+            "legend": {"color": {"title": "阶段"}},
+            "tooltip": tooltip_items(("stage", "阶段"), ("users", "用户数"), ("rate", "转化率")),
+        },
+        responsive=True,
+        style={"height": 400, "width": "100%"},
+    )
+
+
+def bullet_chart():
+    return dac.Chart(
+        id={"type": "chart-theme-chart", "index": "bullet"},
+        options={
+            "type": "view",
+            "data": BULLET_DATA,
+            "coordinate": {"transform": [{"type": "transpose"}]},
+            "axis": {"x": {"title": "产品"}, "y": {"title": "完成率（%）"}},
+            "legend": False,
+            "children": [
+                {
+                    "type": "interval",
+                    "encode": {"x": "metric", "y": "maximum"},
+                    "style": {"fill": "#8c8c8c", "fillOpacity": 0.22, "maxWidth": 34},
+                    "tooltip": False,
+                },
+                {
+                    "type": "interval",
+                    "encode": {"x": "metric", "y": "actual", "color": "metric"},
+                    "style": {"maxWidth": 16},
+                    "tooltip": tooltip_items(("metric", "产品"), ("actual", "实际值"), ("target", "目标值")),
+                },
+                {
+                    "type": "point",
+                    "encode": {"x": "metric", "y": "target"},
+                    "style": {"size": 8, "lineWidth": 2},
+                    "tooltip": False,
+                },
+            ],
+        },
+        responsive=True,
+        style={"height": 400, "width": "100%"},
+    )
+
+
+def bubble_chart():
+    return dac.Chart(
+        id={"type": "chart-theme-chart", "index": "bubble"},
+        options={
+            "type": "point",
+            "data": BUBBLE_DATA,
+            "encode": {"x": "input", "y": "output", "size": "users", "color": "group", "shape": "point"},
+            "scale": {
+                "x": {"domain": [20, 90]},
+                "y": {"domain": [45, 100]},
+                "size": {"range": [10, 28]},
+            },
+            "style": {"fillOpacity": 0.7},
+            "axis": {"x": {"title": "投入（万元）"}, "y": {"title": "产出（万元）"}},
+            "legend": {"color": {"title": "业务类型"}, "size": False},
+            "tooltip": tooltip_items(
+                ("product", "产品"),
+                ("group", "业务类型"),
+                ("input", "投入（万元）"),
+                ("output", "产出（万元）"),
+                ("users", "用户数"),
+            ),
+        },
+        responsive=True,
+        style={"height": 400, "width": "100%"},
+    )
+
+
 def realtime_update():
     return dac.Flex(
         [
@@ -1427,6 +1676,15 @@ CHART_EXAMPLES = {
     "sankey": ("桑基图", sankey_chart),
     "sunburst": ("旭日图", sunburst_chart),
     "heatmap": ("热力图", heatmap_chart),
+    "gantt": ("甘特图", gantt_chart),
+    "grouped-column": ("分组柱状图", grouped_column_chart),
+    "stacked-column": ("堆叠柱状图", stacked_column_chart),
+    "histogram": ("直方图", histogram_chart),
+    "box": ("箱形图", box_chart),
+    "treemap": ("矩形树图", treemap_chart),
+    "funnel": ("漏斗图", funnel_chart),
+    "bullet": ("子弹图", bullet_chart),
+    "bubble": ("气泡图", bubble_chart),
 }
 
 
@@ -1440,11 +1698,12 @@ def selected_chart(chart_type):
 def chart_gallery():
     return dac.Flex(
         [
-            dac.RadioGroup(
+            dac.Select(
                 id="chart-chart-type",
                 value="radar",
                 options=[{"label": label, "value": key} for key, (label, _) in CHART_EXAMPLES.items()],
-                style={"display": "flex", "flexWrap": "wrap", "gap": 8},
+                showSearch=True,
+                style={"width": "min(100%, 280px)"},
             ),
             html.Div(selected_chart("radar"), id="chart-chart-result", style={"minWidth": 0, "height": 440}),
         ],

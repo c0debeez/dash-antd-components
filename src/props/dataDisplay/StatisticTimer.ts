@@ -1,7 +1,7 @@
 import { StatisticProps } from "./Statistic";
 
 export interface StatisticTimerProps extends StatisticProps {
-    /** Ant Design format configuration. */
+    /** Format as dayjs */
     format?: string;
     /** Component type. */
     type: "countdown" | "countup";

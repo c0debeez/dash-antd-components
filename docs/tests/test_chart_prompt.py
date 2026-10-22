@@ -82,8 +82,6 @@ def test_chart_system_prompt_targets_json_safe_dash_options():
     assert "不猜测未注册组件" in chart.system_prompt
     assert "严禁生成 `encode.sequential`" in chart.system_prompt
     assert "能被 `JSON.stringify` 序列化" in chart.system_prompt
-    assert "目录" in chart.system_prompt
-    assert "目标与输入输出" in chart.system_prompt
     assert "Content Retrieval Service" not in chart.system_prompt
     assert "<chart_retrieval_context>" not in chart.system_prompt
     assert "自然语言与默认数据格式" in chart.system_prompt
@@ -97,7 +95,6 @@ def test_chart_system_prompt_targets_json_safe_dash_options():
     assert "检索排序不是正确性保证" in chart.system_prompt
     assert "无相关参考时使用通用图形语法" in chart.system_prompt
     assert "Dash 组件适配" in chart.system_prompt
-    assert "生成流程" in chart.system_prompt
     assert "自检清单" in chart.system_prompt
     assert "G2 v5 Spec Mode" in chart.system_prompt
     assert "禁止输出 JavaScript/Python 函数" in chart.system_prompt
@@ -331,6 +328,13 @@ def test_chart_generated_treemap_uses_builtin_hierarchy_labels_and_colors():
     assert options["tooltip"] == {"items": [{"field": "value", "name": "Revenue", "valueFormatter": "~s"}]}
     assert "scale" not in options
     assert "legend" not in options
+
+
+def test_chart_prompt_documents_treemap_and_bubble_rendering_constraints():
+    assert '`encode.color: "name"`' in chart.system_prompt
+    assert '`encode.shape: "point"`' in chart.system_prompt
+    assert "`legend.size: false`" in chart.system_prompt
+    assert "`scale.x.domain`、`scale.y.domain`" in chart.system_prompt
 
 
 def test_chart_openai_demo_documents_server_side_generation():

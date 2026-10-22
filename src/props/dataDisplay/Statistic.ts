@@ -3,24 +3,24 @@ import { FunctionProps, SemanticDOMProps } from "props/shared/common";
 import { DataDisplayBaseProps } from "./common";
 
 export interface StatisticProps extends DataDisplayBaseProps, SemanticDOMProps {
-    /** Ant Design decimalSeparator configuration. */
+    /** The decimal separator */
     decimalSeparator?: string;
-    /** Ant Design formatter configuration. */
+    /** Customize value display logic */
     formatter?: FunctionProps;
-    /** Ant Design groupSeparator configuration. */
+    /** Group separator */
     groupSeparator?: string;
     /** Whether to show a loading state. */
     loading?: boolean;
-    /** Ant Design precision configuration. */
+    /** The precision of input value */
     precision?: number;
-    /** Ant Design prefix configuration. */
+    /** The prefix node of value */
     prefix?: React.ReactNode;
-    /** Ant Design suffix configuration. */
+    /** The suffix node of value */
     suffix?: React.ReactNode;
     /** Title content. */
     title?: React.ReactNode;
     /** Displayed value. Accepts a number, string, or Dash component. */
     value?: React.ReactNode;
-    /** Ant Design valueRender configuration. */
+    /** Named function for rendering the statistic value */
     valueRender?: FunctionProps;
 }

@@ -3,25 +3,25 @@ import { SemanticDOMProps } from "props/shared/common";
 import { DataDisplayBaseProps } from "./common";
 
 export interface BadgeProps extends DataDisplayBaseProps, SemanticDOMProps {
-    /** Ant Design color configuration. */
+    /** Customize Badge dot color */
     color?: string;
-    /** Ant Design count configuration. */
+    /** Number to show in badge */
     count?: React.ReactNode;
-    /** Ant Design dot configuration. */
+    /** Whether to display a red dot instead of count */
     dot?: boolean;
-    /** Ant Design offset configuration. */
+    /** Set offset of the badge dot */
     offset?: Array<number | string>;
-    /** Ant Design overflowCount configuration. */
+    /** Max count to show */
     overflowCount?: number;
-    /** Ant Design scrollNumberPrefixCls configuration. */
+    /** CSS class prefix for the count display */
     scrollNumberPrefixCls?: string;
-    /** Ant Design showZero configuration. */
+    /** Whether to show badge when count is zero */
     showZero?: boolean;
     /** Component size. */
     size?: "small" | "medium";
     /** Component status. */
     status?: "success" | "processing" | "default" | "error" | "warning";
-    /** Ant Design text configuration. */
+    /** If status is set, text sets the display text of the status dot */
     text?: React.ReactNode;
     /** Title content. */
     title?: string | false | null;

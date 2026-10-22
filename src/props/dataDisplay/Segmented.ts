@@ -3,7 +3,7 @@ import { PersistenceProps } from "props/shared/dash";
 import { DataDisplayBaseProps, JSONValue, Key } from "./common";
 
 export interface SegmentedProps extends DataDisplayBaseProps, PersistenceProps, SemanticDOMProps {
-    /** Ant Design block configuration. */
+    /** Option to fit width to its parent\'s width */
     block?: boolean;
     /** Initial uncontrolled value. */
     defaultValue?: Key;
@@ -13,14 +13,14 @@ export interface SegmentedProps extends DataDisplayBaseProps, PersistenceProps, 
     name?: string;
     /** Component option definitions. */
     options?: Array<Key | Record<string, JSONValue>>;
-    /** Ant Design orientation configuration. */
+    /** Orientation */
     orientation?: "horizontal" | "vertical";
-    /** Ant Design shape configuration. */
+    /** shape of Segmented */
     shape?: "default" | "round";
     /** Component size. */
     size?: "small" | "medium" | "large";
     /** Controlled component value. */
     value?: Key;
-    /** Ant Design vertical configuration. */
+    /** Orientation. Simultaneously existing with orientation, orientation takes priority */
     vertical?: boolean;
 }

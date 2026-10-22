@@ -341,21 +341,77 @@
       "sourcePath": "src/resources/chart/references.json"
     },
     {
-      "id": "dac-reference-bubble",
-      "title": "营销活动投入与转化 / Campaign investment and conversion",
-      "category": "point",
-      "description": "营销活动投入与转化 / Campaign investment and conversion",
+      "id": "dac-reference-treemap",
+      "title": "产品营收矩形树图 / Product revenue treemap",
+      "category": "treemap",
+      "description": "按业务分支展示产品营收占比 / Compare product revenue within business groups",
       "tags": [
+        "矩形树图",
+        "treemap",
+        "hierarchy product revenue"
+      ],
+      "useCases": [
+        "矩形树图",
+        "treemap hierarchy",
+        "product revenue by business group"
+      ],
+      "retrieveQueries": [
+        "矩形树图",
+        "treemap",
+        "hierarchical product revenue"
+      ],
+      "options": {
+        "type": "treemap",
+        "data": {
+          "value": {
+            "name": "产品组合",
+            "children": [
+              {
+                "name": "软件",
+                "children": [
+                  { "name": "产品 A", "value": 86 },
+                  { "name": "产品 B", "value": 64 }
+                ]
+              },
+              {
+                "name": "服务",
+                "children": [
+                  { "name": "产品 C", "value": 72 },
+                  { "name": "产品 D", "value": 49 }
+                ]
+              }
+            ]
+          }
+        },
+        "layout": { "tile": "treemapSquarify", "paddingInner": 3 },
+        "encode": { "value": "value" },
+        "scale": { "color": { "range": ["#1765c1", "#087f6b"] } },
+        "legend": false,
+        "style": { "labelFill": "#fff", "labelFontSize": 12 },
+        "tooltip": { "items": [{ "field": "value", "name": "营收（万元）" }] }
+      },
+      "sourceId": "dac-reference-treemap",
+      "sourcePath": "src/resources/chart/references.json"
+    },
+    {
+      "id": "dac-reference-bubble",
+      "title": "营销活动气泡图 / Campaign bubble chart",
+      "category": "point",
+      "description": "以气泡大小展示客户数、位置展示投入与转化 / Bubble size shows customers, position shows investment and conversion",
+      "tags": [
+        "气泡图",
         "散点图",
         "bubble scatter",
         "investment conversion customers"
       ],
       "useCases": [
+        "气泡图",
         "散点图",
         "bubble scatter",
         "investment conversion customers"
       ],
       "retrieveQueries": [
+        "气泡图",
         "散点图",
         "bubble scatter",
         "investment conversion customers"
@@ -380,8 +436,15 @@
           "x": "investment",
           "y": "conversion",
           "size": "customers",
-          "color": "campaign"
+          "color": "campaign",
+          "shape": "point"
         },
+        "scale": {
+          "x": { "domain": [50, 95] },
+          "y": { "domain": [0.05, 0.1] },
+          "size": { "range": [10, 28] }
+        },
+        "style": { "fillOpacity": 0.7 },
         "axis": {
           "x": {
             "title": "投入（万元）"
@@ -394,7 +457,16 @@
         "legend": {
           "color": {
             "title": "营销活动"
-          }
+          },
+          "size": false
+        },
+        "tooltip": {
+          "items": [
+            { "field": "campaign", "name": "营销活动" },
+            { "field": "investment", "name": "投入（万元）" },
+            { "field": "conversion", "name": "转化率", "valueFormatter": ".1%" },
+            { "field": "customers", "name": "客户数" }
+          ]
         }
       },
       "sourceId": "dac-reference-bubble",

@@ -3,31 +3,31 @@ import { FunctionProps, SemanticDOMProps } from "props/shared/common";
 import { DataDisplayBaseProps, JSONValue, OpenStateProps, Placement } from "./common";
 
 export interface TooltipBaseProps extends DataDisplayBaseProps, OpenStateProps, SemanticDOMProps {
-    /** Ant Design align configuration. */
+    /** Popup alignment options */
     align?: Record<string, JSONValue>;
-    /** Ant Design arrow configuration. */
+    /** Whether to show an arrow, or point it at the target center */
     arrow?: boolean | { pointAtCenter?: boolean };
-    /** Ant Design autoAdjustOverflow configuration. */
+    /** Automatically adjust placement when the popup overflows */
     autoAdjustOverflow?: boolean;
-    /** Ant Design color configuration. */
+    /** The background color. After using this attribute, the internal text color will adapt automatically */
     color?: string;
-    /** Ant Design defaultOpen configuration. */
+    /** Whether the popup is open initially */
     defaultOpen?: boolean;
-    /** Ant Design destroyOnHidden configuration. */
+    /** Unmount popup content when hidden */
     destroyOnHidden?: boolean;
-    /** Ant Design fresh configuration. */
+    /** Keep popup content updated while hidden */
     fresh?: boolean;
-    /** Ant Design getPopupContainer configuration. */
+    /** Named function returning the popup container */
     getPopupContainer?: FunctionProps;
-    /** Ant Design mouseEnterDelay configuration. */
+    /** Delay in seconds before opening on mouse enter */
     mouseEnterDelay?: number;
-    /** Ant Design mouseLeaveDelay configuration. */
+    /** Delay in seconds before closing on mouse leave */
     mouseLeaveDelay?: number;
     /** Popup or overlay placement. */
     placement?: Placement;
-    /** Ant Design trigger configuration. */
+    /** Actions that open the popup: hover, focus, click or contextMenu */
     trigger?: "hover" | "focus" | "click" | "contextMenu" | Array<"hover" | "focus" | "click" | "contextMenu">;
-    /** Ant Design zIndex configuration. */
+    /** Popup stacking order */
     zIndex?: number;
 }
 

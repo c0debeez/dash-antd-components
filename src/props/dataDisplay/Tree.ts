@@ -4,39 +4,39 @@ import { PersistenceProps } from "props/shared/dash";
 import { DataDisplayBaseProps, JSONValue, Key } from "./common";
 
 export interface TreeProps extends Omit<DataDisplayBaseProps, "children">, PersistenceProps, SemanticDOMProps {
-    /** Ant Design allowDrop configuration. */
+    /** Whether to allow dropping on the node */
     allowDrop?: FunctionProps;
-    /** Ant Design autoExpandParent configuration. */
+    /** Whether to automatically expand a parent treeNode */
     autoExpandParent?: boolean;
-    /** Ant Design blockNode configuration. */
+    /** Whether treeNode fill remaining horizontal space */
     blockNode?: boolean;
-    /** Ant Design checkable configuration. */
+    /** Add a Checkbox before the treeNodes */
     checkable?: boolean | React.ReactNode;
     /** Controlled checked keys. */
     checkedKeys?: JSONValue;
-    /** Ant Design checkStrictly configuration. */
+    /** Check treeNode precisely; parent treeNode and children treeNodes are not associated */
     checkStrictly?: boolean;
-    /** Ant Design defaultCheckedKeys configuration. */
+    /** Specifies the keys of the default checked treeNodes */
     defaultCheckedKeys?: Key[];
-    /** Ant Design defaultExpandAll configuration. */
+    /** Whether to expand all treeNodes by default */
     defaultExpandAll?: boolean;
-    /** Ant Design defaultExpandedKeys configuration. */
+    /** Specify the keys of the default expanded treeNodes */
     defaultExpandedKeys?: Key[];
-    /** Ant Design defaultExpandParent configuration. */
+    /** If auto expand parent treeNodes when init */
     defaultExpandParent?: boolean;
-    /** Ant Design defaultSelectedKeys configuration. */
+    /** Specifies the keys of the default selected treeNodes */
     defaultSelectedKeys?: Key[];
     /** Whether the component is disabled. */
     disabled?: boolean;
-    /** Ant Design draggable configuration. */
+    /** Specifies whether this Tree or the node is draggable. Use icon: false to disable drag handler icon */
     draggable?: boolean | Record<string, JSONValue>;
     /** Controlled expanded keys. */
     expandedKeys?: Key[];
-    /** Ant Design fieldNames configuration. */
+    /** Customize node title, key, children field name */
     fieldNames?: { title?: string; key?: string; children?: string };
-    /** Ant Design filterTreeNode configuration. */
+    /** Defines a function to filter (highlight) treeNodes. When the function returns true, the corresponding treeNode will be highlighted */
     filterTreeNode?: FunctionProps;
-    /** Ant Design height configuration. */
+    /** Config virtual scroll height. Will not support horizontal scroll when enabled */
     height?: number;
     /** Icon content. */
     icon?: React.ReactNode | FunctionProps;
@@ -48,9 +48,9 @@ export interface TreeProps extends Omit<DataDisplayBaseProps, "children">, Persi
     loadData?: boolean | FunctionProps;
     /** Icon shown while an asynchronously loaded node is pending. */
     switcherLoadingIcon?: React.ReactNode | FunctionProps;
-    /** Ant Design multiple configuration. */
+    /** Allows selecting multiple treeNodes */
     multiple?: boolean;
-    /** Ant Design selectable configuration. */
+    /** Whether it can be selected */
     selectable?: boolean;
     /** Controlled selected keys. */
     selectedKeys?: Key[];
@@ -66,16 +66,16 @@ export interface TreeProps extends Omit<DataDisplayBaseProps, "children">, Persi
     eventKey?: Key;
     /** JSON-safe details from the latest drop operation. Read-only. */
     dropInfo?: JSONValue;
-    /** Ant Design showIcon configuration. */
+    /** Controls whether to display the icon node (no default style) */
     showIcon?: boolean;
-    /** Ant Design showLine configuration. */
+    /** Shows a connecting line */
     showLine?: boolean | { showLeafIcon?: boolean | React.ReactNode | FunctionProps };
-    /** Ant Design switcherIcon configuration. */
+    /** Customize expand/collapse icons for tree nodes (Will not rotate automatically in showLine mode) */
     switcherIcon?: React.ReactNode | FunctionProps;
-    /** Ant Design titleRender configuration. */
+    /** Customize tree node title render */
     titleRender?: FunctionProps;
     /** Tree node definitions. */
     treeData?: JSONValue[];
-    /** Ant Design virtual configuration. */
+    /** Disable virtual scroll when set to false */
     virtual?: boolean;
 }

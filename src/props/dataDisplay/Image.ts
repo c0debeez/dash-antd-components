@@ -3,15 +3,15 @@ import { DashNode, FunctionProps, SemanticDOMProps } from "props/shared/common";
 import { DataDisplayBaseProps, JSONValue, OpenStateProps } from "./common";
 
 export interface ImageProps extends DataDisplayBaseProps, OpenStateProps, SemanticDOMProps {
-    /** Ant Design alt configuration. */
+    /** Image description */
     alt?: string;
-    /** Ant Design fallback configuration. */
+    /** Fallback URL when load fails */
     fallback?: string;
-    /** Ant Design height configuration. */
+    /** Image height */
     height?: string | number;
     /** Ant Design placeholder content. */
     placeholder?: React.ReactNode;
-    /** Ant Design preview configuration. */
+    /** Preview configuration; set to false to disable */
     preview?:
         | boolean
         | {
@@ -50,11 +50,11 @@ export interface ImageProps extends DataDisplayBaseProps, OpenStateProps, Semant
               /** Named function used to render preview actions. */
               actionsRender?: FunctionProps;
           };
-    /** Ant Design src configuration. */
+    /** Image URL */
     src?: string;
-    /** Ant Design width configuration. */
+    /** Image width */
     width?: string | number;
-    /** Ant Design previewCurrent configuration. */
+    /** Current preview index reported to Dash */
     previewCurrent?: number;
     /** Number of times the image loaded successfully. Read-only. */
     n_load?: number;

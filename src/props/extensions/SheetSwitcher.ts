@@ -65,7 +65,7 @@ export interface SheetSwitcherProps extends DashBaseProps {
     title?: React.ReactNode;
     /** Trigger icon. */
     icon?: React.ReactNode;
-    /** Ant Design Popover configuration. */
+    /** Popover settings for the sheet switcher */
     popover?: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Disable opening the switcher. */
     disabled?: boolean;

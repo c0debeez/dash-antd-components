@@ -48,17 +48,17 @@ export interface TableExpandableConfig {
 }
 
 export interface TableProps extends Omit<DataDisplayBaseProps, "children">, PersistenceProps, SemanticDOMProps {
-    /** Ant Design bordered configuration. */
+    /** Whether to show all table borders */
     bordered?: boolean;
     /** Table column definitions. Set `searchable: true` for a built-in search filter dropdown or `editable: true` for immediate inline editing. Use `editable: {saveOnBlur: true, requiredMessage: "..."}` to edit on click, save on blur/Enter, and reject an empty value. Flat columns with plain Sortable titles automatically publish reordered columns on drop; no sorting callback is needed. Custom components, virtual tables, grouped headers and titles with callback IDs or custom handles/feedback retain their own sorting behavior. */
     columns?: JSONValue[];
     /** Default configuration applied to every column. */
     column?: Record<string, JSONValue>;
-    /** Ant Design components configuration. */
+    /** Override default table elements */
     components?: Record<string, JSONValue>;
     /** Table row records. Cell values may be JSON data or Dash components, including callback-enabled controls. */
     dataSource?: Array<Record<string, JSONValue | DashNode>>;
-    /** Ant Design expandable configuration. */
+    /** Config expandable content */
     expandable?: TableExpandableConfig;
     /** Fixed footer content or a named render function reference. */
     footer?: DashNode | FunctionProps;
@@ -68,50 +68,50 @@ export interface TableProps extends Omit<DataDisplayBaseProps, "children">, Pers
     loading?: boolean | Record<string, JSONValue>;
     /** Locale overrides. `emptyText` accepts text or a Dash component. */
     locale?: Record<string, JSONValue | DashNode>;
-    /** Ant Design pagination configuration. */
+    /** Config of pagination. You can ref table pagination config or full pagination document, hide it by setting it to false */
     pagination?: boolean | Record<string, JSONValue>;
-    /** Ant Design rowClassName configuration. */
+    /** Row's className */
     rowClassName?: string | FunctionProps;
-    /** Ant Design rowKey configuration. */
+    /** Row's unique key, could be a string or function that returns a string */
     rowKey?: string | FunctionProps;
     /** Whether table rows highlight on hover. */
     rowHoverable?: boolean;
     /** Row selection configuration. Custom selections accept `preset: "all" | "invert" | "none" | "odd" | "even"`. Changes publish selectedRowKeys and selectedRows. */
     rowSelection?: Record<string, JSONValue>;
-    /** Ant Design scroll configuration. */
+    /** Whether the table can be scrollable, config */
     scroll?: Record<string, JSONValue>;
     /** Scroll to a row index, row key, or vertical pixel offset. */
     scrollTo?: { index?: number; key?: Key; top?: number };
-    /** Ant Design showHeader configuration. */
+    /** Whether to show table header */
     showHeader?: boolean;
-    /** Ant Design showSorterTooltip configuration. */
+    /** The header show next sorter direction tooltip. It will be set as the property of Tooltip if its type is object */
     showSorterTooltip?: boolean | Record<string, JSONValue>;
     /** Table summary content rendered inside the Ant Design summary context. */
     summary?: React.ReactNode;
     /** Component size. */
     size?: "small" | "medium" | "large";
-    /** Ant Design sortDirections configuration. */
+    /** Supported sort way, could be ascend, descend */
     sortDirections?: Array<"ascend" | "descend">;
-    /** Ant Design sticky configuration. */
+    /** Set sticky header and scroll bar */
     sticky?: boolean | Record<string, JSONValue>;
-    /** Ant Design tableLayout configuration. */
+    /** The table-layout attribute of table element */
     tableLayout?: "auto" | "fixed";
     /** Fixed title content or a named render function reference. */
     title?: DashNode | FunctionProps;
-    /** Ant Design virtual configuration. */
+    /** Support virtual list */
     virtual?: boolean;
-    /** Ant Design paginationInfo configuration. */
+    /** Current pagination state reported to Dash */
     paginationInfo?: Record<string, JSONValue>;
-    /** Ant Design filters configuration. */
+    /** Current column filters reported to Dash */
     filters?: Record<string, JSONValue>;
     /** Current sorter result. Multiple-column sorting returns an array. */
     sorter?: TableSorterResult | TableSorterResult[];
-    /** Ant Design currentDataSource configuration. */
+    /** Records in the current filtered and sorted table view */
     currentDataSource?: Array<Record<string, JSONValue>>;
-    /** Ant Design selectedRowKeys configuration. */
+    /** Keys of the selected rows */
     selectedRowKeys?: Key[];
-    /** Ant Design selectedRows configuration. */
+    /** Records of the selected rows */
     selectedRows?: Array<Record<string, JSONValue>>;
-    /** Ant Design expandedRowKeys configuration. */
+    /** Keys of the expanded rows */
     expandedRowKeys?: Key[];
 }

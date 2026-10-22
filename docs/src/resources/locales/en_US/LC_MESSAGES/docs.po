@@ -533,7 +533,7 @@ msgid "api.AutoComplete.virtual"
 msgstr "Whether option-list virtual scrolling is enabled."
 
 msgid "api.Avatar.alt"
-msgstr "Ant Design alt configuration."
+msgstr "This attribute defines the alternative text describing the image"
 
 msgid "api.Avatar.autoFocus"
 msgstr "Whether the component should receive focus when mounted. Default: false"
@@ -545,13 +545,13 @@ msgid "api.Avatar.className"
 msgstr "className of the component"
 
 msgid "api.Avatar.crossOrigin"
-msgstr "Ant Design crossOrigin configuration."
+msgstr "CORS settings attributes"
 
 msgid "api.Avatar.draggable"
-msgstr "Ant Design draggable configuration."
+msgstr "Whether the picture is allowed to be dragged"
 
 msgid "api.Avatar.gap"
-msgstr "Ant Design gap configuration."
+msgstr "Letter type unit distance between left and right sides"
 
 msgid "api.Avatar.icon"
 msgstr "Icon content."
@@ -575,16 +575,16 @@ msgid "api.Avatar.rootClassName"
 msgstr "Set the root class name of component."
 
 msgid "api.Avatar.shape"
-msgstr "Ant Design shape configuration."
+msgstr "The shape of avatar"
 
 msgid "api.Avatar.size"
 msgstr "Component size."
 
 msgid "api.Avatar.src"
-msgstr "Ant Design src configuration."
+msgstr "The address of the image for an image avatar or image element"
 
 msgid "api.Avatar.srcSet"
-msgstr "Ant Design srcSet configuration."
+msgstr "A list of sources to use for different screen resolutions"
 
 msgid "api.Avatar.style"
 msgstr "JSON-safe CSS style object."
@@ -608,7 +608,7 @@ msgstr ""
 "and-keys.html for more info"
 
 msgid "api.AvatarGroup.max"
-msgstr "Ant Design max configuration."
+msgstr "Set maximum display related configurations"
 
 msgid "api.AvatarGroup.prefixCls"
 msgstr "Set the prefixCls of component."
@@ -617,7 +617,7 @@ msgid "api.AvatarGroup.rootClassName"
 msgstr "Set the root class name of component."
 
 msgid "api.AvatarGroup.shape"
-msgstr "Ant Design shape configuration."
+msgstr "The shape of the avatar"
 
 msgid "api.AvatarGroup.size"
 msgstr "Component size."
@@ -720,13 +720,13 @@ msgstr ""
 "reference. Slots: indicator, root."
 
 msgid "api.Badge.color"
-msgstr "Ant Design color configuration."
+msgstr "Customize Badge dot color"
 
 msgid "api.Badge.count"
-msgstr "Ant Design count configuration."
+msgstr "Number to show in badge"
 
 msgid "api.Badge.dot"
-msgstr "Ant Design dot configuration."
+msgstr "Whether to display a red dot instead of count"
 
 msgid "api.Badge.id"
 msgstr "Unique ID to identify this component in Dash callbacks."
@@ -738,10 +738,10 @@ msgstr ""
 "and-keys.html for more info"
 
 msgid "api.Badge.offset"
-msgstr "Ant Design offset configuration."
+msgstr "Set offset of the badge dot"
 
 msgid "api.Badge.overflowCount"
-msgstr "Ant Design overflowCount configuration."
+msgstr "Max count to show"
 
 msgid "api.Badge.prefixCls"
 msgstr "Set the prefixCls of component."
@@ -750,10 +750,10 @@ msgid "api.Badge.rootClassName"
 msgstr "Set the root class name of component."
 
 msgid "api.Badge.scrollNumberPrefixCls"
-msgstr "Ant Design scrollNumberPrefixCls configuration."
+msgstr "CSS class prefix for the count display"
 
 msgid "api.Badge.showZero"
-msgstr "Ant Design showZero configuration."
+msgstr "Whether to show badge when count is zero"
 
 msgid "api.Badge.size"
 msgstr "Component size."
@@ -770,7 +770,7 @@ msgstr ""
 "reference. Slots: indicator, root."
 
 msgid "api.Badge.text"
-msgstr "Ant Design text configuration."
+msgstr "If status is set, text sets the display text of the status dot"
 
 msgid "api.Badge.title"
 msgstr "Title content."
@@ -968,7 +968,7 @@ msgid "api.Calendar.autoFocus"
 msgstr "Whether the component should receive focus when mounted. Default: false"
 
 msgid "api.Calendar.cellRender"
-msgstr "Ant Design cellRender configuration."
+msgstr "Customize cell content"
 
 msgid "api.Calendar.children"
 msgstr "Component content."
@@ -985,16 +985,19 @@ msgid "api.Calendar.defaultValue"
 msgstr "ISO date string."
 
 msgid "api.Calendar.disabledDate"
-msgstr "Ant Design disabledDate configuration."
+msgstr ""
+"Function that specifies the dates that cannot be selected, currentDate is"
+" same dayjs object as value prop which you shouldn't mutate it "
+"(https://github.com/ant-design/ant-design/issues/30987)"
 
 msgid "api.Calendar.fullCellRender"
-msgstr "Ant Design fullCellRender configuration."
+msgstr "Customize cell content"
 
 msgid "api.Calendar.fullscreen"
-msgstr "Ant Design fullscreen configuration."
+msgstr "Whether to display in full-screen"
 
 msgid "api.Calendar.headerRender"
-msgstr "Ant Design headerRender configuration."
+msgstr "Render custom header in panel"
 
 msgid "api.Calendar.id"
 msgstr "Unique ID to identify this component in Dash callbacks."
@@ -1006,10 +1009,10 @@ msgstr ""
 "and-keys.html for more info"
 
 msgid "api.Calendar.locale"
-msgstr "Ant Design locale configuration."
+msgstr "The calendar's locale"
 
 msgid "api.Calendar.mode"
-msgstr "Ant Design mode configuration."
+msgstr "The display mode of the calendar"
 
 msgid "api.Calendar.persisted_props"
 msgstr "Controlled properties persisted after user interaction. Defaults to value."
@@ -1030,7 +1033,7 @@ msgid "api.Calendar.selectSource"
 msgstr "Source reported by Calendar onSelect."
 
 msgid "api.Calendar.showWeek"
-msgstr "Ant Design showWeek configuration."
+msgstr "Whether to display week number"
 
 msgid "api.Calendar.style"
 msgstr "JSON-safe CSS style object."
@@ -1050,7 +1053,7 @@ msgid "api.Card.actions"
 msgstr "Card action nodes. A Python list of Dash components is accepted."
 
 msgid "api.Card.activeTabKey"
-msgstr "Ant Design activeTabKey configuration."
+msgstr "Current TabPane's key"
 
 msgid "api.Card.autoFocus"
 msgstr "Whether the component should receive focus when mounted. Default: false"
@@ -1067,16 +1070,16 @@ msgstr ""
 "reference. Slots: actions, body, cover, extra, header, root, title."
 
 msgid "api.Card.cover"
-msgstr "Ant Design cover configuration."
+msgstr "Card cover"
 
 msgid "api.Card.defaultActiveTabKey"
-msgstr "Ant Design defaultActiveTabKey configuration."
+msgstr "Initial active TabPane's key, if activeTabKey is not set"
 
 msgid "api.Card.extra"
-msgstr "Ant Design extra configuration."
+msgstr "Content to render in the top-right corner of the card"
 
 msgid "api.Card.hoverable"
-msgstr "Ant Design hoverable configuration."
+msgstr "Lift up when hovering card"
 
 msgid "api.Card.id"
 msgstr "Unique ID to identify this component in Dash callbacks."
@@ -1119,13 +1122,13 @@ msgstr ""
 "reference. Slots: actions, body, cover, extra, header, root, title."
 
 msgid "api.Card.tabBarExtraContent"
-msgstr "Ant Design tabBarExtraContent configuration."
+msgstr "Extra content in tab bar"
 
 msgid "api.Card.tabList"
-msgstr "Ant Design tabList configuration."
+msgstr "List of TabPane's head"
 
 msgid "api.Card.tabProps"
-msgstr "Ant Design tabProps configuration."
+msgstr "Tabs"
 
 msgid "api.Card.title"
 msgstr "Title content."
@@ -1134,7 +1137,7 @@ msgid "api.Card.type"
 msgstr "Card type. Ant Design currently accepts \"inner\"."
 
 msgid "api.Card.variant"
-msgstr "Ant Design variant configuration."
+msgstr "Variants of Card"
 
 msgid "api.CardGrid.autoFocus"
 msgstr "Whether the component should receive focus when mounted. Default: false"
@@ -1146,7 +1149,7 @@ msgid "api.CardGrid.className"
 msgstr "className of the component"
 
 msgid "api.CardGrid.hoverable"
-msgstr "Ant Design hoverable configuration."
+msgstr "Lift up when hovering card grid"
 
 msgid "api.CardGrid.id"
 msgstr "Unique ID to identify this component in Dash callbacks."
@@ -1170,7 +1173,7 @@ msgid "api.CardMeta.autoFocus"
 msgstr "Whether the component should receive focus when mounted. Default: false"
 
 msgid "api.CardMeta.avatar"
-msgstr "Ant Design avatar configuration."
+msgstr "Avatar or icon"
 
 msgid "api.CardMeta.children"
 msgstr "Component content."
@@ -1213,31 +1216,33 @@ msgid "api.CardMeta.title"
 msgstr "Title content."
 
 msgid "api.Carousel.accessibility"
-msgstr "Ant Design accessibility configuration."
+msgstr "Enable keyboard navigation between slides"
 
 msgid "api.Carousel.adaptiveHeight"
-msgstr "Ant Design adaptiveHeight configuration."
+msgstr "Adjust the slide's height automatically"
 
 msgid "api.Carousel.appendDots"
 msgstr "Named function used to append carousel dots."
 
 msgid "api.Carousel.arrows"
-msgstr "Ant Design arrows configuration."
+msgstr "Whether to show switch arrows"
 
 msgid "api.Carousel.autoFocus"
 msgstr "Whether the component should receive focus when mounted. Default: false"
 
 msgid "api.Carousel.autoplay"
-msgstr "Ant Design autoplay configuration."
+msgstr ""
+"Whether to scroll automatically, you can specify autoplay={{ dotDuration:"
+" true }} to display the progress bar"
 
 msgid "api.Carousel.autoplaySpeed"
-msgstr "Ant Design autoplaySpeed configuration."
+msgstr "Delay between each auto scroll (in milliseconds)"
 
 msgid "api.Carousel.centerMode"
-msgstr "Ant Design centerMode configuration."
+msgstr "Center the active slide and show parts of adjacent slides"
 
 msgid "api.Carousel.centerPadding"
-msgstr "Ant Design centerPadding configuration."
+msgstr "Padding around the centered slide"
 
 msgid "api.Carousel.children"
 msgstr "Component content."
@@ -1246,7 +1251,7 @@ msgid "api.Carousel.className"
 msgstr "className of the component"
 
 msgid "api.Carousel.cssEase"
-msgstr "Ant Design cssEase configuration."
+msgstr "CSS timing function for slide transitions"
 
 msgid "api.Carousel.current"
 msgstr "Current slide index reported to Dash."
@@ -1255,37 +1260,39 @@ msgid "api.Carousel.customPaging"
 msgstr "Named function used to render paging controls."
 
 msgid "api.Carousel.dotPlacement"
-msgstr "Ant Design dotPlacement configuration."
+msgstr "The position of the dots, which can be one of top bottom start end"
 
 msgid "api.Carousel.dots"
-msgstr "Ant Design dots configuration."
+msgstr ""
+"Whether to show the dots at the bottom of the gallery, object for "
+"dotsClass"
 
 msgid "api.Carousel.draggable"
-msgstr "Ant Design draggable configuration."
+msgstr "Enable scrollable via dragging on desktop"
 
 msgid "api.Carousel.easing"
-msgstr "Ant Design easing configuration."
+msgstr "Transition interpolation function name"
 
 msgid "api.Carousel.edgeFriction"
-msgstr "Ant Design edgeFriction configuration."
+msgstr "Resistance when swiping beyond the first or last slide"
 
 msgid "api.Carousel.effect"
-msgstr "Ant Design effect configuration."
+msgstr "Transition effect"
 
 msgid "api.Carousel.fade"
-msgstr "Ant Design fade configuration."
+msgstr "Whether to use fade transition"
 
 msgid "api.Carousel.focusOnSelect"
-msgstr "Ant Design focusOnSelect configuration."
+msgstr "Select a slide when it is clicked"
 
 msgid "api.Carousel.id"
 msgstr "Unique ID to identify this component in Dash callbacks."
 
 msgid "api.Carousel.infinite"
-msgstr "Ant Design infinite configuration."
+msgstr "Infinitely wrap around contents"
 
 msgid "api.Carousel.initialSlide"
-msgstr "Ant Design initialSlide configuration."
+msgstr "Zero-based index of the initially displayed slide"
 
 msgid "api.Carousel.key"
 msgstr ""
@@ -1294,19 +1301,19 @@ msgstr ""
 "and-keys.html for more info"
 
 msgid "api.Carousel.lazyLoad"
-msgstr "Ant Design lazyLoad configuration."
+msgstr "Slide loading strategy: ondemand, progressive or anticipated"
 
 msgid "api.Carousel.nextArrow"
 msgstr "Custom next arrow node."
 
 msgid "api.Carousel.pauseOnDotsHover"
-msgstr "Ant Design pauseOnDotsHover configuration."
+msgstr "Pause autoplay while hovering over the navigation dots"
 
 msgid "api.Carousel.pauseOnFocus"
-msgstr "Ant Design pauseOnFocus configuration."
+msgstr "Pause autoplay when a slide receives focus"
 
 msgid "api.Carousel.pauseOnHover"
-msgstr "Ant Design pauseOnHover configuration."
+msgstr "Pause autoplay while hovering over the carousel"
 
 msgid "api.Carousel.prefixCls"
 msgstr "Set the prefixCls of component."
@@ -1315,7 +1322,7 @@ msgid "api.Carousel.prevArrow"
 msgstr "Custom previous arrow node."
 
 msgid "api.Carousel.previous"
-msgstr "Ant Design previous configuration."
+msgstr "Previous slide index reported after a change"
 
 msgid "api.Carousel.responsive"
 msgstr "Responsive slick settings."
@@ -1339,31 +1346,31 @@ msgid "api.Carousel.slidesPerRow"
 msgstr "Slides per row."
 
 msgid "api.Carousel.slidesToScroll"
-msgstr "Ant Design slidesToScroll configuration."
+msgstr "Number of slides advanced per navigation action"
 
 msgid "api.Carousel.slidesToShow"
-msgstr "Ant Design slidesToShow configuration."
+msgstr "Number of slides visible at once"
 
 msgid "api.Carousel.speed"
-msgstr "Ant Design speed configuration."
+msgstr "Animation speed in milliseconds"
 
 msgid "api.Carousel.style"
 msgstr "JSON-safe CSS style object."
 
 msgid "api.Carousel.swipe"
-msgstr "Ant Design swipe configuration."
+msgstr "Allow swiping between slides"
 
 msgid "api.Carousel.swipeToSlide"
-msgstr "Ant Design swipeToSlide configuration."
+msgstr "Allow a swipe to advance directly to the nearest slide"
 
 msgid "api.Carousel.touchMove"
-msgstr "Ant Design touchMove configuration."
+msgstr "Allow touch gestures to move slides"
 
 msgid "api.Carousel.touchThreshold"
 msgstr "Touch swipe threshold."
 
 msgid "api.Carousel.useCSS"
-msgstr "Ant Design useCSS configuration."
+msgstr "Use CSS transitions for slide animation"
 
 msgid "api.Carousel.useTransform"
 msgstr "Whether to use CSS transforms."
@@ -1372,13 +1379,13 @@ msgid "api.Carousel.variableWidth"
 msgstr "Whether slides use variable widths."
 
 msgid "api.Carousel.vertical"
-msgstr "Ant Design vertical configuration."
+msgstr "Arrange slides vertically"
 
 msgid "api.Carousel.verticalSwiping"
 msgstr "Whether vertical swiping is enabled."
 
 msgid "api.Carousel.waitForAnimate"
-msgstr "Ant Design waitForAnimate configuration."
+msgstr "Whether to wait for the animation when switching"
 
 msgid "api.Cascader.allowClear"
 msgstr ""
@@ -1650,7 +1657,7 @@ msgid "api.CheckableTag.autoFocus"
 msgstr "Whether the component should receive focus when mounted. Default: false"
 
 msgid "api.CheckableTag.checked"
-msgstr "Ant Design checked configuration."
+msgstr "Checked status of Tag"
 
 msgid "api.CheckableTag.children"
 msgstr "Component content."
@@ -1726,7 +1733,7 @@ msgstr ""
 "and-keys.html for more info"
 
 msgid "api.CheckableTagGroup.multiple"
-msgstr "Ant Design multiple configuration."
+msgstr "Multiple select mode"
 
 msgid "api.CheckableTagGroup.options"
 msgstr "Component option definitions."
@@ -1946,16 +1953,16 @@ msgid "api.Col.xxxl"
 msgstr "Responsive configuration at least 1920px wide."
 
 msgid "api.Collapse.accordion"
-msgstr "Ant Design accordion configuration."
+msgstr "If true, Collapse renders as Accordion"
 
 msgid "api.Collapse.activeKey"
-msgstr "Ant Design activeKey configuration."
+msgstr "Key of the active panel"
 
 msgid "api.Collapse.autoFocus"
 msgstr "Whether the component should receive focus when mounted. Default: false"
 
 msgid "api.Collapse.bordered"
-msgstr "Ant Design bordered configuration."
+msgstr "Toggles rendering of the border around the collapse block"
 
 msgid "api.Collapse.children"
 msgstr "Component content."
@@ -1969,22 +1976,24 @@ msgstr ""
 "reference. Slots: body, header, icon, root, title."
 
 msgid "api.Collapse.collapsible"
-msgstr "Ant Design collapsible configuration."
+msgstr ""
+"Specify how to trigger Collapse. Either by clicking icon or by clicking "
+"any area in header or disable collapse functionality itself"
 
 msgid "api.Collapse.defaultActiveKey"
 msgstr "Initial uncontrolled active key."
 
 msgid "api.Collapse.destroyOnHidden"
-msgstr "Ant Design destroyOnHidden configuration."
+msgstr "Destroy Inactive Panel"
 
 msgid "api.Collapse.expandIcon"
 msgstr "Fixed expand icon or a named render function reference."
 
 msgid "api.Collapse.expandIconPlacement"
-msgstr "Ant Design expandIconPlacement configuration."
+msgstr "Set expand icon placement"
 
 msgid "api.Collapse.ghost"
-msgstr "Ant Design ghost configuration."
+msgstr "Make the collapse borderless and its background transparent"
 
 msgid "api.Collapse.id"
 msgstr "Unique ID to identify this component in Dash callbacks."
@@ -3049,7 +3058,7 @@ msgid "api.Descriptions.autoFocus"
 msgstr "Whether the component should receive focus when mounted. Default: false"
 
 msgid "api.Descriptions.bordered"
-msgstr "Ant Design bordered configuration."
+msgstr "Whether to display the border"
 
 msgid "api.Descriptions.children"
 msgstr "Component content."
@@ -3063,13 +3072,17 @@ msgstr ""
 "reference. Slots: content, extra, header, label, root, title."
 
 msgid "api.Descriptions.colon"
-msgstr "Ant Design colon configuration."
+msgstr ""
+"Change default props colon value of Descriptions.Item. Indicates whether "
+"the colon after the label is displayed"
 
 msgid "api.Descriptions.column"
-msgstr "Ant Design column configuration."
+msgstr ""
+"The number of DescriptionItems in a row, could be an object (like { xs: "
+"8, sm: 16, md: 24}) or a number"
 
 msgid "api.Descriptions.extra"
-msgstr "Ant Design extra configuration."
+msgstr "The action area of the description list, placed at the top-right"
 
 msgid "api.Descriptions.id"
 msgstr "Unique ID to identify this component in Dash callbacks."
@@ -3084,7 +3097,7 @@ msgstr ""
 "and-keys.html for more info"
 
 msgid "api.Descriptions.layout"
-msgstr "Ant Design layout configuration."
+msgstr "Define description layout"
 
 msgid "api.Descriptions.prefixCls"
 msgstr "Set the prefixCls of component."
@@ -3107,28 +3120,30 @@ msgid "api.Descriptions.title"
 msgstr "Title content."
 
 msgid "api.DirectoryTree.allowDrop"
-msgstr "Ant Design allowDrop configuration."
+msgstr "Whether to allow dropping on the node"
 
 msgid "api.DirectoryTree.autoExpandParent"
-msgstr "Ant Design autoExpandParent configuration."
+msgstr "Whether to automatically expand a parent treeNode"
 
 msgid "api.DirectoryTree.autoFocus"
 msgstr "Whether the component should receive focus when mounted. Default: false"
 
 msgid "api.DirectoryTree.blockNode"
-msgstr "Ant Design blockNode configuration."
+msgstr "Whether treeNode fill remaining horizontal space"
 
 msgid "api.DirectoryTree.checkStrictly"
-msgstr "Ant Design checkStrictly configuration."
+msgstr ""
+"Check treeNode precisely; parent treeNode and children treeNodes are not "
+"associated"
 
 msgid "api.DirectoryTree.checkable"
-msgstr "Ant Design checkable configuration."
+msgstr "Add a Checkbox before the treeNodes"
 
 msgid "api.DirectoryTree.checkedKeys"
 msgstr "Controlled checked keys."
 
 msgid "api.DirectoryTree.checkedNodes"
-msgstr "Ant Design checkedNodes configuration."
+msgstr "JSON-safe nodes from the latest checked-state change. Read-only."
 
 msgid "api.DirectoryTree.children"
 msgstr "Component content."
@@ -3142,52 +3157,60 @@ msgstr ""
 "reference. Slots: item, itemIcon, itemSwitcher, itemTitle, root."
 
 msgid "api.DirectoryTree.defaultCheckedKeys"
-msgstr "Ant Design defaultCheckedKeys configuration."
+msgstr "Specifies the keys of the default checked treeNodes"
 
 msgid "api.DirectoryTree.defaultExpandAll"
-msgstr "Ant Design defaultExpandAll configuration."
+msgstr "Whether to expand all treeNodes by default"
 
 msgid "api.DirectoryTree.defaultExpandParent"
-msgstr "Ant Design defaultExpandParent configuration."
+msgstr "If auto expand parent treeNodes when init"
 
 msgid "api.DirectoryTree.defaultExpandedKeys"
-msgstr "Ant Design defaultExpandedKeys configuration."
+msgstr "Specify the keys of the default expanded treeNodes"
 
 msgid "api.DirectoryTree.defaultSelectedKeys"
-msgstr "Ant Design defaultSelectedKeys configuration."
+msgstr "Specifies the keys of the default selected treeNodes"
 
 msgid "api.DirectoryTree.disabled"
 msgstr "Whether the component is disabled."
 
 msgid "api.DirectoryTree.draggable"
-msgstr "Ant Design draggable configuration."
+msgstr ""
+"Specifies whether this Tree or the node is draggable. Use icon: false to "
+"disable drag handler icon"
 
 msgid "api.DirectoryTree.dropInfo"
-msgstr "Ant Design dropInfo configuration."
+msgstr "JSON-safe details from the latest drop operation. Read-only."
 
 msgid "api.DirectoryTree.eventKey"
-msgstr "Ant Design eventKey configuration."
+msgstr ""
+"Key of the node involved in the latest right-click or drop operation. "
+"Read-only."
 
 msgid "api.DirectoryTree.eventType"
-msgstr "Ant Design eventType configuration."
+msgstr "Latest tree interaction type. Read-only."
 
 msgid "api.DirectoryTree.expandAction"
-msgstr "Ant Design expandAction configuration."
+msgstr "Directory opening logic, options: false | click | doubleClick"
 
 msgid "api.DirectoryTree.expandedKeys"
 msgstr "Controlled expanded keys."
 
 msgid "api.DirectoryTree.fieldNames"
-msgstr "Ant Design fieldNames configuration."
+msgstr "Customize node title, key, children field name"
 
 msgid "api.DirectoryTree.filterTreeNode"
-msgstr "Ant Design filterTreeNode configuration."
+msgstr ""
+"Defines a function to filter (highlight) treeNodes. When the function "
+"returns true, the corresponding treeNode will be highlighted"
 
 msgid "api.DirectoryTree.halfCheckedKeys"
-msgstr "Ant Design halfCheckedKeys configuration."
+msgstr "Half-checked node keys from the latest checked-state change. Read-only."
 
 msgid "api.DirectoryTree.height"
-msgstr "Ant Design height configuration."
+msgstr ""
+"Config virtual scroll height. Will not support horizontal scroll when "
+"enabled"
 
 msgid "api.DirectoryTree.icon"
 msgstr "Icon content."
@@ -3202,7 +3225,7 @@ msgstr ""
 "and-keys.html for more info"
 
 msgid "api.DirectoryTree.loadData"
-msgstr "Ant Design loadData configuration."
+msgstr "Load data asynchronously"
 
 msgid "api.DirectoryTree.loadedKeys"
 msgstr "Controlled loaded keys."
@@ -3211,7 +3234,7 @@ msgid "api.DirectoryTree.loadedNode"
 msgstr "Most recently requested async tree node."
 
 msgid "api.DirectoryTree.multiple"
-msgstr "Ant Design multiple configuration."
+msgstr "Allows selecting multiple treeNodes"
 
 msgid "api.DirectoryTree.persisted_props"
 msgstr ""
@@ -3231,19 +3254,19 @@ msgid "api.DirectoryTree.rootClassName"
 msgstr "Set the root class name of component."
 
 msgid "api.DirectoryTree.selectable"
-msgstr "Ant Design selectable configuration."
+msgstr "Whether it can be selected"
 
 msgid "api.DirectoryTree.selectedKeys"
 msgstr "Controlled selected keys."
 
 msgid "api.DirectoryTree.selectedNodes"
-msgstr "Ant Design selectedNodes configuration."
+msgstr "JSON-safe nodes from the latest selection change. Read-only."
 
 msgid "api.DirectoryTree.showIcon"
-msgstr "Ant Design showIcon configuration."
+msgstr "Controls whether to display the icon node (no default style)"
 
 msgid "api.DirectoryTree.showLine"
-msgstr "Ant Design showLine configuration."
+msgstr "Shows a connecting line"
 
 msgid "api.DirectoryTree.style"
 msgstr "JSON-safe CSS style object."
@@ -3254,16 +3277,18 @@ msgstr ""
 "reference. Slots: item, itemIcon, itemSwitcher, itemTitle, root."
 
 msgid "api.DirectoryTree.switcherIcon"
-msgstr "Ant Design switcherIcon configuration."
+msgstr ""
+"Customize expand/collapse icons for tree nodes (Will not rotate "
+"automatically in showLine mode)"
 
 msgid "api.DirectoryTree.titleRender"
-msgstr "Ant Design titleRender configuration."
+msgstr "Customize tree node title render"
 
 msgid "api.DirectoryTree.treeData"
 msgstr "Tree node definitions."
 
 msgid "api.DirectoryTree.virtual"
-msgstr "Ant Design virtual configuration."
+msgstr "Disable virtual scroll when set to false"
 
 msgid "api.Divider.autoFocus"
 msgstr "Whether the component receives focus when mounted."
@@ -4620,7 +4645,7 @@ msgid "api.IconFont.type"
 msgstr "Icon type defined by the iconfont.cn project."
 
 msgid "api.Image.alt"
-msgstr "Ant Design alt configuration."
+msgstr "Image description"
 
 msgid "api.Image.autoFocus"
 msgstr "Whether the component should receive focus when mounted. Default: false"
@@ -4640,10 +4665,10 @@ msgstr ""
 "popup.footer, popup.mask, popup.root, root."
 
 msgid "api.Image.fallback"
-msgstr "Ant Design fallback configuration."
+msgstr "Fallback URL when load fails"
 
 msgid "api.Image.height"
-msgstr "Ant Design height configuration."
+msgstr "Image height"
 
 msgid "api.Image.id"
 msgstr "Unique ID to identify this component in Dash callbacks."
@@ -4667,22 +4692,22 @@ msgid "api.Image.persistence_type"
 msgstr "Persistence storage type: local, session, or memory. Defaults to local"
 
 msgid "api.Image.placeholder"
-msgstr "Ant Design placeholder configuration."
+msgstr "Loading placeholder, supports ReactNode or config object"
 
 msgid "api.Image.prefixCls"
 msgstr "Set the prefixCls of component."
 
 msgid "api.Image.preview"
-msgstr "Ant Design preview configuration."
+msgstr "Preview configuration; set to false to disable"
 
 msgid "api.Image.previewCurrent"
-msgstr "Ant Design previewCurrent configuration."
+msgstr "Current preview index reported to Dash"
 
 msgid "api.Image.rootClassName"
 msgstr "Set the root class name of component."
 
 msgid "api.Image.src"
-msgstr "Ant Design src configuration."
+msgstr "Image URL"
 
 msgid "api.Image.style"
 msgstr "JSON-safe CSS style object."
@@ -4696,7 +4721,7 @@ msgstr ""
 "popup.footer, popup.mask, popup.root, root."
 
 msgid "api.Image.width"
-msgstr "Ant Design width configuration."
+msgstr "Image width"
 
 msgid "api.ImagePreviewGroup.autoFocus"
 msgstr "Whether the component should receive focus when mounted. Default: false"
@@ -4719,7 +4744,7 @@ msgid "api.ImagePreviewGroup.current"
 msgstr "Controlled current index."
 
 msgid "api.ImagePreviewGroup.fallback"
-msgstr "Ant Design fallback configuration."
+msgstr "Fallback image URL when an item fails to load"
 
 msgid "api.ImagePreviewGroup.id"
 msgstr "Unique ID to identify this component in Dash callbacks."
@@ -4751,7 +4776,7 @@ msgid "api.ImagePreviewGroup.prefixCls"
 msgstr "Set the prefixCls of component."
 
 msgid "api.ImagePreviewGroup.preview"
-msgstr "Ant Design preview configuration."
+msgstr "Enable preview or configure the preview dialog"
 
 msgid "api.ImagePreviewGroup.rootClassName"
 msgstr "Set the root class name of component."
@@ -6660,13 +6685,13 @@ msgid "api.Popconfirm.zIndex"
 msgstr "Popup z-index."
 
 msgid "api.Popover.align"
-msgstr "Ant Design align configuration."
+msgstr "Popup alignment options"
 
 msgid "api.Popover.arrow"
-msgstr "Ant Design arrow configuration."
+msgstr "Whether to show an arrow, or point it at the target center"
 
 msgid "api.Popover.autoAdjustOverflow"
-msgstr "Ant Design autoAdjustOverflow configuration."
+msgstr "Automatically adjust placement when the popup overflows"
 
 msgid "api.Popover.autoFocus"
 msgstr "Whether the component should receive focus when mounted. Default: false"
@@ -6683,22 +6708,24 @@ msgstr ""
 "reference. Slots: arrow, container, content, root, title."
 
 msgid "api.Popover.color"
-msgstr "Ant Design color configuration."
+msgstr ""
+"The background color. After using this attribute, the internal text color"
+" will adapt automatically"
 
 msgid "api.Popover.content"
-msgstr "Ant Design content configuration."
+msgstr "Content displayed in the popover"
 
 msgid "api.Popover.defaultOpen"
-msgstr "Ant Design defaultOpen configuration."
+msgstr "Whether the popup is open initially"
 
 msgid "api.Popover.destroyOnHidden"
-msgstr "Ant Design destroyOnHidden configuration."
+msgstr "Unmount popup content when hidden"
 
 msgid "api.Popover.fresh"
-msgstr "Ant Design fresh configuration."
+msgstr "Keep popup content updated while hidden"
 
 msgid "api.Popover.getPopupContainer"
-msgstr "Ant Design getPopupContainer configuration."
+msgstr "Named function returning the popup container"
 
 msgid "api.Popover.id"
 msgstr "Unique ID to identify this component in Dash callbacks."
@@ -6710,10 +6737,10 @@ msgstr ""
 "and-keys.html for more info"
 
 msgid "api.Popover.mouseEnterDelay"
-msgstr "Ant Design mouseEnterDelay configuration."
+msgstr "Delay in seconds before opening on mouse enter"
 
 msgid "api.Popover.mouseLeaveDelay"
-msgstr "Ant Design mouseLeaveDelay configuration."
+msgstr "Delay in seconds before closing on mouse leave"
 
 msgid "api.Popover.open"
 msgstr "Controlled popup or overlay state."
@@ -6748,10 +6775,10 @@ msgid "api.Popover.title"
 msgstr "Title content."
 
 msgid "api.Popover.trigger"
-msgstr "Ant Design trigger configuration."
+msgstr "Actions that open the popup: hover, focus, click or contextMenu"
 
 msgid "api.Popover.zIndex"
-msgstr "Ant Design zIndex configuration."
+msgstr "Popup stacking order"
 
 msgid "api.Progress.autoFocus"
 msgstr "Whether the component should receive focus when mounted. Default: false"
@@ -6845,13 +6872,13 @@ msgid "api.QRCode.autoFocus"
 msgstr "Whether the component should receive focus when mounted. Default: false"
 
 msgid "api.QRCode.bgColor"
-msgstr "Ant Design bgColor configuration."
+msgstr "QRCode Background Color"
 
 msgid "api.QRCode.boostLevel"
 msgstr "Render QR modules with boosted error correction when possible."
 
 msgid "api.QRCode.bordered"
-msgstr "Ant Design bordered configuration."
+msgstr "Whether has border style"
 
 msgid "api.QRCode.children"
 msgstr "Component content."
@@ -6865,22 +6892,22 @@ msgstr ""
 "reference. Slots: cover, root."
 
 msgid "api.QRCode.color"
-msgstr "Ant Design color configuration."
+msgstr "QRCode Color"
 
 msgid "api.QRCode.errorLevel"
-msgstr "Ant Design errorLevel configuration."
+msgstr "Error Code Level"
 
 msgid "api.QRCode.icon"
 msgstr "Icon content."
 
 msgid "api.QRCode.iconSize"
-msgstr "Ant Design iconSize configuration."
+msgstr "include image size"
 
 msgid "api.QRCode.id"
 msgstr "Unique ID to identify this component in Dash callbacks."
 
 msgid "api.QRCode.imageSettings"
-msgstr "Ant Design imageSettings configuration."
+msgstr "Settings for the image placed in the QR code center"
 
 msgid "api.QRCode.key"
 msgstr ""
@@ -6889,7 +6916,7 @@ msgstr ""
 "and-keys.html for more info"
 
 msgid "api.QRCode.marginSize"
-msgstr "Ant Design marginSize configuration."
+msgstr "Quiet zone size (in modules). 0 means no margin"
 
 msgid "api.QRCode.prefixCls"
 msgstr "Set the prefixCls of component."
@@ -7249,7 +7276,7 @@ msgstr ""
 "reference. Slots: content, indicator, root."
 
 msgid "api.Ribbon.color"
-msgstr "Ant Design color configuration."
+msgstr "Customize Ribbon color"
 
 msgid "api.Ribbon.id"
 msgstr "Unique ID to identify this component in Dash callbacks."
@@ -7278,7 +7305,7 @@ msgstr ""
 "reference. Slots: content, indicator, root."
 
 msgid "api.Ribbon.text"
-msgstr "Ant Design text configuration."
+msgstr "Content inside the Ribbon"
 
 msgid "api.Row.align"
 msgstr "Vertical alignment, optionally configured per breakpoint."
@@ -7441,7 +7468,7 @@ msgid "api.Segmented.autoFocus"
 msgstr "Whether the component should receive focus when mounted. Default: false"
 
 msgid "api.Segmented.block"
-msgstr "Ant Design block configuration."
+msgstr "Option to fit width to its parent\\'s width"
 
 msgid "api.Segmented.children"
 msgstr "Component content."
@@ -7476,7 +7503,7 @@ msgid "api.Segmented.options"
 msgstr "Component option definitions."
 
 msgid "api.Segmented.orientation"
-msgstr "Ant Design orientation configuration."
+msgstr "Orientation"
 
 msgid "api.Segmented.persisted_props"
 msgstr "Controlled properties persisted after user interaction. Defaults to value."
@@ -7494,7 +7521,7 @@ msgid "api.Segmented.rootClassName"
 msgstr "Set the root class name of component."
 
 msgid "api.Segmented.shape"
-msgstr "Ant Design shape configuration."
+msgstr "shape of Segmented"
 
 msgid "api.Segmented.size"
 msgstr "Component size."
@@ -7511,7 +7538,9 @@ msgid "api.Segmented.value"
 msgstr "Controlled component value."
 
 msgid "api.Segmented.vertical"
-msgstr "Ant Design vertical configuration."
+msgstr ""
+"Orientation. Simultaneously existing with orientation, orientation takes "
+"priority"
 
 msgid "api.Select.allowClear"
 msgstr "Whether to show a clear button; clearIcon can customize its icon."
@@ -8515,13 +8544,13 @@ msgstr ""
 "reference. Slots: content, header, prefix, root, suffix, title, value."
 
 msgid "api.Statistic.decimalSeparator"
-msgstr "Ant Design decimalSeparator configuration."
+msgstr "The decimal separator"
 
 msgid "api.Statistic.formatter"
-msgstr "Ant Design formatter configuration."
+msgstr "Customize value display logic"
 
 msgid "api.Statistic.groupSeparator"
-msgstr "Ant Design groupSeparator configuration."
+msgstr "Group separator"
 
 msgid "api.Statistic.id"
 msgstr "Unique ID to identify this component in Dash callbacks."
@@ -8536,10 +8565,10 @@ msgid "api.Statistic.loading"
 msgstr "Whether to show a loading state."
 
 msgid "api.Statistic.precision"
-msgstr "Ant Design precision configuration."
+msgstr "The precision of input value"
 
 msgid "api.Statistic.prefix"
-msgstr "Ant Design prefix configuration."
+msgstr "The prefix node of value"
 
 msgid "api.Statistic.prefixCls"
 msgstr "Set the prefixCls of component."
@@ -8556,7 +8585,7 @@ msgstr ""
 "reference. Slots: content, header, prefix, root, suffix, title, value."
 
 msgid "api.Statistic.suffix"
-msgstr "Ant Design suffix configuration."
+msgstr "The suffix node of value"
 
 msgid "api.Statistic.title"
 msgstr "Title content."
@@ -8565,7 +8594,7 @@ msgid "api.Statistic.value"
 msgstr "Displayed value. Accepts a number, string, or Dash component."
 
 msgid "api.Statistic.valueRender"
-msgstr "Ant Design valueRender configuration."
+msgstr "Named function for rendering the statistic value"
 
 msgid "api.StatisticTimer.autoFocus"
 msgstr "Whether the component should receive focus when mounted. Default: false"
@@ -8582,16 +8611,16 @@ msgstr ""
 "reference. Slots: content, header, prefix, root, suffix, title, value."
 
 msgid "api.StatisticTimer.decimalSeparator"
-msgstr "Ant Design decimalSeparator configuration."
+msgstr "The decimal separator"
 
 msgid "api.StatisticTimer.format"
-msgstr "Ant Design format configuration."
+msgstr "Format as dayjs"
 
 msgid "api.StatisticTimer.formatter"
-msgstr "Ant Design formatter configuration."
+msgstr "Customize value display logic"
 
 msgid "api.StatisticTimer.groupSeparator"
-msgstr "Ant Design groupSeparator configuration."
+msgstr "Group separator"
 
 msgid "api.StatisticTimer.id"
 msgstr "Unique ID to identify this component in Dash callbacks."
@@ -8606,10 +8635,10 @@ msgid "api.StatisticTimer.loading"
 msgstr "Whether to show a loading state."
 
 msgid "api.StatisticTimer.precision"
-msgstr "Ant Design precision configuration."
+msgstr "The precision of input value"
 
 msgid "api.StatisticTimer.prefix"
-msgstr "Ant Design prefix configuration."
+msgstr "The prefix node of value"
 
 msgid "api.StatisticTimer.prefixCls"
 msgstr "Set the prefixCls of component."
@@ -8626,7 +8655,7 @@ msgstr ""
 "reference. Slots: content, header, prefix, root, suffix, title, value."
 
 msgid "api.StatisticTimer.suffix"
-msgstr "Ant Design suffix configuration."
+msgstr "The suffix node of value"
 
 msgid "api.StatisticTimer.title"
 msgstr "Title content."
@@ -8638,7 +8667,7 @@ msgid "api.StatisticTimer.value"
 msgstr "Target timestamp in milliseconds."
 
 msgid "api.StatisticTimer.valueRender"
-msgstr "Ant Design valueRender configuration."
+msgstr "Named function for rendering the timer value"
 
 msgid "api.Steps.autoFocus"
 msgstr "Whether to receive focus after mounting."
@@ -8960,7 +8989,7 @@ msgid "api.Table.autoFocus"
 msgstr "Whether the component should receive focus when mounted. Default: false"
 
 msgid "api.Table.bordered"
-msgstr "Ant Design bordered configuration."
+msgstr "Whether to show all table borders"
 
 msgid "api.Table.children"
 msgstr "Component content."
@@ -8989,22 +9018,22 @@ msgstr ""
 "handles/feedback retain their own sorting behavior."
 
 msgid "api.Table.components"
-msgstr "Ant Design components configuration."
+msgstr "Override default table elements"
 
 msgid "api.Table.currentDataSource"
-msgstr "Ant Design currentDataSource configuration."
+msgstr "Records in the current filtered and sorted table view"
 
 msgid "api.Table.dataSource"
 msgstr "Table row data. Cell values may be JSON data or Dash components."
 
 msgid "api.Table.expandable"
-msgstr "Ant Design expandable configuration."
+msgstr "Config expandable content"
 
 msgid "api.Table.expandedRowKeys"
-msgstr "Ant Design expandedRowKeys configuration."
+msgstr "Keys of the expanded rows"
 
 msgid "api.Table.filters"
-msgstr "Ant Design filters configuration."
+msgstr "Current column filters reported to Dash"
 
 msgid "api.Table.footer"
 msgstr "Fixed footer content or a named render function reference."
@@ -9025,10 +9054,12 @@ msgid "api.Table.locale"
 msgstr "Locale overrides. emptyText accepts text or a Dash component."
 
 msgid "api.Table.pagination"
-msgstr "Ant Design pagination configuration."
+msgstr ""
+"Config of pagination. You can ref table pagination config or full "
+"pagination document, hide it by setting it to false"
 
 msgid "api.Table.paginationInfo"
-msgstr "Ant Design paginationInfo configuration."
+msgstr "Current pagination state reported to Dash"
 
 msgid "api.Table.persisted_props"
 msgstr ""
@@ -9048,13 +9079,13 @@ msgid "api.Table.rootClassName"
 msgstr "Set the root class name of component."
 
 msgid "api.Table.rowClassName"
-msgstr "Ant Design rowClassName configuration."
+msgstr "Row's className"
 
 msgid "api.Table.rowHoverable"
 msgstr "Whether table rows highlight on hover."
 
 msgid "api.Table.rowKey"
-msgstr "Ant Design rowKey configuration."
+msgstr "Row's unique key, could be a string or function that returns a string"
 
 msgid "api.Table.rowSelection"
 msgstr ""
@@ -9062,31 +9093,33 @@ msgstr ""
 " odd, and even presets. Changes update selectedRowKeys and selectedRows."
 
 msgid "api.Table.scroll"
-msgstr "Ant Design scroll configuration."
+msgstr "Whether the table can be scrollable, config"
 
 msgid "api.Table.selectedRowKeys"
-msgstr "Ant Design selectedRowKeys configuration."
+msgstr "Keys of the selected rows"
 
 msgid "api.Table.selectedRows"
-msgstr "Ant Design selectedRows configuration."
+msgstr "Records of the selected rows"
 
 msgid "api.Table.showHeader"
-msgstr "Ant Design showHeader configuration."
+msgstr "Whether to show table header"
 
 msgid "api.Table.showSorterTooltip"
-msgstr "Ant Design showSorterTooltip configuration."
+msgstr ""
+"The header show next sorter direction tooltip. It will be set as the "
+"property of Tooltip if its type is object"
 
 msgid "api.Table.size"
 msgstr "Component size."
 
 msgid "api.Table.sortDirections"
-msgstr "Ant Design sortDirections configuration."
+msgstr "Supported sort way, could be ascend, descend"
 
 msgid "api.Table.sorter"
-msgstr "Ant Design sorter configuration."
+msgstr "Current sorter result. Multiple-column sorting returns an array."
 
 msgid "api.Table.sticky"
-msgstr "Ant Design sticky configuration."
+msgstr "Set sticky header and scroll bar"
 
 msgid "api.Table.style"
 msgstr "JSON-safe CSS style object."
@@ -9102,13 +9135,13 @@ msgid "api.Table.summary"
 msgstr "Table summary content rendered inside the Ant Design summary context."
 
 msgid "api.Table.tableLayout"
-msgstr "Ant Design tableLayout configuration."
+msgstr "The table-layout attribute of table element"
 
 msgid "api.Table.title"
 msgstr "Fixed title content or a named render function reference."
 
 msgid "api.Table.virtual"
-msgstr "Ant Design virtual configuration."
+msgstr "Support virtual list"
 
 msgid "api.TableColumn.align"
 msgstr "Cell text alignment."
@@ -9439,19 +9472,23 @@ msgstr ""
 "reference. Slots: close, content, icon, root."
 
 msgid "api.Tag.closable"
-msgstr "Ant Design closable configuration."
+msgstr "Whether the tag shows a close button"
 
 msgid "api.Tag.closeIcon"
-msgstr "Ant Design closeIcon configuration."
+msgstr ""
+"Custom close icon. 5.7.0: close button will be hidden when setting to "
+"null or false"
 
 msgid "api.Tag.color"
-msgstr "Ant Design color configuration."
+msgstr "Color of the Tag"
 
 msgid "api.Tag.disabled"
 msgstr "Whether the component is disabled."
 
 msgid "api.Tag.href"
-msgstr "Ant Design href configuration."
+msgstr ""
+"The address to jump when clicking, when this property is specified, the "
+"tag component will be rendered as an  tag"
 
 msgid "api.Tag.icon"
 msgstr "Icon content."
@@ -9480,10 +9517,10 @@ msgstr ""
 "reference. Slots: close, content, icon, root."
 
 msgid "api.Tag.target"
-msgstr "Ant Design target configuration."
+msgstr "Same as target attribute of a, works when href is specified"
 
 msgid "api.Tag.variant"
-msgstr "Ant Design variant configuration."
+msgstr "Variant of the tag"
 
 msgid "api.Text.actions"
 msgstr "Configure placement of edit and copy actions."
@@ -10056,16 +10093,18 @@ msgstr ""
 "and-keys.html for more info"
 
 msgid "api.Timeline.mode"
-msgstr "Ant Design mode configuration."
+msgstr ""
+"By sending alternate the timeline will distribute the nodes to the left "
+"and right"
 
 msgid "api.Timeline.orientation"
-msgstr "Ant Design orientation configuration."
+msgstr "Set the direction of the timeline"
 
 msgid "api.Timeline.prefixCls"
 msgstr "Set the prefixCls of component."
 
 msgid "api.Timeline.reverse"
-msgstr "Ant Design reverse configuration."
+msgstr "Whether reverse nodes or not"
 
 msgid "api.Timeline.rootClassName"
 msgstr "Set the root class name of component."
@@ -10080,10 +10119,13 @@ msgstr ""
 "itemSection, itemTitle, itemWrapper, root."
 
 msgid "api.Timeline.titleSpan"
-msgstr "Ant Design titleSpan configuration."
+msgstr ""
+"Set the title span space. It is the distance to the center of the dot "
+"<InlinePopover "
+"previewURL=\"https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*1NJISa7bpqgAAAAAR5AAAAgAerJ8AQ/original\"></InlinePopover>"
 
 msgid "api.Timeline.variant"
-msgstr "Ant Design variant configuration."
+msgstr "Config style variant"
 
 msgid "api.TimelineItem.autoFocus"
 msgstr "Whether the component should receive focus when mounted. Default: false"
@@ -10254,13 +10296,13 @@ msgid "api.Title.underline"
 msgstr "Add underline styling."
 
 msgid "api.Tooltip.align"
-msgstr "Ant Design align configuration."
+msgstr "Popup alignment options"
 
 msgid "api.Tooltip.arrow"
-msgstr "Ant Design arrow configuration."
+msgstr "Whether to show an arrow, or point it at the target center"
 
 msgid "api.Tooltip.autoAdjustOverflow"
-msgstr "Ant Design autoAdjustOverflow configuration."
+msgstr "Automatically adjust placement when the popup overflows"
 
 msgid "api.Tooltip.autoFocus"
 msgstr "Whether the component should receive focus when mounted. Default: false"
@@ -10277,19 +10319,21 @@ msgstr ""
 "reference. Slots: arrow, container, root."
 
 msgid "api.Tooltip.color"
-msgstr "Ant Design color configuration."
+msgstr ""
+"The background color. After using this attribute, the internal text color"
+" will adapt automatically"
 
 msgid "api.Tooltip.defaultOpen"
-msgstr "Ant Design defaultOpen configuration."
+msgstr "Whether the popup is open initially"
 
 msgid "api.Tooltip.destroyOnHidden"
-msgstr "Ant Design destroyOnHidden configuration."
+msgstr "Unmount popup content when hidden"
 
 msgid "api.Tooltip.fresh"
-msgstr "Ant Design fresh configuration."
+msgstr "Keep popup content updated while hidden"
 
 msgid "api.Tooltip.getPopupContainer"
-msgstr "Ant Design getPopupContainer configuration."
+msgstr "Named function returning the popup container"
 
 msgid "api.Tooltip.id"
 msgstr "Unique ID to identify this component in Dash callbacks."
@@ -10301,10 +10345,10 @@ msgstr ""
 "and-keys.html for more info"
 
 msgid "api.Tooltip.mouseEnterDelay"
-msgstr "Ant Design mouseEnterDelay configuration."
+msgstr "Delay in seconds before opening on mouse enter"
 
 msgid "api.Tooltip.mouseLeaveDelay"
-msgstr "Ant Design mouseLeaveDelay configuration."
+msgstr "Delay in seconds before closing on mouse leave"
 
 msgid "api.Tooltip.open"
 msgstr "Controlled popup or overlay state."
@@ -10339,10 +10383,10 @@ msgid "api.Tooltip.title"
 msgstr "Title content."
 
 msgid "api.Tooltip.trigger"
-msgstr "Ant Design trigger configuration."
+msgstr "Actions that open the popup: hover, focus, click or contextMenu"
 
 msgid "api.Tooltip.zIndex"
-msgstr "Ant Design zIndex configuration."
+msgstr "Popup stacking order"
 
 msgid "api.TopProgress.barSelector"
 msgstr "CSS selector used to locate the bar in the progress template."
@@ -10431,10 +10475,12 @@ msgid "api.TopProgress.zIndex"
 msgstr "CSS stacking order of the bar and spinner."
 
 msgid "api.Tour.actionsRender"
-msgstr "Ant Design actionsRender configuration."
+msgstr "custom action"
 
 msgid "api.Tour.arrow"
-msgstr "Ant Design arrow configuration."
+msgstr ""
+"Whether to show the arrow, including the configuration whether to point "
+"to the center of the element"
 
 msgid "api.Tour.autoFocus"
 msgstr "Whether the component should receive focus when mounted. Default: false"
@@ -10452,22 +10498,24 @@ msgstr ""
 "indicator, indicators, mask, root, section, title."
 
 msgid "api.Tour.closeIcon"
-msgstr "Ant Design closeIcon configuration."
+msgstr "Customize close icon"
 
 msgid "api.Tour.current"
 msgstr "Controlled current index."
 
 msgid "api.Tour.disabledInteraction"
-msgstr "Ant Design disabledInteraction configuration."
+msgstr "Disable interaction on highlighted area."
 
 msgid "api.Tour.gap"
-msgstr "Ant Design gap configuration."
+msgstr ""
+"Control the radius of the highlighted area and the offset between "
+"highlighted area and the element."
 
 msgid "api.Tour.id"
 msgstr "Unique ID to identify this component in Dash callbacks."
 
 msgid "api.Tour.indicatorsRender"
-msgstr "Ant Design indicatorsRender configuration."
+msgstr "custom indicator"
 
 msgid "api.Tour.key"
 msgstr ""
@@ -10476,10 +10524,12 @@ msgstr ""
 "and-keys.html for more info"
 
 msgid "api.Tour.keyboard"
-msgstr "Ant Design keyboard configuration."
+msgstr "Whether to enable keyboard shortcuts"
 
 msgid "api.Tour.mask"
-msgstr "Ant Design mask configuration."
+msgstr ""
+"Whether to enable masking, change mask style and fill color by pass "
+"custom props"
 
 msgid "api.Tour.open"
 msgstr "Controlled popup or overlay state."
@@ -10505,10 +10555,10 @@ msgid "api.Tour.rootClassName"
 msgstr "Set the root class name of component."
 
 msgid "api.Tour.scrollIntoViewOptions"
-msgstr "Ant Design scrollIntoViewOptions configuration."
+msgstr "support pass custom scrollIntoView options"
 
 msgid "api.Tour.steps"
-msgstr "Ant Design steps configuration."
+msgstr "Tour step definitions"
 
 msgid "api.Tour.style"
 msgstr "JSON-safe CSS style object."
@@ -10523,7 +10573,7 @@ msgid "api.Tour.type"
 msgstr "Component type."
 
 msgid "api.Tour.zIndex"
-msgstr "Ant Design zIndex configuration."
+msgstr "Tour's zIndex"
 
 msgid "api.Transfer.actions"
 msgstr "Transfer operation button content."
@@ -10665,28 +10715,30 @@ msgid "api.Transfer.titles"
 msgstr "Transfer titles."
 
 msgid "api.Tree.allowDrop"
-msgstr "Ant Design allowDrop configuration."
+msgstr "Whether to allow dropping on the node"
 
 msgid "api.Tree.autoExpandParent"
-msgstr "Ant Design autoExpandParent configuration."
+msgstr "Whether to automatically expand a parent treeNode"
 
 msgid "api.Tree.autoFocus"
 msgstr "Whether the component should receive focus when mounted. Default: false"
 
 msgid "api.Tree.blockNode"
-msgstr "Ant Design blockNode configuration."
+msgstr "Whether treeNode fill remaining horizontal space"
 
 msgid "api.Tree.checkStrictly"
-msgstr "Ant Design checkStrictly configuration."
+msgstr ""
+"Check treeNode precisely; parent treeNode and children treeNodes are not "
+"associated"
 
 msgid "api.Tree.checkable"
-msgstr "Ant Design checkable configuration."
+msgstr "Add a Checkbox before the treeNodes"
 
 msgid "api.Tree.checkedKeys"
 msgstr "Controlled checked keys."
 
 msgid "api.Tree.checkedNodes"
-msgstr "Ant Design checkedNodes configuration."
+msgstr "JSON-safe nodes from the latest checked-state change. Read-only."
 
 msgid "api.Tree.children"
 msgstr "Component content."
@@ -10700,49 +10752,57 @@ msgstr ""
 "reference. Slots: item, itemIcon, itemSwitcher, itemTitle, root."
 
 msgid "api.Tree.defaultCheckedKeys"
-msgstr "Ant Design defaultCheckedKeys configuration."
+msgstr "Specifies the keys of the default checked treeNodes"
 
 msgid "api.Tree.defaultExpandAll"
-msgstr "Ant Design defaultExpandAll configuration."
+msgstr "Whether to expand all treeNodes by default"
 
 msgid "api.Tree.defaultExpandParent"
-msgstr "Ant Design defaultExpandParent configuration."
+msgstr "If auto expand parent treeNodes when init"
 
 msgid "api.Tree.defaultExpandedKeys"
-msgstr "Ant Design defaultExpandedKeys configuration."
+msgstr "Specify the keys of the default expanded treeNodes"
 
 msgid "api.Tree.defaultSelectedKeys"
-msgstr "Ant Design defaultSelectedKeys configuration."
+msgstr "Specifies the keys of the default selected treeNodes"
 
 msgid "api.Tree.disabled"
 msgstr "Whether the component is disabled."
 
 msgid "api.Tree.draggable"
-msgstr "Ant Design draggable configuration."
+msgstr ""
+"Specifies whether this Tree or the node is draggable. Use icon: false to "
+"disable drag handler icon"
 
 msgid "api.Tree.dropInfo"
-msgstr "Ant Design dropInfo configuration."
+msgstr "JSON-safe details from the latest drop operation. Read-only."
 
 msgid "api.Tree.eventKey"
-msgstr "Ant Design eventKey configuration."
+msgstr ""
+"Key of the node involved in the latest right-click or drop operation. "
+"Read-only."
 
 msgid "api.Tree.eventType"
-msgstr "Ant Design eventType configuration."
+msgstr "Latest tree interaction type. Read-only."
 
 msgid "api.Tree.expandedKeys"
 msgstr "Controlled expanded keys."
 
 msgid "api.Tree.fieldNames"
-msgstr "Ant Design fieldNames configuration."
+msgstr "Customize node title, key, children field name"
 
 msgid "api.Tree.filterTreeNode"
-msgstr "Ant Design filterTreeNode configuration."
+msgstr ""
+"Defines a function to filter (highlight) treeNodes. When the function "
+"returns true, the corresponding treeNode will be highlighted"
 
 msgid "api.Tree.halfCheckedKeys"
-msgstr "Ant Design halfCheckedKeys configuration."
+msgstr "Half-checked node keys from the latest checked-state change. Read-only."
 
 msgid "api.Tree.height"
-msgstr "Ant Design height configuration."
+msgstr ""
+"Config virtual scroll height. Will not support horizontal scroll when "
+"enabled"
 
 msgid "api.Tree.icon"
 msgstr "Icon content."
@@ -10768,7 +10828,7 @@ msgid "api.Tree.loadedNode"
 msgstr "Most recently requested async tree node."
 
 msgid "api.Tree.multiple"
-msgstr "Ant Design multiple configuration."
+msgstr "Allows selecting multiple treeNodes"
 
 msgid "api.Tree.persisted_props"
 msgstr ""
@@ -10788,19 +10848,19 @@ msgid "api.Tree.rootClassName"
 msgstr "Set the root class name of component."
 
 msgid "api.Tree.selectable"
-msgstr "Ant Design selectable configuration."
+msgstr "Whether it can be selected"
 
 msgid "api.Tree.selectedKeys"
 msgstr "Controlled selected keys."
 
 msgid "api.Tree.selectedNodes"
-msgstr "Ant Design selectedNodes configuration."
+msgstr "JSON-safe nodes from the latest selection change. Read-only."
 
 msgid "api.Tree.showIcon"
-msgstr "Ant Design showIcon configuration."
+msgstr "Controls whether to display the icon node (no default style)"
 
 msgid "api.Tree.showLine"
-msgstr "Ant Design showLine configuration."
+msgstr "Shows a connecting line"
 
 msgid "api.Tree.style"
 msgstr "JSON-safe CSS style object."
@@ -10811,16 +10871,18 @@ msgstr ""
 "reference. Slots: item, itemIcon, itemSwitcher, itemTitle, root."
 
 msgid "api.Tree.switcherIcon"
-msgstr "Ant Design switcherIcon configuration."
+msgstr ""
+"Customize expand/collapse icons for tree nodes (Will not rotate "
+"automatically in showLine mode)"
 
 msgid "api.Tree.titleRender"
-msgstr "Ant Design titleRender configuration."
+msgstr "Customize tree node title render"
 
 msgid "api.Tree.treeData"
 msgstr "Tree node definitions."
 
 msgid "api.Tree.virtual"
-msgstr "Ant Design virtual configuration."
+msgstr "Disable virtual scroll when set to false"
 
 msgid "api.TreeNode.autoFocus"
 msgstr "Whether the component should receive focus when mounted. Default: false"
@@ -28059,3 +28121,126 @@ msgstr "Seek to 10 s"
 
 msgid "content.跳到 3 秒"
 msgstr "Seek to 3 s"
+
+msgid "content.甘特图"
+msgstr "Gantt Chart"
+
+msgid "content.任务"
+msgstr "Task"
+
+msgid "content.天数"
+msgstr "Day"
+
+msgid "content.阶段"
+msgstr "Phase"
+
+msgid "content.验收"
+msgstr "Acceptance"
+
+msgid "content.界面设计"
+msgstr "UI Design"
+
+msgid "content.前端开发"
+msgstr "Frontend Development"
+
+msgid "content.后端开发"
+msgstr "Backend Development"
+
+msgid "content.测试验收"
+msgstr "Testing and Acceptance"
+
+msgid "content.开始（天）"
+msgstr "Start (day)"
+
+msgid "content.结束（天）"
+msgstr "End (day)"
+
+msgid "content.分组柱状图"
+msgstr "Grouped Column"
+
+msgid "content.堆叠柱状图"
+msgstr "Stacked Column"
+
+msgid "content.箱形图"
+msgstr "Box Plot"
+
+msgid "content.矩形树图"
+msgstr "Treemap"
+
+msgid "content.气泡图"
+msgstr "Bubble Chart"
+
+msgid "content.产品组合"
+msgstr "Product Portfolio"
+
+msgid "content.产品 C"
+msgstr "Product C"
+
+msgid "content.产品 D"
+msgstr "Product D"
+
+msgid "content.产品 E"
+msgstr "Product E"
+
+msgid "content.销售额（万元）"
+msgstr "Sales (CNY 10k)"
+
+msgid "content.配送时长（分钟）"
+msgstr "Delivery Time (min)"
+
+msgid "content.订单数"
+msgstr "Orders"
+
+msgid "content.区间起点"
+msgstr "Bin Start"
+
+msgid "content.区间终点"
+msgstr "Bin End"
+
+msgid "content.响应时间（分钟）"
+msgstr "Response Time (min)"
+
+msgid "content.下四分位数"
+msgstr "Lower Quartile"
+
+msgid "content.中位数"
+msgstr "Median"
+
+msgid "content.上四分位数"
+msgstr "Upper Quartile"
+
+msgid "content.营收（万元）"
+msgstr "Revenue (CNY 10k)"
+
+msgid "content.浏览"
+msgstr "Browse"
+
+msgid "content.加购"
+msgstr "Add to Cart"
+
+msgid "content.下单"
+msgstr "Place Order"
+
+msgid "content.用户数"
+msgstr "Users"
+
+msgid "content.转化率"
+msgstr "Conversion Rate"
+
+msgid "content.完成率（%）"
+msgstr "Completion (%)"
+
+msgid "content.实际值"
+msgstr "Actual"
+
+msgid "content.目标值"
+msgstr "Target"
+
+msgid "content.投入（万元）"
+msgstr "Investment (CNY 10k)"
+
+msgid "content.产出（万元）"
+msgstr "Return (CNY 10k)"
+
+msgid "content.业务类型"
+msgstr "Business Type"

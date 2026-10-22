@@ -3,11 +3,11 @@ import { DataDisplayBaseProps, JSONValue, OpenStateProps } from "./common";
 import { ImageProps } from "./Image";
 
 export interface ImagePreviewGroupProps extends DataDisplayBaseProps, OpenStateProps, SemanticDOMProps {
-    /** Ant Design fallback configuration. */
+    /** Fallback image URL when an item fails to load */
     fallback?: string;
     /** Component item definitions. */
     items?: Array<string | Record<string, JSONValue>>;
-    /** Ant Design preview configuration. */
+    /** Enable preview or configure the preview dialog */
     preview?: ImageProps["preview"];
     /** Controlled current index. */
     current?: number;

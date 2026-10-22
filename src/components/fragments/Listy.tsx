@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { Listy as AntdListy, theme } from "antd";
+import { Listy as AntdListy } from "antd";
 import type { ListyProps as AntdListyProps, ListyRef } from "antd";
 import { ListyItem, ListyProps } from "props/dataDisplay/Listy";
 import { renderDashSlotAtPath, resolveAntdProps } from "utils/antd";
@@ -10,17 +10,11 @@ import { resolveProp } from "utils/funcs";
 const Listy = (props: ListyProps) => {
     const { itemRender, loading_state, scrollTo, setProps } = props;
     const componentPath = getContextPath();
-    const { token } = theme.useToken();
     const ref = useRef<ListyRef>(null);
     const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
     delete resolved.scrollTo;
     delete resolved.scrollPosition;
     delete resolved.itemRender;
-    resolved.style = {
-        "--rc-virtual-list-scrollbar-bg": token.colorFillSecondary,
-        ...(resolved.style as React.CSSProperties | undefined),
-    } as React.CSSProperties;
-
     useEffect(() => {
         if (scrollTo !== undefined) {
             ref.current?.scrollTo(scrollTo);

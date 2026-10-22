@@ -95,7 +95,7 @@ module.exports = (env = {}) => {
                     default: false,
                     defaultVendors: false,
                     antvCanvasShared: {
-                        name: "async-viz-canvas",
+                        name: "async-viz-canvas-shared",
                         test: /[\\/]node_modules[\\/](?:@antv[\\/](?:g|g-[^\\/]+)|html2canvas|gl-matrix)[\\/]/,
                         chunks: (chunk) => canvasChunks.has(chunk.name),
                         minChunks: 2,
@@ -104,7 +104,7 @@ module.exports = (env = {}) => {
                         enforce: true,
                     },
                     visualizationCommon: {
-                        name: "async-viz",
+                        name: "async-viz-shared",
                         chunks: (chunk) => visualizationChunks.has(chunk.name),
                         minChunks: 2,
                         priority: 30,

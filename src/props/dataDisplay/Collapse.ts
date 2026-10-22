@@ -3,23 +3,23 @@ import { PersistenceProps } from "props/shared/dash";
 import { DataDisplayBaseProps, JSONValue } from "./common";
 
 export interface CollapseProps extends Omit<DataDisplayBaseProps, "children">, PersistenceProps, SemanticDOMProps {
-    /** Ant Design accordion configuration. */
+    /** If true, Collapse renders as Accordion */
     accordion?: boolean;
-    /** Ant Design activeKey configuration. */
+    /** Key of the active panel */
     activeKey?: JSONValue;
     /** Initial uncontrolled active key. */
     defaultActiveKey?: JSONValue;
-    /** Ant Design bordered configuration. */
+    /** Toggles rendering of the border around the collapse block */
     bordered?: boolean;
-    /** Ant Design collapsible configuration. */
+    /** Specify how to trigger Collapse. Either by clicking icon or by clicking any area in header or disable collapse functionality itself */
     collapsible?: "header" | "icon" | "disabled";
-    /** Ant Design destroyOnHidden configuration. */
+    /** Destroy Inactive Panel */
     destroyOnHidden?: boolean;
     /** Fixed expand icon or a named render function reference. */
     expandIcon?: DashNode | FunctionProps;
-    /** Ant Design expandIconPlacement configuration. */
+    /** Set expand icon placement */
     expandIconPlacement?: "start" | "end";
-    /** Ant Design ghost configuration. */
+    /** Make the collapse borderless and its background transparent */
     ghost?: boolean;
     /** Component item definitions. */
     items?: Array<Record<string, JSONValue>>;

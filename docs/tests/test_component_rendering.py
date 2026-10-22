@@ -407,15 +407,14 @@ def test_listy_virtual_rendering_and_imperative_scroll(dash_duo):
     assert 0 < len(rendered_items) < 500
     assert dash_duo.find_element(".test-listy-root") is not None
     dash_duo.wait_for_text_to_equal(".test-listy-group-header", "A (2)", timeout=30)
-    scrollbar_colors = dash_duo.driver.execute_script(
+    scrollbar_overrides = dash_duo.driver.execute_script(
         """
-        const color = (selector) => getComputedStyle(document.querySelector(selector))
-            .getPropertyValue('--rc-virtual-list-scrollbar-bg').trim();
-        return [color('.test-listy-root'), color('.test-listy-dark-root')];
+        const override = (selector) => document.querySelector(selector).style
+            .getPropertyValue('--rc-virtual-list-scrollbar-bg');
+        return [override('.test-listy-root'), override('.test-listy-dark-root')];
         """
     )
-    assert all(scrollbar_colors)
-    assert scrollbar_colors[0] != scrollbar_colors[1]
+    assert scrollbar_overrides == ["", ""]
 
     dash_duo.find_element("#listy-scroll-trigger").click()
     WebDriverWait(dash_duo.driver, 30).until(

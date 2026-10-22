@@ -4,14 +4,14 @@ import { DataDisplayBaseProps, JSONValue } from "./common";
 export interface TimelineProps extends Omit<DataDisplayBaseProps, "children">, SemanticDOMProps {
     /** Component item definitions. */
     items?: Array<Record<string, JSONValue>>;
-    /** Ant Design mode configuration. */
+    /** By sending alternate the timeline will distribute the nodes to the left and right */
     mode?: "start" | "alternate" | "end";
-    /** Ant Design orientation configuration. */
+    /** Set the direction of the timeline */
     orientation?: "vertical" | "horizontal";
-    /** Ant Design reverse configuration. */
+    /** Whether reverse nodes or not */
     reverse?: boolean;
-    /** Ant Design titleSpan configuration. */
+    /** Set the title span space. It is the distance to the center of the dot <InlinePopover previewURL="https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*1NJISa7bpqgAAAAAR5AAAAgAerJ8AQ/original"></InlinePopover> */
     titleSpan?: number | string;
-    /** Ant Design variant configuration. */
+    /** Config style variant */
     variant?: "filled" | "outlined";
 }

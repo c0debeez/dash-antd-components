@@ -465,10 +465,22 @@ MEDIA_API_TRANSLATIONS = {
     "controls": ("是否显示播放器控制界面，默认 true", "Whether to show the player controls. Defaults to true"),
     "autoplay": ("是否自动播放，默认 false；可能被浏览器阻止", "Whether to autoplay. Defaults to false; browsers may block it"),
     "loop": ("是否循环播放，默认 false", "Whether to loop playback. Defaults to false"),
-    "preload": ("浏览器预加载策略：none、metadata 或 auto，默认 metadata", "Browser preload policy: none, metadata or auto. Defaults to metadata"),
-    "command": ("包含递增 seq 和 action 的命令；可选 value 与 sourceKey", "Command with increasing seq and action; optional value and sourceKey"),
-    "commandResult": ("最近一次处理的命令序号、成功状态和错误说明，只读", "Last handled command sequence, success status and error reason. Read-only"),
-    "events": ("订阅事件名或事件选项；timeupdate 需显式订阅，最短间隔 500 毫秒", "Subscribed event names or options; timeupdate is opt-in and limited to at least 500 ms"),
+    "preload": (
+        "浏览器预加载策略：none、metadata 或 auto，默认 metadata",
+        "Browser preload policy: none, metadata or auto. Defaults to metadata",
+    ),
+    "command": (
+        "包含递增 seq 和 action 的命令；可选 value 与 sourceKey",
+        "Command with increasing seq and action; optional value and sourceKey",
+    ),
+    "commandResult": (
+        "最近一次处理的命令序号、成功状态和错误说明，只读",
+        "Last handled command sequence, success status and error reason. Read-only",
+    ),
+    "events": (
+        "订阅事件名或事件选项；timeupdate 需显式订阅，最短间隔 500 毫秒",
+        "Subscribed event names or options; timeupdate is opt-in and limited to at least 500 ms",
+    ),
     "eventData": ("最近一次已订阅的 JSON 安全播放事件，只读", "Latest subscribed JSON-safe playback event. Read-only"),
 }
 
@@ -756,6 +768,7 @@ ADDITIONAL_API_TRANSLATIONS = {
         "eventTypes": "发布到 dragEvent 的生命周期事件类型；默认不发布 dragMove，以避免每次指针移动都触发 Dash 更新",
         "dragMoveThrottle": "两次 dragMove 更新之间的最小毫秒数",
         "pointerActivationDistance": "开始拖拽前指针需要移动的像素距离；省略时使用 DndKit 默认约束",
+        "boundarySelector": "匹配被拖动元素最近一层祖先的 CSS 选择器；拖动范围限制在该祖先内，未匹配时不限制",
         "dragEvent": "最近一次可 JSON 序列化的拖拽生命周期事件",
         "activeId": "当前拖拽项标识；空闲时为 null",
         "overId": "当前放置目标标识；没有目标时为 null",
