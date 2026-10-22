@@ -1,0 +1,16 @@
+{
+    "name": "dash-ant-design-docs-assets",
+    "private": true,
+    "scripts": {
+        "build:css": "tailwindcss -i src/resources/styles/tailwind.css -o src/assets/css/bundle.css --minify",
+        "watch:css": "tailwindcss -i src/resources/styles/tailwind.css -o src/assets/css/bundle.css --watch",
+        "generate:chart-retrieval": "node scripts/build_chart_retrieval.mjs",
+        "fetch:chart-options": "node scripts/fetch_chart_options.mjs",
+        "typecheck": "pyright --project pyrightconfig.json"
+    },
+    "devDependencies": {
+        "@tailwindcss/cli": "^4.3.2",
+        "pyright": "^1.1.406",
+        "tailwindcss": "^4.3.2"
+    }
+}

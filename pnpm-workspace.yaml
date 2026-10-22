@@ -1,2 +1,5 @@
+packages:
+  - docs
+
 allowBuilds:
   '@parcel/watcher': true

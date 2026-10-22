@@ -1,10 +1,8 @@
 """Configuration for the documentation ASGI application."""
 
-import inspect
 from pathlib import Path
 from typing import Any, Mapping
 
-import dash_antd_components as dac
 from dotenv import load_dotenv
 from pydantic import AliasChoices, Field, HttpUrl
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -17,7 +15,7 @@ LOCALE_PATH = RESOURCES_PATH / "locales"
 FONT_SOURCE_PATH = RESOURCES_PATH / "fonts"
 GENERATED_PATH = RESOURCES_PATH / "generated"
 API_PATH = GENERATED_PATH / "api.json"
-SEMANTIC_DOM_PATH = Path(inspect.getfile(dac)).resolve().parent / "semantic-dom.json"
+SEMANTIC_DOM_PATH = GENERATED_PATH / "semantic-dom.json"
 ASSETS_PATH = SOURCE_ROOT / "assets"
 CHART_EXAMPLES_PATH = RESOURCES_PATH / "chart" / "examples.json"
 CHART_REFERENCES_PATH = RESOURCES_PATH / "chart" / "references.json"

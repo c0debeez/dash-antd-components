@@ -91,10 +91,11 @@ sheet = dac.Sheet(
 ## Documentation development
 
 The documentation application and Vercel root live in [`docs/`](docs/).
-Python dependencies use `docs/pyproject.toml` and the shared workspace lock;
-JavaScript tooling uses the root `package.json` and pnpm lockfile.
-After rebuilding components,
-run `pnpm run build:docs` and `pnpm run check:docs` from the repository root.
+Python dependencies and tasks use `docs/pyproject.toml` and the shared workspace
+lock; docs-only JavaScript tooling uses `docs/package.json` and the root pnpm
+lockfile. After rebuilding components, run
+`uv run --package dash-ant-design-docs --group dev poe -C docs build` and
+`uv run --package dash-ant-design-docs --group dev poe -C docs check` from the root.
 
 The persisted `usage-preferences` store is the source of truth for the Dash UI locale. A saved locale wins;
 otherwise the initial page selects the first supported browser language and falls back to `zh-cn`. Dash callbacks
@@ -132,7 +133,7 @@ local index before calling the model. Rebuild the corpus from AntV's Content
 Retrieval Service when upstream examples change:
 
 ```bash
-pnpm run docs:generate:chart-retrieval
+cd docs && uv run --group dev poe generate-chart-retrieval
 ```
 
 The generated corpus is checked into

@@ -36,6 +36,13 @@ def test_public_component_inventory_is_synchronized():
     assert {"AlertErrorBoundary", "G2", "S2", "ThemeToken", "LunarCalendar"}.isdisjoint(exports)
 
 
+def test_semantic_dom_registry_is_not_packaged():
+    assert not (PACKAGE / "semantic-dom.json").exists()
+    generated = ROOT / "build" / "semantic-dom.json"
+    docs_resource = ROOT / "docs" / "src" / "resources" / "generated" / "semantic-dom.json"
+    assert json.loads(generated.read_text(encoding="utf-8")) == json.loads(docs_resource.read_text(encoding="utf-8"))
+
+
 def test_public_component_constructors_match_required_metadata():
     metadata = component_metadata()
 

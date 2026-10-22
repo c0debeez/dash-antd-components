@@ -22,7 +22,28 @@ dependencies = [
 ]
 
 [dependency-groups]
+dev = ["fonttools[woff]>=4.0", "poethepoet>=0.38,<1"]
 test = ["dash[testing]==4.4.1"]
+
+[tool.poe.tasks]
+serve = "python app.py"
+translate-update = "python -m src.utils.translation update"
+translate-compile = "python -m src.utils.translation compile"
+translate-check = "python -m src.utils.translation check"
+generate = "python -m src.utils.docgen generate"
+docgen-check = "python -m src.utils.docgen check"
+subset-font = "python scripts/subset_font.py"
+build-css = "pnpm run build:css"
+watch-css = "pnpm run watch:css"
+generate-chart-retrieval = "pnpm run generate:chart-retrieval"
+fetch-chart-options = "pnpm run fetch:chart-options"
+typecheck = "pnpm run typecheck"
+test = "pytest -q tests"
+_format-imports = "ruff check src/layouts src/callbacks --select I --fix"
+_format-examples = "ruff format src/layouts src/callbacks"
+format-examples = ["_format-imports", "_format-examples"]
+build = ["translate-compile", "generate", "subset-font", "build-css"]
+check = ["translate-check", "docgen-check"]
 
 [tool.uv]
 package = false

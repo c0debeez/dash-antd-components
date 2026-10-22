@@ -2,17 +2,19 @@
 
 This directory contains the Dash/FastAPI documentation app and is the Vercel
 project root. Python dependencies are declared in `pyproject.toml` and resolved
-in the repository's shared `uv.lock`. JavaScript tooling stays at the root.
+in the repository's shared `uv.lock`. Docs-only JavaScript tooling lives in
+`package.json` and uses the shared root `pnpm-lock.yaml`.
 
-Run these commands from the repository root:
+Install from the repository root, then run docs tasks from this directory:
 
 ```bash
 uv sync --python 3.13 --package dash-ant-design-docs
 pnpm install
-pnpm run build:docs
-pnpm run check:docs
-pnpm run typecheck:docs
-pnpm run serve:docs
+cd docs
+uv run --group dev poe build
+uv run --group dev poe check
+uv run --group dev poe typecheck
+uv run --group dev poe serve
 ```
 
 For browser and pytest tests, install the optional docs test group with
@@ -22,12 +24,12 @@ Change documentation dependencies in this directory's `pyproject.toml` and
 run `uv lock` at the repository root. The component package and vendored
 `packages/dash-splash-plugin` are editable workspace dependencies. Do not add
 a nested `uv.lock` or virtual environment. Pyright uses the root `.venv`.
-Tailwind, TypeScript, and Pyright belong to the root `package.json`; do not add
-docs JavaScript package manifests or pnpm configuration.
+Tailwind and Pyright belong to this directory's `package.json`; TypeScript
+remains in the component package. Do not add a nested pnpm lockfile.
 
 The app lives in `src/`, demos in `src/layouts/`, callbacks in `src/callbacks/`,
 and documentation prose in `src/resources/markdown/`. Run
-`pnpm run docs:translate:update` after changing translatable text, then rebuild
+`uv run --group dev poe translate-update` after changing translatable text, then rebuild
 and check docs. Generated API metadata comes from the installed component package.
 
 Chart and Infographic LLM demos replay checked-in results from
@@ -38,7 +40,7 @@ To refresh the prerecorded responses locally, configure `OPENAI_API_KEY`,
 `PYTHONPATH=docs uv run --package dash-ant-design-docs python docs/scripts/generate_llm_fixtures.py`
 from the repository root. Regenerate after changing a demo prompt.
 
-Format example modules with `pnpm run docs:format:examples`. The source viewer
+Format example modules with `uv run --group dev poe format-examples`. The source viewer
 also formats assembled Python examples with Ruff, collecting module-level imports
 at the top and separating functions with two blank lines. Local imports remain
 in place to preserve deferred imports and avoid circular dependencies. Formatting

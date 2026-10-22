@@ -1196,7 +1196,7 @@ def test_api_table_only_shows_tooltip_for_overflowing_cells(dash_duo):
 
 def test_literal_semantic_dom_examples_use_supported_slots():  # noqa: C901
     root = Path(__file__).parents[1]
-    semantic_dom = json.loads((Path(dac.__file__).resolve().parent / "semantic-dom.json").read_text(encoding="utf-8"))
+    semantic_dom = json.loads((root / "src" / "resources" / "generated" / "semantic-dom.json").read_text(encoding="utf-8"))
     errors: list[str] = []
 
     def validate(

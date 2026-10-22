@@ -5,7 +5,7 @@ This file is the operational handoff for agents working in this repository. Read
 ## Repository State
 
 - The worktree is intentionally dirty and contains a large, connected migration. Never reset, restore, or delete changes just because they are uncommitted.
-- The docs application and Vercel root live in `docs/`. Python dependencies are declared in `docs/pyproject.toml` and share the root `uv.lock` and `.venv` through a workspace with `packages/dash-splash-plugin`. Vercel must include files outside its Root Directory. JavaScript uses the root `package.json` and pnpm lockfile. Do not add docs dependencies to the component's published runtime requirements.
+- The docs application and Vercel root live in `docs/`. Python dependencies and tasks are declared in `docs/pyproject.toml` and share the root `uv.lock` and `.venv` through a workspace with `packages/dash-splash-plugin`. Docs-only JavaScript tools live in `docs/package.json` and share the root pnpm lockfile. Vercel must include files outside its Root Directory. Do not add docs dependencies to the component's published runtime requirements.
 - Do not commit or stage changes unless explicitly asked; leave the worktree dirty and summarize your edits (files touched, commands run, remaining failures) in your final handoff message.
 - Work with edits already present in a file. Do not use `git checkout --`, `git reset --hard`, or broad generated-file cleanup.
 - Current package version is `0.1.1`; the React package is `dash-ant-design` and the Python namespace is `dash_antd_components`.
@@ -101,7 +101,7 @@ The local `plotly-dash-component-converter` skill is the baseline. Apply this se
 
 ## Generated Files
 
-- `pnpm run build:backends` generates `dash_antd_components/semantic-dom.json`, runs `dash-generate-components`, and generates icons. Semantic DOM data belongs to this component package; docs reads it from the installed package.
+- `pnpm run build:backends` generates `build/semantic-dom.json` for Python typing and `docs/src/resources/generated/semantic-dom.json` for docs, then runs `dash-generate-components` and generates icons. Neither published distribution includes Semantic DOM data.
 - The generator does not reliably remove stale Python component files. When a public component is intentionally deleted, remove its generated `.py` file explicitly and verify `_imports_.py`/`__init__.py` no longer export it.
 - Do not hand-edit generated component classes for durable behavior. Fix TypeScript props or `dash_prop_typing.py`, then regenerate.
 - `dash_antd_components/package-info.json`, metadata, Python imports, and async `_js_dist` registrations are generated outputs and must match the built chunks.
@@ -150,9 +150,9 @@ pnpm run build
 
 # From the repository root after component generation:
 uv sync --python 3.13 --package dash-ant-design-docs
-pnpm run build:docs
-pnpm run check:docs
-pnpm run typecheck:docs
+uv run --package dash-ant-design-docs --group dev poe -C docs build
+uv run --package dash-ant-design-docs --group dev poe -C docs check
+uv run --package dash-ant-design-docs --group dev poe -C docs typecheck
 ```
 
 For UI behavior, run the relevant `dash_duo` test and confirm browser logs are empty. For release work also run `uv build --no-sources` and inspect the wheel/sdist contents.

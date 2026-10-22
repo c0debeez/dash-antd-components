@@ -33,7 +33,7 @@ format:
     uv run ruff check --fix .
 
 typecheck:
-    uv run pyright
+    cd docs && pnpm run typecheck
 
 test:
     pnpm test

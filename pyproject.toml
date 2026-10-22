@@ -29,7 +29,7 @@ include-package-data = true
 dash_antd_components = ["*.js", "*.css", "*.json"]
 
 [tool.setuptools.exclude-package-data]
-dash_antd_components = ["*.map"]
+dash_antd_components = ["*.map", "semantic-dom.json"]
 
 [dependency-groups]
 dev = [

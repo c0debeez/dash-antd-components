@@ -24,7 +24,7 @@ def _static_type(annotation: str) -> TypeGenerator:
 
 _ICON_MODULE_DIR = Path(__file__).parent / "node_modules" / "@ant-design" / "icons" / "es" / "icons"
 _CSSTYPE_PATH = Path(__file__).parent / "node_modules" / "csstype" / "index.d.ts"
-_SEMANTIC_DOM_PATH = Path(__file__).parent / "dash_antd_components" / "semantic-dom.json"
+_SEMANTIC_DOM_PATH = Path(__file__).parent / "build" / "semantic-dom.json"
 
 
 def _kebab_icon_name(name: str) -> str:

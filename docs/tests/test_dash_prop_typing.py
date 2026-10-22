@@ -207,7 +207,7 @@ def test_style_exposes_css_property_completions_for_ty_language_server():
 
 def test_semantic_dom_registry_matches_generated_component_apis():
     root = Path(__file__).parents[1]
-    semantic_dom = json.loads((COMPONENT_PACKAGE / "semantic-dom.json").read_text(encoding="utf-8"))
+    semantic_dom = json.loads((root / "src" / "resources" / "generated" / "semantic-dom.json").read_text(encoding="utf-8"))
     metadata = json.loads((COMPONENT_PACKAGE / "metadata.json").read_text(encoding="utf-8"))
     component_props = {entry["displayName"]: entry["props"] for entry in metadata.values()}
     exposed_components = {

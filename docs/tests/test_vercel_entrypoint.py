@@ -101,17 +101,26 @@ def test_docs_dependencies_use_the_root_workspace_lock():
     assert config["venv"] == ".venv"
 
 
-def test_docs_javascript_dependencies_and_commands_use_the_root_project():
-    package = json.loads((ROOT.parent / "package.json").read_text(encoding="utf-8"))
-    assert {"@tailwindcss/cli", "tailwindcss", "pyright", "typescript"} <= package["devDependencies"].keys()
-    assert not (ROOT / "package.json").exists()
+def test_docs_tasks_and_javascript_dependencies_are_owned_by_docs():
+    component = json.loads((ROOT.parent / "package.json").read_text(encoding="utf-8"))
+    docs_package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+    docs_project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    workspace = (ROOT.parent / "pnpm-workspace.yaml").read_text(encoding="utf-8")
+
+    assert "typescript" in component["devDependencies"]
+    assert {"@tailwindcss/cli", "tailwindcss", "pyright"}.isdisjoint(component["devDependencies"])
+    assert not any(name.startswith("docs:") or name.endswith(":docs") for name in component["scripts"])
+    assert {"@tailwindcss/cli", "tailwindcss", "pyright"} <= docs_package["devDependencies"].keys()
+    assert docs_package["private"] is True
+    assert docs_package["scripts"]["typecheck"] == "pyright --project pyrightconfig.json"
+    assert docs_package["scripts"]["build:css"].startswith("tailwindcss ")
+    assert "docs" in workspace
     assert not list(ROOT.glob("pnpm-*"))
-    assert package["scripts"]["typecheck:docs"] == "pyright --project docs/pyrightconfig.json"
-    assert package["scripts"]["docs:build:css"].startswith("cd docs && tailwindcss ")
-    assert "docs:build:css" in package["scripts"]["build:docs"]
-    assert "docs:translate:check" in package["scripts"]["check:docs"]
-    assert "docs:generate:requirements" not in package["scripts"]
-    assert "--package dash-ant-design-docs" in package["scripts"]["serve:docs"]
+    tasks = docs_project["tool"]["poe"]["tasks"]
+    assert tasks["build"] == ["translate-compile", "generate", "subset-font", "build-css"]
+    assert tasks["check"] == ["translate-check", "docgen-check"]
+    assert tasks["serve"] == "python app.py"
+    assert "poethepoet" in " ".join(docs_project["dependency-groups"]["dev"])
     assert (ROOT.parent / "pnpm-lock.yaml").exists()
 
 
