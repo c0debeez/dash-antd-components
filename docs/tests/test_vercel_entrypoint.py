@@ -10,6 +10,7 @@ from app import app, fastapi_app, main
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from socketio import ASGIApp
+from uvicorn import Config
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -42,6 +43,11 @@ def test_docs_app_main_runs_the_uvicorn_development_server(monkeypatch):
 
     main()
 
+    reload_excludes = [
+        str(path)
+        for path in (ROOT.parent / ".venv", ROOT / ".venv", ROOT.parent / "tests", ROOT / "tests")
+        if path.is_dir()
+    ]
     assert uvicorn_calls == [
         (
             "app:app",
@@ -49,31 +55,46 @@ def test_docs_app_main_runs_the_uvicorn_development_server(monkeypatch):
                 "host": "127.0.0.1",
                 "port": 8050,
                 "reload": True,
-                "reload_excludes": [str(ROOT.parent / ".venv"), str(ROOT / ".venv")],
+                "reload_excludes": reload_excludes,
             },
         )
     ]
     assert dev_tool_calls == []
     assert os.environ["DOCS_DEV_TOOLS"] == "true"
+    monkeypatch.chdir(ROOT)
+    Config("app:app", reload=True, reload_excludes=reload_excludes)
 
 
 def test_vercel_configures_the_documentation_fastapi_function():
     config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
 
     assert config["framework"] == "fastapi"
-    assert config["functions"] == {"app.py": {"maxDuration": 300, "excludeFiles": "src/assets/official/**"}}
+    assert config["functions"] == {"app.py": {"maxDuration": 300}}
     assert config["buildCommand"] == "python scripts/prepare_vercel.py"
     assert "builds" not in config
 
 
-def test_docs_requirements_share_the_root_dependency_group():
-    pyproject = tomllib.loads((ROOT.parent / "pyproject.toml").read_text(encoding="utf-8"))
-    requirements = {
-        line for line in (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines() if line and not line.startswith("#")
+def test_docs_dependencies_use_the_root_workspace_lock():
+    root = tomllib.loads((ROOT.parent / "pyproject.toml").read_text(encoding="utf-8"))
+    docs = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    plugin = tomllib.loads((ROOT.parent / "packages/dash-splash-plugin/pyproject.toml").read_text(encoding="utf-8"))
+    assert set(root["tool"]["uv"]["workspace"]["members"]) == {"docs", "packages/dash-splash-plugin"}
+    assert root["project"]["name"] == "dash-ant-design"
+    assert root["project"]["dependencies"] == ["dash>=3.0.0"]
+    assert docs["project"]["name"] == "dash-ant-design-docs"
+    assert {"dash-ant-design", "dash-splash-plugin"} <= set(docs["project"]["dependencies"])
+    assert docs["tool"]["uv"]["package"] is False
+    assert docs["tool"]["uv"]["sources"] == {
+        "dash-ant-design": {"workspace": True},
+        "dash-splash-plugin": {"workspace": True},
     }
-    assert requirements == {"-e ..", *pyproject["dependency-groups"]["docs"]}
-    assert not (ROOT / "pyproject.toml").exists()
+    assert plugin["project"]["name"] == "dash-splash-plugin"
+    assert not (ROOT / "requirements.txt").exists()
     assert not (ROOT / "uv.lock").exists()
+    lock = tomllib.loads((ROOT.parent / "uv.lock").read_text(encoding="utf-8"))
+    package_sources = {package["name"]: package["source"] for package in lock["package"]}
+    assert package_sources["dash-ant-design-docs"] == {"virtual": "docs"}
+    assert package_sources["dash-splash-plugin"] == {"editable": "packages/dash-splash-plugin"}
     assert (ROOT / ".python-version").read_text().strip() == "3.13"
     config = json.loads((ROOT / "pyrightconfig.json").read_text())
     assert config["venvPath"] == ".."
@@ -88,7 +109,9 @@ def test_docs_javascript_dependencies_and_commands_use_the_root_project():
     assert package["scripts"]["typecheck:docs"] == "pyright --project docs/pyrightconfig.json"
     assert package["scripts"]["docs:build:css"].startswith("cd docs && tailwindcss ")
     assert "docs:build:css" in package["scripts"]["build:docs"]
-    assert "docs:check:requirements" in package["scripts"]["check:docs"]
+    assert "docs:translate:check" in package["scripts"]["check:docs"]
+    assert "docs:generate:requirements" not in package["scripts"]
+    assert "--package dash-ant-design-docs" in package["scripts"]["serve:docs"]
     assert (ROOT.parent / "pnpm-lock.yaml").exists()
 
 

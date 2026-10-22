@@ -21,7 +21,6 @@ def selected_demo_source(
     sheet_metric: str | None = None,
     sheet_theme: str | None = None,
     sheet_color: str | None = None,
-    pdf_selection: list[str] | None = None,
 ) -> str:
     if demo.id == "chart-gallery":
         from ...layouts.extensions.chart.layout import CHART_EXAMPLES
@@ -69,10 +68,6 @@ def selected_demo_source(
             f"options = {pformat(options, width=100)}\n\n"
             f"sheet = dac.Sheet(dataCfg=data_cfg, options=options, sheetType={sheet_type!r})"
         )
-    if demo.id == "pdf-generation":
-        from ...layouts.extensions.pdf.source import gallery_source
-
-        return gallery_source(locale, next(iter(pdf_selection or []), "playground-svg"))
     return demo.python_source_for(locale)
 
 
@@ -85,7 +80,6 @@ def demo_code(
     sheet_metric: str | None,
     sheet_theme: str | None,
     sheet_color: str | None,
-    pdf_selection: str | None,
 ) -> tuple[str, str]:
     demo = get_demo(demo_id)
     if demo is None:
@@ -98,12 +92,11 @@ def demo_code(
         sheet_metric,
         sheet_theme,
         sheet_color,
-        [pdf_selection] if pdf_selection else None,
     )
-    if demo_id in {"sheet-dynamic", "sheet-theme", "sheet-population-analysis", "pdf-generation"}:
+    if demo_id in {"sheet-dynamic", "sheet-theme", "sheet-population-analysis"}:
         python_source = format_python_example(python_source)
     javascript = demo.javascript_source_for(locale)
-    if demo_id in {"chart-gallery", "sheet-dynamic", "sheet-theme", "sheet-population-analysis", "pdf-generation"}:
+    if demo_id in {"chart-gallery", "sheet-dynamic", "sheet-theme", "sheet-population-analysis"}:
         javascript = focused_javascript_source(javascript, python_source)
     return python_source, javascript
 
@@ -121,7 +114,6 @@ def register_callbacks(app) -> None:
             "active_keys": State({"type": "demo-more", "index": ALL}, "activeKey"),
             "dropdown_ids": State({"type": "demo-more", "index": ALL}, "id"),
             "locale_value": State("locale", "data"),
-            "pdf_selection": State({"type": "pdf-generation-selection", "index": ALL}, "data"),
             "chart_type": State("chart-chart-type", "value", allow_optional=True),
             "sheet_mode": State("sheet-population-mode", "value", allow_optional=True),
             "sheet_metric": State("sheet-metric-control", "value", allow_optional=True),
@@ -136,7 +128,6 @@ def register_callbacks(app) -> None:
         active_keys,
         dropdown_ids,
         locale_value,
-        pdf_selection,
         chart_type,
         sheet_mode,
         sheet_metric,
@@ -171,7 +162,6 @@ def register_callbacks(app) -> None:
             sheet_metric,
             sheet_theme,
             sheet_color,
-            next(iter(pdf_selection or []), None),
         )
         return (
             True,

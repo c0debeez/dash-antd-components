@@ -33,13 +33,13 @@ type PendingTreeLoad = {
 };
 
 const AsyncOutlinedIcon = React.lazy(
-    () => import(/* webpackChunkName: "async-outlined-icon" */ "./icons/IconOutlined")
+    () => import(/* webpackChunkName: "async-icon-outlined" */ "./icons/IconOutlined")
 ) as React.ComponentType<Partial<IconProps>>;
 const AsyncFilledIcon = React.lazy(
-    () => import(/* webpackChunkName: "async-filled-icon" */ "./icons/IconFilled")
+    () => import(/* webpackChunkName: "async-icon-filled" */ "./icons/IconFilled")
 ) as React.ComponentType<Partial<IconProps>>;
 const AsyncTwoToneIcon = React.lazy(
-    () => import(/* webpackChunkName: "async-twotone-icon" */ "./icons/IconTwoTone")
+    () => import(/* webpackChunkName: "async-icon-twotone" */ "./icons/IconTwoTone")
 ) as React.ComponentType<Partial<IconProps>>;
 
 const TreeNodeIcon = ({ icon }: { icon: string }) => {

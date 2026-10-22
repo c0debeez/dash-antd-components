@@ -29,10 +29,10 @@ def test_public_component_inventory_is_synchronized():
     metadata = component_metadata()
     exports = typescript_exports()
 
-    assert len(dac.__all__) == 144
+    assert len(dac.__all__) == 145
     assert len(dac.__all__) == len(set(dac.__all__))
     assert set(dac.__all__) == set(_imports_.__all__) == set(metadata) == exports
-    assert {"Chart", "Sheet", "AudioPlayer", "VideoPlayer"} <= exports
+    assert {"Chart", "Sheet", "AudioPlayer", "VideoPlayer", "PDFViewer"} <= exports
     assert {"AlertErrorBoundary", "G2", "S2", "ThemeToken", "LunarCalendar"}.isdisjoint(exports)
 
 
@@ -83,13 +83,17 @@ def test_generated_async_resources_match_packaged_chunks():
         "async-chart.js",
         "async-chart-ava.js",
         "async-sheet.js",
-        "async-sheet-export.js",
-        "async-sheet-switcher.js",
         "async-viz.js",
         "async-viz-canvas.js",
         "async-dnd-shared.js",
         "async-media-shared.js",
+        "async-pdf-viewer.js",
+        "async-pdf-worker.js",
     } <= packaged
+    assert {"async-sheet-export.js", "async-sheet-switcher.js", "async-sheet-core.js"}.isdisjoint(packaged)
+    for component in ("Sheet", "SheetExport", "SheetSwitcher"):
+        source = (ROOT / f"src/components/extensions/{component}.tsx").read_text(encoding="utf-8")
+        assert 'webpackChunkName: "async-sheet"' in source
     assert not any(re.fullmatch(r"async-(?:g2|s2)(?:-.+)?\.js", name) for name in packaged)
     assert all(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*\.js", name) for name in packaged)
 

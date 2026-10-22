@@ -1,22 +1,14 @@
 const path = require("path");
+const webpack = require("webpack");
 const TerserPlugin = require("terser-webpack-plugin");
 const WebpackDashDynamicImport = require("@plotly/webpack-dash-dynamic-import");
 
 const dashLibraryName = "dash_antd_components";
-const antDesignIconModules = path.join(path.dirname(require.resolve("@ant-design/icons/package.json")), "es/icons");
-const visualizationChunks = new Set([
-    "async-chart",
-    "async-chart-ava",
-    "async-infographic",
-    "async-sheet",
-    "async-sheet-export",
-    "async-sheet-switcher",
-]);
-const sheetChunks = new Set(["async-sheet", "async-sheet-export", "async-sheet-switcher"]);
-const canvasChunks = new Set(["async-chart", ...sheetChunks]);
+const visualizationChunks = new Set(["async-chart", "async-chart-ava", "async-infographic", "async-sheet"]);
+const canvasChunks = new Set(["async-chart", "async-sheet"]);
 const highlightChunks = new Set(["async-highlight", "async-markdown"]);
 const mediaChunks = new Set(["async-audio-player", "async-video-player"]);
-const dndChunks = new Set(["async-dnd", "async-sheet-switcher"]);
+const dndChunks = new Set(["async-dnd", "async-sheet"]);
 
 module.exports = (env = {}) => {
     const isDevelopment = env.development === true || env.development === "true";
@@ -26,7 +18,7 @@ module.exports = (env = {}) => {
     };
     const output = {
         path: path.join(__dirname, dashLibraryName),
-        chunkFilename: "[name].js",
+        chunkFilename: ({ chunk }) => (chunk?.name?.startsWith("async-") ? "[name].js" : "async-[contenthash:12].js"),
         filename: "[name].js",
         library: dashLibraryName,
         libraryTarget: "umd",
@@ -60,7 +52,9 @@ module.exports = (env = {}) => {
         output,
         cache: {
             type: "filesystem",
-            buildDependencies: { config: [__filename] },
+            buildDependencies: {
+                config: [__filename, path.join(__dirname, "src/components/fragments/mediaLocaleLoader.ts")],
+            },
         },
         devtool: isDevelopment ? "source-map" : false,
         mode,
@@ -69,9 +63,6 @@ module.exports = (env = {}) => {
         externals,
         resolve: {
             modules: [path.resolve(__dirname, "src"), "node_modules"],
-            alias: {
-                "dac-icon-modules": antDesignIconModules,
-            },
             extensions: [".ts", ".tsx", ".js", ".jsx", ".json"],
         },
         performance: {
@@ -120,14 +111,6 @@ module.exports = (env = {}) => {
                         reuseExistingChunk: true,
                         enforce: true,
                     },
-                    sheetCore: {
-                        name: "async-sheet-core",
-                        chunks: (chunk) => sheetChunks.has(chunk.name),
-                        minChunks: 2,
-                        priority: 20,
-                        reuseExistingChunk: true,
-                        enforce: true,
-                    },
                     highlightShared: {
                         name: "async-highlight-shared",
                         test: (module) => {
@@ -166,9 +149,20 @@ module.exports = (env = {}) => {
                 },
             },
         },
-        plugins: [new WebpackDashDynamicImport()],
+        plugins: [
+            new webpack.NormalModuleReplacementPlugin(
+                /(?:^|[\\/])core[\\/]i18n[\\/]load-locale\.js$/,
+                path.join(__dirname, "src/components/fragments/mediaLocaleLoader.ts")
+            ),
+            new WebpackDashDynamicImport(),
+        ],
         module: {
             rules: [
+                {
+                    test: /pdf\.worker\.min\.mjs$/,
+                    type: "asset/resource",
+                    generator: { filename: "async-pdf-worker.js" },
+                },
                 {
                     test: /\.tsx?$/,
                     use: "ts-loader",

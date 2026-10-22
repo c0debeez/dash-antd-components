@@ -1,9 +1,6 @@
-import { createIconVariant, IconContext } from "./createIconVariant";
+import { createIconMapVariant } from "./createIconVariant";
+import icons from "./generated/FilledAll";
 
-declare const require: {
-    context(directory: string, useSubdirectories: boolean, regExp: RegExp): IconContext;
-};
-
-const IconFilled = createIconVariant(require.context("dac-icon-modules", false, /Filled\.js$/));
+const IconFilled = createIconMapVariant(icons);
 
 export default IconFilled;

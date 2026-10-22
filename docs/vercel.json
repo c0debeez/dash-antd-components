@@ -5,8 +5,7 @@
   "buildCommand": "python scripts/prepare_vercel.py",
   "functions": {
     "app.py": {
-      "maxDuration": 300,
-      "excludeFiles": "src/assets/official/**"
+      "maxDuration": 300
     }
   }
 }

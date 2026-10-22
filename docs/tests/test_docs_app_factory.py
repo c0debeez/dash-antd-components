@@ -1,7 +1,5 @@
-import shutil
-import subprocess
+from importlib.util import find_spec
 
-import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from src.config import (
@@ -47,15 +45,25 @@ def test_devtools_plus_callback_metadata_serializes_running_components():
     with TestClient(create_app({"TESTING": True, "DEV_TOOLS": True})) as client:
         response = client.get("/_dash-devtools-plus/callbacks")
 
-    assert response.status_code == 200
-    assert response.headers["cache-control"] == "no-store, max-age=0"
-    callback = next(item for item in response.json() if "message-update.children" in item.get("running", {}).get("running", {}))
-    message = callback["running"]["running"]["message-update.children"]
-    assert message["namespace"] == "dash_antd_components"
-    assert message["type"] == "Message"
+    if find_spec("dash_devtools_plus") is None:
+        assert response.status_code == 200
+        assert response.headers["content-type"].startswith("text/html")
+    else:
+        assert response.status_code == 200
+        assert response.headers["cache-control"] == "no-store, max-age=0"
+        callback = next(
+            item for item in response.json() if "message-update.children" in item.get("running", {}).get("running", {})
+        )
+        message = callback["running"]["running"]["message-update.children"]
+        assert message["namespace"] == "dash_antd_components"
+        assert message["type"] == "Message"
 
     with TestClient(create_app({"TESTING": True, "DEV_TOOLS": False})) as client:
-        assert client.get("/_dash-devtools-plus/callbacks").status_code == 404
+        response = client.get("/_dash-devtools-plus/callbacks")
+        if find_spec("dash_devtools_plus") is None:
+            assert response.headers["content-type"].startswith("text/html")
+        else:
+            assert response.status_code == 404
 
 
 def test_callback_graph_shows_app_callbacks_without_disabling_examples():
@@ -156,7 +164,6 @@ def test_clientside_scripts_are_bundled_and_registered():
     callbacks = app.state.dash._callback_list
     expected = {
         "parseRoute": "route.data",
-        "loadPdfOfficialExamples": "pdf-official-script-status.data",
         "searchResults": "search-results.items",
         "syncBreadcrumb": "page-header.items",
         "updateAppearanceChrome": "direction-tooltip.title",
@@ -180,13 +187,10 @@ def test_clientside_scripts_are_bundled_and_registered():
             "listy-drag-sorting.js",
             "table-drag-rows.js",
             "table-drag-columns.js",
-            "pdf-renderer.js",
         ):
             assert f"/assets/js/{filename}" not in index
             assert f"// {filename}\n" in bundle
             assert bundled_clientside_script(filename)
-        assert "/assets/js/pdf-official-examples.js" not in index
-        assert client.get("/assets/js/pdf-official-examples.js").status_code == 200
 
 
 def test_route_render_callback_returns_ready_state_and_document_content():
@@ -204,7 +208,6 @@ def test_route_render_callback_returns_ready_state_and_document_content():
             "inputs": [
                 {"id": "route", "property": "data", "value": route},
                 {"id": "locale", "property": "data", "value": "zh-cn"},
-                {"id": "pdf-official-script-status", "property": "data", "value": "idle"},
             ],
             "state": [
                 {"id": "content", "property": "data-route-ready", "value": previous_ready},
@@ -221,98 +224,6 @@ def test_route_render_callback_returns_ready_state_and_document_content():
     assert component.status_code == 200
     assert component.json()["response"]["content"]["data-route-ready"] == "button"
     assert component.json()["response"]["content"]["children"]
-
-
-def test_pdf_examples_wait_for_official_script():
-    app = create_app({"TESTING": True})
-    callback = next(item for item in app.state.dash._callback_list if "content.data-route-ready" in item["output"])
-    outputs = [
-        {"id": "content", "property": property_name} for property_name in ("children", "data-route-ready", "data-rendered-locale")
-    ]
-
-    def request(status, ready="overview", route=None):
-        return {
-            "output": callback["output"],
-            "outputs": outputs,
-            "changedPropIds": ["pdf-official-script-status.data"],
-            "inputs": [
-                {"id": "route", "property": "data", "value": route or {"kind": "component", "key": "pdf-examples"}},
-                {"id": "locale", "property": "data", "value": "zh-cn"},
-                {"id": "pdf-official-script-status", "property": "data", "value": status},
-            ],
-            "state": [
-                {"id": "content", "property": "data-route-ready", "value": ready},
-                {"id": "content", "property": "data-rendered-locale", "value": "zh-cn"},
-            ],
-        }
-
-    with TestClient(app) as client:
-        loading = client.post("/_dash-update-component", json=request("idle"))
-        loaded = client.post("/_dash-update-component", json=request("ready", "pdf-loading"))
-        error = client.post("/_dash-update-component", json=request("error", "pdf-loading"))
-        standalone = client.post(
-            "/_dash-update-component",
-            json=request("idle", route={"kind": "example", "key": "pdf-generation"}),
-        )
-
-    for response in (loading, loaded, error, standalone):
-        assert response.status_code == 200
-    assert loading.json()["response"]["content"]["data-route-ready"] == "pdf-loading"
-    assert loaded.json()["response"]["content"]["data-route-ready"] == "pdf-examples"
-    assert error.json()["response"]["content"]["data-route-ready"] == "pdf-error"
-    assert standalone.json()["response"]["content"]["data-route-ready"] == "pdf-loading"
-
-
-def test_pdf_official_script_loader_is_route_scoped_and_deduplicated():
-    node = shutil.which("node")
-    if node is None:
-        pytest.skip("Node.js is unavailable")
-
-    script = r"""
-const assert = require('node:assert/strict');
-const scripts = [];
-const noUpdate = {};
-global.window = {dash_clientside: {no_update: noUpdate}};
-global.document = {
-    createElement: () => ({remove() {this.removed = true;}}),
-    head: {appendChild: script => scripts.push(script)},
-    querySelector: () => scripts.at(-1),
-};
-eval(process.argv[1]);
-const load = window.dash_clientside.docs.loadPdfOfficialExamples;
-const index = {base: '/docs/'};
-(async () => {
-    assert.equal(load({kind: 'component', key: 'button'}, index), noUpdate);
-    assert.equal(scripts.length, 0);
-    const first = load({kind: 'component', key: 'pdf-examples'}, index);
-    const second = load({kind: 'example', key: 'pdf-generation'}, index);
-    assert.equal(scripts.length, 1);
-    assert.equal(scripts[0].src, '/docs/assets/js/pdf-official-examples.js');
-    window.dashPdfComponentsFunctions = {official: {}};
-    scripts[0].onload();
-    assert.deepEqual(await Promise.all([first, second]), ['ready', 'ready']);
-    assert.equal(await load({kind: 'component', key: 'pdf-examples'}, index), 'ready');
-    assert.equal(scripts.length, 1);
-    eval(process.argv[1]);
-    const retryLoad = window.dash_clientside.docs.loadPdfOfficialExamples;
-    delete window.dashPdfComponentsFunctions;
-    const failed = retryLoad({kind: 'component', key: 'pdf-examples'}, index);
-    scripts[1].onerror();
-    assert.equal(await failed, 'error');
-    assert.equal(scripts[1].removed, true);
-    const retried = retryLoad({kind: 'component', key: 'pdf-examples'}, index);
-    window.dashPdfComponentsFunctions = {official: {}};
-    scripts[2].onload();
-    assert.equal(await retried, 'ready');
-    assert.equal(scripts.length, 3);
-})().catch(error => {console.error(error); process.exitCode = 1;});
-"""
-    subprocess.run(  # noqa: S603
-        [node, "-e", script, bundled_clientside_script("navigation.js")],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
 
 
 def test_sse_routes_are_registered_on_the_fastapi_app(monkeypatch):

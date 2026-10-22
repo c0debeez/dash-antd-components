@@ -2,6 +2,7 @@
 
 import json
 from functools import wraps
+from importlib.util import find_spec
 from typing import Any
 
 from dash import Dash
@@ -59,7 +60,6 @@ def init_dash(app: FastAPI) -> None:
         server=app,  # type:ignore
         backend="fastapi",
         assets_folder=str(ASSETS_PATH),
-        assets_ignore=r"^pdf-official-examples\.js$",
         enable_mcp=True,
         update_title="",
         suppress_callback_exceptions=True,
@@ -68,7 +68,8 @@ def init_dash(app: FastAPI) -> None:
     )
     configure_dash(dash_app)
     if app.state.settings.dev_tools:
-        fix_devtools_plus_callback_metadata()
+        if find_spec("dash_devtools_plus") is not None:
+            fix_devtools_plus_callback_metadata()
         dash_app.enable_dev_tools(debug=True, dev_tools_ui=True, first_run=False)
     # Complete Dash's asset scan before concurrent first-page requests arrive.
     dash_app._setup_server()

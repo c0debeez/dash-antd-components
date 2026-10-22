@@ -21,6 +21,7 @@ def basic():
                 id="app-basic-notification-output",
                 title="来自 App 的通知",
                 description="反馈组件可以在 App 提供的上下文中工作。",
+                operation=None,
             ),
             dac.Modal(
                 "App 为消息、通知和对话框提供统一的上下文环境。",
@@ -49,6 +50,7 @@ def hooks_config():
                 id="app-config-notification-output",
                 title="配置后的通知",
                 description="placement 由 App 的 notification 配置统一提供。",
+                operation=None,
             ),
         ],
         message={"maxCount": 1},

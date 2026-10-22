@@ -1333,37 +1333,6 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
             return routeResult({ kind: 'not-found', key: null });
         };
 
-        let pdfOfficialExamplesPromise;
-        docsChrome.loadPdfOfficialExamples = function (route, index) {
-            const needsExamples = route && (
-                (route.kind === 'component' && route.key === 'pdf-examples') ||
-                (route.kind === 'example' && route.key === 'pdf-generation')
-            );
-            if (!needsExamples || !index) return docsNoUpdate();
-            if (!pdfOfficialExamplesPromise) {
-                pdfOfficialExamplesPromise = new Promise((resolve, reject) => {
-                    const script = document.createElement('script');
-                    script.src = docsPath(index, '/assets/js/pdf-official-examples.js');
-                    script.onload = () => {
-                        if (window.dashPdfComponentsFunctions?.official) resolve();
-                        else {
-                            script.remove();
-                            reject(new Error('PDF official examples did not register'));
-                        }
-                    };
-                    script.onerror = () => {
-                        script.remove();
-                        reject(new Error('Failed to load PDF official examples'));
-                    };
-                    document.head.appendChild(script);
-                }).catch(() => {
-                    pdfOfficialExamplesPromise = undefined;
-                    return 'error';
-                });
-            }
-            return pdfOfficialExamplesPromise.then(result => result === 'error' ? 'error' : 'ready');
-        };
-
         docsChrome.searchResults = function (value, localeValue, previousItems, activeKey, index, labelsByLocale, chromeByLocale) {
             const query = (value || '').trim().toLowerCase();
             if (!index) return [docsNoUpdate(), docsNoUpdate(), docsNoUpdate(), true];
@@ -1581,21 +1550,10 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
             item.props.index === index ? item : { ...item, props: { ...item.props, index } }
         );
         const order = items === noUpdate ? noUpdate : {
-            session: previous && previous.session || (window.crypto && window.crypto.randomUUID
-                ? window.crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)),
             revision: (previous && previous.revision || 0) + 1,
             ids: items.map(item => item.props.sortableId),
         };
         return [items, event ? JSON.stringify(event, null, 2) : noUpdate, order];
-    };
-
-    window.dash_clientside.docs.sortableSaveStatus = function (order, response, saved) {
-        const noUpdate = window.dash_clientside.no_update;
-        if (!order) return [noUpdate, noUpdate];
-        const matches = record => record && record.session === order.session && record.revision === order.revision;
-        const accepted = matches(response) ? response : matches(saved) ? saved : null;
-        const status = accepted ? accepted.error ? "error" : "saved" : "pending";
-        return [accepted && !accepted.error ? accepted : noUpdate, JSON.stringify({ status, ...order }, null, 2)];
     };
 
 })();
@@ -1646,15 +1604,6 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
 
 })();
 
-// pdf-renderer.js
-(function () {
-    window.dashPdfComponentsFunctions = Object.assign(window.dashPdfComponentsFunctions || {}, {
-        gallery: {
-            status: state => state.error ? `Error: ${state.error}` : state.loading ? "Generating…" : `Ready: ${state.size} bytes`,
-        },
-    });
-
-})();
 (function () {
     var dacfuncs = (window.dashAntdFunctions = window.dashAntdFunctions || {});
     dacfuncs.button = dacfuncs.button || {};

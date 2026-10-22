@@ -1,4 +1,5 @@
 import asyncio
+from types import SimpleNamespace
 
 from dash import Dash
 from selenium.webdriver.common.by import By
@@ -66,6 +67,30 @@ def test_other_interactive_examples_use_current_locale():
     assert callback_by_name(app, "toggle_result_status")(1, "en-us") == ("success", "Operation successful")
     assert callback_by_name(app, "update_notification")(2, "en-us")[0] == "Notification updated 2 times"
     assert callback_by_name(app, "show_dropdown_selection")([], "en-us") == "Nothing selected"
+
+
+def test_notification_basic_returns_localized_component(monkeypatch):
+    app = Dash(__name__)
+    register_notification_callbacks(app)
+    monkeypatch.setattr(
+        "src.callbacks.feedback.notification.ctx",
+        SimpleNamespace(triggered_id={"type": "notification-basic-button", "kind": "success"}),
+    )
+    render = callback_by_name(app, "open_basic_notification")
+    english = render([1, None, None, None], "en-us")
+    chinese = render([1, None, None, None], "zh-cn")
+    assert english.title == "Success notification"
+    assert chinese.title == "成功通知"
+    assert english.to_plotly_json()["props"]["key"] == "success"
+    assert "operation" not in english.to_plotly_json()["props"]
+
+
+def test_notification_state_displays_only_click_and_close_counts():
+    app = Dash(__name__)
+    register_notification_callbacks(app)
+    show_state = callback_by_name(app, "show_notification_state")
+    assert show_state(None, None) == "n_clicks=0\nn_close=0"
+    assert show_state(2, 1) == "n_clicks=2\nn_close=1"
 
 
 def test_async_nodes_and_upload_feedback_use_current_locale():

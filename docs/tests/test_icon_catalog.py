@@ -46,6 +46,7 @@ def test_icon_catalog_renders_bounded_clickable_pages_in_both_locales():
     assert len(buttons) == PAGE_SIZE
     assert all(button.id["index"] in icons.__all__ for button in buttons)
     assert all(button.title == f"{button.id['index']}()" for button in buttons)
+    assert all("cursor-pointer" in button.className.split() for button in buttons)
     assert localize_component(grid, "en-us").children[0].children[0].children == "Directional Icons"
 
     group_samples = tuple(
@@ -65,12 +66,15 @@ def test_icon_catalog_renders_bounded_clickable_pages_in_both_locales():
     demo = next(demo for demo in DEMOS if demo.id == "icon-catalog")
     assert demo.wide
     assert demo.layout_for("en-us").children[0].children[0].options[0]["label"] == "All"
+    assert demo.layout_for("en-us").children[0].children[1].debounce == 1000
 
 
 def test_icon_catalog_callback_filters_and_paginates():
     app = Dash(__name__)
     register_callbacks(app)
     callback = next(callback for key, callback in app.callback_map.items() if "icon-catalog-grid.children" in key)
+    callback_spec = next(spec for spec in app._callback_list if "icon-catalog-grid.children" in spec["output"])
+    assert callback_spec["prevent_initial_call"]
     render = unwrap(callback["callback"])
 
     grid, total = render("twotone", "heart", 1, "en-us")

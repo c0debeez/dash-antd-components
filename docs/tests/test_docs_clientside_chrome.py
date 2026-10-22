@@ -7,7 +7,7 @@ import subprocess
 import pytest
 from dash import Dash
 from src.callbacks.app.routing import resolve_route
-from src.layouts.app.chrome import (
+from src.layouts.app.app_shell import (
     breadcrumb,
     chrome_labels,
     direction_switch_icon,

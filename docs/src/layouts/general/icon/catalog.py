@@ -183,7 +183,7 @@ def catalog_grid(records: tuple[tuple[str, str, str], ...]):
                                 title=f"{name}()",
                                 **{"aria-label": f"Copy {name}"},
                                 className=(
-                                    "flex min-w-0 flex-col items-center gap-3 rounded-md border-0 bg-transparent "
+                                    "flex min-w-0 cursor-pointer flex-col items-center gap-3 rounded-md border-0 bg-transparent "
                                     "px-1 py-4 text-center text-slate-700 transition-colors "
                                     "hover:bg-slate-100 hover:text-blue-600 focus-visible:outline-2 "
                                     "focus-visible:outline-blue-500 dark:text-slate-300 "

@@ -12,20 +12,22 @@ app = asgi_app(fastapi_app)
 
 
 def main() -> None:
-    """Run the documentation ASGI application from the project root."""
+    """Run the documentation ASGI application from the docs directory."""
     # Uvicorn reload imports app:app in a child process; pass the local dev setting to it.
     os.environ["DOCS_DEV_TOOLS"] = "true"
+    docs_root = Path(__file__).resolve().parent
+    project_root = docs_root.parent
+    reload_excludes = [
+        str(path)
+        for path in (project_root / ".venv", docs_root / ".venv", project_root / "tests", docs_root / "tests")
+        if path.is_dir()
+    ]
     uvicorn.run(
         "app:app",
         host="127.0.0.1",
         port=8050,
         reload=True,
-        reload_excludes=[
-            str(Path(__file__).resolve().parents[1] / ".venv"),
-            str(Path(__file__).resolve().parent / ".venv"),
-            str(Path(__file__).resolve().parents[1] / "tests"),
-            str(Path(__file__).resolve().parent / "tests"),
-        ],
+        reload_excludes=reload_excludes,
     )
 
 

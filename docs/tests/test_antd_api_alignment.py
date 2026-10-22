@@ -54,9 +54,7 @@ def test_every_export_has_a_documented_page_and_every_page_has_examples():
 
     assert documented == set(dac.__all__)
     pages_with_examples = {demo.page for demo in DEMOS.values()}
-    assert {
-        page.key for page in PAGES if page.package == "dash-antd-components" and page.key not in {"pdf", "pdf-api"}
-    } <= pages_with_examples
+    assert {page.key for page in PAGES if page.package == "dash-antd-components"} <= pages_with_examples
 
 
 def test_antd_6_6_additions_are_present_in_generated_metadata():

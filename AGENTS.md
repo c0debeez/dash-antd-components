@@ -5,7 +5,7 @@ This file is the operational handoff for agents working in this repository. Read
 ## Repository State
 
 - The worktree is intentionally dirty and contains a large, connected migration. Never reset, restore, or delete changes just because they are uncommitted.
-- The docs application and Vercel root live in `docs/`. Python uses the root docs dependency group, `uv.lock`, and `.venv`; deployment uses generated `docs/requirements.txt` with `-e ..`. JavaScript uses the root `package.json` and pnpm lockfile. Do not add nested package manifests or docs dependencies to the component's published runtime requirements.
+- The docs application and Vercel root live in `docs/`. Python dependencies are declared in `docs/pyproject.toml` and share the root `uv.lock` and `.venv` through a workspace with `packages/dash-splash-plugin`. Vercel must include files outside its Root Directory. JavaScript uses the root `package.json` and pnpm lockfile. Do not add docs dependencies to the component's published runtime requirements.
 - Do not commit or stage changes unless explicitly asked; leave the worktree dirty and summarize your edits (files touched, commands run, remaining failures) in your final handoff message.
 - Work with edits already present in a file. Do not use `git checkout --`, `git reset --hard`, or broad generated-file cleanup.
 - Current package version is `0.1.1`; the React package is `dash-ant-design` and the Python namespace is `dash_antd_components`.
@@ -28,7 +28,7 @@ This file is the operational handoff for agents working in this repository. Read
 - `SheetSwitcherPatched` uses `@dnd-kit/react`, consistent with `src/components/fragments/DndKit.tsx`. Direct `react-beautiful-dnd` and `@types/react-beautiful-dnd` dependencies are removed; S2 may still retain them transitively.
 - DndKit drag feedback stays in React. The Table flat-column adapter commits `columns` through `setProps` on drop; do not register a second column-reorder callback. Table rows, Listy, and generic sortable demos commit through synchronous clientside callbacks in `docs/src/assets/js/bundle.js`. Optimistic sortables use the final `source.index`, even when the target is the source itself. Sortable save callbacks receive only final business IDs and revisions; save acknowledgments must not rebuild the list or overwrite newer orders.
 - Unused `@reactuses/core` is removed.
-- JavaScript and backend builds complete successfully. Docs builds, translation checks, and Pyright pass through root scripts; several inherited tests still need follow-up. Browser tests were attempted previously but ChromeDriver reset the session connection before the first browser assertion; rerun them in a working browser environment.
+- JavaScript and backend builds complete successfully. Docs translation and generation checks pass through root scripts. The new docs Pyright configuration exposes existing typing errors that still need follow-up. Browser tests were attempted previously but ChromeDriver reset the session connection before the first browser assertion; rerun them in a working browser environment.
 - If browser tests cannot run in this environment, do not treat this as a blocker: complete static validation, state explicitly in your handoff which `dash_duo` tests were not executed, and do not mark browser-facing behavior as verified.
 - The current component contract suite has three pre-existing async chunk name mismatches (`async-g2*`/`async-s2*` emitted versus `async-chart*`/`async-sheet*` expected). Do not attribute those failures to the docs move.
 
@@ -40,7 +40,7 @@ This file is the operational handoff for agents working in this repository. Read
 - AntV G2 and S2 exposed as the lazy `Chart` and `Sheet` extensions, plus Infographic
 - PrismJS for source-code highlighting
 - `@dnd-kit/react` and `@dnd-kit/dom` for drag and drop
-- Python 3.10+, Dash, pytest, pyright, Ruff; the root docs dependency group owns FastAPI, Babel, and server dependencies and requires Python 3.13+
+- Python 3.10+ for the component package; `docs/pyproject.toml` owns FastAPI, Babel, and server dependencies and requires Python 3.13+
 - pnpm for JavaScript dependencies and uv for Python environments/builds
 - Tailwind CSS 4 for docs utility styles
 
@@ -60,6 +60,7 @@ scripts/                      component metadata, semantic DOM, and icon generat
 tests/                        component contract tests
 webpack.config.js             UMD build, lazy chunks, shared cache groups
 docs/                       FastAPI documentation app and Vercel root, demos, translations, and browser tests
+packages/dash-splash-plugin/ Vendored startup plugin workspace member
 ```
 
 ## Code Navigation
@@ -111,7 +112,7 @@ The local `plotly-dash-component-converter` skill is the baseline. Apply this se
 - Public wrappers stay synchronous; runtime implementations may be lazy.
 - Every emitted `async-*.js` must appear in generated Dash resources with `async: "lazy"` and be included in package data.
 - `visualizationCommon` in `webpack.config.js` is intentionally based on modules shared by two or more visualization chunks, not a package allowlist.
-- `sheetCore` remains for modules shared only among `async-sheet`, `async-sheet-export`, and `async-sheet-switcher`.
+- `Sheet`, `SheetExport`, and `SheetSwitcher` share the `async-sheet` chunk; keep their public wrappers synchronous and register only the merged chunk.
 - `highlightShared` owns prism-react-renderer, `src/utils/highlight.tsx`, and the DAC Highlight CSS shared by Markdown and Highlight.
 - Register language grammars and aliases only in `src/utils/highlight.tsx`; avoid imports that duplicate grammar modules across chunks.
 - Keep chunk budget assertions in `tests/test_component_contracts.py` aligned with measured production output, but do not raise budgets to hide accidental duplication.
@@ -148,7 +149,7 @@ pnpm run lint
 pnpm run build
 
 # From the repository root after component generation:
-uv sync --python 3.13 --group docs
+uv sync --python 3.13 --package dash-ant-design-docs
 pnpm run build:docs
 pnpm run check:docs
 pnpm run typecheck:docs

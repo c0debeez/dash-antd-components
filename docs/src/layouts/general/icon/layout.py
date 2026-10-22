@@ -29,6 +29,7 @@ def catalog():
                         id="icon-catalog-query",
                         placeholder="搜索图标名称",
                         allowClear=True,
+                        debounce=500,
                         value="",
                         className="w-full sm:max-w-60",
                     ),

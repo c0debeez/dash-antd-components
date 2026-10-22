@@ -170,8 +170,7 @@ class DemoSpec:
             for statement in statements:
                 if isinstance(statement, ast.Return):
                     return_source = dedent_statement(source, statement)
-                    prefix = "" if len(statements) == 1 else "layout = "
-                    rendered.append(prefix + return_source.removeprefix("return "))
+                    rendered.append("layout = " + return_source.removeprefix("return "))
                 else:
                     rendered.append(dedent_statement(source, statement))
             layout_source = "\n".join(rendered)

@@ -24,166 +24,94 @@ msgstr ""
 msgid "demo.pdf-basic.description"
 msgstr ""
 
+msgid "demo.pdf-pagination.title"
+msgstr ""
+
+msgid "demo.pdf-pagination.description"
+msgstr ""
+
 msgid "page.pdf.title"
-msgstr ""
-
-msgid "page.pdf-examples.title"
-msgstr ""
-
-msgid "page.pdf-api.title"
-msgstr ""
-
-msgid "page.pdf-api-pdf.title"
-msgstr ""
-
-msgid "page.pdf-api-document.title"
-msgstr ""
-
-msgid "page.pdf-api-page.title"
-msgstr ""
-
-msgid "page.pdf-api-view.title"
-msgstr ""
-
-msgid "page.pdf-api-text.title"
-msgstr ""
-
-msgid "page.pdf-api-image.title"
-msgstr ""
-
-msgid "page.pdf-api-image-background.title"
-msgstr ""
-
-msgid "page.pdf-api-link.title"
-msgstr ""
-
-msgid "page.pdf-api-note.title"
-msgstr ""
-
-msgid "page.pdf-api-canvas.title"
-msgstr ""
-
-msgid "page.pdf-api-svg.title"
-msgstr ""
-
-msgid "page.pdf-api-line.title"
-msgstr ""
-
-msgid "page.pdf-api-polyline.title"
-msgstr ""
-
-msgid "page.pdf-api-polygon.title"
-msgstr ""
-
-msgid "page.pdf-api-path.title"
-msgstr ""
-
-msgid "page.pdf-api-rect.title"
-msgstr ""
-
-msgid "page.pdf-api-circle.title"
-msgstr ""
-
-msgid "page.pdf-api-ellipse.title"
-msgstr ""
-
-msgid "page.pdf-api-tspan.title"
-msgstr ""
-
-msgid "page.pdf-api-g.title"
-msgstr ""
-
-msgid "page.pdf-api-defs.title"
-msgstr ""
-
-msgid "page.pdf-api-clip-path.title"
-msgstr ""
-
-msgid "page.pdf-api-marker.title"
-msgstr ""
-
-msgid "page.pdf-api-linear-gradient.title"
-msgstr ""
-
-msgid "page.pdf-api-radial-gradient.title"
-msgstr ""
-
-msgid "page.pdf-api-stop.title"
-msgstr ""
-
-msgid "page.pdf-api-field-set.title"
-msgstr ""
-
-msgid "page.pdf-api-text-input.title"
-msgstr ""
-
-msgid "page.pdf-api-checkbox.title"
-msgstr ""
-
-msgid "page.pdf-api-select.title"
-msgstr ""
-
-msgid "page.pdf-api-list.title"
-msgstr ""
-
-msgid "demo.pdf-reader.title"
-msgstr ""
-
-msgid "demo.pdf-reader.description"
-msgstr ""
-
-msgid "document.pdf-examples.block-1"
 msgstr ""
 
 msgid "document.pdf.block-1"
 msgstr ""
 
-msgid "content.上传 PDF"
+msgid "document.pdf.block-2"
 msgstr ""
 
-msgid "content.重置示例"
+msgid "api.PDFViewer.src"
 msgstr ""
 
-msgid "content.加密示例（密码：dash-pdf）"
+msgid "api.PDFViewer.pageNumber"
 msgstr ""
 
-msgid "content.单页阅读"
+msgid "api.PDFViewer.scale"
 msgstr ""
 
-msgid "content.连续阅读"
+msgid "api.PDFViewer.rotate"
 msgstr ""
 
-msgid "content.缩小"
+msgid "api.PDFViewer.renderTextLayer"
 msgstr ""
 
-msgid "content.放大"
+msgid "api.PDFViewer.renderAnnotationLayer"
 msgstr ""
 
-msgid "content.适合宽度"
+msgid "api.PDFViewer.renderForms"
 msgstr ""
 
-msgid "content.旋转"
+msgid "api.PDFViewer.resourceOptions"
 msgstr ""
 
-msgid "content.此 PDF 需要密码。"
+msgid "api.PDFViewer.numPages"
 msgstr ""
 
-msgid "content.PDF 密码"
+msgid "api.PDFViewer.error"
 msgstr ""
 
-msgid "content.解锁"
+msgid "api.PDFViewer.formEvent"
 msgstr ""
 
-msgid "content.PDF 加载失败"
+msgid "api.PDFViewer.id"
 msgstr ""
 
-msgid "content.目录"
+msgid "api.PDFViewer.key"
 msgstr ""
 
-msgid "content.此文档没有目录"
+msgid "api.PDFViewer.style"
 msgstr ""
 
-msgid "content.密码错误，请重试。"
+msgid "api.PDFViewer.className"
+msgstr ""
+
+msgid "content.顺时针旋转"
+msgstr ""
+
+msgid "content.缩小页面"
+msgstr ""
+
+msgid "content.放大页面"
+msgstr ""
+
+msgid "content.页面缩放比例"
+msgstr ""
+
+msgid "content.适应宽度"
+msgstr ""
+
+msgid "content.可选取文字"
+msgstr ""
+
+msgid "content.显示链接与批注"
+msgstr ""
+
+msgid "content.填写表单"
+msgstr ""
+
+msgid "content.订阅已开启"
+msgstr ""
+
+msgid "content.订阅已取消"
 msgstr ""
 
 msgid "api.AddonSpace.autoFocus"
@@ -11608,6 +11536,15 @@ msgstr ""
 msgid "content.卡片"
 msgstr ""
 
+msgid "content.便签"
+msgstr ""
+
+msgid "content.仅接收卡片"
+msgstr ""
+
+msgid "content.左右拖动"
+msgstr ""
+
 msgid "content.卡片内容"
 msgstr ""
 
@@ -12771,6 +12708,9 @@ msgstr ""
 msgid "content.拖动我"
 msgstr ""
 
+msgid "content.拖动时显示简洁预览"
+msgstr ""
+
 msgid "content.拖动抽屉边缘调整大小。"
 msgstr ""
 
@@ -13807,7 +13747,7 @@ msgstr ""
 msgid "content.直方图"
 msgstr ""
 
-msgid "content.相同 notificationKey 会更新现有通知，而不是创建新通知。"
+msgid "content.相同 key 会更新现有通知，而不是创建新通知。"
 msgstr ""
 
 msgid "content.相邻子组件由 Fragment 直接返回。"
@@ -16727,6 +16667,24 @@ msgid "demo.dnd-kit-basic.description"
 msgstr ""
 
 msgid "demo.dnd-kit-basic.title"
+msgstr ""
+
+msgid "demo.dnd-kit-overlay.description"
+msgstr ""
+
+msgid "demo.dnd-kit-overlay.title"
+msgstr ""
+
+msgid "demo.dnd-kit-typed-drop.description"
+msgstr ""
+
+msgid "demo.dnd-kit-typed-drop.title"
+msgstr ""
+
+msgid "demo.dnd-kit-horizontal.description"
+msgstr ""
+
+msgid "demo.dnd-kit-horizontal.title"
 msgstr ""
 
 msgid "demo.dnd-kit-sortable.description"
@@ -23177,6 +23135,12 @@ msgstr ""
 msgid "content.任务已排队"
 msgstr ""
 
+msgid "content.任务卡片"
+msgstr ""
+
+msgid "content.任务卡片预览"
+msgstr ""
+
 msgid "content.正在准备数据"
 msgstr ""
 
@@ -23871,15 +23835,6 @@ msgid "content.请输入 Token"
 msgstr ""
 
 msgid "content.请在上方输入所选地图服务的 Token 后加载预览。"
-msgstr ""
-
-msgid "demo.pdf-generation.title"
-msgstr ""
-
-msgid "demo.pdf-generation.description"
-msgstr ""
-
-msgid "content.75 个官方示例：选择文档后由 PDF 组件生成并展示。"
 msgstr ""
 
 msgid "content.生成 PDF"

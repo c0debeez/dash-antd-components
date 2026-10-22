@@ -1,13 +1,13 @@
 # Dash Antd Components documentation
 
 This directory contains the Dash/FastAPI documentation app and is the Vercel
-project root. Python and JavaScript dependencies, lockfiles, and development
-tooling are managed by the repository root.
+project root. Python dependencies are declared in `pyproject.toml` and resolved
+in the repository's shared `uv.lock`. JavaScript tooling stays at the root.
 
 Run these commands from the repository root:
 
 ```bash
-uv sync --python 3.13 --group docs
+uv sync --python 3.13 --package dash-ant-design-docs
 pnpm install
 pnpm run build:docs
 pnpm run check:docs
@@ -15,12 +15,15 @@ pnpm run typecheck:docs
 pnpm run serve:docs
 ```
 
-`requirements.txt` is the Vercel dependency manifest, generated from the root
-`pyproject.toml` docs dependency group. Change dependencies there and run
-`pnpm run docs:generate:requirements`; do not add `docs/pyproject.toml`, a nested
-`uv.lock`, or a separate Python environment. Pyright uses the root `.venv`.
+For browser and pytest tests, install the optional docs test group with
+`uv sync --python 3.13 --package dash-ant-design-docs --group test`.
+
+Change documentation dependencies in this directory's `pyproject.toml` and
+run `uv lock` at the repository root. The component package and vendored
+`packages/dash-splash-plugin` are editable workspace dependencies. Do not add
+a nested `uv.lock` or virtual environment. Pyright uses the root `.venv`.
 Tailwind, TypeScript, and Pyright belong to the root `package.json`; do not add
-docs package manifests or pnpm configuration.
+docs JavaScript package manifests or pnpm configuration.
 
 The app lives in `src/`, demos in `src/layouts/`, callbacks in `src/callbacks/`,
 and documentation prose in `src/resources/markdown/`. Run
@@ -32,7 +35,7 @@ Chart and Infographic LLM demos replay checked-in results from
 API key. Their "view example code" panels still show live integration examples.
 To refresh the prerecorded responses locally, configure `OPENAI_API_KEY`,
 `OPENAI_MODEL`, and optionally `OPENAI_BASE_URL`, then run
-`PYTHONPATH=docs uv run --python 3.13 --group docs python docs/scripts/generate_llm_fixtures.py`
+`PYTHONPATH=docs uv run --package dash-ant-design-docs python docs/scripts/generate_llm_fixtures.py`
 from the repository root. Regenerate after changing a demo prompt.
 
 Format example modules with `pnpm run docs:format:examples`. The source viewer
@@ -40,7 +43,7 @@ also formats assembled Python examples with Ruff, collecting module-level import
 at the top and separating functions with two blank lines. Local imports remain
 in place to preserve deferred imports and avoid circular dependencies. Formatting
 is cached per source and runs after localization, including dynamically selected
-examples; Ruff therefore belongs to the docs dependency group.
+examples; Ruff therefore belongs to the docs dependencies.
 
 The Table dynamic-settings example keeps row data JSON-only and renders its
 static actions through a named browser function. Its `shouldCellUpdate` predicates
@@ -60,11 +63,11 @@ Sheet resolves CSS-variable font families in its own container before measuring
 Canvas text. When web fonts finish loading, it clears cached text measurements
 and recalculates the layout so content-sized headers and values remain readable.
 
-The Vercel project root is this `docs/` directory. Its editable component
-dependency in `requirements.txt` resolves to `..`, so deployments must include
-the parent component checkout in their build context. The PDF dependency is
-installed from its published package, not a sibling checkout. Enable Vercel's
-inclusion of source files outside the Root Directory for this monorepo.
+The Vercel project root is this `docs/` directory. Vercel installs from
+`docs/pyproject.toml` and the shared root `uv.lock`; both the component and
+the bundled startup plugin are workspace dependencies. Enable Vercel's
+inclusion of source files outside the Root Directory so it can read the
+workspace root and `packages/dash-splash-plugin`.
 
 Vercel's configured build step publishes the checked-in assets to `public/assets`
 for CDN delivery and excludes the large original PDF gallery assets from the

@@ -1,9 +1,6 @@
-import { createIconVariant, IconContext } from "./createIconVariant";
+import { createIconMapVariant } from "./createIconVariant";
+import icons from "./generated/TwoToneAll";
 
-declare const require: {
-    context(directory: string, useSubdirectories: boolean, regExp: RegExp): IconContext;
-};
-
-const IconTwoTone = createIconVariant(require.context("dac-icon-modules", false, /TwoTone\.js$/));
+const IconTwoTone = createIconMapVariant(icons);
 
 export default IconTwoTone;

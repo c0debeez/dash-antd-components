@@ -1,5 +1,8 @@
 """Public media component and lazy engine contracts."""
 
+import json
+import re
+import subprocess
 from pathlib import Path
 
 import dash_antd_components as dac
@@ -44,3 +47,90 @@ def test_media_docs_have_separate_pages_and_demos():
     for name in ("audio-player", "video-player"):
         assert name in PAGES_BY_KEY
         assert len(page_demos(name)) == 2
+
+
+def test_media_controls_follow_config_provider_locale():
+    result = subprocess.run(
+        ["node", str(ROOT / "tests/js/media-locale.cjs")],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+    for name in ("AudioPlayer", "VideoPlayer"):
+        source = (ROOT / f"src/components/fragments/{name}.tsx").read_text(encoding="utf-8")
+        assert "useMediaLocale(lang)" in source
+        assert "<I18nProvider locale={mediaLocale}>" in source
+
+
+def test_video_locales_share_antd_chunks_registered_for_dash():
+    loader = (ROOT / "src/components/fragments/mediaLocaleLoader.ts").read_text(encoding="utf-8")
+    antd_loader = (ROOT / "src/utils/localeLoaders.ts").read_text(encoding="utf-8")
+    webpack_config = (ROOT / "webpack.config.js").read_text(encoding="utf-8")
+    package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+    assert package["dependencies"]["@videojs/core"] == "10.1.0"
+    assert "NormalModuleReplacementPlugin" in webpack_config
+    assert "mediaLocaleLoader.ts" in webpack_config
+    assert "pnpm-lock.yaml" not in webpack_config
+    assert not (ROOT / "patches/@videojs__core@10.1.0.patch").exists()
+    assert "findLocaleKeys(tag)" in loader
+    assert "hasRegisteredLocale(chainTag)" in loader
+    assert 'webpackChunkName: "async-locale-fr"' in loader
+    assert "@videojs/core/i18n/locales/fr" in loader
+
+    media_imports = re.findall(
+        r'^\s*(?:"([^"]+)"|([a-z]+)):\s*\(\)\s*=>\s*import\(/\* webpackChunkName: "([^"]+)" \*/',
+        loader,
+        flags=re.MULTILINE,
+    )
+    media_map = {quoted or plain: chunk for quoted, plain, chunk in media_imports}
+    antd_chunks = re.findall(r'webpackChunkName: "([^"]+)"', antd_loader)
+    antd_names = set(antd_chunks)
+    assert len(media_map) == 47
+    assert all(
+        chunk == f"async-locale-{language}"
+        for locale, chunk in media_map.items()
+        for language in [locale.split("-")[0]]
+    )
+    antd_imports = re.findall(
+        r'^\s*([a-z]+_[A-Z]+): \(\) =>\s*loadLocale\(\s*import\(/\* webpackChunkName: "([^"]+)" \*/',
+        antd_loader,
+        flags=re.MULTILINE,
+    )
+    assert len(antd_imports) == 71
+    expected_chunks = {f"async-locale-{locale.split('_')[0]}" for locale, _ in antd_imports}
+    assert all(
+        chunk == f"async-locale-{language}"
+        for locale, chunk in antd_imports
+        for language in [locale.split("_")[0]]
+    )
+    assert antd_names == expected_chunks
+    assert "async-locale-other" not in antd_names
+    assert all(first == second for first, second in zip(antd_chunks[::2], antd_chunks[1::2], strict=True))
+    assert set(media_map.values()) <= antd_names
+
+    resources = {resource.get("relative_package_path"): resource for resource in dac._js_dist}
+    locale_chunks = list((ROOT / "dash_antd_components").glob("async-locale-*.js"))
+    assert {chunk.name for chunk in locale_chunks} == {f"{name}.js" for name in antd_names}
+    assert not list((ROOT / "dash_antd_components").glob("async-media-locale-*.js"))
+    assert all(resources[chunk.name]["async"] == "lazy" for chunk in locale_chunks)
+    assert not any(
+        re.fullmatch(r"async-[0-9a-f]{12}\.js", chunk.name) for chunk in (ROOT / "dash_antd_components").glob("async-*.js")
+    )
+
+
+def test_locale_chunk_measurement_reports_merged_lazy_assets():
+    result = subprocess.run(
+        ["node", str(ROOT / "scripts/measure-locale-chunks.mjs"), "--json"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    current = json.loads(result.stdout)["current"]
+    antd_loader = (ROOT / "src/utils/localeLoaders.ts").read_text(encoding="utf-8")
+    expected_chunks = set(re.findall(r'webpackChunkName: "(async-locale-[^"]+)"', antd_loader))
+    assert current["antDesign"]["count"] == len(expected_chunks)
+    assert current["media"]["count"] == 0
+    assert current["total"]["count"] == current["antDesign"]["count"] + current["media"]["count"]

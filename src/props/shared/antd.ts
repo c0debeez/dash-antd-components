@@ -2211,13 +2211,13 @@ export interface MessageProps extends DashBaseProps {
 }
 
 export interface NotificationProps extends DashBaseProps {
-    /** Notification title. */
+    /** Notification title. Rendering this component opens the notification immediately. */
     title?: React.ReactNode;
     /** Notification description. */
     description?: React.ReactNode;
     /** Notification type. */
     type?: "success" | "info" | "warning" | "error";
-    /** Unique key of the notification. */
+    /** Unique key of the notification. The Dash component key is used when this is omitted. */
     notificationKey?: string;
     /** Auto-dismiss duration in seconds. */
     duration?: number | false;
@@ -2237,7 +2237,7 @@ export interface NotificationProps extends DashBaseProps {
     pauseOnHover?: boolean;
     /** Accessibility role. */
     role?: "alert" | "status";
-    /** Command that opens or destroys a notification. The wrapper resets it to null after handling so the same command can be issued repeatedly. */
+    /** Optional command for an existing notification. Omit to open on render; use destroy to close it. Open is retained for command-driven instances. Commands reset to null after handling. */
     operation?: "open" | "destroy" | null;
     /** Top offset used by the holder. */
     top?: number;

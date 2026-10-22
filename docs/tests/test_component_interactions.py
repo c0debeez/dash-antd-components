@@ -1903,9 +1903,10 @@ def test_notification_inherits_app_placement_unless_overridden(dash_duo):
             dac.Notification(
                 id="notification-test-inherited",
                 title="Inherited placement",
+                operation=None,
                 classNames={"root": "notification-test-custom"},
             ),
-            dac.Notification(id="notification-test-override", title="Explicit placement", placement="topLeft"),
+            dac.Notification(id="notification-test-override", title="Explicit placement", placement="topLeft", operation=None),
         ],
         id="notification-test-app",
         component="section",
@@ -1932,6 +1933,7 @@ def test_notification_inherits_app_placement_unless_overridden(dash_duo):
 
     dash_duo.start_server(app)
     root = dash_duo.wait_for_element("section#notification-test-app")
+    assert dash_duo.find_elements(".ant-notification-notice") == []
     assert root.get_attribute("role") == "main"
     assert root.get_attribute("data-scope") == "notification-test"
     assert root.get_attribute("aria-label") == "Notification example"
@@ -1941,6 +1943,41 @@ def test_notification_inherits_app_placement_unless_overridden(dash_duo):
     )
     dash_duo.find_element("#notification-test-override-button").click()
     dash_duo.wait_for_contains_text("#notification-test-container .ant-notification-topLeft", "Explicit placement")
+    assert_no_browser_errors(dash_duo)
+
+
+def test_notification_component_render_does_not_repeat_identical_notice(dash_duo):
+    app = Dash(__name__)
+    app.layout = dac.App(
+        [
+            dac.Button("Open", id="notification-render-open"),
+            dac.Button("Update", id="notification-render-update"),
+            dac.Fragment(id="notification-render-output"),
+        ]
+    )
+
+    @app.callback(
+        Output("notification-render-output", "children"),
+        Input("notification-render-open", "n_clicks"),
+        Input("notification-render-update", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def render_notification(_open, _update):
+        title = "Updated" if ctx.triggered_id == "notification-render-update" else "Opened"
+        return dac.Notification(title=title, key="notification-render-key", duration=0.3, style={"width": 320})
+
+    dash_duo.start_server(app)
+    assert dash_duo.find_elements(".ant-notification-notice") == []
+    dash_duo.find_element("#notification-render-open").click()
+    dash_duo.wait_for_contains_text(".ant-notification-notice", "Opened")
+    WebDriverWait(dash_duo.driver, 10).until(
+        lambda driver: len(driver.find_elements(By.CSS_SELECTOR, ".ant-notification-notice")) == 0
+    )
+    dash_duo.find_element("#notification-render-open").click()
+    time.sleep(0.5)
+    assert dash_duo.find_elements(".ant-notification-notice") == []
+    dash_duo.find_element("#notification-render-update").click()
+    dash_duo.wait_for_contains_text(".ant-notification-notice", "Updated")
     assert_no_browser_errors(dash_duo)
 
 

@@ -111,6 +111,8 @@ export interface DragDropProviderProps extends DashBaseProps {
     pointerActivationDistance?: number;
     /** Restrict pointer dragging to one axis. Omit for unrestricted movement. */
     axis?: "horizontal" | "vertical";
+    /** CSS selector matched against the dragged element's nearest ancestor. Dragging stays inside that ancestor; no match leaves movement unrestricted. */
+    boundarySelector?: string;
     /** Latest JSON-safe event selected by eventTypes. */
     dragEvent?: DndEventSnapshot | null;
     /** Identifier of the active draggable, or null while idle. */

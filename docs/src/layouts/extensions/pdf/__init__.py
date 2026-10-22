@@ -1,1 +1,1 @@
-"""Documentation examples for dash-pdf-components."""
+"""Documentation examples for the PDFViewer extension."""

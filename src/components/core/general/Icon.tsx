@@ -9,13 +9,13 @@ import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 import "./Icon.css";
 
 const AsyncOutlinedIcon = React.lazy(
-    () => import(/* webpackChunkName: "async-outlined-icon" */ "../../fragments/icons/IconOutlined")
+    () => import(/* webpackChunkName: "async-icon-outlined" */ "../../fragments/icons/IconOutlined")
 );
 const AsyncFilledIcon = React.lazy(
-    () => import(/* webpackChunkName: "async-filled-icon" */ "../../fragments/icons/IconFilled")
+    () => import(/* webpackChunkName: "async-icon-filled" */ "../../fragments/icons/IconFilled")
 );
 const AsyncTwoToneIcon = React.lazy(
-    () => import(/* webpackChunkName: "async-twotone-icon" */ "../../fragments/icons/IconTwoTone")
+    () => import(/* webpackChunkName: "async-icon-twotone" */ "../../fragments/icons/IconTwoTone")
 );
 
 const ICON_VARIANTS = {

@@ -14,7 +14,6 @@ from src.callbacks.data_entry.select import BIG_DATA_CALLBACK_JS
 from src.extensions.compression import DashCompressionMiddleware
 from src.layouts.data_entry.select.layout import DEMOS as SELECT_DEMOS
 from src.layouts.data_entry.select.layout import big_data
-from src.layouts.extensions.pdf.gallery import RESOURCE_MAP, get_example
 from src.utils.catalog import PAGES_BY_KEY
 from src.utils.content_translation import ContentTranslator
 from src.utils.i18n import CONTENT_EN, CONTENT_TRANSLATOR, localize_source
@@ -99,7 +98,7 @@ def test_vercel_asset_preparation_keeps_existing_urls_and_source_files(tmp_path)
     assets = tmp_path / "src/assets"
     for relative, content in {
         "css/bundle.css": b"body{}",
-        "official/image.png": b"image",
+        "images/logo.png": b"image",
         "fonts/alibaba-sans.woff2": b"font",
     }.items():
         path = assets / relative
@@ -108,24 +107,15 @@ def test_vercel_asset_preparation_keeps_existing_urls_and_source_files(tmp_path)
     count, size = module.prepare_assets(tmp_path)
     assert count == 3
     assert size == 15
-    assert (tmp_path / "public/assets/official/image.png").read_bytes() == b"image"
+    assert (tmp_path / "public/assets/images/logo.png").read_bytes() == b"image"
     assert (assets / "fonts/alibaba-sans.woff2").read_bytes() == b"font"
     assert module.prepare_assets(tmp_path) == (count, size)
-
-
-def test_pdf_svg_font_registration_does_not_scan_excluded_assets(monkeypatch):
-    def unexpected_scan(*args, **kwargs):
-        raise AssertionError("Runtime PDF font lookup must not scan CDN-only files")
-
-    monkeypatch.setattr(Path, "glob", unexpected_scan)
-    _, configuration = get_example("repository-svg-image")
-    assert configuration["fonts"][-1] == {"family": "Roboto", "src": RESOURCE_MAP["/fonts/Roboto-Regular.ttf"]}
 
 
 def test_vercel_asset_exclusions_match_the_cdn_build():
     root = Path(__file__).resolve().parents[1]
     config = json.loads((root / "vercel.json").read_text())
-    assert config["functions"]["app.py"]["excludeFiles"] == "src/assets/official/**"
+    assert "excludeFiles" not in config["functions"]["app.py"]
     assert "public/assets/" in (root / ".gitignore").read_text()
 
 

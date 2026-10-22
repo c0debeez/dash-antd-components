@@ -12,7 +12,7 @@ from ...callbacks import register_callbacks
 from ...metadata import LIBRARY_VERSION
 from ...utils.i18n import text
 from ...utils.theme import DOCS_LIGHT_THEME
-from .chrome import (
+from .app_shell import (
     breadcrumb,
     chrome_labels,
     direction_switch_icon,
@@ -152,7 +152,6 @@ def configure_dash(app: Dash) -> None:
                                     id="route",
                                     data={"kind": "overview", "key": None},
                                 ),
-                                dcc.Store(id="pdf-official-script-status", data="idle"),
                                 dac.Sider(
                                     html.Div(
                                         [
@@ -526,7 +525,7 @@ def configure_dash(app: Dash) -> None:
                                             },
                                             className=(
                                                 "min-h-0 flex-none overflow-y-auto "
-                                                "bg-white p-5 md:p-8 dark:bg-[#0d1117]"
+                                                "bg-white px-5 py-5 md:px-8 md:py-8 dark:bg-[#0d1117]"
                                             ),
                                         ),
                                     ],

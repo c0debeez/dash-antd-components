@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef } from "react";
 import AntdApp from "antd/es/app";
 import notification from "antd/es/notification";
+import isEqual from "lodash/isEqual";
 import { NotificationProps } from "props/feedback";
 import { renderDashSlot } from "utils/antd";
+import { getContextPath, getLayoutProps } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 
 /** Notification */
@@ -36,6 +38,12 @@ const Notification = (props: NotificationProps) => {
         top,
         type = "info",
     } = props;
+    const componentPath = getContextPath();
+    const layoutProps = getLayoutProps(
+        componentPath,
+        (props as NotificationProps & { _dashprivate_layout?: { props?: Record<string, unknown> } })._dashprivate_layout
+    );
+    const noticeKey = notificationKey ?? (layoutProps.key == null ? undefined : String(layoutProps.key));
     const resolvedClassNames = useMemo(
         () => resolveProp(classNames, { props }),
         // Dash output counters must not recreate the holder and reopen a notice.
@@ -93,6 +101,12 @@ const Notification = (props: NotificationProps) => {
         !hasAppNotification || [top, bottom, maxCount, rtl, stack, getContainer].some((value) => value !== undefined);
     const api = useLocalApi ? localApi : appApi.notification;
     const counters = useRef({ clicks: n_clicks || 0, closes: n_close || 0 });
+    const setPropsRef = useRef(setProps);
+    const lastNoticeRef = useRef<readonly unknown[] | null>(null);
+
+    useEffect(() => {
+        setPropsRef.current = setProps;
+    }, [setProps]);
 
     useEffect(() => {
         counters.current.clicks = Math.max(counters.current.clicks, n_clicks || 0);
@@ -100,19 +114,49 @@ const Notification = (props: NotificationProps) => {
     }, [n_clicks, n_close]);
 
     useEffect(() => {
-        if (operation === undefined || operation === null) return;
-        setProps?.({ operation: null });
+        if (operation !== "destroy") return;
+        setPropsRef.current?.({ operation: null });
+        api.destroy(noticeKey);
+    }, [api, noticeKey, operation]);
+
+    useEffect(() => {
+        if (title === undefined || title === null) return;
+        const notice = [
+            title,
+            description,
+            actions,
+            type,
+            noticeKey,
+            duration,
+            placement,
+            icon,
+            closeIcon,
+            resolvedClosable,
+            showProgress,
+            pauseOnHover,
+            role,
+            className,
+            style,
+            resolvedClassNames,
+            resolvedStyles,
+        ] as const;
         if (operation === "destroy") {
-            api.destroy(notificationKey);
+            lastNoticeRef.current = notice;
             return;
         }
-        if (title === undefined || title === null) return;
+        if (operation === null) return;
+        if (operation === "open") {
+            setPropsRef.current?.({ operation: null });
+        } else if (lastNoticeRef.current && isEqual(lastNoticeRef.current, notice)) {
+            return;
+        }
+        lastNoticeRef.current = notice;
         api.open({
             title: renderDashSlot(title),
             description: renderDashSlot(description),
             actions: renderDashSlot(actions),
             type,
-            key: notificationKey,
+            key: noticeKey,
             ...(duration !== undefined ? { duration } : {}),
             ...(placement !== undefined ? { placement } : {}),
             icon: renderDashSlot(icon),
@@ -127,11 +171,11 @@ const Notification = (props: NotificationProps) => {
             styles: resolvedStyles,
             onClick: () => {
                 counters.current.clicks += 1;
-                setProps?.({ n_clicks: counters.current.clicks });
+                setPropsRef.current?.({ n_clicks: counters.current.clicks });
             },
             onClose: () => {
                 counters.current.closes += 1;
-                setProps?.({ n_close: counters.current.closes });
+                setPropsRef.current?.({ n_close: counters.current.closes });
             },
         });
     }, [
@@ -142,12 +186,11 @@ const Notification = (props: NotificationProps) => {
         description,
         duration,
         icon,
-        notificationKey,
+        noticeKey,
         operation,
         pauseOnHover,
         placement,
         role,
-        setProps,
         showProgress,
         style,
         resolvedClassNames,

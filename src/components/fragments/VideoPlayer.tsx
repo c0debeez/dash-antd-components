@@ -1,4 +1,5 @@
 import { Container } from "@videojs/react";
+import { I18nProvider } from "@videojs/react/i18n";
 import { Video, VideoPlayer as ReactVideoPlayer, VideoSkin } from "@videojs/react/video";
 import "@videojs/react/video/skin.css";
 import { theme } from "antd";
@@ -6,6 +7,7 @@ import React from "react";
 import type { VideoPlayerProps } from "props/extensions/VideoPlayer";
 import { getLoadingState } from "utils/dash3";
 import { useMediaBridge } from "./mediaBridge";
+import { useMediaLocale } from "./mediaLocale";
 
 const HlsMedia = React.lazy(() => import(/* webpackChunkName: "async-video-hls" */ "./VideoHls"));
 const DashMedia = React.lazy(() => import(/* webpackChunkName: "async-video-dash" */ "./VideoDash"));
@@ -36,6 +38,7 @@ const VideoPlayer = ({
 }: VideoPlayerProps) => {
     void _eventData;
     const { token } = theme.useToken();
+    const mediaLocale = useMediaLocale(lang);
     const bridge = useMediaBridge({
         source: "video",
         sourceKey: source.key ?? source.src,
@@ -97,27 +100,33 @@ const VideoPlayer = ({
             hidden={hidden}
             data-dash-is-loading={getLoadingState(loading_state)}
         >
-            <ReactVideoPlayer>
-                {controls ? (
-                    <VideoSkin
-                        style={
-                            {
-                                width: "100%",
-                                aspectRatio: "16 / 9",
-                                "--media-accent-color": token.colorPrimary,
-                                "--media-border": token.colorBorder,
-                                "--media-font-family": token.fontFamily,
-                            } as React.CSSProperties
-                        }
-                    >
-                        <React.Suspense fallback={<div style={{ aspectRatio: "16 / 9" }} />}>{media}</React.Suspense>
-                    </VideoSkin>
-                ) : (
-                    <Container style={{ width: "100%", aspectRatio: "16 / 9" }}>
-                        <React.Suspense fallback={<div style={{ aspectRatio: "16 / 9" }} />}>{media}</React.Suspense>
-                    </Container>
-                )}
-            </ReactVideoPlayer>
+            <I18nProvider locale={mediaLocale}>
+                <ReactVideoPlayer>
+                    {controls ? (
+                        <VideoSkin
+                            style={
+                                {
+                                    width: "100%",
+                                    aspectRatio: "16 / 9",
+                                    "--media-accent-color": token.colorPrimary,
+                                    "--media-border": token.colorBorder,
+                                    "--media-font-family": token.fontFamily,
+                                } as React.CSSProperties
+                            }
+                        >
+                            <React.Suspense fallback={<div style={{ aspectRatio: "16 / 9" }} />}>
+                                {media}
+                            </React.Suspense>
+                        </VideoSkin>
+                    ) : (
+                        <Container style={{ width: "100%", aspectRatio: "16 / 9" }}>
+                            <React.Suspense fallback={<div style={{ aspectRatio: "16 / 9" }} />}>
+                                {media}
+                            </React.Suspense>
+                        </Container>
+                    )}
+                </ReactVideoPlayer>
+            </I18nProvider>
         </div>
     );
 };

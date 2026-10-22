@@ -2,6 +2,7 @@ import { RestrictToHorizontalAxis, RestrictToVerticalAxis } from "@dnd-kit/abstr
 import { DragDropProvider as DndProvider, DragOverlay as DndOverlay, useDraggable, useDroppable } from "@dnd-kit/react";
 import { useSortable } from "@dnd-kit/react/sortable";
 import { Feedback, KeyboardSensor, PointerActivationConstraints, PointerSensor } from "@dnd-kit/dom";
+import { RestrictToElement } from "@dnd-kit/dom/modifiers";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
     DndCollisionSnapshot,
@@ -170,6 +171,7 @@ export const DragDropProvider = ({
     dragMoveThrottle = 50,
     pointerActivationDistance,
     axis,
+    boundarySelector,
     setProps,
 }: DragDropProviderProps) => {
     const setPropsRef = useRef(setProps);
@@ -203,15 +205,24 @@ export const DragDropProvider = ({
                   ],
         [pointerActivationDistance]
     );
-    const modifiers = useMemo(
-        () =>
-            axis === "vertical"
-                ? [RestrictToVerticalAxis]
-                : axis === "horizontal"
-                  ? [RestrictToHorizontalAxis]
-                  : undefined,
-        [axis]
-    );
+    const modifiers = useMemo(() => {
+        const axisModifier =
+            axis === "vertical" ? RestrictToVerticalAxis : axis === "horizontal" ? RestrictToHorizontalAxis : null;
+        const boundaryModifier = boundarySelector
+            ? RestrictToElement.configure({
+                  element: ({ source }) => {
+                      try {
+                          return source?.element?.closest(boundarySelector) ?? null;
+                      } catch {
+                          return null;
+                      }
+                  },
+              })
+            : null;
+        return axisModifier || boundaryModifier
+            ? [axisModifier, boundaryModifier].filter((modifier) => modifier !== null)
+            : undefined;
+    }, [axis, boundarySelector]);
 
     useEffect(() => {
         setPropsRef.current = setProps;

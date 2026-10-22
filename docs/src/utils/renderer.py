@@ -19,10 +19,10 @@ from .catalog import CATEGORY_TITLES, PAGES_BY_KEY
 from .frontmatter import document_sources
 from .i18n import category_title, component_api_description, demo_text, document_text, page_title, text
 
-DIRECTIVE = re.compile(r"<!--\s*(demo|api|pdf-api|section):([^>]+?)\s*-->|<!--\s*empty-demo\s*-->")
+DIRECTIVE = re.compile(r"<!--\s*(demo|api|section):([^>]+?)\s*-->|<!--\s*empty-demo\s*-->")
 I18N_BLOCK = re.compile(
     r"<!--\s*i18n:([^>]+?)\s*-->[ \t]*\n.*?"
-    r"(?=\n(?:<!--\s*(?:i18n:|demo:|api:|pdf-api:|section:|empty-demo\b)|##\s+API\b)|\Z)",
+    r"(?=\n(?:<!--\s*(?:i18n:|demo:|api:|section:|empty-demo\b)|##\s+API\b)|\Z)",
     re.DOTALL,
 )
 PARAMETER_TABLE_PAGES = frozenset({"markdown", "message", "anchor", "breadcrumb", "dropdown", "menu", "tree-select"})
@@ -240,50 +240,7 @@ def api_table(component_name: str, locale="zh-cn"):
             dac.Title(component_name, level=4),
             api_table_widget(columns, rows, component_name, 1500),
         ],
-        className="mb-8",
     )
-
-
-def pdf_api_blocks(component_name: str, locale: str, markdown_class_name: str):
-    """Keep the PDF Markdown source for MCP, but render its API tables like DAC."""
-    from ..layouts.extensions.pdf.api import component_api_markdown
-
-    markdown = component_api_markdown(locale, component_name)
-    table_pattern = re.compile(
-        r"^\|[^\n]+\|\n\|(?:[ \t:-]+\|){4}[ \t]*\n(?:\|[^\n]+\|(?:\n|$))+",
-        re.MULTILINE,
-    )
-    fields = ("property", "description", "type", "default")
-    widths = (180, 420, 420, 180)
-    columns = [
-        {
-            "title": text(field, locale),
-            "dataIndex": field,
-            "key": field,
-            "width": width,
-            **({"fixed": "left"} if field == "property" else {}),
-        }
-        for field, width in zip(fields, widths, strict=True)
-    ]
-    blocks = []
-    cursor = 0
-    for index, match in enumerate(table_pattern.finditer(markdown)):
-        prose = markdown[cursor : match.start()]
-        if prose.strip():
-            blocks.append(dac.Markdown(prose, className=markdown_class_name))
-        rows = []
-        for line in match.group().splitlines()[2:]:
-            # Python union types contain escaped pipes in the Markdown source.
-            cells = re.split(r"(?<!\\)\|", line.strip()[1:-1])
-            values = [cell.strip().replace(r"\|", "|").strip("`") for cell in cells]
-            row = dict(zip(fields, values, strict=True))
-            rows.append({**row, "key": row["property"]})
-        blocks.append(api_table_widget(columns, rows, f"pdf-{component_name}-{index}", sum(widths)))
-        cursor = match.end()
-    tail = markdown[cursor:]
-    if tail.strip():
-        blocks.append(dac.Markdown(tail, className=markdown_class_name))
-    return blocks
 
 
 def demo_grid(entries):
@@ -351,8 +308,6 @@ def document_directive_content(directive: str | None, payload: str, locale: str,
         return demo, []
     if directive == "api":
         return None, [api_table(name.strip(), locale) for name in payload.split(",")]
-    if directive == "pdf-api":
-        return None, pdf_api_blocks(payload, locale, markdown_class_name)
     if directive == "section":
         return None, [html.Div(id=payload, className="scroll-mt-24")]
     return None, [dac.Empty(description=text("demo_pending", locale), image="simple", className="py-12")]
@@ -361,9 +316,7 @@ def document_directive_content(directive: str | None, payload: str, locale: str,
 def render_document_page(key: str, get_relative_path, locale="zh-cn"):
     _, markdown = load_document(key)
     markdown = localize_markdown(markdown, locale)
-    markdown_class_name = "usage-markdown x-markdown-auto-theme" + (
-        " pdf-api-markdown" if key == "pdf" or key.startswith("pdf-api") else ""
-    )
+    markdown_class_name = "usage-markdown x-markdown-auto-theme"
     children: list[Component] = []
     pending_cards = []
     cursor = 0

@@ -16,7 +16,9 @@ ASSETS = str(Path(__file__).parents[1] / "src/assets")
 def test_sortable_example_has_no_post_drop_animation():
     demo = sortable()
     assert demo.publishState is False
-    sortable_list = next(child for child in demo.children.children if getattr(child, "id", None) == "dnd-sortable-list")
+    sortable_list = next(child for child in demo.children.children.children if getattr(child, "id", None) == "dnd-sortable-list")
+    output = demo.children.children.children[-1]
+    assert [item["key"] for item in output.items] == ["callback-output"]
     for index, item in enumerate(sortable_list.children):
         props = item.to_plotly_json()["props"]
         assert props["index"] == index
@@ -82,7 +84,7 @@ def test_sortable_commits_while_server_save_is_blocked(dash_duo):
         assert not finish_save.is_set()
         assert orders[-1]["revision"] == 2
         assert orders[-1]["ids"] == ["sortable-3", "sortable-1", "sortable-4", "sortable-5", "sortable-2"]
-        assert set(orders[-1]) == {"ids", "session", "revision"}
+        assert set(orders[-1]) == {"ids", "revision"}
         # Escape must restore the current order and must not issue another save.
         source = dash_duo.driver.find_element(By.CSS_SELECTOR, '[data-dnd-handle="sortable-3"]')
         ActionChains(dash_duo.driver).click_and_hold(source).move_by_offset(0, 90).pause(0.2).send_keys(

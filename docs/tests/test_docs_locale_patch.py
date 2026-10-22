@@ -1,5 +1,5 @@
 from dash import Dash, Patch, no_update
-from src.layouts.app.chrome import search_items, sidebar_items, theme_menu
+from src.layouts.app.app_shell import search_items, sidebar_items, theme_menu
 from src.utils.locale_patch import localized_patch, serialized_tree
 from src.utils.renderer import clear_document_caches, document_search_index
 

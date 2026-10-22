@@ -4,22 +4,35 @@ from __future__ import annotations
 
 from dash import ALL, Input, Output, State, ctx, no_update
 
+import dash_antd_components as dac
+
 from ...utils.i18n import normalize_locale
 
 
 def register_open_callbacks(app):
     @app.callback(
-        Output({"type": "notification-basic", "kind": ALL}, "operation"),
+        Output("notification-basic-output", "children"),
         Input({"type": "notification-basic-button", "kind": ALL}, "n_clicks"),
+        State("locale", "data"),
         prevent_initial_call=True,
     )
-    def open_basic_notification(_):
+    def open_basic_notification(_, locale):
         triggered_id = ctx.triggered_id
         if not isinstance(triggered_id, dict):
-            return [no_update] * 4
+            return no_update
         triggered_kind = triggered_id["kind"]
-        kinds = ["success", "info", "warning", "error"]
-        return ["open" if kind == triggered_kind else no_update for kind in kinds]
+        english = normalize_locale(locale) == "en-us"
+        labels = (
+            {"success": "Success", "info": "Info", "warning": "Warning", "error": "Error"}
+            if english
+            else {"success": "成功", "info": "信息", "warning": "警告", "error": "错误"}
+        )
+        return dac.Notification(
+            title=f"{labels[triggered_kind]} notification" if english else f"{labels[triggered_kind]}通知",
+            description="Notification content." if english else "这是通知提醒框的内容。",
+            type=triggered_kind,
+            key=triggered_kind,
+        )
 
     @app.callback(
         Output("notification-duration-default-notice", "operation"),
@@ -70,9 +83,9 @@ def register_content_callbacks(app):
         return (
             f"Notification updated {n_clicks} times" if english else f"通知已更新 {n_clicks} 次",
             (
-                "The same notificationKey updates an existing notification instead of creating another."
+                "The same key updates an existing notification instead of creating another."
                 if english
-                else "相同 notificationKey 会更新现有通知，而不是创建新通知。"
+                else "相同 key 会更新现有通知，而不是创建新通知。"
             ),
             "open",
         )
@@ -143,13 +156,12 @@ def register_state_callbacks(app):
     @app.callback(
         Output("notification-state-output", "code"),
         inputs={
-            "operation": Input("notification-state-notice", "operation"),
             "clicks": Input("notification-state-notice", "n_clicks"),
             "n_close": Input("notification-state-notice", "n_close"),
         },
     )
-    def show_notification_state(operation, clicks, n_close):
-        return f"operation={operation!r}\nn_clicks={clicks or 0}\nn_close={n_close or 0}"
+    def show_notification_state(clicks, n_close):
+        return f"n_clicks={clicks or 0}\nn_close={n_close or 0}"
 
 
 def register_callbacks(app):

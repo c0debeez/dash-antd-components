@@ -29,6 +29,7 @@ def register_callbacks(app):
         Input("icon-catalog-query", "value"),
         Input("icon-catalog-pagination", "current"),
         State("locale", "data"),
+        prevent_initial_call=True,
     )
     def render_catalog(style, query, page, locale):
         records = filtered_icons(style or "all", query or "")

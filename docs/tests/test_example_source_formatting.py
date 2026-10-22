@@ -117,6 +117,22 @@ def test_example_dependencies_exclude_types_used_only_in_variable_annotations():
     assert "TypedDict" not in table
 
 
+def test_notification_sources_assign_layout_and_localize_callback():
+    basic = DEMOS["notification-basic"]
+    destroy = DEMOS["notification-destroy"]
+    state = DEMOS["notification-dash-state"]
+
+    for locale in ("zh-cn", "en-us"):
+        assert "layout = html.Div(" in destroy.python_source_for(locale)
+        assert "layout = html.Div(" in basic.python_source_for(locale)
+        assert 'Input("notification-state-notice", "operation")' not in state.python_source_for(locale)
+        assert '"operation=None\\nn_clicks=0' not in state.python_source_for(locale)
+
+    assert '"success": "成功通知"' in basic.python_source_for("zh-cn")
+    assert '"success": "Success notification"' in basic.python_source_for("en-us")
+    assert 'State("locale", "data")' not in basic.python_source_for("en-us")
+
+
 @pytest.mark.parametrize("locale", ["zh-cn", "en-us"])
 def test_all_demo_sources_have_header_imports_and_standard_spacing(locale, tmp_path):
     for demo in DEMOS.values():

@@ -9,7 +9,7 @@ from typing import Any, cast
 
 import pytest
 from dash import Dash, dcc
-from src.layouts.app.chrome import chrome_labels
+from src.layouts.app.app_shell import chrome_labels
 from src.layouts.app.root import configure_dash
 
 

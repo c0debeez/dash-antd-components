@@ -5,6 +5,7 @@ type LazyAntdLocaleName = Exclude<AntdLocaleName, "en_US" | "zh_CN">;
 type LocaleModule = { default: Locale };
 type LocaleLoader = () => Promise<Locale>;
 
+// Keep translations for different languages in separate lazy chunks.
 const loadLocale = async (antdLocale: Promise<LocaleModule>, dayjsLocale: Promise<unknown>): Promise<Locale> => {
     const [antdLocaleModule] = await Promise.all([antdLocale, dayjsLocale]);
     return antdLocaleModule.default;

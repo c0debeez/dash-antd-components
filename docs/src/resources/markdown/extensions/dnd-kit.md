@@ -1,6 +1,6 @@
 ---
 key: dnd-kit
-title: 拖拽与排序
+title: DndKit 拖拽与排序
 category: extensions
 order: 110
 icon: drag-outlined
@@ -11,6 +11,12 @@ components: [DragDropProvider, Draggable, Droppable, Sortable, DragOverlay]
 <!-- i18n:document.dnd-kit.block-1 -->
 
 <!-- demo:dnd-kit-basic -->
+
+<!-- demo:dnd-kit-overlay -->
+
+<!-- demo:dnd-kit-typed-drop -->
+
+<!-- demo:dnd-kit-horizontal -->
 
 <!-- demo:dnd-kit-sortable -->
 

@@ -2,7 +2,7 @@
 
 from ...callbacks.app.errors import handle_callback_error
 from ...metadata import ANTD_VERSION, DASH_VERSION, FASTAPI_VERSION, LIBRARY_VERSION
-from .chrome import (
+from .app_shell import (
     direction_switch_icon,
     language_switch_icon,
     sidebar_items,

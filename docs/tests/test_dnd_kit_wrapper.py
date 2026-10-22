@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -8,8 +9,11 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 from src.callbacks.data_display.table import register_callbacks as register_table_callbacks
 from src.callbacks.data_entry.upload import register_callbacks as register_upload_callbacks
+from src.callbacks.extensions.dnd_kit import register_callbacks as register_dnd_callbacks
+from src.callbacks.extensions.dnd_kit import show_typed_drop
 from src.callbacks.navigation.tabs import register_callbacks as register_tabs_callbacks
 from src.layouts.data_display.table.layout import drag_handle_rows, drag_sort_columns, drag_sort_rows
+from src.layouts.extensions.dnd_kit.layout import drag_overlay, horizontal_drag, typed_drop
 
 import dash_antd_components as dac
 
@@ -17,13 +21,129 @@ DOCS_ASSETS_FOLDER = str(Path(__file__).parents[1] / "src" / "assets")
 
 
 def test_dnd_configuration_is_json_serializable():
-    provider = dac.DragDropProvider(publishState=False, eventTypes=["dragEnd"])
+    provider = dac.DragDropProvider(publishState=False, eventTypes=["dragEnd"], boundarySelector=".demo-boundary")
     sortable = dac.Sortable(sortableId=0, index=0, feedback="clone", dropAnimation={"duration": 80}, publishState=False)
     assert provider.to_plotly_json()["props"]["publishState"] is False
+    assert provider.to_plotly_json()["props"]["boundarySelector"] == ".demo-boundary"
     props = sortable.to_plotly_json()["props"]
     assert props["sortableId"] == 0
     assert props["feedback"] == "clone"
     assert props["dropAnimation"] == {"duration": 80}
+
+
+def test_custom_drag_overlay_demo_keeps_preview_distinct():
+    provider = drag_overlay()
+    source, overlay = provider.children.children.children
+    assert provider.boundarySelector == ".dnd-kit-demo-boundary"
+    assert "feedback" not in source.to_plotly_json()["props"]
+    assert source.children.children[0].children == "任务卡片"
+    assert overlay.children.children[1].children == "任务卡片预览"
+    assert overlay.dropAnimation == {"duration": 180, "easing": "ease-out"}
+
+
+def test_custom_drag_overlay_demo_shows_preview_while_dragging(dash_duo):
+    app = Dash(__name__)
+    app.layout = drag_overlay()
+    dash_duo.start_server(app)
+    source = dash_duo.wait_for_element("#dnd-overlay-source", timeout=30)
+    source_position = source.location
+    ActionChains(dash_duo.driver).click_and_hold(source).move_by_offset(36, 20).pause(0.2).perform()
+    overlay = dash_duo.wait_for_element("#dnd-overlay-preview")
+    WebDriverWait(dash_duo.driver, 5).until(lambda _: "任务卡片预览" in overlay.text)
+    assert "拖动时显示简洁预览" in source.text
+    assert source.location == source_position
+    assert overlay.size["width"] > 0
+    ActionChains(dash_duo.driver).move_by_offset(0, 300).pause(0.2).perform()
+    boundary = dash_duo.driver.find_element(By.CSS_SELECTOR, ".dnd-kit-demo-boundary").rect
+    preview = overlay.rect
+    assert preview["y"] + preview["height"] <= boundary["y"] + boundary["height"] + 1
+    ActionChains(dash_duo.driver).release().perform()
+    assert dash_duo.get_logs() == []
+
+
+def test_typed_drop_demo_exposes_type_constraint_and_callback():
+    provider = typed_drop()
+    card, note, target = provider.children.children.children[0].children
+    assert (card.type, note.type, target.accept) == ("card", "note", "card")
+    app = Dash(__name__, suppress_callback_exceptions=True)
+    register_dnd_callbacks(app)
+    assert "dnd-typed-event.code" in app.callback_map
+    assert horizontal_drag().axis == "horizontal"
+
+
+def test_typed_drop_demo_reports_only_accepted_target(dash_duo):
+    app = Dash(__name__)
+    app.layout = typed_drop()
+    app.callback(
+        Output("dnd-typed-event", "code"),
+        Input("dnd-typed-provider", "dragEvent"),
+        prevent_initial_call=True,
+    )(show_typed_drop)
+    dash_duo.start_server(app)
+    target = dash_duo.wait_for_element('[data-dnd-droppable="typed-target"]', timeout=30)
+    assert dash_duo.get_logs() == []
+    for drag_id, expected_target in (("typed-card", "typed-target"), ("typed-note", None)):
+        source = dash_duo.wait_for_element(f'[data-dnd-draggable="{drag_id}"]')
+        (
+            ActionChains(dash_duo.driver)
+            .move_to_element(source)
+            .click_and_hold()
+            .move_by_offset(4, 0)
+            .pause(0.2)
+            .move_to_element(target)
+            .pause(0.3)
+            .release()
+            .perform()
+        )
+        WebDriverWait(dash_duo.driver, 5).until(
+            lambda _, expected=drag_id: (
+                json.loads(dash_duo.driver.find_element(By.ID, "dnd-typed-event").text).get("source") == expected
+            )
+        )
+        result = json.loads(dash_duo.driver.find_element(By.ID, "dnd-typed-event").text)
+        assert result["target"] == expected_target
+    assert dash_duo.get_logs() == []
+
+
+def test_horizontal_drag_demo_stays_on_axis(dash_duo):
+    app = Dash(__name__)
+    app.layout = horizontal_drag()
+    dash_duo.start_server(app)
+    source = dash_duo.wait_for_element('[data-dnd-draggable="horizontal-item"]', timeout=30)
+    start = source.location
+    (
+        ActionChains(dash_duo.driver)
+        .move_to_element(source)
+        .click_and_hold()
+        .move_by_offset(5, 0)
+        .pause(0.2)
+        .move_by_offset(50, 35)
+        .pause(0.3)
+        .perform()
+    )
+    moved = source.location
+    assert moved["x"] > start["x"] + 20
+    assert abs(moved["y"] - start["y"]) < 2
+    ActionChains(dash_duo.driver).release().perform()
+    assert dash_duo.get_logs() == []
+
+
+def test_horizontal_drag_demo_stays_inside_its_container(dash_duo):
+    app = Dash(__name__)
+    app.layout = horizontal_drag()
+    dash_duo.start_server(app)
+    source = dash_duo.wait_for_element('[data-dnd-draggable="horizontal-item"]', timeout=30)
+    boundary = dash_duo.driver.find_element(By.CSS_SELECTOR, ".dnd-kit-demo-boundary")
+    initial = source.rect
+    boundary_rect = boundary.rect
+
+    (ActionChains(dash_duo.driver).move_to_element(source).click_and_hold().move_by_offset(5, 0).pause(0.2)
+     .move_by_offset(500, 30).pause(0.3).perform())
+    moved = source.rect
+    assert moved["x"] + moved["width"] <= boundary_rect["x"] + boundary_rect["width"] + 1
+    assert abs(moved["y"] - initial["y"]) < 2
+    ActionChains(dash_duo.driver).release().perform()
+    assert dash_duo.get_logs() == []
 
 
 @pytest.mark.parametrize("mode", ["default", "dark"])

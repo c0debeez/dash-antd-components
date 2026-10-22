@@ -1,0 +1,32 @@
+[project]
+name = "dash-ant-design-docs"
+version = "0.1.1"
+requires-python = ">=3.13"
+dependencies = [
+    "dash-ant-design",
+    "dash-splash-plugin",
+    "dash[async,fastapi]==4.4.1",
+    "babel>=2.18.0",
+    "dash-devtools-plus>=0.1.4",
+    "fastapi>=0.141.1",
+    "httpx>=0.28.1",
+    "openai==3.7.0",
+    "orjson>=3.11.5",
+    "pydantic-settings>=2.12.0",
+    "python-dotenv>=1.1.0",
+    "python-multipart>=0.0.22",
+    "python-socketio>=5.16.1",
+    "redis>=6.0.0",
+    "ruff>=0.9.0",
+    "uvicorn[standard]>=0.41.0",
+]
+
+[dependency-groups]
+test = ["dash[testing]==4.4.1"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+dash-ant-design = { workspace = true }
+dash-splash-plugin = { workspace = true }

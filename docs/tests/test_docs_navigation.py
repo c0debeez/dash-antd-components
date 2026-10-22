@@ -20,7 +20,7 @@ from src.layouts.app import (
     sidebar_items,
     theme_switch_icon,
 )
-from src.layouts.app.chrome import chrome_labels, sidebar_labels
+from src.layouts.app.app_shell import chrome_labels, sidebar_labels
 from src.layouts.app.overview import technology_badges
 from src.layouts.registry import page_module_names
 from src.utils.i18n import document_text
@@ -82,9 +82,9 @@ def test_initial_navigation_avoids_redundant_server_responses():
 
     render = next(unwrap(callback["callback"]) for key, callback in app.callback_map.items() if "content.data-route-ready" in key)
     route = {"kind": "overview", "key": None}
-    assert render(route, "zh-cn", "idle", "false", "zh-cn") == (no_update, "overview", "zh-cn")
-    assert render(route, "en-us", "idle", "false", "zh-cn")[0] is not no_update
-    assert render(route, "zh-cn", "idle", "overview", "zh-cn") == (no_update, no_update, no_update)
+    assert render(route, "zh-cn", "false", "zh-cn") == (no_update, "overview", "zh-cn")
+    assert render(route, "en-us", "false", "zh-cn")[0] is not no_update
+    assert render(route, "zh-cn", "overview", "zh-cn") == (no_update, no_update, no_update)
 
 
 def test_header_displays_library_version_next_to_brand_and_centers_search():
@@ -310,7 +310,6 @@ def test_pdf_sidebar_groups_examples_and_api_under_pdf():
     app = Dash(__name__)
     items = sidebar_items(app)
     extension_group = next(item for item in items if item["key"] == "group-extensions")
-    ecosystem_group = next(item for item in items if item["key"] == "group-ecosystem")
 
     assert [item["key"] for item in extension_group["children"]] == [
         "chart",
@@ -318,6 +317,9 @@ def test_pdf_sidebar_groups_examples_and_api_under_pdf():
         "sheet",
         "fragment",
         "lottie",
+        "audio-player",
+        "video-player",
+        "pdf",
         "markdown",
         "highlight",
         "countdown",
@@ -328,48 +330,12 @@ def test_pdf_sidebar_groups_examples_and_api_under_pdf():
         "img-crop",
         "top-progress",
     ]
-    assert [item["key"] for item in ecosystem_group["children"]] == ["pdf"]
-    pdf_item = next(item for item in ecosystem_group["children"] if item["key"] == "pdf")
-    assert [item["key"] for item in pdf_item["children"]] == ["pdf-examples", "pdf-api"]
-    examples, api = pdf_item["children"]
-    assert examples["href"].endswith("/components/pdf-examples")
-    assert "href" not in api
-    assert [item["key"] for item in api["children"]] == [
-        "pdf-api-pdf",
-        "pdf-api-document",
-        "pdf-api-page",
-        "pdf-api-view",
-        "pdf-api-text",
-        "pdf-api-image",
-        "pdf-api-image-background",
-        "pdf-api-link",
-        "pdf-api-note",
-        "pdf-api-canvas",
-        "pdf-api-svg",
-        "pdf-api-line",
-        "pdf-api-polyline",
-        "pdf-api-polygon",
-        "pdf-api-path",
-        "pdf-api-rect",
-        "pdf-api-circle",
-        "pdf-api-ellipse",
-        "pdf-api-tspan",
-        "pdf-api-g",
-        "pdf-api-defs",
-        "pdf-api-clip-path",
-        "pdf-api-marker",
-        "pdf-api-linear-gradient",
-        "pdf-api-radial-gradient",
-        "pdf-api-stop",
-        "pdf-api-field-set",
-        "pdf-api-text-input",
-        "pdf-api-checkbox",
-        "pdf-api-select",
-        "pdf-api-list",
-    ]
-    assert all(item["href"].endswith(f"/components/{item['key']}") for item in api["children"])
+    assert not any(item["key"] == "group-ecosystem" for item in items)
+    pdf_item = next(item for item in extension_group["children"] if item["key"] == "pdf")
+    assert pdf_item["href"].endswith("/components/pdf")
+    assert "children" not in pdf_item
     assert all("children" not in item for item in extension_group["children"])
-    assert page_module_names("pdf-examples") == ("src.layouts.extensions.pdf.layout",)
+    assert page_module_names("pdf") == ("src.layouts.extensions.pdf.layout",)
 
 
 def test_initial_chrome_tracks_the_language_of_localized_content():
@@ -397,7 +363,7 @@ def test_sidebar_translations_keep_menu_keys_stable():
     assert labels["zh-cn"].keys() == labels["en-us"].keys()
     assert labels["zh-cn"]["overview"] != labels["en-us"]["overview"]
     assert labels["zh-cn"]["group-extensions"] != labels["en-us"]["group-extensions"]
-    assert labels["zh-cn"]["group-ecosystem"] != labels["en-us"]["group-ecosystem"]
+    assert "group-ecosystem" not in labels["zh-cn"]
     assert chrome["zh-cn"].keys() == chrome["en-us"].keys()
 
 

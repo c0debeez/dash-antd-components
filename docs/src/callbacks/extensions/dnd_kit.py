@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 from dash import ClientsideFunction, Input, Output, State
 from dash.exceptions import PreventUpdate
 
@@ -16,6 +18,19 @@ ITEM_STYLE = {
     "background": "var(--ant-color-bg-container)",
     "boxShadow": "var(--ant-box-shadow-tertiary)",
 }
+
+
+def show_typed_drop(event):
+    if not event or event["type"] != "dragEnd":
+        raise PreventUpdate
+    return json.dumps(
+        {
+            "source": (event.get("source") or {}).get("id"),
+            "target": (event.get("target") or {}).get("id"),
+        },
+        ensure_ascii=False,
+        indent=2,
+    )
 
 
 def register_callbacks(app):
@@ -45,6 +60,12 @@ def register_callbacks(app):
             return None, draggable
         return draggable, drop_label
 
+    app.callback(
+        Output("dnd-typed-event", "code"),
+        Input("dnd-typed-provider", "dragEvent"),
+        prevent_initial_call=True,
+    )(show_typed_drop)
+
     app.clientside_callback(
         ClientsideFunction(namespace="docs", function_name="reorderSortableChildren"),
         Output("dnd-sortable-list", "children"),
@@ -62,17 +83,7 @@ def register_callbacks(app):
         prevent_initial_call=True,
     )
     def save_sortable_order(order):
-        """Validate the final order; the demo persists its acknowledgment in localStorage."""
+        """Validate the final order; a real app can persist it here."""
         if not order or len(order.get("ids", [])) != 5 or set(order["ids"]) != {f"sortable-{item}" for item in range(1, 6)}:
             raise PreventUpdate
-        return {"session": order["session"], "revision": order["revision"], "ids": order["ids"]}
-
-    app.clientside_callback(
-        ClientsideFunction(namespace="docs", function_name="sortableSaveStatus"),
-        Output("dnd-sortable-saved", "data"),
-        Output("dnd-sortable-save-status", "code"),
-        Input("dnd-sortable-order", "data"),
-        Input("dnd-sortable-save-response", "data"),
-        State("dnd-sortable-saved", "data"),
-        prevent_initial_call=True,
-    )
+        return {"revision": order["revision"], "ids": order["ids"]}

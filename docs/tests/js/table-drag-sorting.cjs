@@ -3,7 +3,7 @@ const vm = require("node:vm");
 const bundleSource = require("./bundle-source.cjs");
 
 const noUpdate = {};
-const window = { dash_clientside: { no_update: noUpdate }, crypto: { randomUUID: () => "session" } };
+const window = { dash_clientside: { no_update: noUpdate } };
 for (const file of ["dnd-sort-order.js", "dnd-sortable.js", "table-drag-rows.js"]) {
     const source = bundleSource(file);
     vm.runInNewContext(source, { window });
@@ -53,15 +53,7 @@ assert.equal(firstOrder.revision, 1);
 const [second, , secondOrder] = reorder({...event("a", "a"), source: {id: "a", index: 0}}, next, firstOrder);
 assert.deepEqual(Array.from(second, item => item.props.sortableId), ["a", "b", "c"]);
 assert.equal(secondOrder.revision, 2);
-assert.equal(secondOrder.session, firstOrder.session);
+assert.deepEqual(Array.from(secondOrder.ids), ["a", "b", "c"]);
 assert.equal(reorder(event("a", "b", true), second, secondOrder)[2], noUpdate);
-const status = window.dash_clientside.docs.sortableSaveStatus;
-assert.equal(JSON.parse(status(secondOrder, firstOrder)[1]).status, "pending");
-assert.equal(status(secondOrder, firstOrder)[0], noUpdate);
-assert.equal(JSON.parse(status(secondOrder, secondOrder)[1]).status, "saved");
-assert.equal(JSON.parse(status(secondOrder, {...secondOrder, session: "old-session"})[1]).status, "pending");
-assert.equal(JSON.parse(status(secondOrder, firstOrder, secondOrder)[1]).status, "saved");
-assert.equal(JSON.parse(status(secondOrder, {...secondOrder, error: "failed"})[1]).status, "error");
-assert.equal(status(secondOrder, {...secondOrder, error: "failed"})[0], noUpdate);
 
 console.log("Table clientside sorting tests passed");

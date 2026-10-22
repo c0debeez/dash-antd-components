@@ -19,6 +19,7 @@ def notification(
         title=title,
         description=description,
         closable=True,
+        operation=None,
         **kwargs,
     )
 
@@ -42,14 +43,7 @@ def basic():
                 ],
                 wrap=True,
             ),
-            *[
-                notification(
-                    {"type": "notification-basic", "kind": kind},
-                    type=kind,
-                    title=f"{label}通知",
-                )
-                for kind, label in kinds
-            ],
+            dac.Fragment(id="notification-basic-output"),
         ]
     )
 
@@ -138,7 +132,7 @@ def update_notice():
             dac.Button("更新通知内容", id="notification-update-open", type="primary"),
             notification(
                 "notification-update-notice",
-                notificationKey="notification-update-key",
+                key="notification-update-key",
                 duration=0,
             ),
         ]
@@ -236,7 +230,7 @@ def destroy():
             ),
             notification(
                 "notification-destroy-notice",
-                notificationKey="notification-destroy-key",
+                key="notification-destroy-key",
                 duration=0,
             ),
         ]
@@ -259,7 +253,7 @@ def dash_state():
                         "label": "回调输出",
                         "forceRender": True,
                         "children": dac.Highlight(
-                            "operation=None\nn_clicks=0\nn_close=0",
+                            "n_clicks=0\nn_close=0",
                             id="notification-state-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
@@ -277,14 +271,19 @@ def dash_state():
 
 
 TRIGGER_CALLBACK = """@app.callback(
-    Output({"type": "notification-basic", "kind": ALL}, "operation"),
+    Output("notification-basic-output", "children"),
     Input({"type": "notification-basic-button", "kind": ALL}, "n_clicks"),
     prevent_initial_call=True,
 )
 def open_basic_notification(_):
     triggered_kind = ctx.triggered_id["kind"]
-    kinds = ["success", "info", "warning", "error"]
-    return ["open" if kind == triggered_kind else no_update for kind in kinds]
+    labels = {"success": "成功通知", "info": "信息通知", "warning": "警告通知", "error": "错误通知"}
+    return dac.Notification(
+        title=labels[triggered_kind],
+        description="这是通知提醒框的内容。",
+        type=triggered_kind,
+        key=triggered_kind,
+    )
 """
 
 DURATION_CALLBACK = """@app.callback(
@@ -334,7 +333,7 @@ UPDATE_CALLBACK = """@app.callback(
 def update_notification(n_clicks):
     return (
         f"通知已更新 {n_clicks} 次",
-        "相同 notificationKey 会更新现有通知，而不是创建新通知。",
+        "相同 key 会更新现有通知，而不是创建新通知。",
         "open",
     )
 """
@@ -403,16 +402,11 @@ def open_state_notification(n_clicks):
 
 @app.callback(
     Output("notification-state-output", "code"),
-    Input("notification-state-notice", "operation"),
     Input("notification-state-notice", "n_clicks"),
     Input("notification-state-notice", "n_close"),
 )
-def show_notification_state(operation, clicks, n_close):
-    return (
-        f"operation={operation!r}\\n"
-        f"n_clicks={clicks or 0}\\n"
-        f"n_close={n_close or 0}"
-    )
+def show_notification_state(clicks, n_close):
+    return f"n_clicks={clicks or 0}\\nn_close={n_close or 0}"
 """
 
 DEMOS = (
@@ -452,7 +446,7 @@ DEMOS = (
         "notification-update",
         "notification",
         "更新消息内容",
-        "使用相同 notificationKey 更新已经存在的通知",
+        "使用相同 key 更新已经存在的通知",
         update_notice,
         python_callback=UPDATE_CALLBACK,
     ),
@@ -484,7 +478,7 @@ DEMOS = (
         "notification-destroy",
         "notification",
         "销毁通知",
-        "通过 operation 和 notificationKey 主动销毁持久通知",
+        "通过 operation 和 key 主动销毁持久通知",
         destroy,
         python_callback=DESTROY_CALLBACK,
     ),
@@ -492,7 +486,7 @@ DEMOS = (
         "notification-dash-state",
         "notification",
         "Dash 状态回调",
-        "分别监听通知操作、点击次数和关闭事件",
+        "分别监听通知点击次数和关闭事件",
         dash_state,
         python_callback=STATE_CALLBACK,
         source="dash",
@@ -502,17 +496,28 @@ DEMOS = (
 
 def register_open_callbacks(app):
     @app.callback(
-        Output({"type": "notification-basic", "kind": ALL}, "operation"),
+        Output("notification-basic-output", "children"),
         Input({"type": "notification-basic-button", "kind": ALL}, "n_clicks"),
+        State("locale", "data"),
         prevent_initial_call=True,
     )
-    def open_basic_notification(_):
+    def open_basic_notification(_, locale):
         triggered_id = ctx.triggered_id
         if not isinstance(triggered_id, dict):
-            return [no_update] * 4
+            return no_update
         triggered_kind = triggered_id["kind"]
-        kinds = ["success", "info", "warning", "error"]
-        return ["open" if kind == triggered_kind else no_update for kind in kinds]
+        english = str(locale).lower().startswith("en")
+        labels = (
+            {"success": "Success", "info": "Info", "warning": "Warning", "error": "Error"}
+            if english
+            else {"success": "成功", "info": "信息", "warning": "警告", "error": "错误"}
+        )
+        return dac.Notification(
+            title=f"{labels[triggered_kind]} notification" if english else f"{labels[triggered_kind]}通知",
+            description="Notification content." if english else "这是通知提醒框的内容。",
+            type=triggered_kind,
+            key=triggered_kind,
+        )
 
     @app.callback(
         Output("notification-duration-default-notice", "operation"),
@@ -560,7 +565,7 @@ def register_content_callbacks(app):
     def update_notification(n_clicks):
         return (
             f"通知已更新 {n_clicks} 次",
-            "相同 notificationKey 会更新现有通知，而不是创建新通知。",
+            "相同 key 会更新现有通知，而不是创建新通知。",
             "open",
         )
 
@@ -628,10 +633,9 @@ def register_state_callbacks(app):
     @app.callback(
         Output("notification-state-output", "code"),
         inputs={
-            "operation": Input("notification-state-notice", "operation"),
             "clicks": Input("notification-state-notice", "n_clicks"),
             "n_close": Input("notification-state-notice", "n_close"),
         },
     )
-    def show_notification_state(operation, clicks, n_close):
-        return f"operation={operation!r}\nn_clicks={clicks or 0}\nn_close={n_close or 0}"
+    def show_notification_state(clicks, n_close):
+        return f"n_clicks={clicks or 0}\nn_close={n_close or 0}"

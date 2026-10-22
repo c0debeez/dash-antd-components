@@ -1,5 +1,6 @@
 import ast
 import sys
+import tomllib
 from pathlib import Path
 
 from src.callbacks.app.routing import resolve_route
@@ -91,7 +92,10 @@ def test_docs_backend_uses_fastapi_without_flask_extensions():
                 continue
             assert imported.isdisjoint(forbidden_modules), path
 
-    requirements = (docs_root / "requirements.txt").read_text(encoding="utf-8").lower()
-    assert "fastapi" in requirements
-    assert "python-socketio" in requirements
-    assert all(module.replace("_", "-") not in requirements for module in forbidden_modules)
+    pyproject = tomllib.loads((docs_root / "pyproject.toml").read_text(encoding="utf-8"))
+    dependencies = {
+        dependency.split("[", 1)[0].split(">=", 1)[0].split("==", 1)[0]
+        for dependency in pyproject["project"]["dependencies"]
+    }
+    assert {"fastapi", "python-socketio"} <= dependencies
+    assert all(module.replace("_", "-") not in dependencies for module in forbidden_modules)

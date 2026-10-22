@@ -75,6 +75,7 @@ DASH_PROPS = {
     "sortData",
     "filterData",
     "eventData",
+    "formEvent",
     "selectionState",
     "viewState",
     "sortState",

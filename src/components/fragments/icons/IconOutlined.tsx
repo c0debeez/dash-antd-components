@@ -1,9 +1,6 @@
-import { createIconVariant, IconContext } from "./createIconVariant";
+import { createIconMapVariant } from "./createIconVariant";
+import icons from "./generated/OutlinedAll";
 
-declare const require: {
-    context(directory: string, useSubdirectories: boolean, regExp: RegExp): IconContext;
-};
-
-const IconOutlined = createIconVariant(require.context("dac-icon-modules", false, /Outlined\.js$/));
+const IconOutlined = createIconMapVariant(icons);
 
 export default IconOutlined;

@@ -1,4 +1,5 @@
 import json
+import re
 import time
 from pathlib import Path
 
@@ -584,7 +585,7 @@ def test_icon_theme_suffixes_load_independent_async_chunks(dash_duo):
     app = Dash(__name__)
     app.layout = html.Div(
         [
-            dac.Icon(id="icon-outlined", icon="thunderbolt-outlined"),
+            dac.Icon(id="icon-outlined", icon="search-outlined"),
             html.Button("Load more icon themes", id="load-icon-themes"),
             html.Div(id="lazy-icon-themes"),
         ]
@@ -597,32 +598,38 @@ def test_icon_theme_suffixes_load_independent_async_chunks(dash_duo):
         return [
             dac.Icon(id="icon-filled", icon="heart-filled"),
             dac.Icon(id="icon-twotone", icon="smile-twotone"),
+            dac.Icon(id="icon-rare", icon="account-book-outlined"),
+            dac.Icon(id="icon-rare-filled", icon="account-book-filled"),
+            dac.Icon(id="icon-rare-twotone", icon="account-book-twotone"),
             dac.Icon(icon="missing-outlined"),
             dac.Icon(icon="MenuFoldOutlined"),  # type: ignore[arg-type]
         ]
 
     dash_duo.start_server(app)
-    dash_duo.wait_for_element("#icon-outlined.anticon-thunderbolt", timeout=30)
+    dash_duo.wait_for_element("#icon-outlined.anticon-search", timeout=30)
 
     initial_resources = dash_duo.driver.execute_script(
         "return performance.getEntriesByType('resource').map((entry) => entry.name);"
     )
-    assert any("async-outlined-icon.js" in name for name in initial_resources)
-    assert all("async-filled-icon.js" not in name for name in initial_resources)
-    assert all("async-twotone-icon.js" not in name for name in initial_resources)
-    assert all(not name.endswith("/async-icon.js") for name in initial_resources)
+    assert any("/async-icon-outlined.js" in name for name in initial_resources)
+    assert all("/async-icon-filled.js" not in name for name in initial_resources)
+    assert all("/async-icon-twotone.js" not in name for name in initial_resources)
 
     dash_duo.find_element("#load-icon-themes").click()
     dash_duo.wait_for_element("#icon-filled.anticon-heart", timeout=30)
     dash_duo.wait_for_element("#icon-twotone.anticon-smile", timeout=30)
+    dash_duo.wait_for_element("#icon-rare.anticon-account-book", timeout=30)
+    dash_duo.wait_for_element("#icon-rare-filled.anticon-account-book", timeout=30)
+    dash_duo.wait_for_element("#icon-rare-twotone.anticon-account-book", timeout=30)
     dash_duo.wait_for_element('[data-dac-missing-icon="missing-outlined"]', timeout=30)
     dash_duo.wait_for_element('[data-dac-missing-icon="MenuFoldOutlined"]', timeout=30)
 
     loaded_resources = dash_duo.driver.execute_script(
         "return performance.getEntriesByType('resource').map((entry) => entry.name);"
     )
-    assert any("async-filled-icon.js" in name for name in loaded_resources)
-    assert any("async-twotone-icon.js" in name for name in loaded_resources)
+    for chunk in ("async-icon-filled.js", "async-icon-twotone.js"):
+        assert any(f"/{chunk}" in name for name in loaded_resources)
+    assert all(not re.search(r"/async-icon-(?:outlined|filled|twotone)-\d+\.js", name) for name in loaded_resources)
     assert dash_duo.get_logs() == []
 
 
