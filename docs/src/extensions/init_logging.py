@@ -2,20 +2,21 @@
 
 import inspect
 import logging
+import os
 import sys
+from datetime import timedelta
+from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
 
 from loguru import logger
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from ..config import Settings
+from ..config import DOCS_ROOT, Settings
 
-_sink_id: int | None = None
-_configuration: tuple[str, str] | None = None
-_FORMAT = (
-    "{time:YYYY-MM-DD HH:mm:ss.SSS ZZ} | {level: <8} | {name}:{function}:{line} | {extra[request_id]} | {message}\n{exception}"
-)
+_sink_ids: list[int] = []
+_configuration: tuple[str, Path | None, int, int, bool, int] | None = None
+CONSOLE_FORMAT = "<green>{time:YYYY-MM-DD HH:mm:ss}</green> | <level>{level: <8}</level> | <cyan>{message}</cyan>"
 
 
 class InterceptHandler(logging.Handler):
@@ -36,54 +37,95 @@ class InterceptHandler(logging.Handler):
         logger.bind(stdlib_logger=record.name).opt(depth=depth, exception=record.exc_info).log(level, record.getMessage())
 
 
-def _format_record(record) -> str:
-    record["extra"].setdefault("request_id", "-")
-    return _FORMAT
-
-
 def _write_stderr(message) -> None:
     # Resolve the stream at write time, including under test capture or reload.
     sys.stderr.write(message)
 
 
-def configure_logging(settings: Settings) -> None:
-    """Install one queued stderr sink per process; never create per-worker files."""
-    global _sink_id, _configuration
-    configuration = (settings.log_level, settings.log_format)
-    if _configuration != configuration:
-        if _sink_id is not None:
-            logger.remove(_sink_id)
-        elif _configuration is None:
-            try:
-                logger.remove(0)
-            except ValueError:
-                pass
-        _sink_id = logger.add(
-            _write_stderr,
-            level=settings.log_level,
-            format=_format_record,
-            serialize=settings.log_format == "json",
-            enqueue=True,
-            backtrace=False,
-            diagnose=False,
-            colorize=False,
-        )
-        _configuration = configuration
+def _open_log_file(filename: str, flags: int) -> int:
+    return os.open(filename, flags, 0o640)
 
+
+def redirect_logger(standard_logger: logging.Logger) -> None:
+    """Remove framework handlers while preserving their logging API and %-formatting."""
+    standard_logger.handlers.clear()
+    standard_logger.propagate = True
+    standard_logger.disabled = False
+    standard_logger.setLevel(logging.NOTSET)
+
+
+def _create_sinks(settings: Settings, log_dir: Path | None, colorize: bool) -> list[int]:
+    sink_ids = []
+    try:
+        sink_ids.append(
+            logger.add(
+                _write_stderr,
+                level=settings.log_level,
+                format=CONSOLE_FORMAT,
+                enqueue=True,
+                backtrace=False,
+                diagnose=False,
+                colorize=colorize,
+            )
+        )
+        if log_dir is not None:
+            # Independent writers must not rotate the same file in multi-worker deployments.
+            sink_ids.append(
+                logger.add(
+                    log_dir / f"docs-{os.getpid()}.jsonl",
+                    level=settings.log_level,
+                    format="{message}",
+                    serialize=True,
+                    rotation=f"{settings.log_rotation_mb} MB",
+                    retention=timedelta(days=settings.log_retention_days),
+                    encoding="utf-8",
+                    opener=_open_log_file,
+                    enqueue=True,
+                    backtrace=False,
+                    diagnose=False,
+                    colorize=False,
+                )
+            )
+    except Exception:
+        for sink_id in sink_ids:
+            logger.remove(sink_id)
+        raise
+    return sink_ids
+
+
+def _configure_standard_logging() -> None:
     root = logging.getLogger()
     if not any(isinstance(handler, InterceptHandler) for handler in root.handlers):
         logging.basicConfig(handlers=[InterceptHandler()], level=logging.NOTSET, force=True)
     # Servers may install handlers before importing app:app. Route these once.
     for name in ("uvicorn", "uvicorn.error", "uvicorn.access", "gunicorn.error", "dash.dash", "socketio", "engineio"):
-        standard_logger = logging.getLogger(name)
-        standard_logger.handlers.clear()
-        standard_logger.propagate = True
-        standard_logger.disabled = False
-        standard_logger.setLevel(logging.NOTSET)
+        redirect_logger(logging.getLogger(name))
     for name in ("uvicorn.access", "gunicorn.access"):
         logging.getLogger(name).disabled = True
     for name in ("httpx", "httpx2", "httpcore", "httpcore2", "openai"):
         logging.getLogger(name).setLevel(logging.WARNING)
+
+
+def configure_logging(settings: Settings) -> None:
+    """Install readable console output and optional per-process JSONL files."""
+    global _configuration
+    log_dir = (DOCS_ROOT / settings.log_dir.expanduser()).resolve() if settings.log_dir and not settings.testing else None
+    colorize = sys.stderr.isatty() and "NO_COLOR" not in os.environ and os.environ.get("TERM") != "dumb"
+    configuration = (settings.log_level, log_dir, settings.log_rotation_mb, settings.log_retention_days, colorize, os.getpid())
+    if _configuration != configuration:
+        if log_dir is not None:
+            log_dir.mkdir(parents=True, exist_ok=True, mode=0o750)
+        sink_ids = _create_sinks(settings, log_dir, colorize)
+        for sink_id in _sink_ids:
+            logger.remove(sink_id)
+        if _configuration is None:
+            try:
+                logger.remove(0)
+            except ValueError:
+                pass
+        _sink_ids[:] = sink_ids
+        _configuration = configuration
+    _configure_standard_logging()
 
 
 class RequestLoggingMiddleware:

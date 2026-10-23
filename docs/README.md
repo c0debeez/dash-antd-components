@@ -35,15 +35,32 @@ and check docs. Generated API metadata comes from the installed component packag
 ## Logging
 
 Application, Dash callback, Socket.IO and standard-library server logs use Loguru.
-One queued stderr sink is installed per process; deployment platforms collect the
-output, so workers do not compete for local rotating files. Shutdown drains the
-queue. `python app.py` keeps Uvicorn from installing a second logging configuration.
+The terminal uses the format `YYYY-MM-DD HH:mm:ss | LEVEL    | message`, with
+green timestamps, severity-colored levels and cyan messages on interactive
+terminals. Redirected output contains no ANSI color codes. `python app.py` keeps
+Uvicorn from installing a second logging configuration. Dash's default handler
+is disabled and its standard logger forwards to Loguru rather than a separate
+terminal sink; the standard logging interface is preserved for Dash internals.
 
 | Environment variable | Default | Purpose |
 | --- | --- | --- |
 | `DOCS_LOG_LEVEL` | `INFO` | Uppercase Loguru severity, such as `DEBUG` or `WARNING` |
-| `DOCS_LOG_FORMAT` | `text` | Set `json` for structured deployment logs |
+| `DOCS_LOG_DIR` | Unset | Enable JSONL file logs in this writable directory; relative paths use `docs/` |
+| `DOCS_LOG_ROTATION_MB` | `100` | Rotate each worker's JSONL file at this size |
+| `DOCS_LOG_RETENTION_DAYS` | `14` | Retain that worker's rotated files for this many days |
 | `DOCS_ACCESS_LOG` | `true` | Enable HTTP completion summaries |
+
+For production file collection, configure `DOCS_LOG_DIR=logs` or an absolute
+mounted path such as `/var/log/dash-docs`. Each process writes `docs-<pid>.jsonl`
+to avoid concurrent workers rotating the same file. Both sinks are queued and
+shutdown drains their queues. Each JSON line includes the timestamp, level,
+source, process, exception and bound request metadata under `record`.
+Collect the directory with your log agent and arrange cleanup of files from
+retired worker PIDs through the deployment's retention policy. Files are created
+with mode `0640` subject to the process umask. Tests do not create file logs.
+Leave the directory unset on read-only/serverless deployments; Vercel can still
+collect terminal output, while `/tmp` file logs are ephemeral. `DOCS_LOG_FORMAT`
+is no longer used: terminal logs are readable text and file logs are always JSON.
 
 HTTP requests receive a generated `X-Request-ID`; logs in that request carry the
 same ID, including Dash callbacks. Summaries contain the method, route template,

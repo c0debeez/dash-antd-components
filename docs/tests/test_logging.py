@@ -1,16 +1,22 @@
 """Logging configuration, request isolation and streaming contracts."""
 
 import asyncio
+import io
 import json
 import logging
+import os
+import re
+import sys
+import time
 
 import pytest
 from fastapi import FastAPI
+from fastapi.testclient import TestClient
 from httpx import ASGITransport, AsyncClient
 from loguru import logger
-from src.config import Settings, load_settings
+from src.config import DOCS_ROOT, Settings, load_settings
 from src.extensions import init_logging
-from src.extensions.init_logging import InterceptHandler, RequestLoggingMiddleware, configure_logging
+from src.extensions.init_logging import InterceptHandler, RequestLoggingMiddleware, configure_logging, redirect_logger
 from starlette.responses import StreamingResponse
 
 
@@ -25,18 +31,19 @@ def records():
 
 
 def test_configuration_is_idempotent_and_keeps_external_sinks(records, capsys):
-    settings = Settings(log_format="json", log_level="WARNING")
+    settings = Settings(log_level="WARNING")
     try:
         configure_logging(settings)
-        first_sink = init_logging._sink_id
+        first_sinks = init_logging._sink_ids.copy()
         configure_logging(settings)
-        assert init_logging._sink_id == first_sink
+        assert init_logging._sink_ids == first_sinks
+        assert len(first_sinks) == 1
         assert sum(isinstance(handler, InterceptHandler) for handler in logging.getLogger().handlers) == 1
         logger.warning("one application warning")
         logger.info("hidden below configured level")
         logger.complete()
-        output = [json.loads(line) for line in capsys.readouterr().err.splitlines()]
-        assert [item["record"]["message"] for item in output] == ["one application warning"]
+        output = capsys.readouterr().err
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} \| WARNING  \| one application warning\n", output)
         assert any(item.record["message"] == "one application warning" for item in records)
     finally:
         configure_logging(Settings())
@@ -64,13 +71,178 @@ def test_standard_logging_preserves_source_level_and_traceback(records, capsys):
 
 
 def test_settings_accept_documented_environment_names(monkeypatch):
-    monkeypatch.setenv("DOCS_LOG_FORMAT", "json")
+    monkeypatch.setenv("DOCS_LOG_DIR", "logs")
+    monkeypatch.setenv("DOCS_LOG_ROTATION_MB", "25")
+    monkeypatch.setenv("DOCS_LOG_RETENTION_DAYS", "7")
     monkeypatch.setenv("DOCS_LOG_LEVEL", "DEBUG")
     monkeypatch.setenv("DOCS_ACCESS_LOG", "false")
     settings = load_settings()
-    assert (settings.log_format, settings.log_level, settings.access_log) == ("json", "DEBUG", False)
+    assert str(settings.log_dir) == "logs"
+    assert (settings.log_rotation_mb, settings.log_retention_days) == (25, 7)
+    assert (settings.log_level, settings.access_log) == ("DEBUG", False)
     with pytest.raises(ValueError):
-        Settings.model_validate({"log_format": "invalid"})
+        Settings.model_validate({"log_rotation_mb": 0})
+    with pytest.raises(ValueError):
+        Settings.model_validate({"log_retention_days": 0})
+
+
+def test_interactive_console_uses_requested_colors(monkeypatch):
+    class Terminal(io.StringIO):
+        def isatty(self):
+            return True
+
+    terminal = Terminal()
+    try:
+        with monkeypatch.context() as context:
+            context.setattr(sys, "stderr", terminal)
+            context.delenv("NO_COLOR", raising=False)
+            context.setenv("TERM", "xterm")
+            configure_logging(Settings())
+            logger.info("colored message")
+            logger.complete()
+            output = terminal.getvalue()
+            assert "\x1b[32m" in output
+            assert "\x1b[36mcolored message\x1b[0m" in output
+            assert "INFO" in output
+    finally:
+        configure_logging(Settings())
+
+
+def test_json_file_keeps_metadata_without_changing_console_format(tmp_path, capsys):
+    settings = Settings(log_dir=tmp_path)
+    try:
+        configure_logging(settings)
+        first_sinks = init_logging._sink_ids.copy()
+        configure_logging(settings)
+        assert init_logging._sink_ids == first_sinks
+        assert len(first_sinks) == 2
+        with logger.contextualize(request_id="file-request-id"):
+            logger.bind(status=200, duration_ms=1.25).info("structured request")
+        try:
+            raise ValueError("safe error detail")
+        except ValueError:
+            logger.opt(exception=True).error("handled file error")
+        logger.complete()
+        filename = tmp_path / f"docs-{os.getpid()}.jsonl"
+        content = filename.read_text(encoding="utf-8")
+        output = [json.loads(line)["record"] for line in content.splitlines()]
+        assert len(output) == 2
+        assert output[0]["extra"] == {"request_id": "file-request-id", "status": 200, "duration_ms": 1.25}
+        assert output[0]["process"]["id"] == os.getpid()
+        assert output[1]["exception"]["type"] == "ValueError"
+        assert "ValueError: safe error detail" in json.loads(content.splitlines()[1])["text"]
+        assert "\x1b" not in content
+        if os.name == "posix":
+            assert filename.stat().st_mode & 0o007 == 0
+        console = capsys.readouterr().err
+        assert " | INFO     | structured request\n" in console
+        assert "file-request-id" not in console
+    finally:
+        configure_logging(Settings())
+
+
+def test_json_files_rotate_and_keep_each_record(tmp_path, monkeypatch):
+    expired = tmp_path / f"docs-{os.getpid()}.2000-01-01_00-00-00_000000.jsonl"
+    expired.touch()
+    old_time = time.time() - 30 * 86400
+    os.utime(expired, (old_time, old_time))
+    try:
+        with monkeypatch.context() as context:
+            context.setattr(init_logging, "_write_stderr", lambda message: None)
+            configure_logging(Settings(log_dir=tmp_path, log_rotation_mb=1))
+            for sequence in range(3):
+                logger.bind(sequence=sequence).info("{}", "x" * 260_000)
+            logger.complete()
+            assert not expired.exists()
+            files = list(tmp_path.glob("*.jsonl"))
+            assert len(files) > 1
+            sequences = [
+                json.loads(line)["record"]["extra"]["sequence"]
+                for filename in files
+                for line in filename.read_text(encoding="utf-8").splitlines()
+            ]
+            assert sorted(sequences) == [0, 1, 2]
+    finally:
+        configure_logging(Settings())
+
+
+def test_invalid_file_sink_does_not_replace_working_configuration(tmp_path, monkeypatch, capsys):
+    configure_logging(Settings())
+    configuration = init_logging._configuration
+    sink_ids = init_logging._sink_ids.copy()
+
+    def denied(filename, flags):
+        raise PermissionError("test denied")
+
+    with monkeypatch.context() as context:
+        context.setattr(init_logging, "_open_log_file", denied)
+        with pytest.raises(PermissionError, match="test denied"):
+            configure_logging(Settings(log_dir=tmp_path))
+    assert init_logging._configuration == configuration
+    assert init_logging._sink_ids == sink_ids
+    logger.info("configuration preserved")
+    logger.complete()
+    assert capsys.readouterr().err.count("configuration preserved") == 1
+
+
+def test_testing_disables_json_files_and_relative_paths_use_docs_root(tmp_path):
+    try:
+        configure_logging(Settings(log_dir=tmp_path / "disabled", testing=True))
+        logger.info("no test file")
+        logger.complete()
+        assert len(init_logging._sink_ids) == 1
+        assert not (tmp_path / "disabled").exists()
+        relative = os.path.relpath(tmp_path / "relative", DOCS_ROOT)
+        configure_logging(Settings.model_validate({"log_dir": relative}))
+        logger.info("relative path")
+        logger.complete()
+        assert list((tmp_path / "relative").glob("*.jsonl"))
+    finally:
+        configure_logging(Settings())
+
+
+def test_dash_logger_uses_only_loguru_handlers(records, capsys):
+    from dash import Dash
+
+    configure_logging(Settings(log_level="DEBUG"))
+    try:
+        app = Dash(__name__, add_log_handler=False)
+        redirect_logger(app.logger)
+        assert not app.logger.handlers
+        assert app.logger.propagate is True
+        assert app.logger.level == logging.NOTSET
+        app.logger.debug("Dash internal %s", "debug")
+        app.logger.info("Dash internal %s", "info")
+        logger.complete()
+        emitted = [item.record for item in records if item.record["message"].startswith("Dash internal ")]
+        assert [item["message"] for item in emitted] == ["Dash internal debug", "Dash internal info"]
+        assert all(item["extra"]["stdlib_logger"] == "dash.dash" for item in emitted)
+        output = capsys.readouterr().err
+        assert output.count("Dash internal info") == 1
+        assert " | INFO     | Dash internal info\n" in output
+    finally:
+        configure_logging(Settings())
+
+
+def test_app_lifecycle_and_requests_reach_json_files(tmp_path):
+    from src import create_app
+
+    try:
+        app = create_app({"LOG_DIR": tmp_path, "REDIS_URL": None, "BACKEND_API_URL": None})
+        assert not app.state.dash.logger.handlers
+        assert app.state.dash.logger.level == logging.NOTSET
+        with TestClient(app) as client:
+            response = client.get("/api/openapi.json")
+            assert response.status_code == 200
+        content = (tmp_path / f"docs-{os.getpid()}.jsonl").read_text(encoding="utf-8")
+        records = [json.loads(line)["record"] for line in content.splitlines()]
+        assert sum(item["message"] == "Documentation application started" for item in records) == 1
+        assert sum(item["message"] == "Documentation application stopped" for item in records) == 1
+        requests = [item for item in records if item["extra"].get("request_id") == response.headers["x-request-id"]]
+        assert len(requests) == 1
+        assert requests[0]["extra"]["status"] == 200
+    finally:
+        configure_logging(Settings())
 
 
 def test_request_ids_are_isolated_and_access_logs_omit_sensitive_input(records):

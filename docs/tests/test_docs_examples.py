@@ -571,6 +571,9 @@ def test_infographic_document_references_every_registered_demo():
 def test_docs_use_highlight_instead_of_markdown_code_block_props():
     root = Path(__file__).parents[1]
     highlight_calls = 0
+    metadata = json.loads((Path(dac.__file__).parent / "metadata.json").read_text(encoding="utf-8"))
+    highlight_metadata = next(component for component in metadata.values() if component["displayName"] == "Highlight")
+    supported_languages = {ast.literal_eval(item["value"]) for item in highlight_metadata["props"]["language"]["type"]["value"]}
 
     for path in (root / "src").rglob("*.py"):
         tree = ast.parse(path.read_text(encoding="utf-8"))
@@ -581,6 +584,15 @@ def test_docs_use_highlight_instead_of_markdown_code_block_props():
                 continue
             if node.func.attr == "Highlight":
                 highlight_calls += 1
+                for keyword in node.keywords:
+                    if (
+                        keyword.arg == "language"
+                        and isinstance(keyword.value, ast.Constant)
+                        and keyword.value.value is not None
+                    ):
+                        assert keyword.value.value in supported_languages, (
+                            f"{path}:{node.lineno} uses unsupported Highlight language {keyword.value.value!r}"
+                        )
             if node.func.attr == "Markdown":
                 keywords = {keyword.arg for keyword in node.keywords}
                 assert not ({"code", "language", "codeBlock"} & keywords), (

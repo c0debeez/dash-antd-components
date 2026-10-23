@@ -8,6 +8,7 @@ from ..config import ASSETS_PATH
 from ..layouts.app import configure_dash, handle_callback_error
 from ..mcp import configure_docs_mcp
 from ..utils.theme import DOCS_DARK_THEME, DOCS_LIGHT_THEME
+from .init_logging import redirect_logger
 from .mcp_transport import DocsMCPTransport
 
 configure_docs_mcp()
@@ -35,6 +36,7 @@ def init_dash(app: FastAPI) -> None:
         on_error=handle_callback_error,
         add_log_handler=False,
     )
+    redirect_logger(dash_app.logger)
     mcp_transport = DocsMCPTransport(f"{dash_app.config.routes_pathname_prefix}_mcp")
 
     @app.middleware("http")

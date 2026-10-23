@@ -285,6 +285,7 @@ def test_overview_documents_mcp_setup_and_usage():
     assert agent_data.data["opencode"]["command"] == OPENCODE_MCP_COMMAND
     assert "Button" in prompt.code
     assert "dash-antd-components-docs MCP" in prompt.code
+    assert prompt.language == "plain"
 
 
 def test_overview_localizes_every_mcp_agent_guide():

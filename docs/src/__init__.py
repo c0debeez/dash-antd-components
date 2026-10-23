@@ -22,6 +22,8 @@ def create_app(config: Mapping[str, Any] | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+        # Preloaded worker processes need their own sinks after the fork.
+        configure_logging(settings)
         app.state.redis = (
             Redis.from_url(settings.redis_url, decode_responses=True) if settings.redis_url and not settings.testing else None
         )

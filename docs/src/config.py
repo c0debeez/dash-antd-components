@@ -38,7 +38,11 @@ class Settings(BaseSettings):
     log_level: Literal["TRACE", "DEBUG", "INFO", "SUCCESS", "WARNING", "ERROR", "CRITICAL"] = Field(
         default="INFO", validation_alias=AliasChoices("log_level", "DOCS_LOG_LEVEL")
     )
-    log_format: Literal["text", "json"] = Field(default="text", validation_alias=AliasChoices("log_format", "DOCS_LOG_FORMAT"))
+    log_dir: Path | None = Field(default=None, validation_alias=AliasChoices("log_dir", "DOCS_LOG_DIR"))
+    log_rotation_mb: int = Field(default=100, ge=1, validation_alias=AliasChoices("log_rotation_mb", "DOCS_LOG_ROTATION_MB"))
+    log_retention_days: int = Field(
+        default=14, ge=1, validation_alias=AliasChoices("log_retention_days", "DOCS_LOG_RETENTION_DAYS")
+    )
     access_log: bool = Field(default=True, validation_alias=AliasChoices("access_log", "DOCS_ACCESS_LOG"))
     api_title: str = "OpenAPI Documentation"
     api_version: str = "v0.0.1"

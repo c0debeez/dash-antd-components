@@ -426,7 +426,7 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
                         text("overview_mcp_prompt_label", locale),
                         text("overview_mcp_prompt", locale),
                         content_id="overview-mcp-prompt",
-                        language="text",
+                        language="plain",
                         copyable=True,
                     ),
                 ],
