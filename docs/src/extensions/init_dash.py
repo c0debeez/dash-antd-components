@@ -1,7 +1,6 @@
 """Dash registration for the FastAPI documentation application."""
 
 from dash import Dash
-from dash.backends._fastapi import reset_current_request, set_current_request
 from dash_splash_plugin import setup
 from fastapi import FastAPI, Request
 
@@ -9,6 +8,7 @@ from ..config import ASSETS_PATH
 from ..layouts.app import configure_dash, handle_callback_error
 from ..mcp import configure_docs_mcp
 from ..utils.theme import DOCS_DARK_THEME, DOCS_LIGHT_THEME
+from .mcp_transport import DocsMCPTransport
 
 configure_docs_mcp()
 
@@ -22,27 +22,24 @@ def init_dash(app: FastAPI) -> None:
         loader="antd",
     )
 
-    @app.middleware("http")
-    async def dash_request_context(request: Request, call_next):
-        token = set_current_request(request)
-        try:
-            if request.method == "POST" and request.url.path.endswith("/_mcp"):
-                request.state.json_body = await request.json()
-            return await call_next(request)
-        finally:
-            reset_current_request(token)
-
     dash_app = Dash(
         __name__,
         server=app,  # type:ignore
         backend="fastapi",
         assets_folder=str(ASSETS_PATH),
         enable_mcp=True,
+        mcp_path="_mcp",
         update_title="",
         suppress_callback_exceptions=True,
         title="Dash Antd Components 组件文档",
         on_error=handle_callback_error,
     )
+    mcp_transport = DocsMCPTransport(f"{dash_app.config.routes_pathname_prefix}_mcp")
+
+    @app.middleware("http")
+    async def docs_mcp_transport(request: Request, call_next):
+        return await mcp_transport(request, call_next)
+
     configure_dash(dash_app)
     if app.state.settings.dev_tools:
         dash_app.enable_dev_tools(debug=True, dev_tools_ui=True, first_run=False)

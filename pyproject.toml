@@ -33,7 +33,7 @@ dash_antd_components = ["*.map", "semantic-dom.json"]
 
 [dependency-groups]
 dev = [
-    "dash[fastapi,testing]==4.4.1",
+    "dash[fastapi,testing]==4.5.0rc1",
     "orjson>=3.12.0",
     "ruff>=0.9.0"
 ]
