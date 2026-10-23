@@ -178,7 +178,10 @@ Other Streamable HTTP MCP clients can use:
 ## Python typing
 
 Run `pnpm run build:backends` to regenerate Python types from the TypeScript
-props and the focused overrides in `dash_prop_typing.py`. The build then derives
+props and the focused overrides in `dash_prop_typing.py`. A TypeScript-checker
+pass restores omitted union branches and literal values before Dash regenerates
+the bindings and development validators. Validators recognize serialized Dash
+component slots as well as React nodes. The build then derives
 instance attribute annotations from the generated constructor signatures and
 emits the `py.typed` package marker. No separate handwritten `.pyi` files or
 per-component attribute lists are maintained.

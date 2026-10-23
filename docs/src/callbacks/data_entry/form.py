@@ -60,8 +60,8 @@ DYNAMIC_RULE_JS = """function (required, nickname, message) {
 
 SCROLL_TO_BIO_JS = """function (clicks) {
     if (clicks) {
-        const field = document.getElementById('form-scroll-bio');
-        if (field) field.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+        const field = document.getElementById('scroll_to_error_bio');
+        if (field) field.scrollIntoView({behavior: 'auto', block: 'nearest'});
     }
     return window.dash_clientside.no_update;
 }"""
@@ -244,6 +244,11 @@ def register_callbacks(app):  # noqa: C901
     register_nested_callbacks(app)
     register_sortable_callbacks(app)
     register_complex_callbacks(app)
+    app.clientside_callback(
+        TIME_CONTROLS_JS,
+        Output("form-normalize-result", "code"),
+        Input("form-value-props-form", "values"),
+    )
     app.clientside_callback(
         TIME_CONTROLS_JS,
         Output("form-time-result", "code"),

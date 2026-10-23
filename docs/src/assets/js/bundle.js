@@ -293,12 +293,19 @@ dacfuncs.form.agreementRule = function (_, options) {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.form = dacfuncs.form || {};
 
-dacfuncs.form.numberValueProps = function (value) {
-    return { value: value == null ? "" : String(value) };
+dacfuncs.form.timestampValueProps = function (value) {
+    if (value == null || value === "") return { value: null };
+    const date = new Date(Number(value));
+    if (!Number.isFinite(date.getTime())) return { value: null };
+    const pad = number => String(number).padStart(2, "0");
+    return { value: `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` };
 };
 
-dacfuncs.form.onlyDigits = function (value) {
-    return typeof value === "string" ? value.replace(/\D/g, "") : value;
+dacfuncs.form.dateTimestamp = function (value) {
+    if (value == null || value === "") return null;
+    // Dash DatePicker emits a date string; use local midnight, just like dayjs(value).
+    const timestamp = new Date(`${value}T00:00:00`).getTime();
+    return Number.isFinite(timestamp) ? String(timestamp) : null;
 };
 })();
 

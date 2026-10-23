@@ -68,23 +68,48 @@ is no longer used: terminal logs are readable text and file logs are always JSON
 
 HTTP requests receive a generated `X-Request-ID`; logs in that request carry the
 same ID, including Dash callbacks. Summaries contain the method, route template,
-status, duration and completion state. SSE is not buffered; its duration covers
+status, duration and completion state. SSE and Dash NDJSON are not buffered; their duration covers
 the whole stream and does not trigger slow-request warnings for its lifetime.
-Console access lines align method, target, status and duration;
-normal requests omit the redundant completion flag. Registered documentation
+Console access lines align method, status, duration, request category and short
+request ID before the variable-length target. Dash callbacks show their registered
+output targets and triggering properties instead of repeating the dispatch URL:
+
+```text
+2026-10-24 01:23:06 | INFO     | HTTP GET     200      2.8 ms | page     | request=af1835e0 | /components/form
+2026-10-24 01:23:06 | INFO     | HTTP POST    200      1.5 ms | callback | request=82a045f1 | form-normalize-result.code <- form-value-props-form.values
+2026-10-24 01:23:07 | ERROR    | HTTP POST    200      3.2 ms | callback | request=c519a248 | result.children [callback-error] <- submit.n_clicks
+```
+
+`initial` means the browser sent no triggering properties; `no-update` denotes
+an HTTP 204 reply, not a callback failure. Handled Dash callback errors are marked
+ERROR even when the error handler returns an HTTP 200 response. Their traceback
+and completion line share the request ID. Other application logs inside a request
+also show its short ID. JSONL records retain the full ID, route, response byte
+count, completion flags and a structured `dash_callback` record. Long console
+targets are truncated; clientside callbacks do not make HTTP requests and cannot
+appear in these server logs. Durations cover server-side HTTP handling, not
+browser rendering, queue time or a background job's whole lifetime.
+
+Normal requests omit the redundant completion flag. Registered documentation
 pages show their public paths, while dynamic API paths keep their route templates.
 Successful static assets and reload polling are hidden only from the console;
 JSONL files still collect them at INFO. Use `DOCS_LOG_LEVEL=DEBUG` to show them in
 the terminal too. Slow, incomplete and failed requests are always visible at
-WARNING or ERROR unless the configured minimum level filters them out; these
-lines include a short request ID. The reload supervisor configures logging but
+WARNING or ERROR unless the configured minimum level filters them out. The reload supervisor configures logging but
 does not construct a Dash app, avoiding duplicate MCP registration messages.
 Uvicorn access logs are disabled to avoid duplicates. Unhandled
 exceptions propagate to the ASGI server for traceback logging, while handled
 callback and Redis errors are logged where they are handled.
 
 Request bodies, query strings, headers and cookies are not included in access
-logs. Exception local-variable diagnostics are disabled, and HTTPX/OpenAI debug
+logs. Only callback `output` and `changedPropIds` metadata is inspected, while the
+application reads its request stream normally, with a 64 KiB capture limit
+(also enforced after gzip decompression). Streaming downlink/cancel requests are
+identified separately without logging connection IDs.
+Unknown callback IDs are omitted, concrete pattern-match IDs are redacted, and
+input/State values are never logged. Invalid or oversized metadata cannot prevent
+the application from receiving the original body. Static resources, MCP requests
+and response streams are not buffered. Exception local-variable diagnostics are disabled, and HTTPX/OpenAI debug
 logging is suppressed. Do not log credentials, raw prompts or user payloads in
 messages or exception text. Use `from loguru import logger`, brace placeholders
 and `logger.bind(...)` for safe structured metadata. CLI JSON output remains on

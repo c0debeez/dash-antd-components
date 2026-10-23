@@ -22805,6 +22805,9 @@ msgstr "暗黑主题"
 msgid "ui.dash"
 msgstr "Dash"
 
+msgid "ui.dash_adaptation"
+msgstr "Dash 适配"
+
 msgid "ui.dash_specific"
 msgstr "Dash 专属"
 
@@ -26346,10 +26349,10 @@ msgid "demo.form-other-controls.description"
 msgstr "将开关、滑动条和评分等控件作为表单字段。"
 
 msgid "demo.form-value-props-normalize.title"
-msgstr "getValueProps + normalize"
+msgstr "日期与时间戳转换"
 
 msgid "demo.form-value-props-normalize.description"
-msgstr "输入内容规范为数字文本，再映射回控件的 value 属性。"
+msgstr "将毫秒时间戳映射为日期字符串供 DatePicker 内部转换为 dayjs，选择后同步规范为时间戳字符串。"
 
 msgid "demo.form-warning-only.title"
 msgstr "非阻塞校验"

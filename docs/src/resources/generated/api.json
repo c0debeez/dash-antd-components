@@ -5741,7 +5741,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "maxTagPlaceholder",
-          "python_type": "Union[MaxTagPlaceholder, None, NumberType, bool, str]",
+          "python_type": "Union[MaxTagPlaceholder, None, NumberType, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], bool, dash.development.base_component.Component, float, int, str]",
           "react_type": "ReactNode | FunctionProps",
           "required": false,
           "version": "4.17.0"
@@ -6534,7 +6534,7 @@
           "global_config": "-",
           "property": "events",
           "python_type": "Union[Mapping[str, Union[bool, EventSubscriptionOptionsType]], None, Sequence[str]]",
-          "react_type": "string[] | Record<string, any>",
+          "react_type": "Record<string, any> | string[]",
           "required": false,
           "version": "-"
         },
@@ -8065,7 +8065,7 @@
           "global_config": "-",
           "property": "items",
           "python_type": "Optional[Sequence[Dict[str, Any]]]",
-          "react_type": "Record<string, any>[]",
+          "react_type": "{ key?: string | number; label?: ReactNode; children?: ReactNode; extra?: ReactNode; forceRender?: boolean; collapsible?: \"header\" | \"icon\" | \"disabled\"; ... 4 more ...; styles?: Record<...>; }[]",
           "required": false,
           "version": "-"
         },
@@ -12986,7 +12986,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "icon",
-          "python_type": "Union[Icon, None, NumberType, bool, str]",
+          "python_type": "Union[Icon, None, NumberType, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], bool, dash.development.base_component.Component, float, int, str]",
           "react_type": "ReactNode | FunctionProps",
           "required": false,
           "version": "-"
@@ -13038,7 +13038,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "switcherLoadingIcon",
-          "python_type": "Union[None, NumberType, SwitcherLoadingIcon, bool, str]",
+          "python_type": "Union[None, NumberType, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], SwitcherLoadingIcon, bool, dash.development.base_component.Component, float, int, str]",
           "react_type": "ReactNode | FunctionProps",
           "required": false,
           "version": "-"
@@ -13194,7 +13194,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "switcherIcon",
-          "python_type": "Union[None, NumberType, SwitcherIcon, bool, str]",
+          "python_type": "Union[None, NumberType, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], SwitcherIcon, bool, dash.development.base_component.Component, float, int, str]",
           "react_type": "ReactNode | FunctionProps",
           "required": false,
           "version": "-"
@@ -15893,7 +15893,7 @@
           "effective_default": "'normal'",
           "global_config": "-",
           "property": "justify",
-          "python_type": "Union[Literal['-moz-initial'], Literal['center'], Literal['end'], Literal['flex-end'], Literal['flex-start'], Literal['inherit'], Literal['initial'], Literal['left'], Literal['normal'], Literal['revert'], Literal['revert-layer'], Literal['right'], Literal['space-around'], Literal['space-between'], Literal['space-evenly'], Literal['start'], Literal['stretch'], Literal['unset'], None]",
+          "python_type": "Union[Literal['-moz-initial'], Literal['center'], Literal['end'], Literal['flex-end'], Literal['flex-start'], Literal['inherit'], Literal['initial'], Literal['left'], Literal['normal'], Literal['revert'], Literal['revert-layer'], Literal['right'], Literal['space-around'], Literal['space-between'], Literal['space-evenly'], Literal['start'], Literal['stretch'], Literal['unset'], None, str]",
           "react_type": "JustifyContent",
           "required": false,
           "version": "-"
@@ -15906,7 +15906,7 @@
           "effective_default": "'normal'",
           "global_config": "-",
           "property": "align",
-          "python_type": "Union[Literal['-moz-initial'], Literal['anchor-center'], Literal['baseline'], Literal['center'], Literal['end'], Literal['flex-end'], Literal['flex-start'], Literal['inherit'], Literal['initial'], Literal['normal'], Literal['revert'], Literal['revert-layer'], Literal['self-end'], Literal['self-start'], Literal['start'], Literal['stretch'], Literal['unset'], None]",
+          "python_type": "Union[Literal['-moz-initial'], Literal['anchor-center'], Literal['baseline'], Literal['center'], Literal['end'], Literal['flex-end'], Literal['flex-start'], Literal['inherit'], Literal['initial'], Literal['normal'], Literal['revert'], Literal['revert-layer'], Literal['self-end'], Literal['self-start'], Literal['start'], Literal['stretch'], Literal['unset'], None, str]",
           "react_type": "AlignItems",
           "required": false,
           "version": "-"
@@ -16172,7 +16172,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "target",
-          "python_type": "Union[Literal['_blank'], Literal['_parent'], Literal['_self'], Literal['_top'], None]",
+          "python_type": "Union[Literal['_blank'], Literal['_parent'], Literal['_self'], Literal['_top'], None, str]",
           "react_type": "HTMLAttributeAnchorTarget",
           "required": false,
           "version": "-"
@@ -16438,7 +16438,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "target",
-          "python_type": "Union[Literal['_blank'], Literal['_parent'], Literal['_self'], Literal['_top'], None]",
+          "python_type": "Union[Literal['_blank'], Literal['_parent'], Literal['_self'], Literal['_top'], None, str]",
           "react_type": "HTMLAttributeAnchorTarget",
           "required": false,
           "version": "-"
@@ -19058,7 +19058,7 @@
           "effective_default": "{}",
           "global_config": "-",
           "property": "extraCommonProps",
-          "python_type": "Optional[Dict[Union[str, float, int], ExtraCommonProps]]",
+          "python_type": "Optional[Dict[Union[str, float, int], Any]]",
           "react_type": "Record<string, unknown>",
           "required": false,
           "version": "-"
@@ -21653,7 +21653,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "target",
-          "python_type": "Union[Literal['_blank'], Literal['_parent'], Literal['_self'], Literal['_top'], None]",
+          "python_type": "Union[Literal['_blank'], Literal['_parent'], Literal['_self'], Literal['_top'], None, str]",
           "react_type": "HTMLAttributeAnchorTarget",
           "required": false,
           "version": "-"
@@ -22484,7 +22484,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "seekTarget",
-          "python_type": "Optional[NumberType]",
+          "python_type": "Union[Dict[Union[str, float, int], Union[str, NumberType]], None, NumberType]",
           "react_type": "LottieSeekTarget",
           "required": false,
           "version": "-"
@@ -22497,7 +22497,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "segments",
-          "python_type": "Optional[Sequence[NumberType]]",
+          "python_type": "Union[None, Segments, Sequence[NumberType], Sequence[Sequence[NumberType]]]",
           "react_type": "LottieSegments",
           "required": false,
           "version": "-"
@@ -24055,7 +24055,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "itemIcon",
-          "python_type": "Union[ItemIcon, None, NumberType, bool, str]",
+          "python_type": "Union[ItemIcon, None, NumberType, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], bool, dash.development.base_component.Component, float, int, str]",
           "react_type": "ReactNode | FunctionProps",
           "required": false,
           "version": "-"
@@ -24068,7 +24068,7 @@
           "effective_default": "-",
           "global_config": "ConfigProvider.menu.expandIcon",
           "property": "expandIcon",
-          "python_type": "Union[ExpandIcon, None, NumberType, bool, str]",
+          "python_type": "Union[ExpandIcon, None, NumberType, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], bool, dash.development.base_component.Component, float, int, str]",
           "react_type": "ReactNode | FunctionProps",
           "required": false,
           "version": "4.9.0"
@@ -25126,7 +25126,7 @@
           "effective_default": "416",
           "global_config": "-",
           "property": "width",
-          "python_type": "Union[None, NumberType, str]",
+          "python_type": "Union[Dict[Union[str, float, int], Union[str, NumberType]], None, NumberType, str]",
           "react_type": "string | number | Record<string, string | number>",
           "required": false,
           "version": "-"
@@ -25217,7 +25217,7 @@
           "effective_default": "True",
           "global_config": "-",
           "property": "mask",
-          "python_type": "Optional[bool]",
+          "python_type": "Union[Mask, None, bool]",
           "react_type": "boolean | MaskConfig",
           "required": false,
           "version": "-"
@@ -25243,7 +25243,7 @@
           "effective_default": "False",
           "global_config": "-",
           "property": "closable",
-          "python_type": "Optional[bool]",
+          "python_type": "Union[Closable, None, bool]",
           "react_type": "boolean | ClosableConfig",
           "required": false,
           "version": "-"
@@ -26716,7 +26716,7 @@
           "effective_default": "-",
           "global_config": "ConfigProvider.pagination.showSizeChanger",
           "property": "showSizeChanger",
-          "python_type": "Union[Dict[Union[str, float, int], ShowSizeChanger], None, bool]",
+          "python_type": "Union[Dict[Union[str, float, int], Any], None, bool]",
           "react_type": "boolean | Record<string, unknown>",
           "required": false,
           "version": "SelectProps: 5.21.0"
@@ -27904,7 +27904,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "title",
-          "python_type": "Union[None, NumberType, Title, bool, str]",
+          "python_type": "Union[None, NumberType, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], Title, bool, dash.development.base_component.Component, float, int, str]",
           "react_type": "ReactNode | FunctionProps",
           "required": false,
           "version": "-"
@@ -27917,7 +27917,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "description",
-          "python_type": "Union[Description, None, NumberType, bool, str]",
+          "python_type": "Union[Description, None, NumberType, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], bool, dash.development.base_component.Component, float, int, str]",
           "react_type": "ReactNode | FunctionProps",
           "required": false,
           "version": "-"
@@ -32721,7 +32721,7 @@
           "global_config": "-",
           "property": "events",
           "python_type": "Union[Mapping[str, Union[bool, EventSubscriptionOptionsType]], None, Sequence[str]]",
-          "react_type": "string[] | Record<string, any>",
+          "react_type": "Record<string, any> | string[]",
           "required": false,
           "version": "-"
         },
@@ -43877,7 +43877,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "icon",
-          "python_type": "Union[Icon, None, NumberType, bool, str]",
+          "python_type": "Union[Icon, None, NumberType, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], bool, dash.development.base_component.Component, float, int, str]",
           "react_type": "ReactNode | FunctionProps",
           "required": false,
           "version": "-"
@@ -43929,7 +43929,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "switcherLoadingIcon",
-          "python_type": "Union[None, NumberType, SwitcherLoadingIcon, bool, str]",
+          "python_type": "Union[None, NumberType, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], SwitcherLoadingIcon, bool, dash.development.base_component.Component, float, int, str]",
           "react_type": "ReactNode | FunctionProps",
           "required": false,
           "version": "-"
@@ -44085,7 +44085,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "switcherIcon",
-          "python_type": "Union[None, NumberType, SwitcherIcon, bool, str]",
+          "python_type": "Union[None, NumberType, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], SwitcherIcon, bool, dash.development.base_component.Component, float, int, str]",
           "react_type": "ReactNode | FunctionProps",
           "required": false,
           "version": "-"
@@ -44494,7 +44494,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "maxTagPlaceholder",
-          "python_type": "Union[MaxTagPlaceholder, None, NumberType, bool, str]",
+          "python_type": "Union[MaxTagPlaceholder, None, NumberType, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], bool, dash.development.base_component.Component, float, int, str]",
           "react_type": "ReactNode | FunctionProps",
           "required": false,
           "version": "-"
@@ -45683,7 +45683,7 @@
           "global_config": "-",
           "property": "data",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "FunctionProps | Record<string, any>",
+          "react_type": "Record<string, any> | FunctionProps",
           "required": false,
           "version": "-"
         },
@@ -46326,7 +46326,7 @@
           "global_config": "-",
           "property": "data",
           "python_type": "Optional[Dict[str, Any]]",
-          "react_type": "FunctionProps | Record<string, any>",
+          "react_type": "Record<string, any> | FunctionProps",
           "required": false,
           "version": "-"
         },
@@ -47151,6 +47151,6 @@
       ]
     }
   },
-  "metadata_sha256": "0194216180c44715eb9382bda811f77c7d463fb401d36b161551a94a95fe66f8",
+  "metadata_sha256": "f58c6c9d703cfc8a9fed53cd88df6e36549770fef7337b1265cba373cd65a393",
   "schema_version": 2
 }

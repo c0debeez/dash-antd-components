@@ -9,6 +9,7 @@ from loguru import logger
 
 import dash_antd_components as dac
 
+from ...extensions.init_logging import mark_callback_error
 from ...layouts.app.common import (
     CLIENT_ERROR_SINK_ID,
     ERROR_FRAGMENT_ID,
@@ -25,6 +26,7 @@ def callback_error_content(error: Exception) -> str:
 
 
 def handle_callback_error(error: Exception) -> None:
+    mark_callback_error(error)
     logger.opt(exception=error).error("Unhandled Dash callback error")
     set_props(
         ERROR_FRAGMENT_ID,

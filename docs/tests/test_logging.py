@@ -1,6 +1,7 @@
 """Logging configuration, request isolation and streaming contracts."""
 
 import asyncio
+import gzip
 import io
 import json
 import logging
@@ -147,7 +148,9 @@ def test_debug_console_shows_successful_polling(capsys):
         log_http_response("/_reload-hash")
         logger.complete()
         output = capsys.readouterr().err
-        assert "HTTP GET     /_reload-hash" in output
+        assert "HTTP GET     200" in output
+        assert "| poll     | request=" in output
+        assert "| /_reload-hash" in output
         assert re.search(r"200\s+\d+\.\d ms", output)
         assert "completed=True" not in output
     finally:
@@ -161,7 +164,8 @@ def test_asset_failures_are_visible_on_console(records, capsys, status, level):
     logger.complete()
     output = capsys.readouterr().err
     summary = next(item.record for item in records if item.record["extra"].get("event") == "http_request")
-    assert f" | {level:<8} | HTTP GET     /assets/*" in output
+    assert f" | {level:<8} | HTTP GET     {status}" in output
+    assert "| /assets/*" in output
     assert "request=" in output
     assert "private-input" not in output
     assert summary["level"].name == level
@@ -175,8 +179,9 @@ def test_slow_poll_is_visible_with_duration_and_request_id(records, capsys, monk
     logger.complete()
     output = capsys.readouterr().err
     summary = next(item.record for item in records if item.record["extra"].get("event") == "http_request")
-    assert " | WARNING  | HTTP GET     /_reload-hash" in output
-    assert "125.0 ms [slow; request=" in output
+    assert " | WARNING  | HTTP GET     200" in output
+    assert "125.0 ms | poll" in output
+    assert "| /_reload-hash [slow]" in output
     assert summary["extra"]["slow"] is True
     assert summary["extra"]["duration_ms"] == 125.0
 
@@ -188,7 +193,7 @@ def test_incomplete_poll_is_visible_on_console(records, capsys):
     output = capsys.readouterr().err
     summary = next(item.record for item in records if item.record["extra"].get("event") == "http_request")
     assert summary["level"].name == "WARNING"
-    assert "[incomplete; request=" in output
+    assert "[incomplete]" in output
     assert summary["extra"]["completed"] is False
 
 
@@ -198,16 +203,19 @@ def test_normal_dash_callbacks_remain_visible_on_console(records, capsys):
     logger.complete()
     output = capsys.readouterr().err
     summary = next(item.record for item in records if item.record["extra"].get("event") == "http_request")
-    assert "HTTP POST    /_dash-update-component" in output
+    assert "HTTP POST    200" in output
+    assert "| callback | request=" in output
+    assert "| /_dash-update-component" in output
     assert summary["extra"]["request_kind"] == "callback"
     assert summary["level"].name == "INFO"
 
 
-def test_sse_lifetime_is_not_reported_as_a_slow_request(records, capsys, monkeypatch):
+@pytest.mark.parametrize("content_type", ["text/event-stream; charset=utf-8", "application/x-ndjson"])
+def test_stream_lifetime_is_not_reported_as_a_slow_request(records, capsys, monkeypatch, content_type):
     configure_logging(Settings())
     times = iter([0.0, 2.0])
     monkeypatch.setattr(init_logging, "perf_counter", lambda: next(times))
-    log_http_response("/api/stream", content_type="text/event-stream; charset=utf-8")
+    log_http_response("/api/stream", content_type=content_type)
     logger.complete()
     output = capsys.readouterr().err
     summary = next(item.record for item in records if item.record["extra"].get("event") == "http_request")
@@ -289,7 +297,7 @@ def test_json_file_keeps_metadata_without_changing_console_format(tmp_path, caps
         if os.name == "posix":
             assert filename.stat().st_mode & 0o007 == 0
         console = capsys.readouterr().err
-        assert " | INFO     | structured request\n" in console
+        assert " | INFO     | structured request | request=file-req\n" in console
         assert "file-request-id" not in console
     finally:
         configure_logging(Settings())
@@ -538,3 +546,166 @@ def test_handled_dash_error_is_logged_once_and_keeps_user_feedback(records, monk
     assert matches[0]["extra"]["request_id"] == "test-callback-request"
     assert updates[0][0] == ERROR_FRAGMENT_ID
     assert updates[0][1]["children"].type == "error"
+
+
+@pytest.mark.parametrize("changed", [[], ["button.n_clicks"], ['{"index":"private-value"}.value']])
+def test_dash_metadata_logs_only_registered_identifiers_and_preserves_body(records, changed):
+    payload = {
+        "output": "result.children",
+        "changedPropIds": changed,
+        "inputs": [{"id": "button", "property": "n_clicks", "value": "secret-input"}],
+        "state": [{"id": "secret-state", "property": "data", "value": "secret-value"}],
+    }
+    raw = json.dumps(payload).encode()
+    chunks = [raw[:15], raw[15:]]
+
+    async def endpoint(scope, receive, send):
+        received = []
+        while True:
+            message = await receive()
+            received.append(message["body"])
+            if not message.get("more_body"):
+                break
+        assert b"".join(received) == raw
+        logger.info("inside callback")
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"ok"})
+
+    async def receive():
+        chunk = chunks.pop(0)
+        return {"type": "http.request", "body": chunk, "more_body": bool(chunks)}
+
+    async def send(message):
+        pass
+
+    callbacks = {"result.children": {"inputs": [{"id": "button", "property": "n_clicks"}]}}
+    asyncio.run(
+        RequestLoggingMiddleware(endpoint, callbacks=callbacks)(
+            {"type": "http", "method": "POST", "path": "/_dash-update-component"}, receive, send
+        )
+    )
+    summary = next(item.record for item in records if item.record["extra"].get("event") == "http_request")
+    metadata = summary["extra"]["dash_callback"]
+    assert metadata["output"] == "result.children"
+    assert metadata["initial"] is (not changed)
+    assert metadata["triggered"] == (["<pattern-or-unrecognized>"] if changed and "private" in changed[0] else changed)
+    assert summary["extra"]["response_bytes"] == 2
+    assert "result.children <- " in summary["message"]
+    assert all("secret" not in str(item.record) and "private-value" not in str(item.record) for item in records)
+    logger.info("outside callback")
+    assert "dash_callback" not in records[-1].record["extra"]
+
+
+@pytest.mark.parametrize(
+    "raw,reason",
+    [
+        (b"not-json", "invalid-json"),
+        (b"[]", "invalid-envelope"),
+        (b'{"output":"unknown-secret"}', "unregistered-callback"),
+        (b'{"output":"result.children","changedPropIds":null}', "invalid-triggers"),
+        (b"x" * (init_logging.CALLBACK_BODY_LIMIT + 1), "body-limit"),
+    ],
+)
+def test_bad_or_large_callback_envelopes_do_not_break_requests_or_leak_data(records, raw, reason):
+    async def endpoint(scope, receive, send):
+        assert (await receive())["body"] == raw
+        await send({"type": "http.response.start", "status": 400, "headers": []})
+        await send({"type": "http.response.body", "body": b""})
+
+    async def receive():
+        return {"type": "http.request", "body": raw}
+
+    async def send(message):
+        pass
+
+    asyncio.run(
+        RequestLoggingMiddleware(endpoint, callbacks={"result.children": {}})(
+            {"type": "http", "method": "POST", "path": "/_dash-update-component"}, receive, send
+        )
+    )
+    summary = records[-1].record
+    assert summary["extra"]["dash_callback"] == {"metadata": reason}
+    assert summary["extra"]["status"] == 400
+    assert "unknown-secret" not in str(summary)
+
+
+def test_fastapi_dash_success_and_handled_errors_have_correlated_metadata(records):
+    from dash import Input, Output
+
+    from src import create_app
+
+    app = create_app({"TESTING": True})
+
+    @app.state.dash.callback(Output("logging-test-result", "children"), Input("logging-test-button", "n_clicks"))
+    def update(clicks):
+        logger.info("test callback running")
+        if clicks == 2:
+            raise ValueError("test callback failure")
+        return "done"
+
+    with TestClient(app) as client:
+        for clicks in (1, 2):
+            response = client.post(
+                "/_dash-update-component",
+                json={
+                    "output": "logging-test-result.children",
+                    "outputs": {"id": "logging-test-result", "property": "children"},
+                    "changedPropIds": ["logging-test-button.n_clicks"],
+                    "inputs": [{"id": "logging-test-button", "property": "n_clicks", "value": clicks}],
+                    "state": [],
+                },
+            )
+            assert response.status_code == 200
+            correlated = [
+                item.record for item in records if item.record["extra"].get("request_id") == response.headers["x-request-id"]
+            ]
+            summary = next(item for item in correlated if item["extra"].get("event") == "http_request")
+            assert summary["extra"]["dash_callback"]["output"] == "logging-test-result.children"
+            assert summary["extra"]["callback_failed"] is (clicks == 2)
+            assert summary["level"].name == ("ERROR" if clicks == 2 else "INFO")
+            assert any(item["message"] == "test callback running" for item in correlated)
+            if clicks == 2:
+                assert "callback-error" in summary["message"]
+                assert summary["extra"]["dash_callback"]["callback_error"] == "ValueError"
+                assert sum(item["exception"] is not None for item in correlated) == 1
+
+
+def test_no_update_and_fixed_console_columns(records, capsys):
+    configure_logging(Settings())
+    log_http_response("/_dash-update-component", method="POST", status=204)
+    log_http_response("/long/route/template", route="/long/route/template")
+    log_http_response("/_dash-layout")
+    logger.complete()
+    output = capsys.readouterr().err
+    lines = output.splitlines()
+    assert len(lines) == 3
+    assert len({line.index(" ms | ") for line in lines}) == 1
+    assert len({line.index("request=") for line in lines}) == 1
+    assert "[no-update]" in lines[0]
+    assert all(re.search(r"request=[0-9a-f]{8}", line) for line in lines)
+
+
+def test_gzip_callback_metadata_has_an_independent_decompressed_limit():
+    callbacks = {"result.children": {}}
+    payload = gzip.compress(b'{"output":"result.children","changedPropIds":[]}')
+    assert init_logging._callback_metadata(payload, callbacks, "gzip")["output"] == "result.children"
+    large = gzip.compress(b"x" * (init_logging.CALLBACK_BODY_LIMIT + 1))
+    assert len(large) < 1024
+    assert init_logging._callback_metadata(large, callbacks, "gzip") == {"metadata": "body-limit"}
+    assert init_logging._callback_metadata(payload[:-1], callbacks, "gzip") == {"metadata": "invalid-compression"}
+    assert init_logging._callback_metadata(b"bad", callbacks, "gzip") == {"metadata": "invalid-compression"}
+    assert init_logging._callback_metadata(payload, callbacks, "br") == {"metadata": "unsupported-encoding"}
+
+
+@pytest.mark.parametrize("key,transport", [("streamDownlink", "downlink"), ("streamCancel", "cancel")])
+def test_dash_stream_control_logs_do_not_expose_connection_ids(key, transport):
+    raw = json.dumps({key: {"from": "private-connection-id"}}).encode()
+    assert init_logging._callback_metadata(raw, {}) == {"metadata": "available", "transport": transport}
+
+
+def test_mcp_and_dash_bootstrap_have_distinct_categories(records):
+    log_http_response("/_mcp", route="/_mcp", method="POST")
+    log_http_response("/_dash-layout")
+    log_http_response("/_dash-dependencies")
+    summaries = [item.record for item in records if item.record["extra"].get("event") == "http_request"]
+    assert [item["extra"]["request_kind"] for item in summaries] == ["mcp", "bootstrap", "bootstrap"]

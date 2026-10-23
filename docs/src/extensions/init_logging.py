@@ -1,12 +1,17 @@
 """Process-wide Loguru output and non-buffering HTTP request tracing."""
 
 import inspect
+import json
 import logging
 import os
 import sys
+import zlib
+from collections.abc import Mapping
+from contextvars import ContextVar
 from datetime import timedelta
 from pathlib import Path
 from time import perf_counter
+from typing import Any
 from uuid import uuid4
 
 from loguru import logger
@@ -18,6 +23,103 @@ from ..config import DOCS_ROOT, Settings
 _sink_ids: list[int] = []
 _configuration: tuple[str, Path | None, int, int, bool, bool, int] | None = None
 CONSOLE_FORMAT = "<green>{time:YYYY-MM-DD HH:mm:ss}</green> | <level>{level: <8}</level> | <cyan>{message}</cyan>"
+CALLBACK_BODY_LIMIT = 64 * 1024
+_request_details: ContextVar[dict[str, Any] | None] = ContextVar("request_log_details", default=None)
+
+
+def _console_format(record) -> str:
+    suffix = ""
+    if record["extra"].get("request_id") and record["extra"].get("event") != "http_request":
+        suffix = " | request={extra[request_id]:.8}"
+    return CONSOLE_FORMAT + suffix + "\n{exception}"
+
+
+def mark_callback_error(error: Exception) -> None:
+    """Keep handled Dash failures distinguishable from successful HTTP 200 replies."""
+    details = _request_details.get()
+    if details is not None:
+        details["callback_error"] = type(error).__name__
+
+
+def _log_label(value: str, limit: int = 160) -> str:
+    clean = "".join(char if char.isprintable() else " " for char in value)
+    return clean if len(clean) <= limit else clean[: limit - 3] + "..."
+
+
+def _decode_callback_body(body: bytes | bytearray, encoding: str) -> bytes | bytearray:
+    """Bound decompression independently of the compressed request's size."""
+    if encoding == "gzip":
+        try:
+            decoder = zlib.decompressobj(zlib.MAX_WBITS | 16)
+            body = decoder.decompress(body, CALLBACK_BODY_LIMIT + 1)
+        except zlib.error as error:
+            raise ValueError("invalid-compression") from error
+        if len(body) > CALLBACK_BODY_LIMIT:
+            raise ValueError("body-limit")
+        if not decoder.eof or decoder.unused_data:
+            raise ValueError("invalid-compression")
+    elif encoding not in {"", "identity"}:
+        raise ValueError("unsupported-encoding")
+    return body
+
+
+def _callback_metadata(body: bytes | bytearray, callbacks: Mapping[str, Any], encoding: str = "") -> dict[str, Any]:
+    """Only log registered identifiers, never values or concrete pattern-match IDs."""
+    try:
+        body = _decode_callback_body(body, encoding)
+    except ValueError as error:
+        return {"metadata": str(error)}
+    try:
+        payload = json.loads(body)
+    except (ValueError, RecursionError):
+        return {"metadata": "invalid-json"}
+    if not isinstance(payload, dict):
+        return {"metadata": "invalid-envelope"}
+    for key, transport in (("streamDownlink", "downlink"), ("streamCancel", "cancel")):
+        if payload.get(key) is not None:
+            return {"metadata": "available", "transport": transport}
+    if not isinstance(output := payload.get("output"), str):
+        return {"metadata": "invalid-envelope"}
+    if output not in callbacks:
+        return {"metadata": "unregistered-callback"}
+    callback = callbacks[output]
+    changed = payload.get("changedPropIds", [])
+    if not isinstance(changed, list) or not all(isinstance(item, str) for item in changed):
+        return {"metadata": "invalid-triggers"}
+    allowed = {f"{item['id']}.{item['property']}" for item in callback.get("inputs", [])}
+    triggers = [_log_label(item) if item in allowed else "<pattern-or-unrecognized>" for item in changed[:16]]
+    return {
+        "metadata": "available",
+        "output": _log_label(output, 2048),
+        "triggered": triggers,
+        "initial": not changed,
+        "trigger_count": len(changed),
+        "background": bool(callback.get("background")),
+    }
+
+
+def _callback_receive(receive: Receive, callbacks: Mapping[str, Any], details: dict[str, Any], encoding: str) -> Receive:
+    body = bytearray()
+    capture = True
+
+    async def receive_with_metadata() -> Message:
+        nonlocal capture
+        message = await receive()
+        if capture and message["type"] == "http.request":
+            chunk = message.get("body", b"")
+            if len(body) + len(chunk) > CALLBACK_BODY_LIMIT:
+                body.clear()
+                details["metadata"] = "body-limit"
+                capture = False
+            else:
+                body.extend(chunk)
+                if not message.get("more_body", False):
+                    details.update(_callback_metadata(body, callbacks, encoding))
+                    body.clear()
+                    capture = False
+        return message
+
+    return receive_with_metadata
 
 
 class InterceptHandler(logging.Handler):
@@ -76,7 +178,7 @@ def _create_sinks(settings: Settings, log_dir: Path | None, colorize: bool, enqu
             logger.add(
                 _write_stderr,
                 level=settings.log_level,
-                format=CONSOLE_FORMAT,
+                format=_console_format,
                 filter=lambda record: _console_record_visible(record, verbose=verbose),
                 enqueue=enqueue,
                 backtrace=False,
@@ -159,7 +261,7 @@ def configure_logging(settings: Settings, *, enqueue: bool = True) -> None:
 
 
 class RequestLoggingMiddleware:
-    """Trace HTTP requests without reading bodies or buffering streamed output."""
+    """Trace HTTP and bounded Dash metadata without consuming bodies or buffering output."""
 
     def __init__(
         self,
@@ -168,12 +270,14 @@ class RequestLoggingMiddleware:
         slow_request_ms: int = 1000,
         route_prefix: str = "/",
         page_paths: frozenset[str] = frozenset(),
+        callbacks: Mapping[str, Any] | None = None,
     ) -> None:
         self.app = app
         self.access_log = access_log
         self.slow_request_ms = slow_request_ms
         self.route_prefix = f"/{route_prefix.strip('/')}".rstrip("/")
         self.page_paths = page_paths | {self.route_prefix or "/", f"{self.route_prefix}/"}
+        self.callbacks = callbacks if callbacks is not None else {}
 
     def _request_target(self, scope: Scope) -> tuple[str, str, str]:
         route_path = getattr(scope.get("route"), "path", None)
@@ -191,18 +295,38 @@ class RequestLoggingMiddleware:
             return route, path, "page"
         if relative == "/_dash-update-component":
             return route, route, "callback"
+        if relative in {"/_dash-layout", "/_dash-dependencies"}:
+            return route, route, "bootstrap"
+        if relative == "/_mcp":
+            return route, f"{self.route_prefix}/_mcp", "mcp"
         # Never reveal arbitrary catch-all URLs or dynamic API path parameters.
         if route_path in {"{path:path}", "/{path:path}", f"{self.route_prefix}/{{path:path}}"}:
             return route, "<page>", "page"
         return route, route, "request"
 
     def _log_request(
-        self, scope: Scope, request_id: str, started: float, status: int, completed: bool, failed: bool, streaming: bool
+        self,
+        scope: Scope,
+        request_id: str,
+        started: float,
+        status: int,
+        completed: bool,
+        failed: bool,
+        streaming: bool,
+        details: dict[str, Any],
+        response_bytes: int,
     ) -> None:
         route, target, kind = self._request_target(scope)
         elapsed_ms = (perf_counter() - started) * 1000
         slow = not streaming and elapsed_ms >= self.slow_request_ms
-        level = "ERROR" if failed or status >= 500 else "WARNING" if status >= 400 or slow or not completed else "INFO"
+        callback_error = bool(details.get("callback_error"))
+        level = (
+            "ERROR"
+            if failed or callback_error or status >= 500
+            else "WARNING"
+            if status >= 400 or slow or not completed
+            else "INFO"
+        )
         flags = []
         if slow:
             flags.append("slow")
@@ -210,9 +334,23 @@ class RequestLoggingMiddleware:
             flags.append("failed")
         elif not completed:
             flags.append("incomplete")
-        if flags or status >= 400:
-            flags.append(f"request={request_id[:8]}")
+        if callback_error:
+            flags.append("callback-error")
+        if kind == "callback" and status == 204:
+            flags.append("no-update")
+        if streaming:
+            flags.append("stream")
         suffix = f" [{'; '.join(flags)}]" if flags else ""
+        display_target = target
+        if kind == "callback" and details.get("transport"):
+            kind = "stream"
+            display_target = f"Dash {details['transport']}"
+        elif kind == "callback" and details.get("output"):
+            display_target = _log_label(details["output"].removeprefix("..").removesuffix("..").replace("...", ", "), 96)
+            trigger = "initial" if details["initial"] else ", ".join(details["triggered"])
+            suffix += f" <- {_log_label(trigger, 96)}"
+        elif kind == "callback":
+            suffix += f" [metadata={details.get('metadata', 'unavailable')}]"
         logger.bind(
             event="http_request",
             request_kind=kind,
@@ -224,7 +362,19 @@ class RequestLoggingMiddleware:
             failed=failed,
             slow=slow,
             streaming=streaming,
-        ).log(level, "HTTP {:<7} {:<32} {:>3} {:>8.1f} ms{}", scope["method"], target, status, elapsed_ms, suffix)
+            callback_failed=callback_error,
+            response_bytes=response_bytes,
+        ).log(
+            level,
+            "HTTP {:<7} {:>3} {:>8.1f} ms | {:<8} | request={} | {}{}",
+            scope["method"],
+            status,
+            elapsed_ms,
+            "init" if kind == "bootstrap" else kind,
+            request_id[:8],
+            display_target,
+            suffix,
+        )
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -236,29 +386,46 @@ class RequestLoggingMiddleware:
         completed = False
         failed = False
         streaming = False
+        response_bytes = 0
+        details: dict[str, Any] = {}
+        if (
+            self.access_log
+            and scope.get("method") == "POST"
+            and scope.get("path") == f"{self.route_prefix}/_dash-update-component"
+        ):
+            encoding = Headers(raw=scope.get("headers", [])).get("content-encoding", "").strip().lower()
+            receive = _callback_receive(receive, self.callbacks, details, encoding)
 
         async def send_with_request_id(message: Message) -> None:
-            nonlocal status, completed, streaming
+            nonlocal status, completed, streaming, response_bytes
             if message["type"] == "http.response.start":
                 status = message["status"]
                 content_type = Headers(raw=message.get("headers", [])).get("content-type", "")
-                streaming = content_type.partition(";")[0].strip().lower() == "text/event-stream"
+                streaming = content_type.partition(";")[0].strip().lower() in {"text/event-stream", "application/x-ndjson"}
                 message = {
                     **message,
                     "headers": [(name, value) for name, value in message.get("headers", []) if name.lower() != b"x-request-id"]
                     + [(b"x-request-id", request_id.encode("ascii"))],
                 }
             await send(message)
+            if message["type"] == "http.response.body":
+                response_bytes += len(message.get("body", b""))
             if message["type"] == "http.response.body" and not message.get("more_body", False):
                 completed = True
 
-        with logger.contextualize(request_id=request_id, method=scope["method"]):
+        token = _request_details.set(details)
+        with logger.contextualize(request_id=request_id, method=scope["method"], dash_callback=details):
             try:
                 await self.app(scope, receive, send_with_request_id)
             except BaseException:
                 failed = True
                 raise
             finally:
-                if self.access_log:
-                    self._log_request(scope, request_id, started, status, completed, failed, streaming)
+                try:
+                    if self.access_log:
+                        self._log_request(
+                            scope, request_id, started, status, completed, failed, streaming, details, response_bytes
+                        )
+                finally:
+                    _request_details.reset(token)
                     # Unhandled exceptions propagate; the ASGI server owns their traceback.

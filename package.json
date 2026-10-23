@@ -33,7 +33,7 @@
         "build:js": "node scripts/generate-icon-bundles.mjs && rimraf --glob 'dash_antd_components/async-*.js' 'dash_antd_components/*.js.map' && webpack --config webpack.config.js",
         "analyze:locales": "node scripts/measure-locale-chunks.mjs",
         "generate:semantic-dom": "node scripts/generate-semantic-dom.mjs",
-        "build:backends": "pnpm run generate:semantic-dom && uv run --package dash-ant-design --group dev dash-generate-components ./src/components dash_antd_components -p package-info.json --ignore '(\\.test\\.|fragments/)' && node scripts/normalize-proptypes.mjs && uv run --package dash-ant-design --group dev python scripts/generate_python_typing.py && uv run --package dash-ant-design --group dev python scripts/generate_icons.py",
+        "build:backends": "pnpm run generate:semantic-dom && uv run --package dash-ant-design --group dev dash-generate-components ./src/components dash_antd_components -p package-info.json --ignore '(\\.test\\.|fragments/)' && node scripts/normalize-component-metadata.mjs && uv run --package dash-ant-design --group dev python scripts/regenerate_metadata_backends.py && node scripts/normalize-proptypes.mjs && uv run --package dash-ant-design --group dev python scripts/generate_python_typing.py && uv run --package dash-ant-design --group dev python scripts/generate_icons.py",
         "build": "pnpm run build:js && pnpm run build:backends",
         "watch": "pnpm run build:js::dev --watch",
         "test": "uv run --package dash-ant-design --group dev pytest -q",

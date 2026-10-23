@@ -833,12 +833,19 @@ dacfuncs.form.upperCase = function (value) {
     return typeof value === "string" ? value.toUpperCase() : value;
 };
 
-dacfuncs.form.numberValueProps = function (value) {
-    return { value: value == null ? "" : String(value) };
+dacfuncs.form.timestampValueProps = function (value) {
+    if (value == null || value === "") return { value: null };
+    const date = new Date(Number(value));
+    if (!Number.isFinite(date.getTime())) return { value: null };
+    const pad = number => String(number).padStart(2, "0");
+    return { value: `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` };
 };
 
-dacfuncs.form.onlyDigits = function (value) {
-    return typeof value === "string" ? value.replace(/\\D/g, "") : value;
+dacfuncs.form.dateTimestamp = function (value) {
+    if (value == null || value === "") return null;
+    // Dash DatePicker emits a date string; use local midnight, just like dayjs(value).
+    const timestamp = new Date(`${value}T00:00:00`).getTime();
+    return Number.isFinite(timestamp) ? String(timestamp) : null;
 };
 
 """
@@ -1245,10 +1252,15 @@ DEMOS = (
     DemoSpec(
         "form-value-props-normalize",
         "form",
-        "getValueProps + normalize",
-        "输入内容规范为数字文本，再映射回控件的 value 属性。",
+        "日期与时间戳转换",
+        "将毫秒时间戳映射为日期字符串供 DatePicker 内部转换为 dayjs，选择后同步规范为时间戳字符串。",
         value_props_normalize,
         javascript=FORM_JS,
+        python_callback=f"""app.clientside_callback(
+    {TIME_CONTROLS_JS!r},
+    Output("form-normalize-result", "code"),
+    Input("form-value-props-form", "values"),
+)""",
     ),
     DemoSpec("form-warning-only", "form", "非阻塞校验", "URL 格式警告不阻止表单提交。", warning_only),
     DemoSpec("form-validate-trigger", "form", "校验时机", "比较失焦、防抖和顺序校验。", validate_trigger),

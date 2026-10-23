@@ -86,6 +86,13 @@ def test_scroll_to_error_demo_matches_public_example(locale):
     assert props["scrollToFirstError"] == {"behavior": "instant", "block": "end", "focus": True}
     assert props["style"] == {"paddingBlock": 32}
     assert props["wrapperCol"] == {"span": 14}
+    assert props["name"] == "scroll_to_error"
+    children = props["children"]
+    assert children[1].to_plotly_json()["props"]["label"] is None
+    actions = children[-1].to_plotly_json()["props"]
+    assert actions["label"] is None
+    buttons = actions["children"].to_plotly_json()["props"]["children"]
+    assert [button.to_plotly_json()["props"]["htmlType"] for button in buttons] == ["submit", "reset"]
     fields = [item.to_plotly_json()["props"] for item in props["children"]][2:6]
     assert [item["name"] for item in fields] == ["username", "occupation", "motto", "bio"]
     assert fields[0]["rules"] == fields[3]["rules"] == [{"required": True}]
@@ -104,13 +111,13 @@ def test_scroll_to_bio_is_safe_before_mount_and_on_initial_call():
 const assert = require('node:assert/strict');
 let calls = [];
 global.document = {getElementById: id => {
-    assert.equal(id, 'form-scroll-bio');
+    assert.equal(id, 'scroll_to_error_bio');
     return {scrollIntoView: options => calls.push(options)};
 }};
 assert.equal(scroll(null), window.dash_clientside.no_update);
 assert.equal(calls.length, 0);
 scroll(1);
-assert.deepEqual(calls, [{behavior: 'smooth', block: 'nearest'}]);
+assert.deepEqual(calls, [{behavior: 'auto', block: 'nearest'}]);
 document.getElementById = () => null;
 assert.equal(scroll(2), window.dash_clientside.no_update);
 """

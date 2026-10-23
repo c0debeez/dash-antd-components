@@ -257,19 +257,23 @@ def value_props_normalize():
     return dac.Form(
         [
             dac.FormItem(
-                dac.Input(placeholder="仅输入数字"),
-                label="数字文本",
-                name="number",
+                dac.DatePicker(id="form-normalize-date", format="YYYY-MM-DD"),
+                label="日期",
+                name="date",
                 rules=[{"required": True}],
-                getValueProps={"function": "form.numberValueProps"},
-                normalize={"function": "form.onlyDigits"},
+                getValueProps={"function": "form.timestampValueProps"},
+                normalize={"function": "form.dateTimestamp"},
             ),
-            dac.FormItem(dac.Button("提交", type="primary", htmlType="submit")),
+            dac.FormItem(dac.Button("提交", id="form-normalize-submit", type="primary", htmlType="submit"), label=None),
+            dac.Highlight(id="form-normalize-result", code="{}", language="json"),
         ],
-        initialValues={"number": "20240101"},
+        id="form-value-props-form",
+        name="getValueProps",
+        initialValues={"date": 1704067200000},
         labelCol={"span": 8},
         wrapperCol={"span": 16},
         style={"maxWidth": 600},
+        autoComplete="off",
     )
 
 
@@ -519,7 +523,7 @@ def scroll_to_error():
     return dac.Form(
         [
             dcc.Store(id="form-scroll-result"),
-            dac.FormItem(dac.Button("滚动到简介", id="form-scroll-to-bio")),
+            dac.FormItem(dac.Button("滚动到简介", id="form-scroll-to-bio"), label=None),
             dac.FormItem(dac.Input(), name="username", label="用户名", rules=[{"required": True}]),
             dac.FormItem(
                 dac.Select(
@@ -533,17 +537,20 @@ def scroll_to_error():
                 label="职业",
             ),
             dac.FormItem(dac.TextAreaInput(rows=4), name="motto", label="座右铭"),
-            dac.FormItem(dac.TextAreaInput(id="form-scroll-bio", rows=6), name="bio", label="简介", rules=[{"required": True}]),
+            dac.FormItem(dac.TextAreaInput(rows=6), name="bio", label="简介", rules=[{"required": True}]),
             dac.FormItem(
                 dac.Flex(
                     [
-                        dac.Button("提交", type="primary", htmlType="submit"),
-                        dac.Button("重置", danger=True, htmlType="reset"),
+                        dac.Button("提交", id="form-scroll-submit", type="primary", htmlType="submit"),
+                        dac.Button("重置", id="form-scroll-reset", danger=True, htmlType="reset"),
                     ],
                     gap="small",
-                )
+                ),
+                label=None,
             ),
         ],
+        id="form-scroll-form",
+        name="scroll_to_error",
         scrollToFirstError={"behavior": "instant", "block": "end", "focus": True},
         labelCol={"span": 6},
         wrapperCol={"span": 14},

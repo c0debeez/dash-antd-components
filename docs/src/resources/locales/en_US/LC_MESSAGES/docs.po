@@ -24552,6 +24552,9 @@ msgstr "Dark theme"
 msgid "ui.dash"
 msgstr "Dash"
 
+msgid "ui.dash_adaptation"
+msgstr "Dash adaptation"
+
 msgid "ui.dash_specific"
 msgstr "Dash-specific"
 
@@ -28380,10 +28383,10 @@ msgid "demo.form-other-controls.description"
 msgstr "Use switches, sliders, and ratings as form fields."
 
 msgid "demo.form-value-props-normalize.title"
-msgstr "getValueProps + normalize"
+msgstr "Date and timestamp conversion"
 
 msgid "demo.form-value-props-normalize.description"
-msgstr "Normalize input to numeric text and map it back to the control value."
+msgstr "Map a millisecond timestamp to a date string for DatePicker's internal dayjs conversion, then normalize selections back to timestamp strings."
 
 msgid "demo.form-warning-only.title"
 msgstr "Warning-only validation"

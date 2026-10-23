@@ -70,6 +70,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> FastAPI:
         slow_request_ms=settings.access_log_slow_ms,
         route_prefix=prefix,
         page_paths=frozenset(f"{prefix}/components/{key}" for key in PAGES_BY_KEY),
+        callbacks=app.state.dash.callback_map,
     )
     return app
 

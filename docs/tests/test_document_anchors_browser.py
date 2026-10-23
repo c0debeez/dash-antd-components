@@ -56,6 +56,35 @@ def test_document_hash_click_refresh_history_and_locale(dash_duo):
     assert dash_duo.get_logs() == []
 
 
+def test_api_and_adaptation_links_follow_the_same_order_on_component_pages(dash_duo):
+    app = Dash(
+        __name__,
+        assets_folder=str(Path(__file__).parents[1] / "src/assets"),
+        suppress_callback_exceptions=True,
+    )
+    configure_dash(app)
+    dash_duo.start_server(app)
+    dash_duo.driver.set_window_size(1600, 1000)
+    wait = WebDriverWait(dash_duo.driver, 30)
+    for key, component, adapted in [("button", "Button", True), ("switch", "Switch", True), ("tooltip", "Tooltip", False)]:
+        dash_duo.driver.get(f"{dash_duo.server_url}/components/{key}")
+        dash_duo.wait_for_element(f'#document-anchor a[href="#api-{component}"]', timeout=30)
+        links = dash_duo.driver.execute_script(
+            "return Array.from(document.querySelectorAll('#document-anchor a'), a => a.getAttribute('href'))"
+        )
+        assert links.index("#api") < links.index(f"#api-{component}")
+        assert ("#dash-adaptation" in links) == adapted
+        if adapted:
+            assert links.index(f"#api-{component}") < links.index("#dash-adaptation")
+        for href in ["#api", f"#api-{component}", *(["#dash-adaptation"] if adapted else [])]:
+            link = dash_duo.find_element(f'#document-anchor a[href="{href}"]')
+            dash_duo.driver.execute_script("arguments[0].scrollIntoView({block: 'nearest'});", link)
+            link.click()
+            wait.until(lambda driver, href=href: driver.execute_script("return location.hash") == href)
+            assert dash_duo.driver.execute_script("return document.querySelectorAll(arguments[0]).length === 1", href)
+    assert dash_duo.get_logs() == []
+
+
 def test_complex_document_demos_stack_vertically_on_desktop(dash_duo):
     app = Dash(
         __name__,

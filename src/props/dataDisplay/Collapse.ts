@@ -1,3 +1,4 @@
+import React from "react";
 import { DashNode, FunctionProps, SemanticDOMProps } from "props/shared/common";
 import { PersistenceProps } from "props/shared/dash";
 import { DataDisplayBaseProps, JSONValue } from "./common";
@@ -22,7 +23,19 @@ export interface CollapseProps extends Omit<DataDisplayBaseProps, "children">, P
     /** Make the collapse borderless and its background transparent */
     ghost?: boolean;
     /** Component item definitions. */
-    items?: Array<Record<string, JSONValue>>;
+    items?: Array<{
+        key?: string | number;
+        label?: React.ReactNode;
+        children?: React.ReactNode;
+        extra?: React.ReactNode;
+        forceRender?: boolean;
+        collapsible?: "header" | "icon" | "disabled";
+        showArrow?: boolean;
+        className?: string;
+        style?: Record<string, JSONValue>;
+        classNames?: Record<string, string>;
+        styles?: Record<string, Record<string, JSONValue>>;
+    }>;
     /** Component size. */
     size?: "small" | "medium" | "large";
 }

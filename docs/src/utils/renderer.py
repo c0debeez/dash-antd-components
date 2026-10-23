@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 from functools import lru_cache
+from html.parser import HTMLParser
 
 import orjson
 from dash import html
@@ -33,6 +34,54 @@ PARAMETER_TABLE = re.compile(
 )
 
 DOCUMENT_MARKDOWN = MarkdownIt()
+
+
+class _APIHeadingParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        self.parts.append(("start", tag, dict(attrs).get("id")))
+
+    def handle_endtag(self, tag):
+        self.parts.append(("end", tag, None))
+
+    def handle_data(self, data):
+        if data.strip():
+            self.parts.append(("text", data.strip(), None))
+
+
+def normalize_api_headings(markdown: str) -> str:
+    """Give legacy HTML API headings the same navigation entry as Markdown."""
+    lines = markdown.splitlines(keepends=True)
+    for token in reversed(DOCUMENT_MARKDOWN.parse(markdown)):
+        if token.type != "html_block" or not token.map:
+            continue
+        parser = _APIHeadingParser()
+        parser.feed(token.content)
+        if parser.parts in (
+            [("start", "h2", "api"), ("text", "API", None), ("end", "h2", None)],
+            [("start", "h2", None), ("text", "API", None), ("end", "h2", None)],
+        ):
+            lines[token.map[0] : token.map[1]] = ["<!-- section:api -->\n"]
+    return "".join(lines)
+
+
+def is_dash_adaptation_heading(title: str | None) -> bool:
+    normalized = "".join((title or "").casefold().split())
+    return normalized.startswith(("dash适配", "dashadaptation", "dashintegration"))
+
+
+def prose_heading(prose: str):
+    return next((token for token in DOCUMENT_MARKDOWN.parse(prose) if token.type == "heading_open"), None)
+
+
+def without_prose_heading(prose: str) -> str:
+    heading = prose_heading(prose)
+    return "".join(prose.splitlines(keepends=True)[heading.map[1] :]) if heading and heading.map else prose
+
+
 SINGLE_COLUMN_DEMO_PAGES = frozenset({"form", "table", "sheet", "chart", "infographic"})
 
 
@@ -336,10 +385,12 @@ def document_prose_sections(prose: str):
         yield title, "".join(lines[cursor:])
 
 
-def document_prose_navigation(prose, key, class_name, table_index, heading_count):
+def document_prose_navigation(prose, key, class_name, table_index, heading_count, *, omit_heading=False):
     children, anchors = [], []
     for title, section_prose in document_prose_sections(prose):
-        blocks, count = document_prose_blocks(section_prose, key, class_name, table_index)
+        blocks, count = document_prose_blocks(
+            without_prose_heading(section_prose) if omit_heading else section_prose, key, class_name, table_index
+        )
         table_index += count
         if title:
             heading_count += 1
@@ -360,13 +411,15 @@ def document_directive_content(directive: str | None, payload: str, locale: str,
     if directive == "api":
         return None, [api_table(name.strip(), locale) for name in payload.split(",")]
     if directive == "section":
+        if payload == "api":
+            return None, [html.Div(dac.Markdown("## API", className=markdown_class_name), id="api", className="scroll-mt-24")]
         return None, [html.Div(id=payload, className="scroll-mt-24")]
     return None, [dac.Empty(description=text("demo_pending", locale), image="simple", className="py-12")]
 
 
 def render_document_page(key: str, get_relative_path, locale="zh-cn"):
     _, markdown = load_document(key)
-    markdown = localize_markdown(markdown, locale)
+    markdown = normalize_api_headings(localize_markdown(markdown, locale))
     markdown_class_name = "usage-markdown x-markdown-auto-theme"
     children: list[Component] = []
     pending_cards = []
@@ -374,14 +427,38 @@ def render_document_page(key: str, get_relative_path, locale="zh-cn"):
     parameter_table_count = 0
     anchor_items = []
     heading_count = 0
+    adaptation_children = []
+    adaptation_anchors = []
+    has_adaptation_content = False
 
     def append_prose(prose: str) -> None:
-        nonlocal parameter_table_count, heading_count
-        blocks, anchors, parameter_table_count, heading_count = document_prose_navigation(
-            prose, key, markdown_class_name, parameter_table_count, heading_count
-        )
-        children.extend(blocks)
-        anchor_items.extend(anchors)
+        nonlocal parameter_table_count, heading_count, has_adaptation_content
+        adaptation_level = None
+        for title, section_prose in document_prose_sections(prose):
+            heading = prose_heading(section_prose) if title else None
+            level = int(heading.tag[1:]) if heading else 0
+            is_adaptation = is_dash_adaptation_heading(title)
+            if is_adaptation:
+                adaptation_level = level
+            elif title and adaptation_level is not None and level <= adaptation_level:
+                adaptation_level = None
+            blocks, anchors, parameter_table_count, heading_count = document_prose_navigation(
+                section_prose,
+                key,
+                markdown_class_name,
+                parameter_table_count,
+                heading_count,
+                omit_heading=is_adaptation,
+            )
+            if adaptation_level is not None:
+                # Keep legacy section IDs, but merge duplicate adaptation headings.
+                adaptation_children.extend(blocks)
+                has_adaptation_content |= bool(without_prose_heading(section_prose).strip())
+                if not is_adaptation:
+                    adaptation_anchors.extend(anchors)
+            else:
+                children.extend(blocks)
+                anchor_items.extend(anchors)
 
     def flush_cards():
         grid = demo_grid(pending_cards, key)
@@ -411,12 +488,17 @@ def render_document_page(key: str, get_relative_path, locale="zh-cn"):
             )
         else:
             flush_cards()
+            if directive == "api" and not any(item["href"] == "#api" for item in anchor_items):
+                children.extend(document_directive_content("section", "api", locale, markdown_class_name)[1])
+                anchor_items.append({"key": "api", "href": "#api", "title": "API"})
             children.extend(blocks)
             if directive == "api":
                 anchor_items.extend(
                     {"key": f"api-{name.strip()}", "href": f"#api-{name.strip()}", "title": name.strip()}
                     for name in payload.split(",")
                 )
+            elif directive == "section" and payload == "api":
+                anchor_items.append({"key": "api", "href": "#api", "title": "API"})
         cursor = match.end()
 
     tail = markdown[cursor:]
@@ -424,6 +506,20 @@ def render_document_page(key: str, get_relative_path, locale="zh-cn"):
         flush_cards()
         append_prose(tail)
     flush_cards()
+    if has_adaptation_content:
+        children.append(
+            html.Div(
+                [dac.Title(text("dash_adaptation", locale), level=2), *adaptation_children],
+                id="dash-adaptation",
+                className="min-w-0 flex flex-col gap-6 scroll-mt-24",
+            )
+        )
+        anchor_items.extend(
+            [
+                {"key": "dash-adaptation", "href": "#dash-adaptation", "title": text("dash_adaptation", locale)},
+                *adaptation_anchors,
+            ]
+        )
     return document_layout(children, anchor_items)
 
 

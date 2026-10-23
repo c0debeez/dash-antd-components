@@ -21346,6 +21346,9 @@ msgstr ""
 msgid "ui.dash"
 msgstr ""
 
+msgid "ui.dash_adaptation"
+msgstr ""
+
 msgid "ui.dash_specific"
 msgstr ""
 

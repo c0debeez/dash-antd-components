@@ -1,4 +1,5 @@
 import ast
+import os
 import subprocess
 from types import SimpleNamespace
 from typing import Any
@@ -19,6 +20,57 @@ from src.utils.i18n import localize_component
 from src import create_app
 
 from .component_helpers import component_props
+
+
+@pytest.mark.parametrize("timezone", ["UTC", "Asia/Shanghai", "America/New_York"])
+def test_timestamp_normalization_round_trips_in_the_browser_timezone(timezone):
+    script = (
+        "global.window = {};\n"
+        + FORM_JS
+        + r"""
+const assert = require('node:assert/strict');
+const {timestampValueProps, dateTimestamp} = window.dashAntdFunctions.form;
+for (const value of [null, undefined, '']) {
+    assert.deepEqual(timestampValueProps(value), {value: null});
+    assert.equal(dateTimestamp(value), null);
+}
+assert.deepEqual(timestampValueProps('invalid'), {value: null});
+assert.equal(dateTimestamp('invalid'), null);
+for (const value of ['2024-01-01', '2026-10-23', '2024-03-10', '2024-11-03']) {
+    const [year, month, day] = value.split('-').map(Number);
+    const timestamp = dateTimestamp(value);
+    assert.equal(timestamp, String(new Date(year, month - 1, day).getTime()));
+    assert.deepEqual(timestampValueProps(timestamp), {value});
+    assert.deepEqual(timestampValueProps(Number(timestamp)), {value});
+}
+assert.notEqual(timestampValueProps(0).value, null);
+assert.notEqual(timestampValueProps(-86400000).value, null);
+"""
+    )
+    subprocess.run(  # noqa: S603
+        ["node", "-e", script],  # noqa: S607
+        check=True,
+        capture_output=True,
+        text=True,
+        env={**os.environ, "TZ": timezone},
+    )
+
+
+def test_value_props_normalize_demo_uses_date_picker_and_exposes_submission():
+    demo = next(demo for demo in DEMOS if demo.id == "form-value-props-normalize")
+    props = component_props(demo.layout())
+    assert props["initialValues"] == {"date": 1704067200000}
+    field = component_props(props["children"][0])
+    assert field["children"].__class__.__name__ == "DatePicker"
+    assert field["name"] == "date"
+    assert field["getValueProps"] == {"function": "form.timestampValueProps"}
+    assert field["normalize"] == {"function": "form.dateTimestamp"}
+    for locale in ("zh-cn", "en-us"):
+        ast.parse(demo.python_source_for(locale))
+        assert "form.timestampValueProps" in demo.javascript_source_for(locale)
+        assert "form.dateTimestamp" in demo.javascript_source_for(locale)
+    app = create_app({"TESTING": True}).state.dash
+    assert app.callback_map["form-normalize-result.code"]["inputs"] == [{"id": "form-value-props-form", "property": "values"}]
 
 
 @pytest.mark.parametrize(

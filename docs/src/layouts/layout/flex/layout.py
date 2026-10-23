@@ -73,17 +73,29 @@ def align():
         "space-evenly",
     ]
     align_options: list[Literal["flex-start", "center", "flex-end"]] = ["flex-start", "center", "flex-end"]
+    control_style = {"display": "flex", "flexWrap": "wrap", "gap": 8, "width": "100%", "minWidth": 0}
     return dac.Flex(
         [
             html.P("选择主轴对齐方式："),
-            dac.Segmented(id="flex-align-justify", options=justify_options, value=justify_options[0]),
+            dac.RadioGroup(
+                id="flex-align-justify",
+                options=justify_options,
+                value=justify_options[0],
+                style=control_style,
+            ),
             html.P("选择交叉轴对齐方式："),
-            dac.Segmented(id="flex-align-items", options=align_options, value=align_options[0]),
+            dac.RadioGroup(
+                id="flex-align-items",
+                options=align_options,
+                value=align_options[0],
+                style=control_style,
+            ),
             dac.Flex(
                 [dac.Button("Primary", type="primary") for _ in range(4)],
                 id="flex-align-preview",
                 justify=justify_options[0],
                 align=align_options[0],
+                wrap=True,
                 style={
                     "width": "100%",
                     "height": 120,
@@ -95,6 +107,7 @@ def align():
         gap="medium",
         align="start",
         vertical=True,
+        style={"width": "100%", "minWidth": 0},
     )
 
 
