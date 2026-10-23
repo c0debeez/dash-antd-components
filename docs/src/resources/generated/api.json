@@ -17580,7 +17580,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "messageVariables",
-          "python_type": "Optional[MessageVariables]",
+          "python_type": "Optional[Dict[str, Any]]",
           "react_type": "Record<string, unknown>",
           "required": false,
           "version": "-"

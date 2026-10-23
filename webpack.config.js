@@ -62,6 +62,10 @@ module.exports = (env = {}) => {
         target: "web",
         externals,
         resolve: {
+            alias: {
+                "react/jsx-runtime$": path.resolve(__dirname, "src/utils/jsxRuntime.ts"),
+                "react/jsx-dev-runtime$": path.resolve(__dirname, "src/utils/jsxRuntime.ts"),
+            },
             modules: [path.resolve(__dirname, "src"), "node_modules"],
             extensions: [".ts", ".tsx", ".js", ".jsx", ".json"],
         },

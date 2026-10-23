@@ -24667,3 +24667,546 @@ msgstr ""
 
 msgid "content.业务类型"
 msgstr ""
+
+msgid "demo.form-path-prefix.title"
+msgstr ""
+
+msgid "demo.form-path-prefix.description"
+msgstr ""
+
+msgid "demo.form-nested-messages.title"
+msgstr ""
+
+msgid "demo.form-nested-messages.description"
+msgstr ""
+
+msgid "demo.form-complex-control.title"
+msgstr ""
+
+msgid "demo.form-complex-control.description"
+msgstr ""
+
+msgid "demo.form-login.title"
+msgstr ""
+
+msgid "demo.form-login.description"
+msgstr ""
+
+msgid "demo.form-register.title"
+msgstr ""
+
+msgid "demo.form-register.description"
+msgstr ""
+
+msgid "demo.form-time-controls.title"
+msgstr ""
+
+msgid "demo.form-time-controls.description"
+msgstr ""
+
+msgid "demo.form-scroll-to-error.title"
+msgstr ""
+
+msgid "demo.form-scroll-to-error.description"
+msgstr ""
+
+msgid "demo.form-other-controls.title"
+msgstr ""
+
+msgid "demo.form-other-controls.description"
+msgstr ""
+
+msgid "demo.form-value-props-normalize.title"
+msgstr ""
+
+msgid "demo.form-value-props-normalize.description"
+msgstr ""
+
+msgid "demo.form-warning-only.title"
+msgstr ""
+
+msgid "demo.form-warning-only.description"
+msgstr ""
+
+msgid "demo.form-validate-trigger.title"
+msgstr ""
+
+msgid "demo.form-validate-trigger.description"
+msgstr ""
+
+msgid "demo.form-customized-control.title"
+msgstr ""
+
+msgid "demo.form-customized-control.description"
+msgstr ""
+
+msgid "demo.form-static-validation.title"
+msgstr ""
+
+msgid "demo.form-static-validation.description"
+msgstr ""
+
+msgid "demo.form-field-watch.title"
+msgstr ""
+
+msgid "demo.form-field-watch.description"
+msgstr ""
+
+msgid "demo.form-dynamic-rule.title"
+msgstr ""
+
+msgid "demo.form-dynamic-rule.description"
+msgstr ""
+
+msgid "demo.form-advanced-search.title"
+msgstr ""
+
+msgid "demo.form-advanced-search.description"
+msgstr ""
+
+msgid "demo.form-in-modal.title"
+msgstr ""
+
+msgid "demo.form-in-modal.description"
+msgstr ""
+
+msgid "demo.form-methods.title"
+msgstr ""
+
+msgid "demo.form-methods.description"
+msgstr ""
+
+msgid "demo.form-nested-list.title"
+msgstr ""
+
+msgid "demo.form-nested-list.description"
+msgstr ""
+
+msgid "demo.form-drag-sorting.title"
+msgstr ""
+
+msgid "demo.form-drag-sorting.description"
+msgstr ""
+
+msgid "demo.form-complex-list.title"
+msgstr ""
+
+msgid "demo.form-complex-list.description"
+msgstr ""
+
+msgid "content.${name}格式不正确"
+msgstr ""
+
+msgid "content.不可用的选项"
+msgstr ""
+
+msgid "content.人民币"
+msgstr ""
+
+msgid "content.仅输入数字"
+msgstr ""
+
+msgid "content.价格"
+msgstr ""
+
+msgid "content.创建"
+msgstr ""
+
+msgid "content.删除子项"
+msgstr ""
+
+msgid "content.删除用户"
+msgstr ""
+
+msgid "content.删除项目"
+msgstr ""
+
+msgid "content.可选"
+msgstr ""
+
+msgid "content.名字"
+msgstr ""
+
+msgid "content.填充表单"
+msgstr ""
+
+msgid "content.多行文本"
+msgstr ""
+
+msgid "content.失焦校验"
+msgstr ""
+
+msgid "content.女"
+msgstr ""
+
+msgid "content.姓氏"
+msgstr ""
+
+msgid "content.字段 "
+msgstr ""
+
+msgid "content.字段 1"
+msgstr ""
+
+msgid "content.字段 2"
+msgstr ""
+
+msgid "content.字段 3"
+msgstr ""
+
+msgid "content.字段 4"
+msgstr ""
+
+msgid "content.密码至少需要 6 个字符"
+msgstr ""
+
+msgid "content.尚未输入用户名"
+msgstr ""
+
+msgid "content.必填"
+msgstr ""
+
+msgid "content.我已阅读并同意协议"
+msgstr ""
+
+msgid "content.数字"
+msgstr ""
+
+msgid "content.数字文本"
+msgstr ""
+
+msgid "content.新建"
+msgstr ""
+
+msgid "content.新建项目"
+msgstr ""
+
+msgid "content.日期范围"
+msgstr ""
+
+msgid "content.时间范围"
+msgstr ""
+
+msgid "content.更多搜索条件"
+msgstr ""
+
+msgid "content.校验失败后停止"
+msgstr ""
+
+msgid "content.校验成功"
+msgstr ""
+
+msgid "content.正在校验"
+msgstr ""
+
+msgid "content.正在校验输入内容"
+msgstr ""
+
+msgid "content.此字段为必填项"
+msgstr ""
+
+msgid "content.添加子项"
+msgstr ""
+
+msgid "content.添加用户"
+msgstr ""
+
+msgid "content.滑动条"
+msgstr ""
+
+msgid "content.男"
+msgstr ""
+
+msgid "content.第一项"
+msgstr ""
+
+msgid "content.第二项"
+msgstr ""
+
+msgid "content.管理员"
+msgstr ""
+
+msgid "content.美元"
+msgstr ""
+
+msgid "content.自定义性别"
+msgstr ""
+
+msgid "content.请先同意协议"
+msgstr ""
+
+msgid "content.请填写名字"
+msgstr ""
+
+msgid "content.请填写姓氏"
+msgstr ""
+
+msgid "content.请输入 URL"
+msgstr ""
+
+msgid "content.请输入${name}"
+msgstr ""
+
+msgid "content.请输入价格"
+msgstr ""
+
+msgid "content.请输入姓名"
+msgstr ""
+
+msgid "content.请输入字母和数字的组合"
+msgstr ""
+
+msgid "content.请输入昵称"
+msgstr ""
+
+msgid "content.请输入有效的 URL"
+msgstr ""
+
+msgid "content.请输入有效的邮箱地址"
+msgstr ""
+
+msgid "content.输入用户名"
+msgstr ""
+
+msgid "content.输入金额并选择货币"
+msgstr ""
+
+msgid "content.选择角色"
+msgstr ""
+
+msgid "content.选项 A"
+msgstr ""
+
+msgid "content.选项 B"
+msgstr ""
+
+msgid "content.防抖校验"
+msgstr ""
+
+msgid "content.项目 "
+msgstr ""
+
+msgid "content.顺序校验"
+msgstr ""
+
+msgid "content.颜色"
+msgstr ""
+
+msgid "content.验证码"
+msgstr ""
+
+msgid "content.添加字段"
+msgstr ""
+
+msgid "content.网站"
+msgstr ""
+
+msgid "content.${label}为必填项！"
+msgstr ""
+
+msgid "content.${label}不是有效的邮箱！"
+msgstr ""
+
+msgid "content.${label}不是有效的数字！"
+msgstr ""
+
+msgid "content.${label}必须在${min}和${max}之间"
+msgstr ""
+
+msgid "content.需要帮助？"
+msgstr ""
+
+msgid "content.实用信息"
+msgstr ""
+
+msgid "content.选择省份"
+msgstr ""
+
+msgid "content.请选择省份"
+msgstr ""
+
+msgid "content.输入街道"
+msgstr ""
+
+msgid "content.请输入街道"
+msgstr ""
+
+msgid "content.输入出生年份"
+msgstr ""
+
+msgid "content.输入出生月份"
+msgstr ""
+
+msgid "content.出生日期"
+msgstr ""
+
+msgid "content.价格必须大于零！"
+msgstr ""
+
+msgid "content.分组名称"
+msgstr ""
+
+msgid "content.用户列表"
+msgstr ""
+
+msgid "content.用户年龄"
+msgstr ""
+
+msgid "content. 暂无用户。 )"
+msgstr ""
+
+msgid "content.请输入邮箱！"
+msgstr ""
+
+msgid "content.您希望别人怎么称呼您？"
+msgstr ""
+
+msgid "content.请输入昵称！"
+msgstr ""
+
+msgid "content.常住地址"
+msgstr ""
+
+msgid "content.请选择常住地址！"
+msgstr ""
+
+msgid "content.请输入电话号码！"
+msgstr ""
+
+msgid "content.电话号码"
+msgstr ""
+
+msgid "content.请输入捐赠金额！"
+msgstr ""
+
+msgid "content.捐赠"
+msgstr ""
+
+msgid "content.请输入网站！"
+msgstr ""
+
+msgid "content.简介"
+msgstr ""
+
+msgid "content.请输入简介！"
+msgstr ""
+
+msgid "content.请选择性别"
+msgstr ""
+
+msgid "content.请选择性别！"
+msgstr ""
+
+msgid "content.请输入收到的验证码！"
+msgstr ""
+
+msgid "content.获取验证码"
+msgstr ""
+
+msgid "content.我们需要确认您是真人。"
+msgstr ""
+
+msgid "content.我已阅读"
+msgstr ""
+
+msgid "content.协议"
+msgstr ""
+
+msgid "content.展开/收起"
+msgstr ""
+
+msgid "content.搜索结果列表"
+msgstr ""
+
+msgid "content.请选择内容！"
+msgstr ""
+
+msgid "content.字段 0"
+msgstr ""
+
+msgid "content.字段 5"
+msgstr ""
+
+msgid "content.字段 6"
+msgstr ""
+
+msgid "content.字段 7"
+msgstr ""
+
+msgid "content.字段 8"
+msgstr ""
+
+msgid "content.字段 9"
+msgstr ""
+
+msgid "content.昵称为必填项"
+msgstr ""
+
+msgid "content.检查"
+msgstr ""
+
+msgid "content.滚动到简介"
+msgstr ""
+
+msgid "content.开发者"
+msgstr ""
+
+msgid "content.产品经理"
+msgstr ""
+
+msgid "content.座右铭"
+msgstr ""
+
+msgid "content.纯文本"
+msgstr ""
+
+msgid "content.请选择国家"
+msgstr ""
+
+msgid "content.请选择国家！"
+msgstr ""
+
+msgid "content.请选择喜欢的颜色"
+msgstr ""
+
+msgid "content.请选择喜欢的颜色！"
+msgstr ""
+
+msgid "content.红色"
+msgstr ""
+
+msgid "content.绿色"
+msgstr ""
+
+msgid "content.蓝色"
+msgstr ""
+
+msgid "content.台"
+msgstr ""
+
+msgid "content.单选框组"
+msgstr ""
+
+msgid "content.单选按钮组"
+msgstr ""
+
+msgid "content.复选框组"
+msgstr ""
+
+msgid "content.请选择一项！"
+msgstr ""
+
+msgid "content.单击或拖动文件到此区域上传"
+msgstr ""
+
+msgid "content.支持单个或批量上传。"
+msgstr ""
+
+msgid "content.拖拽上传"
+msgstr ""
+
+msgid "content.请选择颜色！"
+msgstr ""
+
+msgid "content.请选择时间！"
+msgstr ""

@@ -11,6 +11,8 @@ components: [Form, FormItem, FormList, FormProvider, FormErrorList]
 
 <!-- demo:form-basic -->
 
+<!-- demo:form-methods -->
+
 <!-- demo:form-layout -->
 
 <!-- demo:form-mixed-layout -->
@@ -25,7 +27,15 @@ components: [Form, FormItem, FormList, FormProvider, FormErrorList]
 
 <!-- demo:form-label-wrap -->
 
+<!-- demo:form-warning-only -->
+
 <!-- demo:form-validation -->
+
+<!-- demo:form-validate-trigger -->
+
+<!-- demo:form-field-watch -->
+
+<!-- demo:form-path-prefix -->
 
 <!-- demo:form-validate-messages -->
 
@@ -33,14 +43,46 @@ components: [Form, FormItem, FormList, FormProvider, FormErrorList]
 
 <!-- demo:form-normalize -->
 
+<!-- demo:form-value-props-normalize -->
+
 <!-- demo:form-status -->
 <!-- demo:form-callback-validation -->
 
 <!-- demo:form-list -->
 
+<!-- demo:form-nested-list -->
+
+<!-- demo:form-complex-list -->
+
+<!-- demo:form-drag-sorting -->
+
+<!-- demo:form-nested-messages -->
+
+<!-- demo:form-complex-control -->
+
+<!-- demo:form-customized-control -->
+
 <!-- demo:form-provider -->
 
 <!-- demo:form-inline-login -->
+
+<!-- demo:form-login -->
+
+<!-- demo:form-register -->
+
+<!-- demo:form-advanced-search -->
+
+<!-- demo:form-in-modal -->
+
+<!-- demo:form-time-controls -->
+
+<!-- demo:form-dynamic-rule -->
+
+<!-- demo:form-static-validation -->
+
+<!-- demo:form-scroll-to-error -->
+
+<!-- demo:form-other-controls -->
 
 <!-- demo:form-style-class -->
 

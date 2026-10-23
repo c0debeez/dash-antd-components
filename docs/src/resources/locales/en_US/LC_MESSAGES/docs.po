@@ -18490,7 +18490,9 @@ msgid "demo.form-list.title"
 msgstr "Dynamic form items"
 
 msgid "demo.form-mixed-layout.description"
-msgstr "Display horizontal and vertical Form layouts together."
+msgstr ""
+"Use FormItem layout to mix horizontal and vertical layouts within the "
+"same form."
 
 msgid "demo.form-mixed-layout.title"
 msgstr "Mixed form layouts"
@@ -18504,7 +18506,9 @@ msgid "demo.form-normalize.title"
 msgstr "Normalize values"
 
 msgid "demo.form-provider.description"
-msgstr "FormProvider reports field changes and submissions from named child forms."
+msgstr ""
+"Append users to the main form after modal validation succeeds, and reset "
+"inputs when the modal closes."
 
 msgid "demo.form-provider.title"
 msgstr "Coordinate multiple forms"
@@ -28244,3 +28248,562 @@ msgstr "Return (CNY 10k)"
 
 msgid "content.业务类型"
 msgstr "Business Type"
+
+msgid "demo.form-path-prefix.title"
+msgstr "Field path prefix"
+
+msgid "demo.form-path-prefix.description"
+msgstr "Collect nested objects with name paths."
+
+msgid "demo.form-nested-messages.title"
+msgstr "Nested messages"
+
+msgid "demo.form-nested-messages.description"
+msgstr ""
+"Collect nested user data with field paths and customize validation "
+"messages with validateMessages."
+
+msgid "demo.form-complex-control.title"
+msgstr "Complex control"
+
+msgid "demo.form-complex-control.description"
+msgstr ""
+"Bind composite controls with noStyle FormItem and display validation "
+"messages separately for side-by-side fields."
+
+msgid "demo.form-login.title"
+msgstr "Login"
+
+msgid "demo.form-login.description"
+msgstr "A login form with username, password, and remember-me option."
+
+msgid "demo.form-register.title"
+msgstr "Registration"
+
+msgid "demo.form-register.description"
+msgstr "A registration form with password confirmation and agreement validation."
+
+msgid "demo.form-time-controls.title"
+msgstr "Time controls"
+
+msgid "demo.form-time-controls.description"
+msgstr ""
+"Date and time values are formatted as strings in the browser and "
+"submitted as JSON-safe values."
+
+msgid "demo.form-scroll-to-error.title"
+msgstr "Scroll to error"
+
+msgid "demo.form-scroll-to-error.description"
+msgstr "Scroll to and focus the first invalid field after submit."
+
+msgid "demo.form-other-controls.title"
+msgstr "Other controls"
+
+msgid "demo.form-other-controls.description"
+msgstr "Use switches, sliders, and ratings as form fields."
+
+msgid "demo.form-value-props-normalize.title"
+msgstr "getValueProps + normalize"
+
+msgid "demo.form-value-props-normalize.description"
+msgstr "Normalize input to numeric text and map it back to the control value."
+
+msgid "demo.form-warning-only.title"
+msgstr "Warning-only validation"
+
+msgid "demo.form-warning-only.description"
+msgstr "URL format warnings do not block form submission."
+
+msgid "demo.form-validate-trigger.title"
+msgstr "Validation timing"
+
+msgid "demo.form-validate-trigger.description"
+msgstr "Compare blur, debounced, and sequential validation."
+
+msgid "demo.form-customized-control.title"
+msgstr "Custom form control"
+
+msgid "demo.form-customized-control.description"
+msgstr "Collect a price object through nested amount and currency fields."
+
+msgid "demo.form-static-validation.title"
+msgstr "Custom validation"
+
+msgid "demo.form-static-validation.description"
+msgstr "Show validation feedback for inputs, dates, and selectors."
+
+msgid "demo.form-field-watch.title"
+msgstr "Watch field values"
+
+msgid "demo.form-field-watch.description"
+msgstr ""
+"Watch form field values in a Dash clientside callback and update a "
+"preview."
+
+msgid "demo.form-dynamic-rule.title"
+msgstr "Dynamic rules"
+
+msgid "demo.form-dynamic-rule.description"
+msgstr "Update FormItem rules when the required switch changes."
+
+msgid "demo.form-advanced-search.title"
+msgstr "Advanced search"
+
+msgid "demo.form-advanced-search.description"
+msgstr "Expand more search fields and submit or reset the form."
+
+msgid "demo.form-in-modal.title"
+msgstr "Form in a modal"
+
+msgid "demo.form-in-modal.description"
+msgstr "Create a project in a Modal and close it after successful submission."
+
+msgid "demo.form-methods.title"
+msgstr "Form methods"
+
+msgid "demo.form-methods.description"
+msgstr "Update Form.fields from Dash callbacks to reset, fill, and link fields."
+
+msgid "demo.form-nested-list.title"
+msgstr "Nested dynamic fields"
+
+msgid "demo.form-nested-list.description"
+msgstr "Add or remove name fields with stable IDs and validate nested data."
+
+msgid "demo.form-drag-sorting.title"
+msgstr "Drag to sort"
+
+msgid "demo.form-drag-sorting.description"
+msgstr ""
+"Sort fields in the browser with Sortable, then read the final order on "
+"submit."
+
+msgid "demo.form-complex-list.title"
+msgstr "Complex nested list"
+
+msgid "demo.form-complex-list.description"
+msgstr "Add or remove nested items and inspect the resulting form data."
+
+#, python-brace-format
+msgid "content.${name}格式不正确"
+msgstr "${name} has an invalid format"
+
+msgid "content.不可用的选项"
+msgstr "Unavailable option"
+
+msgid "content.人民币"
+msgstr "CNY"
+
+msgid "content.仅输入数字"
+msgstr "Digits only"
+
+msgid "content.价格"
+msgstr "Price"
+
+msgid "content.创建"
+msgstr "Create"
+
+msgid "content.删除子项"
+msgstr "Remove sub-item"
+
+msgid "content.删除用户"
+msgstr "Remove user"
+
+msgid "content.删除项目"
+msgstr "Remove item"
+
+msgid "content.可选"
+msgstr "Optional"
+
+msgid "content.名字"
+msgstr "First name"
+
+msgid "content.填充表单"
+msgstr "Fill form"
+
+msgid "content.多行文本"
+msgstr "Multiline text"
+
+msgid "content.失焦校验"
+msgstr "Validate on blur"
+
+msgid "content.女"
+msgstr "Female"
+
+msgid "content.姓氏"
+msgstr "Last name"
+
+msgid "content.字段 "
+msgstr "Field "
+
+msgid "content.字段 1"
+msgstr "Field 1"
+
+msgid "content.字段 2"
+msgstr "Field 2"
+
+msgid "content.字段 3"
+msgstr "Field 3"
+
+msgid "content.字段 4"
+msgstr "Field 4"
+
+msgid "content.密码至少需要 6 个字符"
+msgstr "Password must have at least 6 characters"
+
+msgid "content.尚未输入用户名"
+msgstr "No username yet"
+
+msgid "content.必填"
+msgstr "Required"
+
+msgid "content.我已阅读并同意协议"
+msgstr "I have read and agree to the agreement"
+
+msgid "content.数字"
+msgstr "Number"
+
+msgid "content.数字文本"
+msgstr "Numeric text"
+
+msgid "content.新建"
+msgstr "New"
+
+msgid "content.新建项目"
+msgstr "Create project"
+
+msgid "content.日期范围"
+msgstr "Date range"
+
+msgid "content.时间范围"
+msgstr "Time range"
+
+msgid "content.更多搜索条件"
+msgstr "More search fields"
+
+msgid "content.校验失败后停止"
+msgstr "Stop on first validation error"
+
+msgid "content.校验成功"
+msgstr "Validation passed"
+
+msgid "content.正在校验"
+msgstr "Validating"
+
+msgid "content.正在校验输入内容"
+msgstr "Validating input"
+
+msgid "content.此字段为必填项"
+msgstr "This field is required"
+
+msgid "content.添加子项"
+msgstr "Add sub-item"
+
+msgid "content.添加用户"
+msgstr "Add user"
+
+msgid "content.滑动条"
+msgstr "Slider"
+
+msgid "content.男"
+msgstr "Male"
+
+msgid "content.第一项"
+msgstr "First item"
+
+msgid "content.第二项"
+msgstr "Second item"
+
+msgid "content.管理员"
+msgstr "Administrator"
+
+msgid "content.美元"
+msgstr "USD"
+
+msgid "content.自定义性别"
+msgstr "Customize Gender"
+
+msgid "content.请先同意协议"
+msgstr "Please agree to the agreement first"
+
+msgid "content.请填写名字"
+msgstr "Enter a first name"
+
+msgid "content.请填写姓氏"
+msgstr "Enter a last name"
+
+msgid "content.请输入 URL"
+msgstr "Enter a URL"
+
+#, python-brace-format
+msgid "content.请输入${name}"
+msgstr "Please enter ${name}"
+
+msgid "content.请输入价格"
+msgstr "Enter a price"
+
+msgid "content.请输入姓名"
+msgstr "Enter a name"
+
+msgid "content.请输入字母和数字的组合"
+msgstr "Enter a combination of letters and numbers"
+
+msgid "content.请输入昵称"
+msgstr "Enter a nickname"
+
+msgid "content.请输入有效的 URL"
+msgstr "Enter a valid URL"
+
+msgid "content.请输入有效的邮箱地址"
+msgstr "Enter a valid email address"
+
+msgid "content.输入用户名"
+msgstr "Enter username"
+
+msgid "content.输入金额并选择货币"
+msgstr "Enter an amount and select currency"
+
+msgid "content.选择角色"
+msgstr "Select a role"
+
+msgid "content.选项 A"
+msgstr "Option A"
+
+msgid "content.选项 B"
+msgstr "Option B"
+
+msgid "content.防抖校验"
+msgstr "Debounced validation"
+
+msgid "content.项目 "
+msgstr "Item "
+
+msgid "content.顺序校验"
+msgstr "Sequential validation"
+
+msgid "content.颜色"
+msgstr "Color"
+
+msgid "content.验证码"
+msgstr "Verification code"
+
+msgid "content.添加字段"
+msgstr "Add field"
+
+msgid "content.网站"
+msgstr "Website"
+
+#, python-brace-format
+msgid "content.${label}为必填项！"
+msgstr "${label} is required!"
+
+#, python-brace-format
+msgid "content.${label}不是有效的邮箱！"
+msgstr "${label} is not a valid email!"
+
+#, python-brace-format
+msgid "content.${label}不是有效的数字！"
+msgstr "${label} is not a valid number!"
+
+#, python-brace-format
+msgid "content.${label}必须在${min}和${max}之间"
+msgstr "${label} must be between ${min} and ${max}"
+
+msgid "content.需要帮助？"
+msgstr "Need Help?"
+
+msgid "content.实用信息"
+msgstr "Useful information"
+
+msgid "content.选择省份"
+msgstr "Select province"
+
+msgid "content.请选择省份"
+msgstr "Province is required"
+
+msgid "content.输入街道"
+msgstr "Input street"
+
+msgid "content.请输入街道"
+msgstr "Street is required"
+
+msgid "content.输入出生年份"
+msgstr "Input birth year"
+
+msgid "content.输入出生月份"
+msgstr "Input birth month"
+
+msgid "content.出生日期"
+msgstr "BirthDate"
+
+msgid "content.价格必须大于零！"
+msgstr "Price must be greater than zero!"
+
+msgid "content.分组名称"
+msgstr "Group Name"
+
+msgid "content.用户列表"
+msgstr "User List"
+
+msgid "content.用户年龄"
+msgstr "User Age"
+
+msgid "content. 暂无用户。 )"
+msgstr " No user yet. )"
+
+msgid "content.请输入邮箱！"
+msgstr "Please input your E-mail!"
+
+msgid "content.您希望别人怎么称呼您？"
+msgstr "What do you want others to call you?"
+
+msgid "content.请输入昵称！"
+msgstr "Please input your nickname!"
+
+msgid "content.常住地址"
+msgstr "Habitual Residence"
+
+msgid "content.请选择常住地址！"
+msgstr "Please select your habitual residence!"
+
+msgid "content.请输入电话号码！"
+msgstr "Please input your phone number!"
+
+msgid "content.电话号码"
+msgstr "Phone Number"
+
+msgid "content.请输入捐赠金额！"
+msgstr "Please input donation amount!"
+
+msgid "content.捐赠"
+msgstr "Donation"
+
+msgid "content.请输入网站！"
+msgstr "Please input website!"
+
+msgid "content.简介"
+msgstr "Intro"
+
+msgid "content.请输入简介！"
+msgstr "Please input Intro"
+
+msgid "content.请选择性别"
+msgstr "Select your gender"
+
+msgid "content.请选择性别！"
+msgstr "Please select gender!"
+
+msgid "content.请输入收到的验证码！"
+msgstr "Please input the captcha you got!"
+
+msgid "content.获取验证码"
+msgstr "Get captcha"
+
+msgid "content.我们需要确认您是真人。"
+msgstr "We must make sure that you are a human."
+
+msgid "content.我已阅读"
+msgstr "I have read the "
+
+msgid "content.协议"
+msgstr "agreement"
+
+msgid "content.展开/收起"
+msgstr "Expand/Collapse"
+
+msgid "content.搜索结果列表"
+msgstr "Search Result List"
+
+msgid "content.请选择内容！"
+msgstr "Select something!"
+
+msgid "content.字段 0"
+msgstr "Field 0"
+
+msgid "content.字段 5"
+msgstr "Field 5"
+
+msgid "content.字段 6"
+msgstr "Field 6"
+
+msgid "content.字段 7"
+msgstr "Field 7"
+
+msgid "content.字段 8"
+msgstr "Field 8"
+
+msgid "content.字段 9"
+msgstr "Field 9"
+
+msgid "content.昵称为必填项"
+msgstr "Nickname is required"
+
+msgid "content.检查"
+msgstr "Check"
+
+msgid "content.滚动到简介"
+msgstr "Scroll to Bio"
+
+msgid "content.开发者"
+msgstr "Developer"
+
+msgid "content.产品经理"
+msgstr "Product Manager"
+
+msgid "content.座右铭"
+msgstr "Motto"
+
+msgid "content.纯文本"
+msgstr "Plain Text"
+
+msgid "content.请选择国家"
+msgstr "Please select a country"
+
+msgid "content.请选择国家！"
+msgstr "Please select your country!"
+
+msgid "content.请选择喜欢的颜色"
+msgstr "Please select favourite colors"
+
+msgid "content.请选择喜欢的颜色！"
+msgstr "Please select your favourite colors!"
+
+msgid "content.红色"
+msgstr "Red"
+
+msgid "content.绿色"
+msgstr "Green"
+
+msgid "content.蓝色"
+msgstr "Blue"
+
+msgid "content.台"
+msgstr "machines"
+
+msgid "content.单选框组"
+msgstr "Radio.Group"
+
+msgid "content.单选按钮组"
+msgstr "Radio.Button"
+
+msgid "content.复选框组"
+msgstr "Checkbox.Group"
+
+msgid "content.请选择一项！"
+msgstr "Please pick an item!"
+
+msgid "content.单击或拖动文件到此区域上传"
+msgstr "Click or drag file to this area to upload"
+
+msgid "content.支持单个或批量上传。"
+msgstr "Support for a single or bulk upload."
+
+msgid "content.拖拽上传"
+msgstr "Dragger"
+
+msgid "content.请选择颜色！"
+msgstr "Color is required!"
+
+msgid "content.请选择时间！"
+msgstr "Please select time!"

@@ -51,20 +51,26 @@ export const PickerAdapter = ({ component: Component, dashProps, formatFallback 
     const { children, format, loading_state, picker = "date", setProps, showTime, value } = dashProps;
     const valueFormat = format ?? formatFallback;
     const pickerValue = useMemo(() => {
+        if (value === undefined) return undefined;
         const convert = (item: unknown) => parseDatePickerValue(item, picker as DatePickerType, valueFormat);
         return Array.isArray(value) ? value.map(convert) : convert(value);
     }, [picker, value, valueFormat]);
+    const resolvedProps = resolveAntdProps(dashProps);
+    const resolvedOnChange = resolvedProps.onChange as
+        ((value: unknown, dateString: string | string[]) => void) | undefined;
     const onChange = useCallback(
-        (date: unknown, dateString: string | string[]) =>
-            setProps?.({
-                value: serializeDatePickerValue(date, dateString, format, Boolean(showTime)),
-            }),
-        [format, setProps, showTime]
+        (date: unknown, dateString: string | string[]) => {
+            const nextValue =
+                date == null ? null : serializeDatePickerValue(date, dateString, format, Boolean(showTime));
+            resolvedOnChange?.(nextValue, dateString);
+            setProps?.({ value: nextValue });
+        },
+        [format, resolvedOnChange, setProps, showTime]
     );
 
     return (
         <Component
-            {...resolveAntdProps(dashProps)}
+            {...resolvedProps}
             value={pickerValue}
             onChange={onChange}
             onOpenChange={(open: boolean) => setProps?.({ open })}

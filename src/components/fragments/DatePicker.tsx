@@ -15,17 +15,22 @@ const DatePicker = (props: DatePickerProps) => {
         format
     );
     const pickerValue = useMemo(() => {
+        if (value === undefined) return undefined;
         if (Array.isArray(value)) {
             return value.map((item) => parseDatePickerValue(item, picker as DatePickerType, format));
         }
         return parseDatePickerValue(value, picker as DatePickerType, format);
     }, [format, picker, value]);
+    const resolvedOnChange = resolvedProps.onChange as
+        ((value: unknown, dateString: string | string[]) => void) | undefined;
     const onChange = useCallback(
-        (date: unknown, dateString: string | string[]) =>
-            setProps?.({
-                value: serializeDatePickerValue(date, dateString, format, Boolean(showTime)),
-            }),
-        [format, setProps, showTime]
+        (date: unknown, dateString: string | string[]) => {
+            const nextValue =
+                date == null ? null : serializeDatePickerValue(date, dateString, format, Boolean(showTime));
+            resolvedOnChange?.(nextValue, dateString);
+            setProps?.({ value: nextValue });
+        },
+        [format, resolvedOnChange, setProps, showTime]
     );
 
     return withDefaultConfigProvider(

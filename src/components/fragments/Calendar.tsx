@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useRef } from "react";
 import AntdCalendar from "antd/es/calendar";
 import dayjs from "dayjs";
 import { CalendarProps } from "props/dataDisplay/Calendar";
@@ -25,6 +25,16 @@ const Calendar = (props: CalendarProps) => {
         () => (validRange ? ([dayjs(validRange[0]), dayjs(validRange[1])] as [dayjs.Dayjs, dayjs.Dayjs]) : undefined),
         [validRange]
     );
+    const resolvedOnChange = resolved.onChange as ((value: string | null) => void) | undefined;
+    const lastChangeRef = useRef<string | null | undefined>(value);
+    lastChangeRef.current = value;
+    const notifyChange = (nextValue: string | null) => {
+        // Selecting today's default date may emit onSelect without onChange.
+        if (lastChangeRef.current !== nextValue) {
+            lastChangeRef.current = nextValue;
+            resolvedOnChange?.(nextValue);
+        }
+    };
     const wrapCellRenderer = (renderer: unknown) =>
         typeof renderer === "function"
             ? (current: dayjs.Dayjs, info: { type?: string }) => renderDashSlot(renderer(current, info))
@@ -44,19 +54,25 @@ const Calendar = (props: CalendarProps) => {
             cellRender={wrapCellRenderer(resolved.cellRender)}
             fullCellRender={wrapCellRenderer(resolved.fullCellRender)}
             headerRender={headerRender as React.ComponentProps<typeof AntdCalendar>["headerRender"]}
-            onChange={(date) => setProps?.({ value: date?.format("YYYY-MM-DD") || null })}
+            onChange={(date) => {
+                const nextValue = date?.format("YYYY-MM-DD") || null;
+                notifyChange(nextValue);
+                setProps?.({ value: nextValue });
+            }}
             onPanelChange={(date, mode) =>
                 setProps?.({
                     value: date?.format("YYYY-MM-DD") || null,
                     mode,
                 })
             }
-            onSelect={(date, info) =>
+            onSelect={(date, info) => {
+                const nextValue = date?.format("YYYY-MM-DD") || null;
+                notifyChange(nextValue);
                 setProps?.({
-                    value: date?.format("YYYY-MM-DD") || null,
+                    value: nextValue,
                     selectSource: info.source,
-                })
-            }
+                });
+            }}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         />,
         props as unknown as Parameters<typeof withDefaultConfigProvider>[1]

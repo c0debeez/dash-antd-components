@@ -8,12 +8,50 @@ from dash import dcc, html
 import dash_antd_components as dac
 
 from ....callbacks.data_entry.form import (
+    ADVANCED_SEARCH_JS,
     DEPENDENCIES_SNAPSHOT_JS,
+    DYNAMIC_RULE_JS,
+    FIELD_WATCH_JS,
+    INLINE_LOGIN_JS,
+    REGISTER_WEBSITE_JS,
+    SCROLL_TO_BIO_JS,
+    TIME_CONTROLS_JS,
     passenger_rows,
     passenger_validation,
     register_passenger_callbacks,
 )
+from ....callbacks.data_entry.form_lists import (
+    SORTABLE_REORDER_JS,
+    edit_complex_items,
+    register_complex_callbacks,
+    register_nested_callbacks,
+    register_sortable_callbacks,
+)
+from ....callbacks.data_entry.form_provider import register_provider_callbacks
 from ...spec import DemoSpec
+from .additional import (
+    complex_control,
+    customized_control,
+    login,
+    nested_messages,
+    other_controls,
+    path_prefix,
+    register,
+    scroll_to_error,
+    static_validation,
+    time_controls,
+    validate_trigger,
+    value_props_normalize,
+    warning_only,
+)
+from .interactive import (
+    advanced_search,
+    dynamic_rule,
+    field_watch,
+    form_in_modal,
+    form_methods,
+)
+from .lists import complex_list, nested_list, sortable_list, user_row
 
 
 def basic():
@@ -103,58 +141,65 @@ def layout():
 
 
 def mixed_layout():
-    return dac.Row(
+    return html.Div(
         [
-            dac.Col(
-                dac.Form(
-                    [
-                        dac.FormItem(
-                            dac.Input(),
-                            label="水平",
-                            name="horizontal",
-                            rules=[{"required": True}],
-                            labelCol={"span": 7},
-                            wrapperCol={"span": 17},
-                        ),
-                        dac.FormItem(
-                            dac.Input(),
-                            label="水平 2",
-                            name="horizontal2",
-                            rules=[{"required": True}],
-                            labelCol={"span": 7},
-                            wrapperCol={"span": 17},
-                        ),
-                    ],
-                    name="layout-multiple-horizontal",
-                    layout="horizontal",
-                ),
-                xs=24,
-                lg=12,
+            dac.Form(
+                [
+                    dac.FormItem(
+                        dac.Input(),
+                        label="水平",
+                        name="horizontal",
+                        rules=[{"required": True}],
+                        labelCol={"span": 4},
+                        wrapperCol={"span": 20},
+                    ),
+                    dac.FormItem(
+                        dac.Input(),
+                        label="垂直",
+                        name="vertical",
+                        layout="vertical",
+                        rules=[{"required": True}],
+                    ),
+                    dac.FormItem(
+                        dac.Input(),
+                        label="垂直 2",
+                        name="vertical2",
+                        layout="vertical",
+                        rules=[{"required": True}],
+                    ),
+                ],
+                name="layout-multiple-horizontal",
+                layout="horizontal",
             ),
-            dac.Col(
-                dac.Form(
-                    [
-                        dac.FormItem(
-                            dac.Input(),
-                            label="垂直",
-                            name="vertical",
-                            rules=[{"required": True}],
-                        ),
-                        dac.FormItem(
-                            dac.Input(),
-                            label="垂直 2",
-                            name="vertical2",
-                            rules=[{"required": True}],
-                        ),
-                    ],
-                    name="layout-multiple-vertical",
-                    layout="vertical",
-                ),
-                xs=24,
-                lg=12,
+            dac.Divider(),
+            dac.Form(
+                [
+                    dac.FormItem(
+                        dac.Input(),
+                        label="垂直",
+                        name="vertical",
+                        rules=[{"required": True}],
+                    ),
+                    dac.FormItem(
+                        dac.Input(),
+                        label="垂直 2",
+                        name="vertical2",
+                        rules=[{"required": True}],
+                    ),
+                    dac.FormItem(
+                        dac.Input(),
+                        label="水平",
+                        name="horizontal",
+                        layout="horizontal",
+                        rules=[{"required": True}],
+                        labelCol={"span": 4},
+                        wrapperCol={"span": 20},
+                    ),
+                ],
+                name="layout-multiple-vertical",
+                layout="vertical",
             ),
         ],
-        gutter=[24, 16],
     )
 
 
@@ -414,28 +459,27 @@ def dependencies():
                 showIcon=True,
             ),
             dac.FormItem(
-                dac.Input(id="form-dependencies-password", placeholder="请输入密码"),
+                dac.Input(id="form-dependencies-password"),
                 label="密码",
                 name="password",
-                rules=[{"required": True, "message": "请输入密码！"}],
+                rules=[{"required": True}],
             ),
             dac.FormItem(
-                dac.Input(id="form-dependencies-password2", placeholder="请再次输入密码"),
+                dac.Input(id="form-dependencies-password2"),
                 label="确认密码",
                 name="password2",
                 dependencies=["password"],
                 rules=[
-                    {"required": True, "message": "请确认密码！"},
+                    {"required": True},
                     {"function": "form.confirmPasswordRule", "options": {"message": "两次输入的密码不一致！"}},
                 ],
             ),
             dac.FormItem(
-                dac.Flex(
+                dac.Typography(
                     [
                         dac.Paragraph("仅在 password2 更新时显示表单值："),
-                        dac.Highlight("{}", id="form-dependencies-values", language="json", copyable=False),
+                        html.Pre("{}", id="form-dependencies-values"),
                     ],
-                    vertical=True,
                 ),
                 noStyle=True,
             ),
@@ -572,7 +616,7 @@ def dynamic_list():
                             dac.FormErrorList(id="form-passenger-errors", errors=[]),
                         ]
                     ),
-                    dac.FormItem(dac.Button("提交", id="form-passenger-submit", type="primary")),
+                    dac.FormItem(dac.Button("提交", type="primary", htmlType="submit")),
                 ],
                 id="form-passenger-form",
                 name="dynamic_form_item",
@@ -606,33 +650,57 @@ def provider():
                         [
                             dac.FormItem(
                                 dac.Input(),
-                                label="用户名",
-                                name="username",
+                                label="分组名称",
+                                name="group",
                                 rules=[{"required": True}],
                             ),
-                            dac.FormItem(dac.Button("提交表单 A", type="primary", htmlType="submit")),
-                        ],
-                        name="form-a",
-                        labelCol={"span": 6},
-                        wrapperCol={"span": 16},
-                    ),
-                    dac.Form(
-                        [
+                            dac.FormItem(name="users", noStyle=True),
                             dac.FormItem(
-                                dac.Input(),
-                                label="备注",
-                                name="note",
-                                rules=[{"required": True}],
+                                html.Div(
+                                    dac.Text(
+                                        ["( ", dac.Icon(icon="smile-outlined"), " 暂无用户。 )"],
+                                        type="secondary",
+                                        className="ant-form-text",
+                                    ),
+                                    id="form-provider-user-list",
+                                ),
+                                label="用户列表",
                             ),
-                            dac.FormItem(dac.Button("提交表单 B", type="primary", htmlType="submit")),
+                            dac.FormItem(
+                                [
+                                    dac.Button("提交", type="primary", htmlType="submit"),
+                                    dac.Button("添加用户", id="form-provider-add", style={"margin": "0 8px"}),
+                                ],
+                                wrapperCol={"offset": 8, "span": 16},
+                            ),
                         ],
-                        name="form-b",
-                        labelCol={"span": 6},
+                        id="form-provider-basic",
+                        name="basicForm",
+                        initialValues={"users": []},
+                        labelCol={"span": 8},
                         wrapperCol={"span": 16},
+                        style={"maxWidth": 600},
+                    ),
+                    dac.Modal(
+                        dac.Form(
+                            [
+                                dac.FormItem(dac.Input(), name="name", label="用户名", rules=[{"required": True}]),
+                                dac.FormItem(dac.InputNumber(), name="age", label="用户年龄", rules=[{"required": True}]),
+                            ],
+                            id="form-provider-user",
+                            name="userForm",
+                            layout="vertical",
+                        ),
+                        id="form-provider-modal",
+                        title="添加用户",
+                        open=False,
+                        forceRender=True,
+                        okButtonProps={"htmlType": "submit", "form": "form-provider-user"},
                     ),
                 ],
                 id="form-provider-demo",
             ),
+            dcc.Store(id="form-provider-users", data=[]),
             dac.Collapse(
                 items=[
                     {
@@ -660,20 +728,31 @@ def inline_login():
     return dac.Form(
         [
             dac.FormItem(
-                dac.Input(prefix=dac.Icon(icon="user-outlined"), placeholder="用户名"),
+                dac.Input(id="form-inline-login-username", prefix=dac.Icon(icon="user-outlined"), placeholder="用户名"),
                 name="username",
                 rules=[{"required": True, "message": "请输入用户名！"}],
+                style={"flex": "1 1 0", "minWidth": 0, "marginInlineEnd": 0},
             ),
             dac.FormItem(
-                dac.Input(prefix=dac.Icon(icon="lock-outlined"), placeholder="密码", type="password"),
+                dac.Input(
+                    id="form-inline-login-password",
+                    prefix=dac.Icon(icon="lock-outlined"),
+                    placeholder="密码",
+                    type="password",
+                ),
                 name="password",
                 rules=[{"required": True, "message": "请输入密码！"}],
+                style={"flex": "1 1 0", "minWidth": 0, "marginInlineEnd": 0},
             ),
-            dac.FormItem(dac.Button("登录", type="primary", htmlType="submit")),
+            dac.FormItem(
+                dac.Button("登录", id="form-inline-login-submit", type="primary", htmlType="submit", disabled=True),
+                style={"flex": "0 0 auto", "marginInlineEnd": 0},
+            ),
         ],
-        name="horizontal-login",
+        name="horizontal_login",
         layout="inline",
         autoComplete="off",
+        style={"flexWrap": "nowrap", "gap": 8, "width": "100%", "maxWidth": 600},
     )
 
 
@@ -703,6 +782,30 @@ def semantic_style():
     )
 
 
+OTHER_CONTROLS_JS = """
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.form = dacfuncs.form || {};
+dacfuncs.form.normFile = function (event) {
+    return Array.isArray(event) ? event : (event && event.fileList) || [];
+};
+// Keep this standalone demo local; configure action for a real upload service.
+dacfuncs.form.keepFileLocal = function () { return false; };
+"""
+
+PRICE_CONTROL_JS = """
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.form = dacfuncs.form || {};
+dacfuncs.form.priceRule = function (_, options) {
+    return {
+        validator: function (_, value) {
+            return typeof value === "number" && Number.isFinite(value) && value > 0
+                ? Promise.resolve()
+                : Promise.reject(new Error(options.message));
+        }
+    };
+};
+"""
+
 FORM_JS = """
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.form = dacfuncs.form || {};
@@ -718,8 +821,24 @@ dacfuncs.form.confirmPasswordRule = function (form, options) {
     };
 };
 
+dacfuncs.form.agreementRule = function (_, options) {
+    return {
+        validator: function (_, value) {
+            return value ? Promise.resolve() : Promise.reject(new Error(options.message));
+        }
+    };
+};
+
 dacfuncs.form.upperCase = function (value) {
     return typeof value === "string" ? value.toUpperCase() : value;
+};
+
+dacfuncs.form.numberValueProps = function (value) {
+    return { value: value == null ? "" : String(value) };
+};
+
+dacfuncs.form.onlyDigits = function (value) {
+    return typeof value === "string" ? value.replace(/\\D/g, "") : value;
 };
 
 """
@@ -729,7 +848,7 @@ app.clientside_callback(
     """
 {indent(DEPENDENCIES_SNAPSHOT_JS, "    ")}
     """,
-    Output("form-dependencies-values", "code"),
+    Output("form-dependencies-values", "children"),
     Input("form-dependencies-password2", "value"),
     State("form-dependencies-password", "value"),
     prevent_initial_call=True,
@@ -767,6 +886,84 @@ DYNAMIC_LIST_CALLBACK = "\n\n".join(
         getsource(passenger_rows),
         getsource(passenger_validation),
         dedent("\n".join(getsource(register_passenger_callbacks).splitlines()[1:])),
+    ]
+)
+
+FIELD_WATCH_CALLBACK = f'''app.clientside_callback(
+    "{FIELD_WATCH_JS}",
+    Output("form-watch-output", "children"),
+    Input("form-watch-username", "value"),
+    State("locale", "data"),
+)'''
+
+DYNAMIC_RULE_CALLBACK = (
+    'app.clientside_callback(\n    """'
+    + DYNAMIC_RULE_JS
+    + '''""",
+    Output("form-dynamic-rule-item", "rules"),
+    Output("form-dynamic-rule-item", "required"),
+    Output("form-dynamic-rule-form", "fields"),
+    Input("form-dynamic-rule-toggle", "checked"),
+    State("form-dynamic-rule-nickname", "value"),
+    State("form-dynamic-rule-nickname", "placeholder"),
+)'''
+)
+
+FORM_MODAL_CALLBACK = """@app.callback(
+    Output("form-modal-dialog", "open"),
+    Input("form-modal-open", "n_clicks"),
+    Input("form-modal-form", "n_submit"),
+    prevent_initial_call=True,
+)
+def set_form_modal_open(_open, _submit):
+    if ctx.triggered_id == "form-modal-open":
+        return True
+    if ctx.triggered_id == "form-modal-form":
+        return False
+    raise PreventUpdate"""
+
+FORM_METHODS_CALLBACK = """@app.callback(
+    Output("form-methods-form", "fields"),
+    Output("form-methods-custom", "children"),
+    Input("form-methods-gender", "value"),
+    Input("form-methods-reset", "n_clicks"),
+    Input("form-methods-fill", "n_clicks"),
+    State("locale", "data"),
+    prevent_initial_call=True,
+)
+def update_form_methods(gender, _reset, _fill, locale):
+    if ctx.triggered_id == "form-methods-reset":
+        return [{"name": ["note"], "value": None}, {"name": ["gender"], "value": None}], []
+    if ctx.triggered_id == "form-methods-fill":
+        return [{"name": ["note"], "value": "Hello world!"}, {"name": ["gender"], "value": "male"}], []
+    note = {"male": "Hi, man!", "female": "Hi, lady!", "other": "Hi there!"}.get(gender)
+    fields = [{"name": ["note"], "value": note}]
+    if gender != "other":
+        return fields, []
+    label = "Customize Gender" if locale == "en-us" else "自定义性别"
+    return fields, dac.FormItem(dac.Input(), label=label, name="customizeGender", rules=[{"required": True}])"""
+
+NESTED_LIST_CALLBACK = "\n\n".join(
+    [
+        getsource(user_row),
+        getsource(register_nested_callbacks),
+        "register_nested_callbacks(app)",
+    ]
+)
+
+SORTABLE_LIST_CALLBACK = "\n\n".join(
+    [
+        f'SORTABLE_REORDER_JS = """{SORTABLE_REORDER_JS}"""',
+        getsource(register_sortable_callbacks),
+        "register_sortable_callbacks(app)",
+    ]
+)
+
+COMPLEX_LIST_CALLBACK = "\n\n".join(
+    [
+        getsource(edit_complex_items),
+        getsource(register_complex_callbacks),
+        "register_complex_callbacks(app)",
     ]
 )
 
@@ -837,30 +1034,7 @@ def set_form_size(size):
     return size
 """
 
-PROVIDER_CALLBACK = """
-@app.callback(
-    Output("form-provider-output", "code"),
-    Input("form-provider-demo", "changedFields"),
-    Input("form-provider-demo", "finishedForm"),
-    State("form-provider-demo", "changedForm"),
-    State("form-provider-demo", "changedFields"),
-    State("form-provider-demo", "finishedForm"),
-    State("form-provider-demo", "finishedValues"),
-)
-def show_provider_event(changes, finishes, changed_form, changed_fields, finished_form, finished_values):
-    return json.dumps(
-        {
-            "changedFields": changes,
-            "changedForm": changed_form,
-            "changedFields": changed_fields,
-            "finishedForm": finishes,
-            "finishedForm": finished_form,
-            "finishedValues": finished_values,
-        },
-        ensure_ascii=False,
-        indent=2,
-    )
-"""
+PROVIDER_CALLBACK = getsource(register_provider_callbacks) + "\nregister_provider_callbacks(app)"
 
 DEMOS = (
     DemoSpec(
@@ -879,7 +1053,9 @@ DEMOS = (
         layout,
         python_callback=LAYOUT_CALLBACK,
     ),
-    DemoSpec("form-mixed-layout", "form", "表单布局组合", "并列展示水平和垂直 Form 布局。", mixed_layout),
+    DemoSpec(
+        "form-mixed-layout", "form", "表单混合布局", "通过 FormItem 的 layout 在同一表单中混合水平和垂直布局。", mixed_layout
+    ),
     DemoSpec(
         "form-disabled",
         "form",
@@ -971,16 +1147,218 @@ DEMOS = (
         "form-provider",
         "form",
         "多表单联动",
-        "FormProvider 汇总具名子表单的字段变化与提交事件。",
+        "弹窗表单校验通过后，将用户追加到主表单；关闭弹窗时重置输入。",
         provider,
         python_callback=PROVIDER_CALLBACK,
+        python_preamble=(
+            "import json\nfrom dash import Input, Output, State, ctx, dcc, html, no_update\n"
+            "from dash.exceptions import PreventUpdate\nimport dash_antd_components as dac"
+        ),
     ),
-    DemoSpec("form-inline-login", "form", "内联登录栏", "使用 inline 布局创建紧凑登录表单。", inline_login, wide=True),
+    DemoSpec(
+        "form-inline-login",
+        "form",
+        "内联登录栏",
+        "使用 inline 布局创建紧凑登录表单。",
+        inline_login,
+        python_callback=(
+            'app.clientside_callback(\n    """' + INLINE_LOGIN_JS + '""",\n'
+            '    Output("form-inline-login-submit", "disabled"),\n'
+            '    Input("form-inline-login-username", "value"),\n'
+            '    Input("form-inline-login-password", "value"),\n)'
+        ),
+        python_preamble="from dash import Input, Output\nimport dash_antd_components as dac",
+        wide=True,
+    ),
     DemoSpec(
         "form-style-class",
         "form",
         "自定义语义结构的样式和类",
         "通过 classNames 和 styles 定制 Form 的语义区域。",
         semantic_style,
+    ),
+    DemoSpec("form-path-prefix", "form", "字段路径前缀", "使用 name 路径收集嵌套对象。", path_prefix),
+    DemoSpec(
+        "form-nested-messages",
+        "form",
+        "嵌套结构与校验信息",
+        "使用嵌套字段路径收集用户信息，通过 validateMessages 统一配置校验消息。",
+        nested_messages,
+    ),
+    DemoSpec(
+        "form-complex-control",
+        "form",
+        "复杂一点的控件",
+        "使用 noStyle FormItem 绑定组合控件，并为并排字段分别展示校验信息。",
+        complex_control,
+    ),
+    DemoSpec("form-login", "form", "登录框", "带用户名、密码和记住我选项的登录表单。", login),
+    DemoSpec(
+        "form-register",
+        "form",
+        "注册新用户",
+        "包含密码确认和协议校验的注册表单。",
+        register,
+        javascript=FORM_JS,
+        python_callback=(
+            'app.clientside_callback(\n    """' + REGISTER_WEBSITE_JS + '""",\n'
+            '    Output("form-register-website", "options"),\n'
+            '    Input("form-register-website", "value"),\n)'
+        ),
+        python_preamble="from dash import Input, Output\nimport dash_antd_components as dac",
+    ),
+    DemoSpec(
+        "form-time-controls",
+        "form",
+        "时间类控件",
+        "日期时间在浏览器内转换为格式化字符串，提交时直接获取 JSON-safe 的值。",
+        time_controls,
+        python_callback=f"""app.clientside_callback(
+    {TIME_CONTROLS_JS!r},
+    Output("form-time-result", "code"),
+    Input("form-time-controls-form", "values"),
+)""",
+        python_preamble="from dash import Input, Output, html\nimport dash_antd_components as dac",
+    ),
+    DemoSpec(
+        "form-scroll-to-error",
+        "form",
+        "滑动到错误字段",
+        "提交失败后滚动并聚焦首个错误字段。",
+        scroll_to_error,
+        python_callback=(
+            'app.clientside_callback(\n    """' + SCROLL_TO_BIO_JS + '""",\n'
+            '    Output("form-scroll-result", "data"),\n'
+            '    Input("form-scroll-to-bio", "n_clicks"),\n'
+            "    prevent_initial_call=True,\n)"
+        ),
+        python_preamble="from dash import Input, Output, dcc\nimport dash_antd_components as dac",
+    ),
+    DemoSpec(
+        "form-other-controls",
+        "form",
+        "校验其他组件",
+        "将开关、滑动条和评分等控件作为表单字段。",
+        other_controls,
+        javascript=OTHER_CONTROLS_JS,
+    ),
+    DemoSpec(
+        "form-value-props-normalize",
+        "form",
+        "getValueProps + normalize",
+        "输入内容规范为数字文本，再映射回控件的 value 属性。",
+        value_props_normalize,
+        javascript=FORM_JS,
+    ),
+    DemoSpec("form-warning-only", "form", "非阻塞校验", "URL 格式警告不阻止表单提交。", warning_only),
+    DemoSpec("form-validate-trigger", "form", "校验时机", "比较失焦、防抖和顺序校验。", validate_trigger),
+    DemoSpec(
+        "form-customized-control",
+        "form",
+        "自定义表单控件",
+        "通过嵌套字段收集价格对象中的金额和货币。",
+        customized_control,
+        javascript=PRICE_CONTROL_JS,
+    ),
+    DemoSpec(
+        "form-static-validation",
+        "form",
+        "自定义校验",
+        "展示输入框、日期、选择器等控件的校验反馈状态。",
+        static_validation,
+    ),
+    DemoSpec(
+        "form-field-watch",
+        "form",
+        "字段值监听",
+        "通过 Dash 客户端回调监听表单字段值并更新预览。",
+        field_watch,
+        python_callback=FIELD_WATCH_CALLBACK,
+        python_preamble="from dash import Input, Output, State\nimport dash_antd_components as dac",
+    ),
+    DemoSpec(
+        "form-dynamic-rule",
+        "form",
+        "动态校验规则",
+        "切换必填开关后更新 FormItem 的 rules。",
+        dynamic_rule,
+        python_callback=DYNAMIC_RULE_CALLBACK,
+        python_preamble="from dash import Input, Output, State\nimport dash_antd_components as dac",
+    ),
+    DemoSpec(
+        "form-advanced-search",
+        "form",
+        "高级搜索",
+        "折叠额外搜索条件，并使用表单提交或重置。",
+        advanced_search,
+        python_callback=(
+            'app.clientside_callback(\n    """' + ADVANCED_SEARCH_JS + '""",\n'
+            '    Output({"type": "form-search-extra-col", "index": ALL}, "style"),\n'
+            '    Output({"type": "form-search-extra-item", "index": ALL}, "rules"),\n'
+            '    Output("form-search-expand-icon", "rotate"),\n'
+            '    Input("form-search-expand", "n_clicks"),\n'
+            '    State("form-search-messages", "data"),\n)'
+        ),
+        python_preamble="from dash import ALL, Input, Output, State, dcc, html\nimport dash_antd_components as dac",
+    ),
+    DemoSpec(
+        "form-in-modal",
+        "form",
+        "弹出层中的新建表单",
+        "打开 Modal 创建项目，提交成功后自动关闭。",
+        form_in_modal,
+        python_callback=FORM_MODAL_CALLBACK,
+        python_preamble=(
+            "from dash import Input, Output, ctx\nfrom dash.exceptions import PreventUpdate\nimport dash_antd_components as dac"
+        ),
+    ),
+    DemoSpec(
+        "form-methods",
+        "form",
+        "表单方法调用",
+        "通过 Dash 回调更新 Form.fields，实现重置、填充和字段联动。",
+        form_methods,
+        python_callback=FORM_METHODS_CALLBACK,
+        python_preamble="from dash import Input, Output, State, ctx\nimport dash_antd_components as dac",
+    ),
+    DemoSpec(
+        "form-nested-list",
+        "form",
+        "动态增减嵌套字段",
+        "使用稳定 ID 添加或删除姓名字段，并在提交时校验嵌套数据。",
+        nested_list,
+        python_callback=NESTED_LIST_CALLBACK,
+        python_preamble=(
+            "import json\n"
+            "from dash import ALL, Input, Output, State, ctx, dcc, html, no_update\n"
+            "from dash.exceptions import PreventUpdate\n"
+            "import dash_antd_components as dac"
+        ),
+    ),
+    DemoSpec(
+        "form-drag-sorting",
+        "form",
+        "拖拽排序",
+        "使用 Sortable 在浏览器端排序字段，提交时读取最终顺序。",
+        sortable_list,
+        python_callback=SORTABLE_LIST_CALLBACK,
+        python_preamble=(
+            "import json\nfrom dash import ALL, Input, Output, State, ctx, dcc, html\n"
+            "from dash.exceptions import PreventUpdate\nimport dash_antd_components as dac"
+        ),
+    ),
+    DemoSpec(
+        "form-complex-list",
+        "form",
+        "复杂嵌套列表",
+        "在项目中增删子项，并实时查看嵌套表单数据。",
+        complex_list,
+        python_callback=COMPLEX_LIST_CALLBACK,
+        python_preamble=(
+            "import json\n"
+            "from dash import ALL, Input, Output, State, ctx, dcc, html\n"
+            "from dash.exceptions import PreventUpdate\n"
+            "import dash_antd_components as dac"
+        ),
     ),
 )

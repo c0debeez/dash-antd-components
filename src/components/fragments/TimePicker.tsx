@@ -3,7 +3,12 @@ import AntdTimePicker from "antd/es/time-picker";
 import { TimePickerProps } from "props/dataEntry/TimePicker";
 import { resolveAntdProps, withDefaultConfigProvider } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
-import { getTimePickerFormat, normalizeTimePickerProps, parseTimePickerValue } from "./TimePickerShared";
+import {
+    getTimePickerFormat,
+    normalizeTimePickerProps,
+    parseTimePickerValue,
+    serializeTimePickerValue,
+} from "./TimePickerShared";
 
 /** TimePicker */
 const TimePicker = (props: TimePickerProps) => {
@@ -15,8 +20,19 @@ const TimePicker = (props: TimePickerProps) => {
     );
     delete resolvedProps.range;
     const resolvedOnClear = resolvedProps.onClear as (() => void) | undefined;
-    const pickerValue = useMemo(() => parseTimePickerValue(value, timeFormat), [timeFormat, value]);
-    const onChange = useCallback((_time: unknown, timeString: string) => setProps?.({ value: timeString }), [setProps]);
+    const pickerValue = useMemo(
+        () => (value === undefined ? undefined : parseTimePickerValue(value, timeFormat)),
+        [timeFormat, value]
+    );
+    const resolvedOnChange = resolvedProps.onChange as ((value: unknown, timeString: string) => void) | undefined;
+    const onChange = useCallback(
+        (time: unknown, timeString: string) => {
+            const nextValue = serializeTimePickerValue(time, timeString, timeFormat);
+            resolvedOnChange?.(nextValue, timeString);
+            setProps?.({ value: nextValue });
+        },
+        [resolvedOnChange, setProps, timeFormat]
+    );
     const onClear = useCallback(() => {
         resolvedOnClear?.();
         setProps?.({ value: null });

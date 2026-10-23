@@ -218,6 +218,22 @@ dacfuncs.collapse.caretIcon = function (panelProps) {
 };
 })();
 
+// form-customized-control
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.form = dacfuncs.form || {};
+
+dacfuncs.form.priceRule = function (_, options) {
+    return {
+        validator: function (_, value) {
+            return typeof value === "number" && Number.isFinite(value) && value > 0
+                ? Promise.resolve()
+                : Promise.reject(new Error(options.message));
+        }
+    };
+};
+})();
+
 // form-dependencies
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
@@ -242,6 +258,47 @@ dacfuncs.form = dacfuncs.form || {};
 
 dacfuncs.form.upperCase = function (value) {
     return typeof value === "string" ? value.toUpperCase() : value;
+};
+})();
+
+// form-other-controls
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.form = dacfuncs.form || {};
+
+dacfuncs.form.normFile = function (event) {
+    return Array.isArray(event) ? event : (event && event.fileList) || [];
+};
+// Keep this standalone demo local; configure action for a real upload service.
+
+dacfuncs.form.keepFileLocal = function () { return false; };
+})();
+
+// form-register
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.form = dacfuncs.form || {};
+
+dacfuncs.form.agreementRule = function (_, options) {
+    return {
+        validator: function (_, value) {
+            return value ? Promise.resolve() : Promise.reject(new Error(options.message));
+        }
+    };
+};
+})();
+
+// form-value-props-normalize
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.form = dacfuncs.form || {};
+
+dacfuncs.form.numberValueProps = function (value) {
+    return { value: value == null ? "" : String(value) };
+};
+
+dacfuncs.form.onlyDigits = function (value) {
+    return typeof value === "string" ? value.replace(/\D/g, "") : value;
 };
 })();
 

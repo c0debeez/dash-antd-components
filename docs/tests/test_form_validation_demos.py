@@ -40,11 +40,11 @@ def test_callback_validation_feedback_and_displayed_source_match(username, passw
 
 def test_form_dependency_callback_only_listens_to_confirmation():
     app = create_app({"TESTING": True}).state.dash
-    callback = app.callback_map["form-dependencies-values.code"]
+    callback = app.callback_map["form-dependencies-values.children"]
     assert callback["inputs"] == [{"id": "form-dependencies-password2", "property": "value"}]
     assert callback["state"] == [{"id": "form-dependencies-password", "property": "value"}]
     callbacks = app._callback_list
-    assert next(item for item in callbacks if item["output"] == "form-dependencies-values.code")["prevent_initial_call"]
+    assert next(item for item in callbacks if item["output"] == "form-dependencies-values.children")["prevent_initial_call"]
     validation = next(item for key, item in app.callback_map.items() if "form-callback-validation-username-item" in key)
     assert validation["inputs"] == [{"id": "form-callback-validation-submit", "property": "n_clicks"}]
     assert {"id": "locale", "property": "data"} in validation["state"]
@@ -58,6 +58,11 @@ def test_form_validation_demos_and_named_rules_have_matching_contracts():
     assert dependencies.children[2].dependencies == ["password"]
     assert dependencies.children[2].rules[1]["options"]["message"] == "两次输入的密码不一致！"
     assert dependencies.children[3].noStyle
+    assert dependencies.children[1].rules == [{"required": True}]
+    assert dependencies.children[2].rules[0] == {"required": True}
+    assert "placeholder" not in dependencies.children[1].children.to_plotly_json()["props"]
+    assert dependencies.children[3].children.__class__.__name__ == "Typography"
+    assert dependencies.children[3].children.children[1].__class__.__name__ == "Pre"
     assert "app.clientside_callback" in demos["form-dependencies"].python_callback
     assert demos["form-callback-validation"].python_callback
 
@@ -125,7 +130,7 @@ def test_python_dynamic_list_replaces_react_render_functions(locale):
     assert form.children[1].children[2].__class__.__name__ == "FormErrorList"
     assert form.children[1].children[2].errors == []
     assert form.wrapperCol == {"xs": {"span": 24, "offset": 0}, "sm": {"span": 20, "offset": 4}}
-    assert form.children[2].children.htmlType == "button"
+    assert form.children[2].children.htmlType == "submit"
     demo = demos["form-list"]
     ast.parse(demo.python_source_for(locale))
     assert demo.javascript_source_for(locale) == ""
@@ -138,6 +143,8 @@ def test_python_dynamic_list_replaces_react_render_functions(locale):
     app = create_app({"TESTING": True}).state.dash
     assert any("form-passenger-output.code" in key for key in app.callback_map)
     assert any("form-passenger-list.children" in key for key in app.callback_map)
+    validate = next(item for key, item in app.callback_map.items() if "form-passenger-output.code" in key)
+    assert {"id": "form-passenger-form", "property": "n_submit"} in validate["inputs"]
 
 
 @pytest.mark.parametrize(
@@ -166,6 +173,8 @@ def test_python_passenger_rows_preserve_values_and_use_stable_ids():
     assert [row.children[0].value for row in rows] == ["Head", "Alice", "Tail"]
     assert [row.label for row in rows] == [messages["label"], None, None]
     assert all(len(row.children) == 2 for row in rows)
+    assert all(row.children[1].__class__.__name__ == "Icon" for row in rows)
+    assert all(row.children[1].style["cursor"] == "pointer" for row in rows)
     assert len(passenger_rows([2], {2: "Tail"}, messages)[0].children) == 1
 
 
@@ -218,7 +227,7 @@ def test_python_source_callbacks_run_without_docs_private_imports(locale):
         value["callback"].__wrapped__ for key, value in app.callback_map.items() if "form-passenger-output.code" in key
     )
     messages = localize_component(dynamic_list(), locale).children[1].data
-    namespace["ctx"] = SimpleNamespace(triggered_id="form-passenger-submit")
+    namespace["ctx"] = SimpleNamespace(triggered_id="form-passenger-form")
     assert validate(1, {"ids": [], "nextId": 0}, [], messages) == ([messages["minimum"]], [], [], no_update)
     assert validate(1, {"ids": [0, 1]}, ["Alice", "Bob"], messages)[-1] == '{\n  "names": [\n    "Alice",\n    "Bob"\n  ]\n}'
     namespace["ctx"] = SimpleNamespace(triggered_id={"type": "form-passenger-name", "index": 1})

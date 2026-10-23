@@ -100,7 +100,18 @@ export const serializeDatePickerValue = (
     showTime = false
 ): string | string[] => {
     const hasFunctionFormat = isFunctionProps(format) || (Array.isArray(format) && format.some(isFunctionProps));
-    if (!hasFunctionFormat) return dateString;
+    if (!hasFunctionFormat) {
+        if (format === undefined) return dateString;
+        const [pattern] = getStringFormats(format, "date");
+        // AM/PM and month names follow the UI locale; Dash values must remain parseable.
+        const serializeFormatted = (item: unknown, fallback: string) =>
+            dayjs.isDayjs(item) && item.isValid() ? item.locale("en").format(pattern) : fallback;
+        return Array.isArray(date)
+            ? date.map((item, index) =>
+                  serializeFormatted(item, Array.isArray(dateString) ? (dateString[index] ?? "") : dateString)
+              )
+            : serializeFormatted(date, Array.isArray(dateString) ? (dateString[0] ?? "") : dateString);
+    }
 
     const serialize = (item: unknown) => {
         const value = dayjs.isDayjs(item) ? item : dayjs(item as string);

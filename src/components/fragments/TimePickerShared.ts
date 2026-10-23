@@ -13,7 +13,7 @@ export const getTimePickerFormat = (format: unknown, use12Hours = false): string
     if (typeof format === "string") {
         return format;
     }
-    return use12Hours ? "h:mm:ss a" : "HH:mm:ss";
+    return use12Hours ? "hh:mm:ss A" : "HH:mm:ss";
 };
 
 /** Convert a JSON-safe time value into the Dayjs value expected by Ant Design. */
@@ -24,12 +24,27 @@ export const parseTimePickerValue = (value: unknown, format: string): Dayjs | nu
     if (dayjs.isDayjs(value)) {
         return value;
     }
-    const strictValue = dayjs(String(value), format, true);
+    const formats = format === "hh:mm:ss A" ? [format, "h:mm:ss a", "hh:mm:ss a", "h:mm:ss A"] : format;
+    const strictValue = dayjs(String(value), formats, true);
     if (strictValue.isValid()) {
         return strictValue;
     }
     const fallbackValue = dayjs(String(value));
     return fallbackValue.isValid() ? fallbackValue : null;
+};
+
+/** Locale-neutral strings round trip even when the picker displays localized AM/PM. */
+export const serializeTimePickerValue = (
+    value: unknown,
+    text: string | string[],
+    format: string
+): string | string[] | null => {
+    if (value == null) return null;
+    const serialize = (item: unknown, fallback: string) =>
+        dayjs.isDayjs(item) && item.isValid() ? item.locale("en").format(format) : fallback;
+    return Array.isArray(value)
+        ? value.map((item, index) => serialize(item, Array.isArray(text) ? (text[index] ?? "") : text))
+        : serialize(value, Array.isArray(text) ? (text[0] ?? "") : text);
 };
 
 const normalizeTimeValue = (value: unknown, format: string): Dayjs | null | Array<Dayjs | null> =>

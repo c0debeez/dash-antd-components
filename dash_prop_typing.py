@@ -959,6 +959,7 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
     "FormItem": _with_semantic_styles(
         {
             "initialValue": json_value_prop,
+            "messageVariables": mapping_prop,
             "tooltip": component_or_mapping_prop,
             "labelCol": mapping_prop,
             "wrapperCol": mapping_prop,

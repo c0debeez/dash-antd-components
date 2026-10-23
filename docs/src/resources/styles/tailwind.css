@@ -251,6 +251,21 @@
     display: none;
 }
 
+#document-anchor {
+    top: calc(var(--usage-header-height) + 20px);
+    max-height: calc(100vh - var(--usage-header-height) - 30px);
+    z-index: 10;
+    background-color: color-mix(in srgb, var(--layout-bg) 75%, transparent);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    scrollbar-gutter: stable;
+}
+
+#document-anchor .ant-anchor-link-title {
+    font-size: 12px;
+    line-height: 20px;
+}
+
 #document-scrollbar {
     position: fixed;
     inset-inline-end: 0;
@@ -260,10 +275,15 @@
     overflow-y: scroll;
     overscroll-behavior: contain;
     z-index: 899;
+}
+
+#document-anchor,
+#document-scrollbar {
     scrollbar-color: #8c959f transparent;
     scrollbar-width: thin;
 }
 
+:root.dark #document-anchor,
 :root.dark #document-scrollbar {
     scrollbar-color: #484f58 transparent;
 }

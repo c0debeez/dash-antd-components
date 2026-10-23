@@ -10,6 +10,8 @@ from dash.exceptions import PreventUpdate
 import dash_antd_components as dac
 
 from ...utils.i18n import localize_component, normalize_locale
+from .form_lists import register_complex_callbacks, register_nested_callbacks, register_sortable_callbacks
+from .form_provider import register_provider_callbacks
 
 DEPENDENCIES_SNAPSHOT_JS = """function (password2, password) {
     if (password2 === null || password2 === undefined) {
@@ -21,6 +23,47 @@ DEPENDENCIES_SNAPSHOT_JS = """function (password2, password) {
     }
     values.password2 = password2;
     return JSON.stringify(values, null, 2);
+}"""
+
+FIELD_WATCH_JS = "function (value, locale) { return value || (locale === 'en-us' ? 'No username yet' : '尚未输入用户名'); }"
+
+INLINE_LOGIN_JS = """function (username, password) {
+    return !(typeof username === 'string' && username.length > 0 &&
+             typeof password === 'string' && password.length > 0);
+}"""
+
+REGISTER_WEBSITE_JS = """function (value) {
+    return value ? ['.com', '.org', '.net'].map(domain => ({label: value + domain, value: value + domain})) : [];
+}"""
+
+TIME_CONTROLS_JS = "function (values) { return JSON.stringify(values || {}, null, 2); }"
+
+ADVANCED_SEARCH_JS = """function (clicks, messages) {
+    const expanded = (clicks || 0) % 2 === 1;
+    return [
+        [6, 7, 8, 9].map(() => ({display: expanded ? 'block' : 'none'})),
+        [6, 7, 8, 9].map(index => expanded
+            ? [{required: true, message: index % 3 === 1 ? messages.select : messages.input}]
+            : []),
+        expanded ? 180 : 0
+    ];
+}"""
+
+DYNAMIC_RULE_JS = """function (required, nickname, message) {
+    const missing = nickname == null || nickname === '';
+    return [
+        [{required: Boolean(required), message: message}],
+        Boolean(required),
+        [{name: ['nickname'], errors: required && missing ? [message] : []}]
+    ];
+}"""
+
+SCROLL_TO_BIO_JS = """function (clicks) {
+    if (clicks) {
+        const field = document.getElementById('form-scroll-bio');
+        if (field) field.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+    }
+    return window.dash_clientside.no_update;
 }"""
 
 
@@ -42,7 +85,7 @@ def credential_validation_feedback(username, password):
 def passenger_rows(ids, values_by_id, messages):
     rows = []
     for position, passenger_id in enumerate(ids):
-        children: list[dac.Input | dac.Button] = [
+        children: list[dac.Input | dac.Icon] = [
             dac.Input(
                 id={"type": "form-passenger-name", "index": passenger_id},
                 value=values_by_id.get(passenger_id, ""),
@@ -52,15 +95,19 @@ def passenger_rows(ids, values_by_id, messages):
         ]
         if len(ids) > 1:
             children.append(
-                dac.Button(
+                dac.Icon(
                     id={"type": "form-passenger-remove", "index": passenger_id},
-                    icon=dac.Icon(icon="minus-circle-outlined"),
-                    htmlType="button",
-                    type="text",
+                    icon="minus-circle-outlined",
                     n_clicks=0,
                     className="form-passenger-remove text-[#999] hover:text-[#777]",
-                    style={"marginInline": "var(--ant-margin-xs)", "fontSize": 24},
-                    **{"aria-label": messages["removeLabel"]},
+                    style={
+                        "position": "relative",
+                        "top": "var(--ant-margin-xxs, 4px)",
+                        "marginInline": "var(--ant-margin-xs, 8px)",
+                        "fontSize": 24,
+                        "cursor": "pointer",
+                    },
+                    ariaLabel=messages["removeLabel"],
                 )
             )
         rows.append(
@@ -120,7 +167,7 @@ def register_passenger_callbacks(app):
         Output({"type": "form-passenger-item", "index": ALL}, "validateStatus"),
         Output({"type": "form-passenger-item", "index": ALL}, "help"),
         Output("form-passenger-output", "code"),
-        Input("form-passenger-submit", "n_clicks"),
+        Input("form-passenger-form", "n_submit"),
         Input("form-passenger-state", "data"),
         Input({"type": "form-passenger-name", "index": ALL}, "value"),
         State("form-passenger-messages", "data"),
@@ -130,7 +177,7 @@ def register_passenger_callbacks(app):
         statuses, help_messages, errors, valid = passenger_validation(values, messages, bool(clicks))
         output = (
             json.dumps({"names": values}, ensure_ascii=False, indent=2)
-            if ctx.triggered_id == "form-passenger-submit" and valid
+            if ctx.triggered_id == "form-passenger-form" and valid
             else no_update
         )
         return errors, statuses, help_messages, output
@@ -194,9 +241,102 @@ def disabled():
 
 def register_callbacks(app):  # noqa: C901
     register_passenger_callbacks(app)
+    register_nested_callbacks(app)
+    register_sortable_callbacks(app)
+    register_complex_callbacks(app)
+    app.clientside_callback(
+        TIME_CONTROLS_JS,
+        Output("form-time-result", "code"),
+        Input("form-time-controls-form", "values"),
+    )
+
+    app.clientside_callback(
+        SCROLL_TO_BIO_JS,
+        Output("form-scroll-result", "data"),
+        Input("form-scroll-to-bio", "n_clicks"),
+        prevent_initial_call=True,
+    )
+
+    app.clientside_callback(
+        ADVANCED_SEARCH_JS,
+        Output({"type": "form-search-extra-col", "index": ALL}, "style"),
+        Output({"type": "form-search-extra-item", "index": ALL}, "rules"),
+        Output("form-search-expand-icon", "rotate"),
+        Input("form-search-expand", "n_clicks"),
+        State("form-search-messages", "data"),
+    )
+
+    app.clientside_callback(
+        REGISTER_WEBSITE_JS,
+        Output("form-register-website", "options"),
+        Input("form-register-website", "value"),
+    )
+
+    app.clientside_callback(
+        INLINE_LOGIN_JS,
+        Output("form-inline-login-submit", "disabled"),
+        Input("form-inline-login-username", "value"),
+        Input("form-inline-login-password", "value"),
+    )
+
+    app.clientside_callback(
+        FIELD_WATCH_JS,
+        Output("form-watch-output", "children"),
+        Input("form-watch-username", "value"),
+        State("locale", "data"),
+    )
+
+    @app.callback(
+        Output("form-methods-form", "fields"),
+        Output("form-methods-custom", "children"),
+        Input("form-methods-gender", "value"),
+        Input("form-methods-reset", "n_clicks"),
+        Input("form-methods-fill", "n_clicks"),
+        State("locale", "data"),
+        prevent_initial_call=True,
+    )
+    def update_form_methods(gender, _reset, _fill, locale):
+        if ctx.triggered_id == "form-methods-reset":
+            return [{"name": ["note"], "value": None}, {"name": ["gender"], "value": None}], []
+        if ctx.triggered_id == "form-methods-fill":
+            return [{"name": ["note"], "value": "Hello world!"}, {"name": ["gender"], "value": "male"}], []
+        note = {"male": "Hi, man!", "female": "Hi, lady!", "other": "Hi there!"}.get(gender)
+        fields = [{"name": ["note"], "value": note}]
+        if gender != "other":
+            return fields, []
+        return fields, dac.FormItem(
+            dac.Input(),
+            label=localize_component("自定义性别", normalize_locale(locale)),
+            name="customizeGender",
+            rules=[{"required": True}],
+        )
+
+    app.clientside_callback(
+        DYNAMIC_RULE_JS,
+        Output("form-dynamic-rule-item", "rules"),
+        Output("form-dynamic-rule-item", "required"),
+        Output("form-dynamic-rule-form", "fields"),
+        Input("form-dynamic-rule-toggle", "checked"),
+        State("form-dynamic-rule-nickname", "value"),
+        State("form-dynamic-rule-nickname", "placeholder"),
+    )
+
+    @app.callback(
+        Output("form-modal-dialog", "open"),
+        Input("form-modal-open", "n_clicks"),
+        Input("form-modal-form", "n_submit"),
+        prevent_initial_call=True,
+    )
+    def set_form_modal_open(_open, _submit):
+        if ctx.triggered_id == "form-modal-open":
+            return True
+        if ctx.triggered_id == "form-modal-form":
+            return False
+        raise PreventUpdate
+
     app.clientside_callback(
         DEPENDENCIES_SNAPSHOT_JS,
-        Output("form-dependencies-values", "code"),
+        Output("form-dependencies-values", "children"),
         Input("form-dependencies-password2", "value"),
         State("form-dependencies-password", "value"),
         prevent_initial_call=True,
@@ -268,23 +408,4 @@ def register_callbacks(app):  # noqa: C901
     def set_form_size(size):
         return size
 
-    @app.callback(
-        Output("form-provider-output", "code"),
-        inputs={
-            "changes": Input("form-provider-demo", "changedFields"),
-            "finishes": Input("form-provider-demo", "finishedForm"),
-            "changed_form": State("form-provider-demo", "changedForm"),
-            "finished_values": State("form-provider-demo", "finishedValues"),
-        },
-    )
-    def show_provider_event(changes, finishes, changed_form, finished_values):
-        return json.dumps(
-            {
-                "changedFields": changes,
-                "changedForm": changed_form,
-                "finishedForm": finishes,
-                "finishedValues": finished_values,
-            },
-            ensure_ascii=False,
-            indent=2,
-        )
+    register_provider_callbacks(app)

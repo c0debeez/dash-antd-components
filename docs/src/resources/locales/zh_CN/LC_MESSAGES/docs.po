@@ -17452,10 +17452,10 @@ msgid "demo.form-list.title"
 msgstr "动态增减表单项"
 
 msgid "demo.form-mixed-layout.description"
-msgstr "并列展示水平和垂直 Form 布局。"
+msgstr "通过 FormItem 的 layout 在同一表单中混合水平和垂直布局。"
 
 msgid "demo.form-mixed-layout.title"
-msgstr "表单布局组合"
+msgstr "表单混合布局"
 
 msgid "demo.form-normalize.description"
 msgstr "normalize 使用同步命名浏览器函数转换字段值。"
@@ -17464,7 +17464,7 @@ msgid "demo.form-normalize.title"
 msgstr "数据转换"
 
 msgid "demo.form-provider.description"
-msgstr "FormProvider 汇总具名子表单的字段变化与提交事件。"
+msgstr "弹窗表单校验通过后，将用户追加到主表单；关闭弹窗时重置输入。"
 
 msgid "demo.form-provider.title"
 msgstr "多表单联动"
@@ -26256,3 +26256,552 @@ msgstr "产出（万元）"
 
 msgid "content.业务类型"
 msgstr "业务类型"
+
+msgid "demo.form-path-prefix.title"
+msgstr "字段路径前缀"
+
+msgid "demo.form-path-prefix.description"
+msgstr "使用 name 路径收集嵌套对象。"
+
+msgid "demo.form-nested-messages.title"
+msgstr "嵌套结构与校验信息"
+
+msgid "demo.form-nested-messages.description"
+msgstr "使用嵌套字段路径收集用户信息，通过 validateMessages 统一配置校验消息。"
+
+msgid "demo.form-complex-control.title"
+msgstr "复杂一点的控件"
+
+msgid "demo.form-complex-control.description"
+msgstr "使用 noStyle FormItem 绑定组合控件，并为并排字段分别展示校验信息。"
+
+msgid "demo.form-login.title"
+msgstr "登录框"
+
+msgid "demo.form-login.description"
+msgstr "带用户名、密码和记住我选项的登录表单。"
+
+msgid "demo.form-register.title"
+msgstr "注册新用户"
+
+msgid "demo.form-register.description"
+msgstr "包含密码确认和协议校验的注册表单。"
+
+msgid "demo.form-time-controls.title"
+msgstr "时间类控件"
+
+msgid "demo.form-time-controls.description"
+msgstr "日期时间在浏览器内转换为格式化字符串，提交时直接获取 JSON-safe 的值。"
+
+msgid "demo.form-scroll-to-error.title"
+msgstr "滑动到错误字段"
+
+msgid "demo.form-scroll-to-error.description"
+msgstr "提交失败后滚动并聚焦首个错误字段。"
+
+msgid "demo.form-other-controls.title"
+msgstr "校验其他组件"
+
+msgid "demo.form-other-controls.description"
+msgstr "将开关、滑动条和评分等控件作为表单字段。"
+
+msgid "demo.form-value-props-normalize.title"
+msgstr "getValueProps + normalize"
+
+msgid "demo.form-value-props-normalize.description"
+msgstr "输入内容规范为数字文本，再映射回控件的 value 属性。"
+
+msgid "demo.form-warning-only.title"
+msgstr "非阻塞校验"
+
+msgid "demo.form-warning-only.description"
+msgstr "URL 格式警告不阻止表单提交。"
+
+msgid "demo.form-validate-trigger.title"
+msgstr "校验时机"
+
+msgid "demo.form-validate-trigger.description"
+msgstr "比较失焦、防抖和顺序校验。"
+
+msgid "demo.form-customized-control.title"
+msgstr "自定义表单控件"
+
+msgid "demo.form-customized-control.description"
+msgstr "通过嵌套字段收集价格对象中的金额和货币。"
+
+msgid "demo.form-static-validation.title"
+msgstr "自定义校验"
+
+msgid "demo.form-static-validation.description"
+msgstr "展示输入框、日期、选择器等控件的校验反馈状态。"
+
+msgid "demo.form-field-watch.title"
+msgstr "字段值监听"
+
+msgid "demo.form-field-watch.description"
+msgstr "通过 Dash 客户端回调监听表单字段值并更新预览。"
+
+msgid "demo.form-dynamic-rule.title"
+msgstr "动态校验规则"
+
+msgid "demo.form-dynamic-rule.description"
+msgstr "切换必填开关后更新 FormItem 的 rules。"
+
+msgid "demo.form-advanced-search.title"
+msgstr "高级搜索"
+
+msgid "demo.form-advanced-search.description"
+msgstr "折叠额外搜索条件，并使用表单提交或重置。"
+
+msgid "demo.form-in-modal.title"
+msgstr "弹出层中的新建表单"
+
+msgid "demo.form-in-modal.description"
+msgstr "打开 Modal 创建项目，提交成功后自动关闭。"
+
+msgid "demo.form-methods.title"
+msgstr "表单方法调用"
+
+msgid "demo.form-methods.description"
+msgstr "通过 Dash 回调更新 Form.fields，实现重置、填充和字段联动。"
+
+msgid "demo.form-nested-list.title"
+msgstr "动态增减嵌套字段"
+
+msgid "demo.form-nested-list.description"
+msgstr "使用稳定 ID 添加或删除姓名字段，并在提交时校验嵌套数据。"
+
+msgid "demo.form-drag-sorting.title"
+msgstr "拖拽排序"
+
+msgid "demo.form-drag-sorting.description"
+msgstr "使用 Sortable 在浏览器端排序字段，提交时读取最终顺序。"
+
+msgid "demo.form-complex-list.title"
+msgstr "复杂嵌套列表"
+
+msgid "demo.form-complex-list.description"
+msgstr "在项目中增删子项，并实时查看嵌套表单数据。"
+
+#, python-brace-format
+msgid "content.${name}格式不正确"
+msgstr "${name}格式不正确"
+
+msgid "content.不可用的选项"
+msgstr "不可用的选项"
+
+msgid "content.人民币"
+msgstr "人民币"
+
+msgid "content.仅输入数字"
+msgstr "仅输入数字"
+
+msgid "content.价格"
+msgstr "价格"
+
+msgid "content.创建"
+msgstr "创建"
+
+msgid "content.删除子项"
+msgstr "删除子项"
+
+msgid "content.删除用户"
+msgstr "删除用户"
+
+msgid "content.删除项目"
+msgstr "删除项目"
+
+msgid "content.可选"
+msgstr "可选"
+
+msgid "content.名字"
+msgstr "名字"
+
+msgid "content.填充表单"
+msgstr "填充表单"
+
+msgid "content.多行文本"
+msgstr "多行文本"
+
+msgid "content.失焦校验"
+msgstr "失焦校验"
+
+msgid "content.女"
+msgstr "女"
+
+msgid "content.姓氏"
+msgstr "姓氏"
+
+msgid "content.字段 "
+msgstr "字段 "
+
+msgid "content.字段 1"
+msgstr "字段 1"
+
+msgid "content.字段 2"
+msgstr "字段 2"
+
+msgid "content.字段 3"
+msgstr "字段 3"
+
+msgid "content.字段 4"
+msgstr "字段 4"
+
+msgid "content.密码至少需要 6 个字符"
+msgstr "密码至少需要 6 个字符"
+
+msgid "content.尚未输入用户名"
+msgstr "尚未输入用户名"
+
+msgid "content.必填"
+msgstr "必填"
+
+msgid "content.我已阅读并同意协议"
+msgstr "我已阅读并同意协议"
+
+msgid "content.数字"
+msgstr "数字"
+
+msgid "content.数字文本"
+msgstr "数字文本"
+
+msgid "content.新建"
+msgstr "新建"
+
+msgid "content.新建项目"
+msgstr "新建项目"
+
+msgid "content.日期范围"
+msgstr "日期范围"
+
+msgid "content.时间范围"
+msgstr "时间范围"
+
+msgid "content.更多搜索条件"
+msgstr "更多搜索条件"
+
+msgid "content.校验失败后停止"
+msgstr "校验失败后停止"
+
+msgid "content.校验成功"
+msgstr "校验成功"
+
+msgid "content.正在校验"
+msgstr "正在校验"
+
+msgid "content.正在校验输入内容"
+msgstr "正在校验输入内容"
+
+msgid "content.此字段为必填项"
+msgstr "此字段为必填项"
+
+msgid "content.添加子项"
+msgstr "添加子项"
+
+msgid "content.添加用户"
+msgstr "添加用户"
+
+msgid "content.滑动条"
+msgstr "滑动条"
+
+msgid "content.男"
+msgstr "男"
+
+msgid "content.第一项"
+msgstr "第一项"
+
+msgid "content.第二项"
+msgstr "第二项"
+
+msgid "content.管理员"
+msgstr "管理员"
+
+msgid "content.美元"
+msgstr "美元"
+
+msgid "content.自定义性别"
+msgstr "自定义性别"
+
+msgid "content.请先同意协议"
+msgstr "请先同意协议"
+
+msgid "content.请填写名字"
+msgstr "请填写名字"
+
+msgid "content.请填写姓氏"
+msgstr "请填写姓氏"
+
+msgid "content.请输入 URL"
+msgstr "请输入 URL"
+
+#, python-brace-format
+msgid "content.请输入${name}"
+msgstr "请输入${name}"
+
+msgid "content.请输入价格"
+msgstr "请输入价格"
+
+msgid "content.请输入姓名"
+msgstr "请输入姓名"
+
+msgid "content.请输入字母和数字的组合"
+msgstr "请输入字母和数字的组合"
+
+msgid "content.请输入昵称"
+msgstr "请输入昵称"
+
+msgid "content.请输入有效的 URL"
+msgstr "请输入有效的 URL"
+
+msgid "content.请输入有效的邮箱地址"
+msgstr "请输入有效的邮箱地址"
+
+msgid "content.输入用户名"
+msgstr "输入用户名"
+
+msgid "content.输入金额并选择货币"
+msgstr "输入金额并选择货币"
+
+msgid "content.选择角色"
+msgstr "选择角色"
+
+msgid "content.选项 A"
+msgstr "选项 A"
+
+msgid "content.选项 B"
+msgstr "选项 B"
+
+msgid "content.防抖校验"
+msgstr "防抖校验"
+
+msgid "content.项目 "
+msgstr "项目 "
+
+msgid "content.顺序校验"
+msgstr "顺序校验"
+
+msgid "content.颜色"
+msgstr "颜色"
+
+msgid "content.验证码"
+msgstr "验证码"
+
+msgid "content.添加字段"
+msgstr "添加字段"
+
+msgid "content.网站"
+msgstr "网站"
+
+#, python-brace-format
+msgid "content.${label}为必填项！"
+msgstr "${label}为必填项！"
+
+#, python-brace-format
+msgid "content.${label}不是有效的邮箱！"
+msgstr "${label}不是有效的邮箱！"
+
+#, python-brace-format
+msgid "content.${label}不是有效的数字！"
+msgstr "${label}不是有效的数字！"
+
+#, python-brace-format
+msgid "content.${label}必须在${min}和${max}之间"
+msgstr "${label}必须在${min}和${max}之间"
+
+msgid "content.需要帮助？"
+msgstr "需要帮助？"
+
+msgid "content.实用信息"
+msgstr "实用信息"
+
+msgid "content.选择省份"
+msgstr "选择省份"
+
+msgid "content.请选择省份"
+msgstr "请选择省份"
+
+msgid "content.输入街道"
+msgstr "输入街道"
+
+msgid "content.请输入街道"
+msgstr "请输入街道"
+
+msgid "content.输入出生年份"
+msgstr "输入出生年份"
+
+msgid "content.输入出生月份"
+msgstr "输入出生月份"
+
+msgid "content.出生日期"
+msgstr "出生日期"
+
+msgid "content.价格必须大于零！"
+msgstr "价格必须大于零！"
+
+msgid "content.分组名称"
+msgstr "分组名称"
+
+msgid "content.用户列表"
+msgstr "用户列表"
+
+msgid "content.用户年龄"
+msgstr "用户年龄"
+
+msgid "content. 暂无用户。 )"
+msgstr " 暂无用户。 )"
+
+msgid "content.请输入邮箱！"
+msgstr "请输入邮箱！"
+
+msgid "content.您希望别人怎么称呼您？"
+msgstr "您希望别人怎么称呼您？"
+
+msgid "content.请输入昵称！"
+msgstr "请输入昵称！"
+
+msgid "content.常住地址"
+msgstr "常住地址"
+
+msgid "content.请选择常住地址！"
+msgstr "请选择常住地址！"
+
+msgid "content.请输入电话号码！"
+msgstr "请输入电话号码！"
+
+msgid "content.电话号码"
+msgstr "电话号码"
+
+msgid "content.请输入捐赠金额！"
+msgstr "请输入捐赠金额！"
+
+msgid "content.捐赠"
+msgstr "捐赠"
+
+msgid "content.请输入网站！"
+msgstr "请输入网站！"
+
+msgid "content.简介"
+msgstr "简介"
+
+msgid "content.请输入简介！"
+msgstr "请输入简介！"
+
+msgid "content.请选择性别"
+msgstr "请选择性别"
+
+msgid "content.请选择性别！"
+msgstr "请选择性别！"
+
+msgid "content.请输入收到的验证码！"
+msgstr "请输入收到的验证码！"
+
+msgid "content.获取验证码"
+msgstr "获取验证码"
+
+msgid "content.我们需要确认您是真人。"
+msgstr "我们需要确认您是真人。"
+
+msgid "content.我已阅读"
+msgstr "我已阅读"
+
+msgid "content.协议"
+msgstr "协议"
+
+msgid "content.展开/收起"
+msgstr "展开/收起"
+
+msgid "content.搜索结果列表"
+msgstr "搜索结果列表"
+
+msgid "content.请选择内容！"
+msgstr "请选择内容！"
+
+msgid "content.字段 0"
+msgstr "字段 0"
+
+msgid "content.字段 5"
+msgstr "字段 5"
+
+msgid "content.字段 6"
+msgstr "字段 6"
+
+msgid "content.字段 7"
+msgstr "字段 7"
+
+msgid "content.字段 8"
+msgstr "字段 8"
+
+msgid "content.字段 9"
+msgstr "字段 9"
+
+msgid "content.昵称为必填项"
+msgstr "昵称为必填项"
+
+msgid "content.检查"
+msgstr "检查"
+
+msgid "content.滚动到简介"
+msgstr "滚动到简介"
+
+msgid "content.开发者"
+msgstr "开发者"
+
+msgid "content.产品经理"
+msgstr "产品经理"
+
+msgid "content.座右铭"
+msgstr "座右铭"
+
+msgid "content.纯文本"
+msgstr "纯文本"
+
+msgid "content.请选择国家"
+msgstr "请选择国家"
+
+msgid "content.请选择国家！"
+msgstr "请选择国家！"
+
+msgid "content.请选择喜欢的颜色"
+msgstr "请选择喜欢的颜色"
+
+msgid "content.请选择喜欢的颜色！"
+msgstr "请选择喜欢的颜色！"
+
+msgid "content.红色"
+msgstr "红色"
+
+msgid "content.绿色"
+msgstr "绿色"
+
+msgid "content.蓝色"
+msgstr "蓝色"
+
+msgid "content.台"
+msgstr "台"
+
+msgid "content.单选框组"
+msgstr "单选框组"
+
+msgid "content.单选按钮组"
+msgstr "单选按钮组"
+
+msgid "content.复选框组"
+msgstr "复选框组"
+
+msgid "content.请选择一项！"
+msgstr "请选择一项！"
+
+msgid "content.单击或拖动文件到此区域上传"
+msgstr "单击或拖动文件到此区域上传"
+
+msgid "content.支持单个或批量上传。"
+msgstr "支持单个或批量上传。"
+
+msgid "content.拖拽上传"
+msgstr "拖拽上传"
+
+msgid "content.请选择颜色！"
+msgstr "请选择颜色！"
+
+msgid "content.请选择时间！"
+msgstr "请选择时间！"

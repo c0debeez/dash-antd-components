@@ -9,6 +9,7 @@ from functools import lru_cache
 import orjson
 from dash import html
 from dash.development.base_component import Component
+from markdown_it import MarkdownIt
 from plotly.utils import PlotlyJSONEncoder
 
 import dash_antd_components as dac
@@ -31,7 +32,8 @@ PARAMETER_TABLE = re.compile(
     re.MULTILINE,
 )
 
-DOCUMENT_ANCHORS: dict[str, dict[str, list[tuple[str, str]]]] = {}
+DOCUMENT_MARKDOWN = MarkdownIt()
+SINGLE_COLUMN_DEMO_PAGES = frozenset({"form", "table", "sheet", "chart", "infographic"})
 
 
 @lru_cache(maxsize=1)
@@ -240,12 +242,20 @@ def api_table(component_name: str, locale="zh-cn"):
             dac.Title(component_name, level=4),
             api_table_widget(columns, rows, component_name, 1500),
         ],
+        id=f"api-{component_name}",
+        className="scroll-mt-24",
     )
 
 
-def demo_grid(entries):
+def demo_grid(entries, page_key: str | None = None):
     if not entries:
         return None
+
+    if page_key in SINGLE_COLUMN_DEMO_PAGES:
+        return html.Div(
+            [html.Div(card, className="min-w-0") for _, card in entries],
+            className="grid grid-cols-1 items-start gap-5",
+        )
 
     if all(demo.id.startswith("pdf-") for demo, _ in entries):
         return html.Div(
@@ -277,27 +287,64 @@ def demo_grid(entries):
     return html.Div(sections, className="w-full")
 
 
-def document_layout(key: str, children: list[Component], locale: str) -> Component:
-    anchors = DOCUMENT_ANCHORS.get(key)
-    if anchors is None:
+def document_layout(children: list[Component], anchor_items: list[dict]) -> Component:
+    if not anchor_items:
         return html.Div(children, className="mx-auto flex w-full max-w-[1680px] flex-col gap-6")
 
-    anchor_items = anchors.get(locale, anchors["zh-cn"])
     return html.Div(
         [
             html.Div(children, className="min-w-0 flex flex-1 flex-col gap-6"),
-            html.Aside(
-                dac.Anchor(
-                    affix=False,
-                    targetContainer="#content-scroll",
-                    targetOffset=96,
-                    items=[{"key": section, "href": f"#{section}", "title": title} for section, title in anchor_items],
+            html.Div(
+                html.Aside(
+                    dac.Anchor(
+                        affix=False,
+                        targetContainer="#content-scroll",
+                        targetOffset=96,
+                        items=anchor_items,
+                    ),
+                    id="document-anchor",
+                    className="fixed w-44 overflow-y-auto",
                 ),
-                className="sticky top-6 hidden w-44 shrink-0 xl:block",
+                className="hidden w-44 shrink-0 xl:block",
             ),
         ],
         className="mx-auto flex w-full max-w-[1680px] items-start gap-8",
     )
+
+
+def document_prose_sections(prose: str):
+    """Split at real Markdown headings, leaving fenced code and inline formatting intact."""
+    lines = prose.splitlines(keepends=True)
+    headings = []
+    tokens = DOCUMENT_MARKDOWN.parse(prose)
+    for index, token in enumerate(tokens):
+        if token.type == "heading_open" and token.level == 0 and token.tag in {"h2", "h3"} and token.map:
+            inline = tokens[index + 1]
+            title = "".join(child.content for child in inline.children or [] if child.type in {"text", "code_inline"})
+            headings.append((token.map[0], title))
+    cursor = 0
+    title = None
+    for line, next_title in headings:
+        if line > cursor:
+            yield title, "".join(lines[cursor:line])
+        cursor, title = line, next_title
+    if cursor < len(lines):
+        yield title, "".join(lines[cursor:])
+
+
+def document_prose_navigation(prose, key, class_name, table_index, heading_count):
+    children, anchors = [], []
+    for title, section_prose in document_prose_sections(prose):
+        blocks, count = document_prose_blocks(section_prose, key, class_name, table_index)
+        table_index += count
+        if title:
+            heading_count += 1
+            section = "api" if title == "API" else f"section-{heading_count}"
+            anchors.append({"key": section, "href": f"#{section}", "title": title})
+            children.append(html.Div(blocks, id=section, className="min-w-0 flex flex-col gap-6 scroll-mt-24"))
+        else:
+            children.extend(blocks)
+    return children, anchors, table_index, heading_count
 
 
 def document_directive_content(directive: str | None, payload: str, locale: str, markdown_class_name: str):
@@ -321,15 +368,19 @@ def render_document_page(key: str, get_relative_path, locale="zh-cn"):
     pending_cards = []
     cursor = 0
     parameter_table_count = 0
+    anchor_items = []
+    heading_count = 0
 
     def append_prose(prose: str) -> None:
-        nonlocal parameter_table_count
-        blocks, count = document_prose_blocks(prose, key, markdown_class_name, parameter_table_count)
+        nonlocal parameter_table_count, heading_count
+        blocks, anchors, parameter_table_count, heading_count = document_prose_navigation(
+            prose, key, markdown_class_name, parameter_table_count, heading_count
+        )
         children.extend(blocks)
-        parameter_table_count += count
+        anchor_items.extend(anchors)
 
     def flush_cards():
-        grid = demo_grid(pending_cards)
+        grid = demo_grid(pending_cards, key)
         if grid is not None:
             children.append(grid)
             pending_cards.clear()
@@ -343,10 +394,25 @@ def render_document_page(key: str, get_relative_path, locale="zh-cn"):
         payload = (match.group(2) or "").strip()
         demo, blocks = document_directive_content(directive, payload, locale, markdown_class_name)
         if demo is not None:
-            pending_cards.append((demo, demo_card(demo, get_relative_path, locale)))
+            anchor_items.append({"key": demo.id, "href": f"#demo-{demo.id}", "title": demo_text(demo, locale)[0]})
+            pending_cards.append(
+                (
+                    demo,
+                    html.Div(
+                        demo_card(demo, get_relative_path, locale),
+                        id=f"demo-{demo.id}",
+                        className="min-w-0 scroll-mt-24",
+                    ),
+                )
+            )
         else:
             flush_cards()
             children.extend(blocks)
+            if directive == "api":
+                anchor_items.extend(
+                    {"key": f"api-{name.strip()}", "href": f"#api-{name.strip()}", "title": name.strip()}
+                    for name in payload.split(",")
+                )
         cursor = match.end()
 
     tail = markdown[cursor:]
@@ -354,7 +420,7 @@ def render_document_page(key: str, get_relative_path, locale="zh-cn"):
         flush_cards()
         append_prose(tail)
     flush_cards()
-    return document_layout(key, children, locale)
+    return document_layout(children, anchor_items)
 
 
 def relative_path(prefix: str, path: str) -> str:

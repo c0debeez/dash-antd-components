@@ -336,15 +336,29 @@ export const DragDropProvider = ({
         <DndProvider
             sensors={sensors}
             modifiers={modifiers}
-            onBeforeDragStart={(event) => publish("beforeDragStart", event)}
-            onCollision={(event, manager) => publish("collision", event, manager.dragOperation)}
-            onDragStart={(event) => {
-                lastMovePublishedAtRef.current = null;
-                publish("dragStart", event);
-            }}
-            onDragMove={publishMove}
-            onDragOver={(event) => publish("dragOver", event)}
-            onDragEnd={finishDrag}
+            // dnd-kit waits for React rendering when these callbacks are present, even if they do nothing.
+            onBeforeDragStart={
+                publishState || eventTypes.includes("beforeDragStart")
+                    ? (event) => publish("beforeDragStart", event)
+                    : undefined
+            }
+            onCollision={
+                eventTypes.includes("collision")
+                    ? (event, manager) => publish("collision", event, manager.dragOperation)
+                    : undefined
+            }
+            onDragStart={
+                publishState || eventTypes.includes("dragStart") ? (event) => publish("dragStart", event) : undefined
+            }
+            onDragMove={eventTypes.includes("dragMove") ? publishMove : undefined}
+            onDragOver={
+                publishState || eventTypes.includes("dragOver") ? (event) => publish("dragOver", event) : undefined
+            }
+            onDragEnd={
+                publishState || eventTypes.includes("dragEnd") || eventTypes.includes("dragMove")
+                    ? finishDrag
+                    : undefined
+            }
         >
             {children}
         </DndProvider>

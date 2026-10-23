@@ -1073,6 +1073,8 @@ def sunburst_chart():
             "type": "sunburst",
             "data": {"value": SUNBURST_DATA},
             "encode": {"value": "sum"},
+            "coordinate": {"type": "polar", "outerRadius": 0.88},
+            "legend": {"color": {"position": "top", "title": False, "crossPadding": 32}},
             "animate": {"enter": {"type": "waveIn"}},
             "interaction": {
                 "drillDown": {
