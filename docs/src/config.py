@@ -44,6 +44,9 @@ class Settings(BaseSettings):
         default=14, ge=1, validation_alias=AliasChoices("log_retention_days", "DOCS_LOG_RETENTION_DAYS")
     )
     access_log: bool = Field(default=True, validation_alias=AliasChoices("access_log", "DOCS_ACCESS_LOG"))
+    access_log_slow_ms: int = Field(
+        default=1000, ge=1, validation_alias=AliasChoices("access_log_slow_ms", "DOCS_ACCESS_LOG_SLOW_MS")
+    )
     api_title: str = "OpenAPI Documentation"
     api_version: str = "v0.0.1"
     backend_api_url: HttpUrl | None = None

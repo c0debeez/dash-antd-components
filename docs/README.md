@@ -49,6 +49,7 @@ terminal sink; the standard logging interface is preserved for Dash internals.
 | `DOCS_LOG_ROTATION_MB` | `100` | Rotate each worker's JSONL file at this size |
 | `DOCS_LOG_RETENTION_DAYS` | `14` | Retain that worker's rotated files for this many days |
 | `DOCS_ACCESS_LOG` | `true` | Enable HTTP completion summaries |
+| `DOCS_ACCESS_LOG_SLOW_MS` | `1000` | Warn when an HTTP request reaches this duration in milliseconds |
 
 For production file collection, configure `DOCS_LOG_DIR=logs` or an absolute
 mounted path such as `/var/log/dash-docs`. Each process writes `docs-<pid>.jsonl`
@@ -65,7 +66,17 @@ is no longer used: terminal logs are readable text and file logs are always JSON
 HTTP requests receive a generated `X-Request-ID`; logs in that request carry the
 same ID, including Dash callbacks. Summaries contain the method, route template,
 status, duration and completion state. SSE is not buffered; its duration covers
-the whole stream. Uvicorn access logs are disabled to avoid duplicates. Unhandled
+the whole stream and does not trigger slow-request warnings for its lifetime.
+Console access lines align method, target, status and duration;
+normal requests omit the redundant completion flag. Registered documentation
+pages show their public paths, while dynamic API paths keep their route templates.
+Successful static assets and reload polling are hidden only from the console;
+JSONL files still collect them at INFO. Use `DOCS_LOG_LEVEL=DEBUG` to show them in
+the terminal too. Slow, incomplete and failed requests are always visible at
+WARNING or ERROR unless the configured minimum level filters them out; these
+lines include a short request ID. The reload supervisor configures logging but
+does not construct a Dash app, avoiding duplicate MCP registration messages.
+Uvicorn access logs are disabled to avoid duplicates. Unhandled
 exceptions propagate to the ASGI server for traceback logging, while handled
 callback and Redis errors are logged where they are handled.
 

@@ -1,10 +1,12 @@
 import json
 import os
+import runpy
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 import tomllib
 from app import app, fastapi_app, main
 from fastapi import FastAPI
@@ -63,6 +65,22 @@ def test_docs_app_main_runs_the_uvicorn_development_server(monkeypatch):
     assert os.environ["DOCS_DEV_TOOLS"] == "true"
     monkeypatch.chdir(ROOT)
     Config("app:app", reload=True, reload_excludes=reload_excludes)
+
+
+@pytest.mark.parametrize("module_name", ["__main__", "__mp_main__"])
+def test_reload_entrypoints_do_not_construct_an_application(monkeypatch, module_name):
+    calls = []
+
+    def unexpected_factory(*args, **kwargs):
+        raise AssertionError("The reloader must leave app creation to the ASGI module import")
+
+    monkeypatch.setattr("src.create_app", unexpected_factory)
+    monkeypatch.setattr("uvicorn.run", lambda *args, **kwargs: calls.append((args, kwargs)))
+    monkeypatch.setenv("DOCS_DEV_TOOLS", "false")
+    namespace = runpy.run_path(str(ROOT / "app.py"), run_name=module_name)
+    assert "fastapi_app" not in namespace
+    assert "app" not in namespace
+    assert len(calls) == (1 if module_name == "__main__" else 0)
 
 
 def test_vercel_configures_the_documentation_fastapi_function():

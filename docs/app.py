@@ -4,17 +4,21 @@ import os
 from pathlib import Path
 
 import uvicorn
+from src.config import load_settings
+from src.extensions.init_logging import configure_logging
 
 from src import asgi_app, create_app
 
-fastapi_app = create_app()
-app = asgi_app(fastapi_app)
+if __name__ not in {"__main__", "__mp_main__"}:
+    fastapi_app = create_app()
+    app = asgi_app(fastapi_app)
 
 
 def main() -> None:
     """Run the documentation ASGI application from the docs directory."""
     # Uvicorn reload imports app:app in a child process; pass the local dev setting to it.
     os.environ["DOCS_DEV_TOOLS"] = "true"
+    configure_logging(load_settings())
     docs_root = Path(__file__).resolve().parent
     project_root = docs_root.parent
     reload_excludes = [

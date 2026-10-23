@@ -8,6 +8,7 @@ import os
 import re
 import sys
 import time
+from types import SimpleNamespace
 
 import pytest
 from fastapi import FastAPI
@@ -28,6 +29,23 @@ def records():
         yield messages
     finally:
         logger.remove(sink)
+
+
+def log_http_response(path, *, route=None, status=200, method="GET", complete=True, content_type=None, **middleware_options):
+    async def endpoint(scope, receive, send):
+        headers = [(b"content-type", content_type.encode("ascii"))] if content_type else []
+        await send({"type": "http.response.start", "status": status, "headers": headers})
+        if complete:
+            await send({"type": "http.response.body", "body": b""})
+
+    async def receive():
+        raise AssertionError("Access logging must not read the request body")
+
+    async def send(message):
+        pass
+
+    scope = {"type": "http", "method": method, "path": path, "route": SimpleNamespace(path=route or path)}
+    asyncio.run(RequestLoggingMiddleware(endpoint, **middleware_options)(scope, receive, send))
 
 
 def test_configuration_is_idempotent_and_keeps_external_sinks(records, capsys):
@@ -76,14 +94,150 @@ def test_settings_accept_documented_environment_names(monkeypatch):
     monkeypatch.setenv("DOCS_LOG_RETENTION_DAYS", "7")
     monkeypatch.setenv("DOCS_LOG_LEVEL", "DEBUG")
     monkeypatch.setenv("DOCS_ACCESS_LOG", "false")
+    monkeypatch.setenv("DOCS_ACCESS_LOG_SLOW_MS", "250")
     settings = load_settings()
     assert str(settings.log_dir) == "logs"
     assert (settings.log_rotation_mb, settings.log_retention_days) == (25, 7)
     assert (settings.log_level, settings.access_log) == ("DEBUG", False)
+    assert settings.access_log_slow_ms == 250
     with pytest.raises(ValueError):
         Settings.model_validate({"log_rotation_mb": 0})
     with pytest.raises(ValueError):
         Settings.model_validate({"log_retention_days": 0})
+    with pytest.raises(ValueError):
+        Settings.model_validate({"access_log_slow_ms": 0})
+
+
+@pytest.mark.parametrize("status", [200, 304])
+@pytest.mark.parametrize(
+    "path,route,kind,prefix",
+    [
+        ("/_reload-hash", "/_reload-hash", "poll", "/"),
+        ("/_favicon.ico", "/_favicon.ico", "asset", "/"),
+        ("/assets/app.js", "/assets/{path:path}", "asset", "/"),
+        (
+            "/_dash-component-suites/package/component.js",
+            "/_dash-component-suites/{package_name}/{fingerprinted_path:path}",
+            "asset",
+            "/",
+        ),
+        ("/docs/_reload-hash", "/docs/_reload-hash", "poll", "/docs/"),
+    ],
+)
+def test_quiet_successes_still_reach_json_files(tmp_path, capsys, status, path, route, kind, prefix):
+    try:
+        configure_logging(Settings(log_dir=tmp_path))
+        log_http_response(path, route=route, status=status, route_prefix=prefix)
+        logger.complete()
+        assert capsys.readouterr().err == ""
+        content = (tmp_path / f"docs-{os.getpid()}.jsonl").read_text(encoding="utf-8")
+        items = [json.loads(line)["record"] for line in content.splitlines()]
+        assert len(items) == 1
+        assert items[0]["extra"]["event"] == "http_request"
+        assert items[0]["extra"]["request_kind"] == kind
+        assert items[0]["extra"]["status"] == status
+        assert items[0]["extra"]["completed"] is True
+    finally:
+        configure_logging(Settings())
+
+
+def test_debug_console_shows_successful_polling(capsys):
+    try:
+        configure_logging(Settings(log_level="DEBUG"))
+        log_http_response("/_reload-hash")
+        logger.complete()
+        output = capsys.readouterr().err
+        assert "HTTP GET     /_reload-hash" in output
+        assert re.search(r"200\s+\d+\.\d ms", output)
+        assert "completed=True" not in output
+    finally:
+        configure_logging(Settings())
+
+
+@pytest.mark.parametrize("status,level", [(404, "WARNING"), (500, "ERROR")])
+def test_asset_failures_are_visible_on_console(records, capsys, status, level):
+    configure_logging(Settings())
+    log_http_response("/assets/private-input.js", route="/assets/{path:path}", status=status)
+    logger.complete()
+    output = capsys.readouterr().err
+    summary = next(item.record for item in records if item.record["extra"].get("event") == "http_request")
+    assert f" | {level:<8} | HTTP GET     /assets/*" in output
+    assert "request=" in output
+    assert "private-input" not in output
+    assert summary["level"].name == level
+
+
+def test_slow_poll_is_visible_with_duration_and_request_id(records, capsys, monkeypatch):
+    configure_logging(Settings())
+    times = iter([0.0, 0.125])
+    monkeypatch.setattr(init_logging, "perf_counter", lambda: next(times))
+    log_http_response("/_reload-hash", slow_request_ms=100)
+    logger.complete()
+    output = capsys.readouterr().err
+    summary = next(item.record for item in records if item.record["extra"].get("event") == "http_request")
+    assert " | WARNING  | HTTP GET     /_reload-hash" in output
+    assert "125.0 ms [slow; request=" in output
+    assert summary["extra"]["slow"] is True
+    assert summary["extra"]["duration_ms"] == 125.0
+
+
+def test_incomplete_poll_is_visible_on_console(records, capsys):
+    configure_logging(Settings())
+    log_http_response("/_reload-hash", complete=False)
+    logger.complete()
+    output = capsys.readouterr().err
+    summary = next(item.record for item in records if item.record["extra"].get("event") == "http_request")
+    assert summary["level"].name == "WARNING"
+    assert "[incomplete; request=" in output
+    assert summary["extra"]["completed"] is False
+
+
+def test_normal_dash_callbacks_remain_visible_on_console(records, capsys):
+    configure_logging(Settings())
+    log_http_response("/_dash-update-component", method="POST")
+    logger.complete()
+    output = capsys.readouterr().err
+    summary = next(item.record for item in records if item.record["extra"].get("event") == "http_request")
+    assert "HTTP POST    /_dash-update-component" in output
+    assert summary["extra"]["request_kind"] == "callback"
+    assert summary["level"].name == "INFO"
+
+
+def test_sse_lifetime_is_not_reported_as_a_slow_request(records, capsys, monkeypatch):
+    configure_logging(Settings())
+    times = iter([0.0, 2.0])
+    monkeypatch.setattr(init_logging, "perf_counter", lambda: next(times))
+    log_http_response("/api/stream", content_type="text/event-stream; charset=utf-8")
+    logger.complete()
+    output = capsys.readouterr().err
+    summary = next(item.record for item in records if item.record["extra"].get("event") == "http_request")
+    assert "2000.0 ms" in output
+    assert summary["level"].name == "INFO"
+    assert summary["extra"]["streaming"] is True
+    assert summary["extra"]["duration_ms"] == 2000.0
+    assert summary["extra"]["slow"] is False
+
+
+@pytest.mark.parametrize(
+    "path,route,prefix,expected",
+    [
+        ("/", "{path:path}", "/", "/"),
+        ("/components/button", "{path:path}", "/", "/components/button"),
+        ("/private-page", "{path:path}", "/", "<page>"),
+        ("/items/private-item", "/items/{item_id}", "/", "/items/{item_id}"),
+        ("/docs/components/button", "/docs/{path:path}", "/docs/", "/docs/components/button"),
+    ],
+)
+def test_access_targets_use_only_public_paths_or_route_templates(records, path, route, prefix, expected):
+    log_http_response(
+        path,
+        route=route,
+        route_prefix=prefix,
+        page_paths=frozenset({"/components/button", "/docs/components/button"}),
+    )
+    summary = next(item.record for item in records if item.record["extra"].get("event") == "http_request")
+    assert summary["extra"]["target"] == expected
+    assert "private-" not in str(summary)
 
 
 def test_interactive_console_uses_requested_colors(monkeypatch):

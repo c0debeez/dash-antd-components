@@ -10,6 +10,7 @@ from time import perf_counter
 from uuid import uuid4
 
 from loguru import logger
+from starlette.datastructures import Headers
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from ..config import DOCS_ROOT, Settings
@@ -54,14 +55,29 @@ def redirect_logger(standard_logger: logging.Logger) -> None:
     standard_logger.setLevel(logging.NOTSET)
 
 
+def _console_record_visible(record, *, verbose: bool) -> bool:
+    extra = record["extra"]
+    if verbose or extra.get("event") != "http_request":
+        return True
+    return (
+        extra.get("request_kind") not in {"asset", "poll"}
+        or record["level"].no >= logging.WARNING
+        or extra.get("slow", False)
+        or extra.get("failed", False)
+        or not extra.get("completed", True)
+    )
+
+
 def _create_sinks(settings: Settings, log_dir: Path | None, colorize: bool) -> list[int]:
     sink_ids = []
+    verbose = settings.log_level in {"TRACE", "DEBUG"}
     try:
         sink_ids.append(
             logger.add(
                 _write_stderr,
                 level=settings.log_level,
                 format=CONSOLE_FORMAT,
+                filter=lambda record: _console_record_visible(record, verbose=verbose),
                 enqueue=True,
                 backtrace=False,
                 diagnose=False,
@@ -131,9 +147,70 @@ def configure_logging(settings: Settings) -> None:
 class RequestLoggingMiddleware:
     """Trace HTTP requests without reading bodies or buffering streamed output."""
 
-    def __init__(self, app: ASGIApp, access_log: bool = True) -> None:
+    def __init__(
+        self,
+        app: ASGIApp,
+        access_log: bool = True,
+        slow_request_ms: int = 1000,
+        route_prefix: str = "/",
+        page_paths: frozenset[str] = frozenset(),
+    ) -> None:
         self.app = app
         self.access_log = access_log
+        self.slow_request_ms = slow_request_ms
+        self.route_prefix = f"/{route_prefix.strip('/')}".rstrip("/")
+        self.page_paths = page_paths | {self.route_prefix or "/", f"{self.route_prefix}/"}
+
+    def _request_target(self, scope: Scope) -> tuple[str, str, str]:
+        route_path = getattr(scope.get("route"), "path", None)
+        route = f"/{route_path.lstrip('/')}" if route_path else "<unmatched>"
+        path = scope.get("path", "")
+        relative = path.removeprefix(self.route_prefix) if self.route_prefix else path
+        if relative.startswith(("/assets/", "/_dash-component-suites/", "/_dash-startup-loading/")):
+            family = relative.split("/", 2)[1]
+            return route, f"{self.route_prefix}/{family}/*", "asset"
+        if relative in {"/_favicon.ico", "/favicon.ico"}:
+            return route, f"{self.route_prefix}{relative}", "asset"
+        if relative in {"/_reload-hash", "/_alive"}:
+            return route, f"{self.route_prefix}{relative}", "poll"
+        if path in self.page_paths:
+            return route, path, "page"
+        if relative == "/_dash-update-component":
+            return route, route, "callback"
+        # Never reveal arbitrary catch-all URLs or dynamic API path parameters.
+        if route_path in {"{path:path}", "/{path:path}", f"{self.route_prefix}/{{path:path}}"}:
+            return route, "<page>", "page"
+        return route, route, "request"
+
+    def _log_request(
+        self, scope: Scope, request_id: str, started: float, status: int, completed: bool, failed: bool, streaming: bool
+    ) -> None:
+        route, target, kind = self._request_target(scope)
+        elapsed_ms = (perf_counter() - started) * 1000
+        slow = not streaming and elapsed_ms >= self.slow_request_ms
+        level = "ERROR" if failed or status >= 500 else "WARNING" if status >= 400 or slow or not completed else "INFO"
+        flags = []
+        if slow:
+            flags.append("slow")
+        if failed:
+            flags.append("failed")
+        elif not completed:
+            flags.append("incomplete")
+        if flags or status >= 400:
+            flags.append(f"request={request_id[:8]}")
+        suffix = f" [{'; '.join(flags)}]" if flags else ""
+        logger.bind(
+            event="http_request",
+            request_kind=kind,
+            route=route,
+            target=target,
+            status=status,
+            duration_ms=round(elapsed_ms, 2),
+            completed=completed,
+            failed=failed,
+            slow=slow,
+            streaming=streaming,
+        ).log(level, "HTTP {:<7} {:<32} {:>3} {:>8.1f} ms{}", scope["method"], target, status, elapsed_ms, suffix)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -144,11 +221,14 @@ class RequestLoggingMiddleware:
         status = 500
         completed = False
         failed = False
+        streaming = False
 
         async def send_with_request_id(message: Message) -> None:
-            nonlocal status, completed
+            nonlocal status, completed, streaming
             if message["type"] == "http.response.start":
                 status = message["status"]
+                content_type = Headers(raw=message.get("headers", [])).get("content-type", "")
+                streaming = content_type.partition(";")[0].strip().lower() == "text/event-stream"
                 message = {
                     **message,
                     "headers": [(name, value) for name, value in message.get("headers", []) if name.lower() != b"x-request-id"]
@@ -166,11 +246,5 @@ class RequestLoggingMiddleware:
                 raise
             finally:
                 if self.access_log:
-                    # Route templates avoid logging URL parameters or unmatched user input.
-                    route = getattr(scope.get("route"), "path", "<unmatched>")
-                    duration_ms = round((perf_counter() - started) * 1000, 2)
-                    level = "ERROR" if failed or status >= 500 else "WARNING" if status >= 400 else "INFO"
-                    logger.bind(route=route, status=status, duration_ms=duration_ms, completed=completed, failed=failed).log(
-                        level, "HTTP {} {} -> {} ({} ms, completed={})", scope["method"], route, status, duration_ms, completed
-                    )
+                    self._log_request(scope, request_id, started, status, completed, failed, streaming)
                     # Unhandled exceptions propagate; the ASGI server owns their traceback.

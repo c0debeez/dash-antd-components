@@ -56,11 +56,19 @@ def create_app(config: Mapping[str, Any] | None = None) -> FastAPI:
 
     from .api import register_api
     from .extensions import register_extensions
+    from .utils.catalog import PAGES_BY_KEY
 
     register_api(app)
     register_extensions(app)
     app.add_middleware(DashCompressionMiddleware)
-    app.add_middleware(RequestLoggingMiddleware, access_log=settings.access_log)
+    prefix = app.state.dash.config.routes_pathname_prefix.rstrip("/")
+    app.add_middleware(
+        RequestLoggingMiddleware,
+        access_log=settings.access_log,
+        slow_request_ms=settings.access_log_slow_ms,
+        route_prefix=prefix,
+        page_paths=frozenset(f"{prefix}/components/{key}" for key in PAGES_BY_KEY),
+    )
     return app
 
 
