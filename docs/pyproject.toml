@@ -7,7 +7,7 @@ dependencies = [
     "dash-splash-plugin",
     "dash[async,fastapi]==4.5.0rc1",
     "babel>=2.18.0",
-    "fastapi>=0.141.1",
+    "fastapi>=0.161.1",
     "httpx>=0.28.1",
     "markdown-it-py>=4.0",
     "openai==3.7.0",
