@@ -102,6 +102,7 @@
         "antd": "^6.6.7",
         "antd-img-crop": "^4.30.0",
         "dayjs": "^1.11.21",
+        "eventsource-parser": "^4.1.2",
         "lodash": "4.17.23",
         "lottie-react": "^3.1.0",
         "nprogress": "^0.2.0",

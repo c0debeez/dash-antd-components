@@ -77,6 +77,8 @@ def get_stream():
                 url="/api/event-source-get",
                 immediate=False,
                 streamDataThrottle=50,
+                messageThrottle=100,
+                streamDataMaxLength=20000,
             ),
             dac.Paragraph(
                 "生成内容将在这里逐步显示。",
@@ -106,6 +108,8 @@ def post_stream():
                 body={"message": "请总结实时流式传输对生成式应用的价值"},
                 immediate=False,
                 streamDataThrottle=50,
+                messageThrottle=100,
+                streamDataMaxLength=20000,
             ),
             dac.Paragraph(
                 "生成内容将在这里逐步显示。",

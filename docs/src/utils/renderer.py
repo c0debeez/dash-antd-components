@@ -263,27 +263,31 @@ def demo_grid(entries, page_key: str | None = None):
             className="grid grid-cols-1 items-start gap-5 md:grid-cols-2",
         )
 
-    def columns_grid(cards):
-        return html.Div(
-            [html.Div(card, className="mb-5 inline-block w-full min-w-0 break-inside-avoid") for card in cards],
-            className="columns-1 gap-5 xl:columns-2",
+    def masonry_grid(cards):
+        return dac.Masonry(
+            items=[{"key": demo.id, "data": demo.id, "children": card} for demo, card in cards],
+            columns={"xs": 1, "xl": 2},
+            gutter=20,
+            fresh=True,
+            className="usage-demo-masonry w-full min-w-0",
+            styles={"item": {"minWidth": 0}},
         )
 
     if not any(demo.id == "icon-catalog" for demo, _ in entries):
-        return columns_grid([card for _, card in entries])
+        return masonry_grid(entries)
 
     sections = []
     regular_cards = []
     for demo, card in entries:
         if demo.id == "icon-catalog":
             if regular_cards:
-                sections.append(columns_grid(regular_cards))
+                sections.append(masonry_grid(regular_cards))
                 regular_cards = []
             sections.append(html.Div(card, className="mb-5 w-full"))
         else:
-            regular_cards.append(card)
+            regular_cards.append((demo, card))
     if regular_cards:
-        sections.append(columns_grid(regular_cards))
+        sections.append(masonry_grid(regular_cards))
     return html.Div(sections, className="w-full")
 
 

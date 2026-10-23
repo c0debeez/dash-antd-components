@@ -1,4 +1,5 @@
 import { DashBaseProps } from "props/shared/dash";
+import type { JSONValue } from "props/shared/compound";
 
 export type EventSourceStatus = "CONNECTING" | "CONNECTED" | "DISCONNECTED";
 
@@ -11,6 +12,8 @@ export interface EventSourceMessage {
     data: string | null;
     /** Timestamp in milliseconds when the message was received */
     timestamp: number;
+    /** Monotonic receive sequence within this subscription */
+    sequence?: number;
 }
 
 export interface EventSourceErrorEvent {
@@ -27,41 +30,57 @@ export interface EventSourceErrorEvent {
 export interface EventSourceProps extends DashBaseProps {
     /** URL to connect to */
     url: string;
-    /** List of event names to listen to */
+    /** Additional named events to receive alongside the default message event. Defaults to [] */
     events?: string[];
     /** Additional headers to send with the request */
-    headers?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    headers?: Record<string, string>;
     /**
      * Body to send with fetch-based SSE requests. Objects and lists are JSON encoded automatically.
      */
-    body?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    body?: JSONValue;
     /** Whether to send credentials (cookies, authorization headers) with the request */
     withCredentials?: boolean;
-    /** Whether to connect immediately on component mount */
+    /** Whether to connect immediately on component mount. Defaults to true */
     immediate?: boolean;
-    /** Whether to reconnect automatically when the connection is disconnected */
+    /** Whether to reconnect after transient failures. Defaults to false. Uses fetch for resumable requests */
     autoReconnect?: boolean;
-    /** Maximum number of reconnect attempts */
+    /** Maximum consecutive reconnect attempts. Omit for unlimited attempts */
     reconnectRetries?: number;
-    /** Delay in milliseconds before reconnecting */
+    /** Initial reconnect delay in milliseconds. Defaults to 1000; a server retry field overrides it */
     reconnectDelay?: number;
-    /** HTTP method to use (GET, POST, etc.) */
+    /** Maximum exponential reconnect delay in milliseconds. Defaults to 30000 */
+    reconnectMaxDelay?: number;
+    /** Allow retry or visibility-resume of methods other than GET/HEAD. Defaults to false; requires server-side idempotency */
+    retryUnsafeMethods?: boolean;
+    /** HTTP method to use (GET, POST, etc.). Defaults to GET */
     method?: string;
-    /** Operation to perform on the EventSource connection */
+    /** Open a new subscription (clears text and cursor), or close it. Resets to null after execution */
     operation?: "open" | "close" | null;
-    /** Whether to keep the connection open when the page is hidden */
+    /** Keep the connection open while hidden. Defaults to true; false resumes visibility-paused subscriptions when replay is allowed */
     openWhenHidden?: boolean;
     /** Current connection status */
     status?: EventSourceStatus;
     /** Latest received payload as text */
     data?: string | null;
-    /** Complete text accumulated from received events in the current connection */
+    /** Accumulated text for this subscription, preserved during reconnects and visibility pauses */
     streamData?: string | null;
     /** Minimum milliseconds between streamData updates. Defaults to 50 */
     streamDataThrottle?: number;
+    /** Accumulate and publish streamData. Defaults to true */
+    streamDataEnabled?: boolean;
+    /** Maximum retained streamData characters, keeping the newest text. Defaults to 0 (unlimited) */
+    streamDataMaxLength?: number;
+    /** Batch message updates over this many milliseconds. Defaults to 0 (publish every event) */
+    messageThrottle?: number;
+    /** Maximum events per published batch. Defaults to 100; a full batch is flushed immediately */
+    messageBatchSize?: number;
+    /** Maximum buffered SSE event characters. Defaults to 1048576; oversized events terminate the connection */
+    maxEventSize?: number;
     /** Latest received message */
     message?: EventSourceMessage | null;
-    /** Last server-sent event ID */
+    /** Ordered events in the latest batch, published only when messageThrottle is greater than 0 */
+    messages?: EventSourceMessage[];
+    /** Last SSE cursor, including inherited and empty IDs. Fetch resumes with Last-Event-ID; server replay is required */
     lastEventId?: string | null;
     /** Latest received event name */
     event?: string | null;

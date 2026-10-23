@@ -9,7 +9,10 @@ from src.utils.renderer import document_prose_sections, render_document_page
 def descendants(node):
     if isinstance(node, Component):
         yield node
-        yield from descendants(getattr(node, "children", None))
+        yield from descendants(node.to_plotly_json()["props"])
+    elif isinstance(node, dict):
+        for value in node.values():
+            yield from descendants(value)
     elif isinstance(node, (list, tuple)):
         for child in node:
             yield from descendants(child)

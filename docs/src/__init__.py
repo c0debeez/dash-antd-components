@@ -20,7 +20,9 @@ def create_app(config: Mapping[str, Any] | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         app.state.redis = (
-            Redis.from_url(settings.redis_url, decode_responses=True) if settings.redis_url and not settings.testing else None
+            Redis.from_url(settings.redis_url, decode_responses=True)
+            if settings.redis_url and not settings.testing
+            else None
         )
         try:
             async with create_api_client(app) as client:

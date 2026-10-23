@@ -39,10 +39,20 @@ def test_added_form_rows_follow_pointer_and_commit_order(dash_duo):
     source.find_element("css selector", "input").send_keys("Alice")
     handle = source.find_element("css selector", "[data-dnd-handle]")
     initial_top = source.rect["y"]
+    initial_height = dash_duo.find_element("#form-sortable-list").rect["height"]
     dash_duo.driver.execute_script(
-        """window.formDragTiming = {requests: 0};
+        """window.formDragTiming = {requests: 0, siblingMotion: false};
         const row = arguments[0];
         const timing = window.formDragTiming;
+        const sampleMotion = () => {
+            if (timing.release !== undefined) return;
+            const siblings = row.parentElement.querySelectorAll('[data-dnd-sortable]:not([data-dnd-placeholder])');
+            if ([...siblings].some(item => item !== row && item.getAnimations().some(a => a.playState === 'running'))) {
+                timing.siblingMotion = true;
+            }
+            requestAnimationFrame(sampleMotion);
+        };
+        requestAnimationFrame(sampleMotion);
         document.addEventListener('pointermove', event => {
             if (event.buttons === 1 && timing.move === undefined) timing.move = performance.now();
         });
@@ -70,6 +80,10 @@ def test_added_form_rows_follow_pointer_and_commit_order(dash_duo):
     try:
         wait.until(lambda _driver: source.rect["y"] < initial_top - 15)
         assert source.is_displayed()
+        placeholder = dash_duo.find_element("#form-sortable-list [data-dnd-placeholder]")
+        assert placeholder.get_attribute("aria-hidden") == "true"
+        assert abs(placeholder.rect["height"] - source.rect["height"]) < 1
+        assert abs(dash_duo.find_element("#form-sortable-list").rect["height"] - initial_height) < 1
         target = dash_duo.find_element('[data-dnd-sortable="form-sortable-0"]')
         ActionChains(dash_duo.driver).move_to_element(target).pause(0.3).release().perform()
     finally:
@@ -85,10 +99,13 @@ def test_added_form_rows_follow_pointer_and_commit_order(dash_duo):
     timing = dash_duo.driver.execute_script(
         """const t=window.formDragTiming;const row=document.querySelector('[data-dnd-sortable="form-sortable-2"]');
         return {start:t.started-t.move,end:t.finished-t.release,same:row===window.draggedFormRow,requests:t.requests,
+            siblingMotion:t.siblingMotion,
             state:row.dataset.dndState, animations:row.getAnimations().map(a=>a.playState)};"""
     )
     print("Form drag timing (ms):", timing)
     assert timing["same"] is True
+    assert timing["siblingMotion"] is True
+    assert dash_duo.find_elements("#form-sortable-list [data-dnd-placeholder]") == []
     assert timing["requests"] == 0
     assert timing["animations"] == []
     assert timing["start"] < 200

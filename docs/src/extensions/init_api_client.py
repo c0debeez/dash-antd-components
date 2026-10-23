@@ -13,7 +13,9 @@ from ..utils.api import API
 def create_api_client(app: FastAPI) -> httpx.AsyncClient:
     settings: Settings = app.state.settings
     return httpx.AsyncClient(
-        base_url=str(settings.backend_api_url).rstrip("/") + "/" if settings.backend_api_url else "http://api.internal/",
+        base_url=str(settings.backend_api_url).rstrip("/") + "/"
+        if settings.backend_api_url
+        else "http://api.internal/",
         transport=None if settings.backend_api_url else httpx.ASGITransport(app=app, raise_app_exceptions=False),
         timeout=httpx.Timeout(settings.backend_api_timeout, connect=5.0, pool=5.0),
         limits=httpx.Limits(max_connections=100, max_keepalive_connections=20),

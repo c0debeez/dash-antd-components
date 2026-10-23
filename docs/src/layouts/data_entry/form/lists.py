@@ -94,7 +94,6 @@ def sortable_row(user_id, index, first="", last=""):
         handleStyle={"order": -1, "width": 32, "height": 32, "padding": 0, "cursor": "move"},
         style={"display": "flex", "alignItems": "center", "gap": 8, "maxWidth": 560, "marginBottom": 8},
         publishState=False,
-        feedback="move",
         dropAnimation=None,
         transition={"duration": 200, "easing": "cubic-bezier(0.25, 1, 0.5, 1)", "idle": False},
     )

@@ -3511,7 +3511,7 @@ msgid "api.Empty.styles"
 msgstr "语义化 DOM 内联样式配置，支持对象或命名函数引用。可配置节点：description, footer, image, root"
 
 msgid "api.EventSource.autoReconnect"
-msgstr "连接断开后是否自动重连"
+msgstr "发生临时故障后是否自动重连，默认为 false；启用后使用 Fetch 进行可恢复请求"
 
 msgid "api.EventSource.body"
 msgstr "fetch SSE 请求的请求体；对象和列表会自动编码为 JSON"
@@ -3529,7 +3529,7 @@ msgid "api.EventSource.event"
 msgstr "最近一次接收的事件名称"
 
 msgid "api.EventSource.events"
-msgstr "需要监听的服务端事件名称列表"
+msgstr "除默认 message 事件外需要接收的命名事件列表，默认为 []"
 
 msgid "api.EventSource.headers"
 msgstr "请求附带的额外请求头"
@@ -3538,37 +3538,37 @@ msgid "api.EventSource.id"
 msgstr "用于 Dash 回调识别组件的唯一 ID"
 
 msgid "api.EventSource.immediate"
-msgstr "组件挂载后是否立即建立连接"
+msgstr "组件挂载后是否立即建立连接，默认为 true"
 
 msgid "api.EventSource.key"
 msgstr "React 渲染列表时使用的唯一键"
 
 msgid "api.EventSource.lastEventId"
-msgstr "最近一次服务端事件 ID"
+msgstr "最近的 SSE 游标，包含继承和空 ID；Fetch 重连会携带 Last-Event-ID，需服务端支持回放"
 
 msgid "api.EventSource.message"
 msgstr "最近一次接收的消息内容"
 
 msgid "api.EventSource.method"
-msgstr "请求使用的 HTTP 方法，例如 GET 或 POST"
+msgstr "请求使用的 HTTP 方法，例如 GET 或 POST，默认为 GET"
 
 msgid "api.EventSource.openWhenHidden"
-msgstr "页面不可见时是否保持连接"
+msgstr "页面不可见时是否保持连接，默认为 true；false 会暂停连接，并在允许重放时恢复因页面隐藏而暂停的订阅"
 
 msgid "api.EventSource.operation"
-msgstr "通过 Dash 回调控制连接的操作"
+msgstr "打开新订阅（清空文本与游标）或关闭订阅；执行后重置为 null"
 
 msgid "api.EventSource.reconnectDelay"
-msgstr "重连前等待的毫秒数"
+msgstr "首次重连等待的毫秒数，默认为 1000；服务端 retry 字段可覆盖此值"
 
 msgid "api.EventSource.reconnectRetries"
-msgstr "最大重连次数"
+msgstr "连续重连的最大尝试次数，省略时不限制"
 
 msgid "api.EventSource.status"
 msgstr "当前连接状态"
 
 msgid "api.EventSource.streamData"
-msgstr "当前连接中累计接收的完整文本"
+msgstr "当前订阅累计的文本，故障重连和页面隐藏暂停期间保留"
 
 msgid "api.EventSource.streamDataThrottle"
 msgstr "streamData 两次更新之间的最小毫秒数，默认为 50"
@@ -3578,6 +3578,30 @@ msgstr "组件根元素的内联样式"
 
 msgid "api.EventSource.url"
 msgstr "SSE 服务连接地址"
+
+msgid "api.EventSource.reconnectMaxDelay"
+msgstr "指数退避重连的最大等待毫秒数，默认为 30000；服务端 retry 指定的更长等待时间优先"
+
+msgid "api.EventSource.retryUnsafeMethods"
+msgstr "允许 GET/HEAD 以外的方法在重试或页面恢复可见时重新请求，默认为 false；服务端必须保证幂等"
+
+msgid "api.EventSource.streamDataEnabled"
+msgstr "是否累计并发布 streamData，默认为 true"
+
+msgid "api.EventSource.streamDataMaxLength"
+msgstr "streamData 保留的最大字符数，超出时保留最新文本；默认为 0，表示不限制"
+
+msgid "api.EventSource.messageThrottle"
+msgstr "消息批量发布的时间间隔（毫秒）；默认为 0，逐条发布"
+
+msgid "api.EventSource.messageBatchSize"
+msgstr "每批最多发布的事件数，默认为 100；达到上限时立即发布"
+
+msgid "api.EventSource.maxEventSize"
+msgstr "SSE 事件缓冲区的最大字符数，默认为 1048576；超出时终止连接"
+
+msgid "api.EventSource.messages"
+msgstr "最近一批按接收顺序排列的事件，仅在 messageThrottle 大于 0 时发布"
 
 msgid "api.EventSource.withCredentials"
 msgstr "请求是否携带 Cookie、授权头等凭据"
@@ -21509,8 +21533,24 @@ msgstr "`Empty` 的属性与 Ant Design 语义保持一致；函数型配置使�
 
 msgid "document.event-source.block-1"
 msgstr ""
-"EventSource 用于接收服务端发送事件（SSE）。GET 使用浏览器原生 EventSource；POST、请求头或请求体会自动切换到 "
-"Fetch ReadableStream。"
+"EventSource 用于浏览器直接订阅外部 SSE 服务。同一 Dash 应用内的流式输出优先使用原生回调。普通 GET 使用浏览器原生 "
+"EventSource；自定义请求、自动重连或页面隐藏暂停使用 Fetch。\n"
+"\n"
+"开启 `autoReconnect` 后，故障重连会保留累计文本并携带 `Last-Event-ID`。服务端必须提供事件 ID "
+"和历史回放；游标本身不保证不丢不重，业务处理仍需幂等。跨域服务还需允许该请求头。手动 `operation=\"open\"` "
+"会开始新订阅并清空文本与游标。\n"
+"\n"
+"POST 等非安全方法只有在 `retryUnsafeMethods=True` "
+"时才会自动重试或恢复隐藏暂停的请求，必须先实现服务端幂等。`openWhenHidden=False` 不会恢复用户主动关闭的订阅。HTTP "
+"204、鉴权失败和无效响应类型会停止重试。\n"
+"\n"
+"高频流可设置 `messageThrottle=100`，通过 `messages` 接收有序批次；此时 `message` 和 `data` "
+"只表示批次最后一条事件。`messageBatchSize` 限制每批条数，达到上限会提前发布。`streamDataEnabled=False`"
+" 可关闭文本累计，或通过 `streamDataMaxLength` 限制保留长度。`streamDataThrottle` "
+"只控制累计文本，不会单独减少逐条消息回调。\n"
+"\n"
+"自动重连采用指数退避和随机抖动；服务端 `retry` 可设置基础等待时间。事件缓冲区默认限制为 1048576 个字符，超限后关闭连接。SSE "
+"的 `id`、`event` 和 `retry` 字段遵循协议语义，`events` 中的命名事件与默认 `message` 事件都会接收。"
 
 msgid "document.flex.block-1"
 msgstr ""

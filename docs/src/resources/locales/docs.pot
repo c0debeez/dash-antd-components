@@ -3495,6 +3495,30 @@ msgstr ""
 msgid "api.EventSource.url"
 msgstr ""
 
+msgid "api.EventSource.reconnectMaxDelay"
+msgstr ""
+
+msgid "api.EventSource.retryUnsafeMethods"
+msgstr ""
+
+msgid "api.EventSource.streamDataEnabled"
+msgstr ""
+
+msgid "api.EventSource.streamDataMaxLength"
+msgstr ""
+
+msgid "api.EventSource.messageThrottle"
+msgstr ""
+
+msgid "api.EventSource.messageBatchSize"
+msgstr ""
+
+msgid "api.EventSource.maxEventSize"
+msgstr ""
+
+msgid "api.EventSource.messages"
+msgstr ""
+
 msgid "api.EventSource.withCredentials"
 msgstr ""
 

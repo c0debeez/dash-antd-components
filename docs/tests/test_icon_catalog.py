@@ -113,4 +113,5 @@ def test_icon_catalog_precedes_factories_and_spans_demo_columns():
     basic = next(demo for demo in DEMOS if demo.id == "icon-basic")
     mixed = demo_grid([(demo, html.Div()), (basic, html.Div())])
     assert mixed.children[0].className == "mb-5 w-full"
-    assert "xl:columns-2" in mixed.children[1].className
+    assert mixed.children[1].__class__.__name__ == "Masonry"
+    assert mixed.children[1].columns == {"xs": 1, "xl": 2}

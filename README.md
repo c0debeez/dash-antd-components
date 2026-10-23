@@ -122,10 +122,16 @@ through the following tools:
 Examples of MCP tool arguments:
 
 ```json
-{"name": "dac_get_component", "arguments": {"component": "Button", "locale": "en"}}
+{"name": "dac_get_component", "arguments": {"component": "Button", "locale": "en-us"}}
+{"name": "dac_get_component", "arguments": {"component": "EventSource", "locale": "zh-cn", "include_documentation": true}}
 {"name": "dac_search_props", "arguments": {"query": "loading", "component": "Button"}}
-{"name": "dac_get_examples", "arguments": {"component": "Chart", "locale": "en"}}
+{"name": "dac_get_examples", "arguments": {"component": "Chart", "locale": "en-us"}}
 ```
+
+`dac_get_component` returns property metadata by default. Set
+`include_documentation` to `true` to also receive the page's localized Markdown
+prose in `documentation`, without frontmatter or internal demo/API directives.
+Example source remains available separately through `dac_get_examples`.
 
 `dac_search_chart_examples` searches a bundled, JSON-safe G2 example index by
 natural-language chart intent. The docs OpenAI chart generator uses the same

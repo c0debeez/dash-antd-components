@@ -18,7 +18,7 @@ from .metadata import ANTD_VERSION, PACKAGE_METADATA
 from .utils.catalog import CATEGORY_TITLES, PAGES_BY_KEY
 from .utils.i18n import category_title, component_api_description, page_title
 
-type Locale = Literal["zh-cn", "en-us"]
+Locale = Literal["zh-cn", "en-us"]
 
 SUPPORTED_LOCALES: tuple[Locale, ...] = ("zh-cn", "en-us")
 MCP_TOOL_NAMES = (
@@ -37,10 +37,11 @@ def api_payload() -> dict[str, Any]:
     return json.loads(API_PATH.read_text(encoding="utf-8"))
 
 
-def validate_locale(locale: str) -> str:
-    if locale not in SUPPORTED_LOCALES:
-        raise ValueError(f"Unsupported locale {locale}; expected one of {list(SUPPORTED_LOCALES)}")
-    return locale
+def validate_locale(locale: str) -> Locale:
+    for supported in SUPPORTED_LOCALES:
+        if locale == supported:
+            return supported
+    raise ValueError(f"Unsupported locale {locale}; expected one of {list(SUPPORTED_LOCALES)}")
 
 
 def validate_limit(value: int, *, maximum: int) -> int:
@@ -157,8 +158,14 @@ def get_component(
     prop: str | None = None,
     locale: Locale = "zh-cn",
     include_deprecated: bool = False,
+    include_documentation: bool = False,
 ) -> dict[str, Any]:
-    """Return authoritative localized documentation for a DAC component or one of its public properties."""
+    """Return localized public properties for a DAC component, optionally filtered to one property.
+
+    Set include_documentation=True to include the page's localized Markdown prose
+    in documentation, without internal demo/API directives. Use dac_get_examples
+    for executable example source. Documentation is omitted by default.
+    """
     selected_locale = validate_locale(locale)
     definition = get_component_definition(component)
     props = [
@@ -174,12 +181,18 @@ def get_component(
             suffix = f" Possible matches: {suggestions}." if suggestions else ""
             raise ValueError(f"{component} has no public property named {prop!r}.{suffix}")
 
-    return {
+    result = {
         "library_version": dac.__version__,
         "name": component,
         **localized_page_data(definition, selected_locale),
         "props": props,
     }
+    if include_documentation:
+        from .utils.renderer import DIRECTIVE, load_document, localize_markdown
+
+        _, markdown = load_document(definition["page"])
+        result["documentation"] = DIRECTIVE.sub("", localize_markdown(markdown, selected_locale)).strip()
+    return result
 
 
 @mcp_enabled(name="dac_search_props", expose_docstring=True)
@@ -197,7 +210,9 @@ def search_props(
     if not keyword:
         raise ValueError("query must not be empty")
 
-    selected_components = {component: get_component_definition(component)} if component is not None else component_catalog()
+    selected_components = (
+        {component: get_component_definition(component)} if component is not None else component_catalog()
+    )
     matches: list[tuple[int, str, str, dict[str, Any]]] = []
     for component_name, definition in selected_components.items():
         for item in definition.get("props", []):

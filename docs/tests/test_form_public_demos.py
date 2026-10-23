@@ -522,7 +522,7 @@ def test_sortable_form_matches_handle_first_unframed_layout():
     row = sortable_row(0, 0)
     row_props = row.to_plotly_json()["props"]
     assert row_props["id"] == row_props["sortableId"] == "form-sortable-0"
-    assert row_props["feedback"] == "move"
+    assert "feedback" not in row_props
     assert row_props["publishState"] is False
     assert row_props["dropAnimation"] is None
     assert row_props["style"]["display"] == "flex"

@@ -4,6 +4,8 @@ import pytest
 from dash import html
 from src.utils.renderer import SINGLE_COLUMN_DEMO_PAGES, demo_card, demo_grid
 
+import dash_antd_components as dac
+
 
 def test_wide_examples_use_the_shared_two_column_layout():
     entries = [
@@ -11,9 +13,13 @@ def test_wide_examples_use_the_shared_two_column_layout():
         (SimpleNamespace(id="pagination-size", wide=False), html.Div()),
     ]
     grid = demo_grid(entries)
-    assert "xl:columns-2" in grid.className
-    assert len(grid.children) == 2
-    assert all("min-w-0" in child.className for child in grid.children)
+    assert isinstance(grid, dac.Masonry)
+    assert grid.columns == {"xs": 1, "xl": 2}
+    assert grid.gutter == 20
+    assert grid.fresh is True
+    assert [item["key"] for item in grid.items] == [demo.id for demo, _ in entries]
+    assert [item["children"] for item in grid.items] == [card for _, card in entries]
+    assert all("column" not in item for item in grid.items)
 
 
 @pytest.mark.parametrize("page_key", sorted(SINGLE_COLUMN_DEMO_PAGES))

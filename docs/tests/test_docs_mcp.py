@@ -1,20 +1,29 @@
 import json
+from typing import assert_type
 
-import dash_antd_components as dac
 import pytest
 from fastapi.testclient import TestClient
-
-from src import create_app
 from src.layouts.registry import DEMOS
 from src.mcp import (
     MCP_TOOL_NAMES,
+    Locale,
     get_component,
     get_examples,
     get_library_info,
     list_components,
     search_chart_options,
     search_props,
+    validate_locale,
 )
+
+import dash_antd_components as dac
+from src import create_app
+
+
+@pytest.mark.parametrize("locale", ["zh-cn", "en-us"])
+def test_locale_validation_returns_narrowed_locale(locale: str):
+    validated = assert_type(validate_locale(locale), Locale)
+    assert validated == locale
 
 
 def _post_mcp(client, request_id, method, params=None, session_id=None):
@@ -58,6 +67,43 @@ def test_component_tools_filter_and_localize_results():
     assert english["description"] == "Button"
     assert chinese["props"][0]["property"] == "type"
     assert chinese["props"][0]["description"] != english["props"][0]["description"]
+    assert "documentation" not in chinese
+    assert "documentation" not in english
+
+
+@pytest.mark.parametrize(
+    ("locale", "expected"),
+    [("zh-cn", "服务端必须提供事件 ID 和历史回放"), ("en-us", "The server must provide IDs and historical replay")],
+)
+def test_component_documentation_is_optional_localized_markdown(locale, expected):
+    details = get_component("EventSource", prop="lastEventId", locale=locale, include_documentation=True)
+
+    assert expected in details["documentation"]
+    assert "`retryUnsafeMethods=True`" in details["documentation"]
+    assert "`messageThrottle=100`" in details["documentation"]
+    assert details["props"][0]["property"] == "lastEventId"
+    assert len(details["props"]) == 1
+    for directive in ("<!-- i18n:", "<!-- demo:", "<!-- api:", "<!-- section:", "<!-- empty-demo", "category: extensions"):
+        assert directive not in details["documentation"]
+    assert json.loads(json.dumps(details)) == details
+
+
+def test_default_component_lookup_does_not_load_documentation(monkeypatch):
+    def unexpected_read(_key):
+        pytest.fail("Default component lookup must not read Markdown")
+
+    monkeypatch.setattr("src.utils.renderer.load_document", unexpected_read)
+    assert "documentation" not in get_component("EventSource")
+    assert "documentation" not in get_component("EventSource", include_documentation=False)
+
+
+@pytest.mark.parametrize("locale", ["zh-cn", "en-us"])
+def test_all_components_resolve_documentation_without_internal_directives(locale):
+    for component in dac.__all__:
+        details = get_component(component, locale=locale, include_documentation=True)
+        assert isinstance(details["documentation"], str)
+        for directive in ("<!-- i18n:", "<!-- demo:", "<!-- api:", "<!-- section:", "<!-- empty-demo"):
+            assert directive not in details["documentation"], component
 
 
 def test_prop_search_prefers_exact_property_names_and_can_scope_component():
@@ -104,6 +150,7 @@ def test_chart_options_tool_returns_local_json_safe_examples():
         (lambda: get_component("Button", prop="typ"), "Possible matches"),
         (lambda: get_examples("Button", example_id="missing"), "Available examples"),
         (lambda: list_components(locale="fr-fr"), "Unsupported locale"),
+        (lambda: validate_locale("fr-fr"), "Unsupported locale"),
         (lambda: search_props("", limit=10), "query must not be empty"),
         (lambda: search_chart_options(""), "query must not be empty"),
         (lambda: search_props("value", limit=51), "limit must be between 1 and 50"),
@@ -140,6 +187,7 @@ def test_docs_mcp_protocol_exposes_documentation_tools_and_calls_them():
         "zh-cn",
         "en-us",
     ]
+    assert component_tool["inputSchema"]["properties"]["include_documentation"]["type"] == "boolean"
 
     _, called = _post_mcp(
         client,
@@ -156,6 +204,26 @@ def test_docs_mcp_protocol_exposes_documentation_tools_and_calls_them():
     assert result["name"] == "Button"
     assert result["props"][0]["property"] == "type"
     assert json.loads(called["result"]["content"][0]["text"])["name"] == "Button"
+    assert "documentation" not in result
+
+    for request_id, locale, expected in (
+        (4, "zh-cn", "服务端必须提供事件 ID 和历史回放"),
+        (5, "en-us", "The server must provide IDs and historical replay"),
+    ):
+        _, called = _post_mcp(
+            client,
+            request_id,
+            "tools/call",
+            {
+                "name": "dac_get_component",
+                "arguments": {"component": "EventSource", "locale": locale, "include_documentation": True},
+            },
+            session_id,
+        )
+        assert called["result"]["isError"] is False
+        result = called["result"]["structuredContent"]["result"]
+        assert expected in result["documentation"]
+        assert json.loads(called["result"]["content"][0]["text"])["documentation"] == result["documentation"]
 
 
 def test_docs_mcp_protocol_reports_tool_errors():
