@@ -5,35 +5,41 @@ from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import FastAPI
+from loguru import logger
 from redis.asyncio import Redis
 
 from .config import Settings, load_settings
 from .extensions.compression import DashCompressionMiddleware
 from .extensions.init_api_client import create_api_client
+from .extensions.init_logging import RequestLoggingMiddleware, configure_logging
 from .utils.api import API
 
 
 def create_app(config: Mapping[str, Any] | None = None) -> FastAPI:
     """Create and configure the documentation FastAPI application."""
     settings = load_settings(config)
+    configure_logging(settings)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         app.state.redis = (
-            Redis.from_url(settings.redis_url, decode_responses=True)
-            if settings.redis_url and not settings.testing
-            else None
+            Redis.from_url(settings.redis_url, decode_responses=True) if settings.redis_url and not settings.testing else None
         )
         try:
             async with create_api_client(app) as client:
                 app.state.api_client = API(client)
                 try:
+                    logger.info("Documentation application started")
                     yield
                 finally:
                     app.state.api_client = None
         finally:
-            if app.state.redis is not None:
-                await app.state.redis.aclose()
+            try:
+                if app.state.redis is not None:
+                    await app.state.redis.aclose()
+            finally:
+                logger.info("Documentation application stopped")
+                await logger.complete()
 
     app = FastAPI(
         title=settings.api_title,
@@ -52,6 +58,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> FastAPI:
     register_api(app)
     register_extensions(app)
     app.add_middleware(DashCompressionMiddleware)
+    app.add_middleware(RequestLoggingMiddleware, access_log=settings.access_log)
     return app
 
 

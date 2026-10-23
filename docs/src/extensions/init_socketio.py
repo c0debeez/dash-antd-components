@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import asyncio
 import json
-import logging
 import re
 import time
 from typing import Any
 
 import socketio
 from fastapi import FastAPI
+from loguru import logger
 from redis.exceptions import RedisError
 
 from ..config import Settings
@@ -18,7 +18,6 @@ from ..config import Settings
 ROOM_PATTERN = re.compile(r"[^a-zA-Z0-9:_-]")
 MAX_TEXT_LENGTH = 500
 MAX_ROOM_LENGTH = 64
-LOGGER = logging.getLogger(__name__)
 
 
 def clean_text(value: Any, fallback: str = "") -> str:
@@ -43,7 +42,7 @@ async def remember_room_activity(app: FastAPI, room: str, action: str) -> None:
             ex=settings.socketio_room_ttl_seconds,
         )
     except RedisError:
-        LOGGER.warning("Unable to update the Socket.IO room activity key", exc_info=True)
+        logger.opt(exception=True).warning("Unable to update the Socket.IO room activity key")
 
 
 async def stream_text(

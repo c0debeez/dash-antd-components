@@ -32,6 +32,34 @@ and documentation prose in `src/resources/markdown/`. Run
 `uv run --group dev poe translate-update` after changing translatable text, then rebuild
 and check docs. Generated API metadata comes from the installed component package.
 
+## Logging
+
+Application, Dash callback, Socket.IO and standard-library server logs use Loguru.
+One queued stderr sink is installed per process; deployment platforms collect the
+output, so workers do not compete for local rotating files. Shutdown drains the
+queue. `python app.py` keeps Uvicorn from installing a second logging configuration.
+
+| Environment variable | Default | Purpose |
+| --- | --- | --- |
+| `DOCS_LOG_LEVEL` | `INFO` | Uppercase Loguru severity, such as `DEBUG` or `WARNING` |
+| `DOCS_LOG_FORMAT` | `text` | Set `json` for structured deployment logs |
+| `DOCS_ACCESS_LOG` | `true` | Enable HTTP completion summaries |
+
+HTTP requests receive a generated `X-Request-ID`; logs in that request carry the
+same ID, including Dash callbacks. Summaries contain the method, route template,
+status, duration and completion state. SSE is not buffered; its duration covers
+the whole stream. Uvicorn access logs are disabled to avoid duplicates. Unhandled
+exceptions propagate to the ASGI server for traceback logging, while handled
+callback and Redis errors are logged where they are handled.
+
+Request bodies, query strings, headers and cookies are not included in access
+logs. Exception local-variable diagnostics are disabled, and HTTPX/OpenAI debug
+logging is suppressed. Do not log credentials, raw prompts or user payloads in
+messages or exception text. Use `from loguru import logger`, brace placeholders
+and `logger.bind(...)` for safe structured metadata. CLI JSON output remains on
+stdout. Socket.IO's own transport is outside the FastAPI HTTP middleware; its
+standard logs are still forwarded to Loguru.
+
 Chart and Infographic LLM demos replay checked-in results from
 `src/resources/llm/`; deployed requests never contact OpenAI and do not need an
 API key. Their "view example code" panels still show live integration examples.

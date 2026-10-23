@@ -44,9 +44,7 @@ def test_docs_app_main_runs_the_uvicorn_development_server(monkeypatch):
     main()
 
     reload_excludes = [
-        str(path)
-        for path in (ROOT.parent / ".venv", ROOT / ".venv", ROOT.parent / "tests", ROOT / "tests")
-        if path.is_dir()
+        str(path) for path in (ROOT.parent / ".venv", ROOT / ".venv", ROOT.parent / "tests", ROOT / "tests") if path.is_dir()
     ]
     assert uvicorn_calls == [
         (
@@ -56,6 +54,8 @@ def test_docs_app_main_runs_the_uvicorn_development_server(monkeypatch):
                 "port": 8050,
                 "reload": True,
                 "reload_excludes": reload_excludes,
+                "log_config": None,
+                "access_log": False,
             },
         )
     ]

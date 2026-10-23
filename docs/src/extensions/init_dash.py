@@ -33,6 +33,7 @@ def init_dash(app: FastAPI) -> None:
         suppress_callback_exceptions=True,
         title="Dash Antd Components 组件文档",
         on_error=handle_callback_error,
+        add_log_handler=False,
     )
     mcp_transport = DocsMCPTransport(f"{dash_app.config.routes_pathname_prefix}_mcp")
 

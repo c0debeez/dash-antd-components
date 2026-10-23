@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-import logging
 import uuid
 
 from dash import Input, Output, set_props
+from loguru import logger
 
 import dash_antd_components as dac
 
@@ -16,8 +16,6 @@ from ...layouts.app.common import (
     ERROR_MESSAGE_MAX_LENGTH,
 )
 
-logger = logging.getLogger(__name__)
-
 
 def callback_error_content(error: Exception) -> str:
     detail = " ".join(str(error).split()) or error.__class__.__name__
@@ -27,7 +25,7 @@ def callback_error_content(error: Exception) -> str:
 
 
 def handle_callback_error(error: Exception) -> None:
-    logger.error("Unhandled Dash callback error", exc_info=(type(error), error, error.__traceback__))
+    logger.opt(exception=error).error("Unhandled Dash callback error")
     set_props(
         ERROR_FRAGMENT_ID,
         {

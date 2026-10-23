@@ -28,6 +28,8 @@ def main() -> None:
         port=8050,
         reload=True,
         reload_excludes=reload_excludes,
+        log_config=None,
+        access_log=False,
     )
 
 

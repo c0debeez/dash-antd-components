@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import json
-import logging
 import re
 from collections.abc import AsyncIterator
 from copy import deepcopy
 from typing import TYPE_CHECKING, Any, cast
+
+from loguru import logger
 
 if TYPE_CHECKING:
     from openai import AsyncOpenAI
@@ -22,7 +23,6 @@ from .llm import LLM_ERROR_EVENT
 from .llm_fixtures import prerecorded_response
 from .sse import sse_event
 
-LOGGER = logging.getLogger(__name__)
 D3_FORMAT_PATTERN = re.compile(r"^(?:(?:.[<>=^])|[<>=^])?[+\-( ]?[$#]?0?\d*,?(?:\.\d+)?~?[a-zA-Z%]?$")
 THEME_TEXT_KEYS = {
     "axis": {"labelFill", "labelStroke", "titleFill", "titleStroke"},
@@ -276,7 +276,10 @@ async def generate_chart_events(
         options = prerecorded_response("chart", user_prompt)
         yield sse_event(0, json.dumps(options, ensure_ascii=False, separators=(",", ":")))
     except Exception as error:
-        LOGGER.warning("Chart demo fixture unavailable: %s", error)
+        if isinstance(error, (KeyError, ValueError)):
+            logger.bind(error_type=type(error).__name__).warning("Chart demo fixture unavailable")
+        else:
+            logger.opt(exception=error).error("Unable to replay Chart demo fixture")
         yield sse_event(0, "This demo only supports its predefined prompts.", event=LLM_ERROR_EVENT)
 
 

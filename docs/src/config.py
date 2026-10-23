@@ -1,7 +1,7 @@
 """Configuration for the documentation ASGI application."""
 
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Literal, Mapping
 
 from dotenv import load_dotenv
 from pydantic import AliasChoices, Field, HttpUrl
@@ -35,6 +35,11 @@ class Settings(BaseSettings):
 
     testing: bool = False
     dev_tools: bool = Field(default=False, validation_alias=AliasChoices("dev_tools", "DOCS_DEV_TOOLS"))
+    log_level: Literal["TRACE", "DEBUG", "INFO", "SUCCESS", "WARNING", "ERROR", "CRITICAL"] = Field(
+        default="INFO", validation_alias=AliasChoices("log_level", "DOCS_LOG_LEVEL")
+    )
+    log_format: Literal["text", "json"] = Field(default="text", validation_alias=AliasChoices("log_format", "DOCS_LOG_FORMAT"))
+    access_log: bool = Field(default=True, validation_alias=AliasChoices("access_log", "DOCS_ACCESS_LOG"))
     api_title: str = "OpenAPI Documentation"
     api_version: str = "v0.0.1"
     backend_api_url: HttpUrl | None = None
