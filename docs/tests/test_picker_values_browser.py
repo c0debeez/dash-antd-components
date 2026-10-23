@@ -4,6 +4,7 @@ import json
 
 import pytest
 from dash import Dash, Input, Output, html
+from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.support.ui import WebDriverWait
 
 import dash_antd_components as dac
@@ -45,14 +46,15 @@ def test_picker_defaults_and_explicit_clears(dash_duo):
             (
                 cell
                 for cell in dash_duo.find_elements(
-                        ".ant-picker-dropdown:not(.ant-picker-dropdown-hidden) "
-                        ".ant-picker-time-panel-column:first-child .ant-picker-time-panel-cell-inner"
+                    ".ant-picker-dropdown:not(.ant-picker-dropdown-hidden) "
+                    ".ant-picker-time-panel-column:first-child .ant-picker-time-panel-cell-inner"
                 )
                 if cell.text == "02"
             ),
             None,
         )
     )
+    assert isinstance(hour, WebElement)
     hour.click()
     for button in dash_duo.find_elements(".ant-picker-dropdown:not(.ant-picker-dropdown-hidden) .ant-picker-ok button"):
         if button.is_displayed() and button.is_enabled():

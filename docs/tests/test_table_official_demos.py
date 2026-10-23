@@ -12,6 +12,7 @@ from src.utils.i18n import localize_component
 
 import dash_antd_components as dac
 
+from .component_helpers import component_props
 from .test_form_validation_browser import run_form_probe
 
 
@@ -63,21 +64,27 @@ def test_official_demo_coverage_and_order():
     assert markers == [demo.id for demo in table.DEMOS]
     assert table.DEMOS[1].title == "JSX 风格的 API"
     grouped = table.column_definitions()
-    assert [column["dataIndex"] for column in grouped.columns[0]["children"]] == ["surname", "givenName"]
-    assert all(row["surname"] == "胡" for row in grouped.dataSource)
+    assert [column["dataIndex"] for column in component_props(grouped)["columns"][0]["children"]] == ["surname", "givenName"]
+    assert all(row["surname"] == "胡" for row in component_props(grouped)["dataSource"])
 
 
 def test_selection_disabled_rows_and_all_official_presets():
     selection = tables(table.row_selection())[0]
-    assert selection.dataSource[-1]["disabled"] is True
-    assert selection.dataSource[-1]["age"] == 99
-    assert selection.rowSelection["getCheckboxProps"] == {"function": "table.checkboxProps"}
+    assert component_props(selection)["dataSource"][-1]["disabled"] is True
+    assert component_props(selection)["dataSource"][-1]["age"] == 99
+    assert component_props(selection)["rowSelection"]["getCheckboxProps"] == {"function": "table.checkboxProps"}
     custom = table.custom_selection()
-    assert len(custom.dataSource) == 46
-    assert [item["preset"] for item in custom.rowSelection["selections"]] == ["all", "invert", "none", "odd", "even"]
-    assert len(tables(table.selection_actions())[0].dataSource) == 46
+    assert len(component_props(custom)["dataSource"]) == 46
+    assert [item["preset"] for item in component_props(custom)["rowSelection"]["selections"]] == [
+        "all",
+        "invert",
+        "none",
+        "odd",
+        "even",
+    ]
+    assert len(component_props(tables(table.selection_actions())[0])["dataSource"]) == 46
     reload_button = next(component for component in components(table.selection_actions()) if isinstance(component, dac.Button))
-    assert reload_button.disabled is True
+    assert component_props(reload_button)["disabled"] is True
 
 
 def test_filters_scores_and_server_page_shapes():
@@ -86,11 +93,11 @@ def test_filters_scores_and_server_page_shapes():
     assert columns[0]["sortDirections"] == ["descend"]
     assert columns[1]["defaultSortOrder"] == "descend"
     for layout in (table.tree_filter(), table.filter_search()):
-        assert layout.columns[0]["filterMode"] == "tree"
-        assert layout.columns[0]["filterSearch"] is True
-        assert layout.columns[2]["filterSearch"] is True
+        assert component_props(layout)["columns"][0]["filterMode"] == "tree"
+        assert component_props(layout)["columns"][0]["filterSearch"] is True
+        assert component_props(layout)["columns"][2]["filterSearch"] is True
     score = table.multiple_sorter()
-    assert [column.get("sorter", {}).get("multiple") for column in score.columns[1:]] == [3, 2, 1]
+    assert [column.get("sorter", {}).get("multiple") for column in component_props(score)["columns"][1:]] == [3, 2, 1]
     sorted_rows = table.sorted_score_rows(
         [{"columnKey": "math", "order": "descend"}, {"columnKey": "chinese", "order": "descend"}]
     )
@@ -117,55 +124,55 @@ def test_filters_scores_and_server_page_shapes():
 
 def test_merge_fixed_grouped_and_summary_contracts():
     merged = table.merged_cells()
-    assert len(merged.columns) == 6
-    assert merged.columns[3]["colSpan"] == 2 and merged.columns[4]["colSpan"] == 0
-    assert merged.dataSource[1]["cellProps"]["name"] == {"colSpan": 5}
-    assert merged.dataSource[3]["cellProps"]["tel"] == {"rowSpan": 2}
-    assert merged.dataSource[4]["cellProps"]["tel"] == {"rowSpan": 0}
+    assert len(component_props(merged)["columns"]) == 6
+    assert component_props(merged)["columns"][3]["colSpan"] == 2 and component_props(merged)["columns"][4]["colSpan"] == 0
+    assert component_props(merged)["dataSource"][1]["cellProps"]["name"] == {"colSpan": 5}
+    assert component_props(merged)["dataSource"][3]["cellProps"]["tel"] == {"rowSpan": 2}
+    assert component_props(merged)["dataSource"][4]["cellProps"]["tel"] == {"rowSpan": 0}
     fixed = table.fixed_header()
-    assert len(fixed.dataSource) == 100 and fixed.pagination["pageSize"] == 50
-    assert len(table.fixed_columns().columns) == 23
-    assert len(table.stacked_fixed_columns().columns) == 25
-    assert len(table.fixed_header_columns().dataSource) == 100
+    assert len(component_props(fixed)["dataSource"]) == 100 and component_props(fixed)["pagination"]["pageSize"] == 50
+    assert len(component_props(table.fixed_columns())["columns"]) == 23
+    assert len(component_props(table.stacked_fixed_columns())["columns"]) == 25
+    assert len(component_props(table.fixed_header_columns())["dataSource"]) == 100
     assert len(table.HIDDEN_COLUMNS) == 8
     group = table.grouping_columns()
-    assert len(group.dataSource) == 100
-    assert group.columns[1]["children"][1]["children"][1]["children"][1]["dataIndex"] == "number"
+    assert len(component_props(group)["dataSource"]) == 100
+    assert component_props(group)["columns"][1]["children"][1]["children"][1]["children"][1]["dataIndex"] == "number"
     borrowed, fixed_summary = tables(table.summary())
-    assert len(borrowed.summary.children) == 2
-    assert borrowed.summary.children[0].children[1].children.children == "195"
-    assert borrowed.summary.children[0].children[2].children.children == "88"
-    assert borrowed.summary.children[1].children[1].children.children == "107"
-    assert fixed_summary.summary.fixed == "bottom"
+    assert len(component_props(borrowed)["summary"].children) == 2
+    assert component_props(borrowed)["summary"].children[0].children[1].children.children == "195"
+    assert component_props(borrowed)["summary"].children[0].children[2].children.children == "88"
+    assert component_props(borrowed)["summary"].children[1].children[1].children.children == "107"
+    assert component_props(fixed_summary)["summary"].fixed == "bottom"
 
 
 def test_edit_nested_virtual_dynamic_and_style_contracts():
     assert "dataSource[]{}" in dac.Table._children_props
     assert "locale{}" in dac.Table._children_props
     cells = tables(table.editable_cells())[0]
-    assert len(cells.dataSource) == 2
+    assert len(component_props(cells)["dataSource"]) == 2
     cell_props = cells.to_plotly_json()["props"]
     assert cell_props["style"] == {"width": "100%"}
     assert cell_props["tableLayout"] == "fixed"
     assert [column["width"] for column in cell_props["columns"]] == ["30%", "15%", "35%", "20%"]
-    assert cells.columns[0]["editable"] == {"saveOnBlur": True, "requiredMessage": "请输入姓名。"}
-    assert isinstance(cells.dataSource[0]["operation"], dac.Popconfirm)
-    assert len(tables(table.editable_rows())[0].dataSource) == 100
+    assert component_props(cells)["columns"][0]["editable"] == {"saveOnBlur": True, "requiredMessage": "请输入姓名。"}
+    assert isinstance(component_props(cells)["dataSource"][0]["operation"], dac.Popconfirm)
+    assert len(component_props(tables(table.editable_rows())[0])["dataSource"]) == 100
     parents = [node for node in tables(table.nested_table()) if getattr(node, "expandedRowKeys", None)]
-    assert [parent.size for parent in parents] == ["large", "medium", "small"]
-    assert all(parent.expandedRowKeys == ["0"] for parent in parents)
+    assert [component_props(parent)["size"] for parent in parents] == ["large", "medium", "small"]
+    assert all(component_props(parent)["expandedRowKeys"] == ["0"] for parent in parents)
     virtual = tables(table.virtual_list())[0]
-    assert len(virtual.dataSource) == 10000
-    assert virtual.rowKey == "id"
-    assert virtual.scroll == {"x": 2000, "y": 400}
-    assert virtual.dataSource[0]["cellProps"]["group"]["rowSpan"] == 4
-    assert virtual.dataSource[1]["cellProps"]["group"]["rowSpan"] == 0
+    assert len(component_props(virtual)["dataSource"]) == 10000
+    assert component_props(virtual)["rowKey"] == "id"
+    assert component_props(virtual)["scroll"] == {"x": 2000, "y": 400}
+    assert component_props(virtual)["dataSource"][0]["cellProps"]["group"]["rowSpan"] == 4
+    assert component_props(virtual)["dataSource"][1]["cellProps"]["group"]["rowSpan"] == 0
     assert all("onCell" not in column for column in table.virtual_columns(expanded=True))
     controls = list(components(table.dynamic_settings()))
     assert len([control for control in controls if isinstance(control, dac.Switch)]) == 10
     assert len([control for control in controls if isinstance(control, dac.RadioGroup)]) == 5
-    assert [node.size for node in tables(table.semantic_style())] == ["small", "medium"]
-    assert table.unified_column_config().columns[-1]["align"] == "left"
+    assert [component_props(node)["size"] for node in tables(table.semantic_style())] == ["small", "medium"]
+    assert component_props(table.unified_column_config())["columns"][-1]["align"] == "left"
     assert all(isinstance(value, (str, int)) for row in table.dynamic_rows() for value in row.values())
     assert table.dynamic_columns()[-1]["render"] == {"function": "table.dynamicActions"}
     assert all(

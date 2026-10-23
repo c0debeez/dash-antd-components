@@ -18,8 +18,8 @@ def init_dash(app: FastAPI) -> None:
     """Create and bind one Dash application to a FastAPI instance."""
 
     setup(
-        background=DOCS_LIGHT_THEME["token"]["colorBgLayout"],
-        dark_background=DOCS_DARK_THEME["token"]["colorBgLayout"],
+        background=DOCS_LIGHT_THEME.get("token", {})["colorBgLayout"],
+        dark_background=DOCS_DARK_THEME.get("token", {})["colorBgLayout"],
         loader="antd",
     )
 

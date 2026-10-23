@@ -1,5 +1,7 @@
 """PDFViewer examples composed with ordinary Dash controls."""
 
+from typing import Any, cast
+
 from dash import get_asset_url
 
 import dash_antd_components as dac
@@ -21,7 +23,7 @@ def pagination():
                 id=button_id,
                 icon=dac.Icon(icon=icon),
                 shape="round",
-                **{"aria-label": label},
+                **cast(dict[str, Any], {"aria-label": label}),
             ),
             title=label,
         )
@@ -54,7 +56,7 @@ def pagination():
                                     {"label": "200%", "value": "2"},
                                 ],
                                 style={"width": 140},
-                                **{"aria-label": "页面缩放比例"},
+                                **cast(dict[str, Any], {"aria-label": "页面缩放比例"}),
                             ),
                             tool_button("pdf-zoom-in", "zoom-in-outlined", "放大页面"),
                             tool_button("pdf-rotate", "rotate-right-outlined", "顺时针旋转"),
@@ -119,8 +121,7 @@ DEMOS = (
         pagination,
         source="dash",
         python_preamble=(
-            "from dash import Input, Output, State, ctx, get_asset_url, no_update\n"
-            "import dash_antd_components as dac"
+            "from dash import Input, Output, State, ctx, get_asset_url, no_update\nimport dash_antd_components as dac"
         ),
         python_callback="""
 @app.callback(Output("pdf-page-control", "total"), Input("pdf-page-viewer", "numPages"))

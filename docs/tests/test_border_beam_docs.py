@@ -4,9 +4,11 @@ from src.utils.i18n import localize_component
 
 import dash_antd_components as dac
 
+from .component_helpers import component_props
+
 
 def test_border_beam_gradient_demo_exposes_six_valid_palettes():
-    options = gradient().children[0].options
+    options = component_props(gradient())["children"][0].options
 
     assert [option["value"] for option in options] == list(GRADIENT_PALETTES)
     assert all(stops[0]["percent"] == 0 and stops[-1]["percent"] == 100 for stops in GRADIENT_PALETTES.values())
@@ -14,8 +16,8 @@ def test_border_beam_gradient_demo_exposes_six_valid_palettes():
 
 
 def test_border_beam_palette_labels_follow_document_language():
-    chinese = [option["label"] for option in gradient().children[0].options]
-    english = [option["label"] for option in localize_component(gradient(), "en-us").children[0].options]
+    chinese = [option["label"] for option in component_props(gradient())["children"][0].options]
+    english = [option["label"] for option in component_props(localize_component(gradient(), "en-us"))["children"][0].options]
 
     assert chinese == ["海洋", "日落", "极光", "森林", "余烬", "星云"]
     assert english == ["Ocean", "Sunset", "Aurora", "Forest", "Ember", "Nebula"]
@@ -31,8 +33,8 @@ def test_border_beam_api_matches_supported_antd_props():
 def test_border_beam_dash_callback_output_is_always_mounted():
     layout = dash_config()
 
-    assert layout.children[-1].id == "border-beam-state"
-    assert layout.children[-1].language == "text"
+    assert component_props(layout)["children"][-1].id == "border-beam-state"
+    assert component_props(layout)["children"][-1].language == "text"
 
 
 def test_border_beam_palette_callback_uses_default_for_unknown_selection():

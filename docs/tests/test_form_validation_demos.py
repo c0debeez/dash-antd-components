@@ -1,6 +1,7 @@
 import ast
 import subprocess
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 from dash import Dash, no_update
@@ -16,6 +17,8 @@ from src.layouts.data_entry.form.layout import CALLBACK_VALIDATION_CALLBACK, DEM
 from src.utils.i18n import localize_component
 
 from src import create_app
+
+from .component_helpers import component_props
 
 
 @pytest.mark.parametrize(
@@ -53,16 +56,23 @@ def test_form_dependency_callback_only_listens_to_confirmation():
 def test_form_validation_demos_and_named_rules_have_matching_contracts():
     demos = {demo.id: demo for demo in DEMOS}
     dependencies = demos["form-dependencies"].layout()
-    assert dependencies.autoComplete == "off"
-    assert dependencies.children[2].name == "password2"
-    assert dependencies.children[2].dependencies == ["password"]
-    assert dependencies.children[2].rules[1]["options"]["message"] == "两次输入的密码不一致！"
-    assert dependencies.children[3].noStyle
-    assert dependencies.children[1].rules == [{"required": True}]
-    assert dependencies.children[2].rules[0] == {"required": True}
-    assert "placeholder" not in dependencies.children[1].children.to_plotly_json()["props"]
-    assert dependencies.children[3].children.__class__.__name__ == "Typography"
-    assert dependencies.children[3].children.children[1].__class__.__name__ == "Pre"
+    assert component_props(dependencies)["autoComplete"] == "off"
+    assert component_props(dependencies)["children"][2].name == "password2"
+    assert component_props(dependencies)["children"][2].dependencies == ["password"]
+    assert component_props(dependencies)["children"][2].rules[1]["options"]["message"] == "两次输入的密码不一致！"
+    assert component_props(dependencies)["children"][3].noStyle
+    assert component_props(dependencies)["children"][1].rules == [{"required": True}]
+    assert component_props(dependencies)["children"][2].rules[0] == {"required": True}
+    assert (
+        "placeholder" not in component_props(component_props(dependencies)["children"][1])["children"].to_plotly_json()["props"]
+    )
+    assert component_props(component_props(dependencies)["children"][3])["children"].__class__.__name__ == "Typography"
+    assert (
+        component_props(component_props(component_props(dependencies)["children"][3])["children"])["children"][
+            1
+        ].__class__.__name__
+        == "Pre"
+    )
     assert "app.clientside_callback" in demos["form-dependencies"].python_callback
     assert demos["form-callback-validation"].python_callback
 
@@ -122,15 +132,15 @@ def test_python_dynamic_list_replaces_react_render_functions(locale):
     demos = {demo.id: demo for demo in DEMOS}
     assert "form-error-list" not in demos
     layout = localize_component(dynamic_list(), locale)
-    assert layout.children[0].data == {"ids": [], "nextId": 0}
-    messages = layout.children[1].data
+    assert component_props(layout)["children"][0].data == {"ids": [], "nextId": 0}
+    messages = component_props(layout)["children"][1].data
     assert messages["headValue"] == localize_component("首位乘客", locale)
-    form = layout.children[2]
-    assert form.children[0].children == []
-    assert form.children[1].children[2].__class__.__name__ == "FormErrorList"
-    assert form.children[1].children[2].errors == []
+    form = component_props(layout)["children"][2]
+    assert component_props(component_props(form)["children"][0])["children"] == []
+    assert component_props(component_props(form)["children"][1])["children"][2].__class__.__name__ == "FormErrorList"
+    assert component_props(component_props(form)["children"][1])["children"][2].errors == []
     assert form.wrapperCol == {"xs": {"span": 24, "offset": 0}, "sm": {"span": 20, "offset": 4}}
-    assert form.children[2].children.htmlType == "submit"
+    assert component_props(component_props(form)["children"][2])["children"].htmlType == "submit"
     demo = demos["form-list"]
     ast.parse(demo.python_source_for(locale))
     assert demo.javascript_source_for(locale) == ""
@@ -158,7 +168,7 @@ def test_python_dynamic_list_replaces_react_render_functions(locale):
     ],
 )
 def test_python_passenger_validation(values, expected_errors, expected_statuses, valid):
-    messages = dynamic_list().children[1].data
+    messages = component_props(dynamic_list())["children"][1].data
     statuses, helps, errors, result = passenger_validation(values, messages, True)
     assert statuses == expected_statuses
     assert errors == expected_errors
@@ -167,22 +177,22 @@ def test_python_passenger_validation(values, expected_errors, expected_statuses,
 
 
 def test_python_passenger_rows_preserve_values_and_use_stable_ids():
-    messages = dynamic_list().children[1].data
+    messages = component_props(dynamic_list())["children"][1].data
     rows = passenger_rows([3, 0, 2], {3: "Head", 0: "Alice", 2: "Tail"}, messages)
     assert [row.id["index"] for row in rows] == [3, 0, 2]
-    assert [row.children[0].value for row in rows] == ["Head", "Alice", "Tail"]
+    assert [component_props(row)["children"][0].value for row in rows] == ["Head", "Alice", "Tail"]
     assert [row.label for row in rows] == [messages["label"], None, None]
-    assert all(len(row.children) == 2 for row in rows)
-    assert all(row.children[1].__class__.__name__ == "Icon" for row in rows)
-    assert all(row.children[1].style["cursor"] == "pointer" for row in rows)
-    assert len(passenger_rows([2], {2: "Tail"}, messages)[0].children) == 1
+    assert all(len(component_props(row)["children"]) == 2 for row in rows)
+    assert all(component_props(row)["children"][1].__class__.__name__ == "Icon" for row in rows)
+    assert all(component_props(row)["children"][1].style["cursor"] == "pointer" for row in rows)
+    assert len(component_props(passenger_rows([2], {2: "Tail"}, messages)[0])["children"]) == 1
 
 
 def test_python_passenger_callbacks_keep_values_and_never_reuse_ids(monkeypatch):
     app = Dash(__name__, suppress_callback_exceptions=True)
     form_callbacks.register_passenger_callbacks(app)
     update = next(value["callback"].__wrapped__ for key, value in app.callback_map.items() if "form-passenger-state.data" in key)
-    messages = dynamic_list().children[1].data
+    messages = component_props(dynamic_list())["children"][1].data
     monkeypatch.setattr(form_callbacks, "ctx", SimpleNamespace(triggered_id="form-passenger-add-head"))
     state, rows = update(
         1,
@@ -194,7 +204,7 @@ def test_python_passenger_callbacks_keep_values_and_never_reuse_ids(monkeypatch)
         messages,
     )
     assert state == {"ids": [3, 0, 2], "nextId": 4}
-    assert [row.children[0].value for row in rows] == [messages["headValue"], "Alice", "Tail"]
+    assert [component_props(row)["children"][0].value for row in rows] == [messages["headValue"], "Alice", "Tail"]
     monkeypatch.setattr(form_callbacks, "ctx", SimpleNamespace(triggered_id={"type": "form-passenger-remove", "index": 3}))
     state, rows = update(
         1,
@@ -206,12 +216,12 @@ def test_python_passenger_callbacks_keep_values_and_never_reuse_ids(monkeypatch)
         messages,
     )
     assert state == {"ids": [0, 2], "nextId": 4}
-    assert [row.children[0].value for row in rows] == ["Alice", "Tail"]
+    assert [component_props(row)["children"][0].value for row in rows] == ["Alice", "Tail"]
     monkeypatch.setattr(form_callbacks, "ctx", SimpleNamespace(triggered_id="form-passenger-add"))
     state, rows = update(2, 1, [0, 0], state, [{"index": 0}, {"index": 2}], ["Alice", "Tail"], messages)
     assert state["ids"] == [0, 2, 4]
     assert state["nextId"] == 5
-    assert rows[-1].children[0].value == ""
+    assert component_props(rows[-1])["children"][0].value == ""
     monkeypatch.setattr(form_callbacks, "ctx", SimpleNamespace(triggered_id={"type": "form-passenger-remove", "index": 4}))
     with pytest.raises(PreventUpdate):
         update(2, 1, [0, 0, 0], state, [{"index": 0}, {"index": 2}, {"index": 4}], ["Alice", "Tail", ""], messages)
@@ -221,12 +231,12 @@ def test_python_passenger_callbacks_keep_values_and_never_reuse_ids(monkeypatch)
 def test_python_source_callbacks_run_without_docs_private_imports(locale):
     app = Dash(__name__, suppress_callback_exceptions=True)
     source = next(demo for demo in DEMOS if demo.id == "form-list").python_source_for(locale)
-    namespace = {"app": app}
+    namespace: dict[str, Any] = {"app": app}
     exec(compile(source, "<python-passenger-demo>", "exec"), namespace)  # noqa: S102 - execute the displayed example.
     validate = next(
         value["callback"].__wrapped__ for key, value in app.callback_map.items() if "form-passenger-output.code" in key
     )
-    messages = localize_component(dynamic_list(), locale).children[1].data
+    messages = component_props(localize_component(dynamic_list(), locale))["children"][1].data
     namespace["ctx"] = SimpleNamespace(triggered_id="form-passenger-form")
     assert validate(1, {"ids": [], "nextId": 0}, [], messages) == ([messages["minimum"]], [], [], no_update)
     assert validate(1, {"ids": [0, 1]}, ["Alice", "Bob"], messages)[-1] == '{\n  "names": [\n    "Alice",\n    "Bob"\n  ]\n}'

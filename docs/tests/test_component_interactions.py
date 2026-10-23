@@ -4,12 +4,14 @@ import socket
 import time
 import uuid
 from pathlib import Path
+from typing import Any, TypedDict, cast
 
 from dash import Dash, Input, Output, Patch, State, ctx, dcc, html, set_props
 from flask import Response
 from selenium.webdriver import ActionChains
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.support.ui import WebDriverWait
 from src.callbacks.data_entry.upload import register_callbacks as register_upload_callbacks
 from src.callbacks.extensions.sheet import population_analysis_update
@@ -20,8 +22,16 @@ from src.layouts.extensions.sheet.layout import population_analysis as sheet_pop
 from src.layouts.general.float_button.layout import basic as float_button_basic
 
 import dash_antd_components as dac
+from dash_antd_components.Sheet import SheetDataConfigType
 
 from .component_cases import ASSETS_FOLDER, IMAGE_DATA_URI
+
+
+class ExportLabels(TypedDict):
+    copyOriginalText: str
+    copyFormatText: str
+    downloadOriginalText: str
+    downloadFormatText: str
 
 
 def assert_no_browser_errors(dash_duo, ignored_network_hosts=()):
@@ -118,9 +128,9 @@ def test_upload_sortable_list_removes_only_selected_file_after_reorder(dash_duo)
 
     source = dash_duo.wait_for_element('[data-dnd-sortable="-1"]', timeout=30)
     target = dash_duo.find_element('[data-dnd-sortable="-3"]')
-    ActionChains(dash_duo.driver).move_to_element_with_offset(source, 12, 10).click_and_hold().move_by_offset(
-        0, 4
-    ).pause(0.1).move_to_element(target).pause(0.2).release().perform()
+    ActionChains(dash_duo.driver).move_to_element_with_offset(source, 12, 10).click_and_hold().move_by_offset(0, 4).pause(
+        0.1
+    ).move_to_element(target).pause(0.2).release().perform()
 
     def file_order(driver):
         return driver.execute_script(
@@ -196,6 +206,7 @@ def test_upload_download_starts_browser_download_and_updates_dash_state(dash_duo
     download_icon = WebDriverWait(dash_duo.driver, 10).until(
         lambda driver: driver.find_element(By.CSS_SELECTOR, ".anticon-download")
     )
+    assert isinstance(download_icon, WebElement)
     download_icon.find_element(By.XPATH, "ancestor::button").click()
 
     dash_duo.wait_for_text_to_equal("#tested-upload-download-state", "download-me.txt", timeout=10)
@@ -246,6 +257,7 @@ def test_tree_select_line_demo_shows_node_icons(dash_duo):
     dash_duo.driver.execute_cdp_cmd("Network.setCacheDisabled", {"cacheDisabled": True})
     dash_duo.start_server(app, port=port)
     selector = WebDriverWait(dash_duo.driver, 10).until(lambda driver: driver.find_element(By.ID, "tested-tree-select-line"))
+    assert isinstance(selector, WebElement)
     selector.click()
     WebDriverWait(dash_duo.driver, 10).until(
         lambda driver: len(driver.find_elements(By.CSS_SELECTOR, ".ant-select-tree [role=treeitem]")) == 2
@@ -303,6 +315,7 @@ def test_tree_select_load_data_waits_for_dash_tree_update(dash_duo):
     switcher = WebDriverWait(dash_duo.driver, 10).until(
         lambda driver: driver.find_element(By.CSS_SELECTOR, ".ant-select-tree [role=treeitem] .ant-select-tree-switcher")
     )
+    assert isinstance(switcher, WebElement)
     switcher.click()
     WebDriverWait(dash_duo.driver, 3).until(
         lambda driver: driver.find_elements(By.CSS_SELECTOR, ".ant-select-tree-switcher .anticon-loading")
@@ -783,6 +796,7 @@ def test_sheet_grid_analysis_tooltip_drills_down_and_resets(dash_duo):
             False,
         )
     )
+    assert isinstance(drill_button, WebElement)
     assert "月初信用卡支出" in dash_duo.find_element(".antv-sheet-tooltip-container").text
     drill_button.click()
 
@@ -841,6 +855,7 @@ def test_sheet_grid_analysis_tooltip_drills_down_and_resets(dash_duo):
             False,
         )
     )
+    assert isinstance(merge_button, WebElement)
     merge_button.click()
     WebDriverWait(dash_duo.driver, 20).until(
         lambda driver: driver.execute_script(
@@ -913,6 +928,7 @@ def test_sheet_grid_analysis_tooltip_drills_down_and_resets(dash_duo):
                 False,
             )
         )
+        assert isinstance(tooltip_text, str)
         assert tooltip_expectation["metric"] in tooltip_text
         assert str(tooltip_expectation["value"]) in tooltip_text
 
@@ -920,7 +936,7 @@ def test_sheet_grid_analysis_tooltip_drills_down_and_resets(dash_duo):
 
 
 def test_sheet_async_render_update_event_and_dark_theme(dash_duo):
-    def data_cfg(value=100):
+    def data_cfg(value=100) -> SheetDataConfigType:
         return {
             "fields": {"rows": ["region"], "columns": ["category"], "values": ["sales"]},
             "data": [{"region": "East", "category": "Office", "sales": value}],
@@ -1048,11 +1064,11 @@ def test_sheet_async_render_update_event_and_dark_theme(dash_duo):
 
 
 def test_sheet_export_supports_custom_and_default_triggers(dash_duo):
-    data_cfg = {
+    data_cfg: SheetDataConfigType = {
         "fields": {"rows": ["province"], "columns": ["category"], "values": ["sales"]},
         "data": [{"province": "Zhejiang", "category": "Office", "sales": 100}],
     }
-    export_labels = {
+    export_labels: ExportLabels = {
         "copyOriginalText": "Copy raw",
         "copyFormatText": "Copy formatted",
         "downloadOriginalText": "Download raw",
@@ -1098,6 +1114,7 @@ def test_sheet_export_supports_custom_and_default_triggers(dash_duo):
             None,
         )
     )
+    assert isinstance(download_item, WebElement)
     download_item.click()
     WebDriverWait(dash_duo.driver, 10).until(
         lambda driver: driver.execute_script("return window.__testedS2Download") == "sales.csv"
@@ -1164,7 +1181,7 @@ def test_sheet_switcher_submits_visible_fields_and_loading_overlay(dash_duo):
 
 
 def test_visualization_export_labels_follow_config_provider_locale(dash_duo):
-    data_cfg = {
+    data_cfg: SheetDataConfigType = {
         "fields": {"rows": ["province"], "columns": ["category"], "values": ["sales"]},
         "data": [{"province": "Zhejiang", "category": "Office", "sales": 100}],
     }
@@ -1911,7 +1928,7 @@ def test_notification_inherits_app_placement_unless_overridden(dash_duo):
         id="notification-test-app",
         component="section",
         role="main",
-        **{"data-scope": "notification-test", "aria-label": "Notification example"},
+        **cast(dict[str, Any], {"data-scope": "notification-test", "aria-label": "Notification example"}),
         notification={"placement": "bottomLeft", "getContainer": "#notification-test-container"},
     )
 
@@ -2124,6 +2141,24 @@ def test_message_renders_all_status_types(dash_duo):
     assert_no_browser_errors(dash_duo)
 
 
+def test_float_button_accepts_tooltip_configuration(dash_duo):
+    app = Dash(__name__)
+    app.enable_dev_tools(dev_tools_props_check=True)
+    app.layout = dac.FloatButton(
+        id="configured-float-button",
+        icon=dac.Icon(icon="file-text-outlined"),
+        tooltip={"title": "Documents", "placement": "left", "color": "#1677ff"},
+    )
+    dash_duo.start_server(app)
+    button = dash_duo.wait_for_element("#configured-float-button", timeout=30)
+    ActionChains(dash_duo.driver).move_to_element(button).perform()
+    dash_duo.wait_for_contains_text(".ant-tooltip", "Documents", timeout=10)
+    tooltip = dash_duo.find_element(".ant-tooltip")
+    assert "ant-tooltip-placement-left" in tooltip.get_attribute("class")
+    assert dash_duo.find_element(".ant-tooltip-container").value_of_css_property("background-color") == "rgba(22, 119, 255, 1)"
+    assert_no_browser_errors(dash_duo)
+
+
 def test_float_button_debounces_rapid_clicks(dash_duo):
     app = Dash(__name__)
     app.layout = html.Div(
@@ -2259,6 +2294,7 @@ def test_navigation_items_use_dash_client_side_routing(dash_duo):
             False,
         )
     )
+    assert isinstance(dropdown_link, WebElement)
     dropdown_link.click()
     dash_duo.wait_for_text_to_equal("#navigation-pathname", "/dropdown-destination")
     assert dash_duo.driver.execute_script("return window.__dashNavigationMarker") == "mounted"

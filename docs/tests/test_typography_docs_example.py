@@ -3,13 +3,14 @@ from selenium.webdriver import ActionChains
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
-
 from src.callbacks.general.typography import register_callbacks
 from src.layouts.general.typography.layout import EDITABLE_CALLBACK, ELLIPSIS_CALLBACK, copyable, editable, ellipsis
 
+from .component_helpers import component_props
+
 
 def test_typography_editable_example_matches_antd_scenarios():
-    children = editable().children
+    children = component_props(editable())["children"]
     editable_items = {
         child.id["index"]: child
         for child in children
@@ -44,7 +45,7 @@ def test_typography_editable_example_matches_antd_scenarios():
 
 
 def test_typography_ellipsis_example_uses_state_props_directly():
-    assert ellipsis().children[-1].id == "typography-ellipsis-output"
+    assert component_props(ellipsis())["children"][-1].id == "typography-ellipsis-output"
     assert 'Input("typography-ellipsis-basic", "ellipsisVisible")' in ELLIPSIS_CALLBACK
     assert 'Input("typography-ellipsis-expandable", "ellipsisExpanded")' in ELLIPSIS_CALLBACK
     assert "n_ellipsis_change" not in ELLIPSIS_CALLBACK
@@ -54,10 +55,10 @@ def test_typography_ellipsis_example_uses_state_props_directly():
 
 
 def test_typography_copyable_example_displays_the_replacement_text():
-    replacement = copyable().children[2]
+    replacement = component_props(copyable())["children"][2]
 
     assert replacement.copyable == {"text": "Hello, Ant Design!"}
-    assert replacement.children[1].children == "Hello, Ant Design!"
+    assert component_props(component_props(replacement)["children"][1])["children"] == "Hello, Ant Design!"
 
 
 def test_typography_editable_example_syncs_text_and_displays_state(dash_duo):

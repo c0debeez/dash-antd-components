@@ -21,6 +21,8 @@ from src.utils.renderer import render_document_json
 
 from src import create_app
 
+from .component_helpers import component_props
+
 
 def legacy_pattern(translations):
     alternatives = []
@@ -121,8 +123,8 @@ def test_vercel_asset_exclusions_match_the_cdn_build():
 
 def test_select_big_data_keeps_all_options_out_of_the_page_response():
     create_app({"TESTING": True})
-    assert big_data().options == []
-    assert big_data().virtual is True
+    assert component_props(big_data())["options"] == []
+    assert component_props(big_data())["virtual"] is True
     for locale in ("zh-cn", "en-us"):
         assert len(render_document_json("select", locale, "/")) < 200_000
     demo = next(demo for demo in SELECT_DEMOS if demo.id == "select-big-data")

@@ -1,8 +1,10 @@
 """Documentation palettes shared by layout and preference projection."""
 
+from dash_antd_components.ConfigProvider import ConfigProvider
+
 from .fonts import DOCS_FONT_TOKENS
 
-DOCS_LIGHT_THEME = {
+DOCS_LIGHT_THEME: ConfigProvider.Theme = {
     "token": {
         **DOCS_FONT_TOKENS,
         "colorPrimary": "#1677ff",
@@ -53,7 +55,7 @@ DOCS_LIGHT_THEME = {
     },
 }
 
-DOCS_DARK_THEME = {
+DOCS_DARK_THEME: ConfigProvider.Theme = {
     "token": {
         **DOCS_FONT_TOKENS,
         "colorPrimary": "#2f81f7",

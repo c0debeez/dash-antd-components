@@ -26,7 +26,7 @@ packages = ["dash_antd_components", "dash_antd_components.prompts", "dash_antd_c
 include-package-data = true
 
 [tool.setuptools.package-data]
-dash_antd_components = ["*.js", "*.css", "*.json"]
+dash_antd_components = ["*.js", "*.css", "*.json", "py.typed"]
 
 [tool.setuptools.exclude-package-data]
 dash_antd_components = ["*.map", "semantic-dom.json"]

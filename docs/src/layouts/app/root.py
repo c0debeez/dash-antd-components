@@ -194,11 +194,14 @@ def configure_dash(app: Dash) -> None:
                                                                 "fontSize": 14,
                                                             },
                                                         ),
-                                                        **{
-                                                            "aria-label": text("collapse_menu", "zh-cn"),
-                                                            "aria-expanded": "true",
-                                                            "aria-controls": "sidebar-menu",
-                                                        },
+                                                        **cast(
+                                                            dict[str, Any],
+                                                            {
+                                                                "aria-label": text("collapse_menu", "zh-cn"),
+                                                                "aria-expanded": "true",
+                                                                "aria-controls": "sidebar-menu",
+                                                            },
+                                                        ),
                                                     ),
                                                     id="sider-tooltip",
                                                     title=text("collapse_menu", "zh-cn"),
@@ -504,7 +507,7 @@ def configure_dash(app: Dash) -> None:
                                                                     "margin": "0 auto",
                                                                     "minHeight": "60vh",
                                                                 },
-                                                                **{"aria-label": "Loading document"},
+                                                                **cast(dict[str, Any], {"aria-label": "Loading document"}),
                                                             ),
                                                             html.Main(
                                                                 id="content",

@@ -6,18 +6,21 @@ from src.layouts.extensions.highlight.layout import options
 from src.metadata import component_api_metadata
 from src.utils.catalog import CATEGORY_ICONS
 
+from .component_helpers import component_props
+
 
 def test_ecosystem_icon_represents_connected_packages():
     assert CATEGORY_ICONS["ecosystem"] == "deployment-unit-outlined"
 
 
 def test_highlight_theme_demo_includes_every_public_theme():
-    selector = options().children[0]
+    selector = component_props(options())["children"][0]
     actual = {option["value"] for option in selector.options}
     metadata = next(item for item in component_api_metadata().values() if item["displayName"] == "Highlight")
     theme = metadata["props"]["theme"]
     assert actual == {item["value"].strip("'\"") for item in theme["type"]["value"]}
     assert len(actual) == 23
+
 
 @pytest.mark.parametrize(
     ("locale", "drag_label", "drop_label"),
@@ -36,13 +39,13 @@ def test_drag_end_preserves_current_locale(locale, drag_label, drop_label):
         preferences,
     )
     assert source is None
-    assert target.children == drag_label
+    assert component_props(target)["children"] == drag_label
     assert target.data["label"] == drag_label
     source, target = callback(
         {"type": "dragEnd", "canceled": False, "target": {"id": "basic-source"}},
         preferences,
     )
-    assert source.children == drag_label
+    assert component_props(source)["children"] == drag_label
     assert target == drop_label
     with pytest.raises(PreventUpdate):
         callback({"type": "dragEnd", "canceled": True}, preferences)

@@ -14,6 +14,7 @@ from dash import Dash, Input, Output, html
 from fastapi.testclient import TestClient
 from selenium.webdriver import ActionChains
 from selenium.webdriver.common.by import By
+from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.support.ui import WebDriverWait
 from src.callbacks.extensions import event_source as event_source_callbacks
 from src.callbacks.extensions.fragment import (
@@ -96,19 +97,21 @@ from src.utils.renderer import api_table, demo_card
 import dash_antd_components as dac
 from src import create_app
 
+from .component_helpers import component_props
+
 
 def test_demo_card_dark_surface_matches_config_provider_before_hydration():
     card = demo_card(BUTTON_DEMOS[0], lambda path: path)
 
-    assert "dark:bg-[#101723]" in card.className
-    assert "dark:border-[#263347]" in card.className
-    assert card.children[1].__class__ is BUTTON_DEMOS[0].layout().__class__
+    assert "dark:bg-[#101723]" in component_props(card)["className"]
+    assert "dark:border-[#263347]" in component_props(card)["className"]
+    assert component_props(card)["children"][1].__class__ is BUTTON_DEMOS[0].layout().__class__
 
 
 def test_anchor_hash_navigation_demo_uses_existing_anchor_props():
     demo = next(item for item in ANCHOR_DEMOS if item.id == "anchor-hash-navigation")
     layout: Any = hash_navigation()
-    anchor = cast(dac.Anchor, layout.children.children[1].children)
+    anchor = cast(dac.Anchor, component_props(component_props(component_props(layout)["children"])["children"][1])["children"])
     props = anchor.to_plotly_json()["props"]
 
     assert demo.wide is True
@@ -285,16 +288,16 @@ def test_fragment_theme_token_example_uses_clientside_callbacks():
     assert callbacks["fragment-theme-provider.theme"]["clientside_function"] is not None
     assert callbacks["fragment-theme-preview.style"]["clientside_function"] is not None
     assert callbacks["fragment-theme-preview.style"]["inputs"] == [{"id": "fragment-theme-token", "property": "token"}]
-    preview = cast(Any, cast(Any, layout).children).children[1]
+    preview = component_props(cast(Any, component_props(cast(Any, layout))["children"]))["children"][1]
     assert preview.style == fragment_layout.TOKEN_PREVIEW_INITIAL_STYLE
 
 
 def test_config_provider_theme_token_example_uses_fragment():
     layout = config_provider_layout.theme_token()
-    token_state = cast(Any, layout).children[1]
+    token_state = component_props(cast(Any, layout))["children"][1]
 
     assert isinstance(token_state, dac.Fragment)
-    assert token_state.tokenKeys == [
+    assert component_props(token_state)["tokenKeys"] == [
         "colorPrimary",
         "colorBgContainer",
         "colorText",
@@ -381,7 +384,7 @@ def test_event_source_generation_controls_support_loading_and_stop(monkeypatch):
         (event_source_layout.get_stream(), 1),
         (event_source_layout.post_stream(), 1),
     ):
-        start_button, stop_button = cast(Any, layout).children[controls_index].children
+        start_button, stop_button = component_props(component_props(cast(Any, layout))["children"][controls_index])["children"]
         assert start_button.icon.icon == "play-circle-filled"
         assert stop_button.icon.icon == "stop-filled"
         assert stop_button.danger is True
@@ -450,12 +453,12 @@ def test_docs_bundle_registers_every_example_function_prop():
 def test_tree_basic_renders_nodes_with_default_state():
     tree = tree_basic()
     assert not hasattr(tree, "children")
-    assert tree.treeData[0]["key"] == "0-0"
-    assert tree.treeData[0]["children"][0]["children"][0]["disableCheckbox"] is True
-    assert tree.treeData[0]["children"][0]["children"][1]["disabled"] is True
-    assert tree.defaultExpandedKeys == ["0-0", "0-0-0"]
-    assert tree.defaultCheckedKeys == ["0-0-0-0"]
-    assert tree.defaultSelectedKeys == ["0-0-0-0"]
+    assert component_props(tree)["treeData"][0]["key"] == "0-0"
+    assert component_props(tree)["treeData"][0]["children"][0]["children"][0]["disableCheckbox"] is True
+    assert component_props(tree)["treeData"][0]["children"][0]["children"][1]["disabled"] is True
+    assert component_props(tree)["defaultExpandedKeys"] == ["0-0", "0-0-0"]
+    assert component_props(tree)["defaultCheckedKeys"] == ["0-0-0-0"]
+    assert component_props(tree)["defaultSelectedKeys"] == ["0-0-0-0"]
 
 
 def test_tree_switcher_icon_resolves_library_after_registration():
@@ -524,10 +527,10 @@ def test_table_render_functions_resolve_library_after_registration():
 
 def test_table_basic_has_visible_row_data():
     table = table_basic()
-    assert len(table.dataSource) == 3
-    assert table.dataSource[0]["name"].children == "胡彦斌"
-    assert "render" not in table.columns[3]
-    assert isinstance(table.dataSource[0]["tags"], dac.Flex)
+    assert len(component_props(table)["dataSource"]) == 3
+    assert component_props(component_props(table)["dataSource"][0]["name"])["children"] == "胡彦斌"
+    assert "render" not in component_props(table)["columns"][3]
+    assert isinstance(component_props(table)["dataSource"][0]["tags"], dac.Flex)
 
 
 def test_table_basic_renders_rows_in_browser(dash_duo):
@@ -585,11 +588,7 @@ def test_docs_use_highlight_instead_of_markdown_code_block_props():
             if node.func.attr == "Highlight":
                 highlight_calls += 1
                 for keyword in node.keywords:
-                    if (
-                        keyword.arg == "language"
-                        and isinstance(keyword.value, ast.Constant)
-                        and keyword.value.value is not None
-                    ):
+                    if keyword.arg == "language" and isinstance(keyword.value, ast.Constant) and keyword.value.value is not None:
                         assert keyword.value.value in supported_languages, (
                             f"{path}:{node.lineno} uses unsupported Highlight language {keyword.value.value!r}"
                         )
@@ -629,14 +628,14 @@ def test_docs_callback_output_collapse_label_is_translated_to_english():
 
     localized = localize_component(collapse, "en-us")
 
-    assert localized.items[0]["label"] == "Callback Output"
+    assert component_props(localized)["items"][0]["label"] == "Callback Output"
 
 
 def test_message_global_config_uses_shared_app_instance():
     app = message_global_config()
-    notice = app.children.children[2]
+    notice = component_props(component_props(app)["children"])["children"][2]
 
-    assert app.message == {
+    assert component_props(app)["message"] == {
         "maxCount": 3,
         "rtl": False,
         "stack": {"threshold": 2},
@@ -706,7 +705,7 @@ def test_markdown_theme_example_source_includes_clientside_callback():
     layout = theme_switching()
 
     assert isinstance(layout, dac.Fragment)
-    assert layout.id == "markdown-docs-theme"
+    assert component_props(layout)["id"] == "markdown-docs-theme"
     assert "app.clientside_callback(" in demo.python_source
     assert 'Output("markdown-theme-provider", "theme")' in demo.python_source
     assert 'Input("markdown-docs-theme", "theme")' in demo.python_source
@@ -770,7 +769,7 @@ def test_lottie_basic_example_uses_dash_asset_url(monkeypatch):
 
     component = lottie_layout.basic()
     demo = next(item for item in lottie_layout.DEMOS if item.id == "lottie-basic")
-    selector, animation = component.children
+    selector, animation = component_props(component)["children"]
 
     assert selector.value == "/prefix/assets/lottie/preloader.json"
     assert selector.options == [
@@ -786,16 +785,16 @@ def test_lottie_basic_example_uses_dash_asset_url(monkeypatch):
 def test_lottie_examples_and_api_are_localized(monkeypatch):
     monkeypatch.setattr(lottie_layout, "get_asset_url", lambda path: f"/assets/{path}")
     localized = localize_component(lottie_layout.basic(), "en-us")
-    selector, _animation = localized.children
+    selector, _animation = component_props(localized)["children"]
     localized_controls = localize_component(lottie_layout.controls(), "en-us")
-    _animation, buttons, output = localized_controls.children
+    _animation, buttons, output = component_props(localized_controls)["children"]
 
     assert [item["label"] for item in selector.options] == [
         "Preloader",
         "Customer Service",
         "Juggling Ball",
     ]
-    assert [button.children for button in buttons.children] == [
+    assert [component_props(button)["children"] for button in component_props(buttons)["children"]] == [
         "Play",
         "Pause",
         "Stop",
@@ -829,7 +828,7 @@ def test_sheet_linked_example_filters_by_compact_cell_query():
 
     assert title == "浙江 / 杭州 / 家具 / 桌子"
     assert len(data) == 1
-    assert options["data"] == [
+    assert options.get("data") == [
         {"label": "杭州 · 桌子", "metric": "销售额", "value": 7789},
         {"label": "杭州 · 桌子", "metric": "利润", "value": 2367},
     ]
@@ -853,20 +852,20 @@ def test_sheet_population_analysis_covers_all_modes_and_drill_down():
     demos = {demo.id: demo for demo in SHEET_DEMOS}
     population_demo = demos["sheet-population-analysis"]
     component = population_demo.layout()
-    selector = component.children[0]
+    selector = component_props(component)["children"][0]
 
     assert population_demo.title == "占比/对比表"
     assert selector.__class__.__name__ == "RadioGroup"
-    assert [item.value for item in selector.children] == [
+    assert [item.value for item in component_props(selector)["children"]] == [
         "drill",
         "single",
         "indicator",
         "multiple",
     ]
-    assert component.children[2].events == {"tooltip:action": True}
-    assert component.children[2].sheetType == "gridAnalysis"
-    assert component.children[2].key == "sheet-population-0"
-    assert component.children[3].data == {
+    assert component_props(component)["children"][2].events == {"tooltip:action": True}
+    assert component_props(component)["children"][2].sheetType == "gridAnalysis"
+    assert component_props(component)["children"][2].key == "sheet-population-0"
+    assert component_props(component)["children"][3].data == {
         "drilled": False,
         "merged": False,
         "revision": 0,
@@ -1085,12 +1084,13 @@ def test_navigation_function_prop_examples_render_from_docs_bundle(dash_duo):
             False,
         )
     )
+    assert isinstance(popup, WebElement)
     assert "更多标签页" in popup.text, popup.get_attribute("outerHTML")
     assert dash_duo.get_logs() == []
 
 
 def test_button_download_example_includes_fastapi_link():
-    link_button = browser_action().children[1]
+    link_button = component_props(browser_action())["children"][1]
 
     assert link_button.type == "link"
     assert link_button.href == "/api/button-download"
@@ -1135,13 +1135,14 @@ def test_float_button_back_top_example_reports_clicks(dash_duo):
             False,
         )
     )
+    assert isinstance(back_top, WebElement)
     back_top.click()
 
     dash_duo.wait_for_text_to_equal("#float-button-back-top-output", "n_clicks: 1", timeout=10)
 
 
 def test_api_table_cells_use_single_line_overflow_tooltips():
-    table = api_table("Button").children[1]
+    table = component_props(api_table("Button"))["children"][1]
 
     assert table.tableLayout == "fixed"
     assert all(column["ellipsis"] == {"showTitle": False} for column in table.columns)
@@ -1183,6 +1184,7 @@ def test_api_table_only_shows_tooltip_for_overflowing_cells(dash_duo):
             False,
         )
     )
+    assert isinstance(overflow_cell, WebElement)
 
     assert dash_duo.driver.execute_script("return getComputedStyle(arguments[0]).whiteSpace", overflow_cell) == "nowrap"
     full_text = overflow_cell.text
@@ -1193,6 +1195,7 @@ def test_api_table_only_shows_tooltip_for_overflowing_cells(dash_duo):
             False,
         )
     )
+    assert isinstance(tooltip, WebElement)
     assert tooltip.text == full_text
 
     ActionChains(dash_duo.driver).move_to_element(tooltip).perform()

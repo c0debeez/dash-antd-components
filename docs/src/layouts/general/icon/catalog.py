@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from typing import Any, cast
 
 from dash import html
 
 import dash_antd_components as dac
 from dash_antd_components import icons
+from dash_antd_components.Icon import IconName
 
 PAGE_SIZE = 60
 STYLE_SUFFIXES = {"outlined": "Outlined", "filled": "Filled", "twotone": "TwoTone"}
@@ -175,13 +177,13 @@ def catalog_grid(records: tuple[tuple[str, str, str], ...]):
                         [
                             html.Button(
                                 [
-                                    dac.Icon(icon=key, style={"fontSize": 28}, ariaLabel=name),
+                                    dac.Icon(icon=cast(IconName, key), style={"fontSize": 28}, ariaLabel=name),
                                     html.Span(name, className="block w-full truncate text-xs"),
                                 ],
                                 id={"type": "icon-catalog-copy", "index": name},
                                 type="button",
                                 title=f"{name}()",
-                                **{"aria-label": f"Copy {name}"},
+                                **cast(dict[str, Any], {"aria-label": f"Copy {name}"}),
                                 className=(
                                     "flex min-w-0 cursor-pointer flex-col items-center gap-3 rounded-md border-0 bg-transparent "
                                     "px-1 py-4 text-center text-slate-700 transition-colors "

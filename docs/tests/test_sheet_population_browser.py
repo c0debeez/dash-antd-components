@@ -17,15 +17,17 @@ from werkzeug.serving import make_server
 
 import dash_antd_components as dac
 
+from .component_helpers import component_props
+
 
 def population_test_app(mode="drill", probe=""):
     app = Dash(__name__)
     example = population_analysis()
-    example.children[0].value = mode
+    component_props(example)["children"][0].value = mode
     data, options, sheet_type, *_rest = population_config(mode)
-    example.children[2].dataCfg = data
-    example.children[2].options = {**options, "layoutCoordinate": {"function": "s2.capturePopulationSheet"}}
-    example.children[2].sheetType = sheet_type
+    component_props(example)["children"][2].dataCfg = data
+    component_props(example)["children"][2].options = {**options, "layoutCoordinate": {"function": "s2.capturePopulationSheet"}}
+    component_props(example)["children"][2].sheetType = sheet_type
     app.layout = dac.ConfigProvider(example, theme={"algorithm": "dark", "token": {"fontFamily": "var(--font-sans)"}})
     app.index_string = app.index_string.replace(
         "{%scripts%}",

@@ -2,12 +2,14 @@ import json
 import re
 import time
 from pathlib import Path
+from typing import Any, Literal, cast
 
 import pytest
 from dash import Dash, Input, Output, html
 from selenium.webdriver import ActionChains
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.support.ui import WebDriverWait
 from src.callbacks.data_display.listy import (
     register_callbacks as register_listy_callbacks,
@@ -35,8 +37,10 @@ from src.layouts.extensions.sheet.layout import mini_chart as sheet_mini_chart
 from src.layouts.extensions.sheet.layout import table as sheet_table
 
 import dash_antd_components as dac
+from dash_antd_components.Icon import IconName
 
 from .component_cases import ASSETS_FOLDER, component_id, make_case
+from .component_helpers import component_props
 
 DOCS_ASSETS_FOLDER = str(Path(__file__).parents[1] / "src" / "assets")
 COMPONENT_NAMES = list(dac.__all__)
@@ -464,15 +468,15 @@ def test_listy_documented_renderers_and_infinite_loading(dash_duo):
 
 def test_listy_drag_sorting_example_reorders_items():
     provider = drag_sorting()
-    items = provider.children.items
+    items = component_props(component_props(provider)["children"])["items"]
     assert [item["id"] for item in items] == list(range(20))
     assert [item["children"].index for item in items] == list(range(20))
     assert all(item["children"].handleClassName == "listy-drag-sorting-handle" for item in items)
     assert all(item["children"].elementSelector == ".ant-listy-item" for item in items)
     assert all(item["children"].dropAnimation is None for item in items)
     assert all(item["children"].transition["idle"] is False for item in items)
-    assert provider.pointerActivationDistance == 1
-    assert provider.axis == "vertical"
+    assert component_props(provider)["pointerActivationDistance"] == 1
+    assert component_props(provider)["axis"] == "vertical"
     assert "eventTypes" not in provider.to_plotly_json()["props"]
 
 
@@ -543,7 +547,7 @@ def test_markdown_renders_from_async_chunk_with_theme_and_sanitization(dash_duo)
         ),
         id="markdown",
         className="x-markdown-dark",
-        **{"data-testid": "markdown"},
+        **cast(dict[str, Any], {"data-testid": "markdown"}),
     )
 
     dash_duo.start_server(app)
@@ -602,8 +606,8 @@ def test_icon_theme_suffixes_load_independent_async_chunks(dash_duo):
             dac.Icon(id="icon-rare", icon="account-book-outlined"),
             dac.Icon(id="icon-rare-filled", icon="account-book-filled"),
             dac.Icon(id="icon-rare-twotone", icon="account-book-twotone"),
-            dac.Icon(icon="missing-outlined"),
-            dac.Icon(icon="MenuFoldOutlined"),  # type: ignore[arg-type]
+            dac.Icon(icon=cast(IconName, "missing-outlined")),
+            dac.Icon(icon=cast(IconName, "MenuFoldOutlined")),
         ]
 
     dash_duo.start_server(app)
@@ -670,7 +674,7 @@ def test_json_navigation_nodes_do_not_forward_internal_event_keys(dash_duo):
 
 
 def test_date_picker_and_range_picker_render_all_picker_modes(dash_duo):
-    picker_types = ["date", "month", "week", "year", "quarter"]
+    picker_types: list[Literal["date", "month", "week", "year", "quarter"]] = ["date", "month", "week", "year", "quarter"]
     picker_values = {
         "date": "2026-07-23",
         "month": "2026-07",
@@ -715,6 +719,7 @@ def test_date_picker_and_range_picker_render_all_picker_modes(dash_duo):
                 False,
             ),
         )
+        assert isinstance(popup, WebElement)
         selectable_cells = popup.find_elements(
             By.CSS_SELECTOR,
             ".ant-picker-cell-in-view:not(.ant-picker-cell-disabled)",
@@ -889,6 +894,7 @@ def test_auto_complete_named_functions_and_boolean_search_button_render(dash_duo
             False,
         ),
     )
+    assert isinstance(certain_option, WebElement)
     certain_option.click()
     WebDriverWait(dash_duo.driver, 5).until(
         lambda _driver: dash_duo.find_element("#certain-category-input").get_attribute("value") == "AntDesign",
@@ -1021,6 +1027,7 @@ def test_cascader_named_functions_custom_trigger_and_dash_state(dash_duo):
             False,
         )
     )
+    assert isinstance(option, WebElement)
     option.click()
 
     WebDriverWait(dash_duo.driver, 5).until(
@@ -1046,6 +1053,7 @@ def test_cascader_named_functions_custom_trigger_and_dash_state(dash_duo):
             False,
         )
     )
+    assert isinstance(multiple_option, WebElement)
     multiple_option.find_element(By.CSS_SELECTOR, ".ant-cascader-checkbox").click()
 
     WebDriverWait(dash_duo.driver, 5).until(
@@ -1136,6 +1144,7 @@ def test_date_picker_function_format_and_extra_footer(dash_duo):
             False,
         ),
     )
+    assert isinstance(popup, WebElement)
     footer_text = popup.find_element(By.CSS_SELECTOR, ".ant-picker-footer-extra .ant-typography")
     assert footer_text.text == "额外的页脚内容"
     assert "ant-typography-secondary" in footer_text.get_attribute("class")

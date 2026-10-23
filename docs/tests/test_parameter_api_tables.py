@@ -4,6 +4,8 @@ import pytest
 from dash.development.base_component import Component
 from src.utils.renderer import PARAMETER_TABLE, load_document, localize_markdown, render_document_page
 
+from .component_helpers import component_props
+
 TABLE_COUNTS = {
     "markdown": 3,
     "message": 1,
@@ -37,21 +39,21 @@ def test_nested_parameter_tables_share_api_cell_display(page_key, expected_count
         for node in descendants(page)
         if node.__class__.__name__ == "Table"
         and isinstance(getattr(node, "id", None), dict)
-        and node.id.get("index", "").startswith(f"{page_key}-params-")
+        and component_props(node)["id"].get("index", "").startswith(f"{page_key}-params-")
     ]
     assert len(tables) == expected_count
-    assert len({table.id["index"] for table in tables}) == expected_count
+    assert len({component_props(table)["id"]["index"] for table in tables}) == expected_count
     for table in tables:
-        assert table.tableLayout == "fixed"
-        assert table.pagination is False
-        assert table.rowKey == "property"
-        assert len(table.columns) in (4, 5)
-        assert all(column["ellipsis"] == {"showTitle": False} for column in table.columns)
-        assert all(column["render"] == {"function": "docs.apiTableCell"} for column in table.columns)
-        assert all(row["key"] == row["property"] for row in table.dataSource)
-        assert all(r"\|" not in str(value) for row in table.dataSource for value in row.values())
+        assert component_props(table)["tableLayout"] == "fixed"
+        assert component_props(table)["pagination"] is False
+        assert component_props(table)["rowKey"] == "property"
+        assert len(component_props(table)["columns"]) in (4, 5)
+        assert all(column["ellipsis"] == {"showTitle": False} for column in component_props(table)["columns"])
+        assert all(column["render"] == {"function": "docs.apiTableCell"} for column in component_props(table)["columns"])
+        assert all(row["key"] == row["property"] for row in component_props(table)["dataSource"])
+        assert all(r"\|" not in str(value) for row in component_props(table)["dataSource"] for value in row.values())
 
     if page_key == "message":
-        assert tables[0].columns[-1]["title"] in ("版本", "Version")
+        assert component_props(tables[0])["columns"][-1]["title"] in ("版本", "Version")
     if page_key == "markdown" and locale == "zh-cn":
-        assert "Partial<Record<" in tables[0].dataSource[1]["type"]
+        assert "Partial<Record<" in component_props(tables[0])["dataSource"][1]["type"]

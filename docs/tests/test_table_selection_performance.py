@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 from dash import Input, Output, dcc, html
+from dash.development.base_component import Component
 from src.callbacks.data_display.table import register_callbacks
 from src.layouts.data_display.table import layout as table
 from src.utils.i18n import localize_component
@@ -78,7 +79,7 @@ def test_dynamic_table_selection_latency(locale, many_tables, tmp_path):
         def show_selection(rows):
             return json.dumps(rows or [], ensure_ascii=False)
 
-    examples = [table.dynamic_settings()]
+    examples: list[Component] = [table.dynamic_settings()]
     if many_tables:
         examples.extend(dac.Table(columns=table.BASIC_COLUMNS, dataSource=table.generated_rows(100)) for _ in range(30))
         examples.append(table.virtual_list())

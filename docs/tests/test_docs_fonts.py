@@ -18,7 +18,9 @@ def test_tailwind_default_fonts_include_alibaba_and_chinese_glyphs():
     assert re.search(r'--font-sans:\s*["\']?AlibabaSans', css)
     assert re.search(r"--font-mono:[^;]*var\(--font-sans\)", css)
     with TTFont(DOCS_ROOT / "src/assets/fonts/alibaba-sans.woff2") as font:
-        assert all(ord(character) in font.getBestCmap() for character in "中文代码高亮记住我")
+        cmap = font.getBestCmap()
+        assert cmap is not None
+        assert all(ord(character) in cmap for character in "中文代码高亮记住我")
 
 
 def test_preference_changes_and_markdown_themes_keep_font_tokens():

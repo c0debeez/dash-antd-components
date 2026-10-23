@@ -6,10 +6,12 @@ from selenium.webdriver.support.ui import WebDriverWait
 from src.callbacks.data_entry.form import register_callbacks
 from src.layouts.data_entry.form.layout import basic
 
+from .component_helpers import component_props
+
 
 def test_form_basic_remember_toggles_and_submits_current_value(dash_duo):
     example = basic()
-    checkbox = example.children[0].children[2].children
+    checkbox = component_props(component_props(component_props(example)["children"][0])["children"][2])["children"]
     checkbox.id = "form-basic-remember"
     app = Dash(__name__, suppress_callback_exceptions=True)
     app.layout = html.Div([example, html.Pre(id="remember-output")])

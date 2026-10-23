@@ -11,7 +11,7 @@ from redis.asyncio import Redis
 from .config import Settings, load_settings
 from .extensions.compression import DashCompressionMiddleware
 from .extensions.init_api_client import create_api_client
-from .extensions.init_logging import RequestLoggingMiddleware, configure_logging
+from .extensions.init_logging import RequestLoggingMiddleware, configure_logging, finish_logging
 from .utils.api import API
 
 
@@ -42,6 +42,8 @@ def create_app(config: Mapping[str, Any] | None = None) -> FastAPI:
             finally:
                 logger.info("Documentation application stopped")
                 await logger.complete()
+                # Uvicorn replays captured exit signals after lifespan returns.
+                finish_logging(settings)
 
     app = FastAPI(
         title=settings.api_title,

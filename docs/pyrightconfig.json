@@ -1,5 +1,5 @@
 {
-  "include": ["src", "tests", "app.py"],
+  "include": ["src", "tests", "scripts", "app.py"],
   "venvPath": "..",
   "venv": ".venv",
   "extraPaths": [".."]

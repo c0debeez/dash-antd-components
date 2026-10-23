@@ -1,6 +1,7 @@
 import json
 import socket
 from pathlib import Path
+from typing import cast
 
 import pytest
 from dash import Dash
@@ -9,6 +10,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 
 import dash_antd_components as dac
+from dash_antd_components.Chart import ChartSpecType
 
 
 def test_sankey_json_tooltip_resolves_source_and_target_nodes(dash_duo):
@@ -39,9 +41,7 @@ def test_sankey_json_tooltip_resolves_source_and_target_nodes(dash_duo):
         return all(value in text for value in ("来源", "访问", "目标", "支付", "数值", "10"))
 
     WebDriverWait(dash_duo.driver, 15).until(tooltip_has_endpoints)
-    assert "undefined" not in " ".join(
-        element.text for element in dash_duo.driver.find_elements(By.CSS_SELECTOR, ".g2-tooltip")
-    )
+    assert "undefined" not in " ".join(element.text for element in dash_duo.driver.find_elements(By.CSS_SELECTOR, ".g2-tooltip"))
     assert dash_duo.get_logs() == []
 
 
@@ -54,7 +54,7 @@ def test_generated_tooltip_series_and_responsive_canvas(dash_duo, tmp_path, dark
     app.layout = dac.ConfigProvider(
         dac.Chart(
             id="chart",
-            options={**options, "animate": False},
+            options=cast(ChartSpecType, {**options, "animate": False}),
             responsive=True,
             style={"height": "450px", "width": "100%", "minWidth": 0},
         ),

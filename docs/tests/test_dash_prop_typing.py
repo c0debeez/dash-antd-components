@@ -12,6 +12,8 @@ COMPONENT_PACKAGE = Path(dac.__file__).resolve().parent
 sys.path.insert(0, str(COMPONENT_PACKAGE.parent))
 import dash_prop_typing
 
+from .component_helpers import component_props
+
 
 def _contains_component_type(type_info):
     type_name = type_info.get("name")
@@ -131,6 +133,18 @@ def test_static_render_slots_preserve_dash_components_and_function_references():
         assert "dash.development.base_component.Component" in annotation, label
         assert "FunctionPropsType" in annotation, label
         assert prop_name in component._children_props, label
+
+
+def test_checkable_tag_group_typing_preserves_single_and_multiple_values():
+    parameters = inspect.signature(dac.CheckableTagGroup.__init__).parameters
+    for prop in ("value", "defaultValue"):
+        annotation = str(parameters[prop].annotation)
+        assert "Sequence" in annotation
+        assert "str" in annotation
+    for value in ("text", 1, ["text", "annotations"], [1, 2]):
+        group = dac.CheckableTagGroup(value=value, defaultValue=value)
+        assert component_props(group)["value"] == value
+        assert component_props(group)["defaultValue"] == value
 
 
 def test_native_dash_typing_is_not_replaced_when_metadata_is_precise():
@@ -289,7 +303,7 @@ def test_otp_separator_accepts_a_dash_component():
 
     component = dac.OTPInput(separator=html.Span("/"))
 
-    assert component.separator.to_plotly_json()["props"]["children"] == "/"
+    assert component_props(component)["separator"].to_plotly_json()["props"]["children"] == "/"
 
 
 def test_avatar_group_max_accepts_regular_configuration_dicts():
@@ -347,7 +361,7 @@ def test_masonry_items_use_typed_dict_for_editor_completion():
     assert set(MasonryGapType.__annotations__) == {"xs", "sm", "md", "lg", "xl", "xxl"}
 
     component = dac.Masonry(items=[{"key": "item-1", "data": 120, "column": 0, "height": 120}])
-    assert component.items[0]["key"] == "item-1"
+    assert component_props(component)["items"][0]["key"] == "item-1"
 
 
 def test_listy_typing_matches_data_group_scroll_and_semantic_apis():
@@ -434,8 +448,9 @@ def test_infographic_export_api_description_is_localized():
 
 
 def test_chart_export_api_description_is_localized():
-    from dash_antd_components.Chart import ChartImageExportConfig
     from src.utils.i18n import component_api_description
+
+    from dash_antd_components.Chart import ChartImageExportConfig
 
     parameters = inspect.signature(dac.Chart.__init__).parameters
     description = component_api_description("Chart", "export", "", "zh-cn")
@@ -455,7 +470,7 @@ def test_chart_export_api_description_is_localized():
     assert "pixelRatio（输出缩放比例，默认 1）" in description
     assert "label（下载按钮文字" in description
     assert "built-in image download button" in description_en
-    assert dac.Chart(options={}, export={"label": "Export chart"}).export == {"label": "Export chart"}
+    assert component_props(dac.Chart(options={}, export={"label": "Export chart"}))["export"] == {"label": "Export chart"}
 
 
 def test_sheet_data_config_typing():
@@ -491,7 +506,7 @@ def test_sheet_data_config_typing():
             "data": [{"region": "East", "type": "Sales", "value": 100}],
         }
     )
-    assert component.dataCfg["fields"]["rows"] == ["region"]
+    assert component_props(component)["dataCfg"]["fields"]["rows"] == ["region"]
 
 
 def test_sheet_export_accepts_a_dash_trigger_and_dropdown_config():

@@ -3,14 +3,16 @@ import copy
 import json
 from pathlib import Path
 from types import SimpleNamespace
+from typing import cast
 
 import pytest
-
-from dash_antd_components.prompts.chart import system_prompt
-from dash_antd_components.validators.chart import validate_options
+from openai import AsyncOpenAI
 from src.api.services.chart import generate_chart_options, normalize_chart_options
 from src.api.services.chart_retrieval import format_chart_retrieval_context, search_chart_examples
 from src.config import Settings
+
+from dash_antd_components.prompts.chart import system_prompt
+from dash_antd_components.validators.chart import validate_options
 
 
 def chart():
@@ -94,7 +96,9 @@ class Completions:
 def generate(responses, prompt="生成折线图"):
     completions = Completions(responses)
     client = SimpleNamespace(chat=SimpleNamespace(completions=completions))
-    return completions, generate_chart_options(prompt, client, Settings(openai_model="test", chart_retrieval_top_k=0))
+    return completions, generate_chart_options(
+        prompt, cast(AsyncOpenAI, client), Settings(openai_model="test", chart_retrieval_top_k=0)
+    )
 
 
 @pytest.mark.parametrize("prompt", ["生成折线图", "Generate a line chart"])

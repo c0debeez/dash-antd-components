@@ -10,16 +10,22 @@ from src.layouts.data_display.listy.layout import drag_sorting
 from src.layouts.data_display.table.layout import DATA, drag_sort_columns
 from src.layouts.extensions.dnd_kit.layout import sortable
 
+from .component_helpers import component_props
+
 ASSETS = str(Path(__file__).parents[1] / "src/assets")
 
 
 def test_sortable_example_has_no_post_drop_animation():
     demo = sortable()
-    assert demo.publishState is False
-    sortable_list = next(child for child in demo.children.children.children if getattr(child, "id", None) == "dnd-sortable-list")
-    output = demo.children.children.children[-1]
+    assert component_props(demo)["publishState"] is False
+    sortable_list = next(
+        child
+        for child in component_props(component_props(component_props(demo)["children"])["children"])["children"]
+        if getattr(child, "id", None) == "dnd-sortable-list"
+    )
+    output = component_props(component_props(component_props(demo)["children"])["children"])["children"][-1]
     assert [item["key"] for item in output.items] == ["callback-output"]
-    for index, item in enumerate(sortable_list.children):
+    for index, item in enumerate(component_props(sortable_list)["children"]):
         props = item.to_plotly_json()["props"]
         assert props["index"] == index
         assert props["publishState"] is False
@@ -29,8 +35,8 @@ def test_sortable_example_has_no_post_drop_animation():
 
 def test_listy_sortable_example_keeps_drag_state_local():
     demo = drag_sorting()
-    assert demo.publishState is False
-    for index, item in enumerate(demo.children.items):
+    assert component_props(demo)["publishState"] is False
+    for index, item in enumerate(component_props(component_props(demo)["children"])["items"]):
         props = item["children"].to_plotly_json()["props"]
         assert props["index"] == index
         assert props["publishState"] is False
@@ -102,7 +108,7 @@ def test_sortable_commits_while_server_save_is_blocked(dash_duo):
 
 def test_columns_commit_without_sorting_callback_and_accept_external_reset(dash_duo):
     provider = drag_sort_columns()
-    original = provider.children.columns
+    original = component_props(component_props(provider)["children"])["columns"]
     app = Dash(__name__, assets_folder=ASSETS)
     app.layout = html.Div([html.Button("Reset", id="reset"), provider, html.Pre(id="column-order")])
 
@@ -119,7 +125,7 @@ def test_columns_commit_without_sorting_callback_and_accept_external_reset(dash_
     dash_duo.start_server(app)
     dash_duo.wait_for_element('#table-drag-columns [data-dnd-sortable="name"]', timeout=30)
     expected_keys = [row["key"] for row in DATA]
-    assert [row["key"] for row in provider.children.dataSource] == expected_keys
+    assert [row["key"] for row in component_props(component_props(provider)["children"])["dataSource"]] == expected_keys
     for source_id, target_id, expected in [
         ("name", "age", "genderLabel,age,name,email,address"),
         ("genderLabel", "name", "age,name,genderLabel,email,address"),

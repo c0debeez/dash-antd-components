@@ -2373,7 +2373,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "tooltip",
-          "python_type": "Union[None, NumberType, bool, str]",
+          "python_type": "Union[Dict[str, Any], None, NumberType, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], bool, dash.development.base_component.Component, float, int, str]",
           "react_type": "ReactNode | TooltipProps",
           "required": false,
           "version": "-"
@@ -6870,7 +6870,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "defaultValue",
-          "python_type": "Union[None, NumberType, str]",
+          "python_type": "Union[None, NumberType, Sequence[Union[str, NumberType]], str]",
           "react_type": "Key | Key[]",
           "required": false,
           "version": "-"
@@ -6922,7 +6922,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "value",
-          "python_type": "Union[None, NumberType, str]",
+          "python_type": "Union[None, NumberType, Sequence[Union[str, NumberType]], str]",
           "react_type": "Key | Key[]",
           "required": false,
           "version": "-"
@@ -16477,7 +16477,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "tooltip",
-          "python_type": "Union[None, NumberType, bool, str]",
+          "python_type": "Union[Dict[str, Any], None, NumberType, Sequence[Union[str, int, float, dash.development.base_component.Component, None]], bool, dash.development.base_component.Component, float, int, str]",
           "react_type": "ReactNode | TooltipProps",
           "required": false,
           "version": "-"
@@ -47151,6 +47151,6 @@
       ]
     }
   },
-  "metadata_sha256": "6c3b87a945e1b55ab9b01b814ea016394de8b4353d0a424a41e846b643048052",
+  "metadata_sha256": "0194216180c44715eb9382bda811f77c7d463fb401d36b161551a94a95fe66f8",
   "schema_version": 2
 }

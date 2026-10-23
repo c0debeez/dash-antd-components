@@ -10,6 +10,8 @@ from src.utils.renderer import demo_card, demo_grid
 
 import dash_antd_components as dac
 
+from .component_helpers import component_props, set_component_props
+
 
 @pytest.mark.parametrize("locale", ["zh-cn", "en-us"])
 def test_transfer_examples_fit_two_columns_and_narrow_screens(dash_duo, locale):
@@ -17,8 +19,8 @@ def test_transfer_examples_fit_two_columns_and_narrow_screens(dash_duo, locale):
     cards = []
     for demo in DEMOS:
         card = demo_card(demo, lambda path: path, locale)
-        section = card.children if isinstance(card, dac.Ribbon) else card
-        section.id = f"case-{demo.id}"
+        section = component_props(card)["children"] if isinstance(card, dac.Ribbon) else card
+        set_component_props(section, id=f"case-{demo.id}")
         cards.append((demo, card))
     app.layout = dac.ConfigProvider(
         html.Div(demo_grid(cards), style={"maxWidth": 1100, "padding": 16, "margin": "auto"}),

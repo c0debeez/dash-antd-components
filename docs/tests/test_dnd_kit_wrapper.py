@@ -1,11 +1,13 @@
 import json
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 from dash import Dash, Input, Output, html
 from selenium.webdriver import ActionChains
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.support.ui import WebDriverWait
 from src.callbacks.data_display.table import register_callbacks as register_table_callbacks
 from src.callbacks.data_entry.upload import register_callbacks as register_upload_callbacks
@@ -16,6 +18,8 @@ from src.layouts.data_display.table.layout import drag_handle_rows, drag_sort_co
 from src.layouts.extensions.dnd_kit.layout import drag_overlay, horizontal_drag, typed_drop
 
 import dash_antd_components as dac
+
+from .component_helpers import component_props
 
 DOCS_ASSETS_FOLDER = str(Path(__file__).parents[1] / "src" / "assets")
 
@@ -33,11 +37,11 @@ def test_dnd_configuration_is_json_serializable():
 
 def test_custom_drag_overlay_demo_keeps_preview_distinct():
     provider = drag_overlay()
-    source, overlay = provider.children.children.children
-    assert provider.boundarySelector == ".dnd-kit-demo-boundary"
+    source, overlay = component_props(component_props(component_props(provider)["children"])["children"])["children"]
+    assert component_props(provider)["boundarySelector"] == ".dnd-kit-demo-boundary"
     assert "feedback" not in source.to_plotly_json()["props"]
-    assert source.children.children[0].children == "任务卡片"
-    assert overlay.children.children[1].children == "任务卡片预览"
+    assert component_props(component_props(component_props(source)["children"])["children"][0])["children"] == "任务卡片"
+    assert component_props(component_props(component_props(overlay)["children"])["children"][1])["children"] == "任务卡片预览"
     assert overlay.dropAnimation == {"duration": 180, "easing": "ease-out"}
 
 
@@ -63,12 +67,14 @@ def test_custom_drag_overlay_demo_shows_preview_while_dragging(dash_duo):
 
 def test_typed_drop_demo_exposes_type_constraint_and_callback():
     provider = typed_drop()
-    card, note, target = provider.children.children.children[0].children
+    card, note, target = component_props(
+        component_props(component_props(component_props(provider)["children"])["children"])["children"][0]
+    )["children"]
     assert (card.type, note.type, target.accept) == ("card", "note", "card")
     app = Dash(__name__, suppress_callback_exceptions=True)
     register_dnd_callbacks(app)
     assert "dnd-typed-event.code" in app.callback_map
-    assert horizontal_drag().axis == "horizontal"
+    assert component_props(horizontal_drag())["axis"] == "horizontal"
 
 
 def test_typed_drop_demo_reports_only_accepted_target(dash_duo):
@@ -137,8 +143,16 @@ def test_horizontal_drag_demo_stays_inside_its_container(dash_duo):
     initial = source.rect
     boundary_rect = boundary.rect
 
-    (ActionChains(dash_duo.driver).move_to_element(source).click_and_hold().move_by_offset(5, 0).pause(0.2)
-     .move_by_offset(500, 30).pause(0.3).perform())
+    (
+        ActionChains(dash_duo.driver)
+        .move_to_element(source)
+        .click_and_hold()
+        .move_by_offset(5, 0)
+        .pause(0.2)
+        .move_by_offset(500, 30)
+        .pause(0.3)
+        .perform()
+    )
     moved = source.rect
     assert moved["x"] + moved["width"] <= boundary_rect["x"] + boundary_rect["width"] + 1
     assert abs(moved["y"] - initial["y"]) < 2
@@ -149,7 +163,7 @@ def test_horizontal_drag_demo_stays_inside_its_container(dash_duo):
 @pytest.mark.parametrize("mode", ["default", "dark"])
 def test_column_adapter_preserves_selection_cells(dash_duo, mode):
     provider = drag_sort_columns()
-    provider.children.rowSelection = {"selectedRowKeys": []}
+    component_props(provider)["children"].rowSelection = {"selectedRowKeys": []}
     app = Dash(__name__, assets_folder=DOCS_ASSETS_FOLDER, suppress_callback_exceptions=True)
     app.layout = dac.ConfigProvider(provider, theme={"algorithm": mode})
     register_table_callbacks(app)
@@ -157,7 +171,7 @@ def test_column_adapter_preserves_selection_cells(dash_duo, mode):
     dash_duo.wait_for_element('#table-drag-columns [data-dnd-sortable="name"]', timeout=30)
     assert (
         len(dash_duo.driver.find_elements(By.CSS_SELECTOR, "#table-drag-columns input[type=checkbox]"))
-        == len(provider.children.dataSource) + 1
+        == len(component_props(component_props(provider)["children"])["dataSource"]) + 1
     )
     assert len(dash_duo.driver.find_elements(By.CSS_SELECTOR, "#table-drag-columns th[data-dnd-sortable]")) == 5
     assert "胡彦斌" in dash_duo.driver.find_element(By.CSS_SELECTOR, "#table-drag-columns tbody").text
@@ -168,9 +182,9 @@ def test_column_adapter_preserves_selection_cells(dash_duo, mode):
 
 
 def test_table_drag_examples_select_their_dom_targets():
-    rows = drag_sort_rows().children.dataSource
-    columns = drag_sort_columns().children.columns
-    handle_rows = drag_handle_rows().children.dataSource
+    rows = component_props(component_props(drag_sort_rows())["children"])["dataSource"]
+    columns = component_props(component_props(drag_sort_columns())["children"])["columns"]
+    handle_rows = component_props(component_props(drag_handle_rows())["children"])["dataSource"]
 
     assert all(row["name"].elementSelector == "tr" for row in rows)
     assert all(column["title"].elementSelector == "th" for column in columns)
@@ -183,7 +197,9 @@ def test_table_drag_examples_use_axis_constraints_and_clientside_callbacks():
     column_provider = drag_sort_columns()
     handle_provider = drag_handle_rows()
     providers = (row_provider, column_provider, handle_provider)
-    assert [(provider.axis, provider.pointerActivationDistance) for provider in providers] == [
+    assert [
+        (component_props(provider)["axis"], component_props(provider)["pointerActivationDistance"]) for provider in providers
+    ] == [
         ("vertical", 1),
         ("horizontal", 1),
         ("vertical", 1),
@@ -285,6 +301,7 @@ def test_table_drag_examples_reorder_without_server_callbacks(
                 None,
             )
         )
+        assert isinstance(source, WebElement)
         (
             ActionChains(dash_duo.driver)
             .move_to_element(source)
@@ -419,13 +436,13 @@ def test_table_drag_preview_moves_body_before_release(
 @pytest.mark.parametrize("layout", [drag_sort_rows, drag_handle_rows])
 def test_table_drag_keeps_multiline_rows_stable(dash_duo, layout):
     provider = layout()
-    provider.children.dataSource[0]["address"] = "Long text " * 40
+    component_props(provider)["children"].dataSource[0]["address"] = "Long text " * 40
     app = Dash(__name__, assets_folder=DOCS_ASSETS_FOLDER, suppress_callback_exceptions=True)
     app.layout = html.Div(provider, style={"width": 600, "maxWidth": "100%"})
     register_table_callbacks(app)
     dash_duo.start_server(app)
 
-    table_id = provider.children.id
+    table_id = component_props(provider)["children"].id
     row = dash_duo.wait_for_element(f'#{table_id} tr[data-row-key="1"]', timeout=30)
     selector = '[data-dnd-handle="1"]' if layout is drag_handle_rows else '[data-dnd-sortable="1"]'
     handle = row.find_element(By.CSS_SELECTOR, selector)
@@ -464,8 +481,8 @@ def test_table_handle_does_not_activate_from_other_cells(dash_duo):
 
 def test_table_row_feedback_works_without_docs_styles(dash_duo):
     provider = drag_handle_rows()
-    provider.children.className = "standalone-table"
-    for row in provider.children.dataSource:
+    component_props(provider)["children"].className = "standalone-table"
+    for row in component_props(component_props(provider)["children"])["dataSource"]:
         row["sort"].elementSelector = ".ant-table-row"
     app = Dash(__name__)
     app.layout = html.Div(provider, style={"width": 600})
@@ -486,9 +503,7 @@ def test_table_row_feedback_works_without_docs_styles(dash_duo):
 def test_tabs_drag_event_updates_items_and_tab_bar_keys():
     app = Dash(__name__, suppress_callback_exceptions=True)
     register_tabs_callbacks(app)
-    callback = next(
-        entry for entry in app._callback_list if "tabs-draggable-demo.items" in entry["output"]
-    )
+    callback = next(entry for entry in app._callback_list if "tabs-draggable-demo.items" in entry["output"])
     assert callback["clientside_function"] == {"namespace": "docs", "function_name": "reorderTabs"}
     assert callback["inputs"] == [{"id": "tabs-draggable-provider", "property": "dragEvent"}]
     assert callback["state"] == [{"id": "tabs-draggable-demo", "property": "items"}]
@@ -647,7 +662,7 @@ def test_drag_overlay_preserves_standard_root_attributes(dash_duo):
                 role="status",
                 tabIndex=-1,
                 lang="en",
-                **{"aria-label": "Drag preview", "data-probe": "overlay"},
+                **cast(dict[str, Any], {"aria-label": "Drag preview", "data-probe": "overlay"}),
             ),
         ]
     )

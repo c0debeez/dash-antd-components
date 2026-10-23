@@ -24,7 +24,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["fonttools[woff]>=4.0", "poethepoet>=0.38,<1"]
+dev = ["fonttools[woff]>=4.0", "poethepoet>=0.38,<1", "pypdf>=6", "reportlab>=4"]
 test = ["dash[testing]==4.5.0rc1"]
 
 [tool.poe.tasks]

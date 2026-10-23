@@ -3,6 +3,7 @@ import socket
 
 from dash_splash_plugin import get_config, reset_config
 from selenium.webdriver.common.by import By
+from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.support.wait import WebDriverWait
 from src.callbacks.app import preferences
 from src.config import ASSETS_PATH
@@ -169,7 +170,7 @@ def test_language_switch_preserves_sidebar_menu_nodes(dash_duo):
 def test_message_docs_match_official_demos_without_dash_ribbons(dash_duo):
     try:
         server = create_app()
-        dash_duo.start_server(server.extensions["dash"])
+        dash_duo.start_server(server.state.dash)
         dash_duo.driver.get(f"{dash_duo.server_url}/components/message")
         dash_duo.wait_for_element("#message-basic-open", timeout=30)
 
@@ -246,6 +247,7 @@ def test_message_docs_match_official_demos_without_dash_ribbons(dash_duo):
         object_notice = WebDriverWait(dash_duo.driver, 3).until(
             lambda driver: find_notice(driver, "This is a message with object styles")
         )
+        assert isinstance(object_notice, WebElement)
         assert "246, 255, 237" in inline_style(object_notice, "background-color")
         assert inline_style(object_notice, "border-radius") == "16px"
         object_title = object_notice.find_element(By.CSS_SELECTOR, ".ant-message-notice-title")
@@ -255,6 +257,7 @@ def test_message_docs_match_official_demos_without_dash_ribbons(dash_duo):
         function_notice = WebDriverWait(dash_duo.driver, 3).until(
             lambda driver: find_notice(driver, "This is a message with function styles")
         )
+        assert isinstance(function_notice, WebElement)
         assert "255, 242, 240" in inline_style(function_notice, "background-color")
         function_title = function_notice.find_element(By.CSS_SELECTOR, ".ant-message-notice-title")
         assert "207, 19, 34" in inline_style(function_title, "color")

@@ -1,5 +1,6 @@
 import ast
 from pathlib import Path
+from typing import Any
 
 import pytest
 from dash import Dash, Input, Output, html
@@ -39,7 +40,7 @@ def test_displayed_code_uses_defaults_without_removing_meaningful_nulls(locale):
 
 @pytest.mark.parametrize("component", ["Select", "TreeSelect", "Cascader", "CascaderPanel"])
 def test_selection_without_initial_value_still_publishes_changes(dash_duo, component):
-    options = {"id": "selection"}
+    options: dict[str, Any] = {"id": "selection"}
     if component == "TreeSelect":
         options["treeData"] = [{"value": "chosen", "title": "Choose me"}]
         selector = ".ant-select-tree-node-content-wrapper"

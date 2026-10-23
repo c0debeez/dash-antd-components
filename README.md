@@ -175,6 +175,19 @@ Other Streamable HTTP MCP clients can use:
 }
 ```
 
+## Python typing
+
+Run `pnpm run build:backends` to regenerate Python types from the TypeScript
+props and the focused overrides in `dash_prop_typing.py`. The build then derives
+instance attribute annotations from the generated constructor signatures and
+emits the `py.typed` package marker. No separate handwritten `.pyi` files or
+per-component attribute lists are maintained.
+
+Instance declarations are inside `typing.TYPE_CHECKING`: they help IDEs but do
+not create runtime attributes or change defaults. An omitted Dash property may
+still be absent at runtime. Types that remain `Any` in the generated signature
+remain permissive; improve their source metadata rather than patching the output.
+
 ## React compatibility
 
 The package requires Dash 3 or newer. React is provided by Dash at runtime and is not bundled or selected when this package is imported. The JavaScript bundle supports React 18.3.1 and React 19.

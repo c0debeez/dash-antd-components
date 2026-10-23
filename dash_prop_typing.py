@@ -82,19 +82,13 @@ StyleType = TypedDict(
 
 _STYLE_TYPE_IMPORTS = _style_type_imports()
 style_prop = _static_type("typing.Union[StyleType, typing.Mapping[str, StyleValue]]")
-semantic_class_names_prop = _static_type(
-    "typing.Union[SemanticClassNamesType, FunctionPropsType, typing.Mapping[str, str]]"
-)
-semantic_styles_prop = _static_type(
-    "typing.Union[SemanticStylesType, FunctionPropsType, typing.Mapping[str, typing.Any]]"
-)
+semantic_class_names_prop = _static_type("typing.Union[SemanticClassNamesType, FunctionPropsType, typing.Mapping[str, str]]")
+semantic_styles_prop = _static_type("typing.Union[SemanticStylesType, FunctionPropsType, typing.Mapping[str, typing.Any]]")
 mapping_prop = _static_type("typing.Dict[str, typing.Any]")
 bool_or_mapping_prop = _static_type("typing.Union[bool, typing.Dict[str, typing.Any]]")
 function_props = _static_type("FunctionPropsType")
 function_props_or_bool = _static_type("typing.Union[bool, FunctionPropsType]")
-json_value_prop = _static_type(
-    "typing.Union[str, NumberType, bool, typing.Dict[str, typing.Any], typing.Sequence[typing.Any]]"
-)
+json_value_prop = _static_type("typing.Union[str, NumberType, bool, typing.Dict[str, typing.Any], typing.Sequence[typing.Any]]")
 json_sequence_prop = _static_type("typing.Sequence[typing.Any]")
 lottie_src_prop = _static_type("typing.Union[str, typing.Mapping[str, typing.Any]]")
 item_sequence_prop = _static_type("typing.Sequence[typing.Dict[str, typing.Any]]")
@@ -118,9 +112,7 @@ string_or_mapping_sequence_prop = _static_type(
 )
 bool_or_string_sequence_prop = _static_type("typing.Union[bool, typing.Sequence[str]]")
 bool_or_bool_sequence_prop = _static_type("typing.Union[bool, typing.Sequence[bool]]")
-string_or_key_sequence_prop = _static_type(
-    "typing.Union[str, NumberType, typing.Sequence[typing.Union[str, NumberType]]]"
-)
+string_or_key_sequence_prop = _static_type("typing.Union[str, NumberType, typing.Sequence[typing.Union[str, NumberType]]]")
 component_sequence_prop = _static_type("typing.Sequence[ComponentType]")
 component_or_mapping_prop = _static_type("typing.Union[ComponentType, typing.Dict[str, typing.Any]]")
 
@@ -137,6 +129,17 @@ def react_node_or_mapping_prop(
     if type_info.get("name") == "union" and not has_node:
         type_info.setdefault("value", []).append({"name": "node", "raw": "ReactNode"})
     return "typing.Union[ComponentType, str, NumberType, bool, typing.Dict[str, typing.Any]]"
+
+
+def float_button_tooltip_prop(type_info: TypeInfo, component_name: str, prop_name: str) -> str:
+    annotation = react_node_or_mapping_prop(type_info, component_name, prop_name)
+    # Dash's TypeScript parser can omit imported TooltipProps from this union.
+    # Restore the object branch before it generates browser-side validators.
+    if type_info.get("name") == "union" and not any(
+        item.get("name") in {"object", "objectOf", "shape", "exact", "any"} for item in type_info.get("value", [])
+    ):
+        type_info.setdefault("value", []).append({"name": "object", "raw": "TooltipProps"})
+    return annotation
 
 
 def react_node_or_function_props(
@@ -179,6 +182,7 @@ def table_data_source_prop(type_info: TypeInfo, component_name: str, prop_name: 
 def table_locale_prop(type_info: TypeInfo, component_name: str, prop_name: str) -> str:
     type_info.update(table_cell_mapping_type())
     return "typing.Mapping[str, typing.Any]"
+
 
 _MENU_TYPE_IMPORTS = """from dash.development.base_component import ComponentType as DashComponentType
 
@@ -680,9 +684,7 @@ NotificationGlobalConfigType = TypedDict(
     total=False,
 )"""
 
-notification_global_config_prop = _static_type(
-    "typing.Union[NotificationGlobalConfigType, typing.Mapping[str, typing.Any]]"
-)
+notification_global_config_prop = _static_type("typing.Union[NotificationGlobalConfigType, typing.Mapping[str, typing.Any]]")
 
 _MESSAGE_CONFIG_TYPE_IMPORTS = """MessageStackConfigType = TypedDict(
     "MessageStackConfigType",
@@ -814,8 +816,13 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
     "BorderBeam": _with_semantic_styles({"color": string_or_mapping_sequence_prop}),
     "Button": _with_semantic_styles({}),
     "Card": _with_semantic_styles({"actions": component_sequence_prop}),
+    "CheckableTagGroup": _with_semantic_styles(
+        {"value": string_or_key_sequence_prop, "defaultValue": string_or_key_sequence_prop}
+    ),
     "Icon": _with_style({"icon": icon_name_prop}),
-    "FloatButton": _with_semantic_styles({"tooltip": react_node_or_mapping_prop}),
+    "FloatButton": _with_semantic_styles({"tooltip": float_button_tooltip_prop}),
+    "FloatButtonGroup": _with_semantic_styles({"tooltip": float_button_tooltip_prop}),
+    "BackTop": _with_semantic_styles({"tooltip": float_button_tooltip_prop}),
     "Typography": _with_semantic_styles({}),
     "Link": _with_semantic_styles({}),
     "Input": _with_semantic_styles({"value": json_value_prop}),
@@ -1035,9 +1042,7 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "locale": mapping_prop,
             "pagination": bool_or_mapping_prop,
             "render": function_props,
-            "selectAllLabels": _static_type(
-                "typing.Sequence[typing.Union[ComponentType, str, NumberType, FunctionPropsType]]"
-            ),
+            "selectAllLabels": _static_type("typing.Sequence[typing.Union[ComponentType, str, NumberType, FunctionPropsType]]"),
         }
     ),
     "TreeSelect": _with_semantic_styles(

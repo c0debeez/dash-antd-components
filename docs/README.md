@@ -13,12 +13,13 @@ pnpm install
 cd docs
 uv run --group dev poe build
 uv run --group dev poe check
-uv run --group dev poe typecheck
+uv run --group dev --group test poe typecheck
 uv run --group dev poe serve
 ```
 
-For browser and pytest tests, install the optional docs test group with
-`uv sync --python 3.13 --package dash-ant-design-docs --group test`.
+For browser tests, pytest, and full type checking (including tests and build
+scripts), install the docs development and test groups with
+`uv sync --python 3.13 --package dash-ant-design-docs --group dev --group test`.
 
 Change documentation dependencies in this directory's `pyproject.toml` and
 run `uv lock` at the repository root. The component package and vendored
@@ -53,12 +54,14 @@ terminal sink; the standard logging interface is preserved for Dash internals.
 
 For production file collection, configure `DOCS_LOG_DIR=logs` or an absolute
 mounted path such as `/var/log/dash-docs`. Each process writes `docs-<pid>.jsonl`
-to avoid concurrent workers rotating the same file. Both sinks are queued and
-shutdown drains their queues. Each JSON line includes the timestamp, level,
+to avoid concurrent workers rotating the same file. Both sinks are queued while
+the app runs. Shutdown drains and replaces the application's queue-backed sinks
+with synchronous sinks before Uvicorn replays exit signals, releasing process
+resources while preserving final server messages. Each JSON line includes the timestamp, level,
 source, process, exception and bound request metadata under `record`.
 Collect the directory with your log agent and arrange cleanup of files from
 retired worker PIDs through the deployment's retention policy. Files are created
-with mode `0640` subject to the process umask. Tests do not create file logs.
+with mode `0640` subject to the process umask. Logging tests write files only to temporary directories.
 Leave the directory unset on read-only/serverless deployments; Vercel can still
 collect terminal output, while `/tmp` file logs are ephemeral. `DOCS_LOG_FORMAT`
 is no longer used: terminal logs are readable text and file logs are always JSON.

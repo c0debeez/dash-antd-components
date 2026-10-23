@@ -28,6 +28,8 @@ from src.utils.theme import DOCS_DARK_THEME, DOCS_LIGHT_THEME
 
 import dash_antd_components as dac
 
+from .component_helpers import component_props
+
 
 def _component_by_id(component, component_id: str):
     if getattr(component, "id", None) == component_id:
@@ -48,7 +50,7 @@ def test_document_loading_uses_skeleton_and_top_progress_for_route_and_locale_up
     placeholder = cast(Any, _component_by_id(app.layout, "document-placeholder"))
     content = cast(Any, _component_by_id(app.layout, "content"))
 
-    assert all(isinstance(item, dac.Skeleton) for item in placeholder.children)
+    assert all(isinstance(item, dac.Skeleton) for item in component_props(placeholder)["children"])
     assert _component_by_id(app.layout, "document-spin") is None
     assert isinstance(_component_by_id(app.layout, "top-progress"), dac.TopProgress)
     assert content.hidden is True
@@ -91,15 +93,15 @@ def test_header_displays_library_version_next_to_brand_and_centers_search():
     app = Dash(__name__)
     configure_dash(app)
     header = cast(Any, _component_by_id(app.layout, "header"))
-    controls = header.children[2].children
+    controls = component_props(component_props(header)["children"][2])["children"]
     version = cast(Any, _component_by_id(header, "header-library-version"))
     search_container = cast(Any, _component_by_id(header, "search-container"))
 
-    assert header.children[0].children[2] is version
+    assert component_props(component_props(header)["children"][0])["children"][2] is version
     assert isinstance(version, dac.Badge)
-    assert version.count == LIBRARY_VERSION
-    assert len(search_container.children) == 1
-    assert controls[1].children.id == "language-trigger"
+    assert component_props(version)["count"] == LIBRARY_VERSION
+    assert len(component_props(search_container)["children"]) == 1
+    assert component_props(controls[1])["children"].id == "language-trigger"
     assert "items-center" in search_container.className
     assert "md:top-1/2" in search_container.className
     assert "md:-translate-y-1/2" in search_container.className
@@ -111,19 +113,21 @@ def test_header_displays_library_version_next_to_brand_and_centers_search():
     assert "dark:text-[#e6edf3]!" in header.className
     layout = cast(Any, _component_by_id(app.layout, "usage-layout"))
     assert "dark:bg-[#0d1117]!" in layout.className
-    assert any("dark:bg-[#0d1117]!" in getattr(child, "className", "") for child in layout.children)
+    assert any("dark:bg-[#0d1117]!" in getattr(child, "className", "") for child in component_props(layout)["children"])
     assert _component_by_id(header, "usage-menu-trigger") is None
-    assert isinstance(header.children[0], dac.Link)
-    assert header.children[0].href == app.get_relative_path("/")
-    assert header.children[0].children[0].src.endswith("/assets/images/logo.svg")
-    assert header.children[0].children[1].children == "Dash Ant Design"
+    assert isinstance(component_props(header)["children"][0], dac.Link)
+    assert component_props(header)["children"][0].href == app.get_relative_path("/")
+    assert component_props(component_props(header)["children"][0])["children"][0].src.endswith("/assets/images/logo.svg")
+    assert (
+        component_props(component_props(component_props(header)["children"][0])["children"][1])["children"] == "Dash Ant Design"
+    )
     search_input = cast(Any, _component_by_id(header, "search-query"))
     assert "rounded-full!" in search_input.className
     assert "dark:border-[#30363d]! dark:bg-[#161b22]!" in search_input.className
     assert "dark:focus-within:border-[#58a6ff]!" in search_input.className
-    assert search_input.suffix.children == "Ctrl K"
+    assert component_props(search_input.suffix)["children"] == "Ctrl K"
     content_scroll = cast(Any, _component_by_id(app.layout, "content-scroll"))
-    assert content_scroll.children[0].id == "page-header"
+    assert component_props(content_scroll)["children"][0].id == "page-header"
     assert content_scroll.style["height"] == "100vh"
     assert "marginTop" not in content_scroll.style
     assert "bg-white" in content_scroll.className
@@ -149,11 +153,11 @@ def test_sider_uses_light_theme_and_edge_collapse_control():
     configure_dash(app)
     sider = cast(Any, _component_by_id(app.layout, "sider"))
     menu = cast(Any, _component_by_id(sider, "sidebar-menu"))
-    edge_control = sider.children.children[1]
+    edge_control = component_props(component_props(sider)["children"])["children"][1]
 
     assert sider.theme == "light"
     assert getattr(menu, "theme", None) is None
-    edge_button = edge_control.children.children
+    edge_button = component_props(component_props(edge_control)["children"])["children"]
     assert edge_button.id == "sider-trigger"
     assert edge_button.type == "text"
     assert edge_button.shape == "default"
@@ -166,7 +170,7 @@ def test_sider_uses_light_theme_and_edge_collapse_control():
     assert "dark:[&_.ant-menu-item-selected]:bg-[#172940]!" in menu.className
     assert "dark:[&_.ant-menu-item-selected]:text-[#79b8ff]!" in menu.className
     assert "pt-8" not in menu.className
-    assert len(sider.children.children) == 2
+    assert len(component_props(component_props(sider)["children"])["children"]) == 2
     assert sider.style["height"] == "calc(100vh - var(--usage-header-height))"
     assert menu.style["height"] == "100%"
     assert cast(Any, _component_by_id(app.layout, "usage-layout")).hasSider is True
@@ -194,7 +198,7 @@ def test_document_palette_text_contrast():
         return sum(value * weight for value, weight in zip(linear, (0.2126, 0.7152, 0.0722), strict=True))
 
     for theme, keyword in ((DOCS_LIGHT_THEME, "#a6264c"), (DOCS_DARK_THEME, "#f0a4bc")):
-        tokens = theme["token"]
+        tokens = theme.get("token", {})
         pairs = [
             (tokens["colorText"], tokens["colorBgLayout"]),
             (tokens["colorTextSecondary"], tokens["colorBgLayout"]),
@@ -208,15 +212,15 @@ def test_document_palette_text_contrast():
 
 def test_overview_displays_dash_version_before_backend_versions():
     overview_layout = overview("en-us")
-    header = overview_layout.children[0]
+    header = component_props(overview_layout)["children"][0]
     build_info = _component_by_id(header, "build-info")
     library_button = _component_by_id(header, "usage-library-version")
 
     assert library_button is None
-    assert "Dash, Ant Design, and FastAPI" in header.children[2].children
+    assert "Dash, Ant Design, and FastAPI" in component_props(component_props(header)["children"][2])["children"]
     assert build_info is not None
-    assert build_info.children[0].children.id == "usage-dash-version"
-    assert build_info.children[1].children.id == "usage-fastapi-version"
+    assert component_props(component_props(build_info)["children"][0])["children"].id == "usage-dash-version"
+    assert component_props(component_props(build_info)["children"][1])["children"].id == "usage-fastapi-version"
 
 
 def test_overview_displays_backend_and_frontend_build_versions():
@@ -236,33 +240,52 @@ def test_overview_displays_backend_and_frontend_build_versions():
     assert isinstance(dash_tooltip, dac.Tooltip)
     assert isinstance(fastapi_tooltip, dac.Tooltip)
     assert isinstance(antd_tooltip, dac.Tooltip)
-    assert dash_badge.children == f"Dash {DASH_VERSION}"
-    assert fastapi_badge.children == f"FastAPI {FASTAPI_VERSION}"
-    assert antd_badge.children == f"Ant Design {ANTD_VERSION}"
-    assert dash_tooltip.title == f"Dash {DASH_VERSION}"
-    assert fastapi_tooltip.title == f"FastAPI {FASTAPI_VERSION}"
-    assert antd_tooltip.title == f"Ant Design {ANTD_VERSION}"
-    assert dash_badge.type == fastapi_badge.type == antd_badge.type == "text"
-    assert isinstance(dash_badge.icon, dac.Icon)
-    assert isinstance(fastapi_badge.icon, dac.Icon)
-    assert isinstance(antd_badge.icon, dac.Icon)
-    assert dash_badge.icon.children.children[0].src.endswith("/assets/images/plotly-mark-black.svg")
-    assert dash_badge.icon.children.children[1].src.endswith("/assets/images/plotly-mark-white.svg")
-    assert dash_badge.icon.children.children[0].className == "size-full dark:hidden!"
-    assert dash_badge.icon.children.children[1].className == "hidden! size-full dark:block!"
-    assert fastapi_badge.icon.children.src.endswith("/assets/images/fastapi.svg")
-    assert antd_badge.icon.children.src.endswith("/assets/images/ant-design-logo.svg")
+    assert component_props(dash_badge)["children"] == f"Dash {DASH_VERSION}"
+    assert component_props(fastapi_badge)["children"] == f"FastAPI {FASTAPI_VERSION}"
+    assert component_props(antd_badge)["children"] == f"Ant Design {ANTD_VERSION}"
+    assert component_props(dash_tooltip)["title"] == f"Dash {DASH_VERSION}"
+    assert component_props(fastapi_tooltip)["title"] == f"FastAPI {FASTAPI_VERSION}"
+    assert component_props(antd_tooltip)["title"] == f"Ant Design {ANTD_VERSION}"
+    assert (
+        component_props(dash_badge)["type"]
+        == component_props(fastapi_badge)["type"]
+        == component_props(antd_badge)["type"]
+        == "text"
+    )
+    assert isinstance(component_props(dash_badge)["icon"], dac.Icon)
+    assert isinstance(component_props(fastapi_badge)["icon"], dac.Icon)
+    assert isinstance(component_props(antd_badge)["icon"], dac.Icon)
+    assert component_props(component_props(component_props(dash_badge)["icon"])["children"])["children"][0].src.endswith(
+        "/assets/images/plotly-mark-black.svg"
+    )
+    assert component_props(component_props(component_props(dash_badge)["icon"])["children"])["children"][1].src.endswith(
+        "/assets/images/plotly-mark-white.svg"
+    )
+    assert (
+        component_props(component_props(component_props(dash_badge)["icon"])["children"])["children"][0].className
+        == "size-full dark:hidden!"
+    )
+    assert (
+        component_props(component_props(component_props(dash_badge)["icon"])["children"])["children"][1].className
+        == "hidden! size-full dark:block!"
+    )
+    assert component_props(component_props(component_props(fastapi_badge)["icon"])["children"])["src"].endswith(
+        "/assets/images/fastapi.svg"
+    )
+    assert component_props(component_props(component_props(antd_badge)["icon"])["children"])["src"].endswith(
+        "/assets/images/ant-design-logo.svg"
+    )
     assert {
-        dash_badge.icon.className,
-        fastapi_badge.icon.className,
-        antd_badge.icon.className,
+        component_props(component_props(dash_badge)["icon"])["className"],
+        component_props(component_props(fastapi_badge)["icon"])["className"],
+        component_props(component_props(antd_badge)["icon"])["className"],
     } == {"size-4 shrink-0"}
-    assert dash_badge.icon.style["fontSize"] == 16
-    assert fastapi_badge.icon.style["fontSize"] == 16
-    assert antd_badge.icon.style["fontSize"] == 16
-    assert dash_badge.href == "https://dash.plotly.com/"
-    assert fastapi_badge.href == "https://fastapi.tiangolo.com/"
-    assert antd_badge.href == "https://ant.design/"
+    assert component_props(component_props(dash_badge)["icon"])["style"]["fontSize"] == 16
+    assert component_props(component_props(fastapi_badge)["icon"])["style"]["fontSize"] == 16
+    assert component_props(component_props(antd_badge)["icon"])["style"]["fontSize"] == 16
+    assert component_props(dash_badge)["href"] == "https://dash.plotly.com/"
+    assert component_props(fastapi_badge)["href"] == "https://fastapi.tiangolo.com/"
+    assert component_props(antd_badge)["href"] == "https://ant.design/"
 
 
 def test_overview_documents_mcp_setup_and_usage():
@@ -374,14 +397,14 @@ def test_chrome_switch_icons_use_icon_components():
     direction_icon = direction_switch_icon("rtl")
 
     assert isinstance(language_icon, dac.Icon)
-    assert language_icon.className == HEADER_ICON_CLASS
-    assert language_icon.style == {"fontSize": 20}
-    assert language_icon.children.className == "btn-inner relative h-5 w-5"
+    assert component_props(language_icon)["className"] == HEADER_ICON_CLASS
+    assert component_props(language_icon)["style"] == {"fontSize": 20}
+    assert component_props(component_props(language_icon)["children"])["className"] == "btn-inner relative h-5 w-5"
     assert isinstance(theme_icon, dac.Icon)
-    assert theme_icon.className == HEADER_ICON_CLASS
-    assert theme_icon.icon == "highlight-outlined"
-    assert theme_icon.style == {"fontSize": 16}
+    assert component_props(theme_icon)["className"] == HEADER_ICON_CLASS
+    assert component_props(theme_icon)["icon"] == "highlight-outlined"
+    assert component_props(theme_icon)["style"] == {"fontSize": 16}
     assert isinstance(direction_icon, dac.Icon)
-    assert direction_icon.className == HEADER_ICON_CLASS
-    assert direction_icon.icon == "swap-outlined"
-    assert direction_icon.style == {"fontSize": 16, "transform": "scaleX(-1)"}
+    assert component_props(direction_icon)["className"] == HEADER_ICON_CLASS
+    assert component_props(direction_icon)["icon"] == "swap-outlined"
+    assert component_props(direction_icon)["style"] == {"fontSize": 16, "transform": "scaleX(-1)"}

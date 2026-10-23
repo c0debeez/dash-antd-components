@@ -14,6 +14,8 @@ from src.utils.i18n import document_text
 
 import dash_antd_components as dac
 
+from .component_helpers import component_props, set_component_props
+
 
 def find_id(component, target):
     if getattr(component, "id", None) == target:
@@ -31,32 +33,41 @@ def test_pdf_examples_use_only_public_viewer():
     assert [demo.id for demo in DEMOS] == ["pdf-basic", "pdf-pagination"]
     assert isinstance(basic(), dac.PDFViewer)
     layout = pagination()
-    assert layout.style["height"] == basic().style["height"] == 480
+    assert component_props(layout)["style"]["height"] == component_props(basic())["style"]["height"] == 480
     viewer = find_id(layout, "pdf-page-viewer")
     pager = find_id(layout, "pdf-page-control")
     assert isinstance(viewer, dac.PDFViewer)
-    assert viewer.src.endswith("/assets/documents/demo.pdf?v=2")
-    assert pager.pageSize == 1
-    assert pager.showSizeChanger is False
+    assert component_props(viewer)["src"].endswith("/assets/documents/demo.pdf?v=2")
+    assert component_props(pager)["pageSize"] == 1
+    assert component_props(pager)["showSizeChanger"] is False
     for prop in ("rotate", "renderTextLayer", "renderAnnotationLayer"):
         assert getattr(viewer, prop, None) is None
-    assert viewer.renderForms is True
+    assert component_props(viewer)["renderForms"] is True
     assert isinstance(find_id(layout, "pdf-subscription-notification"), dac.Fragment)
-    assert viewer.style == {"height": 0, "flex": 1, "minHeight": 0}
+    assert component_props(viewer)["style"] == {"height": 0, "flex": 1, "minHeight": 0}
     assert getattr(viewer, "scale", None) is None
     scale_control = find_id(layout, "pdf-scale-control")
     assert isinstance(scale_control, dac.Select)
-    assert scale_control.value == "fit"
-    assert [option["value"] for option in scale_control.options] == ["fit", "0.5", "0.75", "1", "1.25", "1.5", "1.75", "2"]
+    assert component_props(scale_control)["value"] == "fit"
+    assert [option["value"] for option in component_props(scale_control)["options"]] == [
+        "fit",
+        "0.5",
+        "0.75",
+        "1",
+        "1.25",
+        "1.5",
+        "1.75",
+        "2",
+    ]
     for button_id in ("pdf-zoom-out", "pdf-zoom-in", "pdf-rotate"):
         button = find_id(layout, button_id)
         assert isinstance(button, dac.Button)
-        assert button.shape == "round"
+        assert component_props(button)["shape"] == "round"
     layers = find_id(layout, "pdf-layer-control")
     assert isinstance(layers, dac.CheckableTagGroup)
-    assert layers.multiple is True
-    assert layers.value == ["text", "annotations", "forms"]
-    assert [option["value"] for option in layers.options] == layers.value
+    assert component_props(layers)["multiple"] is True
+    assert component_props(layers)["value"] == ["text", "annotations", "forms"]
+    assert [option["value"] for option in component_props(layers)["options"]] == component_props(layers)["value"]
     for demo in DEMOS:
         source = demo.python_source_for("en-us")
         compile(source, f"{demo.id}.py", "exec")
@@ -67,10 +78,10 @@ def test_pdf_examples_use_only_public_viewer():
     assert '"pdf-page-viewer", "renderForms"' in source
     assert '"pdf-page-viewer", "formEvent"' in source
     english_layout = next(demo for demo in DEMOS if demo.id == "pdf-pagination").layout_for("en-us")
-    assert find_id(english_layout, "pdf-rotate").to_plotly_json()["props"]["aria-label"] == "Rotate clockwise"
-    assert find_id(english_layout, "pdf-scale-control").options[0]["label"] == "Fit width"
-    assert find_id(english_layout, "pdf-layer-control").options[0]["label"] == "Select text"
-    assert find_id(english_layout, "pdf-zoom-in").to_plotly_json()["props"]["aria-label"] == "Zoom in"
+    assert component_props(find_id(english_layout, "pdf-rotate"))["aria-label"] == "Rotate clockwise"
+    assert component_props(find_id(english_layout, "pdf-scale-control"))["options"][0]["label"] == "Fit width"
+    assert component_props(find_id(english_layout, "pdf-layer-control"))["options"][0]["label"] == "Select text"
+    assert component_props(find_id(english_layout, "pdf-zoom-in"))["aria-label"] == "Zoom in"
     assert isinstance(find_id(english_layout, "pdf-subscription-notification"), dac.Fragment)
 
 
@@ -137,13 +148,13 @@ def test_pdf_callbacks_and_demo_asset(monkeypatch):
     assert notify_subscription({"name": "subscribe", "checked": True, "pageNumber": 4}, "zh-cn") is no_update
     enabled = notify_subscription({"name": "subscribe", "checked": True, "pageNumber": 5}, "zh-cn")
     assert isinstance(enabled, dac.Notification)
-    assert enabled.title == "订阅已开启"
-    assert enabled.type == "success"
+    assert component_props(enabled)["title"] == "订阅已开启"
+    assert component_props(enabled)["type"] == "success"
     assert enabled.to_plotly_json()["props"]["key"] == "pdf-subscription-True"
     disabled = notify_subscription({"name": "subscribe", "checked": False, "pageNumber": 5}, "en-us")
     assert isinstance(disabled, dac.Notification)
-    assert disabled.title == "Subscription disabled"
-    assert disabled.type == "info"
+    assert component_props(disabled)["title"] == "Subscription disabled"
+    assert component_props(disabled)["type"] == "info"
 
 
 def test_pdf_document_matches_extension_pages():
@@ -196,9 +207,8 @@ def test_pdf_form_controls_on_fifth_page(dash_duo):
     app = Dash(__name__, assets_folder=str(ASSETS_PATH))
     layout = pagination()
     pager = find_id(layout, "pdf-page-control")
-    pager.current = 5
-    pager.total = 5
-    find_id(layout, "pdf-page-viewer").pageNumber = 5
+    set_component_props(pager, current=5, total=5)
+    set_component_props(find_id(layout, "pdf-page-viewer"), pageNumber=5)
     app.layout = html.Div([layout])
     register_callbacks(app)
 
@@ -220,15 +230,13 @@ def test_pdf_form_controls_on_fifth_page(dash_duo):
     subscribe.click()
     WebDriverWait(dash_duo.driver, 30).until(
         lambda driver: any(
-            title.text == "订阅已开启"
-            for title in driver.find_elements(By.CSS_SELECTOR, ".ant-notification-notice-title")
+            title.text == "订阅已开启" for title in driver.find_elements(By.CSS_SELECTOR, ".ant-notification-notice-title")
         )
     )
     dash_duo.find_element('.react-pdf__Page input[type="checkbox"][name="subscribe"]').click()
     WebDriverWait(dash_duo.driver, 30).until(
         lambda driver: any(
-            title.text == "订阅已取消"
-            for title in driver.find_elements(By.CSS_SELECTOR, ".ant-notification-notice-title")
+            title.text == "订阅已取消" for title in driver.find_elements(By.CSS_SELECTOR, ".ant-notification-notice-title")
         )
     )
     assert dash_duo.get_logs() == []

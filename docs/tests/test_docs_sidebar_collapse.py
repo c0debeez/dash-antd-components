@@ -12,6 +12,8 @@ from dash import Dash, dcc
 from src.layouts.app.app_shell import chrome_labels
 from src.layouts.app.root import configure_dash
 
+from .component_helpers import component_props
+
 
 def component_by_id(component, component_id):
     if getattr(component, "id", None) == component_id:
@@ -34,8 +36,8 @@ def test_sidebar_collapse_uses_local_store_and_factory_icons():
     trigger = cast(Any, component_by_id(app.layout, "sider-trigger"))
 
     assert isinstance(state, dcc.Store)
-    assert state.data is False
-    assert state.storage_type == "local"
+    assert component_props(state)["data"] is False
+    assert component_props(state)["storage_type"] == "local"
     assert sider.collapsed is False
     assert trigger.shape == "default"
     assert "h-6! w-6! min-w-6!" in trigger.className
@@ -66,8 +68,10 @@ def test_sidebar_collapse_icon_and_hint_follow_state_and_locale():
             fn(true, 'en-us', data.labels),
         ]));
     """
+    node = shutil.which("node")
+    assert node is not None
     result = subprocess.run(  # noqa: S603 - executes only this repository's test script
-        [shutil.which("node"), "-e", source],
+        [node, "-e", source],
         input=json.dumps({"script": script, "labels": chrome_labels()}),
         text=True,
         capture_output=True,

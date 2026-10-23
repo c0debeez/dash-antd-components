@@ -2,9 +2,16 @@
 
 from __future__ import annotations
 
+from typing import TypedDict
+
 from dash import dcc, html
 
 import dash_antd_components as dac
+
+
+class SearchFieldProps(TypedDict, total=False):
+    initialValue: str
+    id: dict[str, str | int]
 
 
 def field_watch():
@@ -106,6 +113,11 @@ def advanced_search():
     fields = []
     for index in range(10):
         select = index % 3 == 1
+        field_props: SearchFieldProps = {}
+        if select:
+            field_props["initialValue"] = "1"
+        if index >= 6:
+            field_props["id"] = {"type": "form-search-extra-item", "index": index}
         field = dac.FormItem(
             dac.Select(options=[{"value": "1", "label": "long" * 80}, {"value": "2", "label": "222"}])
             if select
@@ -113,8 +125,7 @@ def advanced_search():
             name=f"field-{index}",
             label=f"字段 {index}",
             rules=[{"required": True, "message": "请选择内容！" if select else "请输入内容！"}] if index < 6 else [],
-            **({"initialValue": "1"} if select else {}),
-            **({"id": {"type": "form-search-extra-item", "index": index}} if index >= 6 else {}),
+            **field_props,
         )
         fields.append(
             dac.Col(

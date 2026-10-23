@@ -46,7 +46,7 @@ BASIC_COLUMNS = [
     {"title": "年龄", "dataIndex": "age", "key": "age"},
     {"title": "住址", "dataIndex": "address", "key": "address"},
 ]
-TABLE_DRAG_TRANSITION = {"duration": 150, "easing": "cubic-bezier(0.25, 1, 0.5, 1)", "idle": False}
+TABLE_DRAG_TRANSITION: dac.Sortable.Transition = {"duration": 150, "easing": "cubic-bezier(0.25, 1, 0.5, 1)", "idle": False}
 
 HIDDEN_COLUMNS = [{"title": f"列 {index}", "dataIndex": "address", "key": str(index)} for index in range(1, 9)]
 

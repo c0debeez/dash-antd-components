@@ -5,6 +5,8 @@ from dash.development.base_component import Component
 from src.utils.catalog import PAGES_BY_KEY
 from src.utils.renderer import document_prose_sections, render_document_page
 
+from .component_helpers import component_props
+
 
 def descendants(node):
     if isinstance(node, Component):
@@ -32,12 +34,12 @@ def test_all_document_anchors_target_sections_and_survive_locale_switch():
         for locale in ("zh-cn", "en-us"):
             page = render_document_page(key, lambda path: path, locale)
             nodes = list(descendants(page))
-            anchor = next(node.children for node in nodes if getattr(node, "id", None) == "document-anchor")
-            ids = [node.id for node in nodes if isinstance(getattr(node, "id", None), str)]
-            links = [item["href"] for item in anchor.items]
+            anchor = next(component_props(node)["children"] for node in nodes if getattr(node, "id", None) == "document-anchor")
+            ids = [component_props(node)["id"] for node in nodes if isinstance(getattr(node, "id", None), str)]
+            links = [item["href"] for item in component_props(anchor)["items"]]
             assert len(links) == len(set(links)), (key, locale)
             assert all(ids.count(href[1:]) == 1 for href in links), (key, locale)
-            assert anchor.targetContainer == "#content-scroll"
-            assert anchor.targetOffset == 96
+            assert component_props(anchor)["targetContainer"] == "#content-scroll"
+            assert component_props(anchor)["targetOffset"] == 96
             locale_links.append(links)
         assert locale_links[0] == locale_links[1], key

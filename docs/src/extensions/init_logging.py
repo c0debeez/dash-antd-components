@@ -16,7 +16,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from ..config import DOCS_ROOT, Settings
 
 _sink_ids: list[int] = []
-_configuration: tuple[str, Path | None, int, int, bool, int] | None = None
+_configuration: tuple[str, Path | None, int, int, bool, bool, int] | None = None
 CONSOLE_FORMAT = "<green>{time:YYYY-MM-DD HH:mm:ss}</green> | <level>{level: <8}</level> | <cyan>{message}</cyan>"
 
 
@@ -68,7 +68,7 @@ def _console_record_visible(record, *, verbose: bool) -> bool:
     )
 
 
-def _create_sinks(settings: Settings, log_dir: Path | None, colorize: bool) -> list[int]:
+def _create_sinks(settings: Settings, log_dir: Path | None, colorize: bool, enqueue: bool) -> list[int]:
     sink_ids = []
     verbose = settings.log_level in {"TRACE", "DEBUG"}
     try:
@@ -78,7 +78,7 @@ def _create_sinks(settings: Settings, log_dir: Path | None, colorize: bool) -> l
                 level=settings.log_level,
                 format=CONSOLE_FORMAT,
                 filter=lambda record: _console_record_visible(record, verbose=verbose),
-                enqueue=True,
+                enqueue=enqueue,
                 backtrace=False,
                 diagnose=False,
                 colorize=colorize,
@@ -96,7 +96,7 @@ def _create_sinks(settings: Settings, log_dir: Path | None, colorize: bool) -> l
                     retention=timedelta(days=settings.log_retention_days),
                     encoding="utf-8",
                     opener=_open_log_file,
-                    enqueue=True,
+                    enqueue=enqueue,
                     backtrace=False,
                     diagnose=False,
                     colorize=False,
@@ -122,16 +122,30 @@ def _configure_standard_logging() -> None:
         logging.getLogger(name).setLevel(logging.WARNING)
 
 
-def configure_logging(settings: Settings) -> None:
+def finish_logging(settings: Settings) -> None:
+    """Release queue resources while keeping final server messages writable."""
+    logger.complete()
+    configure_logging(settings, enqueue=False)
+
+
+def configure_logging(settings: Settings, *, enqueue: bool = True) -> None:
     """Install readable console output and optional per-process JSONL files."""
     global _configuration
     log_dir = (DOCS_ROOT / settings.log_dir.expanduser()).resolve() if settings.log_dir and not settings.testing else None
     colorize = sys.stderr.isatty() and "NO_COLOR" not in os.environ and os.environ.get("TERM") != "dumb"
-    configuration = (settings.log_level, log_dir, settings.log_rotation_mb, settings.log_retention_days, colorize, os.getpid())
+    configuration = (
+        settings.log_level,
+        log_dir,
+        settings.log_rotation_mb,
+        settings.log_retention_days,
+        colorize,
+        enqueue,
+        os.getpid(),
+    )
     if _configuration != configuration:
         if log_dir is not None:
             log_dir.mkdir(parents=True, exist_ok=True, mode=0o750)
-        sink_ids = _create_sinks(settings, log_dir, colorize)
+        sink_ids = _create_sinks(settings, log_dir, colorize, enqueue)
         for sink_id in _sink_ids:
             logger.remove(sink_id)
         if _configuration is None:

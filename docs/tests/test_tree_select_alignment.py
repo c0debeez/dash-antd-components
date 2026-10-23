@@ -107,6 +107,7 @@ def test_tree_select_api_descriptions_are_component_specific(locale):
         node for node in ast.walk(ast.parse(source)) if isinstance(node, ast.FunctionDef) and node.name == "__init__"
     )
     annotation = next(argument.annotation for argument in constructor.args.args if argument.arg == "switcherIcon")
+    assert annotation is not None
     assert "FunctionPropsType" in ast.unparse(annotation)
 
 

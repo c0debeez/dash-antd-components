@@ -5,3 +5,4 @@ prune docs
 include README.md
 include LICENSE
 include dash_antd_components/package-info.json
+include dash_antd_components/py.typed
