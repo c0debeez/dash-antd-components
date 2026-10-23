@@ -113,6 +113,9 @@ def test_package_versions_are_synchronized():
     assert package["version"] == package_info["version"] == dac.__version__ == "0.1.1"
     assert package["peerDependencies"]["react"] == "^18.3.1 || ^19.0.0"
     assert package["peerDependencies"]["react-dom"] == "^18.3.1 || ^19.0.0"
+    assert package["devDependencies"]["react"] == package["devDependencies"]["react-dom"] == "18.3.1"
+    assert package["devDependencies"]["@types/react"].startswith("^18.")
+    assert package["devDependencies"]["@types/react-dom"].startswith("^18.")
     assert '"dash>=3.0.0"' in pyproject
 
 

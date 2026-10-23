@@ -179,6 +179,12 @@ Other Streamable HTTP MCP clients can use:
 
 The package requires Dash 3 or newer. React is provided by Dash at runtime and is not bundled or selected when this package is imported. The JavaScript bundle supports React 18.3.1 and React 19.
 
+React 18.3.1 remains the build and typing baseline. Runtime dependency upgrades
+must retain support for both React 18 and 19; the Video.js packages are upgraded
+together. React-PDF stays on version 10 because version 11 requires React 19.
+On Dash 4.5.0rc1 or newer, React 19.2.4 is available without a custom loader;
+older supported Dash versions can continue using their React 18 runtime.
+
 ```bash
 REACT_VERSION=19.2.4 python app.py
 ```

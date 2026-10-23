@@ -69,7 +69,12 @@ def test_video_locales_share_antd_chunks_registered_for_dash():
     antd_loader = (ROOT / "src/utils/localeLoaders.ts").read_text(encoding="utf-8")
     webpack_config = (ROOT / "webpack.config.js").read_text(encoding="utf-8")
     package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
-    assert package["dependencies"]["@videojs/core"] == "10.1.0"
+    media_versions = {
+        package["dependencies"][name]
+        for name in ("@videojs/core", "@videojs/react", "@videojs/dash-video", "@videojs/hlsjs-video")
+    }
+    assert len(media_versions) == 1
+    assert re.fullmatch(r"10\.\d+\.\d+", media_versions.pop())
     assert "NormalModuleReplacementPlugin" in webpack_config
     assert "mediaLocaleLoader.ts" in webpack_config
     assert "pnpm-lock.yaml" not in webpack_config

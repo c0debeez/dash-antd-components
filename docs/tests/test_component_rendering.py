@@ -44,15 +44,17 @@ COMPONENT_GROUPS = [COMPONENT_NAMES[index : index + 12] for index in range(0, le
 
 
 def test_lottie_switches_asset_sources_without_render_loop(dash_duo):
-    app = Dash(__name__, assets_folder=DOCS_ASSETS_FOLDER)
+    app = Dash(__name__, assets_folder=DOCS_ASSETS_FOLDER, suppress_callback_exceptions=True)
     app.layout = lottie_basic()
     register_lottie_callbacks(app)
 
     dash_duo.start_server(app)
 
     def view_box(_driver):
-        elements = _driver.find_elements(By.CSS_SELECTOR, "#lottie-basic-animation svg")
-        return elements[0].get_attribute("viewBox") if elements else None
+        # Read atomically: changing sources replaces the SVG during this wait.
+        return _driver.execute_script(
+            "return document.querySelector('#lottie-basic-animation svg')?.getAttribute('viewBox') ?? null;"
+        )
 
     WebDriverWait(dash_duo.driver, 30).until(lambda driver: view_box(driver) == "0 0 800 600")
 
