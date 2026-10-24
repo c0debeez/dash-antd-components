@@ -32,12 +32,12 @@ def test_create_app_configures_fastapi_integrations():
 
 def test_dash_dev_tools_are_enabled_only_when_requested(monkeypatch):
     monkeypatch.setenv("DASH_HOT_RELOAD", "false")
-    monkeypatch.delenv("DOCS_DEV_TOOLS", raising=False)
+    monkeypatch.delenv("DEV_TOOLS", raising=False)
     for enabled in (False, True):
         app = create_app({"TESTING": True, "DEV_TOOLS": enabled})
         assert app.state.dash._config()["ui"] is enabled
 
-    monkeypatch.setenv("DOCS_DEV_TOOLS", "true")
+    monkeypatch.setenv("DEV_TOOLS", "true")
     assert create_app({"TESTING": True}).state.dash._config()["ui"] is True
 
 

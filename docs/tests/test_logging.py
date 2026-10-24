@@ -6,7 +6,6 @@ import io
 import json
 import logging
 import os
-import re
 import sys
 import time
 from types import SimpleNamespace
@@ -62,7 +61,7 @@ def test_configuration_is_idempotent_and_keeps_external_sinks(records, capsys):
         logger.info("hidden below configured level")
         logger.complete()
         output = capsys.readouterr().err
-        assert re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} \| WARNING  \| one application warning\n", output)
+        assert output == "WARNING:  one application warning\n"
         assert any(item.record["message"] == "one application warning" for item in records)
     finally:
         configure_logging(Settings())
@@ -90,12 +89,12 @@ def test_standard_logging_preserves_source_level_and_traceback(records, capsys):
 
 
 def test_settings_accept_documented_environment_names(monkeypatch):
-    monkeypatch.setenv("DOCS_LOG_DIR", "logs")
-    monkeypatch.setenv("DOCS_LOG_ROTATION_MB", "25")
-    monkeypatch.setenv("DOCS_LOG_RETENTION_DAYS", "7")
-    monkeypatch.setenv("DOCS_LOG_LEVEL", "DEBUG")
-    monkeypatch.setenv("DOCS_ACCESS_LOG", "false")
-    monkeypatch.setenv("DOCS_ACCESS_LOG_SLOW_MS", "250")
+    monkeypatch.setenv("LOG_DIR", "logs")
+    monkeypatch.setenv("LOG_ROTATION_MB", "25")
+    monkeypatch.setenv("LOG_RETENTION_DAYS", "7")
+    monkeypatch.setenv("LOG_LEVEL", "DEBUG")
+    monkeypatch.setenv("ACCESS_LOG", "false")
+    monkeypatch.setenv("ACCESS_LOG_SLOW_MS", "250")
     settings = load_settings()
     assert str(settings.log_dir) == "logs"
     assert (settings.log_rotation_mb, settings.log_retention_days) == (25, 7)
@@ -148,10 +147,8 @@ def test_debug_console_shows_successful_polling(capsys):
         log_http_response("/_reload-hash")
         logger.complete()
         output = capsys.readouterr().err
-        assert "HTTP GET     200" in output
-        assert "| poll     | request=" in output
-        assert "| /_reload-hash" in output
-        assert re.search(r"200\s+\d+\.\d ms", output)
+        assert 'INFO:     - - "GET /_reload-hash HTTP/1.1" 200 OK' in output
+        assert "request=" not in output
         assert "completed=True" not in output
     finally:
         configure_logging(Settings())
@@ -164,9 +161,9 @@ def test_asset_failures_are_visible_on_console(records, capsys, status, level):
     logger.complete()
     output = capsys.readouterr().err
     summary = next(item.record for item in records if item.record["extra"].get("event") == "http_request")
-    assert f" | {level:<8} | HTTP GET     {status}" in output
-    assert "| /assets/*" in output
-    assert "request=" in output
+    assert f"{level}:" in output
+    assert f'"GET /assets/* HTTP/1.1" {status}' in output
+    assert "request=" not in output
     assert "private-input" not in output
     assert summary["level"].name == level
 
@@ -179,9 +176,7 @@ def test_slow_poll_is_visible_with_duration_and_request_id(records, capsys, monk
     logger.complete()
     output = capsys.readouterr().err
     summary = next(item.record for item in records if item.record["extra"].get("event") == "http_request")
-    assert " | WARNING  | HTTP GET     200" in output
-    assert "125.0 ms | poll" in output
-    assert "| /_reload-hash [slow]" in output
+    assert 'WARNING:  - - "GET /_reload-hash HTTP/1.1" 200 OK' in output
     assert summary["extra"]["slow"] is True
     assert summary["extra"]["duration_ms"] == 125.0
 
@@ -193,19 +188,17 @@ def test_incomplete_poll_is_visible_on_console(records, capsys):
     output = capsys.readouterr().err
     summary = next(item.record for item in records if item.record["extra"].get("event") == "http_request")
     assert summary["level"].name == "WARNING"
-    assert "[incomplete]" in output
+    assert 'WARNING:  - - "GET /_reload-hash HTTP/1.1" 200 OK' in output
     assert summary["extra"]["completed"] is False
 
 
-def test_normal_dash_callbacks_remain_visible_on_console(records, capsys):
+def test_normal_dash_callbacks_are_json_only_on_info_console(records, capsys):
     configure_logging(Settings())
     log_http_response("/_dash-update-component", method="POST")
     logger.complete()
     output = capsys.readouterr().err
     summary = next(item.record for item in records if item.record["extra"].get("event") == "http_request")
-    assert "HTTP POST    200" in output
-    assert "| callback | request=" in output
-    assert "| /_dash-update-component" in output
+    assert output == ""
     assert summary["extra"]["request_kind"] == "callback"
     assert summary["level"].name == "INFO"
 
@@ -213,13 +206,14 @@ def test_normal_dash_callbacks_remain_visible_on_console(records, capsys):
 @pytest.mark.parametrize("content_type", ["text/event-stream; charset=utf-8", "application/x-ndjson"])
 def test_stream_lifetime_is_not_reported_as_a_slow_request(records, capsys, monkeypatch, content_type):
     configure_logging(Settings())
-    times = iter([0.0, 2.0])
+    times = iter([0.0, 0.005, 2.0])
     monkeypatch.setattr(init_logging, "perf_counter", lambda: next(times))
     log_http_response("/api/stream", content_type=content_type)
     logger.complete()
     output = capsys.readouterr().err
     summary = next(item.record for item in records if item.record["extra"].get("event") == "http_request")
-    assert "2000.0 ms" in output
+    assert "Stream opened: /api/stream" in output
+    assert '"GET /api/stream HTTP/1.1" 200 OK' in output
     assert summary["level"].name == "INFO"
     assert summary["extra"]["streaming"] is True
     assert summary["extra"]["duration_ms"] == 2000.0
@@ -264,7 +258,7 @@ def test_interactive_console_uses_requested_colors(monkeypatch):
             logger.complete()
             output = terminal.getvalue()
             assert "\x1b[32m" in output
-            assert "\x1b[36mcolored message\x1b[0m" in output
+            assert "colored message" in output
             assert "INFO" in output
     finally:
         configure_logging(Settings())
@@ -297,7 +291,7 @@ def test_json_file_keeps_metadata_without_changing_console_format(tmp_path, caps
         if os.name == "posix":
             assert filename.stat().st_mode & 0o007 == 0
         console = capsys.readouterr().err
-        assert " | INFO     | structured request | request=file-req\n" in console
+        assert "INFO:     structured request\n" in console
         assert "file-request-id" not in console
     finally:
         configure_logging(Settings())
@@ -381,7 +375,7 @@ def test_dash_logger_uses_only_loguru_handlers(records, capsys):
         assert all(item["extra"]["stdlib_logger"] == "dash.dash" for item in emitted)
         output = capsys.readouterr().err
         assert output.count("Dash internal info") == 1
-        assert " | INFO     | Dash internal info\n" in output
+        assert "INFO:     Dash internal info\n" in output
     finally:
         configure_logging(Settings())
 
@@ -433,7 +427,7 @@ def test_request_ids_are_isolated_and_access_logs_omit_sensitive_input(records):
     responses = asyncio.run(run())
     ids = {response.headers["x-request-id"] for response in responses}
     assert len(ids) == 3
-    summaries = [item.record for item in records if item.record["message"].startswith("HTTP ")]
+    summaries = [item.record for item in records if item.record["extra"].get("event") == "http_request"]
     assert len(summaries) == 3
     assert {item["extra"]["request_id"] for item in summaries} == ids
     assert {item["extra"]["route"] for item in summaries} == {"/items/{item_id}", "/sync"}
@@ -481,7 +475,7 @@ def test_stream_is_forwarded_before_producer_finishes(records):
     messages = asyncio.run(run())
     assert b"x-request-id" in dict(messages[0]["headers"])
     assert [message.get("body") for message in messages[1:]] == [b"data: first\n\n", b"data: last\n\n", b""]
-    summaries = [item.record for item in records if item.record["message"].startswith("HTTP ")]
+    summaries = [item.record for item in records if item.record["extra"].get("event") == "http_request"]
     assert len(summaries) == 1
     assert summaries[0]["extra"]["completed"] is True
 
@@ -540,7 +534,7 @@ def test_handled_dash_error_is_logged_once_and_keeps_user_feedback(records, monk
     failure = RuntimeError("callback failed")
     with logger.contextualize(request_id="test-callback-request"):
         handle_callback_error(failure)
-    matches = [item.record for item in records if item.record["message"] == "Unhandled Dash callback error"]
+    matches = [item.record for item in records if item.record["message"] == "Dash callback failed"]
     assert len(matches) == 1
     assert matches[0]["exception"].value is failure
     assert matches[0]["extra"]["request_id"] == "test-callback-request"
@@ -588,7 +582,7 @@ def test_dash_metadata_logs_only_registered_identifiers_and_preserves_body(recor
     metadata = summary["extra"]["dash_callback"]
     assert metadata["output"] == "result.children"
     assert metadata["initial"] is (not changed)
-    assert metadata["triggered"] == (["<pattern-or-unrecognized>"] if changed and "private" in changed[0] else changed)
+    assert metadata["triggered"] == (["<unrecognized>"] if changed and "private" in changed[0] else changed)
     assert summary["extra"]["response_bytes"] == 2
     assert "result.children <- " in summary["message"]
     assert all("secret" not in str(item.record) and "private-value" not in str(item.record) for item in records)
@@ -678,11 +672,9 @@ def test_no_update_and_fixed_console_columns(records, capsys):
     logger.complete()
     output = capsys.readouterr().err
     lines = output.splitlines()
-    assert len(lines) == 3
-    assert len({line.index(" ms | ") for line in lines}) == 1
-    assert len({line.index("request=") for line in lines}) == 1
-    assert "[no-update]" in lines[0]
-    assert all(re.search(r"request=[0-9a-f]{8}", line) for line in lines)
+    assert lines == ['INFO:     - - "GET /long/route/template HTTP/1.1" 200 OK']
+    summaries = [item.record for item in records if item.record["extra"].get("event") == "http_request"]
+    assert "[no-update]" in summaries[0]["message"]
 
 
 def test_gzip_callback_metadata_has_an_independent_decompressed_limit():
@@ -709,3 +701,482 @@ def test_mcp_and_dash_bootstrap_have_distinct_categories(records):
     log_http_response("/_dash-dependencies")
     summaries = [item.record for item in records if item.record["extra"].get("event") == "http_request"]
     assert [item["extra"]["request_kind"] for item in summaries] == ["mcp", "bootstrap", "bootstrap"]
+
+
+@pytest.mark.parametrize("wildcard", ["ALL", "MATCH", "ALLSMALLER"])
+def test_pattern_triggers_are_matched_and_grouped_without_concrete_ids(wildcard):
+    from dash import Output
+
+    def show_code():
+        pass
+
+    output = "..modal.open...modal.title...code.code.."
+    callbacks = {
+        output: {
+            "inputs": [{"id": json.dumps({"type": "demo-more", "index": [wildcard]}), "property": "n_clicks"}],
+            "output": [Output("modal", "open"), Output("modal", "title"), Output("code", "code")],
+            "callback": show_code,
+        }
+    }
+    changes = [json.dumps({"index": f"private-{index}", "type": "demo-more"}) + ".n_clicks" for index in range(32)]
+    metadata = init_logging._callback_metadata(json.dumps({"output": output, "changedPropIds": changes}).encode(), callbacks)
+    label = f"demo-more[index={wildcard}].n_clicks"
+    assert metadata["triggered"] == [label]
+    assert metadata["trigger_counts"] == {label: 32}
+    assert metadata["trigger_count"] == 32
+    assert metadata["outputs"] == ["modal.open", "modal.title", "code.code"]
+    target, trigger = init_logging._callback_summary(metadata)
+    assert target.endswith("show_code [out=3]")
+    assert trigger == f"{label} x32"
+    assert "private-" not in str(metadata)
+
+
+def test_pattern_matching_respects_constants_properties_and_partial_patterns():
+    inputs: list[dict] = [{"id": '{"type":"item","index":["ALL"]}', "property": "value"}]
+    assert init_logging._callback_triggers(['{"type":"other","index":"secret"}.value'], inputs)["triggered"] == ["<unrecognized>"]
+    assert init_logging._callback_triggers(['{"type":"item","index":"secret"}.other'], inputs)["triggered"] == ["<unrecognized>"]
+    extended = '{"type":"item","index":"secret","extra":"private"}.value'
+    assert init_logging._callback_triggers([extended], inputs)["triggered"] == ["<unrecognized>"]
+    inputs[0]["partial"] = True
+    assert init_logging._callback_triggers([extended], inputs)["triggered"] == ["item[index=ALL].value"]
+    assert init_logging._callback_triggers(["{bad-json}.value"], inputs)["triggered"] == ["<unrecognized>"]
+
+
+def test_docs_code_viewer_callback_has_a_compact_registered_summary():
+    from src import create_app
+
+    app = create_app({"TESTING": True}).state.dash
+    output = next(key for key in app.callback_map if "demo-code-modal.open" in key)
+    changes = [json.dumps({"type": "demo-more", "index": f"demo-{index}"}) + ".n_clicks" for index in range(40)]
+    metadata = init_logging._callback_metadata(
+        json.dumps({"output": output, "changedPropIds": changes}).encode(), app.callback_map
+    )
+    target, trigger = init_logging._callback_summary(metadata)
+    assert target == "app.code_viewer.show_code [out=5]"
+    assert trigger == "demo-more[index=ALL].n_clicks x40"
+    assert len(metadata["outputs"]) == 5
+    assert "demo-code-highlight.code" in metadata["outputs"]
+    assert "demo-39" not in str(metadata)
+
+
+def test_callable_callback_metadata_does_not_require_a_function_qualname():
+    from functools import partial
+
+    callback = partial(str, encoding="utf-8")
+    metadata = init_logging._callback_metadata(
+        b'{"output":"result.children","changedPropIds":[]}', {"result.children": {"callback": callback}}
+    )
+    assert metadata["function"] == "functools.partial"
+    assert metadata["initial"] is True
+
+
+@pytest.mark.parametrize("verbose", [False, True])
+def test_successful_initial_callbacks_are_console_only_debug_but_remain_in_json(tmp_path, capsys, verbose):
+    from starlette.requests import Request
+
+    app = FastAPI()
+    app.add_middleware(RequestLoggingMiddleware, callbacks={"result.children": {"inputs": []}})
+
+    @app.post("/_dash-update-component")
+    async def callback(request: Request):
+        await request.json()
+        return {"response": {}}
+
+    try:
+        configure_logging(Settings(log_dir=tmp_path, log_level="DEBUG" if verbose else "INFO"))
+        with TestClient(app) as client:
+            response = client.post("/_dash-update-component", json={"output": "result.children", "changedPropIds": []})
+        logger.complete()
+        console = capsys.readouterr().err
+        assert ('"POST /_dash-update-component HTTP/1.1" 200 OK' in console) is verbose
+        records = [json.loads(line)["record"] for line in (tmp_path / f"docs-{os.getpid()}.jsonl").read_text().splitlines()]
+        summary = next(item for item in records if item["extra"].get("event") == "http_request")
+        assert summary["extra"]["request_id"] == response.headers["x-request-id"]
+        assert summary["level"]["name"] == "INFO"
+        assert summary["extra"]["dash_callback"]["initial"] is True
+    finally:
+        configure_logging(Settings())
+
+
+@pytest.mark.parametrize("level,slow,completed", [("WARNING", True, True), ("ERROR", False, True), ("WARNING", False, False)])
+def test_initial_callback_problems_are_never_hidden(level, slow, completed):
+    record = {
+        "level": logger.level(level),
+        "extra": {
+            "event": "http_request",
+            "request_kind": "callback",
+            "dash_callback": {"initial": True},
+            "slow": slow,
+            "completed": completed,
+        },
+    }
+    assert init_logging._console_record_visible(record, verbose=False)
+
+
+@pytest.mark.parametrize("prefix", ["", "/docs"])
+@pytest.mark.parametrize(
+    "kind,key,suffix",
+    [
+        ("overview", None, ""),
+        ("component", "form", "/components/form"),
+        ("example", "form-basic", "/examples/form-basic"),
+    ],
+)
+def test_callback_route_store_recovers_the_canonical_page(prefix, kind, key, suffix):
+    pages = frozenset({prefix or "/", prefix + "/components/form", prefix + "/examples/form-basic"})
+    callback = {"inputs": [{"id": "route", "property": "data"}]}
+    payload = {
+        "output": "result.children",
+        "changedPropIds": ["route.data"],
+        "inputs": [{"id": "route", "property": "data", "value": {"kind": kind, "key": key, "secret": "private-input"}}],
+    }
+    metadata = init_logging._callback_metadata(
+        json.dumps(payload).encode(), {"result.children": callback}, pages=pages, prefix=prefix
+    )
+    assert metadata["page_path"] == (prefix + suffix or "/")
+    assert metadata["page_source"] == "route"
+    assert "private-input" not in str(metadata)
+
+
+def test_location_pathname_is_logged_only_when_declared_and_allowlisted():
+    pages = frozenset({"/components/form"})
+    callback = {"inputs": [{"id": "location", "property": "pathname"}]}
+    for value, expected in [
+        ("/components/form/", "/components/form"),
+        ("/private-path", None),
+        ("/components/form?secret=token", None),
+    ]:
+        payload = {"inputs": [{"id": "location", "property": "pathname", "value": value}]}
+        context = init_logging._callback_page(payload, callback, pages, "")
+        assert context.get("page_path") == expected
+        assert init_logging._callback_page(payload, {}, pages, "") == {}
+
+
+@pytest.mark.parametrize("value", [{"kind": []}, {"kind": {}}, {"kind": "component", "key": []}, None])
+def test_malformed_route_context_does_not_break_callback_logging(value):
+    payload = {"inputs": [{"id": "route", "property": "data", "value": value}]}
+    assert (
+        init_logging._callback_page(
+            payload, {"inputs": [{"id": "route", "property": "data"}]}, frozenset({"/components/form"}), ""
+        )
+        == {}
+    )
+
+
+@pytest.mark.parametrize(
+    "referrer,expected",
+    [
+        ("http://test/components/form?token=private#secret", "/components/form"),
+        ("http://external/components/form", None),
+        ("https://test/components/form", None),
+        ("http://test/private-path", None),
+        ("http://[broken", None),
+    ],
+)
+def test_callback_referrer_is_same_origin_allowlisted_and_query_free(referrer, expected):
+    async def app(scope, receive, send):
+        pass
+
+    middleware = RequestLoggingMiddleware(app, page_paths=frozenset({"/components/form"}))
+    context = middleware._referrer_page(
+        {
+            "type": "http",
+            "scheme": "http",
+            "headers": [
+                (b"host", b"test"),
+                (b"referer", referrer.encode()),
+            ],
+        }
+    )
+    assert context.get("page_path") == expected
+    assert "private" not in str(context)
+    assert "secret" not in str(context)
+
+
+def test_callback_pages_are_isolated_and_current_route_overrides_old_referrer(records, capsys):
+    from starlette.requests import Request
+
+    configure_logging(Settings())
+    app = FastAPI()
+    app.add_middleware(
+        RequestLoggingMiddleware,
+        page_paths=frozenset({"/components/form", "/components/button"}),
+        callbacks={"result.children": {"inputs": [{"id": "route", "property": "data"}]}},
+    )
+
+    @app.post("/_dash-update-component")
+    async def callback(request: Request):
+        await request.json()
+        await asyncio.sleep(0)
+        return {"response": {}}
+
+    async def run():
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            return await asyncio.gather(
+                *[
+                    client.post(
+                        "/_dash-update-component",
+                        headers={"referer": "http://test/components/button?token=private"},
+                        json={
+                            "output": "result.children",
+                            "changedPropIds": ["route.data"],
+                            "inputs": [{"id": "route", "property": "data", "value": {"kind": "component", "key": key}}],
+                        },
+                    )
+                    for key in ("form", "button")
+                ]
+            )
+
+    responses = asyncio.run(run())
+    summaries = [item.record for item in records if item.record["extra"].get("event") == "http_request"]
+    by_request = {item["extra"]["request_id"]: item for item in summaries}
+    for response, page in zip(responses, ("form", "button"), strict=True):
+        record = by_request[response.headers["x-request-id"]]
+        assert record["extra"]["page_path"] == f"/components/{page}"
+        assert record["extra"]["page_source"] == "route"
+        assert record["extra"]["target"] == "/_dash-update-component"
+        assert f"page=/components/{page} | cb=result.children" in record["message"]
+        assert "private" not in str(record)
+    logger.complete()
+    assert capsys.readouterr().err == ""
+
+
+def test_credentials_are_redacted_from_terminal_json_and_exception_chains(tmp_path, capsys):
+    try:
+        configure_logging(Settings(log_dir=tmp_path))
+        logger.bind(api_key="structured-private", nested={"password": "nested-private"}).info(
+            "GET https://name:url-private@example.test/?token=query-private Authorization: Bearer bearer-private"
+        )
+        try:
+            try:
+                raise ValueError("password=cause-private")
+            except ValueError as error:
+                raise RuntimeError("api_key=exception-private") from error
+        except RuntimeError:
+            logger.exception("request failed token=message-private")
+        logger.complete()
+        terminal = capsys.readouterr().err
+        raw = (tmp_path / f"docs-{os.getpid()}.jsonl").read_text()
+        for secret in (
+            "structured-private",
+            "nested-private",
+            "url-private",
+            "query-private",
+            "bearer-private",
+            "cause-private",
+            "exception-private",
+            "message-private",
+        ):
+            assert secret not in terminal
+            assert secret not in raw
+        items = [json.loads(line) for line in raw.splitlines()]
+        assert items[0]["record"]["extra"]["api_key"] == "[REDACTED]"
+        assert items[1]["record"]["exception"]["type"] == "RuntimeError"
+        assert "ValueError" in items[1]["text"]
+        assert "RuntimeError" in terminal
+        assert "test_credentials_are_redacted" in terminal
+    finally:
+        configure_logging(Settings())
+
+
+def test_password_only_redis_urls_and_large_messages_are_safe():
+    from src.extensions.log_redaction import redact_text
+
+    assert "private" not in redact_text("redis://:private@localhost/0")
+    assert redact_text("x" * 260000) == "x" * 260000
+
+
+def test_split_json_files_route_each_record_once(tmp_path):
+    try:
+        configure_logging(Settings(log_dir=tmp_path, log_split_files=True))
+        logger.info("application event")
+        log_http_response("/test")
+        logger.error("application failure")
+        logger.complete()
+        groups = {
+            channel: [
+                json.loads(line)["record"] for line in (tmp_path / f"docs-{channel}-{os.getpid()}.jsonl").read_text().splitlines()
+            ]
+            for channel in ("access", "app", "error")
+        }
+        assert len(groups["access"]) == len(groups["app"]) == len(groups["error"]) == 1
+        assert groups["access"][0]["extra"]["event"] == "http_request"
+        assert groups["app"][0]["message"] == "application event"
+        assert groups["error"][0]["message"] == "application failure"
+    finally:
+        configure_logging(Settings())
+
+
+@pytest.mark.parametrize(
+    "path,kind,details,expected",
+    [
+        ("/components/form", "page", {}, ("page", 2000)),
+        ("/_dash-update-component", "callback", {}, ("callback", 500)),
+        ("/_dash-update-component", "callback", {"function": "app.routing.render_route"}, ("page", 2000)),
+        ("/api/chart/generate", "request", {}, ("api", 10000)),
+        ("/_reload-hash", "poll", {}, ("poll", 1000)),
+    ],
+)
+def test_slow_thresholds_follow_request_workload(path, kind, details, expected):
+    middleware = RequestLoggingMiddleware(FastAPI(), slow_thresholds={"page": 2000, "callback": 500, "api": 10000})
+    assert middleware._slow_policy({"type": "http", "path": path}, kind, details) == expected
+
+
+def test_metadata_summary_is_periodic_bounded_and_flushes_remaining_counts(records, monkeypatch):
+    now = [0.0]
+    monkeypatch.setattr(init_logging, "monotonic", lambda: now[0])
+    middleware = RequestLoggingMiddleware(FastAPI(), metadata_summary_seconds=60)
+    for _ in range(25):
+        middleware._count_metadata({"metadata": "body-limit"})
+    assert not [item for item in records if item.record["extra"].get("event") == "callback_metadata_summary"]
+    now[0] = 61
+    middleware._count_metadata({"metadata": "invalid-json"})
+    summaries = [item.record for item in records if item.record["extra"].get("event") == "callback_metadata_summary"]
+    assert summaries[-1]["extra"]["counts"] == {"body-limit": 25, "invalid-json": 1}
+    middleware._count_metadata({"metadata": "invalid-envelope"})
+    middleware.flush_metadata_summary()
+    assert records[-1].record["extra"]["counts"] == {"invalid-envelope": 1}
+    middleware.flush_metadata_summary()
+    assert len([item for item in records if item.record["extra"].get("event") == "callback_metadata_summary"]) == 2
+
+
+def test_stream_start_is_logged_before_the_first_body(records):
+    async def endpoint(scope, receive, send):
+        await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"text/event-stream")]})
+        starts = [item.record for item in records if item.record["extra"].get("event") == "http_stream_start"]
+        assert len(starts) == 1
+        assert starts[0]["extra"]["first_response_ms"] >= 0
+        await send({"type": "http.response.body", "body": b"data: ready\n\n"})
+
+    async def receive():
+        raise AssertionError("stream logger must not read input")
+
+    async def send(message):
+        pass
+
+    asyncio.run(RequestLoggingMiddleware(endpoint)({"type": "http", "method": "GET", "path": "/api/stream"}, receive, send))
+    events = [item.record for item in records if item.record["extra"].get("event") in {"http_stream_start", "http_request"}]
+    assert len(events) == 2
+    assert events[0]["extra"]["request_id"] == events[1]["extra"]["request_id"]
+
+
+def test_workload_thresholds_control_severity_and_are_recorded(records, monkeypatch):
+    times = iter([0.0, 0.75, 0.0, 0.75])
+    monkeypatch.setattr(init_logging, "perf_counter", lambda: next(times))
+    log_http_response("/_dash-update-component", method="POST", slow_thresholds={"callback": 500})
+    log_http_response("/api/work", slow_thresholds={"api": 10000})
+    summaries = [item.record for item in records if item.record["extra"].get("event") == "http_request"]
+    assert [item["level"].name for item in summaries] == ["WARNING", "INFO"]
+    assert [item["extra"]["slow_threshold_ms"] for item in summaries] == [500, 10000]
+
+
+def test_new_logging_configuration_uses_documented_env_names(monkeypatch):
+    monkeypatch.setenv("LOG_SPLIT_FILES", "true")
+    monkeypatch.setenv("ACCESS_LOG_PAGE_SLOW_MS", "1500")
+    monkeypatch.setenv("ACCESS_LOG_CALLBACK_SLOW_MS", "300")
+    monkeypatch.setenv("ACCESS_LOG_API_SLOW_MS", "8000")
+    monkeypatch.setenv("ACCESS_LOG_METADATA_SUMMARY_SECONDS", "30")
+    settings = load_settings()
+    assert settings.log_split_files
+    assert (settings.access_log_page_slow_ms, settings.access_log_callback_slow_ms, settings.access_log_api_slow_ms) == (
+        1500,
+        300,
+        8000,
+    )
+    assert settings.access_log_metadata_summary_seconds == 30
+    with pytest.raises(ValueError):
+        Settings.model_validate({"access_log_callback_slow_ms": 0})
+
+
+def test_settings_have_no_prefixed_environment_aliases():
+    assert all(field.validation_alias is None for field in Settings.model_fields.values())
+    assert Settings.model_config.get("env_prefix", "") == ""
+
+
+def test_unprefixed_settings_load_from_local_env_files(tmp_path, monkeypatch):
+    for name in ("LOG_LEVEL", "ACCESS_LOG", "DEV_TOOLS"):
+        monkeypatch.delenv(name, raising=False)
+    dotenv = tmp_path / ".env.local"
+    dotenv.write_text("LOG_LEVEL=ERROR\nACCESS_LOG=false\nDEV_TOOLS=true\n", encoding="utf-8")
+
+    class LocalSettings(Settings):
+        model_config = Settings.model_config.copy()
+        model_config["env_file"] = dotenv
+
+    settings = LocalSettings()
+    assert settings.log_level == "ERROR"
+    assert settings.access_log is False
+    assert settings.dev_tools is True
+
+
+def test_uvicorn_style_access_uses_asgi_peer_not_untrusted_forwarded_headers(records, capsys):
+    configure_logging(Settings())
+    app = FastAPI()
+    app.add_middleware(RequestLoggingMiddleware)
+
+    @app.get("/api/test")
+    async def endpoint():
+        return {"ok": True}
+
+    async def run():
+        transport = ASGITransport(app=app, client=("127.0.0.1", 4321))
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            return await client.get("/api/test?token=secret", headers={"x-forwarded-for": "203.0.113.99"})
+
+    response = asyncio.run(run())
+    logger.complete()
+    assert capsys.readouterr().err == 'INFO:     127.0.0.1:4321 - "GET /api/test HTTP/1.1" 200 OK\n'
+    summary = next(item.record for item in records if item.record["extra"].get("event") == "http_request")
+    assert summary["extra"]["client_addr"] == "127.0.0.1:4321"
+    assert summary["extra"]["request_id"] == response.headers["x-request-id"]
+    assert summary["extra"]["duration_ms"] >= 0
+    assert "secret" not in str(summary)
+
+
+def test_navigation_logs_only_successful_page_changes_and_not_locale_renders(records, monkeypatch, capsys):
+    from dash import html
+    from src.callbacks.app import routing
+
+    from src import create_app
+
+    monkeypatch.setattr(routing, "render_document", lambda *args: html.Div("page"))
+    app = create_app({"TESTING": True})
+    callback_id = next(key for key in app.state.dash.callback_map if "content.data-rendered-locale" in key)
+
+    def navigate(client, key, locale, ready, rendered_locale):
+        return client.post(
+            "/_dash-update-component",
+            json={
+                "output": callback_id,
+                "outputs": [
+                    {"id": "content", "property": prop} for prop in ("children", "data-route-ready", "data-rendered-locale")
+                ],
+                "inputs": [
+                    {"id": "route", "property": "data", "value": {"kind": "component", "key": key}},
+                    {"id": "locale", "property": "data", "value": locale},
+                ],
+                "state": [
+                    {"id": "content", "property": "data-route-ready", "value": ready},
+                    {"id": "content", "property": "data-rendered-locale", "value": rendered_locale},
+                ],
+                "changedPropIds": ["route.data" if key != ready else "locale.data"],
+            },
+        )
+
+    with TestClient(app) as client:
+        for args in (
+            ("form", "zh-cn", "overview", "zh-cn"),
+            ("form", "en-us", "form", "zh-cn"),
+            ("form", "en-us", "form", "en-us"),
+            ("button", "en-us", "form", "en-us"),
+            ("button", "en-us", "overview", "en-us"),
+        ):
+            assert navigate(client, *args).status_code in {200, 204}
+    navigation = [item.record for item in records if item.record["extra"].get("event") == "page_navigation"]
+    assert [item["extra"]["page_path"] for item in navigation] == ["/components/form", "/components/button", "/components/button"]
+    assert all(item["extra"]["request_id"] for item in navigation)
+    logger.complete()
+    console = capsys.readouterr().err
+    assert console.count("INFO:     Navigate to /components/form") == 1
+    assert console.count("INFO:     Navigate to /components/button") == 2
+    assert "/_dash-update-component" not in console

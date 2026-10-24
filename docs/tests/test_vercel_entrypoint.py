@@ -41,13 +41,10 @@ def test_docs_app_main_runs_the_uvicorn_development_server(monkeypatch):
         "enable_dev_tools",
         lambda **kwargs: dev_tool_calls.append(kwargs),
     )
-    monkeypatch.delenv("DOCS_DEV_TOOLS", raising=False)
+    monkeypatch.delenv("DEV_TOOLS", raising=False)
 
     main()
 
-    reload_excludes = [
-        str(path) for path in (ROOT.parent / ".venv", ROOT / ".venv", ROOT.parent / "tests", ROOT / "tests") if path.is_dir()
-    ]
     assert uvicorn_calls == [
         (
             "app:app",
@@ -55,16 +52,15 @@ def test_docs_app_main_runs_the_uvicorn_development_server(monkeypatch):
                 "host": "127.0.0.1",
                 "port": 8050,
                 "reload": True,
-                "reload_excludes": reload_excludes,
                 "log_config": None,
                 "access_log": False,
             },
         )
     ]
     assert dev_tool_calls == []
-    assert os.environ["DOCS_DEV_TOOLS"] == "true"
+    assert os.environ["DEV_TOOLS"] == "true"
     monkeypatch.chdir(ROOT)
-    Config("app:app", reload=True, reload_excludes=reload_excludes)
+    Config("app:app", reload=True)
 
 
 @pytest.mark.parametrize("module_name", ["__main__", "__mp_main__"])
@@ -76,7 +72,7 @@ def test_reload_entrypoints_do_not_construct_an_application(monkeypatch, module_
 
     monkeypatch.setattr("src.create_app", unexpected_factory)
     monkeypatch.setattr("uvicorn.run", lambda *args, **kwargs: calls.append((args, kwargs)))
-    monkeypatch.setenv("DOCS_DEV_TOOLS", "false")
+    monkeypatch.setenv("DEV_TOOLS", "false")
     namespace = runpy.run_path(str(ROOT / "app.py"), run_name=module_name)
     assert "fastapi_app" not in namespace
     assert "app" not in namespace

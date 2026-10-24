@@ -6,39 +6,66 @@ import logging
 import os
 import sys
 import zlib
+from collections import Counter
 from collections.abc import Mapping
 from contextvars import ContextVar
 from datetime import timedelta
+from http import HTTPStatus
 from pathlib import Path
-from time import perf_counter
+from time import monotonic, perf_counter
 from typing import Any
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 from loguru import logger
-from starlette.datastructures import Headers
+from starlette.datastructures import Headers, State
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from ..config import DOCS_ROOT, Settings
+from .log_redaction import json_log_format, redact_text, sanitize_record
 
 _sink_ids: list[int] = []
-_configuration: tuple[str, Path | None, int, int, bool, bool, int] | None = None
-CONSOLE_FORMAT = "<green>{time:YYYY-MM-DD HH:mm:ss}</green> | <level>{level: <8}</level> | <cyan>{message}</cyan>"
+_configuration: tuple[Any, ...] | None = None
 CALLBACK_BODY_LIMIT = 64 * 1024
 _request_details: ContextVar[dict[str, Any] | None] = ContextVar("request_log_details", default=None)
 
 
 def _console_format(record) -> str:
-    suffix = ""
-    if record["extra"].get("request_id") and record["extra"].get("event") != "http_request":
-        suffix = " | request={extra[request_id]:.8}"
-    return CONSOLE_FORMAT + suffix + "\n{exception}"
+    sanitize_record(record)
+    extra = record["extra"]
+    message = record["message"]
+    if extra.get("event") == "http_request":
+        status = extra["status"]
+        try:
+            phrase = HTTPStatus(status).phrase
+        except ValueError:
+            phrase = ""
+        request_line = json.dumps(f"{extra.get('method', '-')} {extra['target']} HTTP/{extra.get('http_version', '1.1')}")
+        message = f"{extra.get('client_addr') or '-'} - {request_line} {status} {phrase}".rstrip()
+    elif extra.get("event") == "http_stream_start":
+        message = f"Stream opened: {extra['target']}"
+    record["console_message"] = message
+    record["console_level"] = f"{record['level'].name}:".ljust(9)
+    color = {"DEBUG": "cyan", "INFO": "green", "WARNING": "yellow", "ERROR": "red", "CRITICAL": "red"}.get(
+        record["level"].name, "white"
+    )
+    return f"<{color}>{{console_level}}</{color}> {{console_message}}\n{{safe_traceback}}"
 
 
-def mark_callback_error(error: Exception) -> None:
+def mark_callback_error(error: Exception) -> dict[str, Any]:
     """Keep handled Dash failures distinguishable from successful HTTP 200 replies."""
     details = _request_details.get()
     if details is not None:
         details["callback_error"] = type(error).__name__
+    return details or {}
+
+
+def log_page_navigation() -> None:
+    """Log successful virtual navigation using only the request's allowlisted route."""
+    details = _request_details.get() or {}
+    path = details.get("page_path")
+    if path and details.get("page_source") in {"route", "location"}:
+        logger.bind(event="page_navigation", page_path=path).info("Navigate to {}", path)
 
 
 def _log_label(value: str, limit: int = 160) -> str:
@@ -63,8 +90,155 @@ def _decode_callback_body(body: bytes | bytearray, encoding: str) -> bytes | byt
     return body
 
 
-def _callback_metadata(body: bytes | bytearray, callbacks: Mapping[str, Any], encoding: str = "") -> dict[str, Any]:
-    """Only log registered identifiers, never values or concrete pattern-match IDs."""
+def _dependency_label(component_id: str | dict, prop: str) -> str:
+    if not isinstance(component_id, dict):
+        return _log_label(f"{component_id}.{prop}")
+    name = component_id.get("type", "pattern")
+    fields = []
+    for key, value in sorted(component_id.items()):
+        if key == "type":
+            continue
+        label = value[0] if isinstance(value, list) and len(value) == 1 else value
+        fields.append(f"{key}={label}")
+    suffix = f"[{', '.join(fields)}]" if fields else ""
+    return _log_label(f"{name}{suffix}.{prop}")
+
+
+def _registered_input(item: dict):
+    # Import Dash only in workers handling callbacks, not in the reload supervisor.
+    from dash import ALL, ALLSMALLER, MATCH, Input
+
+    component_id = item["id"]
+    if component_id.startswith("{"):
+        component_id = json.loads(component_id)
+    label = _dependency_label(component_id, item["property"])
+    if isinstance(component_id, dict):
+        wildcards = {"ALL": ALL, "MATCH": MATCH, "ALLSMALLER": ALLSMALLER}
+        component_id = {
+            key: wildcards[value[0]] if isinstance(value, list) and len(value) == 1 and value[0] in wildcards else value
+            for key, value in component_id.items()
+        }
+    return Input(component_id, item["property"], partial_pattern=item.get("partial", False)), label
+
+
+def _callback_triggers(changed: list[str], inputs: list[dict]) -> dict[str, Any]:
+    from dash import Input
+
+    registered = [_registered_input(item) for item in inputs]
+    counts: dict[str, int] = {}
+    for trigger in changed:
+        label = "<unrecognized>"
+        component_id, _, prop = trigger.rpartition(".")
+        try:
+            concrete_id = json.loads(component_id) if component_id.startswith("{") else component_id
+            concrete = Input(concrete_id, prop)
+            label = next((name for dependency, name in registered if dependency == concrete), label)
+        except (ValueError, TypeError, RecursionError):
+            pass
+        counts[label] = counts.get(label, 0) + 1
+    return {
+        "triggered": list(counts)[:16],
+        "trigger_counts": dict(list(counts.items())[:16]),
+        "trigger_group_count": len(counts),
+    }
+
+
+def _callback_identity(callback: Mapping[str, Any], output: str) -> dict[str, Any]:
+    registered = callback.get("output")
+    outputs = registered if isinstance(registered, list) else [registered] if registered is not None else []
+    labels = [_dependency_label(item.component_id, item.component_property) for item in outputs]
+    function = callback.get("callback")
+    name = None
+    if function is not None:
+        try:
+            function = inspect.unwrap(function)
+        except ValueError:
+            pass
+        module = getattr(function, "__module__", "").removeprefix("src.callbacks.")
+        qualname = getattr(function, "__qualname__", type(function).__name__).split("<locals>.")[-1]
+        name = _log_label(f"{module}.{qualname}".lstrip("."), 256)
+    return {"function": name, "outputs": labels or [_log_label(output, 2048)], "output_count": len(outputs) or 1}
+
+
+def _callback_summary(details: dict[str, Any]) -> tuple[str, str]:
+    outputs = details["outputs"]
+    count = details["output_count"]
+    if count > 1:
+        target = f"{_log_label(details.get('function') or outputs[0], 76)} [out={count}]"
+    else:
+        target = outputs[0]
+    triggers = details["trigger_counts"]
+    trigger = (
+        "initial"
+        if details["initial"]
+        else ", ".join(f"{name} x{count}" if count > 1 else name for name, count in list(triggers.items())[:3])
+    )
+    if details["trigger_group_count"] > 3:
+        trigger += f" (+{details['trigger_group_count'] - 3} groups)"
+    return _log_label(target, 96), _log_label(trigger, 128)
+
+
+def _request_description(kind: str, target: str, details: dict[str, Any]) -> tuple[str, str, str]:
+    if kind != "callback":
+        return kind, target, ""
+    if details.get("transport"):
+        return "stream", f"Dash {details['transport']}", ""
+    if details.get("output"):
+        target, trigger = _callback_summary(details)
+        suffix = f" <- {trigger}"
+    else:
+        suffix = f" [metadata={details.get('metadata', 'unavailable')}]"
+    if details.get("page_path"):
+        target = f"page={details['page_path']} | cb={target}"
+    return kind, target, suffix
+
+
+def _callback_page(payload: dict, callback: Mapping[str, Any], pages: frozenset[str], prefix: str) -> dict[str, str]:
+    declared = {(item["id"], item["property"]) for item in callback.get("inputs", []) + callback.get("state", [])}
+    for field in ("inputs", "state"):
+        items = payload.get(field, [])
+        if not isinstance(items, list):
+            continue
+        for item in items:
+            if not isinstance(item, dict) or not isinstance(item.get("id"), str) or not isinstance(item.get("property"), str):
+                continue
+            identity = (item["id"], item["property"])
+            if identity in declared and identity in {("location", "pathname"), ("route", "data")}:
+                context = _page_value(identity, item.get("value"), pages, prefix)
+                if context:
+                    return context
+    return {}
+
+
+def _page_value(identity: tuple[str, str], value: Any, pages: frozenset[str], prefix: str) -> dict[str, str]:
+    path = None
+    if identity == ("location", "pathname"):
+        path = value
+    elif isinstance(value, dict):
+        kind, key = value.get("kind"), value.get("key")
+        if not isinstance(kind, str):
+            return {}
+        if kind == "overview":
+            path = prefix or "/"
+        elif kind in {"component", "example"} and isinstance(key, str):
+            path = f"{prefix}/{'components' if kind == 'component' else 'examples'}/{key}"
+        elif kind == "not-found":
+            return {"page_path": "<not-found>", "page_source": identity[0]}
+    if isinstance(path, str):
+        path = path.rstrip("/") or "/"
+        if path in pages:
+            return {"page_path": path, "page_source": identity[0]}
+    return {}
+
+
+def _callback_metadata(
+    body: bytes | bytearray,
+    callbacks: Mapping[str, Any],
+    encoding: str = "",
+    pages: frozenset[str] = frozenset(),
+    prefix: str = "",
+) -> dict[str, Any]:
+    """Retain registered identifiers and allowlisted page context, not arbitrary values."""
     try:
         body = _decode_callback_body(body, encoding)
     except ValueError as error:
@@ -86,19 +260,26 @@ def _callback_metadata(body: bytes | bytearray, callbacks: Mapping[str, Any], en
     changed = payload.get("changedPropIds", [])
     if not isinstance(changed, list) or not all(isinstance(item, str) for item in changed):
         return {"metadata": "invalid-triggers"}
-    allowed = {f"{item['id']}.{item['property']}" for item in callback.get("inputs", [])}
-    triggers = [_log_label(item) if item in allowed else "<pattern-or-unrecognized>" for item in changed[:16]]
     return {
         "metadata": "available",
         "output": _log_label(output, 2048),
-        "triggered": triggers,
+        **_callback_identity(callback, output),
+        **_callback_triggers(changed, callback.get("inputs", [])),
+        **_callback_page(payload, callback, pages, prefix),
         "initial": not changed,
         "trigger_count": len(changed),
         "background": bool(callback.get("background")),
     }
 
 
-def _callback_receive(receive: Receive, callbacks: Mapping[str, Any], details: dict[str, Any], encoding: str) -> Receive:
+def _callback_receive(
+    receive: Receive,
+    callbacks: Mapping[str, Any],
+    details: dict[str, Any],
+    encoding: str,
+    pages: frozenset[str],
+    prefix: str,
+) -> Receive:
     body = bytearray()
     capture = True
 
@@ -114,7 +295,7 @@ def _callback_receive(receive: Receive, callbacks: Mapping[str, Any], details: d
             else:
                 body.extend(chunk)
                 if not message.get("more_body", False):
-                    details.update(_callback_metadata(body, callbacks, encoding))
+                    details.update(_callback_metadata(body, callbacks, encoding, pages, prefix))
                     body.clear()
                     capture = False
         return message
@@ -142,7 +323,7 @@ class InterceptHandler(logging.Handler):
 
 def _write_stderr(message) -> None:
     # Resolve the stream at write time, including under test capture or reload.
-    sys.stderr.write(message)
+    sys.stderr.write(redact_text(str(message)))
 
 
 def _open_log_file(filename: str, flags: int) -> int:
@@ -159,10 +340,13 @@ def redirect_logger(standard_logger: logging.Logger) -> None:
 
 def _console_record_visible(record, *, verbose: bool) -> bool:
     extra = record["extra"]
-    if verbose or extra.get("event") != "http_request":
+    if verbose or extra.get("event") not in {"http_request", "http_stream_start"}:
         return True
     return (
-        extra.get("request_kind") not in {"asset", "poll"}
+        (
+            not extra.get("internal_request", extra.get("request_kind") in {"asset", "poll", "bootstrap", "callback"})
+            and extra.get("dash_callback", {}).get("metadata") in {None, "available"}
+        )
         or record["level"].no >= logging.WARNING
         or extra.get("slow", False)
         or extra.get("failed", False)
@@ -188,27 +372,37 @@ def _create_sinks(settings: Settings, log_dir: Path | None, colorize: bool, enqu
         )
         if log_dir is not None:
             # Independent writers must not rotate the same file in multi-worker deployments.
-            sink_ids.append(
-                logger.add(
-                    log_dir / f"docs-{os.getpid()}.jsonl",
-                    level=settings.log_level,
-                    format="{message}",
-                    serialize=True,
-                    rotation=f"{settings.log_rotation_mb} MB",
-                    retention=timedelta(days=settings.log_retention_days),
-                    encoding="utf-8",
-                    opener=_open_log_file,
-                    enqueue=enqueue,
-                    backtrace=False,
-                    diagnose=False,
-                    colorize=False,
+            channels = ("access", "app", "error") if settings.log_split_files else (None,)
+            for channel in channels:
+                filename = f"docs-{channel}-{os.getpid()}.jsonl" if channel else f"docs-{os.getpid()}.jsonl"
+                sink_ids.append(
+                    logger.add(
+                        log_dir / filename,
+                        level=settings.log_level,
+                        format=json_log_format,
+                        filter=lambda record, channel=channel: channel is None or _file_channel(record) == channel,
+                        serialize=True,
+                        rotation=f"{settings.log_rotation_mb} MB",
+                        retention=timedelta(days=settings.log_retention_days),
+                        encoding="utf-8",
+                        opener=_open_log_file,
+                        enqueue=enqueue,
+                        backtrace=False,
+                        diagnose=False,
+                        colorize=False,
+                    )
                 )
-            )
     except Exception:
         for sink_id in sink_ids:
             logger.remove(sink_id)
         raise
     return sink_ids
+
+
+def _file_channel(record) -> str:
+    if record["level"].no >= logging.ERROR:
+        return "error"
+    return "access" if record["extra"].get("event") in {"http_request", "http_stream_start"} else "app"
 
 
 def _configure_standard_logging() -> None:
@@ -240,6 +434,7 @@ def configure_logging(settings: Settings, *, enqueue: bool = True) -> None:
         log_dir,
         settings.log_rotation_mb,
         settings.log_retention_days,
+        settings.log_split_files,
         colorize,
         enqueue,
         os.getpid(),
@@ -271,6 +466,9 @@ class RequestLoggingMiddleware:
         route_prefix: str = "/",
         page_paths: frozenset[str] = frozenset(),
         callbacks: Mapping[str, Any] | None = None,
+        slow_thresholds: Mapping[str, int] | None = None,
+        metadata_summary_seconds: int = 60,
+        owner_state: State | None = None,
     ) -> None:
         self.app = app
         self.access_log = access_log
@@ -278,6 +476,52 @@ class RequestLoggingMiddleware:
         self.route_prefix = f"/{route_prefix.strip('/')}".rstrip("/")
         self.page_paths = page_paths | {self.route_prefix or "/", f"{self.route_prefix}/"}
         self.callbacks = callbacks if callbacks is not None else {}
+        self.slow_thresholds = slow_thresholds or {}
+        self.metadata_summary_seconds = metadata_summary_seconds
+        self._metadata_counts: Counter[str] = Counter()
+        self._metadata_reported_at = monotonic()
+        if owner_state is not None:
+            owner_state.request_logging = self
+
+    def flush_metadata_summary(self, *, force: bool = True) -> None:
+        now = monotonic()
+        if not force and now - self._metadata_reported_at < self.metadata_summary_seconds:
+            return
+        counts = dict(self._metadata_counts)
+        self._metadata_counts.clear()
+        self._metadata_reported_at = now
+        if counts:
+            logger.bind(event="callback_metadata_summary", request_id=None, dash_callback={}, counts=counts).warning(
+                "Dash callback metadata unavailable: {}", ", ".join(f"{key}={value}" for key, value in sorted(counts.items()))
+            )
+
+    def _slow_policy(self, scope: Scope, kind: str, details: dict[str, Any]) -> tuple[str, int]:
+        if kind == "callback" and details.get("function") == "app.routing.render_route":
+            kind = "page"
+        elif scope.get("path", "").startswith(f"{self.route_prefix}/api/"):
+            kind = "api"
+        return kind, self.slow_thresholds.get(kind, self.slow_request_ms)
+
+    def _count_metadata(self, details: dict[str, Any]) -> None:
+        reason = details.get("metadata")
+        if reason and reason != "available":
+            self._metadata_counts[reason] += 1
+        self.flush_metadata_summary(force=False)
+
+    def _referrer_page(self, scope: Scope) -> dict[str, str]:
+        headers = Headers(raw=scope.get("headers", []))
+        try:
+            referrer = urlsplit(headers.get("referer", ""))
+            if (
+                referrer.scheme not in {"http", "https"}
+                or referrer.scheme != scope.get("scheme", "http")
+                or referrer.netloc.lower() != headers.get("host", "").lower()
+            ):
+                return {}
+        except ValueError:
+            return {}
+        path = referrer.path.rstrip("/") or "/"
+        return {"page_path": path, "page_source": "referer"} if path in self.page_paths else {}
 
     def _request_target(self, scope: Scope) -> tuple[str, str, str]:
         route_path = getattr(scope.get("route"), "path", None)
@@ -317,8 +561,10 @@ class RequestLoggingMiddleware:
         response_bytes: int,
     ) -> None:
         route, target, kind = self._request_target(scope)
+        internal_request = kind in {"asset", "poll", "bootstrap", "callback"}
         elapsed_ms = (perf_counter() - started) * 1000
-        slow = not streaming and elapsed_ms >= self.slow_request_ms
+        slow_kind, slow_threshold = self._slow_policy(scope, kind, details)
+        slow = not streaming and elapsed_ms >= slow_threshold
         callback_error = bool(details.get("callback_error"))
         level = (
             "ERROR"
@@ -341,18 +587,17 @@ class RequestLoggingMiddleware:
         if streaming:
             flags.append("stream")
         suffix = f" [{'; '.join(flags)}]" if flags else ""
-        display_target = target
-        if kind == "callback" and details.get("transport"):
-            kind = "stream"
-            display_target = f"Dash {details['transport']}"
-        elif kind == "callback" and details.get("output"):
-            display_target = _log_label(details["output"].removeprefix("..").removesuffix("..").replace("...", ", "), 96)
-            trigger = "initial" if details["initial"] else ", ".join(details["triggered"])
-            suffix += f" <- {_log_label(trigger, 96)}"
-        elif kind == "callback":
-            suffix += f" [metadata={details.get('metadata', 'unavailable')}]"
+        kind, display_target, description = _request_description(kind, target, details)
+        if streaming:
+            kind, display_target = "stream", f"CLOSE {display_target}"
+        suffix += description
+        page_path = details.get("page_path")
         logger.bind(
             event="http_request",
+            internal_request=internal_request,
+            client_addr=_client_addr(scope),
+            http_version=scope.get("http_version", "1.1"),
+            phase="end",
             request_kind=kind,
             route=route,
             target=target,
@@ -361,9 +606,13 @@ class RequestLoggingMiddleware:
             completed=completed,
             failed=failed,
             slow=slow,
+            slow_kind=slow_kind,
+            slow_threshold_ms=slow_threshold,
             streaming=streaming,
             callback_failed=callback_error,
             response_bytes=response_bytes,
+            page_path=target if kind == "page" and target in self.page_paths else page_path,
+            page_source="request" if kind == "page" and target in self.page_paths else details.get("page_source"),
         ).log(
             level,
             "HTTP {:<7} {:>3} {:>8.1f} ms | {:<8} | request={} | {}{}",
@@ -393,8 +642,9 @@ class RequestLoggingMiddleware:
             and scope.get("method") == "POST"
             and scope.get("path") == f"{self.route_prefix}/_dash-update-component"
         ):
+            details.update(self._referrer_page(scope))
             encoding = Headers(raw=scope.get("headers", [])).get("content-encoding", "").strip().lower()
-            receive = _callback_receive(receive, self.callbacks, details, encoding)
+            receive = _callback_receive(receive, self.callbacks, details, encoding, self.page_paths, self.route_prefix)
 
         async def send_with_request_id(message: Message) -> None:
             nonlocal status, completed, streaming, response_bytes
@@ -408,6 +658,8 @@ class RequestLoggingMiddleware:
                     + [(b"x-request-id", request_id.encode("ascii"))],
                 }
             await send(message)
+            if message["type"] == "http.response.start" and streaming and self.access_log:
+                self._log_stream_start(scope, request_id, started, status, details)
             if message["type"] == "http.response.body":
                 response_bytes += len(message.get("body", b""))
             if message["type"] == "http.response.body" and not message.get("more_body", False):
@@ -423,9 +675,46 @@ class RequestLoggingMiddleware:
             finally:
                 try:
                     if self.access_log:
+                        self._count_metadata(details)
                         self._log_request(
                             scope, request_id, started, status, completed, failed, streaming, details, response_bytes
                         )
                 finally:
                     _request_details.reset(token)
                     # Unhandled exceptions propagate; the ASGI server owns their traceback.
+
+    def _log_stream_start(self, scope: Scope, request_id: str, started: float, status: int, details: dict[str, Any]) -> None:
+        route, target, kind = self._request_target(scope)
+        elapsed_ms = (perf_counter() - started) * 1000
+        slow_kind, threshold = self._slow_policy(scope, kind, details)
+        level = "ERROR" if status >= 500 else "WARNING" if status >= 400 or elapsed_ms >= threshold else "INFO"
+        logger.bind(
+            event="http_stream_start",
+            internal_request=kind in {"asset", "poll", "bootstrap", "callback"},
+            client_addr=_client_addr(scope),
+            http_version=scope.get("http_version", "1.1"),
+            phase="start",
+            request_kind="stream",
+            route=route,
+            target=target,
+            status=status,
+            first_response_ms=round(elapsed_ms, 2),
+            slow_kind=slow_kind,
+            slow_threshold_ms=threshold,
+            slow=elapsed_ms >= threshold,
+            streaming=True,
+            page_path=details.get("page_path"),
+        ).log(
+            level,
+            "HTTP {:<7} {:>3} {:>8.1f} ms | stream   | request={} | OPEN {}",
+            scope["method"],
+            status,
+            elapsed_ms,
+            request_id[:8],
+            target,
+        )
+
+
+def _client_addr(scope: Scope) -> str:
+    client = scope.get("client")
+    return _log_label(f"{client[0]}:{client[1]}", 128) if client else ""

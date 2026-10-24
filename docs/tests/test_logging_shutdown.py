@@ -38,7 +38,7 @@ def test_finish_logging_is_idempotent_and_preserves_external_sinks():
 
 
 @pytest.mark.skipif(os.name != "posix", reason="POSIX Ctrl+C process-group delivery")
-@pytest.mark.parametrize("json_logs", [False, True], ids=["console", "console-and-json"])
+@pytest.mark.parametrize("json_logs", [False, True, "split"], ids=["console", "console-and-json", "split-json"])
 def test_ctrl_c_releases_logging_queues_in_reload_workers(tmp_path, json_logs):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -49,10 +49,11 @@ def test_ctrl_c_releases_logging_queues_in_reload_workers(tmp_path, json_logs):
         "runpy.run_path('app.py', run_name='__main__')"
     )
     environment = os.environ.copy()
-    environment.pop("DOCS_LOG_DIR", None)
-    environment["DOCS_TESTING"] = "false" if json_logs else "true"
+    environment.pop("LOG_DIR", None)
+    environment["LOG_SPLIT_FILES"] = "true" if json_logs == "split" else "false"
+    environment["TESTING"] = "false" if json_logs else "true"
     if json_logs:
-        environment["DOCS_LOG_DIR"] = str(tmp_path)
+        environment["LOG_DIR"] = str(tmp_path)
     process = subprocess.Popen(  # noqa: S603 - repository-owned application on an ephemeral port.
         [sys.executable, "-u", "-c", command],
         cwd=Path(__file__).resolve().parents[1],

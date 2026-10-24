@@ -40,6 +40,9 @@ def create_app(config: Mapping[str, Any] | None = None) -> FastAPI:
                 if app.state.redis is not None:
                     await app.state.redis.aclose()
             finally:
+                request_logging = getattr(app.state, "request_logging", None)
+                if request_logging is not None:
+                    request_logging.flush_metadata_summary()
                 logger.info("Documentation application stopped")
                 await logger.complete()
                 # Uvicorn replays captured exit signals after lifespan returns.
@@ -58,6 +61,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> FastAPI:
 
     from .api import register_api
     from .extensions import register_extensions
+    from .layouts.registry import demo_pages
     from .utils.catalog import PAGES_BY_KEY
 
     register_api(app)
@@ -69,8 +73,17 @@ def create_app(config: Mapping[str, Any] | None = None) -> FastAPI:
         access_log=settings.access_log,
         slow_request_ms=settings.access_log_slow_ms,
         route_prefix=prefix,
-        page_paths=frozenset(f"{prefix}/components/{key}" for key in PAGES_BY_KEY),
+        page_paths=frozenset(
+            [f"{prefix}/components/{key}" for key in PAGES_BY_KEY] + [f"{prefix}/examples/{key}" for key in demo_pages()]
+        ),
         callbacks=app.state.dash.callback_map,
+        slow_thresholds={
+            "page": settings.access_log_page_slow_ms,
+            "callback": settings.access_log_callback_slow_ms,
+            "api": settings.access_log_api_slow_ms,
+        },
+        metadata_summary_seconds=settings.access_log_metadata_summary_seconds,
+        owner_state=app.state,
     )
     return app
 

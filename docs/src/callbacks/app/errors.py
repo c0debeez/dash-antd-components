@@ -26,8 +26,10 @@ def callback_error_content(error: Exception) -> str:
 
 
 def handle_callback_error(error: Exception) -> None:
-    mark_callback_error(error)
-    logger.opt(exception=error).error("Unhandled Dash callback error")
+    details = mark_callback_error(error)
+    context = f": {details['function']}" if details.get("function") else ""
+    context += f" on {details['page_path']}" if details.get("page_path") else ""
+    logger.bind(event="dash_callback_error").opt(exception=error).error("Dash callback failed{}", context)
     set_props(
         ERROR_FRAGMENT_ID,
         {

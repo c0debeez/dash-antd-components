@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any, Literal, Mapping
 
 from dotenv import load_dotenv
-from pydantic import AliasChoices, Field, HttpUrl
+from pydantic import Field, HttpUrl
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 SOURCE_ROOT = Path(__file__).resolve().parent
@@ -34,19 +34,18 @@ class Settings(BaseSettings):
     )
 
     testing: bool = False
-    dev_tools: bool = Field(default=False, validation_alias=AliasChoices("dev_tools", "DOCS_DEV_TOOLS"))
-    log_level: Literal["TRACE", "DEBUG", "INFO", "SUCCESS", "WARNING", "ERROR", "CRITICAL"] = Field(
-        default="INFO", validation_alias=AliasChoices("log_level", "DOCS_LOG_LEVEL")
-    )
-    log_dir: Path | None = Field(default=None, validation_alias=AliasChoices("log_dir", "DOCS_LOG_DIR"))
-    log_rotation_mb: int = Field(default=100, ge=1, validation_alias=AliasChoices("log_rotation_mb", "DOCS_LOG_ROTATION_MB"))
-    log_retention_days: int = Field(
-        default=14, ge=1, validation_alias=AliasChoices("log_retention_days", "DOCS_LOG_RETENTION_DAYS")
-    )
-    access_log: bool = Field(default=True, validation_alias=AliasChoices("access_log", "DOCS_ACCESS_LOG"))
-    access_log_slow_ms: int = Field(
-        default=1000, ge=1, validation_alias=AliasChoices("access_log_slow_ms", "DOCS_ACCESS_LOG_SLOW_MS")
-    )
+    dev_tools: bool = False
+    log_level: Literal["TRACE", "DEBUG", "INFO", "SUCCESS", "WARNING", "ERROR", "CRITICAL"] = "INFO"
+    log_dir: Path | None = None
+    log_split_files: bool = False
+    log_rotation_mb: int = Field(default=100, ge=1)
+    log_retention_days: int = Field(default=14, ge=1)
+    access_log: bool = True
+    access_log_slow_ms: int = Field(default=1000, ge=1)
+    access_log_page_slow_ms: int = Field(default=2000, ge=1)
+    access_log_callback_slow_ms: int = Field(default=500, ge=1)
+    access_log_api_slow_ms: int = Field(default=10000, ge=1)
+    access_log_metadata_summary_seconds: int = Field(default=60, ge=1)
     api_title: str = "OpenAPI Documentation"
     api_version: str = "v0.0.1"
     backend_api_url: HttpUrl | None = None
