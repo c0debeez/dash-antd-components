@@ -1,36 +1,19 @@
-"""Schemas for local G2 example retrieval."""
+"""Request schema for the prerecorded Chart demonstration."""
 
-from typing import Annotated, Any
+from typing import Annotated
 
 from pydantic import BaseModel, Field, StringConstraints
 
+from ...utils.demo_prompts import OPENAI_CHART_PROMPT, OPENAI_CHART_PROMPT_EN
+
 
 class ChartGenerateRequest(BaseModel):
-    prompt: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
+    """Request for a prerecorded chart demonstration."""
+
+    prompt: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)] = Field(
+        description="A predefined prompt from the Chart demonstration.",
+        examples=[OPENAI_CHART_PROMPT, OPENAI_CHART_PROMPT_EN],
+    )
 
 
-class ChartExampleResult(BaseModel):
-    """One locally ranked JSON-safe dac.Chart example."""
-
-    id: str
-    sourceId: str
-    sourcePath: str
-    title: str
-    description: str
-    category: str
-    tags: list[str]
-    useCases: list[str]
-    retrieveQueries: list[str]
-    options: dict[str, Any]
-    score: float
-
-
-class ChartExampleSearchResponse(BaseModel):
-    """Response returned by the local G2 retrieval endpoint."""
-
-    query: str
-    count: int = Field(ge=0)
-    results: list[ChartExampleResult]
-
-
-__all__ = ["ChartExampleResult", "ChartExampleSearchResponse", "ChartGenerateRequest"]
+__all__ = ["ChartGenerateRequest"]

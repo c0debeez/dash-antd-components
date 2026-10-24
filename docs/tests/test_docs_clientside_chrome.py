@@ -26,6 +26,50 @@ from src.utils.renderer import render_document_json
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node.js is required for clientside callback tests")
+def test_initial_route_markers_are_document_local_and_not_reused():
+    script = """
+const fs = require('fs');
+const assert = require('node:assert/strict');
+const source = JSON.parse(fs.readFileSync(0, 'utf8'));
+const index = {base: '/', pages: {form: {}, button: {}}, demos: {'form-basic': 'form'}};
+function load() {
+    global.window = {dash_clientside: {no_update: 'NO_UPDATE', callback_context: {triggered: []}}};
+    eval(source);
+    return window.dash_clientside.docs.parseRoute;
+}
+const route = load();
+const first = route('/components/form', '', index, {kind: 'overview', key: null})[0];
+assert.deepEqual(first, {kind: 'component', key: 'form', initial_path: '/components/form'});
+assert.equal(route('/components/form', '', index, first)[0], 'NO_UPDATE');
+assert.deepEqual(route('/components/button', '', index, first)[0], {kind: 'component', key: 'button'});
+assert.deepEqual(route('/components/form', '', index, {kind: 'component', key: 'button'})[0], {kind: 'component', key: 'form'});
+assert.deepEqual(load()('/', '', index, null)[0], {kind: 'overview', key: null, initial_path: '/'});
+assert.deepEqual(load()('/components', '#form-basic', index, null)[0],
+    {kind: 'component', key: 'form', initial_path: '/components'});
+const missing = load();
+const firstMissing = missing('/docs', '', index, null)[0];
+assert.equal(firstMissing.pathname, '/docs');
+assert.equal(missing('/docs', '', index, firstMissing)[0], 'NO_UPDATE');
+const nextMissing = missing('/missing', '', index, firstMissing)[0];
+assert.equal(nextMissing.pathname, '/missing');
+assert.equal(nextMissing.kind, 'not-found');
+assert.equal(load()('/wrong/components/form', '', index, null)[0].kind, 'not-found');
+assert.equal(load()('/components/nested/form', '', index, null)[0].kind, 'not-found');
+assert.equal(load()('/docs/', '', {...index, base: '/docs/'}, null)[0].kind, 'overview');
+"""
+    node = shutil.which("node")
+    assert node is not None
+    subprocess.run(  # noqa: S603 - repository-owned JavaScript.
+        [node, "-e", script],
+        input=json.dumps(bundled_clientside_script("navigation.js")),
+        text=True,
+        capture_output=True,
+        check=True,
+        timeout=15,
+    )
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node.js is required for clientside callback tests")
 def test_clientside_chrome_matches_python_layout_builders():
     app = Dash(__name__)
     index = navigation_index(app)
@@ -91,7 +135,7 @@ def test_clientside_chrome_matches_python_layout_builders():
     )
     actual = json.loads(result.stdout)
 
-    assert actual["home"] == [{"kind": "overview", "key": None}, {"noUpdate": True}]
+    assert actual["home"] == [{"kind": "overview", "key": None, "initial_path": "/"}, {"noUpdate": True}]
     assert actual["component"] == [{"kind": "component", "key": "button"}, {"noUpdate": True}]
     assert actual["sameComponent"] == [{"noUpdate": True}, {"noUpdate": True}]
     assert actual["sameHome"] == [{"noUpdate": True}, {"noUpdate": True}]
@@ -101,7 +145,7 @@ def test_clientside_chrome_matches_python_layout_builders():
         app.get_relative_path(f"/components/{demo_page}"),
     ]
     assert actual["hashOnly"] == [{"noUpdate": True}, {"noUpdate": True}]
-    assert actual["invalid"] == [{"kind": "not-found", "key": None}, {"noUpdate": True}]
+    assert actual["invalid"] == [{"kind": "not-found", "key": None, "pathname": "/components/does-not-exist"}, {"noUpdate": True}]
     assert actual["search"][0] == serialized_tree(search_items(app, "en-us", "button"))
     assert actual["searchEmpty"][0] == serialized_tree(search_items(app, "zh-cn"))
     assert actual["searchEmpty"][3] is True

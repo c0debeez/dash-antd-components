@@ -118,13 +118,9 @@ def test_line_point_corpus_examples_keep_marker_borders_in_series_color():
     assert matched >= 2
 
 
-def test_chart_retrieval_api_returns_ranked_options():
+def test_unused_retrieval_http_facade_is_removed_without_removing_the_service():
     with TestClient(create_app({"TESTING": True})) as client:
         response = client.get("/api/chart/examples", params={"q": "折线图", "limit": 2})
 
-    assert response.status_code == 200
-    payload = response.json()
-    assert payload["query"] == "折线图"
-    assert payload["count"] == 2
-    assert len(payload["results"]) == 2
-    assert "options" in payload["results"][0]
+    assert response.status_code == 404
+    assert len(search_chart_examples("折线图", 2)) == 2

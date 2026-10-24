@@ -14,11 +14,12 @@ from http import HTTPStatus
 from pathlib import Path
 from time import monotonic, perf_counter
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import quote, unquote, urlsplit
 from uuid import uuid4
 
 from loguru import logger
 from starlette.datastructures import Headers, State
+from starlette.routing import BaseRoute, Match, Mount
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from ..config import DOCS_ROOT, Settings
@@ -34,7 +35,7 @@ def _console_format(record) -> str:
     sanitize_record(record)
     extra = record["extra"]
     message = record["message"]
-    if extra.get("event") == "http_request":
+    if extra.get("event") in {"http_request", "http_stream_start", "page_navigation"}:
         status = extra["status"]
         try:
             phrase = HTTPStatus(status).phrase
@@ -42,8 +43,6 @@ def _console_format(record) -> str:
             phrase = ""
         request_line = json.dumps(f"{extra.get('method', '-')} {extra['target']} HTTP/{extra.get('http_version', '1.1')}")
         message = f"{extra.get('client_addr') or '-'} - {request_line} {status} {phrase}".rstrip()
-    elif extra.get("event") == "http_stream_start":
-        message = f"Stream opened: {extra['target']}"
     record["console_message"] = message
     record["console_level"] = f"{record['level'].name}:".ljust(9)
     color = {"DEBUG": "cyan", "INFO": "green", "WARNING": "yellow", "ERROR": "red", "CRITICAL": "red"}.get(
@@ -60,17 +59,29 @@ def mark_callback_error(error: Exception) -> dict[str, Any]:
     return details or {}
 
 
-def log_page_navigation() -> None:
-    """Log successful virtual navigation using only the request's allowlisted route."""
-    details = _request_details.get() or {}
-    path = details.get("page_path")
-    if path and details.get("page_source") in {"route", "location"}:
-        logger.bind(event="page_navigation", page_path=path).info("Navigate to {}", path)
+def log_page_navigation(status: int = 200) -> None:
+    """Defer a logical page result until its real HTTP response has completed."""
+    details = _request_details.get()
+    if details is not None and details.get("page_path") and details.get("page_source") in {"route", "location"}:
+        details["navigation_status"] = status
 
 
 def _log_label(value: str, limit: int = 160) -> str:
     clean = "".join(char if char.isprintable() else " " for char in value)
     return clean if len(clean) <= limit else clean[: limit - 3] + "..."
+
+
+def _safe_page_path(value: Any) -> str | None:
+    if not isinstance(value, str) or not value.startswith("/") or value.startswith("//"):
+        return None
+    try:
+        parsed = urlsplit(value)
+    except ValueError:
+        return None
+    if parsed.scheme or parsed.netloc:
+        return None
+    path = quote(redact_text(unquote(parsed.path)), safe="/-._~")
+    return path if len(path) <= 2048 else path[:2045] + "..."
 
 
 def _decode_callback_body(body: bytes | bytearray, encoding: str) -> bytes | bytearray:
@@ -157,7 +168,10 @@ def _callback_identity(callback: Mapping[str, Any], output: str) -> dict[str, An
         module = getattr(function, "__module__", "").removeprefix("src.callbacks.")
         qualname = getattr(function, "__qualname__", type(function).__name__).split("<locals>.")[-1]
         name = _log_label(f"{module}.{qualname}".lstrip("."), 256)
-    return {"function": name, "outputs": labels or [_log_label(output, 2048)], "output_count": len(outputs) or 1}
+    identity: dict[str, Any] = {"outputs": labels or [_log_label(output, 2048)], "output_count": len(outputs) or 1}
+    # Docgen reserves literal {"function": ...} dictionaries for FunctionProps.
+    identity["function"] = name
+    return identity
 
 
 def _callback_summary(details: dict[str, Any]) -> tuple[str, str]:
@@ -193,7 +207,7 @@ def _request_description(kind: str, target: str, details: dict[str, Any]) -> tup
     return kind, target, suffix
 
 
-def _callback_page(payload: dict, callback: Mapping[str, Any], pages: frozenset[str], prefix: str) -> dict[str, str]:
+def _callback_page(payload: dict, callback: Mapping[str, Any], pages: frozenset[str], prefix: str) -> dict[str, Any]:
     declared = {(item["id"], item["property"]) for item in callback.get("inputs", []) + callback.get("state", [])}
     for field in ("inputs", "state"):
         items = payload.get(field, [])
@@ -210,7 +224,7 @@ def _callback_page(payload: dict, callback: Mapping[str, Any], pages: frozenset[
     return {}
 
 
-def _page_value(identity: tuple[str, str], value: Any, pages: frozenset[str], prefix: str) -> dict[str, str]:
+def _page_value(identity: tuple[str, str], value: Any, pages: frozenset[str], prefix: str) -> dict[str, Any]:
     path = None
     if identity == ("location", "pathname"):
         path = value
@@ -220,14 +234,25 @@ def _page_value(identity: tuple[str, str], value: Any, pages: frozenset[str], pr
             return {}
         if kind == "overview":
             path = prefix or "/"
+        elif kind == "openapi":
+            path = f"{prefix}/docs"
         elif kind in {"component", "example"} and isinstance(key, str):
             path = f"{prefix}/{'components' if kind == 'component' else 'examples'}/{key}"
         elif kind == "not-found":
-            return {"page_path": "<not-found>", "page_source": identity[0]}
+            path = _safe_page_path(value.get("pathname") or value.get("initial_path"))
+            return {
+                "page_path": path or "<not-found>",
+                "page_source": identity[0],
+                "initial_document": path is not None and _safe_page_path(value.get("initial_path")) == path,
+            }
     if isinstance(path, str):
         path = path.rstrip("/") or "/"
         if path in pages:
-            return {"page_path": path, "page_source": identity[0]}
+            return {
+                "page_path": path,
+                "page_source": identity[0],
+                "initial_document": isinstance(value, dict) and value.get("initial_path") == path,
+            }
     return {}
 
 
@@ -340,6 +365,19 @@ def redirect_logger(standard_logger: logging.Logger) -> None:
 
 def _console_record_visible(record, *, verbose: bool) -> bool:
     extra = record["extra"]
+    if (
+        not verbose
+        and extra.get("event") == "http_request"
+        and extra.get("streaming")
+        and extra.get("completed")
+        and not extra.get("failed")
+        and not extra.get("callback_failed")
+        and record["level"].no < logging.WARNING
+    ):
+        # Stream headers already emitted the access line; keep final metrics in JSON.
+        return False
+    if not verbose and extra.get("event") == "page_navigation" and extra.get("console_duplicate"):
+        return False
     if verbose or extra.get("event") not in {"http_request", "http_stream_start"}:
         return True
     return (
@@ -402,7 +440,7 @@ def _create_sinks(settings: Settings, log_dir: Path | None, colorize: bool, enqu
 def _file_channel(record) -> str:
     if record["level"].no >= logging.ERROR:
         return "error"
-    return "access" if record["extra"].get("event") in {"http_request", "http_stream_start"} else "app"
+    return "access" if record["extra"].get("event") in {"http_request", "http_stream_start", "page_navigation"} else "app"
 
 
 def _configure_standard_logging() -> None:
@@ -469,6 +507,7 @@ class RequestLoggingMiddleware:
         slow_thresholds: Mapping[str, int] | None = None,
         metadata_summary_seconds: int = 60,
         owner_state: State | None = None,
+        routes: list[BaseRoute] | None = None,
     ) -> None:
         self.app = app
         self.access_log = access_log
@@ -476,6 +515,7 @@ class RequestLoggingMiddleware:
         self.route_prefix = f"/{route_prefix.strip('/')}".rstrip("/")
         self.page_paths = page_paths | {self.route_prefix or "/", f"{self.route_prefix}/"}
         self.callbacks = callbacks if callbacks is not None else {}
+        self.routes = routes if routes is not None else []
         self.slow_thresholds = slow_thresholds or {}
         self.metadata_summary_seconds = metadata_summary_seconds
         self._metadata_counts: Counter[str] = Counter()
@@ -524,7 +564,7 @@ class RequestLoggingMiddleware:
         return {"page_path": path, "page_source": "referer"} if path in self.page_paths else {}
 
     def _request_target(self, scope: Scope) -> tuple[str, str, str]:
-        route_path = getattr(scope.get("route"), "path", None)
+        route_path = scope.get("docs.log_route") or getattr(scope.get("route"), "path", None)
         route = f"/{route_path.lstrip('/')}" if route_path else "<unmatched>"
         path = scope.get("path", "")
         relative = path.removeprefix(self.route_prefix) if self.route_prefix else path
@@ -538,15 +578,39 @@ class RequestLoggingMiddleware:
         if path in self.page_paths:
             return route, path, "page"
         if relative == "/_dash-update-component":
-            return route, route, "callback"
+            return route, f"{self.route_prefix}{relative}", "callback"
         if relative in {"/_dash-layout", "/_dash-dependencies"}:
-            return route, route, "bootstrap"
+            return route, f"{self.route_prefix}{relative}", "bootstrap"
+        if relative.startswith("/_dash-devtools-plus/"):
+            return route, route, "poll"
         if relative == "/_mcp":
             return route, f"{self.route_prefix}/_mcp", "mcp"
-        # Never reveal arbitrary catch-all URLs or dynamic API path parameters.
+        # Show unknown document paths, but keep dynamic business API parameters masked.
         if route_path in {"{path:path}", "/{path:path}", f"{self.route_prefix}/{{path:path}}"}:
-            return route, "<page>", "page"
+            return route, _safe_page_path(path) or "<page>", "page"
         return route, route, "request"
+
+    def _resolve_route(self, scope: Scope, routing_scope: Scope) -> None:
+        """Fill gaps left by Starlette Route/Mount without exposing path parameters."""
+        if (
+            not self.access_log
+            or scope.get("docs.log_route") is not None
+            or getattr(scope.get("route"), "path", None) is not None
+        ):
+            return
+        partial = None
+        # Use the entry scope: Mount changes root_path while serving static files.
+        # Keep the live route list so endpoints registered after app creation work.
+        for route in self.routes:
+            match, _ = route.matches(routing_scope)
+            if match == Match.FULL:
+                partial = route
+                break
+            if match == Match.PARTIAL and partial is None:
+                partial = route
+        path = getattr(partial, "path", None)
+        if path is not None:
+            scope["docs.log_route"] = f"{path}/{{path:path}}" if isinstance(partial, Mount) else path
 
     def _log_request(
         self,
@@ -592,8 +656,10 @@ class RequestLoggingMiddleware:
             kind, display_target = "stream", f"CLOSE {display_target}"
         suffix += description
         page_path = details.get("page_path")
+        document_path = target if kind == "page" and target.startswith("/") else None
         logger.bind(
             event="http_request",
+            logical_request=False,
             internal_request=internal_request,
             client_addr=_client_addr(scope),
             http_version=scope.get("http_version", "1.1"),
@@ -611,8 +677,8 @@ class RequestLoggingMiddleware:
             streaming=streaming,
             callback_failed=callback_error,
             response_bytes=response_bytes,
-            page_path=target if kind == "page" and target in self.page_paths else page_path,
-            page_source="request" if kind == "page" and target in self.page_paths else details.get("page_source"),
+            page_path=document_path or page_path,
+            page_source="request" if document_path else details.get("page_source"),
         ).log(
             level,
             "HTTP {:<7} {:>3} {:>8.1f} ms | {:<8} | request={} | {}{}",
@@ -630,6 +696,7 @@ class RequestLoggingMiddleware:
             await self.app(scope, receive, send)
             return
         request_id = uuid4().hex
+        routing_scope = dict(scope)
         started = perf_counter()
         status = 500
         completed = False
@@ -650,6 +717,7 @@ class RequestLoggingMiddleware:
             nonlocal status, completed, streaming, response_bytes
             if message["type"] == "http.response.start":
                 status = message["status"]
+                self._resolve_route(scope, routing_scope)
                 content_type = Headers(raw=message.get("headers", [])).get("content-type", "")
                 streaming = content_type.partition(";")[0].strip().lower() in {"text/event-stream", "application/x-ndjson"}
                 message = {
@@ -666,7 +734,13 @@ class RequestLoggingMiddleware:
                 completed = True
 
         token = _request_details.set(details)
-        with logger.contextualize(request_id=request_id, method=scope["method"], dash_callback=details):
+        with logger.contextualize(
+            request_id=request_id,
+            method=scope["method"],
+            dash_callback=details,
+            client_addr=_client_addr(scope),
+            http_version=scope.get("http_version", "1.1"),
+        ):
             try:
                 await self.app(scope, receive, send_with_request_id)
             except BaseException:
@@ -675,13 +749,36 @@ class RequestLoggingMiddleware:
             finally:
                 try:
                     if self.access_log:
+                        self._resolve_route(scope, routing_scope)
                         self._count_metadata(details)
+                        self._log_page_result(scope, status, completed, details)
                         self._log_request(
                             scope, request_id, started, status, completed, failed, streaming, details, response_bytes
                         )
                 finally:
                     _request_details.reset(token)
                     # Unhandled exceptions propagate; the ASGI server owns their traceback.
+
+    def _log_page_result(self, scope: Scope, transport_status: int, completed: bool, details: dict[str, Any]) -> None:
+        status = details.get("navigation_status")
+        if status is None or (not completed and status < 400):
+            return
+        _, transport_target, _ = self._request_target(scope)
+        path = details["page_path"]
+        level = "ERROR" if status >= 500 else "WARNING" if status >= 400 else "INFO"
+        logger.bind(
+            event="page_navigation",
+            logical_request=True,
+            method="GET",
+            target=path,
+            page_path=path,
+            status=status,
+            transport_method=scope["method"],
+            transport_target=transport_target,
+            transport_status=transport_status,
+            console_duplicate=details.get("initial_document", False)
+            and status == (200 if path.rstrip("/") in self.page_paths or path == "/" else 404),
+        ).log(level, "Logical GET {} -> {}", path, status)
 
     def _log_stream_start(self, scope: Scope, request_id: str, started: float, status: int, details: dict[str, Any]) -> None:
         route, target, kind = self._request_target(scope)

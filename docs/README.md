@@ -33,6 +33,62 @@ and documentation prose in `src/resources/markdown/`. Run
 `uv run --group dev poe translate-update` after changing translatable text, then rebuild
 and check docs. Generated API metadata comes from the installed component package.
 
+## OpenAPI Explorer
+
+`/docs` is a native Dash/dash-antd-components explorer that automatically fetches
+`/api/openapi.json?locale=zh-cn|en-us`. It shares the application's ConfigProvider, appearance
+controls, fonts, locale and navigation. No Swagger UI or additional CDN is used.
+The sidebar includes an API documentation entry. The desktop reference uses an
+endpoint directory, grouped parameter/schema documentation and a request/response
+example column. On phones the directory collapses and examples use a view selector.
+Endpoints can be searched by method, path, tag or localized summary. Nested
+objects, composition, required/read-only/write-only fields, defaults, constraints
+and local references are rendered from the live specification with bounded recursion.
+
+The Debug action opens a Drawer with schema-generated input/select/number/switch
+controls, raw JSON and field editing modes, and file upload. Response status and
+Content-Type selectors in the reference select both the schema and its example.
+Explicit examples take priority; synthesized examples are marked as generated.
+cURL, JavaScript and Python examples use the same serializer as the browser
+debugger, with placeholders rather than user-entered credentials.
+
+The reference remains in the main application's sidebar/content layout. The page
+header's Authorize dialog applies a Bearer token and custom headers to all debugger
+requests until cleared or the page is unmounted/refreshed. Saving is explicit;
+cancelled edits do not change authorization. Authorization is memory-only and is
+never sent to Python callbacks or included in generated request examples.
+
+Requests run directly in the browser with same-origin cookies, path/query/header
+parameters, custom headers and an optional Bearer token. JSON, text, URL-encoded
+forms and multipart bodies are supported; uploads use the first declared binary
+field (or `files` when unspecified). Credentials and edited bodies are not inputs
+to Python callbacks and are not persisted. SSE/text responses update incrementally;
+requests can be cancelled and time out after 60 seconds. Previews stop at 2 MiB,
+with downloads available for complete responses only. Switching endpoints or
+leaving the explorer cancels active requests and revokes temporary download URLs.
+
+This is not a full OpenAPI conformance client: external schema references and
+`servers` overrides are not followed, redirects are refused, OAuth2 login flows
+are not implemented, and Cookie headers remain browser-managed. Supply existing
+access tokens or API-key headers manually. Parameter values for arrays/objects
+use JSON; unsupported parameter serialization styles produce an error. The
+server still performs schema validation and its error responses remain visible.
+
+API metadata and UI messages use the main `docs` Babel domain. Add or change a
+route/Pydantic model, run `python -m src.utils.translation update`, fill new Chinese
+translations and review fuzzy entries, then run `compile` and `check`. Metadata
+keys are derived from paths, parameter identities and schema field names, not a
+separate manually maintained UI definition. English source changes mark the
+corresponding Chinese translations fuzzy. Example payloads, enum values, field
+names, operation IDs and actual response bodies are never translated.
+The localized endpoint copies FastAPI's cached canonical schema and supplies
+per-locale ETags; it never mutates the shared cache.
+
+See [API inventory](API_AUDIT.md) for the retained endpoints and the removed
+unused retrieval facade. Regression gates include `test_openapi_contracts.py`,
+`test_openapi_documentation.py`, `test_openapi_documentation_browser.py`,
+`test_openapi_reference_browser.py`, and `node --test tests/openapi_runtime.test.cjs`.
+
 ## Logging
 
 Application, Dash callback, Socket.IO and standard-library server logs use Loguru.
@@ -87,8 +143,17 @@ same ID, including Dash callbacks. Summaries contain the method, route template,
 status, duration and completion state. SSE and Dash NDJSON are not buffered; their duration covers
 the whole stream and does not trigger slow-request warnings for its lifetime.
 Streams emit an `OPEN` record after response headers are sent and a `CLOSE`
-summary when they finish or fail, sharing one request ID. `first_response_ms`
+summary when they finish or fail, sharing one request ID. Both use the standard
+HTTP access format on the console. At INFO level, successful streams emit only
+the response-header access line; their final metrics remain in JSON. Failed or
+incomplete streams still emit an ERROR/WARNING completion line. DEBUG/TRACE
+includes both phases on the console. `first_response_ms`
 measures response-header latency, not time to the first generated event or token.
+When Starlette's plain `Route` or static-file `Mount` omits `scope["route"]`,
+logging resolves the registered template using the request's original routing scope.
+This keeps `/api/openapi.json` and mounted assets identifiable instead of reporting
+`<unmatched>` for successful requests, without exposing dynamic API parameter values.
+`<unmatched>` remains the fallback when no registered route matches.
 Slow thresholds distinguish page rendering, normal callbacks and API work; JSONL
 completion records include `slow_kind` and the applied `slow_threshold_ms`.
 The terminal uses Uvicorn-style level prefixes and ordinary HTTP access lines.
@@ -98,25 +163,48 @@ than expanding every terminal line:
 ```text
 INFO:     Application startup complete.
 INFO:     127.0.0.1:53124 - "GET /components/form HTTP/1.1" 200 OK
-INFO:     Navigate to /components/button
+INFO:     127.0.0.1:53124 - "GET /components/button HTTP/1.1" 200 OK
 INFO:     127.0.0.1:53124 - "POST /api/upload HTTP/1.1" 200 OK
 ERROR:    Dash callback failed: app.routing.render_route on /components/form
 INFO:     Application shutdown complete.
 ```
 
-Dash SPA navigation is a POST callback, not a new HTTP GET for the page. A
-successful page-render callback emits `Navigate to ...` only when its browser's
-rendered page state differs from the destination. Locale-only renders and repeated
+Dash SPA navigation uses a POST callback, not a new HTTP GET for the page.
+The application deliberately represents it as a **logical GET** in the terminal:
+200 for successful rendering, 404 for a missing page and 500 for a render failure.
+JSONL marks these records `logical_request=true`, and records `transport_method`,
+`transport_target` and `transport_status` separately. Real HTTP completion records
+have `logical_request=false`. A logical 500 may accompany an actual POST 200
+when Dash's error handler handles the exception.
+Successful navigation is recorded only when the browser's rendered page state
+differs from the destination. Locale-only renders and repeated
 renders of the same page do not emit another navigation event. There is no shared
 last-page cache by IP or user, so independent tabs do not suppress each other's
-navigation. The normal HTTP address remains separate from virtual page context.
+navigation. A document-local initial-path marker suppresses the duplicate logical
+line on initial load when it agrees with the document's HTTP status: 200 for a
+registered page or 404 for a missing one. JSONL retains the logical result with
+`console_duplicate=true`; render failures are still visible.
+Missing document GET requests receive a real HTTP 404 while retaining the
+Dash HTML shell, so the browser can render its error page and navigate away.
+Only the Dash catch-all HTML response is reclassified: explicit API, asset and
+internal routes keep their own statuses. HTML HEAD responses use the same
+validation when supported by the backend; existing non-200 responses are untouched.
+`/components` remains a valid legacy
+entry point for hash-based links. Missing-page records retain the requested pathname,
+with query strings and hashes removed, recognized credentials redacted and unsafe
+characters URL-escaped. `<not-found>` is only a fallback when an old client sends
+no pathname. If no client address is available, the
+address is shown as `-`. The HTTP version on logical rows is inherited from the
+callback transport; these rows are an application convention, not wire requests.
 Client addresses come from ASGI scope, after the server's configured trusted-proxy
 handling; this logger never interprets X-Forwarded-For directly.
-Only registered documentation and example paths are accepted. Declared
+Registered documentation and example paths are resolved from their route keys;
+missing-page routes carry their requested pathname explicitly. Declared
 `location.pathname` or `route.data` callback values take precedence over a
 same-origin Referer, so navigation records show the new page rather than the
-previous page. Query strings, hashes, arbitrary URLs and unrecognized route keys
-are omitted. JSONL includes `page_path` and `page_source`; unavailable page context
+previous page. Query strings, hashes, absolute URLs and unrecognized route keys
+are omitted. Unknown document GET paths remain visible, while dynamic business
+API parameters still use route templates. JSONL includes `page_path` and `page_source`; unavailable page context
 is not inferred from another user's latest request or global server state.
 
 `initial` means the browser sent no triggering properties; `no-update` denotes
@@ -137,7 +225,7 @@ browser rendering, queue time or a background job's whole lifetime.
 
 Normal requests omit the redundant completion flag. Registered documentation
 pages show their public paths, while dynamic API paths keep their route templates.
-Successful static assets, reload polling, bootstrap layout/dependency requests,
+Successful static assets, reload and Dash DevTools polling, bootstrap layout/dependency requests,
 and all normal Dash callbacks are hidden only from the INFO console;
 JSONL files still collect them at INFO. Use `LOG_LEVEL=DEBUG` to show them in
 the terminal too, in the same HTTP format. Slow, incomplete and failed requests remain visible at

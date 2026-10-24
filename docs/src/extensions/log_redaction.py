@@ -7,7 +7,7 @@ _SECRET_KEY = re.compile(
     r"(?i)^(?:authorization|api[_-]?key|access[_-]?token|refresh[_-]?token|token|password|passwd|secret|client[_-]?secret)$"
 )
 _CREDENTIALS = re.compile(r"(?i)([a-z][a-z0-9+.-]{0,20}://)[^\s/@:]*:[^\s/@]+@")
-_AUTH = re.compile(r"(?i)\b(Bearer|Basic)\s+[a-z0-9+/_=.~-]+")
+_AUTH = re.compile(r"(?i)(?<![\w/.-])(Bearer|Basic)\s+[a-z0-9+/_=.~-]+")
 _KEY_VALUE = re.compile(
     r"""(?i)(\b(?:authorization|api[_-]?key|access[_-]?token|refresh[_-]?token|token|password|passwd|secret|client[_-]?secret)\b["']?\s*[:=]\s*)(?:"[^"\n]*"|'[^'\n]*'|[^\s,;&)]+)"""
 )

@@ -4,6 +4,7 @@ from dash import html
 
 import dash_antd_components as dac
 
+from ....utils.demo_prompts import INFOGRAPHIC_LLM_PROMPT, INFOGRAPHIC_LLM_PROMPT_EN
 from ...spec import DemoSpec
 
 BASIC_SYNTAX = """
@@ -145,18 +146,6 @@ def export_image():
 LLM_STREAM_URL = "/infographic-llm-sse"
 LLM_ERROR_EVENT = "llm-error"
 
-INFOGRAPHIC_LLM_PROMPT = "请生成一张‘客户增长引擎’信息图，用横向箭头流程展示八个增长环节：线索获取 18.6（渠道投放与内容获客）、转化提效 12.4（线索评分与自动跟进）、复购提升 9.8（会员体系与权益运营）、口碑传播 6.2（社群激励与推荐裂变）、客户成功 7.1（培训支持与使用激活）、产品增长 10.2（试用转化与功能引导）、数据洞察 8.5（关键指标与归因分析）、生态合作 5.4（联合营销与资源互换）。每个环节使用语义匹配的图标，并用箭头体现连续增长路径。"  # noqa: E501
-
-INFOGRAPHIC_LLM_PROMPT_EN = (
-    "Create a Customer Growth Engine infographic as a horizontal arrow flow with eight stages: "
-    "Lead Acquisition 18.6 (advertising and content acquisition), Conversion Efficiency 12.4 "
-    "(lead scoring and automated follow-up), Repeat Purchases 9.8 (membership and benefit operations), "
-    "Word of Mouth 6.2 (community incentives and referral growth), Customer Success 7.1 "
-    "(training, support, and activation), Product-led Growth 10.2 (trial conversion and feature guidance), "
-    "Data Insights 8.5 (key metrics and attribution analysis), and Ecosystem Partnerships 5.4 "
-    "(joint marketing and resource exchange). Use a semantically matching icon for every stage and arrows "
-    "to communicate a continuous growth path."
-)
 
 INFOGRAPHIC_LLM_HINT = "点击生成可查看预录制的信息图语法流；演示不会请求 LLM。查看示例代码可了解真实接入方式。"
 INFOGRAPHIC_LLM_HINT_EN = (

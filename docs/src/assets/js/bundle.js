@@ -1366,35 +1366,46 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
         const docsComponent = (type, props, namespace = 'dash_antd_components') => ({ namespace, type, props });
         const docsPath = (index, path) => `${(index.base || '/').replace(/\/$/, '')}${path}`;
 
+        let routeResolved = false;
         docsChrome.parseRoute = function (pathname, hash, index, previousRoute) {
             if (!index) return [docsNoUpdate(), docsNoUpdate()];
             const path = (pathname || '/').replace(/\/+$/, '') || '/';
             const triggered = window.dash_clientside.callback_context.triggered || [];
-            const routeResult = (route, nextPath = docsNoUpdate()) => [
-                previousRoute && previousRoute.kind === route.kind && previousRoute.key === route.key
-                    ? docsNoUpdate() : route,
-                nextPath,
-            ];
+            const routeResult = (route, nextPath = docsNoUpdate()) => {
+                if (!routeResolved) route = {...route, initial_path: path};
+                routeResolved = true;
+                return [
+                    previousRoute && previousRoute.kind === route.kind && previousRoute.key === route.key &&
+                        previousRoute.pathname === route.pathname
+                        ? docsNoUpdate() : route,
+                    nextPath,
+                ];
+            };
             if (triggered.length === 1 && triggered[0].prop_id === 'location.hash' && path.includes('/components/')) {
                 return [docsNoUpdate(), docsNoUpdate()];
             }
-            if (path === '/') return routeResult({ kind: 'overview', key: null });
+            if (path === (docsPath(index, '') || '/')) return routeResult({ kind: 'overview', key: null });
+            if (path === docsPath(index, '/docs')) return routeResult({ kind: 'openapi', key: 'openapi' });
             if (path.includes('/examples/')) {
                 const key = path.split('/').pop();
-                if (Object.hasOwn(index.demos, key)) return routeResult({ kind: 'example', key });
+                if (path === docsPath(index, `/examples/${key}`) && Object.hasOwn(index.demos, key)) {
+                    return routeResult({ kind: 'example', key });
+                }
             }
             if (path.includes('/components/')) {
                 const key = path.split('/').pop();
-                if (Object.hasOwn(index.pages, key)) return routeResult({ kind: 'component', key });
+                if (path === docsPath(index, `/components/${key}`) && Object.hasOwn(index.pages, key)) {
+                    return routeResult({ kind: 'component', key });
+                }
             }
-            if (path.endsWith('/components') && hash) {
+            if (path === docsPath(index, '/components') && hash) {
                 const legacyKey = hash.replace(/^#+/, '');
                 const pageKey = index.demos[legacyKey] || legacyKey;
                 if (Object.hasOwn(index.pages, pageKey)) {
                     return routeResult({ kind: 'component', key: pageKey }, docsPath(index, `/components/${pageKey}`));
                 }
             }
-            return routeResult({ kind: 'not-found', key: null });
+            return routeResult({ kind: 'not-found', key: null, pathname: path });
         };
 
         docsChrome.searchResults = function (value, localeValue, previousItems, activeKey, index, labelsByLocale, chromeByLocale) {
@@ -1443,6 +1454,7 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
             });
             const items = [{ key: 'home', title: space('dashboard-outlined', labels.overview), href: docsPath(index, '/') }];
             const key = route && route.key;
+            if (route && route.kind === 'openapi') items.push({key: 'openapi', title: labels.openapi});
             const page = index.pages[key];
             if (page) {
                 items[0].className = 'max-md:hidden';

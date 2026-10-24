@@ -10533,8 +10533,7 @@ msgid ""
 "        if (!nClicks) {\n"
 "            return dash_clientside.no_update;\n"
 "        }\n"
-"        const canvas = document.querySelector(\"#qr-code-download "
-"canvas\");\n"
+"        const canvas = document.querySelector(\"#qr-code-download canvas\");\n"
 "        if (!canvas) {\n"
 "            return \"未找到二维码画布\";\n"
 "        }\n"
@@ -10542,8 +10541,7 @@ msgid ""
 "        link.download = \"qr-code.png\";\n"
 "        link.href = canvas.toDataURL(\"image/png\");\n"
 "        link.click();\n"
-"        return document.documentElement.lang === \"en-us\" ? "
-"\"Downloaded\" : \"已下载\";\n"
+"        return document.documentElement.lang === \"en-us\" ? \"Downloaded\" : \"已下载\";\n"
 "    }\n"
 "    "
 msgstr ""
@@ -10713,9 +10711,7 @@ msgstr ""
 msgid "content.Ant Design 是一套企业级 UI 设计语言"
 msgstr ""
 
-msgid ""
-"content.Ant Design 是一套面向企业级后台应用的设计语言，由蚂蚁用户体验技术部打"
-"磨"
+msgid "content.Ant Design 是一套面向企业级后台应用的设计语言，由蚂蚁用户体验技术部打磨"
 msgstr ""
 
 msgid "content.Ant Design 是由蚂蚁集团体验技术部精心设计的企业级设计语言。"
@@ -10799,9 +10795,7 @@ msgstr ""
 msgid "content.Dash 状态图片"
 msgstr ""
 
-msgid ""
-"content.Dash(on_error=...) 中使用 set_props 返回 dac."
-"Message(type=\"error\")。"
+msgid "content.Dash(on_error=...) 中使用 set_props 返回 dac.Message(type=\"error\")。"
 msgstr ""
 
 msgid "content.Ellipsis"
@@ -10874,8 +10868,7 @@ msgstr ""
 msgid "content.help 语义区域"
 msgstr ""
 
-msgid ""
-"content.n_closes 在触发关闭时更新，n_after_closes 在关闭动画结束后更新。"
+msgid "content.n_closes 在触发关闭时更新，n_after_closes 在关闭动画结束后更新。"
 msgstr ""
 
 msgid "content.placement 由 App 的 notification 配置统一提供。"
@@ -11044,8 +11037,7 @@ msgstr ""
 msgid "content.也可以指定附加内容的位置，或同时显示在两侧"
 msgstr ""
 
-msgid ""
-"content.了解更多：[Dash Antd Components](https://github.com/ant-design/ant-design)"
+msgid "content.了解更多：[Dash Antd Components](https://github.com/ant-design/ant-design)"
 msgstr ""
 
 msgid "content.二月"
@@ -11243,9 +11235,7 @@ msgstr ""
 msgid "content.充值"
 msgstr ""
 
-msgid ""
-"content.先点击当前的标签页 1，再点击标签页 2；前者只记录点击，后者同时记录点"
-"击和切换"
+msgid "content.先点击当前的标签页 1，再点击标签页 2；前者只记录点击，后者同时记录点击和切换"
 msgstr ""
 
 msgid "content.克罗地亚语 · hr_HR"
@@ -11863,9 +11853,7 @@ msgstr ""
 msgid "content.在一个面板中查看任务状态、部署健康度和最近的自动化活动。"
 msgstr ""
 
-msgid ""
-"content.在中后台产品中，骨架屏可以在网络较慢时先展示页面结构，减少等待过程中"
-"的空白感。"
+msgid "content.在中后台产品中，骨架屏可以在网络较慢时先展示页面结构，减少等待过程中的空白感。"
 msgstr ""
 
 msgid "content.在左下角显示通知"
@@ -12338,9 +12326,7 @@ msgstr ""
 msgid "content.布局、颜色、插图和图标等视觉元素应保持清晰一致，降低理解成本，"
 msgstr ""
 
-msgid ""
-"content.布局、颜色、插图和图标等视觉元素应保持清晰一致，降低理解成本，并为用"
-"户提供真实、流畅的操作体验。"
+msgid "content.布局、颜色、插图和图标等视觉元素应保持清晰一致，降低理解成本，并为用户提供真实、流畅的操作体验。"
 msgstr ""
 
 msgid "content.希伯来语 · he_IL"
@@ -12607,9 +12593,7 @@ msgstr ""
 msgid "content.成都市武侯区湖底公园 1 号"
 msgstr ""
 
-msgid ""
-"content.我们提供设计原则、实用模式和高质量设计资源，帮助用户高效创建产品原"
-"型。"
+msgid "content.我们提供设计原则、实用模式和高质量设计资源，帮助用户高效创建产品原型。"
 msgstr ""
 
 msgid "content.我的账户"
@@ -12907,13 +12891,10 @@ msgstr ""
 msgid "content.散点图"
 msgstr ""
 
-msgid ""
-"content.数字世界的高速迭代让产品日趋复杂，而人的意识和注意力资源始终有限。"
+msgid "content.数字世界的高速迭代让产品日趋复杂，而人的意识和注意力资源始终有限。"
 msgstr ""
 
-msgid ""
-"content.数字世界的高速迭代让产品日趋复杂，而人的意识和注意力资源始终有限。设"
-"计应尊重自然认知规律，帮助用户高效完成任务。"
+msgid "content.数字世界的高速迭代让产品日趋复杂，而人的意识和注意力资源始终有限。设计应尊重自然认知规律，帮助用户高效完成任务。"
 msgstr ""
 
 msgid "content.数字输入"
@@ -12943,9 +12924,7 @@ msgstr ""
 msgid "content.文本列表"
 msgstr ""
 
-msgid ""
-"content.文档应用的 Dash(on_error=...) 使用 set_props 返回 dac."
-"Message(type=\"error\")。"
+msgid "content.文档应用的 Dash(on_error=...) 使用 set_props 返回 dac.Message(type=\"error\")。"
 msgstr ""
 
 msgid "content.文章"
@@ -13673,9 +13652,7 @@ msgstr ""
 msgid "content.状态"
 msgstr ""
 
-msgid ""
-"content.狗是一种家养动物。它以忠诚和可靠著称，在世界各地的许多家庭中都能作为"
-"受欢迎的成员出现。"
+msgid "content.狗是一种家养动物。它以忠诚和可靠著称，在世界各地的许多家庭中都能作为受欢迎的成员出现。"
 msgstr ""
 
 msgid "content.玩具卡片"
@@ -14380,8 +14357,7 @@ msgstr ""
 msgid "content.计算中"
 msgstr ""
 
-msgid ""
-"content.订单号：2017182818828182881。云服务器配置需要 1-5 分钟，请耐心等待。"
+msgid "content.订单号：2017182818828182881。云服务器配置需要 1-5 分钟，请耐心等待。"
 msgstr ""
 
 msgid "content.记住我"
@@ -14486,8 +14462,7 @@ msgstr ""
 msgid "content.读取当前主题"
 msgstr ""
 
-msgid ""
-"content.调整控件后，Dash 回调会更新 App 的 message 和 notification 配置。"
+msgid "content.调整控件后，Dash 回调会更新 App 的 message 和 notification 配置。"
 msgstr ""
 
 msgid "content.调整浏览器窗口大小以更新当前生效的断点"
@@ -22614,9 +22589,7 @@ msgstr ""
 msgid "content.浏览器地图凭据"
 msgstr ""
 
-msgid ""
-"content.地图 token 会发送到浏览器。请使用绑定域名和最小权限的公开 Web Key；服"
-"务端秘密不得放入 Dash props。"
+msgid "content.地图 token 会发送到浏览器。请使用绑定域名和最小权限的公开 Web Key；服务端秘密不得放入 Dash props。"
 msgstr ""
 
 msgid "content.北京 - 上海"
@@ -22668,16 +22641,10 @@ msgid "demo.chart-openai.description"
 msgstr ""
 
 #, python-brace-format
-msgid ""
-"content.生成按月份展示销售额的平滑折线图并显示数据点。数据：[{\"month\":\"一"
-"月\",\"sales\":38},{\"month\":\"二月\",\"sales\":52},{\"month\":\"三月\","
-"\"sales\":61},{\"month\":\"四月\",\"sales\":45},{\"month\":\"五月\","
-"\"sales\":72}]。字段映射：X=month，Y=sales。"
+msgid "content.生成按月份展示销售额的平滑折线图并显示数据点。数据：[{\"month\":\"一月\",\"sales\":38},{\"month\":\"二月\",\"sales\":52},{\"month\":\"三月\",\"sales\":61},{\"month\":\"四月\",\"sales\":45},{\"month\":\"五月\",\"sales\":72}]。字段映射：X=month，Y=sales。"
 msgstr ""
 
-msgid ""
-"content.推荐格式：先描述图表目标，再提供 JSON 对象数组，并说明 X、Y、颜色或分"
-"组字段；每条数据应使用一致的字段。"
+msgid "content.推荐格式：先描述图表目标，再提供 JSON 对象数组，并说明 X、Y、颜色或分组字段；每条数据应使用一致的字段。"
 msgstr ""
 
 msgid "content.描述数据、分析目标和期望的图表形式"
@@ -22692,26 +22659,13 @@ msgstr ""
 msgid "content.Chart 图表已生成"
 msgstr ""
 
-msgid ""
-"content.请生成一张‘客户增长引擎’信息图，用横向箭头流程展示八个增长环节：线索"
-"获取 18.6（渠道投放与内容获客）、转化提效 12.4（线索评分与自动跟进）、复购提"
-"升 9.8（会员体系与权益运营）、口碑传播 6.2（社群激励与推荐裂变）、客户成功 "
-"7.1（培训支持与使用激活）、产品增长 10.2（试用转化与功能引导）、数据洞察 8.5"
-"（关键指标与归因分析）、生态合作 5.4（联合营销与资源互换）。每个环节使用语义"
-"匹配的图标，并用箭头体现连续增长路径。"
+msgid "content.请生成一张‘客户增长引擎’信息图，用横向箭头流程展示八个增长环节：线索获取 18.6（渠道投放与内容获客）、转化提效 12.4（线索评分与自动跟进）、复购提升 9.8（会员体系与权益运营）、口碑传播 6.2（社群激励与推荐裂变）、客户成功 7.1（培训支持与使用激活）、产品增长 10.2（试用转化与功能引导）、数据洞察 8.5（关键指标与归因分析）、生态合作 5.4（联合营销与资源互换）。每个环节使用语义匹配的图标，并用箭头体现连续增长路径。"
 msgstr ""
 
 msgid "content.只读示例提示词；点击生成后由 OpenAI 流式生成信息图语法。"
 msgstr ""
 
-msgid ""
-"content.请帮我做一张月度渠道营收分析图。我想比较今年前四个月线上、门店和合作"
-"伙伴三个渠道的营收，同时看看每个月是否达到了总营收目标。数据是：1 月线上 42、"
-"门店 31、合作伙伴 18，目标 95；2 月线上 48、门店 35、合作伙伴 22，目标 108；"
-"3 月线上 55、门店 39、合作伙伴 27，目标 125；4 月线上 61、门店 44、合作伙伴 "
-"30，目标 140，单位都是万元。请用分组柱状图展示各渠道营收，再叠加一条平滑的目"
-"标折线和数据点。图例放在顶部，坐标轴和提示信息使用中文，鼠标悬停时能清楚看到"
-"月份、渠道和金额。"
+msgid "content.请帮我做一张月度渠道营收分析图。我想比较今年前四个月线上、门店和合作伙伴三个渠道的营收，同时看看每个月是否达到了总营收目标。数据是：1 月线上 42、门店 31、合作伙伴 18，目标 95；2 月线上 48、门店 35、合作伙伴 22，目标 108；3 月线上 55、门店 39、合作伙伴 27，目标 125；4 月线上 61、门店 44、合作伙伴 30，目标 140，单位都是万元。请用分组柱状图展示各渠道营收，再叠加一条平滑的目标折线和数据点。图例放在顶部，坐标轴和提示信息使用中文，鼠标悬停时能清楚看到月份、渠道和金额。"
 msgstr ""
 
 msgid "content.像描述业务需求一样，说明想分析的问题、数据和期望的图形即可。"
@@ -22726,9 +22680,7 @@ msgstr ""
 msgid "content.当前 Chart 图表代码"
 msgstr ""
 
-msgid ""
-"content.描述分析问题，并提供数据、单位和期望图形；支持自然语言、表格、列表或 "
-"JSON"
+msgid "content.描述分析问题，并提供数据、单位和期望图形；支持自然语言、表格、列表或 JSON"
 msgstr ""
 
 msgid "content.查看代码"
@@ -22743,19 +22695,10 @@ msgstr ""
 msgid "content.营销活动投入产出"
 msgstr ""
 
-msgid ""
-"content.选择场景或直接输入自然语言，可提供表格、列表或 JSON 数据；说明分析问"
-"题、单位和期望图形即可。"
+msgid "content.选择场景或直接输入自然语言，可提供表格、列表或 JSON 数据；说明分析问题、单位和期望图形即可。"
 msgstr ""
 
-msgid ""
-"content.请帮我做一张月度渠道营收分析图。我想比较今年前四个月线上、门店和合作"
-"伙伴三个渠道的营收，同时看看每个月是否达到了总营收目标。数据是：1 月线上 42、"
-"门店 31、合作伙伴 18，目标 95；2 月线上 48、门店 35、合作伙伴 22，目标 108；"
-"3 月线上 55、门店 39、合作伙伴 27，目标 125；4 月线上 61、门店 44、合作伙伴 "
-"30，目标 140，单位都是万元。请用分组柱状图展示各渠道营收，再叠加一条平滑的目"
-"标折线和数据点。把不同颜色代表的渠道放在图表顶部说明，所有文字使用中文，鼠标"
-"移到图形上时能清楚看到月份、渠道和金额。"
+msgid "content.请帮我做一张月度渠道营收分析图。我想比较今年前四个月线上、门店和合作伙伴三个渠道的营收，同时看看每个月是否达到了总营收目标。数据是：1 月线上 42、门店 31、合作伙伴 18，目标 95；2 月线上 48、门店 35、合作伙伴 22，目标 108；3 月线上 55、门店 39、合作伙伴 27，目标 125；4 月线上 61、门店 44、合作伙伴 30，目标 140，单位都是万元。请用分组柱状图展示各渠道营收，再叠加一条平滑的目标折线和数据点。把不同颜色代表的渠道放在图表顶部说明，所有文字使用中文，鼠标移到图形上时能清楚看到月份、渠道和金额。"
 msgstr ""
 
 msgid "content.选择场景或直接输入自然语言，说明分析问题、单位和期望图形。"
@@ -23055,13 +22998,10 @@ msgstr ""
 msgid "content.口碑-本地生活事业部-东成西就大区-大中台-运营"
 msgstr ""
 
-msgid ""
-"content.蚂蚁金服-平台数据技术事业群-数据平台部-数据资产平台-数据产品&运营"
+msgid "content.蚂蚁金服-平台数据技术事业群-数据平台部-数据资产平台-数据产品&运营"
 msgstr ""
 
-msgid ""
-"content.蚂蚁金服-支付宝事业群-商家服务及开放平台事业部-公共服务部-运营部-城市"
-"民生运营"
+msgid "content.蚂蚁金服-支付宝事业群-商家服务及开放平台事业部-公共服务部-运营部-城市民生运营"
 msgstr ""
 
 msgid "content.D 天 HH 时 mm 分 ss 秒"
@@ -23091,9 +23031,7 @@ msgstr ""
 msgid "content.用户须知：请在继续操作前完整阅读本说明。"
 msgstr ""
 
-msgid ""
-"content.本段内容用于演示阅读倒计时，实际项目中请替换为正式的服务条款、隐私说"
-"明和数据处理规则。"
+msgid "content.本段内容用于演示阅读倒计时，实际项目中请替换为正式的服务条款、隐私说明和数据处理规则。"
 msgstr ""
 
 msgid "content.启用滚轮缩放"
@@ -24821,6 +24759,7 @@ msgstr ""
 msgid "demo.form-complex-list.description"
 msgstr ""
 
+#, python-brace-format
 msgid "content.${name}格式不正确"
 msgstr ""
 
@@ -24971,6 +24910,7 @@ msgstr ""
 msgid "content.请输入 URL"
 msgstr ""
 
+#, python-brace-format
 msgid "content.请输入${name}"
 msgstr ""
 
@@ -25028,15 +24968,19 @@ msgstr ""
 msgid "content.网站"
 msgstr ""
 
+#, python-brace-format
 msgid "content.${label}为必填项！"
 msgstr ""
 
+#, python-brace-format
 msgid "content.${label}不是有效的邮箱！"
 msgstr ""
 
+#, python-brace-format
 msgid "content.${label}不是有效的数字！"
 msgstr ""
 
+#, python-brace-format
 msgid "content.${label}必须在${min}和${max}之间"
 msgstr ""
 
@@ -25236,4 +25180,628 @@ msgid "content.请选择颜色！"
 msgstr ""
 
 msgid "content.请选择时间！"
+msgstr ""
+
+msgid "ui.openapi_title"
+msgstr ""
+
+msgid "ui.openapi_search"
+msgstr ""
+
+msgid "ui.openapi_empty"
+msgstr ""
+
+msgid "ui.openapi_parameters"
+msgstr ""
+
+msgid "ui.openapi_content_type"
+msgstr ""
+
+msgid "ui.openapi_body"
+msgstr ""
+
+msgid "ui.openapi_files"
+msgstr ""
+
+msgid "ui.openapi_headers"
+msgstr ""
+
+msgid "ui.openapi_send"
+msgstr ""
+
+msgid "ui.openapi_cancel"
+msgstr ""
+
+msgid "ui.openapi_response"
+msgstr ""
+
+msgid "ui.openapi_download"
+msgstr ""
+
+msgid "ui.openapi_responses"
+msgstr ""
+
+msgid "ui.openapi_models"
+msgstr ""
+
+msgid "ui.openapi_security"
+msgstr ""
+
+msgid "ui.openapi_cookie"
+msgstr ""
+
+msgid "ui.openapi_response_headers"
+msgstr ""
+
+msgid "api_docs.info/title"
+msgstr ""
+
+msgid "api_docs.tags/documentation examples"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1button-download/get/summary"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1button-download/get/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1button-download/get/responses/200/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1button-download/get/responses/200/headers/Content-Disposition/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1upload/post/summary"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1upload/post/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1upload/post/requestBody/content/multipart~1form-data/schema/properties/file/title"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1upload/post/requestBody/content/multipart~1form-data/schema/properties/file/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1upload/post/requestBody/content/multipart~1form-data/schema/title"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1upload/post/requestBody/content/multipart~1form-data/schema/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1upload/post/responses/200/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1upload/post/responses/400/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1event-source-get/get/summary"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1event-source-get/get/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1event-source-get/get/responses/200/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1event-source-post/post/summary"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1event-source-post/post/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1event-source-post/post/responses/200/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1event-source-post/post/responses/422/description"
+msgstr ""
+
+msgid "api_docs.tags/Chart"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1chart~1generate/post/summary"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1chart~1generate/post/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1chart~1generate/post/responses/200/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1chart~1generate/post/responses/422/description"
+msgstr ""
+
+msgid "api_docs.tags/infographic"
+msgstr ""
+
+msgid "api_docs.paths/~1infographic-llm-sse/post/summary"
+msgstr ""
+
+msgid "api_docs.paths/~1infographic-llm-sse/post/description"
+msgstr ""
+
+msgid "api_docs.paths/~1infographic-llm-sse/post/responses/200/description"
+msgstr ""
+
+msgid "api_docs.paths/~1infographic-llm-sse/post/responses/422/description"
+msgstr ""
+
+msgid "api_docs.tags/markdown"
+msgstr ""
+
+msgid "api_docs.paths/~1markdown-sse/get/summary"
+msgstr ""
+
+msgid "api_docs.paths/~1markdown-sse/get/description"
+msgstr ""
+
+msgid "api_docs.paths/~1markdown-sse/get/parameters/query/locale/schema/description"
+msgstr ""
+
+msgid "api_docs.paths/~1markdown-sse/get/parameters/query/locale/schema/title"
+msgstr ""
+
+msgid "api_docs.paths/~1markdown-sse/get/parameters/query/locale/description"
+msgstr ""
+
+msgid "api_docs.paths/~1markdown-sse/get/responses/200/description"
+msgstr ""
+
+msgid "api_docs.paths/~1markdown-sse/get/responses/422/description"
+msgstr ""
+
+msgid "api_docs.paths/~1markdown-syntax-sse/get/summary"
+msgstr ""
+
+msgid "api_docs.paths/~1markdown-syntax-sse/get/description"
+msgstr ""
+
+msgid "api_docs.paths/~1markdown-syntax-sse/get/parameters/query/demo/schema/description"
+msgstr ""
+
+msgid "api_docs.paths/~1markdown-syntax-sse/get/parameters/query/demo/schema/title"
+msgstr ""
+
+msgid "api_docs.paths/~1markdown-syntax-sse/get/parameters/query/demo/description"
+msgstr ""
+
+msgid "api_docs.paths/~1markdown-syntax-sse/get/parameters/query/locale/schema/description"
+msgstr ""
+
+msgid "api_docs.paths/~1markdown-syntax-sse/get/parameters/query/locale/schema/title"
+msgstr ""
+
+msgid "api_docs.paths/~1markdown-syntax-sse/get/parameters/query/locale/description"
+msgstr ""
+
+msgid "api_docs.paths/~1markdown-syntax-sse/get/responses/200/description"
+msgstr ""
+
+msgid "api_docs.paths/~1markdown-syntax-sse/get/responses/422/description"
+msgstr ""
+
+msgid "api_docs.tags/SocketIO"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1socketio~1tasks/post/summary"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1socketio~1tasks/post/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1socketio~1tasks/post/responses/200/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1socketio~1tasks/post/responses/422/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1socketio~1tasks~1cancel/post/summary"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1socketio~1tasks~1cancel/post/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1socketio~1tasks~1cancel/post/responses/200/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1socketio~1tasks~1cancel/post/responses/422/description"
+msgstr ""
+
+msgid "api_docs.components/schemas/ChartGenerateRequest/properties/prompt/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/ChartGenerateRequest/properties/prompt/description"
+msgstr ""
+
+msgid "api_docs.components/schemas/ChartGenerateRequest/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/ChartGenerateRequest/description"
+msgstr ""
+
+msgid "api_docs.components/schemas/EventSourcePost/properties/message/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/EventSourcePost/properties/message/description"
+msgstr ""
+
+msgid "api_docs.components/schemas/EventSourcePost/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/EventSourcePost/description"
+msgstr ""
+
+msgid "api_docs.components/schemas/HTTPValidationError/properties/detail/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/HTTPValidationError/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/InfographicGenerateRequest/properties/prompt/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/InfographicGenerateRequest/properties/prompt/description"
+msgstr ""
+
+msgid "api_docs.components/schemas/InfographicGenerateRequest/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/InfographicGenerateRequest/description"
+msgstr ""
+
+msgid "api_docs.components/schemas/SocketTaskRequest/properties/task/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/SocketTaskRequest/properties/task/description"
+msgstr ""
+
+msgid "api_docs.components/schemas/SocketTaskRequest/properties/socket_id/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/SocketTaskRequest/properties/socket_id/description"
+msgstr ""
+
+msgid "api_docs.components/schemas/SocketTaskRequest/properties/locale/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/SocketTaskRequest/properties/locale/description"
+msgstr ""
+
+msgid "api_docs.components/schemas/SocketTaskRequest/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/SocketTaskRequest/description"
+msgstr ""
+
+msgid "api_docs.components/schemas/SocketTaskResponse/properties/status/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/SocketTaskResponse/properties/status/description"
+msgstr ""
+
+msgid "api_docs.components/schemas/SocketTaskResponse/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/SocketTaskResponse/description"
+msgstr ""
+
+msgid "api_docs.components/schemas/UploadResponse/properties/success/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/UploadResponse/properties/success/description"
+msgstr ""
+
+msgid "api_docs.components/schemas/UploadResponse/properties/files/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/UploadResponse/properties/files/description"
+msgstr ""
+
+msgid "api_docs.components/schemas/UploadResponse/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/UploadResponse/description"
+msgstr ""
+
+msgid "api_docs.components/schemas/UploadedFile/properties/name/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/UploadedFile/properties/name/description"
+msgstr ""
+
+msgid "api_docs.components/schemas/UploadedFile/properties/size/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/UploadedFile/properties/size/description"
+msgstr ""
+
+msgid "api_docs.components/schemas/UploadedFile/properties/contentType/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/UploadedFile/properties/contentType/description"
+msgstr ""
+
+msgid "api_docs.components/schemas/UploadedFile/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/UploadedFile/description"
+msgstr ""
+
+msgid "api_docs.components/schemas/ValidationError/properties/loc/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/ValidationError/properties/msg/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/ValidationError/properties/type/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/ValidationError/properties/input/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/ValidationError/properties/ctx/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/ValidationError/title"
+msgstr ""
+
+msgid "ui.openapi_debug"
+msgstr ""
+
+msgid "ui.openapi_request_example"
+msgstr ""
+
+msgid "ui.openapi_response_example"
+msgstr ""
+
+msgid "ui.openapi_generated"
+msgstr ""
+
+msgid "ui.openapi_required"
+msgstr ""
+
+msgid "ui.openapi_optional"
+msgstr ""
+
+msgid "ui.openapi_default"
+msgstr ""
+
+msgid "ui.openapi_example"
+msgstr ""
+
+msgid "ui.openapi_type"
+msgstr ""
+
+msgid "ui.openapi_constraints"
+msgstr ""
+
+msgid "ui.openapi_description"
+msgstr ""
+
+msgid "ui.openapi_name"
+msgstr ""
+
+msgid "ui.openapi_no_parameters"
+msgstr ""
+
+msgid "ui.openapi_no_body"
+msgstr ""
+
+msgid "ui.openapi_status_code"
+msgstr ""
+
+msgid "ui.openapi_read_only"
+msgstr ""
+
+msgid "ui.openapi_write_only"
+msgstr ""
+
+msgid "ui.openapi_deprecated"
+msgstr ""
+
+msgid "ui.openapi_authorization"
+msgstr ""
+
+msgid "ui.openapi_authorize"
+msgstr ""
+
+msgid "ui.openapi_authorized"
+msgstr ""
+
+msgid "ui.openapi_clear_authorization"
+msgstr ""
+
+msgid "ui.openapi_invalid_headers"
+msgstr ""
+
+msgid "ui.openapi_bearer"
+msgstr ""
+
+msgid "ui.openapi_raw"
+msgstr ""
+
+msgid "ui.openapi_fields"
+msgstr ""
+
+msgid "ui.openapi_security_note"
+msgstr ""
+
+msgid "ui.openapi_streaming"
+msgstr ""
+
+msgid "ui.openapi_limited"
+msgstr ""
+
+msgid "ui.openapi_cancelled"
+msgstr ""
+
+msgid "ui.openapi_timeout"
+msgstr ""
+
+msgid "ui.openapi_invalid_document"
+msgstr ""
+
+msgid "ui.openapi_http_error"
+msgstr ""
+
+msgid "ui.openapi_network_error"
+msgstr ""
+
+msgid "ui.openapi_invalid_json"
+msgstr ""
+
+msgid "ui.openapi_expected_array"
+msgstr ""
+
+msgid "ui.openapi_expected_object"
+msgstr ""
+
+msgid "ui.openapi_expected_number"
+msgstr ""
+
+msgid "ui.openapi_expected_integer"
+msgstr ""
+
+msgid "ui.openapi_expected_boolean"
+msgstr ""
+
+msgid "ui.openapi_headers_object"
+msgstr ""
+
+msgid "ui.openapi_required_parameter"
+msgstr ""
+
+msgid "ui.openapi_browser_header"
+msgstr ""
+
+msgid "ui.openapi_invalid_path"
+msgstr ""
+
+msgid "ui.openapi_invalid_schema_url"
+msgstr ""
+
+msgid "ui.openapi_invalid_url"
+msgstr ""
+
+msgid "ui.openapi_missing_path"
+msgstr ""
+
+msgid "ui.openapi_unsupported_style"
+msgstr ""
+
+msgid "ui.openapi_unsupported_location"
+msgstr ""
+
+msgid "ui.openapi_unsupported_method"
+msgstr ""
+
+msgid "ui.openapi_required_body"
+msgstr ""
+
+msgid "ui.openapi_form_object"
+msgstr ""
+
+msgid "ui.openapi_invalid_file"
+msgstr ""
+
+msgid "ui.openapi_request"
+msgstr ""
+
+msgid "ui.openapi_response_media"
+msgstr ""
+
+msgid "ui.openapi_body_schema"
+msgstr ""
+
+msgid "ui.openapi_binary"
+msgstr ""
+
+msgid "ui.openapi_documentation"
+msgstr ""
+
+msgid "api_docs.components/schemas/UploadError/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/UploadError/description"
+msgstr ""
+
+msgid "api_docs.components/schemas/UploadError/properties/detail/title"
+msgstr ""
+
+msgid "api_docs.components/schemas/UploadError/properties/detail/description"
+msgstr ""
+
+msgid "ui.openapi_path_parameters"
+msgstr ""
+
+msgid "ui.openapi_query_parameters"
+msgstr ""
+
+msgid "ui.openapi_header_parameters"
+msgstr ""
+
+msgid "ui.openapi_cookie_parameters"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1event-source-get/get/responses/200/headers/Cache-Control/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1event-source-get/get/responses/200/headers/X-Accel-Buffering/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1event-source-post/post/responses/200/headers/Cache-Control/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1event-source-post/post/responses/200/headers/X-Accel-Buffering/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1chart~1generate/post/responses/200/headers/Cache-Control/description"
+msgstr ""
+
+msgid "api_docs.paths/~1api~1chart~1generate/post/responses/200/headers/X-Accel-Buffering/description"
+msgstr ""
+
+msgid "api_docs.paths/~1infographic-llm-sse/post/responses/200/headers/Cache-Control/description"
+msgstr ""
+
+msgid "api_docs.paths/~1infographic-llm-sse/post/responses/200/headers/X-Accel-Buffering/description"
+msgstr ""
+
+msgid "api_docs.paths/~1markdown-sse/get/responses/200/headers/Cache-Control/description"
+msgstr ""
+
+msgid "api_docs.paths/~1markdown-sse/get/responses/200/headers/X-Accel-Buffering/description"
+msgstr ""
+
+msgid "api_docs.paths/~1markdown-syntax-sse/get/responses/200/headers/Cache-Control/description"
+msgstr ""
+
+msgid "api_docs.paths/~1markdown-syntax-sse/get/responses/200/headers/X-Accel-Buffering/description"
+msgstr ""
+
+msgid "ui.openapi_enum"
+msgstr ""
+
+msgid "ui.openapi_minimum"
+msgstr ""
+
+msgid "ui.openapi_maximum"
+msgstr ""
+
+msgid "ui.openapi_min_length"
+msgstr ""
+
+msgid "ui.openapi_max_length"
+msgstr ""
+
+msgid "ui.openapi_pattern"
+msgstr ""
+
+msgid "ui.openapi_min_items"
+msgstr ""
+
+msgid "ui.openapi_max_items"
+msgstr ""
+
+msgid "ui.openapi_constant"
 msgstr ""

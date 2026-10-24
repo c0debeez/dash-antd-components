@@ -10,6 +10,7 @@ from redis.asyncio import Redis
 
 from .config import Settings, load_settings
 from .extensions.compression import DashCompressionMiddleware
+from .extensions.document_routes import DocumentRoutingMiddleware
 from .extensions.init_api_client import create_api_client
 from .extensions.init_logging import RequestLoggingMiddleware, configure_logging, finish_logging
 from .utils.api import API
@@ -51,8 +52,9 @@ def create_app(config: Mapping[str, Any] | None = None) -> FastAPI:
     app = FastAPI(
         title=settings.api_title,
         version=settings.api_version,
-        docs_url="/api/docs",
-        openapi_url="/api/openapi.json",
+        docs_url=None,
+        openapi_url=None,
+        redoc_url=None,
         lifespan=lifespan,
     )
     app.state.settings = settings
@@ -60,22 +62,28 @@ def create_app(config: Mapping[str, Any] | None = None) -> FastAPI:
     app.state.api_client = None
 
     from .api import register_api
+    from .api.openapi import register_openapi
     from .extensions import register_extensions
     from .layouts.registry import demo_pages
     from .utils.catalog import PAGES_BY_KEY
 
     register_api(app)
+    register_openapi(app)
     register_extensions(app)
     app.add_middleware(DashCompressionMiddleware)
     prefix = app.state.dash.config.routes_pathname_prefix.rstrip("/")
+    page_paths = frozenset(
+        [prefix or "/", f"{prefix}/components", f"{prefix}/docs"]
+        + [f"{prefix}/components/{key}" for key in PAGES_BY_KEY]
+        + [f"{prefix}/examples/{key}" for key in demo_pages()]
+    )
+    app.add_middleware(DocumentRoutingMiddleware, page_paths=page_paths, route_prefix=prefix)
     app.add_middleware(
         RequestLoggingMiddleware,
         access_log=settings.access_log,
         slow_request_ms=settings.access_log_slow_ms,
         route_prefix=prefix,
-        page_paths=frozenset(
-            [f"{prefix}/components/{key}" for key in PAGES_BY_KEY] + [f"{prefix}/examples/{key}" for key in demo_pages()]
-        ),
+        page_paths=page_paths,
         callbacks=app.state.dash.callback_map,
         slow_thresholds={
             "page": settings.access_log_page_slow_ms,
@@ -84,6 +92,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> FastAPI:
         },
         metadata_summary_seconds=settings.access_log_metadata_summary_seconds,
         owner_state=app.state,
+        routes=app.routes,
     )
     return app
 

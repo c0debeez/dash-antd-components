@@ -9,7 +9,7 @@ from loguru import logger
 
 import dash_antd_components as dac
 
-from ...extensions.init_logging import mark_callback_error
+from ...extensions.init_logging import log_page_navigation, mark_callback_error
 from ...layouts.app.common import (
     CLIENT_ERROR_SINK_ID,
     ERROR_FRAGMENT_ID,
@@ -27,6 +27,8 @@ def callback_error_content(error: Exception) -> str:
 
 def handle_callback_error(error: Exception) -> None:
     details = mark_callback_error(error)
+    if details.get("function") == "app.routing.render_route":
+        log_page_navigation(500)
     context = f": {details['function']}" if details.get("function") else ""
     context += f" on {details['page_path']}" if details.get("page_path") else ""
     logger.bind(event="dash_callback_error").opt(exception=error).error("Dash callback failed{}", context)

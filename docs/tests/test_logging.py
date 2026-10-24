@@ -113,6 +113,7 @@ def test_settings_accept_documented_environment_names(monkeypatch):
     "path,route,kind,prefix",
     [
         ("/_reload-hash", "/_reload-hash", "poll", "/"),
+        ("/_dash-devtools-plus/server-metrics", "/_dash-devtools-plus/server-metrics", "poll", "/"),
         ("/_favicon.ico", "/_favicon.ico", "asset", "/"),
         ("/assets/app.js", "/assets/{path:path}", "asset", "/"),
         (
@@ -212,7 +213,7 @@ def test_stream_lifetime_is_not_reported_as_a_slow_request(records, capsys, monk
     logger.complete()
     output = capsys.readouterr().err
     summary = next(item.record for item in records if item.record["extra"].get("event") == "http_request")
-    assert "Stream opened: /api/stream" in output
+    assert output == 'INFO:     - - "GET /api/stream HTTP/1.1" 200 OK\n'
     assert '"GET /api/stream HTTP/1.1" 200 OK' in output
     assert summary["level"].name == "INFO"
     assert summary["extra"]["streaming"] is True
@@ -225,12 +226,12 @@ def test_stream_lifetime_is_not_reported_as_a_slow_request(records, capsys, monk
     [
         ("/", "{path:path}", "/", "/"),
         ("/components/button", "{path:path}", "/", "/components/button"),
-        ("/private-page", "{path:path}", "/", "<page>"),
+        ("/missing-page", "{path:path}", "/", "/missing-page"),
         ("/items/private-item", "/items/{item_id}", "/", "/items/{item_id}"),
         ("/docs/components/button", "/docs/{path:path}", "/docs/", "/docs/components/button"),
     ],
 )
-def test_access_targets_use_only_public_paths_or_route_templates(records, path, route, prefix, expected):
+def test_document_paths_are_visible_but_business_parameters_use_route_templates(records, path, route, prefix, expected):
     log_http_response(
         path,
         route=route,
@@ -240,6 +241,21 @@ def test_access_targets_use_only_public_paths_or_route_templates(records, path, 
     summary = next(item.record for item in records if item.record["extra"].get("event") == "http_request")
     assert summary["extra"]["target"] == expected
     assert "private-" not in str(summary)
+
+
+@pytest.mark.parametrize(
+    "path,expected",
+    [
+        ("/docs", "/docs"),
+        ("/docs%0AERROR", "/docs%0AERROR"),
+        ("/components/missing?token=private#secret", "/components/missing"),
+        ("/password=private", "/password%3D%5BREDACTED%5D"),
+        ("https://host/private", None),
+        ("//host/private", None),
+    ],
+)
+def test_missing_page_paths_are_sanitized_without_losing_the_address(path, expected):
+    assert init_logging._safe_page_path(path) == expected
 
 
 def test_interactive_console_uses_requested_colors(monkeypatch):
@@ -397,6 +413,72 @@ def test_app_lifecycle_and_requests_reach_json_files(tmp_path):
         requests = [item for item in records if item["extra"].get("request_id") == response.headers["x-request-id"]]
         assert len(requests) == 1
         assert requests[0]["extra"]["status"] == 200
+        assert requests[0]["extra"]["route"] == "/api/openapi.json"
+        assert requests[0]["extra"]["target"] == "/api/openapi.json"
+    finally:
+        configure_logging(Settings())
+
+
+def test_starlette_routes_and_mounts_keep_templates_and_hide_parameters(records, tmp_path):
+    from starlette.responses import JSONResponse
+    from starlette.staticfiles import StaticFiles
+
+    app = FastAPI()
+    app.add_middleware(RequestLoggingMiddleware, routes=app.routes, route_prefix="/proxy")
+
+    async def item(request):
+        return JSONResponse({"ok": True})
+
+    # Plain Route, unlike APIRoute, does not populate scope['route'].
+    app.add_route("/items/{item_id}", item, methods=["GET"])
+    (tmp_path / "example.js").write_text("// example", encoding="utf-8")
+    app.mount("/assets", StaticFiles(directory=tmp_path))
+    with TestClient(app, root_path="/proxy") as client:
+        responses = [
+            client.get("/proxy/openapi.json?token=secret-query"),
+            client.get("/proxy/items/private-item"),
+            client.post("/proxy/items/private-item"),
+            client.get("/proxy/assets/example.js"),
+            client.get("/proxy/assets/missing.js"),
+        ]
+    assert [response.status_code for response in responses] == [200, 200, 405, 200, 404]
+    summaries = [item.record["extra"] for item in records if item.record["extra"].get("event") == "http_request"]
+    assert [item["route"] for item in summaries] == [
+        "/openapi.json",
+        "/items/{item_id}",
+        "/items/{item_id}",
+        "/assets/{path:path}",
+        "/assets/{path:path}",
+    ]
+    assert [item["target"] for item in summaries][-2:] == ["/proxy/assets/*", "/proxy/assets/*"]
+    assert "private-item" not in str(summaries)
+    assert "secret-query" not in str(summaries)
+
+
+def test_docs_request_routes_cover_openapi_assets_and_dash_bootstrap(records, capsys):
+    from src import create_app
+
+    app = create_app({"TESTING": True, "REDIS_URL": None, "BACKEND_API_URL": None})
+    paths = ["/docs", "/api/openapi.json", "/assets/js/openapi.js", "/_dash-layout", "/_dash-dependencies", "/_reload-hash"]
+    try:
+        with TestClient(app) as client:
+            responses = [client.get(path) for path in paths]
+        assert all(response.status_code == 200 for response in responses)
+        summaries = [item.record["extra"] for item in records if item.record["extra"].get("event") == "http_request"]
+        assert [item["target"] for item in summaries] == [
+            "/docs",
+            "/api/openapi.json",
+            "/assets/*",
+            "/_dash-layout",
+            "/_dash-dependencies",
+            "/_reload-hash",
+        ]
+        assert all(item["route"] != "<unmatched>" for item in summaries)
+        logger.complete()
+        console = capsys.readouterr().err
+        assert '"GET /api/openapi.json HTTP/1.1" 200 OK' in console
+        assert "<unmatched>" not in console
+        assert '"GET /assets/' not in console
     finally:
         configure_logging(Settings())
 
@@ -984,6 +1066,8 @@ def test_password_only_redis_urls_and_large_messages_are_safe():
 
     assert "private" not in redact_text("redis://:private@localhost/0")
     assert redact_text("x" * 260000) == "x" * 260000
+    assert redact_text("GET /examples/button-basic HTTP/1.1") == "GET /examples/button-basic HTTP/1.1"
+    assert redact_text("GET /bearer HTTP/1.1") == "GET /bearer HTTP/1.1"
 
 
 def test_split_json_files_route_each_record_once(tmp_path):
@@ -1040,12 +1124,16 @@ def test_metadata_summary_is_periodic_bounded_and_flushes_remaining_counts(recor
     assert len([item for item in records if item.record["extra"].get("event") == "callback_metadata_summary"]) == 2
 
 
-def test_stream_start_is_logged_before_the_first_body(records):
+def test_stream_start_is_logged_before_the_first_body(records, capsys):
+    configure_logging(Settings())
+
     async def endpoint(scope, receive, send):
         await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"text/event-stream")]})
         starts = [item.record for item in records if item.record["extra"].get("event") == "http_stream_start"]
         assert len(starts) == 1
         assert starts[0]["extra"]["first_response_ms"] >= 0
+        logger.complete()
+        assert capsys.readouterr().err == 'INFO:     - - "GET /api/stream HTTP/1.1" 200 OK\n'
         await send({"type": "http.response.body", "body": b"data: ready\n\n"})
 
     async def receive():
@@ -1054,10 +1142,62 @@ def test_stream_start_is_logged_before_the_first_body(records):
     async def send(message):
         pass
 
-    asyncio.run(RequestLoggingMiddleware(endpoint)({"type": "http", "method": "GET", "path": "/api/stream"}, receive, send))
+    scope = {"type": "http", "method": "GET", "path": "/api/stream", "route": SimpleNamespace(path="/api/stream")}
+    asyncio.run(RequestLoggingMiddleware(endpoint)(scope, receive, send))
     events = [item.record for item in records if item.record["extra"].get("event") in {"http_stream_start", "http_request"}]
     assert len(events) == 2
     assert events[0]["extra"]["request_id"] == events[1]["extra"]["request_id"]
+
+
+@pytest.mark.parametrize("failed", [False, True])
+def test_incomplete_streams_keep_http_formatted_warning_or_error(records, capsys, failed):
+    configure_logging(Settings())
+
+    async def endpoint(scope, receive, send):
+        await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"text/event-stream")]})
+        if failed:
+            raise RuntimeError("stream failed")
+
+    async def receive():
+        raise AssertionError("stream logger must not read input")
+
+    async def send(message):
+        pass
+
+    scope = {
+        "type": "http",
+        "method": "POST",
+        "path": "/api/stream",
+        "http_version": "1.1",
+        "client": ("127.0.0.1", 8051),
+        "route": SimpleNamespace(path="/api/stream"),
+    }
+    request = RequestLoggingMiddleware(endpoint)(scope, receive, send)
+    if failed:
+        with pytest.raises(RuntimeError, match="stream failed"):
+            asyncio.run(request)
+    else:
+        asyncio.run(request)
+    logger.complete()
+    level = "ERROR:    " if failed else "WARNING:  "
+    line = '127.0.0.1:8051 - "POST /api/stream HTTP/1.1" 200 OK\n'
+    assert capsys.readouterr().err == f"INFO:     {line}{level}{line}"
+    summary = next(item.record for item in records if item.record["extra"].get("event") == "http_request")
+    assert summary["extra"]["completed"] is False
+    assert summary["extra"]["failed"] is failed
+
+
+def test_verbose_stream_logs_keep_both_phases_in_http_format(records, capsys):
+    try:
+        configure_logging(Settings(log_level="DEBUG"))
+        log_http_response("/api/stream", method="POST", content_type="text/event-stream")
+        logger.complete()
+        lines = capsys.readouterr().err.splitlines()
+        access = [line for line in lines if '"POST /api/stream HTTP/1.1"' in line]
+        assert access == ['INFO:     - - "POST /api/stream HTTP/1.1" 200 OK'] * 2
+        assert "Stream opened" not in "\n".join(lines)
+    finally:
+        configure_logging(Settings())
 
 
 def test_workload_thresholds_control_severity_and_are_recorded(records, monkeypatch):
@@ -1175,8 +1315,128 @@ def test_navigation_logs_only_successful_page_changes_and_not_locale_renders(rec
     navigation = [item.record for item in records if item.record["extra"].get("event") == "page_navigation"]
     assert [item["extra"]["page_path"] for item in navigation] == ["/components/form", "/components/button", "/components/button"]
     assert all(item["extra"]["request_id"] for item in navigation)
+    assert all(item["extra"]["client_addr"] == "testclient:50000" for item in navigation)
     logger.complete()
     console = capsys.readouterr().err
-    assert console.count("INFO:     Navigate to /components/form") == 1
-    assert console.count("INFO:     Navigate to /components/button") == 2
+    assert console.count('INFO:     testclient:50000 - "GET /components/form HTTP/1.1" 200 OK') == 1
+    assert console.count('INFO:     testclient:50000 - "GET /components/button HTTP/1.1" 200 OK') == 2
+    assert all(item["extra"]["logical_request"] is True for item in navigation)
+    assert all(item["extra"]["transport_method"] == "POST" for item in navigation)
+    assert all(item["extra"]["transport_status"] == 200 for item in navigation)
     assert "/_dash-update-component" not in console
+
+
+@pytest.mark.parametrize(
+    "kind,key,initial_path,broken,logical_status",
+    [
+        ("component", "form", "/components/form", False, 200),
+        ("not-found", None, None, False, 404),
+        ("component", "form", "/components/form", True, 500),
+    ],
+)
+def test_logical_page_status_and_first_document_deduplication(
+    records, monkeypatch, capsys, kind, key, initial_path, broken, logical_status
+):
+    from dash import html
+    from src.callbacks.app import routing
+
+    from src import create_app
+
+    def render(*args):
+        if broken:
+            raise RuntimeError("render failed")
+        return html.Div("page")
+
+    monkeypatch.setattr(routing, "render_document", render)
+    app = create_app({"TESTING": True})
+    callback_id = next(key for key in app.state.dash.callback_map if "content.data-rendered-locale" in key)
+    route = {"kind": kind, "key": key, "initial_path": initial_path}
+    with TestClient(app) as client:
+        if logical_status == 200:
+            assert client.get("/components/form").status_code == 200
+        response = client.post(
+            "/_dash-update-component",
+            json={
+                "output": callback_id,
+                "outputs": [
+                    {"id": "content", "property": prop} for prop in ("children", "data-route-ready", "data-rendered-locale")
+                ],
+                "inputs": [
+                    {"id": "route", "property": "data", "value": route},
+                    {"id": "locale", "property": "data", "value": "zh-cn"},
+                ],
+                "state": [
+                    {"id": "content", "property": "data-route-ready", "value": "false"},
+                    {"id": "content", "property": "data-rendered-locale", "value": "zh-cn"},
+                ],
+                "changedPropIds": ["route.data"],
+            },
+        )
+    assert response.status_code == 200
+    logical = [item.record for item in records if item.record["extra"].get("event") == "page_navigation"]
+    assert len(logical) == 1
+    extra = logical[0]["extra"]
+    assert extra["status"] == logical_status
+    assert extra["logical_request"] is True
+    assert extra["method"] == "GET"
+    assert extra["transport_target"] == "/_dash-update-component"
+    assert extra["transport_status"] == 200
+    logger.complete()
+    console = capsys.readouterr().err
+    if logical_status == 200:
+        assert console.count('"GET /components/form HTTP/1.1" 200 OK') == 1
+        assert extra["console_duplicate"] is True
+    elif logical_status == 404:
+        assert '"GET <not-found> HTTP/1.1" 404 Not Found' in console
+    else:
+        assert '"GET /components/form HTTP/1.1" 500 Internal Server Error' in console
+        errors = [item.record for item in records if item.record["extra"].get("event") == "dash_callback_error"]
+        assert len(errors) == 1 and errors[0]["exception"] is not None
+
+
+def test_real_and_logical_missing_pages_include_the_requested_path(records, capsys):
+    from src import create_app
+
+    app = create_app({"TESTING": True})
+    callback_id = next(key for key in app.state.dash.callback_map if "content.data-rendered-locale" in key)
+    with TestClient(app) as client:
+        assert client.get("/missing-document?token=private").status_code == 404
+        for index, (pathname, ready, locale) in enumerate(
+            (
+                ("/missing-document", "overview", "zh-cn"),
+                ("/missing-document", "not-found:/missing-document", "en-us"),
+                ("/missing", "not-found:/missing-document", "en-us"),
+            )
+        ):
+            route = {"kind": "not-found", "key": None, "pathname": pathname}
+            if index == 0:
+                route["initial_path"] = pathname
+            response = client.post(
+                "/_dash-update-component",
+                json={
+                    "output": callback_id,
+                    "outputs": [
+                        {"id": "content", "property": prop} for prop in ("children", "data-route-ready", "data-rendered-locale")
+                    ],
+                    "inputs": [
+                        {"id": "route", "property": "data", "value": route},
+                        {"id": "locale", "property": "data", "value": locale},
+                    ],
+                    "state": [
+                        {"id": "content", "property": "data-route-ready", "value": ready},
+                        {"id": "content", "property": "data-rendered-locale", "value": "zh-cn"},
+                    ],
+                    "changedPropIds": ["route.data"],
+                },
+            )
+            assert response.status_code == 200
+    logger.complete()
+    console = capsys.readouterr().err
+    assert '"GET /missing-document HTTP/1.1" 200 OK' not in console
+    assert console.count('"GET /missing-document HTTP/1.1" 404 Not Found') == 1
+    assert console.count('"GET /missing HTTP/1.1" 404 Not Found') == 1
+    assert "<page>" not in console and "<not-found>" not in console
+    assert "private" not in console
+    logical = [item.record for item in records if item.record["extra"].get("event") == "page_navigation"]
+    assert [item["extra"]["page_path"] for item in logical] == ["/missing-document", "/missing"]
+    assert all(item["extra"]["status"] == 404 for item in logical)

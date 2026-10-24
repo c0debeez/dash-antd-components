@@ -162,6 +162,12 @@ def sidebar_items(app, locale="zh-cn"):
             "icon": dac.Icon(icon="dashboard-outlined"),
             "href": app.get_relative_path("/"),
         },
+        {
+            "key": "openapi",
+            "label": text("openapi_title", locale),
+            "icon": dac.Icon(icon="api-outlined"),
+            "href": app.get_relative_path("/docs"),
+        },
         *groups,
     ]
 

@@ -150,7 +150,7 @@ def configure_dash(app: Dash) -> None:
                                 dcc.Store(id="navigation-index", data=navigation_index(app)),
                                 dcc.Store(
                                     id="route",
-                                    data={"kind": "overview", "key": None},
+                                    data={"kind": "overview", "key": None, "initial_path": "/"},
                                 ),
                                 dac.Sider(
                                     html.Div(

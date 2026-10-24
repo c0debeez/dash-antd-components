@@ -280,7 +280,6 @@ def test_documentation_endpoints_are_registered_with_fastapi_routers():
         "/api/button-download",
         "/api/event-source-get",
         "/api/event-source-post",
-        "/api/chart/examples",
         "/api/chart/generate",
         "/api/socketio/tasks",
         "/api/socketio/tasks/cancel",

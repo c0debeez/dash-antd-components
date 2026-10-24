@@ -12,6 +12,26 @@ SSE_HEADERS = {
 }
 
 
+class EventStreamResponse(StreamingResponse):
+    """Declare the actual streaming media type in generated OpenAPI documents."""
+
+    media_type = "text/event-stream"
+
+
+SSE_RESPONSE_HEADERS = {
+    "Cache-Control": {
+        "description": "Disables response caching and proxy transformations.",
+        "required": True,
+        "schema": {"type": "string", "const": SSE_HEADERS["Cache-Control"]},
+    },
+    "X-Accel-Buffering": {
+        "description": "Disables reverse-proxy buffering for incremental events.",
+        "required": True,
+        "schema": {"type": "string", "const": "no"},
+    },
+}
+
+
 def sse_response(events: Iterable[str] | AsyncIterable[str], delay: float) -> StreamingResponse:
     """Stream encoded server-sent events with the required proxy headers."""
 
@@ -28,4 +48,4 @@ def sse_response(events: Iterable[str] | AsyncIterable[str], delay: float) -> St
             if delay:
                 await asyncio.sleep(delay)
 
-    return StreamingResponse(generate(), media_type="text/event-stream", headers=SSE_HEADERS)
+    return EventStreamResponse(generate(), media_type="text/event-stream", headers=SSE_HEADERS)
