@@ -531,7 +531,10 @@ export const Sortable = ({
     void previousDragSource;
     void previousDropTarget;
     const hasHandle = handle !== undefined && handle !== null;
-    const child = asChild && React.isValidElement(children) ? children : null;
+    const child =
+        asChild && React.isValidElement<React.HTMLAttributes<Element> & React.RefAttributes<Element>>(children)
+            ? children
+            : null;
     const cloneChild =
         child && (!hasHandle || (typeof child.type === "string" && HANDLE_CHILD_TAGS.has(child.type))) ? child : null;
     const requiresWrapper = Boolean(child && !cloneChild);

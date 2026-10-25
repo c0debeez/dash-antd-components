@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import runpy
 import shutil
 import subprocess
@@ -91,16 +92,21 @@ def test_vercel_configures_the_documentation_fastapi_function():
 def test_docs_dependencies_use_the_root_workspace_lock():
     root = tomllib.loads((ROOT.parent / "pyproject.toml").read_text(encoding="utf-8"))
     docs = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    plugin = tomllib.loads((ROOT.parent / "packages/dash-splash-plugin/pyproject.toml").read_text(encoding="utf-8"))
-    assert set(root["tool"]["uv"]["workspace"]["members"]) == {"docs", "packages/dash-splash-plugin"}
+    plugin = tomllib.loads((ROOT.parent.parent / "dash-splash-plugin/pyproject.toml").read_text(encoding="utf-8"))
+    assert set(root["tool"]["uv"]["workspace"]["members"]) == {"docs"}
     assert root["project"]["name"] == "dash-ant-design"
-    assert root["project"]["dependencies"] == ["dash>=3.0.0"]
+    assert root["project"]["dependencies"] == ["dash>=4.5.0rc0"]
     assert docs["project"]["name"] == "dash-ant-design-docs"
     assert {"dash-ant-design", "dash-splash-plugin"} <= set(docs["project"]["dependencies"])
     assert docs["tool"]["uv"]["package"] is False
+    devtools = docs["tool"]["uv"]["sources"]["dash-devtools-plus"]
+    assert devtools["git"] == "https://github.com/c0debeez/dash-devtools-plus.git"
+    assert re.fullmatch(r"[0-9a-f]{40}", devtools["rev"])
+    assert set(devtools) == {"git", "rev"}
     assert docs["tool"]["uv"]["sources"] == {
         "dash-ant-design": {"workspace": True},
-        "dash-splash-plugin": {"workspace": True},
+        "dash-splash-plugin": {"path": "../../dash-splash-plugin", "editable": True},
+        "dash-devtools-plus": devtools,
     }
     assert plugin["project"]["name"] == "dash-splash-plugin"
     assert not (ROOT / "requirements.txt").exists()
@@ -108,7 +114,9 @@ def test_docs_dependencies_use_the_root_workspace_lock():
     lock = tomllib.loads((ROOT.parent / "uv.lock").read_text(encoding="utf-8"))
     package_sources = {package["name"]: package["source"] for package in lock["package"]}
     assert package_sources["dash-ant-design-docs"] == {"virtual": "docs"}
-    assert package_sources["dash-splash-plugin"] == {"editable": "packages/dash-splash-plugin"}
+    assert package_sources["dash-splash-plugin"] == {"editable": "../dash-splash-plugin"}
+    assert package_sources["dash-devtools-plus"] == {"git": f"{devtools['git']}?rev={devtools['rev']}#{devtools['rev']}"}
+    assert not (ROOT.parent / "packages/dash-devtools-plus").exists()
     assert (ROOT / ".python-version").read_text().strip() == "3.13"
     config = json.loads((ROOT / "pyrightconfig.json").read_text())
     assert config["venvPath"] == ".."

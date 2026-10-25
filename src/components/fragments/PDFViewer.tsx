@@ -172,6 +172,7 @@ const PDFViewer = ({
             {src ? (
                 <Document
                     key={src}
+                    suspense={false}
                     file={src}
                     options={documentOptions}
                     loading={<div role="status">Loading PDF...</div>}

@@ -53,7 +53,7 @@ const EventSource = (props: EventSourceProps) => {
     void setProps;
     const latest = useRef(props);
     latest.current = props;
-    const subscription = useRef<EventSourceSubscription>();
+    const subscription = useRef<EventSourceSubscription | undefined>(undefined);
     const headersKey = JSON.stringify(headers ?? {});
     const bodyKey = JSON.stringify(body ?? null);
     const eventsKey = JSON.stringify(events ?? []);

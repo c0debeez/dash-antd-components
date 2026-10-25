@@ -5,7 +5,8 @@ requires-python = ">=3.13"
 dependencies = [
     "dash-ant-design",
     "dash-splash-plugin",
-    "dash[async,fastapi]==4.5.0rc1",
+    # Tested docs runtime; the published component requires Dash >=4.5.0rc0.
+    "dash[async,fastapi]==4.5.0rc2",
     "babel>=2.18.0",
     "fastapi>=0.161.1",
     "httpx>=0.28.1",
@@ -25,7 +26,7 @@ dependencies = [
 
 [dependency-groups]
 dev = ["fonttools[woff]>=4.0", "poethepoet>=0.38,<1", "pypdf>=6", "reportlab>=4"]
-test = ["dash[testing]==4.5.0rc1"]
+test = ["dash[testing]==4.5.0rc2"]
 
 [tool.poe.tasks]
 serve = "python app.py"
@@ -52,4 +53,5 @@ package = false
 
 [tool.uv.sources]
 dash-ant-design = { workspace = true }
-dash-splash-plugin = { workspace = true }
+dash-splash-plugin = { path = "../../dash-splash-plugin", editable = true }
+dash-devtools-plus = { git = "https://github.com/c0debeez/dash-devtools-plus.git", rev = "6677d519c865e2018a3e5de88cc03afe8b46a489" }

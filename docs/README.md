@@ -5,6 +5,24 @@ project root. Python dependencies are declared in `pyproject.toml` and resolved
 in the repository's shared `uv.lock`. Docs-only JavaScript tooling lives in
 `package.json` and uses the shared root `pnpm-lock.yaml`.
 
+## Runtime requirements
+
+| Project | Python | Dash | React |
+| --- | --- | --- | --- |
+| Published component package | >=3.10 | >=4.5.0rc0 | 19.2.4 by default; React 19 only |
+| Documentation development and tests | >=3.13 | 4.5.0rc2 (pinned) | 19.2.4 |
+
+Dash 4.5.0rc0 is the minimum supported release because it supplies the React
+19.2.4 runtime. Older Dash versions are excluded by the component package's
+installation requirements. The docs app pins the newer tested release rather
+than changing that public minimum.
+
+Importing `dash_antd_components` selects React 19.2.4 before the first page is
+served. React/ReactDOM come from Dash, not a second component-bundled runtime.
+No `REACT_VERSION` environment variable is needed for `python app.py`; remove
+any previous React 18 override before starting the app. An explicit override
+must select a React 19 version provided by the installed Dash release.
+
 Install from the repository root, then run docs tasks from this directory:
 
 ```bash
@@ -22,11 +40,38 @@ scripts), install the docs development and test groups with
 `uv sync --python 3.13 --package dash-ant-design-docs --group dev --group test`.
 
 Change documentation dependencies in this directory's `pyproject.toml` and
-run `uv lock` at the repository root. The component package and vendored
-`packages/dash-splash-plugin` are editable workspace dependencies. Do not add
+run `uv lock` at the repository root.
+`../dash-splash-plugin` is the editable splash-plugin source checkout, configured
+as `../../dash-splash-plugin` relative to this directory. Clone that repository
+beside this one before `uv sync`; no copy under `packages/` is used. Do not add
 a nested `uv.lock` or virtual environment. Pyright uses the root `.venv`.
 Tailwind and Pyright belong to this directory's `package.json`; TypeScript
 remains in the component package. Do not add a nested pnpm lockfile.
+
+The splash package contains prebuilt React modules and licenses; production
+does not need Node or the upstream animation repositories. Until the refactor is
+published to PyPI, CI/deployment must explicitly check out `dash-splash-plugin`
+beside this repository before installing dependencies. After publishing, replace
+only its local `[tool.uv.sources]` override with the released PyPI requirement and
+regenerate the lockfile. A remote deployment cannot resolve a missing sibling
+checkout; no vendored fallback is kept under `packages/`.
+
+The startup animation is configured before Dash is created in
+`src/extensions/init_dash.py`, using separate library and loader names:
+
+```python
+setup(
+    library="antd",
+    loader="antd",
+    background=DOCS_LIGHT_THEME.get("token", {})["colorBgLayout"],
+    dark_background=DOCS_DARK_THEME.get("token", {})["colorBgLayout"],
+)
+```
+
+This preserves the four-dot animation and matches the docs light/dark background.
+To change animations, use kebab-case names such as `library="spinners", loader="bar"`
+or `library="flicker", loader="mail"`; omit the trailing `-loader` suffix.
+The plugin default is `library="loading-ui", loader="fade-arc"`.
 
 The app lives in `src/`, demos in `src/layouts/`, callbacks in `src/callbacks/`,
 and documentation prose in `src/resources/markdown/`. Run
@@ -297,10 +342,35 @@ Canvas text. When web fonts finish loading, it clears cached text measurements
 and recalculates the layout so content-sized headers and values remain readable.
 
 The Vercel project root is this `docs/` directory. Vercel installs from
-`docs/pyproject.toml` and the shared root `uv.lock`; both the component and
-the bundled startup plugin are workspace dependencies. Enable Vercel's
-inclusion of source files outside the Root Directory so it can read the
-workspace root and `packages/dash-splash-plugin`.
+`docs/pyproject.toml` and the shared root `uv.lock`. The component is a workspace
+dependency and the startup plugin is an editable sibling checkout. Enable
+Vercel's inclusion of source files outside the Root Directory so it can read
+the workspace root and that sibling. Devtools Plus is fetched directly from Git.
+
+Devtools Plus is installed by uv from the public fork
+[`c0debeez/dash-devtools-plus`](https://github.com/c0debeez/dash-devtools-plus/tree/fix/host-theme),
+pinned to commit `6677d519c865e2018a3e5de88cc03afe8b46a489` in
+`[tool.uv.sources]`. It is based on upstream `v0.1.4`, with its original MIT
+license and source revision preserved. Its controls, native toolbar skins,
+monitoring charts and traceback frames follow the host light/dark theme without
+resetting the selected skin. Built assets are included in the Git commit, so
+installation needs neither npm nor a vendored package directory.
+
+The standalone source clone is `/home/ubuntu/projects/dash-devtools-plus`:
+
+```bash
+cd /home/ubuntu/projects/dash-devtools-plus
+git switch fix/host-theme
+npm ci
+npm run test:frontend
+npm run build
+```
+
+After editing, commit and push the rebuilt assets, update the pinned `rev` in
+this directory's `pyproject.toml`, then run `uv lock` and `uv sync` from the
+application repository. Local source edits are not imported automatically by
+the docs app. This dependency remains docs-only; it is not part of the component
+library's published runtime requirements.
 
 Vercel's configured build step publishes the checked-in assets to `public/assets`
 for CDN delivery and excludes the large original PDF gallery assets from the

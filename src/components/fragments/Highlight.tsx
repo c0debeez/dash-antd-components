@@ -28,7 +28,7 @@ const Highlight = ({
 }: HighlightProps) => {
     const { token } = antdTheme.useToken();
     const [copied, setCopied] = useState(false);
-    const copiedResetTimer = useRef<number>();
+    const copiedResetTimer = useRef<number | undefined>(undefined);
     const mounted = useRef(true);
     const resolvedTheme = useMemo(() => resolveHighlightTheme(theme, token), [theme, token]);
     const normalizedLanguage = normalizeHighlightLanguage(language);

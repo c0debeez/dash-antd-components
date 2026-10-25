@@ -5,11 +5,12 @@ This file is the operational handoff for agents working in this repository. Read
 ## Repository State
 
 - The worktree is intentionally dirty and contains a large, connected migration. Never reset, restore, or delete changes just because they are uncommitted.
-- The docs application and Vercel root live in `docs/`. Python dependencies and tasks are declared in `docs/pyproject.toml` and share the root `uv.lock` and `.venv` through a workspace with `packages/dash-splash-plugin`. Docs-only JavaScript tools live in `docs/package.json` and share the root pnpm lockfile. Vercel must include files outside its Root Directory. Do not add docs dependencies to the component's published runtime requirements.
+- The docs application and Vercel root live in `docs/`. Python dependencies and tasks are declared in `docs/pyproject.toml` and share the root `uv.lock` and `.venv`. The splash plugin is an editable sibling checkout at `../dash-splash-plugin`, not a vendored workspace member. Until published to PyPI, deployment must explicitly check out that sibling before dependency installation. Docs-only JavaScript tools live in `docs/package.json` and share the root pnpm lockfile. Vercel must include files outside its Root Directory. Do not add docs dependencies to the component's published runtime requirements.
 - Do not commit or stage changes unless explicitly asked; leave the worktree dirty and summarize your edits (files touched, commands run, remaining failures) in your final handoff message.
 - Work with edits already present in a file. Do not use `git checkout --`, `git reset --hard`, or broad generated-file cleanup.
 - Current package version is `0.1.1`; the React package is `dash-ant-design` and the Python namespace is `dash_antd_components`.
-- Ant Design is pinned to `^6.6.6`. Dash supports `>=3.0.0`; docs development currently uses Dash 4.
+- Ant Design is pinned to `^6.6.7`. The component requires Dash `>=4.5.0rc0` and React 19 only; importing it selects Dash's React 19.2.4 runtime by default. Docs development and tests pin Dash `4.5.0rc2` and require Python `>=3.13`.
+- Devtools Plus is a docs-only Git dependency pinned to the `c0debeez/dash-devtools-plus` fork. Its source clone is `/home/ubuntu/projects/dash-devtools-plus`, on `fix/host-theme`; do not vendor it under `packages/` or add it as a workspace member. Rebuild and push assets before updating the full `rev` in `docs/pyproject.toml` and regenerating `uv.lock`.
 - G6, L7, and X6 sources/docs/tests are currently removed in the worktree. Treat this as existing project direction, not collateral to restore.
 - Legacy public compound wrappers are being removed in favor of modern JSON APIs: Tabs `items`, Collapse `items`, Timeline `items`, Menu `items`, Table `columns`, and Tree `treeData`. Do not remove legitimate child APIs such as Layout, Card, Skeleton, Typography, or Table summary components.
 
@@ -34,7 +35,7 @@ This file is the operational handoff for agents working in this repository. Read
 
 ## Technology Stack
 
-- TypeScript 5.9, React 18/19-compatible wrappers, Ant Design 6.6
+- TypeScript 5.9, React 19 wrappers and type definitions, Ant Design 6.6
 - Plotly Dash component generation through `dash-generate-components`
 - Webpack 5 with `@plotly/webpack-dash-dynamic-import`
 - AntV G2 and S2 exposed as the lazy `Chart` and `Sheet` extensions, plus Infographic
@@ -60,7 +61,7 @@ scripts/                      component metadata, semantic DOM, and icon generat
 tests/                        component contract tests
 webpack.config.js             UMD build, lazy chunks, shared cache groups
 docs/                       FastAPI documentation app and Vercel root, demos, translations, and browser tests
-packages/dash-splash-plugin/ Vendored startup plugin workspace member
+../dash-splash-plugin/       Separate startup plugin repository, editable docs dependency
 ```
 
 ## Code Navigation

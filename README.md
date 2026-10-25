@@ -193,20 +193,22 @@ remain permissive; improve their source metadata rather than patching the output
 
 ## React compatibility
 
-The package requires Dash 3 or newer. React is provided by Dash at runtime and is not bundled or selected when this package is imported. The JavaScript bundle supports React 18.3.1 and React 19.
+The package requires Python >=3.10, Dash >=4.5.0rc0 and React 19. Dash releases
+before 4.5.0rc0 do not provide the required React 19.2.4 runtime and are excluded
+by the package's installation requirements. Importing
+`dash_antd_components` selects Dash's React 19.2.4 runtime by default, before
+the application serves its first page. React is provided by Dash and is not
+bundled with the components. React 18 is no longer supported.
 
-React 18.3.1 remains the build and typing baseline. Runtime dependency upgrades
-must retain support for both React 18 and 19; the Video.js packages are upgraded
-together. React-PDF stays on version 10 because version 11 requires React 19.
-On Dash 4.5.0rc1 or newer, React 19.2.4 is available without a custom loader;
-older supported Dash versions can continue using their React 18 runtime.
+The docs application requires Python >=3.13 and pins Dash 4.5.0rc2 for reproducible
+development and tests; this does not raise the published component's minimum
+Dash version. See [docs setup](docs/README.md) for installation and startup.
+
+The build uses React/ReactDOM 19.2.4 and React 19 type definitions. React-PDF 11
+uses the matching PDF.js 6.3.289 runtime and worker. Video.js packages remain
+version-aligned. An explicit `REACT_VERSION` must be a React 19 version
+available in the installed Dash release:
 
 ```bash
 REACT_VERSION=19.2.4 python app.py
-```
-
-To run an application with React 18:
-
-```bash
-REACT_VERSION=18.3.1 python app.py
 ```

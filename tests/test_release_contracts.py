@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import json
+import os
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import dash_antd_components as dac
 from dash_antd_components import _imports_
+from packaging.requirements import Requirement
 
 ROOT = Path(__file__).parents[1]
 PACKAGE = ROOT / "dash_antd_components"
@@ -111,12 +115,12 @@ def test_package_versions_are_synchronized():
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
 
     assert package["version"] == package_info["version"] == dac.__version__ == "0.1.1"
-    assert package["peerDependencies"]["react"] == "^18.3.1 || ^19.0.0"
-    assert package["peerDependencies"]["react-dom"] == "^18.3.1 || ^19.0.0"
-    assert package["devDependencies"]["react"] == package["devDependencies"]["react-dom"] == "18.3.1"
-    assert package["devDependencies"]["@types/react"].startswith("^18.")
-    assert package["devDependencies"]["@types/react-dom"].startswith("^18.")
-    assert '"dash>=3.0.0"' in pyproject
+    assert package["peerDependencies"]["react"] == "^19.2.4"
+    assert package["peerDependencies"]["react-dom"] == "^19.2.4"
+    assert package["devDependencies"]["react"] == package["devDependencies"]["react-dom"] == "19.2.4"
+    assert package["devDependencies"]["@types/react"].startswith("^19.")
+    assert package["devDependencies"]["@types/react-dom"].startswith("^19.")
+    assert '"dash>=4.5.0rc0"' in pyproject
 
 
 def test_javascript_bundle_externalizes_react():
@@ -126,3 +130,53 @@ def test_javascript_bundle_externalizes_react():
     assert 'require("react-dom/client")' in bundle[:500]
     assert "node_modules/react/cjs/react" not in bundle
     assert "node_modules/react-dom/cjs/react-dom-client" not in bundle
+
+
+def test_dash_requirement_starts_with_the_first_react_19_release():
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    requirement = re.search(r'"(dash>=[^"]+)"', pyproject)
+    assert requirement is not None
+    specifier = Requirement(requirement.group(1)).specifier
+    for version in ("3.4.0", "4.4.1", "4.5.0.dev0"):
+        assert not specifier.contains(version, prereleases=True)
+    for version in ("4.5.0rc0", "4.5.0rc1", "4.5.0rc2", "4.5.0", "4.6.0"):
+        assert specifier.contains(version, prereleases=True)
+
+
+def test_import_selects_dash_react_19_runtime():
+    environment = dict(os.environ)
+    environment.pop("REACT_VERSION", None)
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import dash_antd_components; from dash import _dash_renderer; "
+            "print(_dash_renderer._js_dist_dependencies[0]['relative_package_path']['prod'])",
+        ],
+        env=environment,
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    assert "react@19.2.4.min.js" in result.stdout
+    assert "react-dom@19.2.4.min.js" in result.stdout
+
+
+def test_import_rejects_explicit_react_18_runtime():
+    result = subprocess.run(
+        [sys.executable, "-c", "import dash_antd_components"],
+        env={**os.environ, "REACT_VERSION": "18.3.1"},
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+    )
+    assert result.returncode != 0
+    assert "dash-ant-design requires React 19" in result.stderr
+
+
+def test_pdf_runtime_worker_versions_match_and_preserve_loading_callbacks():
+    package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+    react_pdf = json.loads((ROOT / "node_modules/react-pdf/package.json").read_text(encoding="utf-8"))
+    assert package["dependencies"]["pdfjs-dist"] == react_pdf["dependencies"]["pdfjs-dist"]
+    assert "suspense={false}" in (ROOT / "src/components/fragments/PDFViewer.tsx").read_text(encoding="utf-8")

@@ -85,13 +85,13 @@ const TableSortableColumns = ({
     configs,
     onOrderChange,
 }: {
-    table: React.ReactElement;
+    table: React.ReactElement<{ columns: Array<Record<string, unknown>>; components?: Record<string, unknown> }>;
     configs: TableColumnDragConfig[];
     onOrderChange: (ids: Array<string | number>) => void;
 }) => {
     const { token } = antdTheme.useToken();
     const { direction } = useContext(ConfigProvider.ConfigContext);
-    const tableProps = table.props as { columns: Array<Record<string, unknown>>; components?: Record<string, unknown> };
+    const tableProps = table.props;
     const [state, setState] = useState<DragState>({ active: null, over: null });
     const [drag, setDrag] = useState<{
         configs: TableColumnDragConfig[];
