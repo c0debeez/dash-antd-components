@@ -260,7 +260,6 @@ def register_callbacks(app) -> None:
     app.clientside_callback(
         ClientsideFunction(namespace="openapi", function_name="cancel"),
         Output("openapi-cancel-sink", "children"),
-        Input("openapi-cancel", "n_clicks"),
         Input("openapi-debugger", "n_close"),
         prevent_initial_call=True,
     )

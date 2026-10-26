@@ -162,12 +162,6 @@ def sidebar_items(app, locale="zh-cn"):
             "icon": dac.Icon(icon="dashboard-outlined"),
             "href": app.get_relative_path("/"),
         },
-        {
-            "key": "openapi",
-            "label": text("openapi_title", locale),
-            "icon": dac.Icon(icon="api-outlined"),
-            "href": app.get_relative_path("/docs"),
-        },
         *groups,
     ]
 
@@ -182,7 +176,9 @@ def sidebar_labels(app) -> dict[str, dict[str, str]]:
             labels.update(collect(item.get("children", [])))
         return labels
 
-    return {locale: collect(sidebar_items(app, locale)) for locale in ("zh-cn", "en-us")}
+    return {
+        locale: {**collect(sidebar_items(app, locale)), "openapi": text("openapi_title", locale)} for locale in ("zh-cn", "en-us")
+    }
 
 
 def chrome_labels() -> dict[str, dict[str, str]]:

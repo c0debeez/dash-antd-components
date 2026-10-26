@@ -21528,12 +21528,6 @@ msgstr ""
 msgid "demo.infographic-export-image.title"
 msgstr ""
 
-msgid "demo.infographic-llm-generation.description"
-msgstr ""
-
-msgid "demo.infographic-llm-generation.title"
-msgstr ""
-
 msgid "demo.infographic-json-options.description"
 msgstr ""
 
@@ -22533,12 +22527,6 @@ msgid "content.删除选中"
 msgstr ""
 
 msgid "content.清空"
-msgstr ""
-
-msgid "demo.chart-openai.title"
-msgstr ""
-
-msgid "demo.chart-openai.description"
 msgstr ""
 
 #, python-brace-format
@@ -25197,36 +25185,6 @@ msgstr ""
 msgid "api_docs.paths/~1api~1event-source-post/post/responses/422/description"
 msgstr ""
 
-msgid "api_docs.tags/Chart"
-msgstr ""
-
-msgid "api_docs.paths/~1api~1chart~1generate/post/summary"
-msgstr ""
-
-msgid "api_docs.paths/~1api~1chart~1generate/post/description"
-msgstr ""
-
-msgid "api_docs.paths/~1api~1chart~1generate/post/responses/200/description"
-msgstr ""
-
-msgid "api_docs.paths/~1api~1chart~1generate/post/responses/422/description"
-msgstr ""
-
-msgid "api_docs.tags/infographic"
-msgstr ""
-
-msgid "api_docs.paths/~1infographic-llm-sse/post/summary"
-msgstr ""
-
-msgid "api_docs.paths/~1infographic-llm-sse/post/description"
-msgstr ""
-
-msgid "api_docs.paths/~1infographic-llm-sse/post/responses/200/description"
-msgstr ""
-
-msgid "api_docs.paths/~1infographic-llm-sse/post/responses/422/description"
-msgstr ""
-
 msgid "api_docs.tags/markdown"
 msgstr ""
 
@@ -25308,18 +25266,6 @@ msgstr ""
 msgid "api_docs.paths/~1api~1socketio~1tasks~1cancel/post/responses/422/description"
 msgstr ""
 
-msgid "api_docs.components/schemas/ChartGenerateRequest/properties/prompt/title"
-msgstr ""
-
-msgid "api_docs.components/schemas/ChartGenerateRequest/properties/prompt/description"
-msgstr ""
-
-msgid "api_docs.components/schemas/ChartGenerateRequest/title"
-msgstr ""
-
-msgid "api_docs.components/schemas/ChartGenerateRequest/description"
-msgstr ""
-
 msgid "api_docs.components/schemas/EventSourcePost/properties/message/title"
 msgstr ""
 
@@ -25336,18 +25282,6 @@ msgid "api_docs.components/schemas/HTTPValidationError/properties/detail/title"
 msgstr ""
 
 msgid "api_docs.components/schemas/HTTPValidationError/title"
-msgstr ""
-
-msgid "api_docs.components/schemas/InfographicGenerateRequest/properties/prompt/title"
-msgstr ""
-
-msgid "api_docs.components/schemas/InfographicGenerateRequest/properties/prompt/description"
-msgstr ""
-
-msgid "api_docs.components/schemas/InfographicGenerateRequest/title"
-msgstr ""
-
-msgid "api_docs.components/schemas/InfographicGenerateRequest/description"
 msgstr ""
 
 msgid "api_docs.components/schemas/SocketTaskRequest/properties/task/title"
@@ -25518,6 +25452,27 @@ msgstr ""
 msgid "ui.openapi_bearer"
 msgstr ""
 
+msgid "ui.openapi_bearer_http"
+msgstr ""
+
+msgid "ui.openapi_auth_type"
+msgstr ""
+
+msgid "ui.openapi_auth_scheme"
+msgstr ""
+
+msgid "ui.openapi_auth_header"
+msgstr ""
+
+msgid "ui.openapi_auth_location"
+msgstr ""
+
+msgid "ui.openapi_bearer_help"
+msgstr ""
+
+msgid "ui.openapi_close"
+msgstr ""
+
 msgid "ui.openapi_raw"
 msgstr ""
 
@@ -25656,18 +25611,6 @@ msgstr ""
 msgid "api_docs.paths/~1api~1event-source-post/post/responses/200/headers/X-Accel-Buffering/description"
 msgstr ""
 
-msgid "api_docs.paths/~1api~1chart~1generate/post/responses/200/headers/Cache-Control/description"
-msgstr ""
-
-msgid "api_docs.paths/~1api~1chart~1generate/post/responses/200/headers/X-Accel-Buffering/description"
-msgstr ""
-
-msgid "api_docs.paths/~1infographic-llm-sse/post/responses/200/headers/Cache-Control/description"
-msgstr ""
-
-msgid "api_docs.paths/~1infographic-llm-sse/post/responses/200/headers/X-Accel-Buffering/description"
-msgstr ""
-
 msgid "api_docs.paths/~1markdown-sse/get/responses/200/headers/Cache-Control/description"
 msgstr ""
 
@@ -25705,4 +25648,16 @@ msgid "ui.openapi_max_items"
 msgstr ""
 
 msgid "ui.openapi_constant"
+msgstr ""
+
+msgid "demo.chart-scenarios.title"
+msgstr ""
+
+msgid "demo.chart-scenarios.description"
+msgstr ""
+
+msgid "demo.infographic-prerecorded.title"
+msgstr ""
+
+msgid "demo.infographic-prerecorded.description"
 msgstr ""

@@ -400,10 +400,12 @@ def test_chart_builtin_button_exports_image_in_browser(dash_duo):
     dash_duo.driver.execute_script(
         """
         window.__testedG2Export = null;
-        const originalCreateObjectURL = URL.createObjectURL.bind(URL);
-        URL.createObjectURL = function (blob) {
-            window.__testedG2Export = {type: blob.type, size: blob.size};
-            return originalCreateObjectURL(blob);
+        const originalClick = HTMLAnchorElement.prototype.click;
+        HTMLAnchorElement.prototype.click = function () {
+            if (this.download === 'tested-chart-chart.png' && this.href.startsWith('data:image/png')) {
+                window.__testedG2Export = {type: 'image/png', size: atob(this.href.split(',')[1]).length};
+            }
+            return originalClick.call(this);
         };
         """
     )

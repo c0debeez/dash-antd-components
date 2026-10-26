@@ -49,7 +49,7 @@ def reference_browser(dash_duo):
         wait.until(lambda _: server.started)
         driver.set_window_size(1600, 1100)
         driver.get(f"http://127.0.0.1:{listener.getsockname()[1]}/docs")
-        wait.until(lambda browser: len(browser.find_elements(By.CSS_SELECTOR, "#openapi-menu .ant-menu-item")) == 10)
+        wait.until(lambda browser: len(browser.find_elements(By.CSS_SELECTOR, "#openapi-menu .ant-menu-item")) == 8)
         yield driver, wait, bodies
     finally:
         server.should_exit = True
@@ -93,22 +93,41 @@ def test_reference_localization_examples_upload_and_privacy(reference_browser, d
     assert "API 文档" in driver.find_element(By.ID, "openapi-title").text
     assert "下载文件" in driver.find_element(By.ID, "openapi-detail").text
     assert "文档示例" in driver.find_element(By.ID, "openapi-menu").text
+    assert driver.find_element(By.ID, "header-api-docs").get_attribute("aria-current") == "page"
+    assert driver.execute_script("""
+        const icon=document.querySelector('#header-api-docs .dac-icon-component > span');
+        const style=getComputedStyle(icon);
+        return style.maskImage.includes('/assets/images/api-docs.svg') && icon.clientWidth===20 && icon.clientHeight===20;
+    """)
+    assert not driver.find_elements(By.CSS_SELECTOR, "#sidebar-menu .ant-menu-item-selected")
+    assert driver.execute_script("""
+        const button=document.getElementById('header-api-docs').getBoundingClientRect();
+        const theme=document.getElementById('theme-trigger').getBoundingClientRect();
+        return button.left>=theme.right && Math.abs(button.top-theme.top)<2;
+    """)
     assert (
         driver.execute_script(
             "return getComputedStyle(document.querySelector('.openapi-grid')).gridTemplateColumns.split(' ').length"
         )
         == 3
     )
-    assert driver.find_element(By.ID, "sider").is_displayed()
+    assert not driver.find_element(By.ID, "sider").is_displayed()
+    assert driver.find_element(By.ID, "header").is_displayed()
     select_operation(driver, wait, "POST", "/api/upload")
     wait.until(lambda browser: '"success": true' in browser.find_element(By.ID, "openapi-response-example").text)
     assert not driver.find_element(By.ID, "openapi-generated").is_displayed()
     assert "请求正文结构" in driver.find_element(By.ID, "openapi-request-schema").text
     choose_segment(driver, "openapi-example-language", "Python")
-    wait.until(lambda browser: "httpx.request" in browser.find_element(By.ID, "openapi-request-example").text)
+    wait.until(lambda browser: "requests.request" in browser.find_element(By.ID, "openapi-request-example").text)
     driver.find_element(By.ID, "openapi-authorize").click()
     token = driver.find_element(By.ID, "openapi-token")
     wait.until(lambda _: token.is_displayed())
+    modal_text = driver.execute_script("return arguments[0].closest('[role=dialog]').textContent", token)
+    assert "Authorization: Bearer <token>" in modal_text
+    assert driver.execute_script("""
+        return getComputedStyle(document.getElementById('openapi-auth-clear')).backgroundColor !== 'rgba(0, 0, 0, 0)';
+    """)
+    driver.save_screenshot(str(tmp_path / "reference-authorization.png"))
     token.send_keys("private-doc-token")
     driver.find_element(By.ID, "openapi-auth-save").click()
     wait.until(lambda browser: "已授权" in browser.find_element(By.ID, "openapi-authorize").text)
@@ -127,6 +146,7 @@ def test_reference_localization_examples_upload_and_privacy(reference_browser, d
     wait.until(lambda browser: "未提供上传文件" in browser.find_element(By.ID, "openapi-responses").text)
     driver.find_element(By.ID, "language-trigger").click()
     wait.until(lambda browser: "OpenAPI Documentation" in browser.find_element(By.ID, "openapi-title").text)
+    assert driver.find_element(By.ID, "header-api-docs").get_attribute("aria-label") == "API Documentation"
     assert "Button Download" in driver.find_element(By.ID, "openapi-detail").text
     select_operation(driver, wait, "POST", "/api/upload")
     wait.until(lambda browser: "Accept upload examples" in browser.find_element(By.ID, "openapi-detail").text)
@@ -155,6 +175,7 @@ def test_reference_localization_examples_upload_and_privacy(reference_browser, d
     )
     driver.save_screenshot(str(tmp_path / "reference-light.png"))
     driver.set_window_size(390, 844)
+    assert driver.find_element(By.ID, "header-api-docs").is_displayed()
     wait.until(lambda browser: not browser.execute_script("return document.getElementById('openapi-directory-details').open"))
     assert driver.execute_script("const g=document.querySelector('.openapi-grid'); return g.scrollWidth<=g.clientWidth")
     choose_segment(driver, "openapi-example-view", "Response example")
@@ -177,7 +198,8 @@ def test_schema_generated_field_editor_submits_without_python_roundtrip(referenc
     wait.until(lambda browser: "private-stream-prompt" in browser.find_element(By.ID, "openapi-body").get_attribute("value"))
     driver.find_element(By.ID, "openapi-send").click()
     wait.until(lambda browser: "data:" in browser.find_element(By.ID, "openapi-response").text)
-    driver.find_element(By.ID, "openapi-cancel").click()
-    wait.until(lambda browser: "取消" in browser.find_element(By.ID, "openapi-status").text)
+    assert not driver.find_elements(By.ID, "openapi-cancel")
+    close_debugger(driver, wait)
+    wait.until(lambda browser: "取消" in browser.find_element(By.ID, "openapi-status").get_attribute("textContent"))
     assert all(b"private-stream-prompt" not in body for body in bodies)
     assert dash_duo.get_logs() == []

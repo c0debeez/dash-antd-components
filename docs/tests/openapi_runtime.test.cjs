@@ -343,6 +343,55 @@ test("multipart examples assign their own boundary and include Pydantic binary f
     );
 });
 
+test("requests samples execute with typed JSON, UTF-8 raw bodies and incremental SSE", () => {
+    const api = runtime();
+    for (const media of ["application/json", "text/plain"]) {
+        const payload = { prompt: "中文 O'Reilly\\path", active: false, count: 0, missing: null };
+        const text = media.includes("json") ? JSON.stringify(payload) : "中文 raw\nbody";
+        const operation = {
+            path: "/generate",
+            method: "POST",
+            parameters: [],
+            responses: { 200: { content: { "text/event-stream": {} } } },
+        };
+        const template = { parameters: [], media, body: text };
+        const [python] = api.examples(operation, template, "python", "/api/openapi.json");
+        const [shell] = api.examples(operation, template, "shell", "/api/openapi.json");
+        assert.match(shell, /curl --no-buffer --request POST/);
+        assert.match(shell, /accept: text\/event-stream/);
+        assert.match(python, /import requests/);
+        assert.doesNotMatch(python, /httpx|content=/);
+        const harness = `import sys, types, json
+class Response:
+    status_code = 200
+    def __enter__(self): return self
+    def __exit__(self, *args): pass
+    def iter_lines(self, **kwargs):
+        assert kwargs == {"chunk_size": 1, "decode_unicode": True}
+        return iter(["data: ready", ""])
+def request(*args, **kwargs):
+    assert kwargs["timeout"] == (10, 60)
+    assert kwargs["stream"] is True
+    assert kwargs["allow_redirects"] is False
+    print("CAPTURE:" + json.dumps(kwargs, default=lambda value: value.decode("utf-8")))
+    return Response()
+sys.modules["requests"] = types.SimpleNamespace(request=request)
+exec(sys.stdin.read())
+`;
+        const result = spawnSync("python3", ["-c", harness], { input: python, encoding: "utf8" });
+        assert.equal(result.status, 0, result.stderr);
+        const captured = JSON.parse(
+            result.stdout
+                .split("\n")
+                .find((line) => line.startsWith("CAPTURE:"))
+                .slice(8)
+        );
+        assert.equal(captured.headers.accept, "text/event-stream");
+        if (media.includes("json")) assert.deepEqual(captured.json, payload);
+        else assert.equal(captured.data, text);
+    }
+});
+
 test("field editors preserve false and zero and prevent invalid JSON submission", () => {
     const api = runtime();
     const template = {

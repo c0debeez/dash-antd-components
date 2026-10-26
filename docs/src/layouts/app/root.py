@@ -436,6 +436,40 @@ def configure_dash(app: Dash) -> None:
                                                             placement="bottomRight",
                                                             trigger=["hover"],
                                                         ),
+                                                        dac.Tooltip(
+                                                            dac.Button(
+                                                                id="header-api-docs",
+                                                                href=app.get_relative_path("/docs"),
+                                                                type="text",
+                                                                icon=dac.Icon(
+                                                                    html.Span(
+                                                                        style={
+                                                                            "display": "block",
+                                                                            "width": "1em",
+                                                                            "height": "1em",
+                                                                            "backgroundColor": "currentColor",
+                                                                            "maskImage": f"url({app.get_asset_url('images/api-docs.svg')})",
+                                                                            "maskSize": "contain",
+                                                                            "maskRepeat": "no-repeat",
+                                                                            "maskPosition": "center",
+                                                                        },
+                                                                        **cast(Any, {"aria-hidden": "true"}),
+                                                                    ),
+                                                                    style={"fontSize": 20},
+                                                                ),
+                                                                className="h-8! w-8! px-3.75! py-0!",
+                                                                style=HEADER_ICON_BUTTON_STYLE,
+                                                                **cast(
+                                                                    Any,
+                                                                    {
+                                                                        "aria-label": text("openapi_title", "zh-cn"),
+                                                                        "aria-current": "false",
+                                                                    },
+                                                                ),
+                                                            ),
+                                                            id="header-api-tooltip",
+                                                            title=text("openapi_title", "zh-cn"),
+                                                        ),
                                                     ],
                                                     align="center",
                                                     className=(

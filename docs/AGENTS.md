@@ -3,9 +3,9 @@
 This `docs/` directory is the Vercel root and owns the Dash/FastAPI app,
 examples, translations, API services, generated assets, and docs tests. Python
 dependencies live in `docs/pyproject.toml`, with one root `uv.lock` and `.venv`.
-Deployment resolves that project and its workspace dependencies: the component
-library and `packages/dash-splash-plugin`. Vercel must include files outside
-the docs Root Directory.
+Deployment resolves the component workspace dependency and the editable sibling
+checkout at `../dash-splash-plugin`. Check out that sibling before installing
+dependencies. Vercel must include files outside the docs Root Directory.
 Docs Python tasks live in `docs/pyproject.toml`; docs-only JavaScript tools live
 in `docs/package.json` and share the root pnpm lockfile. Do not add a nested
 pnpm configuration, Python lockfile or virtual environment inside docs.
@@ -36,6 +36,5 @@ locale catalogs, CSS, and subset font belong here. The JavaScript bundle and
 generated Python classes belong in the component project.
 
 Run `uv lock` after changing docs dependencies; do not add a generated
-`requirements.txt`. Existing PDF/MCP expectations may lag component APIs; keep
-those failures separate from dependency migration regressions. Browser tests
-require a working ChromeDriver environment.
+`requirements.txt`. Browser tests require ChromeDriver matching the installed
+Chrome version.

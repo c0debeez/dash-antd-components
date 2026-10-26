@@ -1,4 +1,4 @@
-"""Canonical prerecorded demo prompts shared by API metadata and layouts."""
+"""Localized scenario descriptions shared by prerecorded examples and offline tools."""
 
 OPENAI_PROMPT_SCENARIOS = {
     "revenue-target": {

@@ -16,6 +16,7 @@ def test_docs_startup_loading_matches_layout_background():
     try:
         create_app()
         config = get_config()
+        assert config.library == "antd"
         assert config.loader == "antd"
         if hasattr(config, "background"):
             assert config.background == "#ffffff"
@@ -171,11 +172,24 @@ def test_message_docs_match_official_demos_without_dash_ribbons(dash_duo):
     try:
         server = create_app()
         dash_duo.start_server(server.state.dash)
+        dash_duo.driver.execute_script(
+            "localStorage.setItem('preferences', JSON.stringify({theme:'system', locale:'zh-cn'}));"
+        )
         dash_duo.driver.get(f"{dash_duo.server_url}/components/message")
         dash_duo.wait_for_element("#message-basic-open", timeout=30)
 
         cards = dash_duo.driver.find_elements(By.CSS_SELECTOR, '[data-usage-demo-id^="message-"]')
-        assert len(cards) == 8
+        assert {card.get_attribute("data-usage-demo-id") for card in cards} == {
+            "message-basic",
+            "message-duration",
+            "message-loading",
+            "message-types",
+            "message-config",
+            "message-stack",
+            "message-update",
+            "message-sequence",
+            "message-semantic-style",
+        }
         assert dash_duo.driver.find_elements(By.CSS_SELECTOR, ".ant-ribbon") == []
 
         dash_duo.find_element("#message-basic-open").click()
@@ -224,6 +238,7 @@ def test_message_docs_match_official_demos_without_dash_ribbons(dash_duo):
                 type_buttons[button_id["index"]] = button
         for message_type in ("success", "error", "warning"):
             button = type_buttons[message_type]
+            dash_duo.driver.execute_script("arguments[0].scrollIntoView({block:'center'});", button)
             button.click()
             dash_duo.wait_for_element(f".ant-message-notice-icon-{message_type}", timeout=10)
 
@@ -253,9 +268,9 @@ def test_message_docs_match_official_demos_without_dash_ribbons(dash_duo):
         object_title = object_notice.find_element(By.CSS_SELECTOR, ".ant-message-notice-title")
         assert "35, 120, 4" in inline_style(object_title, "color")
 
-        dash_duo.find_element("#message-style-function").click()
+        dash_duo.find_element("#message-style-python").click()
         function_notice = WebDriverWait(dash_duo.driver, 3).until(
-            lambda driver: find_notice(driver, "This is a message with function styles")
+            lambda driver: find_notice(driver, "This is a message with Python styles")
         )
         assert isinstance(function_notice, WebElement)
         assert "255, 242, 240" in inline_style(function_notice, "background-color")

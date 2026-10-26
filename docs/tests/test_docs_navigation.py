@@ -88,6 +88,25 @@ def test_initial_navigation_avoids_redundant_server_responses():
     assert render(route, "zh-cn", "overview", "zh-cn") == (no_update, no_update, no_update)
 
 
+def test_api_documentation_uses_an_icon_only_header_button():
+    app = Dash(__name__)
+    configure_dash(app)
+    button = _component_by_id(app.layout, "header-api-docs")
+    assert _component_by_id(_component_by_id(app.layout, "sider"), "header-api-docs") is None
+    props = component_props(button)
+    assert props["href"] == app.get_relative_path("/docs")
+    assert not props.get("children")
+    icon = component_props(props["icon"])
+    assert component_props(icon["children"])["style"]["maskImage"] == f"url({app.get_asset_url('images/api-docs.svg')})"
+    assert component_props(icon["children"])["style"]["backgroundColor"] == "currentColor"
+    assert props["aria-label"] == "API 文档"
+    for locale, title in (("zh-cn", "API 文档"), ("en-us", "API Documentation")):
+        items = sidebar_items(app, locale)
+        assert all(item["key"] != "openapi" for item in items)
+        assert all(child["key"] != "openapi" for item in items for child in item.get("children", []))
+        assert sidebar_labels(app)[locale]["openapi"] == title
+
+
 def test_header_displays_library_version_next_to_brand_and_centers_search():
     app = Dash(__name__)
     configure_dash(app)
@@ -101,6 +120,8 @@ def test_header_displays_library_version_next_to_brand_and_centers_search():
     assert component_props(version)["count"] == LIBRARY_VERSION
     assert len(component_props(search_container)["children"]) == 1
     assert component_props(controls[1])["children"].id == "language-trigger"
+    assert component_props(controls[-1])["children"].id == "header-api-docs"
+    assert component_props(component_props(controls[-1])["children"])["type"] == "text"
     assert "items-center" in search_container.className
     assert "md:top-1/2" in search_container.className
     assert "md:-translate-y-1/2" in search_container.className
@@ -152,7 +173,7 @@ def test_sider_uses_light_theme_and_edge_collapse_control():
     configure_dash(app)
     sider = cast(Any, _component_by_id(app.layout, "sider"))
     menu = cast(Any, _component_by_id(sider, "sidebar-menu"))
-    edge_control = component_props(component_props(sider)["children"])["children"][1]
+    edge_control = component_props(component_props(sider)["children"])["children"][-1]
 
     assert sider.theme == "light"
     assert getattr(menu, "theme", None) is None

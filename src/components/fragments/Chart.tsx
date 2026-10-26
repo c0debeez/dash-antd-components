@@ -399,10 +399,11 @@ const Chart = (props: ChartProps) => {
     const setPropsRef = useRef(setProps);
     const responsiveRef = useRef(responsive);
     const imageExportRef = useRef(imageExport);
-    const appliedOptionsRef = useRef<Record<string, any> | null>(null); // eslint-disable-line @typescript-eslint/no-explicit-any
+    const requestedOptionsRef = useRef(options);
     const appliedSpecRef = useRef<Record<string, unknown> | null>(null);
     const generationRef = useRef(0);
     const renderRequestRef = useRef(0);
+    const renderQueueRef = useRef<Promise<void>>(Promise.resolve());
     const [exporting, setExporting] = useState(false);
     const functionContextRef = useRef<Record<string, unknown>>({ component: "Chart", id, props, chart: null });
     const selectedElementsRef = useRef(new Map<string, unknown>());
@@ -459,36 +460,43 @@ const Chart = (props: ChartProps) => {
         return spec;
     };
 
-    const renderChart = async (
-        chart: InstanceType<typeof AntVChart>,
-        spec: Record<string, unknown>,
-        generation: number
-    ) => {
+    const renderChart = (chart: InstanceType<typeof AntVChart>, spec: Record<string, unknown>, generation: number) => {
         const request = ++renderRequestRef.current;
-        try {
-            const runtimeSpec = await resolveExtensionSpec(spec);
-            if (
-                generation !== generationRef.current ||
-                request !== renderRequestRef.current ||
-                chart !== chartRef.current
-            ) {
-                return;
+        requestedOptionsRef.current = optionsRef.current;
+        const update = async () => {
+            try {
+                const runtimeSpec = await resolveExtensionSpec(spec);
+                if (
+                    generation !== generationRef.current ||
+                    request !== renderRequestRef.current ||
+                    chart !== chartRef.current
+                ) {
+                    return;
+                }
+                if (canChangeData(appliedSpecRef.current, spec)) {
+                    await chart.changeData(runtimeSpec.data);
+                } else {
+                    // G2 merges specs, including coordinates and mark transforms. Dash options replace them.
+                    // Keep listeners, but also remove layout attributes that clear() intentionally retains.
+                    chart.clear(false);
+                    Object.keys(chart.options()).forEach((key) => chart.attr(key, undefined));
+                    chart.options({ type: "view", ...runtimeSpec } as never);
+                    await chart.render();
+                }
+                if (generation === generationRef.current && chart === chartRef.current) {
+                    appliedSpecRef.current = spec;
+                }
+            } catch (error) {
+                if (generation === generationRef.current && chart === chartRef.current) {
+                    appliedSpecRef.current = null;
+                    if (request === renderRequestRef.current) {
+                        console.error(`G2${id ? ` "${id}"` : ""} failed to render.`, error);
+                    }
+                }
             }
-            chart.options(runtimeSpec as never);
-            await chart.render();
-            if (
-                generation === generationRef.current &&
-                request === renderRequestRef.current &&
-                chart === chartRef.current
-            ) {
-                appliedOptionsRef.current = optionsRef.current;
-                appliedSpecRef.current = spec;
-            }
-        } catch (error) {
-            if (generation === generationRef.current && request === renderRequestRef.current) {
-                console.error(`G2${id ? ` "${id}"` : ""} failed to render.`, error);
-            }
-        }
+        };
+        renderQueueRef.current = renderQueueRef.current.then(update);
+        return renderQueueRef.current;
     };
 
     useEffect(() => {
@@ -496,6 +504,8 @@ const Chart = (props: ChartProps) => {
         if (!container) return undefined;
 
         const generation = ++generationRef.current;
+        renderQueueRef.current = Promise.resolve();
+        appliedSpecRef.current = null;
         const autoFit = resolveResponsive(
             responsiveRef.current,
             optionsRef.current as unknown as Record<string, unknown>
@@ -586,29 +596,10 @@ const Chart = (props: ChartProps) => {
 
     useEffect(() => {
         const chart = chartRef.current;
-        if (!chart || isEqual(appliedOptionsRef.current, optionsRef.current)) return;
+        if (!chart || isEqual(requestedOptionsRef.current, optionsRef.current)) return;
         const spec = getResolvedSpec(chart);
         selectedElementsRef.current.clear();
         setPropsRef.current?.({ selectionState: null });
-        if (canChangeData(appliedSpecRef.current, spec)) {
-            const expectedOptions = optionsRef.current;
-            // changeData keeps the chart instance and lets G2 derive scale domains
-            // and component transitions directly from the incoming data window.
-            void chart
-                .changeData(spec.data)
-                .then(() => {
-                    if (chart === chartRef.current && isEqual(optionsRef.current, expectedOptions)) {
-                        appliedOptionsRef.current = expectedOptions;
-                        appliedSpecRef.current = spec;
-                    }
-                })
-                .catch((error) => {
-                    if (chart === chartRef.current) {
-                        console.error(`G2${id ? ` "${id}"` : ""} failed to update data.`, error);
-                    }
-                });
-            return;
-        }
         void renderChart(chart, spec, generationRef.current);
         // optionsSignal intentionally represents a deep comparison of options.
     }, [optionsSignal]); // eslint-disable-line react-hooks/exhaustive-deps

@@ -17,6 +17,7 @@ def register_callbacks(app) -> None:
                 return null;
             }
             let key = route && route.key;
+            if (route && route.kind === 'openapi') return ['', [], []];
             let ancestors = ancestorsOf(items, key, []);
             if (!ancestors) {
                 key = 'overview';
@@ -30,6 +31,21 @@ def register_callbacks(app) -> None:
         Input("route", "data"),
         Input("sider", "collapsed"),
         State("sidebar-menu", "items"),
+    )
+
+    app.clientside_callback(
+        """function(route, localeValue, labelsByLocale) {
+            const locale = localeValue === 'en-us' ? 'en-us' : 'zh-cn';
+            const label = labelsByLocale[locale].openapi;
+            const active = Boolean(route && route.kind === 'openapi');
+            return [label, label, active ? 'page' : 'false'];
+        }""",
+        Output("header-api-tooltip", "title"),
+        Output("header-api-docs", "aria-label"),
+        Output("header-api-docs", "aria-current"),
+        Input("route", "data"),
+        Input("locale", "data"),
+        State("sidebar-labels", "data"),
     )
 
     app.clientside_callback(

@@ -29,9 +29,9 @@ This file is the operational handoff for agents working in this repository. Read
 - `SheetSwitcherPatched` uses `@dnd-kit/react`, consistent with `src/components/fragments/DndKit.tsx`. Direct `react-beautiful-dnd` and `@types/react-beautiful-dnd` dependencies are removed; S2 may still retain them transitively.
 - DndKit drag feedback stays in React. The Table flat-column adapter commits `columns` through `setProps` on drop; do not register a second column-reorder callback. Table rows, Listy, and generic sortable demos commit through synchronous clientside callbacks in `docs/src/assets/js/bundle.js`. Optimistic sortables use the final `source.index`, even when the target is the source itself. Sortable save callbacks receive only final business IDs and revisions; save acknowledgments must not rebuild the list or overwrite newer orders.
 - Unused `@reactuses/core` is removed.
-- JavaScript and backend builds complete successfully. Docs translation and generation checks pass through root scripts. The new docs Pyright configuration exposes existing typing errors that still need follow-up. Browser tests were attempted previously but ChromeDriver reset the session connection before the first browser assertion; rerun them in a working browser environment.
+- JavaScript builds, root tests, docs builds, translation/docgen checks and Pyright pass. Chart scenario switching, OpenAPI documentation and Devtools theme browser checks pass with ChromeDriver matching the installed Chrome version.
 - If browser tests cannot run in this environment, do not treat this as a blocker: complete static validation, state explicitly in your handoff which `dash_duo` tests were not executed, and do not mark browser-facing behavior as verified.
-- The current component contract suite has three pre-existing async chunk name mismatches (`async-g2*`/`async-s2*` emitted versus `async-chart*`/`async-sheet*` expected). Do not attribute those failures to the docs move.
+- Component contracts are split across `tests/test_*_contracts.py` and related modules. Run the full root test suite; the former `tests/test_component_contracts.py` no longer exists.
 
 ## Technology Stack
 
@@ -126,7 +126,7 @@ The local `plotly-dash-component-converter` skill is the baseline. Apply this se
 - Resize observers must be cleaned up and animation-frame work canceled on unmount.
 - Export controls must keep the current Dash route and revoke temporary object URLs.
 - Chart/Sheet options may contain named function references but the Python-visible payload remains JSON-safe.
-- Chart generation uses `dash_antd_components/prompts/chart.py`, `validators/chart.py`, and `/api/chart/{generate,examples}`. Do not restore the former `g2` module or route aliases.
+- Offline Chart tooling uses `dash_antd_components/prompts/chart.py` and `validators/chart.py`. Docs Chart/Infographic examples read local prerecorded results through ordinary Dash callbacks; no generation HTTP APIs are exposed. Do not restore the former `g2` module or generation route aliases.
 
 ## Documentation Conventions
 
@@ -145,7 +145,7 @@ Run the narrowest command first, then broaden:
 pnpm prettier --write <changed-ts-files>
 pnpm run build:js
 pnpm run build:backends
-pytest -q tests/test_component_contracts.py
+uv run --package dash-ant-design --group dev pytest -q
 pnpm run lint
 pnpm run build
 

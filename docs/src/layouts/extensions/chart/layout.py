@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+from pprint import pformat
 from typing import Any, cast
 
 from dash import dcc, html
@@ -8,6 +9,7 @@ from dash import dcc, html
 import dash_antd_components as dac
 from dash_antd_components.Chart import ChartSpecType
 
+from ....api.services.llm_fixtures import prerecorded_response
 from ....utils.demo_prompts import OPENAI_CHART_PROMPT, OPENAI_CHART_PROMPT_EN, OPENAI_PROMPT_SCENARIOS
 from ...spec import DemoSpec
 
@@ -30,8 +32,6 @@ AUTO_DATA = [
     {"year": "1998", "value": 32040},
     {"year": "1999", "value": 33233},
 ]
-
-OPENAI_FORMAT_HINT = "选择场景并生成预录制图表；演示不会请求 LLM。查看示例代码可了解真实接入方式。"
 
 
 AREA_DATA = [
@@ -676,23 +676,19 @@ def auto_chart():
     )
 
 
-CHART_LLM_URL = "/api/chart/generate"
-CHART_LLM_ERROR_EVENT = "llm-error"
-CHART_LLM_START_JS = """function (nClicks, prompt) {
-    if (!nClicks) return [dash_clientside.no_update, dash_clientside.no_update, dash_clientside.no_update];
-    return [{prompt: String(prompt || "")}, "open", null];
-}"""
-CHART_LLM_LOADING_JS = """function (status, message) {
-    if (message && message.event === "llm-error") return false;
-    return status === "CONNECTING" || status === "CONNECTED";
-}"""
+def chart_example_source(prompt):
+    options = pformat(prerecorded_response("chart", prompt), sort_dicts=False, width=80)
+    return (
+        "import dash_antd_components as dac\n\n"
+        f"layout = dac.Chart(options={options}, export=True, responsive=True, style={{'height': 450}})\n"
+    )
 
 
-def openai_generated_chart():
+def chart_scenarios():
     return dac.Flex(
         [
             dac.Select(
-                id="chart-openai-scenario",
+                id="chart-scenario",
                 value="revenue-target",
                 options=[
                     {"label": scenario["zh-cn"]["label"], "value": key} for key, scenario in OPENAI_PROMPT_SCENARIOS.items()
@@ -700,66 +696,22 @@ def openai_generated_chart():
                 showSearch={"optionFilterProp": "label"},
                 style={"width": 280},
             ),
-            dac.TextAreaInput(
-                id="chart-openai-prompt",
-                value=OPENAI_CHART_PROMPT,
-                placeholder="选择预设图表场景",
-                autoSize={"minRows": 3, "maxRows": 6},
-                maxLength=4000,
-                readOnly=True,
-                showCount=True,
+            dac.Paragraph(OPENAI_CHART_PROMPT, id="chart-scenario-description"),
+            dac.Chart(
+                id="chart-scenario-result",
+                options=prerecorded_response("chart", OPENAI_CHART_PROMPT),
+                export={"format": "png", "filename": "chart-scenario"},
+                responsive=True,
+                style={"height": 450, "width": "100%", "minWidth": 0},
             ),
-            dac.Text(OPENAI_FORMAT_HINT, id="chart-openai-hint", type="secondary"),
-            dac.Flex(
-                [
-                    dac.Button(
-                        "生成图表",
-                        id="chart-openai-generate",
-                        type="primary",
-                        icon=dac.Icon(icon="open-ai-outlined"),
-                    ),
-                    dac.Button(
-                        "查看代码",
-                        id="chart-openai-view-code",
-                        icon=dac.Icon(icon="code-outlined"),
-                        disabled=True,
-                    ),
-                    dac.Fragment(id="chart-openai-message"),
-                ],
-                align="center",
-                gap="small",
-                wrap=True,
-            ),
-            html.Div(
-                dac.Empty(image="simple", className="p-12"),
-                id="chart-openai-result",
-            ),
-            dcc.Store(id="chart-openai-code", storage_type="memory"),
-            dac.Modal(
-                dac.Highlight(
-                    id="chart-openai-code-highlight",
-                    code="",
-                    language="python",
-                    copyable=True,
-                    showLineNumbers=True,
-                    theme="system",
-                    style={"height": "60vh", "margin": 0, "overflow": "auto"},
-                ),
-                id="chart-openai-code-modal",
-                title="当前 Chart 图表代码",
-                open=False,
-                footer=None,
-                width=800,
-            ),
-            dac.EventSource(
-                id="chart-openai-source",
-                url=CHART_LLM_URL,
-                method="POST",
-                body={"prompt": OPENAI_CHART_PROMPT},
-                events=[CHART_LLM_ERROR_EVENT],
-                immediate=False,
-                autoReconnect=False,
-                style={"display": "none"},
+            dac.Highlight(
+                code=chart_example_source(OPENAI_CHART_PROMPT),
+                id="chart-scenario-code",
+                language="python",
+                copyable=True,
+                showLineNumbers=True,
+                theme="system",
+                style={"maxHeight": 320, "overflow": "auto"},
             ),
         ],
         vertical=True,
@@ -767,142 +719,9 @@ def openai_generated_chart():
     )
 
 
-def openai_example_source(prompt, generate_label, empty_text, success_text, invalid_text):
-    return f'''from collections.abc import AsyncIterator
-import json
-from os import getenv
-
-from dash import Input, Output, State, html, no_update
-from fastapi.responses import StreamingResponse
-from openai import AsyncOpenAI
-from pydantic import BaseModel
-
-import dash_antd_components as dac
-from dash_antd_components.prompts.chart import system_prompt
-from dash_antd_components.validators.chart import validate_options
-
-PROMPT = {prompt!r}
-client = AsyncOpenAI()
-
-
-class GenerateRequest(BaseModel):
-    prompt: str
-
-
-layout = dac.Flex(
-    [
-        dac.EventSource(
-            id="chart-openai-source",
-            url="/chart-openai-sse",
-            method="POST",
-            body={{"prompt": PROMPT}},
-            events=["llm-error"],
-            immediate=False,
-            autoReconnect=False,
-        ),
-        dac.TextAreaInput(
-            id="chart-openai-prompt",
-            value=PROMPT,
-            autoSize={{"minRows": 3, "maxRows": 6}},
-        ),
-        dac.Button({generate_label!r}, id="chart-openai-generate", type="primary"),
-        dac.Fragment(id="chart-openai-message"),
-        html.Div({empty_text!r}, id="chart-openai-result"),
-    ],
-    vertical=True,
-    gap="middle",
-)
-
-
-app.clientside_callback(
-    r"""{CHART_LLM_START_JS}""",
-    Output("chart-openai-source", "body"),
-    Output("chart-openai-source", "operation"),
-    Output("chart-openai-source", "message"),
-    Input("chart-openai-generate", "n_clicks"),
-    State("chart-openai-prompt", "value"),
-    prevent_initial_call=True,
-)
-
-app.clientside_callback(
-    r"""{CHART_LLM_LOADING_JS}""",
-    Output("chart-openai-generate", "loading"),
-    Input("chart-openai-source", "status"),
-    Input("chart-openai-source", "message"),
-)
-
-
-@app.callback(
-    Output("chart-openai-result", "children"),
-    Output("chart-openai-message", "children"),
-    Input("chart-openai-source", "message"),
-    prevent_initial_call=True,
-)
-def render_openai_chart(message):
-    if not isinstance(message, dict) or message.get("event") != "message":
-        return no_update, no_update
-    options = json.loads(message["data"])
-
-    return (
-        dac.Chart(
-            options=options,
-            export={{"format": "png", "filename": "chart-openai-chart"}},
-            responsive=True,
-            style={{"height": "500px", "width": "100%", "minWidth": 0}},
-        ),
-        dac.Message({success_text!r}, type="success"),
-    )
-
-
-@app.callback(Input("chart-openai-source", "message"), prevent_initial_call=True)
-def on_error(message):
-    if isinstance(message, dict) and message.get("event") == "llm-error":
-        raise RuntimeError(message.get("data") or {invalid_text!r})
-
-
-@app.server.post("/chart-openai-sse")
-async def chart_openai_sse(payload: GenerateRequest):
-    async def generate() -> AsyncIterator[str]:
-        try:
-            completion = await client.chat.completions.create(
-                model=getenv("OPENAI_MODEL", "gpt-5-mini"),
-                messages=[
-                    {{"role": "system", "content": system_prompt}},
-                    {{"role": "user", "content": payload.prompt}},
-                ],
-                response_format={{"type": "json_object"}},
-            )
-            choice = completion.choices[0]
-            if choice.message.refusal or choice.finish_reason != "stop":
-                raise ValueError({invalid_text!r})
-            options = json.loads(choice.message.content or "{{}}")
-            errors = validate_options(options)
-            if errors:
-                raise ValueError({invalid_text!r})
-            yield f"data: {{json.dumps(options, ensure_ascii=False)}}\\n\\n"
-        except Exception as error:
-            detail = " ".join(str(error).split()) or error.__class__.__name__
-            yield f"event: llm-error\\ndata: {{detail}}\\n\\n"
-
-    return StreamingResponse(generate(), media_type="text/event-stream")
-'''
-
-
-CHART_OPENAI_SOURCES = {
-    "zh-cn": openai_example_source(
-        OPENAI_CHART_PROMPT,
-        "生成图表",
-        "输入图表需求后生成 Chart 图表",
-        "Chart 图表已生成",
-        "生成结果未通过校验，请调整需求后重试。",
-    ),
-    "en-us": openai_example_source(
-        OPENAI_CHART_PROMPT_EN,
-        "Generate with OpenAI",
-        "Enter a chart requirement to generate a Chart",
-        "Chart generated",
-        "The generated chart failed validation. Adjust your request and try again.",
-    ),
+CHART_SCENARIO_SOURCES = {
+    "zh-cn": chart_example_source(OPENAI_CHART_PROMPT),
+    "en-us": chart_example_source(OPENAI_CHART_PROMPT_EN),
 }
 
 
@@ -1648,13 +1467,13 @@ DEMOS = (
         wide=True,
     ),
     DemoSpec(
-        "chart-openai",
+        "chart-scenarios",
         "chart",
-        "LLM 生成图表",
-        "使用预录制的 LLM 结果演示将自然语言需求转换为 JSON-safe 的 AntV G2 规范；查看示例代码展示真实接入方式。",
-        openai_generated_chart,
+        "预录图表场景",
+        "选择场景查看本地预录的图表配置与 Python 示例，无需生成接口。",
+        chart_scenarios,
         wide=True,
-        python_source_by_locale=CHART_OPENAI_SOURCES,
+        python_source_by_locale=CHART_SCENARIO_SOURCES,
         source="dash",
     ),
     DemoSpec(

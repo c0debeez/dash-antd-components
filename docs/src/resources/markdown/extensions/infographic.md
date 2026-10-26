@@ -22,7 +22,7 @@ components: [Infographic]
 
 <!-- demo:infographic-export-image -->
 
-<!-- demo:infographic-llm-generation -->
+<!-- demo:infographic-prerecorded -->
 
 ## API
 

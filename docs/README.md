@@ -83,7 +83,7 @@ and check docs. Generated API metadata comes from the installed component packag
 `/docs` is a native Dash/dash-antd-components explorer that automatically fetches
 `/api/openapi.json?locale=zh-cn|en-us`. It shares the application's ConfigProvider, appearance
 controls, fonts, locale and navigation. No Swagger UI or additional CDN is used.
-The sidebar includes an API documentation entry. The desktop reference uses an
+The header includes an icon-only API documentation button at the right end of its tools. The desktop reference uses an
 endpoint directory, grouped parameter/schema documentation and a request/response
 example column. On phones the directory collapses and examples use a view selector.
 Endpoints can be searched by method, path, tag or localized summary. Nested
@@ -94,10 +94,11 @@ The Debug action opens a Drawer with schema-generated input/select/number/switch
 controls, raw JSON and field editing modes, and file upload. Response status and
 Content-Type selectors in the reference select both the schema and its example.
 Explicit examples take priority; synthesized examples are marked as generated.
-cURL, JavaScript and Python examples use the same serializer as the browser
+cURL, JavaScript and Python (`requests`) examples use the same serializer as the browser
 debugger, with placeholders rather than user-entered credentials.
 
-The reference remains in the main application's sidebar/content layout. The page
+The reference uses a full-width documentation layout without the main component
+sidebar, while retaining the shared header, theme and language controls. The page
 header's Authorize dialog applies a Bearer token and custom headers to all debugger
 requests until cleared or the page is unmounted/refreshed. Saving is explicit;
 cancelled edits do not change authorization. Authorization is memory-only and is
@@ -108,7 +109,7 @@ parameters, custom headers and an optional Bearer token. JSON, text, URL-encoded
 forms and multipart bodies are supported; uploads use the first declared binary
 field (or `files` when unspecified). Credentials and edited bodies are not inputs
 to Python callbacks and are not persisted. SSE/text responses update incrementally;
-requests can be cancelled and time out after 60 seconds. Previews stop at 2 MiB,
+closing the debugger cancels its request; requests time out after 60 seconds. Previews stop at 2 MiB,
 with downloads available for complete responses only. Switching endpoints or
 leaving the explorer cancels active requests and revokes temporary download URLs.
 
@@ -308,9 +309,10 @@ a guarantee for arbitrary secret formats. Never deliberately log credentials,
 raw prompts or complete user payloads. Third-party sinks added independently
 must implement their own redaction policy.
 
-Chart and Infographic LLM demos replay checked-in results from
-`src/resources/llm/`; deployed requests never contact OpenAI and do not need an
-API key. Their "view example code" panels still show live integration examples.
+Chart scenarios and the prerecorded Infographic example read checked-in results
+from `src/resources/llm/` through regular Dash callbacks. They do not expose
+generation APIs, open EventSource connections, contact OpenAI or require an API
+key. Their code panels show self-contained component configurations.
 To refresh the prerecorded responses locally, configure `OPENAI_API_KEY`,
 `OPENAI_MODEL`, and optionally `OPENAI_BASE_URL`, then run
 `PYTHONPATH=docs uv run --package dash-ant-design-docs python docs/scripts/generate_llm_fixtures.py`

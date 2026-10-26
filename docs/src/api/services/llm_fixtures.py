@@ -1,4 +1,4 @@
-"""Read prerecorded LLM demo results without contacting a model provider."""
+"""Read local visualization fixtures without contacting a model provider."""
 
 import json
 from functools import lru_cache

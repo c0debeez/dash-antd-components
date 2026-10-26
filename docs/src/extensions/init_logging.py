@@ -568,7 +568,7 @@ class RequestLoggingMiddleware:
         route = f"/{route_path.lstrip('/')}" if route_path else "<unmatched>"
         path = scope.get("path", "")
         relative = path.removeprefix(self.route_prefix) if self.route_prefix else path
-        if relative.startswith(("/assets/", "/_dash-component-suites/", "/_dash-startup-loading/")):
+        if relative.startswith(("/assets/", "/_dash-component-suites/", "/_dash-splash-plugin/")):
             family = relative.split("/", 2)[1]
             return route, f"{self.route_prefix}/{family}/*", "asset"
         if relative in {"/_favicon.ico", "/favicon.ico"}:

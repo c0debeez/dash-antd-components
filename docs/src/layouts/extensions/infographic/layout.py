@@ -4,6 +4,7 @@ from dash import html
 
 import dash_antd_components as dac
 
+from ....api.services.llm_fixtures import prerecorded_response
 from ....utils.demo_prompts import INFOGRAPHIC_LLM_PROMPT, INFOGRAPHIC_LLM_PROMPT_EN
 from ...spec import DemoSpec
 
@@ -143,250 +144,50 @@ def export_image():
     )
 
 
-LLM_STREAM_URL = "/infographic-llm-sse"
-LLM_ERROR_EVENT = "llm-error"
+def prerecorded_syntax(prompt):
+    return prerecorded_response("infographic", prompt).removeprefix("```infographic\n").removesuffix("\n```")
 
 
-INFOGRAPHIC_LLM_HINT = "点击生成可查看预录制的信息图语法流；演示不会请求 LLM。查看示例代码可了解真实接入方式。"
-INFOGRAPHIC_LLM_HINT_EN = (
-    "Generate a prerecorded Infographic syntax stream; the demo does not call an LLM. "
-    "View the example code for a live integration."
-)
-
-LLM_START_JS = """function (nClicks, prompt) {
-    if (!nClicks) return [dash_clientside.no_update, dash_clientside.no_update, dash_clientside.no_update];
-    return [{prompt: String(prompt || "")}, "open", null];
-}"""
-
-LLM_RENDER_JS = """function (content, status, message) {
-    const streaming = status === "CONNECTING" || status === "CONNECTED";
-    const english = document.documentElement.lang === "en-us";
-    if (message && message.event === "llm-error") {
-        return [
-            dash_clientside.no_update,
-            dash_clientside.no_update,
-            english ? "Generate Infographic" : "生成信息图",
-            false
-        ];
-    }
-    const syntax = String(content || "")
-        .replace(/^```(?:infographic)?\\s*\\n?/, "")
-        .replace(/\\n?```\\s*$/, "")
-        .trimEnd();
-    return [
-        syntax,
-        syntax,
-        streaming ? (english ? "Generating..." : "流式生成中...") : (english ? "Generate Infographic" : "生成信息图"),
-        streaming
-    ];
-}"""
-
-
-def llm_generation():
-    return dac.Flex(
+def prerecorded_example():
+    syntax = prerecorded_syntax(INFOGRAPHIC_LLM_PROMPT)
+    return html.Div(
         [
-            dac.EventSource(
-                id="infographic-llm-source",
-                url=LLM_STREAM_URL,
-                method="POST",
-                body={"prompt": INFOGRAPHIC_LLM_PROMPT},
-                events=[LLM_ERROR_EVENT],
-                immediate=False,
-                autoReconnect=False,
-                streamDataThrottle=40,
-                style={"display": "none"},
-            ),
-            dac.TextAreaInput(
-                id="infographic-llm-prompt",
-                value=INFOGRAPHIC_LLM_PROMPT,
-                readOnly=True,
-                autoSize={"minRows": 5, "maxRows": 8},
-            ),
-            dac.Text(INFOGRAPHIC_LLM_HINT, id="infographic-llm-hint", type="secondary"),
-            dac.Flex(
-                [
-                    dac.Button(
-                        "生成信息图",
-                        id="infographic-llm-generate",
-                        type="primary",
-                        autoInsertSpace=False,
-                    ),
-                ],
-                align="center",
-                gap="small",
-                wrap=True,
+            dac.Highlight(
+                code=syntax,
+                id="infographic-example-syntax",
+                language="plain",
+                showLineNumbers=True,
+                theme="system",
+                style={"minHeight": 200, "maxHeight": 320, "overflowY": "auto"},
+                className="m-0 min-w-0 rounded-none border-0",
             ),
             html.Div(
-                [
-                    dac.Highlight(
-                        "",
-                        id="infographic-llm-syntax",
-                        language="plain",
-                        showLineNumbers=True,
-                        theme="system",
-                        style={"minHeight": 200, "maxHeight": 320, "overflowY": "auto"},
-                        className="m-0 min-w-0 rounded-none border-0",
-                    ),
-                    html.Div(
-                        dac.Infographic(
-                            id="infographic-llm-result",
-                            options="",
-                            className="usage-infographic-demo",
-                            export={"format": "png", "filename": "openai-infographic"},
-                            style={"height": "100%", "width": "100%"},
-                        ),
-                        style={"height": "clamp(360px, 52vw, 620px)"},
-                        className="min-w-0 border-0 border-t border-solid border-[var(--ant-color-border)]",
-                    ),
-                ],
-                className=(
-                    "flex min-w-0 flex-col overflow-hidden rounded-lg border border-solid border-[var(--ant-color-border)]"
+                dac.Infographic(
+                    id="infographic-example-result",
+                    options=syntax,
+                    className="usage-infographic-demo",
+                    export={"format": "png", "filename": "infographic-example"},
+                    style={"height": "100%", "width": "100%"},
                 ),
+                style={"height": "clamp(360px, 52vw, 620px)"},
+                className="min-w-0 border-0 border-t border-solid border-[var(--ant-color-border)]",
             ),
         ],
-        vertical=True,
-        gap="middle",
+        className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-solid border-[var(--ant-color-border)]",
     )
 
 
-def infographic_openai_source(prompt, generate_label, generating_label):
-    render_js = f"""function (content, status, message) {{
-    const streaming = status === "CONNECTING" || status === "CONNECTED";
-    if (message && message.event === "llm-error") {{
-        return [
-            dash_clientside.no_update,
-            dash_clientside.no_update,
-            {generate_label!r},
-            false
-        ];
-    }}
-    const syntax = String(content || "")
-        .replace(/^```(?:infographic)?\\s*\\n?/, "")
-        .replace(/\\n?```\\s*$/, "")
-        .trimEnd();
-    return [syntax, syntax, streaming ? {generating_label!r} : {generate_label!r}, streaming];
-}}"""
-    return f'''from collections.abc import AsyncIterator
-from os import getenv
-
-from dash import Input, Output, State, html
-from fastapi.responses import StreamingResponse
-from openai import AsyncOpenAI
-from pydantic import BaseModel
-
-import dash_antd_components as dac
-from dash_antd_components.prompts import infographic
-
-INFOGRAPHIC_PROMPT = {prompt!r}
-client = AsyncOpenAI()
-
-
-class GenerateRequest(BaseModel):
-    prompt: str
-
-layout = dac.Flex(
-    [
-        dac.EventSource(
-            id="infographic-llm-source",
-            url="/infographic-llm-sse",
-            method="POST",
-            body={{"prompt": INFOGRAPHIC_PROMPT}},
-            events=["llm-error"],
-            immediate=False,
-            autoReconnect=False,
-            style={{"display": "none"}},
-        ),
-        dac.TextAreaInput(
-            id="infographic-llm-prompt",
-            value=INFOGRAPHIC_PROMPT,
-            readOnly=True,
-            autoSize={{"minRows": 5, "maxRows": 8}},
-        ),
-        dac.Button({generate_label!r}, id="infographic-llm-generate", type="primary"),
-        dac.Highlight(code="", id="infographic-llm-syntax", language="plain", showLineNumbers=True, theme="system"),
-        html.Div(
-            dac.Infographic(
-                id="infographic-llm-result",
-                options="",
-                className="usage-infographic-demo",
-                export={{"format": "png", "filename": "openai-infographic"}},
-                style={{"height": 520, "width": "100%"}},
-            )
-        ),
-    ],
-    vertical=True,
-    gap="middle",
-)
-
-
-app.clientside_callback(
-    r"""{LLM_START_JS}""",
-    Output("infographic-llm-source", "body"),
-    Output("infographic-llm-source", "operation"),
-    Output("infographic-llm-source", "message"),
-    Input("infographic-llm-generate", "n_clicks"),
-    State("infographic-llm-prompt", "value"),
-    prevent_initial_call=True,
-)
-
-app.clientside_callback(
-    r"""{render_js}""",
-    Output("infographic-llm-syntax", "code"),
-    Output("infographic-llm-result", "options"),
-    Output("infographic-llm-generate", "children"),
-    Output("infographic-llm-generate", "loading"),
-    Input("infographic-llm-source", "streamData"),
-    Input("infographic-llm-source", "status"),
-    Input("infographic-llm-source", "message"),
-)
-
-
-@app.callback(
-    Input("infographic-llm-source", "message"),
-    prevent_initial_call=True,
-)
-def on_error(message):
-    if isinstance(message, dict) and message.get("event") == "llm-error":
-        raise RuntimeError(message.get("data") or "OpenAI streaming failed")
-
-
-@app.server.post("/infographic-llm-sse")
-async def infographic_llm_sse(payload: GenerateRequest):
-    async def generate() -> AsyncIterator[str]:
-        index = 0
-        try:
-            stream = await client.chat.completions.create(
-                model=getenv("OPENAI_MODEL", "gpt-5-mini"),
-                messages=[
-                    {{"role": "system", "content": infographic.system_prompt}},
-                    {{"role": "user", "content": payload.prompt}},
-                ],
-                stream=True,
-            )
-            async for event in stream:
-                chunk = event.choices[0].delta.content or ""
-                if chunk:
-                    data = "\\n".join(f"data: {{line}}" for line in chunk.split("\\n"))
-                    yield f"id: {{index}}\\n{{data}}\\n\\n"
-                    index += 1
-        except Exception as error:
-            detail = " ".join(str(error).split()) or error.__class__.__name__
-            yield f"event: llm-error\\ndata: OpenAI streaming failed: {{detail}}\\n\\n"
-
-    return StreamingResponse(
-        generate(),
-        media_type="text/event-stream",
-        headers={{
-            "Cache-Control": "no-cache, no-transform",
-            "X-Accel-Buffering": "no",
-        }},
+def infographic_example_source(prompt):
+    syntax = prerecorded_syntax(prompt)
+    return (
+        "import dash_antd_components as dac\n\n"
+        f"layout = dac.Infographic(options={syntax!r}, export=True, style={{'height': 560}})\n"
     )
-'''
 
 
-INFOGRAPHIC_OPENAI_SOURCES = {
-    "zh-cn": infographic_openai_source(INFOGRAPHIC_LLM_PROMPT, "生成信息图", "流式生成中..."),
-    "en-us": infographic_openai_source(INFOGRAPHIC_LLM_PROMPT_EN, "Generate Infographic", "Generating..."),
+INFOGRAPHIC_EXAMPLE_SOURCES = {
+    "zh-cn": infographic_example_source(INFOGRAPHIC_LLM_PROMPT),
+    "en-us": infographic_example_source(INFOGRAPHIC_LLM_PROMPT_EN),
 }
 
 
@@ -440,13 +241,13 @@ DEMOS = (
         wide=True,
     ),
     DemoSpec(
-        "infographic-llm-generation",
+        "infographic-prerecorded",
         "infographic",
-        "LLM 生成信息图",
-        ("使用只读提示词和预录制结果模拟流式生成信息图语法；示例代码展示真实 LLM 接入方式。"),
-        llm_generation,
+        "预录信息图",
+        "直接展示本地预录的信息图语法与渲染结果，无需生成接口。",
+        prerecorded_example,
         wide=True,
         source="dash",
-        python_source_by_locale=INFOGRAPHIC_OPENAI_SOURCES,
+        python_source_by_locale=INFOGRAPHIC_EXAMPLE_SOURCES,
     ),
 )

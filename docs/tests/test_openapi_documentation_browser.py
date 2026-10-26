@@ -105,7 +105,7 @@ def test_native_openapi_requests_and_theme(dash_duo, tmp_path):
         wait.until(lambda browser: not browser.find_element(By.ID, "openapi-send").is_enabled())
         fill("#openapi-search", "Explorer test")
         wait.until(lambda browser: len(browser.find_elements(By.CSS_SELECTOR, "#openapi-menu .ant-menu-item")) == 4)
-        assert driver.find_element(By.ID, "sider").is_displayed()
+        assert not driver.find_element(By.ID, "sider").is_displayed()
         driver.find_element(By.ID, "openapi-authorize").click()
         wait.until(lambda browser: browser.find_element(By.ID, "openapi-token").is_displayed())
         fill("#openapi-token", "test-token")
@@ -130,8 +130,9 @@ def test_native_openapi_requests_and_theme(dash_duo, tmp_path):
         select("/api/explorer-stream")
         send()
         wait.until(lambda browser: "data:" in browser.find_element(By.ID, "openapi-response").text)
-        driver.find_element(By.ID, "openapi-cancel").click()
-        wait.until(lambda browser: "取消" in browser.find_element(By.ID, "openapi-status").text)
+        assert not driver.find_elements(By.ID, "openapi-cancel")
+        driver.find_element(By.CSS_SELECTOR, ".openapi-debugger .ant-drawer-close").click()
+        wait.until(lambda browser: "取消" in browser.find_element(By.ID, "openapi-status").get_attribute("textContent"))
         select("/api/explorer-binary")
         send()
         wait.until(lambda browser: browser.find_element(By.ID, "openapi-download").is_displayed())
@@ -174,14 +175,14 @@ def test_native_openapi_requests_and_theme(dash_duo, tmp_path):
         driver.save_screenshot(str(tmp_path / "openapi-native-mobile.png"))
         driver.set_window_size(1440, 1000)
         driver.get(base + "/")
-        wait.until(lambda browser: browser.find_elements(By.CSS_SELECTOR, '#sidebar-menu li[data-menu-id$="openapi"]'))
-        assert driver.find_element(By.CSS_SELECTOR, '#sidebar-menu li[data-menu-id$="openapi"]').text == "API 文档"
+        wait.until(lambda browser: browser.find_element(By.ID, "header-api-docs").is_displayed())
+        assert driver.find_element(By.ID, "header-api-docs").get_attribute("aria-label") == "API 文档"
         driver.execute_script("window.openapiNavigationMarker='same-document'")
-        driver.find_element(By.CSS_SELECTOR, '#sidebar-menu li[data-menu-id$="openapi"]').click()
+        driver.find_element(By.ID, "header-api-docs").click()
         wait.until(lambda browser: browser.current_url == base + "/docs")
         wait.until(lambda browser: browser.find_elements(By.CSS_SELECTOR, "#openapi-menu .ant-menu-item"))
         assert driver.execute_script("return window.openapiNavigationMarker") == "same-document"
-        assert driver.find_element(By.ID, "sider").is_displayed()
+        assert not driver.find_element(By.ID, "sider").is_displayed()
         assert dash_duo.get_logs() == []
     except Exception:
         driver.save_screenshot(str(tmp_path / "openapi-failure.png"))

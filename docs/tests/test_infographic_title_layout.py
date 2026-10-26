@@ -29,7 +29,7 @@ def test_infographic_titles_stay_on_one_line_above_items(dash_duo, locale, mode)
     for demo in DEMOS:
         component = next(node for node in descendants(demo.layout_for(locale)) if isinstance(node, dac.Infographic))
         assert "usage-infographic-demo" in component_props(component)["className"]
-        if demo.id == "infographic-llm-generation":
+        if demo.id == "infographic-prerecorded":
             prompt = INFOGRAPHIC_LLM_PROMPT_EN if locale == "en-us" else INFOGRAPHIC_LLM_PROMPT
             set_component_props(
                 component,

@@ -1097,7 +1097,7 @@ def test_split_json_files_route_each_record_once(tmp_path):
         ("/components/form", "page", {}, ("page", 2000)),
         ("/_dash-update-component", "callback", {}, ("callback", 500)),
         ("/_dash-update-component", "callback", {"function": "app.routing.render_route"}, ("page", 2000)),
-        ("/api/chart/generate", "request", {}, ("api", 10000)),
+        ("/api/event-source-post", "request", {}, ("api", 10000)),
         ("/_reload-hash", "poll", {}, ("poll", 1000)),
     ],
 )

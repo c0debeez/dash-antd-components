@@ -5,12 +5,9 @@ from __future__ import annotations
 from dash import Input, Output, State
 
 from ...layouts.extensions.infographic.layout import (
-    INFOGRAPHIC_LLM_HINT,
-    INFOGRAPHIC_LLM_HINT_EN,
     INFOGRAPHIC_LLM_PROMPT,
     INFOGRAPHIC_LLM_PROMPT_EN,
-    LLM_RENDER_JS,
-    LLM_START_JS,
+    prerecorded_syntax,
 )
 from ...utils.i18n import localize_source, normalize_locale
 
@@ -57,39 +54,12 @@ def register_callbacks(app):
         return localize_source(syntax, locale)
 
     @app.callback(
-        Output("infographic-llm-prompt", "value"),
-        Output("infographic-llm-hint", "children"),
-        Input("preferences", "data"),
+        Output("infographic-example-syntax", "code"),
+        Output("infographic-example-result", "options"),
+        Input("locale", "data"),
+        Input("infographic-example-result", "id"),
     )
-    def localize_llm_demo(preferences):
-        if normalize_locale(preferences) == "en-us":
-            return INFOGRAPHIC_LLM_PROMPT_EN, INFOGRAPHIC_LLM_HINT_EN
-        return INFOGRAPHIC_LLM_PROMPT, INFOGRAPHIC_LLM_HINT
-
-    app.clientside_callback(
-        LLM_START_JS,
-        Output("infographic-llm-source", "body"),
-        Output("infographic-llm-source", "operation"),
-        Output("infographic-llm-source", "message"),
-        Input("infographic-llm-generate", "n_clicks"),
-        State("infographic-llm-prompt", "value"),
-        prevent_initial_call=True,
-    )
-    app.clientside_callback(
-        LLM_RENDER_JS,
-        Output("infographic-llm-syntax", "code"),
-        Output("infographic-llm-result", "options"),
-        Output("infographic-llm-generate", "children"),
-        Output("infographic-llm-generate", "loading"),
-        Input("infographic-llm-source", "streamData"),
-        Input("infographic-llm-source", "status"),
-        Input("infographic-llm-source", "message"),
-    )
-
-    @app.callback(
-        Input("infographic-llm-source", "message"),
-        prevent_initial_call=True,
-    )
-    def on_error(message):
-        if isinstance(message, dict) and message.get("event") == "llm-error":
-            raise RuntimeError(message.get("data") or "OpenAI 流式生成失败")
+    def localize_prerecorded_example(locale_value, _component_id):
+        prompt = INFOGRAPHIC_LLM_PROMPT_EN if normalize_locale(locale_value) == "en-us" else INFOGRAPHIC_LLM_PROMPT
+        syntax = prerecorded_syntax(prompt)
+        return syntax, syntax

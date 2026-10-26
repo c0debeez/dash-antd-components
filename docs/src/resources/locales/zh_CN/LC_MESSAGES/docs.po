@@ -22503,12 +22503,6 @@ msgstr "使用 export 配置启用内置按钮，直接导出并下载 PNG 或 S
 msgid "demo.infographic-export-image.title"
 msgstr "导出与下载图片"
 
-msgid "demo.infographic-llm-generation.description"
-msgstr "使用只读提示词和预录制结果模拟流式生成信息图语法；示例代码展示真实 LLM 接入方式。"
-
-msgid "demo.infographic-llm-generation.title"
-msgstr "LLM 生成信息图"
-
 msgid "demo.infographic-json-options.description"
 msgstr "使用 JSON 安全的 template、data 与 config 配置生成信息图。"
 
@@ -23607,12 +23601,6 @@ msgstr "删除选中"
 
 msgid "content.清空"
 msgstr "清空"
-
-msgid "demo.chart-openai.title"
-msgstr "LLM 生成图表"
-
-msgid "demo.chart-openai.description"
-msgstr "使用预录制的 LLM 结果演示将自然语言需求转换为 JSON-safe 的 AntV G2 规范；查看示例代码展示真实接入方式。"
 
 #, python-brace-format
 msgid "content.生成按月份展示销售额的平滑折线图并显示数据点。数据：[{\"month\":\"一月\",\"sales\":38},{\"month\":\"二月\",\"sales\":52},{\"month\":\"三月\",\"sales\":61},{\"month\":\"四月\",\"sales\":45},{\"month\":\"五月\",\"sales\":72}]。字段映射：X=month，Y=sales。"
@@ -26270,36 +26258,6 @@ msgstr "请求成功"
 msgid "api_docs.paths/~1api~1event-source-post/post/responses/422/description"
 msgstr "参数校验失败"
 
-msgid "api_docs.tags/Chart"
-msgstr "图表"
-
-msgid "api_docs.paths/~1api~1chart~1generate/post/summary"
-msgstr "生成图表"
-
-msgid "api_docs.paths/~1api~1chart~1generate/post/description"
-msgstr "通过 POST 事件流回放已校验的图表演示配置。"
-
-msgid "api_docs.paths/~1api~1chart~1generate/post/responses/200/description"
-msgstr "请求成功"
-
-msgid "api_docs.paths/~1api~1chart~1generate/post/responses/422/description"
-msgstr "参数校验失败"
-
-msgid "api_docs.tags/infographic"
-msgstr "信息图"
-
-msgid "api_docs.paths/~1infographic-llm-sse/post/summary"
-msgstr "生成信息图"
-
-msgid "api_docs.paths/~1infographic-llm-sse/post/description"
-msgstr "以流式交互回放预录制的信息图语法。"
-
-msgid "api_docs.paths/~1infographic-llm-sse/post/responses/200/description"
-msgstr "请求成功"
-
-msgid "api_docs.paths/~1infographic-llm-sse/post/responses/422/description"
-msgstr "参数校验失败"
-
 msgid "api_docs.tags/markdown"
 msgstr "Markdown 文档"
 
@@ -26381,18 +26339,6 @@ msgstr "请求成功"
 msgid "api_docs.paths/~1api~1socketio~1tasks~1cancel/post/responses/422/description"
 msgstr "参数校验失败"
 
-msgid "api_docs.components/schemas/ChartGenerateRequest/properties/prompt/title"
-msgstr "提示词"
-
-msgid "api_docs.components/schemas/ChartGenerateRequest/properties/prompt/description"
-msgstr "图表示例中预定义的提示词。"
-
-msgid "api_docs.components/schemas/ChartGenerateRequest/title"
-msgstr "图表生成请求"
-
-msgid "api_docs.components/schemas/ChartGenerateRequest/description"
-msgstr "用于回放预录制图表示例的请求。"
-
 msgid "api_docs.components/schemas/EventSourcePost/properties/message/title"
 msgstr "消息"
 
@@ -26410,18 +26356,6 @@ msgstr "详细信息"
 
 msgid "api_docs.components/schemas/HTTPValidationError/title"
 msgstr "HTTP 参数校验错误"
-
-msgid "api_docs.components/schemas/InfographicGenerateRequest/properties/prompt/title"
-msgstr "提示词"
-
-msgid "api_docs.components/schemas/InfographicGenerateRequest/properties/prompt/description"
-msgstr "信息图示例中预定义的提示词。"
-
-msgid "api_docs.components/schemas/InfographicGenerateRequest/title"
-msgstr "信息图生成请求"
-
-msgid "api_docs.components/schemas/InfographicGenerateRequest/description"
-msgstr "用于回放预录制信息图示例的请求。"
 
 msgid "api_docs.components/schemas/SocketTaskRequest/properties/task/title"
 msgstr "任务"
@@ -26589,7 +26523,28 @@ msgid "ui.openapi_invalid_headers"
 msgstr "请求头名称或值无效。"
 
 msgid "ui.openapi_bearer"
-msgstr "访问令牌"
+msgstr "Bearer 访问令牌"
+
+msgid "ui.openapi_bearer_http"
+msgstr "Bearer（HTTP）"
+
+msgid "ui.openapi_auth_type"
+msgstr "类型"
+
+msgid "ui.openapi_auth_scheme"
+msgstr "认证方案"
+
+msgid "ui.openapi_auth_header"
+msgstr "请求头名称"
+
+msgid "ui.openapi_auth_location"
+msgstr "传递位置"
+
+msgid "ui.openapi_bearer_help"
+msgstr "仅填写令牌，不要包含 Bearer 前缀。此设置为调试请求添加 Authorization 请求头，不会启用或改变服务端鉴权。"
+
+msgid "ui.openapi_close"
+msgstr "关闭"
 
 msgid "ui.openapi_raw"
 msgstr "原始 JSON"
@@ -26729,18 +26684,6 @@ msgstr "禁用响应缓存和代理内容转换。"
 msgid "api_docs.paths/~1api~1event-source-post/post/responses/200/headers/X-Accel-Buffering/description"
 msgstr "禁用反向代理缓冲，以逐条推送事件。"
 
-msgid "api_docs.paths/~1api~1chart~1generate/post/responses/200/headers/Cache-Control/description"
-msgstr "禁用响应缓存和代理内容转换。"
-
-msgid "api_docs.paths/~1api~1chart~1generate/post/responses/200/headers/X-Accel-Buffering/description"
-msgstr "禁用反向代理缓冲，以逐条推送事件。"
-
-msgid "api_docs.paths/~1infographic-llm-sse/post/responses/200/headers/Cache-Control/description"
-msgstr "禁用响应缓存和代理内容转换。"
-
-msgid "api_docs.paths/~1infographic-llm-sse/post/responses/200/headers/X-Accel-Buffering/description"
-msgstr "禁用反向代理缓冲，以逐条推送事件。"
-
 msgid "api_docs.paths/~1markdown-sse/get/responses/200/headers/Cache-Control/description"
 msgstr "禁用响应缓存和代理内容转换。"
 
@@ -26779,3 +26722,15 @@ msgstr "最多项数"
 
 msgid "ui.openapi_constant"
 msgstr "固定值"
+
+msgid "demo.chart-scenarios.title"
+msgstr "预录图表场景"
+
+msgid "demo.chart-scenarios.description"
+msgstr "选择场景查看本地预录的图表配置与 Python 示例，无需生成接口。"
+
+msgid "demo.infographic-prerecorded.title"
+msgstr "预录信息图"
+
+msgid "demo.infographic-prerecorded.description"
+msgstr "直接展示本地预录的信息图语法与渲染结果，无需生成接口。"

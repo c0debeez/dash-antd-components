@@ -6,11 +6,21 @@ import pytest
 from fastapi.testclient import TestClient
 from src.api.views import socketio as socketio_view
 from src.extensions.init_api_client import create_api_client
-from src.layouts.extensions.chart.layout import OPENAI_CHART_PROMPT
-from src.layouts.extensions.infographic.layout import INFOGRAPHIC_LLM_PROMPT, INFOGRAPHIC_LLM_PROMPT_EN
 from src.utils.api import API
 
 from src import create_app
+
+
+@pytest.mark.parametrize("path", ["/api/chart/generate", "/infographic-llm-sse"])
+@pytest.mark.parametrize("payload", [{"prompt": "example"}, {"prompt": ""}, {}])
+def test_removed_generation_routes_are_not_exposed(path, payload):
+    app = create_app({"TESTING": True})
+    assert path not in app.openapi()["paths"]
+    with TestClient(app) as client:
+        response = client.post(path, json=payload)
+        # Dash's GET-only index catch-all matches unknown paths, but exposes no POST handler.
+        assert response.status_code == 405
+        assert response.headers["content-type"].startswith("application/json")
 
 
 def test_api_client_uses_remote_prefix_and_propagates_http_errors():
@@ -40,54 +50,6 @@ def test_api_client_uses_remote_prefix_and_propagates_http_errors():
     assert str(requests[0].url) == "https://backend.example/prefix/api/socketio/tasks"
     assert json.loads(requests[0].content) == {"task": "stream", "socket_id": "socket-1", "locale": "zh-cn"}
     assert str(requests[1].url) == "https://backend.example/prefix/api/socketio/tasks/cancel"
-
-
-def test_chart_generation_uses_post_event_source_api():
-    app = create_app({"TESTING": True, "OPENAI_API_KEY": None, "OPENAI_MODEL": None})
-    received = []
-
-    @app.middleware("http")
-    async def record_api(request, call_next):
-        if request.url.path == "/api/chart/generate":
-            received.append(await request.json())
-        return await call_next(request)
-
-    with TestClient(app) as client:
-        with client.stream("POST", "/api/chart/generate", json={"prompt": OPENAI_CHART_PROMPT}) as response:
-            body = b"".join(response.iter_bytes())
-        assert response.status_code == 200
-        assert response.headers["Content-Type"] == "text/event-stream; charset=utf-8"
-        assert b'"children"' in body
-        assert b"event: llm-error" not in body
-    assert received == [{"prompt": OPENAI_CHART_PROMPT}]
-
-
-def test_generation_api_validates_prompts_and_rejects_unknown_demo_prompts():
-    app = create_app({"TESTING": True, "OPENAI_API_KEY": None, "OPENAI_MODEL": None})
-    with TestClient(app) as client:
-        assert client.post("/api/chart/generate", json={"prompt": "   "}).status_code == 422
-        assert client.post("/api/chart/generate", json={"prompt": "x" * 4001}).status_code == 422
-        response = client.post("/api/chart/generate", json={"prompt": "Chart"})
-        assert response.status_code == 200
-        assert b"event: llm-error" in response.content
-
-    assert b"predefined prompts" in response.content
-
-
-@pytest.mark.parametrize(
-    ("prompt", "expected"),
-    [
-        (INFOGRAPHIC_LLM_PROMPT, "客户增长引擎"),
-        (INFOGRAPHIC_LLM_PROMPT_EN, "Customer Growth Engine"),
-    ],
-)
-def test_infographic_demo_streams_without_openai_configuration(prompt, expected):
-    app = create_app({"TESTING": True, "OPENAI_API_KEY": None, "OPENAI_MODEL": None})
-    with TestClient(app) as client:
-        response = client.post("/infographic-llm-sse", json={"prompt": prompt})
-    assert response.status_code == 200
-    assert expected.encode() in response.content
-    assert b"event: llm-error" not in response.content
 
 
 @pytest.mark.parametrize("task,handler", [("stream", "stream_text"), ("progress", "run_progress"), ("file", "stream_file")])

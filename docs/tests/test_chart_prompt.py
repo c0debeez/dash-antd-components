@@ -9,10 +9,15 @@ from openai import AsyncOpenAI
 from src.api.services.chart import generate_chart_options, is_d3_format, normalize_chart_options
 from src.api.services.chart_retrieval import search_chart_examples
 from src.api.services.llm_fixtures import prerecorded_response
-from src.callbacks.extensions.chart import format_chart_code
 from src.config import Settings
 from src.layouts.extensions.chart.layout import DEMOS as CHART_DEMOS
-from src.layouts.extensions.chart.layout import OPENAI_CHART_PROMPT, OPENAI_PROMPT_SCENARIOS, selected_chart
+from src.layouts.extensions.chart.layout import (
+    OPENAI_CHART_PROMPT,
+    OPENAI_CHART_PROMPT_EN,
+    OPENAI_PROMPT_SCENARIOS,
+    chart_scenarios,
+    selected_chart,
+)
 
 from dash_antd_components.prompts import chart
 
@@ -337,115 +342,31 @@ def test_chart_prompt_documents_treemap_and_bubble_rendering_constraints():
     assert "`scale.x.domain`、`scale.y.domain`" in chart.system_prompt
 
 
-def test_chart_openai_demo_documents_server_side_generation():
-    demo = next(item for item in CHART_DEMOS if item.id == "chart-openai")
-    layout = demo.layout()
-    chinese_source = demo.python_source_for("zh-cn")
-    english_source = demo.python_source_for("en-us")
-    children = cast(list, layout.children)
-
-    assert children[0].id == "chart-openai-scenario"
-    assert children[0].value == "revenue-target"
-    assert len(children[0].options) == 10
-    assert children[0].showSearch == {"optionFilterProp": "label"}
-    assert children[1].id == "chart-openai-prompt"
-    assert children[1].readOnly is True
-    assert "预设图表场景" in children[1].placeholder
-    assert children[4].id == "chart-openai-result"
-    assert children[3].children[1].id == "chart-openai-view-code"
-    assert children[3].children[1].disabled is True
-    assert children[3].children[1].icon.icon == "code-outlined"
-    assert children[3].children[2].id == "chart-openai-message"
-    assert children[5].id == "chart-openai-code"
-    assert children[6].id == "chart-openai-code-modal"
-    assert children[6].open is False
-    assert children[6].children.id == "chart-openai-code-highlight"
-    assert children[6].children.copyable is True
-    assert children[6].children.showLineNumbers is True
-    assert children[7].id == "chart-openai-source"
-    assert children[7].method == "POST"
-    assert children[7].body == {"prompt": OPENAI_CHART_PROMPT}
-    assert children[7].events == ["llm-error"]
-    assert children[1].value == OPENAI_CHART_PROMPT
-    assert len(OPENAI_PROMPT_SCENARIOS) == 10
-    assert {scenario["zh-cn"]["label"] for scenario in OPENAI_PROMPT_SCENARIOS.values()} == {
-        "渠道营收与目标",
-        "用户增长趋势",
-        "市场份额构成",
-        "客服工单热力分布",
-        "区域销售排名",
-        "用户转化流向",
-        "产品能力对比",
-        "产品组合矩形树图",
-        "配送时长分布",
-        "流量来源占比趋势",
-    }
-    scenario_prompts = [localized["prompt"] for scenario in OPENAI_PROMPT_SCENARIOS.values() for localized in scenario.values()]
-    assert all(
-        term not in prompt.lower()
-        for prompt in scenario_prompts
-        for term in ("tooltip", "legend", "axis", "axes", "图例", "横轴", "纵轴")
-    )
-    assert "campaign-performance" not in OPENAI_PROMPT_SCENARIOS
-    assert "defect-pareto" not in OPENAI_PROMPT_SCENARIOS
-    assert "我想比较今年前四个月" in OPENAI_CHART_PROMPT
-    assert "1 月线上 42" in OPENAI_CHART_PROMPT
-    assert "分组柱状图" in OPENAI_CHART_PROMPT
-    assert "平滑的目标折线" in OPENAI_CHART_PROMPT
-    assert "根节点使用 view" not in OPENAI_CHART_PROMPT
-    for source in (chinese_source, english_source):
-        compile(source, "<chart-openai-example>", "exec")
-        assert "from dash_antd_components.prompts.chart import system_prompt" in source
-        assert "from dash_antd_components.validators.chart import validate_options" in source
-        assert "errors = validate_options(options)" in source
-        assert 'method="POST"' in source
-        assert 'events=["llm-error"]' in source
-        assert '@app.server.post("/chart-openai-sse")' in source
-        assert "StreamingResponse" in source
-        assert 'choice.finish_reason != "stop"' in source
-        assert "choice.message.refusal" in source
-        assert source.index("validate_options(options)") < source.index('yield f"data:')
-        assert "from openai import AsyncOpenAI" in source
-        assert "client = AsyncOpenAI()" in source
-        assert "await client.chat.completions.create" in source
-        assert "from docs.extensions import openai" not in source
-        assert "from flask" not in source
-        assert '{"role": "system", "content": system_prompt}' in source
-        assert 'response_format={"type": "json_object"}' in source
-        assert "generate_chart_options" not in source
-        assert "stream=True" not in source
+def test_chart_scenarios_render_immediately_without_generation_api():
+    demo = next(item for item in CHART_DEMOS if item.id == "chart-scenarios")
+    props = chart_scenarios().to_plotly_json()["props"]
+    selector, description, result, code = props["children"]
+    assert selector.id == "chart-scenario"
+    assert len(selector.options) == 10
+    assert description.children == OPENAI_CHART_PROMPT
+    assert result.options == prerecorded_response("chart", OPENAI_CHART_PROMPT)
+    assert code.language == "python"
+    for locale, prompt in (("zh-cn", OPENAI_CHART_PROMPT), ("en-us", OPENAI_CHART_PROMPT_EN)):
+        source = demo.python_source_for(locale)
+        compile(source, "<chart-scenario>", "exec")
         assert "dac.Chart(" in source
-        assert "options=options" in source
-        assert 'export={"format": "png", "filename": "chart-openai-chart"}' in source
-        assert "dcc.Store" not in source
-        assert "dac.Modal" not in source
-        assert "dac.Markdown" not in source
-        assert 'id="chart-openai-view-code"' not in source
-        assert "navigator.clipboard" not in source
-
-    assert "我想比较今年前四个月" in chinese_source
-    assert "生成图表" in chinese_source
-    assert "Compare online, retail, and partner revenue" in english_source
-    assert "Generate with OpenAI" in english_source
-    assert "我想比较今年前四个月" not in english_source
-
-
-def test_chart_openai_copy_code_is_valid_python_component_source():
-    code = format_chart_code(
-        {
-            "type": "line",
-            "data": [{"month": "一月", "value": 38, "target": None, "active": True}],
-            "encode": {"x": "month", "y": "value"},
-        }
-    )
-
-    assert code.startswith("dac.Chart(\n    options={")
-    assert "'target': None" in code
-    assert "'active': True" in code
-    assert 'export={"format": "png", "filename": "chart-openai-chart"}' in code
-    assert code.endswith("\n")
-    assert max(map(len, code.splitlines())) <= 88
-    compile(code, "<copied-chart>", "eval")
+        assert "EventSource" not in source
+        assert "AsyncOpenAI" not in source
+        assert "@app.server" not in source
+        assert "options=" in source
+        assert str(prerecorded_response("chart", prompt)["type"]) in source
+    callback_source = inspect.getsource(__import__("src.callbacks.extensions.chart", fromlist=["register_callbacks"]))
+    assert 'Input("chart-scenario", "value")' in callback_source
+    assert 'Output("chart-scenario-result", "options")' in callback_source
+    assert "chart-openai-source" not in callback_source
+    markdown = (Path(__file__).parents[1] / "src/resources/markdown/extensions/chart.md").read_text(encoding="utf-8")
+    assert "<!-- demo:chart-scenarios -->" in markdown
+    assert "<!-- demo:chart-openai -->" not in markdown
 
 
 def test_every_chart_demo_prompt_has_valid_prerecorded_options():
@@ -488,36 +409,6 @@ def test_curated_chart_demos_have_renderable_data_and_expected_marks():
             elif scenario == "delivery-boxplot":
                 assert len(options["data"]) == 36
                 assert len({row[options["encode"]["x"]] for row in options["data"]}) == 4
-
-
-def test_chart_openai_runtime_calls_backend_api():
-    from src.callbacks.extensions import chart as chart_callbacks
-
-    callback_source = inspect.getsource(chart_callbacks)
-
-    assert "get_api_client" not in callback_source
-    assert 'Output("chart-openai-source", "body")' in callback_source
-    assert 'Output("chart-openai-source", "operation")' in callback_source
-    assert 'Input("chart-openai-source", "message")' in callback_source
-    assert "def on_error(message)" in callback_source
-    assert "LLM_SIMULATED_DELAY_SECONDS" not in callback_source
-    assert "time.sleep" not in callback_source
-    assert 'State("chart-openai-prompt", "value")' in callback_source
-    assert 'Output("chart-openai-generate", "loading")' in callback_source
-    assert 'Output("chart-openai-code", "data")' in callback_source
-    assert 'Input("chart-openai-view-code", "n_clicks")' in callback_source
-    assert 'Input("chart-openai-code-modal", "n_cancel")' in callback_source
-    assert 'Output("chart-openai-code-highlight", "code")' in callback_source
-    assert "navigator.clipboard" not in callback_source
-    assert "chart-openai-status" not in callback_source
-
-
-def test_chart_component_page_includes_openai_demo_directive():
-    markdown = (Path(__file__).parents[1] / "src" / "resources" / "markdown" / "extensions" / "chart.md").read_text(
-        encoding="utf-8"
-    )
-
-    assert "<!-- demo:chart-openai -->" in markdown
 
 
 def test_chart_component_page_includes_sunburst_demo():

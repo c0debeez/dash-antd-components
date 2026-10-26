@@ -16,7 +16,7 @@ components: [Chart]
 
 <!-- demo:chart-auto -->
 
-<!-- demo:chart-openai -->
+<!-- demo:chart-scenarios -->
 
 <!-- demo:chart-realtime -->
 

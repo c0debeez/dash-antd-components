@@ -41,7 +41,7 @@ def test_dash_dev_tools_are_enabled_only_when_requested(monkeypatch):
     assert create_app({"TESTING": True}).state.dash._config()["ui"] is True
 
 
-def test_devtools_plus_callback_metadata_serializes_running_components():
+def test_devtools_plus_callback_metadata_serializes_running_state():
     with TestClient(create_app({"TESTING": True, "DEV_TOOLS": True})) as client:
         response = client.get("/_dash-devtools-plus/callbacks")
 
@@ -51,12 +51,17 @@ def test_devtools_plus_callback_metadata_serializes_running_components():
     else:
         assert response.status_code == 200
         assert response.headers["cache-control"] == "no-store, max-age=0"
-        callback = next(
-            item for item in response.json() if "message-update.children" in item.get("running", {}).get("running", {})
-        )
-        message = callback["running"]["running"]["message-update.children"]
-        assert message["namespace"] == "dash_antd_components"
-        assert message["type"] == "Message"
+        callback = next(item for item in response.json() if "content.data-route-ready" in item["output"])
+        assert callback["running"]["running"] == {
+            "top-progress.spinning": True,
+            "document-placeholder.hidden": False,
+            "content.hidden": True,
+        }
+        assert callback["running"]["runningOff"] == {
+            "top-progress.spinning": False,
+            "document-placeholder.hidden": True,
+            "content.hidden": False,
+        }
 
     with TestClient(create_app({"TESTING": True, "DEV_TOOLS": False})) as client:
         response = client.get("/_dash-devtools-plus/callbacks")
@@ -186,7 +191,6 @@ def test_clientside_scripts_are_bundled_and_registered():
             "listy-virtual.js",
             "listy-drag-sorting.js",
             "table-drag-rows.js",
-            "table-drag-columns.js",
         ):
             assert f"/assets/js/{filename}" not in index
             assert f"// {filename}\n" in bundle
@@ -226,22 +230,13 @@ def test_route_render_callback_returns_ready_state_and_document_content():
     assert component.json()["response"]["content"]["children"]
 
 
-def test_sse_routes_are_registered_on_the_fastapi_app(monkeypatch):
-    from src.api.services.sse import sse_event
-    from src.api.views import infographic as infographic_view
-
-    async def infographic_events(prompt):
-        yield sse_event(0, prompt)
-
-    monkeypatch.setattr(infographic_view, "generate_infographic_events", infographic_events)
+def test_sse_routes_are_registered_on_the_fastapi_app():
     app = create_app({"TESTING": True, "OPENAI_API_KEY": "test-key"})
     cases = (
         ("GET", "/api/event-source-get", None, "data: 主题".encode()),
         ("POST", "/api/event-source-post", {"message": "test"}, b"data: Topic: tes"),
         ("GET", "/markdown-sse?locale=en-us", None, b"data: # SSE streaming Markdown"),
         ("GET", "/markdown-syntax-sse?demo=link&locale=en-us", None, b"data: Learn more"),
-        ("POST", "/infographic-llm-sse", {"prompt": "infographic zh"}, b"data: infographic zh"),
-        ("POST", "/infographic-llm-sse", {"prompt": "infographic en"}, b"data: infographic en"),
     )
 
     with TestClient(app) as client:
@@ -254,24 +249,6 @@ def test_sse_routes_are_registered_on_the_fastapi_app(monkeypatch):
                 assert expected in next(response.iter_bytes())
 
 
-def test_infographic_sse_rejects_unknown_demo_prompts():
-    app = create_app(
-        {
-            "TESTING": True,
-            "OPENAI_API_KEY": "test-key",
-            "OPENAI_MODEL": "=deepseek-ai/deepseek-v4-flash-0731",
-        }
-    )
-
-    with TestClient(app) as client:
-        with client.stream("POST", "/infographic-llm-sse", json={"prompt": "test"}) as response:
-            body = b"".join(response.iter_bytes())
-
-    assert response.status_code == 200
-    assert b"event: llm-error" in body
-    assert b"predefined prompts" in body
-
-
 def test_documentation_endpoints_are_registered_with_fastapi_routers():
     app = create_app({"TESTING": True})
     paths = set(app.openapi()["paths"])
@@ -280,11 +257,9 @@ def test_documentation_endpoints_are_registered_with_fastapi_routers():
         "/api/button-download",
         "/api/event-source-get",
         "/api/event-source-post",
-        "/api/chart/generate",
         "/api/socketio/tasks",
         "/api/socketio/tasks/cancel",
         "/api/upload",
-        "/infographic-llm-sse",
         "/markdown-sse",
         "/markdown-syntax-sse",
     }
@@ -333,7 +308,7 @@ def test_avatar_upload_failure_restores_trigger_and_clears_file_list():
                         {"id": "upload-avatar-card", "property": "changedFile", "value": invalid_file},
                         {"id": "upload-avatar-card-delete-button", "property": "n_clicks", "value": None},
                     ],
-                    "state": [],
+                    "state": [{"id": "locale", "property": "data", "value": "zh-cn"}],
                 },
             )
 

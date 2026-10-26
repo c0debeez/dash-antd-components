@@ -31,6 +31,19 @@ def code_view(code: str = "", language: Literal["json", "plain", "bash"] = "json
 def authorization(locale: str):
     return dac.Modal(
         [
+            dac.Title(label("bearer_http", locale), level=5),
+            dac.Descriptions(
+                items=[
+                    {"key": "type", "label": label("auth_type", locale), "children": "http"},
+                    {"key": "scheme", "label": label("auth_scheme", locale), "children": "bearer"},
+                    {"key": "header", "label": label("auth_header", locale), "children": "Authorization"},
+                    {"key": "in", "label": label("auth_location", locale), "children": "header"},
+                ],
+                column=1,
+                size="small",
+            ),
+            dac.Paragraph(label("bearer_help", locale)),
+            dac.Paragraph(dac.Text("Authorization: Bearer <token>", code=True)),
             dac.Form(
                 [
                     dac.FormItem(
@@ -57,8 +70,14 @@ def authorization(locale: str):
         destroyOnHidden=False,
         footer=dac.Space(
             [
-                dac.Button(label("clear_authorization", locale), id="openapi-auth-clear", danger=True),
-                dac.Button(label("cancel", locale), id="openapi-auth-close"),
+                dac.Button(
+                    label("clear_authorization", locale),
+                    id="openapi-auth-clear",
+                    danger=True,
+                    type="primary",
+                    icon=dac.Icon(icon="delete-filled"),
+                ),
+                dac.Button(label("close", locale), id="openapi-auth-close"),
                 dac.Button(label("authorize", locale), id="openapi-auth-save", type="primary"),
             ],
             wrap=True,
@@ -116,7 +135,6 @@ def debugger(locale: str):
                                 disabled=True,
                                 icon=dac.Icon(icon="caret-right-filled"),
                             ),
-                            dac.Button(label("cancel", locale), id="openapi-cancel", disabled=True),
                         ],
                         className="openapi-actions",
                     ),

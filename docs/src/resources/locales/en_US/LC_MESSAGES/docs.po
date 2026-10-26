@@ -22510,12 +22510,6 @@ msgstr "Enable the built-in button with export to generate and download PNG or S
 msgid "demo.infographic-export-image.title"
 msgstr "Export and Download Images"
 
-msgid "demo.infographic-llm-generation.description"
-msgstr "Use a readonly prompt and prerecorded results to simulate streaming Infographic syntax. The example code shows a live LLM integration."
-
-msgid "demo.infographic-llm-generation.title"
-msgstr "Generate infographics with an LLM"
-
 msgid "demo.infographic-json-options.description"
 msgstr "Build an infographic with JSON-safe template, data, and config options."
 
@@ -23614,12 +23608,6 @@ msgstr "Delete selected"
 
 msgid "content.清空"
 msgstr "Clear"
-
-msgid "demo.chart-openai.title"
-msgstr "Generate charts with an LLM"
-
-msgid "demo.chart-openai.description"
-msgstr "Use prerecorded LLM results to demonstrate converting natural language into a JSON-safe AntV G2 specification. The example code shows a live integration."
 
 #, python-brace-format
 msgid "content.生成按月份展示销售额的平滑折线图并显示数据点。数据：[{\"month\":\"一月\",\"sales\":38},{\"month\":\"二月\",\"sales\":52},{\"month\":\"三月\",\"sales\":61},{\"month\":\"四月\",\"sales\":45},{\"month\":\"五月\",\"sales\":72}]。字段映射：X=month，Y=sales。"
@@ -26277,36 +26265,6 @@ msgstr "Successful Response"
 msgid "api_docs.paths/~1api~1event-source-post/post/responses/422/description"
 msgstr "Validation Error"
 
-msgid "api_docs.tags/Chart"
-msgstr "Chart"
-
-msgid "api_docs.paths/~1api~1chart~1generate/post/summary"
-msgstr "Generate Chart"
-
-msgid "api_docs.paths/~1api~1chart~1generate/post/description"
-msgstr "Replay validated demo options through a POST EventSource response."
-
-msgid "api_docs.paths/~1api~1chart~1generate/post/responses/200/description"
-msgstr "Successful Response"
-
-msgid "api_docs.paths/~1api~1chart~1generate/post/responses/422/description"
-msgstr "Validation Error"
-
-msgid "api_docs.tags/infographic"
-msgstr "infographic"
-
-msgid "api_docs.paths/~1infographic-llm-sse/post/summary"
-msgstr "Infographic Llm Stream"
-
-msgid "api_docs.paths/~1infographic-llm-sse/post/description"
-msgstr "Replay Infographic syntax with the original streaming interaction."
-
-msgid "api_docs.paths/~1infographic-llm-sse/post/responses/200/description"
-msgstr "Successful Response"
-
-msgid "api_docs.paths/~1infographic-llm-sse/post/responses/422/description"
-msgstr "Validation Error"
-
 msgid "api_docs.tags/markdown"
 msgstr "markdown"
 
@@ -26388,18 +26346,6 @@ msgstr "Successful Response"
 msgid "api_docs.paths/~1api~1socketio~1tasks~1cancel/post/responses/422/description"
 msgstr "Validation Error"
 
-msgid "api_docs.components/schemas/ChartGenerateRequest/properties/prompt/title"
-msgstr "Prompt"
-
-msgid "api_docs.components/schemas/ChartGenerateRequest/properties/prompt/description"
-msgstr "A predefined prompt from the Chart demonstration."
-
-msgid "api_docs.components/schemas/ChartGenerateRequest/title"
-msgstr "ChartGenerateRequest"
-
-msgid "api_docs.components/schemas/ChartGenerateRequest/description"
-msgstr "Request for a prerecorded chart demonstration."
-
 msgid "api_docs.components/schemas/EventSourcePost/properties/message/title"
 msgstr "Message"
 
@@ -26417,18 +26363,6 @@ msgstr "Detail"
 
 msgid "api_docs.components/schemas/HTTPValidationError/title"
 msgstr "HTTPValidationError"
-
-msgid "api_docs.components/schemas/InfographicGenerateRequest/properties/prompt/title"
-msgstr "Prompt"
-
-msgid "api_docs.components/schemas/InfographicGenerateRequest/properties/prompt/description"
-msgstr "A predefined prompt from the Infographic demonstration."
-
-msgid "api_docs.components/schemas/InfographicGenerateRequest/title"
-msgstr "InfographicGenerateRequest"
-
-msgid "api_docs.components/schemas/InfographicGenerateRequest/description"
-msgstr "Request for a prerecorded infographic demonstration."
 
 msgid "api_docs.components/schemas/SocketTaskRequest/properties/task/title"
 msgstr "Task"
@@ -26596,7 +26530,28 @@ msgid "ui.openapi_invalid_headers"
 msgstr "Invalid header name or value."
 
 msgid "ui.openapi_bearer"
-msgstr "Access token"
+msgstr "Bearer Token"
+
+msgid "ui.openapi_bearer_http"
+msgstr "Bearer (HTTP)"
+
+msgid "ui.openapi_auth_type"
+msgstr "Type"
+
+msgid "ui.openapi_auth_scheme"
+msgstr "Scheme"
+
+msgid "ui.openapi_auth_header"
+msgstr "Header name"
+
+msgid "ui.openapi_auth_location"
+msgstr "In"
+
+msgid "ui.openapi_bearer_help"
+msgstr "Enter only the token, without the Bearer prefix. This adds the Authorization header to debugger requests; it does not enable or change server-side authentication."
+
+msgid "ui.openapi_close"
+msgstr "Close"
 
 msgid "ui.openapi_raw"
 msgstr "Raw JSON"
@@ -26736,18 +26691,6 @@ msgstr "Disables response caching and proxy transformations."
 msgid "api_docs.paths/~1api~1event-source-post/post/responses/200/headers/X-Accel-Buffering/description"
 msgstr "Disables reverse-proxy buffering for incremental events."
 
-msgid "api_docs.paths/~1api~1chart~1generate/post/responses/200/headers/Cache-Control/description"
-msgstr "Disables response caching and proxy transformations."
-
-msgid "api_docs.paths/~1api~1chart~1generate/post/responses/200/headers/X-Accel-Buffering/description"
-msgstr "Disables reverse-proxy buffering for incremental events."
-
-msgid "api_docs.paths/~1infographic-llm-sse/post/responses/200/headers/Cache-Control/description"
-msgstr "Disables response caching and proxy transformations."
-
-msgid "api_docs.paths/~1infographic-llm-sse/post/responses/200/headers/X-Accel-Buffering/description"
-msgstr "Disables reverse-proxy buffering for incremental events."
-
 msgid "api_docs.paths/~1markdown-sse/get/responses/200/headers/Cache-Control/description"
 msgstr "Disables response caching and proxy transformations."
 
@@ -26786,3 +26729,15 @@ msgstr "Maximum items"
 
 msgid "ui.openapi_constant"
 msgstr "Constant"
+
+msgid "demo.chart-scenarios.title"
+msgstr "Prerecorded Chart Scenarios"
+
+msgid "demo.chart-scenarios.description"
+msgstr "Select a scenario to view locally recorded chart options and Python code without a generation API."
+
+msgid "demo.infographic-prerecorded.title"
+msgstr "Prerecorded Infographic"
+
+msgid "demo.infographic-prerecorded.description"
+msgstr "Display locally recorded infographic syntax and its rendered result without a generation API."

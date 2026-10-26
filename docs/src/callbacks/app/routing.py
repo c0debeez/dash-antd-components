@@ -112,7 +112,7 @@ def register_callbacks(app) -> None:
         """function(route) {
             const standalone = Boolean(route && route.kind === 'example');
             document.documentElement.classList.toggle('usage-standalone', standalone);
-            return [standalone, standalone];
+            return [standalone || Boolean(route && route.kind === 'openapi'), standalone];
         }""",
         Output("sider", "hidden"),
         Output("header", "hidden"),

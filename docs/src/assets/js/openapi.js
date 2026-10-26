@@ -119,7 +119,6 @@
     function busy(value, disabled = false) {
         if (!document.getElementById("openapi-explorer")) return;
         window.dash_clientside.set_props("openapi-send", { loading: value, disabled });
-        window.dash_clientside.set_props("openapi-cancel", { disabled: !value });
     }
 
     function typed(value, schema) {
@@ -358,7 +357,14 @@
         }
         const text = body instanceof URLSearchParams ? body.toString() : body;
         if (language === "javascript") return { prefix: "", value: literal(text) };
-        if (language === "python") return { prefix: "", value: `content=${literal(text)}` };
+        if (language === "python") {
+            return {
+                prefix: "",
+                value: request.options.headers.get("content-type")?.includes("json")
+                    ? `json=json.loads(${literal(text)})`
+                    : `data=${literal(text)}.encode("utf-8")`,
+            };
+        }
         return { prefix: "", value: `--data-raw ${shellQuote(text)}` };
     }
 
@@ -385,6 +391,11 @@
                 schemaUrl
             );
             const headers = Object.fromEntries(request.options.headers.entries());
+            const responseMedia = Object.keys(operation.responses?.["200"]?.content || {});
+            const streamType = responseMedia.find((type) =>
+                ["text/event-stream", "application/x-ndjson"].includes(type)
+            );
+            if (streamType) headers.accept = streamType;
             const body = exampleBody(request, fileFields(operation, template.media), language);
             let code;
             if (language === "javascript") {
@@ -394,10 +405,14 @@
                     body.prefix +
                     `const response = await fetch(${literal(request.url)}, {\n  ${parts.join(",\n  ")}\n});\nconsole.log(await response.text());`;
             } else if (language === "python") {
-                code = `import json\nimport httpx\n\nresponse = httpx.request(\n    ${literal(operation.method)},\n    ${literal(request.url)},\n    headers=${literal(headers)}${body.value ? ",\n    " + body.value : ""}\n)\nprint(response.status_code)\nprint(response.text)`;
+                const args = `${literal(operation.method)},\n    ${literal(request.url)},\n    headers=${literal(headers)}${body.value ? ",\n    " + body.value : ""},\n    timeout=(10, 60),\n    allow_redirects=False`;
+                const imports = `${body.value.startsWith("json=") ? "import json\n" : ""}import requests\n\n`;
+                code = streamType
+                    ? `${imports}with requests.request(\n    ${args},\n    stream=True,\n) as response:\n    print(response.status_code)\n    response.encoding = "utf-8"\n    for line in response.iter_lines(chunk_size=1, decode_unicode=True):\n        print(line, flush=True)`
+                    : `${imports}response = requests.request(\n    ${args},\n)\nprint(response.status_code)\nprint(response.text)`;
             } else {
                 const parts = [
-                    `curl --request ${operation.method} ${shellQuote(request.url)}`,
+                    `curl${streamType ? " --no-buffer" : ""} --request ${operation.method} ${shellQuote(request.url)}`,
                     ...Object.entries(headers).map(([name, value]) => `--header ${shellQuote(`${name}: ${value}`)}`),
                 ];
                 if (body.value) parts.push(body.value);

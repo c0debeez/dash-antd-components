@@ -5,9 +5,9 @@ import copy
 from fastapi.testclient import TestClient
 from src.api.openapi import document_messages, localized_document, source_document
 from src.api.services.examples import simulated_llm_events
-from src.layouts.openapi import body_example, field_control, reference_schema
+from src.layouts.openapi import field_control, reference_schema
 from src.utils.i18n import catalog_messages
-from src.utils.openapi import media_example, operations
+from src.utils.openapi import media_example
 
 from src import create_app
 
@@ -20,6 +20,9 @@ def test_every_metadata_string_has_bilingual_catalog_entries():
         assert not (messages.keys() - catalog.keys())
         assert all(catalog[key] for key in messages)
     assert "/api/chart/examples" not in source["paths"]
+    assert "/api/chart/generate" not in source["paths"]
+    assert "/infographic-llm-sse" not in source["paths"]
+    assert not {"ChartGenerateRequest", "InfographicGenerateRequest"} & source["components"]["schemas"].keys()
 
 
 def test_localization_does_not_change_identifiers_values_or_shared_cache():
@@ -109,8 +112,6 @@ def test_upload_download_and_event_stream_contracts_match_real_responses():
     stream_paths = {
         "/api/event-source-get": "get",
         "/api/event-source-post": "post",
-        "/api/chart/generate": "post",
-        "/infographic-llm-sse": "post",
         "/markdown-sse": "get",
         "/markdown-syntax-sse": "get",
     }
@@ -131,19 +132,6 @@ def test_upload_download_and_event_stream_contracts_match_real_responses():
         stream = client.get("/markdown-syntax-sse?demo=mixed&locale=en-us")
         assert stream.headers["content-type"].startswith("text/event-stream")
         assert "data:" in stream.text
-
-
-def test_prerecorded_generation_request_examples_are_valid_business_inputs():
-    app = create_app({"TESTING": True})
-    document = app.openapi()
-    with TestClient(app) as client:
-        for path in ("/api/chart/generate", "/infographic-llm-sse"):
-            operation = next(item for item in operations(document) if item["path"] == path)
-            body = body_example(operation, "application/json", document)
-            response = client.post(path, content=body, headers={"content-type": "application/json"})
-            assert response.status_code == 200
-            assert "data:" in response.text
-            assert "event: llm-error" not in response.text
 
 
 def test_simulated_events_use_valid_multiline_sse_framing():
