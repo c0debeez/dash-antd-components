@@ -5,12 +5,6 @@ import os as _os
 import sys as _sys
 
 import dash as _dash
-from dash import _dash_renderer
-
-_react_version = _os.environ.get("REACT_VERSION", "19.2.4")
-if not _react_version.startswith("19."):
-    raise RuntimeError("dash-ant-design requires React 19. Set REACT_VERSION=19.2.4 or unset REACT_VERSION.")
-_dash_renderer._set_react_version(_react_version)
 
 from ._imports_ import *
 from ._imports_ import __all__

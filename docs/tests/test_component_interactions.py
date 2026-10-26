@@ -2327,7 +2327,7 @@ def test_react_runtime_overlays_slider_and_carousel(dash_duo):
         return str(value)
 
     dash_duo.start_server(app)
-    expected_react_version = os.environ.get("REACT_VERSION", "19.2.4")
+    expected_react_version = os.environ.get("REACT_VERSION", "18.3.1")
     WebDriverWait(dash_duo.driver, 10).until(
         lambda driver: driver.execute_script("return window.React && window.React.version") == expected_react_version,
     )

@@ -18,102 +18,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-msgid "demo.pdf-basic.title"
-msgstr ""
-
-msgid "demo.pdf-basic.description"
-msgstr ""
-
-msgid "demo.pdf-pagination.title"
-msgstr ""
-
-msgid "demo.pdf-pagination.description"
-msgstr ""
-
-msgid "page.pdf.title"
-msgstr ""
-
-msgid "document.pdf.block-1"
-msgstr ""
-
-msgid "document.pdf.block-2"
-msgstr ""
-
-msgid "api.PDFViewer.src"
-msgstr ""
-
-msgid "api.PDFViewer.pageNumber"
-msgstr ""
-
-msgid "api.PDFViewer.scale"
-msgstr ""
-
-msgid "api.PDFViewer.rotate"
-msgstr ""
-
-msgid "api.PDFViewer.renderTextLayer"
-msgstr ""
-
-msgid "api.PDFViewer.renderAnnotationLayer"
-msgstr ""
-
-msgid "api.PDFViewer.renderForms"
-msgstr ""
-
-msgid "api.PDFViewer.resourceOptions"
-msgstr ""
-
-msgid "api.PDFViewer.numPages"
-msgstr ""
-
-msgid "api.PDFViewer.error"
-msgstr ""
-
-msgid "api.PDFViewer.formEvent"
-msgstr ""
-
-msgid "api.PDFViewer.id"
-msgstr ""
-
-msgid "api.PDFViewer.key"
-msgstr ""
-
-msgid "api.PDFViewer.style"
-msgstr ""
-
-msgid "api.PDFViewer.className"
-msgstr ""
-
-msgid "content.顺时针旋转"
-msgstr ""
-
-msgid "content.缩小页面"
-msgstr ""
-
-msgid "content.放大页面"
-msgstr ""
-
-msgid "content.页面缩放比例"
-msgstr ""
-
-msgid "content.适应宽度"
-msgstr ""
-
-msgid "content.可选取文字"
-msgstr ""
-
-msgid "content.显示链接与批注"
-msgstr ""
-
-msgid "content.填写表单"
-msgstr ""
-
-msgid "content.订阅已开启"
-msgstr ""
-
-msgid "content.订阅已取消"
-msgstr ""
-
 msgid "api.AddonSpace.autoFocus"
 msgstr ""
 
@@ -21394,9 +21298,6 @@ msgid "ui.overview_composition_description"
 msgstr ""
 
 msgid "ui.overview_config_link"
-msgstr ""
-
-msgid "ui.overview_dash_recommended"
 msgstr ""
 
 msgid "ui.overview_description"

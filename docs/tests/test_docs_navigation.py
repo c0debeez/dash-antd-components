@@ -22,7 +22,6 @@ from src.layouts.app import (
 )
 from src.layouts.app.app_shell import chrome_labels, sidebar_labels
 from src.layouts.app.overview import technology_badges
-from src.layouts.registry import page_module_names
 from src.utils.i18n import document_text
 from src.utils.theme import DOCS_DARK_THEME, DOCS_LIGHT_THEME
 
@@ -330,7 +329,7 @@ def test_sider_document_describes_current_state_props():
         assert "breakpointBroken" in description
 
 
-def test_pdf_sidebar_groups_examples_and_api_under_pdf():
+def test_extension_sidebar_excludes_removed_pdf_viewer():
     app = Dash(__name__)
     items = sidebar_items(app)
     extension_group = next(item for item in items if item["key"] == "group-extensions")
@@ -343,7 +342,6 @@ def test_pdf_sidebar_groups_examples_and_api_under_pdf():
         "lottie",
         "audio-player",
         "video-player",
-        "pdf",
         "markdown",
         "highlight",
         "countdown",
@@ -355,11 +353,8 @@ def test_pdf_sidebar_groups_examples_and_api_under_pdf():
         "top-progress",
     ]
     assert not any(item["key"] == "group-ecosystem" for item in items)
-    pdf_item = next(item for item in extension_group["children"] if item["key"] == "pdf")
-    assert pdf_item["href"].endswith("/components/pdf")
-    assert "children" not in pdf_item
     assert all("children" not in item for item in extension_group["children"])
-    assert page_module_names("pdf") == ("src.layouts.extensions.pdf.layout",)
+    assert not any(item["key"] == "pdf" for item in extension_group["children"])
 
 
 def test_initial_chrome_tracks_the_language_of_localized_content():

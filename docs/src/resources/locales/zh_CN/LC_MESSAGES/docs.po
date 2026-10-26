@@ -22,114 +22,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-msgid "demo.pdf-basic.title"
-msgstr "基本展示"
-
-msgid "demo.pdf-basic.description"
-msgstr "从 URL 加载已有 PDF。"
-
-msgid "demo.pdf-pagination.title"
-msgstr "分页与阅读控制"
-
-msgid "demo.pdf-pagination.description"
-msgstr "分页阅读、选择页面宽度倍率或旋转页面，并控制文字选取、链接批注和表单填写。100% 即适应宽度；第 5 页包含可填写的表单，填写时须开启链接与批注。勾选订阅会显示通知。"
-
-msgid "page.pdf.title"
-msgstr "PDFViewer PDF 阅读器"
-
-msgid "document.pdf.block-1"
-msgstr "PDFViewer 基于 React-PDF 和 PDF.js 封装，用于逐页阅读已有 PDF。通过 `src` 传入 URL（例如 `get_asset_url(\"documents/report.pdf\")`），用 `pageNumber` 控制页码，并在 Dash 回调中读取 `numPages` 或 `error`。翻页控件可直接使用 `dac.Pagination` 组合。"
-
-msgid "document.pdf.block-2"
-msgstr ""
-"对于需要字符映射表、WASM 解码器或标准字体的 PDF，请先由应用托管这些资源，再通过 `resourceOptions` 传入资源目录 URL。本页演示 PDF 不需要这些资源。该参数不接受请求头或凭据。\n"
-"\n"
-"```python\n"
-"dac.PDFViewer(\n"
-"    src=\"/assets/documents/report.pdf\",\n"
-"    resourceOptions={\n"
-"        \"cMapUrl\": \"/assets/pdf/cmaps/\",\n"
-"        \"wasmUrl\": \"/assets/pdf/wasm/\",\n"
-"        \"standardFontDataUrl\": \"/assets/pdf/standard_fonts/\",\n"
-"    },\n"
-")\n"
-"```"
-
-msgid "api.PDFViewer.src"
-msgstr "PDF 地址。建议使用服务端 URL，而不是较大的 data URI。"
-
-msgid "api.PDFViewer.pageNumber"
-msgstr "显示的页码，从 1 开始，默认 1。"
-
-msgid "api.PDFViewer.scale"
-msgstr "页面适应容器宽度后的缩放倍数，默认 1。"
-
-msgid "api.PDFViewer.rotate"
-msgstr "页面顺时针旋转角度，可选 0、90、180、270；默认沿用 PDF 页面的旋转角度。"
-
-msgid "api.PDFViewer.renderTextLayer"
-msgstr "是否渲染可选择的文本层；与 React-PDF 一致，默认开启。"
-
-msgid "api.PDFViewer.renderAnnotationLayer"
-msgstr "是否渲染链接等注释层；与 React-PDF 一致，默认开启。"
-
-msgid "api.PDFViewer.renderForms"
-msgstr "是否渲染 PDF 表单控件；需要开启注释层。与 React-PDF 一致，默认关闭。"
-
-msgid "api.PDFViewer.resourceOptions"
-msgstr "可选资源目录 URL：cMapUrl、wasmUrl、standardFontDataUrl；不接受请求头或凭据。"
-
-msgid "api.PDFViewer.numPages"
-msgstr "已加载文档的总页数，只读。"
-
-msgid "api.PDFViewer.error"
-msgstr "文档或页面加载失败时的简短错误信息，只读。"
-
-msgid "api.PDFViewer.formEvent"
-msgstr "最近一次 PDF 复选框变更，包含字段名、选中状态、页码和时间戳；文本字段内容留在浏览器。只读。"
-
-msgid "api.PDFViewer.id"
-msgstr "用于 Dash 回调的组件唯一 ID。"
-
-msgid "api.PDFViewer.key"
-msgstr "用于 React 列表渲染的唯一标识。"
-
-msgid "api.PDFViewer.style"
-msgstr "根元素的 CSS 样式。"
-
-msgid "api.PDFViewer.className"
-msgstr "根元素的 CSS 类名。"
-
-msgid "content.顺时针旋转"
-msgstr "顺时针旋转"
-
-msgid "content.缩小页面"
-msgstr "缩小页面"
-
-msgid "content.放大页面"
-msgstr "放大页面"
-
-msgid "content.页面缩放比例"
-msgstr "页面缩放比例"
-
-msgid "content.适应宽度"
-msgstr "适应宽度"
-
-msgid "content.可选取文字"
-msgstr "可选取文字"
-
-msgid "content.显示链接与批注"
-msgstr "显示链接与批注"
-
-msgid "content.填写表单"
-msgstr "填写表单"
-
-msgid "content.订阅已开启"
-msgstr "订阅已开启"
-
-msgid "content.订阅已取消"
-msgstr "订阅已取消"
-
 msgid "api.AddonSpace.autoFocus"
 msgstr "组件挂载时是否自动获得焦点"
 
@@ -22383,9 +22275,6 @@ msgstr "通过 children 组合布局和内容，组件可以直接嵌套。"
 msgid "ui.overview_config_link"
 msgstr "查看 ConfigProvider"
 
-msgid "ui.overview_dash_recommended"
-msgstr "推荐 Dash >= 3.0.3"
-
 msgid "ui.overview_description"
 msgstr "dash-antd-components 是基于 React Ant Design 组件库实现的 Dash 组件库，让 Dash 应用可以直接使用 Ant Design 的组件与设计能力。"
 
@@ -22519,7 +22408,7 @@ msgid "ui.overview_requirements"
 msgstr "运行要求"
 
 msgid "ui.overview_requirements_description"
-msgstr "需要 Python 3.9 或更高版本；Dash 最低版本为 2.0.0，推荐使用 Dash 3.0.3 或更高版本。"
+msgstr "需要 Python 3.10 或更高版本，以及 Dash 3.0.0 或更高版本。"
 
 msgid "ui.overview_technology_note"
 msgstr "本文档站点基于 Dash、Ant Design 和 FastAPI 构建，当前使用版本："

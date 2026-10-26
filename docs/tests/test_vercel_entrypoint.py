@@ -95,7 +95,7 @@ def test_docs_dependencies_use_the_root_workspace_lock():
     plugin = tomllib.loads((ROOT.parent.parent / "dash-splash-plugin/pyproject.toml").read_text(encoding="utf-8"))
     assert set(root["tool"]["uv"]["workspace"]["members"]) == {"docs"}
     assert root["project"]["name"] == "dash-ant-design"
-    assert root["project"]["dependencies"] == ["dash>=4.5.0rc0"]
+    assert root["project"]["dependencies"] == ["dash>=3.0.0"]
     assert docs["project"]["name"] == "dash-ant-design-docs"
     assert {"dash-ant-design", "dash-splash-plugin"} <= set(docs["project"]["dependencies"])
     assert docs["tool"]["uv"]["package"] is False

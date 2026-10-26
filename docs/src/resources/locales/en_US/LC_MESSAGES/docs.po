@@ -22,114 +22,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-msgid "demo.pdf-basic.title"
-msgstr "Basic display"
-
-msgid "demo.pdf-basic.description"
-msgstr "Load an existing PDF from a URL."
-
-msgid "demo.pdf-pagination.title"
-msgstr "Page navigation and controls"
-
-msgid "demo.pdf-pagination.description"
-msgstr "Navigate pages, choose a page-width scale or rotate, and control text selection, links, annotations, and forms. 100% is fit width; page 5 has fillable fields. Enable links and annotations to fill forms. Selecting Subscribe to updates shows a notification."
-
-msgid "page.pdf.title"
-msgstr "PDFViewer"
-
-msgid "document.pdf.block-1"
-msgstr "PDFViewer wraps React-PDF and PDF.js to read an existing PDF one page at a time. Pass a URL to `src` (for example, `get_asset_url(\"documents/report.pdf\")`), control the page with `pageNumber`, and read `numPages` or `error` in Dash callbacks. Compose navigation with `dac.Pagination`."
-
-msgid "document.pdf.block-2"
-msgstr ""
-"For PDFs that need character maps, WASM decoders or standard fonts, host those resources in your app and pass their base URLs through `resourceOptions`. The bundled demo PDF does not need them. No request headers or credentials are accepted.\n"
-"\n"
-"```python\n"
-"dac.PDFViewer(\n"
-"    src=\"/assets/documents/report.pdf\",\n"
-"    resourceOptions={\n"
-"        \"cMapUrl\": \"/assets/pdf/cmaps/\",\n"
-"        \"wasmUrl\": \"/assets/pdf/wasm/\",\n"
-"        \"standardFontDataUrl\": \"/assets/pdf/standard_fonts/\",\n"
-"    },\n"
-")\n"
-"```"
-
-msgid "api.PDFViewer.src"
-msgstr "PDF URL. Prefer a server URL to a large data URI."
-
-msgid "api.PDFViewer.pageNumber"
-msgstr "One-based page number to display. Defaults to 1."
-
-msgid "api.PDFViewer.scale"
-msgstr "Multiplier for the page width fitted to the component. Defaults to 1."
-
-msgid "api.PDFViewer.rotate"
-msgstr "Clockwise rotation in degrees (0, 90, 180 or 270). Defaults to the PDF page rotation."
-
-msgid "api.PDFViewer.renderTextLayer"
-msgstr "Render selectable text. Defaults to true, matching React-PDF."
-
-msgid "api.PDFViewer.renderAnnotationLayer"
-msgstr "Render links and other annotations. Defaults to true, matching React-PDF."
-
-msgid "api.PDFViewer.renderForms"
-msgstr "Render PDF form controls. Requires the annotation layer. Defaults to false, matching React-PDF."
-
-msgid "api.PDFViewer.resourceOptions"
-msgstr "Optional resource base URLs: cMapUrl, wasmUrl and standardFontDataUrl. Request headers and credentials are not accepted."
-
-msgid "api.PDFViewer.numPages"
-msgstr "Page count of the loaded document. Read-only."
-
-msgid "api.PDFViewer.error"
-msgstr "Short error message when the document or page fails to load. Read-only."
-
-msgid "api.PDFViewer.formEvent"
-msgstr "Last PDF checkbox change: name, checked state, page number and timestamp. Text field contents stay in the browser. Read-only."
-
-msgid "api.PDFViewer.id"
-msgstr "Unique ID used to identify the component in Dash callbacks."
-
-msgid "api.PDFViewer.key"
-msgstr "Unique identifier used by React when rendering lists."
-
-msgid "api.PDFViewer.style"
-msgstr "Inline CSS styles for the root element."
-
-msgid "api.PDFViewer.className"
-msgstr "CSS class for the root element."
-
-msgid "content.顺时针旋转"
-msgstr "Rotate clockwise"
-
-msgid "content.缩小页面"
-msgstr "Zoom out"
-
-msgid "content.放大页面"
-msgstr "Zoom in"
-
-msgid "content.页面缩放比例"
-msgstr "Page zoom level"
-
-msgid "content.适应宽度"
-msgstr "Fit width"
-
-msgid "content.可选取文字"
-msgstr "Select text"
-
-msgid "content.显示链接与批注"
-msgstr "Show links and annotations"
-
-msgid "content.填写表单"
-msgstr "Fill forms"
-
-msgid "content.订阅已开启"
-msgstr "Subscription enabled"
-
-msgid "content.订阅已取消"
-msgstr "Subscription cancelled"
-
 msgid "api.AddonSpace.autoFocus"
 msgstr "Whether the component receives focus when mounted."
 
@@ -22390,9 +22282,6 @@ msgstr "Compose layout and content through children; components can be nested di
 msgid "ui.overview_config_link"
 msgstr "Explore ConfigProvider"
 
-msgid "ui.overview_dash_recommended"
-msgstr "Recommended Dash >= 3.0.3"
-
 msgid "ui.overview_description"
 msgstr "dash-antd-components is a Dash component library built on the React Ant Design component library, bringing Ant Design components and design capabilities to Dash applications."
 
@@ -22526,7 +22415,7 @@ msgid "ui.overview_requirements"
 msgstr "Requirements"
 
 msgid "ui.overview_requirements_description"
-msgstr "Requires Python 3.9 or later and Dash 2.0.0 or later; Dash 3.0.3 or later is recommended."
+msgstr "Requires Python 3.10 or later and Dash 3.0.0 or later."
 
 msgid "ui.overview_technology_note"
 msgstr "This documentation site is built with Dash, Ant Design, and FastAPI. Current versions:"

@@ -9,7 +9,6 @@ export * from "./Chart";
 export * from "./Infographic";
 export * from "./Lottie";
 export * from "./Markdown";
-export * from "./PDFViewer";
 export * from "./Sheet";
 export * from "./SheetExport";
 export * from "./SheetSwitcher";

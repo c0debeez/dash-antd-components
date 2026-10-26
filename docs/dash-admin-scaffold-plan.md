@@ -63,7 +63,7 @@ FBA 的 API/schema/service/crud/model 分层适合作为后端责任划分的依
 ### 2.2 与当前仓库的关系
 
 - Python 安装分发名是 `dash-ant-design`，导入名是 `dash_antd_components`，本文简称 DAC。
-- 当前组件包要求 `dash>=4.5.0rc0`，仅支持 React 19；不再支持 Dash 3 或 React 18。
+- 当前组件包要求 `dash>=3.0.0`，构建基线为 React 18.3.1；新脚手架依赖 Dash 4 的 FastAPI 等能力，不能据组件最低版本推断脚手架支持 Dash 3。
 - 当前 docs 依赖锁定 `dash[async,fastapi]==4.5.0rc2`（预发布版本）；原型优先使用这一实际基线，并冻结经过测试的依赖锁文件。
 - Dash 官方文档将可选服务器后端列为 4.2 功能；可向 Dash 传入 FastAPI 实例，FastAPI 后端支持原生异步回调。[Server Backends](https://dash.plotly.com/server-backends)
 - 当前 `docs/src/extensions/init_dash.py` 涉及 Dash 私有请求上下文函数、`_setup_server()` 和开发工具兼容补丁。脚手架需逐项验证必要性，并集中到兼容适配器，避免业务模块依赖这些实现。

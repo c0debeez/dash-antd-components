@@ -83,7 +83,6 @@ import ModalConfirm from "components/core/feedback/ModalConfirm";
 import Notification from "components/core/feedback/Notification";
 import TopProgress from "components/extensions/TopProgress";
 import Pagination from "components/core/navigation/Pagination";
-import PDFViewer from "components/extensions/PDFViewer";
 import SplitterPanel from "components/core/layout/SplitterPanel";
 import Paragraph from "components/core/general/Paragraph";
 import Highlight from "components/core/general/Highlight";
@@ -287,7 +286,6 @@ export {
     Notification,
     TopProgress,
     Pagination,
-    PDFViewer,
     SplitterPanel,
     Paragraph,
     Highlight,

@@ -163,11 +163,6 @@ module.exports = (env = {}) => {
         module: {
             rules: [
                 {
-                    test: /pdf\.worker\.min\.mjs$/,
-                    type: "asset/resource",
-                    generator: { filename: "async-pdf-worker.js" },
-                },
-                {
                     test: /\.tsx?$/,
                     use: "ts-loader",
                     exclude: /node_modules/,

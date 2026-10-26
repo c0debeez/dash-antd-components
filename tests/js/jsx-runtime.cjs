@@ -20,7 +20,7 @@ test('JSX creates elements and refs using the host React without mutating props'
     const result = jsx(Component, props, 'new');
     const expected = React.createElement(Component, {...props, key: 'new'});
     assert.equal(result.$$typeof, expected.$$typeof);
-    assert.equal(result.props.ref, ref);
+    assert.equal(Number(React.version.split('.')[0]) >= 19 ? result.props.ref : result.ref, ref);
     assert.equal(result.key, 'new');
     assert.deepEqual(result.props, expected.props);
     assert.equal(props.key, 'old');
@@ -55,11 +55,13 @@ test('nested dynamic lists are not flattened and still report missing keys', () 
         console.error = (...args) => errors.push(args);
         try {
             const list = [jsx('span', {children: 'First'}), jsx('span', {children: 'Second'})];
-            const result = create(`dynamic-list-${index}`, {children: create === jsxs ? ['Prefix', list] : list});
+            const Parent = ({children}) => React.createElement(`dynamic-list-${index}`, null, children);
+            Parent.displayName = `DynamicList${index}`;
+            const result = create(Parent, {children: create === jsxs ? ['Prefix', list] : list});
             if (create === jsxs) assert.equal(result.props.children[1], list);
             else assert.equal(result.props.children, list);
             renderToStaticMarkup(result);
-            assert.ok(errors.some(args => String(args[0]).includes('unique "key"')));
+            assert.ok(errors.some(args => String(args[0]).includes('unique "key"')), JSON.stringify({index, errors}));
         } finally {
             console.error = original;
         }

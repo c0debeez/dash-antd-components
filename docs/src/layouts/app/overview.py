@@ -348,12 +348,8 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
                             ),
                             dac.Space(
                                 [
-                                    dac.Tag("Python >= 3.9"),
-                                    dac.Tag("Dash >= 2.0.0"),
-                                    dac.Tag(
-                                        text("overview_dash_recommended", locale),
-                                        color="blue",
-                                    ),
+                                    dac.Tag("Python >= 3.10"),
+                                    dac.Tag("Dash >= 3.0.0"),
                                 ],
                                 wrap=True,
                             ),

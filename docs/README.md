@@ -9,19 +9,19 @@ in the repository's shared `uv.lock`. Docs-only JavaScript tooling lives in
 
 | Project | Python | Dash | React |
 | --- | --- | --- | --- |
-| Published component package | >=3.10 | >=4.5.0rc0 | 19.2.4 by default; React 19 only |
-| Documentation development and tests | >=3.13 | 4.5.0rc2 (pinned) | 19.2.4 |
+| Published component package | >=3.10 | >=3.0.0 | 18.3.1 build baseline |
+| Documentation development and tests | >=3.13 | 4.5.0rc2 (pinned) | 18.3.1 by default |
 
-Dash 4.5.0rc0 is the minimum supported release because it supplies the React
-19.2.4 runtime. Older Dash versions are excluded by the component package's
-installation requirements. The docs app pins the newer tested release rather
-than changing that public minimum.
+The component package supports Dash 3 and later. The docs app pins a newer
+tested release for its FastAPI, hooks and MCP integration; that development
+requirement does not raise the published component's minimum Dash version.
 
-Importing `dash_antd_components` selects React 19.2.4 before the first page is
-served. React/ReactDOM come from Dash, not a second component-bundled runtime.
+React/ReactDOM come from Dash, not a second component-bundled runtime. Importing
+`dash_antd_components` does not change the application's React version.
 No `REACT_VERSION` environment variable is needed for `python app.py`; remove
-any previous React 18 override before starting the app. An explicit override
-must select a React 19 version provided by the installed Dash release.
+any previous React 19 override to use the default React 18.3.1 runtime.
+Browser tests also default to React 18.3.1. React 19 is optional when supplied
+by the installed Dash release, not an installation requirement.
 
 Install from the repository root, then run docs tasks from this directory:
 
@@ -373,7 +373,7 @@ the docs app. This dependency remains docs-only; it is not part of the component
 library's published runtime requirements.
 
 Vercel's configured build step publishes the checked-in assets to `public/assets`
-for CDN delivery and excludes the large original PDF gallery assets from the
+for CDN delivery and excludes development sources from the
 Python function. Dash layout, dependency, and callback JSON support gzip;
 downloads, uploads, SSE, and Socket.IO bypass it. The Select demo constructs its
 100,000 options clientside instead of including them in the initial page response.
