@@ -117,7 +117,7 @@ def index_string():
 </html>"""
 
 
-def configure_dash(app: Dash) -> None:
+def configure_dash(app: Dash, *, dev_tools: bool = False) -> None:
     """Configure the shared Dash extension layout and callbacks."""
     app.index_string = index_string()
     app.layout = dac.StyleProvider(
@@ -147,7 +147,7 @@ def configure_dash(app: Dash) -> None:
                                 dcc.Store(id="sidebar-collapse-state", data=False, storage_type="local"),
                                 dcc.Store(id="sidebar-labels", data=sidebar_labels(app)),
                                 dcc.Store(id="chrome-labels", data=chrome_labels()),
-                                dcc.Store(id="navigation-index", data=navigation_index(app)),
+                                dcc.Store(id="navigation-index", data=navigation_index(app, api_docs_enabled=dev_tools)),
                                 dcc.Store(
                                     id="route",
                                     data={"kind": "overview", "key": None, "initial_path": "/"},
@@ -469,7 +469,9 @@ def configure_dash(app: Dash) -> None:
                                                             ),
                                                             id="header-api-tooltip",
                                                             title=text("openapi_title", "zh-cn"),
-                                                        ),
+                                                        )
+                                                        if dev_tools
+                                                        else None,
                                                     ],
                                                     align="center",
                                                     className=(
@@ -649,4 +651,4 @@ def configure_dash(app: Dash) -> None:
         layer=True,
     )
 
-    register_callbacks(app)
+    register_callbacks(app, dev_tools=dev_tools)

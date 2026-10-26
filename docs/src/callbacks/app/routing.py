@@ -23,11 +23,11 @@ class Route(TypedDict):
     pathname: NotRequired[str]
 
 
-def resolve_route(pathname: str | None, hash_value: str | None) -> tuple[Route, str | None]:
+def resolve_route(pathname: str | None, hash_value: str | None, *, api_docs_enabled: bool = False) -> tuple[Route, str | None]:
     path = (pathname or "/").rstrip("/") or "/"
     if path == "/":
         return {"kind": "overview", "key": None}, None
-    if path == "/docs":
+    if path == "/docs" and api_docs_enabled:
         return {"kind": "openapi", "key": "openapi"}, None
     if "/examples/" in path:
         demo_id = path.rsplit("/", 1)[-1]
@@ -46,7 +46,7 @@ def resolve_route(pathname: str | None, hash_value: str | None) -> tuple[Route, 
     return {"kind": "not-found", "key": None, "pathname": path}, None
 
 
-def register_callbacks(app) -> None:
+def register_callbacks(app, *, api_docs_enabled: bool = False) -> None:
     app.clientside_callback(
         ClientsideFunction(namespace="docs", function_name="parseRoute"),
         Output("route", "data"),
@@ -79,6 +79,8 @@ def register_callbacks(app) -> None:
     ):
         locale = normalize_locale(locale_value)
         route = route or {"kind": "overview", "key": None}
+        if route["kind"] == "openapi" and not api_docs_enabled:
+            route = {"kind": "not-found", "key": None, "pathname": app.get_relative_path("/docs")}
         key = route.get("key")
         route_id = (
             "overview"

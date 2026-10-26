@@ -68,12 +68,14 @@ def create_app(config: Mapping[str, Any] | None = None) -> FastAPI:
     from .utils.catalog import PAGES_BY_KEY
 
     register_api(app)
-    register_openapi(app)
+    if settings.dev_tools:
+        register_openapi(app)
     register_extensions(app)
     app.add_middleware(DashCompressionMiddleware)
     prefix = app.state.dash.config.routes_pathname_prefix.rstrip("/")
     page_paths = frozenset(
-        [prefix or "/", f"{prefix}/components", f"{prefix}/docs"]
+        [prefix or "/", f"{prefix}/components"]
+        + ([f"{prefix}/docs"] if settings.dev_tools else [])
         + [f"{prefix}/components/{key}" for key in PAGES_BY_KEY]
         + [f"{prefix}/examples/{key}" for key in demo_pages()]
     )

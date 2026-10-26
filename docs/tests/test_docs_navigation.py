@@ -90,7 +90,7 @@ def test_initial_navigation_avoids_redundant_server_responses():
 
 def test_api_documentation_uses_an_icon_only_header_button():
     app = Dash(__name__)
-    configure_dash(app)
+    configure_dash(app, dev_tools=True)
     button = _component_by_id(app.layout, "header-api-docs")
     assert _component_by_id(_component_by_id(app.layout, "sider"), "header-api-docs") is None
     props = component_props(button)
@@ -109,7 +109,7 @@ def test_api_documentation_uses_an_icon_only_header_button():
 
 def test_header_displays_library_version_next_to_brand_and_centers_search():
     app = Dash(__name__)
-    configure_dash(app)
+    configure_dash(app, dev_tools=True)
     header = cast(Any, _component_by_id(app.layout, "header"))
     controls = component_props(component_props(header)["children"][2])["children"]
     version = cast(Any, _component_by_id(header, "header-library-version"))

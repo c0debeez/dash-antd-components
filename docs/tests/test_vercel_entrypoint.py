@@ -30,7 +30,8 @@ def test_vercel_entrypoint_exports_documentation_asgi_app():
     assert client.get("/assets/images/logo.svg").status_code == 200
 
 
-def test_docs_app_main_runs_the_uvicorn_development_server(monkeypatch):
+@pytest.mark.parametrize("dev_tools", [False, True])
+def test_docs_app_main_respects_the_configured_development_mode(monkeypatch, dev_tools):
     uvicorn_calls = []
     dev_tool_calls = []
     monkeypatch.setattr(
@@ -42,7 +43,7 @@ def test_docs_app_main_runs_the_uvicorn_development_server(monkeypatch):
         "enable_dev_tools",
         lambda **kwargs: dev_tool_calls.append(kwargs),
     )
-    monkeypatch.delenv("DEV_TOOLS", raising=False)
+    monkeypatch.setenv("DEV_TOOLS", str(dev_tools).lower())
 
     main()
 
@@ -52,14 +53,14 @@ def test_docs_app_main_runs_the_uvicorn_development_server(monkeypatch):
             {
                 "host": "127.0.0.1",
                 "port": 8050,
-                "reload": True,
+                "reload": dev_tools,
                 "log_config": None,
                 "access_log": False,
             },
         )
     ]
     assert dev_tool_calls == []
-    assert os.environ["DEV_TOOLS"] == "true"
+    assert os.environ["DEV_TOOLS"] == str(dev_tools).lower()
     monkeypatch.chdir(ROOT)
     Config("app:app", reload=True)
 
@@ -86,6 +87,7 @@ def test_vercel_configures_the_documentation_fastapi_function():
     assert config["framework"] == "fastapi"
     assert config["functions"] == {"app.py": {"maxDuration": 300}}
     assert config["buildCommand"] == "python scripts/prepare_vercel.py"
+    assert config["env"]["DEV_TOOLS"] == "false"
     assert "builds" not in config
 
 

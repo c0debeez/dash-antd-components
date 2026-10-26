@@ -25,11 +25,14 @@ uv run --group dev poe build
 uv run --group dev poe check
 uv run --group dev poe typecheck
 uv run --group dev --group test poe test
-uv run --group dev poe serve
+DEV_TOOLS=true uv run --group dev poe serve
 ```
 
 Use `uv sync --python 3.13 --package dash-ant-design-docs --group test` before
 running docs tests directly; `uv run --group dev --group test poe test` selects both groups.
+`DEV_TOOLS=false` disables debug/reload and API documentation, including the
+header button, `/docs`, and `/api/openapi.json`. Vercel sets this explicitly in
+`vercel.json`; the credential-bearing `.env.local` stays excluded from deployment.
 
 `src/resources/generated/api.json`, the Semantic DOM registry, demo function bundle,
 locale catalogs, CSS, and subset font belong here. The JavaScript bundle and

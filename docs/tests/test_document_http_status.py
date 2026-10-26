@@ -27,7 +27,7 @@ from src import create_app
     ],
 )
 def test_document_shell_http_status_matches_registered_paths(path, status):
-    with TestClient(create_app({"TESTING": True})) as client:
+    with TestClient(create_app({"TESTING": True, "DEV_TOOLS": True})) as client:
         response = client.get(path)
     assert response.status_code == status
     assert "text/html" in response.headers["content-type"]
@@ -38,7 +38,7 @@ def test_document_shell_http_status_matches_registered_paths(path, status):
     "path", ["/docs", "/api/openapi.json", "/_dash-layout", "/_dash-dependencies", "/assets/images/logo.svg"]
 )
 def test_registered_api_assets_and_dash_routes_are_not_reclassified(path):
-    with TestClient(create_app({"TESTING": True})) as client:
+    with TestClient(create_app({"TESTING": True, "DEV_TOOLS": True})) as client:
         assert client.get(path).status_code == 200
 
 

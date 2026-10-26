@@ -400,7 +400,7 @@ def test_app_lifecycle_and_requests_reach_json_files(tmp_path):
     from src import create_app
 
     try:
-        app = create_app({"LOG_DIR": tmp_path, "REDIS_URL": None, "BACKEND_API_URL": None})
+        app = create_app({"LOG_DIR": tmp_path, "REDIS_URL": None, "BACKEND_API_URL": None, "DEV_TOOLS": True})
         assert not app.state.dash.logger.handlers
         assert app.state.dash.logger.level == logging.NOTSET
         with TestClient(app) as client:
@@ -458,7 +458,7 @@ def test_starlette_routes_and_mounts_keep_templates_and_hide_parameters(records,
 def test_docs_request_routes_cover_openapi_assets_and_dash_bootstrap(records, capsys):
     from src import create_app
 
-    app = create_app({"TESTING": True, "REDIS_URL": None, "BACKEND_API_URL": None})
+    app = create_app({"TESTING": True, "REDIS_URL": None, "BACKEND_API_URL": None, "DEV_TOOLS": True})
     paths = ["/docs", "/api/openapi.json", "/assets/js/openapi.js", "/_dash-layout", "/_dash-dependencies", "/_reload-hash"]
     try:
         with TestClient(app) as client:

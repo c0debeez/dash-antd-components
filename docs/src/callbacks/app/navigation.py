@@ -5,7 +5,7 @@ from __future__ import annotations
 from dash import ClientsideFunction, Input, Output, State
 
 
-def register_callbacks(app) -> None:
+def register_callbacks(app, *, api_docs_enabled: bool = False) -> None:
     app.clientside_callback(
         """function(route, collapsed, items) {
             function ancestorsOf(nodes, key, ancestors) {
@@ -33,20 +33,21 @@ def register_callbacks(app) -> None:
         State("sidebar-menu", "items"),
     )
 
-    app.clientside_callback(
-        """function(route, localeValue, labelsByLocale) {
+    if api_docs_enabled:
+        app.clientside_callback(
+            """function(route, localeValue, labelsByLocale) {
             const locale = localeValue === 'en-us' ? 'en-us' : 'zh-cn';
             const label = labelsByLocale[locale].openapi;
             const active = Boolean(route && route.kind === 'openapi');
             return [label, label, active ? 'page' : 'false'];
         }""",
-        Output("header-api-tooltip", "title"),
-        Output("header-api-docs", "aria-label"),
-        Output("header-api-docs", "aria-current"),
-        Input("route", "data"),
-        Input("locale", "data"),
-        State("sidebar-labels", "data"),
-    )
+            Output("header-api-tooltip", "title"),
+            Output("header-api-docs", "aria-label"),
+            Output("header-api-docs", "aria-current"),
+            Input("route", "data"),
+            Input("locale", "data"),
+            State("sidebar-labels", "data"),
+        )
 
     app.clientside_callback(
         ClientsideFunction(namespace="docs", function_name="syncBreadcrumb"),

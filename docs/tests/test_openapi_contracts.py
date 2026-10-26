@@ -84,7 +84,7 @@ def test_parameter_translation_keys_do_not_depend_on_order_and_examples_keep_pay
 
 
 def test_localized_schema_http_cache_and_validation():
-    app = create_app({"TESTING": True})
+    app = create_app({"TESTING": True, "DEV_TOOLS": True})
     with TestClient(app) as client:
         zh = client.get("/api/openapi.json", params={"locale": "zh-cn"})
         en = client.get("/api/openapi.json", params={"locale": "en-us"})
@@ -97,7 +97,7 @@ def test_localized_schema_http_cache_and_validation():
 
 
 def test_schema_mount_prefix_is_projected_without_mutating_the_cache():
-    app = create_app({"TESTING": True})
+    app = create_app({"TESTING": True, "DEV_TOOLS": True})
     original = copy.deepcopy(app.openapi())
     with TestClient(app, root_path="/reference") as client:
         response = client.get("/api/openapi.json")

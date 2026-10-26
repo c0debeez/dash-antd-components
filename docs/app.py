@@ -1,7 +1,5 @@
 """ASGI and local development entry point for the documentation project."""
 
-import os
-
 import uvicorn
 from src.config import load_settings
 from src.extensions.init_logging import configure_logging, finish_logging
@@ -15,7 +13,6 @@ if __name__ not in {"__main__", "__mp_main__"}:
 
 def main() -> None:
     """Run the documentation ASGI application from the docs directory."""
-    os.environ["DEV_TOOLS"] = "true"
     settings = load_settings()
     configure_logging(settings)
     try:
@@ -23,7 +20,7 @@ def main() -> None:
             "app:app",
             host="127.0.0.1",
             port=8050,
-            reload=True,
+            reload=settings.dev_tools,
             log_config=None,
             access_log=False,
         )

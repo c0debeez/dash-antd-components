@@ -200,13 +200,14 @@ def chrome_labels() -> dict[str, dict[str, str]]:
     return {locale: {key: text(key, locale) for key in keys} for locale in ("zh-cn", "en-us")}
 
 
-def navigation_index(app) -> dict[str, Any]:
+def navigation_index(app, *, api_docs_enabled: bool = False) -> dict[str, Any]:
     """Ship compact route and search metadata once for local chrome callbacks."""
     from ..registry import demo_pages
 
     keywords = {item["key"]: item["keywords"] for item in document_search_index(app.get_relative_path)}
     return {
         "base": app.get_relative_path("/"),
+        "api_docs_enabled": api_docs_enabled,
         "pages": {page.key: {"parent": page.parent, "category": page.category, "icon": page.icon} for page in PAGES},
         "demos": demo_pages(),
         "categories": [{"key": category, "icon": CATEGORY_ICONS[category]} for category in CATEGORY_TITLES],

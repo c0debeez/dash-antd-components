@@ -34,7 +34,7 @@ class CaptureDashBodies:
 
 @pytest.fixture
 def reference_browser(dash_duo):
-    app = create_app({"TESTING": True})
+    app = create_app({"TESTING": True, "DEV_TOOLS": True})
     bodies = []
     app.add_middleware(CaptureDashBodies, bodies=bodies)
     listener = socket.socket()

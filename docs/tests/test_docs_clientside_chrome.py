@@ -50,6 +50,11 @@ const missing = load();
 const firstMissing = missing('/docs', '', index, null)[0];
 assert.equal(firstMissing.pathname, '/docs');
 assert.equal(missing('/docs', '', index, firstMissing)[0], 'NO_UPDATE');
+assert.equal(firstMissing.kind, 'not-found');
+assert.deepEqual(load()('/docs', '', {...index, api_docs_enabled: true}, null)[0],
+    {kind: 'openapi', key: 'openapi', initial_path: '/docs'});
+assert.equal(load()('/service/docs', '', {...index, base: '/service/'}, null)[0].kind, 'not-found');
+assert.equal(load()('/service/docs', '', {...index, base: '/service/', api_docs_enabled: true}, null)[0].kind, 'openapi');
 const nextMissing = missing('/missing', '', index, firstMissing)[0];
 assert.equal(nextMissing.pathname, '/missing');
 assert.equal(nextMissing.kind, 'not-found');
@@ -73,7 +78,7 @@ assert.equal(load()('/docs/', '', {...index, base: '/docs/'}, null)[0].kind, 'ov
 def test_clientside_chrome_matches_python_layout_builders():
     app = Dash(__name__)
     index = navigation_index(app)
-    nested_page = next(page for page in PAGES if page.parent)
+    nested_page = next((page for page in PAGES if page.parent), PAGES[0])
     demo_id, demo_page = next(iter(index["demos"].items()))
     payload = {
         "script": bundled_clientside_script("navigation.js"),

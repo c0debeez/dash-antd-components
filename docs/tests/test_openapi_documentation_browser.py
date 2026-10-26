@@ -42,7 +42,7 @@ def explorer_routes():
 
 
 def test_native_openapi_requests_and_theme(dash_duo, tmp_path):
-    app = create_app({"TESTING": True})
+    app = create_app({"TESTING": True, "DEV_TOOLS": True})
     app.router.routes[0:0] = explorer_routes()
     listener = socket.socket()
     listener.bind(("127.0.0.1", 0))

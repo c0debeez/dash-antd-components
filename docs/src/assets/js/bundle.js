@@ -1385,7 +1385,9 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
                 return [docsNoUpdate(), docsNoUpdate()];
             }
             if (path === (docsPath(index, '') || '/')) return routeResult({ kind: 'overview', key: null });
-            if (path === docsPath(index, '/docs')) return routeResult({ kind: 'openapi', key: 'openapi' });
+            if (index.api_docs_enabled && path === docsPath(index, '/docs')) {
+                return routeResult({ kind: 'openapi', key: 'openapi' });
+            }
             if (path.includes('/examples/')) {
                 const key = path.split('/').pop();
                 if (path === docsPath(index, `/examples/${key}`) && Object.hasOwn(index.demos, key)) {

@@ -21,7 +21,7 @@ def test_browser_request_serialization_contracts():
 
 
 def test_documentation_uses_dash_and_shared_config_provider():
-    app = create_app({"TESTING": True})
+    app = create_app({"TESTING": True, "DEV_TOOLS": True})
     with TestClient(app) as client:
         response = client.get("/docs")
         assert response.status_code == 200
@@ -31,8 +31,8 @@ def test_documentation_uses_dash_and_shared_config_provider():
             assert client.get(asset).status_code == 200
         schema = client.get("/api/openapi.json").json()
         assert "/docs" not in schema["paths"]
-        assert len(operations(schema)) >= 10
-    assert resolve_route("/docs", None)[0] == {"kind": "openapi", "key": "openapi"}
+        assert set(schema["paths"]) == set(app.openapi()["paths"])
+    assert resolve_route("/docs", None, api_docs_enabled=True)[0] == {"kind": "openapi", "key": "openapi"}
     assert openapi_page(lambda path: path, "zh-cn").to_plotly_json()["props"]["id"] == "openapi-explorer"
     request_callback = app.state.dash.callback_map[
         next(key for key in app.state.dash.callback_map if "openapi-status.children" in key)

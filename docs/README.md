@@ -32,7 +32,7 @@ cd docs
 uv run --group dev poe build
 uv run --group dev poe check
 uv run --group dev --group test poe typecheck
-uv run --group dev poe serve
+DEV_TOOLS=true uv run --group dev poe serve
 ```
 
 For browser tests, pytest, and full type checking (including tests and build
@@ -80,9 +80,17 @@ and check docs. Generated API metadata comes from the installed component packag
 
 ## OpenAPI Explorer
 
-`/docs` is a native Dash/dash-antd-components explorer that automatically fetches
+With `DEV_TOOLS=true`, `/docs` is a native Dash/dash-antd-components explorer that automatically fetches
 `/api/openapi.json?locale=zh-cn|en-us`. It shares the application's ConfigProvider, appearance
 controls, fonts, locale and navigation. No Swagger UI or additional CDN is used.
+`DEV_TOOLS=false` (the default) removes the API documentation header button,
+navigation route, explorer callbacks and `/api/openapi.json` endpoint. Direct
+requests to `/docs` or the schema return 404; business API routes remain available.
+The local launcher respects this setting and only enables reload when it is true.
+Set `DEV_TOOLS=false` in `.env.local` for a non-debug local run, or override it with
+`DEV_TOOLS=true python app.py` for development. Vercel explicitly sets
+`DEV_TOOLS=false` in `vercel.json`; `.env.local` remains excluded from deployment
+so local credentials are never bundled.
 The header includes an icon-only API documentation button at the right end of its tools. The desktop reference uses an
 endpoint directory, grouped parameter/schema documentation and a request/response
 example column. On phones the directory collapses and examples use a view selector.

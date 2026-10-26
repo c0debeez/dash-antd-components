@@ -27,7 +27,7 @@ def test_create_app_configures_fastapi_integrations():
     assert app.state.asgi.other_asgi_app is app
     assert app.title == "OpenAPI Documentation"
     assert app.version == "v0.0.1"
-    assert app.openapi_url == "/api/openapi.json"
+    assert app.openapi_url is None
 
 
 def test_dash_dev_tools_are_enabled_only_when_requested(monkeypatch):

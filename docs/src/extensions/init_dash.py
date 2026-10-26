@@ -29,6 +29,7 @@ def init_dash(app: FastAPI) -> None:
         server=app,  # type:ignore
         backend="fastapi",
         assets_folder=str(ASSETS_PATH),
+        assets_ignore=r"openapi\.(?:js|css)$" if not app.state.settings.dev_tools else "",
         enable_mcp=True,
         mcp_path="_mcp",
         update_title="",
@@ -44,7 +45,7 @@ def init_dash(app: FastAPI) -> None:
     async def docs_mcp_transport(request: Request, call_next):
         return await mcp_transport(request, call_next)
 
-    configure_dash(dash_app)
+    configure_dash(dash_app, dev_tools=app.state.settings.dev_tools)
     if app.state.settings.dev_tools:
         dash_app.enable_dev_tools(debug=True, dev_tools_ui=True, first_run=False)
     # Complete Dash's asset scan before concurrent first-page requests arrive.
