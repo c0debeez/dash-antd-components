@@ -100,7 +100,7 @@
         "@videojs/hlsjs-video": "10.2.0",
         "@videojs/react": "10.2.0",
         "ahooks": "^3.10.0",
-        "antd": "^6.6.7",
+        "antd": "^6.6.8",
         "antd-img-crop": "^4.30.0",
         "dayjs": "^1.11.21",
         "eventsource-parser": "^4.1.2",
