@@ -544,7 +544,7 @@ requires-dist = [
     { name = "dash", extras = ["async", "fastapi"], specifier = "==4.5.0rc2" },
     { name = "dash-ant-design", editable = "." },
     { name = "dash-devtools-plus", git = "https://github.com/c0debeez/dash-devtools-plus.git?rev=6677d519c865e2018a3e5de88cc03afe8b46a489" },
-    { name = "dash-splash-plugin", editable = "../dash-splash-plugin" },
+    { name = "dash-splash-plugin" },
     { name = "fastapi", specifier = ">=0.161.1" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "loguru", specifier = ">=0.7.3" },
@@ -579,21 +579,15 @@ dependencies = [
 [[package]]
 name = "dash-splash-plugin"
 version = "0.1.0"
-source = { editable = "../dash-splash-plugin" }
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "dash" },
     { name = "typing-extensions" },
 ]
-
-[package.metadata]
-requires-dist = [
-    { name = "dash", specifier = ">=4.5.0rc0" },
-    { name = "typing-extensions", specifier = ">=4.11" },
+sdist = { url = "https://files.pythonhosted.org/packages/7e/a9/751090c3a6503075c3443358c36ce88268bab702f6a558b8dc4dda985277/dash_splash_plugin-0.1.0.tar.gz", hash = "sha256:f98172dcaa1e8ef0f6953f24d36cb1f9ec3be03ff89c9c50563ee3f6fd4b22a5", size = 509084, upload-time = "2026-10-28T15:32:03.864Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/62/09/29ff1cef3579892cfce86e8e679dd43ea5d8be8affe4df9ea217a0d1224a/dash_splash_plugin-0.1.0-py3-none-any.whl", hash = "sha256:34ea921772f45fbc8f4ea53da8663818e0f00cb502ab6b732405006d0e89ae7d", size = 1048980, upload-time = "2026-10-28T15:32:01.989Z" },
 ]
-
-[package.metadata.requires-dev]
-dev = [{ name = "dash", specifier = "==4.5.0rc2" }]
-test = [{ name = "pytest", specifier = ">=8" }]
 
 [[package]]
 name = "dash-testing-stub"

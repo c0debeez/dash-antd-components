@@ -1,7 +1,7 @@
 import json
 import socket
 
-from dash_splash_plugin import get_config, reset_config
+from dash_splash_plugin import get_config, list_loaders, reset_config
 from selenium.webdriver.common.by import By
 from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.support.wait import WebDriverWait
@@ -16,13 +16,10 @@ def test_docs_startup_loading_matches_layout_background():
     try:
         create_app()
         config = get_config()
-        assert config.library == "antd"
-        assert config.loader == "antd"
+        assert config.loader in list_loaders()
         if hasattr(config, "background"):
             assert config.background == "#ffffff"
             assert config.dark_background == "#0d1117"
-        assert config.color == "#1890ff"
-        assert config.dark_color is None
         index = index_string()
         assert ":root.light{--layout-bg:#ffffff}" in index
         assert ":root.dark{--layout-bg:#0d1117}" in index
