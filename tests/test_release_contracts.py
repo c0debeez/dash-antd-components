@@ -57,6 +57,27 @@ def test_loading_bar_replaces_old_public_name():
     assert not (PACKAGE / "TopProgress.py").exists()
 
 
+def test_generated_package_artifacts_are_ignored_by_git():
+    generated = (
+        "icons.py",
+        "LoadingBar.py",
+        "_imports_.py",
+        "dash_antd_components.js",
+        "proptypes.js",
+        "async-chart.js",
+        "metadata.json",
+        "package-info.json",
+        "py.typed",
+    )
+    for filename in generated:
+        result = subprocess.run(
+            ["git", "check-ignore", "--quiet", "--no-index", f"dash_antd_components/{filename}"],
+            cwd=ROOT,
+            check=False,
+        )
+        assert result.returncode == 0, filename
+
+
 def test_public_component_constructors_match_required_metadata():
     metadata = component_metadata()
 
