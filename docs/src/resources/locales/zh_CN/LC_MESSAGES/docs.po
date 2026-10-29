@@ -9331,79 +9331,79 @@ msgstr "触发弹出层的方式：hover、focus、click 或 contextMenu"
 msgid "api.Tooltip.zIndex"
 msgstr "弹出层的堆叠层级"
 
-msgid "api.TopProgress.barSelector"
+msgid "api.LoadingBar.barSelector"
 msgstr "在进度条模板中定位进度条元素的 CSS 选择器"
 
-msgid "api.TopProgress.children"
+msgid "api.LoadingBar.children"
 msgstr "由顶部加载进度条包裹的内容"
 
-msgid "api.TopProgress.className"
+msgid "api.LoadingBar.className"
 msgstr "组件根元素的 CSS 类名"
 
-msgid "api.TopProgress.color"
+msgid "api.LoadingBar.color"
 msgstr "进度条、光晕和旋转指示器的颜色"
 
-msgid "api.TopProgress.delay"
+msgid "api.LoadingBar.delay"
 msgstr "进度条启用后延迟显示的毫秒数"
 
-msgid "api.TopProgress.easing"
+msgid "api.LoadingBar.easing"
 msgstr "进度过渡使用的 CSS 缓动函数"
 
-msgid "api.TopProgress.finishDelay"
+msgid "api.LoadingBar.finishDelay"
 msgstr "进度条停用后延迟完成的毫秒数"
 
-msgid "api.TopProgress.height"
+msgid "api.LoadingBar.height"
 msgstr "进度条高度，单位为像素"
 
-msgid "api.TopProgress.id"
+msgid "api.LoadingBar.id"
 msgstr "用于 Dash 回调识别组件的唯一 ID"
 
-msgid "api.TopProgress.key"
+msgid "api.LoadingBar.key"
 msgstr "React 渲染列表时使用的唯一键"
 
-msgid "api.TopProgress.minimum"
+msgid "api.LoadingBar.minimum"
 msgstr "进度条启动时使用的最小进度值"
 
-msgid "api.TopProgress.parent"
+msgid "api.LoadingBar.parent"
 msgstr "承载进度条标记的父元素 CSS 选择器"
 
-msgid "api.TopProgress.positionUsing"
+msgid "api.LoadingBar.positionUsing"
 msgstr "定位策略；空字符串表示由 NProgress 自动选择"
 
-msgid "api.TopProgress.progress"
+msgid "api.LoadingBar.progress"
 msgstr "0 到 1 之间的受控进度；小于 1 时显示，等于 1 时完成"
 
-msgid "api.TopProgress.removeOnUnmount"
+msgid "api.LoadingBar.removeOnUnmount"
 msgstr "组件卸载时是否移除由其创建的进度条"
 
-msgid "api.TopProgress.showSpinner"
+msgid "api.LoadingBar.showSpinner"
 msgstr "是否在进度条旁显示旋转指示器"
 
-msgid "api.TopProgress.speed"
+msgid "api.LoadingBar.speed"
 msgstr "进度过渡时长，单位为毫秒"
 
-msgid "api.TopProgress.spinnerSelector"
+msgid "api.LoadingBar.spinnerSelector"
 msgstr "在进度条模板中定位旋转指示器的 CSS 选择器"
 
-msgid "api.TopProgress.spinning"
+msgid "api.LoadingBar.spinning"
 msgstr "是否显示不确定进度；Dash loading 状态也会启用进度条"
 
-msgid "api.TopProgress.style"
+msgid "api.LoadingBar.style"
 msgstr "组件根元素的内联样式"
 
-msgid "api.TopProgress.template"
+msgid "api.LoadingBar.template"
 msgstr "自定义进度条标记，必须包含 barSelector 以及启用时的 spinnerSelector"
 
-msgid "api.TopProgress.trickle"
+msgid "api.LoadingBar.trickle"
 msgstr "是否启用自动递增进度"
 
-msgid "api.TopProgress.trickleRate"
+msgid "api.LoadingBar.trickleRate"
 msgstr "每次自动递增的进度值"
 
-msgid "api.TopProgress.trickleSpeed"
+msgid "api.LoadingBar.trickleSpeed"
 msgstr "自动递增的时间间隔，单位为毫秒"
 
-msgid "api.TopProgress.zIndex"
+msgid "api.LoadingBar.zIndex"
 msgstr "进度条和旋转指示器的 CSS 层叠顺序"
 
 msgid "api.Tour.actionsRender"
@@ -20102,16 +20102,16 @@ msgstr "同一配置范围内只显示一个文字提示"
 msgid "demo.tooltip-unique.title"
 msgstr "平滑过渡"
 
-msgid "demo.top-progress-basic.description"
+msgid "demo.loading-bar-basic.description"
 msgstr "通过 Dash 回调开始和完成页面顶部进度条。"
 
-msgid "demo.top-progress-basic.title"
+msgid "demo.loading-bar-basic.title"
 msgstr "基本"
 
-msgid "demo.top-progress-custom.description"
+msgid "demo.loading-bar-custom.description"
 msgstr "配置颜色、高度、加载指示器和自动递增速度。"
 
-msgid "demo.top-progress-custom.title"
+msgid "demo.loading-bar-custom.title"
 msgstr "自定义外观"
 
 msgid "demo.tour-actions.description"
@@ -21816,8 +21816,8 @@ msgstr "本页展示 `Tooltip` 的常用用法、状态配置以及与 Dash 回�
 msgid "document.tooltip.block-2"
 msgstr "`Tooltip` 的属性与 Ant Design 语义保持一致；函数型配置使用已注册的浏览器函数引用。"
 
-msgid "document.top-progress.block-1"
-msgstr "TopProgress 在页面顶部显示全局加载进度，并可自动响应其子树的 Dash 加载状态。"
+msgid "document.loading-bar.block-1"
+msgstr "LoadingBar 在页面顶部显示全局加载进度，并可自动响应其子树的 Dash 加载状态。"
 
 msgid "document.tour.block-1"
 msgstr "本页展示 `Tour` 的常用用法、状态配置以及与 Dash 回调的集成方式。"
@@ -22155,8 +22155,8 @@ msgstr "Timeline 时间轴"
 msgid "page.tooltip.title"
 msgstr "Tooltip 文字提示"
 
-msgid "page.top-progress.title"
-msgstr "TopProgress 顶部进度条"
+msgid "page.loading-bar.title"
+msgstr "LoadingBar 顶部进度条"
 
 msgid "page.tour.title"
 msgstr "Tour 漫游式引导"

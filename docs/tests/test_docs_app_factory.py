@@ -53,12 +53,12 @@ def test_devtools_plus_callback_metadata_serializes_running_state():
         assert response.headers["cache-control"] == "no-store, max-age=0"
         callback = next(item for item in response.json() if "content.data-route-ready" in item["output"])
         assert callback["running"]["running"] == {
-            "top-progress.spinning": True,
+            "loading-bar.spinning": True,
             "document-placeholder.hidden": False,
             "content.hidden": True,
         }
         assert callback["running"]["runningOff"] == {
-            "top-progress.spinning": False,
+            "loading-bar.spinning": False,
             "document-placeholder.hidden": True,
             "content.hidden": False,
         }

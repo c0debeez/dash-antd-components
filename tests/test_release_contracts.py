@@ -47,6 +47,16 @@ def test_semantic_dom_registry_is_not_packaged():
     assert json.loads(generated.read_text(encoding="utf-8")) == json.loads(docs_resource.read_text(encoding="utf-8"))
 
 
+def test_loading_bar_replaces_old_public_name():
+    descriptor = dac.LoadingBar(spinning=True, progress=0.5).to_plotly_json()
+
+    assert descriptor["type"] == "LoadingBar"
+    assert descriptor["props"] == {"children": None, "spinning": True, "progress": 0.5}
+    assert "LoadingBar" in component_metadata()
+    assert not hasattr(dac, "TopProgress")
+    assert not (PACKAGE / "TopProgress.py").exists()
+
+
 def test_public_component_constructors_match_required_metadata():
     metadata = component_metadata()
 

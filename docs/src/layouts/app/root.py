@@ -123,7 +123,7 @@ def configure_dash(app: Dash, *, dev_tools: bool = False) -> None:
     app.layout = dac.StyleProvider(
         html.Div(
             [
-                dac.TopProgress(id="top-progress"),
+                dac.LoadingBar(id="loading-bar"),
                 dac.ConfigProvider(
                     dac.App(
                         dac.Layout(

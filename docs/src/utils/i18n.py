@@ -738,7 +738,7 @@ ADDITIONAL_API_TRANSLATIONS = {
         "showLineNumbers": "是否显示行号",
         "ariaLabel": "高亮源代码的无障碍标签",
     },
-    "TopProgress": {
+    "LoadingBar": {
         **COMMON_ADDITIONAL_API_TRANSLATIONS,
         "children": "由顶部加载进度条包裹的内容",
         "spinning": "是否显示不确定进度；Dash loading 状态也会启用进度条",
@@ -1198,7 +1198,7 @@ EXTENSION_API_DESCRIPTIONS = api_group(
     "EventSource",
     "SocketIO",
     "Fragment",
-    "TopProgress",
+    "LoadingBar",
     "DragDropProvider",
     "Draggable",
     "Droppable",

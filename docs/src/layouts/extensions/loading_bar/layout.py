@@ -10,12 +10,12 @@ def basic():
         [
             dac.Space(
                 [
-                    dac.Button("开始", id="top-progress-start", type="primary"),
-                    dac.Button("完成", id="top-progress-finish"),
+                    dac.Button("开始", id="loading-bar-start", type="primary"),
+                    dac.Button("完成", id="loading-bar-finish"),
                 ]
             ),
-            dac.TopProgress(
-                id="top-progress-basic-target",
+            dac.LoadingBar(
+                id="loading-bar-basic-target",
                 spinning=False,
                 delay=100,
                 finishDelay=150,
@@ -32,9 +32,9 @@ def basic():
 def customized():
     return dac.Flex(
         [
-            dac.Button("切换自定义进度条", id="top-progress-custom-toggle"),
-            dac.TopProgress(
-                id="top-progress-custom-target",
+            dac.Button("切换自定义进度条", id="loading-bar-custom-toggle"),
+            dac.LoadingBar(
+                id="loading-bar-custom-target",
                 spinning=False,
                 minimum=0.15,
                 trickleRate=0.08,
@@ -51,30 +51,30 @@ def customized():
 
 
 BASIC_CALLBACK = """@app.callback(
-    Output("top-progress-basic-target", "spinning"),
-    Input("top-progress-start", "n_clicks"),
-    Input("top-progress-finish", "n_clicks"),
+    Output("loading-bar-basic-target", "spinning"),
+    Input("loading-bar-start", "n_clicks"),
+    Input("loading-bar-finish", "n_clicks"),
     prevent_initial_call=True,
 )
-def control_top_progress(_, __):
-    return ctx.triggered_id == "top-progress-start"
+def control_loading_bar(_, __):
+    return ctx.triggered_id == "loading-bar-start"
 """
 
 
 CUSTOM_CALLBACK = """@app.callback(
-    Output("top-progress-custom-target", "spinning"),
-    Input("top-progress-custom-toggle", "n_clicks"),
+    Output("loading-bar-custom-target", "spinning"),
+    Input("loading-bar-custom-toggle", "n_clicks"),
     prevent_initial_call=True,
 )
-def toggle_top_progress(n_clicks):
+def toggle_loading_bar(n_clicks):
     return bool(n_clicks % 2)
 """
 
 
 DEMOS = (
     DemoSpec(
-        "top-progress-basic",
-        "top-progress",
+        "loading-bar-basic",
+        "loading-bar",
         "基本",
         "通过 Dash 回调开始和完成页面顶部进度条。",
         basic,
@@ -82,8 +82,8 @@ DEMOS = (
         source="dash",
     ),
     DemoSpec(
-        "top-progress-custom",
-        "top-progress",
+        "loading-bar-custom",
+        "loading-bar",
         "自定义外观",
         "配置颜色、高度、加载指示器和自动递增速度。",
         customized,

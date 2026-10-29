@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef } from "react";
 import NProgressLib from "nprogress";
 import { theme as antdTheme } from "antd";
-import { TopProgressProps } from "props/extensions/TopProgress";
+import { LoadingBarProps } from "props/extensions/LoadingBar";
 import "nprogress/nprogress.css";
 import { getLoadingStateTree } from "utils/dash3";
 import { cleanAntdProps } from "utils/antd";
@@ -23,8 +23,8 @@ const getSafeCssColor = (value: string | undefined, fallback: string): string =>
     return fallback;
 };
 
-/** TopProgress */
-const TopProgress = ({
+/** LoadingBar */
+const LoadingBar = ({
     id,
     className,
     style,
@@ -52,7 +52,7 @@ const TopProgress = ({
     zIndex = 99999,
     loading_state,
     ...others
-}: TopProgressProps) => {
+}: LoadingBarProps) => {
     const { token } = antdTheme.useToken();
     const isLoading = getLoadingStateTree(loading_state);
     const shouldSpin = spinning || isLoading;
@@ -200,6 +200,6 @@ const TopProgress = ({
     );
 };
 
-TopProgress._dashprivate_isLoadingComponent = true;
+LoadingBar._dashprivate_isLoadingComponent = true;
 
-export default TopProgress;
+export default LoadingBar;

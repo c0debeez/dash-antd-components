@@ -78,7 +78,7 @@ SPECIAL_PROPS: dict[str, dict[str, Any]] = {
     "Modal": {"open": False, "title": "Modal"},
     "ModalConfirm": {"title": "Confirm", "open": False},
     "Notification": {"title": "Notification", "operation": "destroy"},
-    "TopProgress": {"spinning": False},
+    "LoadingBar": {"spinning": False},
     "Pagination": {"total": 20, "current": 1},
     "Popconfirm": {"title": "Confirm?", "open": False},
     "Popover": {"title": "Popover", "content": "Content", "open": False},

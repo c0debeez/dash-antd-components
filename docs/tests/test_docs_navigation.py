@@ -43,7 +43,7 @@ def _component_by_id(component, component_id: str):
     return None
 
 
-def test_document_loading_uses_skeleton_and_top_progress_for_route_and_locale_updates():
+def test_document_loading_uses_skeleton_and_loading_bar_for_route_and_locale_updates():
     app = Dash(__name__)
     configure_dash(app)
     placeholder = cast(Any, _component_by_id(app.layout, "document-placeholder"))
@@ -51,18 +51,18 @@ def test_document_loading_uses_skeleton_and_top_progress_for_route_and_locale_up
 
     assert all(isinstance(item, dac.Skeleton) for item in component_props(placeholder)["children"])
     assert _component_by_id(app.layout, "document-spin") is None
-    assert isinstance(_component_by_id(app.layout, "top-progress"), dac.TopProgress)
+    assert isinstance(_component_by_id(app.layout, "loading-bar"), dac.LoadingBar)
     assert content.hidden is True
     assert "display" not in placeholder.style
     route_callback = next(item for item in app._callback_list if "content.children" in item["output"])
     assert route_callback["running"] == {
         "running": {
-            "top-progress.spinning": True,
+            "loading-bar.spinning": True,
             "document-placeholder.hidden": False,
             "content.hidden": True,
         },
         "runningOff": {
-            "top-progress.spinning": False,
+            "loading-bar.spinning": False,
             "document-placeholder.hidden": True,
             "content.hidden": False,
         },
@@ -371,7 +371,7 @@ def test_extension_sidebar_excludes_removed_pdf_viewer():
         "event-source",
         "socket-io",
         "img-crop",
-        "top-progress",
+        "loading-bar",
     ]
     assert not any(item["key"] == "group-ecosystem" for item in items)
     assert all("children" not in item for item in extension_group["children"])

@@ -9327,79 +9327,79 @@ msgstr ""
 msgid "api.Tooltip.zIndex"
 msgstr ""
 
-msgid "api.TopProgress.barSelector"
+msgid "api.LoadingBar.barSelector"
 msgstr ""
 
-msgid "api.TopProgress.children"
+msgid "api.LoadingBar.children"
 msgstr ""
 
-msgid "api.TopProgress.className"
+msgid "api.LoadingBar.className"
 msgstr ""
 
-msgid "api.TopProgress.color"
+msgid "api.LoadingBar.color"
 msgstr ""
 
-msgid "api.TopProgress.delay"
+msgid "api.LoadingBar.delay"
 msgstr ""
 
-msgid "api.TopProgress.easing"
+msgid "api.LoadingBar.easing"
 msgstr ""
 
-msgid "api.TopProgress.finishDelay"
+msgid "api.LoadingBar.finishDelay"
 msgstr ""
 
-msgid "api.TopProgress.height"
+msgid "api.LoadingBar.height"
 msgstr ""
 
-msgid "api.TopProgress.id"
+msgid "api.LoadingBar.id"
 msgstr ""
 
-msgid "api.TopProgress.key"
+msgid "api.LoadingBar.key"
 msgstr ""
 
-msgid "api.TopProgress.minimum"
+msgid "api.LoadingBar.minimum"
 msgstr ""
 
-msgid "api.TopProgress.parent"
+msgid "api.LoadingBar.parent"
 msgstr ""
 
-msgid "api.TopProgress.positionUsing"
+msgid "api.LoadingBar.positionUsing"
 msgstr ""
 
-msgid "api.TopProgress.progress"
+msgid "api.LoadingBar.progress"
 msgstr ""
 
-msgid "api.TopProgress.removeOnUnmount"
+msgid "api.LoadingBar.removeOnUnmount"
 msgstr ""
 
-msgid "api.TopProgress.showSpinner"
+msgid "api.LoadingBar.showSpinner"
 msgstr ""
 
-msgid "api.TopProgress.speed"
+msgid "api.LoadingBar.speed"
 msgstr ""
 
-msgid "api.TopProgress.spinnerSelector"
+msgid "api.LoadingBar.spinnerSelector"
 msgstr ""
 
-msgid "api.TopProgress.spinning"
+msgid "api.LoadingBar.spinning"
 msgstr ""
 
-msgid "api.TopProgress.style"
+msgid "api.LoadingBar.style"
 msgstr ""
 
-msgid "api.TopProgress.template"
+msgid "api.LoadingBar.template"
 msgstr ""
 
-msgid "api.TopProgress.trickle"
+msgid "api.LoadingBar.trickle"
 msgstr ""
 
-msgid "api.TopProgress.trickleRate"
+msgid "api.LoadingBar.trickleRate"
 msgstr ""
 
-msgid "api.TopProgress.trickleSpeed"
+msgid "api.LoadingBar.trickleSpeed"
 msgstr ""
 
-msgid "api.TopProgress.zIndex"
+msgid "api.LoadingBar.zIndex"
 msgstr ""
 
 msgid "api.Tour.actionsRender"
@@ -20016,16 +20016,16 @@ msgstr ""
 msgid "demo.tooltip-unique.title"
 msgstr ""
 
-msgid "demo.top-progress-basic.description"
+msgid "demo.loading-bar-basic.description"
 msgstr ""
 
-msgid "demo.top-progress-basic.title"
+msgid "demo.loading-bar-basic.title"
 msgstr ""
 
-msgid "demo.top-progress-custom.description"
+msgid "demo.loading-bar-custom.description"
 msgstr ""
 
-msgid "demo.top-progress-custom.title"
+msgid "demo.loading-bar-custom.title"
 msgstr ""
 
 msgid "demo.tour-actions.description"
@@ -20916,7 +20916,7 @@ msgstr ""
 msgid "document.tooltip.block-2"
 msgstr ""
 
-msgid "document.top-progress.block-1"
+msgid "document.loading-bar.block-1"
 msgstr ""
 
 msgid "document.tour.block-1"
@@ -21180,7 +21180,7 @@ msgstr ""
 msgid "page.tooltip.title"
 msgstr ""
 
-msgid "page.top-progress.title"
+msgid "page.loading-bar.title"
 msgstr ""
 
 msgid "page.tour.title"

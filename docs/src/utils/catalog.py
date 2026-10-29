@@ -116,7 +116,7 @@ REACT_COMPONENT_NAME_OVERRIDES = {
     "ImgCrop": "antd-img-crop.ImgCrop",
     "CountUp": "react-countup.CountUp",
     "CountDown": "react-countdown.Countdown",
-    "TopProgress": "nprogress",
+    "LoadingBar": "nprogress",
     "Highlight": "prism-react-renderer.Highlight",
     "Fragment": "React.Fragment",
     "Chart": "@antv/g2.Chart",

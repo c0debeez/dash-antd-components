@@ -81,7 +81,7 @@ import Message from "components/core/feedback/Message";
 import Modal from "components/core/feedback/Modal";
 import ModalConfirm from "components/core/feedback/ModalConfirm";
 import Notification from "components/core/feedback/Notification";
-import TopProgress from "components/extensions/TopProgress";
+import LoadingBar from "components/extensions/LoadingBar";
 import Pagination from "components/core/navigation/Pagination";
 import SplitterPanel from "components/core/layout/SplitterPanel";
 import Paragraph from "components/core/general/Paragraph";
@@ -284,7 +284,7 @@ export {
     Modal,
     ModalConfirm,
     Notification,
-    TopProgress,
+    LoadingBar,
     Pagination,
     SplitterPanel,
     Paragraph,

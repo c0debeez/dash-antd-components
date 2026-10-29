@@ -9331,79 +9331,79 @@ msgstr "Actions that open the popup: hover, focus, click or contextMenu"
 msgid "api.Tooltip.zIndex"
 msgstr "Popup stacking order"
 
-msgid "api.TopProgress.barSelector"
+msgid "api.LoadingBar.barSelector"
 msgstr "CSS selector used to locate the bar in the progress template."
 
-msgid "api.TopProgress.children"
+msgid "api.LoadingBar.children"
 msgstr "Content wrapped by the loading indicator."
 
-msgid "api.TopProgress.className"
+msgid "api.LoadingBar.className"
 msgstr "className of the component"
 
-msgid "api.TopProgress.color"
+msgid "api.LoadingBar.color"
 msgstr "Color of the progress bar, peg glow, and spinner."
 
-msgid "api.TopProgress.delay"
+msgid "api.LoadingBar.delay"
 msgstr "Delay in milliseconds before showing a newly activated indicator."
 
-msgid "api.TopProgress.easing"
+msgid "api.LoadingBar.easing"
 msgstr "CSS easing used by progress transitions."
 
-msgid "api.TopProgress.finishDelay"
+msgid "api.LoadingBar.finishDelay"
 msgstr "Delay in milliseconds before completing an inactive indicator."
 
-msgid "api.TopProgress.height"
+msgid "api.LoadingBar.height"
 msgstr "Height of the progress bar in pixels."
 
-msgid "api.TopProgress.id"
+msgid "api.LoadingBar.id"
 msgstr "Unique ID to identify this component in Dash callbacks."
 
-msgid "api.TopProgress.key"
+msgid "api.LoadingBar.key"
 msgstr "A unique identifier for the component, used to improve performance by React.js while rendering components. See https://reactjs.org/docs/lists-and-keys.html for more info"
 
-msgid "api.TopProgress.minimum"
+msgid "api.LoadingBar.minimum"
 msgstr "Minimum progress used when the indicator starts."
 
-msgid "api.TopProgress.parent"
+msgid "api.LoadingBar.parent"
 msgstr "CSS selector of the element that receives the generated progress markup."
 
-msgid "api.TopProgress.positionUsing"
+msgid "api.LoadingBar.positionUsing"
 msgstr "Positioning strategy. An empty string lets NProgress detect the best strategy."
 
-msgid "api.TopProgress.progress"
+msgid "api.LoadingBar.progress"
 msgstr "Controlled progress between 0 and 1. Values below 1 show the bar and 1 completes it."
 
-msgid "api.TopProgress.removeOnUnmount"
+msgid "api.LoadingBar.removeOnUnmount"
 msgstr "Remove an indicator owned by this component when it unmounts."
 
-msgid "api.TopProgress.showSpinner"
+msgid "api.LoadingBar.showSpinner"
 msgstr "Whether to render the spinner alongside the progress bar."
 
-msgid "api.TopProgress.speed"
+msgid "api.LoadingBar.speed"
 msgstr "Transition duration in milliseconds."
 
-msgid "api.TopProgress.spinnerSelector"
+msgid "api.LoadingBar.spinnerSelector"
 msgstr "CSS selector used to locate the spinner in the progress template."
 
-msgid "api.TopProgress.spinning"
+msgid "api.LoadingBar.spinning"
 msgstr "Whether to show the indeterminate progress indicator. Dash loading state also activates the indicator."
 
-msgid "api.TopProgress.style"
+msgid "api.LoadingBar.style"
 msgstr "CSS style"
 
-msgid "api.TopProgress.template"
+msgid "api.LoadingBar.template"
 msgstr "Custom progress markup. It must contain elements matching barSelector and, when enabled, spinnerSelector."
 
-msgid "api.TopProgress.trickle"
+msgid "api.LoadingBar.trickle"
 msgstr "Whether automatic trickle increments are enabled."
 
-msgid "api.TopProgress.trickleRate"
+msgid "api.LoadingBar.trickleRate"
 msgstr "Amount added during each automatic trickle step."
 
-msgid "api.TopProgress.trickleSpeed"
+msgid "api.LoadingBar.trickleSpeed"
 msgstr "Interval in milliseconds between automatic trickle steps."
 
-msgid "api.TopProgress.zIndex"
+msgid "api.LoadingBar.zIndex"
 msgstr "CSS stacking order of the bar and spinner."
 
 msgid "api.Tour.actionsRender"
@@ -20100,16 +20100,16 @@ msgstr "Only one text prompt is displayed within the same configuration range"
 msgid "demo.tooltip-unique.title"
 msgstr "smooth transition"
 
-msgid "demo.top-progress-basic.description"
+msgid "demo.loading-bar-basic.description"
 msgstr "Start and finish the top page progress bar through a Dash callback."
 
-msgid "demo.top-progress-basic.title"
+msgid "demo.loading-bar-basic.title"
 msgstr "Basic"
 
-msgid "demo.top-progress-custom.description"
+msgid "demo.loading-bar-custom.description"
 msgstr "Configure the color, height, spinner, and automatic increment speed."
 
-msgid "demo.top-progress-custom.title"
+msgid "demo.loading-bar-custom.title"
 msgstr "Custom Appearance"
 
 msgid "demo.tour-actions.description"
@@ -21823,8 +21823,8 @@ msgstr "This page demonstrates common `Tooltip` usage, state configuration, and 
 msgid "document.tooltip.block-2"
 msgstr "`Tooltip` follows Ant Design prop semantics; function-valued options use registered browser function references."
 
-msgid "document.top-progress.block-1"
-msgstr "TopProgress displays global loading progress at the top of the page and can automatically respond to Dash loading state in its subtree."
+msgid "document.loading-bar.block-1"
+msgstr "LoadingBar displays global loading progress at the top of the page and can automatically respond to Dash loading state in its subtree."
 
 msgid "document.tour.block-1"
 msgstr "This page demonstrates common `Tour` usage, state configuration, and integration with Dash callbacks."
@@ -22162,8 +22162,8 @@ msgstr "Timeline"
 msgid "page.tooltip.title"
 msgstr "Tooltip"
 
-msgid "page.top-progress.title"
-msgstr "TopProgress"
+msgid "page.loading-bar.title"
+msgstr "LoadingBar"
 
 msgid "page.tour.title"
 msgstr "Tour"

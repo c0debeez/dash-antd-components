@@ -2797,7 +2797,7 @@ def test_modal_stays_open_while_async_confirmation_is_running(dash_duo):
     assert_no_browser_errors(dash_duo)
 
 
-def test_event_source_fast_stream_and_top_progress(dash_duo):
+def test_event_source_fast_stream_and_loading_bar(dash_duo):
     app = Dash(__name__, assets_folder=ASSETS_FOLDER)
 
     @app.server.route("/test-fast-events")
@@ -2816,7 +2816,7 @@ def test_event_source_fast_stream_and_top_progress(dash_duo):
             ),
             dac.Button("Start stream", id="start-stream"),
             dac.Button("Start progress", id="start-progress"),
-            dac.TopProgress(id="progress", spinning=False),
+            dac.LoadingBar(id="progress", spinning=False),
             html.Pre(id="stream-state"),
         ]
     )
@@ -2865,14 +2865,14 @@ def test_event_source_fast_stream_and_top_progress(dash_duo):
     assert_no_browser_errors(dash_duo)
 
 
-def test_top_progress_tracks_wrapped_callback_and_renders_visible_top_bar(dash_duo):
+def test_loading_bar_tracks_wrapped_callback_and_renders_visible_top_bar(dash_duo):
     app = Dash(__name__)
-    app.layout = dac.TopProgress(
+    app.layout = dac.LoadingBar(
         [
             dac.Button("Load data", id="load-data"),
             html.Div(id="loaded-data"),
         ],
-        id="top-progress",
+        id="loading-bar",
         color="#ff4d4f",
         height=3,
         showSpinner=False,

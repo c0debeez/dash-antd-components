@@ -66,7 +66,7 @@ def register_callbacks(app, *, api_docs_enabled: bool = False) -> None:
         State("content", "data-route-ready"),
         State("content", "data-rendered-locale"),
         running=[
-            (Output("top-progress", "spinning"), True, False),
+            (Output("loading-bar", "spinning"), True, False),
             (Output("document-placeholder", "hidden"), False, True),
             (Output("content", "hidden"), True, False),
         ],
