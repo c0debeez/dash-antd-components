@@ -1159,23 +1159,23 @@ def test_sheet_switcher_submits_visible_fields_and_loading_overlay(dash_duo):
 
     dash_duo.start_server(app)
     dash_duo.wait_for_element("#tested-sheet-loading .ant-spin-spinning", timeout=30)
-    dash_duo.find_element("#tested-sheet-switcher .antv-sheet-switcher-entry-button").click()
-    overlay = dash_duo.wait_for_element(".dac-sheet-switcher-overlay", timeout=10)
+    dash_duo.wait_for_element("#tested-sheet-switcher .antv-s2-switcher-entry-button", timeout=30).click()
+    overlay = dash_duo.wait_for_element(".dac-s2-switcher-overlay", timeout=10)
     assert dash_duo.driver.execute_script(
-        "return getComputedStyle(arguments[0]).getPropertyValue('--antv-sheet-container-background').trim()",
+        "return getComputedStyle(arguments[0]).getPropertyValue('--antv-s2-container-background').trim()",
         overlay,
     )
-    row_item = dash_duo.find_element(".antv-sheet-switcher-normal-list")
+    row_item = dash_duo.find_element(".antv-s2-switcher-normal-list")
     original_left = row_item.rect["x"]
     ActionChains(dash_duo.driver).move_to_element(row_item).click_and_hold().move_by_offset(0, 24).perform()
-    dragged_item = dash_duo.wait_for_element(".antv-sheet-switcher-content .antv-sheet-switcher-normal-list.dragging", timeout=10)
+    dragged_item = dash_duo.wait_for_element(".antv-s2-switcher-content .antv-s2-switcher-normal-list.dragging", timeout=10)
     assert abs(dragged_item.rect["x"] - original_left) < 10
     ActionChains(dash_duo.driver).release().perform()
     checkboxes = WebDriverWait(dash_duo.driver, 10).until(
-        lambda driver: driver.find_elements(By.CSS_SELECTOR, ".antv-sheet-switcher-content .ant-checkbox-input")
+        lambda driver: driver.find_elements(By.CSS_SELECTOR, ".antv-s2-switcher-content .ant-checkbox-input")
     )
     checkboxes[1].click()
-    dash_duo.find_element(".antv-sheet-switcher-content .ant-btn-primary").click()
+    dash_duo.find_element(".antv-s2-switcher-content .ant-btn-primary").click()
     WebDriverWait(dash_duo.driver, 10).until(
         lambda driver: json.loads(driver.find_element(By.ID, "tested-sheet-switcher-fields").text)["values"] == ["sales"]
     )

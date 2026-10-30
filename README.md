@@ -199,7 +199,7 @@ bundled with the components; importing `dash_antd_components` does not override
 the application's React runtime. React 18 is the default supported baseline,
 and React 19 remains optional when supplied by the installed Dash release.
 
-The docs application requires Python >=3.13 and pins Dash 4.5.0rc2 for reproducible
+The docs application requires Python >=3.13 and pins Dash 4.5.0 for reproducible
 development and tests; this does not raise the published component's minimum
 Dash version. It uses Dash's default React 18.3.1 runtime. See
 [docs setup](docs/README.md) for installation and startup.

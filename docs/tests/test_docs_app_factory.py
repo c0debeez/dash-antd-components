@@ -1,3 +1,4 @@
+import re
 from importlib.util import find_spec
 
 from fastapi import FastAPI
@@ -28,6 +29,17 @@ def test_create_app_configures_fastapi_integrations():
     assert app.title == "OpenAPI Documentation"
     assert app.version == "v0.0.1"
     assert app.openapi_url is None
+
+
+def test_docs_preserves_react_18_without_an_environment_override(monkeypatch):
+    monkeypatch.delenv("REACT_VERSION", raising=False)
+    with TestClient(create_app({"TESTING": True})) as client:
+        response = client.get("/")
+
+    assert response.status_code == 200
+    assert re.search(r"/dash/deps/react@18\.v[^/]+\.3\.1\.min\.js", response.text)
+    assert re.search(r"/dash/deps/react-dom@18\.v[^/]+\.3\.1\.min\.js", response.text)
+    assert "react@19." not in response.text
 
 
 def test_dash_dev_tools_are_enabled_only_when_requested(monkeypatch):

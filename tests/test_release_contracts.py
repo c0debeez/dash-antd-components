@@ -172,7 +172,7 @@ def test_dash_requirement_supports_dash_3_and_later():
         assert specifier.contains(version, prereleases=True)
 
 
-def test_import_preserves_dash_default_react_18_runtime():
+def test_import_preserves_dash_default_runtime():
     environment = dict(os.environ)
     environment.pop("REACT_VERSION", None)
     result = subprocess.run(
@@ -194,15 +194,24 @@ def test_import_preserves_dash_default_react_18_runtime():
     assert "react-dom@18.3.1.min.js" in result.stdout
 
 
-def test_import_accepts_explicit_react_18_runtime():
+def test_import_preserves_explicit_react_19_runtime():
     result = subprocess.run(
-        [sys.executable, "-c", "import dash_antd_components"],
-        env={**os.environ, "REACT_VERSION": "18.3.1"},
+        [
+            sys.executable,
+            "-c",
+            "from copy import deepcopy; from dash import _dash_renderer; "
+            "before = deepcopy(_dash_renderer._js_dist_dependencies); "
+            "import dash_antd_components; assert before == _dash_renderer._js_dist_dependencies; "
+            "print(_dash_renderer._js_dist_dependencies[0]['relative_package_path']['prod'])",
+        ],
+        env={**os.environ, "REACT_VERSION": "19.2.4"},
         cwd=ROOT,
         text=True,
         capture_output=True,
     )
     assert result.returncode == 0, result.stderr
+    assert "react@19.2.4.min.js" in result.stdout
+    assert "react-dom@19.2.4.min.js" in result.stdout
 
 
 def test_removed_pdf_viewer_has_no_dependencies_or_resources():

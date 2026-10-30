@@ -10,7 +10,7 @@ in the repository's shared `uv.lock`. Docs-only JavaScript tooling lives in
 | Project | Python | Dash | React |
 | --- | --- | --- | --- |
 | Published component package | >=3.10 | >=3.0.0 | 18.3.1 build baseline |
-| Documentation development and tests | >=3.13 | 4.5.0rc2 (pinned) | 18.3.1 by default |
+| Documentation development and tests | >=3.13 | 4.5.0 (pinned) | 18.3.1 by default |
 
 The component package supports Dash 3 and later. The docs app pins a newer
 tested release for its FastAPI, hooks and MCP integration; that development
@@ -41,10 +41,9 @@ scripts), install the docs development and test groups with
 
 Change documentation dependencies in this directory's `pyproject.toml` and
 run `uv lock` at the repository root.
-`../dash-splash-plugin` is the editable splash-plugin source checkout, configured
-as `../../dash-splash-plugin` relative to this directory. Clone that repository
-beside this one before `uv sync`; no copy under `packages/` is used. Do not add
-a nested `uv.lock` or virtual environment. Pyright uses the root `.venv`.
+`dash-splash-plugin` is installed from PyPI; no sibling checkout or copy under
+`packages/` is needed. Do not add a nested `uv.lock` or virtual environment.
+Pyright uses the root `.venv`.
 Tailwind and Pyright belong to this directory's `package.json`; TypeScript
 remains in the component package. Do not add a nested pnpm lockfile.
 

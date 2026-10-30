@@ -6,6 +6,7 @@ from typing import Any, Literal, cast
 
 import pytest
 from dash import Dash, Input, Output, html
+from flask import send_from_directory
 from selenium.webdriver import ActionChains
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
@@ -226,6 +227,11 @@ def test_markdown_auto_theme_tracks_config_provider(dash_duo):
 @pytest.mark.parametrize("component_names", COMPONENT_GROUPS, ids=lambda names: f"{names[0]}-{names[-1]}")
 def test_all_components_render_and_participate_in_callbacks(dash_duo, component_names):
     app = Dash(__name__, assets_folder=ASSETS_FOLDER)
+
+    @app.server.get("/test-media/<filename>")
+    def media_file(filename):
+        return send_from_directory(Path(__file__).resolve().parents[1] / "src/assets/media", filename)
+
     app.layout = html.Div(
         [html.Div(make_case(name), id=f"host-{name.lower()}", className="component-host") for name in component_names]
         + [html.Div(id="all-components-callback")],

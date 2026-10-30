@@ -115,6 +115,8 @@ SPECIAL_PROPS: dict[str, dict[str, Any]] = {
 
 
 REQUIRED_PROPS: dict[str, dict[str, Any]] = {
+    "AudioPlayer": {"playlist": []},
+    "VideoPlayer": {"source": {"type": "mp4", "src": "/test-media/flower.mp4"}, "preload": "none"},
     "Chart": {
         "options": {
             "type": "interval",

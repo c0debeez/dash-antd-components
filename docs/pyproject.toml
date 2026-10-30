@@ -6,7 +6,7 @@ dependencies = [
     "dash-ant-design",
     "dash-splash-plugin",
     # Tested docs runtime; the published component requires Dash >=3.0.0.
-    "dash[async,fastapi]==4.5.0rc2",
+    "dash[async,fastapi]==4.5.0",
     "babel>=2.18.0",
     "fastapi>=0.161.1",
     "httpx>=0.28.1",
@@ -26,7 +26,7 @@ dependencies = [
 
 [dependency-groups]
 dev = ["fonttools[woff]>=4.0", "poethepoet>=0.38,<1"]
-test = ["dash[testing]==4.5.0rc2"]
+test = ["dash[testing]==4.5.0"]
 
 [tool.poe.tasks]
 serve = "python app.py"
