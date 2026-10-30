@@ -5,6 +5,12 @@ project root. Python dependencies are declared in `pyproject.toml` and resolved
 in the repository's shared `uv.lock`. Docs-only JavaScript tooling lives in
 `package.json` and uses the shared root `pnpm-lock.yaml`.
 
+`[tool.vercel] entrypoint = "app:app"` explicitly selects the exported ASGI
+application. Its initialization is guarded to avoid constructing an app in the
+development reload supervisor, so Vercel's static top-level variable scan cannot
+discover it automatically. Keep this explicit entrypoint: exporting only the
+inner FastAPI instance would bypass Socket.IO and the WebSocket access logger.
+
 ## Runtime requirements
 
 | Project | Python | Dash | React |

@@ -89,8 +89,10 @@ def test_reload_entrypoints_do_not_construct_an_application(monkeypatch, module_
 
 def test_vercel_configures_the_documentation_fastapi_function():
     config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
 
     assert config["framework"] == "fastapi"
+    assert project["tool"]["vercel"]["entrypoint"] == "app:app"
     assert config["functions"] == {"app.py": {"maxDuration": 300}}
     assert config["buildCommand"] == "python scripts/prepare_vercel.py"
     assert config["env"]["DEV_TOOLS"] == "false"
