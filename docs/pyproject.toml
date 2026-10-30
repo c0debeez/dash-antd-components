@@ -3,8 +3,8 @@ name = "dash-ant-design-docs"
 version = "0.1.1"
 requires-python = ">=3.13"
 dependencies = [
-    "dash-ant-design",
-    "dash-splash-plugin",
+    "dash-ant-design==0.1.1",
+    "dash-splash-plugin==0.1.0",
     # Tested docs runtime; the published component requires Dash >=3.0.0.
     "dash[async,fastapi]==4.5.0",
     "babel>=2.18.0",
@@ -55,5 +55,4 @@ package = false
 entrypoint = "app:app"
 
 [tool.uv.sources]
-dash-ant-design = { workspace = true }
 dash-devtools-plus = { git = "https://github.com/c0debeez/dash-devtools-plus.git", rev = "6677d519c865e2018a3e5de88cc03afe8b46a489" }

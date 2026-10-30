@@ -106,20 +106,21 @@ def test_docs_dependencies_use_the_root_workspace_lock():
     assert root["project"]["name"] == "dash-ant-design"
     assert root["project"]["dependencies"] == ["dash>=3.0.0"]
     assert docs["project"]["name"] == "dash-ant-design-docs"
-    assert {"dash-ant-design", "dash-splash-plugin"} <= set(docs["project"]["dependencies"])
+    assert {"dash-ant-design==0.1.1", "dash-splash-plugin==0.1.0"} <= set(docs["project"]["dependencies"])
+    assert root["tool"]["uv"]["sources"]["dash-ant-design"] == {"workspace": True}
     assert docs["tool"]["uv"]["package"] is False
     devtools = docs["tool"]["uv"]["sources"]["dash-devtools-plus"]
     assert devtools["git"] == "https://github.com/c0debeez/dash-devtools-plus.git"
     assert re.fullmatch(r"[0-9a-f]{40}", devtools["rev"])
     assert set(devtools) == {"git", "rev"}
     assert docs["tool"]["uv"]["sources"] == {
-        "dash-ant-design": {"workspace": True},
         "dash-devtools-plus": devtools,
     }
     assert not (ROOT / "requirements.txt").exists()
     assert not (ROOT / "uv.lock").exists()
     lock = tomllib.loads((ROOT.parent / "uv.lock").read_text(encoding="utf-8"))
     package_sources = {package["name"]: package["source"] for package in lock["package"]}
+    assert package_sources["dash-ant-design"] == {"editable": "."}
     assert package_sources["dash-ant-design-docs"] == {"virtual": "docs"}
     assert package_sources["dash-splash-plugin"] == {"registry": "https://pypi.org/simple"}
     assert package_sources["dash-devtools-plus"] == {"git": f"{devtools['git']}?rev={devtools['rev']}#{devtools['rev']}"}
@@ -128,6 +129,14 @@ def test_docs_dependencies_use_the_root_workspace_lock():
     config = json.loads((ROOT / "pyrightconfig.json").read_text())
     assert config["venvPath"] == ".."
     assert config["venv"] == ".venv"
+
+
+def test_docs_dependency_sources_do_not_require_parent_or_sibling_checkouts():
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    sources = project["tool"]["uv"]["sources"]
+    assert "dash-ant-design" not in sources
+    assert "dash-splash-plugin" not in sources
+    assert all(not ({"workspace", "path", "editable"} & source.keys()) for source in sources.values())
 
 
 def test_docs_tasks_and_javascript_dependencies_are_owned_by_docs():

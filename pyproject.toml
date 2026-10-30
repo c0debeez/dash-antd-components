@@ -41,6 +41,9 @@ dev = [
 [tool.uv.workspace]
 members = ["docs"]
 
+[tool.uv.sources]
+dash-ant-design = { workspace = true }
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["docs"]

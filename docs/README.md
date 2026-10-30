@@ -5,6 +5,12 @@ project root. Python dependencies are declared in `pyproject.toml` and resolved
 in the repository's shared `uv.lock`. Docs-only JavaScript tooling lives in
 `package.json` and uses the shared root `pnpm-lock.yaml`.
 
+Local workspace commands use the editable component source through the root
+`pyproject.toml` source override. The standalone docs manifest instead declares
+the published `dash-ant-design==0.1.1` and `dash-splash-plugin==0.1.0` releases.
+Do not put `workspace = true` or sibling paths in `docs/pyproject.toml`: a Vercel
+deployment from this directory has neither the parent workspace nor its sources.
+
 `[tool.vercel] entrypoint = "app:app"` explicitly selects the exported ASGI
 application. Its initialization is guarded to avoid constructing an app in the
 development reload supervisor, so Vercel's static top-level variable scan cannot
@@ -88,30 +94,25 @@ Pyright uses the root `.venv`.
 Tailwind and Pyright belong to this directory's `package.json`; TypeScript
 remains in the component package. Do not add a nested pnpm lockfile.
 
-The splash package contains prebuilt React modules and licenses; production
-does not need Node or the upstream animation repositories. Until the refactor is
-published to PyPI, CI/deployment must explicitly check out `dash-splash-plugin`
-beside this repository before installing dependencies. After publishing, replace
-only its local `[tool.uv.sources]` override with the released PyPI requirement and
-regenerate the lockfile. A remote deployment cannot resolve a missing sibling
-checkout; no vendored fallback is kept under `packages/`.
+Both published packages include their prebuilt browser assets. Production
+installs them from PyPI and does not need Node, a component source checkout or
+the upstream animation repositories. Update the release pins deliberately after
+publishing compatible releases, then regenerate the repository lockfile.
 
 The startup animation is configured before Dash is created in
-`src/extensions/init_dash.py`, using separate library and loader names:
+`src/extensions/init_dash.py`, using a qualified loader name:
 
 ```python
 setup(
-    library="antd",
-    loader="antd",
+    loader="antd:spin",
     background=DOCS_LIGHT_THEME.get("token", {})["colorBgLayout"],
     dark_background=DOCS_DARK_THEME.get("token", {})["colorBgLayout"],
 )
 ```
 
 This preserves the four-dot animation and matches the docs light/dark background.
-To change animations, use kebab-case names such as `library="spinners", loader="bar"`
-or `library="flicker", loader="mail"`; omit the trailing `-loader` suffix.
-The plugin default is `library="loading-ui", loader="fade-arc"`.
+To change animations, use qualified kebab-case names such as `loader="spinners:bar"`
+or `loader="flicker:mail"`; omit the trailing `-loader` suffix.
 
 The app lives in `src/`, demos in `src/layouts/`, callbacks in `src/callbacks/`,
 and documentation prose in `src/resources/markdown/`. Run
@@ -214,8 +215,11 @@ existing deployment settings must be renamed.
 
 For production file collection, configure `LOG_DIR=logs` or an absolute
 mounted path such as `/var/log/dash-docs`. Each process writes `docs-<pid>.jsonl`
-to avoid concurrent workers rotating the same file. Both sinks are queued while
-the app runs. Shutdown drains and replaces the application's queue-backed sinks
+to avoid concurrent workers rotating the same file. On ordinary local/server
+processes both sinks are queued while the app runs. Vercel (`VERCEL=1`) and AWS
+Lambda (`AWS_LAMBDA_FUNCTION_NAME`) use synchronous sinks: Loguru's multiprocessing
+queue requires POSIX semaphores, which those runtimes may not provide. Logging
+must not make the application's cold import fail. Shutdown drains and replaces the application's queue-backed sinks
 with synchronous sinks before Uvicorn replays exit signals, releasing process
 resources while preserving final server messages. Each JSON line includes the timestamp, level,
 source, process, exception and bound request metadata under `record`.
@@ -406,10 +410,20 @@ Canvas text. When web fonts finish loading, it clears cached text measurements
 and recalculates the layout so content-sized headers and values remain readable.
 
 The Vercel project root is this `docs/` directory. Vercel installs from
-`docs/pyproject.toml` and the shared root `uv.lock`. The component is a workspace
-dependency and the startup plugin is an editable sibling checkout. Enable
-Vercel's inclusion of source files outside the Root Directory so it can read
-the workspace root and that sibling. Devtools Plus is fetched directly from Git.
+`docs/pyproject.toml` using the pinned PyPI component and startup-plugin releases;
+it may generate a deployment-specific lockfile without the parent workspace.
+No sibling checkout or inclusion of files outside the Root Directory is needed
+for Python dependencies. Devtools Plus is fetched directly from Git. Keep the
+shared root `uv.lock` for local workspace development; do not check in a second
+lockfile under `docs/`.
+
+Seeing a single `/fastapi` function in Vercel is expected: the Python application
+dispatches its routes internally. A successful build does not prove a cold
+function import succeeds. For `FUNCTION_INVOCATION_FAILED`, inspect runtime logs
+with `npx vercel logs --deployment <deployment-url>` without filtering only
+`level:error`: Python startup tracebacks can be labeled `info` by the platform.
+On Hobby, keep the default recent runtime-log window rather than requesting
+older logs outside the plan's retention.
 
 Devtools Plus is installed by uv from the public fork
 [`c0debeez/dash-devtools-plus`](https://github.com/c0debeez/dash-devtools-plus/tree/fix/host-theme),

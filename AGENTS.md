@@ -5,7 +5,7 @@ This file is the operational handoff for agents working in this repository. Read
 ## Repository State
 
 - The worktree is intentionally dirty and contains a large, connected migration. Never reset, restore, or delete changes just because they are uncommitted.
-- The docs application and Vercel root live in `docs/`. Python dependencies and tasks are declared in `docs/pyproject.toml` and share the root `uv.lock` and `.venv`. The splash plugin is an editable sibling checkout at `../dash-splash-plugin`, not a vendored workspace member. Until published to PyPI, deployment must explicitly check out that sibling before dependency installation. Docs-only JavaScript tools live in `docs/package.json` and share the root pnpm lockfile. Vercel must include files outside its Root Directory. Do not add docs dependencies to the component's published runtime requirements.
+- The docs application and Vercel root live in `docs/`. Python dependencies and tasks are declared in `docs/pyproject.toml` and share the root `uv.lock` and `.venv` locally. The root `tool.uv.sources` override selects the editable component for local development; standalone docs deployment installs the pinned component and splash-plugin releases from PyPI without parent/sibling checkouts. Do not add workspace/path overrides to `docs/pyproject.toml`. Docs-only JavaScript tools live in `docs/package.json` and share the root pnpm lockfile. Do not add docs dependencies to the component's published runtime requirements.
 - Do not commit or stage changes unless explicitly asked; leave the worktree dirty and summarize your edits (files touched, commands run, remaining failures) in your final handoff message.
 - Work with edits already present in a file. Do not use `git checkout --`, `git reset --hard`, or broad generated-file cleanup.
 - Current package version is `0.1.1`; the React package is `dash-ant-design` and the Python namespace is `dash_antd_components`.
@@ -61,7 +61,7 @@ scripts/                      component metadata, semantic DOM, and icon generat
 tests/                        component contract tests
 webpack.config.js             UMD build, lazy chunks, shared cache groups
 docs/                       FastAPI documentation app and Vercel root, demos, translations, and browser tests
-../dash-splash-plugin/       Separate startup plugin repository, editable docs dependency
+../dash-splash-plugin/       Separate startup plugin repository; docs installs its PyPI release
 ```
 
 ## Code Navigation

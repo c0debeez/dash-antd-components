@@ -491,6 +491,8 @@ def finish_logging(settings: Settings) -> None:
 def configure_logging(settings: Settings, *, enqueue: bool = True) -> None:
     """Install readable console output and optional per-process JSONL files."""
     global _configuration
+    # Loguru's multiprocessing queue needs POSIX semaphores unavailable on Vercel/Lambda.
+    enqueue = enqueue and os.environ.get("VERCEL") != "1" and not os.environ.get("AWS_LAMBDA_FUNCTION_NAME")
     log_dir = (DOCS_ROOT / settings.log_dir.expanduser()).resolve() if settings.log_dir and not settings.testing else None
     colorize = sys.stderr.isatty() and "NO_COLOR" not in os.environ and os.environ.get("TERM") != "dumb"
     configuration = (

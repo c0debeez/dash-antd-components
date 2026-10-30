@@ -562,7 +562,7 @@ requires-dist = [
     { name = "dash", extras = ["async", "fastapi"], specifier = "==4.5.0" },
     { name = "dash-ant-design", editable = "." },
     { name = "dash-devtools-plus", git = "https://github.com/c0debeez/dash-devtools-plus.git?rev=6677d519c865e2018a3e5de88cc03afe8b46a489" },
-    { name = "dash-splash-plugin" },
+    { name = "dash-splash-plugin", specifier = "==0.1.0" },
     { name = "fastapi", specifier = ">=0.161.1" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "loguru", specifier = ">=0.7.3" },
