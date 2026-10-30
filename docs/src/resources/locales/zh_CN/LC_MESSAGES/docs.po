@@ -16905,7 +16905,7 @@ msgid "demo.empty-style-class.title"
 msgstr "自定义语义结构的样式和类"
 
 msgid "demo.event-source-native.description"
-msgstr "使用 Dash WebSocket 回调和 set_props 逐段更新内容，支持停止生成。"
+msgstr "使用 Dash 异步生成器回调和 yield 逐段更新内容，支持停止生成。"
 
 msgid "demo.event-source-native.title"
 msgstr "Dash WebSocket 流式回调"

@@ -313,21 +313,23 @@ def test_event_source_generation_controls_support_loading_and_stop(monkeypatch):
         item for item in callbacks.values() if item["inputs"] == [{"id": "event-source-native-start", "property": "n_clicks"}]
     )
     assert streaming_callback["websocket"] is True
-    assert streaming_callback["no_output"] is True
+    assert streaming_callback["no_output"] is False
+    assert streaming_callback["output"] == "event-source-native-output.children"
     assert streaming_callback["inputs"] == [{"id": "event-source-native-start", "property": "n_clicks"}]
     assert streaming_callback["state"] == [
         {"id": "event-source-native-input", "property": "value"},
         {"id": "event-source-native-stop", "property": "n_clicks"},
+        {"id": "locale", "property": "data"},
     ]
     callback = app.state.dash.callback_map[streaming_callback["output"]]["callback"]
-    assert inspect.iscoroutinefunction(callback.__wrapped__)
+    assert inspect.isasyncgenfunction(callback.__wrapped__)
     assert streaming_callback["running"]["running"] == {
         "event-source-native-start.loading": True,
         "event-source-native-start.disabled": True,
         "event-source-native-stop.disabled": False,
     }
 
-    async def tokens(_prompt):
+    async def tokens(_prompt, _locale):
         for token in ("first", "second", "third"):
             yield token
 
@@ -339,16 +341,14 @@ def test_event_source_generation_controls_support_loading_and_stop(monkeypatch):
             self.calls += 1
             return 1 if self.calls == 3 else 0
 
-    updates = []
     websocket = Websocket()
     monkeypatch.setattr(event_source_callbacks, "ctx", SimpleNamespace(websocket=websocket))
-    monkeypatch.setattr(
-        event_source_callbacks,
-        "set_props",
-        lambda _id, props: updates.append(props["children"]),
-    )
     monkeypatch.setattr(event_source_callbacks, "simulate_openai_stream", tokens)
-    asyncio.run(callback.__wrapped__(1, "prompt", 0))
+
+    async def collect():
+        return [value async for value in callback.__wrapped__(1, "prompt", 0, "zh-cn")]
+
+    updates = asyncio.run(collect())
     assert updates == ["", "first", "firstsecond"]
 
     for prefix in ("event-source-get", "event-source-post"):
@@ -368,8 +368,8 @@ def test_event_source_generation_controls_support_loading_and_stop(monkeypatch):
 
     native_demo = next(demo for demo in event_source_layout.DEMOS if demo.id == "event-source-native")
     assert "async def stream_with_dash" in native_demo.python_source
-    assert 'async for token in simulate_openai_stream(prompt or "")' in native_demo.python_source
-    assert 'set_props("event-source-native-output", {"children": output})' in native_demo.python_source
+    assert 'async for token in simulate_openai_stream(prompt or "", locale)' in native_demo.python_source
+    assert "yield output" in native_demo.python_source
     assert "range(0, len(answer)" not in native_demo.python_source
     assert "websocket=True" in native_demo.python_source
     assert "ctx.websocket" in native_demo.python_source
@@ -402,11 +402,12 @@ def test_event_source_native_websocket_stream_stops_without_callback_error():
     )
     payload = {
         "output": callback["output"],
-        "outputs": [],
+        "outputs": {"id": "event-source-native-output", "property": "children"},
         "inputs": [{"id": "event-source-native-start", "property": "n_clicks", "value": 1}],
         "state": [
             {"id": "event-source-native-input", "property": "value", "value": "probe"},
             {"id": "event-source-native-stop", "property": "n_clicks", "value": 0},
+            {"id": "locale", "property": "data", "value": "zh-cn"},
         ],
         "changedPropIds": ["event-source-native-start.n_clicks"],
     }
@@ -423,9 +424,7 @@ def test_event_source_native_websocket_stream_stops_without_callback_error():
         while True:
             messages = json.loads(websocket.receive_text())
             for message in messages if isinstance(messages, list) else [messages]:
-                if message["type"] == "set_props":
-                    updates.append(message["payload"]["props"]["children"])
-                elif message["type"] == "get_props_request":
+                if message["type"] == "get_props_request":
                     websocket.send_json(
                         {
                             "type": "get_props_response",
@@ -434,9 +433,13 @@ def test_event_source_native_websocket_stream_stops_without_callback_error():
                         }
                     )
                 elif message["type"] == "callback_response":
-                    assert message["payload"]["status"] == "prevent_update"
-                    assert updates == ["", "主题：probe\n\n"]
-                    return
+                    result = message["payload"]
+                    assert result["status"] == "ok"
+                    assert result["stream"] is True
+                    if result.get("done"):
+                        assert updates == ["", "主题：probe\n\n"]
+                        return
+                    updates.append(result["data"]["response"]["event-source-native-output"]["children"])
 
 
 def test_docs_bundle_registers_every_example_function_prop():

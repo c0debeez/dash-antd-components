@@ -47,8 +47,6 @@ def init_dash(app: FastAPI) -> None:
     configure_dash(dash_app, dev_tools=app.state.settings.dev_tools)
     if app.state.settings.dev_tools:
         dash_app.enable_dev_tools(debug=True, dev_tools_ui=True, first_run=False)
-    # Complete Dash's asset scan before concurrent first-page requests arrive.
-    dash_app._setup_server()
     app.state.dash = dash_app
     app.extensions = {"dash": dash_app}  # type: ignore[attr-defined]
 

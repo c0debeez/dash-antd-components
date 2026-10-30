@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import AsyncIterator
 
-from dash import Input, Output, State, ctx, set_props
+from dash import Input, Output, State, ctx
 
 from ...utils.i18n import normalize_locale
 
@@ -16,7 +16,7 @@ async def simulate_openai_stream(prompt: str, locale="zh-cn") -> AsyncIterator[s
         tokens = (
             f"Topic: {prompt}\n\n",
             "Dash WebSocket callbacks can stream content in segments.",
-            "The server updates the output with set_props, ",
+            "The async generator yields output updates, ",
             "and the browser displays each new segment immediately.\n\n",
             "This works for model output, staged analysis, and live logs in one Dash app, ",
             "without a separate SSE route.",
@@ -26,7 +26,7 @@ async def simulate_openai_stream(prompt: str, locale="zh-cn") -> AsyncIterator[s
         tokens = (
             f"主题：{prompt}\n\n",
             "Dash WebSocket 回调可以逐段推送内容。",
-            "服务端通过 set_props 更新输出，",
+            "服务端通过异步生成器 yield 更新输出，",
             "浏览器会立即显示新内容。\n\n",
             "这种方式适合同一 Dash 应用中的模型输出、阶段性分析和实时日志，",
             "无需额外维护 SSE 路由。",
@@ -39,6 +39,7 @@ async def simulate_openai_stream(prompt: str, locale="zh-cn") -> AsyncIterator[s
 
 def register_callbacks(app):
     @app.callback(
+        Output("event-source-native-output", "children"),
         Input("event-source-native-start", "n_clicks"),
         State("event-source-native-input", "value"),
         State("event-source-native-stop", "n_clicks"),
@@ -54,7 +55,7 @@ def register_callbacks(app):
     async def stream_with_dash(_, prompt, stop_clicks, locale):
         websocket = ctx.websocket
         output = ""
-        set_props("event-source-native-output", {"children": output})
+        yield output
         async for token in simulate_openai_stream(prompt or "", locale):
             if websocket and (
                 websocket.is_shutdown
@@ -62,7 +63,7 @@ def register_callbacks(app):
             ):
                 break
             output += token
-            set_props("event-source-native-output", {"children": output})
+            yield output
 
     for prefix in ("event-source-get", "event-source-post"):
         outputs = [Output(prefix, "operation")]

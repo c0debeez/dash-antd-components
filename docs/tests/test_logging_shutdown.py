@@ -50,6 +50,7 @@ def test_ctrl_c_releases_logging_queues_in_reload_workers(tmp_path, json_logs):
     )
     environment = os.environ.copy()
     environment.pop("LOG_DIR", None)
+    environment["DEV_TOOLS"] = "true"
     environment["LOG_SPLIT_FILES"] = "true" if json_logs == "split" else "false"
     environment["TESTING"] = "false" if json_logs else "true"
     if json_logs:

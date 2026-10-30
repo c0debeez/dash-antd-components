@@ -16903,7 +16903,7 @@ msgid "demo.empty-style-class.title"
 msgstr "Styles and classes for custom semantic structures"
 
 msgid "demo.event-source-native.description"
-msgstr "Use a Dash WebSocket callback and set_props to stream updates, with a stop control."
+msgstr "Use a Dash async generator callback and yield to stream updates, with a stop control."
 
 msgid "demo.event-source-native.title"
 msgstr "Dash WebSocket Streaming Callback"

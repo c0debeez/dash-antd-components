@@ -41,6 +41,41 @@ scripts), install the docs development and test groups with
 
 Change documentation dependencies in this directory's `pyproject.toml` and
 run `uv lock` at the repository root.
+
+### Dash 4.5 callback transport
+
+The native streaming example uses an async generator with a declared `Output`:
+each `yield` updates the browser over `websocket=True`. The stop button is read
+through `ctx.websocket`; disconnecting also ends the stream. The separate
+EventSource GET/POST examples intentionally remain SSE examples, not wrappers
+around Dash callbacks. MCP session and JSON-RPC validation remain enabled.
+
+WebSocket examples require a host/proxy that forwards WebSocket connections.
+For an HTTP streaming callback, omit `websocket=True` and configure Dash shared
+storage before starting the app. For local experiments use
+`DASH_SHARED_STORAGE=local`; for multiple workers or replicas use a shared Redis
+store such as `DASH_SHARED_STORAGE=redis://localhost:6379/0` and the same strong
+`DASH_SECRET_KEY` on every worker. Never commit these deployment credentials.
+`REDIS_URL`, used by the docs Socket.IO examples, does not automatically configure
+Dash's native shared storage. In-memory storage is not a multi-worker solution.
+The native demo's explicit stop control uses WebSocket context and must be
+adapted when copying it to the HTTP transport.
+
+Preserve `application/x-ndjson` and `text/event-stream` as uncompressed,
+unbuffered responses at reverse proxies. JSON layout, dependency and callback
+responses still use gzip. Large complex-form callback requests opt into Dash's
+`compress_payload=True` above 5,000 bytes; this is request compression, separate
+from response gzip. Other callbacks retain Dash's default request transport.
+Ordinary user-list edits use `Patch` to append/delete rows without resending
+existing field values. Optimistic drag-sort commits retain their existing path.
+Deleting a preceding row can still remount shifted rows in Dash's renderer;
+`Patch` preserves their current values but does not guarantee DOM identity or focus.
+
+Development reload watches this directory, excluding `tests/`, `scripts/` and
+`public/`, so editing tests does not restart active examples. Changes to `app.py`
+and application Python modules still reload. Dash initializes on first request
+using its upstream initialization lock; no eager private setup call is needed.
+
 `dash-splash-plugin` is installed from PyPI; no sibling checkout or copy under
 `packages/` is needed. Do not add a nested `uv.lock` or virtual environment.
 Pyright uses the root `.venv`.
@@ -384,7 +419,7 @@ library's published runtime requirements.
 Vercel's configured build step publishes the checked-in assets to `public/assets`
 for CDN delivery and excludes development sources from the
 Python function. Dash layout, dependency, and callback JSON support gzip;
-downloads, uploads, SSE, and Socket.IO bypass it. The Select demo constructs its
+downloads, uploads, SSE, native NDJSON streams, and Socket.IO bypass it. The Select demo constructs its
 100,000 options clientside instead of including them in the initial page response.
 
 The standard Python function bundle limit is **500 MB uncompressed**; request

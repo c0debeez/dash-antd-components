@@ -69,7 +69,8 @@ def test_dash_json_compression_preserves_content_and_payload_budgets():
     assert "data:" in response.text
 
 
-def test_callback_json_is_compressed_without_compressing_event_streams():
+@pytest.mark.parametrize("media_type", ["text/event-stream", "application/x-ndjson"])
+def test_callback_json_is_compressed_without_compressing_event_streams(media_type):
     app = FastAPI()
     app.add_middleware(DashCompressionMiddleware)
 
@@ -79,7 +80,7 @@ def test_callback_json_is_compressed_without_compressing_event_streams():
 
     @app.get("/_dash-layout")
     def stream():
-        return StreamingResponse(iter(["data: hello\n\n"]), media_type="text/event-stream")
+        return StreamingResponse(iter(["data: hello\n\n"]), media_type=media_type)
 
     client = TestClient(app)
     response = client.post("/_dash-update-component", headers={"Accept-Encoding": "gzip"})

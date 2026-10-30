@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from dash import ALL, Input, Output, State, ctx, no_update
+from dash import ALL, Input, Output, Patch, State, ctx, no_update
 from dash.exceptions import PreventUpdate
 
 from ...layouts.data_entry.form.lists import complex_item, sortable_row, user_row
@@ -51,28 +51,28 @@ def register_nested_callbacks(app):
         Input("form-users-add", "n_clicks"),
         Input({"type": "form-users-remove", "index": ALL}, "n_clicks"),
         State("form-users-state", "data"),
-        State({"type": "form-users-first", "index": ALL}, "id"),
-        State({"type": "form-users-first", "index": ALL}, "value"),
-        State({"type": "form-users-last", "index": ALL}, "value"),
         prevent_initial_call=True,
     )
-    def update_users(_add, _remove, state, first_ids, first_values, last_values):
+    def update_users(_add, _remove, state):
         ids = list(state["ids"])
-        values = {
-            field_id["index"]: (first, last) for field_id, first, last in zip(first_ids, first_values, last_values, strict=True)
-        }
+        children = Patch()
         next_id = state["nextId"]
         if ctx.triggered_id == "form-users-add":
+            children.append(user_row(next_id))
             ids.append(next_id)
             next_id += 1
         elif isinstance(ctx.triggered_id, dict):
             user_id = ctx.triggered_id["index"]
             if user_id not in ids:
                 raise PreventUpdate
-            ids.remove(user_id)
+            index = ids.index(user_id)
+            if not _remove[index]:
+                raise PreventUpdate
+            del children[index]
+            ids.pop(index)
         else:
             raise PreventUpdate
-        return {"ids": ids, "nextId": next_id}, [user_row(user_id, *values.get(user_id, ("", ""))) for user_id in ids]
+        return {"ids": ids, "nextId": next_id}, children
 
     @app.callback(
         Output("form-users-errors", "errors"),
@@ -205,6 +205,8 @@ def register_complex_callbacks(app):
         State({"type": "form-complex-first", "index": ALL}, "id"),
         State({"type": "form-complex-first", "index": ALL}, "value"),
         State({"type": "form-complex-second", "index": ALL}, "value"),
+        compress_payload=True,
+        compress_threshold=5000,
         prevent_initial_call=True,
     )
     def update_complex(_add, _remove, _add_sub, _remove_sub, state, name_ids, names, first_ids, firsts, seconds):
@@ -229,6 +231,8 @@ def register_complex_callbacks(app):
         Input({"type": "form-complex-second", "index": ALL}, "value"),
         State({"type": "form-complex-name", "index": ALL}, "id"),
         State({"type": "form-complex-first", "index": ALL}, "id"),
+        compress_payload=True,
+        compress_threshold=5000,
     )
     def show_complex(state, names, firsts, seconds, name_ids, first_ids):
         values = {field_id["index"]: value for field_id, value in zip(name_ids, names, strict=True)}
