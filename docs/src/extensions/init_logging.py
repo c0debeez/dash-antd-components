@@ -35,7 +35,15 @@ def _console_format(record) -> str:
     sanitize_record(record)
     extra = record["extra"]
     message = record["message"]
-    if extra.get("event") in {"http_request", "http_stream_start", "page_navigation"}:
+    if extra.get("event") == "websocket_disconnect":
+        request_line = json.dumps(f"WebSocket {extra['target']} HTTP/{extra.get('http_version', '1.1')}")
+        code = extra.get("close_code")
+        message = f"{extra.get('client_addr') or '-'} - {request_line} CLOSED"
+        if code is not None:
+            message += f" (code={code})"
+        if extra.get("failed"):
+            message += " [failed]"
+    elif extra.get("event") in {"http_request", "http_stream_start", "page_navigation", "websocket_handshake"}:
         status = extra["status"]
         try:
             phrase = HTTPStatus(status).phrase
@@ -332,6 +340,17 @@ class InterceptHandler(logging.Handler):
     """Preserve standard-library severity, source and exception information."""
 
     def emit(self, record: logging.LogRecord) -> None:
+        if (
+            record.name == "uvicorn.error"
+            and record.levelno == logging.INFO
+            and isinstance(record.msg, str)
+            and (
+                record.msg in {"connection open", "connection closed", "connection rejected (%d %s)"}
+                or record.msg.startswith('%s - "WebSocket %s" ')
+            )
+        ):
+            # ASGI lifecycle records replace Uvicorn's query-bearing, duplicate lines.
+            return
         try:
             level = logger.level(record.levelname).name
         except ValueError:
@@ -365,6 +384,8 @@ def redirect_logger(standard_logger: logging.Logger) -> None:
 
 def _console_record_visible(record, *, verbose: bool) -> bool:
     extra = record["extra"]
+    if not verbose and extra.get("event") == "websocket_disconnect" and record["level"].no < logging.WARNING:
+        return False
     if (
         not verbose
         and extra.get("event") == "http_request"
@@ -440,7 +461,12 @@ def _create_sinks(settings: Settings, log_dir: Path | None, colorize: bool, enqu
 def _file_channel(record) -> str:
     if record["level"].no >= logging.ERROR:
         return "error"
-    return "access" if record["extra"].get("event") in {"http_request", "http_stream_start", "page_navigation"} else "app"
+    return (
+        "access"
+        if record["extra"].get("event")
+        in {"http_request", "http_stream_start", "page_navigation", "websocket_handshake", "websocket_disconnect"}
+        else "app"
+    )
 
 
 def _configure_standard_logging() -> None:

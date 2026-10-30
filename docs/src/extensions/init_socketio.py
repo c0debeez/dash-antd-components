@@ -14,6 +14,7 @@ from loguru import logger
 from redis.exceptions import RedisError
 
 from ..config import Settings
+from .websocket_logging import WebSocketLoggingMiddleware
 
 ROOM_PATTERN = re.compile(r"[^a-zA-Z0-9:_-]")
 MAX_TEXT_LENGTH = 500
@@ -192,7 +193,7 @@ def init_socketio(app: FastAPI) -> None:
     server = socketio.AsyncServer(async_mode="asgi", client_manager=manager)
     register_handlers(server, app)
     app.state.socketio = server
-    app.state.asgi = socketio.ASGIApp(server, other_asgi_app=app)
+    app.state.asgi = WebSocketLoggingMiddleware(socketio.ASGIApp(server, other_asgi_app=app), access_log=settings.access_log)
 
 
 __all__ = ["init_socketio", "remember_room_activity", "run_progress", "stream_file", "stream_text"]

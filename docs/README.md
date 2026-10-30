@@ -342,8 +342,22 @@ and response streams are not buffered. Exception local-variable diagnostics are 
 logging is suppressed. Do not log credentials, raw prompts or user payloads in
 messages or exception text. Use `from loguru import logger`, brace placeholders
 and `logger.bind(...)` for safe structured metadata. CLI JSON output remains on
-stdout. Socket.IO's own transport is outside the FastAPI HTTP middleware; its
-standard logs are still forwarded to Loguru.
+stdout. The outer ASGI wrapper traces Socket.IO and native Dash WebSockets with
+the same client/address/path access format:
+
+```text
+INFO:     127.0.0.1:53556 - "WebSocket /socket.io/ HTTP/1.1" 101 Switching Protocols
+```
+
+Handshake rejections retain their HTTP status (for example 403). Redundant Uvicorn
+`[accepted]` and anonymous `connection open/closed` messages are suppressed;
+protocol errors and tracebacks remain enabled. Normal close records, close codes
+and connection lifetimes are retained in JSONL access logs and shown in the
+terminal with `LOG_LEVEL=DEBUG`. Abnormal closes remain visible at WARNING/ERROR,
+using `CLOSED (code=...)` rather than presenting a WebSocket close code as an HTTP
+status. Connection lifetime is not subject to HTTP slow-request thresholds.
+`ACCESS_LOG=false` disables both HTTP and WebSocket access records. WebSocket
+access records omit query strings, headers, close reasons and message payloads.
 Owned terminal/JSONL sinks additionally redact common credential assignments,
 Bearer/Basic credentials, URL userinfo and recognizable API keys, including
 structured extra fields and exception chains. This is best-effort defense, not

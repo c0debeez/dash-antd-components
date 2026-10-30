@@ -25,7 +25,7 @@ def test_create_app_configures_fastapi_integrations():
     assert app.state.settings.testing is True
     assert app.state.dash.server is app
     assert app.state.socketio.async_mode == "asgi"
-    assert app.state.asgi.other_asgi_app is app
+    assert app.state.asgi.app.other_asgi_app is app
     assert app.title == "OpenAPI Documentation"
     assert app.version == "v0.0.1"
     assert app.openapi_url is None

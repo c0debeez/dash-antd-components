@@ -13,6 +13,7 @@ from app import app, fastapi_app, main
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from socketio import ASGIApp
+from src.extensions.websocket_logging import WebSocketLoggingMiddleware
 from uvicorn import Config
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,7 +21,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_vercel_entrypoint_exports_documentation_asgi_app():
     assert isinstance(fastapi_app, FastAPI)
-    assert isinstance(app, ASGIApp)
+    assert isinstance(app, WebSocketLoggingMiddleware)
+    assert isinstance(app.app, ASGIApp)
     assert fastapi_app.state.asgi is app
     assert fastapi_app.state.dash.server is fastapi_app
     assert fastapi_app.state.socketio.async_mode == "asgi"
@@ -54,6 +56,10 @@ def test_docs_app_main_respects_the_configured_development_mode(monkeypatch, dev
                 "host": "127.0.0.1",
                 "port": 8050,
                 "reload": dev_tools,
+                "reload_dirs": [str(ROOT)] if dev_tools else None,
+                "reload_excludes": [str(ROOT / name) for name in ("tests", "scripts", "public") if (ROOT / name).is_dir()]
+                if dev_tools
+                else None,
                 "log_config": None,
                 "access_log": False,
             },
