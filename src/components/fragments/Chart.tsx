@@ -15,6 +15,7 @@ import { getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 import { useDeepCompareSignal } from "utils/useDeepCompareSignal";
 import { getVisualizationColorScheme } from "utils/visualizationTheme";
+import { resolveVisualizationFonts } from "utils/visualizationFonts";
 import ImageExportButton from "./ImageExportButton";
 
 const AntVChart = extend(Runtime, { ...stdlib(), ...extensionPlotlib() });
@@ -456,6 +457,12 @@ const Chart = (props: ChartProps) => {
         spec = withSankeyTooltip(spec);
         spec = withSunburstTheme(spec, token);
         spec = withDataUpdateAnimation(spec);
+        if (rootRef.current) {
+            spec.theme = resolveVisualizationFonts(spec.theme, rootRef.current);
+            if (isRecord(spec.interaction)) {
+                spec.interaction = resolveVisualizationFonts(spec.interaction, rootRef.current);
+            }
+        }
         functionContextRef.current.chart = chart;
         return spec;
     };

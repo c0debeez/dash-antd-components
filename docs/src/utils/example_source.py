@@ -8,6 +8,7 @@ from collections.abc import Iterator
 from functools import lru_cache
 from itertools import accumulate
 
+from loguru import logger
 from ruff import find_ruff_bin
 
 
@@ -98,20 +99,37 @@ def collect_header_imports(source: str) -> str:
     return f"{header}\n\n{body}"
 
 
+@lru_cache(maxsize=1)
+def _formatter_binary() -> str | None:
+    try:
+        return str(find_ruff_bin())
+    except FileNotFoundError:
+        logger.warning("Ruff binary unavailable; displaying examples without optional formatting")
+        return None
+
+
 @lru_cache(maxsize=2048)
 def format_python_example(source: str) -> str:
     source = collect_header_imports(strip_variable_annotations(source))
+    binary = _formatter_binary()
+    if binary is None:
+        return source.strip()
     commands = (
         ["check", "--select", "I", "--fix", "--config", 'lint.isort.known-first-party = ["dash_antd_components"]'],
         ["format", "--line-length", "130"],
     )
     for command in commands:
-        result = subprocess.run(  # noqa: S603 - fixed formatter command; example code is only passed through stdin.
-            [str(find_ruff_bin()), *command, "--isolated", "--stdin-filename", "example.py", "-"],
-            input=source,
-            text=True,
-            capture_output=True,
-            check=True,
-        )
+        try:
+            result = subprocess.run(  # noqa: S603 - fixed formatter command; example code is only passed through stdin.
+                [binary, *command, "--isolated", "--stdin-filename", "example.py", "-"],
+                input=source,
+                text=True,
+                capture_output=True,
+                check=True,
+                timeout=5,
+            )
+        except (OSError, subprocess.SubprocessError) as error:
+            logger.warning("Optional example formatting failed ({}); displaying source", type(error).__name__)
+            return source.strip()
         source = result.stdout
     return source.strip()

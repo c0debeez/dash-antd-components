@@ -390,6 +390,11 @@ at the top and separating functions with two blank lines. Local imports remain
 in place to preserve deferred imports and avoid circular dependencies. Formatting
 is cached per source and runs after localization, including dynamically selected
 examples; Ruff therefore belongs to the docs dependencies.
+Some serverless bundles retain the Python package but omit its executable.
+If Ruff is missing, cannot run, or exceeds the five-second limit per formatting
+step, the viewer still returns the assembled source. Annotation cleanup and
+header import collection remain available without Ruff; optional formatting
+failures are logged instead of failing the code-viewer callback.
 
 The Table dynamic-settings example keeps row data JSON-only and renders its
 static actions through a named browser function. Its `shouldCellUpdate` predicates

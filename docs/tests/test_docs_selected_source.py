@@ -1,11 +1,14 @@
 import ast
 from types import SimpleNamespace
 
+import pytest
 from dash import Dash, no_update
 from src.callbacks.app import code_viewer
 from src.callbacks.app.code_viewer import demo_code, selected_demo_source
 from src.layouts.registry import get_demo
 from src.layouts.spec import focused_javascript_source
+
+from src.utils import example_source
 
 
 def source(demo_id, **selection):
@@ -86,7 +89,12 @@ def test_sheet_population_function_props_match_selected_mode():
     assert "dacfuncs.s2.proportionBackground" not in multiple_javascript
 
 
-def test_code_modal_uses_clicks_without_resetting_menu_selection(monkeypatch):
+@pytest.mark.parametrize("formatter_available", [True, False])
+def test_code_modal_uses_clicks_without_resetting_menu_selection(monkeypatch, formatter_available):
+    example_source.format_python_example.cache_clear()
+    demo_code.cache_clear()
+    if not formatter_available:
+        monkeypatch.setattr(example_source, "_formatter_binary", lambda: None)
     app = Dash(__name__)
     code_viewer.register_callbacks(app)
     callback = next(iter(app.callback_map.values()))["callback"].__wrapped__
@@ -96,7 +104,7 @@ def test_code_modal_uses_clicks_without_resetting_menu_selection(monkeypatch):
         SimpleNamespace(triggered_id={"type": "demo-more", "index": "chart-gallery"}),
     )
     dropdown_ids = [{"type": "demo-more", "index": "chart-gallery"}]
-    args = ([1], None, ["code"], dropdown_ids, "zh-cn", [], "radar", None, None, None, None)
+    args = ([1], None, ["code"], dropdown_ids, "zh-cn", "radar", None, None, None, None)
     first = callback(*args)
     assert len(first) == 5
     assert first[0] is True
@@ -104,20 +112,22 @@ def test_code_modal_uses_clicks_without_resetting_menu_selection(monkeypatch):
 
     repeat = callback(*(([2],) + args[1:]))
     assert repeat[2] == first[2]
-    changed = callback(*(([3], None, ["code"], dropdown_ids, "zh-cn", [], "pie", None, None, None, None)))
+    changed = callback(*(([3], None, ["code"], dropdown_ids, "zh-cn", "pie", None, None, None, None)))
     assert "PIE_DATA =" in changed[2]
     assert "RADAR_DATA =" not in changed[2]
 
-    ignored = callback(*(([4], None, ["open"], dropdown_ids, "zh-cn", [], "pie", None, None, None, None)))
+    ignored = callback(*(([4], None, ["open"], dropdown_ids, "zh-cn", "pie", None, None, None, None)))
     assert ignored == (no_update,) * 5
+    example_source.format_python_example.cache_clear()
+    demo_code.cache_clear()
 
 
 def test_demo_code_cache_separates_locale_and_selection():
     demo_code.cache_clear()
-    radar = demo_code("chart-gallery", "zh-cn", "radar", None, None, None, None, None)
-    assert demo_code("chart-gallery", "zh-cn", "radar", None, None, None, None, None) is radar
+    radar = demo_code("chart-gallery", "zh-cn", "radar", None, None, None, None)
+    assert demo_code("chart-gallery", "zh-cn", "radar", None, None, None, None) is radar
     assert demo_code.cache_info().hits == 1
-    pie = demo_code("chart-gallery", "zh-cn", "pie", None, None, None, None, None)
-    english = demo_code("chart-gallery", "en-us", "radar", None, None, None, None, None)
+    pie = demo_code("chart-gallery", "zh-cn", "pie", None, None, None, None)
+    english = demo_code("chart-gallery", "en-us", "radar", None, None, None, None)
     assert pie[0] != radar[0]
     assert english[0] != radar[0]
