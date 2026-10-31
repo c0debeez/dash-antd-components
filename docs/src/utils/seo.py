@@ -1,4 +1,4 @@
-"""Search metadata and progressive HTML generated from the documentation catalogs."""
+"""Search metadata generated from the documentation catalogs."""
 
 from __future__ import annotations
 
@@ -10,11 +10,10 @@ from xml.etree import ElementTree as ET
 
 from markdown_it import MarkdownIt
 
-from ..layouts.registry import DEMO_DIRECTIVE
-from .catalog import CATEGORY_TITLES, PAGES, PAGES_BY_KEY
+from .catalog import PAGES, PAGES_BY_KEY
 from .document_urls import LOCALES, localized_document_path
-from .i18n import category_title, component_api_description, page_title, text, translate
-from .renderer import DIRECTIVE, api_index, load_document, localize_markdown, without_prose_heading
+from .i18n import page_title, text
+from .renderer import DIRECTIVE, load_document, localize_markdown, without_prose_heading
 
 MARKDOWN = MarkdownIt("commonmark", {"html": False}).enable("table")
 SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -139,77 +138,6 @@ def metadata_html(key: str | None, locale: str, site_url: str, prefix: str, *, i
         f'<meta property="og:locale" content="{"en_US" if locale == "en-us" else "zh_CN"}">'
         f'<meta name="twitter:card" content="summary">'
         f'<script type="application/ld+json" id="docs-structured-data">{json_script(data)}</script>'
-    )
-
-
-@lru_cache(maxsize=256)
-def document_html(key: str | None, locale: str, prefix: str) -> str:
-    path = f"/components/{key}" if key else "/"
-    languages = " ".join(
-        f'<a hreflang="{language}" href="{escape(localized_document_path(path, language, prefix))}">{language}</a>'
-        for language in LOCALES
-    )
-    navigation = []
-    for category in CATEGORY_TITLES:
-        links = "".join(
-            f'<li><a href="{escape(localized_document_path(f"/components/{page.key}", locale, prefix))}">'
-            f"{escape(page_title(page, locale))}</a></li>"
-            for page in PAGES
-            if page.category == category
-        )
-        if links:
-            navigation.append(f"<details><summary>{escape(category_title(category, locale))}</summary><ul>{links}</ul></details>")
-    metadata = page_metadata(key, locale)
-    if key is None:
-        from ..layouts.app.overview import OVERVIEW_APP_CODE
-
-        sections = "".join(
-            f"<h2>{escape(text(title, locale))}</h2><p>{escape(text(description, locale))}</p>"
-            for title, description in (
-                ("overview_requirements", "overview_requirements_description"),
-                ("overview_install", "overview_install_description"),
-                ("overview_quick_start", "overview_quick_start_description"),
-            )
-        )
-        body = (
-            f"<p>{escape(metadata['description'])}</p>{sections}"
-            f"<pre><code>pip install dash-ant-design</code></pre><pre><code>{escape(OVERVIEW_APP_CODE)}</code></pre>"
-        )
-    else:
-        _, markdown = load_document(key)
-        body = MARKDOWN.render(localized_prose(key, locale))
-        summaries = []
-        for demo_id in DEMO_DIRECTIVE.findall(markdown):
-            demo_id = demo_id.strip()
-            title = translate(f"demo.{demo_id}.title", locale, demo_id)
-            description = translate(f"demo.{demo_id}.description", locale, "")
-            summaries.append(
-                f'<section><h3><a href="{escape(localized_document_path(f"/examples/{demo_id}", locale, prefix))}">'
-                f"{escape(title)}</a></h3><p>{escape(description)}</p></section>"
-            )
-        body += f"<h2>{escape(text('open_demo', locale))}</h2>" + "".join(summaries) if summaries else ""
-        for component in PAGES_BY_KEY[key].components:
-            definition = api_index().get(component)
-            if definition is None:
-                continue
-            rows = "".join(
-                f'<tr><th scope="row"><code>{escape(prop["property"])}</code></th>'
-                f"<td>{escape(component_api_description(component, prop['property'], prop.get('description', ''), locale))}</td>"
-                f"<td><code>{escape(str(prop.get('python_type', '')))}</code></td>"
-                f"<td>{escape(str(prop.get('effective_default', '')))}</td></tr>"
-                for prop in definition["props"]
-            )
-            headers = "".join(
-                f'<th scope="col">{escape(text(name, locale))}</th>' for name in ("property", "description", "type", "default")
-            )
-            body += (
-                f'<h2>{escape(component)} API</h2><div class="seo-table"><table>'
-                f"<thead><tr>{headers}</tr></thead><tbody>{rows}</tbody></table></div>"
-            )
-    return (
-        f'<div class="seo-document" lang="{locale}"><nav>{languages}'
-        f'<a href="{escape(localized_document_path("/", locale, prefix))}">Dash Ant Design</a>{"".join(navigation)}</nav>'
-        f"<main><h1>{escape(metadata['heading'])}</h1>{body}</main></div>"
     )
 
 

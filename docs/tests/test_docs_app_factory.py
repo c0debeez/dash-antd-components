@@ -135,7 +135,8 @@ def test_docs_lifespan_does_not_initialize_openai_client(monkeypatch):
         assert not hasattr(app.state, "openai")
 
 
-def test_docs_use_dedicated_markdown_root_and_bundled_component_resources():
+def test_docs_use_dedicated_markdown_root_and_bundled_component_resources(monkeypatch):
+    monkeypatch.delenv("VERCEL", raising=False)
     assert (MARKDOWN_PATH / "general" / "button.md").is_file()
     assert create_app({"TESTING": True}).state.dash.config.serve_locally is True
 

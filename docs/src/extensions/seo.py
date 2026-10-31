@@ -9,7 +9,7 @@ from starlette.responses import Response
 
 from ..utils.catalog import PAGES_BY_KEY
 from ..utils.document_urls import LOCALES, split_document_path
-from ..utils.seo import document_html, json_script, metadata_html, page_metadata, sitemap_xml
+from ..utils.seo import json_script, metadata_html, page_metadata, sitemap_xml
 
 
 class DocumentationDash(Dash):
@@ -41,8 +41,6 @@ class DocumentationDash(Dash):
         if indexable_page:
             kwargs["title"] = escape(page_metadata(key, locale)["title"])
             kwargs["metas"] = kwargs.get("metas", "") + metadata_html(key, locale, site_url, prefix, indexable=indexable)
-            # React replaces this visible, same-source fallback when it mounts; no bot-specific HTML.
-            kwargs["app_entry"] = f'<div id="react-entry-point">{document_html(key, locale, prefix)}</div>'
         else:
             kwargs["metas"] = kwargs.get("metas", "") + '<meta name="robots" content="noindex,follow">'
         if settings.google_site_verification:

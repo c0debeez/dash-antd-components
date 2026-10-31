@@ -17,6 +17,14 @@ development reload supervisor, so Vercel's static top-level variable scan cannot
 discover it automatically. Keep this explicit entrypoint: exporting only the
 inner FastAPI instance would bypass Socket.IO and the WebSocket access logger.
 
+Dash uses `serve_locally=False` when Vercel sets `VERCEL=1`, including preview
+deployments. Local runs keep `serve_locally=True`, independently of debug mode.
+Vercel also disables development JS bundles to prevent Dash from forcing local resources.
+Components with an `external_url` use their CDN resources on Vercel; assets
+without an external URL, including the docs CSS/JavaScript, stay on the app.
+The component's matching npm release and all lazy chunks must be available on
+the CDN before deploying a new package version.
+
 ## Search and indexing
 
 Public documentation has stable `/zh-cn/` and `/en-us/` URLs, including
@@ -24,12 +32,11 @@ Public documentation has stable `/zh-cn/` and `/en-us/` URLs, including
 their localized canonical. A language URL overrides saved browser preferences;
 the language switch updates the URL without replacing the Dash application.
 
-`DocumentationDash.interpolate_index` supplies visible, progressive HTML from
-the same Markdown, gettext catalogs and generated API metadata as the live UI.
-React replaces that initial content when it mounts. This is not Dash SSR or
-hydration: charts and interactive examples still require JavaScript. With
-JavaScript disabled, the document, API tables and navigation remain readable.
-The splash overlay is disabled for those visitors.
+`DocumentationDash.interpolate_index` adds only search metadata to the HTML
+head and preserves Dash's standard application entry point. It does not render
+a separate static document before the interactive UI. The normal splash and
+Dash layout provide a single loading experience. Document content and examples
+require JavaScript; crawlers must render the application to index its body.
 
 Each public document has its own title, description, canonical, language
 alternates, Open Graph metadata, and WebSite/WebPage/BreadcrumbList JSON-LD.

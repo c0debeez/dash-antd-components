@@ -16,7 +16,28 @@ from socketio import ASGIApp
 from src.extensions.websocket_logging import WebSocketLoggingMiddleware
 from uvicorn import Config
 
+from src import create_app
+
 ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.mark.parametrize("vercel", [None, "0", "1"])
+@pytest.mark.parametrize("dev_tools", [False, True])
+def test_component_resource_delivery_depends_on_vercel_not_debug_mode(monkeypatch, vercel, dev_tools):
+    if vercel is None:
+        monkeypatch.delenv("VERCEL", raising=False)
+    else:
+        monkeypatch.setenv("VERCEL", vercel)
+    application = create_app({"TESTING": True, "DEV_TOOLS": dev_tools})
+    serve_locally = vercel != "1"
+    assert application.state.dash.config.serve_locally is serve_locally
+    with TestClient(application) as client:
+        response = client.get("/")
+        assert response.status_code == 200
+        assert ("https://unpkg.com/dash-ant-design@" in response.text) is not serve_locally
+        assert ("/_dash-component-suites/dash_antd_components/dash_antd_components.v" in response.text) is serve_locally
+        assert "/assets/css/bundle.css" in response.text
+        assert client.get("/assets/images/logo.svg").status_code == 200
 
 
 def test_vercel_entrypoint_exports_documentation_asgi_app():

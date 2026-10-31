@@ -11,7 +11,7 @@ from pydantic import ValidationError
 from src.config import load_settings
 from src.utils.catalog import PAGES
 from src.utils.document_urls import LOCALES, localized_document_path, split_document_path
-from src.utils.seo import SITEMAP_NS, XHTML_NS, document_html, json_script, page_metadata, sitemap_xml
+from src.utils.seo import SITEMAP_NS, XHTML_NS, json_script, page_metadata, sitemap_xml
 
 from src import create_app
 
@@ -41,13 +41,15 @@ def seo_client():
 
 @pytest.mark.parametrize("locale", LOCALES)
 @pytest.mark.parametrize("key", [None, "button", "form", "chart", "sheet"])
-def test_initial_html_contains_localized_content_and_search_metadata(seo_client, locale, key):
+def test_initial_html_preserves_dash_loading_view_and_localized_metadata(seo_client, locale, key):
     path = f"/components/{key}" if key else "/"
     response = seo_client.get(localized_document_path(path, locale))
     assert response.status_code == 200
     document = Document(response.text)
     assert document.attributes("html", "lang", locale)
-    assert len([tag for tag, _ in document.elements if tag == "h1"]) == 1
+    assert not any(tag in {"h1", "table", "nav"} for tag, _ in document.elements)
+    assert document.attributes("div", "class", "_dash-loading")
+    assert "seo-document" not in response.text
     metadata = page_metadata(key, locale)
     assert metadata["title"] in document.texts
     assert document.attributes("meta", "name", "description")[0]["content"] == metadata["description"]
@@ -57,10 +59,6 @@ def test_initial_html_contains_localized_content_and_search_metadata(seo_client,
     assert len(document.attributes("link", "rel", "canonical")) == 1
     assert document.attributes("div", "id", "react-entry-point")
     assert "<!-- demo:" not in response.text
-    assert any(tag == "a" and attrs.get("href") == f"/{locale}/components/button" for tag, attrs in document.elements)
-    if key == "button":
-        assert any(tag == "table" for tag, _ in document.elements)
-        assert "n_clicks" in " ".join(document.texts)
     graph = next(json.loads(value) for value in document.texts if value.startswith('{"@context"'))["@graph"]
     assert graph[1]["url"] == expected
     assert graph[1]["inLanguage"] == locale
@@ -74,12 +72,13 @@ def test_legacy_urls_remain_usable_with_localized_canonicals(seo_client):
     assert document.attributes("link", "rel", "canonical")[0]["href"].endswith("/zh-cn/components/button")
 
 
-def test_all_document_sources_render_without_importing_example_formatters():
+def test_all_document_sources_provide_localized_search_metadata():
     for page in PAGES:
         for locale in LOCALES:
-            source = document_html(page.key, locale, "")
-            assert "<h1>" in source
-            assert "<!-- i18n:" not in source
+            metadata = page_metadata(page.key, locale)
+            assert metadata["title"]
+            assert metadata["description"]
+            assert "<!-- i18n:" not in metadata["description"]
 
 
 def test_sitemap_lists_only_localized_public_document_pages(seo_client):

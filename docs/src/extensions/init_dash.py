@@ -1,5 +1,7 @@
 """Dash registration for the FastAPI documentation application."""
 
+import os
+
 from dash_splash_plugin import setup
 from fastapi import FastAPI, Request
 
@@ -27,6 +29,7 @@ def init_dash(app: FastAPI) -> None:
         __name__,
         server=app,  # type:ignore
         backend="fastapi",
+        serve_locally=os.environ.get("VERCEL") != "1",
         assets_folder=str(ASSETS_PATH),
         assets_ignore=r"openapi\.(?:js|css)$" if not app.state.settings.dev_tools else "",
         enable_mcp=True,
@@ -46,7 +49,12 @@ def init_dash(app: FastAPI) -> None:
 
     configure_dash(dash_app, dev_tools=app.state.settings.dev_tools)
     if app.state.settings.dev_tools:
-        dash_app.enable_dev_tools(debug=True, dev_tools_ui=True, first_run=False)
+        dash_app.enable_dev_tools(
+            debug=True,
+            dev_tools_ui=True,
+            dev_tools_serve_dev_bundles=dash_app.config.serve_locally,
+            first_run=False,
+        )
     app.state.dash = dash_app
     app.extensions = {"dash": dash_app}  # type: ignore[attr-defined]
 

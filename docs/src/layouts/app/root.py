@@ -113,7 +113,6 @@ def index_string():
     <style>:root{--usage-header-height:4rem;--layout-bg:#ffffff} @media(prefers-color-scheme:dark){:root{--layout-bg:#0d1117}} :root.light{--layout-bg:#ffffff} :root.dark{--layout-bg:#0d1117} #usage-layout>.ant-layout{min-width:0;flex:1;height:100vh} :root:not([data-initial-chrome-locale]) #react-entry-point [data-locale]{visibility:visible!important}</style>
   </head>
   <body class="bg-white dark:bg-[#0d1117]">
-  <noscript><style>.dash-splash{display:none!important}</style></noscript>
   {%app_entry%}
    <footer>{%config%}{%scripts%}{%renderer%}</footer></body>
 </html>"""

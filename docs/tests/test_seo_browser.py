@@ -71,19 +71,22 @@ def test_localized_routes_navigation_and_language_switch_update_metadata(dash_du
     assert dash_duo.get_logs() == []
 
 
-def test_document_body_and_links_are_readable_without_javascript(dash_duo, tmp_path):
+def test_initial_loading_view_does_not_show_a_separate_seo_document(dash_duo, tmp_path):
     driver, wait = start_docs(dash_duo)
     driver.execute_cdp_cmd("Emulation.setScriptExecutionDisabled", {"value": True})
     try:
         driver.get(f"{dash_duo.server_url}/en-us/components/button")
-        heading = driver.find_element(By.CSS_SELECTOR, ".seo-document h1")
-        assert heading.text == "Button"
-        assert heading.is_displayed()
-        assert driver.find_element(By.CSS_SELECTOR, ".seo-document table").is_displayed()
-        assert driver.find_elements(By.CSS_SELECTOR, '.seo-document a[href="/zh-cn/components/button"]')
-        assert all(not element.is_displayed() for element in driver.find_elements(By.CSS_SELECTOR, ".dash-splash"))
+        assert driver.find_elements(By.CSS_SELECTOR, ".seo-document") == []
+        assert driver.find_elements(By.CSS_SELECTOR, "#react-entry-point h1") == []
+        assert driver.find_element(By.CSS_SELECTOR, "#react-entry-point ._dash-loading")
+        assert driver.title == "Button | Dash Ant Design"
+        assert (
+            driver.find_element(By.CSS_SELECTOR, 'link[rel="canonical"]')
+            .get_attribute("href")
+            .endswith("/en-us/components/button")
+        )
         for width in (1440, 390):
             driver.set_window_size(width, 900)
-            driver.save_screenshot(str(tmp_path / f"seo-no-js-{width}.png"))
+            driver.save_screenshot(str(tmp_path / f"initial-loading-{width}.png"))
     finally:
         driver.execute_cdp_cmd("Emulation.setScriptExecutionDisabled", {"value": False})
