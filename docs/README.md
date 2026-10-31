@@ -17,6 +17,48 @@ development reload supervisor, so Vercel's static top-level variable scan cannot
 discover it automatically. Keep this explicit entrypoint: exporting only the
 inner FastAPI instance would bypass Socket.IO and the WebSocket access logger.
 
+## Search and indexing
+
+Public documentation has stable `/zh-cn/` and `/en-us/` URLs, including
+`/en-us/components/button`. Existing unprefixed URLs still work and point to
+their localized canonical. A language URL overrides saved browser preferences;
+the language switch updates the URL without replacing the Dash application.
+
+`DocumentationDash.interpolate_index` supplies visible, progressive HTML from
+the same Markdown, gettext catalogs and generated API metadata as the live UI.
+React replaces that initial content when it mounts. This is not Dash SSR or
+hydration: charts and interactive examples still require JavaScript. With
+JavaScript disabled, the document, API tables and navigation remain readable.
+The splash overlay is disabled for those visitors.
+
+Each public document has its own title, description, canonical, language
+alternates, Open Graph metadata, and WebSite/WebPage/BreadcrumbList JSON-LD.
+Client-side navigation updates the head too. Standalone examples, development
+API documentation and missing pages are `noindex`; missing paths remain HTTP
+404. Unknown query parameters are never included in canonical URLs.
+
+The page registry automatically drives `/robots.txt` and `/sitemap.xml`.
+The sitemap includes only public language-specific documents, not example,
+API, callback or asset endpoints. It does not invent modification timestamps.
+
+Configure these public settings in the deployment environment:
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `SITE_URL` | `https://www.dash-antd-components.com` | Trusted canonical origin, without a path, credentials, query or fragment. |
+| `SITE_INDEXABLE` | `true` | Set `false` for staging sites that must not be indexed. |
+| `GOOGLE_SITE_VERIFICATION` | unset | Optional Search Console HTML verification token, not an API credential. |
+
+Vercel `preview` and `development` deployments always emit `noindex` and
+disallow crawling, regardless of `SITE_INDEXABLE`. Production defaults to
+indexable documents with canonicals on `SITE_URL`, including when accessed
+through a Vercel alias. Canonicals never use an untrusted request Host header.
+
+After deployment, verify the domain in Google Search Console, submit
+`https://www.dash-antd-components.com/sitemap.xml`, and inspect the homepage
+and representative component URLs using URL Inspection. Search Console setup
+and Google indexing/ranking cannot be completed or guaranteed by this code.
+
 ## Runtime requirements
 
 | Project | Python | Dash | React |

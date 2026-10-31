@@ -13,11 +13,11 @@ from src.utils import example_source
 
 @pytest.fixture(autouse=True)
 def clear_source_caches():
-    example_source._formatter_binary.cache_clear()
+    example_source.formatter_binary.cache_clear()
     example_source.format_python_example.cache_clear()
     demo_code.cache_clear()
     yield
-    example_source._formatter_binary.cache_clear()
+    example_source.formatter_binary.cache_clear()
     example_source.format_python_example.cache_clear()
     demo_code.cache_clear()
 

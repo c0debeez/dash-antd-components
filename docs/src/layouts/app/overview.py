@@ -311,7 +311,7 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
         [
             html.Header(
                 [
-                    dac.Title("Dash Ant Design", level=2, className="mb-0"),
+                    dac.Title("Dash Ant Design", level=1, style={"fontSize": 30}, className="mb-0"),
                     dac.Paragraph(
                         text("overview_description", locale),
                         type="secondary",

@@ -94,7 +94,7 @@ def test_code_modal_uses_clicks_without_resetting_menu_selection(monkeypatch, fo
     example_source.format_python_example.cache_clear()
     demo_code.cache_clear()
     if not formatter_available:
-        monkeypatch.setattr(example_source, "_formatter_binary", lambda: None)
+        monkeypatch.setattr(example_source, "formatter_binary", lambda: None)
     app = Dash(__name__)
     code_viewer.register_callbacks(app)
     callback = next(iter(app.callback_map.values()))["callback"].__wrapped__

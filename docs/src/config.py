@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any, Literal, Mapping
 
 from dotenv import load_dotenv
-from pydantic import Field, HttpUrl
+from pydantic import Field, HttpUrl, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 SOURCE_ROOT = Path(__file__).resolve().parent
@@ -35,6 +35,9 @@ class Settings(BaseSettings):
 
     testing: bool = False
     dev_tools: bool = False
+    site_url: HttpUrl = HttpUrl("https://www.dash-antd-components.com")
+    site_indexable: bool = True
+    google_site_verification: str | None = None
     log_level: Literal["TRACE", "DEBUG", "INFO", "SUCCESS", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     log_dir: Path | None = None
     log_split_files: bool = False
@@ -56,6 +59,13 @@ class Settings(BaseSettings):
     chart_retrieval_top_k: int = Field(default=4, ge=0, le=10)
     redis_url: str | None = None
     socketio_room_ttl_seconds: int = Field(default=300, ge=1)
+
+    @field_validator("site_url")
+    @classmethod
+    def site_origin_only(cls, value: HttpUrl) -> HttpUrl:
+        if value.path not in (None, "/") or value.query or value.fragment or value.username or value.password:
+            raise ValueError("SITE_URL must be an HTTP(S) origin without credentials, path, query or fragment")
+        return value
 
 
 def load_settings(overrides: Mapping[str, Any] | None = None) -> Settings:

@@ -421,7 +421,9 @@ def render_document_page(key: str, get_relative_path, locale="zh-cn"):
     _, markdown = load_document(key)
     markdown = normalize_api_headings(localize_markdown(markdown, locale))
     markdown_class_name = "usage-markdown x-markdown-auto-theme"
-    children: list[Component] = []
+    children: list[Component] = [
+        dac.Title(page_title(PAGES_BY_KEY[key], locale), level=1, style={"fontSize": 30}, className="mb-6")
+    ]
     pending_cards = []
     cursor = 0
     parameter_table_count = 0

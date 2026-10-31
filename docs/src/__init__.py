@@ -13,6 +13,7 @@ from .extensions.compression import DashCompressionMiddleware
 from .extensions.document_routes import DocumentRoutingMiddleware
 from .extensions.init_api_client import create_api_client
 from .extensions.init_logging import RequestLoggingMiddleware, configure_logging, finish_logging
+from .extensions.seo import localized_page_paths, register_seo
 from .utils.api import API
 
 
@@ -68,6 +69,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> FastAPI:
     from .utils.catalog import PAGES_BY_KEY
 
     register_api(app)
+    register_seo(app)
     if settings.dev_tools:
         register_openapi(app)
     register_extensions(app)
@@ -79,6 +81,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> FastAPI:
         + [f"{prefix}/components/{key}" for key in PAGES_BY_KEY]
         + [f"{prefix}/examples/{key}" for key in demo_pages()]
     )
+    page_paths = localized_page_paths(page_paths, prefix)
     app.add_middleware(DocumentRoutingMiddleware, page_paths=page_paths, route_prefix=prefix)
     app.add_middleware(
         RequestLoggingMiddleware,

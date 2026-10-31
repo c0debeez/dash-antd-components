@@ -1364,19 +1364,38 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
         const docsChrome = window.dash_clientside.docs;
         const docsNoUpdate = () => window.dash_clientside.no_update;
         const docsComponent = (type, props, namespace = 'dash_antd_components') => ({ namespace, type, props });
-        const docsPath = (index, path) => `${(index.base || '/').replace(/\/$/, '')}${path}`;
+        const docsBasePath = (index, path) => `${(index.base || '/').replace(/\/$/, '')}${path}`;
+        const docsPath = (index, path) => {
+            const site = window.__docsSite;
+            const locale = site && site.locale && document.documentElement.lang;
+            return docsBasePath(index, locale ? `/${locale}${path}` : path);
+        };
 
         let routeResolved = false;
-        docsChrome.parseRoute = function (pathname, hash, index, previousRoute) {
+        docsChrome.parseRoute = function (pathname, hash, index, previousRoute, preferences) {
             if (!index) return [docsNoUpdate(), docsNoUpdate()];
-            const path = (pathname || '/').replace(/\/+$/, '') || '/';
+            const originalPath = (pathname || '/').replace(/\/+$/, '') || '/';
+            const base = (index.base || '/').replace(/\/$/, '');
+            const suffix = originalPath.startsWith(base + '/') || originalPath === base
+                ? originalPath.slice(base.length) : originalPath;
+            const languageMatch = suffix.match(/^\/(zh-cn|en-us)(?=\/|$)/);
+            const locale = languageMatch && languageMatch[1];
+            const path = locale ? (base + suffix.slice(languageMatch[0].length) || '/') : originalPath;
+            if (locale && window.__docsSite) {
+                window.__docsSite.locale = locale;
+                const current = preferences || window.__usagePreferences;
+                if (current && current.locale !== locale) {
+                    window.dash_clientside.set_props('preferences', {data: {...current, locale}});
+                }
+            }
             const triggered = window.dash_clientside.callback_context.triggered || [];
             const routeResult = (route, nextPath = docsNoUpdate()) => {
-                if (!routeResolved) route = {...route, initial_path: path};
+                if (locale) route = {...route, locale};
+                if (!routeResolved) route = {...route, initial_path: originalPath};
                 routeResolved = true;
                 return [
                     previousRoute && previousRoute.kind === route.kind && previousRoute.key === route.key &&
-                        previousRoute.pathname === route.pathname
+                        previousRoute.pathname === route.pathname && previousRoute.locale === route.locale
                         ? docsNoUpdate() : route,
                     nextPath,
                 ];
@@ -1384,30 +1403,82 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
             if (triggered.length === 1 && triggered[0].prop_id === 'location.hash' && path.includes('/components/')) {
                 return [docsNoUpdate(), docsNoUpdate()];
             }
-            if (path === (docsPath(index, '') || '/')) return routeResult({ kind: 'overview', key: null });
-            if (index.api_docs_enabled && path === docsPath(index, '/docs')) {
+            if (path === (docsBasePath(index, '') || '/')) return routeResult({ kind: 'overview', key: null });
+            if (index.api_docs_enabled && path === docsBasePath(index, '/docs')) {
                 return routeResult({ kind: 'openapi', key: 'openapi' });
             }
             if (path.includes('/examples/')) {
                 const key = path.split('/').pop();
-                if (path === docsPath(index, `/examples/${key}`) && Object.hasOwn(index.demos, key)) {
+                if (path === docsBasePath(index, `/examples/${key}`) && Object.hasOwn(index.demos, key)) {
                     return routeResult({ kind: 'example', key });
                 }
             }
             if (path.includes('/components/')) {
                 const key = path.split('/').pop();
-                if (path === docsPath(index, `/components/${key}`) && Object.hasOwn(index.pages, key)) {
+                if (path === docsBasePath(index, `/components/${key}`) && Object.hasOwn(index.pages, key)) {
                     return routeResult({ kind: 'component', key });
                 }
             }
-            if (path === docsPath(index, '/components') && hash) {
+            if (path === docsBasePath(index, '/components') && hash) {
                 const legacyKey = hash.replace(/^#+/, '');
                 const pageKey = index.demos[legacyKey] || legacyKey;
                 if (Object.hasOwn(index.pages, pageKey)) {
                     return routeResult({ kind: 'component', key: pageKey }, docsPath(index, `/components/${pageKey}`));
                 }
             }
-            return routeResult({ kind: 'not-found', key: null, pathname: path });
+            return routeResult({ kind: 'not-found', key: null, pathname: originalPath });
+        };
+
+        docsChrome.syncSEO = function(route, localeValue, index) {
+            if (!index || !index.seo) return docsNoUpdate();
+            const locale = route && ['zh-cn', 'en-us'].includes(route.locale)
+                ? route.locale : (localeValue === 'en-us' ? 'en-us' : 'zh-cn');
+            const key = route && route.kind === 'component' ? route.key : 'overview';
+            const metadata = index.seo.pages[locale][key];
+            const valid = route && ['overview', 'component'].includes(route.kind) && Boolean(metadata);
+            const enabled = (window.__docsSite || index.seo).indexable;
+            function tag(selector, name, attributes) {
+                let element = document.head.querySelector(selector);
+                if (!element) {
+                    element = document.createElement(name);
+                    document.head.appendChild(element);
+                }
+                for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+                return element;
+            }
+            tag('meta[name="robots"]', 'meta', {name: 'robots', content: valid && enabled ? 'index,follow' : 'noindex,follow'});
+            if (!valid) {
+                document.title = `${route && route.kind === 'not-found' ? '404' : 'API'} | Dash Ant Design`;
+                document.head.querySelectorAll('link[rel="canonical"], link[hreflang], #docs-structured-data, meta[property^="og:"]').forEach(node => node.remove());
+                return '';
+            }
+            const origin = index.seo.site_url.replace(/\/$/, '');
+            const pagePath = key === 'overview' ? '/' : `/components/${key}`;
+            const url = language => origin + docsBasePath(index, `/${language}${pagePath}`);
+            const canonical = url(locale);
+            document.title = metadata.title;
+            tag('meta[name="description"]', 'meta', {name: 'description', content: metadata.description});
+            tag('link[rel="canonical"]', 'link', {rel: 'canonical', href: canonical});
+            for (const language of ['zh-cn', 'en-us', 'x-default']) {
+                tag(`link[hreflang="${language}"]`, 'link', {rel: 'alternate', hreflang: language,
+                    href: url(language === 'x-default' ? 'zh-cn' : language)});
+            }
+            for (const [name, content] of Object.entries({title: metadata.title, description: metadata.description,
+                url: canonical, locale: locale === 'en-us' ? 'en_US' : 'zh_CN', type: 'website', site_name: 'Dash Ant Design'})) {
+                tag(`meta[property="og:${name}"]`, 'meta', {property: `og:${name}`, content});
+            }
+            const home = index.seo.pages[locale].overview;
+            const breadcrumbs = [{ '@type': 'ListItem', position: 1, name: home.title.split(' | ').pop(),
+                item: origin + docsBasePath(index, `/${locale}/`) }];
+            if (key !== 'overview') breadcrumbs.push({'@type': 'ListItem', position: 2, name: metadata.heading, item: canonical});
+            const data = {'@context': 'https://schema.org', '@graph': [
+                {'@type': 'WebSite', '@id': `${origin}/#website`, url: `${origin}/`, name: 'Dash Ant Design'},
+                {'@type': 'WebPage', '@id': canonical, url: canonical, name: metadata.title, description: metadata.description,
+                    inLanguage: locale, isPartOf: {'@id': `${origin}/#website`}, breadcrumb: {'@id': `${canonical}#breadcrumb`}},
+                {'@type': 'BreadcrumbList', '@id': `${canonical}#breadcrumb`, itemListElement: breadcrumbs}
+            ]};
+            tag('#docs-structured-data', 'script', {id: 'docs-structured-data', type: 'application/ld+json'}).textContent = JSON.stringify(data);
+            return canonical;
         };
 
         docsChrome.searchResults = function (value, localeValue, previousItems, activeKey, index, labelsByLocale, chromeByLocale) {

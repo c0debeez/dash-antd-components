@@ -61,7 +61,7 @@ def register_callbacks(app, *, api_docs_enabled: bool = False) -> None:
     )
 
     app.clientside_callback(
-        """function(localeValue, labelsByLocale, chromeByLocale, previousItems, previousLocale, previousIcon) {
+        r"""function(localeValue, labelsByLocale, chromeByLocale, previousItems, previousLocale, previousIcon) {
             const locale = localeValue === 'en-us' ? 'en-us' : 'zh-cn';
             const labels = labelsByLocale && labelsByLocale[locale];
             const chrome = chromeByLocale && chromeByLocale[locale];
@@ -73,11 +73,16 @@ def register_callbacks(app, *, api_docs_enabled: bool = False) -> None:
                 const next = items.map((item) => {
                     const label = labels[item.key];
                     const children = item.children && localize(item.children);
-                    if ((label === undefined || label === item.label) && children === item.children) {
+                    const href = item.href && window.__docsSite && window.__docsSite.locale
+                        ? window.__docsSite.prefix + '/' + locale +
+                            (item.href.slice(window.__docsSite.prefix.length).replace(/^\/(zh-cn|en-us)(?=\/|$)/, '') || '/')
+                        : item.href;
+                    if ((label === undefined || label === item.label) && children === item.children && href === item.href) {
                         return item;
                     }
                     changed = true;
                     return {...item, label: label === undefined ? item.label : label,
+                        ...(href ? {href} : {}),
                         ...(children ? {children} : {})};
                 });
                 return changed ? next : items;

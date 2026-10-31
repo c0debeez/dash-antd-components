@@ -10,6 +10,59 @@ from selenium.webdriver.support.ui import WebDriverWait
 from src import create_app
 
 
+def test_sidebar_trigger_hover_keeps_opaque_background_in_both_themes(dash_duo, tmp_path):
+    app = create_app({"TESTING": True})
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        port = listener.getsockname()[1]
+    dash_duo.start_server(app.state.dash, port=port)
+    driver = dash_duo.driver
+    driver.set_window_size(1440, 960)
+    wait = WebDriverWait(driver, 20)
+    wait.until(lambda browser: browser.find_elements(By.ID, "theme-trigger"))
+    for mode in ("light", "dark"):
+        ActionChains(driver).move_to_element(driver.find_element(By.ID, "theme-trigger")).perform()
+        selector = f'.ant-dropdown:not(.ant-dropdown-hidden) [data-menu-id$="theme-{mode}"]'
+        wait.until(lambda browser, target=selector: browser.find_elements(By.CSS_SELECTOR, target))
+        driver.find_element(By.CSS_SELECTOR, selector).click()
+        wait.until(
+            lambda browser, dark=mode == "dark": (
+                browser.execute_script("return document.documentElement.classList.contains('dark')") == dark
+            )
+        )
+        for _ in range(2):
+            trigger = driver.find_element(By.ID, "sider-trigger")
+            expanded = trigger.get_attribute("aria-expanded")
+            ActionChains(driver).move_to_element(trigger).perform()
+            wait.until(
+                lambda browser: browser.execute_script("""
+                    const style = getComputedStyle(document.querySelector('#sider-trigger'));
+                    const context = document.createElement('canvas').getContext('2d');
+                    context.fillStyle = style.backgroundColor;
+                    context.fillRect(0, 0, 1, 1);
+                    return context.getImageData(0, 0, 1, 1).data[3] === 255 &&
+                        style.backgroundImage.includes('linear-gradient(');
+                """)
+            )
+            assert driver.execute_script("""
+                const button = document.querySelector('#sider-trigger');
+                const probe = document.createElement('span');
+                probe.style.backgroundColor = 'var(--ant-color-bg-container)';
+                button.appendChild(probe);
+                const same = getComputedStyle(probe).backgroundColor === getComputedStyle(button).backgroundColor;
+                probe.remove();
+                return same;
+            """)
+            driver.save_screenshot(str(tmp_path / f"sidebar-hover-{mode}-{expanded}.png"))
+            trigger.click()
+            wait.until(
+                lambda browser, previous=expanded: (
+                    browser.find_element(By.ID, "sider-trigger").get_attribute("aria-expanded") != previous
+                )
+            )
+    assert dash_duo.get_logs() == []
+
+
 def test_theme_menu_badges_follow_selection_and_language_changes(dash_duo, tmp_path):
     app = create_app({"TESTING": True})
     with socket.socket() as listener:
@@ -91,9 +144,10 @@ def test_theme_menu_badges_follow_selection_and_language_changes(dash_duo, tmp_p
                             - header.getBoundingClientRect().bottom) < 1;"""
                     )
                 )
-                assert driver.execute_script(
-                    "return getComputedStyle(document.querySelector('#content-scroll')).scrollbarWidth"
-                ) == "none"
+                assert (
+                    driver.execute_script("return getComputedStyle(document.querySelector('#content-scroll')).scrollbarWidth")
+                    == "none"
+                )
                 driver.execute_script(
                     """const bar = document.querySelector('#document-scrollbar');
                     bar.scrollTop = bar.scrollHeight;"""

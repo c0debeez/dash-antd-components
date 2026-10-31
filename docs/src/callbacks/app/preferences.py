@@ -11,7 +11,7 @@ from ...utils.theme import DOCS_DARK_THEME, DOCS_LIGHT_THEME
 
 def register_callbacks(app) -> None:
     app.clientside_callback(
-        """function(activeKey, themeClicks, languageClicks, directionClicks, current) {
+        r"""function(activeKey, themeClicks, languageClicks, directionClicks, current) {
             const value = Object.assign(
                 {theme:'system', compact:false, happy:false, locale:'zh-cn', direction:'ltr'},
                 current || {}
@@ -32,7 +32,16 @@ def register_callbacks(app) -> None:
             }
             if (triggered === 'theme-menu' && activeKey === 'theme-compact') value.compact = !value.compact;
             if (triggered === 'theme-menu' && activeKey === 'theme-happy') value.happy = !value.happy;
-            if (triggered === 'language-trigger') value.locale = value.locale === 'en-us' ? 'zh-cn' : 'en-us';
+            if (triggered === 'language-trigger') {
+                value.locale = value.locale === 'en-us' ? 'zh-cn' : 'en-us';
+                if (window.__docsSite) {
+                    window.__docsSite.locale = value.locale;
+                    const prefix = window.__docsSite.prefix || '';
+                    const path = window.location.pathname.slice(prefix.length)
+                        .replace(/^\/(zh-cn|en-us)(?=\/|$)/, '') || '/';
+                    dash_clientside.set_props('location', {pathname: prefix + '/' + value.locale + path});
+                }
+            }
             if (triggered === 'direction-trigger') value.direction = value.direction === 'rtl' ? 'ltr' : 'rtl';
             const dark = value.theme === 'dark' || (
                 value.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -74,7 +83,6 @@ def register_callbacks(app) -> None:
             const storedTheme = window.localStorage.theme;
             const effectiveTheme = storedTheme === 'dark' || storedTheme === 'light' ? storedTheme : value.theme;
             const dark = effectiveTheme === 'dark' || (effectiveTheme === 'system' && media.matches);
-            const english = value.locale === 'en-us';
             window.__usagePreferences = value;
             if (!window.__usageThemeMediaListener) {
                 window.__usageThemeMediaListener = function(event) {
@@ -93,7 +101,6 @@ def register_callbacks(app) -> None:
             document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
             document.documentElement.lang = value.locale;
             document.documentElement.dir = value.direction;
-            document.title = english ? 'Dash Antd Components Documentation' : 'Dash Antd Components 组件文档';
             const theme = dark ? __DOCS_DARK_THEME__ : __DOCS_LIGHT_THEME__;
             const algorithms = [];
             if (dark) algorithms.push('dark');

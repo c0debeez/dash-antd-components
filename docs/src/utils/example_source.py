@@ -100,7 +100,7 @@ def collect_header_imports(source: str) -> str:
 
 
 @lru_cache(maxsize=1)
-def _formatter_binary() -> str | None:
+def formatter_binary() -> str | None:
     try:
         return str(find_ruff_bin())
     except FileNotFoundError:
@@ -111,7 +111,7 @@ def _formatter_binary() -> str | None:
 @lru_cache(maxsize=2048)
 def format_python_example(source: str) -> str:
     source = collect_header_imports(strip_variable_annotations(source))
-    binary = _formatter_binary()
+    binary = formatter_binary()
     if binary is None:
         return source.strip()
     commands = (

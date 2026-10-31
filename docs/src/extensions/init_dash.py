@@ -1,6 +1,5 @@
 """Dash registration for the FastAPI documentation application."""
 
-from dash import Dash
 from dash_splash_plugin import setup
 from fastapi import FastAPI, Request
 
@@ -10,6 +9,7 @@ from ..mcp import configure_docs_mcp
 from ..utils.theme import DOCS_DARK_THEME, DOCS_LIGHT_THEME
 from .init_logging import redirect_logger
 from .mcp_transport import DocsMCPTransport
+from .seo import DocumentationDash
 
 configure_docs_mcp()
 
@@ -23,7 +23,7 @@ def init_dash(app: FastAPI) -> None:
         dark_background=DOCS_DARK_THEME.get("token", {})["colorBgLayout"],
     )
 
-    dash_app = Dash(
+    dash_app = DocumentationDash(
         __name__,
         server=app,  # type:ignore
         backend="fastapi",

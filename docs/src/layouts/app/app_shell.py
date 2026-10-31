@@ -202,11 +202,18 @@ def chrome_labels() -> dict[str, dict[str, str]]:
 
 def navigation_index(app, *, api_docs_enabled: bool = False) -> dict[str, Any]:
     """Ship compact route and search metadata once for local chrome callbacks."""
+    from ...utils.document_urls import DEFAULT_SITE_URL
+    from ...utils.seo import seo_navigation_data
     from ..registry import demo_pages
+
+    settings = getattr(getattr(app.server, "state", None), "settings", None)
 
     keywords = {item["key"]: item["keywords"] for item in document_search_index(app.get_relative_path)}
     return {
         "base": app.get_relative_path("/"),
+        "seo": seo_navigation_data(
+            str(settings.site_url) if settings else DEFAULT_SITE_URL, settings.site_indexable if settings else True
+        ),
         "api_docs_enabled": api_docs_enabled,
         "pages": {page.key: {"parent": page.parent, "category": page.category, "icon": page.icon} for page in PAGES},
         "demos": demo_pages(),

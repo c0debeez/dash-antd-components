@@ -12,6 +12,7 @@ from ...layouts.app.pages import not_found
 from ...layouts.openapi import openapi_page
 from ...layouts.registry import get_demo
 from ...utils.catalog import PAGES_BY_KEY
+from ...utils.document_urls import split_document_path
 from ...utils.i18n import normalize_locale
 from ...utils.renderer import render_document
 
@@ -21,10 +22,13 @@ class Route(TypedDict):
     key: str | None
     initial_path: NotRequired[str]
     pathname: NotRequired[str]
+    locale: NotRequired[str]
 
 
 def resolve_route(pathname: str | None, hash_value: str | None, *, api_docs_enabled: bool = False) -> tuple[Route, str | None]:
     path = (pathname or "/").rstrip("/") or "/"
+    _, path = split_document_path(path)
+    path = path.rstrip("/") or "/"
     if path == "/":
         return {"kind": "overview", "key": None}, None
     if path == "/docs" and api_docs_enabled:
@@ -46,7 +50,29 @@ def resolve_route(pathname: str | None, hash_value: str | None, *, api_docs_enab
     return {"kind": "not-found", "key": None, "pathname": path}, None
 
 
+def route_identity(route: Route) -> str | None:
+    if route["kind"] == "overview":
+        return "overview"
+    if route["kind"] == "not-found":
+        return f"not-found:{route.get('pathname', '')}"
+    return route.get("key")
+
+
+def permitted_route(route: Route | None, api_docs_enabled: bool, docs_path: str) -> Route:
+    route = route or {"kind": "overview", "key": None}
+    if route["kind"] == "openapi" and not api_docs_enabled:
+        return {"kind": "not-found", "key": None, "pathname": docs_path}
+    return route
+
+
 def register_callbacks(app, *, api_docs_enabled: bool = False) -> None:
+    app.clientside_callback(
+        ClientsideFunction(namespace="docs", function_name="syncSEO"),
+        Output("content", "data-seo-route"),
+        Input("route", "data"),
+        Input("locale", "data"),
+        State("navigation-index", "data"),
+    )
     app.clientside_callback(
         ClientsideFunction(namespace="docs", function_name="parseRoute"),
         Output("route", "data"),
@@ -55,6 +81,7 @@ def register_callbacks(app, *, api_docs_enabled: bool = False) -> None:
         Input("location", "hash"),
         State("navigation-index", "data"),
         State("route", "data"),
+        State("preferences", "data"),
     )
 
     @app.callback(
@@ -77,18 +104,10 @@ def register_callbacks(app, *, api_docs_enabled: bool = False) -> None:
         ready: str | None,
         rendered_locale: str | None,
     ):
-        locale = normalize_locale(locale_value)
-        route = route or {"kind": "overview", "key": None}
-        if route["kind"] == "openapi" and not api_docs_enabled:
-            route = {"kind": "not-found", "key": None, "pathname": app.get_relative_path("/docs")}
+        route = permitted_route(route, api_docs_enabled, app.get_relative_path("/docs"))
+        locale = normalize_locale(route.get("locale", locale_value))
         key = route.get("key")
-        route_id = (
-            "overview"
-            if route["kind"] == "overview"
-            else f"not-found:{route.get('pathname', '')}"
-            if route["kind"] == "not-found"
-            else key
-        )
+        route_id = route_identity(route)
         if ready != "false" and ready == route_id and rendered_locale == locale:
             return no_update, no_update, no_update
 
