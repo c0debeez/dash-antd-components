@@ -11,6 +11,7 @@ from redis.asyncio import Redis
 from .config import Settings, load_settings
 from .extensions.compression import DashCompressionMiddleware
 from .extensions.document_routes import DocumentRoutingMiddleware
+from .extensions.domain_verification import register_domain_verification
 from .extensions.init_api_client import create_api_client
 from .extensions.init_logging import RequestLoggingMiddleware, configure_logging, finish_logging
 from .extensions.seo import localized_page_paths, register_seo
@@ -70,6 +71,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> FastAPI:
 
     register_api(app)
     register_seo(app)
+    register_domain_verification(app)
     if settings.dev_tools:
         register_openapi(app)
     register_extensions(app)

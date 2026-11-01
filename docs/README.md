@@ -515,3 +515,34 @@ and response payloads are limited to **4.5 MB**. Hobby with Fluid compute allows
 up to **300 seconds**, as configured in `vercel.json`. Check actual packaged size
 with `vercel build`; compression does not bypass payload limits. No Node build
 is required on Vercel because generated docs assets are checked in.
+
+### Domain verification files
+
+Place provider-issued TXT verification files directly in `docs/public/`, keeping
+their original filename and bytes. For example, `public/WW_verify_example.txt`
+is available at `/WW_verify_example.txt`, without a locale or Dash route prefix.
+This supports enterprise WeChat and other services that verify a root TXT file.
+Only use filenames containing ASCII letters, digits, underscores, dots and
+hyphens, starting with a letter or digit. Do not use reserved names such as
+`robots.txt`, hidden files, symlinks or subdirectories for this feature.
+
+Local FastAPI registers exact GET/HEAD routes before Dash's fallback; restart
+the app after adding or removing files. Responses preserve the file bytes and
+use `text/plain`. Missing files do not return a successful Dash HTML page.
+Vercel serves `public/` files directly as static resources, independently of
+the local FastAPI handler. Everything placed there is intended to be public;
+never put secrets or environment files in this directory.
+
+Root TXT files in `public/` are ignored by Git but explicitly included by
+`docs/.vercelignore` for local CLI deployments. From `docs/`, deploy with
+`npx vercel --prod` after placing the file. A Git-based deployment or a fresh
+checkout does not contain these ignored files: supply them securely in the
+build environment, or redeploy from the local directory. Keep the local files
+for subsequent CLI deployments; omitting them removes them from the next
+deployment. `.env` and `.env.*` remain excluded from CLI uploads.
+
+Check the exact target domain with `curl -i https://<domain>/<verification>.txt`:
+expect 200, the original content and no login page or redirect. Vercel deployment
+protection and domain-level redirects must also allow the provider's anonymous
+request. See [Vercel static files](https://vercel.com/docs/frameworks/backend/fastapi)
+and [.vercelignore](https://vercel.com/docs/deployments/vercel-ignore).
