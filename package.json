@@ -83,7 +83,7 @@
         "@ant-design/cssinjs": "^2.1.2",
         "@ant-design/happy-work-theme": "^2.0.0",
         "@ant-design/icons": "^6.3.4",
-        "@ant-design/x-markdown": "^2.9.0",
+        "@ant-design/x-markdown": "^2.10.0",
         "@antv/g": "^6.3.3",
         "@antv/g2": "^5.4.8",
         "@antv/g2-extension-ava": "^0.2.0",
