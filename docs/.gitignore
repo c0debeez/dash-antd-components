@@ -6,7 +6,5 @@ __pycache__/
 .pyright/
 dist/
 public/assets/
-# Public domain verification files are supplied locally, not through Git.
-/public/*.txt
 .env
 .env.*

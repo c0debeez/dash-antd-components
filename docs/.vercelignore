@@ -8,9 +8,6 @@ src/resources/locales/docs.pot
 tests/
 .venv/
 node_modules/
-.env
-.env.*
+.env.local
 .vercel/
 public/assets/
-# Unlike Git, CLI deployments must include local domain verification files.
-!public/*.txt

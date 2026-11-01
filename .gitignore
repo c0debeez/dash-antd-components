@@ -316,4 +316,3 @@ dash_antd_components/*
 # Vercel
 */.vercel
 */.vercelignore
-!docs/.vercelignore
