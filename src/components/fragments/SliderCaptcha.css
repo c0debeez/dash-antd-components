@@ -1,0 +1,83 @@
+.dac-slider-captcha {
+    position: relative;
+    overflow: hidden;
+    height: 40px;
+    min-width: 80px;
+    width: 100%;
+    box-sizing: border-box;
+    user-select: none;
+}
+.dac-slider-captcha__track {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    pointer-events: none;
+    transition: width 300ms ease;
+}
+.dac-slider-captcha__text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding-inline: 42px;
+    font-size: 12px;
+    position: relative;
+    pointer-events: none;
+}
+.dac-slider-captcha__hint {
+    color: transparent;
+    background: linear-gradient(
+        110deg,
+        var(--dac-captcha-text) 30%,
+        var(--dac-captcha-shine) 50%,
+        var(--dac-captcha-text) 70%
+    );
+    background-size: 200% 100%;
+    background-clip: text;
+    animation: dac-captcha-shine 3s linear infinite;
+}
+.dac-slider-captcha__handle {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 40px;
+    border: 0;
+    border-radius: inherit;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    touch-action: none;
+    transition: inset-inline-start 300ms ease;
+}
+.dac-slider-captcha__handle:focus {
+    outline: none;
+}
+.dac-slider-captcha[data-dragging="true"] .dac-slider-captcha__handle,
+.dac-slider-captcha[data-dragging="true"] .dac-slider-captcha__track {
+    transition: none;
+    cursor: grabbing;
+}
+.dac-slider-captcha[aria-disabled="true"] {
+    opacity: 0.6;
+}
+.dac-slider-captcha[aria-disabled="true"] .dac-slider-captcha__handle {
+    cursor: not-allowed;
+}
+@keyframes dac-captcha-shine {
+    to {
+        background-position: -200% 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .dac-slider-captcha__handle,
+    .dac-slider-captcha__track {
+        transition: none;
+    }
+    .dac-slider-captcha__hint {
+        animation: none;
+        color: var(--dac-captcha-text);
+        background: none;
+    }
+}

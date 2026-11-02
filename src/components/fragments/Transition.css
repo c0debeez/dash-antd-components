@@ -1,0 +1,24 @@
+/* Snapshots must contain settled styles, not halfway interpolated theme colors. */
+html[data-dac-view-transition],
+html[data-dac-view-transition] *,
+html[data-dac-view-transition] *::before,
+html[data-dac-view-transition] *::after {
+    transition: none !important;
+}
+
+html[data-dac-view-transition]::view-transition-old(root),
+html[data-dac-view-transition]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+html[data-dac-view-transition]::view-transition-group(root) {
+    animation: none;
+}
+html[data-dac-view-transition="forward"]::view-transition-old(root),
+html[data-dac-view-transition="reverse"]::view-transition-new(root) {
+    z-index: 1;
+}
+html[data-dac-view-transition="forward"]::view-transition-new(root),
+html[data-dac-view-transition="reverse"]::view-transition-old(root) {
+    z-index: 2;
+}

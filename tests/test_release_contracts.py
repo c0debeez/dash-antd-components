@@ -33,7 +33,7 @@ def test_public_component_inventory_is_synchronized():
     metadata = component_metadata()
     exports = typescript_exports()
 
-    assert len(dac.__all__) == 144
+    assert len(dac.__all__) == 146
     assert len(dac.__all__) == len(set(dac.__all__))
     assert set(dac.__all__) == set(_imports_.__all__) == set(metadata) == exports
     assert {"Chart", "Sheet", "AudioPlayer", "VideoPlayer"} <= exports

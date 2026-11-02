@@ -35,17 +35,28 @@ def test_preference_changes_and_markdown_themes_keep_font_tokens():
             """
 const assert = require('node:assert/strict');
 const {script, markdown, tokens} = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+let committing = false;
 global.window = {
+    ReactDOM: {flushSync: update => { committing = true; update(); committing = false; }},
     localStorage: {}, matchMedia: () => ({matches: false, addEventListener: () => {}})
 };
 global.document = {
-    documentElement: {classList: {toggle: () => {}}, style: {}}
+    documentElement: {classList: {toggle: () => assert.ok(committing), contains: () => false}, style: {}}
 };
-global.dash_clientside = {no_update: 'NO_UPDATE', callback_context: {triggered_id: 'markdown-theme-mode'}};
+let projected;
+global.dash_clientside = {
+    no_update: 'NO_UPDATE', callback_context: {triggered_id: 'markdown-theme-mode'},
+    set_props: (id, props) => {
+        assert.ok(committing);
+        if (id === 'config-provider') projected = props;
+    }
+};
 const project = eval(`(${script})`);
+(async () => {
 for (const theme of ['light', 'dark', 'system']) {
     for (const compact of [false, true]) {
-        const [resolved] = project({theme, compact}, null);
+        assert.deepEqual(await project({theme, compact}), Array(5).fill('NO_UPDATE'));
+        const resolved = projected.theme;
         assert.equal(resolved.token.fontFamily, tokens.fontFamily);
         assert.equal(resolved.token.fontFamilyCode, tokens.fontFamilyCode);
     }
@@ -55,6 +66,7 @@ for (const mode of ['light', 'dark']) {
     const [resolved] = markdownTheme(mode, 'dark', {algorithm: 'dark', token: tokens});
     assert.deepEqual(resolved.token, tokens);
 }
+})().catch(error => { console.error(error); process.exitCode = 1; });
 """,
         ],
         input=json.dumps({"script": scripts[-1], "markdown": THEME_CALLBACK_JS, "tokens": DOCS_FONT_TOKENS}),

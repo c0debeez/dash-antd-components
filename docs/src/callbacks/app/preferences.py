@@ -43,15 +43,6 @@ def register_callbacks(app) -> None:
                 }
             }
             if (triggered === 'direction-trigger') value.direction = value.direction === 'rtl' ? 'ltr' : 'rtl';
-            const dark = value.theme === 'dark' || (
-                value.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches
-            );
-            document.documentElement.classList.toggle('dark', dark);
-            document.documentElement.classList.toggle('light', !dark);
-            document.documentElement.classList.toggle('compact', Boolean(value.compact));
-            document.documentElement.classList.toggle('happy-work', Boolean(value.happy));
-            document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-            document.documentElement.dir = value.direction;
             return value;
         }""",
         Output("preferences", "data"),
@@ -74,7 +65,7 @@ def register_callbacks(app) -> None:
     )
 
     app.clientside_callback(
-        """function(value, currentTheme, currentDirection, currentLocale, currentHappyDisabled, currentSiderTheme) {
+        """async function(value) {
             value = Object.assign(
                 {theme:'system', compact:false, happy:false, locale:'zh-cn', direction:'ltr'},
                 value || {}
@@ -94,13 +85,6 @@ def register_callbacks(app) -> None:
                 };
                 media.addEventListener('change', window.__usageThemeMediaListener);
             }
-            document.documentElement.classList.toggle('dark', dark);
-            document.documentElement.classList.toggle('light', !dark);
-            document.documentElement.classList.toggle('compact', Boolean(value.compact));
-            document.documentElement.classList.toggle('happy-work', Boolean(value.happy));
-            document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-            document.documentElement.lang = value.locale;
-            document.documentElement.dir = value.direction;
             const theme = dark ? __DOCS_DARK_THEME__ : __DOCS_LIGHT_THEME__;
             const algorithms = [];
             if (dark) algorithms.push('dark');
@@ -109,11 +93,43 @@ def register_callbacks(app) -> None:
             if (algorithms.length > 1) theme.algorithm = algorithms;
             const noUpdate = dash_clientside.no_update;
             const siderTheme = dark ? 'dark' : 'light';
-            return [JSON.stringify(theme) === JSON.stringify(currentTheme) ? noUpdate : theme,
-                value.direction === currentDirection ? noUpdate : value.direction,
-                value.locale === currentLocale ? noUpdate : value.locale,
-                !value.happy === currentHappyDisabled ? noUpdate : !value.happy,
-                siderTheme === currentSiderTheme ? noUpdate : siderTheme];
+            const revision = window.__docsThemeRevision = (window.__docsThemeRevision || 0) + 1;
+            const animate = window.__docsThemeInitialized &&
+                document.documentElement.classList.contains('dark') !== dark;
+            let applied = false;
+            // Readiness and revision are per page, never persisted as user preferences.
+            const update = function() {
+                if (revision !== window.__docsThemeRevision || applied) return;
+                applied = true;
+                document.documentElement.classList.toggle('dark', dark);
+                document.documentElement.classList.toggle('light', !dark);
+                document.documentElement.classList.toggle('compact', Boolean(value.compact));
+                document.documentElement.classList.toggle('happy-work', Boolean(value.happy));
+                document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+                document.documentElement.lang = value.locale;
+                document.documentElement.dir = value.direction;
+                dash_clientside.set_props('config-provider', {
+                    theme, direction: value.direction, locale: value.locale
+                });
+                dash_clientside.set_props('happy-provider', {disabled: !value.happy});
+                dash_clientside.set_props('sider', {theme: siderTheme});
+                window.__docsThemeInitialized = true;
+            };
+            const runTransition = window.dash_antd_components?.runTransition;
+            if (animate && runTransition) {
+                const rect = document.getElementById('theme-trigger')?.getBoundingClientRect();
+                const origin = rect && {x: rect.left + rect.width / 2, y: rect.top + rect.height / 2};
+                try {
+                    await runTransition('docs-theme-transition', update, {origin, reverse: dark});
+                } catch (error) {
+                    // A not-yet-mounted controller must not prevent a preference update.
+                    if (applied) throw error;
+                    window.ReactDOM.flushSync(update);
+                }
+            } else {
+                window.ReactDOM.flushSync(update);
+            }
+            return [noUpdate, noUpdate, noUpdate, noUpdate, noUpdate];
         }""".replace("__DOCS_DARK_THEME__", json.dumps(DOCS_DARK_THEME)).replace(
             "__DOCS_LIGHT_THEME__", json.dumps(DOCS_LIGHT_THEME)
         ),
@@ -123,9 +139,4 @@ def register_callbacks(app) -> None:
         Output("happy-provider", "disabled"),
         Output("sider", "theme"),
         Input("preferences", "data"),
-        State("config-provider", "theme"),
-        State("config-provider", "direction"),
-        State("config-provider", "locale"),
-        State("happy-provider", "disabled"),
-        State("sider", "theme"),
     )

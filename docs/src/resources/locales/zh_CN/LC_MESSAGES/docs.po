@@ -26734,3 +26734,155 @@ msgstr "预录信息图"
 
 msgid "demo.infographic-prerecorded.description"
 msgstr "直接展示本地预录的信息图语法与渲染结果，无需生成接口。"
+
+msgid "page.slider-captcha.title"
+msgstr "SliderCaptcha 滑动验证"
+
+msgid "page.transition.title"
+msgstr "Transition 动画过渡"
+
+msgid "document.slider-captcha.intro"
+msgstr "滑动到末端完成交互确认，支持鼠标、触摸、键盘和表单绑定。此组件仅提供客户端交互，不是安全验证码，不能用作登录认证或防机器人凭据。"
+
+msgid "document.slider-captcha.adaptation"
+msgstr ""
+"## Dash 适配\n"
+"\n"
+"使用 `value` 绑定布尔字段，设置为 `False` 可重置。表单必须校验值为 `True`，仅设置 required 不足以表达通过状态。拖动位置不逐帧回传；完成时更新 `value`、`n_success` 和毫秒单位的 `duration`。不支持通过状态持久化。键盘使用方向键、Home/End，Escape 取消。服务端安全验证需要独立实现挑战、一次性凭据和限流。"
+
+msgid "document.transition.intro"
+msgstr "提供进入退出、高度折叠和页面快照过渡。动画不管理主题、路由或业务状态，触发控件可以使用现有 Switch、Button 等组件。默认尊重减少动态效果设置。"
+
+msgid "document.transition.adaptation"
+msgstr ""
+"## Dash 适配\n"
+"\n"
+"`presence` 支持 fade、slide、scale；`collapse` 不设置 effect；`view` 支持 fade、circular。默认保留隐藏内容，`unmountOnExit=True` 会移除回调目标及局部状态。高度动画结束后恢复自然布局。\n"
+"\n"
+"视图过渡调用 `window.dash_antd_components.runTransition(id, update, options)`，返回 Promise。`update` 必须是同步函数，内部通过 `dash_clientside.set_props` 提交更新，不要返回异步请求，也不要依赖后续 Python 回调完成主题更新。辅助函数使用 React flushSync 确保同步更新提交，再生成新快照。新内容应预先加载；异步加载组件可能显示占位内容。\n"
+"\n"
+"`options.origin={x,y}` 是视口坐标，省略时使用容器内最近点击位置或容器中心；`reverse=True` 对旧快照执行收拢。页面快照是全局的，多实例请求按顺序执行，后续请求会跳过正在运行的动画。已卸载实例的排队请求不会执行。无浏览器支持、减少动态效果或动画失败时，业务更新仍然执行；更新函数自身抛出的异常会拒绝 Promise，调用方应处理异常。\n"
+"\n"
+"快照期间临时禁用页面 CSS transition，避免捕获插值中的颜色；结束或取消后恢复原有过渡。CSS animation 不受影响。\n"
+"\n"
+"主题示例使用 theme.inherit=False 隔离主站显式颜色配置，并保留字体继承。Switch.n_clicks 触发动画，clickedChecked 提供点击后的状态；Fragment.theme 仅同步显示，不能作为用户操作触发动画。Fragment.theme 是基于容器背景颜色的明暗判断，不代表系统偏好或自定义算法身份。不要用同步结果覆盖应用保存的主题偏好。"
+
+msgid "demo.captcha-basic.title"
+msgstr "基础使用"
+
+msgid "demo.captcha-basic.description"
+msgstr "拖到末端完成验证，未完成时释放会回弹。"
+
+msgid "demo.captcha-form.title"
+msgstr "表单校验"
+
+msgid "demo.captcha-form.description"
+msgstr "使用布尔字段校验、提交及重置。"
+
+msgid "demo.captcha-customized.title"
+msgstr "自定义与禁用"
+
+msgid "demo.captcha-customized.description"
+msgstr "自定义图标和样式，支持从右向左拖动。"
+
+msgid "demo.transition-presence.title"
+msgstr "进入与退出"
+
+msgid "demo.transition-presence.description"
+msgstr "缩放过渡保留子组件状态。"
+
+msgid "demo.transition-collapse.title"
+msgstr "展开与收起"
+
+msgid "demo.transition-collapse.description"
+msgstr "高度动画结束后恢复自然布局。"
+
+msgid "demo.transition-theme.title"
+msgstr "开关切换主题"
+
+msgid "demo.transition-theme.description"
+msgstr "使用现有 Switch、Fragment 和 ConfigProvider，动画不管理主题。"
+
+msgid "demo.transition-button.title"
+msgstr "按钮切换主题"
+
+msgid "demo.transition-button.description"
+msgstr "触发控件可以自由替换，保留紧凑算法和主题配置。"
+
+msgid "content.请完成滑动验证"
+msgstr "请完成滑动验证"
+
+msgid "content.向左拖动完成验证"
+msgstr "向左拖动完成验证"
+
+msgid "content.内容在隐藏后保留"
+msgstr "内容在隐藏后保留"
+
+msgid "content.收起后输入内容仍然保留"
+msgstr "收起后输入内容仍然保留"
+
+msgid "content.主题预览"
+msgstr "主题预览"
+
+msgid "api.SliderCaptcha.value"
+msgstr "是否完成交互；设为 False 重置，此值不能作为安全凭据"
+
+msgid "api.SliderCaptcha.disabled"
+msgstr "禁用鼠标、触摸和键盘交互"
+
+msgid "api.SliderCaptcha.text"
+msgstr "完成前的提示文字，默认跟随 ConfigProvider 语言"
+
+msgid "api.SliderCaptcha.successText"
+msgstr "完成后的提示文字"
+
+msgid "api.SliderCaptcha.icon"
+msgstr "未完成时的滑块图标"
+
+msgid "api.SliderCaptcha.successIcon"
+msgstr "完成后的滑块图标"
+
+msgid "api.SliderCaptcha.n_success"
+msgstr "成功交互次数，只读"
+
+msgid "api.SliderCaptcha.duration"
+msgstr "最近成功交互的耗时，单位毫秒，只读"
+
+msgid "api.SliderCaptcha.classNames"
+msgstr "语义节点 root、track、handle、text 的类名"
+
+msgid "api.SliderCaptcha.styles"
+msgstr "语义节点 root、track、handle、text 的样式"
+
+msgid "api.Transition.mode"
+msgstr "动画模式：presence、collapse 或 view，默认 presence"
+
+msgid "api.Transition.effect"
+msgstr "动画效果，须与 mode 匹配；collapse 模式不设置"
+
+msgid "api.Transition.visible"
+msgstr "进入退出或折叠模式的显示目标，默认 True"
+
+msgid "api.Transition.duration"
+msgstr "动画时长，单位毫秒，默认 300"
+
+msgid "api.Transition.easing"
+msgstr "CSS 缓动函数，默认 ease-in-out"
+
+msgid "api.Transition.appear"
+msgstr "是否播放首次进入动画，默认 False"
+
+msgid "api.Transition.unmountOnExit"
+msgstr "退出后是否卸载内容，默认 False；卸载将移除回调目标"
+
+msgid "api.Transition.respectReducedMotion"
+msgstr "是否尊重减少动态效果设置，默认 True"
+
+msgid "api.Transition.status"
+msgstr "动画生命周期状态，只读"
+
+msgid "api.Transition.error"
+msgstr "最近的配置或动画错误，只读"
+
+msgid "api.Transition.n_complete"
+msgstr "未取消的过渡完成次数，只读"

@@ -125,6 +125,13 @@ def configure_dash(app: Dash, *, dev_tools: bool = False) -> None:
         html.Div(
             [
                 dac.LoadingBar(id="loading-bar"),
+                dac.Transition(
+                    id="docs-theme-transition",
+                    mode="view",
+                    effect="circular",
+                    duration=450,
+                    style={"display": "none"},
+                ),
                 dac.ConfigProvider(
                     dac.App(
                         dac.Layout(
