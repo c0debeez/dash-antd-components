@@ -26749,7 +26749,7 @@ msgid "page.transition.title"
 msgstr "Transition"
 
 msgid "document.slider-captcha.intro"
-msgstr "Slide to the end to confirm, with mouse, touch, keyboard and Form support. This is a client-side interaction, not a security CAPTCHA or an authentication credential."
+msgstr "Slide to the end to confirm, with mouse, touch, keyboard and Form support."
 
 msgid "document.slider-captcha.adaptation"
 msgstr ""
@@ -26758,13 +26758,15 @@ msgstr ""
 "Bind the boolean `value`; set it to `False` to reset. Form validation must require `True`, not just the presence of a value. Drag positions stay in the browser. Completion updates `value`, `n_success` and `duration` in milliseconds. Passing state is not persisted. Use arrow keys, Home/End and Escape for keyboard interaction. Security verification requires separate server-side challenges, one-time credentials and rate limiting."
 
 msgid "document.transition.intro"
-msgstr "Presence, height-collapse and page-snapshot transitions without owning theme, routing or business state. Existing Switch and Button components can trigger transitions. Reduced-motion preferences are respected by default."
+msgstr "Smooth transitions for visibility, expandable filters, content views and theme changes, with configurable duration and easing. Reduced-motion preferences are respected by default."
 
 msgid "document.transition.adaptation"
 msgstr ""
 "## Dash adaptation\n"
 "\n"
 "`presence` supports fade, slide and scale; omit effect for `collapse`; `view` supports fade and circular. Hidden children stay mounted by default. `unmountOnExit=True` removes callback targets and local state. Collapse restores natural height after animation.\n"
+"\n"
+"Unmounting does not automatically clear component props stored by Dash. The retention example uses DOM-local text drafts to demonstrate remounting; reset controlled value props explicitly in callbacks when required.\n"
 "\n"
 "Call `window.dash_antd_components.runTransition(id, update, options)` for a view transition; it returns a Promise. `update` must synchronously apply changes with `dash_clientside.set_props`. Do not return asynchronous work or depend on later Python callbacks. React flushSync commits synchronous updates before the new snapshot. Preload content; lazy children may otherwise show placeholders.\n"
 "\n"
@@ -26796,25 +26798,19 @@ msgid "demo.transition-presence.title"
 msgstr "Enter and exit"
 
 msgid "demo.transition-presence.description"
-msgstr "Scale transitions preserve child state."
+msgstr "Compare fade, slide and scale effects."
 
 msgid "demo.transition-collapse.title"
 msgstr "Expand and collapse"
 
 msgid "demo.transition-collapse.description"
-msgstr "Restore natural layout after height animation."
+msgstr "Expand advanced filters smoothly and retain their values when collapsed."
 
 msgid "demo.transition-theme.title"
-msgstr "Switch theme"
+msgstr "Theme switching"
 
 msgid "demo.transition-theme.description"
-msgstr "Use existing Switch, Fragment and ConfigProvider components without coupling animation to theme state."
-
-msgid "demo.transition-button.title"
-msgstr "Button theme toggle"
-
-msgid "demo.transition-button.description"
-msgstr "Replace the trigger freely while preserving compact mode and theme configuration."
+msgstr "Use a switch or button to reveal the preview theme with a circular transition."
 
 msgid "content.请完成滑动验证"
 msgstr "Complete the slide confirmation"
@@ -26893,3 +26889,72 @@ msgstr "Latest configuration or animation error. Read-only."
 
 msgid "api.Transition.n_complete"
 msgstr "Number of completed, non-cancelled transitions. Read-only."
+
+msgid "demo.transition-retention.title"
+msgstr "Keep or unmount"
+
+msgid "demo.transition-retention.description"
+msgstr "Compare retained drafts with content recreated after exit."
+
+msgid "demo.transition-content.title"
+msgstr "Content transitions"
+
+msgid "demo.transition-content.description"
+msgstr "Fade between task summary and details."
+
+msgid "demo.transition-configuration.title"
+msgstr "Timing and lifecycle"
+
+msgid "demo.transition-configuration.description"
+msgstr "Adjust duration and easing, and inspect animation status and completion counts."
+
+msgid "content.淡入淡出"
+msgstr "Fade"
+
+msgid "content.滑动"
+msgstr "Slide"
+
+msgid "content.缩放"
+msgstr "Scale"
+
+msgid "content.消息已准备就绪"
+msgstr "Your message is ready"
+
+msgid "content.高级筛选"
+msgstr "Advanced filters"
+
+msgid "content.关键词"
+msgstr "Keyword"
+
+msgid "content.任务状态"
+msgstr "Task status"
+
+msgid "content.保留内容"
+msgstr "Keep content"
+
+msgid "content.退出后销毁"
+msgstr "Unmount on exit"
+
+msgid "content.输入草稿后隐藏再显示"
+msgstr "Enter a draft, then hide and show"
+
+msgid "content.重新显示时创建空输入框"
+msgstr "Remount with an empty input"
+
+msgid "content.摘要"
+msgstr "Summary"
+
+msgid "content.发布文档"
+msgstr "Publish documentation"
+
+msgid "content.整理组件示例并完成测试。"
+msgstr "Prepare component examples and finish testing."
+
+msgid "content.动画时长（毫秒）"
+msgstr "Duration (ms)"
+
+msgid "content.显示 / 隐藏"
+msgstr "Show / hide"
+
+msgid "content.动画预览"
+msgstr "Animation preview"

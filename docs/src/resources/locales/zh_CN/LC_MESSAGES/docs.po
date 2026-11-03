@@ -26742,7 +26742,7 @@ msgid "page.transition.title"
 msgstr "Transition 动画过渡"
 
 msgid "document.slider-captcha.intro"
-msgstr "滑动到末端完成交互确认，支持鼠标、触摸、键盘和表单绑定。此组件仅提供客户端交互，不是安全验证码，不能用作登录认证或防机器人凭据。"
+msgstr "滑动到末端完成交互确认，支持鼠标、触摸、键盘和表单绑定。"
 
 msgid "document.slider-captcha.adaptation"
 msgstr ""
@@ -26751,13 +26751,15 @@ msgstr ""
 "使用 `value` 绑定布尔字段，设置为 `False` 可重置。表单必须校验值为 `True`，仅设置 required 不足以表达通过状态。拖动位置不逐帧回传；完成时更新 `value`、`n_success` 和毫秒单位的 `duration`。不支持通过状态持久化。键盘使用方向键、Home/End，Escape 取消。服务端安全验证需要独立实现挑战、一次性凭据和限流。"
 
 msgid "document.transition.intro"
-msgstr "提供进入退出、高度折叠和页面快照过渡。动画不管理主题、路由或业务状态，触发控件可以使用现有 Switch、Button 等组件。默认尊重减少动态效果设置。"
+msgstr "为内容显隐、筛选区展开、视图切换和主题变化添加平滑过渡，支持自定义时长与缓动曲线，默认尊重减少动态效果设置。"
 
 msgid "document.transition.adaptation"
 msgstr ""
 "## Dash 适配\n"
 "\n"
 "`presence` 支持 fade、slide、scale；`collapse` 不设置 effect；`view` 支持 fade、circular。默认保留隐藏内容，`unmountOnExit=True` 会移除回调目标及局部状态。高度动画结束后恢复自然布局。\n"
+"\n"
+"卸载不会自动清除 Dash 已保存的组件属性。保留与销毁示例使用仅存于 DOM 的文本草稿展示重建差异；如需重置受控组件的 value，请在回调中显式更新。\n"
 "\n"
 "视图过渡调用 `window.dash_antd_components.runTransition(id, update, options)`，返回 Promise。`update` 必须是同步函数，内部通过 `dash_clientside.set_props` 提交更新，不要返回异步请求，也不要依赖后续 Python 回调完成主题更新。辅助函数使用 React flushSync 确保同步更新提交，再生成新快照。新内容应预先加载；异步加载组件可能显示占位内容。\n"
 "\n"
@@ -26789,25 +26791,19 @@ msgid "demo.transition-presence.title"
 msgstr "进入与退出"
 
 msgid "demo.transition-presence.description"
-msgstr "缩放过渡保留子组件状态。"
+msgstr "切换淡入淡出、滑动和缩放效果。"
 
 msgid "demo.transition-collapse.title"
 msgstr "展开与收起"
 
 msgid "demo.transition-collapse.description"
-msgstr "高度动画结束后恢复自然布局。"
+msgstr "平滑展开筛选条件，收起后保留已填写内容。"
 
 msgid "demo.transition-theme.title"
-msgstr "开关切换主题"
+msgstr "主题切换"
 
 msgid "demo.transition-theme.description"
-msgstr "使用现有 Switch、Fragment 和 ConfigProvider，动画不管理主题。"
-
-msgid "demo.transition-button.title"
-msgstr "按钮切换主题"
-
-msgid "demo.transition-button.description"
-msgstr "触发控件可以自由替换，保留紧凑算法和主题配置。"
+msgstr "开关和按钮共同控制预览区域的圆形换肤效果。"
 
 msgid "content.请完成滑动验证"
 msgstr "请完成滑动验证"
@@ -26886,3 +26882,72 @@ msgstr "最近的配置或动画错误，只读"
 
 msgid "api.Transition.n_complete"
 msgstr "未取消的过渡完成次数，只读"
+
+msgid "demo.transition-retention.title"
+msgstr "保留与销毁"
+
+msgid "demo.transition-retention.description"
+msgstr "对比隐藏内容与退出后销毁内容的状态变化。"
+
+msgid "demo.transition-content.title"
+msgstr "内容切换"
+
+msgid "demo.transition-content.description"
+msgstr "在任务摘要与详情之间淡入淡出。"
+
+msgid "demo.transition-configuration.title"
+msgstr "动画配置与状态"
+
+msgid "demo.transition-configuration.description"
+msgstr "调整时长和缓动曲线，观察动画状态与完成次数。"
+
+msgid "content.淡入淡出"
+msgstr "淡入淡出"
+
+msgid "content.滑动"
+msgstr "滑动"
+
+msgid "content.缩放"
+msgstr "缩放"
+
+msgid "content.消息已准备就绪"
+msgstr "消息已准备就绪"
+
+msgid "content.高级筛选"
+msgstr "高级筛选"
+
+msgid "content.关键词"
+msgstr "关键词"
+
+msgid "content.任务状态"
+msgstr "任务状态"
+
+msgid "content.保留内容"
+msgstr "保留内容"
+
+msgid "content.退出后销毁"
+msgstr "退出后销毁"
+
+msgid "content.输入草稿后隐藏再显示"
+msgstr "输入草稿后隐藏再显示"
+
+msgid "content.重新显示时创建空输入框"
+msgstr "重新显示时创建空输入框"
+
+msgid "content.摘要"
+msgstr "摘要"
+
+msgid "content.发布文档"
+msgstr "发布文档"
+
+msgid "content.整理组件示例并完成测试。"
+msgstr "整理组件示例并完成测试。"
+
+msgid "content.动画时长（毫秒）"
+msgstr "动画时长（毫秒）"
+
+msgid "content.显示 / 隐藏"
+msgstr "显示 / 隐藏"
+
+msgid "content.动画预览"
+msgstr "动画预览"

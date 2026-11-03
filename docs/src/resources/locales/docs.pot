@@ -25716,12 +25716,6 @@ msgstr ""
 msgid "demo.transition-theme.description"
 msgstr ""
 
-msgid "demo.transition-button.title"
-msgstr ""
-
-msgid "demo.transition-button.description"
-msgstr ""
-
 msgid "content.请完成滑动验证"
 msgstr ""
 
@@ -25798,4 +25792,73 @@ msgid "api.Transition.error"
 msgstr ""
 
 msgid "api.Transition.n_complete"
+msgstr ""
+
+msgid "demo.transition-retention.title"
+msgstr ""
+
+msgid "demo.transition-retention.description"
+msgstr ""
+
+msgid "demo.transition-content.title"
+msgstr ""
+
+msgid "demo.transition-content.description"
+msgstr ""
+
+msgid "demo.transition-configuration.title"
+msgstr ""
+
+msgid "demo.transition-configuration.description"
+msgstr ""
+
+msgid "content.淡入淡出"
+msgstr ""
+
+msgid "content.滑动"
+msgstr ""
+
+msgid "content.缩放"
+msgstr ""
+
+msgid "content.消息已准备就绪"
+msgstr ""
+
+msgid "content.高级筛选"
+msgstr ""
+
+msgid "content.关键词"
+msgstr ""
+
+msgid "content.任务状态"
+msgstr ""
+
+msgid "content.保留内容"
+msgstr ""
+
+msgid "content.退出后销毁"
+msgstr ""
+
+msgid "content.输入草稿后隐藏再显示"
+msgstr ""
+
+msgid "content.重新显示时创建空输入框"
+msgstr ""
+
+msgid "content.摘要"
+msgstr ""
+
+msgid "content.发布文档"
+msgstr ""
+
+msgid "content.整理组件示例并完成测试。"
+msgstr ""
+
+msgid "content.动画时长（毫秒）"
+msgstr ""
+
+msgid "content.显示 / 隐藏"
+msgstr ""
+
+msgid "content.动画预览"
 msgstr ""

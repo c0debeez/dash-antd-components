@@ -14,9 +14,13 @@ components: [Transition]
 
 <!-- demo:transition-collapse -->
 
+<!-- demo:transition-retention -->
+
+<!-- demo:transition-content -->
+
 <!-- demo:transition-theme -->
 
-<!-- demo:transition-button -->
+<!-- demo:transition-configuration -->
 
 ## API
 

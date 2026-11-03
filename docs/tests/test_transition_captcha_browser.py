@@ -231,12 +231,12 @@ def test_slider_mobile_touch_rtl_and_reduced_motion(dash_duo, tmp_path):
 @pytest.mark.parametrize("host_mode", ["light", "dark"])
 def test_documented_transition_controls_share_existing_theme_state(dash_duo, tmp_path, host_mode):
     from src.callbacks.extensions.transition import register_callbacks
-    from src.layouts.extensions.transition.layout import collapse, presence, theme_button, theme_switch
+    from src.layouts.extensions.transition.layout import DEMOS
     from src.utils.theme import DOCS_DARK_THEME, DOCS_LIGHT_THEME
 
     app = Dash(__name__)
     app.layout = dac.ConfigProvider(
-        dac.Flex([presence(), collapse(), theme_switch(), theme_button()], vertical=True, gap="middle"),
+        dac.Flex([demo.layout() for demo in DEMOS], vertical=True, gap="middle"),
         theme=DOCS_DARK_THEME if host_mode == "dark" else DOCS_LIGHT_THEME,
     )
     app.enable_dev_tools(dev_tools_props_check=True, dev_tools_ui=False)
@@ -253,10 +253,12 @@ def test_documented_transition_controls_share_existing_theme_state(dash_duo, tmp
     dash_duo.find_element("#transition-theme-button").click()
     wait_js(
         dash_duo,
-        'return getComputedStyle(document.querySelector("#transition-button .ant-card")).backgroundColor === "rgb(20, 20, 20)"',
+        'return getComputedStyle(document.querySelector("#transition-theme .ant-card")).backgroundColor === "rgb(255, 255, 255)"',
     )
     wait_js(dash_duo, 'return !document.documentElement.hasAttribute("data-dac-view-transition")')
     dash_duo.driver.save_screenshot(str(tmp_path / "transition-desktop.png"))
+    dash_duo.find_element("#transition-theme-button").click()
+    wait_js(dash_duo, 'return !document.documentElement.hasAttribute("data-dac-view-transition")')
     dash_duo.find_element("#transition-theme-switch").click()
     wait_js(dash_duo, 'return document.querySelector("#transition-theme-switch").getAttribute("aria-checked") === "false"')
     wait_js(
