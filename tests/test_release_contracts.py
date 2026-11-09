@@ -138,6 +138,25 @@ def test_generated_async_resources_match_packaged_chunks():
     assert all(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*\.js", name) for name in packaged)
 
 
+def test_border_beam_shares_the_input_chunk():
+    assert "host" not in component_metadata()["BorderBeam"]["props"]
+    for source_path in ("other/BorderBeam.tsx", "dataEntry/Input.tsx"):
+        source = (ROOT / "src/components/core" / source_path).read_text(encoding="utf-8")
+        assert 'webpackChunkName: "async-data-entry"' in source
+        assert "<AsyncBoundary" in source
+
+    main = (PACKAGE / "dash_antd_components.js").read_text(encoding="utf-8")
+    entry = (PACKAGE / "async-data-entry.js").read_text(encoding="utf-8")
+    assert "data-dac-border-beam-host" in main
+    assert "antBorderBeamMove" not in main
+    assert "antBorderBeamMove" in entry
+    assert not list(PACKAGE.glob("async-border-beam*.js"))
+    assert any(
+        resource["relative_package_path"] == "async-data-entry.js" and resource.get("async") == "lazy"
+        for resource in dac._js_dist
+    )
+
+
 def test_package_versions_are_synchronized():
     package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
     package_info = json.loads((PACKAGE / "package-info.json").read_text(encoding="utf-8"))

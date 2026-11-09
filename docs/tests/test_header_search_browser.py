@@ -3,10 +3,31 @@
 import json
 
 import pytest
+from dash import Dash, Input, Output, html
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 
+import dash_antd_components as dac
 from src import create_app
+
+
+def test_lazy_border_beam_preserves_child_callbacks(dash_duo):
+    app = Dash(__name__)
+    app.layout = dac.BorderBeam(
+        [dac.Input(id="beam-input", value="initial"), html.Div(id="beam-output")],
+        id="beam-host",
+    )
+    app.clientside_callback(
+        "value => value",
+        Output("beam-output", "children"),
+        Input("beam-input", "value"),
+    )
+    dash_duo.start_server(app)
+    dash_duo.wait_for_text_to_equal("#beam-output", "initial")
+    dash_duo.wait_for_element("#beam-host .ant-border-beam")
+    dash_duo.find_element("#beam-input").send_keys(" changed")
+    dash_duo.wait_for_text_to_equal("#beam-output", "initial changed")
+    assert dash_duo.get_logs() == []
 
 
 @pytest.mark.parametrize(
@@ -29,6 +50,13 @@ def test_header_search_beam_and_shortcut(dash_duo, tmp_path, platform, label, ti
     wait.until(lambda driver: driver.find_element(By.ID, "search-shortcut").text == label)
     assert dash_duo.find_element("#search-shortcut").get_attribute("title") == title
     beam = dash_duo.wait_for_element("#search-beam .ant-border-beam")
+    assert dash_duo.driver.execute_script(
+        """
+        const resources = performance.getEntriesByType('resource');
+        return resources.filter(item => new URL(item.name).pathname.endsWith('/async-data-entry.js')).length === 1
+            && !resources.some(item => new URL(item.name).pathname.includes('/async-border-beam'));
+        """
+    )
     assert len(dash_duo.find_elements("#search-beam .ant-border-beam")) == 1
     assert dash_duo.driver.execute_script("return getComputedStyle(arguments[0]).pointerEvents", beam) == "none"
     assert dash_duo.driver.execute_script(
