@@ -34,7 +34,7 @@ def test_border_beam_dash_callback_output_is_always_mounted():
     layout = dash_config()
 
     assert component_props(layout)["children"][-1].id == "border-beam-state"
-    assert component_props(layout)["children"][-1].language == "text"
+    assert component_props(layout)["children"][-1].language == "plain"
 
 
 def test_border_beam_palette_callback_uses_default_for_unknown_selection():

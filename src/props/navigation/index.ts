@@ -16,6 +16,8 @@ export interface PaginationComponents {
 }
 
 export interface PaginationProps extends DashBaseProps, CommonProps, PersistenceProps {
+    /** Recommended page preserving the current data position after a page-size change. Read-only. */
+    recommendPage?: number;
     /** Current page number. */
     current?: number;
     /** Initial page number. */
@@ -147,6 +149,8 @@ export interface TabItem {
 }
 
 export interface TabsMoreProps {
+    /** Controlled overflow menu visibility. Changes are published back to more.open. */
+    open?: boolean;
     /** Custom overflow menu icon. */
     icon?: React.ReactNode;
     /** Overflow menu trigger action. */

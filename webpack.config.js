@@ -50,12 +50,7 @@ module.exports = (env = {}) => {
 
     return {
         output,
-        cache: {
-            type: "filesystem",
-            buildDependencies: {
-                config: [__filename, path.join(__dirname, "src/components/fragments/mediaLocaleLoader.ts")],
-            },
-        },
+        cache: false,
         devtool: isDevelopment ? "source-map" : false,
         mode,
         entry,

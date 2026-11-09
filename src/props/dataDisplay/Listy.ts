@@ -28,9 +28,13 @@ export interface ListyProps extends DataDisplayBaseProps, SemanticDOMProps {
     items?: ListyItem[];
     /** Height of the scroll container. */
     height?: number;
+    /** Content width for horizontal scrolling in a virtual list. */
+    scrollWidth?: number;
+    /** Whether list rows highlight on hover. */
+    rowHoverable?: boolean;
     /** Item component field name, or a named render function. Defaults to the children field. */
     itemRender?: string | FunctionProps;
-    /** Item key field name or a named key getter. */
+    /** Item key field name or a named key getter receiving (item, index). */
     rowKey: string | FunctionProps;
     /** Group key and group heading render functions. */
     group?: ListyGroup;

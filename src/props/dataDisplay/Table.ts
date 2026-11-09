@@ -22,7 +22,9 @@ export interface TableExpandableConfig {
     /** Render expanded content before the row is first expanded. Default: false */
     forceRender?: boolean;
     /** Expand-column title. */
-    columnTitle?: DashNode;
+    columnTitle?: DashNode | FunctionProps;
+    /** Show an expand-all control for expandable rows on the current page. */
+    showExpandAll?: boolean;
     /** Expand a row when it is clicked. */
     expandRowByClick?: boolean;
     /** Named function used to render the expand icon. */
@@ -114,4 +116,6 @@ export interface TableProps extends Omit<DataDisplayBaseProps, "children">, Pers
     selectedRows?: Array<Record<string, JSONValue>>;
     /** Keys of the expanded rows */
     expandedRowKeys?: Key[];
+    /** State emitted by the most recent expand-all action. Read-only. */
+    expandedAll?: boolean;
 }

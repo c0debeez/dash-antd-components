@@ -4,6 +4,7 @@ import { TreeSelectProps } from "props/dataEntry/TreeSelect";
 import type { IconProps } from "props/general/Icon";
 import {
     cleanAntdProps,
+    normalizeInputSlots,
     renderDashSlotAtPath,
     sanitizeForDash,
     useAntdDashEventProps,
@@ -369,7 +370,7 @@ const TreeSelect = (props: TreeSelectProps) => {
 
     return withDefaultConfigProvider(
         <Component
-            {...resolvedAntdProps}
+            {...normalizeInputSlots(resolvedAntdProps, [...componentPath, "props"])}
             {...dashEventProps}
             allowClear={allowClear}
             loadData={resolvedLoadData === true || typeof resolvedLoadData === "function" ? loadData : undefined}

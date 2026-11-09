@@ -4,6 +4,7 @@ import { AutoCompleteProps } from "props/dataEntry/AutoComplete";
 import {
     cleanAntdProps,
     normalizeAutoCompleteOptions,
+    normalizeInputSlots,
     renderRefableSlot,
     useAntdDashEventProps,
     withDefaultConfigProvider,
@@ -75,7 +76,7 @@ const AutoComplete = (props: AutoCompleteProps) => {
 
     return withDefaultConfigProvider(
         <Component
-            {...resolvedAntdProps}
+            {...normalizeInputSlots(resolvedAntdProps, [...componentPath, "props"])}
             style={componentStyle}
             options={normalizedOptions}
             showSearch={showSearch}

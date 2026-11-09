@@ -166,6 +166,17 @@ def count():
     )
 
 
+def beam_items():
+    return dac.BorderBeam(
+        panel("BorderBeam", "items", class_name="min-h-40"),
+        duration=8,
+        items=[
+            {"color": "#1677ff", "lineWidth": 2, "size": 80},
+            {"color": [{"color": "#13c2c2", "percent": 0}, {"color": "#52c41a", "percent": 100}], "lineWidth": 3, "size": 160},
+        ],
+    )
+
+
 def dash_config():
     return dac.Flex(
         [
@@ -292,4 +303,5 @@ def select_border_beam_palette(palette):
         python_callback=DASH_CONFIG_CALLBACK,
         source="dash",
     ),
+    DemoSpec("border-beam-items", "border-beam", "独立流光配置", "通过 items 为每条流光设置颜色、线宽和尺寸。", beam_items),
 )

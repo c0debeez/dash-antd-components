@@ -322,6 +322,18 @@ const Table = (props: TableProps) => {
         };
     }
     delete resolvedTableProps.scrollTo;
+    const components = resolvedTableProps.components as Record<string, unknown> | undefined;
+    if (components && typeof components.ExpandIcon === "function") {
+        resolvedTableProps.components = {
+            ...components,
+            ExpandIcon: normalizeRenderProp(components.ExpandIcon, [
+                ...componentPath,
+                "props",
+                "components",
+                "ExpandIcon",
+            ]),
+        };
+    }
     const localDataSource = dataSource;
     const resolvedRowKey = useMemo(() => resolveProp(props.rowKey, functionContext), [props.rowKey, functionContext]);
     const getRowKey = useCallback(
@@ -468,6 +480,20 @@ const Table = (props: TableProps) => {
                       const expandedRowRender = expansion.expandedRowRender;
                       const expandIcon = expansion.expandIcon;
                       const rowExpandable = expansion.rowExpandable;
+                      expansion.columnTitle =
+                          typeof expansion.columnTitle === "function"
+                              ? normalizeRenderProp(expansion.columnTitle, [
+                                    ...componentPath,
+                                    "props",
+                                    "expandable",
+                                    "columnTitle",
+                                ])
+                              : renderDashSlotAtPath(expansion.columnTitle as React.ReactNode, [
+                                    ...componentPath,
+                                    "props",
+                                    "expandable",
+                                    "columnTitle",
+                                ]);
 
                       // Never pass unresolved JSON function references to rc-table.
                       // It invokes these values directly when a row is expanded.
@@ -509,6 +535,7 @@ const Table = (props: TableProps) => {
                                 }
                               : {}),
                           ...(typeof rowExpandable === "function" ? { rowExpandable } : {}),
+                          onExpandAll: (expandedAll: boolean) => setProps?.({ expandedAll }),
                           onExpandedRowsChange: (keys: readonly React.Key[]) =>
                               setProps?.({
                                   expandedRowKeys: [...keys],

@@ -1,7 +1,7 @@
 import React from "react";
 import dayjs, { Dayjs } from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
-import { renderDashSlotAtPath } from "utils/antd";
+import { normalizePickerComponents, renderDashSlotAtPath } from "utils/antd";
 import { getContextPath } from "utils/dash3";
 
 dayjs.extend(customParseFormat);
@@ -56,6 +56,9 @@ const normalizeTimeValue = (value: unknown, format: string): Dayjs | null | Arra
 export const normalizeTimePickerProps = (props: PickerProps, format: string): PickerProps => {
     const normalized = { ...props };
     const componentPath = getContextPath();
+    if (normalized.components !== undefined) {
+        normalized.components = normalizePickerComponents(normalized.components, componentPath);
+    }
 
     for (const key of ["defaultValue", "defaultOpenValue", "pickerValue"] as const) {
         const value = normalized[key];

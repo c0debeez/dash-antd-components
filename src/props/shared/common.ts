@@ -17,6 +17,37 @@ export interface FunctionProps {
     options?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
 }
 
+export interface AllowClearConfig {
+    /** Custom clear button icon. */
+    clearIcon?: React.ReactNode;
+    /** Hide the clear button. */
+    disabled?: boolean;
+    /** Clear button tab order. */
+    tabIndex?: number;
+}
+
+export interface AccessibleAllowClearConfig extends AllowClearConfig {
+    /** Accessible name for the clear button. */
+    label?: string;
+}
+
+/** Named React factories for picker panels and controls. */
+export interface PickerComponents {
+    date?: FunctionProps;
+    datetime?: FunctionProps;
+    week?: FunctionProps;
+    month?: FunctionProps;
+    quarter?: FunctionProps;
+    year?: FunctionProps;
+    decade?: FunctionProps;
+    time?: FunctionProps;
+    input?: FunctionProps | string;
+    /** Legacy confirmation button factory. Prefer okButton. */
+    button?: FunctionProps | string;
+    nowButton?: FunctionProps | string;
+    okButton?: FunctionProps | string;
+}
+
 /** Dash-serializable content accepted by component-valued render props. */
 export type DashNode =
     | React.ReactElement

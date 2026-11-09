@@ -3,6 +3,7 @@ import AntdSelect from "antd/es/select";
 import { SelectProps } from "props/dataEntry/Select";
 import {
     cleanAntdProps,
+    normalizeInputSlots,
     normalizeOptions,
     renderDashSlotAtPath,
     sanitizeForDash,
@@ -239,7 +240,7 @@ const Select = (props: SelectProps) => {
 
     return withDefaultConfigProvider(
         <Component
-            {...resolvedAntdProps}
+            {...normalizeInputSlots(resolvedAntdProps, [...componentPath, "props"])}
             {...dashEventProps}
             allowClear={allowClear}
             labelRender={labelRender}

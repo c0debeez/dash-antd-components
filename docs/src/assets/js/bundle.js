@@ -2084,6 +2084,16 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
 
     window.dash_clientside = Object.assign({}, window.dash_clientside, {
         docs: Object.assign({}, (window.dash_clientside && window.dash_clientside.docs) || {}, {
+            searchShortcut: function (_id, suffix) {
+                var platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+                var isApple = /Mac|iPhone|iPad|iPod/i.test(platform);
+                return Object.assign({}, suffix, {
+                    props: Object.assign({}, suffix.props, {
+                        children: isApple ? "\u2318 K" : "Ctrl K",
+                        title: isApple ? "Command+K" : "Ctrl+K",
+                    }),
+                });
+            },
             toggleSider: function (nClicks, collapsed) {
                 if (!nClicks) {
                     return window.dash_clientside.no_update;

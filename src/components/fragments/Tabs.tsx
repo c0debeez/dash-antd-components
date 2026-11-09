@@ -94,12 +94,13 @@ const Tabs = (props: TabsProps) => {
         props: { ...antdProps, activeKey, defaultActiveKey, items },
         token,
     };
-    const resolvedMore = more
-        ? {
-              ...(resolveProp(more, functionContext) as TabsProps["more"]),
-              icon: renderDashSlotAtPath(more.icon, [...componentPath, "props", "more", "icon"]),
-          }
-        : undefined;
+    const resolvedMore = {
+        ...(resolveProp(more, functionContext) as TabsProps["more"]),
+        ...(more && "icon" in more
+            ? { icon: renderDashSlotAtPath(more.icon, [...componentPath, "props", "more", "icon"]) }
+            : {}),
+        onOpenChange: (open: boolean) => setProps?.({ more: { ...more, open } }),
+    };
     const resolvedRenderTabBar = resolveProp(renderTabBar, functionContext) as
         ((tabBarProps: unknown, DefaultTabBar: React.ComponentType<object>) => React.ReactNode) | undefined;
     const componentPathRef = useRef(componentPath);

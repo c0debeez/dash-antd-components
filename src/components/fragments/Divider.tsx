@@ -9,7 +9,7 @@ import { resolveProp } from "utils/funcs";
 const Divider = ({
     children,
     dashed = false,
-    variant = "solid",
+    variant,
     orientation,
     plain = false,
     classNames,

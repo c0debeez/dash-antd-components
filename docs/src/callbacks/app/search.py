@@ -4,6 +4,14 @@ from dash import ClientsideFunction, Input, Output, State
 
 
 def register_callbacks(app) -> None:
+    # Locale callbacks may return no_update at startup; initialize the hint independently.
+    app.clientside_callback(
+        ClientsideFunction(namespace="docs", function_name="searchShortcut"),
+        Output("search-query", "suffix"),
+        Input("search-query", "id"),
+        State("search-query", "suffix"),
+    )
+
     app.clientside_callback(
         ClientsideFunction(namespace="docs", function_name="searchResults"),
         Output("search-results", "items"),

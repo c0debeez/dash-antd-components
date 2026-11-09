@@ -38,6 +38,8 @@ const DASH_ONLY_PROPS = [
     "selectSource",
     "previewCurrent",
     "paginationInfo",
+    "recommendPage",
+    "expandedAll",
     "filters",
     "sorter",
     "currentDataSource",
@@ -143,7 +145,47 @@ export const resolveAntdProps = <T extends Record<string, unknown>>(props: T): R
             key === "renderExtraFooter" || key === "statusRender"
         );
     });
-    return resolved;
+    return normalizeInputSlots(resolved);
+};
+
+/** Normalize input adornments without dropping omitted ConfigProvider defaults. */
+export const normalizeInputSlots = (
+    props: Record<string, unknown>,
+    path: unknown[] = ["props"]
+): Record<string, unknown> => {
+    const normalized = { ...props };
+    for (const key of ["suffix", "suffixIcon", "clearIcon"] as const) {
+        if (!Object.prototype.hasOwnProperty.call(props, key)) continue;
+        const value = props[key];
+        normalized[key] =
+            typeof value === "function"
+                ? normalizeRenderProp(value, [...path, key])
+                : renderDashSlotAtPath(value as React.ReactNode, [...path, key]);
+    }
+    if (isPlainObject(props.allowClear) && "clearIcon" in props.allowClear) {
+        normalized.allowClear = {
+            ...props.allowClear,
+            clearIcon: renderDashSlotAtPath(props.allowClear.clearIcon as React.ReactNode, [
+                ...path,
+                "allowClear",
+                "clearIcon",
+            ]),
+        };
+    }
+    return normalized;
+};
+
+/** Keep custom picker footer/panel factories on the named-function boundary. */
+export const normalizePickerComponents = (components: unknown, componentPath: unknown[]): unknown => {
+    if (!components || typeof components !== "object") return components;
+    return Object.fromEntries(
+        Object.entries(components).map(([key, renderer]) => [
+            key,
+            typeof renderer === "function"
+                ? normalizeRenderProp(renderer, [...componentPath, "props", "components", key])
+                : renderer,
+        ])
+    );
 };
 
 /** Resolve a render callback result, optionally treating a fixed ReactNode as a constant renderer. */

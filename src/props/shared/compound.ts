@@ -1,6 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-empty-object-type */
 import React from "react";
-import { CommonProps, DashNode, FunctionProps, SemanticDOMProps } from "props/shared/common";
+import {
+    AccessibleAllowClearConfig,
+    CommonProps,
+    DashNode,
+    FunctionProps,
+    PickerComponents,
+    SemanticDOMProps,
+} from "props/shared/common";
 
 export type { FunctionProps } from "props/shared/common";
 import { DashBaseProps, DebounceProps, PersistenceProps } from "props/shared/dash";
@@ -27,6 +34,8 @@ export interface AddonSpaceProps extends DashBaseProps, CommonProps {
 }
 
 export interface CascaderPanelProps extends ControlledCompoundProps {
+    /** Select parents and children independently in multiple mode. */
+    checkStrictly?: boolean;
     /** Cascader options. */
     options?: JSONValue[];
     /** Whether multiple values may be selected. */
@@ -43,7 +52,7 @@ export interface CascaderPanelProps extends ControlledCompoundProps {
     selectedOptions?: Array<Record<string, JSONValue>> | Array<Array<Record<string, JSONValue>>>;
 }
 
-export interface CheckboxGroupProps extends ControlledCompoundProps {
+export interface CheckboxGroupProps extends ControlledCompoundProps, SemanticDOMProps {
     /** Checkbox option definitions. */
     options?: Array<
         | string
@@ -66,6 +75,8 @@ export interface CheckboxGroupProps extends ControlledCompoundProps {
 }
 
 export interface DatePickerCompoundProps extends ControlledCompoundProps, SemanticDOMProps {
+    /** Custom suffix content. Prefer this to suffixIcon. */
+    suffix?: React.ReactNode;
     /** Picker type. */
     picker?: "date" | "week" | "month" | "quarter" | "year";
     /** Display and parsing format. */
@@ -75,7 +86,7 @@ export interface DatePickerCompoundProps extends ControlledCompoundProps, Semant
     /** Placeholder text. */
     placeholder?: JSONValue;
     /** Whether the picker may be cleared. */
-    allowClear?: boolean | Record<string, JSONValue>;
+    allowClear?: boolean | AccessibleAllowClearConfig;
     /** Whether the picker popup is initially open. */
     defaultOpen?: boolean;
     /** Named function reference returning the popup container element. */
@@ -133,8 +144,8 @@ export interface DatePickerCompoundProps extends ControlledCompoundProps, Semant
     panelRender?: FunctionProps;
     /** Named tag rendering function used by multiple selection. */
     tagRender?: FunctionProps;
-    /** Panel component overrides. */
-    components?: Record<string, JSONValue>;
+    /** Named component factories for picker panels and footer buttons. */
+    components?: PickerComponents;
 }
 
 export interface DateRangePickerProps extends DatePickerCompoundProps {
@@ -193,7 +204,7 @@ export interface TextAreaInputProps extends ControlledCompoundProps, SemanticDOM
     /** Auto-size configuration. */
     autoSize?: boolean | { minRows?: number; maxRows?: number };
     /** Whether the input may be cleared. */
-    allowClear?: boolean | Record<string, JSONValue>;
+    allowClear?: boolean | AccessibleAllowClearConfig;
     /** Initial uncontrolled value. */
     defaultValue?: string;
     /** Maximum character count. */
@@ -224,7 +235,7 @@ export interface SearchInputProps extends ControlledCompoundProps, SemanticDOMPr
     /** Whether search is loading. */
     loading?: boolean;
     /** Whether the input may be cleared. */
-    allowClear?: boolean | Record<string, JSONValue>;
+    allowClear?: boolean | AccessibleAllowClearConfig;
     /** Browser autocomplete behavior. */
     autoComplete?: string;
     /** Character-count configuration. */
@@ -263,7 +274,7 @@ export interface PasswordInputProps extends ControlledCompoundProps, SemanticDOM
     /** Current password visibility. */
     visible?: boolean;
     /** Whether the input may be cleared. */
-    allowClear?: boolean | Record<string, JSONValue>;
+    allowClear?: boolean | AccessibleAllowClearConfig;
     /** Character-count configuration. */
     count?: Record<string, JSONValue>;
     /** Initial uncontrolled value. */
@@ -307,7 +318,7 @@ export interface OTPInputProps extends ControlledCompoundProps, SemanticDOMProps
     variant?: "outlined" | "borderless" | "filled" | "underlined";
 }
 
-export interface RadioGroupProps extends ControlledCompoundProps {
+export interface RadioGroupProps extends ControlledCompoundProps, SemanticDOMProps {
     /** Radio option definitions. */
     options?: Array<string | number | Record<string, JSONValue>>;
     /** Option presentation. */

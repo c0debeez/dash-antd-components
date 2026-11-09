@@ -145,7 +145,15 @@ def test_header_displays_library_version_next_to_brand_and_centers_search():
     assert "rounded-full!" in search_input.className
     assert "dark:border-[#30363d]! dark:bg-[#161b22]!" in search_input.className
     assert "dark:focus-within:border-[#58a6ff]!" in search_input.className
-    assert component_props(search_input.suffix)["children"] == "Ctrl K"
+    assert component_props(search_input.suffix)["id"] == "search-shortcut"
+    beam = cast(Any, _component_by_id(header, "search-beam"))
+    assert isinstance(beam, dac.BorderBeam)
+    assert component_props(beam)["children"] is search_input
+    from src.layouts.other.border_beam.layout import GRADIENT_PALETTES
+
+    assert component_props(beam)["color"] == GRADIENT_PALETTES["nebula"]
+    assert component_props(beam)["count"] == 1
+    assert component_props(beam)["size"] == 32
     content_scroll = cast(Any, _component_by_id(app.layout, "content-scroll"))
     assert component_props(content_scroll)["children"][0].id == "page-header"
     assert content_scroll.style["height"] == "100vh"

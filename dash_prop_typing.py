@@ -1241,6 +1241,7 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
 }
 
 _CONFIG_PROVIDER_MAPPING_PROPS = (
+    "autoComplete",
     "locale",
     "alert",
     "affix",

@@ -26951,3 +26951,15 @@ msgstr "显示 / 隐藏"
 
 msgid "content.动画预览"
 msgstr "动画预览"
+
+msgid "demo.typography-shimmer.title"
+msgstr "文字流光"
+
+msgid "demo.typography-shimmer.description"
+msgstr "使用 shimmer 为文本添加流光，分别设置动画和等待时长。"
+
+msgid "demo.border-beam-items.title"
+msgstr "独立流光配置"
+
+msgid "demo.border-beam-items.description"
+msgstr "通过 items 为每条流光设置颜色、线宽和尺寸。"

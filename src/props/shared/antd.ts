@@ -1,7 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
 import { ButtonConfigProps, FunctionProps } from "props/general/Button";
-import { CommonProps, DashNode, SemanticDOMProps } from "props/shared/common";
+import {
+    AccessibleAllowClearConfig,
+    AllowClearConfig,
+    CommonProps,
+    DashNode,
+    PickerComponents,
+    SemanticDOMProps,
+} from "props/shared/common";
 import { DashBaseProps, DebounceProps, PersistenceProps } from "props/shared/dash";
 
 type JSONValue = any;
@@ -165,7 +172,9 @@ export interface AutoCompleteProps
               filterOption?: any;
           };
     /** Whether the input may be cleared. */
-    allowClear?: boolean | { clearIcon?: React.ReactNode };
+    allowClear?: boolean | AllowClearConfig;
+    /** Custom suffix content or a named state-based render function. */
+    suffix?: DashNode | FunctionProps;
     /** Whether keyboard selection backfills the input value. */
     backfill?: boolean;
     /** Initial open state of the suggestion popup. */
@@ -212,6 +221,13 @@ export interface BorderBeamProps extends DashBaseProps {
     duration?: number;
     /** Number of evenly distributed beams rendered around the border. Default: 1 */
     count?: number;
+    /** Per-beam settings. When supplied, the array length determines the beam count. */
+    items?: Array<{
+        color?: string | Array<{ color: string; percent: number }>;
+        lineWidth?: number | string;
+        outset?: number | string;
+        size?: number | string;
+    }>;
     /** A solid color or gradient stops with percent values from 0 to 100. */
     color?: string | Array<{ color: string; percent: number }>;
     /** Width of the animated line. Default: 1px. */
@@ -275,7 +291,11 @@ export interface CascaderProps
     /** Initial selected path or paths. */
     defaultValue?: JSONValue;
     /** Whether the current selection may be cleared, or its clear-icon configuration. */
-    allowClear?: boolean | { clearIcon?: React.ReactNode };
+    allowClear?: boolean | AllowClearConfig;
+    /** Select parents and children independently in multiple mode. */
+    checkStrictly?: boolean;
+    /** Custom suffix content or a named state-based render function. */
+    suffix?: DashNode | FunctionProps;
     /** Whether the popup is initially open. */
     defaultOpen?: boolean;
     /** Whether multiple selection is enabled. */
@@ -518,6 +538,8 @@ export interface ConfigProviderProps extends PersistenceProps {
     warning?: { strict?: boolean };
     /** Alert global configuration. */
     alert?: any;
+    /** AutoComplete global configuration, including allowClear. */
+    autoComplete?: any;
     /** Affix global configuration. */
     affix?: any;
     /** Anchor global configuration. */
@@ -762,7 +784,9 @@ export interface DatePickerProps
     /** Whether to show time picker. */
     showTime?: any;
     /** Whether the selected date can be cleared. */
-    allowClear?: boolean | { clearIcon?: React.ReactNode };
+    allowClear?: boolean | AccessibleAllowClearConfig;
+    /** Custom suffix content. Prefer this to suffixIcon. */
+    suffix?: React.ReactNode;
     /** Whether the picker popup is initially open. */
     defaultOpen?: boolean;
     /** Named function reference returning the popup container element. */
@@ -817,8 +841,8 @@ export interface DatePickerProps
     panelRender?: FunctionProps;
     /** Named tag rendering function used by multiple selection. */
     tagRender?: FunctionProps;
-    /** Panel component overrides. */
-    components?: Record<string, JSONValue>;
+    /** Named component factories for picker panels and footer buttons. */
+    components?: PickerComponents;
     /** Placement of the picker popup. */
     placement?: Placement;
     /** Preset date definitions. Values may be serialized dates or named functions that return a date. */
@@ -951,7 +975,7 @@ export interface FormProps extends AntdComponentProps, SemanticDOMProps {
     /** Custom validation feedback icons. */
     feedbackIcons?: any;
     /** Alignment of form item labels. */
-    labelAlign?: "left" | "right";
+    labelAlign?: "start" | "end" | "left" | "right";
     /** Whether long labels can wrap. */
     labelWrap?: boolean;
     /** Form-level label tooltip configuration. */
@@ -1018,7 +1042,7 @@ export interface FormItemProps extends AntdComponentProps {
     /** Native label target id. */
     htmlFor?: string;
     /** Alignment of this form item's label. */
-    labelAlign?: "left" | "right";
+    labelAlign?: "start" | "end" | "left" | "right";
     /** Layout override for this form item. */
     layout?: "horizontal" | "vertical";
     /** Whether or when the item rerenders after form updates. */
@@ -1052,7 +1076,7 @@ export interface InputProps extends AntdComponentProps, ControlledValueProps, De
     /** Placeholder text. */
     placeholder?: string;
     /** Whether to allow clearing. */
-    allowClear?: boolean | Record<string, JSONValue>;
+    allowClear?: boolean | AccessibleAllowClearConfig;
     /** Maximum character count. */
     maxLength?: number;
     /** Whether to show character count. */
@@ -1082,6 +1106,10 @@ export interface InputProps extends AntdComponentProps, ControlledValueProps, De
 }
 
 export interface InputNumberProps extends AntdComponentProps, ControlledValueProps, DebounceProps, SemanticDOMProps {
+    /** Show a clear button, with optional icon and accessibility settings. */
+    allowClear?: boolean | AccessibleAllowClearConfig;
+    /** Number of clear-button activations. Read-only. */
+    n_clear?: number;
     /** Placeholder text. */
     placeholder?: string;
     /** Minimum value. */
@@ -1154,7 +1182,7 @@ export interface MentionsProps
     /** Split text. */
     split?: string;
     /** Whether to allow clearing. */
-    allowClear?: boolean | { clearIcon?: React.ReactNode; disabled?: boolean };
+    allowClear?: boolean | AccessibleAllowClearConfig;
     /** Automatically resize the textarea. */
     autoSize?: boolean | { minRows?: number; maxRows?: number };
     /** Whether the input receives focus when mounted. */
@@ -1504,7 +1532,11 @@ export interface SelectProps
     /** Select mode. */
     mode?: "multiple" | "tags";
     /** Whether to allow clearing. */
-    allowClear?: boolean | { clearIcon?: React.ReactNode };
+    allowClear?: boolean | AllowClearConfig;
+    /** Browser autocomplete behavior for the search input. */
+    autoComplete?: string;
+    /** Custom suffix content or a named state-based render function. */
+    suffix?: DashNode | FunctionProps;
     /** Whether search is enabled. */
     showSearch?:
         | boolean
@@ -1637,6 +1669,8 @@ export interface SkeletonNodeProps extends Omit<AntdComponentProps, "disabled">,
 }
 
 export interface SliderProps extends Omit<AntdComponentProps, "disabled">, ControlledValueProps, SemanticDOMProps {
+    /** IDs of accessible descriptions for a handle, or one ID per range handle. */
+    ariaDescribedByForHandle?: string | string[];
     /** Minimum value. */
     min?: number;
     /** Maximum value. */
@@ -1797,7 +1831,11 @@ export interface TimePickerProps
     /** Whether to use 12-hour format. */
     use12Hours?: boolean;
     /** Whether the selected time can be cleared. */
-    allowClear?: boolean | Record<string, JSONValue>;
+    allowClear?: boolean | AccessibleAllowClearConfig;
+    /** Custom suffix content. Prefer this to suffixIcon. */
+    suffix?: React.ReactNode;
+    /** Named component factories for picker panels and the nowButton/okButton footer buttons. */
+    components?: PickerComponents;
     /** Named function reference returning the popup container element. */
     getPopupContainer?: FunctionProps;
     /** Initial uncontrolled selected value. */
@@ -1975,7 +2013,9 @@ export interface TreeSelectProps
     /** Tree checkable mode. */
     treeCheckable?: boolean;
     /** Whether the selected value can be cleared. */
-    allowClear?: boolean | { clearIcon?: React.ReactNode };
+    allowClear?: boolean | AllowClearConfig;
+    /** Custom suffix content or a named state-based render function. */
+    suffix?: DashNode | FunctionProps;
     /** Whether the popup is initially open. */
     defaultOpen?: boolean;
     /** Named function reference returning the popup container element. */

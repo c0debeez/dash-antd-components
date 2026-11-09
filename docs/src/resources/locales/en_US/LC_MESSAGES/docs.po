@@ -26958,3 +26958,15 @@ msgstr "Show / hide"
 
 msgid "content.动画预览"
 msgstr "Animation preview"
+
+msgid "demo.typography-shimmer.title"
+msgstr "Text shimmer"
+
+msgid "demo.typography-shimmer.description"
+msgstr "Animate text with shimmer and configure motion and wait durations separately."
+
+msgid "demo.border-beam-items.title"
+msgstr "Individual beams"
+
+msgid "demo.border-beam-items.description"
+msgstr "Use items to set the color, line width and size of each beam."

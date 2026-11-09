@@ -279,57 +279,74 @@ def configure_dash(app: Dash, *, dev_tools: bool = False) -> None:
                                                     [
                                                         html.Div(
                                                             [
-                                                                dac.Input(
-                                                                    id="search-query",
-                                                                    value="",
-                                                                    placeholder=text(
-                                                                        "search_placeholder",
-                                                                        "zh-cn",
-                                                                    ),
-                                                                    **cast(
-                                                                        Any,
-                                                                        {"data-locale": "zh-cn"},
-                                                                    ),
-                                                                    allowClear=True,
-                                                                    autoFocus=False,
-                                                                    debounce=250,
-                                                                    prefix=dac.Icon(
-                                                                        id="search-input-icon",
-                                                                        icon="search-outlined",
-                                                                        className="max-md:hidden",
-                                                                        style={
-                                                                            "fontSize": 16,
-                                                                            "width": 16,
-                                                                            "height": 16,
-                                                                        },
-                                                                    ),
-                                                                    suffix=html.Kbd(
-                                                                        "Ctrl K",
+                                                                dac.BorderBeam(
+                                                                    dac.Input(
+                                                                        id="search-query",
+                                                                        value="",
+                                                                        placeholder=text(
+                                                                            "search_placeholder",
+                                                                            "zh-cn",
+                                                                        ),
+                                                                        **cast(
+                                                                            Any,
+                                                                            {"data-locale": "zh-cn"},
+                                                                        ),
+                                                                        allowClear=True,
+                                                                        autoFocus=False,
+                                                                        debounce=250,
+                                                                        prefix=dac.Icon(
+                                                                            id="search-input-icon",
+                                                                            icon="search-outlined",
+                                                                            className="max-md:hidden",
+                                                                            style={
+                                                                                "fontSize": 16,
+                                                                                "width": 16,
+                                                                                "height": 16,
+                                                                            },
+                                                                        ),
+                                                                        suffix=html.Kbd(
+                                                                            "",
+                                                                            id="search-shortcut",
+                                                                            className=(
+                                                                                "hidden min-w-12 rounded-md border border-solid "
+                                                                                "border-[#e4e8ec] bg-[#f0f3f6] px-1.5 py-0.5 "
+                                                                                "dark:border-[#30363d] dark:bg-[#1c232d] "
+                                                                                "text-center font-mono text-[11px] font-medium "
+                                                                                "leading-4 md:inline"
+                                                                            ),
+                                                                        ),
                                                                         className=(
-                                                                            "hidden min-w-12 rounded-md border border-solid "
-                                                                            "border-[#e4e8ec] bg-[#f0f3f6] px-1.5 py-0.5 "
-                                                                            "dark:border-[#30363d] dark:bg-[#1c232d] "
-                                                                            "text-center font-mono text-[11px] font-medium "
-                                                                            "leading-4 md:inline"
+                                                                            "h-10! w-full rounded-full! px-3.5! "
+                                                                            "border-[#c8cfd7]! hover:border-[#8c959f]! "
+                                                                            "focus-within:border-[#1677ff]! "
+                                                                            "bg-[#f7f8f9]! hover:bg-white! "
+                                                                            "focus-within:bg-white! "
+                                                                            "dark:border-[#30363d]! dark:bg-[#161b22]! "
+                                                                            "dark:hover:border-[#6e7681]! "
+                                                                            "dark:hover:bg-[#161b22]! "
+                                                                            "dark:focus-within:bg-[#161b22]! "
+                                                                            "dark:focus-within:border-[#58a6ff]! "
+                                                                            "dark:[&_.ant-input]:text-[#e6edf3]! "
+                                                                            "dark:[&_.ant-input::placeholder]:text-[#8b949e]! "
+                                                                            "[&_.ant-input]:text-sm "
+                                                                            "[&_.ant-input]:font-medium "
+                                                                            "[&_.ant-input-prefix]:me-2.5! "
+                                                                            "[&_.ant-input-suffix]:ms-2! "
+                                                                            "[&_.ant-input::placeholder]:font-normal"
                                                                         ),
                                                                     ),
-                                                                    className=(
-                                                                        "h-10! w-full rounded-full! px-3.5! "
-                                                                        "border-[#c8cfd7]! hover:border-[#8c959f]! "
-                                                                        "focus-within:border-[#1677ff]! "
-                                                                        "bg-[#f7f8f9]! hover:bg-white! focus-within:bg-white! "
-                                                                        "dark:border-[#30363d]! dark:bg-[#161b22]! "
-                                                                        "dark:hover:border-[#6e7681]! "
-                                                                        "dark:hover:bg-[#161b22]! "
-                                                                        "dark:focus-within:bg-[#161b22]! "
-                                                                        "dark:focus-within:border-[#58a6ff]! "
-                                                                        "dark:[&_.ant-input]:text-[#e6edf3]! "
-                                                                        "dark:[&_.ant-input::placeholder]:text-[#8b949e]! "
-                                                                        "[&_.ant-input]:text-sm [&_.ant-input]:font-medium "
-                                                                        "[&_.ant-input-prefix]:me-2.5! "
-                                                                        "[&_.ant-input-suffix]:ms-2! "
-                                                                        "[&_.ant-input::placeholder]:font-normal"
-                                                                    ),
+                                                                    id="search-beam",
+                                                                    color=[
+                                                                        {"color": "#2f54eb", "percent": 0},
+                                                                        {"color": "#722ed1", "percent": 44},
+                                                                        {"color": "#ff85c0", "percent": 100},
+                                                                    ],
+                                                                    count=1,
+                                                                    duration=8,
+                                                                    # Avoid lighting both edges of the 40px input.
+                                                                    size=32,
+                                                                    lineWidth=1,
+                                                                    outset=0,
                                                                 ),
                                                                 html.Div(
                                                                     dac.Menu(

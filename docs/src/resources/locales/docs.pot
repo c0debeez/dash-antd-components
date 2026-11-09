@@ -25862,3 +25862,15 @@ msgstr ""
 
 msgid "content.动画预览"
 msgstr ""
+
+msgid "demo.typography-shimmer.title"
+msgstr ""
+
+msgid "demo.typography-shimmer.description"
+msgstr ""
+
+msgid "demo.border-beam-items.title"
+msgstr ""
+
+msgid "demo.border-beam-items.description"
+msgstr ""

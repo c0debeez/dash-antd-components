@@ -578,7 +578,20 @@ def table_content():
     )
 
 
+def shimmer():
+    return dac.Flex(
+        [
+            dac.Text("Ant Design", shimmer=True),
+            dac.Title("Dash Ant Design", level=4, shimmer={"duration": (1.5, 2)}),
+            dac.Paragraph("Typography", shimmer={"duration": 3}),
+        ],
+        vertical=True,
+        gap="middle",
+    )
+
+
 DEMOS = (
+    DemoSpec("typography-shimmer", "typography", "文字流光", "使用 shimmer 为文本添加流光，分别设置动画和等待时长。", shimmer),
     DemoSpec("typography-basic", "typography", "基础", "文本、标题、段落和链接的组合用法。", basic),
     DemoSpec("typography-title", "typography", "标题组件", "展示 h1 到 h5 五个级别的标题。", title_levels),
     DemoSpec("typography-text", "typography", "文本与链接", "展示文本的状态、装饰和链接样式。", text_styles),

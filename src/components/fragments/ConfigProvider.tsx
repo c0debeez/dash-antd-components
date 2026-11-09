@@ -2,7 +2,7 @@ import React from "react";
 import AntdConfigProvider from "antd/es/config-provider";
 import antdTheme from "antd/es/theme";
 import { ConfigProviderProps } from "props/other";
-import { normalizeRenderProp, renderDashSlot, resolveAntdProps, useAntdLocale } from "utils/antd";
+import { normalizeInputSlots, normalizeRenderProp, renderDashSlot, resolveAntdProps, useAntdLocale } from "utils/antd";
 import { DEFAULT_ANTD_LOCALE } from "utils/locales";
 
 const normalizeTheme = (theme: unknown) => {
@@ -45,6 +45,24 @@ const ConfigProvider = (props: ConfigProviderProps) => {
     delete providerProps.id;
     const Component = AntdConfigProvider as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const resolvedProps = resolveAntdProps(providerProps as unknown as Record<string, unknown>);
+    for (const key of [
+        "input",
+        "inputNumber",
+        "textArea",
+        "mentions",
+        "select",
+        "autoComplete",
+        "cascader",
+        "treeSelect",
+        "datePicker",
+        "rangePicker",
+        "timePicker",
+    ]) {
+        const config = resolvedProps[key];
+        if (config && typeof config === "object") {
+            resolvedProps[key] = normalizeInputSlots(config as Record<string, unknown>, ["props", key]);
+        }
+    }
     resolvedProps.renderEmpty = normalizeRenderProp(resolvedProps.renderEmpty, ["props", "renderEmpty"], true);
     const locale = useAntdLocale(props.locale) || DEFAULT_ANTD_LOCALE;
 

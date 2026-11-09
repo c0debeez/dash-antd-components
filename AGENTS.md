@@ -8,8 +8,8 @@ This file is the operational handoff for agents working in this repository. Read
 - The docs application and Vercel root live in `docs/`. Python dependencies and tasks are declared in `docs/pyproject.toml` and share the root `uv.lock` and `.venv` locally. The root `tool.uv.sources` override selects the editable component for local development; standalone docs deployment installs the pinned component and splash-plugin releases from PyPI without parent/sibling checkouts. Do not add workspace/path overrides to `docs/pyproject.toml`. Docs-only JavaScript tools live in `docs/package.json` and share the root pnpm lockfile. Do not add docs dependencies to the component's published runtime requirements.
 - Do not commit or stage changes unless explicitly asked; leave the worktree dirty and summarize your edits (files touched, commands run, remaining failures) in your final handoff message.
 - Work with edits already present in a file. Do not use `git checkout --`, `git reset --hard`, or broad generated-file cleanup.
-- Current package version is `0.1.1`; the React package is `dash-ant-design` and the Python namespace is `dash_antd_components`.
-- Ant Design is pinned to `^6.6.8`. The component requires Dash `>=3.0.0`, builds against React/ReactDOM `18.3.1` and React 18 type definitions, and does not change Dash's selected React runtime on import. React 19 remains optional. Docs development and tests pin Dash `4.5.0`, default to React `18.3.1` and require Python `>=3.13`. PDFViewer and its dependencies/resources/examples are removed; do not restore them.
+- Current package version is `0.1.3`; the React package is `dash-ant-design` and the Python namespace is `dash_antd_components`.
+- Ant Design is pinned to `^6.7.0`. The component requires Dash `>=3.0.0`, builds against React/ReactDOM `18.3.1` and React 18 type definitions, and does not change Dash's selected React runtime on import. React 19 remains optional. Docs development and tests pin Dash `4.5.0`, default to React `18.3.1` and require Python `>=3.13`. PDFViewer and its dependencies/resources/examples are removed; do not restore them.
 - Devtools Plus is a docs-only Git dependency pinned to the `c0debeez/dash-devtools-plus` fork. Its source clone is `/home/ubuntu/projects/dash-devtools-plus`, on `fix/host-theme`; do not vendor it under `packages/` or add it as a workspace member. Rebuild and push assets before updating the full `rev` in `docs/pyproject.toml` and regenerating `uv.lock`.
 - G6, L7, and X6 sources/docs/tests are currently removed in the worktree. Treat this as existing project direction, not collateral to restore.
 - Legacy public compound wrappers are being removed in favor of modern JSON APIs: Tabs `items`, Collapse `items`, Timeline `items`, Menu `items`, Table `columns`, and Tree `treeData`. Do not remove legitimate child APIs such as Layout, Card, Skeleton, Typography, or Table summary components.
@@ -35,7 +35,7 @@ This file is the operational handoff for agents working in this repository. Read
 
 ## Technology Stack
 
-- TypeScript 5.9, React 18 build/type baseline with React 19-compatible wrappers, Ant Design 6.6
+- TypeScript 5.9, React 18 build/type baseline with React 19-compatible wrappers, Ant Design 6.7
 - Plotly Dash component generation through `dash-generate-components`
 - Webpack 5 with `@plotly/webpack-dash-dynamic-import`
 - AntV G2 and S2 exposed as the lazy `Chart` and `Sheet` extensions, plus Infographic

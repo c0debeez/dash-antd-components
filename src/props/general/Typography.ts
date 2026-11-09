@@ -99,6 +99,8 @@ export interface TypographyActionsConfig {
 }
 
 export interface BlockProps extends TypographyProps, PersistenceProps {
+    /** Animate a text shimmer. Duration is seconds, or [motionTime, waitTime]. */
+    shimmer?: boolean | { duration?: number | [number, number] };
     /** The children of this component */
     children?: React.ReactNode;
     /** Set the title of typography. */

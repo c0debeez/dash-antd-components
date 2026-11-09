@@ -29,7 +29,15 @@ const Pagination = (props: PaginationProps) => {
     const resolvedComponents = resolveProp(components, functionContext) as React.ComponentProps<
         typeof AntdPagination
     >["components"];
-    const onChange = useCallback((current: number, pageSize: number) => setProps?.({ current, pageSize }), [setProps]);
+    const onChange = useCallback(
+        (current: number, pageSize: number, info?: { recommendPage?: number }) =>
+            setProps?.({
+                current,
+                pageSize,
+                ...(info?.recommendPage === undefined ? {} : { recommendPage: info.recommendPage }),
+            }),
+        [setProps]
+    );
     const onShowSizeChange = useCallback(
         (current: number, pageSize: number) =>
             setProps?.({

@@ -94,6 +94,48 @@ test('recovered schemas continue rejecting invalid values', () => {
     for (const [name, prop, value] of cases) assert.ok(check(components, name, prop, value), `${name}.${prop}`);
 });
 
+test('Ant Design 6.7 props accept JSON and Dash slots without widening scalar contracts', () => {
+    const components = generatedValidators();
+    const cases = [
+        ['BorderBeam', 'items', [{color: [{color: '#1677ff', percent: 0}], lineWidth: 2, size: 60}, {color: '#52c41a'}]],
+        ['Text', 'shimmer', {duration: [1, 2]}],
+        ['Paragraph', 'shimmer', true],
+        ['Title', 'shimmer', {duration: 2}],
+        ['Link', 'shimmer', true],
+        ['Space', 'align', 'stretch'],
+        ['Form', 'labelAlign', 'start'],
+        ['FormItem', 'labelAlign', 'end'],
+        ['Slider', 'ariaDescribedByForHandle', ['start-help', 'end-help']],
+        ['Listy', 'scrollWidth', 600],
+        ['Listy', 'rowHoverable', false],
+        ['Tabs', 'more', {open: true, icon: descriptor()}],
+        ['Table', 'expandable', {showExpandAll: true, columnTitle: {function: 'test.title'}}],
+        ['Cascader', 'checkStrictly', true],
+        ['CascaderPanel', 'checkStrictly', true],
+        ['Select', 'autoComplete', 'off'],
+        ['CheckboxGroup', 'classNames', {root: 'group', itemLabel: 'label'}],
+        ['RadioGroup', 'styles', {itemLabel: {color: 'red'}}],
+    ];
+    for (const name of ['DatePicker', 'DateRangePicker', 'TimePicker', 'TimeRangePicker', 'Select', 'AutoComplete', 'Cascader', 'TreeSelect']) {
+        cases.push([name, 'suffix', descriptor()]);
+        cases.push([name, 'allowClear', {clearIcon: descriptor(), disabled: false, tabIndex: -1}]);
+    }
+    for (const name of ['Input', 'InputNumber', 'TextAreaInput', 'SearchInput', 'PasswordInput', 'Mentions']) {
+        cases.push([name, 'allowClear', {clearIcon: descriptor(), disabled: false, tabIndex: -1, label: 'Clear'}]);
+    }
+    for (const name of ['Select', 'AutoComplete', 'Cascader', 'TreeSelect']) {
+        cases.push([name, 'suffix', {function: 'test.suffix'}]);
+    }
+    for (const [name, prop, value] of cases) assert.equal(check(components, name, prop, value), null, `${name}.${prop}`);
+    for (const [name, prop, value] of [
+        ['BorderBeam', 'items', [{color: [{color: '#fff', percent: 'wrong'}]}]],
+        ['Text', 'shimmer', {duration: 'wrong'}],
+        ['InputNumber', 'allowClear', {tabIndex: 'wrong'}],
+        ['Cascader', 'checkStrictly', 'wrong'],
+        ['Tabs', 'more', {open: 'wrong'}],
+    ]) assert.ok(check(components, name, prop, value), `${name}.${prop}`);
+});
+
 test('serialized slot validator normalization is idempotent', async () => {
     const { normalizePropTypes } = await import('../../scripts/normalize-proptypes.mjs');
     const source = fs.readFileSync('dash_antd_components/proptypes.js', 'utf8');

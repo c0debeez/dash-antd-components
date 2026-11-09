@@ -37,7 +37,7 @@ def test_time_controls_retain_selections_and_submit_formatted_values(dash_duo):
             field.send_keys(Keys.CONTROL, "a")
             field.send_keys(value)
             field.send_keys(Keys.ENTER)
-        buttons = dash_duo.find_elements(".ant-picker-dropdown:not(.ant-picker-dropdown-hidden) .ant-picker-ok button")
+        buttons = dash_duo.find_elements(".ant-picker-dropdown:not(.ant-picker-dropdown-hidden) button.ant-picker-ok")
         for button in buttons:
             if (
                 button.is_displayed()

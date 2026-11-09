@@ -4,6 +4,7 @@ import { CascaderProps } from "props/dataEntry/Cascader";
 import {
     cleanAntdProps,
     normalizeOptions,
+    normalizeInputSlots,
     renderDashSlotAtPath,
     renderRefableSlot,
     sanitizeForDash,
@@ -151,7 +152,7 @@ const Cascader = (props: CascaderProps) => {
 
     return withDefaultConfigProvider(
         <Component
-            {...resolvedAntdProps}
+            {...normalizeInputSlots(resolvedAntdProps, [...componentPath, "props"])}
             allowClear={allowClear}
             displayRender={displayRender}
             loadData={resolvedLoadData === undefined ? undefined : loadData}

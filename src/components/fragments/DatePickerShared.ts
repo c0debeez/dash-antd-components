@@ -1,6 +1,6 @@
 import React from "react";
 import type { Dayjs } from "dayjs";
-import { renderDashSlotAtPath } from "utils/antd";
+import { normalizePickerComponents, renderDashSlotAtPath } from "utils/antd";
 import { getContextPath } from "utils/dash3";
 import { DatePickerType, parseDatePickerValue } from "utils/datePicker";
 
@@ -21,6 +21,9 @@ const normalizePresetValue = (
 export const normalizeDatePickerProps = (props: PickerProps, picker: DatePickerType, format: unknown): PickerProps => {
     const normalized = { ...props };
     const componentPath = getContextPath();
+    if (normalized.components !== undefined) {
+        normalized.components = normalizePickerComponents(normalized.components, componentPath);
+    }
 
     for (const key of ["cellRender", "fullCellRender", "panelRender", "renderExtraFooter"] as const) {
         const renderer = normalized[key];

@@ -56,9 +56,18 @@ def test_picker_defaults_and_explicit_clears(dash_duo):
     )
     assert isinstance(hour, WebElement)
     hour.click()
-    for button in dash_duo.find_elements(".ant-picker-dropdown:not(.ant-picker-dropdown-hidden) .ant-picker-ok button"):
-        if button.is_displayed() and button.is_enabled():
-            button.click()
+    confirm = wait.until(
+        lambda _driver: next(
+            (
+                button
+                for button in dash_duo.find_elements(".ant-picker-dropdown:not(.ant-picker-dropdown-hidden) button.ant-picker-ok")
+                if button.is_displayed() and button.is_enabled()
+            ),
+            None,
+        )
+    )
+    assert isinstance(confirm, WebElement)
+    confirm.click()
     dash_duo.find_element("#case-date").click()
     wait.until(
         lambda _driver: dash_duo.find_element("#case-12-hour input").get_attribute("value") == "02:20:30 下午",
