@@ -2946,6 +2946,84 @@ msgstr ""
 msgid "api.DragDropProvider.axis"
 msgstr ""
 
+msgid "api.AutoComplete.suffix"
+msgstr ""
+
+msgid "api.BorderBeam.items"
+msgstr ""
+
+msgid "api.Cascader.checkStrictly"
+msgstr ""
+
+msgid "api.Cascader.suffix"
+msgstr ""
+
+msgid "api.CascaderPanel.checkStrictly"
+msgstr ""
+
+msgid "api.ConfigProvider.autoComplete"
+msgstr ""
+
+msgid "api.DatePicker.suffix"
+msgstr ""
+
+msgid "api.DateRangePicker.suffix"
+msgstr ""
+
+msgid "api.InputNumber.allowClear"
+msgstr ""
+
+msgid "api.InputNumber.n_clear"
+msgstr ""
+
+msgid "api.Link.shimmer"
+msgstr ""
+
+msgid "api.Listy.scrollWidth"
+msgstr ""
+
+msgid "api.Listy.rowHoverable"
+msgstr ""
+
+msgid "api.Pagination.recommendPage"
+msgstr ""
+
+msgid "api.Paragraph.shimmer"
+msgstr ""
+
+msgid "api.Select.autoComplete"
+msgstr ""
+
+msgid "api.Select.suffix"
+msgstr ""
+
+msgid "api.Slider.ariaDescribedByForHandle"
+msgstr ""
+
+msgid "api.Table.expandedAll"
+msgstr ""
+
+msgid "api.Text.shimmer"
+msgstr ""
+
+msgid "api.TimePicker.suffix"
+msgstr ""
+
+msgid "api.TimePicker.components"
+msgstr ""
+
+msgid "api.TimeRangePicker.suffix"
+msgstr ""
+
+msgid "api.Title.shimmer"
+msgstr ""
+
+msgid "api.TreeSelect.suffix"
+msgstr ""
+
+msgid "api.DragDropProvider.boundarySelector"
+msgstr ""
+
 msgid "api.DragDropProvider.children"
 msgstr ""
 
@@ -22391,40 +22469,42 @@ msgid ""
 "content.infographic list-row-horizontal-icon-arrow\n"
 "data\n"
 "  title 客户增长引擎\n"
-"  desc 多渠道触达与复购提升\n"
+"  desc 八大增长环节的连续增长路径\n"
 "  lists\n"
 "    - label 线索获取\n"
 "      value 18.6\n"
 "      desc 渠道投放与内容获客\n"
-"      icon mdi/rocket-launch\n"
+"      icon magnet\n"
 "    - label 转化提效\n"
 "      value 12.4\n"
 "      desc 线索评分与自动跟进\n"
-"      icon mdi/progress-check\n"
+"      icon funnel\n"
 "    - label 复购提升\n"
 "      value 9.8\n"
 "      desc 会员体系与权益运营\n"
-"      icon mdi/account-sync\n"
+"      icon refresh repeat\n"
 "    - label 口碑传播\n"
 "      value 6.2\n"
 "      desc 社群激励与推荐裂变\n"
-"      icon mdi/account-group\n"
+"      icon megaphone\n"
 "    - label 客户成功\n"
 "      value 7.1\n"
 "      desc 培训支持与使用激活\n"
-"      icon mdi/book-open-page-variant\n"
+"      icon headset\n"
 "    - label 产品增长\n"
 "      value 10.2\n"
 "      desc 试用转化与功能引导\n"
-"      icon mdi/chart-line\n"
+"      icon rocket\n"
 "    - label 数据洞察\n"
 "      value 8.5\n"
 "      desc 关键指标与归因分析\n"
-"      icon mdi/chart-areaspline\n"
+"      icon chart line\n"
 "    - label 生态合作\n"
 "      value 5.4\n"
 "      desc 联合营销与资源互换\n"
-"      icon mdi/handshake"
+"      icon handshake\n"
+"theme\n"
+"  palette #3b82f6 #8b5cf6 #06b6d4 #10b981 #f59e0b #f97316 #ec4899 #14b8a6"
 msgstr ""
 
 msgid "demo.infographic-swot.title"
@@ -25873,4 +25953,10 @@ msgid "demo.border-beam-items.title"
 msgstr ""
 
 msgid "demo.border-beam-items.description"
+msgstr ""
+
+msgid "content.门店"
+msgstr ""
+
+msgid "content.总营收目标"
 msgstr ""

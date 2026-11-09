@@ -349,7 +349,7 @@
           "effective_default": "False",
           "global_config": "ConfigProvider.alert.closable",
           "property": "closable",
-          "python_type": "Union[Dict[str, Any], None, bool]",
+          "python_type": "Union[Closable, None, bool]",
           "react_type": "boolean | ClosableConfig",
           "required": false,
           "version": "-"
@@ -5637,7 +5637,7 @@
           "effective_default": "False",
           "global_config": "ConfigProvider.cascader.searchIcon",
           "property": "showSearch",
-          "python_type": "Union[Dict[str, Any], None, bool]",
+          "python_type": "Union[None, ShowSearch, bool]",
           "react_type": "boolean | { autoClearSearchValue?: boolean; filter?: FunctionProps; limit?: number | false; matchInputWidth?: boolean; render?: FunctionProps; searchIcon?: ReactNode; searchValue?: string; sort?: FunctionProps; }",
           "required": false,
           "version": "-"
@@ -8155,7 +8155,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "items",
-          "python_type": "Optional[Sequence[Dict[str, Any]]]",
+          "python_type": "Optional[Sequence[Items]]",
           "react_type": "{ key?: string | number; label?: ReactNode; children?: ReactNode; extra?: ReactNode; forceRender?: boolean; collapsible?: \"header\" | \"icon\" | \"disabled\"; ... 4 more ...; styles?: Record<...>; }[]",
           "required": false,
           "version": "-"
@@ -14342,7 +14342,7 @@
           "effective_default": "True",
           "global_config": "ConfigProvider.drawer.closable",
           "property": "closable",
-          "python_type": "Union[Dict[str, Any], None, bool]",
+          "python_type": "Union[Closable, None, bool]",
           "react_type": "boolean | DrawerClosableConfig",
           "required": false,
           "version": "-"
@@ -14920,7 +14920,7 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "menu",
-          "python_type": "Optional[Dict[str, Any]]",
+          "python_type": "Optional[Menu]",
           "react_type": "DropdownMenu",
           "required": false,
           "version": "-"
@@ -25035,7 +25035,7 @@
           "effective_default": "True",
           "global_config": "ConfigProvider.modal.closable",
           "property": "closable",
-          "python_type": "Union[Dict[str, Any], None, bool]",
+          "python_type": "Union[Closable, None, bool]",
           "react_type": "boolean | ClosableConfig",
           "required": false,
           "version": "-"
@@ -32376,7 +32376,7 @@
           "effective_default": "mode in ('multiple', 'tags') ? True : False",
           "global_config": "ConfigProvider.select.showSearch",
           "property": "showSearch",
-          "python_type": "Union[Dict[str, Any], None, bool]",
+          "python_type": "Union[None, ShowSearch, bool]",
           "react_type": "boolean | { autoClearSearchValue?: boolean; defaultOpen?: boolean; filterOption?: boolean | FunctionProps; filterSort?: FunctionProps; optionFilterProp?: string | string[]; searchValue?: string; searchIcon?: ReactNode; }",
           "required": false,
           "version": "-"
@@ -42053,8 +42053,8 @@
           "effective_default": "-",
           "global_config": "-",
           "property": "items",
-          "python_type": "Optional[Sequence[Dict[str, Any]]]",
-          "react_type": "Record<string, any>[]",
+          "python_type": "Optional[Sequence[Items]]",
+          "react_type": "{ key?: string | number; title?: ReactNode; content?: ReactNode; icon?: ReactNode; color?: string; loading?: boolean; placement?: \"start\" | \"end\"; className?: string; style?: Record<...>; classNames?: Record<...>; styles?: Record<...>; }[]",
           "required": false,
           "version": "-"
         },
@@ -45345,7 +45345,7 @@
           "effective_default": "False",
           "global_config": "-",
           "property": "treeLine",
-          "python_type": "Union[Dict[str, Any], None, bool]",
+          "python_type": "Union[None, TreeLine, bool]",
           "react_type": "boolean | { showLeafIcon?: ReactNode | FunctionProps; }",
           "required": false,
           "version": "-"
@@ -47729,6 +47729,6 @@
       ]
     }
   },
-  "metadata_sha256": "fdb70b86306212513e84834221eadf44421b4dcb5c6ae544705cf7decbfd1058",
+  "metadata_sha256": "c4a7ea2638606354b1d621d9f78f7a469ff0f0368e7288a218a143110153b357",
   "schema_version": 2
 }

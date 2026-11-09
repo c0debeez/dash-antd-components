@@ -161,8 +161,12 @@ def test_edit_nested_virtual_dynamic_and_style_contracts():
     parents = [node for node in tables(table.nested_table()) if getattr(node, "expandedRowKeys", None)]
     assert [component_props(parent)["size"] for parent in parents] == ["large", "medium", "small"]
     assert all(component_props(parent)["expandedRowKeys"] == ["0"] for parent in parents)
-    virtual = tables(table.virtual_list())[0]
-    assert len(component_props(virtual)["dataSource"]) == 10000
+    virtual_layout = table.virtual_list()
+    virtual = tables(virtual_layout)[0]
+    # Only a small seed is serialized; the clientside callback expands it to 10,000 rows.
+    assert len(component_props(virtual)["dataSource"]) == 4
+    count = next(node for node in components(virtual_layout) if getattr(node, "id", None) == "table-virtual-count")
+    assert component_props(count)["value"] == 10000
     assert component_props(virtual)["rowKey"] == "id"
     assert component_props(virtual)["scroll"] == {"x": 2000, "y": 400}
     assert component_props(virtual)["dataSource"][0]["cellProps"]["group"]["rowSpan"] == 4

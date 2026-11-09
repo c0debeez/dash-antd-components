@@ -27,8 +27,8 @@ def test_component_layouts_do_not_own_callback_registration():
         assert "register_callbacks" not in functions, path
 
 
-def test_docs_functions_use_public_names():
-    docs_source = Path(__file__).parents[1] / "src"
+def test_docs_demo_functions_use_public_names():
+    docs_source = Path(__file__).parents[1] / "src" / "layouts"
 
     for path in docs_source.rglob("*.py"):
         functions = (

@@ -80,7 +80,7 @@ def test_icon_catalog_renders_bounded_clickable_pages_in_both_locales():
     demo = next(demo for demo in DEMOS if demo.id == "icon-catalog")
     assert demo.wide
     assert component_props(component_props(demo.layout_for("en-us"))["children"][0])["children"][0].options[0]["label"] == "All"
-    assert component_props(component_props(demo.layout_for("en-us"))["children"][0])["children"][1].debounce == 1000
+    assert component_props(component_props(demo.layout_for("en-us"))["children"][0])["children"][1].debounce == 500
 
 
 def test_icon_catalog_callback_filters_and_paginates():

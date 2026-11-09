@@ -64,7 +64,7 @@ def direction_switch_icon(direction="ltr"):
     )
 
 
-def theme_menu(locale="zh-cn", theme="system", compact=False, happy=False):
+def theme_menu(locale="zh-cn", theme="system", compact=False, happy=False) -> dac.Dropdown.Menu:
     current_theme = theme if theme in {"system", "light", "dark"} else "system"
 
     def badge(key, selected):
@@ -79,7 +79,7 @@ def theme_menu(locale="zh-cn", theme="system", compact=False, happy=False):
         ("theme-light", "sun-outlined", "light_theme"),
         ("theme-dark", "moon-outlined", "dark_theme"),
     )
-    menu_items = [
+    menu_items: list[dac.Dropdown.MenuItems] = [
         {
             "key": key,
             "icon": dac.Icon(icon=icon),

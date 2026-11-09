@@ -6,7 +6,7 @@ import dash_antd_components as dac
 
 from ...spec import DemoSpec
 
-EVENTS = [
+EVENTS: list[dac.Timeline.Items] = [
     {"content": "创建服务站点 2015-09-01"},
     {"content": "解决初始网络问题 2015-09-01"},
     {"content": "技术测试 2015-09-01"},
@@ -62,14 +62,14 @@ def alternate():
             EVENTS[0],
             {
                 "icon": dac.Icon(icon="clock-circle-outlined", style={"fontSize": 16}),
-                "content": EVENTS[2]["content"],
+                "content": EVENTS[2].get("content"),
             },
         ],
     )
 
 
 def horizontal():
-    items = [
+    items: list[dac.Timeline.Items] = [
         {"content": "初始化"},
         {"content": "开始"},
         {"content": "等待"},
@@ -102,7 +102,7 @@ def custom_icon():
                     },
                 ),
                 "color": "red",
-                "content": EVENTS[2]["content"],
+                "content": EVENTS[2].get("content"),
             },
             EVENTS[3],
         ]
@@ -118,7 +118,7 @@ def mode_end():
             {
                 "icon": dac.Icon(icon="clock-circle-outlined"),
                 "color": "red",
-                "content": EVENTS[2]["content"],
+                "content": EVENTS[2].get("content"),
             },
             EVENTS[3],
         ],
@@ -163,7 +163,7 @@ def title():
 
 
 def title_span():
-    items = [
+    items: list[dac.Timeline.Items] = [
         {"title": "05:10", "content": "创建服务"},
         {"title": "09:03", "content": "解决初始网络问题"},
         {"content": "技术测试"},
@@ -209,7 +209,7 @@ def semantic_items():
 
 
 def semantic_style():
-    items = [
+    items: list[dac.Timeline.Items] = [
         {"title": "2015-09-01", "content": "创建服务站点"},
         {
             "title": "2015-09-01 09:12:11",

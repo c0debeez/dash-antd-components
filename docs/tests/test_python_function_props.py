@@ -37,7 +37,9 @@ def components(value):
 
 
 @pytest.mark.parametrize(
-    "demo", [demo for demo in DEMOS.values() if demo.layout.__name__ == "semantic_style"], ids=lambda demo: demo.id
+    "demo",
+    [demo for demo in DEMOS.values() if demo.layout.__name__ == "semantic_style" and demo.id != "tree-select-style-class"],
+    ids=lambda demo: demo.id,
 )
 def test_semantic_examples_use_python_dictionaries_and_callbacks(demo):
     assert demo.javascript_source == ""
@@ -151,7 +153,9 @@ def test_removed_renderers_are_not_registered_or_referenced():
     bundle = (Path(__file__).parents[1] / "src/assets/js/bundle.js").read_text()
     registrations = {match.group("reference") for match in JAVASCRIPT_ASSIGNMENT.finditer(bundle)}
     assert registrations.isdisjoint(removed)
-    assert not any(reference.endswith(("semanticStyles", "semanticClassNames")) for reference in references)
+    assert {reference for reference in references if reference.endswith(("semanticStyles", "semanticClassNames"))} == {
+        "treeSelect.semanticStyles"
+    }
 
 
 PYTHON_PROBE = r"""

@@ -32,6 +32,10 @@ export interface DropdownMenuItem {
 }
 
 export interface DropdownMenu {
+    /** CSS class for the menu root. */
+    className?: string;
+    /** Inline styles for the menu root. */
+    style?: DashStyle;
     /** Menu entries. */
     items?: DropdownMenuItem[];
     /** Whether menu items can be selected. */

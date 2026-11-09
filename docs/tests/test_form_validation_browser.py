@@ -228,17 +228,20 @@ function fill(input, value) {
 }
 async function checkList() {
     const checks = [];
+    window.pythonProbeState = {checks, errors};
     try {
         await until(() => document.querySelector('#form-passenger-add') &&
-            document.querySelector('#form-passenger-output'), 'List actions and output did not render');
+            document.querySelector('#form-passenger-output') &&
+            document.querySelector('#form-passenger-form button[type="submit"]'),
+            'List actions and output did not render');
         const form = document.querySelector('#form-passenger-form');
         const inputs = () => Array.from(form.querySelectorAll('input'));
         const values = () => inputs().map(input => input.value);
-        const removes = () => Array.from(form.querySelectorAll('button.form-passenger-remove'));
+        const removes = () => Array.from(form.querySelectorAll('.form-passenger-remove'));
         const output = () => document.querySelector('#form-passenger-output').textContent.trim();
         const listError = () => Array.from(form.querySelectorAll('.ant-form-item-explain-error'))
             .some(node => node.textContent === messages.minimum);
-        const submit = document.querySelector('#form-passenger-submit');
+        const submit = form.querySelector('button[type="submit"]');
         const initialOutput = output();
         if (inputs().length || submit.disabled) throw new Error('Initial list must be empty and submittable');
         submit.click();
@@ -268,10 +271,12 @@ async function checkList() {
         checks.push('required-field', 'head-insertion');
 
         fill(inputs()[0], 'Head');
+        await delay();
         document.querySelector('#form-passenger-add').click();
         await until(() => inputs().length === 3, 'Appending a third field failed');
         fill(inputs()[2], 'Tail');
         async function submitNames(expected) {
+            await delay();
             submit.click();
             await until(() => {
                 try { return JSON.stringify(JSON.parse(output()).names) === JSON.stringify(expected); }
@@ -302,6 +307,8 @@ async function checkList() {
     } catch (error) {
         errors.push(String(error));
         errors.push(document.querySelector('#form-passenger-form')?.textContent);
+        errors.push(document.querySelector('#form-passenger-output')?.textContent);
+        errors.push(Array.from(document.querySelectorAll('#form-passenger-form input')).map(input => input.value));
         errors.push(Array.from(document.querySelectorAll('[class*="explain"]')).map(node => node.className));
     }
     const result = document.createElement('pre');

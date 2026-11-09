@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Literal, TypeAlias
+from typing import Literal, TypeAlias
 
 from dash import html
 
@@ -9,7 +9,7 @@ from dash_antd_components.Icon import IconName
 
 from ...spec import DemoSpec
 
-BASE_ITEMS = [
+BASE_ITEMS: list[dac.Dropdown.MenuItems] = [
     {
         "key": "1",
         "label": html.A("第一个菜单项", href="https://www.antgroup.com", target="_blank"),
@@ -45,7 +45,7 @@ def dropdown_trigger(text):
 
 
 def basic():
-    items = [
+    items: list[dac.Dropdown.MenuItems] = [
         BASE_ITEMS[0],
         {
             **BASE_ITEMS[1],
@@ -59,7 +59,7 @@ def basic():
 
 
 def extra():
-    items = [
+    items: list[dac.Dropdown.MenuItems] = [
         {"key": "1", "label": "我的账户", "disabled": True},
         {"type": "divider"},
         {"key": "2", "label": "个人资料", "extra": "⌘P"},
@@ -180,7 +180,7 @@ def event():
 
 
 def dropdown_button():
-    items: list[dict[str, Any]] = [
+    items: list[dac.Dropdown.MenuItems] = [
         {"key": str(index), "label": f"第 {index} 个菜单项", "icon": dac.Icon(icon="user-outlined")} for index in range(1, 5)
     ]
     items[2]["danger"] = True
@@ -241,7 +241,7 @@ def custom_dropdown():
 
 
 def sub_menu():
-    items = [
+    items: list[dac.Dropdown.MenuItems] = [
         {
             "key": "1",
             "type": "group",
@@ -313,7 +313,7 @@ def context_menu():
 
 
 def loading():
-    items = [{"label": "提交并继续", "key": "1"}]
+    items: list[dac.Dropdown.MenuItems] = [{"label": "提交并继续", "key": "1"}]
 
     def compact(button, icon):
         return dac.CompactSpace([button, dac.Dropdown(dac.Button(icon=icon), menu={"items": items})])

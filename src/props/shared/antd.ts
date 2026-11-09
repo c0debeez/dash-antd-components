@@ -54,7 +54,7 @@ export interface ItemsProps {
     items?: any;
 }
 
-export interface ClosableConfig {
+export interface ClosableConfig extends React.AriaAttributes {
     /** Custom close icon. */
     closeIcon?: React.ReactNode;
     /** Whether the close button is disabled. */

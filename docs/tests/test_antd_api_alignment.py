@@ -97,7 +97,10 @@ def test_react_instances_and_imperative_refs_are_not_dash_props():
     components = metadata_by_name()
 
     assert "form" not in components["Form"]["props"]
-    assert {"nativeElement", "scrollTo"}.isdisjoint(components["Table"]["props"])
+    assert "nativeElement" not in components["Table"]["props"]
+    scroll_to = components["Table"]["props"]["scrollTo"]["type"]
+    assert scroll_to["name"] == "shape"
+    assert set(scroll_to["value"]) == {"index", "key", "top"}
 
 
 def test_popconfirm_uses_callback_specific_counters_instead_of_event():

@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { isDash3 } from "utils/dash3";
 
 type AsyncGroup = "data-entry" | "data-display" | "feedback" | "other";
 
@@ -113,10 +114,61 @@ const AsyncFallback = ({ children, retry }: { children: React.ReactNode; retry: 
     return children;
 };
 
+const deferDashChildren = (value: unknown): unknown => {
+    if (React.isValidElement(value)) {
+        const element = value as React.ReactElement<Record<string, unknown>>;
+        if (Array.isArray(element.props.componentPath)) {
+            // Mount the existing Dash wrapper by its public layout path. A deferred
+            // mount must not replay the renderer's private parent-render snapshot:
+            // callbacks may already have updated this path while the chunk loaded.
+            const props = Object.fromEntries(Object.entries(element.props).filter(([name]) => !name.startsWith("_")));
+            return React.createElement(element.type, { ...props, key: element.key });
+        }
+        const props = deferDashChildren(element.props);
+        return props === element.props ? element : React.cloneElement(element, props as Record<string, unknown>);
+    }
+    if (!value || typeof value !== "object") {
+        return value;
+    }
+    if (Array.isArray(value)) {
+        const items = value.map(deferDashChildren);
+        return items.some((item, index) => item !== value[index]) ? items : value;
+    }
+    if (Object.getPrototypeOf(value) !== Object.prototype) {
+        return value;
+    }
+    let changed = false;
+    const entries = Object.entries(value).map(([key, item]) => {
+        const next = deferDashChildren(item);
+        changed ||= next !== item;
+        return [key, next];
+    });
+    return changed ? Object.fromEntries(entries) : value;
+};
+
+const AsyncContent = ({
+    children,
+    mounted,
+}: {
+    children: React.ReactNode;
+    mounted: React.MutableRefObject<boolean>;
+}) => {
+    useEffect(() => {
+        mounted.current = true;
+    }, [mounted]);
+    return children;
+};
+
 /** Keep lazy component positions stable while their shared chunk is loading. */
 export const AsyncBoundary = ({ children, componentName, group, componentProps, fallback }: AsyncBoundaryProps) => {
     const [, setRevision] = useState(0);
+    const mounted = useRef(false);
     const retry = React.useCallback(() => setRevision((revision) => revision + 1), []);
+    // Once mounted, preserve normal parent updates and explicit Dash remounts.
+    const deferredChildren = useMemo(
+        () => (!mounted.current && isDash3() ? (deferDashChildren(children) as React.ReactNode) : children),
+        [children]
+    );
     const placeholder =
         fallback === undefined ? (
             <AsyncPlaceholder componentName={componentName} group={group} componentProps={componentProps} />
@@ -126,7 +178,7 @@ export const AsyncBoundary = ({ children, componentName, group, componentProps, 
 
     return (
         <React.Suspense fallback={<AsyncFallback retry={retry}>{placeholder}</AsyncFallback>}>
-            {children}
+            <AsyncContent mounted={mounted}>{deferredChildren}</AsyncContent>
         </React.Suspense>
     );
 };

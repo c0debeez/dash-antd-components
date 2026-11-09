@@ -40,7 +40,9 @@ def test_sidebar_collapse_uses_local_store_and_factory_icons():
     assert component_props(state)["storage_type"] == "local"
     assert sider.collapsed is False
     assert trigger.shape == "default"
-    assert "h-6! w-6! min-w-6!" in trigger.className
+    assert trigger.type == "text"
+    assert trigger.__dict__["aria-controls"] == "sidebar-menu"
+    assert trigger.__dict__["aria-expanded"] == "true"
     assert trigger.icon.icon == "menu-fold-outlined"
     assert trigger.__dict__["aria-label"] == "收起菜单"
 

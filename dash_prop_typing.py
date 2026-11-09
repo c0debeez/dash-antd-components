@@ -809,7 +809,7 @@ custom_imports: dict[str, list[str]] = {
 
 custom_props: dict[str, dict[str, TypeGenerator]] = {
     "*": _with_style({}),
-    "Alert": _with_semantic_styles({"closable": bool_or_mapping_prop}),
+    "Alert": _with_semantic_styles({}),
     "App": _with_semantic_styles({"message": message_global_config_prop, "notification": notification_global_config_prop}),
     "Avatar": _with_semantic_styles({"size": avatar_size_prop}),
     "AvatarGroup": _with_semantic_styles({"max": mapping_prop, "size": avatar_size_prop}),
@@ -860,10 +860,9 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
         {
             "activeKey": string_or_key_sequence_prop,
             "expandIcon": react_node_or_function_props,
-            "items": item_sequence_prop,
         }
     ),
-    "Timeline": _with_semantic_styles({"items": item_sequence_prop}),
+    "Timeline": _with_semantic_styles({}),
     "Tour": _with_semantic_styles({"steps": item_sequence_prop}),
     "Listy": _with_semantic_styles(
         {
@@ -873,7 +872,7 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "scrollTo": _static_type("ListyScrollToType"),
         }
     ),
-    "Dropdown": _with_semantic_styles({"arrow": bool_or_mapping_prop, "menu": mapping_prop}),
+    "Dropdown": _with_semantic_styles({"arrow": bool_or_mapping_prop}),
     "Masonry": _with_semantic_styles(
         {
             "gutter": masonry_gutter_prop,
@@ -911,7 +910,6 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
         {
             "displayRender": function_props,
             "fieldNames": mapping_prop,
-            "showSearch": bool_or_mapping_prop,
             "value": json_value_prop,
             "options": item_sequence_prop,
         }
@@ -993,7 +991,6 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "defaultValue": json_value_prop,
             "optionRender": function_props,
             "popupRender": function_props,
-            "showSearch": bool_or_mapping_prop,
             "tagRender": function_props,
             "value": json_value_prop,
             "options": option_sequence_prop,
@@ -1054,7 +1051,6 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "loadData": function_props_or_bool,
             "showSearch": bool_or_mapping_prop,
             "treeDataSimpleMode": bool_or_mapping_prop,
-            "treeLine": bool_or_mapping_prop,
             "treeTitleRender": function_props,
             "switcherIcon": react_node_or_function_props,
             "value": json_value_prop,
@@ -1132,7 +1128,6 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
     "Drawer": _with_semantic_styles(
         {
             "resizable": bool_or_mapping_prop,
-            "closable": bool_or_mapping_prop,
             "mask": bool_or_mapping_prop,
             "focusable": bool_or_mapping_prop,
             "getContainer": function_props_or_bool,
@@ -1142,7 +1137,6 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
     "Modal": _with_semantic_styles(
         {
             "footer": react_node_or_function_props,
-            "closable": bool_or_mapping_prop,
             "mask": bool_or_mapping_prop,
             "width": string_or_number_prop,
             "okButtonProps": mapping_prop,

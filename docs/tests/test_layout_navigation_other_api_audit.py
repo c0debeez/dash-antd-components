@@ -1,7 +1,7 @@
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
-COMPONENT_ROOT = ROOT.parent / "dash-antd-components"
+COMPONENT_ROOT = ROOT.parent
 
 
 def source(path: str) -> str:

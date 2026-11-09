@@ -87,6 +87,12 @@ def test_custom_typing_preserves_all_component_types_extracted_by_dash_docgen():
             )
             generated_shapes = "\n".join(shapes.get(component_name, {}).values())
 
+            # Table records and locale dictionaries intentionally allow arbitrary
+            # application values as well as component-valued cells.
+            if component_name == "Table" and prop_name in {"dataSource", "locale"}:
+                assert "Mapping[str, typing.Any]" in annotation
+                continue
+
             assert "Component" in f"{imports}\n{annotation}\n{generated_shapes}", (
                 f"{component_name}.{prop_name} discarded a Dash component type"
             )
@@ -231,7 +237,10 @@ def test_semantic_dom_registry_matches_generated_component_apis():
         component_name for component_name, props in component_props.items() if ("classNames" in props) != ("styles" in props)
     }
 
-    assert exposed_components == set(semantic_dom)
+    # This registry is generated from upstream Ant Design, not DAC extensions.
+    assert exposed_components - {"SliderCaptcha"} == set(semantic_dom)
+    for prop in ("classNames", "styles"):
+        assert set(component_props["SliderCaptcha"][prop]["type"]["value"]) == {"root", "track", "handle", "text"}
     assert not partially_exposed_components
     assert all({"classNames", "styles"}.issubset(component_props[component_name]) for component_name in semantic_dom)
 
@@ -313,11 +322,15 @@ def test_avatar_group_max_accepts_regular_configuration_dicts():
     assert "Dict[str, typing.Any]" in annotation
 
 
-def test_collapse_items_accept_regular_string_keyed_dicts():
+def test_collapse_items_preserve_generated_field_types():
     annotation = str(inspect.signature(dac.Collapse.__init__).parameters["items"].annotation)
 
-    assert dash_prop_typing.custom_props["Collapse"]["items"] is dash_prop_typing.item_sequence_prop
-    assert "Sequence[typing.Dict[str, typing.Any]]" in annotation
+    assert "items" not in dash_prop_typing.custom_props["Collapse"]
+    assert "Sequence" in annotation and "Items" in annotation
+    fields = dac.Collapse.Items.__annotations__
+    assert "bool" in str(fields["forceRender"])
+    assert "Component" in str(fields["children"])
+    assert "Literal" in str(fields["collapsible"])
 
 
 def test_descriptions_items_accept_regular_string_keyed_dicts():
@@ -327,11 +340,15 @@ def test_descriptions_items_accept_regular_string_keyed_dicts():
     assert "Sequence[typing.Dict[str, typing.Any]]" in annotation
 
 
-def test_timeline_items_accept_regular_string_keyed_dicts():
+def test_timeline_items_preserve_generated_field_types():
     annotation = str(inspect.signature(dac.Timeline.__init__).parameters["items"].annotation)
 
-    assert dash_prop_typing.custom_props["Timeline"]["items"] is dash_prop_typing.item_sequence_prop
-    assert "Sequence[typing.Dict[str, typing.Any]]" in annotation
+    assert "items" not in dash_prop_typing.custom_props["Timeline"]
+    assert "Sequence" in annotation and "Items" in annotation
+    fields = dac.Timeline.Items.__annotations__
+    assert "bool" in str(fields["loading"])
+    assert "Component" in str(fields["content"])
+    assert "Literal" in str(fields["placement"])
 
 
 def test_lottie_src_accepts_string_keyed_animation_data():

@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from typing import Any
-
 from dash import html
 
 import dash_antd_components as dac
@@ -11,7 +9,7 @@ from ...spec import DemoSpec
 TEXT = "狗是一种家养动物。它以忠诚和可靠著称，在世界各地的许多家庭中都能作为受欢迎的成员出现。"
 
 
-def collapse_items() -> list[dict[str, Any]]:
+def collapse_items() -> list[dac.Collapse.Items]:
     return [
         {
             "key": str(index),
@@ -53,7 +51,7 @@ def accordion():
 
 
 def nested():
-    nested_items = [{"key": "1", "label": "这是嵌套面板", "children": html.P(TEXT)}]
+    nested_items: list[dac.Collapse.Items] = [{"key": "1", "label": "这是嵌套面板", "children": html.P(TEXT)}]
     items = collapse_items()
     items[0]["children"] = dac.Collapse(items=nested_items, activeKey="1")
     return dac.Collapse(items=items)
@@ -67,15 +65,14 @@ def borderless():
 
 
 def custom():
-    panel_style = {
-        "marginBottom": 24,
-        "background": "var(--ant-color-fill-alter)",
-        "borderRadius": "var(--ant-border-radius-lg)",
-        "border": "none",
-    }
     items = collapse_items()
     for item in items:
-        item["style"] = panel_style
+        item["style"] = {
+            "marginBottom": 24,
+            "background": "var(--ant-color-fill-alter)",
+            "borderRadius": "var(--ant-border-radius-lg)",
+            "border": "none",
+        }
     return dac.Collapse(
         items=items,
         bordered=False,

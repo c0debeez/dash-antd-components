@@ -103,8 +103,8 @@ from .component_helpers import component_props
 def test_demo_card_dark_surface_matches_config_provider_before_hydration():
     card = demo_card(BUTTON_DEMOS[0], lambda path: path)
 
-    assert "dark:bg-[#101723]" in component_props(card)["className"]
-    assert "dark:border-[#263347]" in component_props(card)["className"]
+    assert "dark:bg-[#161b22]" in component_props(card)["className"]
+    assert "dark:border-[#262e38]" in component_props(card)["className"]
     assert component_props(card)["children"][1].__class__ is BUTTON_DEMOS[0].layout().__class__
 
 

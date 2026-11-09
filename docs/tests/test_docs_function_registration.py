@@ -1,9 +1,13 @@
+from fastapi.testclient import TestClient
+
 from src import create_app
 
 
 def test_demo_functions_remain_a_separate_dash_asset():
-    app = create_app()
+    app = create_app({"TESTING": True})
     dash_app = app.state.dash
+    with TestClient(app) as client:
+        assert client.get("/").status_code == 200
     scripts = dash_app._generate_scripts_html()
 
     assert dash_app._got_first_request["setup_server"]

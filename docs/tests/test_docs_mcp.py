@@ -114,12 +114,31 @@ def test_prop_search_prefers_exact_property_names_and_can_scope_component():
     assert all(item["component"] == "Button" for item in results)
 
 
-def test_component_details_hide_deprecated_props_unless_requested():
+def test_component_details_do_not_restore_removed_props():
     current_names = {item["property"] for item in get_component("Divider")["props"]}
     all_names = {item["property"] for item in get_component("Divider", include_deprecated=True)["props"]}
 
     assert "type" not in current_names
-    assert "type" in all_names
+    assert "type" not in all_names
+    assert {"orientation", "vertical"} <= current_names
+
+
+def test_component_details_hide_deprecated_props_unless_requested(monkeypatch):
+    from src import mcp
+
+    definition = mcp.get_component_definition("Divider")
+    monkeypatch.setattr(
+        mcp,
+        "get_component_definition",
+        lambda _: {
+            **definition,
+            "props": [{**prop, "deprecated": prop["property"] == "vertical"} for prop in definition["props"]],
+        },
+    )
+    current_names = {item["property"] for item in get_component("Divider")["props"]}
+    all_names = {item["property"] for item in get_component("Divider", include_deprecated=True)["props"]}
+    assert "vertical" not in current_names
+    assert "vertical" in all_names
 
 
 def test_examples_support_listing_and_localized_source_detail():

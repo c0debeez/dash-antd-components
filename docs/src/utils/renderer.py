@@ -109,7 +109,7 @@ def demo_card(demo, get_relative_path, locale="zh-cn", standalone=False):
     content = demo.layout_for(locale)
     if demo.id.startswith(("pagination-", "transfer-")):
         content = html.Div(content, className=f"usage-{demo.id.split('-', 1)[0]}-demo")
-    menu_items = [
+    menu_items: list[dac.Dropdown.MenuItems] = [
         {
             "key": "code",
             "icon": dac.Icon(icon="code-outlined"),
