@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from "react";
+import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
 import ConfigProvider from "antd/es/config-provider";
 import antdTheme from "antd/es/theme";
 import CheckOutlined from "@ant-design/icons/CheckOutlined";
@@ -12,6 +12,7 @@ const SliderCaptcha = (props: SliderCaptchaProps) => {
     const {
         value = false,
         disabled,
+        size,
         text,
         successText,
         icon,
@@ -30,41 +31,53 @@ const SliderCaptcha = (props: SliderCaptchaProps) => {
     void _duration;
     const { onChange, ...attributes } = rest as typeof rest & { onChange?: (value: boolean) => void };
     const config = useContext(ConfigProvider.ConfigContext);
-    const { componentDisabled } = ConfigProvider.useConfig();
+    const { componentDisabled, componentSize } = ConfigProvider.useConfig();
     const { token } = antdTheme.useToken();
     const root = useRef<HTMLDivElement>(null);
-    const publish = useRef(setProps);
-    publish.current = setProps;
     const handle = useRef<HTMLButtonElement>(null);
     const drag = useRef<{ pointer: number; x: number; width: number; rtl: boolean } | null>(null);
     const started = useRef<number | null>(null);
-    const passed = useRef(value);
+    const current = useRef({ passed: value, progress: value ? 1 : 0, moving: false });
+    const [state, setState] = useState(current.current);
+    const update = useCallback((next: Partial<typeof state>) => {
+        current.current = { ...current.current, ...next };
+        setState(current.current);
+    }, []);
+    const previousValue = useRef(value);
     const count = useRef(n_success);
     count.current = Math.max(count.current, n_success);
-    const [progress, setProgress] = useState(value ? 1 : 0);
-    const [moving, setMoving] = useState(false);
-    const [handleWidth, setHandleWidth] = useState(40);
+    const { passed, progress, moving } = state;
+    const resolvedSize = size ?? componentSize ?? "middle";
+    const height =
+        resolvedSize === "small"
+            ? token.controlHeightSM
+            : resolvedSize === "large"
+              ? token.controlHeightLG
+              : token.controlHeight;
+    const [handleWidth, setHandleWidth] = useState(height);
+    const [canDrag, setCanDrag] = useState(true);
     const direction = dir || config.direction || "ltr";
     const isDisabled = disabled ?? componentDisabled ?? false;
     const english = config.locale?.locale?.startsWith("en");
     const hint = text ?? (english ? "Hold and drag to the end" : "按住滑块，拖动到末端");
     const success = successText ?? (english ? "Verified" : "验证通过");
 
-    const cancel = () => {
+    const cancel = useCallback(() => {
         const pointer = drag.current?.pointer;
         drag.current = null;
         if (pointer !== undefined && handle.current?.hasPointerCapture(pointer))
             handle.current.releasePointerCapture(pointer);
         started.current = null;
-        setMoving(false);
-        setProgress(passed.current ? 1 : 0);
-    };
+        update({ moving: false, progress: current.current.passed ? 1 : 0 });
+    }, [update]);
     useEffect(() => {
-        passed.current = value;
+        if (previousValue.current !== value) {
+            previousValue.current = value;
+            current.current = { ...current.current, passed: value };
+        }
         cancel();
-        publish.current?.({ value });
         // Reset only when the controlled value or interaction constraints change.
-    }, [value, isDisabled, direction]);
+    }, [value, isDisabled, direction, cancel]);
     useEffect(() => {
         let width = root.current?.clientWidth;
         let previousHandleWidth = handle.current?.offsetWidth;
@@ -75,15 +88,16 @@ const SliderCaptcha = (props: SliderCaptchaProps) => {
             width = next;
             previousHandleWidth = nextHandleWidth;
             setHandleWidth(nextHandleWidth);
+            setCanDrag((next ?? 0) > nextHandleWidth);
         });
         if (root.current) observer.observe(root.current);
         if (handle.current) observer.observe(handle.current);
         return () => observer.disconnect();
-    }, []);
+    }, [cancel]);
 
     const complete = () => {
-        if (passed.current || isDisabled) return;
-        passed.current = true;
+        if (current.current.passed || isDisabled || !canDrag) return;
+        current.current = { ...current.current, passed: true };
         const elapsed = Math.max(0, Math.round(performance.now() - (started.current ?? performance.now())));
         cancel();
         count.current += 1;
@@ -91,14 +105,15 @@ const SliderCaptcha = (props: SliderCaptchaProps) => {
         setProps?.({ value: true, duration: elapsed, n_success: count.current });
     };
     const move = (event: React.PointerEvent<HTMLButtonElement>) => {
-        const current = drag.current;
-        if (!current || current.pointer !== event.pointerId) return;
-        const distance = (event.clientX - current.x) * (current.rtl ? -1 : 1);
-        const next = Math.min(1, Math.max(0, distance / current.width));
-        setProgress(next);
+        const active = drag.current;
+        if (!active || active.pointer !== event.pointerId) return;
+        const distance = (event.clientX - active.x) * (active.rtl ? -1 : 1);
+        const next = Math.min(1, Math.max(0, distance / active.width));
+        update({ progress: next });
         if (next >= 1) complete();
     };
-    const color = passed.current ? token.colorTextLightSolid : token.colorTextSecondary;
+    const color = passed ? token.colorTextLightSolid : token.colorTextSecondary;
+    const unavailable = isDisabled || !canDrag;
     return (
         <div
             {...attributes}
@@ -111,13 +126,17 @@ const SliderCaptcha = (props: SliderCaptchaProps) => {
                     color,
                     border: `1px solid ${token.colorBorder}`,
                     borderRadius: token.borderRadius,
+                    height,
+                    "--dac-captcha-size": `${height}px`,
+                    "--dac-captcha-focus": token.colorPrimary,
                     "--dac-captcha-text": token.colorTextSecondary,
                     "--dac-captcha-shine": token.colorTextLightSolid,
                     ...style,
                     ...styles.root,
                 } as React.CSSProperties
             }
-            aria-disabled={isDisabled}
+            aria-disabled={unavailable}
+            data-completed={passed}
             data-dragging={moving}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
@@ -132,24 +151,26 @@ const SliderCaptcha = (props: SliderCaptchaProps) => {
             />
             <div
                 className={["dac-slider-captcha__text", classNames.text].filter(Boolean).join(" ")}
-                style={styles.text}
+                style={{ paddingInline: handleWidth + token.paddingXXS, ...styles.text }}
                 aria-live="polite"
             >
-                <span className={passed.current ? undefined : "dac-slider-captcha__hint"}>
-                    {passed.current ? success : hint}
-                </span>
+                <span className={passed ? undefined : "dac-slider-captcha__hint"}>{passed ? success : hint}</span>
             </div>
             <button
                 ref={handle}
                 type="button"
                 role="slider"
-                aria-label={passed.current ? success : hint}
+                aria-label={props["aria-label"] ?? (passed ? success : hint)}
+                aria-labelledby={props["aria-labelledby"]}
+                aria-describedby={props["aria-describedby"]}
+                aria-invalid={props["aria-invalid"]}
+                aria-required={props["aria-required"]}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(progress * 100)}
-                aria-valuetext={passed.current ? success : `${Math.round(progress * 100)}%`}
-                aria-disabled={isDisabled || passed.current}
-                disabled={isDisabled}
+                aria-valuetext={passed ? success : `${Math.round(progress * 100)}%`}
+                aria-disabled={unavailable || passed}
+                disabled={unavailable}
                 className={["dac-slider-captcha__handle", classNames.handle].filter(Boolean).join(" ")}
                 style={{
                     background: token.colorBgContainer,
@@ -158,7 +179,8 @@ const SliderCaptcha = (props: SliderCaptchaProps) => {
                     ...styles.handle,
                 }}
                 onPointerDown={(event) => {
-                    if (isDisabled || passed.current || !event.isPrimary || event.button !== 0 || drag.current) return;
+                    if (unavailable || current.current.passed || !event.isPrimary || event.button !== 0 || drag.current)
+                        return;
                     const width = (root.current?.clientWidth ?? 0) - event.currentTarget.offsetWidth;
                     if (width <= 0) return;
                     event.preventDefault();
@@ -171,7 +193,7 @@ const SliderCaptcha = (props: SliderCaptchaProps) => {
                         rtl: getComputedStyle(event.currentTarget).direction === "rtl",
                     };
                     started.current = performance.now();
-                    setMoving(true);
+                    update({ moving: true });
                 }}
                 onPointerMove={move}
                 onPointerUp={(event) => {
@@ -183,14 +205,15 @@ const SliderCaptcha = (props: SliderCaptchaProps) => {
                     if (drag.current) cancel();
                 }}
                 onBlur={() => {
-                    if (!drag.current && !passed.current) cancel();
+                    cancel();
                 }}
                 onKeyDown={(event) => {
-                    if (isDisabled || passed.current) return;
+                    if (unavailable || current.current.passed) return;
                     const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
                     const forward = rtl ? "ArrowLeft" : "ArrowRight";
                     const backward = rtl ? "ArrowRight" : "ArrowLeft";
-                    if (![forward, backward, "Home", "End", "Escape"].includes(event.key)) return;
+                    if (![forward, backward, "ArrowUp", "ArrowDown", "Home", "End", "Escape"].includes(event.key))
+                        return;
                     event.preventDefault();
                     if (event.key === "Escape" || event.key === "Home") {
                         cancel();
@@ -202,13 +225,19 @@ const SliderCaptcha = (props: SliderCaptchaProps) => {
                             ? 1
                             : Math.max(
                                   0,
-                                  Math.min(1, Math.round(progress * 10 + (event.key === forward ? 1 : -1)) / 10)
+                                  Math.min(
+                                      1,
+                                      Math.round(
+                                          current.current.progress * 10 +
+                                              ([forward, "ArrowUp"].includes(event.key) ? 1 : -1)
+                                      ) / 10
+                                  )
                               );
-                    setProgress(next);
+                    update({ progress: next });
                     if (next >= 1) complete();
                 }}
             >
-                {passed.current
+                {passed
                     ? renderDashSlot(successIcon ?? <CheckOutlined />)
                     : renderDashSlot(
                           icon ?? (

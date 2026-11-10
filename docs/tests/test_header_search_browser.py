@@ -53,7 +53,7 @@ def test_header_search_beam_and_shortcut(dash_duo, tmp_path, platform, label, ti
     assert dash_duo.driver.execute_script(
         """
         const resources = performance.getEntriesByType('resource');
-        return resources.filter(item => new URL(item.name).pathname.endsWith('/async-data-entry.js')).length === 1
+        return resources.filter(item => new URL(item.name).pathname.endsWith('/async-form-controls.js')).length === 1
             && !resources.some(item => new URL(item.name).pathname.includes('/async-border-beam'));
         """
     )

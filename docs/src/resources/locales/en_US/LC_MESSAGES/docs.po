@@ -26912,6 +26912,15 @@ msgstr "Theme preview"
 msgid "api.SliderCaptcha.value"
 msgstr "Whether the interaction is completed. Set False to reset; not a security credential."
 
+msgid "api.SliderCaptcha.size"
+msgstr "Control size, inherited from ConfigProvider when omitted."
+
+msgid "demo.captcha-sizes.title"
+msgstr "Sizes"
+
+msgid "demo.captcha-sizes.description"
+msgstr "Three control sizes, inherited from ConfigProvider by default."
+
 msgid "api.SliderCaptcha.disabled"
 msgstr "Disable pointer and keyboard interaction."
 

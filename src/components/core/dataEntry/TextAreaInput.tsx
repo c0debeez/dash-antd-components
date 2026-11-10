@@ -3,7 +3,7 @@ import { TextAreaInputProps } from "props/shared/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyTextAreaInput = React.lazy(
-    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/TextAreaInput")
+    () => import(/* webpackChunkName: "async-form-controls" */ "../../fragments/async/dataEntry/TextAreaInput")
 );
 
 /** Input.TextArea */

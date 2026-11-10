@@ -5,7 +5,7 @@ import { getLoadingState } from "utils/dash3";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyBorderBeam = React.lazy(
-    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/BorderBeam")
+    () => import(/* webpackChunkName: "async-form-controls" */ "../../fragments/async/dataEntry/BorderBeam")
 );
 
 /** BorderBeam */

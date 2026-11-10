@@ -7,6 +7,8 @@ export interface SliderCaptchaProps extends DashBaseProps {
     value?: boolean;
     /** Disable pointer and keyboard interaction. */
     disabled?: boolean;
+    /** Control size, inherited from ConfigProvider when omitted. */
+    size?: "small" | "medium" | "large";
     /** Instruction shown before completion. */
     text?: string;
     /** Text shown after completion. */

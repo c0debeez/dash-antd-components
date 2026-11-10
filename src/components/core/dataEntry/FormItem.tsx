@@ -3,7 +3,7 @@ import { FormItemProps } from "props/dataEntry/FormItem";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyFormItem = React.lazy(
-    () => import(/* webpackChunkName: "async-form-upload" */ "../../fragments/async/dataEntry/FormItem")
+    () => import(/* webpackChunkName: "async-form-controls" */ "../../fragments/async/dataEntry/FormItem")
 );
 
 /** FormItem */

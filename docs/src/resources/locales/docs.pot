@@ -25814,6 +25814,15 @@ msgstr ""
 msgid "api.SliderCaptcha.value"
 msgstr ""
 
+msgid "api.SliderCaptcha.size"
+msgstr ""
+
+msgid "demo.captcha-sizes.title"
+msgstr ""
+
+msgid "demo.captcha-sizes.description"
+msgstr ""
+
 msgid "api.SliderCaptcha.disabled"
 msgstr ""
 

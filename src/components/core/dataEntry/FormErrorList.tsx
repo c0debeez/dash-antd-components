@@ -3,7 +3,7 @@ import { FormErrorListProps } from "props/shared/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyFormErrorList = React.lazy(
-    () => import(/* webpackChunkName: "async-form-upload" */ "../../fragments/async/dataEntry/FormErrorList")
+    () => import(/* webpackChunkName: "async-form-controls" */ "../../fragments/async/dataEntry/FormErrorList")
 );
 
 /** Form.ErrorList */

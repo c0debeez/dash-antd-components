@@ -26905,6 +26905,15 @@ msgstr "主题预览"
 msgid "api.SliderCaptcha.value"
 msgstr "是否完成交互；设为 False 重置，此值不能作为安全凭据"
 
+msgid "api.SliderCaptcha.size"
+msgstr "控件尺寸，未设置时跟随 ConfigProvider。"
+
+msgid "demo.captcha-sizes.title"
+msgstr "尺寸"
+
+msgid "demo.captcha-sizes.description"
+msgstr "提供三种尺寸，默认跟随 ConfigProvider。"
+
 msgid "api.SliderCaptcha.disabled"
 msgstr "禁用鼠标、触摸和键盘交互"
 

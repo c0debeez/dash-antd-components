@@ -34702,6 +34702,19 @@
           "category": "component",
           "constructor_default": "None",
           "deprecated": false,
+          "description": "Control size, inherited from ConfigProvider when omitted.",
+          "effective_default": "-",
+          "global_config": "-",
+          "property": "size",
+          "python_type": "Optional[Literal['small', 'medium', 'large']]",
+          "react_type": "\"small\" | \"medium\" | \"large\"",
+          "required": false,
+          "version": "-"
+        },
+        {
+          "category": "component",
+          "constructor_default": "None",
+          "deprecated": false,
           "description": "Instruction shown before completion.",
           "effective_default": "-",
           "global_config": "-",
@@ -47729,6 +47742,6 @@
       ]
     }
   },
-  "metadata_sha256": "c4a7ea2638606354b1d621d9f78f7a469ff0f0368e7288a218a143110153b357",
+  "metadata_sha256": "199b0a19721c53bdedbb48d9f4ea5ecb62e1d7e54fa0966edca98ceb7d03f2cf",
   "schema_version": 2
 }

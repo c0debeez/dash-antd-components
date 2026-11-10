@@ -3,7 +3,7 @@ import { FormListProps } from "props/shared/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyFormList = React.lazy(
-    () => import(/* webpackChunkName: "async-form-upload" */ "../../fragments/async/dataEntry/FormList")
+    () => import(/* webpackChunkName: "async-form-controls" */ "../../fragments/async/dataEntry/FormList")
 );
 
 /** Form.List using a named browser-side render function. */

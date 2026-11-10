@@ -42,6 +42,15 @@ def customized():
     )
 
 
+def sizes():
+    return dac.Flex(
+        [dac.SliderCaptcha(size=size) for size in ("small", "medium", "large")],
+        vertical=True,
+        gap="middle",
+        style={"maxWidth": 360},
+    )
+
+
 FORM_CALLBACK = """@app.callback(
     Output("captcha-form-output", "code"),
     Input("captcha-form", "values"),
@@ -52,6 +61,7 @@ def show_confirmation(values):
 
 DEMOS = (
     DemoSpec("captcha-basic", "slider-captcha", "基础使用", "拖到末端完成验证，未完成时释放会回弹。", basic, source="dash"),
+    DemoSpec("captcha-sizes", "slider-captcha", "尺寸", "提供三种尺寸，默认跟随 ConfigProvider。", sizes, source="dash"),
     DemoSpec(
         "captcha-form",
         "slider-captcha",

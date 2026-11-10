@@ -3,7 +3,7 @@ import { PasswordInputProps } from "props/shared/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyPasswordInput = React.lazy(
-    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/PasswordInput")
+    () => import(/* webpackChunkName: "async-form-controls" */ "../../fragments/async/dataEntry/PasswordInput")
 );
 
 /** Input.Password */

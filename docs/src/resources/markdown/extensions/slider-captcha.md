@@ -12,6 +12,8 @@ components: [SliderCaptcha]
 
 <!-- demo:captcha-basic -->
 
+<!-- demo:captcha-sizes -->
+
 <!-- demo:captcha-form -->
 
 <!-- demo:captcha-customized -->

@@ -3,7 +3,7 @@ import { OTPInputProps } from "props/shared/compound";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 
 const LazyOTPInput = React.lazy(
-    () => import(/* webpackChunkName: "async-data-entry" */ "../../fragments/async/dataEntry/OTPInput")
+    () => import(/* webpackChunkName: "async-form-controls" */ "../../fragments/async/dataEntry/OTPInput")
 );
 
 /** Input.OTP */

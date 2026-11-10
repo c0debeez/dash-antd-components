@@ -18,6 +18,7 @@ const BLOCK_ENTRY_COMPONENTS = new Set([
     "FormItem",
     "FormList",
     "FormProvider",
+    "SliderCaptcha",
     "Transfer",
     "Upload",
     "UploadDragger",
@@ -79,7 +80,16 @@ const AsyncPlaceholder = ({ componentName, group, componentProps = {} }: Omit<As
         group === "data-entry"
             ? !BLOCK_ENTRY_COMPONENTS.has(componentName)
             : group === "data-display" && INLINE_DISPLAY_COMPONENTS.has(componentName);
-    const defaultHeight = group === "data-display" ? (DATA_DISPLAY_HEIGHTS[componentName] ?? 40) : 32;
+    const defaultHeight =
+        componentName === "SliderCaptcha"
+            ? componentProps.size === "small"
+                ? 24
+                : componentProps.size === "large"
+                  ? 40
+                  : 32
+            : group === "data-display"
+              ? (DATA_DISPLAY_HEIGHTS[componentName] ?? 40)
+              : 32;
 
     return React.createElement(isInline ? "span" : "div", {
         ...forwardedAttributes,
