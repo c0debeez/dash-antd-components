@@ -8,7 +8,7 @@ import subprocess
 from typing import Any, cast
 
 import pytest
-from dash import Dash, dcc
+from dash import Dash
 from src.layouts.app.app_shell import chrome_labels
 from src.layouts.app.root import configure_dash
 
@@ -28,28 +28,33 @@ def component_by_id(component, component_id):
     return None
 
 
-def test_sidebar_collapse_uses_local_store_and_factory_icons():
+def test_sidebar_uses_native_persistence_and_factory_icons():
     app = Dash(__name__)
     configure_dash(app)
     state = cast(Any, component_by_id(app.layout, "sidebar-collapse-state"))
     sider = cast(Any, component_by_id(app.layout, "sider"))
     trigger = cast(Any, component_by_id(app.layout, "sider-trigger"))
 
-    assert isinstance(state, dcc.Store)
-    assert component_props(state)["data"] is False
-    assert component_props(state)["storage_type"] == "local"
+    assert state is None
+    assert sider.persistence is True
+    assert sider.persisted_props == ["collapsed"]
+    assert sider.persistence_type == "local"
+    menu = cast(Any, component_by_id(app.layout, "sidebar-menu"))
+    assert menu.persistence is True
+    assert menu.persisted_props == ["openKeys"]
     assert sider.collapsed is False
-    assert trigger.shape == "default"
+    assert "shape" not in component_props(trigger)
     assert trigger.type == "text"
     assert trigger.__dict__["aria-controls"] == "sidebar-menu"
     assert trigger.__dict__["aria-expanded"] == "true"
     assert trigger.icon.icon == "menu-fold-outlined"
     assert trigger.__dict__["aria-label"] == "收起菜单"
+    assert component_by_id(app.layout, "sider-tooltip") is None
 
-    toggle = next(item for item in app._callback_list if item["output"] == "sidebar-collapse-state.data")
-    restore = next(item for item in app._callback_list if item["output"] == "sider.collapsed")
+    toggle = next(item for item in app._callback_list if item["inputs"] == [{"id": "sider-trigger", "property": "n_clicks"}])
     assert toggle["inputs"] == [{"id": "sider-trigger", "property": "n_clicks"}]
-    assert restore["inputs"] == [{"id": "sidebar-collapse-state", "property": "data"}]
+    assert toggle["no_output"] is True
+    assert not any(item["output"] == "sider.collapsed" for item in app._callback_list)
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node.js is required for clientside callback tests")
@@ -88,4 +93,4 @@ def test_sidebar_collapse_icon_and_hint_follow_state_and_locale():
         "menu-unfold-outlined",
     ]
     assert [state[1] for state in states] == ["收起菜单", "展开菜单", "Collapse menu", "Expand menu"]
-    assert [state[2] for state in states] == [state[1] for state in states]
+    assert [state[2] for state in states] == ["true", "false", "true", "false"]

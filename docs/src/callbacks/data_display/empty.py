@@ -14,7 +14,7 @@ def customize():
         description=dac.Text(
             [
                 "自定义",
-                html.A("描述", href="#api"),
+                dac.Link("描述", href="#api"),
             ]
         ),
         children=dac.Button("立即创建", type="primary"),
@@ -32,7 +32,7 @@ def register_callbacks(app):
         return html.Div(
             [
                 dac.Icon(icon="smile-outlined", style={"fontSize": 20}),
-                html.P("Data Not Found"),
+                dac.Paragraph("Data Not Found"),
             ],
             style={"textAlign": "center"},
         )

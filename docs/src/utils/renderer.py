@@ -129,13 +129,14 @@ def demo_card(demo, get_relative_path, locale="zh-cn", standalone=False):
         )
     card = html.Section(
         [
-            html.Div(
+            dac.Flex(
                 [
-                    html.Div(
+                    dac.Flex(
                         [
                             dac.Title(title, level=4, className="m-0"),
                             dac.Text(description, type="secondary"),
                         ],
+                        vertical=True,
                         className="min-w-0",
                     ),
                     dac.Dropdown(
@@ -148,7 +149,10 @@ def demo_card(demo, get_relative_path, locale="zh-cn", standalone=False):
                         placement="bottomRight",
                     ),
                 ],
-                className="mb-5 flex items-start justify-between gap-4",
+                align="start",
+                justify="space-between",
+                gap=16,
+                className="mb-5",
             ),
             content,
         ],
@@ -342,11 +346,11 @@ def demo_grid(entries, page_key: str | None = None):
 
 def document_layout(children: list[Component], anchor_items: list[dict]) -> Component:
     if not anchor_items:
-        return html.Div(children, className="mx-auto flex w-full max-w-[1680px] flex-col gap-6")
+        return dac.Flex(children, vertical=True, gap=24, className="mx-auto w-full max-w-[1680px]")
 
-    return html.Div(
+    return dac.Flex(
         [
-            html.Div(children, className="min-w-0 flex flex-1 flex-col gap-6"),
+            dac.Flex(children, vertical=True, gap=24, className="min-w-0 flex-1"),
             html.Div(
                 html.Aside(
                     dac.Anchor(
@@ -361,7 +365,9 @@ def document_layout(children: list[Component], anchor_items: list[dict]) -> Comp
                 className="hidden w-44 shrink-0 xl:block",
             ),
         ],
-        className="mx-auto flex w-full max-w-[1680px] items-start gap-8",
+        align="start",
+        gap=32,
+        className="mx-auto w-full max-w-[1680px]",
     )
 
 
@@ -396,7 +402,7 @@ def document_prose_navigation(prose, key, class_name, table_index, heading_count
             heading_count += 1
             section = "api" if title == "API" else f"section-{heading_count}"
             anchors.append({"key": section, "href": f"#{section}", "title": title})
-            children.append(html.Div(blocks, id=section, className="min-w-0 flex flex-col gap-6 scroll-mt-24"))
+            children.append(dac.Flex(blocks, vertical=True, gap=24, id=section, className="min-w-0 scroll-mt-24"))
         else:
             children.extend(blocks)
     return children, anchors, table_index, heading_count
@@ -510,10 +516,12 @@ def render_document_page(key: str, get_relative_path, locale="zh-cn"):
     flush_cards()
     if has_adaptation_content:
         children.append(
-            html.Div(
+            dac.Flex(
                 [dac.Title(text("dash_adaptation", locale), level=2), *adaptation_children],
                 id="dash-adaptation",
-                className="min-w-0 flex flex-col gap-6 scroll-mt-24",
+                vertical=True,
+                gap=24,
+                className="min-w-0 scroll-mt-24",
             )
         )
         anchor_items.extend(

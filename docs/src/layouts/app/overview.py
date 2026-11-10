@@ -250,21 +250,21 @@ def overview_code(
             **({"id": content_id} if content_id else {}),
         )
     )
-    return html.Div(
+    return dac.Flex(
         [
-            html.Div(
+            dac.Text(
                 label,
                 className=(
-                    "border-0 border-b border-solid border-[#dfe3e8] bg-[#f5f6f7] px-4 py-2 "
+                    "block border-0 border-b border-solid border-[#dfe3e8] bg-[#f5f6f7] px-4 py-2 "
                     "text-xs font-semibold text-gray-600 dark:border-[#30363d] "
                     "dark:bg-[#191f27] dark:text-[#b1bac4]"
                 ),
             ),
             content,
         ],
+        vertical=True,
         className=(
-            "flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-md border border-solid "
-            "border-[#dfe3e8] dark:border-[#30363d]"
+            "h-full min-h-0 min-w-0 overflow-hidden rounded-md border border-solid border-[#dfe3e8] dark:border-[#30363d]"
         ),
     )
 
@@ -384,7 +384,7 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
                     dac.Title(text("overview_mcp", locale), level=3, className="mb-2"),
                     dac.Paragraph(text("overview_mcp_description", locale), type="secondary"),
                     dcc.Store(id="overview-mcp-agent-data", data=mcp_agent_guides),
-                    html.Div(
+                    dac.Flex(
                         [
                             dac.Select(
                                 id="overview-mcp-agent",
@@ -403,7 +403,10 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
                                 className="mb-0",
                             ),
                         ],
-                        className="mb-4 flex min-w-0 flex-col items-start gap-2",
+                        vertical=True,
+                        align="start",
+                        gap=8,
+                        className="mb-4 min-w-0",
                     ),
                     overview_code(
                         text("overview_mcp_command_label", locale),
@@ -442,7 +445,7 @@ def overview(locale="zh-cn", get_relative_path=lambda path: path):
                             "emptySummary": text("overview_naming_no_results", locale),
                         },
                     ),
-                    html.Div(
+                    dac.Flex(
                         [
                             dac.Select(
                                 id="overview-naming-group",

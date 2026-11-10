@@ -1,5 +1,6 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useContext, useEffect, useState } from "react";
 import AntdMenu from "antd/es/menu";
+import { SiderContext } from "antd/es/layout/Sider";
 import { MenuProps } from "props/navigation/Menu";
 import { cleanAntdProps, normalizeMenuItems, renderDashSlotAtPath, withDefaultConfigProvider } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
@@ -10,6 +11,11 @@ import { findNavigationItem, navigateToLink } from "utils/links";
 const Menu = (props: MenuProps) => {
     const { loading_state, activeKey, n_clicks, popupContainer, setProps, ...antdProps } = props;
     void activeKey;
+    const { siderCollapsed } = useContext(SiderContext);
+    const collapsed = props.inlineCollapsed ?? siderCollapsed;
+    const persistentInline = Boolean(props.persistence) && props.mode === "inline";
+    const [popupOpenKeys, setPopupOpenKeys] = useState<string[]>([]);
+    useEffect(() => setPopupOpenKeys([]), [collapsed]);
     const componentPath = getContextPath();
     const functionContext = { component: "Menu", id: antdProps.id, props };
     const resolvedProps = resolveProp(antdProps, functionContext) as typeof antdProps;
@@ -40,14 +46,20 @@ const Menu = (props: MenuProps) => {
     );
     const onOpenChange = useCallback(
         (openKeys: string[]) => {
+            // Collapsed-menu popups are transient, not the persisted inline groups.
+            if (persistentInline && collapsed) {
+                setPopupOpenKeys(openKeys);
+                return;
+            }
             setProps?.({ openKeys });
         },
-        [setProps]
+        [setProps, persistentInline, collapsed]
     );
 
     return withDefaultConfigProvider(
         <Component
             {...cleanAntdProps(resolvedProps as unknown as Record<string, unknown>)}
+            {...(persistentInline && collapsed ? { openKeys: popupOpenKeys } : {})}
             items={items}
             itemIcon={
                 typeof resolvedProps.itemIcon === "function"

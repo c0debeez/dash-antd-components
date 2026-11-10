@@ -595,7 +595,7 @@ def fixed_sider():
         "shop-outlined",
     )
     items = [{"key": str(index), "icon": dac.Icon(icon=icon), "label": f"nav {index}"} for index, icon in enumerate(icons, 1)]
-    long_content: list[Any] = [html.P("long content")]
+    long_content: list[Any] = [dac.Paragraph("long content")]
     for index in range(100):
         long_content.extend(["more" if index % 20 == 0 and index else "...", html.Br()])
 

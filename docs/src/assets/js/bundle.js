@@ -389,8 +389,7 @@ window.dashAntdFunctions.mentions.checkMentions = function (_rule, value) {
     if (mentions.length >= 2) {
         return Promise.resolve();
     }
-    var preferences = JSON.parse(localStorage.getItem("preferences") || "null");
-    var message = preferences && preferences.locale === "en-us"
+    var message = document.documentElement.lang === "en-us"
         ? "Mention at least two users."
         : "请至少提及两位用户。";
     return Promise.reject(new Error(message));
@@ -2098,7 +2097,8 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
                 if (!nClicks) {
                     return window.dash_clientside.no_update;
                 }
-                return !Boolean(collapsed);
+                // set_props records the UI edit through Dash's native persistence.
+                window.dash_clientside.set_props("sider", {collapsed: !Boolean(collapsed)});
             },
             toggleMobileSearch: function (nClicks, expanded) {
                 if (!nClicks) {
@@ -2503,18 +2503,12 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
 
     dacfuncs.datePicker.renderExtraFooter = function () {
         var ant = window.dash_antd_components;
-        var preferences = null;
-        try {
-            preferences = JSON.parse(window.localStorage.getItem("preferences") || "null");
-        } catch (_error) {
-            preferences = null;
-        }
         return React.createElement(
             ant.Text,
             {
                 type: "secondary",
             },
-            preferences && preferences.locale === "en-us" ? "Extra footer content" : "额外的页脚内容"
+            document.documentElement.lang === "en-us" ? "Extra footer content" : "额外的页脚内容"
         );
     };
 

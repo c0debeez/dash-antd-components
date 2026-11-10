@@ -69,7 +69,8 @@
 .openapi-reference h4 {
     margin-block: 28px 16px;
 }
-.openapi-reference p {
+.openapi-reference p,
+.openapi-reference .openapi-description {
     overflow-wrap: anywhere;
     line-height: 1.7;
 }
@@ -111,7 +112,7 @@
 .openapi-field + .openapi-field {
     border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent);
 }
-.openapi-field > p {
+.openapi-field > .openapi-description {
     margin: 8px 0;
 }
 .openapi-field-heading {

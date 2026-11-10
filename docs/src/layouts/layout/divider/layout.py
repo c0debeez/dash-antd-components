@@ -12,7 +12,7 @@ def horizontal():
         "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed nonne merninisti licere mihi ista "
         "probare, quae sunt a te dicta? Refert tamen, quo modo."
     )
-    return html.Div([html.P(text), dac.Divider(), html.P(text), dac.Divider(dashed=True), html.P(text)])
+    return html.Div([dac.Paragraph(text), dac.Divider(), dac.Paragraph(text), dac.Divider(dashed=True), dac.Paragraph(text)])
 
 
 def with_text():
@@ -22,21 +22,21 @@ def with_text():
     )
     return html.Div(
         [
-            html.P(text),
+            dac.Paragraph(text),
             dac.Divider("Text"),
-            html.P(text),
+            dac.Paragraph(text),
             dac.Divider("Left Text", titlePlacement="start"),
-            html.P(text),
+            dac.Paragraph(text),
             dac.Divider("Right Text", titlePlacement="end"),
-            html.P(text),
+            dac.Paragraph(text),
             dac.Divider("Left Text margin with 0", titlePlacement="start", styles={"content": {"margin": 0}}),
-            html.P(text),
+            dac.Paragraph(text),
             dac.Divider(
                 "Right Text margin with 50px",
                 titlePlacement="end",
                 styles={"content": {"margin": "0 50px"}},
             ),
-            html.P(text),
+            dac.Paragraph(text),
         ]
     )
 
@@ -48,13 +48,13 @@ def size():
     )
     return html.Div(
         [
-            html.P(text),
+            dac.Paragraph(text),
             dac.Divider(size="small"),
-            html.P(text),
+            dac.Paragraph(text),
             dac.Divider(size="medium"),
-            html.P(text),
+            dac.Paragraph(text),
             dac.Divider(size="large"),
-            html.P(text),
+            dac.Paragraph(text),
         ]
     )
 
@@ -66,13 +66,13 @@ def plain():
     )
     return html.Div(
         [
-            html.P(text),
+            dac.Paragraph(text),
             dac.Divider("Text", plain=True),
-            html.P(text),
+            dac.Paragraph(text),
             dac.Divider("Left Text", titlePlacement="start", plain=True),
-            html.P(text),
+            dac.Paragraph(text),
             dac.Divider("Right Text", titlePlacement="end", plain=True),
-            html.P(text),
+            dac.Paragraph(text),
         ]
     )
 
@@ -131,25 +131,25 @@ def component_token():
     return dac.ConfigProvider(
         html.Div(
             [
-                html.P(text),
+                dac.Paragraph(text),
                 dac.Divider("Text"),
-                html.P(text),
+                dac.Paragraph(text),
                 dac.Divider("Left Text", titlePlacement="start"),
-                html.P(text),
+                dac.Paragraph(text),
                 dac.Divider("Right Text", titlePlacement="end"),
-                html.P(text),
+                dac.Paragraph(text),
                 dac.Divider(
                     "Left Text margin with 0",
                     titlePlacement="start",
                     styles={"content": {"margin": 0}},
                 ),
-                html.P(text),
+                dac.Paragraph(text),
                 dac.Divider(
                     "Right Text margin with 50px",
                     titlePlacement="end",
                     styles={"content": {"margin": "0 50px"}},
                 ),
-                html.P(text),
+                dac.Paragraph(text),
             ]
         ),
         theme={
@@ -166,13 +166,13 @@ def variant():
     )
     return html.Div(
         [
-            html.P(text),
+            dac.Paragraph(text),
             dac.Divider("Solid", style={"borderColor": "#7cb305"}),
-            html.P(text),
+            dac.Paragraph(text),
             dac.Divider("Dotted", variant="dotted", style={"borderColor": "#7cb305"}),
-            html.P(text),
+            dac.Paragraph(text),
             dac.Divider("Dashed", variant="dashed", style={"borderColor": "#7cb305"}),
-            html.P(text),
+            dac.Paragraph(text),
         ]
     )
 

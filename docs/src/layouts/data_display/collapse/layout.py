@@ -14,7 +14,7 @@ def collapse_items() -> list[dac.Collapse.Items]:
         {
             "key": str(index),
             "label": f"这是面板标题 {index}",
-            "children": html.P(TEXT),
+            "children": dac.Paragraph(TEXT),
         }
         for index in range(1, 4)
     ]
@@ -29,17 +29,17 @@ def sizes():
         [
             dac.Divider("中等尺寸", titlePlacement="start"),
             dac.Collapse(
-                items=[{"key": "1", "label": "这是中等尺寸面板标题", "children": html.P(TEXT)}],
+                items=[{"key": "1", "label": "这是中等尺寸面板标题", "children": dac.Paragraph(TEXT)}],
             ),
             dac.Divider("小尺寸", titlePlacement="start"),
             dac.Collapse(
                 size="small",
-                items=[{"key": "1", "label": "这是小尺寸面板标题", "children": html.P(TEXT)}],
+                items=[{"key": "1", "label": "这是小尺寸面板标题", "children": dac.Paragraph(TEXT)}],
             ),
             dac.Divider("大尺寸", titlePlacement="start"),
             dac.Collapse(
                 size="large",
-                items=[{"key": "1", "label": "这是大尺寸面板标题", "children": html.P(TEXT)}],
+                items=[{"key": "1", "label": "这是大尺寸面板标题", "children": dac.Paragraph(TEXT)}],
             ),
         ],
         vertical=True,
@@ -51,7 +51,7 @@ def accordion():
 
 
 def nested():
-    nested_items: list[dac.Collapse.Items] = [{"key": "1", "label": "这是嵌套面板", "children": html.P(TEXT)}]
+    nested_items: list[dac.Collapse.Items] = [{"key": "1", "label": "这是嵌套面板", "children": dac.Paragraph(TEXT)}]
     items = collapse_items()
     items[0]["children"] = dac.Collapse(items=nested_items, activeKey="1")
     return dac.Collapse(items=items)
@@ -60,7 +60,7 @@ def nested():
 def borderless():
     items = collapse_items()
     for item in items:
-        item["children"] = html.P(TEXT, style={"paddingInlineStart": 24})
+        item["children"] = dac.Paragraph(TEXT, style={"paddingInlineStart": 24})
     return dac.Collapse(items=items, bordered=False, activeKey=["1"])
 
 
@@ -86,11 +86,11 @@ def no_arrow():
     return dac.Collapse(
         activeKey=["1"],
         items=[
-            {"key": "1", "label": "这是带箭头图标的面板标题", "children": html.P(TEXT)},
+            {"key": "1", "label": "这是带箭头图标的面板标题", "children": dac.Paragraph(TEXT)},
             {
                 "key": "2",
                 "label": "这是不带箭头图标的面板标题",
-                "children": html.P(TEXT),
+                "children": dac.Paragraph(TEXT),
                 "showArrow": False,
             },
         ],
@@ -145,7 +145,7 @@ def collapsible():
                     {
                         "key": "1",
                         "label": "点击文字或图标均可折叠此面板",
-                        "children": html.P(TEXT),
+                        "children": dac.Paragraph(TEXT),
                     }
                 ],
             ),
@@ -156,7 +156,7 @@ def collapsible():
                     {
                         "key": "1",
                         "label": "只有点击图标才能折叠此面板",
-                        "children": html.P(TEXT),
+                        "children": dac.Paragraph(TEXT),
                     }
                 ],
             ),
@@ -166,7 +166,7 @@ def collapsible():
                     {
                         "key": "1",
                         "label": "此面板不可折叠",
-                        "children": html.P(TEXT),
+                        "children": dac.Paragraph(TEXT),
                     }
                 ],
             ),

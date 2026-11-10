@@ -320,8 +320,7 @@ window.dashAntdFunctions.mentions.checkMentions = function (_rule, value) {
     if (mentions.length >= 2) {
         return Promise.resolve();
     }
-    var preferences = JSON.parse(localStorage.getItem("preferences") || "null");
-    var message = preferences && preferences.locale === "en-us"
+    var message = document.documentElement.lang === "en-us"
         ? "Mention at least two users."
         : "请至少提及两位用户。";
     return Promise.reject(new Error(message));

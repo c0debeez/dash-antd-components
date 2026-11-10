@@ -10,7 +10,7 @@ SLIDER_MARKS = {
     0: "0°C",
     26: "26°C",
     37: "37°C",
-    100: {"style": {"color": "#f50"}, "label": html.Strong("100°C")},
+    100: {"style": {"color": "#f50"}, "label": dac.Text("100°C", strong=True)},
 }
 
 
@@ -166,14 +166,14 @@ def marks():
     slider_style = {"marginBottom": 48}
     return dac.Flex(
         [
-            html.H4("included=true", className="mb-4"),
+            dac.Title("included=true", level=4, className="mb-4"),
             dac.Slider(marks=SLIDER_MARKS, defaultValue=37, style=slider_style),
             dac.Slider(range=True, marks=SLIDER_MARKS, defaultValue=[26, 37], style=slider_style),
-            html.H4("included=false", className="mb-4"),
+            dac.Title("included=false", level=4, className="mb-4"),
             dac.Slider(marks=SLIDER_MARKS, included=False, defaultValue=37, style=slider_style),
-            html.H4("marks & step", className="mb-4"),
+            dac.Title("marks & step", level=4, className="mb-4"),
             dac.Slider(marks=SLIDER_MARKS, step=10, defaultValue=37, style=slider_style),
-            html.H4("step=null", className="mb-4"),
+            dac.Title("step=null", level=4, className="mb-4"),
             dac.Slider(marks=SLIDER_MARKS, step=None, defaultValue=37, style=slider_style),
         ],
         vertical=True,

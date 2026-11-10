@@ -62,21 +62,15 @@ def index_string():
           const browserLocale = browserLanguages
             .map((locale) => String(locale).toLowerCase())
             .find((locale) => /^(en|zh)(-|$)/.test(locale));
-                    const storedTheme = localStorage.theme === 'dark'
-                        ? 'dark'
-                        : localStorage.theme === 'light'
-                            ? 'light'
-                            : null;
-                    const value = Object.assign(
+          const value = Object.assign(
             {theme: 'system', compact: false, happy: false, direction: 'ltr'},
             stored || {},
             {locale: window.__docsSite.locale || storedLocale || (browserLocale?.startsWith('en') ? 'en-us' : 'zh-cn')}
           );
           if (window.__docsSite.locale || !storedLocale) localStorage.setItem(storageKey, JSON.stringify(value));
-                    const theme = storedTheme || value.theme;
-                    const dark = theme === 'dark' || (
-                        theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches
-                    );
+          const dark = value.theme === 'dark' || (
+            value.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches
+          );
           const compact = Boolean(value?.compact);
           const happy = Boolean(value?.happy);
                     document.documentElement.classList.toggle('dark', dark);
@@ -152,7 +146,6 @@ def configure_dash(app: Dash, *, dev_tools: bool = False) -> None:
                                     id="locale",
                                     data="zh-cn",
                                 ),
-                                dcc.Store(id="sidebar-collapse-state", data=False, storage_type="local"),
                                 dcc.Store(id="sidebar-labels", data=sidebar_labels(app)),
                                 dcc.Store(id="chrome-labels", data=chrome_labels()),
                                 dcc.Store(id="navigation-index", data=navigation_index(app, api_docs_enabled=dev_tools)),
@@ -161,14 +154,42 @@ def configure_dash(app: Dash, *, dev_tools: bool = False) -> None:
                                     data={"kind": "overview", "key": None, "initial_path": "/"},
                                 ),
                                 dac.Sider(
-                                    html.Div(
+                                    dac.Flex(
                                         [
+                                            dac.Link(
+                                                [
+                                                    html.Img(
+                                                        src=app.get_asset_url("images/logo.svg"),
+                                                        alt="",
+                                                        className="size-8 shrink-0",
+                                                    ),
+                                                    dac.Text(
+                                                        "Dash Ant Design",
+                                                        className=(
+                                                            "usage-brand-name whitespace-nowrap text-base font-semibold "
+                                                            "pointer-events-none"
+                                                        ),
+                                                    ),
+                                                    dac.Badge(
+                                                        id="header-library-version",
+                                                        count=LIBRARY_VERSION,
+                                                        title=f"dash-antd-components {LIBRARY_VERSION}",
+                                                        className="usage-header-version shrink-0",
+                                                    ),
+                                                ],
+                                                id="home-link",
+                                                **cast(Any, {"aria-label": "Dash Ant Design"}),
+                                                href=app.get_relative_path("/"),
+                                                className=(
+                                                    "usage-brand flex shrink-0 items-center gap-2 "
+                                                    "text-inherit! hover:text-inherit! hover:no-underline!"
+                                                ),
+                                            ),
                                             dac.Menu(
                                                 id="sidebar-menu",
                                                 items=sidebar_items(app, "zh-cn"),
                                                 **cast(Any, {"data-locale": "zh-cn"}),
                                                 style={
-                                                    "height": "100%",
                                                     "minHeight": 0,
                                                     "flex": "1 1 0%",
                                                     "overflowX": "hidden",
@@ -176,7 +197,10 @@ def configure_dash(app: Dash, *, dev_tools: bool = False) -> None:
                                                 },
                                                 mode="inline",
                                                 defaultSelectedKeys=["overview"],
-                                                defaultOpenKeys=[],
+                                                openKeys=[],
+                                                persistence=True,
+                                                persisted_props=["openKeys"],
+                                                persistence_type="local",
                                                 triggerSubMenuAction="click",
                                                 className=(
                                                     "border-0 dark:bg-[#10151c]! "
@@ -190,57 +214,31 @@ def configure_dash(app: Dash, *, dev_tools: bool = False) -> None:
                                                     "[&::-webkit-scrollbar]:!hidden"
                                                 ),
                                             ),
-                                            html.Div(
-                                                dac.Tooltip(
-                                                    dac.Button(
-                                                        id="sider-trigger",
-                                                        type="text",
-                                                        shape="default",
-                                                        icon=dac.Icon(
-                                                            icon="menu-fold-outlined",
-                                                            style={
-                                                                "fontSize": 14,
-                                                            },
-                                                        ),
-                                                        **cast(
-                                                            dict[str, Any],
-                                                            {
-                                                                "aria-label": text("collapse_menu", "zh-cn"),
-                                                                "aria-expanded": "true",
-                                                                "aria-controls": "sidebar-menu",
-                                                            },
-                                                        ),
-                                                    ),
-                                                    id="sider-tooltip",
-                                                    title=text("collapse_menu", "zh-cn"),
-                                                    placement="right",
-                                                ),
-                                                className="absolute -end-3.5 top-1.5 z-1210",
-                                            ),
                                         ],
-                                        className="relative flex h-full min-h-0 flex-col",
+                                        vertical=True,
+                                        className="relative h-full min-h-0",
                                         style={
                                             "height": "100%",
                                             "minHeight": 0,
-                                            "display": "flex",
-                                            "flexDirection": "column",
                                             "position": "relative",
                                         },
                                     ),
                                     id="sider",
                                     theme="light",
                                     style={
-                                        "height": "calc(100vh - var(--usage-header-height))",
-                                        "marginTop": "var(--usage-header-height)",
+                                        "height": "100vh",
                                     },
                                     width=280,
                                     collapsedWidth=80,
                                     breakpoint="md",
                                     collapsed=False,
+                                    persistence=True,
+                                    persisted_props=["collapsed"],
+                                    persistence_type="local",
                                     collapsible=True,
                                     trigger=None,
                                     className=(
-                                        "border-r border-solid border-[#e4e8ec] "
+                                        "border-e border-solid border-[#e4e8ec] "
                                         "bg-white! dark:border-[#262e38] dark:bg-[#10151c]!"
                                     ),
                                 ),
@@ -248,36 +246,22 @@ def configure_dash(app: Dash, *, dev_tools: bool = False) -> None:
                                     [
                                         dac.Header(
                                             [
-                                                dac.Link(
-                                                    [
-                                                        html.Img(
-                                                            src=app.get_asset_url("images/logo.svg"),
-                                                            className="size-8 shrink-0",
-                                                        ),
-                                                        html.Span(
-                                                            "Dash Ant Design",
-                                                            className=(
-                                                                "hidden whitespace-nowrap text-lg font-semibold "
-                                                                "lg:inline pointer-events-none"
-                                                            ),
-                                                        ),
-                                                        dac.Badge(
-                                                            id="header-library-version",
-                                                            count=LIBRARY_VERSION,
-                                                            title=f"dash-antd-components {LIBRARY_VERSION}",
-                                                            className="usage-header-version hidden shrink-0 lg:inline-block",
-                                                        ),
-                                                    ],
-                                                    id="home-link",
-                                                    href=app.get_relative_path("/"),
-                                                    className=(
-                                                        "flex shrink-0 items-center gap-2 "
-                                                        "text-inherit! hover:text-inherit! hover:no-underline!"
+                                                dac.Button(
+                                                    id="sider-trigger",
+                                                    type="text",
+                                                    icon=dac.Icon(icon="menu-fold-outlined"),
+                                                    **cast(
+                                                        dict[str, Any],
+                                                        {
+                                                            "aria-label": text("collapse_menu", "zh-cn"),
+                                                            "aria-expanded": "true",
+                                                            "aria-controls": "sidebar-menu",
+                                                        },
                                                     ),
                                                 ),
                                                 html.Div(
                                                     [
-                                                        html.Div(
+                                                        dac.Flex(
                                                             [
                                                                 dac.BorderBeam(
                                                                     dac.Input(
@@ -382,9 +366,7 @@ def configure_dash(app: Dash, *, dev_tools: bool = False) -> None:
                                                     id="search-container",
                                                     className=(
                                                         "relative z-10 hidden h-10 min-w-0 flex-1 items-center gap-3 "
-                                                        "md:absolute md:left-1/2 md:top-1/2 md:flex "
-                                                        "md:w-[min(34rem,42vw)] md:-translate-x-1/2 "
-                                                        "md:-translate-y-1/2 xl:w-[min(36rem,38vw)]"
+                                                        "md:flex md:max-w-xl"
                                                     ),
                                                 ),
                                                 dac.Space(
@@ -498,6 +480,7 @@ def configure_dash(app: Dash, *, dev_tools: bool = False) -> None:
                                                         if dev_tools
                                                         else None,
                                                     ],
+                                                    id="header-tools",
                                                     align="center",
                                                     className=(
                                                         "shrink-0 "
@@ -518,7 +501,7 @@ def configure_dash(app: Dash, *, dev_tools: bool = False) -> None:
                                             id="header",
                                             style={"height": "var(--usage-header-height)"},
                                             className=(
-                                                "fixed inset-x-0 top-0 z-[900] "
+                                                "absolute inset-x-0 top-0 z-[900] "
                                                 "flex items-center gap-2 "
                                                 "justify-between border-b border-solid "
                                                 "border-[#e4e8ec] px-3 md:px-5 "
@@ -593,7 +576,7 @@ def configure_dash(app: Dash, *, dev_tools: bool = False) -> None:
                                             ),
                                         ),
                                     ],
-                                    className=("relative h-screen min-w-0 dark:bg-[#0d1117]!"),
+                                    className=("usage-workspace relative h-screen min-w-0 dark:bg-[#0d1117]!"),
                                 ),
                                 dac.Modal(
                                     [

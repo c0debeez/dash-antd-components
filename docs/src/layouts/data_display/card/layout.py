@@ -24,16 +24,16 @@ CARD_ACTIONS = [
 def simple():
     return dac.Card(
         [
-            html.P("卡片内容"),
-            html.P("卡片内容"),
-            html.P("卡片内容"),
+            dac.Paragraph("卡片内容"),
+            dac.Paragraph("卡片内容"),
+            dac.Paragraph("卡片内容"),
         ],
         style={"width": 300},
     )
 
 
 def sizes():
-    content = [html.P("卡片内容") for _ in range(3)]
+    content = [dac.Paragraph("卡片内容") for _ in range(3)]
     return dac.Flex(
         [
             dac.Card(
@@ -58,7 +58,7 @@ def sizes():
 def borderless():
     return html.Div(
         dac.Card(
-            [html.P("卡片内容"), html.P("卡片内容"), html.P("卡片内容")],
+            [dac.Paragraph("卡片内容"), dac.Paragraph("卡片内容"), dac.Paragraph("卡片内容")],
             title="无边框卡片",
             variant="borderless",
             style={"width": 300},
@@ -149,7 +149,7 @@ def loading_card():
                 dac.CardMeta(
                     avatar=dac.Avatar(src="https://api.dicebear.com/10.x/lorelei/svg?seed=1"),
                     title="卡片标题",
-                    description=html.Div([html.P("这是描述"), html.P("这是描述")]),
+                    description=html.Div([dac.Paragraph("这是描述"), dac.Paragraph("这是描述")]),
                 ),
                 id="card-loading-first",
                 loading=True,
@@ -160,7 +160,7 @@ def loading_card():
                 dac.CardMeta(
                     avatar=dac.Avatar(src="https://api.dicebear.com/10.x/lorelei/svg?seed=2"),
                     title="卡片标题",
-                    description=html.Div([html.P("这是描述"), html.P("这是描述")]),
+                    description=html.Div([dac.Paragraph("这是描述"), dac.Paragraph("这是描述")]),
                 ),
                 id="card-loading-second",
                 loading=True,
@@ -196,7 +196,7 @@ def tabs_card():
     return dac.Flex(
         [
             dac.Card(
-                html.P("内容 1", id="card-tabs-first-content"),
+                dac.Paragraph("内容 1", id="card-tabs-first-content"),
                 id="card-tabs-first",
                 title="卡片标题",
                 extra=dac.Link("更多", href="#"),
@@ -207,7 +207,7 @@ def tabs_card():
                 activeTabKey="tab1",
             ),
             dac.Card(
-                html.P("应用内容", id="card-tabs-second-content"),
+                dac.Paragraph("应用内容", id="card-tabs-second-content"),
                 id="card-tabs-second",
                 tabList=[
                     {"key": "article", "label": "文章"},
@@ -290,7 +290,7 @@ def dash_state():
     return dac.Flex(
         [
             dac.Card(
-                html.P("概览内容", id="card-state-content"),
+                dac.Paragraph("概览内容", id="card-state-content"),
                 id="card-state",
                 title="受控页签",
                 persistence=True,

@@ -37,7 +37,7 @@ def vertical():
     return dac.Space(
         [
             dac.Card(
-                [html.P("卡片内容"), html.P("卡片内容")],
+                [dac.Paragraph("卡片内容"), dac.Paragraph("卡片内容")],
                 title="卡片",
                 size="small",
             )

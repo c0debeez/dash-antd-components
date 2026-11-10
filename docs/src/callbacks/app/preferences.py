@@ -20,15 +20,12 @@ def register_callbacks(app) -> None:
             if (triggered === 'theme-menu' && activeKey === 'theme-system') {
                 value.theme = 'system';
                 value.systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                window.localStorage.removeItem('theme');
             }
             if (triggered === 'theme-menu' && activeKey === 'theme-light') {
                 value.theme = 'light';
-                window.localStorage.theme = 'light';
             }
             if (triggered === 'theme-menu' && activeKey === 'theme-dark') {
                 value.theme = 'dark';
-                window.localStorage.theme = 'dark';
             }
             if (triggered === 'theme-menu' && activeKey === 'theme-compact') value.compact = !value.compact;
             if (triggered === 'theme-menu' && activeKey === 'theme-happy') value.happy = !value.happy;
@@ -71,9 +68,7 @@ def register_callbacks(app) -> None:
                 value || {}
             );
             const media = window.matchMedia('(prefers-color-scheme: dark)');
-            const storedTheme = window.localStorage.theme;
-            const effectiveTheme = storedTheme === 'dark' || storedTheme === 'light' ? storedTheme : value.theme;
-            const dark = effectiveTheme === 'dark' || (effectiveTheme === 'system' && media.matches);
+            const dark = value.theme === 'dark' || (value.theme === 'system' && media.matches);
             window.__usagePreferences = value;
             if (!window.__usageThemeMediaListener) {
                 window.__usageThemeMediaListener = function(event) {

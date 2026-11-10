@@ -338,7 +338,7 @@ def operation_detail(operation: dict, document: dict, locale: str):
         [
             dac.Text(" / ".join(operation["tags"]), type="secondary"),
             dac.Title(operation.get("summary") or operation["path"], level=2),
-            html.P(operation.get("description", "")),
+            dac.Paragraph(operation.get("description", ""), className="openapi-description"),
             dac.Tag(label("deprecated", locale), color="warning") if operation.get("deprecated") else None,
             dac.Collapse(
                 items=[
@@ -346,7 +346,7 @@ def operation_detail(operation: dict, document: dict, locale: str):
                         "key": "security",
                         "label": label("security", locale),
                         "children": [
-                            html.P(label("security_note", locale)),
+                            dac.Paragraph(label("security_note", locale), className="openapi-description"),
                             code_view(json.dumps(operation["security"], indent=2, ensure_ascii=False)),
                         ],
                     }
@@ -485,7 +485,7 @@ def field_reference(
                 ],
                 className="openapi-field-heading",
             ),
-            html.P(schema.get("description", "")),
+            dac.Paragraph(schema.get("description", ""), className="openapi-description"),
             *metadata,
             html.Details(
                 [html.Summary(label("example", locale)), code_view(json.dumps(schema["examples"], indent=2, ensure_ascii=False))]
@@ -562,7 +562,7 @@ def response_contract(operation: dict, document: dict, locale: str, code: str, m
     response = operation.get("responses", {}).get(code, {})
     content = response.get("content", {}).get(media, {})
     return [
-        html.P(response.get("description", "")),
+        dac.Paragraph(response.get("description", ""), className="openapi-description"),
         field_reference(label("body", locale), content.get("schema", {}), None, document, locale, mode="response")
         if content
         else None,

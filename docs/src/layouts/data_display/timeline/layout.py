@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from dash import html
 
 import dash_antd_components as dac
 
@@ -171,11 +170,11 @@ def title_span():
     ]
     return dac.Flex(
         [
-            html.Strong("titleSpan = 100px"),
+            dac.Text("titleSpan = 100px", strong=True),
             dac.Timeline(items=items, titleSpan="100px"),
-            html.Strong("titleSpan = 25%"),
+            dac.Text("titleSpan = 25%", strong=True),
             dac.Timeline(items=items, titleSpan="25%"),
-            html.Strong("titleSpan = 18, mode = end"),
+            dac.Text("titleSpan = 18, mode = end", strong=True),
             dac.Timeline(items=items, titleSpan=18, mode="end"),
         ],
         vertical=True,

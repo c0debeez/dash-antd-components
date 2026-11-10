@@ -1,4 +1,4 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useRef } from "react";
 import AntdLayout from "antd/es/layout";
 import { SiderProps } from "props/layout";
 import { omit } from "utils/object";
@@ -19,8 +19,11 @@ const Sider = ({
     styles,
     loading_state,
     setProps,
+    persistence,
     ...others
 }: SiderProps) => {
+    const initialBreakpoint = useRef(true);
+    const preserveCollapsed = useRef(false);
     const functionContext = { component: "Sider", id: others.id };
     const resolvedClassNames = resolveProp(classNames, functionContext) as React.ComponentProps<
         typeof AntdLayout.Sider
@@ -30,12 +33,20 @@ const Sider = ({
     >["styles"];
     const onBreakpoint = useCallback(
         (broken: boolean) => {
+            // Ant Design expands on its initial desktop breakpoint notification.
+            // Keep Dash's restored preference; subsequent breakpoint changes still apply.
+            preserveCollapsed.current = initialBreakpoint.current && !broken && Boolean(persistence);
+            initialBreakpoint.current = false;
             setProps?.({ breakpointBroken: broken });
         },
-        [setProps]
+        [setProps, persistence]
     );
     const onCollapse = useCallback(
         (collapsed: boolean, type: "clickTrigger" | "responsive") => {
+            if (type === "responsive" && !collapsed && preserveCollapsed.current) {
+                preserveCollapsed.current = false;
+                return;
+            }
             setProps?.({ collapsed, collapseType: type });
         },
         [setProps]

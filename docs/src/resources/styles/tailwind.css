@@ -201,37 +201,41 @@
     opacity: 1;
 }
 
-#sider-trigger {
-    width: 28px;
-    height: 28px;
-    min-width: 28px;
-    padding: 0;
-    border: 1px solid var(--ant-color-border-secondary);
-    border-radius: 6px;
-    background: var(--ant-color-bg-container);
-    color: var(--ant-color-text-secondary);
-    box-shadow: none;
-    transition: background-color 120ms, color 120ms, border-color 120ms;
+.usage-brand {
+    height: var(--usage-header-height);
+    min-height: var(--usage-header-height);
+    padding-inline: 16px;
+    overflow: hidden;
 }
 
-#sider-trigger::after {
-    /* Extend the hit target to 36px without enlarging the visible control. */
-    content: "";
-    position: absolute;
-    inset: -5px;
+.usage-workspace {
+    container: usage-workspace / inline-size;
 }
 
-#sider-trigger:hover {
-    background:
-        linear-gradient(var(--ant-color-fill-secondary), var(--ant-color-fill-secondary)),
-        var(--ant-color-bg-container);
-    color: var(--ant-color-text);
-    border-color: var(--ant-color-border);
+@container usage-workspace (max-width: 240px) {
+    #header-tools,
+    #search-container {
+        display: none !important;
+    }
 }
 
-#sider-trigger:focus-visible {
-    outline: 2px solid var(--ant-color-primary);
-    outline-offset: 3px;
+@media (max-width: 767px) {
+    #search-container:not(.hidden) {
+        position: absolute;
+        display: flex;
+        inset-inline: 12px;
+        top: calc(100% + 8px);
+    }
+}
+
+#sider.ant-layout-sider-collapsed .usage-brand {
+    justify-content: center;
+    padding-inline: 0;
+}
+
+#sider.ant-layout-sider-collapsed .usage-brand-name,
+#sider.ant-layout-sider-collapsed .usage-header-version {
+    display: none;
 }
 
 #header {
@@ -248,7 +252,7 @@
 }
 
 #content-scroll {
-    /* Scroll content behind the fixed translucent header so its blur is visible. */
+    /* Scroll content behind the translucent workspace header so its blur is visible. */
     padding-top: calc(var(--usage-header-height) + 1.25rem);
     scroll-padding-top: var(--usage-header-height);
 }

@@ -76,14 +76,14 @@ def align():
     control_style = {"display": "flex", "flexWrap": "wrap", "gap": 8, "width": "100%", "minWidth": 0}
     return dac.Flex(
         [
-            html.P("选择主轴对齐方式："),
+            dac.Paragraph("选择主轴对齐方式："),
             dac.RadioGroup(
                 id="flex-align-justify",
                 options=justify_options,
                 value=justify_options[0],
                 style=control_style,
             ),
-            html.P("选择交叉轴对齐方式："),
+            dac.Paragraph("选择交叉轴对齐方式："),
             dac.RadioGroup(
                 id="flex-align-items",
                 options=align_options,

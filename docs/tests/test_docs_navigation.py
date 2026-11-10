@@ -107,15 +107,17 @@ def test_api_documentation_uses_an_icon_only_header_button():
         assert sidebar_labels(app)[locale]["openapi"] == title
 
 
-def test_header_displays_library_version_next_to_brand_and_centers_search():
+def test_sidebar_displays_brand_and_header_contains_search_and_tools():
     app = Dash(__name__)
     configure_dash(app, dev_tools=True)
     header = cast(Any, _component_by_id(app.layout, "header"))
     controls = component_props(component_props(header)["children"][2])["children"]
-    version = cast(Any, _component_by_id(header, "header-library-version"))
+    sider = cast(Any, _component_by_id(app.layout, "sider"))
+    brand = cast(Any, _component_by_id(sider, "home-link"))
+    version = cast(Any, _component_by_id(sider, "header-library-version"))
     search_container = cast(Any, _component_by_id(header, "search-container"))
 
-    assert component_props(component_props(header)["children"][0])["children"][2] is version
+    assert component_props(brand)["children"][2] is version
     assert isinstance(version, dac.Badge)
     assert component_props(version)["count"] == LIBRARY_VERSION
     assert len(component_props(search_container)["children"]) == 1
@@ -123,9 +125,8 @@ def test_header_displays_library_version_next_to_brand_and_centers_search():
     assert component_props(controls[-1])["children"].id == "header-api-docs"
     assert component_props(component_props(controls[-1])["children"])["type"] == "text"
     assert "items-center" in search_container.className
-    assert "md:top-1/2" in search_container.className
-    assert "md:-translate-y-1/2" in search_container.className
-    assert "fixed inset-x-0 top-0" in header.className
+    assert "md:max-w-xl" in search_container.className
+    assert "absolute inset-x-0 top-0" in header.className
     assert "border-[#e4e8ec]" in header.className
     assert "dark:border-[#262e38]!" in header.className
     assert "bg-white/85!" not in header.className
@@ -135,12 +136,12 @@ def test_header_displays_library_version_next_to_brand_and_centers_search():
     assert "dark:bg-[#0d1117]!" in layout.className
     assert any("dark:bg-[#0d1117]!" in getattr(child, "className", "") for child in component_props(layout)["children"])
     assert _component_by_id(header, "usage-menu-trigger") is None
-    assert isinstance(component_props(header)["children"][0], dac.Link)
-    assert component_props(header)["children"][0].href == app.get_relative_path("/")
-    assert component_props(component_props(header)["children"][0])["children"][0].src.endswith("/assets/images/logo.svg")
-    assert (
-        component_props(component_props(component_props(header)["children"][0])["children"][1])["children"] == "Dash Ant Design"
-    )
+    assert _component_by_id(header, "sider-trigger") is not None
+    assert _component_by_id(header, "home-link") is None
+    assert isinstance(brand, dac.Link)
+    assert brand.href == app.get_relative_path("/")
+    assert component_props(brand)["children"][0].src.endswith("/assets/images/logo.svg")
+    assert component_props(component_props(brand)["children"][1])["children"] == "Dash Ant Design"
     search_input = cast(Any, _component_by_id(header, "search-query"))
     assert "rounded-full!" in search_input.className
     assert "dark:border-[#30363d]! dark:bg-[#161b22]!" in search_input.className
@@ -176,22 +177,21 @@ def test_demo_code_modal_scrolls_and_wraps_long_lines():
         assert highlight.style["overscrollBehavior"] == "auto"
 
 
-def test_sider_uses_light_theme_and_edge_collapse_control():
+def test_sider_spans_viewport_and_collapse_control_lives_in_header():
     app = Dash(__name__)
     configure_dash(app)
     sider = cast(Any, _component_by_id(app.layout, "sider"))
     menu = cast(Any, _component_by_id(sider, "sidebar-menu"))
-    edge_control = component_props(component_props(sider)["children"])["children"][-1]
+    edge_button = cast(Any, _component_by_id(app.layout, "sider-trigger"))
 
     assert sider.theme == "light"
     assert getattr(menu, "theme", None) is None
-    edge_button = component_props(component_props(edge_control)["children"])["children"]
     assert edge_button.id == "sider-trigger"
     assert edge_button.type == "text"
-    assert edge_button.shape == "default"
+    assert "shape" not in component_props(edge_button)
     assert getattr(edge_button, "aria-controls") == "sidebar-menu"
     assert getattr(edge_button, "aria-expanded") == "true"
-    assert "-end-3.5" in edge_control.className
+    assert _component_by_id(sider, "sider-trigger") is None
     assert "dark:border-[#262e38] dark:bg-[#10151c]!" in sider.className
     assert "dark:bg-[#10151c]!" in menu.className
     assert "dark:[&_.ant-menu-sub]:bg-[#10151c]!" in menu.className
@@ -199,8 +199,9 @@ def test_sider_uses_light_theme_and_edge_collapse_control():
     assert "dark:[&_.ant-menu-item-selected]:text-[#79b8ff]!" in menu.className
     assert "pt-8" not in menu.className
     assert len(component_props(component_props(sider)["children"])["children"]) == 2
-    assert sider.style["height"] == "calc(100vh - var(--usage-header-height))"
-    assert menu.style["height"] == "100%"
+    assert sider.style["height"] == "100vh"
+    assert "marginTop" not in sider.style
+    assert menu.style["flex"] == "1 1 0%"
     assert cast(Any, _component_by_id(app.layout, "usage-layout")).hasSider is True
 
 

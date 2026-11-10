@@ -34,7 +34,7 @@ def customize():
         description=dac.Text(
             [
                 "自定义",
-                html.A("描述", href="#api"),
+                dac.Link("描述", href="#api"),
             ]
         ),
         children=dac.Button("立即创建", type="primary"),
@@ -101,7 +101,7 @@ def global_config():
     custom_empty = html.Div(
         [
             dac.Icon(icon="smile-outlined", style={"fontSize": 20}),
-            html.P("Data Not Found"),
+            dac.Paragraph("Data Not Found"),
         ],
         style={"textAlign": "center"},
     )
@@ -118,15 +118,15 @@ def global_config():
             dac.ConfigProvider(
                 dac.Space(
                     [
-                        html.H4("Select"),
+                        dac.Title("Select", level=4),
                         dac.Select(style=field_style),
-                        html.H4("TreeSelect"),
+                        dac.Title("TreeSelect", level=4),
                         dac.TreeSelect(style=field_style, treeData=[]),
-                        html.H4("Cascader"),
+                        dac.Title("Cascader", level=4),
                         dac.Cascader(style=field_style, options=[], showSearch=True),
-                        html.H4("Transfer"),
+                        dac.Title("Transfer", level=4),
                         dac.Transfer(),
-                        html.H4("Table"),
+                        dac.Title("Table", level=4),
                         dac.Table(
                             style={"marginTop": 8},
                             columns=[
@@ -134,7 +134,7 @@ def global_config():
                                 {"title": "Age", "dataIndex": "age", "key": "age"},
                             ],
                         ),
-                        html.H4("CascaderPanel"),
+                        dac.Title("CascaderPanel", level=4),
                         dac.CascaderPanel(
                             style=field_style,
                             options=[],
@@ -161,7 +161,7 @@ def toggle_global_empty(customize):
     return html.Div(
         [
             dac.Icon(icon="smile-outlined", style={"fontSize": 20}),
-            html.P("Data Not Found"),
+            dac.Paragraph("Data Not Found"),
         ],
         style={"textAlign": "center"},
     )

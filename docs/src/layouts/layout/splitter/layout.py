@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from dash import html
 
 import dash_antd_components as dac
 
@@ -114,7 +113,7 @@ def collapsible_icon():
         [
             dac.Flex(
                 [
-                    html.P("显示折叠图标："),
+                    dac.Paragraph("显示折叠图标："),
                     dac.RadioGroup(
                         id="splitter-icon-mode",
                         value=True,

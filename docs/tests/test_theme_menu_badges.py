@@ -10,7 +10,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from src import create_app
 
 
-def test_sidebar_trigger_hover_keeps_opaque_background_in_both_themes(dash_duo, tmp_path):
+def test_sidebar_trigger_uses_native_text_button_hover_in_both_themes(dash_duo, tmp_path):
     app = create_app({"TESTING": True})
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
@@ -40,18 +40,15 @@ def test_sidebar_trigger_hover_keeps_opaque_background_in_both_themes(dash_duo, 
                     const context = document.createElement('canvas').getContext('2d');
                     context.fillStyle = style.backgroundColor;
                     context.fillRect(0, 0, 1, 1);
-                    return context.getImageData(0, 0, 1, 1).data[3] === 255 &&
-                        style.backgroundImage.includes('linear-gradient(');
+                    const alpha = context.getImageData(0, 0, 1, 1).data[3];
+                    return alpha > 0 && alpha < 255 && style.backgroundImage === 'none';
                 """)
             )
             assert driver.execute_script("""
                 const button = document.querySelector('#sider-trigger');
-                const probe = document.createElement('span');
-                probe.style.backgroundColor = 'var(--ant-color-bg-container)';
-                button.appendChild(probe);
-                const same = getComputedStyle(probe).backgroundColor === getComputedStyle(button).backgroundColor;
-                probe.remove();
-                return same;
+                const style = getComputedStyle(button);
+                return button.classList.contains('ant-btn-text') && style.width === '32px' &&
+                    style.height === '32px' && getComputedStyle(button, '::after').content === 'none';
             """)
             driver.save_screenshot(str(tmp_path / f"sidebar-hover-{mode}-{expanded}.png"))
             trigger.click()
@@ -197,9 +194,10 @@ def test_theme_menu_badges_follow_selection_and_language_changes(dash_duo, tmp_p
         return {width: style.width, height: style.height, radius: style.borderRadius,
             shadow: style.boxShadow, hitWidth: getComputedStyle(button, '::after').width};"""
     )
-    assert control_style == {"width": "28px", "height": "28px", "radius": "6px", "shadow": "none", "hitWidth": "36px"}
+    assert control_style["width"] == control_style["height"] == "32px"
+    assert control_style["shadow"] == "none"
     expanded = trigger.get_attribute("aria-expanded")
-    ActionChains(driver).move_to_element_with_offset(trigger, 16, 0).click().perform()
+    trigger.click()
     wait.until(lambda browser: trigger.get_attribute("aria-expanded") != expanded)
     trigger.send_keys(Keys.ENTER)
     wait.until(lambda browser: trigger.get_attribute("aria-expanded") == expanded)

@@ -7,7 +7,7 @@ from dash import ClientsideFunction, Input, Output, State
 
 def register_callbacks(app, *, api_docs_enabled: bool = False) -> None:
     app.clientside_callback(
-        """function(route, collapsed, items) {
+        """function(route, collapsed, items, openKeys) {
             function ancestorsOf(nodes, key, ancestors) {
                 for (const item of nodes || []) {
                     if (item.key === key) return ancestors;
@@ -17,13 +17,19 @@ def register_callbacks(app, *, api_docs_enabled: bool = False) -> None:
                 return null;
             }
             let key = route && route.key;
-            if (route && route.kind === 'openapi') return ['', [], []];
+            if (route && route.kind === 'openapi') return ['', [], dash_clientside.no_update];
             let ancestors = ancestorsOf(items, key, []);
             if (!ancestors) {
                 key = 'overview';
                 ancestors = [];
             }
-            return [key, [key], collapsed ? [] : ancestors.reverse()];
+            const current = Array.isArray(openKeys) ? openKeys : [];
+            if (!collapsed && ancestors.some(key => !current.includes(key))) {
+                dash_clientside.set_props('sidebar-menu', {
+                    openKeys: [...new Set([...current, ...ancestors.reverse()])]
+                });
+            }
+            return [key, [key], dash_clientside.no_update];
         }""",
         Output("sidebar-menu", "activeKey"),
         Output("sidebar-menu", "selectedKeys"),
@@ -31,6 +37,7 @@ def register_callbacks(app, *, api_docs_enabled: bool = False) -> None:
         Input("route", "data"),
         Input("sider", "collapsed"),
         State("sidebar-menu", "items"),
+        State("sidebar-menu", "openKeys"),
     )
 
     if api_docs_enabled:
@@ -144,16 +151,9 @@ def register_callbacks(app, *, api_docs_enabled: bool = False) -> None:
 
     app.clientside_callback(
         ClientsideFunction(namespace="docs", function_name="toggleSider"),
-        Output("sidebar-collapse-state", "data"),
         Input("sider-trigger", "n_clicks"),
         State("sider", "collapsed"),
         prevent_initial_call=True,
-    )
-
-    app.clientside_callback(
-        "function(collapsed) { return Boolean(collapsed); }",
-        Output("sider", "collapsed"),
-        Input("sidebar-collapse-state", "data"),
     )
 
     app.clientside_callback(
@@ -173,11 +173,10 @@ def register_callbacks(app, *, api_docs_enabled: bool = False) -> None:
                 namespace: 'dash_antd_components',
                 type: 'Icon',
                 props: {icon: collapsed ? 'menu-unfold-outlined' : 'menu-fold-outlined'}
-            }, label || dash_clientside.no_update, label || dash_clientside.no_update,
+            }, label || dash_clientside.no_update,
                 collapsed ? 'false' : 'true'];
         }""",
         Output("sider-trigger", "icon"),
-        Output("sider-tooltip", "title"),
         Output("sider-trigger", "aria-label"),
         Output("sider-trigger", "aria-expanded"),
         Input("sider", "collapsed"),

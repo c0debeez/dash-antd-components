@@ -72,8 +72,7 @@ def register_callbacks(app):
                     );
                 } catch (_) {}
             }
-            var preferences = JSON.parse(localStorage.getItem("preferences") || "null");
-            return preferences && preferences.locale === "en-us" ? "Focused" : "已聚焦";
+            return document.documentElement.lang === "en-us" ? "Focused" : "已聚焦";
         }
         """,
         Output("input-number-focus-result", "children"),
