@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useId, useRef } from "react";
 import NProgressLib from "nprogress";
 import { theme as antdTheme } from "antd";
 import { LoadingBarProps } from "props/extensions/LoadingBar";
@@ -9,6 +9,10 @@ import { cleanAntdProps } from "utils/antd";
 type NProgressOptions = Parameters<typeof NProgressLib.configure>[0] & {
     trickleRate?: number;
 };
+
+// NProgress is a singleton. Restore defaults when another instance takes over,
+// including optional settings such as template that configure() otherwise retains.
+const defaultOptions = { ...NProgressLib.settings };
 
 const clampProgress = (value: number): number => Math.min(Math.max(value, 0), 1);
 
@@ -54,6 +58,8 @@ const LoadingBar = ({
     ...others
 }: LoadingBarProps) => {
     const { token } = antdTheme.useToken();
+    const instanceId = useId();
+    const scope = `#nprogress[data-dac-loading-bar=${JSON.stringify(instanceId)}]`;
     const isLoading = getLoadingStateTree(loading_state);
     const shouldSpin = spinning || isLoading;
     const startTimerRef = useRef<number | null>(null);
@@ -62,6 +68,11 @@ const LoadingBar = ({
     const removeOnUnmountRef = useRef(removeOnUnmount);
     const renderConfigKey = JSON.stringify([parent, template, barSelector, spinnerSelector, showSpinner]);
     const renderConfigKeyRef = useRef(renderConfigKey);
+    const ownsRenderedProgress = useCallback(
+        () => document.getElementById("nprogress")?.getAttribute("data-dac-loading-bar") === instanceId,
+        [instanceId]
+    );
+    const optionsRef = useRef<NProgressOptions>({});
 
     const clearTimer = useCallback((timerRef: React.MutableRefObject<number | null>) => {
         if (timerRef.current !== null) {
@@ -80,13 +91,14 @@ const LoadingBar = ({
     }, [removeOnUnmount]);
 
     useEffect(() => {
-        if (renderConfigKeyRef.current !== renderConfigKey && ownsProgressRef.current) {
+        if (renderConfigKeyRef.current !== renderConfigKey && ownsRenderedProgress()) {
             NProgressLib.remove();
             ownsProgressRef.current = false;
         }
         renderConfigKeyRef.current = renderConfigKey;
 
         const options: NProgressOptions = {
+            ...defaultOptions,
             minimum,
             easing,
             speed,
@@ -102,7 +114,8 @@ const LoadingBar = ({
         if (template !== undefined) {
             options.template = template;
         }
-        NProgressLib.configure(options);
+        optionsRef.current = options;
+        if (ownsRenderedProgress()) NProgressLib.configure(options);
     }, [
         minimum,
         easing,
@@ -117,6 +130,7 @@ const LoadingBar = ({
         spinnerSelector,
         positionUsing,
         renderConfigKey,
+        ownsRenderedProgress,
     ]);
 
     useEffect(() => {
@@ -129,12 +143,14 @@ const LoadingBar = ({
         if (shouldShow) {
             const show = () => {
                 startTimerRef.current = null;
+                NProgressLib.configure(optionsRef.current);
                 ownsProgressRef.current = true;
                 if (numericProgress !== null) {
                     NProgressLib.set(numericProgress);
                 } else {
                     NProgressLib.start();
                 }
+                document.getElementById("nprogress")?.setAttribute("data-dac-loading-bar", instanceId);
             };
 
             if (ownsProgressRef.current) {
@@ -142,11 +158,11 @@ const LoadingBar = ({
             } else {
                 startTimerRef.current = window.setTimeout(show, Math.max(delay, 0));
             }
-        } else if (ownsProgressRef.current) {
+        } else if (ownsProgressRef.current && ownsRenderedProgress()) {
             finishTimerRef.current = window.setTimeout(
                 () => {
                     finishTimerRef.current = null;
-                    NProgressLib.done();
+                    if (ownsRenderedProgress()) NProgressLib.done();
                     ownsProgressRef.current = false;
                 },
                 Math.max(finishDelay, 0)
@@ -154,33 +170,33 @@ const LoadingBar = ({
         }
 
         return clearTimers;
-    }, [shouldSpin, progress, delay, finishDelay, renderConfigKey, clearTimers]);
+    }, [shouldSpin, progress, delay, finishDelay, renderConfigKey, clearTimers, instanceId, ownsRenderedProgress]);
 
     useEffect(
         () => () => {
             clearTimers();
-            if (removeOnUnmountRef.current && ownsProgressRef.current) {
+            if (removeOnUnmountRef.current && ownsRenderedProgress()) {
                 NProgressLib.remove();
                 ownsProgressRef.current = false;
             }
         },
-        [clearTimers]
+        [clearTimers, ownsRenderedProgress]
     );
 
     const progressColor = getSafeCssColor(color, token.colorPrimary);
     const customStyle = `
-            #nprogress .bar {
+            ${scope} .bar {
                 background: ${progressColor};
                 height: ${Math.max(height, 0)}px;
                 z-index: ${zIndex};
             }
-            #nprogress .peg {
+            ${scope} .peg {
                 box-shadow: 0 0 10px ${progressColor}, 0 0 5px ${progressColor};
             }
-            #nprogress .spinner {
+            ${scope} .spinner {
                 z-index: ${zIndex};
             }
-            #nprogress .spinner-icon {
+            ${scope} .spinner-icon {
                 border-top-color: ${progressColor};
                 border-left-color: ${progressColor};
             }
