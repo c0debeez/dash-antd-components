@@ -8,20 +8,8 @@ STREAM_OUTPUT_STYLE = {
     "minHeight": 168,
     "maxHeight": 320,
     "marginBottom": 0,
-    "padding": "18px 20px",
     "whiteSpace": "pre-wrap",
     "overflowY": "auto",
-    "lineHeight": 1.8,
-    "border": "1px solid var(--ant-color-border-secondary)",
-    "borderRadius": "var(--ant-border-radius-lg)",
-    "background": "linear-gradient(135deg, var(--ant-color-fill-quaternary), var(--ant-color-bg-container))",
-    "boxShadow": "var(--ant-box-shadow-tertiary)",
-}
-STREAM_CONTROLS_STYLE = {
-    "padding": "10px 12px",
-    "border": "1px solid var(--ant-color-border-secondary)",
-    "borderRadius": "var(--ant-border-radius-lg)",
-    "background": "var(--ant-color-fill-quaternary)",
 }
 
 
@@ -44,7 +32,6 @@ def stream_controls(prefix):
             ),
         ],
         wrap=True,
-        style=STREAM_CONTROLS_STYLE,
     )
 
 

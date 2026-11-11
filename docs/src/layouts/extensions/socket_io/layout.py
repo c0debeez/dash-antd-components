@@ -16,24 +16,12 @@ ROOM_OPTIONS = [
     {"label": "项目乙组", "value": "project-beta"},
     {"label": "项目丙组", "value": "project-gamma"},
 ]
-STREAM_CONTROLS_STYLE = {
-    "padding": "10px 12px",
-    "border": "1px solid var(--ant-color-border-secondary)",
-    "borderRadius": "var(--ant-border-radius-lg)",
-    "background": "var(--ant-color-fill-quaternary)",
-}
 STREAM_OUTPUT_STYLE = {
     "minHeight": 168,
     "maxHeight": 320,
     "marginBottom": 0,
-    "padding": "18px 20px",
     "whiteSpace": "pre-wrap",
     "overflowY": "auto",
-    "lineHeight": 1.8,
-    "border": "1px solid var(--ant-color-border-secondary)",
-    "borderRadius": "var(--ant-border-radius-lg)",
-    "background": "linear-gradient(135deg, var(--ant-color-fill-quaternary), var(--ant-color-bg-container))",
-    "boxShadow": "var(--ant-box-shadow-tertiary)",
 }
 
 
@@ -78,7 +66,6 @@ def streaming():
                     ),
                 ],
                 wrap=True,
-                style=STREAM_CONTROLS_STYLE,
             ),
             dac.Paragraph(
                 "生成内容将在这里逐步显示。",
