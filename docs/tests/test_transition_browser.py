@@ -1,10 +1,7 @@
-import json
 import socket
 
 import pytest
 from dash import Dash, Input, Output, html
-from selenium.webdriver import ActionChains
-from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 
 import dash_antd_components as dac
@@ -12,61 +9,6 @@ import dash_antd_components as dac
 
 def wait_js(dash_duo, script):
     WebDriverWait(dash_duo.driver, 15).until(lambda driver: driver.execute_script(script))
-
-
-def test_slider_captcha_pointer_keyboard_form_and_reset(dash_duo):
-    app = Dash(__name__)
-    app.layout = dac.ConfigProvider(
-        [
-            dac.Form(
-                [
-                    dac.FormItem(
-                        dac.SliderCaptcha(id="captcha"),
-                        name="captcha",
-                        rules=[{"type": "enum", "enum": [True], "message": "Confirm"}],
-                    ),
-                    dac.Button("Submit", id="submit", htmlType="submit"),
-                    dac.Button("Reset", id="reset", htmlType="reset"),
-                ],
-                id="form",
-                initialValues={"captcha": False},
-                style={"width": 320},
-            ),
-            html.Pre(id="result"),
-            html.Pre(id="events"),
-        ]
-    )
-
-    @app.callback(Output("result", "children"), Input("form", "values"))
-    def values(value):
-        return json.dumps(value)
-
-    @app.callback(Output("events", "children"), Input("captcha", "n_success"))
-    def events(value):
-        return str(value or 0)
-
-    dash_duo.start_server(app)
-    handle = dash_duo.wait_for_element("#captcha button", timeout=30)
-    ActionChains(dash_duo.driver).click_and_hold(handle).move_by_offset(60, 0).release().perform()
-    wait_js(dash_duo, 'return document.querySelector("#captcha button").getAttribute("aria-valuenow") === "0"')
-    wait_js(
-        dash_duo,
-        'const root = document.querySelector("#captcha"); '
-        'return Math.abs(root.querySelector("button").getBoundingClientRect().left - root.getBoundingClientRect().left) < 2',
-    )
-    ActionChains(dash_duo.driver).click_and_hold(handle).move_by_offset(290, 0).release().perform()
-    dash_duo.wait_for_text_to_equal("#events", "1")
-    dash_duo.find_element("#submit").click()
-    dash_duo.wait_for_text_to_equal("#result", '{"captcha": true}')
-    dash_duo.driver.execute_script('dash_clientside.set_props("form", {fields: [{name: ["captcha"], value: false}]});')
-    wait_js(dash_duo, 'return document.querySelector("#captcha button").getAttribute("aria-valuenow") === "0"')
-    dash_duo.find_element("#captcha button").send_keys(Keys.END)
-    dash_duo.wait_for_text_to_equal("#events", "2")
-    dash_duo.find_element("#reset").click()
-    wait_js(dash_duo, 'return document.querySelector("#captcha button").getAttribute("aria-valuenow") === "0"')
-    dash_duo.driver.execute_script('dash_clientside.set_props("captcha", {disabled: true});')
-    wait_js(dash_duo, 'return document.querySelector("#captcha button").disabled')
-    assert dash_duo.get_logs() == []
 
 
 def test_presence_collapse_reverse_and_unmount(dash_duo):
@@ -175,47 +117,15 @@ def test_view_transition_flushes_dash_updates_before_snapshot(dash_duo):
     assert dash_duo.get_logs() == []
 
 
-def test_slider_mobile_touch_rtl_and_reduced_motion(dash_duo, tmp_path):
+def test_transition_mobile_reduced_motion(dash_duo, tmp_path):
     app = Dash(__name__)
     app.layout = dac.ConfigProvider(
-        html.Div(
-            [
-                dac.SliderCaptcha(id="touch-captcha", dir="rtl", style={"width": "100%"}),
-                dac.Transition(html.Div("Motion", style={"height": 120}), id="motion", duration=10000),
-            ],
-            style={"padding": 16, "background": "#141414", "minHeight": "100vh"},
-        ),
+        dac.Transition(html.Div("Motion", style={"height": 120}), id="motion", duration=10000),
         theme={"algorithm": "dark"},
     )
     dash_duo.start_server(app)
     dash_duo.driver.set_window_size(390, 720)
-    handle = dash_duo.wait_for_element("#touch-captcha button", timeout=30)
-    dash_duo.driver.execute_cdp_cmd("Emulation.setTouchEmulationEnabled", {"enabled": True})
-    rect = handle.rect
-    x, y = rect["x"] + rect["width"] / 2, rect["y"] + rect["height"] / 2
-
-    def touch(kind, position):
-        points = [] if kind in ("touchEnd", "touchCancel") else [{"x": position, "y": y}]
-        dash_duo.driver.execute_cdp_cmd("Input.dispatchTouchEvent", {"type": kind, "touchPoints": points})
-
-    touch("touchStart", x)
-    touch("touchMove", x - 60)
-    touch("touchCancel", x - 60)
-    wait_js(dash_duo, 'return document.querySelector("#touch-captcha button").getAttribute("aria-valuenow") === "0"')
-    wait_js(
-        dash_duo,
-        'const root = document.querySelector("#touch-captcha"); '
-        'return Math.abs(root.querySelector("button").getBoundingClientRect().right - root.getBoundingClientRect().right) < 2',
-    )
-    touch("touchStart", x)
-    touch("touchMove", 20)
-    touch("touchEnd", 20)
-    wait_js(dash_duo, 'return document.querySelector("#touch-captcha button").getAttribute("aria-valuenow") === "100"')
-    dash_duo.driver.execute_script('dash_clientside.set_props("touch-captcha", {value: false});')
-    wait_js(dash_duo, 'return document.querySelector("#touch-captcha button").getAttribute("aria-valuenow") === "0"')
-    handle.send_keys(Keys.ARROW_LEFT)
-    wait_js(dash_duo, 'return document.querySelector("#touch-captcha button").getAttribute("aria-valuenow") === "10"')
-    handle.send_keys(Keys.ESCAPE)
+    dash_duo.wait_for_element("#motion", timeout=30)
     dash_duo.driver.execute_cdp_cmd(
         "Emulation.setEmulatedMedia", {"features": [{"name": "prefers-reduced-motion", "value": "reduce"}]}
     )
@@ -224,7 +134,7 @@ def test_slider_mobile_touch_rtl_and_reduced_motion(dash_duo, tmp_path):
         lambda driver: driver.execute_script('return document.querySelector("#motion").hidden')
     )
     assert dash_duo.driver.execute_script("return document.documentElement.scrollWidth <= innerWidth")
-    dash_duo.driver.save_screenshot(str(tmp_path / "slider-mobile-dark.png"))
+    dash_duo.driver.save_screenshot(str(tmp_path / "transition-mobile-dark.png"))
     assert dash_duo.get_logs() == []
 
 
@@ -406,9 +316,7 @@ def test_real_docs_theme_snapshots_are_settled_and_isolated(dash_duo, tmp_path):
     )
     wait_js(dash_duo, "return document.documentElement.classList.contains('dark')")
     assert driver.execute_script("return window.themeSnapshots.length") == snapshot_count
-    driver.execute_cdp_cmd(
-        "Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "dark"}]}
-    )
+    driver.execute_cdp_cmd("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "dark"}]})
     driver.execute_script("""
         document.startViewTransition = undefined;
         localStorage.theme = 'light';

@@ -237,10 +237,7 @@ def test_semantic_dom_registry_matches_generated_component_apis():
         component_name for component_name, props in component_props.items() if ("classNames" in props) != ("styles" in props)
     }
 
-    # This registry is generated from upstream Ant Design, not DAC extensions.
-    assert exposed_components - {"SliderCaptcha"} == set(semantic_dom)
-    for prop in ("classNames", "styles"):
-        assert set(component_props["SliderCaptcha"][prop]["type"]["value"]) == {"root", "track", "handle", "text"}
+    assert exposed_components == set(semantic_dom)
     assert not partially_exposed_components
     assert all({"classNames", "styles"}.issubset(component_props[component_name]) for component_name in semantic_dom)
 

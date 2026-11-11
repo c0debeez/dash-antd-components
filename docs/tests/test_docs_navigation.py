@@ -381,7 +381,6 @@ def test_extension_sidebar_excludes_removed_pdf_viewer():
         "socket-io",
         "img-crop",
         "loading-bar",
-        "slider-captcha",
         "transition",
     ]
     assert not any(item["key"] == "group-ecosystem" for item in items)

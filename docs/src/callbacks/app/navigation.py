@@ -7,7 +7,7 @@ from dash import ClientsideFunction, Input, Output, State
 
 def register_callbacks(app, *, api_docs_enabled: bool = False) -> None:
     app.clientside_callback(
-        """function(route, collapsed, items, openKeys) {
+        """function(route, collapsed, openKeys, items) {
             function ancestorsOf(nodes, key, ancestors) {
                 for (const item of nodes || []) {
                     if (item.key === key) return ancestors;
@@ -17,27 +17,33 @@ def register_callbacks(app, *, api_docs_enabled: bool = False) -> None:
                 return null;
             }
             let key = route && route.key;
-            if (route && route.kind === 'openapi') return ['', [], dash_clientside.no_update];
+            const apiDocs = route && route.kind === 'openapi';
             let ancestors = ancestorsOf(items, key, []);
             if (!ancestors) {
                 key = 'overview';
                 ancestors = [];
             }
             const current = Array.isArray(openKeys) ? openKeys : [];
-            if (!collapsed && ancestors.some(key => !current.includes(key))) {
-                dash_clientside.set_props('sidebar-menu', {
-                    openKeys: [...new Set([...current, ...ancestors.reverse()])]
-                });
+            const triggered = dash_clientside.callback_context.triggered || [];
+            const menuChanged = triggered.length === 1 && triggered[0].prop_id === 'sidebar-menu.openKeys';
+            let next = apiDocs ? [] : ancestors;
+            if (menuChanged) {
+                const latest = current[current.length - 1];
+                const parents = latest === undefined ? null : ancestorsOf(items, latest, []);
+                next = parents ? [...parents, latest] : [];
             }
-            return [key, [key], dash_clientside.no_update];
+            if (!collapsed && JSON.stringify(current) !== JSON.stringify(next)) {
+                dash_clientside.set_props('sidebar-menu', {openKeys: next});
+            }
+            return apiDocs ? ['', [], dash_clientside.no_update] : [key, [key], dash_clientside.no_update];
         }""",
         Output("sidebar-menu", "activeKey"),
         Output("sidebar-menu", "selectedKeys"),
         Output("sidebar-menu", "openKeys"),
         Input("route", "data"),
         Input("sider", "collapsed"),
+        Input("sidebar-menu", "openKeys"),
         State("sidebar-menu", "items"),
-        State("sidebar-menu", "openKeys"),
     )
 
     if api_docs_enabled:

@@ -25742,40 +25742,13 @@ msgstr ""
 msgid "demo.infographic-prerecorded.description"
 msgstr ""
 
-msgid "page.slider-captcha.title"
-msgstr ""
-
 msgid "page.transition.title"
-msgstr ""
-
-msgid "document.slider-captcha.intro"
-msgstr ""
-
-msgid "document.slider-captcha.adaptation"
 msgstr ""
 
 msgid "document.transition.intro"
 msgstr ""
 
 msgid "document.transition.adaptation"
-msgstr ""
-
-msgid "demo.captcha-basic.title"
-msgstr ""
-
-msgid "demo.captcha-basic.description"
-msgstr ""
-
-msgid "demo.captcha-form.title"
-msgstr ""
-
-msgid "demo.captcha-form.description"
-msgstr ""
-
-msgid "demo.captcha-customized.title"
-msgstr ""
-
-msgid "demo.captcha-customized.description"
 msgstr ""
 
 msgid "demo.transition-presence.title"
@@ -25796,12 +25769,6 @@ msgstr ""
 msgid "demo.transition-theme.description"
 msgstr ""
 
-msgid "content.请完成滑动验证"
-msgstr ""
-
-msgid "content.向左拖动完成验证"
-msgstr ""
-
 msgid "content.内容在隐藏后保留"
 msgstr ""
 
@@ -25809,45 +25776,6 @@ msgid "content.收起后输入内容仍然保留"
 msgstr ""
 
 msgid "content.主题预览"
-msgstr ""
-
-msgid "api.SliderCaptcha.value"
-msgstr ""
-
-msgid "api.SliderCaptcha.size"
-msgstr ""
-
-msgid "demo.captcha-sizes.title"
-msgstr ""
-
-msgid "demo.captcha-sizes.description"
-msgstr ""
-
-msgid "api.SliderCaptcha.disabled"
-msgstr ""
-
-msgid "api.SliderCaptcha.text"
-msgstr ""
-
-msgid "api.SliderCaptcha.successText"
-msgstr ""
-
-msgid "api.SliderCaptcha.icon"
-msgstr ""
-
-msgid "api.SliderCaptcha.successIcon"
-msgstr ""
-
-msgid "api.SliderCaptcha.n_success"
-msgstr ""
-
-msgid "api.SliderCaptcha.duration"
-msgstr ""
-
-msgid "api.SliderCaptcha.classNames"
-msgstr ""
-
-msgid "api.SliderCaptcha.styles"
 msgstr ""
 
 msgid "api.Transition.mode"

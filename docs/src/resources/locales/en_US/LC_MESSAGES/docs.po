@@ -26824,20 +26824,8 @@ msgstr "Prerecorded Infographic"
 msgid "demo.infographic-prerecorded.description"
 msgstr "Display locally recorded infographic syntax and its rendered result without a generation API."
 
-msgid "page.slider-captcha.title"
-msgstr "SliderCaptcha"
-
 msgid "page.transition.title"
 msgstr "Transition"
-
-msgid "document.slider-captcha.intro"
-msgstr "Slide to the end to confirm, with mouse, touch, keyboard and Form support."
-
-msgid "document.slider-captcha.adaptation"
-msgstr ""
-"## Dash adaptation\n"
-"\n"
-"Bind the boolean `value`; set it to `False` to reset. Form validation must require `True`, not just the presence of a value. Drag positions stay in the browser. Completion updates `value`, `n_success` and `duration` in milliseconds. Passing state is not persisted. Use arrow keys, Home/End and Escape for keyboard interaction. Security verification requires separate server-side challenges, one-time credentials and rate limiting."
 
 msgid "document.transition.intro"
 msgstr "Smooth transitions for visibility, expandable filters, content views and theme changes, with configurable duration and easing. Reduced-motion preferences are respected by default."
@@ -26858,24 +26846,6 @@ msgstr ""
 "\n"
 "Theme examples use theme.inherit=False to isolate explicit host colors while retaining font inheritance. Switch.n_clicks triggers the animation and clickedChecked supplies the clicked state; Fragment.theme only synchronizes display and must not trigger an animation as user input. Fragment.theme infers appearance from the container background; it does not identify system preference or custom algorithms. Do not overwrite saved preferences with this inferred appearance."
 
-msgid "demo.captcha-basic.title"
-msgstr "Basic"
-
-msgid "demo.captcha-basic.description"
-msgstr "Drag to the end to confirm; release early to reset."
-
-msgid "demo.captcha-form.title"
-msgstr "Form validation"
-
-msgid "demo.captcha-form.description"
-msgstr "Validate, submit and reset a boolean field."
-
-msgid "demo.captcha-customized.title"
-msgstr "Customization"
-
-msgid "demo.captcha-customized.description"
-msgstr "Custom icons and styles, disabled state and right-to-left dragging."
-
 msgid "demo.transition-presence.title"
 msgstr "Enter and exit"
 
@@ -26894,12 +26864,6 @@ msgstr "Theme switching"
 msgid "demo.transition-theme.description"
 msgstr "Use a switch or button to reveal the preview theme with a circular transition."
 
-msgid "content.请完成滑动验证"
-msgstr "Complete the slide confirmation"
-
-msgid "content.向左拖动完成验证"
-msgstr "Drag to the left to confirm"
-
 msgid "content.内容在隐藏后保留"
 msgstr "Content remains mounted when hidden"
 
@@ -26908,45 +26872,6 @@ msgstr "Input is preserved while collapsed"
 
 msgid "content.主题预览"
 msgstr "Theme preview"
-
-msgid "api.SliderCaptcha.value"
-msgstr "Whether the interaction is completed. Set False to reset; not a security credential."
-
-msgid "api.SliderCaptcha.size"
-msgstr "Control size, inherited from ConfigProvider when omitted."
-
-msgid "demo.captcha-sizes.title"
-msgstr "Sizes"
-
-msgid "demo.captcha-sizes.description"
-msgstr "Three control sizes, inherited from ConfigProvider by default."
-
-msgid "api.SliderCaptcha.disabled"
-msgstr "Disable pointer and keyboard interaction."
-
-msgid "api.SliderCaptcha.text"
-msgstr "Instruction text, localized through ConfigProvider by default."
-
-msgid "api.SliderCaptcha.successText"
-msgstr "Completion text."
-
-msgid "api.SliderCaptcha.icon"
-msgstr "Handle content before completion."
-
-msgid "api.SliderCaptcha.successIcon"
-msgstr "Handle content after completion."
-
-msgid "api.SliderCaptcha.n_success"
-msgstr "Number of successful interactions. Read-only."
-
-msgid "api.SliderCaptcha.duration"
-msgstr "Duration of the last successful interaction in milliseconds. Read-only."
-
-msgid "api.SliderCaptcha.classNames"
-msgstr "Classes for root, track, handle and text."
-
-msgid "api.SliderCaptcha.styles"
-msgstr "Styles for root, track, handle and text."
 
 msgid "api.Transition.mode"
 msgstr "Lifecycle: presence (default), collapse or view."

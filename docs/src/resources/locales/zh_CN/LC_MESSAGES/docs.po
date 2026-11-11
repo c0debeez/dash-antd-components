@@ -26817,20 +26817,8 @@ msgstr "预录信息图"
 msgid "demo.infographic-prerecorded.description"
 msgstr "直接展示本地预录的信息图语法与渲染结果，无需生成接口。"
 
-msgid "page.slider-captcha.title"
-msgstr "SliderCaptcha 滑动验证"
-
 msgid "page.transition.title"
 msgstr "Transition 动画过渡"
-
-msgid "document.slider-captcha.intro"
-msgstr "滑动到末端完成交互确认，支持鼠标、触摸、键盘和表单绑定。"
-
-msgid "document.slider-captcha.adaptation"
-msgstr ""
-"## Dash 适配\n"
-"\n"
-"使用 `value` 绑定布尔字段，设置为 `False` 可重置。表单必须校验值为 `True`，仅设置 required 不足以表达通过状态。拖动位置不逐帧回传；完成时更新 `value`、`n_success` 和毫秒单位的 `duration`。不支持通过状态持久化。键盘使用方向键、Home/End，Escape 取消。服务端安全验证需要独立实现挑战、一次性凭据和限流。"
 
 msgid "document.transition.intro"
 msgstr "为内容显隐、筛选区展开、视图切换和主题变化添加平滑过渡，支持自定义时长与缓动曲线，默认尊重减少动态效果设置。"
@@ -26851,24 +26839,6 @@ msgstr ""
 "\n"
 "主题示例使用 theme.inherit=False 隔离主站显式颜色配置，并保留字体继承。Switch.n_clicks 触发动画，clickedChecked 提供点击后的状态；Fragment.theme 仅同步显示，不能作为用户操作触发动画。Fragment.theme 是基于容器背景颜色的明暗判断，不代表系统偏好或自定义算法身份。不要用同步结果覆盖应用保存的主题偏好。"
 
-msgid "demo.captcha-basic.title"
-msgstr "基础使用"
-
-msgid "demo.captcha-basic.description"
-msgstr "拖到末端完成验证，未完成时释放会回弹。"
-
-msgid "demo.captcha-form.title"
-msgstr "表单校验"
-
-msgid "demo.captcha-form.description"
-msgstr "使用布尔字段校验、提交及重置。"
-
-msgid "demo.captcha-customized.title"
-msgstr "自定义与禁用"
-
-msgid "demo.captcha-customized.description"
-msgstr "自定义图标和样式，支持从右向左拖动。"
-
 msgid "demo.transition-presence.title"
 msgstr "进入与退出"
 
@@ -26887,12 +26857,6 @@ msgstr "主题切换"
 msgid "demo.transition-theme.description"
 msgstr "开关和按钮共同控制预览区域的圆形换肤效果。"
 
-msgid "content.请完成滑动验证"
-msgstr "请完成滑动验证"
-
-msgid "content.向左拖动完成验证"
-msgstr "向左拖动完成验证"
-
 msgid "content.内容在隐藏后保留"
 msgstr "内容在隐藏后保留"
 
@@ -26901,45 +26865,6 @@ msgstr "收起后输入内容仍然保留"
 
 msgid "content.主题预览"
 msgstr "主题预览"
-
-msgid "api.SliderCaptcha.value"
-msgstr "是否完成交互；设为 False 重置，此值不能作为安全凭据"
-
-msgid "api.SliderCaptcha.size"
-msgstr "控件尺寸，未设置时跟随 ConfigProvider。"
-
-msgid "demo.captcha-sizes.title"
-msgstr "尺寸"
-
-msgid "demo.captcha-sizes.description"
-msgstr "提供三种尺寸，默认跟随 ConfigProvider。"
-
-msgid "api.SliderCaptcha.disabled"
-msgstr "禁用鼠标、触摸和键盘交互"
-
-msgid "api.SliderCaptcha.text"
-msgstr "完成前的提示文字，默认跟随 ConfigProvider 语言"
-
-msgid "api.SliderCaptcha.successText"
-msgstr "完成后的提示文字"
-
-msgid "api.SliderCaptcha.icon"
-msgstr "未完成时的滑块图标"
-
-msgid "api.SliderCaptcha.successIcon"
-msgstr "完成后的滑块图标"
-
-msgid "api.SliderCaptcha.n_success"
-msgstr "成功交互次数，只读"
-
-msgid "api.SliderCaptcha.duration"
-msgstr "最近成功交互的耗时，单位毫秒，只读"
-
-msgid "api.SliderCaptcha.classNames"
-msgstr "语义节点 root、track、handle、text 的类名"
-
-msgid "api.SliderCaptcha.styles"
-msgstr "语义节点 root、track、handle、text 的样式"
 
 msgid "api.Transition.mode"
 msgstr "动画模式：presence、collapse 或 view，默认 presence"

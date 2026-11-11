@@ -94,3 +94,69 @@ def test_sidebar_collapse_icon_and_hint_follow_state_and_locale():
     ]
     assert [state[1] for state in states] == ["收起菜单", "展开菜单", "Collapse menu", "Expand menu"]
     assert [state[2] for state in states] == ["true", "false", "true", "false"]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node.js is required for clientside callback tests")
+def test_sidebar_opens_only_one_parent_branch():
+    app = Dash(__name__)
+    configure_dash(app)
+    script = next(source for source in app._inline_scripts if "function ancestorsOf" in source)
+    source = """
+        const fs = require('fs');
+        const data = JSON.parse(fs.readFileSync(0, 'utf8'));
+        const updates = [];
+        global.window = {dash_clientside: {
+            no_update: null, callback_context: {triggered: []},
+            set_props: (id, props) => updates.push(props.openKeys)
+        }};
+        global.dash_clientside = window.dash_clientside;
+        eval(data.script);
+        const fn = Object.values(dash_clientside._dashprivate_clientside_funcs)[0];
+        const items = [
+            {key: 'overview'},
+            {key: 'general', children: [{key: 'button'}]},
+            {key: 'entry', children: [{key: 'form'}]},
+            {key: 'nested', children: [{key: 'child', children: [{key: 'leaf'}]}]}
+        ];
+        const run = (route, collapsed, openKeys, trigger) => {
+            updates.length = 0;
+            dash_clientside.callback_context.triggered = [{prop_id: trigger}];
+            const result = fn(route, collapsed, openKeys, items);
+            return {result, updates: [...updates]};
+        };
+        process.stdout.write(JSON.stringify([
+            run({key: 'form'}, false, ['general'], 'route.data'),
+            run({key: 'form'}, false, ['entry', 'general'], 'sidebar-menu.openKeys'),
+            run({key: 'form'}, false, [], 'sidebar-menu.openKeys'),
+            run({key: 'overview'}, false, ['entry'], 'route.data'),
+            run({key: 'form'}, true, ['general'], 'route.data'),
+            run({key: 'form'}, false, ['general'], 'sider.collapsed'),
+            run({key: 'form'}, false, ['entry'], 'sidebar-menu.openKeys'),
+            run({key: 'leaf'}, false, ['general'], 'route.data'),
+            run({kind: 'openapi'}, false, ['entry'], 'route.data')
+        ]));
+    """
+    node = shutil.which("node")
+    assert node is not None
+    result = subprocess.run(  # noqa: S603 - executes only this repository's test script
+        [node, "-e", source],
+        input=json.dumps({"script": script}),
+        text=True,
+        capture_output=True,
+        check=True,
+        timeout=15,
+    )
+    states = json.loads(result.stdout)
+    assert [state["updates"] for state in states] == [
+        [["entry"]],
+        [["general"]],
+        [],
+        [[]],
+        [],
+        [["entry"]],
+        [],
+        [["nested", "child"]],
+        [[]],
+    ]
+    assert states[0]["result"][:2] == ["form", ["form"]]
+    assert states[-1]["result"][:2] == ["", []]

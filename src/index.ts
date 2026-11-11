@@ -20,7 +20,6 @@ import AudioPlayer from "components/extensions/AudioPlayer";
 import VideoPlayer from "components/extensions/VideoPlayer";
 import Infographic from "components/extensions/Infographic";
 import Lottie from "components/extensions/Lottie";
-import SliderCaptcha from "components/extensions/SliderCaptcha";
 import Transition from "components/extensions/Transition";
 import Sheet from "components/extensions/Sheet";
 import SheetExport from "components/extensions/SheetExport";
@@ -225,7 +224,6 @@ export {
     VideoPlayer,
     Infographic,
     Lottie,
-    SliderCaptcha,
     Transition,
     Sheet,
     SheetExport,
