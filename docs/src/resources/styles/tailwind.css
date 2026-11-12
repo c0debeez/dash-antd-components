@@ -208,8 +208,24 @@
     overflow: hidden;
 }
 
+/* Match the pre-hydration root theme before ConfigProvider applies its tokens. */
+#home-link .usage-brand-name {
+    color: #24292f;
+    transition: none;
+}
+
+:root.dark #home-link .usage-brand-name {
+    color: #e6edf3;
+}
+
 .usage-workspace {
     container: usage-workspace / inline-size;
+}
+
+/* Lengthen the search beam without illuminating the opposite input edge. */
+#search-beam > .ant-border-beam::before {
+    aspect-ratio: auto;
+    height: 24px;
 }
 
 @container usage-workspace (max-width: 240px) {
@@ -292,13 +308,15 @@
 }
 
 #document-anchor,
-#document-scrollbar {
+#document-scrollbar,
+.dac-highlight {
     scrollbar-color: #8c959f transparent;
     scrollbar-width: thin;
 }
 
 :root.dark #document-anchor,
-:root.dark #document-scrollbar {
+:root.dark #document-scrollbar,
+:root.dark .dac-highlight {
     scrollbar-color: #484f58 transparent;
 }
 

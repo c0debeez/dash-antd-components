@@ -9,7 +9,7 @@ DOCS_LIGHT_THEME: ConfigProvider.Theme = {
         **DOCS_FONT_TOKENS,
         "colorPrimary": "#1677ff",
         "colorBgBase": "#ffffff",
-        "colorBgLayout": "#ffffff",
+        "colorBgLayout": "#f7f8fa",
         "colorBgContainer": "#ffffff",
         "colorBgElevated": "#ffffff",
         "colorBorder": "#d0d7de",
@@ -30,7 +30,7 @@ DOCS_LIGHT_THEME: ConfigProvider.Theme = {
     },
     "components": {
         "Layout": {
-            "bodyBg": "#ffffff",
+            "bodyBg": "#f7f8fa",
             "headerBg": "#ffffff",
             "lightSiderBg": "#ffffff",
         },

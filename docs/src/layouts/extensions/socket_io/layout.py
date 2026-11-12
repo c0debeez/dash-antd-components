@@ -190,12 +190,8 @@ STREAM_SERVER_SOURCE = """async def stream_text(sid, locale):
     await socketio.emit("stream_complete", {}, to=sid)
 """
 
-STREAM_CALLBACK = """from dash import ctx
-
-
-@app.callback(
+STREAM_CALLBACK = """@app.callback(
     Input("socket-io-stream-start", "n_clicks"),
-    Input("socket-io-stream-stop", "n_clicks"),
     State("socket-io-stream", "socketId"),
     State("preferences", "data"),
     running=[
@@ -205,13 +201,20 @@ STREAM_CALLBACK = """from dash import ctx
     ],
     prevent_initial_call=True,
 )
-async def start_streaming(_, __, socket_id, preferences):
+async def start_streaming(_, socket_id, preferences):
     if not socket_id:
         return
-    if ctx.triggered_id == "socket-io-stream-stop":
-        await cancel_stream(socket_id)
-        return
     await stream_text(socket_id, normalize_locale(preferences))
+
+
+@app.callback(
+    Input("socket-io-stream-stop", "n_clicks"),
+    State("socket-io-stream", "socketId"),
+    prevent_initial_call=True,
+)
+async def stop_streaming(_, socket_id):
+    if socket_id:
+        await cancel_stream(socket_id)
 
 
 app.clientside_callback(

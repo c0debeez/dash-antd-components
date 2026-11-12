@@ -2,9 +2,10 @@ import asyncio
 from typing import Any, cast
 from unittest.mock import AsyncMock
 
-from src import create_app
 from src.extensions.init_socketio import remember_room_activity, run_progress, stream_file, stream_text
 from src.layouts.extensions.socket_io import layout as socket_io_layout
+
+from src import create_app
 
 
 def test_socket_io_component_serializes_commands_and_state():
@@ -173,7 +174,6 @@ def test_docs_socket_io_uses_running_for_streaming_and_select_controls():
     assert stream_callback["clientside_function"] is None
     assert stream_callback["inputs"] == [
         {"id": "socket-io-stream-start", "property": "n_clicks"},
-        {"id": "socket-io-stream-stop", "property": "n_clicks"},
     ]
     assert {state["id"] for state in stream_callback["state"]} == {"socket-io-stream", "preferences"}
     assert stream_callback["running"]["running"] == {
@@ -186,6 +186,11 @@ def test_docs_socket_io_uses_running_for_streaming_and_select_controls():
         "socket-io-stream-start.disabled": False,
         "socket-io-stream-stop.disabled": True,
     }
+    stop_callback = next(
+        item for item in callback_specs.values() if item["inputs"] == [{"id": "socket-io-stream-stop", "property": "n_clicks"}]
+    )
+    assert not stop_callback.get("running")
+    assert stop_callback["state"] == [{"id": "socket-io-stream", "property": "socketId"}]
 
     progress_callback = next(
         item

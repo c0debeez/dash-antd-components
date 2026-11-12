@@ -18,10 +18,10 @@ def test_docs_startup_loading_matches_layout_background():
         config = get_config()
         assert config.loader in list_loaders()
         if hasattr(config, "background"):
-            assert config.background == "#ffffff"
+            assert config.background == "#f7f8fa"
             assert config.dark_background == "#0d1117"
         index = index_string()
-        assert ":root.light{--layout-bg:#ffffff}" in index
+        assert ":root.light{--layout-bg:#f7f8fa}" in index
         assert ":root.dark{--layout-bg:#0d1117}" in index
     finally:
         reset_config()
@@ -31,8 +31,8 @@ def test_docs_startup_preserves_layout_constraints_without_app_loading_overrides
     index = index_string()
 
     assert "#usage-layout{display:flex;flex-direction:row;height:100vh" in index
-    assert '<html class="bg-white dark:bg-[#0d1117]">' in index
-    assert '<body class="bg-white dark:bg-[#0d1117]">' in index
+    assert '<html class="bg-[var(--layout-bg)]">' in index
+    assert '<body class="bg-[var(--layout-bg)]">' in index
     assert "#sider{transition:width" in index
     assert "usage-initializing" not in index
     assert "#sidebar-menu .ant-menu-item-icon" in index

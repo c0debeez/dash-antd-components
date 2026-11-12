@@ -39,7 +39,7 @@ from .overview import overview
 
 def index_string():
     return r"""<!DOCTYPE html>
-<html class="bg-white dark:bg-[#0d1117]">
+<html class="bg-[var(--layout-bg)]">
   <head>
     {%metas%}<title>{%title%}</title>{%favicon%}{%css%}
     <script>
@@ -104,9 +104,9 @@ def index_string():
       })();
     </script>
     <style>html,body,#react-entry-point{height:100%;overflow:hidden;overscroll-behavior-x:contain} :root[lang="en-us"] [data-locale]:not([data-locale="en-us"]),:root[lang="zh-cn"] [data-locale]:not([data-locale="zh-cn"]){visibility:hidden!important} #usage-layout{display:flex;flex-direction:row;height:100vh;min-height:0;overflow:hidden} #sider{transition:width .2s,flex-basis .2s,min-width .2s,max-width .2s!important} #sider>.ant-layout-sider-children{height:100%} #sidebar-menu .ant-menu-item-icon{display:inline-flex;align-items:center;justify-content:center;width:1em;min-width:1em;height:1em} :root.usage-standalone #sider,:root.usage-standalone #header{display:none!important} :root #content[data-route-ready="false"]{visibility:hidden} :root.usage-standalone #content-scroll{padding-top:1.25rem!important}</style>
-    <style>:root{--usage-header-height:4rem;--layout-bg:#ffffff} @media(prefers-color-scheme:dark){:root{--layout-bg:#0d1117}} :root.light{--layout-bg:#ffffff} :root.dark{--layout-bg:#0d1117} #usage-layout>.ant-layout{min-width:0;flex:1;height:100vh} :root:not([data-initial-chrome-locale]) #react-entry-point [data-locale]{visibility:visible!important}</style>
+    <style>:root{--usage-header-height:4rem;--layout-bg:#f7f8fa} @media(prefers-color-scheme:dark){:root{--layout-bg:#0d1117}} :root.light{--layout-bg:#f7f8fa} :root.dark{--layout-bg:#0d1117} #usage-layout>.ant-layout{min-width:0;flex:1;height:100vh} :root:not([data-initial-chrome-locale]) #react-entry-point [data-locale]{visibility:visible!important}</style>
   </head>
-  <body class="bg-white dark:bg-[#0d1117]">
+  <body class="bg-[var(--layout-bg)]">
   {%app_entry%}
    <footer>{%config%}{%scripts%}{%renderer%}</footer></body>
 </html>"""
@@ -327,8 +327,7 @@ def configure_dash(app: Dash, *, dev_tools: bool = False) -> None:
                                                                     ],
                                                                     count=1,
                                                                     duration=8,
-                                                                    # Avoid lighting both edges of the 40px input.
-                                                                    size=32,
+                                                                    size=120,
                                                                     lineWidth=1,
                                                                     outset=0,
                                                                 ),
@@ -572,11 +571,11 @@ def configure_dash(app: Dash, *, dev_tools: bool = False) -> None:
                                             },
                                             className=(
                                                 "min-h-0 flex-none overflow-y-auto "
-                                                "bg-white px-5 py-5 md:px-8 md:py-8 dark:bg-[#0d1117]"
+                                                "bg-[var(--layout-bg)] px-5 py-5 md:px-8 md:py-8"
                                             ),
                                         ),
                                     ],
-                                    className=("usage-workspace relative h-screen min-w-0 dark:bg-[#0d1117]!"),
+                                    className=("usage-workspace relative h-screen min-w-0 bg-[var(--layout-bg)]!"),
                                 ),
                                 dac.Modal(
                                     [

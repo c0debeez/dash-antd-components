@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dash import Input, Output, State, ctx, html, no_update
+from dash import Input, Output, State, html, no_update
 
 from ...extensions.init_api_client import get_api_client
 from ...utils.i18n import normalize_locale
@@ -68,7 +68,6 @@ FILE_CLIENTSIDE_CALLBACK = """function (message, buffer) {
 def register_callbacks(app):  # noqa: C901 - one registration entry keeps this page's callbacks colocated
     @app.callback(
         Input("socket-io-stream-start", "n_clicks"),
-        Input("socket-io-stream-stop", "n_clicks"),
         State("socket-io-stream", "socketId"),
         State("preferences", "data"),
         running=[
@@ -78,13 +77,19 @@ def register_callbacks(app):  # noqa: C901 - one registration entry keeps this p
         ],
         prevent_initial_call=True,
     )
-    async def start_streaming(_, __, socket_id, preferences):
+    async def start_streaming(_, socket_id, preferences):
         if not socket_id:
             return
-        if ctx.triggered_id == "socket-io-stream-stop":
-            await get_api_client(app).cancel_socket_task("stream", socket_id)
-            return
         await get_api_client(app).run_socket_task("stream", socket_id, normalize_locale(preferences))
+
+    @app.callback(
+        Input("socket-io-stream-stop", "n_clicks"),
+        State("socket-io-stream", "socketId"),
+        prevent_initial_call=True,
+    )
+    async def stop_streaming(_, socket_id):
+        if socket_id:
+            await get_api_client(app).cancel_socket_task("stream", socket_id)
 
     app.clientside_callback(
         STREAM_OUTPUT_CLIENTSIDE_CALLBACK,

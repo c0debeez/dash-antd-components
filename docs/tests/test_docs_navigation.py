@@ -134,7 +134,7 @@ def test_sidebar_displays_brand_and_header_contains_search_and_tools():
     assert "dark:text-[#e6edf3]!" in header.className
     layout = cast(Any, _component_by_id(app.layout, "usage-layout"))
     assert "dark:bg-[#0d1117]!" in layout.className
-    assert any("dark:bg-[#0d1117]!" in getattr(child, "className", "") for child in component_props(layout)["children"])
+    assert any("bg-[var(--layout-bg)]!" in getattr(child, "className", "") for child in component_props(layout)["children"])
     assert _component_by_id(header, "usage-menu-trigger") is None
     assert _component_by_id(header, "sider-trigger") is not None
     assert _component_by_id(header, "home-link") is None
@@ -154,13 +154,13 @@ def test_sidebar_displays_brand_and_header_contains_search_and_tools():
 
     assert component_props(beam)["color"] == GRADIENT_PALETTES["nebula"]
     assert component_props(beam)["count"] == 1
-    assert component_props(beam)["size"] == 32
+    assert component_props(beam)["size"] == 120
     content_scroll = cast(Any, _component_by_id(app.layout, "content-scroll"))
     assert component_props(content_scroll)["children"][0].id == "page-header"
     assert content_scroll.style["height"] == "100vh"
     assert "marginTop" not in content_scroll.style
-    assert "bg-white" in content_scroll.className
-    assert "dark:bg-[#0d1117]" in content_scroll.className
+    assert "bg-[var(--layout-bg)]" in content_scroll.className
+    assert "bg-white" not in content_scroll.className
     assert "pt-5!" not in content_scroll.className
 
 
@@ -215,7 +215,7 @@ def test_config_provider_uses_dark_layout_theme_tokens():
     assert "theme.algorithm = algorithms" in preference_script
     assert '"colorBgContainer": "#161b22"' in preference_script
     assert '"colorBgLayout": "#0d1117"' in preference_script
-    assert '"colorBgLayout": "#ffffff"' in preference_script
+    assert '"colorBgLayout": "#f7f8fa"' in preference_script
     assert '"lightSiderBg": "#10151c"' in preference_script
     assert '"darkItemSelectedBg": "#172940"' in preference_script
 
