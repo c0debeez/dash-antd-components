@@ -307,17 +307,18 @@
     z-index: 899;
 }
 
-#document-anchor,
-#document-scrollbar,
-.dac-highlight {
-    scrollbar-color: #8c959f transparent;
-    scrollbar-width: thin;
+:root {
+    --docs-scrollbar-thumb: #8c959f;
 }
 
-:root.dark #document-anchor,
-:root.dark #document-scrollbar,
-:root.dark .dac-highlight {
-    scrollbar-color: #484f58 transparent;
+:root.dark {
+    --docs-scrollbar-thumb: #484f58;
+}
+
+/* Include portaled popups without overriding explicit component scrollbar rules. */
+:where(html, body, body *) {
+    scrollbar-color: var(--docs-scrollbar-thumb) transparent;
+    scrollbar-width: thin;
 }
 
 .overview-source .token.keyword {

@@ -72,6 +72,7 @@ def test_docs_socket_io_registers_only_documented_default_namespace_events():
 
     assert set(server.handlers["/"]) == {
         "stream_request",
+        "stream_cancel",
         "progress_request",
         "chat_send",
         "file_request",
@@ -131,6 +132,45 @@ def test_docs_socket_io_stream_can_be_cancelled():
     )
 
 
+def test_stream_cancel_event_is_connection_scoped():
+    app = create_app({"TESTING": True})
+    first, second = asyncio.Event(), asyncio.Event()
+    app.state.socketio_stream_cancellations = {"socket-1": first, "socket-2": second}
+    cancel = app.state.socketio.handlers["/"]["stream_cancel"]
+    assert asyncio.run(cancel("socket-1", {})) == {"accepted": True}
+    assert first.is_set()
+    assert not second.is_set()
+    assert asyncio.run(cancel("missing", {})) == {"accepted": False}
+
+
+def test_stream_cancellation_interrupts_the_chunk_wait(monkeypatch):
+    server = AsyncMock()
+
+    async def run():
+        cancel_event = asyncio.Event()
+
+        async def emit(event, data, **kwargs):
+            if event == "stream_chunk":
+                asyncio.get_running_loop().call_soon(cancel_event.set)
+
+        server.emit.side_effect = emit
+        sleep = AsyncMock(side_effect=AssertionError("Cancellation must not wait for a fixed sleep"))
+        monkeypatch.setattr("src.extensions.init_socketio.asyncio.sleep", sleep)
+        await stream_text(server, "socket-1", "zh-cn", cancel_event)
+        sleep.assert_not_awaited()
+
+    asyncio.run(run())
+    assert server.emit.await_args_list[-1].args == ("stream_complete", {"chunks": 1, "cancelled": True})
+
+
+def test_stream_cancel_preserves_configured_remote_backend():
+    app = create_app({"TESTING": True, "BACKEND_API_URL": "https://backend.example/"})
+    app.state.api_client = AsyncMock()
+    cancel = app.state.socketio.handlers["/"]["stream_cancel"]
+    assert asyncio.run(cancel("remote-socket", {})) == {"accepted": True}
+    app.state.api_client.cancel_socket_task.assert_awaited_once_with("stream", "remote-socket")
+
+
 def test_docs_socket_io_broadcasts_chat_and_isolates_rooms():
     app = create_app({"TESTING": True})
     server = app.state.socketio
@@ -179,18 +219,22 @@ def test_docs_socket_io_uses_running_for_streaming_and_select_controls():
     assert stream_callback["running"]["running"] == {
         "socket-io-stream-start.loading": True,
         "socket-io-stream-start.disabled": True,
-        "socket-io-stream-stop.disabled": False,
+        "socket-io-stream-stop.disabled": True,
+        "socket-io-stream-stop.loading": False,
     }
     assert stream_callback["running"]["runningOff"] == {
         "socket-io-stream-start.loading": False,
         "socket-io-stream-start.disabled": False,
         "socket-io-stream-stop.disabled": True,
+        "socket-io-stream-stop.loading": False,
     }
     stop_callback = next(
         item for item in callback_specs.values() if item["inputs"] == [{"id": "socket-io-stream-stop", "property": "n_clicks"}]
     )
     assert not stop_callback.get("running")
-    assert stop_callback["state"] == [{"id": "socket-io-stream", "property": "socketId"}]
+    assert stop_callback["clientside_function"] is not None
+    assert stop_callback["output"] == "socket-io-stream.emit"
+    assert stop_callback["state"] == []
 
     progress_callback = next(
         item
@@ -212,8 +256,9 @@ def test_docs_socket_io_uses_running_for_streaming_and_select_controls():
 
     stream_source = socket_io_layout.DEMOS[0].python_source
     assert '(Output("socket-io-stream-start", "loading"), True, False)' in stream_source
-    assert '(Output("socket-io-stream-stop", "disabled"), False, True)' in stream_source
-    assert 'Output("socket-io-stream", "emit")' not in stream_source
+    assert '(Output("socket-io-stream-stop", "disabled"), True, True)' in stream_source
+    assert 'Output("socket-io-stream", "emit")' in stream_source
+    assert "stream_cancel" in stream_source
     file_source = socket_io_layout.DEMOS[3].python_source
     assert 'running=[(Output("socket-io-file-start", "loading"), True, False)]' in file_source
     assert 'Output("socket-io-file", "emit")' not in file_source

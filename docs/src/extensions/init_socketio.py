@@ -80,8 +80,16 @@ async def stream_text(
             await server.emit("stream_complete", {"chunks": index - 1, "cancelled": True}, to=sid)
             return
         await server.emit("stream_chunk", {"text": chunk, "index": index}, to=sid)
-        await asyncio.sleep(0.08)
-    await server.emit("stream_complete", {"chunks": len(chunks), "cancelled": False}, to=sid)
+        if cancel_event is None:
+            await asyncio.sleep(0.08)
+        else:
+            try:
+                await asyncio.wait_for(cancel_event.wait(), timeout=0.08)
+            except TimeoutError:
+                pass
+    await server.emit(
+        "stream_complete", {"chunks": len(chunks), "cancelled": bool(cancel_event and cancel_event.is_set())}, to=sid
+    )
 
 
 async def run_progress(server: socketio.AsyncServer, sid: str) -> None:
@@ -128,6 +136,17 @@ def register_handlers(server: socketio.AsyncServer, app: FastAPI) -> None:  # no
         payload = data if isinstance(data, dict) else {}
         server.start_background_task(stream_text, server, sid, clean_text(payload.get("locale"), "zh-cn"))
         return {"accepted": True}
+
+    async def handle_stream_cancel(sid: str, data: Any = None):
+        del data
+        cancel_event = getattr(app.state, "socketio_stream_cancellations", {}).get(sid)
+        if cancel_event is not None:
+            cancel_event.set()
+            return {"accepted": True}
+        if app.state.settings.backend_api_url:
+            await app.state.api_client.cancel_socket_task("stream", sid)
+            return {"accepted": True}
+        return {"accepted": False}
 
     async def handle_progress_request(sid: str, data: Any = None):
         del data
@@ -176,6 +195,7 @@ def register_handlers(server: socketio.AsyncServer, app: FastAPI) -> None:  # no
         return {"accepted": bool(message["text"]), "room": room}
 
     server.on("stream_request", handle_stream_request)
+    server.on("stream_cancel", handle_stream_cancel)
     server.on("progress_request", handle_progress_request)
     server.on("chat_send", handle_chat_send)
     server.on("file_request", handle_file_request)

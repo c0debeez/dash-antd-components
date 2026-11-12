@@ -183,11 +183,33 @@ def rooms():
     )
 
 
-STREAM_SERVER_SOURCE = """async def stream_text(sid, locale):
-    for index, word in enumerate(generate_response(locale), start=1):
-        await socketio.emit("stream_chunk", {"text": word, "index": index}, to=sid)
-        await socketio.sleep(0.08)
-    await socketio.emit("stream_complete", {}, to=sid)
+STREAM_SERVER_SOURCE = """import asyncio
+
+stream_cancellations = {}
+
+async def stream_text(sid, locale):
+    cancel_event = asyncio.Event()
+    stream_cancellations[sid] = cancel_event
+    try:
+        for index, word in enumerate(generate_response(locale), start=1):
+            if cancel_event.is_set():
+                break
+            await socketio.emit("stream_chunk", {"text": word, "index": index}, to=sid)
+            try:
+                await asyncio.wait_for(cancel_event.wait(), timeout=0.08)
+            except TimeoutError:
+                pass
+        await socketio.emit("stream_complete", {"cancelled": cancel_event.is_set()}, to=sid)
+    finally:
+        if stream_cancellations.get(sid) is cancel_event:
+            stream_cancellations.pop(sid, None)
+
+@socketio.on("stream_cancel")
+async def cancel_stream(sid, data):
+    cancel_event = stream_cancellations.get(sid)
+    if cancel_event is not None:
+        cancel_event.set()
+    return {"accepted": cancel_event is not None}
 """
 
 STREAM_CALLBACK = """@app.callback(
@@ -197,7 +219,8 @@ STREAM_CALLBACK = """@app.callback(
     running=[
         (Output("socket-io-stream-start", "loading"), True, False),
         (Output("socket-io-stream-start", "disabled"), True, False),
-        (Output("socket-io-stream-stop", "disabled"), False, True),
+        (Output("socket-io-stream-stop", "disabled"), True, True),
+        (Output("socket-io-stream-stop", "loading"), False, False),
     ],
     prevent_initial_call=True,
 )
@@ -207,14 +230,16 @@ async def start_streaming(_, socket_id, preferences):
     await stream_text(socket_id, normalize_locale(preferences))
 
 
-@app.callback(
+app.clientside_callback(
+    \"\"\"function (clicks) {
+        if (!clicks) return dash_clientside.no_update;
+        dash_clientside.set_props('socket-io-stream-stop', {loading: true});
+        return {event: 'stream_cancel', data: {click: clicks}};
+    }\"\"\",
+    Output("socket-io-stream", "emit"),
     Input("socket-io-stream-stop", "n_clicks"),
-    State("socket-io-stream", "socketId"),
     prevent_initial_call=True,
 )
-async def stop_streaming(_, socket_id):
-    if socket_id:
-        await cancel_stream(socket_id)
 
 
 app.clientside_callback(
@@ -222,6 +247,9 @@ app.clientside_callback(
         if (!message) return dash_clientside.no_update;
         const data = message.data || {};
         if (message.event === "stream_chunk") {
+            if (data.index === 1) {
+                dash_clientside.set_props('socket-io-stream-stop', {disabled: false});
+            }
             return data.index === 1 ? String(data.text || "") : `${current || ""}${data.text || ""}`;
         }
         return dash_clientside.no_update;

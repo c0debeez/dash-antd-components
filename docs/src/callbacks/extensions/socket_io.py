@@ -11,11 +11,20 @@ STREAM_OUTPUT_CLIENTSIDE_CALLBACK = """function (message, current) {
     if (!message) return dash_clientside.no_update;
     const data = message.data || {};
     if (message.event === "stream_chunk") {
+        if (data.index === 1) {
+            dash_clientside.set_props('socket-io-stream-stop', {disabled: false});
+        }
         return data.index === 1
             ? String(data.text || "")
             : `${current || ""}${data.text || ""}`;
     }
     return dash_clientside.no_update;
+}"""
+
+STREAM_STOP_CLIENTSIDE_CALLBACK = """function (clicks) {
+    if (!clicks) return dash_clientside.no_update;
+    dash_clientside.set_props('socket-io-stream-stop', {loading: true});
+    return {event: 'stream_cancel', data: {click: clicks}};
 }"""
 
 PROGRESS_OUTPUT_CLIENTSIDE_CALLBACK = """function (message) {
@@ -73,7 +82,8 @@ def register_callbacks(app):  # noqa: C901 - one registration entry keeps this p
         running=[
             (Output("socket-io-stream-start", "loading"), True, False),
             (Output("socket-io-stream-start", "disabled"), True, False),
-            (Output("socket-io-stream-stop", "disabled"), False, True),
+            (Output("socket-io-stream-stop", "disabled"), True, True),
+            (Output("socket-io-stream-stop", "loading"), False, False),
         ],
         prevent_initial_call=True,
     )
@@ -82,14 +92,12 @@ def register_callbacks(app):  # noqa: C901 - one registration entry keeps this p
             return
         await get_api_client(app).run_socket_task("stream", socket_id, normalize_locale(preferences))
 
-    @app.callback(
+    app.clientside_callback(
+        STREAM_STOP_CLIENTSIDE_CALLBACK,
+        Output("socket-io-stream", "emit"),
         Input("socket-io-stream-stop", "n_clicks"),
-        State("socket-io-stream", "socketId"),
         prevent_initial_call=True,
     )
-    async def stop_streaming(_, socket_id):
-        if socket_id:
-            await get_api_client(app).cancel_socket_task("stream", socket_id)
 
     app.clientside_callback(
         STREAM_OUTPUT_CLIENTSIDE_CALLBACK,
