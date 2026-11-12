@@ -16981,10 +16981,10 @@ msgid "demo.empty-style-class.title"
 msgstr "Styles and classes for custom semantic structures"
 
 msgid "demo.event-source-native.description"
-msgstr "Use a Dash async generator callback and yield to stream updates, with a stop control."
+msgstr "Use async def, yield, and Patch for incremental updates over HTTP with shared storage, without WebSocket."
 
 msgid "demo.event-source-native.title"
-msgstr "Dash WebSocket Streaming Callback"
+msgstr "Dash Streaming Callback"
 
 msgid "demo.event-source-get.description"
 msgstr "Receive incremental simulated LLM output over a GET SSE stream with the browser's native EventSource."
@@ -21160,7 +21160,9 @@ msgstr "`Empty` follows Ant Design prop semantics; function-valued options use r
 
 msgid "document.event-source.block-1"
 msgstr ""
-"EventSource subscribes directly to external SSE services in the browser. Prefer native callbacks for streaming within one Dash app. Plain GET uses native EventSource; custom requests, automatic reconnects and visibility pauses use Fetch.\n"
+"EventSource subscribes directly to external SSE services in the browser. Plain GET uses native EventSource; custom requests, automatic reconnects and visibility pauses use Fetch.\n"
+"\n"
+"For streaming within one Dash app, prefer Dash 4.5 [streaming callbacks](https://dash.plotly.com/streaming-callbacks): async generators yield updates and Patch appends only new content. HTTP transport needs shared storage, not WebSocket or the EventSource component.\n"
 "\n"
 "With `autoReconnect`, transient reconnects retain accumulated text and send `Last-Event-ID`. The server must provide IDs and historical replay; a cursor alone does not guarantee lossless or exactly-once delivery. Keep business processing idempotent. Cross-origin services must allow this header. Manual `operation=\"open\"` starts a new subscription and clears text and cursor.\n"
 "\n"
@@ -24093,6 +24095,18 @@ msgstr "Wheel zoom disabled"
 
 msgid "api.SocketIO.socketId"
 msgstr "Current Socket.IO connection identifier; read-only and reset on disconnect."
+
+msgid "demo.socket-io-native.title"
+msgstr "Dash WebSocket Callbacks"
+
+msgid "demo.socket-io-native.description"
+msgstr "Push updates with websocket=True and set_props, and read the stop control with get_prop. No Socket.IO protocol is required."
+
+msgid "document.socket-io.block-1"
+msgstr ""
+"For live updates inside one Dash app, use native [WebSocket callbacks](https://dash.plotly.com/websocket-callbacks): enable websocket=True, push updates with set_props, and read current browser state with ctx.websocket.get_prop. FastAPI or Quart is required; the SocketIO component is not.\n"
+"\n"
+"SocketIO connects to Socket.IO protocol services for events, acknowledgements, broadcasts, and rooms. Its protocol is different from Dash native WebSocket callbacks."
 
 msgid "demo.socket-io-stream.title"
 msgstr "Real-Time Streaming"

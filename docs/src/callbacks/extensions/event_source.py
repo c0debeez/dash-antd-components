@@ -5,9 +5,17 @@ from __future__ import annotations
 import asyncio
 from collections.abc import AsyncIterator
 
-from dash import Input, Output, State, ctx
+from dash import Input, Output, Patch, State, ctx
 
 from ...utils.i18n import normalize_locale
+
+STREAM_BATCH_CLIENTSIDE_CALLBACK = """function (messages) {
+    if (!messages || !messages.length) return dash_clientside.no_update;
+    const patch = new dash_clientside.Patch();
+    // Each response from the example server starts at event ID 1.
+    if (messages.some(message => message.id === '1')) patch.assign([], '');
+    return patch.add([], messages.map(message => message.data || '').join('')).build();
+}"""
 
 
 async def simulate_openai_stream(prompt: str, locale="zh-cn") -> AsyncIterator[str]:
@@ -15,22 +23,22 @@ async def simulate_openai_stream(prompt: str, locale="zh-cn") -> AsyncIterator[s
     if normalize_locale(locale) == "en-us":
         tokens = (
             f"Topic: {prompt}\n\n",
-            "Dash WebSocket callbacks can stream content in segments.",
+            "Dash streaming callbacks can deliver content in segments.",
             "The async generator yields output updates, ",
             "and the browser displays each new segment immediately.\n\n",
             "This works for model output, staged analysis, and live logs in one Dash app, ",
             "without a separate SSE route.",
-            "The task ends when you stop it or close the tab.",
+            "Closing the tab cancels unfinished streaming callbacks.",
         )
     else:
         tokens = (
             f"主题：{prompt}\n\n",
-            "Dash WebSocket 回调可以逐段推送内容。",
+            "Dash 流式回调可以逐段推送内容。",
             "服务端通过异步生成器 yield 更新输出，",
             "浏览器会立即显示新内容。\n\n",
             "这种方式适合同一 Dash 应用中的模型输出、阶段性分析和实时日志，",
             "无需额外维护 SSE 路由。",
-            "停止按钮或标签页关闭时，生成任务会结束。",
+            "关闭标签页会取消尚未完成的流式回调。",
         )
     for token in tokens:
         await asyncio.sleep(0.08)
@@ -42,28 +50,19 @@ def register_callbacks(app):
         Output("event-source-native-output", "children"),
         Input("event-source-native-start", "n_clicks"),
         State("event-source-native-input", "value"),
-        State("event-source-native-stop", "n_clicks"),
         State("locale", "data"),
-        websocket=True,
         running=[
             (Output("event-source-native-start", "loading"), True, False),
             (Output("event-source-native-start", "disabled"), True, False),
-            (Output("event-source-native-stop", "disabled"), False, True),
         ],
         prevent_initial_call=True,
     )
-    async def stream_with_dash(_, prompt, stop_clicks, locale):
-        websocket = ctx.websocket
-        output = ""
-        yield output
+    async def stream_with_dash(_, prompt, locale):
+        yield ""
         async for token in simulate_openai_stream(prompt or "", locale):
-            if websocket and (
-                websocket.is_shutdown
-                or (await websocket.get_prop("event-source-native-stop", "n_clicks") or 0) != (stop_clicks or 0)
-            ):
-                break
-            output += token
-            yield output
+            patch = Patch()
+            patch += token
+            yield patch
 
     for prefix in ("event-source-get", "event-source-post"):
         outputs = [Output(prefix, "operation")]
@@ -100,13 +99,7 @@ def register_callbacks(app):
             return active, active, not active
 
         app.clientside_callback(
-            """function (data) {
-                const english = document.documentElement.lang === "en-us";
-                const placeholder = english
-                    ? "Generated content will appear here progressively."
-                    : "生成内容将在这里逐步显示。";
-                return data || placeholder;
-            }""",
+            STREAM_BATCH_CLIENTSIDE_CALLBACK,
             Output(f"{prefix}-output", "children"),
-            Input(prefix, "streamData"),
+            Input(prefix, "messages"),
         )

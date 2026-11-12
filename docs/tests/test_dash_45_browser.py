@@ -12,6 +12,16 @@ from src import asgi_app, create_app
 
 def test_streaming_and_patch_preserve_browser_state(dash_duo):
     app = create_app({"TESTING": True})
+    native_http_requests = []
+
+    @app.middleware("http")
+    async def record_native_http(request, call_next):
+        if request.method == "POST" and request.url.path.endswith("/_dash-update-component"):
+            payload = await request.json()
+            if payload.get("output") == "event-source-native-output.children":
+                native_http_requests.append(payload)
+        return await call_next(request)
+
     listener = socket.socket()
     listener.bind(("127.0.0.1", 0))
     listener.listen()
@@ -29,12 +39,35 @@ def test_streaming_and_patch_preserve_browser_state(dash_duo):
         driver.execute_script("arguments[0].scrollIntoView({block:'center'})", start)
         start.click()
         wait.until(lambda browser: browser.find_element(By.ID, "event-source-native-output").text.startswith("主题："))
-        driver.find_element(By.ID, "event-source-native-stop").click()
-        wait.until(lambda browser: browser.find_element(By.ID, "event-source-native-start").is_enabled())
-        assert driver.find_element(By.ID, "event-source-native-stop").is_enabled() is False
+        wait.until(lambda browser: "关闭标签页" in browser.find_element(By.ID, "event-source-native-output").text)
+        wait.until(lambda browser: start.is_enabled())
         start.click()
-        wait.until(lambda browser: "标签页关闭" in browser.find_element(By.ID, "event-source-native-output").text)
+        wait.until(lambda browser: not start.is_enabled())
         wait.until(lambda browser: browser.find_element(By.ID, "event-source-native-start").is_enabled())
+        assert len(native_http_requests) == 2
+
+        for prefix in ("event-source-get", "event-source-post"):
+            begin = driver.find_element(By.ID, f"{prefix}-start")
+            driver.execute_script("arguments[0].scrollIntoView({block:'center'})", begin)
+            begin.click()
+            wait.until(lambda browser, prefix=prefix: browser.find_element(By.ID, f"{prefix}-stop").is_enabled())
+            wait.until(lambda browser, begin=begin: begin.is_enabled())
+            original = driver.find_element(By.ID, f"{prefix}-output").get_attribute("textContent")
+            assert original is not None and original.startswith("主题：") and original.endswith("幂等处理。")
+            begin.click()
+            wait.until(lambda browser, prefix=prefix: browser.find_element(By.ID, f"{prefix}-stop").is_enabled())
+            wait.until(lambda browser, begin=begin: begin.is_enabled())
+            assert driver.find_element(By.ID, f"{prefix}-output").get_attribute("textContent") == original
+
+        driver.get(base + "/components/socket-io")
+        wait.until(lambda browser: browser.find_element(By.ID, "content").get_attribute("data-route-ready") == "socket-io")
+        native_start = wait.until(lambda browser: browser.find_element(By.ID, "socket-io-native-start"))
+        driver.execute_script("arguments[0].scrollIntoView({block:'center'})", native_start)
+        native_start.click()
+        wait.until(lambda browser: browser.find_element(By.ID, "socket-io-native-output").text.startswith("主题："))
+        driver.find_element(By.ID, "socket-io-native-stop").click()
+        wait.until(lambda browser: native_start.is_enabled())
+        assert not driver.find_element(By.ID, "socket-io-native-stop").is_enabled()
 
         driver.get(base + "/components/form")
         wait.until(lambda browser: browser.find_element(By.ID, "content").get_attribute("data-route-ready") == "form")

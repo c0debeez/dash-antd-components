@@ -43,7 +43,10 @@ def native_stream():
                 value="请说明何时应使用 Dash 流式回调",
                 style={"width": "min(100%, 520px)"},
             ),
-            stream_controls("event-source-native"),
+            dac.Space(
+                dac.Button("开始生成", id="event-source-native-start", type="primary", icon=dac.Icon(icon="play-circle-filled")),
+                wrap=True,
+            ),
             dac.Paragraph(
                 id="event-source-native-output",
                 style=STREAM_OUTPUT_STYLE,
@@ -63,9 +66,8 @@ def get_stream():
                 id="event-source-get",
                 url="/api/event-source-get",
                 immediate=False,
-                streamDataThrottle=50,
+                streamDataEnabled=False,
                 messageThrottle=100,
-                streamDataMaxLength=20000,
             ),
             dac.Paragraph(
                 "生成内容将在这里逐步显示。",
@@ -94,9 +96,8 @@ def post_stream():
                 headers={"X-Example": "event-source"},
                 body={"message": "请总结实时流式传输对生成式应用的价值"},
                 immediate=False,
-                streamDataThrottle=50,
+                streamDataEnabled=False,
                 messageThrottle=100,
-                streamDataMaxLength=20000,
             ),
             dac.Paragraph(
                 "生成内容将在这里逐步显示。",
@@ -112,29 +113,31 @@ def post_stream():
 NATIVE_CALLBACK = """import asyncio
 from collections.abc import AsyncIterator
 
-from dash import Input, Output, State, ctx
+from dash import Dash, Input, LocalSharedStorage, Output, Patch, State
+
+app = Dash(__name__, shared_storage=LocalSharedStorage())
 
 
 async def simulate_openai_stream(prompt: str, locale="zh-cn") -> AsyncIterator[str]:
     if locale == "en-us":
         tokens = (
             f"Topic: {prompt}\\n\\n",
-            "Dash WebSocket callbacks can stream content in segments.",
+            "Dash streaming callbacks can deliver content in segments.",
             "The async generator yields output updates, ",
             "and the browser displays each new segment immediately.\\n\\n",
             "This works for model output, staged analysis, and live logs in one Dash app, ",
             "without a separate SSE route.",
-            "The task ends when you stop it or close the tab.",
+            "Closing the tab cancels unfinished streaming callbacks.",
         )
     else:
         tokens = (
             f"主题：{prompt}\\n\\n",
-            "Dash WebSocket 回调可以逐段推送内容。",
+            "Dash 流式回调可以逐段推送内容。",
             "服务端通过异步生成器 yield 更新输出，",
             "浏览器会立即显示新内容。\\n\\n",
             "这种方式适合同一 Dash 应用中的模型输出、阶段性分析和实时日志，",
             "无需额外维护 SSE 路由。",
-            "停止按钮或标签页关闭时，生成任务会结束。",
+            "关闭标签页会取消尚未完成的流式回调。",
         )
     for token in tokens:
         await asyncio.sleep(0.08)
@@ -145,29 +148,19 @@ async def simulate_openai_stream(prompt: str, locale="zh-cn") -> AsyncIterator[s
     Output("event-source-native-output", "children"),
     Input("event-source-native-start", "n_clicks"),
     State("event-source-native-input", "value"),
-    State("event-source-native-stop", "n_clicks"),
     State("locale", "data"),
-    websocket=True,
     running=[
         (Output("event-source-native-start", "loading"), True, False),
         (Output("event-source-native-start", "disabled"), True, False),
-        (Output("event-source-native-stop", "disabled"), False, True),
     ],
     prevent_initial_call=True,
 )
-async def stream_with_dash(_, prompt, stop_clicks, locale):
-    websocket = ctx.websocket
-    output = ""
-    yield output
+async def stream_with_dash(_, prompt, locale):
+    yield ""
     async for token in simulate_openai_stream(prompt or "", locale):
-        if websocket and (
-            websocket.is_shutdown
-            or (await websocket.get_prop("event-source-native-stop", "n_clicks") or 0)
-            != (stop_clicks or 0)
-        ):
-            break
-        output += token
-        yield output
+        patch = Patch()
+        patch += token
+        yield patch
 """
 
 
@@ -186,7 +179,7 @@ async def event_source_get():
     )
     async def generate():
         for index in range(0, len(answer), 8):
-            yield f"data: {answer[index:index + 8]}\\n\\n"
+            yield f"id: {index // 8 + 1}\\ndata: {answer[index:index + 8]}\\n\\n"
             await asyncio.sleep(0.08)
     return StreamingResponse(
         generate(),
@@ -217,15 +210,15 @@ def update_get_control(status):
 
 
 app.clientside_callback(
-    '''function (data) {
-        const english = document.documentElement.lang === "en-us";
-        const placeholder = english
-            ? "Generated content will appear here progressively."
-            : "生成内容将在这里逐步显示。";
-        return data || placeholder;
+    '''function (messages) {
+        if (!messages || !messages.length) return dash_clientside.no_update;
+        const patch = new dash_clientside.Patch();
+        // Each response from this server starts at event ID 1.
+        if (messages.some(message => message.id === '1')) patch.assign([], '');
+        return patch.add([], messages.map(message => message.data || '').join('')).build();
     }''',
     Output("event-source-get-output", "children"),
-    Input("event-source-get", "streamData"),
+    Input("event-source-get", "messages"),
 )
 """
 
@@ -252,7 +245,7 @@ async def event_source_post(payload: StreamRequest):
     )
     async def generate():
         for index in range(0, len(answer), 8):
-            yield f"data: {answer[index:index + 8]}\\n\\n"
+            yield f"id: {index // 8 + 1}\\ndata: {answer[index:index + 8]}\\n\\n"
             await asyncio.sleep(0.08)
     return StreamingResponse(
         generate(),
@@ -286,15 +279,15 @@ def update_post_control(status):
 
 
 app.clientside_callback(
-    '''function (data) {
-        const english = document.documentElement.lang === "en-us";
-        const placeholder = english
-            ? "Generated content will appear here progressively."
-            : "生成内容将在这里逐步显示。";
-        return data || placeholder;
+    '''function (messages) {
+        if (!messages || !messages.length) return dash_clientside.no_update;
+        const patch = new dash_clientside.Patch();
+        // Each response from this server starts at event ID 1.
+        if (messages.some(message => message.id === '1')) patch.assign([], '');
+        return patch.add([], messages.map(message => message.data || '').join('')).build();
     }''',
     Output("event-source-post-output", "children"),
-    Input("event-source-post", "streamData"),
+    Input("event-source-post", "messages"),
 )
 """
 
@@ -303,8 +296,8 @@ DEMOS = (
     DemoSpec(
         "event-source-native",
         "event-source",
-        "Dash WebSocket 流式回调",
-        "使用 Dash 异步生成器回调和 yield 逐段更新内容，支持停止生成。",
+        "Dash 流式回调",
+        "使用 async def、yield 和 Patch 增量更新内容，通过共享存储走 HTTP，无需 WebSocket。",
         native_stream,
         python_callback=NATIVE_CALLBACK,
         source="dash",

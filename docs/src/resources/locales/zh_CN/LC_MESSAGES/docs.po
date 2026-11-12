@@ -16983,10 +16983,10 @@ msgid "demo.empty-style-class.title"
 msgstr "自定义语义结构的样式和类"
 
 msgid "demo.event-source-native.description"
-msgstr "使用 Dash 异步生成器回调和 yield 逐段更新内容，支持停止生成。"
+msgstr "使用 async def、yield 和 Patch 增量更新内容，通过共享存储走 HTTP，无需 WebSocket。"
 
 msgid "demo.event-source-native.title"
-msgstr "Dash WebSocket 流式回调"
+msgstr "Dash 流式回调"
 
 msgid "demo.event-source-get.description"
 msgstr "使用浏览器原生 EventSource 接收模拟 LLM 的 GET SSE 增量内容。"
@@ -21158,7 +21158,9 @@ msgstr "`Empty` 的属性与 Ant Design 语义保持一致；函数型配置使�
 
 msgid "document.event-source.block-1"
 msgstr ""
-"EventSource 用于浏览器直接订阅外部 SSE 服务。同一 Dash 应用内的流式输出优先使用原生回调。普通 GET 使用浏览器原生 EventSource；自定义请求、自动重连或页面隐藏暂停使用 Fetch。\n"
+"EventSource 用于浏览器直接订阅外部 SSE 服务。普通 GET 使用浏览器原生 EventSource；自定义请求、自动重连或页面隐藏暂停使用 Fetch。\n"
+"\n"
+"同一 Dash 应用内的流式输出优先使用 Dash 4.5 的[流式回调](https://dash.plotly.com/streaming-callbacks)：异步生成器通过 yield 逐段输出，Patch 仅追加增量内容。HTTP 模式需要共享存储，不需要 WebSocket，也不使用 EventSource 组件。\n"
 "\n"
 "开启 `autoReconnect` 后，故障重连会保留累计文本并携带 `Last-Event-ID`。服务端必须提供事件 ID 和历史回放；游标本身不保证不丢不重，业务处理仍需幂等。跨域服务还需允许该请求头。手动 `operation=\"open\"` 会开始新订阅并清空文本与游标。\n"
 "\n"
@@ -24086,6 +24088,18 @@ msgstr "禁用滚轮缩放"
 
 msgid "api.SocketIO.socketId"
 msgstr "当前 Socket.IO 连接标识；只读，断开连接时重置。"
+
+msgid "demo.socket-io-native.title"
+msgstr "Dash WebSocket 回调"
+
+msgid "demo.socket-io-native.description"
+msgstr "通过 websocket=True 和 set_props 推送更新，使用 get_prop 读取停止状态；不依赖 Socket.IO 协议。"
+
+msgid "document.socket-io.block-1"
+msgstr ""
+"同一 Dash 应用内的实时更新可以使用原生 [WebSocket 回调](https://dash.plotly.com/websocket-callbacks)：通过 `websocket=True` 启用，使用 `set_props` 推送更新、`ctx.websocket.get_prop` 读取浏览器当前状态，需要 FastAPI 或 Quart 后端，不需要 SocketIO 组件。\n"
+"\n"
+"`SocketIO` 用于连接 Socket.IO 协议服务，支持事件、确认、多用户广播和房间通信；它与 Dash 原生 WebSocket 回调不是同一种协议。"
 
 msgid "demo.socket-io-stream.title"
 msgstr "实时流式输出"

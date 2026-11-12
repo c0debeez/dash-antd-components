@@ -40,6 +40,30 @@ def user_select(component_id: str, avatar_id: str, value: str = "Alice"):
     )
 
 
+def native_websocket():
+    return dac.Flex(
+        [
+            dac.Input(
+                id="socket-io-native-input",
+                value="请说明何时应使用 Dash 流式回调",
+                style={"width": "min(100%, 520px)"},
+            ),
+            dac.Space(
+                [
+                    dac.Button("开始生成", id="socket-io-native-start", type="primary", icon=dac.Icon(icon="play-circle-filled")),
+                    dac.Button(
+                        "停止生成", id="socket-io-native-stop", danger=True, disabled=True, icon=dac.Icon(icon="stop-filled")
+                    ),
+                ],
+                wrap=True,
+            ),
+            dac.Paragraph(id="socket-io-native-output", style=STREAM_OUTPUT_STYLE),
+        ],
+        vertical=True,
+        gap="medium",
+    )
+
+
 def streaming():
     return dac.Flex(
         [
@@ -113,6 +137,7 @@ def chat():
                 wrap=True,
             ),
             html.Div(
+                children=[],
                 id="socket-io-chat-output",
                 className="space-y-2",
                 style={"minHeight": 72, "maxHeight": 220, "overflowY": "auto"},
@@ -173,6 +198,7 @@ def rooms():
             ),
             dac.Text("尚未加入房间", id="socket-io-room-status", type="secondary"),
             html.Div(
+                children=[],
                 id="socket-io-room-output",
                 className="space-y-2",
                 style={"minHeight": 72, "maxHeight": 220, "overflowY": "auto"},
@@ -182,6 +208,43 @@ def rooms():
         gap="medium",
     )
 
+
+NATIVE_WEBSOCKET_CALLBACK = """import asyncio
+from dash import Dash, Input, Output, Patch, State, ctx, no_update, set_props
+
+app = Dash(__name__, backend="fastapi")
+
+async def model_tokens(prompt):
+    for token in f"{prompt}: Dash WebSocket callbacks push updates immediately.".split(" "):
+        await asyncio.sleep(0.08)
+        yield token + " "
+
+@app.callback(
+    Output("socket-io-native-output", "children"),
+    Input("socket-io-native-start", "n_clicks"),
+    State("socket-io-native-input", "value"),
+    State("socket-io-native-stop", "n_clicks"),
+    websocket=True,
+    running=[
+        (Output("socket-io-native-start", "loading"), True, False),
+        (Output("socket-io-native-start", "disabled"), True, False),
+        (Output("socket-io-native-stop", "disabled"), False, True),
+    ],
+    prevent_initial_call=True,
+)
+async def stream_with_dash_websocket(_, prompt, stop_clicks):
+    websocket = ctx.websocket
+    set_props("socket-io-native-output", {"children": ""})
+    async for token in model_tokens(prompt or ""):
+        if websocket.is_shutdown or (
+            await websocket.get_prop("socket-io-native-stop", "n_clicks") or 0
+        ) != (stop_clicks or 0):
+            break
+        patch = Patch()
+        patch += token
+        set_props("socket-io-native-output", {"children": patch})
+    return no_update
+"""
 
 STREAM_SERVER_SOURCE = """import asyncio
 
@@ -243,20 +306,20 @@ app.clientside_callback(
 
 
 app.clientside_callback(
-    \"\"\"function (message, current) {
+    \"\"\"function (message) {
         if (!message) return dash_clientside.no_update;
         const data = message.data || {};
         if (message.event === "stream_chunk") {
             if (data.index === 1) {
                 dash_clientside.set_props('socket-io-stream-stop', {disabled: false});
             }
-            return data.index === 1 ? String(data.text || "") : `${current || ""}${data.text || ""}`;
+            if (data.index === 1) return String(data.text || "");
+            return new dash_clientside.Patch().add([], String(data.text || "")).build();
         }
         return dash_clientside.no_update;
     }\"\"\",
     Output("socket-io-stream-output", "children"),
     Input("socket-io-stream", "message"),
-    State("socket-io-stream-output", "children"),
     prevent_initial_call=True,
 )
 """
@@ -324,7 +387,9 @@ async def handle_chat_send(sid, data):
     return {"accepted": True}
 """
 
-CHAT_CALLBACK = """app.clientside_callback(
+CHAT_CALLBACK = """from dash import Patch
+
+app.clientside_callback(
     \"\"\"function (user) {
         const colors = {Alice: "#1677ff", Bob: "#722ed1", Carol: "#13a8a8"};
         return [user.slice(0, 1), {backgroundColor: colors[user], color: "#fff"}];
@@ -353,7 +418,11 @@ def send_chat_message(n_clicks, sender, text):
 )
 def append_chat_message(message, children):
     data = message["data"]
-    return [*(children or [])[-19:], html.Div(f"{data['sender']}: {data['text']}")]
+    patch = Patch()
+    for _ in range(max(0, len(children or []) - 19)):
+        del patch[0]
+    patch.append(html.Div(f"{data['sender']}: {data['text']}"))
+    return patch
 """
 
 FILE_SERVER_SOURCE = """import time
@@ -395,11 +464,11 @@ app.clientside_callback(
         }
         const data = message.data || {};
         if (message.event === "file_chunk") {
-            const current = buffer && buffer.transferId === data.transferId
-                ? {...buffer, chunks: {...(buffer.chunks || {})}}
-                : {transferId: data.transferId, chunks: {}};
-            current.chunks[String(data.index)] = data.content || "";
-            return [current, dash_clientside.no_update];
+            const content = data.content || "";
+            const update = buffer && buffer.transferId === data.transferId
+                ? new dash_clientside.Patch().assign(['chunks', String(data.index)], content).build()
+                : {transferId: data.transferId, chunks: {[String(data.index)]: content}};
+            return [update, dash_clientside.no_update];
         }
         const chunks = (buffer && buffer.chunks) || {};
         const content = Object.keys(chunks)
@@ -436,7 +505,9 @@ async def handle_room_leave(sid, data):
     await socketio.leave_room(sid, data["room"])
 """
 
-ROOM_CALLBACK = """app.clientside_callback(
+ROOM_CALLBACK = """from dash import Patch
+
+app.clientside_callback(
     \"\"\"function (user) {
         const colors = {Alice: "#1677ff", Bob: "#722ed1", Carol: "#13a8a8"};
         return [user.slice(0, 1), {backgroundColor: colors[user], color: "#fff"}];
@@ -500,6 +571,28 @@ def update_room_controls(message):
     room = message["data"]["room"]
     status = f"已加入房间：{room}" if joined else f"已离开房间：{room}"
     return joined, not joined, joined, not joined, status
+
+
+@app.callback(
+    Output("socket-io-room-output", "children"),
+    Input("socket-io-room", "message"),
+    State("socket-io-room-output", "children"),
+    prevent_initial_call=True,
+)
+def append_room_message(message, children):
+    if not message or message.get("event") not in ("room_event", "room_message"):
+        return no_update
+    data = message.get("data") or {}
+    text = (
+        f"[{data.get('room')}] {data.get('sender')}: {data.get('text')}"
+        if message["event"] == "room_message"
+        else f"{data.get('action')}: {data.get('room')}"
+    )
+    patch = Patch()
+    for _ in range(max(0, len(children or []) - 19)):
+        del patch[0]
+    patch.append(html.Div(text))
+    return patch
 """
 
 
@@ -552,6 +645,15 @@ DEMOS = (
         rooms,
         python_preamble=ROOM_SERVER_SOURCE,
         python_callback=ROOM_CALLBACK,
+        source="dash",
+    ),
+    DemoSpec(
+        "socket-io-native",
+        "socket-io",
+        "Dash WebSocket 回调",
+        "通过 websocket=True 和 set_props 推送更新，使用 get_prop 读取停止状态；不依赖 Socket.IO 协议。",
+        native_websocket,
+        python_callback=NATIVE_WEBSOCKET_CALLBACK,
         source="dash",
     ),
 )

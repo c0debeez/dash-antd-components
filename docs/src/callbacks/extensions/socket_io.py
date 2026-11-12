@@ -2,21 +2,21 @@
 
 from __future__ import annotations
 
-from dash import Input, Output, State, html, no_update
+from dash import Input, Output, Patch, State, ctx, html, no_update, set_props
 
 from ...extensions.init_api_client import get_api_client
 from ...utils.i18n import normalize_locale
+from .event_source import simulate_openai_stream
 
-STREAM_OUTPUT_CLIENTSIDE_CALLBACK = """function (message, current) {
+STREAM_OUTPUT_CLIENTSIDE_CALLBACK = """function (message) {
     if (!message) return dash_clientside.no_update;
     const data = message.data || {};
     if (message.event === "stream_chunk") {
         if (data.index === 1) {
             dash_clientside.set_props('socket-io-stream-stop', {disabled: false});
         }
-        return data.index === 1
-            ? String(data.text || "")
-            : `${current || ""}${data.text || ""}`;
+        if (data.index === 1) return String(data.text || "");
+        return new dash_clientside.Patch().add([], String(data.text || "")).build();
     }
     return dash_clientside.no_update;
 }"""
@@ -59,11 +59,11 @@ FILE_CLIENTSIDE_CALLBACK = """function (message, buffer) {
     if (!message) return [dash_clientside.no_update, dash_clientside.no_update];
     const data = message.data || {};
     if (message.event === "file_chunk") {
-        const current = buffer && buffer.transferId === data.transferId
-            ? {...buffer, chunks: {...(buffer.chunks || {})}}
-            : {transferId: data.transferId, chunks: {}};
-        current.chunks[String(data.index)] = data.content || "";
-        return [current, dash_clientside.no_update];
+        const content = data.content || "";
+        const update = buffer && buffer.transferId === data.transferId
+            ? new dash_clientside.Patch().assign(['chunks', String(data.index)], content).build()
+            : {transferId: data.transferId, chunks: {[String(data.index)]: content}};
+        return [update, dash_clientside.no_update];
     }
     if (message.event === "file_complete") {
         const chunks = (buffer && buffer.chunks) || {};
@@ -75,6 +75,34 @@ FILE_CLIENTSIDE_CALLBACK = """function (message, buffer) {
 
 
 def register_callbacks(app):  # noqa: C901 - one registration entry keeps this page's callbacks colocated
+    @app.callback(
+        Output("socket-io-native-output", "children"),
+        Input("socket-io-native-start", "n_clicks"),
+        State("socket-io-native-input", "value"),
+        State("socket-io-native-stop", "n_clicks"),
+        State("locale", "data"),
+        websocket=True,
+        running=[
+            (Output("socket-io-native-start", "loading"), True, False),
+            (Output("socket-io-native-start", "disabled"), True, False),
+            (Output("socket-io-native-stop", "disabled"), False, True),
+        ],
+        prevent_initial_call=True,
+    )
+    async def stream_with_dash_websocket(_, prompt, stop_clicks, locale):
+        websocket = ctx.websocket
+        set_props("socket-io-native-output", {"children": ""})
+        async for token in simulate_openai_stream(prompt or "", locale):
+            if websocket and (
+                websocket.is_shutdown
+                or (await websocket.get_prop("socket-io-native-stop", "n_clicks") or 0) != (stop_clicks or 0)
+            ):
+                break
+            patch = Patch()
+            patch += token
+            set_props("socket-io-native-output", {"children": patch})
+        return no_update
+
     @app.callback(
         Input("socket-io-stream-start", "n_clicks"),
         State("socket-io-stream", "socketId"),
@@ -103,7 +131,6 @@ def register_callbacks(app):  # noqa: C901 - one registration entry keeps this p
         STREAM_OUTPUT_CLIENTSIDE_CALLBACK,
         Output("socket-io-stream-output", "children"),
         Input("socket-io-stream", "message"),
-        State("socket-io-stream-output", "children"),
         prevent_initial_call=True,
     )
 
@@ -157,7 +184,9 @@ def register_callbacks(app):  # noqa: C901 - one registration entry keeps this p
         if not message or message.get("event") != "chat_message":
             return no_update
         data = message.get("data") or {}
-        items = list(children or [])[-19:]
+        items = Patch()
+        for _ in range(max(0, len(children or []) - 19)):
+            del items[0]
         items.append(html.Div([html.Strong(f"{data.get('sender', 'Anonymous')}: "), str(data.get("text") or "")]))
         return items
 
@@ -243,7 +272,9 @@ def register_callbacks(app):  # noqa: C901 - one registration entry keeps this p
         if not message:
             return no_update
         data = message.get("data") or {}
-        items = list(children or [])[-19:]
+        items = Patch()
+        for _ in range(max(0, len(children or []) - 19)):
+            del items[0]
         room = data.get("room")
         room_label = next(
             (option.get("label") for option in room_options or [] if option.get("value") == room),

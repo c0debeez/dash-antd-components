@@ -2,6 +2,7 @@
 
 import os
 
+from dash import LocalSharedStorage
 from dash_splash_plugin import setup
 from fastapi import FastAPI, Request
 
@@ -29,6 +30,7 @@ def init_dash(app: FastAPI) -> None:
         __name__,
         server=app,  # type:ignore
         backend="fastapi",
+        shared_storage=LocalSharedStorage(),
         serve_locally=os.environ.get("VERCEL") != "1",
         assets_folder=str(ASSETS_PATH),
         assets_ignore=r"openapi\.(?:js|css)$" if not app.state.settings.dev_tools else "",
