@@ -10,6 +10,7 @@ import dash_antd_components as dac
 
 from ...callbacks import register_callbacks
 from ...metadata import LIBRARY_VERSION
+from ...utils.fonts import DOCS_FONT_FAMILY
 from ...utils.i18n import text
 from ...utils.theme import DOCS_LIGHT_THEME
 from .app_shell import (
@@ -42,6 +43,7 @@ def index_string():
 <html class="bg-[var(--layout-bg)]">
   <head>
     {%metas%}<title>{%title%}</title>{%favicon%}{%css%}
+    <style>:root{--font-sans:__DOCS_FONT_FAMILY__}html,body{font-family:var(--font-sans)}</style>
     <script>
       (() => {
         try {
@@ -109,7 +111,7 @@ def index_string():
   <body class="bg-[var(--layout-bg)]">
   {%app_entry%}
    <footer>{%config%}{%scripts%}{%renderer%}</footer></body>
-</html>"""
+</html>""".replace("__DOCS_FONT_FAMILY__", DOCS_FONT_FAMILY)
 
 
 def configure_dash(app: Dash, *, dev_tools: bool = False) -> None:

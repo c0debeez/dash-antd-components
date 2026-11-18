@@ -7,15 +7,42 @@ from types import SimpleNamespace
 
 from fontTools.ttLib import TTFont
 from src.callbacks.app.preferences import register_callbacks
-from src.utils.fonts import DOCS_FONT_TOKENS
+from src.layouts.app.root import index_string
+from src.utils.fonts import DOCS_FONT_FAMILY, DOCS_FONT_TOKENS
 from src.utils.markdown import THEME_CALLBACK_JS
 
 DOCS_ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_tailwind_default_fonts_include_alibaba_and_chinese_glyphs():
+def test_documentation_font_stack_matches_provider_tailwind_and_initial_html():
+    expected = [
+        "AlibabaSans",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "Segoe UI",
+        "Roboto",
+        "Helvetica Neue",
+        "Arial",
+        "Noto Sans",
+        "sans-serif",
+        "Apple Color Emoji",
+        "Segoe UI Emoji",
+        "Segoe UI Symbol",
+        "Noto Color Emoji",
+    ]
+    assert DOCS_FONT_TOKENS["fontFamily"] == DOCS_FONT_FAMILY
+    for content in (
+        (DOCS_ROOT / "src/resources/styles/tailwind.css").read_text(),
+        (DOCS_ROOT / "src/assets/css/bundle.css").read_text(),
+        index_string(),
+    ):
+        match = re.search(r"--font-sans:\s*([^;}]+)", content)
+        assert match is not None
+        assert [family.strip().strip("\"'") for family in match[1].split(",")] == expected
+
+
+def test_code_fonts_keep_monospace_and_bundled_chinese_glyphs():
     css = (DOCS_ROOT / "src/assets/css/bundle.css").read_text()
-    assert re.search(r'--font-sans:\s*["\']?AlibabaSans', css)
     assert re.search(r"--font-mono:[^;]*var\(--font-sans\)", css)
     with TTFont(DOCS_ROOT / "src/assets/fonts/alibaba-sans.woff2") as font:
         cmap = font.getBestCmap()
