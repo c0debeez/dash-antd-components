@@ -489,21 +489,8 @@ monitoring charts and traceback frames follow the host light/dark theme without
 resetting the selected skin. Built assets are included in the Git commit, so
 installation needs neither npm nor a vendored package directory.
 
-The standalone source clone is `/home/ubuntu/projects/dash-devtools-plus`:
-
-```bash
-cd /home/ubuntu/projects/dash-devtools-plus
-git switch fix/host-theme
-npm ci
-npm run test:frontend
-npm run build
-```
-
-After editing, commit and push the rebuilt assets, update the pinned `rev` in
-this directory's `pyproject.toml`, then run `uv lock` and `uv sync` from the
-application repository. Local source edits are not imported automatically by
-the docs app. This dependency remains docs-only; it is not part of the component
-library's published runtime requirements.
+This dependency remains docs-only; it is not part of the component library's
+published runtime requirements.
 
 Vercel's configured build step publishes the checked-in assets to `public/assets`
 for CDN delivery and excludes development sources from the
