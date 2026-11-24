@@ -53,6 +53,3 @@ package = false
 
 [tool.vercel]
 entrypoint = "app:app"
-
-[tool.uv.sources]
-dash-devtools-plus = { git = "https://github.com/c0debeez/dash-devtools-plus.git", rev = "6677d519c865e2018a3e5de88cc03afe8b46a489" }

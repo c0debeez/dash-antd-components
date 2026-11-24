@@ -468,7 +468,7 @@ The Vercel project root is this `docs/` directory. Vercel installs from
 `docs/pyproject.toml` using the pinned PyPI component and startup-plugin releases;
 it may generate a deployment-specific lockfile without the parent workspace.
 No sibling checkout or inclusion of files outside the Root Directory is needed
-for Python dependencies. Devtools Plus is fetched directly from Git. Keep the
+for Python dependencies. Devtools Plus is installed from PyPI. Keep the
 shared root `uv.lock` for local workspace development; do not check in a second
 lockfile under `docs/`.
 
@@ -480,17 +480,11 @@ with `npx vercel logs --deployment <deployment-url>` without filtering only
 On Hobby, keep the default recent runtime-log window rather than requesting
 older logs outside the plan's retention.
 
-Devtools Plus is installed by uv from the public fork
-[`c0debeez/dash-devtools-plus`](https://github.com/c0debeez/dash-devtools-plus/tree/fix/host-theme),
-pinned to commit `6677d519c865e2018a3e5de88cc03afe8b46a489` in
-`[tool.uv.sources]`. It is based on upstream `v0.1.4`, with its original MIT
-license and source revision preserved. Its controls, native toolbar skins,
-monitoring charts and traceback frames follow the host light/dark theme without
-resetting the selected skin. Built assets are included in the Git commit, so
-installation needs neither npm nor a vendored package directory.
-
-This dependency remains docs-only; it is not part of the component library's
-published runtime requirements.
+Devtools Plus is installed from the published `dash-devtools-plus` PyPI package.
+Its version requirement is declared in `pyproject.toml` and resolved in the
+shared root `uv.lock`; no Git source override or custom build is required.
+The plugin uses its upstream appearance and behavior. This dependency remains
+docs-only; it is not part of the component library's published runtime requirements.
 
 Vercel's configured build step publishes the checked-in assets to `public/assets`
 for CDN delivery and excludes development sources from the

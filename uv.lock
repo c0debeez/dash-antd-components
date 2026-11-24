@@ -531,10 +531,14 @@ dev = [
 [[package]]
 name = "dash-devtools-plus"
 version = "0.1.4"
-source = { git = "https://github.com/c0debeez/dash-devtools-plus.git?rev=6677d519c865e2018a3e5de88cc03afe8b46a489#6677d519c865e2018a3e5de88cc03afe8b46a489" }
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "dash" },
     { name = "psutil" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/45/f0/f60276c9465caeb7644dedea60cc284c180925a09d90fa203700dd8da97a/dash_devtools_plus-0.1.4.tar.gz", hash = "sha256:e9cd6aa4e7e4e4dad3e16b8e6fe61759a782bf42646ef7343e31440b325c385a", size = 762346, upload-time = "2026-09-27T00:36:52.171Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a0/3d/7bda271c9c93e908d7bd3403258385505139a38d6ee273955023523daebb/dash_devtools_plus-0.1.4-py3-none-any.whl", hash = "sha256:042fff324d62f5829baa800be3c75f2f618a4ea35b72ded85a9fff6c009f7838", size = 753546, upload-time = "2026-09-27T00:36:50.256Z" },
 ]
 
 [[package]]
@@ -607,7 +611,7 @@ requires-dist = [
     { name = "babel", specifier = ">=2.18.0" },
     { name = "dash", extras = ["async", "fastapi"], specifier = "==4.5.1" },
     { name = "dash-ant-design", editable = "." },
-    { name = "dash-devtools-plus", git = "https://github.com/c0debeez/dash-devtools-plus.git?rev=6677d519c865e2018a3e5de88cc03afe8b46a489" },
+    { name = "dash-devtools-plus", specifier = ">=0.1.4" },
     { name = "dash-splash-plugin", specifier = "==0.1.0" },
     { name = "fastapi", specifier = ">=0.161.1" },
     { name = "httpx", specifier = ">=0.28.1" },
