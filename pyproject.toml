@@ -14,6 +14,8 @@ classifiers = ["Framework :: Dash", "Framework :: Flask"]
 requires-python = ">=3.10"
 dependencies = [
     "dash>=3.0.0",
+    "fastapi==0.165.0",
+    "openai==3.55.1",
 ]
 
 [project.urls]
@@ -33,7 +35,7 @@ dash_antd_components = ["*.map", "semantic-dom.json"]
 
 [dependency-groups]
 dev = [
-    "dash[fastapi,testing]==4.5.0",
+    "dash[fastapi,testing]==4.5.1",
     "orjson>=3.12.0",
     "ruff>=0.9.0"
 ]

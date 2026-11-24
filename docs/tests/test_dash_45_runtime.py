@@ -8,7 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from dash import Dash
+from dash import Dash, Input, Output, html, set_props
 from dash.exceptions import PreventUpdate
 from fastapi.testclient import TestClient
 from src.callbacks.data_entry import form_lists
@@ -17,6 +17,32 @@ from uvicorn import Config
 from uvicorn.supervisors.watchfilesreload import FileFilter
 
 from src import create_app
+
+
+def test_side_updates_survive_prevent_update():
+    server = create_app({"TESTING": True})
+    app = server.state.dash
+    app.layout = html.Div([html.Button("Update", id="trigger"), html.Div(id="side"), html.Div(id="output")])
+
+    @app.callback(Output("output", "children"), Input("trigger", "n_clicks"))
+    def update(_):
+        set_props("side", {"children": "updated"})
+        raise PreventUpdate
+
+    with TestClient(server) as client:
+        response = client.post(
+            "/_dash-update-component",
+            json={
+                "output": "output.children",
+                "outputs": {"id": "output", "property": "children"},
+                "inputs": [{"id": "trigger", "property": "n_clicks", "value": 1}],
+                "state": [],
+                "changedPropIds": ["trigger.n_clicks"],
+            },
+        )
+    assert response.status_code == 200
+    assert response.json()["sideUpdate"] == {"side": {"children": "updated"}}
+    assert not response.json().get("response")
 
 
 def test_concurrent_cold_requests_initialize_dash_without_eager_setup():

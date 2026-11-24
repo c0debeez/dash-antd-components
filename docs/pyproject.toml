@@ -1,17 +1,17 @@
 [project]
-name = "dash-ant-design-docs"
+name = "docs"
 version = "0.1.1"
 requires-python = ">=3.13"
 dependencies = [
     "dash-ant-design==0.1.3",
     "dash-splash-plugin==0.1.0",
     # Tested docs runtime; the published component requires Dash >=3.0.0.
-    "dash[async,fastapi]==4.5.0",
+    "dash[async,fastapi]==4.5.1",
     "babel>=2.18.0",
     "fastapi>=0.161.1",
     "httpx>=0.28.1",
     "markdown-it-py>=4.0",
-    "openai==3.7.0",
+    "openai>=3.7.0",
     "orjson>=3.11.5",
     "pydantic-settings>=2.12.0",
     "python-dotenv>=1.1.0",
@@ -26,7 +26,7 @@ dependencies = [
 
 [dependency-groups]
 dev = ["fonttools[woff]>=4.0", "poethepoet>=0.38,<1"]
-test = ["dash[testing]==4.5.0"]
+test = ["dash[testing]==4.5.1"]
 
 [tool.poe.tasks]
 serve = "python app.py"

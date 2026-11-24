@@ -1,14 +1,13 @@
 """ASGI and local development entry point for the documentation project."""
 
 import uvicorn
+from src import asgi_app, create_app
 from src.config import DOCS_ROOT, load_settings
 from src.extensions.init_logging import configure_logging, finish_logging
 
-from src import asgi_app, create_app
-
 if __name__ not in {"__main__", "__mp_main__"}:
-    fastapi_app = create_app()
-    app = asgi_app(fastapi_app)
+    server = create_app()
+    app = asgi_app(server)
 
 
 def main() -> None:
@@ -21,12 +20,6 @@ def main() -> None:
             host="127.0.0.1",
             port=8050,
             reload=settings.dev_tools,
-            reload_dirs=[str(DOCS_ROOT)] if settings.dev_tools else None,
-            reload_excludes=[
-                str(DOCS_ROOT / directory) for directory in ("tests", "scripts", "public") if (DOCS_ROOT / directory).is_dir()
-            ]
-            if settings.dev_tools
-            else None,
             log_config=None,
             access_log=False,
         )

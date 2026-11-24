@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 import tomllib
-from app import app, fastapi_app, main
+from app import app, server, main
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from socketio import ASGIApp
@@ -41,12 +41,12 @@ def test_component_resource_delivery_depends_on_vercel_not_debug_mode(monkeypatc
 
 
 def test_vercel_entrypoint_exports_documentation_asgi_app():
-    assert isinstance(fastapi_app, FastAPI)
+    assert isinstance(server, FastAPI)
     assert isinstance(app, WebSocketLoggingMiddleware)
     assert isinstance(app.app, ASGIApp)
-    assert fastapi_app.state.asgi is app
-    assert fastapi_app.state.dash.server is fastapi_app
-    assert fastapi_app.state.socketio.async_mode == "asgi"
+    assert server.state.asgi is app
+    assert server.state.dash.server is server
+    assert server.state.socketio.async_mode == "asgi"
 
     client = TestClient(app)
     assert client.get("/").status_code == 200
@@ -62,7 +62,7 @@ def test_docs_app_main_respects_the_configured_development_mode(monkeypatch, dev
         lambda application, **kwargs: uvicorn_calls.append((application, kwargs)),
     )
     monkeypatch.setattr(
-        fastapi_app.state.dash,
+        server.state.dash,
         "enable_dev_tools",
         lambda **kwargs: dev_tool_calls.append(kwargs),
     )
