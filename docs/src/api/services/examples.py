@@ -2,6 +2,8 @@
 
 from collections.abc import Iterator
 
+from fastapi.sse import ServerSentEvent
+
 from ..schemas.examples import UploadedFile
 from .sse import sse_event
 
@@ -18,7 +20,7 @@ def uploaded_file_metadata(name: str | None, content_type: str | None, content: 
     return UploadedFile(name=name or "upload", size=len(content), content_type=content_type)
 
 
-def simulated_llm_events(prompt: str) -> Iterator[str]:
+def simulated_llm_events(prompt: str) -> Iterator[ServerSentEvent]:
     """Generate short text chunks that resemble an LLM streaming response."""
     if prompt.isascii():
         response = (

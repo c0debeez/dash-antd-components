@@ -257,7 +257,7 @@ def test_sse_routes_are_registered_on_the_fastapi_app():
             with client.stream(method, path, json=payload) as response:
                 assert response.status_code == 200
                 assert response.headers["Content-Type"] == "text/event-stream; charset=utf-8"
-                assert response.headers["Cache-Control"] == "no-cache, no-transform"
+                assert response.headers["Cache-Control"] == "no-cache"
                 assert response.headers["X-Accel-Buffering"] == "no"
                 assert expected in next(response.iter_bytes())
 

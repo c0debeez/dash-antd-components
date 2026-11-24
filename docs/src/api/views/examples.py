@@ -1,14 +1,15 @@
 """FastAPI routes for interactive documentation examples."""
 
 import asyncio
+from collections.abc import AsyncIterator
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import Response
+from fastapi.sse import EventSourceResponse, ServerSentEvent
 from starlette.datastructures import UploadFile
 
 from ..schemas.examples import EventSourcePost, UploadError, UploadRequest, UploadResponse
 from ..services.examples import create_download_file, simulated_llm_events, uploaded_file_metadata
-from .responses import EventStreamResponse, sse_response
 
 router = APIRouter(prefix="/api", tags=["documentation examples"])
 
@@ -55,16 +56,20 @@ async def upload(request: Request) -> UploadResponse:
     return UploadResponse(success=True, files=metadata)
 
 
-@router.get("/event-source-get", response_class=EventStreamResponse)
-async def event_source_get() -> StreamingResponse:
+@router.get("/event-source-get", response_class=EventSourceResponse)
+async def event_source_get() -> AsyncIterator[ServerSentEvent]:
     """Serve a simulated LLM response over a GET EventSource stream."""
-    return sse_response(simulated_llm_events("请简要介绍 Server-Sent Events 的用途"), 0.08)
+    for event in simulated_llm_events("请简要介绍 Server-Sent Events 的用途"):
+        yield event
+        await asyncio.sleep(0.08)
 
 
-@router.post("/event-source-post", response_class=EventStreamResponse)
-async def event_source_post(payload: EventSourcePost) -> StreamingResponse:
+@router.post("/event-source-post", response_class=EventSourceResponse)
+async def event_source_post(payload: EventSourcePost) -> AsyncIterator[ServerSentEvent]:
     """Serve a prompt-aware simulated LLM response over a POST stream."""
-    return sse_response(simulated_llm_events(payload.message), 0.08)
+    for event in simulated_llm_events(payload.message):
+        yield event
+        await asyncio.sleep(0.08)
 
 
 __all__ = ["router"]

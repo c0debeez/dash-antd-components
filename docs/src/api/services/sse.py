@@ -1,8 +1,8 @@
-"""Server-sent event encoding services."""
+"""Native FastAPI server-sent event payloads."""
+
+from fastapi.sse import ServerSentEvent
 
 
-def sse_event(event_id: int, chunk: str, event: str | None = None) -> str:
-    """Encode a text chunk as a server-sent event."""
-    data = "\n".join(f"data: {line}" for line in chunk.split("\n"))
-    event_line = f"event: {event}\n" if event else ""
-    return f"id: {event_id}\n{event_line}{data}\n\n"
+def sse_event(event_id: int, chunk: str, event: str | None = None) -> ServerSentEvent:
+    """Keep text unquoted while preserving event IDs and optional names."""
+    return ServerSentEvent(id=str(event_id), event=event, raw_data=chunk)

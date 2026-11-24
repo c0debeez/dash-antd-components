@@ -25688,30 +25688,6 @@ msgstr ""
 msgid "ui.openapi_cookie_parameters"
 msgstr ""
 
-msgid "api_docs.paths/~1api~1event-source-get/get/responses/200/headers/Cache-Control/description"
-msgstr ""
-
-msgid "api_docs.paths/~1api~1event-source-get/get/responses/200/headers/X-Accel-Buffering/description"
-msgstr ""
-
-msgid "api_docs.paths/~1api~1event-source-post/post/responses/200/headers/Cache-Control/description"
-msgstr ""
-
-msgid "api_docs.paths/~1api~1event-source-post/post/responses/200/headers/X-Accel-Buffering/description"
-msgstr ""
-
-msgid "api_docs.paths/~1markdown-sse/get/responses/200/headers/Cache-Control/description"
-msgstr ""
-
-msgid "api_docs.paths/~1markdown-sse/get/responses/200/headers/X-Accel-Buffering/description"
-msgstr ""
-
-msgid "api_docs.paths/~1markdown-syntax-sse/get/responses/200/headers/Cache-Control/description"
-msgstr ""
-
-msgid "api_docs.paths/~1markdown-syntax-sse/get/responses/200/headers/X-Accel-Buffering/description"
-msgstr ""
-
 msgid "ui.openapi_enum"
 msgstr ""
 

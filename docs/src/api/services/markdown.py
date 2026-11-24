@@ -2,6 +2,8 @@
 
 from collections.abc import Iterator
 
+from fastapi.sse import ServerSentEvent
+
 from .sse import sse_event
 
 
@@ -30,12 +32,12 @@ def markdown_chunks(locale: str) -> list[str]:
     ]
 
 
-def markdown_events(locale: str) -> Iterator[str]:
+def markdown_events(locale: str) -> Iterator[ServerSentEvent]:
     """Generate localized server-sent events."""
     return (sse_event(index, chunk) for index, chunk in enumerate(markdown_chunks(locale)))
 
 
-def markdown_syntax_events(demo: str, locale: str) -> Iterator[str]:
+def markdown_syntax_events(demo: str, locale: str) -> Iterator[ServerSentEvent]:
     """Generate server-sent events for an incomplete-Markdown syntax demo."""
     from ...layouts.extensions.markdown.layout import STREAM_DEMOS, STREAM_DEMOS_EN
 

@@ -26775,30 +26775,6 @@ msgstr "Header parameters"
 msgid "ui.openapi_cookie_parameters"
 msgstr "Cookie parameters"
 
-msgid "api_docs.paths/~1api~1event-source-get/get/responses/200/headers/Cache-Control/description"
-msgstr "Disables response caching and proxy transformations."
-
-msgid "api_docs.paths/~1api~1event-source-get/get/responses/200/headers/X-Accel-Buffering/description"
-msgstr "Disables reverse-proxy buffering for incremental events."
-
-msgid "api_docs.paths/~1api~1event-source-post/post/responses/200/headers/Cache-Control/description"
-msgstr "Disables response caching and proxy transformations."
-
-msgid "api_docs.paths/~1api~1event-source-post/post/responses/200/headers/X-Accel-Buffering/description"
-msgstr "Disables reverse-proxy buffering for incremental events."
-
-msgid "api_docs.paths/~1markdown-sse/get/responses/200/headers/Cache-Control/description"
-msgstr "Disables response caching and proxy transformations."
-
-msgid "api_docs.paths/~1markdown-sse/get/responses/200/headers/X-Accel-Buffering/description"
-msgstr "Disables reverse-proxy buffering for incremental events."
-
-msgid "api_docs.paths/~1markdown-syntax-sse/get/responses/200/headers/Cache-Control/description"
-msgstr "Disables response caching and proxy transformations."
-
-msgid "api_docs.paths/~1markdown-syntax-sse/get/responses/200/headers/X-Accel-Buffering/description"
-msgstr "Disables reverse-proxy buffering for incremental events."
-
 msgid "ui.openapi_enum"
 msgstr "Enum"
 

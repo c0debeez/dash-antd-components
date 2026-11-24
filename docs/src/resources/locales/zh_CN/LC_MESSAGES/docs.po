@@ -26768,30 +26768,6 @@ msgstr "请求头参数"
 msgid "ui.openapi_cookie_parameters"
 msgstr "Cookie 参数"
 
-msgid "api_docs.paths/~1api~1event-source-get/get/responses/200/headers/Cache-Control/description"
-msgstr "禁用响应缓存和代理内容转换。"
-
-msgid "api_docs.paths/~1api~1event-source-get/get/responses/200/headers/X-Accel-Buffering/description"
-msgstr "禁用反向代理缓冲，以逐条推送事件。"
-
-msgid "api_docs.paths/~1api~1event-source-post/post/responses/200/headers/Cache-Control/description"
-msgstr "禁用响应缓存和代理内容转换。"
-
-msgid "api_docs.paths/~1api~1event-source-post/post/responses/200/headers/X-Accel-Buffering/description"
-msgstr "禁用反向代理缓冲，以逐条推送事件。"
-
-msgid "api_docs.paths/~1markdown-sse/get/responses/200/headers/Cache-Control/description"
-msgstr "禁用响应缓存和代理内容转换。"
-
-msgid "api_docs.paths/~1markdown-sse/get/responses/200/headers/X-Accel-Buffering/description"
-msgstr "禁用反向代理缓冲，以逐条推送事件。"
-
-msgid "api_docs.paths/~1markdown-syntax-sse/get/responses/200/headers/Cache-Control/description"
-msgstr "禁用响应缓存和代理内容转换。"
-
-msgid "api_docs.paths/~1markdown-syntax-sse/get/responses/200/headers/X-Accel-Buffering/description"
-msgstr "禁用反向代理缓冲，以逐条推送事件。"
-
 msgid "ui.openapi_enum"
 msgstr "枚举值"
 

@@ -117,7 +117,7 @@ def test_upload_download_and_event_stream_contracts_match_real_responses():
     }
     for path, method in stream_paths.items():
         assert set(schema["paths"][path][method]["responses"]["200"]["content"]) == {"text/event-stream"}
-        assert schema["paths"][path][method]["responses"]["200"]["headers"]["Cache-Control"]["required"] is True
+        assert "headers" not in schema["paths"][path][method]["responses"]["200"]
     upload_schema = schema["paths"]["/api/upload"]["post"]["requestBody"]["content"]["multipart/form-data"]["schema"]
     assert "file" in upload_schema["required"]
     assert upload_schema["properties"]["file"]["items"]["contentMediaType"] == "application/octet-stream"
@@ -137,10 +137,10 @@ def test_upload_download_and_event_stream_contracts_match_real_responses():
 def test_simulated_events_use_valid_multiline_sse_framing():
     events = list(simulated_llm_events("test"))
     for event in events:
-        assert all(line.startswith(("id:", "data:")) for line in event.splitlines() if line)
-    payload = "".join(
-        "\n".join(line.removeprefix("data: ") for line in event.splitlines() if line.startswith("data:")) for event in events
-    )
+        assert event.id is not None
+        assert event.raw_data is not None
+        assert event.data is None
+    payload = "".join(event.raw_data or "" for event in events)
     assert "\n\n" in payload
     assert "Server-Sent Events" in payload
 
