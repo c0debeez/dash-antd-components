@@ -1,5 +1,5 @@
 import React from "react";
-import { DashNode, FunctionProps, SemanticDOMProps } from "props/shared/common";
+import { FunctionProps, SemanticDOMProps } from "props/shared/common";
 import { DataDisplayBaseProps, JSONValue, OpenStateProps } from "./common";
 
 export interface ImageProps extends DataDisplayBaseProps, OpenStateProps, SemanticDOMProps {
@@ -38,11 +38,11 @@ export interface ImageProps extends DataDisplayBaseProps, OpenStateProps, Semant
               /** Whether the preview image can be dragged. */
               movable?: boolean;
               /** Preview operation icons. */
-              icons?: Record<string, DashNode>;
+              icons?: Record<string, React.ReactNode>;
               /** Preview close icon. */
-              closeIcon?: DashNode;
+              closeIcon?: React.ReactNode;
               /** Preview mask configuration or content. */
-              mask?: boolean | Record<string, JSONValue> | DashNode;
+              mask?: boolean | Record<string, JSONValue> | React.ReactNode;
               /** Named function used to render the image count. */
               countRender?: FunctionProps;
               /** Named function used to render the preview image. */

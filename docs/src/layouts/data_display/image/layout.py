@@ -178,7 +178,7 @@ def mask():
                 width=120,
                 src=IMAGE_URL,
                 alt="半透明遮罩",
-                preview={"mask": "半透明遮罩"},
+                preview={"mask": True},
             ),
             dac.Image(
                 width=120,

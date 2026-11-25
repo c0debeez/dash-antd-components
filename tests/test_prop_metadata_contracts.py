@@ -14,6 +14,13 @@ def test_collapse_items_expose_callback_output_slots():
     assert "items[].extra" in dac.Collapse._children_props
 
 
+def test_image_preview_slots_do_not_force_array_hydration():
+    for component in (dac.Image, dac.ImagePreviewGroup):
+        paths = set(component._children_props)
+        assert {"preview.mask", "preview.closeIcon"} <= paths
+        assert not paths & {"preview.mask[]", "preview.closeIcon[]", "preview.icons{}[]"}
+
+
 def test_numeric_event_schema_version_is_a_literal_not_a_number_object():
     metadata = json.loads((PACKAGE / "metadata.json").read_text())
     for name in ("AudioPlayer", "VideoPlayer"):
