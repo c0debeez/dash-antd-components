@@ -12,11 +12,11 @@ Publish the pinned component version to PyPI before deploying standalone docs.
 Do not put `workspace = true` or sibling paths in `docs/pyproject.toml`: a Vercel
 deployment from this directory has neither the parent workspace nor its sources.
 
-`[tool.vercel] entrypoint = "app:app"` explicitly selects the exported ASGI
-application. Its initialization is guarded to avoid constructing an app in the
-development reload supervisor, so Vercel's static top-level variable scan cannot
-discover it automatically. Keep this explicit entrypoint: exporting only the
-inner FastAPI instance would bypass Socket.IO and the WebSocket access logger.
+`[tool.fastapi]` and `[tool.vercel]` both select `entrypoint = "app:app"`, the
+exported ASGI application. FastAPI CLI resolves this explicit import string
+without importing the application in its reload supervisor. Do not use automatic
+FastAPI instance discovery: serving only the inner `server` instance would
+bypass Socket.IO and the WebSocket access logger.
 
 Dash uses `serve_locally=False` when Vercel sets `VERCEL=1`, including preview
 deployments. Local runs keep `serve_locally=True`, independently of debug mode.
@@ -80,7 +80,7 @@ requirement does not raise the published component's minimum Dash version.
 
 React/ReactDOM come from Dash, not a second component-bundled runtime. Importing
 `dash_antd_components` does not change the application's React version.
-No `REACT_VERSION` environment variable is needed for `python app.py`; remove
+No `REACT_VERSION` environment variable is needed for the development server; remove
 any previous React 19 override to use the default React 18.3.1 runtime.
 Browser tests also default to React 18.3.1. React 19 is optional when supplied
 by the installed Dash release, not an installation requirement.
@@ -88,18 +88,36 @@ by the installed Dash release, not an installation requirement.
 Install from the repository root, then run docs tasks from this directory:
 
 ```bash
-uv sync --python 3.13 --package dash-ant-design-docs
+uv sync --python 3.13 --package docs --group dev
 pnpm install
 cd docs
 uv run --group dev poe build
 uv run --group dev poe check
 uv run --group dev --group test poe typecheck
-DEV_TOOLS=true uv run --group dev poe serve
+uv run --group dev poe serve
 ```
 
 For browser tests, pytest, and full type checking (including tests and build
 scripts), install the docs development and test groups with
-`uv sync --python 3.13 --package dash-ant-design-docs --group dev --group test`.
+`uv sync --python 3.13 --package docs --group dev --group test`.
+
+The `serve` task runs FastAPI CLI on `http://127.0.0.1:8050`, enables Dash Dev
+Tools with `DEV_TOOLS=true`, and reloads Python changes under `src/`. FastAPI CLI
+is a docs development dependency; it is not installed as part of the component
+package or required by Vercel. The equivalent direct command, from `docs/`, is:
+
+```bash
+DEV_TOOLS=true uv run --group dev fastapi dev --host 127.0.0.1 --port 8050 --reload-dir src
+```
+
+For a local run without reload or debugging, use:
+
+```bash
+DEV_TOOLS=false uv run --group dev fastapi run --host 127.0.0.1 --port 8050
+```
+
+`app.py` only exports the ASGI application; it is no longer a Python launcher.
+Restart the CLI after changing `app.py`, `.env.local`, or dependencies.
 
 Change documentation dependencies in this directory's `pyproject.toml` and
 run `uv lock` at the repository root.
@@ -133,9 +151,9 @@ existing field values. Optimistic drag-sort commits retain their existing path.
 Deleting a preceding row can still remount shifted rows in Dash's renderer;
 `Patch` preserves their current values but does not guarantee DOM identity or focus.
 
-Development reload watches this directory, excluding `tests/`, `scripts/` and
-`public/`, so editing tests does not restart active examples. Changes to `app.py`
-and application Python modules still reload. Dash initializes on first request
+Development reload watches `src/`, so editing `tests/`, `scripts/` or `public/`
+does not restart active examples. Application Python modules reload automatically.
+Dash initializes on first request
 using its upstream initialization lock; no eager private setup call is needed.
 
 `dash-splash-plugin` is installed from PyPI; no sibling checkout or copy under
@@ -177,9 +195,9 @@ controls, fonts, locale and navigation. No Swagger UI or additional CDN is used.
 `DEV_TOOLS=false` (the default) removes the API documentation header button,
 navigation route, explorer callbacks and `/api/openapi.json` endpoint. Direct
 requests to `/docs` or the schema return 404; business API routes remain available.
-The local launcher respects this setting and only enables reload when it is true.
-Set `DEV_TOOLS=false` in `.env.local` for a non-debug local run, or override it with
-`DEV_TOOLS=true python app.py` for development. Vercel explicitly sets
+The `poe serve` development task explicitly enables this setting and FastAPI CLI
+reload. Use `DEV_TOOLS=false` with `fastapi run` for a non-debug local run.
+Vercel explicitly sets
 `DEV_TOOLS=false` in `vercel.json`; `.env.local` remains excluded from deployment
 so local credentials are never bundled.
 The header includes an icon-only API documentation button at the right end of its tools. The desktop reference uses an
@@ -239,8 +257,9 @@ unused retrieval facade. Regression gates include `test_openapi_contracts.py`,
 Application, Dash callback, Socket.IO and standard-library server logs use Loguru.
 The terminal uses Uvicorn-style prefixes such as `INFO:     message`, with
 severity-colored level names on interactive terminals and no timestamps or
-diagnostic field suffixes. Redirected output contains no ANSI color codes. `python app.py` keeps
-Uvicorn from installing a second logging configuration. Dash's default handler
+diagnostic field suffixes. Redirected application output contains no ANSI color codes.
+FastAPI CLI owns its startup banner and reload-supervisor output; the application
+routes worker Uvicorn logs through Loguru when imported. Dash's default handler
 is disabled and its standard logger forwards to Loguru rather than a separate
 terminal sink; the standard logging interface is preserved for Dash internals.
 
@@ -377,7 +396,7 @@ Successful static assets, reload and Dash DevTools polling, bootstrap layout/dep
 and all normal Dash callbacks are hidden only from the INFO console;
 JSONL files still collect them at INFO. Use `LOG_LEVEL=DEBUG` to show them in
 the terminal too, in the same HTTP format. Slow, incomplete and failed requests remain visible at
-WARNING or ERROR unless the configured minimum level filters them out. The reload supervisor configures logging but
+WARNING or ERROR unless the configured minimum level filters them out. FastAPI CLI's reload supervisor
 does not construct a Dash app, avoiding duplicate MCP registration messages.
 Uvicorn access logs are disabled to avoid duplicates. Unhandled
 exceptions propagate to the ASGI server for traceback logging, while handled
@@ -431,7 +450,7 @@ generation APIs, open EventSource connections, contact OpenAI or require an API
 key. Their code panels show self-contained component configurations.
 To refresh the prerecorded responses locally, configure `OPENAI_API_KEY`,
 `OPENAI_MODEL`, and optionally `OPENAI_BASE_URL`, then run
-`PYTHONPATH=docs uv run --package dash-ant-design-docs python docs/scripts/generate_llm_fixtures.py`
+`PYTHONPATH=docs uv run --package docs python docs/scripts/generate_llm_fixtures.py`
 from the repository root. Regenerate after changing a demo prompt.
 
 Format example modules with `uv run --group dev poe format-examples`. The source viewer

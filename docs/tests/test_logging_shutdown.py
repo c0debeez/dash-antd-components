@@ -9,10 +9,12 @@ import sys
 import threading
 from pathlib import Path
 
+import httpx
 import pytest
 from loguru import logger
 from src.config import Settings
 from src.extensions import init_logging
+from websockets.sync.client import connect
 
 
 def test_finish_logging_is_idempotent_and_preserves_external_sinks():
@@ -43,11 +45,6 @@ def test_ctrl_c_releases_logging_queues_in_reload_workers(tmp_path, json_logs):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
-    command = (
-        "import runpy, uvicorn; run = uvicorn.run; "
-        f"uvicorn.run = lambda *args, **kw: run(*args, **{{**kw, 'port': {port}}}); "
-        "runpy.run_path('app.py', run_name='__main__')"
-    )
     environment = os.environ.copy()
     environment.pop("LOG_DIR", None)
     environment["DEV_TOOLS"] = "true"
@@ -56,7 +53,7 @@ def test_ctrl_c_releases_logging_queues_in_reload_workers(tmp_path, json_logs):
     if json_logs:
         environment["LOG_DIR"] = str(tmp_path)
     process = subprocess.Popen(  # noqa: S603 - repository-owned application on an ephemeral port.
-        [sys.executable, "-u", "-c", command],
+        [sys.executable, "-u", "-m", "fastapi_cli", "dev", "--port", str(port), "--reload-dir", "src"],
         cwd=Path(__file__).resolve().parents[1],
         env=environment,
         stdout=subprocess.PIPE,
@@ -78,6 +75,12 @@ def test_ctrl_c_releases_logging_queues_in_reload_workers(tmp_path, json_logs):
     reader.start()
     try:
         assert started.wait(40), "".join(output)
+        response = httpx.get(f"http://127.0.0.1:{port}/", trust_env=False)
+        assert response.status_code == 200
+        assert '"ui":true' in response.text
+        assert "DashDevtoolsPlus" in response.text
+        with connect(f"ws://127.0.0.1:{port}/socket.io/?EIO=4&transport=websocket", proxy=None) as connection:
+            assert str(connection.recv()).startswith("0{")
         os.killpg(process.pid, signal.SIGINT)
         process.wait(timeout=20)
         reader.join(timeout=10)
@@ -88,10 +91,10 @@ def test_ctrl_c_releases_logging_queues_in_reload_workers(tmp_path, json_logs):
         assert "Stopping reloader process" in captured
         assert "resource_tracker" not in captured
         assert "Traceback" not in captured
+        assert captured.count('"GET / HTTP/1.1"') == 1
         if json_logs:
             records = [json.loads(line)["record"] for path in tmp_path.glob("*.jsonl") for line in path.read_text().splitlines()]
             assert any(record["message"] == "Documentation application stopped" for record in records)
-            assert any("Stopping reloader process" in record["message"] for record in records)
     finally:
         if process.poll() is None:
             os.killpg(process.pid, signal.SIGKILL)

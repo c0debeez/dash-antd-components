@@ -25,11 +25,11 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["fonttools[woff]>=4.0", "poethepoet>=0.38,<1"]
+dev = ["fastapi-cli>=0.0.34", "fonttools[woff]>=4.0", "poethepoet>=0.38,<1"]
 test = ["dash[testing]==4.5.1"]
 
 [tool.poe.tasks]
-serve = "python app.py"
+serve = { cmd = "fastapi dev --host 127.0.0.1 --port 8050 --reload-dir src", env = { DEV_TOOLS = "true" } }
 translate-update = "python -m src.utils.translation update"
 translate-compile = "python -m src.utils.translation compile"
 translate-check = "python -m src.utils.translation check"
@@ -52,4 +52,7 @@ check = ["translate-check", "docgen-check"]
 package = false
 
 [tool.vercel]
+entrypoint = "app:app"
+
+[tool.fastapi]
 entrypoint = "app:app"

@@ -1,6 +1,5 @@
 import json
 import os
-import runpy
 import shutil
 import subprocess
 import sys
@@ -8,12 +7,13 @@ from pathlib import Path
 
 import pytest
 import tomllib
-from app import app, main, server
+from app import app, server
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from fastapi_cli import cli
 from socketio import ASGIApp
 from src.extensions.websocket_logging import WebSocketLoggingMiddleware
-from uvicorn import Config
+from typer.testing import CliRunner
 
 from src import create_app
 
@@ -52,59 +52,29 @@ def test_vercel_entrypoint_exports_documentation_asgi_app():
     assert client.get("/assets/images/logo.svg").status_code == 200
 
 
-@pytest.mark.parametrize("dev_tools", [False, True])
-def test_docs_app_main_respects_the_configured_development_mode(monkeypatch, dev_tools):
+@pytest.mark.parametrize("command", ["dev", "run"])
+def test_fastapi_cli_uses_outer_asgi_entrypoint_without_constructing_parent_app(monkeypatch, command):
     uvicorn_calls = []
-    dev_tool_calls = []
-    monkeypatch.setattr(
-        "app.uvicorn.run",
-        lambda application, **kwargs: uvicorn_calls.append((application, kwargs)),
-    )
-    monkeypatch.setattr(
-        server.state.dash,
-        "enable_dev_tools",
-        lambda **kwargs: dev_tool_calls.append(kwargs),
-    )
-    monkeypatch.setenv("DEV_TOOLS", str(dev_tools).lower())
-
-    main()
-
-    assert uvicorn_calls == [
-        (
-            "app:app",
-            {
-                "host": "127.0.0.1",
-                "port": 8050,
-                "reload": dev_tools,
-                "reload_dirs": [str(ROOT)] if dev_tools else None,
-                "reload_excludes": [str(ROOT / name) for name in ("tests", "scripts", "public") if (ROOT / name).is_dir()]
-                if dev_tools
-                else None,
-                "log_config": None,
-                "access_log": False,
-            },
-        )
-    ]
-    assert dev_tool_calls == []
-    assert os.environ["DEV_TOOLS"] == str(dev_tools).lower()
-    monkeypatch.chdir(ROOT)
-    Config("app:app", reload=True)
-
-
-@pytest.mark.parametrize("module_name", ["__main__", "__mp_main__"])
-def test_reload_entrypoints_do_not_construct_an_application(monkeypatch, module_name):
-    calls = []
 
     def unexpected_factory(*args, **kwargs):
-        raise AssertionError("The reloader must leave app creation to the ASGI module import")
+        raise AssertionError("CLI discovery must not construct an app in the reload supervisor")
 
+    monkeypatch.chdir(ROOT)
+    monkeypatch.delenv("FASTAPI_ENV", raising=False)
     monkeypatch.setattr("src.create_app", unexpected_factory)
-    monkeypatch.setattr("uvicorn.run", lambda *args, **kwargs: calls.append((args, kwargs)))
-    monkeypatch.setenv("DEV_TOOLS", "false")
-    namespace = runpy.run_path(str(ROOT / "app.py"), run_name=module_name)
-    assert "fastapi_app" not in namespace
-    assert "app" not in namespace
-    assert len(calls) == (1 if module_name == "__main__" else 0)
+    monkeypatch.setattr("uvicorn.run", lambda **kwargs: uvicorn_calls.append(kwargs))
+    args = [command, "--host", "127.0.0.1", "--port", "8050"]
+    if command == "dev":
+        args.extend(["--reload-dir", "src"])
+    result = CliRunner().invoke(cli.app, args)
+    assert result.exit_code == 0, result.output
+    assert len(uvicorn_calls) == 1
+    call = uvicorn_calls[0]
+    assert call["app"] == "app:app"
+    assert call["host"] == "127.0.0.1"
+    assert call["port"] == 8050
+    assert call["reload"] is (command == "dev")
+    assert call["reload_dirs"] == ([str(ROOT / "src")] if command == "dev" else None)
 
 
 def test_vercel_configures_the_documentation_fastapi_function():
@@ -113,6 +83,7 @@ def test_vercel_configures_the_documentation_fastapi_function():
 
     assert config["framework"] == "fastapi"
     assert project["tool"]["vercel"]["entrypoint"] == "app:app"
+    assert project["tool"]["fastapi"]["entrypoint"] == "app:app"
     assert config["functions"] == {"app.py": {"maxDuration": 300}}
     assert config["buildCommand"] == "python scripts/prepare_vercel.py"
     assert config["env"]["DEV_TOOLS"] == "false"
@@ -173,7 +144,12 @@ def test_docs_tasks_and_javascript_dependencies_are_owned_by_docs():
     tasks = docs_project["tool"]["poe"]["tasks"]
     assert tasks["build"] == ["translate-compile", "generate", "subset-font", "build-css"]
     assert tasks["check"] == ["translate-check", "docgen-check"]
-    assert tasks["serve"] == "python app.py"
+    assert tasks["serve"] == {
+        "cmd": "fastapi dev --host 127.0.0.1 --port 8050 --reload-dir src",
+        "env": {"DEV_TOOLS": "true"},
+    }
+    assert "fastapi-cli" in " ".join(docs_project["dependency-groups"]["dev"])
+    assert not any(dependency.startswith("fastapi-cli") for dependency in docs_project["project"]["dependencies"])
     assert "poethepoet" in " ".join(docs_project["dependency-groups"]["dev"])
     assert (ROOT.parent / "pnpm-lock.yaml").exists()
 
@@ -186,7 +162,7 @@ def test_project_directory_runs_as_standalone_vercel_root(tmp_path):
     probe = (
         "import app, re; "
         "from fastapi.testclient import TestClient; "
-        "client = TestClient(app.fastapi_app); "
+        "client = TestClient(app.app); "
         "response = client.get('/'); "
         "assert response.status_code == 200; "
         "assert re.search(r'/dash/deps/react@18\\.v[^/]+\\.3\\.1\\.min\\.js', response.text); "
