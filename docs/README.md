@@ -12,11 +12,9 @@ Publish the pinned component version to PyPI before deploying standalone docs.
 Do not put `workspace = true` or sibling paths in `docs/pyproject.toml`: a Vercel
 deployment from this directory has neither the parent workspace nor its sources.
 
-`[tool.fastapi]` and `[tool.vercel]` both select `entrypoint = "app:app"`, the
-exported ASGI application. FastAPI CLI resolves this explicit import string
-without importing the application in its reload supervisor. Do not use automatic
-FastAPI instance discovery: serving only the inner `server` instance would
-bypass Socket.IO and the WebSocket access logger.
+The local launcher and Vercel both use the exported ASGI application `app:app`.
+Serving only the inner `server` instance would bypass Socket.IO and the
+WebSocket access logger.
 
 Dash uses `serve_locally=False` when Vercel sets `VERCEL=1`, including preview
 deployments. Local runs keep `serve_locally=True`, independently of debug mode.
@@ -101,23 +99,23 @@ For browser tests, pytest, and full type checking (including tests and build
 scripts), install the docs development and test groups with
 `uv sync --python 3.13 --package docs --group dev --group test`.
 
-The `serve` task runs FastAPI CLI on `http://127.0.0.1:8050`, enables Dash Dev
-Tools with `DEV_TOOLS=true`, and reloads Python changes under `src/`. FastAPI CLI
-is a docs development dependency; it is not installed as part of the component
-package or required by Vercel. The equivalent direct command, from `docs/`, is:
+The `serve` task runs `python app.py` on `http://127.0.0.1:8050` with
+`DEV_TOOLS=true`, enabling Dash Dev Tools and reloading Python changes under
+`src/`. You can also run it directly from `docs/`:
 
 ```bash
-DEV_TOOLS=true uv run --group dev fastapi dev --host 127.0.0.1 --port 8050 --reload-dir src
+DEV_TOOLS=true uv run python app.py
 ```
 
 For a local run without reload or debugging, use:
 
 ```bash
-DEV_TOOLS=false uv run --group dev fastapi run --host 127.0.0.1 --port 8050
+DEV_TOOLS=false uv run python app.py
 ```
 
-`app.py` only exports the ASGI application; it is no longer a Python launcher.
-Restart the CLI after changing `app.py`, `.env.local`, or dependencies.
+With the workspace virtual environment active, use `python app.py` directly.
+The launcher reads `DEV_TOOLS` from the environment or `.env.local` (default: false).
+Restart the server after changing `app.py`, `.env.local`, or dependencies.
 
 Change documentation dependencies in this directory's `pyproject.toml` and
 run `uv lock` at the repository root.
@@ -195,8 +193,8 @@ controls, fonts, locale and navigation. No Swagger UI or additional CDN is used.
 `DEV_TOOLS=false` (the default) removes the API documentation header button,
 navigation route, explorer callbacks and `/api/openapi.json` endpoint. Direct
 requests to `/docs` or the schema return 404; business API routes remain available.
-The `poe serve` development task explicitly enables this setting and FastAPI CLI
-reload. Use `DEV_TOOLS=false` with `fastapi run` for a non-debug local run.
+The `poe serve` development task explicitly enables this setting and reload.
+Use `DEV_TOOLS=false` with `python app.py` for a non-debug local run.
 Vercel explicitly sets
 `DEV_TOOLS=false` in `vercel.json`; `.env.local` remains excluded from deployment
 so local credentials are never bundled.
@@ -258,8 +256,8 @@ Application, Dash callback, Socket.IO and standard-library server logs use Logur
 The terminal uses Uvicorn-style prefixes such as `INFO:     message`, with
 severity-colored level names on interactive terminals and no timestamps or
 diagnostic field suffixes. Redirected application output contains no ANSI color codes.
-FastAPI CLI owns its startup banner and reload-supervisor output; the application
-routes worker Uvicorn logs through Loguru when imported. Dash's default handler
+The Python launcher routes both reload-supervisor and worker Uvicorn logs
+through Loguru at the configured `LOG_LEVEL`. Dash's default handler
 is disabled and its standard logger forwards to Loguru rather than a separate
 terminal sink; the standard logging interface is preserved for Dash internals.
 
@@ -311,8 +309,8 @@ status, duration and completion state. SSE and Dash NDJSON are not buffered; the
 the whole stream and does not trigger slow-request warnings for its lifetime.
 Streams emit an `OPEN` record after response headers are sent and a `CLOSE`
 summary when they finish or fail, sharing one request ID. Both use the standard
-HTTP access format on the console. At INFO level, successful streams emit only
-the response-header access line; their final metrics remain in JSON. Failed or
+HTTP access format on the console. For streams shown at INFO, only the
+response-header access line is printed; their final metrics remain in JSON. Failed or
 incomplete streams still emit an ERROR/WARNING completion line. DEBUG/TRACE
 includes both phases on the console. `first_response_ms`
 measures response-header latency, not time to the first generated event or token.
@@ -393,10 +391,11 @@ browser rendering, queue time or a background job's whole lifetime.
 Normal requests omit the redundant completion flag. Registered documentation
 pages show their public paths, while dynamic API paths keep their route templates.
 Successful static assets, reload and Dash DevTools polling, bootstrap layout/dependency requests,
-and all normal Dash callbacks are hidden only from the INFO console;
+normal Dash callbacks and routine MCP `GET /_mcp` requests are hidden only from the INFO console;
 JSONL files still collect them at INFO. Use `LOG_LEVEL=DEBUG` to show them in
-the terminal too, in the same HTTP format. Slow, incomplete and failed requests remain visible at
-WARNING or ERROR unless the configured minimum level filters them out. FastAPI CLI's reload supervisor
+the terminal too, in the same HTTP format. MCP POST requests follow the regular access-log policy.
+Slow, incomplete and failed requests remain visible at
+WARNING or ERROR unless the configured minimum level filters them out. The reload supervisor
 does not construct a Dash app, avoiding duplicate MCP registration messages.
 Uvicorn access logs are disabled to avoid duplicates. Unhandled
 exceptions propagate to the ASGI server for traceback logging, while handled

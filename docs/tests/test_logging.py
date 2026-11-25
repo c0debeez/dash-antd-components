@@ -785,6 +785,32 @@ def test_mcp_and_dash_bootstrap_have_distinct_categories(records):
     assert [item["extra"]["request_kind"] for item in summaries] == ["mcp", "bootstrap", "bootstrap"]
 
 
+@pytest.mark.parametrize("log_level,get_lines,post_lines", [("DEBUG", 2, 1), ("INFO", 0, 1), ("WARNING", 0, 0)])
+def test_mcp_get_uses_global_polling_log_policy(tmp_path, capsys, log_level, get_lines, post_lines):
+    try:
+        configure_logging(Settings(log_dir=tmp_path, log_level=log_level))
+        log_http_response("/_mcp", content_type="text/event-stream")
+        log_http_response("/_mcp", method="POST", status=202)
+        log_http_response("/_mcp", status=404)
+        logger.complete()
+
+        output = capsys.readouterr().err
+        assert output.count('INFO:     - - "GET /_mcp HTTP/1.1" 200 OK') == get_lines
+        assert output.count('INFO:     - - "POST /_mcp HTTP/1.1" 202 Accepted') == post_lines
+        assert 'WARNING:  - - "GET /_mcp HTTP/1.1" 404 Not Found' in output
+
+        content = (tmp_path / f"docs-{os.getpid()}.jsonl").read_text(encoding="utf-8")
+        entries = [json.loads(line)["record"]["extra"] for line in content.splitlines()]
+        get_success_phases = [
+            entry["phase"]
+            for entry in entries
+            if entry.get("target") == "/_mcp" and entry["method"] == "GET" and entry["status"] == 200
+        ]
+        assert get_success_phases == ([] if log_level == "WARNING" else ["start", "end"])
+    finally:
+        configure_logging(Settings())
+
+
 @pytest.mark.parametrize("wildcard", ["ALL", "MATCH", "ALLSMALLER"])
 def test_pattern_triggers_are_matched_and_grouped_without_concrete_ids(wildcard):
     from dash import Output

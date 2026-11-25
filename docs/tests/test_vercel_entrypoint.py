@@ -1,5 +1,6 @@
 import json
 import os
+import runpy
 import shutil
 import subprocess
 import sys
@@ -10,10 +11,8 @@ import tomllib
 from app import app, server
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from fastapi_cli import cli
 from socketio import ASGIApp
 from src.extensions.websocket_logging import WebSocketLoggingMiddleware
-from typer.testing import CliRunner
 
 from src import create_app
 
@@ -52,29 +51,30 @@ def test_vercel_entrypoint_exports_documentation_asgi_app():
     assert client.get("/assets/images/logo.svg").status_code == 200
 
 
-@pytest.mark.parametrize("command", ["dev", "run"])
-def test_fastapi_cli_uses_outer_asgi_entrypoint_without_constructing_parent_app(monkeypatch, command):
+@pytest.mark.parametrize("dev_tools", [False, True])
+def test_python_launcher_uses_outer_asgi_entrypoint_without_constructing_parent_app(monkeypatch, dev_tools):
     uvicorn_calls = []
 
     def unexpected_factory(*args, **kwargs):
-        raise AssertionError("CLI discovery must not construct an app in the reload supervisor")
+        raise AssertionError("The launcher must leave app creation to Uvicorn")
 
-    monkeypatch.chdir(ROOT)
-    monkeypatch.delenv("FASTAPI_ENV", raising=False)
+    monkeypatch.setenv("DEV_TOOLS", str(dev_tools).lower())
     monkeypatch.setattr("src.create_app", unexpected_factory)
-    monkeypatch.setattr("uvicorn.run", lambda **kwargs: uvicorn_calls.append(kwargs))
-    args = [command, "--host", "127.0.0.1", "--port", "8050"]
-    if command == "dev":
-        args.extend(["--reload-dir", "src"])
-    result = CliRunner().invoke(cli.app, args)
-    assert result.exit_code == 0, result.output
-    assert len(uvicorn_calls) == 1
-    call = uvicorn_calls[0]
-    assert call["app"] == "app:app"
-    assert call["host"] == "127.0.0.1"
-    assert call["port"] == 8050
-    assert call["reload"] is (command == "dev")
-    assert call["reload_dirs"] == ([str(ROOT / "src")] if command == "dev" else None)
+    monkeypatch.setattr("uvicorn.run", lambda application, **kwargs: uvicorn_calls.append((application, kwargs)))
+    runpy.run_path(str(ROOT / "app.py"), run_name="__main__")
+    assert uvicorn_calls == [
+        (
+            "app:app",
+            {
+                "host": "127.0.0.1",
+                "port": 8050,
+                "reload": dev_tools,
+                "reload_dirs": [str(ROOT / "src")] if dev_tools else None,
+                "log_config": None,
+                "access_log": False,
+            },
+        )
+    ]
 
 
 def test_vercel_configures_the_documentation_fastapi_function():
@@ -83,7 +83,7 @@ def test_vercel_configures_the_documentation_fastapi_function():
 
     assert config["framework"] == "fastapi"
     assert project["tool"]["vercel"]["entrypoint"] == "app:app"
-    assert project["tool"]["fastapi"]["entrypoint"] == "app:app"
+    assert "fastapi" not in project["tool"]
     assert config["functions"] == {"app.py": {"maxDuration": 300}}
     assert config["buildCommand"] == "python scripts/prepare_vercel.py"
     assert config["env"]["DEV_TOOLS"] == "false"
@@ -145,10 +145,10 @@ def test_docs_tasks_and_javascript_dependencies_are_owned_by_docs():
     assert tasks["build"] == ["translate-compile", "generate", "subset-font", "build-css"]
     assert tasks["check"] == ["translate-check", "docgen-check"]
     assert tasks["serve"] == {
-        "cmd": "fastapi dev --host 127.0.0.1 --port 8050 --reload-dir src",
+        "cmd": "python app.py",
         "env": {"DEV_TOOLS": "true"},
     }
-    assert "fastapi-cli" in " ".join(docs_project["dependency-groups"]["dev"])
+    assert not any(dependency.startswith("fastapi-cli") for dependency in docs_project["dependency-groups"]["dev"])
     assert not any(dependency.startswith("fastapi-cli") for dependency in docs_project["project"]["dependencies"])
     assert "poethepoet" in " ".join(docs_project["dependency-groups"]["dev"])
     assert (ROOT.parent / "pnpm-lock.yaml").exists()
@@ -172,6 +172,7 @@ def test_project_directory_runs_as_standalone_vercel_root(tmp_path):
 
     environment = os.environ.copy()
     environment.pop("REACT_VERSION", None)
+    environment["DEV_TOOLS"] = "false"
     subprocess.run(  # noqa: S603 - executable is the current trusted Python interpreter.
         [sys.executable, "-c", probe], cwd=deployment_root, check=True, env=environment
     )

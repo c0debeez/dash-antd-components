@@ -28,7 +28,12 @@ from .log_redaction import json_log_format, redact_text, sanitize_record
 _sink_ids: list[int] = []
 _configuration: tuple[Any, ...] | None = None
 CALLBACK_BODY_LIMIT = 64 * 1024
+_INTERNAL_REQUEST_KINDS = frozenset({"asset", "poll", "bootstrap", "callback"})
 _request_details: ContextVar[dict[str, Any] | None] = ContextVar("request_log_details", default=None)
+
+
+def _is_internal_request(kind: str, method: str) -> bool:
+    return kind in _INTERNAL_REQUEST_KINDS or (kind == "mcp" and method == "GET")
 
 
 def _console_format(record) -> str:
@@ -403,7 +408,7 @@ def _console_record_visible(record, *, verbose: bool) -> bool:
         return True
     return (
         (
-            not extra.get("internal_request", extra.get("request_kind") in {"asset", "poll", "bootstrap", "callback"})
+            not extra.get("internal_request", extra.get("request_kind") in _INTERNAL_REQUEST_KINDS)
             and extra.get("dash_callback", {}).get("metadata") in {None, "available"}
         )
         or record["level"].no >= logging.WARNING
@@ -653,7 +658,7 @@ class RequestLoggingMiddleware:
         response_bytes: int,
     ) -> None:
         route, target, kind = self._request_target(scope)
-        internal_request = kind in {"asset", "poll", "bootstrap", "callback"}
+        internal_request = _is_internal_request(kind, scope["method"])
         elapsed_ms = (perf_counter() - started) * 1000
         slow_kind, slow_threshold = self._slow_policy(scope, kind, details)
         slow = not streaming and elapsed_ms >= slow_threshold
@@ -815,7 +820,7 @@ class RequestLoggingMiddleware:
         level = "ERROR" if status >= 500 else "WARNING" if status >= 400 or elapsed_ms >= threshold else "INFO"
         logger.bind(
             event="http_stream_start",
-            internal_request=kind in {"asset", "poll", "bootstrap", "callback"},
+            internal_request=_is_internal_request(kind, scope["method"]),
             client_addr=_client_addr(scope),
             http_version=scope.get("http_version", "1.1"),
             phase="start",

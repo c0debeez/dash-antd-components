@@ -45,6 +45,11 @@ def test_ctrl_c_releases_logging_queues_in_reload_workers(tmp_path, json_logs):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
+    command = (
+        "import runpy, uvicorn; run = uvicorn.run; "
+        f"uvicorn.run = lambda *args, **kwargs: run(*args, **{{**kwargs, 'port': {port}}}); "
+        "runpy.run_path('app.py', run_name='__main__')"
+    )
     environment = os.environ.copy()
     environment.pop("LOG_DIR", None)
     environment["DEV_TOOLS"] = "true"
@@ -53,7 +58,7 @@ def test_ctrl_c_releases_logging_queues_in_reload_workers(tmp_path, json_logs):
     if json_logs:
         environment["LOG_DIR"] = str(tmp_path)
     process = subprocess.Popen(  # noqa: S603 - repository-owned application on an ephemeral port.
-        [sys.executable, "-u", "-m", "fastapi_cli", "dev", "--port", str(port), "--reload-dir", "src"],
+        [sys.executable, "-u", "-c", command],
         cwd=Path(__file__).resolve().parents[1],
         env=environment,
         stdout=subprocess.PIPE,
@@ -89,6 +94,7 @@ def test_ctrl_c_releases_logging_queues_in_reload_workers(tmp_path, json_logs):
         assert process.returncode == 0, captured
         assert "Documentation application stopped" in captured
         assert "Stopping reloader process" in captured
+        assert captured.count("MCP routes registered at") == 1
         assert "resource_tracker" not in captured
         assert "Traceback" not in captured
         assert captured.count('"GET / HTTP/1.1"') == 1

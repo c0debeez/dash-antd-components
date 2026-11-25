@@ -26,11 +26,12 @@ uv run --group dev poe build
 uv run --group dev poe check
 uv run --group dev poe typecheck
 uv run --group dev --group test poe test
-DEV_TOOLS=true uv run --group dev poe serve
+uv run --group dev poe serve
 ```
 
 Use `uv sync --python 3.13 --package dash-ant-design-docs --group test` before
 running docs tests directly; `uv run --group dev --group test poe test` selects both groups.
+`poe serve` runs `python app.py` with `DEV_TOOLS=true`; direct runs use the environment or `.env.local`.
 `DEV_TOOLS=false` disables debug/reload and API documentation, including the
 header button, `/docs`, and `/api/openapi.json`. Vercel sets this explicitly in
 `vercel.json`; the credential-bearing `.env.local` stays excluded from deployment.
