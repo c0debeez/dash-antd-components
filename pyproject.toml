@@ -13,9 +13,7 @@ license-files = ["LICENSE"]
 classifiers = ["Framework :: Dash", "Framework :: Flask"]
 requires-python = ">=3.10"
 dependencies = [
-    "dash>=3.0.0",
-    "fastapi==0.165.0",
-    "openai==3.55.1",
+    "dash>=3.0.0"
 ]
 
 [project.urls]
