@@ -13,6 +13,7 @@ const dndChunks = new Set(["async-dnd", "async-sheet"]);
 module.exports = (env = {}) => {
     const isDevelopment = env.development === true || env.development === "true";
     const mode = isDevelopment ? "development" : "production";
+    const jsxRuntime = path.resolve(__dirname, "src/utils/jsxRuntime.ts");
     const entry = {
         [dashLibraryName]: path.join(__dirname, "src/index.ts"),
     };
@@ -48,6 +49,7 @@ module.exports = (env = {}) => {
         },
     };
 
+    // noinspection WebpackConfigHighlighting
     return {
         output,
         cache: false,
@@ -57,10 +59,10 @@ module.exports = (env = {}) => {
         target: "web",
         externals,
         resolve: {
-            alias: {
-                "react/jsx-runtime$": path.resolve(__dirname, "src/utils/jsxRuntime.ts"),
-                "react/jsx-dev-runtime$": path.resolve(__dirname, "src/utils/jsxRuntime.ts"),
-            },
+            alias: [
+                { name: "react/jsx-runtime", alias: jsxRuntime, onlyModule: true },
+                { name: "react/jsx-dev-runtime", alias: jsxRuntime, onlyModule: true },
+            ],
             modules: [path.resolve(__dirname, "src"), "node_modules"],
             extensions: [".ts", ".tsx", ".js", ".jsx", ".json"],
         },

@@ -70,11 +70,15 @@ test('nested dynamic lists are not flattened and still report missing keys', () 
 
 test('both JSX runtime imports resolve to the host adapter in production and development', () => {
     const config = require('../../webpack.config.js');
+    const webpack = require('webpack');
     for (const environment of [{}, {development: true}]) {
         const result = config(environment);
+        const compiler = webpack(result);
+        const resolver = compiler.resolverFactory.get('normal', {useSyncFileSystemCalls: true});
         const adapter = path.resolve('src/utils/jsxRuntime.ts');
-        assert.equal(result.resolve.alias['react/jsx-runtime$'], adapter);
-        assert.equal(result.resolve.alias['react/jsx-dev-runtime$'], adapter);
+        for (const name of ['react/jsx-runtime', 'react/jsx-dev-runtime']) {
+            assert.equal(resolver.resolveSync({}, process.cwd(), name), adapter);
+        }
         assert.equal(result.externals.react.root, 'React');
     }
 });
