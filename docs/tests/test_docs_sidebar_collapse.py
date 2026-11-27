@@ -28,7 +28,7 @@ def component_by_id(component, component_id):
     return None
 
 
-def test_sidebar_uses_native_persistence_and_factory_icons():
+def test_sidebar_persists_only_collapse_state_and_uses_factory_icons():
     app = Dash(__name__)
     configure_dash(app)
     state = cast(Any, component_by_id(app.layout, "sidebar-collapse-state"))
@@ -40,8 +40,8 @@ def test_sidebar_uses_native_persistence_and_factory_icons():
     assert sider.persisted_props == ["collapsed"]
     assert sider.persistence_type == "local"
     menu = cast(Any, component_by_id(app.layout, "sidebar-menu"))
-    assert menu.persistence is True
-    assert menu.persisted_props == ["openKeys"]
+    assert "persistence" not in component_props(menu)
+    assert menu.openKeys == []
     assert sider.collapsed is False
     assert "shape" not in component_props(trigger)
     assert trigger.type == "text"

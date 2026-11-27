@@ -81,7 +81,7 @@ def test_full_height_sidebar_and_workspace_header(dash_duo, tmp_path, theme, dir
     assert dash_duo.get_logs() == []
 
 
-def test_native_sidebar_and_menu_persistence_survives_reload(dash_duo):
+def test_sidebar_ignores_stale_open_keys_but_restores_collapse_state(dash_duo):
     driver = dash_duo.driver
     driver.set_window_size(1440, 1000)
     dash_duo.start_server(create_app({"TESTING": True}).state.dash)
@@ -90,27 +90,48 @@ def test_native_sidebar_and_menu_persistence_survives_reload(dash_duo):
     def expanded(value):
         wait.until(lambda browser: browser.find_element(By.ID, "sider-trigger").get_attribute("aria-expanded") == value)
 
-    expanded("true")
-    titles = driver.find_elements(By.CSS_SELECTOR, "#sidebar-menu > .ant-menu-submenu > .ant-menu-submenu-title")
-    for title in titles[:2]:
-        title.click()
-    wait.until(lambda browser: len(browser.find_elements(By.CSS_SELECTOR, "#sidebar-menu > .ant-menu-submenu-open")) == 2)
+    driver.execute_script("""
+        localStorage.setItem('_dash_persistence.sidebar-menu.openKeys.true',
+            JSON.stringify([['group-data-display'], []]));
+    """)
+    driver.execute_cdp_cmd(
+        "Page.addScriptToEvaluateOnNewDocument",
+        {
+            "source": """
+                window.openSidebarGroups = [];
+                new MutationObserver(() => {
+                    document.querySelectorAll('#sidebar-menu > .ant-menu-submenu-open > .ant-menu-submenu-title')
+                        .forEach(title => {
+                            if (!window.openSidebarGroups.includes(title.textContent)) {
+                                window.openSidebarGroups.push(title.textContent);
+                            }
+                        });
+                }).observe(document, {attributes: true, childList: true, subtree: true});
+            """
+        },
+    )
     driver.refresh()
     expanded("true")
-    wait.until(lambda browser: len(browser.find_elements(By.CSS_SELECTOR, "#sidebar-menu > .ant-menu-submenu-open")) == 2)
+    wait.until(lambda browser: browser.find_element(By.ID, "content").get_attribute("data-route-ready") == "overview")
+    assert driver.execute_script("return window.openSidebarGroups") == []
+
+    # A deep link still opens its own parent, not the previously stored group.
+    driver.get(f"{dash_duo.server_url}/components/button")
+    wait.until(
+        lambda browser: browser.find_elements(
+            By.CSS_SELECTOR, '#sidebar-menu > .ant-menu-submenu-open a[href="/components/button"]'
+        )
+    )
+    assert driver.execute_script("return window.openSidebarGroups") == ["通用"]
+
     dash_duo.find_element("#sider-trigger").click()
     expanded("false")
     driver.refresh()
     expanded("false")
     dash_duo.find_element("#sider-trigger").click()
-    expanded("true")
-    wait.until(lambda browser: len(browser.find_elements(By.CSS_SELECTOR, "#sidebar-menu > .ant-menu-submenu-open")) == 2)
-    driver.refresh()
     expanded("true")
     assert driver.execute_script("""
         const keys = Object.keys(localStorage);
-        return keys.some(key => key.includes('sider.collapsed')) &&
-            keys.some(key => key.includes('sidebar-menu.openKeys')) &&
-            !keys.includes('sidebar-collapse-state');
+        return keys.some(key => key.includes('sider.collapsed')) && !keys.includes('sidebar-collapse-state');
     """)
     assert dash_duo.get_logs() == []

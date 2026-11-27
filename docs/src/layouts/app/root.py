@@ -200,9 +200,6 @@ def configure_dash(app: Dash, *, dev_tools: bool = False) -> None:
                                                 mode="inline",
                                                 defaultSelectedKeys=["overview"],
                                                 openKeys=[],
-                                                persistence=True,
-                                                persisted_props=["openKeys"],
-                                                persistence_type="local",
                                                 triggerSubMenuAction="click",
                                                 className=(
                                                     "border-0 dark:bg-[#10151c]! "
