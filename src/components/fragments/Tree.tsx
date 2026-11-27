@@ -9,7 +9,7 @@ export const useTreeProps = (props: TreeProps): React.ComponentProps<typeof Antd
     const { checkable, loadData: loadDataProp, setProps, showLine, switcherLoadingIcon, treeData } = props;
     const componentPath = getContextPath();
     const requestedLoadKeys = useRef(new Set<React.Key>());
-    const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
+    const { icon, ...resolved } = resolveAntdProps(props as unknown as Record<string, unknown>);
     delete resolved.loadData;
     const resolvedLoadData = resolveProp(loadDataProp, { props });
     const normalizedTreeData = useMemo(() => {
@@ -53,11 +53,15 @@ export const useTreeProps = (props: TreeProps): React.ComponentProps<typeof Antd
             "props",
             "checkable",
         ]) as React.ComponentProps<typeof AntdTree>["checkable"],
-        icon: renderDashSlotAtPath(resolved.icon as React.ReactNode, [
-            ...componentPath,
-            "props",
-            "icon",
-        ]) as React.ComponentProps<typeof AntdTree>["icon"],
+        ...(icon === undefined
+            ? {}
+            : {
+                  icon: renderDashSlotAtPath(icon as React.ReactNode, [
+                      ...componentPath,
+                      "props",
+                      "icon",
+                  ]) as React.ComponentProps<typeof AntdTree>["icon"],
+              }),
         showLine: (showLine && typeof showLine === "object"
             ? {
                   ...showLine,

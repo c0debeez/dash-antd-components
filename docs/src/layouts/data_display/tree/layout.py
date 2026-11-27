@@ -198,21 +198,86 @@ def searchable():
 
 
 def show_line():
+    def node(key: str, title: str | html.Div = "leaf", **props):
+        return {"key": key, "title": title, "icon": dac.Icon(icon="carry-out-outlined"), **props}
+
+    tree_data = [
+        node(
+            "0-0",
+            "parent 1",
+            children=[
+                node(
+                    "0-0-0",
+                    "parent 1-0",
+                    children=[
+                        node("0-0-0-0"),
+                        node("0-0-0-1", html.Div([html.Div("multiple line title"), html.Div("multiple line title")])),
+                        node("0-0-0-2"),
+                    ],
+                ),
+                node("0-0-1", "parent 1-1", children=[node("0-0-1-0")]),
+                node(
+                    "0-0-2",
+                    "parent 1-2",
+                    children=[
+                        node("0-0-2-0"),
+                        node("0-0-2-1", switcherIcon=dac.Icon(icon="form-outlined")),
+                    ],
+                ),
+            ],
+        ),
+        node(
+            "0-1",
+            "parent 2",
+            children=[node("0-1-0", "parent 2-0", children=[node("0-1-0-0"), node("0-1-0-1")])],
+        ),
+    ]
+
     return dac.Flex(
         [
             dac.Flex(
                 [
-                    dac.Switch(id="tree-line-enabled", checked=True, checkedChildren="showLine"),
-                    dac.Switch(id="tree-line-leaf", checked=True, checkedChildren="showLeafIcon"),
-                    dac.Switch(id="tree-line-icon", checked=False, checkedChildren="showIcon"),
+                    dac.Flex(
+                        [
+                            html.Label("showLine:", htmlFor="tree-line-enabled"),
+                            dac.Switch(id="tree-line-enabled", checked=True),
+                        ],
+                        align="center",
+                        gap="small",
+                    ),
+                    dac.Flex(
+                        [
+                            html.Label("showIcon:", htmlFor="tree-line-icon"),
+                            dac.Switch(id="tree-line-icon", checked=False),
+                        ],
+                        align="center",
+                        gap="small",
+                    ),
+                    dac.Flex(
+                        [
+                            html.Label("showLeafIcon:", htmlFor="tree-line-leaf"),
+                            dac.Select(
+                                id="tree-line-leaf",
+                                value="true",
+                                options=[
+                                    {"label": "True", "value": "true"},
+                                    {"label": "False", "value": "false"},
+                                    {"label": "Custom icon", "value": "custom"},
+                                ],
+                                style={"minWidth": 120},
+                            ),
+                        ],
+                        align="center",
+                        gap="small",
+                    ),
                 ],
-                gap="small",
-                wrap=True,
+                vertical=True,
+                gap="medium",
             ),
             dac.Tree(
                 id="tree-line",
-                treeData=TREE_DATA,
-                defaultExpandedKeys=["0-0", "0-0-0"],
+                treeData=tree_data,
+                defaultExpandedKeys=["0-0-0"],
                 showLine={"showLeafIcon": True},
                 showIcon=False,
             ),
@@ -238,13 +303,15 @@ def custom_icon():
                     {
                         "title": "leaf",
                         "key": "0-0-1",
-                        "icon": dac.Icon(icon="frown-outlined"),
+                        "icon": {"function": "tree.selectedIcon"},
                     },
                 ],
             }
         ],
         showIcon=True,
         defaultExpandAll=True,
+        defaultSelectedKeys=["0-0-0"],
+        switcherIcon=dac.Icon(icon="down-outlined"),
     )
 
 
@@ -269,8 +336,8 @@ def directory():
             },
         ],
         multiple=True,
+        draggable=True,
         defaultExpandAll=True,
-        expandAction="doubleClick",
     )
 
 
@@ -278,15 +345,36 @@ def custom_switcher():
     return dac.Tree(
         treeData=[
             {
-                "title": "parent",
-                "key": "0",
+                "title": "parent 1",
+                "key": "0-0",
                 "children": [
-                    {"title": "child 1", "key": "0-0"},
-                    {"title": "child 2", "key": "0-1"},
+                    {
+                        "title": "parent 1-0",
+                        "key": "0-0-0",
+                        "children": [
+                            {"title": "leaf", "key": "0-0-0-0"},
+                            {"title": "leaf", "key": "0-0-0-1"},
+                            {"title": "leaf", "key": "0-0-0-2"},
+                        ],
+                    },
+                    {
+                        "title": "parent 1-1",
+                        "key": "0-0-1",
+                        "children": [{"title": "leaf", "key": "0-0-1-0"}],
+                    },
+                    {
+                        "title": "parent 1-2",
+                        "key": "0-0-2",
+                        "children": [
+                            {"title": "leaf", "key": "0-0-2-0"},
+                            {"title": "leaf", "key": "0-0-2-1"},
+                        ],
+                    },
                 ],
             }
         ],
-        defaultExpandAll=True,
+        defaultExpandedKeys=["0-0-0"],
+        showLine=True,
         switcherIcon={"function": "tree.switcherIcon"},
     )
 
@@ -398,13 +486,28 @@ dacfuncs.tree.filterNode = function (node, options) {
 };
 """
 
+TREE_SELECTED_ICON_JS = """
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.tree = dacfuncs.tree || {};
+
+dacfuncs.tree.selectedIcon = function (nodeProps) {
+    return React.createElement(window.dash_antd_components.Icon, {
+        icon: nodeProps.selected ? "frown-filled" : "frown-outlined"
+    });
+};
+"""
+
 TREE_SWITCHER_ICON_JS = """
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.tree = dacfuncs.tree || {};
 
 dacfuncs.tree.switcherIcon = function (nodeProps) {
     return React.createElement(window.dash_antd_components.Icon, {
-        icon: nodeProps && nodeProps.expanded ? "minus-square-outlined" : "plus-square-outlined"
+        icon: "down-outlined",
+        style: {
+            transform: nodeProps.expanded ? "rotate(0deg)" : "rotate(-90deg)",
+            transition: "transform 0.3s"
+        }
     });
 };
 """
@@ -548,11 +651,12 @@ LINE_CALLBACK = """
     Output("tree-line", "showLine"),
     Output("tree-line", "showIcon"),
     Input("tree-line-enabled", "checked"),
-    Input("tree-line-leaf", "checked"),
+    Input("tree-line-leaf", "value"),
     Input("tree-line-icon", "checked"),
 )
-def update_tree_line(show_line, show_leaf, show_icon):
-    return ({"showLeafIcon": show_leaf} if show_line else False), show_icon
+def update_tree_line(show_line, leaf_mode, show_icon):
+    leaf_icon = dac.Icon(icon="check-outlined") if leaf_mode == "custom" else leaf_mode != "false"
+    return ({"showLeafIcon": leaf_icon} if show_line else False), show_icon
 """
 
 STATE_CALLBACK = """
@@ -613,12 +717,19 @@ DEMOS = (
         show_line,
         python_callback=LINE_CALLBACK,
     ),
-    DemoSpec("tree-icon", "tree", "自定义图标", "为不同节点设置自定义图标。", custom_icon),
+    DemoSpec(
+        "tree-icon",
+        "tree",
+        "自定义图标",
+        "为不同节点设置自定义图标。",
+        custom_icon,
+        javascript=TREE_SELECTED_ICON_JS,
+    ),
     DemoSpec(
         "tree-directory",
         "tree",
         "目录",
-        "目录树支持多选，并通过双击展开目录。",
+        "目录树支持多选、拖拽，并通过单击展开或折叠目录。",
         directory,
     ),
     DemoSpec(
@@ -741,20 +852,6 @@ def register_search_callback(app):
         query = (value or "").lower()
         expanded = ["0-0", "0-0-0"] if query else []
         return {"function": "tree.filterNode", "options": {"query": query}}, expanded
-
-
-def register_line_callback(app):
-    @app.callback(
-        Output("tree-line", "showLine"),
-        Output("tree-line", "showIcon"),
-        inputs={
-            "show_line": Input("tree-line-enabled", "checked"),
-            "show_leaf": Input("tree-line-leaf", "checked"),
-            "show_icon": Input("tree-line-icon", "checked"),
-        },
-    )
-    def update_tree_line(show_line, show_leaf, show_icon):
-        return ({"showLeafIcon": show_leaf} if show_line else False), show_icon
 
 
 def register_state_callback(app):

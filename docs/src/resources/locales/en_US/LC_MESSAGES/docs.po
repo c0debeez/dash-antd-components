@@ -20341,7 +20341,7 @@ msgid "demo.tree-dash-state.title"
 msgstr "Dash status callback"
 
 msgid "demo.tree-directory.description"
-msgstr "The directory tree supports multiple selections and the directory can be expanded by double-clicking."
+msgstr "Select multiple items, drag nodes, and click a folder to expand or collapse it."
 
 msgid "demo.tree-directory.title"
 msgstr "Directory"

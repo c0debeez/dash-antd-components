@@ -20343,7 +20343,7 @@ msgid "demo.tree-dash-state.title"
 msgstr "Dash 状态回调"
 
 msgid "demo.tree-directory.description"
-msgstr "目录树支持多选，并通过双击展开目录。"
+msgstr "目录树支持多选、拖拽，并通过单击展开或折叠目录。"
 
 msgid "demo.tree-directory.title"
 msgstr "目录"

@@ -1118,6 +1118,18 @@ dacfuncs.transfer.targetSelectAllLabel = function (info) {
 };
 })();
 
+// tree-icon
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.tree = dacfuncs.tree || {};
+
+dacfuncs.tree.selectedIcon = function (nodeProps) {
+    return React.createElement(window.dash_antd_components.Icon, {
+        icon: nodeProps.selected ? "frown-filled" : "frown-outlined"
+    });
+};
+})();
+
 // tree-search
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
@@ -1152,7 +1164,11 @@ dacfuncs.tree = dacfuncs.tree || {};
 
 dacfuncs.tree.switcherIcon = function (nodeProps) {
     return React.createElement(window.dash_antd_components.Icon, {
-        icon: nodeProps && nodeProps.expanded ? "minus-square-outlined" : "plus-square-outlined"
+        icon: "down-outlined",
+        style: {
+            transform: nodeProps.expanded ? "rotate(0deg)" : "rotate(-90deg)",
+            transition: "transform 0.3s"
+        }
     });
 };
 })();

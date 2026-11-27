@@ -8,53 +8,6 @@ import dash_antd_components as dac
 
 from ...utils.i18n import localize_component, normalize_locale
 
-TREE_DATA = [
-    {
-        "title": "parent 1",
-        "key": "0-0",
-        "children": [
-            {
-                "title": "parent 1-0",
-                "key": "0-0-0",
-                "children": [
-                    {"title": "leaf", "key": "0-0-0-0"},
-                    {"title": "leaf", "key": "0-0-0-1"},
-                ],
-            },
-            {
-                "title": "parent 1-1",
-                "key": "0-0-1",
-                "children": [{"title": "leaf", "key": "0-0-1-0"}],
-            },
-        ],
-    }
-]
-
-
-def show_line():
-    return dac.Flex(
-        [
-            dac.Flex(
-                [
-                    dac.Switch(id="tree-line-enabled", checked=True, checkedChildren="showLine"),
-                    dac.Switch(id="tree-line-leaf", checked=True, checkedChildren="showLeafIcon"),
-                    dac.Switch(id="tree-line-icon", checked=False, checkedChildren="showIcon"),
-                ],
-                gap="small",
-                wrap=True,
-            ),
-            dac.Tree(
-                id="tree-line",
-                treeData=TREE_DATA,
-                defaultExpandedKeys=["0-0", "0-0-0"],
-                showLine={"showLeafIcon": True},
-                showIcon=False,
-            ),
-        ],
-        vertical=True,
-        gap="medium",
-    )
-
 
 def take_tree_node(nodes, key):
     for index, node in enumerate(nodes):
@@ -200,14 +153,13 @@ def register_line_callback(app):
     @app.callback(
         Output("tree-line", "showLine"),
         Output("tree-line", "showIcon"),
-        inputs={
-            "show_line": Input("tree-line-enabled", "checked"),
-            "show_leaf": Input("tree-line-leaf", "checked"),
-            "show_icon": Input("tree-line-icon", "checked"),
-        },
+        Input("tree-line-enabled", "checked"),
+        Input("tree-line-leaf", "value"),
+        Input("tree-line-icon", "checked"),
     )
-    def update_tree_line(show_line, show_leaf, show_icon):
-        return ({"showLeafIcon": show_leaf} if show_line else False), show_icon
+    def update_tree_line(show_line, leaf_mode, show_icon):
+        leaf_icon = dac.Icon(icon="check-outlined") if leaf_mode == "custom" else leaf_mode != "false"
+        return ({"showLeafIcon": leaf_icon} if show_line else False), show_icon
 
 
 def register_state_callback(app):
