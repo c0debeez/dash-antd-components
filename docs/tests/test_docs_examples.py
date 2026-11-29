@@ -452,8 +452,10 @@ def test_tree_switcher_icon_resolves_library_after_registration():
         "window.dash_antd_components = {Icon};"
         "const collapsed = window.dashAntdFunctions.tree.switcherIcon({expanded: false});"
         "const expanded = window.dashAntdFunctions.tree.switcherIcon({expanded: true});"
-        "if (collapsed.type !== Icon || collapsed.props.icon !== 'plus-square-outlined' ||"
-        " expanded.type !== Icon || expanded.props.icon !== 'minus-square-outlined')"
+        "if (collapsed.type !== Icon || collapsed.props.icon !== 'down-outlined' ||"
+        " collapsed.props.style.transform !== 'rotate(-90deg)' ||"
+        " expanded.type !== Icon || expanded.props.icon !== 'down-outlined' ||"
+        " expanded.props.style.transform !== 'rotate(0deg)')"
         " throw new Error('Tree switcher icon did not resolve after library load');"
     )
     subprocess.run([node, "-e", script], check=True, capture_output=True, text=True)  # noqa: S603

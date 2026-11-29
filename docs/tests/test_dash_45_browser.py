@@ -12,6 +12,7 @@ from src import asgi_app, create_app
 
 def test_streaming_and_patch_preserve_browser_state(dash_duo):
     app = create_app({"TESTING": True})
+    assert app.state.dash.config.update_title is None
     native_http_requests = []
 
     @app.middleware("http")

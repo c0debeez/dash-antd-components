@@ -36,7 +36,7 @@ def init_dash(app: FastAPI) -> None:
         assets_ignore=r"openapi\.(?:js|css)$" if not app.state.settings.dev_tools else "",
         enable_mcp=True,
         mcp_path="_mcp",
-        update_title="",
+        update_title=None,
         suppress_callback_exceptions=True,
         title="Dash Antd Components 组件文档",
         on_error=handle_callback_error,
