@@ -122,22 +122,21 @@ run `uv lock` at the repository root.
 
 ### Dash 4.5 callback transport
 
-The native streaming example uses an async generator with a declared `Output`:
-each `yield` updates the browser over `websocket=True`. The stop button is read
-through `ctx.websocket`; disconnecting also ends the stream. The separate
-EventSource GET/POST examples intentionally remain SSE examples, not wrappers
-around Dash callbacks. MCP session and JSON-RPC validation remain enabled.
+The native Dash streaming example on the EventSource page yields updates over
+HTTP. The separate GET/POST examples use SSE directly. The native Dash example on
+the SocketIO page uses `websocket=True` and `ctx.websocket` for its stop button.
+WebSocket examples still require a host/proxy that supports WebSocket upgrades.
 
-WebSocket examples require a host/proxy that forwards WebSocket connections.
-For an HTTP streaming callback, omit `websocket=True` and configure Dash shared
-storage before starting the app. For local experiments use
-`DASH_SHARED_STORAGE=local`; for multiple workers or replicas use a shared Redis
-store such as `DASH_SHARED_STORAGE=redis://localhost:6379/0` and the same strong
-`DASH_SECRET_KEY` on every worker. Never commit these deployment credentials.
-`REDIS_URL`, used by the docs Socket.IO examples, does not automatically configure
-Dash's native shared storage. In-memory storage is not a multi-worker solution.
-The native demo's explicit stop control uses WebSocket context and must be
-adapted when copying it to the HTTP transport.
+Set `REDIS_URL` to a native Redis connection URL (`redis://` or `rediss://`) to
+use Redis for Dash shared storage and the Socket.IO backend. With
+`DEV_TOOLS=true` outside Vercel, an unset URL defaults to
+`redis://127.0.0.1:6379/0`; run Redis inside WSL for this setup. An explicit
+empty `REDIS_URL=` disables Redis. Tests and deployments without a URL use
+`LocalSharedStorage`, which cannot share state across replicas.
+
+On Vercel, configure `REDIS_URL` and the same strong `DASH_SECRET_KEY` on all
+instances in each deployment environment. Dash uses separate Redis key prefixes
+for production and preview. Never commit either credential.
 
 Preserve `application/x-ndjson` and `text/event-stream` as uncompressed,
 unbuffered responses at reverse proxies. JSON layout, dependency and callback

@@ -1,6 +1,8 @@
 import re
 from importlib.util import find_spec
 
+import pytest
+from dash import LocalSharedStorage, RedisSharedStorage
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from src.config import (
@@ -11,11 +13,49 @@ from src.config import (
     LOCALE_PATH,
     MARKDOWN_PATH,
     SOURCE_ROOT,
+    load_settings,
 )
 from src.utils.clientside_source import bundled_clientside_script
 from src.utils.i18n import document_text, normalize_locale, translate
 
 from src import create_app
+
+
+@pytest.mark.parametrize(
+    ("dev_tools", "vercel", "testing", "redis_url", "expected"),
+    [
+        (True, False, False, None, "redis://127.0.0.1:6379/0"),
+        (False, False, False, None, None),
+        (True, True, False, None, None),
+        (True, False, True, None, None),
+        (True, False, False, "", ""),
+        (True, False, False, "rediss://redis.example.test:6379/0", "rediss://redis.example.test:6379/0"),
+    ],
+)
+def test_redis_url_defaults_only_in_local_development(monkeypatch, dev_tools, vercel, testing, redis_url, expected):
+    monkeypatch.setenv("VERCEL", "1" if vercel else "0")
+    monkeypatch.delenv("REDIS_URL", raising=False)
+    if redis_url is not None:
+        monkeypatch.setenv("REDIS_URL", redis_url)
+    settings = load_settings({"DEV_TOOLS": dev_tools, "TESTING": testing, "_env_file": None})
+    assert settings.redis_url == expected
+
+
+@pytest.mark.parametrize(
+    ("redis_url", "testing", "expected"),
+    [
+        (None, False, LocalSharedStorage),
+        ("redis://127.0.0.1:6379/0", True, LocalSharedStorage),
+        ("redis://127.0.0.1:6379/0", False, RedisSharedStorage),
+    ],
+)
+def test_docs_selects_dash_shared_storage(redis_url, testing, expected):
+    app = create_app({"DEV_TOOLS": False, "REDIS_URL": redis_url, "TESTING": testing})
+    storage = app.state.dash.shared_storage
+    try:
+        assert isinstance(storage, expected)
+    finally:
+        storage.close()
 
 
 def test_create_app_configures_fastapi_integrations():

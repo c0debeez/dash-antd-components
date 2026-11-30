@@ -2,11 +2,11 @@
 
 import os
 
-from dash import LocalSharedStorage
+from dash import LocalSharedStorage, RedisSharedStorage
 from dash_splash_plugin import setup
 from fastapi import FastAPI, Request
 
-from ..config import ASSETS_PATH
+from ..config import ASSETS_PATH, Settings
 from ..layouts.app import configure_dash, handle_callback_error
 from ..mcp import configure_docs_mcp
 from ..utils.theme import DOCS_DARK_THEME, DOCS_LIGHT_THEME
@@ -19,6 +19,16 @@ configure_docs_mcp()
 
 def init_dash(app: FastAPI) -> None:
     """Create and bind one Dash application to a FastAPI instance."""
+    settings: Settings = app.state.settings
+    on_vercel = os.environ.get("VERCEL") == "1"
+    deployment = (
+        (os.environ.get("VERCEL_ENV") or "production") if on_vercel else ("development" if settings.dev_tools else "production")
+    )
+    shared_storage = (
+        RedisSharedStorage(url=settings.redis_url, key_prefix=f"dac:docs:{deployment}:dash")
+        if settings.redis_url and not settings.testing
+        else LocalSharedStorage()
+    )
 
     setup(
         loader="antd:spin",
@@ -30,8 +40,8 @@ def init_dash(app: FastAPI) -> None:
         __name__,
         server=app,  # type:ignore
         backend="fastapi",
-        shared_storage=LocalSharedStorage(),
-        serve_locally=os.environ.get("VERCEL") != "1",
+        shared_storage=shared_storage,
+        serve_locally=not on_vercel,
         assets_folder=str(ASSETS_PATH),
         assets_ignore=r"openapi\.(?:js|css)$" if not app.state.settings.dev_tools else "",
         enable_mcp=True,

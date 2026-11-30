@@ -1,5 +1,6 @@
 """Configuration for the documentation ASGI application."""
 
+import os
 from pathlib import Path
 from typing import Any, Literal, Mapping
 
@@ -71,7 +72,10 @@ class Settings(BaseSettings):
 def load_settings(overrides: Mapping[str, Any] | None = None) -> Settings:
     """Create settings while accepting the former upper-case config keys."""
     values = {key.lower(): value for key, value in (overrides or {}).items()}
-    return Settings(**values)
+    settings = Settings(**values)
+    if settings.redis_url is None and settings.dev_tools and not settings.testing and os.environ.get("VERCEL") != "1":
+        settings.redis_url = "redis://127.0.0.1:6379/0"
+    return settings
 
 
 __all__ = [
