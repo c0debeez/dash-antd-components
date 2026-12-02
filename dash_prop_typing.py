@@ -391,7 +391,8 @@ EventSubscriptionsType = typing.Union[
     typing.Mapping[str, typing.Union[bool, EventSubscriptionOptionsType]],
 ]"""
 
-_CHART_TYPE_IMPORTS = """ChartSpecType = TypedDict(
+_CHART_TYPE_IMPORTS = """ChartPaddingType = typing.Union[NumberType, typing.Literal["auto"]]
+ChartSpecType = TypedDict(
     "ChartSpecType",
     {
         "type": NotRequired[str],
@@ -416,6 +417,16 @@ _CHART_TYPE_IMPORTS = """ChartSpecType = TypedDict(
         "scrollbar": NotRequired[typing.Union[bool, typing.Mapping[str, typing.Any]]],
         "width": NotRequired[NumberType],
         "height": NotRequired[NumberType],
+        "margin": NotRequired[NumberType],
+        "marginTop": NotRequired[NumberType],
+        "marginRight": NotRequired[NumberType],
+        "marginBottom": NotRequired[NumberType],
+        "marginLeft": NotRequired[NumberType],
+        "padding": NotRequired[ChartPaddingType],
+        "paddingTop": NotRequired[ChartPaddingType],
+        "paddingRight": NotRequired[ChartPaddingType],
+        "paddingBottom": NotRequired[ChartPaddingType],
+        "paddingLeft": NotRequired[ChartPaddingType],
         "autoFit": NotRequired[bool],
     },
 )

@@ -73,15 +73,33 @@ def test_pyright_checks_generated_instance_and_constructor_types(tmp_path):
     if node is None or not pyright.exists():
         pytest.skip("Install workspace JavaScript dependencies to test Pyright")
     sample = tmp_path / "typing_sample.py"
-    sample.write_text(
-        "from typing_extensions import assert_type\n"
-        "import dash_antd_components as dac\n"
-        "button = dac.Button(disabled=True)\n"
-        "assert_type(button.disabled, bool | None)\n"
-        "button.disabled = False\n"
-        "button.disabled = 'wrong'\n"
-        "dac.Button(disabled='wrong')\n"
-    )
+    source = """from typing_extensions import TypedDict, assert_type
+import dash_antd_components as dac
+from dash_antd_components.Chart import ChartSpecType
+
+button = dac.Button(disabled=True)
+assert_type(button.disabled, bool | None)
+button.disabled = False
+button.disabled = 'wrong'  # expected error
+dac.Button(disabled='wrong')  # expected error
+
+AriaLabel = TypedDict("AriaLabel", {"aria-label": str})
+
+def chart(network: bool, children: list[ChartSpecType], label: str):
+    attrs: AriaLabel = {"aria-label": label}
+    return dac.Chart(options={
+        "type": "view", "data": [], "marginLeft": 0, "paddingLeft": 80 if network else 48,
+        "scale": {"y": {"type": "log" if network else "linear", "domain": [0.001, 1]}},
+        "axis": {"y": {"grid": True}}, "interaction": {"tooltip": {"shared": True}},
+        "children": [{"type": "point", "padding": "auto", "tooltip": False,
+                      "encode": {"y": {"type": "constant", "value": 0}}}, *children],
+    }, responsive=True, **attrs)
+
+dac.Chart(options={"paddingLeft": "wide"})  # expected error
+dac.Chart(options={"marginLeft": "auto"})  # expected error
+dac.Chart(options={"children": [{"type": "point", "padddingLeft": 4}]})  # expected error
+"""
+    sample.write_text(source)
     result = subprocess.run(  # noqa: S603 - local type checker and fixture.
         [node, str(pyright), "--project", str(ROOT / "docs/pyrightconfig.json"), str(sample), "--outputjson"],
         cwd=ROOT,
@@ -92,5 +110,5 @@ def test_pyright_checks_generated_instance_and_constructor_types(tmp_path):
     assert result.returncode == 1, result.stdout + result.stderr
     report = json.loads(result.stdout)
     errors = [item for item in report["generalDiagnostics"] if item["severity"] == "error"]
-    assert {item["range"]["start"]["line"] + 1 for item in errors} == {6, 7}, errors
-    assert len(errors) == 2
+    expected = [index for index, line in enumerate(source.splitlines()) if line.endswith("# expected error")]
+    assert sorted(item["range"]["start"]["line"] for item in errors) == expected, errors

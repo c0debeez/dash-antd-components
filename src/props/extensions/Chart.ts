@@ -100,6 +100,18 @@ export interface ChartSpec {
     width?: number;
     /** Explicit chart height in CSS pixels. */
     height?: number;
+    /** Outer margin in CSS pixels, applied to all sides unless overridden. */
+    margin?: number;
+    marginTop?: number;
+    marginRight?: number;
+    marginBottom?: number;
+    marginLeft?: number;
+    /** Plot padding in CSS pixels, or "auto" to let G2 fit the guides. */
+    padding?: number | "auto";
+    paddingTop?: number | "auto";
+    paddingRight?: number | "auto";
+    paddingBottom?: number | "auto";
+    paddingLeft?: number | "auto";
     /** Whether G2 automatically fits its container. */
     autoFit?: boolean;
 }

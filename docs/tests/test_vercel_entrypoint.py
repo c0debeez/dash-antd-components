@@ -98,7 +98,7 @@ def test_docs_dependencies_use_the_root_workspace_lock():
     assert "dash>=3.0.0" in root["project"]["dependencies"]
     assert not any(dependency.startswith("dash-devtools-plus") for dependency in root["project"]["dependencies"])
     assert docs["project"]["name"] == "docs"
-    assert {"dash-ant-design==0.1.3", "dash-splash-plugin==0.1.0"} <= set(docs["project"]["dependencies"])
+    assert {"dash-ant-design==0.1.4", "dash-splash-plugin==0.1.0"} <= set(docs["project"]["dependencies"])
     assert root["tool"]["uv"]["sources"]["dash-ant-design"] == {"workspace": True}
     assert docs["tool"]["uv"]["package"] is False
     assert "dash-devtools-plus>=0.1.4" in docs["project"]["dependencies"]
