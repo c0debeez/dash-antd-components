@@ -21,14 +21,14 @@ importers:
         specifier: ^2.10.0
         version: 2.10.0(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@antv/g':
-        specifier: ^6.3.3
-        version: 6.3.3
+        specifier: ^6.3.4
+        version: 6.3.4
       '@antv/g2':
-        specifier: ^5.4.8
-        version: 5.4.8
+        specifier: ^5.4.9
+        version: 5.4.9
       '@antv/g2-extension-ava':
         specifier: ^0.2.0
-        version: 0.2.0(@antv/g2@5.4.8)(@antv/g2plot@2.4.35)(@antv/g6@4.8.25)
+        version: 0.2.0(@antv/g2@5.4.9)(@antv/g2plot@2.4.35)(@antv/g6@4.8.25)
       '@antv/g2-extension-plot':
         specifier: ^0.2.2
         version: 0.2.2
@@ -37,10 +37,10 @@ importers:
         version: 0.2.20
       '@antv/s2':
         specifier: ^2.7.2
-        version: 2.7.2(@antv/g2@5.4.8)
+        version: 2.7.2(@antv/g2@5.4.9)
       '@antv/s2-react-components':
         specifier: ^2.1.2
-        version: 2.1.2(@ant-design/icons@6.3.4(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@antv/s2@2.7.2(@antv/g2@5.4.8))(antd@6.7.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 2.1.2(@ant-design/icons@6.3.4(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@antv/s2@2.7.2(@antv/g2@5.4.9))(antd@6.7.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@dnd-kit/abstract':
         specifier: ^0.5.1
         version: 0.5.1
@@ -274,8 +274,8 @@ packages:
   '@antv/component@0.8.35':
     resolution: {integrity: sha512-VnRa5X77nBPI952o2xePEEMSNZ6g2mcUDrQY8mVL2kino/8TFhqDq5fTRmDXZyWyIYd4ulJTz5zgeSwAnX/INQ==}
 
-  '@antv/component@2.1.9':
-    resolution: {integrity: sha512-HPvE3AtlnzJZSEGk3jGphG+zVV8z7dH3PeF0sM2rX5WLvUUyAA79QwMZ+WAhF6C3e2VgSUx342PH75tm/LGnmg==}
+  '@antv/component@2.1.12':
+    resolution: {integrity: sha512-AFyo6uoM5LeRD5CNtJqkUSKvASl2Zp9DoVM3uYUZyi5z6gqgX7+oQYTxA9EGvHIQmzttL7b/WaiZFPz/+BsGpQ==}
 
   '@antv/coord@0.3.1':
     resolution: {integrity: sha512-rFE94C8Xzbx4xmZnHh2AnlB3Qm1n5x0VT3OROy257IH6Rm4cuzv1+tZaUBATviwZd99S+rOY9telw/+6C9GbRw==}
@@ -304,14 +304,17 @@ packages:
   '@antv/g-lite@2.7.2':
     resolution: {integrity: sha512-hno43swzUX3jBSi26O0l9YJxRVTiZ5HcNb3K6YKf8DRyT/hDo1zvnyD3vm/AmNa9va+3W76VznKgJThn4zRhYw==}
 
+  '@antv/g-lite@2.7.3':
+    resolution: {integrity: sha512-RzFyLel0e7bS1yFgB/DQnKcxXSEZUKrjRAz0NmOEl0yXPfPZyehyVq//LnFQ35ckoUKn8sklSBSVaFOCLZzbsQ==}
+
   '@antv/g-math@0.1.9':
     resolution: {integrity: sha512-KHMSfPfZ5XHM1PZnG42Q2gxXfOitYveNTA7L61lR6mhZ8Y/aExsYmHqaKBsSarU0z+6WLrl9C07PQJZaw0uljQ==}
 
   '@antv/g-math@3.1.0':
     resolution: {integrity: sha512-DtN1Gj/yI0UiK18nSBsZX8RK0LszGwqfb+cBYWgE+ddyTm8dZnW4tPUhV7QXePsS6/A5hHC+JFpAAK7OEGo5ZQ==}
 
-  '@antv/g-plugin-dragndrop@2.1.3':
-    resolution: {integrity: sha512-rvPcHgLQX/oOomVcFPFkizbHOQ6mv2yXK1VNjLOEu7r+8y6zXslUNa+zkRyfH2rxGP/Fx9CGjyFlQPKfjaifOA==}
+  '@antv/g-plugin-dragndrop@2.1.4':
+    resolution: {integrity: sha512-Wcw3cqYdNsJQCegUKZhxnRh+r+EgBhChEZfWu54gfiKUpK6yVcSAAR5wqCXhGsoSyaGfUHIdpSBR9rMRpjGStA==}
 
   '@antv/g-svg@0.5.7':
     resolution: {integrity: sha512-jUbWoPgr4YNsOat2Y/rGAouNQYGpw4R0cvlN0YafwOyacFFYy2zC8RslNd6KkPhhR3XHNSqJOuCYZj/YmLUwYw==}
@@ -336,8 +339,8 @@ packages:
   '@antv/g2@4.2.12':
     resolution: {integrity: sha512-kTg6ftJol+0hYRM2eMwJKq3JThdq4UAKgCoQalUPjwyF6SSKkWz2QdrIAxfLE7LSTwcIE+L8So1jMaOVVbEi6w==}
 
-  '@antv/g2@5.4.8':
-    resolution: {integrity: sha512-IvgIpwmT4M5/QAd3Mn2WiHIDeBqFJ4WA2gcZhRRSZuZ2KmgCqZWZwwIT0hc+kIGxwYeDoCQqf//t6FMVu3ryBg==}
+  '@antv/g2@5.4.9':
+    resolution: {integrity: sha512-YPPzh/Q2Hb1KCjw7plfmn7AIhicfrAM98gxvAWMyKqJP3Xdz/kUJQKCdtyNW0L9kA17Lukuwk4UoWOlVmgn2zQ==}
 
   '@antv/g2plot@2.4.35':
     resolution: {integrity: sha512-jpfgUqC2ch1kkrSSiY8qsFZ5/cYGcwMA9MAgqZXHdNBDcClrLzdakHyc5RN2na9LwZTY3qoj6AawZzAQSiJ58w==}
@@ -361,8 +364,8 @@ packages:
   '@antv/g6@4.8.25':
     resolution: {integrity: sha512-8mdTnN9QMVNQZtlXmftL8fvRsa4L+GajK58Zp51wyrGLFyjeop8R0QSkCALW45DWP2TaQeZAPtjhQUU/wf5hIg==}
 
-  '@antv/g@6.3.3':
-    resolution: {integrity: sha512-Fs07ACQ7LqIpGFhL1wrVhdNbpsezL+vZKzKnKQj3dFzmEHu3S0sSumJtx2iCjy5shQPDWFu8vqSRdYrZdTVlGg==}
+  '@antv/g@6.3.4':
+    resolution: {integrity: sha512-GQYgmwUXIRqaM3QJTgq2wUiFlcuuE+3rx3JwxNZvqLBdmQ/BuhqAJutMlAUTDnJm3RAMOPTxfkPRV3Xu0u7mtw==}
 
   '@antv/graphlib@1.2.0':
     resolution: {integrity: sha512-hhJOMThec51nU4Fe5p/viLlNIL71uDEgYFzKPajWjr2715SFG1HAgiP6AVylIeqBcAZ04u3Lw7usjl/TuI5RuQ==}
@@ -420,8 +423,8 @@ packages:
   '@antv/scale@0.4.16':
     resolution: {integrity: sha512-5wg/zB5kXHxpTV5OYwJD3ja6R8yTiqIOkjOhmpEJiowkzRlbEC/BOyMvNUq5fqFIHnMCE9woO7+c3zxEQCKPjw==}
 
-  '@antv/scale@0.5.1':
-    resolution: {integrity: sha512-YnipyLgotgvbTn1puouBW7q4ckz0mOS2YW2GtefSRInaJuDykiMZJEyzoT0YZkJ950G+Xkip4QIsTKCSS2oVWw==}
+  '@antv/scale@0.5.2':
+    resolution: {integrity: sha512-rTHRAwvpHWC5PGZF/mJ2ZuTDqwwvVBDRph0Uu5PV9BXwzV7K8+9lsqGJ+XHVLxe8c6bKog5nlzvV/dcYb0d5Ow==}
 
   '@antv/smart-color@0.2.1':
     resolution: {integrity: sha512-2E42oczcJtfMQCSk+Ms5pWC34aH3S8/vHBWDCiwBhuImVodzYTHDAaU1oTYN2XlJMaLSsA7lE1UUFmOG8xjOOw==}
@@ -4092,7 +4095,7 @@ snapshots:
   '@antv/ava@3.4.1(@antv/g2plot@2.4.35)(@antv/g6@4.8.25)':
     dependencies:
       '@antv/antv-spec': 0.1.0-alpha.18(@antv/g2plot@2.4.35)(@antv/g6@4.8.25)
-      '@antv/g2': 5.4.8
+      '@antv/g2': 5.4.9
       '@antv/smart-color': 0.2.1
       bayesian-changepoint: 1.0.1
       csstype: 3.2.3
@@ -4125,9 +4128,9 @@ snapshots:
       fecha: 4.2.3
       tslib: 2.8.1
 
-  '@antv/component@2.1.9':
+  '@antv/component@2.1.12':
     dependencies:
-      '@antv/g': 6.3.3
+      '@antv/g': 6.3.4
       '@antv/scale': 0.4.16
       '@antv/util': 3.3.11
       svg-path-parser: 1.1.0
@@ -4195,6 +4198,16 @@ snapshots:
       gl-matrix: 3.4.4
       tslib: 2.8.1
 
+  '@antv/g-lite@2.7.3':
+    dependencies:
+      '@antv/g-math': 3.1.0
+      '@antv/util': 3.3.11
+      '@antv/vendor': 1.0.11
+      '@babel/runtime': 7.29.7
+      eventemitter3: 5.0.4
+      gl-matrix: 3.4.4
+      tslib: 2.8.1
+
   '@antv/g-math@0.1.9':
     dependencies:
       '@antv/util': 2.0.17
@@ -4207,9 +4220,9 @@ snapshots:
       gl-matrix: 3.4.4
       tslib: 2.8.1
 
-  '@antv/g-plugin-dragndrop@2.1.3':
+  '@antv/g-plugin-dragndrop@2.1.4':
     dependencies:
-      '@antv/g-lite': 2.7.2
+      '@antv/g-lite': 2.7.3
       '@antv/util': 3.3.11
       '@babel/runtime': 7.29.7
       tslib: 2.8.1
@@ -4244,10 +4257,10 @@ snapshots:
       gl-vec2: 1.3.0
       lodash: 4.18.1
 
-  '@antv/g2-extension-ava@0.2.0(@antv/g2@5.4.8)(@antv/g2plot@2.4.35)(@antv/g6@4.8.25)':
+  '@antv/g2-extension-ava@0.2.0(@antv/g2@5.4.9)(@antv/g2plot@2.4.35)(@antv/g6@4.8.25)':
     dependencies:
       '@antv/ava': 3.4.1(@antv/g2plot@2.4.35)(@antv/g6@4.8.25)
-      '@antv/g2': 5.4.8
+      '@antv/g2': 5.4.9
       '@antv/util': 3.3.11
     transitivePeerDependencies:
       - '@antv/g2plot'
@@ -4255,7 +4268,7 @@ snapshots:
 
   '@antv/g2-extension-plot@0.2.2':
     dependencies:
-      '@antv/g2': 5.4.8
+      '@antv/g2': 5.4.9
       '@antv/util': 3.3.11
       '@antv/vendor': 1.0.11
 
@@ -4277,16 +4290,16 @@ snapshots:
       '@antv/util': 2.0.17
       tslib: 2.8.1
 
-  '@antv/g2@5.4.8':
+  '@antv/g2@5.4.9':
     dependencies:
-      '@antv/component': 2.1.9
+      '@antv/component': 2.1.12
       '@antv/coord': 0.4.7
       '@antv/event-emitter': 0.1.3
       '@antv/expr': 1.0.2
-      '@antv/g': 6.3.3
+      '@antv/g': 6.3.4
       '@antv/g-canvas': 2.2.2
-      '@antv/g-plugin-dragndrop': 2.1.3
-      '@antv/scale': 0.5.1
+      '@antv/g-plugin-dragndrop': 2.1.4
+      '@antv/scale': 0.5.2
       '@antv/util': 3.3.11
       '@antv/vendor': 1.0.11
       flru: 1.0.2
@@ -4376,9 +4389,9 @@ snapshots:
     dependencies:
       '@antv/g6-pc': 0.8.25(@antv/g6@4.8.25)
 
-  '@antv/g@6.3.3':
+  '@antv/g@6.3.4':
     dependencies:
-      '@antv/g-lite': 2.7.2
+      '@antv/g-lite': 2.7.3
       '@antv/util': 3.3.11
       '@babel/runtime': 7.29.7
       gl-matrix: 3.4.4
@@ -4463,10 +4476,10 @@ snapshots:
       lodash-es: 4.18.1
       tslib: 2.8.1
 
-  '@antv/s2-react-components@2.1.2(@ant-design/icons@6.3.4(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@antv/s2@2.7.2(@antv/g2@5.4.8))(antd@6.7.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@antv/s2-react-components@2.1.2(@ant-design/icons@6.3.4(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@antv/s2@2.7.2(@antv/g2@5.4.9))(antd@6.7.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
       '@ant-design/icons': 6.3.4(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@antv/s2': 2.7.2(@antv/g2@5.4.8)
+      '@antv/s2': 2.7.2(@antv/g2@5.4.9)
       ahooks: 3.11.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       antd: 6.7.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       classnames: 2.5.1
@@ -4479,10 +4492,10 @@ snapshots:
     transitivePeerDependencies:
       - react-native
 
-  '@antv/s2@2.7.2(@antv/g2@5.4.8)':
+  '@antv/s2@2.7.2(@antv/g2@5.4.9)':
     dependencies:
       '@antv/event-emitter': 0.1.3
-      '@antv/g': 6.3.3
+      '@antv/g': 6.3.4
       '@antv/g-canvas': 2.2.2
       '@antv/g-lite': 2.7.2
       '@antv/vendor': 1.0.11
@@ -4491,7 +4504,7 @@ snapshots:
       lodash: 4.18.1
       tinycolor2: 1.6.0
     optionalDependencies:
-      '@antv/g2': 5.4.8
+      '@antv/g2': 5.4.9
 
   '@antv/scale@0.3.18':
     dependencies:
@@ -4505,7 +4518,7 @@ snapshots:
       color-string: 1.9.1
       fecha: 4.2.3
 
-  '@antv/scale@0.5.1':
+  '@antv/scale@0.5.2':
     dependencies:
       '@antv/util': 3.3.11
       color-string: 1.9.1
