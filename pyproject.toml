@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dash-ant-design"
-version = "0.1.4"
+version = "0.1.5"
 description = "Ant Design components for Plotly Dash"
 authors = [{ name = "C0deBeez", email = "ethan.zhang2016@gmail.com" }]
 readme = "README.md"

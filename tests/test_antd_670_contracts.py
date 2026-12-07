@@ -29,7 +29,7 @@ def test_antd_670_generated_python_contracts():
     for component in components:
         json.dumps(component.to_plotly_json())
     package = json.loads((ROOT / "package.json").read_text())
-    assert package["dependencies"]["antd"] == "^6.7.2"
+    assert package["dependencies"]["antd"] == "^6.7.3"
     assert package["devDependencies"]["react"] == "18.3.1"
 
 

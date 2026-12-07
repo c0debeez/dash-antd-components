@@ -3,7 +3,7 @@ name = "docs"
 version = "0.1.1"
 requires-python = ">=3.13"
 dependencies = [
-    "dash-ant-design==0.1.4",
+    "dash-ant-design==0.1.5",
     "dash-splash-plugin==0.1.0",
     # Tested docs runtime; the published component requires Dash >=3.0.0.
     "dash[async,fastapi,redis]==4.5.2",

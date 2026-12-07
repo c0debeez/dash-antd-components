@@ -7,7 +7,7 @@ in the repository's shared `uv.lock`. Docs-only JavaScript tooling lives in
 
 Local workspace commands use the editable component source through the root
 `pyproject.toml` source override. The standalone docs manifest instead declares
-the pinned `dash-ant-design==0.1.4` and `dash-splash-plugin==0.1.0` releases.
+the pinned `dash-ant-design==0.1.5` and `dash-splash-plugin==0.1.0` releases.
 Publish the pinned component version to PyPI before deploying standalone docs.
 Do not put `workspace = true` or sibling paths in `docs/pyproject.toml`: a Vercel
 deployment from this directory has neither the parent workspace nor its sources.

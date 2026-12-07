@@ -1,6 +1,6 @@
 {
     "name": "dash-ant-design",
-    "version": "0.1.4",
+    "version": "0.1.5",
     "description": "A dash component library based on ant design",
     "main": "dash_antd_components/dash_antd_components.js",
     "unpkg": "dash_antd_components/dash_antd_components.js",
@@ -100,7 +100,7 @@
         "@videojs/hlsjs-video": "10.2.0",
         "@videojs/react": "10.2.0",
         "ahooks": "^3.11.0",
-        "antd": "^6.7.2",
+        "antd": "^6.7.3",
         "antd-img-crop": "^4.30.0",
         "dayjs": "^1.11.23",
         "eventsource-parser": "^4.1.3",

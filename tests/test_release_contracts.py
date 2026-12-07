@@ -163,7 +163,7 @@ def test_package_versions_are_synchronized():
     package_info = json.loads((PACKAGE / "package-info.json").read_text(encoding="utf-8"))
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
 
-    assert package["version"] == package_info["version"] == dac.__version__ == "0.1.4"
+    assert package["version"] == package_info["version"] == dac.__version__ == "0.1.5"
     assert package["peerDependencies"]["react"] == "^18.3.1 || ^19.0.0"
     assert package["peerDependencies"]["react-dom"] == "^18.3.1 || ^19.0.0"
     assert package["devDependencies"]["react"] == package["devDependencies"]["react-dom"] == "18.3.1"
