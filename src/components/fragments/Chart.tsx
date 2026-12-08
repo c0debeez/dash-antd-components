@@ -14,6 +14,7 @@ import { useDashEventPublisher } from "utils/dashEvents";
 import { getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 import { useDeepCompareSignal } from "utils/useDeepCompareSignal";
+import { useResizeObserver } from "utils/useResizeObserver";
 import { getVisualizationColorScheme } from "utils/visualizationTheme";
 import { resolveVisualizationFonts } from "utils/visualizationFonts";
 import ImageExportButton from "./ImageExportButton";
@@ -21,6 +22,7 @@ import ImageExportButton from "./ImageExportButton";
 const AntVChart = extend(Runtime, { ...stdlib(), ...extensionPlotlib() });
 const AUTO_MARK_TYPE = "auto";
 const DEFAULT_MAX_EVENT_ITEMS = 500;
+const RESIZE_DELAY_MS = 75;
 const EXPORT_MIME_TYPES = {
     png: "image/png",
     jpeg: "image/jpeg",
@@ -359,6 +361,21 @@ const resolveResponsive = (responsive: ChartProps["responsive"], options: Record
     return !(typeof options.width === "number" && typeof options.height === "number");
 };
 
+type ChartSize = { width: number; height: number };
+
+const measureChart = (container: HTMLDivElement | null, spec: Record<string, unknown>): ChartSize | null => {
+    if (!container || container.clientWidth <= 0 || container.clientHeight <= 0) return null;
+    const fixedSize = (value: unknown, fallback: number) =>
+        typeof value === "number" && Number.isFinite(value) && value > 0 ? value : fallback;
+    return {
+        width: fixedSize(spec.width, container.clientWidth),
+        height: fixedSize(spec.height, container.clientHeight),
+    };
+};
+
+const sameSize = (a: ChartSize | null, b: ChartSize | null) =>
+    a === b || (a !== null && b !== null && a.width === b.width && a.height === b.height);
+
 const withImageExportMargin = (spec: Record<string, unknown>, enabled: boolean) => {
     if (!enabled) return spec;
     const margin = typeof spec.margin === "number" ? spec.margin : 0;
@@ -402,6 +419,9 @@ const Chart = (props: ChartProps) => {
     const imageExportRef = useRef(imageExport);
     const requestedOptionsRef = useRef(options);
     const appliedSpecRef = useRef<Record<string, unknown> | null>(null);
+    const renderedSizeRef = useRef<ChartSize | null>(null);
+    const pendingRenderRef = useRef(false);
+    const resizeTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const generationRef = useRef(0);
     const renderRequestRef = useRef(0);
     const renderQueueRef = useRef<Promise<void>>(Promise.resolve());
@@ -416,6 +436,7 @@ const Chart = (props: ChartProps) => {
     const optionsSignal = useDeepCompareSignal(options);
     const themeSignal = useDeepCompareSignal(defaultTheme);
     const configSignal = useDeepCompareSignal({ responsive, imageExport: Boolean(imageExport) });
+    const hasResizeObserver = typeof ResizeObserver !== "undefined";
 
     optionsRef.current = options;
     defaultThemeRef.current = defaultTheme;
@@ -470,32 +491,45 @@ const Chart = (props: ChartProps) => {
     const renderChart = (chart: InstanceType<typeof AntVChart>, spec: Record<string, unknown>, generation: number) => {
         const request = ++renderRequestRef.current;
         requestedOptionsRef.current = optionsRef.current;
+        pendingRenderRef.current = false;
+        const managesSize = hasResizeObserver && spec.autoFit === true;
+        const isCurrent = () =>
+            generation === generationRef.current && request === renderRequestRef.current && chart === chartRef.current;
         const update = async () => {
             try {
-                const runtimeSpec = await resolveExtensionSpec(spec);
-                if (
-                    generation !== generationRef.current ||
-                    request !== renderRequestRef.current ||
-                    chart !== chartRef.current
-                ) {
+                if (!isCurrent()) return;
+                if (managesSize && !measureChart(rootRef.current, spec)) {
+                    pendingRenderRef.current = true;
                     return;
                 }
-                if (canChangeData(appliedSpecRef.current, spec)) {
+                const runtimeSpec = await resolveExtensionSpec(spec);
+                if (!isCurrent()) return;
+                // Extension loading can finish after the container has been hidden again.
+                const size = managesSize ? measureChart(rootRef.current, spec) : null;
+                if (managesSize && !size) {
+                    pendingRenderRef.current = true;
+                    return;
+                }
+                if (sameSize(renderedSizeRef.current, size) && canChangeData(appliedSpecRef.current, spec)) {
                     await chart.changeData(runtimeSpec.data);
                 } else {
                     // G2 merges specs, including coordinates and mark transforms. Dash options replace them.
                     // Keep listeners, but also remove layout attributes that clear() intentionally retains.
                     chart.clear(false);
                     Object.keys(chart.options()).forEach((key) => chart.attr(key, undefined));
-                    chart.options({ type: "view", ...runtimeSpec } as never);
+                    // The wrapper owns sizing when observing the container. Disable G2's separate
+                    // window resize handler so it cannot race the render queue or fit hidden charts.
+                    chart.options({ type: "view", ...runtimeSpec, ...(size && { ...size, autoFit: false }) } as never);
                     await chart.render();
                 }
                 if (generation === generationRef.current && chart === chartRef.current) {
                     appliedSpecRef.current = spec;
+                    renderedSizeRef.current = size;
                 }
             } catch (error) {
                 if (generation === generationRef.current && chart === chartRef.current) {
                     appliedSpecRef.current = null;
+                    renderedSizeRef.current = null;
                     if (request === renderRequestRef.current) {
                         console.error(`G2${id ? ` "${id}"` : ""} failed to render.`, error);
                     }
@@ -513,11 +547,12 @@ const Chart = (props: ChartProps) => {
         const generation = ++generationRef.current;
         renderQueueRef.current = Promise.resolve();
         appliedSpecRef.current = null;
+        renderedSizeRef.current = null;
         const autoFit = resolveResponsive(
             responsiveRef.current,
             optionsRef.current as unknown as Record<string, unknown>
         );
-        const chart = new AntVChart({ container, autoFit });
+        const chart = new AntVChart({ container, autoFit: autoFit && !hasResizeObserver });
         const functionContext = functionContextRef.current;
         chartRef.current = chart;
         functionContext.chart = chart;
@@ -581,7 +616,7 @@ const Chart = (props: ChartProps) => {
             const viewState = {
                 width: bounds.width,
                 height: bounds.height,
-                autoFit: Boolean(chart.options().autoFit),
+                autoFit: appliedSpecRef.current?.autoFit === true,
                 timestamp: Date.now(),
             };
             setPropsRef.current?.({ viewState });
@@ -592,6 +627,7 @@ const Chart = (props: ChartProps) => {
 
         return () => {
             generationRef.current += 1;
+            clearTimeout(resizeTimerRef.current);
             chart.off();
             chart.destroy();
             if (chartRef.current === chart) chartRef.current = null;
@@ -610,6 +646,41 @@ const Chart = (props: ChartProps) => {
         void renderChart(chart, spec, generationRef.current);
         // optionsSignal intentionally represents a deep comparison of options.
     }, [optionsSignal]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    useResizeObserver(
+        () => rootRef.current,
+        (entry) => {
+            clearTimeout(resizeTimerRef.current);
+            if (entry.contentRect.width <= 0 || entry.contentRect.height <= 0) return;
+            resizeTimerRef.current = setTimeout(() => {
+                const chart = chartRef.current;
+                if (!chart) return;
+                const generation = generationRef.current;
+                if (pendingRenderRef.current) {
+                    void renderChart(chart, getResolvedSpec(chart), generation);
+                    return;
+                }
+
+                const request = renderRequestRef.current;
+                renderQueueRef.current = renderQueueRef.current.then(async () => {
+                    const isCurrentChart = () => generation === generationRef.current && chart === chartRef.current;
+                    if (!isCurrentChart() || request !== renderRequestRef.current) return;
+                    const spec = appliedSpecRef.current;
+                    if (spec?.autoFit !== true) return;
+                    const size = measureChart(rootRef.current, spec);
+                    if (!size || sameSize(renderedSizeRef.current, size)) return;
+                    try {
+                        await chart.changeSize(size.width, size.height);
+                        if (isCurrentChart()) renderedSizeRef.current = size;
+                    } catch (error) {
+                        if (isCurrentChart()) console.error(`G2${id ? ` "${id}"` : ""} failed to resize.`, error);
+                    }
+                });
+            }, RESIZE_DELAY_MS);
+        },
+        [configSignal, themeSignal],
+        resolveResponsive(responsive, options)
+    );
 
     const exportImage = () => {
         const chart = chartRef.current;
