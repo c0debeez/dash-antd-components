@@ -80,7 +80,7 @@
     "author": "Ethan Zhang <ethan.zhang2016@gmail.com>",
     "license": "MIT",
     "dependencies": {
-        "@ant-design/cssinjs": "^2.1.2",
+        "@ant-design/cssinjs": "^2.2.0",
         "@ant-design/happy-work-theme": "^2.0.0",
         "@ant-design/icons": "^6.3.4",
         "@ant-design/x-markdown": "^2.10.0",
