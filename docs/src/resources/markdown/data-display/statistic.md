@@ -11,8 +11,8 @@ components: [Statistic, StatisticTimer]
 
 <!-- demo:statistic-basic -->
 <!-- demo:statistic-unit -->
-<!-- demo:statistic-card -->
 <!-- demo:statistic-animated -->
+<!-- demo:statistic-card -->
 <!-- demo:statistic-formatter -->
 <!-- demo:statistic-timer -->
 <!-- demo:statistic-component-token -->

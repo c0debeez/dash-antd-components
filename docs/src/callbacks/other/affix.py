@@ -4,11 +4,15 @@ from __future__ import annotations
 
 from dash import Input, Output
 
+from ...layouts.other.affix.layout import register_basic_offsets
+
 
 def register_callbacks(app):
+    register_basic_offsets(app)
+
     @app.callback(
         Output("affix-change-output", "code"),
-        Input("affix-change", "affixed"),
+        Input("affix-change-observer", "affixed"),
     )
     def show_affix_change(affixed):
         return f"affixed={bool(affixed)}"

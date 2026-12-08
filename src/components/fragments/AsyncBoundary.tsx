@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { isDash3 } from "utils/dash3";
+import { getContextPath, isDash3 } from "utils/dash3";
+import { FormFieldContext } from "utils/formField";
 
 type AsyncGroup = "data-entry" | "data-display" | "feedback" | "other";
 
@@ -159,10 +160,24 @@ const AsyncContent = ({
     return children;
 };
 
+const FormFieldContent = ({
+    children,
+    binding,
+}: {
+    children: React.ReactNode;
+    binding: NonNullable<React.ContextType<typeof FormFieldContext>>;
+}) => {
+    const path = getContextPath();
+    return JSON.stringify(path) === binding.path && React.isValidElement<Record<string, unknown>>(children)
+        ? React.cloneElement(children, binding.props)
+        : children;
+};
+
 /** Keep lazy component positions stable while their shared chunk is loading. */
 export const AsyncBoundary = ({ children, componentName, group, componentProps, fallback }: AsyncBoundaryProps) => {
     const [, setRevision] = useState(0);
     const mounted = useRef(false);
+    const binding = React.useContext(FormFieldContext);
     const retry = React.useCallback(() => setRevision((revision) => revision + 1), []);
     // Once mounted, preserve normal parent updates and explicit Dash remounts.
     const deferredChildren = useMemo(
@@ -178,7 +193,9 @@ export const AsyncBoundary = ({ children, componentName, group, componentProps, 
 
     return (
         <React.Suspense fallback={<AsyncFallback retry={retry}>{placeholder}</AsyncFallback>}>
-            <AsyncContent mounted={mounted}>{deferredChildren}</AsyncContent>
+            <AsyncContent mounted={mounted}>
+                {binding ? <FormFieldContent binding={binding}>{deferredChildren}</FormFieldContent> : deferredChildren}
+            </AsyncContent>
         </React.Suspense>
     );
 };

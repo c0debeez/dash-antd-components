@@ -32,6 +32,7 @@ const Tabs = (props: TabsProps) => {
         defaultActiveKey,
         loading_state,
         n_clicks,
+        n_edit,
         setProps,
         ...antdProps
     } = props;
@@ -53,12 +54,19 @@ const Tabs = (props: TabsProps) => {
         (clickedKey: string) => setProps?.({ clickedKey, n_clicks: (n_clicks || 0) + 1 }),
         [n_clicks, setProps]
     );
+    const edits = useRef(n_edit ?? 0);
+    useEffect(() => {
+        edits.current = Math.max(edits.current, n_edit ?? 0);
+    }, [n_edit]);
     const onEdit = useCallback(
-        (editedKey: string | React.MouseEvent | React.KeyboardEvent, editAction: "add" | "remove") =>
+        (editedKey: string | React.MouseEvent | React.KeyboardEvent, editAction: "add" | "remove") => {
+            edits.current += 1;
             setProps?.({
+                n_edit: edits.current,
                 editAction,
-                editedKey: typeof editedKey === "string" ? editedKey : undefined,
-            }),
+                editedKey: typeof editedKey === "string" ? editedKey : null,
+            });
+        },
         [setProps]
     );
     const onTabScroll = useCallback(

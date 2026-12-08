@@ -11,21 +11,21 @@ components: [Spin]
 
 <!-- demo:spin-basic -->
 
-<!-- demo:spin-nested -->
-
-<!-- demo:spin-delay -->
-
-<!-- demo:spin-progress -->
-
-<!-- demo:spin-fullscreen -->
-
 <!-- demo:spin-size -->
+
+<!-- demo:spin-nested -->
 
 <!-- demo:spin-description -->
 
+<!-- demo:spin-delay -->
+
 <!-- demo:spin-custom-indicator -->
 
+<!-- demo:spin-progress -->
+
 <!-- demo:spin-style-class -->
+
+<!-- demo:spin-fullscreen -->
 
 <!-- demo:spin-dash-state -->
 

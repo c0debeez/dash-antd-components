@@ -5,34 +5,32 @@ from __future__ import annotations
 import json
 from typing import cast
 
-from dash import ClientsideFunction, Input, Output, State, ctx
-from dash.exceptions import PreventUpdate
+from dash import ClientsideFunction, Input, Output, State
 
 import dash_antd_components as dac
 
 from ...utils.i18n import localize_component, normalize_locale
 
 
-def edit_items(editAction, action, target_key, items, active_key, locale="zh-cn"):
-    if action == "add":
-        new_key = f"newTab{editAction}"
-        return [
-            *items,
-            {
-                "key": new_key,
-                "label": localize_component("新标签页", locale),
-                "children": localize_component("新标签页的内容", locale),
-            },
-        ], new_key
-
-    if action != "remove" or not target_key:
-        raise PreventUpdate
-
-    target_index = next(index for index, item in enumerate(items) if item["key"] == target_key)
-    new_items = [item for item in items if item["key"] != target_key]
-    if target_key == active_key and new_items:
-        active_key = new_items[min(target_index, len(new_items) - 1)]["key"]
-    return new_items, active_key
+def register_tab_edits(app, tabs_id, add_button_id=None):
+    inputs = [Input(tabs_id, "n_edit")]
+    if add_button_id:
+        inputs.append(Input(add_button_id, "n_clicks"))
+    app.clientside_callback(
+        ClientsideFunction(
+            namespace="navigationParityTabs",
+            function_name="editWithButton" if add_button_id else "edit",
+        ),
+        Output(tabs_id, "items"),
+        Output(tabs_id, "activeKey"),
+        *inputs,
+        State(tabs_id, "editAction"),
+        State(tabs_id, "editedKey"),
+        State(tabs_id, "items"),
+        State(tabs_id, "activeKey"),
+        State(f"{tabs_id}-new-labels", "data"),
+        prevent_initial_call=True,
+    )
 
 
 def register_callbacks(app):  # noqa: C901
@@ -79,75 +77,13 @@ def register_callbacks(app):  # noqa: C901
     def update_sizes(value):
         return value, value, value
 
-    @app.callback(
-        Output("tabs-size-editable", "items"),
-        Output("tabs-size-editable", "activeKey"),
-        prevent_initial_call=True,
-        inputs={
-            "editAction": Input("tabs-size-editable", "editAction"),
-            "action": State("tabs-size-editable", "editAction"),
-            "target_key": State("tabs-size-editable", "editedKey"),
-            "items": State("tabs-size-editable", "items"),
-            "active_key": State("tabs-size-editable", "activeKey"),
-            "preferences": State("preferences", "data"),
-        },
-    )
-    def edit_size_tabs(editAction, action, target_key, items, active_key, preferences):
-        return edit_items(
-            editAction,
-            action,
-            target_key,
-            items,
-            active_key,
-            normalize_locale(preferences),
-        )
-
     @app.callback(Output("tabs-placement-demo", "tabPlacement"), Input("tabs-placement-value", "value"))
     def update_placement(value):
         return value
 
-    @app.callback(
-        Output("tabs-editable-demo", "items"),
-        Output("tabs-editable-demo", "activeKey"),
-        prevent_initial_call=True,
-        inputs={
-            "editAction": Input("tabs-editable-demo", "editAction"),
-            "action": State("tabs-editable-demo", "editAction"),
-            "target_key": State("tabs-editable-demo", "editedKey"),
-            "items": State("tabs-editable-demo", "items"),
-            "active_key": State("tabs-editable-demo", "activeKey"),
-            "preferences": State("preferences", "data"),
-        },
-    )
-    def edit_tabs(editAction, action, target_key, items, active_key, preferences):
-        return edit_items(
-            editAction,
-            action,
-            target_key,
-            items,
-            active_key,
-            normalize_locale(preferences),
-        )
-
-    @app.callback(
-        Output("tabs-custom-add-demo", "items"),
-        Output("tabs-custom-add-demo", "activeKey"),
-        prevent_initial_call=True,
-        inputs={
-            "add_clicks": Input("tabs-custom-add-button", "n_clicks"),
-            "editAction": Input("tabs-custom-add-demo", "editAction"),
-            "action": State("tabs-custom-add-demo", "editAction"),
-            "target_key": State("tabs-custom-add-demo", "editedKey"),
-            "items": State("tabs-custom-add-demo", "items"),
-            "active_key": State("tabs-custom-add-demo", "activeKey"),
-            "preferences": State("preferences", "data"),
-        },
-    )
-    def edit_custom_tabs(add_clicks, editAction, action, target_key, items, active_key, preferences):
-        locale = normalize_locale(preferences)
-        if ctx.triggered_id == "tabs-custom-add-button":
-            return edit_items(add_clicks, "add", None, items, active_key, locale)
-        return edit_items(editAction, action, target_key, items, active_key, locale)
+    register_tab_edits(app, "tabs-size-editable")
+    register_tab_edits(app, "tabs-editable-demo")
+    register_tab_edits(app, "tabs-custom-add-demo", "tabs-custom-add-button")
 
     app.clientside_callback(
         ClientsideFunction(namespace="docs", function_name="reorderTabs"),

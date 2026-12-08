@@ -20,7 +20,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 msgid "api.AddonSpace.autoFocus"
 msgstr "Whether the component receives focus when mounted."
@@ -6031,6 +6031,9 @@ msgstr "Delay before closing on hover, in seconds."
 msgid "api.Popconfirm.okButtonProps"
 msgstr "Props passed to the OK button."
 
+msgid "api.Popconfirm.closeOnConfirm"
+msgstr "Close on confirmation. Defaults to true. Set false to let a Dash callback close the popup."
+
 msgid "api.Popconfirm.okText"
 msgstr "Confirm button text."
 
@@ -8501,7 +8504,7 @@ msgid "api.Tabs.destroyOnHidden"
 msgstr "Whether to destroy tab content when hidden."
 
 msgid "api.Tabs.editAction"
-msgstr "Most recent add or remove action."
+msgstr "Most recent add or remove action. Read alongside n_edit to handle repeated actions."
 
 msgid "api.Tabs.editedKey"
 msgstr "Key of the most recently removed tab."
@@ -8526,6 +8529,9 @@ msgstr "Overflow-menu properties."
 
 msgid "api.Tabs.n_clicks"
 msgstr "Number of tab clicks."
+
+msgid "api.Tabs.n_edit"
+msgstr "Number of editable-card actions. Use as a callback input to observe repeated identical actions. Read-only."
 
 msgid "api.Tabs.persisted_props"
 msgstr "Controlled properties persisted after user interaction. Defaults to activeKey."
@@ -15271,13 +15277,13 @@ msgid "content.采样位置"
 msgstr "Sample Position"
 
 msgid "demo.affix-basic.description"
-msgstr "Pin buttons to the top or bottom of the window"
+msgstr "Follow the documentation's main scroll container and click each button to increase its top or bottom offset."
 
 msgid "demo.affix-basic.title"
 msgstr "Basic"
 
 msgid "demo.affix-change.description"
-msgstr "Read the current fixed status through affixed."
+msgstr "Scroll the main documentation content and read the current fixed state from affixed."
 
 msgid "demo.affix-change.title"
 msgstr "Fixed state change callbacks"
@@ -15337,10 +15343,10 @@ msgid "demo.alert-description.title"
 msgstr "supporting text"
 
 msgid "demo.alert-filled.description"
-msgstr "Use variant to switch stroke and fill styles"
+msgstr "Use the filled variant to show an alert without a border."
 
 msgid "demo.alert-filled.title"
-msgstr "style variations"
+msgstr "Borderless"
 
 msgid "demo.alert-icon.description"
 msgstr "Display the icon matching the status via showIcon"
@@ -15397,7 +15403,7 @@ msgid "demo.anchor-on-change.title"
 msgstr "Listen for anchor changes"
 
 msgid "demo.anchor-on-click.description"
-msgstr "Read the clicked link and cumulative click count from clickedLink and n_clicks in a Dash callback."
+msgstr "Prevent clicks from updating the URL hash, and read the event through clickedLink and n_clicks."
 
 msgid "demo.anchor-on-click.title"
 msgstr "Listen for anchor clicks"
@@ -15421,7 +15427,7 @@ msgid "demo.anchor-style-class.title"
 msgstr "Custom semantic styles and classes"
 
 msgid "demo.anchor-target-offset.description"
-msgstr "Set the shared offset with targetOffset and override an individual item with item.targetOffset."
+msgstr "Measure the sticky header inside the scroll container and update targetOffset whenever its height changes."
 
 msgid "demo.anchor-target-offset.title"
 msgstr "Set anchor scroll offset"
@@ -15589,7 +15595,7 @@ msgid "demo.badge-dot.title"
 msgstr "Annoying little red dot"
 
 msgid "demo.badge-dynamic.description"
-msgstr "Update numbers and red dot status via Dash callbacks"
+msgstr "The plus and minus buttons use the current count, and a separate switch controls the dot."
 
 msgid "demo.badge-dynamic.title"
 msgstr "Dynamic"
@@ -15679,7 +15685,7 @@ msgid "demo.border-beam-gradient.title"
 msgstr "gradient color"
 
 msgid "demo.border-beam-hover.description"
-msgstr "The streamer is hidden by default and displayed when the mouse is hovered over the container."
+msgstr "The animation pauses while hidden and resumes when you hover over the container."
 
 msgid "demo.border-beam-hover.title"
 msgstr "Displayed when the mouse is hovering"
@@ -15721,7 +15727,7 @@ msgid "demo.breadcrumb-icon.title"
 msgstr "With an icon"
 
 msgid "demo.breadcrumb-params.description"
-msgstr "Replace route parameters through params."
+msgstr "Use params to replace placeholders in breadcrumb titles."
 
 msgid "demo.breadcrumb-params.title"
 msgstr "With parameters"
@@ -15739,7 +15745,7 @@ msgid "demo.breadcrumb-separator.title"
 msgstr "Separator"
 
 msgid "demo.breadcrumb-style-class.description"
-msgstr "Use Python dictionaries to customize semantic classNames and styles."
+msgstr "Compare object styles with styles computed by a function based on the number of breadcrumb items."
 
 msgid "demo.breadcrumb-style-class.title"
 msgstr "Custom semantic styles and classes"
@@ -15889,7 +15895,7 @@ msgid "demo.calendar-notice.title"
 msgstr "Notification Calendar"
 
 msgid "demo.calendar-select.description"
-msgstr "Controlled display of current selection date and selection source"
+msgstr "Show the panel date separately from the last date selected by clicking a cell."
 
 msgid "demo.calendar-select.title"
 msgstr "Select date"
@@ -16327,7 +16333,7 @@ msgid "demo.color-picker-line-gradient.title"
 msgstr "Linear gradient"
 
 msgid "demo.color-picker-panel-render.description"
-msgstr "Use panelRender to add a title or arrange presets and the picker horizontally"
+msgstr "Use panelRender to add a heading and lay out the panel horizontally. The primary color ramp updates when the theme color changes."
 
 msgid "demo.color-picker-panel-render.title"
 msgstr "Custom panel"
@@ -16621,7 +16627,7 @@ msgid "demo.descriptions-bordered.title"
 msgstr "with border"
 
 msgid "demo.descriptions-filled.description"
-msgstr "When span is set to filled, it fills the rest of the current line."
+msgstr "The filled span takes up the rest of its row. The last item deliberately sets span=1: the component fills the remaining columns and warns about the mismatch in development."
 
 msgid "demo.descriptions-filled.title"
 msgstr "fill remaining columns"
@@ -16795,7 +16801,7 @@ msgid "demo.drawer-form.title"
 msgstr "drawer form"
 
 msgid "demo.drawer-loading.description"
-msgstr "loading uses built-in Skeleton to display content loading status"
+msgstr "Show the content automatically after opening, or reload it from inside the drawer."
 
 msgid "demo.drawer-loading.title"
 msgstr "Loading"
@@ -16861,7 +16867,7 @@ msgid "demo.dropdown-basic.title"
 msgstr "Basic"
 
 msgid "demo.dropdown-button.description"
-msgstr "Combine buttons with related action menus."
+msgstr "Combine a primary action with a dropdown menu and show a message when either the main button or a menu item is clicked."
 
 msgid "demo.dropdown-button.title"
 msgstr "Dropdown button"
@@ -16914,8 +16920,26 @@ msgstr "Supports 12 popup placements."
 msgid "demo.dropdown-placement.title"
 msgstr "Placement"
 
+msgid "demo.dropdown-selection-actions.title"
+msgstr "Text selection actions"
+
+msgid "demo.dropdown-selection-actions.description"
+msgstr "Show an action menu next to the selected text"
+
+msgid "content.屏蔽关键词"
+msgstr "Mask keyword"
+
+msgid "content.标记关键词"
+msgstr "Mark keyword"
+
+msgid "content.搜索关键词"
+msgstr "Search keyword"
+
+msgid "content.选中本段中的文字，即可在选区旁打开菜单。试试屏蔽、标记或搜索关键词。示例：Alice，电话 13800138000，证件号 110101199001011234。"
+msgstr "Select any text in this paragraph to open a menu near the selection. Try masking, marking, or searching for a keyword. Example: Alice, phone 13800138000, ID 110101199001011234."
+
 msgid "demo.dropdown-selectable.description"
-msgstr "Enable selectable in menu, and listen for selection results through selectedKeys."
+msgstr "Enable selectable, select the third item by default, and observe selection changes through selectedKeys."
 
 msgid "demo.dropdown-selectable.title"
 msgstr "Selection"
@@ -17533,7 +17557,7 @@ msgid "demo.image-mask.title"
 msgstr "Preview mask"
 
 msgid "demo.image-placeholder.description"
-msgstr "Use low-resolution images or progress animations as loading placeholders."
+msgstr "Use a blurred thumbnail as a placeholder, or generate an image and watch the progress reach 100% before it appears."
 
 msgid "demo.image-placeholder.title"
 msgstr "Progressive loading"
@@ -17911,7 +17935,7 @@ msgid "demo.masonry-style-class.title"
 msgstr "Custom semantic styles and classes"
 
 msgid "demo.mentions-async.description"
-msgstr "Search events trigger a Dash callback and show loading state while results are fetched."
+msgstr "Type @ to search simulated accounts and see the debounce, loading state, and handling of stale responses."
 
 msgid "demo.mentions-async.title"
 msgstr "Async loading"
@@ -18133,10 +18157,10 @@ msgid "demo.modal-button-props.title"
 msgstr "Custom footer button properties"
 
 msgid "demo.modal-confirm.description"
-msgstr "ModalConfirm corresponds to confirm, info, success, warning and error methods"
+msgstr "Show info, success, warning, and error dialogs with ModalConfirm, without calling React static methods."
 
 msgid "demo.modal-confirm.title"
-msgstr "Functional confirmation dialog"
+msgstr "Status dialogs"
 
 msgid "demo.modal-custom-footer.description"
 msgstr "Replace the default footer with a Dash component"
@@ -18151,7 +18175,7 @@ msgid "demo.modal-dash-state.title"
 msgstr "Dash status callback"
 
 msgid "demo.modal-loading.description"
-msgstr "Display modal frame skeleton screen through loading"
+msgstr "Show a skeleton first, then reveal the content when it is ready."
 
 msgid "demo.modal-loading.title"
 msgstr "Loading"
@@ -18169,7 +18193,7 @@ msgid "demo.modal-semantic-style.title"
 msgstr "Styles and classes for custom semantic structures"
 
 msgid "demo.modal-width.description"
-msgstr "width supports numeric and CSS width strings"
+msgstr "Compare a fixed width with one that changes at viewport breakpoints."
 
 msgid "demo.modal-width.title"
 msgstr "Custom modal box width"
@@ -18199,10 +18223,10 @@ msgid "demo.notification-duration.title"
 msgstr "Automatic shutdown delay"
 
 msgid "demo.notification-icon-actions.description"
-msgstr "Customize notification content through icons and actions"
+msgstr "Action buttons close the targeted notification and show which action was selected."
 
 msgid "demo.notification-icon-actions.title"
-msgstr "Custom icons and actions"
+msgstr "Custom action buttons"
 
 msgid "demo.notification-placement.description"
 msgstr "Supports six pop-up positions in the four corners of the page and in the top and bottom centers"
@@ -18475,7 +18499,7 @@ msgid "demo.progress-percent-position.title"
 msgstr "Change the progress value position"
 
 msgid "demo.progress-responsive-circle.description"
-msgstr "Automatically adjust information display in different sizes"
+msgstr "Place a 14-pixel progress circle inline with text and hover to see the progress."
 
 msgid "demo.progress-responsive-circle.title"
 msgstr "Responsive progress circle"
@@ -18541,7 +18565,7 @@ msgid "demo.qr-code-dash-state.title"
 msgstr "Dash refresh event"
 
 msgid "demo.qr-code-download.description"
-msgstr "Download Canvas QR code as PNG file"
+msgstr "Download a Canvas-rendered PNG or a scalable SVG file."
 
 msgid "demo.qr-code-download.title"
 msgstr "Download QR code"
@@ -18745,7 +18769,7 @@ msgid "demo.result-info.title"
 msgstr "Info"
 
 msgid "demo.result-style-class.description"
-msgstr "Use Python dictionaries to customize semantic classNames and styles."
+msgstr "Compare static object configuration with semantic classes and styles that change with status."
 
 msgid "demo.result-style-class.title"
 msgstr "Styles and classes for custom semantic structures"
@@ -18877,7 +18901,7 @@ msgid "demo.select-custom-label.title"
 msgstr "Custom selected label"
 
 msgid "demo.select-custom-popup.description"
-msgstr "Append content after the default menu with popupRender."
+msgstr "Type a new option in the dropdown and press Enter or click the button to add it."
 
 msgid "demo.select-custom-popup.title"
 msgstr "Custom popup content"
@@ -19003,7 +19027,7 @@ msgid "demo.select-tags.title"
 msgstr "Tags"
 
 msgid "demo.select-users.description"
-msgstr "Select users with component labels that include avatars."
+msgstr "Use a local simulation to demonstrate debouncing, loading, and discarding stale responses."
 
 msgid "demo.select-users.title"
 msgstr "Search users"
@@ -19081,7 +19105,7 @@ msgid "demo.slider-editable.title"
 msgstr "Editable handles"
 
 msgid "demo.slider-event.description"
-msgstr "Distinguish continuous value updates from drag-complete events."
+msgstr "Compare continuous changes and drag-completion events for single-value and range sliders."
 
 msgid "demo.slider-event.title"
 msgstr "Events"
@@ -19243,7 +19267,7 @@ msgid "demo.spin-nested.title"
 msgstr "Card loading"
 
 msgid "demo.spin-progress.description"
-msgstr "Show confirmed progress, or use auto to estimate continuous loading progress"
+msgstr "Numeric progress cycles automatically, with a switch to the estimated auto mode."
 
 msgid "demo.spin-progress.title"
 msgstr "Progress"
@@ -19375,7 +19399,7 @@ msgid "demo.statistic-style-class.title"
 msgstr "Styles and classes for custom semantic structures"
 
 msgid "demo.statistic-timer.description"
-msgstr "Display countdown, countdown and custom formats."
+msgstr "See timer formats, the browser onChange event at about five seconds, and the finish count."
 
 msgid "demo.statistic-timer.title"
 msgstr "timer"
@@ -19399,7 +19423,7 @@ msgid "demo.steps-clickable.title"
 msgstr "Clickable"
 
 msgid "demo.steps-custom-progress-dot.description"
-msgstr "Customize step dots with type='dot' and a named iconRender function reference."
+msgstr "Use iconRender to add a popover that displays the step index and status."
 
 msgid "demo.steps-custom-progress-dot.title"
 msgstr "Custom dot Steps"
@@ -19477,13 +19501,13 @@ msgid "demo.steps-vertical.title"
 msgstr "Vertical"
 
 msgid "demo.style-provider-layer.description"
-msgstr "Place Ant Design styles in a lower-priority CSS cascade layer."
+msgstr "Compare how the same custom rule behaves with layer disabled and enabled."
 
 msgid "demo.style-provider-layer.title"
 msgstr "CSS Cascade Layer"
 
 msgid "demo.style-provider-transformers.description"
-msgstr "Combine auto-prefixing and px-to-rem transformers with higher hash selector priority."
+msgstr "Compare the default styles with automatic prefixes, px2rem, and high-priority hash selectors enabled."
 
 msgid "demo.style-provider-transformers.title"
 msgstr "Style Transformers"
@@ -19843,7 +19867,7 @@ msgid "demo.tabs-extra.title"
 msgstr "Extra content"
 
 msgid "demo.tabs-icon.description"
-msgstr "Display icons in tab labels."
+msgstr "Compare Ant Design icons with a directly rendered SVG icon."
 
 msgid "demo.tabs-icon.title"
 msgstr "Icon"
@@ -20128,7 +20152,7 @@ msgid "demo.tooltip-auto-adjust.description"
 msgstr "Automatically adjust floating layer and arrow position when close to container edge"
 
 msgid "demo.tooltip-auto-adjust.title"
-msgstr "Welt offset"
+msgstr "Adjust placement automatically"
 
 msgid "demo.tooltip-basic.description"
 msgstr "The simplest way to use text prompts"
@@ -20191,7 +20215,7 @@ msgid "demo.loading-bar-custom.title"
 msgstr "Custom Appearance"
 
 msgid "demo.tour-actions.description"
-msgstr "Keep the default action button and append the current step information."
+msgstr "Keep the default controls and let users skip the tour before the final step."
 
 msgid "demo.tour-actions.title"
 msgstr "Custom action buttons"
@@ -20281,7 +20305,7 @@ msgid "demo.transfer-one-way.title"
 msgstr "One-way style"
 
 msgid "demo.transfer-pagination.description"
-msgstr "Enable pagination for larger datasets and combine it with search and one-way mode."
+msgstr "Page through 2,000 records and move items in either direction."
 
 msgid "demo.transfer-pagination.title"
 msgstr "Pagination"
@@ -20551,7 +20575,7 @@ msgid "demo.upload-custom-list.title"
 msgstr "Customize action icons and file information"
 
 msgid "demo.upload-custom-preview.description"
-msgstr "Generate custom thumbnails through a named browser function."
+msgstr "Generate a thumbnail for the selected image in the browser."
 
 msgid "demo.upload-custom-preview.title"
 msgstr "Custom preview"
@@ -20635,7 +20659,7 @@ msgid "demo.watermark-basic.title"
 msgstr "Basic"
 
 msgid "demo.watermark-config.description"
-msgstr "Adjust watermark content, rotation angle and spacing in real time through Dash callback"
+msgstr "Adjust the content, font, rotation, stacking order, and horizontal and vertical spacing and offsets."
 
 msgid "demo.watermark-config.title"
 msgstr "Custom configuration"
@@ -23770,16 +23794,16 @@ msgid "page.lottie.title"
 msgstr "Lottie"
 
 msgid "demo.pagination-custom-size-changer.title"
-msgstr "Custom Page-Size Selector"
+msgstr "Custom components"
 
 msgid "demo.pagination-custom-size-changer.description"
-msgstr "Use a named JavaScript component factory through components.sizeChanger."
+msgstr "Use a number input as components.sizeChanger so any positive integer can be entered as the page size."
 
 msgid "demo.tabs-overflow-popup.title"
-msgstr "Custom Overflow Menu"
+msgstr "Searchable overflow menu"
 
 msgid "demo.tabs-overflow-popup.description"
-msgstr "Customize the overflow dropdown through more.popupRender."
+msgstr "Use more.popupRender to search tabs in the overflow menu and show an empty state when nothing matches."
 
 msgid "demo.mentions-popup-render.title"
 msgstr "Custom Suggestions Panel"
@@ -23851,7 +23875,7 @@ msgid "demo.listy-scroll-to.title"
 msgstr "Imperative Scrolling"
 
 msgid "demo.listy-scroll-to.description"
-msgstr "Update scrollTo from a Dash callback to reach the top or a specific item."
+msgstr "Scroll to the top, an item, or a group, select its alignment, and see the live scrollTop."
 
 msgid "demo.table-column-components.title"
 msgstr "JSX-style API"
@@ -26982,3 +27006,844 @@ msgstr "Retail Stores"
 
 msgid "content.总营收目标"
 msgstr "Total Revenue Target"
+
+msgid "api.DirectoryTree.scrollTo"
+msgstr "Scroll to a visible node by key after rendering. Expand its ancestors first or in the same update. Change requestId to repeat the request."
+
+msgid "api.Form.valid"
+msgstr "Latest result of silent validation, emitted when validateOnly is enabled."
+
+msgid "api.Form.validateOnly"
+msgstr "Validate on field changes without displaying field errors. Normal submission still validates and shows errors."
+
+msgid "api.StatisticTimer.onChange"
+msgstr "Named browser function called with the elapsed or remaining milliseconds on each tick."
+
+msgid "api.Tooltip.forceAlign"
+msgstr "Realign the open tooltip after rendering whenever this request number changes."
+
+msgid "api.Transfer.listRender"
+msgstr "Named function that renders a list using Ant Design's list render props. Return undefined for the default list."
+
+msgid "api.Tree.scrollTo"
+msgstr "Scroll to a visible node by key after rendering. Expand its ancestors first or in the same update. Change requestId to repeat the request."
+
+msgid "content.Button 独立主题色"
+msgstr "Button primary color override"
+
+msgid "content.不使用 layer"
+msgstr "Without layer"
+
+msgid "content.两条流光使用不同的颜色、线宽和尺寸。"
+msgstr "The two beams use different colors, line widths, and sizes."
+
+msgid "content.主按钮"
+msgstr "Primary button"
+
+msgid "content.使用 layer"
+msgstr "With layer"
+
+msgid "content.删除所选项目？"
+msgstr "Delete the selected items?"
+
+msgid "content.同一条自定义背景规则仅覆盖启用了 layer 的按钮。"
+msgstr "The same custom background rule overrides only the button with layer enabled."
+
+msgid "content.增加底部偏移"
+msgstr "Increase bottom offset"
+
+msgid "content.增加顶部偏移"
+msgstr "Increase top offset"
+
+msgid "content.打开确认框"
+msgstr "Open confirmation"
+
+msgid "content.最多一条消息，通知显示在左下角。"
+msgstr "Up to one message; notifications appear at the bottom left."
+
+msgid "content.最多三条消息，通知显示在右上角。"
+msgstr "Up to three messages; notifications appear at the top right."
+
+msgid "content.独立流光配置"
+msgstr "Per-beam configuration"
+
+msgid "content.转换后：2.5rem"
+msgstr "Transformed: 2.5rem"
+
+msgid "content.颜色选择器清除图标的斜线长度从 40px 转为 2.5rem；组件的内联样式不参与转换。"
+msgstr "The diagonal in the color picker's clear icon changes from 40px to 2.5rem. Component inline styles are not transformed."
+
+msgid "content.默认样式：40px"
+msgstr "Default: 40px"
+
+msgid "demo.config-provider-feedback-context.description"
+msgstr "React static methods use holderRender. Dash opens feedback inside a scoped App so overlays inherit theme, locale, and size without changing global static configuration."
+
+msgid "demo.config-provider-feedback-context.title"
+msgstr "Feedback Instance Context"
+
+msgid "content.将鼠标移到步骤点上。"
+msgstr "Hover over the step dot."
+
+msgid "content.搜索标签页"
+msgstr "Search tabs"
+
+msgid "content.未找到匹配的标签页"
+msgstr "No matching tabs"
+
+msgid "content.步骤"
+msgstr "Step"
+
+msgid "content.点击了主按钮。"
+msgstr "The main button was clicked."
+
+msgid "content.点击了菜单项。"
+msgstr "A menu item was clicked."
+
+msgid "demo.breadcrumb-routes.description"
+msgstr "Use title, path, and menu in items to represent the paths and child route menu from the legacy routes demo without configuring actual page routes."
+
+msgid "demo.breadcrumb-routes.title"
+msgstr "Route breadcrumbs"
+
+msgid "content.8 到 12 之间的质数"
+msgstr "Prime number between 8 and 12"
+
+msgid "content.8 到 12 之间的质数是 11。"
+msgstr "The prime number between 8 and 12 is 11."
+
+msgid "content.Ant Design 图标"
+msgstr "Ant Design icon"
+
+msgid "content.下载图片"
+msgstr "Download image"
+
+msgid "content.中文"
+msgstr "Chinese"
+
+msgid "content.主题主色："
+msgstr "Primary theme color:"
+
+msgid "content.今天"
+msgstr "Today"
+
+msgid "content.从上层填充"
+msgstr "Fill from parent"
+
+msgid "content.从视口顶部偏移 20px。"
+msgstr "Offset 20 px from the top of the viewport."
+
+msgid "content.代码发布"
+msgstr "Code release"
+
+msgid "content.保存失败，请重试。"
+msgstr "Could not save. Try again."
+
+msgid "content.保存标签"
+msgstr "Save tag"
+
+msgid "content.保留默认按钮，并在其前面添加辅助操作。"
+msgstr "Keep the default buttons and add a secondary action before them."
+
+msgid "content.内容加载完成。"
+msgstr "The content has loaded."
+
+msgid "content.内容区域"
+msgstr "Content area"
+
+msgid "content.冬至"
+msgstr "Winter Solstice"
+
+msgid "content.函数式语义样式"
+msgstr "Function-based semantic styles"
+
+msgid "content.删除确认"
+msgstr "Confirm deletion"
+
+msgid "content.前往 Alert 页面"
+msgstr "Go to the Alert page"
+
+msgid "content.可拖拽对话框"
+msgstr "Draggable dialog"
+
+msgid "content.响应式宽度"
+msgstr "Responsive width"
+
+msgid "content.图片预览"
+msgstr "Image preview"
+
+msgid "content.垂直偏移"
+msgstr "Vertical offset"
+
+msgid "content.垂直居中的对话框。"
+msgstr "A vertically centered dialog."
+
+msgid "content.垂直间距"
+msgstr "Vertical spacing"
+
+msgid "content.处暑"
+msgstr "End of Heat"
+
+msgid "content.夏至"
+msgstr "Summer Solstice"
+
+msgid "content.外层弹框"
+msgstr "Outer dialog"
+
+msgid "content.大寒"
+msgstr "Major Cold"
+
+msgid "content.大暑"
+msgstr "Major Heat"
+
+msgid "content.大雪"
+msgstr "Heavy Snow"
+
+msgid "content.头像数量"
+msgstr "Avatar count"
+
+msgid "content.字号"
+msgstr "Font size"
+
+msgid "content.定位分组"
+msgstr "Scroll to group"
+
+msgid "content.定位到 0-3-3-3-3"
+msgstr "Scroll to 0-3-3-3-3"
+
+msgid "content.寒露"
+msgstr "Cold Dew"
+
+#, python-brace-format
+msgid "content.将在 {seconds} 秒后关闭"
+msgstr "Closes in {seconds} seconds"
+
+msgid "content.将溢出项计入上限"
+msgstr "Include overflow in the limit"
+
+msgid "content.小寒"
+msgstr "Minor Cold"
+
+msgid "content.小暑"
+msgstr "Minor Heat"
+
+msgid "content.小满"
+msgstr "Grain Buds"
+
+msgid "content.小雪"
+msgstr "Light Snow"
+
+msgid "content.层级"
+msgstr "Stacking order"
+
+msgid "content.已取消"
+msgstr "Canceled"
+
+msgid "content.已安排稍后处理。"
+msgstr "Set aside for later."
+
+msgid "content.已确认"
+msgstr "Confirmed"
+
+msgid "content.布局变化后仍与触发元素对齐。"
+msgstr "The tooltip stays aligned after the layout changes."
+
+msgid "content.应用上下文"
+msgstr "Application context"
+
+msgid "content.开始上传"
+msgstr "Start Upload"
+
+msgid "content.异步内容加载完成。"
+msgstr "Asynchronous content loaded."
+
+msgid "content.异步确认"
+msgstr "Asynchronous confirmation"
+
+msgid "content.当前进度："
+msgstr "Current progress: "
+
+msgid "content.您的账户尚不具备申请资格。"
+msgstr "Your account is not eligible to apply yet."
+
+msgid "content.您的账户已被冻结。"
+msgstr "Your account has been frozen."
+
+msgid "content.惊蛰"
+msgstr "Awakening of Insects"
+
+msgid "content.手动更新和移除"
+msgstr "Update and remove"
+
+msgid "content.打开 Promise 确认框"
+msgstr "Open Promise confirmation"
+
+msgid "content.打开倒计时"
+msgstr "Start countdown"
+
+msgid "content.打开内层弹框"
+msgstr "Open inner dialog"
+
+msgid "content.打开可拖拽对话框"
+msgstr "Open draggable dialog"
+
+msgid "content.打开外层弹框"
+msgstr "Open outer dialog"
+
+msgid "content.打开路由确认框"
+msgstr "Open navigation dialog"
+
+msgid "content.拖动标题可在视口内移动对话框。"
+msgstr "Drag the title to move the dialog within the viewport."
+
+msgid "content.文件预览：示例报告"
+msgstr "File preview: Sample report"
+
+msgid "content.新增标签"
+msgstr "Add tag"
+
+msgid "content.新增选项"
+msgstr "Add option"
+
+msgid "content.无法加载内容，请重试。"
+msgstr "Could not load the content. Try again."
+
+msgid "content.日期选择器"
+msgstr "Date picker"
+
+msgid "content.明天"
+msgstr "Tomorrow"
+
+msgid "content.春分"
+msgstr "Spring Equinox"
+
+msgid "content.是否继续？"
+msgstr "Continue?"
+
+msgid "content.显示详情"
+msgstr "Show details"
+
+msgid "content.普通确认"
+msgstr "Basic confirmation"
+
+msgid "content.服务已恢复"
+msgstr "Service restored"
+
+msgid "content.未来 30 天"
+msgstr "Next 30 days"
+
+msgid "content.未来 7 天"
+msgstr "Next 7 days"
+
+msgid "content.标签名称"
+msgstr "Tag name"
+
+msgid "content.标题中的图标与正文垂直居中。"
+msgstr "The icon and title text are vertically centered."
+
+msgid "content.模拟失败"
+msgstr "Simulate failure"
+
+msgid "content.模拟异步加载"
+msgstr "Simulate async loading"
+
+msgid "content.模拟操作失败"
+msgstr "Simulate a failed operation"
+
+msgid "content.此模态框按断点选择宽度。"
+msgstr "This dialog selects its width at viewport breakpoints."
+
+msgid "content.气泡保持在可见区域内。"
+msgstr "The popup stays within the visible area."
+
+msgid "content.水平偏移"
+msgstr "Horizontal offset"
+
+msgid "content.水平间距"
+msgstr "Horizontal spacing"
+
+msgid "content.添加照片"
+msgstr "Add photos"
+
+msgid "content.清明"
+msgstr "Pure Brightness"
+
+msgid "content.滚动查看贴边偏移"
+msgstr "Scroll to see edge adjustment"
+
+msgid "content.滚动示例区域"
+msgstr "Scroll the example"
+
+msgid "content.独立显示提示"
+msgstr "Show standalone message"
+
+msgid "content.独立显示通知"
+msgstr "Show standalone notification"
+
+msgid "content.生成图片"
+msgstr "Generate image"
+
+msgid "content.白露"
+msgstr "White Dew"
+
+msgid "content.确认日期"
+msgstr "Confirm date"
+
+msgid "content.示例水印"
+msgstr "Sample watermark"
+
+msgid "content.禁用确定按钮"
+msgstr "Disable the OK button"
+
+msgid "content.离开页面时销毁对话框"
+msgstr "Remove a dialog on navigation"
+
+msgid "content.秋分"
+msgstr "Autumn Equinox"
+
+msgid "content.移除末项"
+msgstr "Remove last tag"
+
+msgid "content.立冬"
+msgstr "Start of Winter"
+
+msgid "content.立即关闭"
+msgstr "Close now"
+
+msgid "content.立即申请"
+msgstr "Apply now"
+
+msgid "content.立即解冻"
+msgstr "Unfreeze now"
+
+msgid "content.立夏"
+msgstr "Start of Summer"
+
+msgid "content.立春"
+msgstr "Start of Spring"
+
+msgid "content.立秋"
+msgstr "Start of Autumn"
+
+msgid "content.第三方 SVG 图标"
+msgstr "Third-party SVG icon"
+
+msgid "content.等待 5 秒阈值"
+msgstr "Waiting for the five-second threshold"
+
+msgid "content.等待浏览器中的异步任务结束后关闭。"
+msgstr "Close after the browser finishes the asynchronous task."
+
+msgid "content.网址"
+msgstr "Website"
+
+msgid "content.联系管理员解冻账户。"
+msgstr "Contact an administrator to unfreeze the account."
+
+msgid "content.自定义日期"
+msgstr "Custom date"
+
+msgid "content.自定义页脚渲染函数"
+msgstr "Custom footer render function"
+
+msgid "content.节点 0"
+msgstr "Node 0"
+
+msgid "content.节点 1"
+msgstr "Node 1"
+
+msgid "content.节点 1-0"
+msgstr "Node 1-0"
+
+msgid "content.节点 1-1"
+msgstr "Node 1-1"
+
+msgid "content.节点 2"
+msgstr "Node 2"
+
+msgid "content.芒种"
+msgstr "Grain in Ear"
+
+msgid "content.范围"
+msgstr "Range"
+
+msgid "content.范围选择器"
+msgstr "Range picker"
+
+msgid "content.裁切图片"
+msgstr "Crop image"
+
+msgid "content.视频预览"
+msgstr "Video preview"
+
+msgid "content.触发元素"
+msgstr "Trigger"
+
+msgid "content.设计原则、常用模式与设计资源可帮助团队更高效地构建产品。"
+msgstr "Design principles, common patterns, and design resources help teams build products more efficiently."
+
+msgid "content.说明"
+msgstr "Description"
+
+msgid "content.请查看最新公告"
+msgstr "Check the latest announcements"
+
+msgid "content.请核对资格要求后再提交。"
+msgstr "Review the eligibility requirements before submitting."
+
+msgid "content.谷雨"
+msgstr "Grain Rain"
+
+msgid "content.质数是大于 1 且只有 1 和自身两个正因数的自然数。"
+msgstr "A prime is a natural number greater than 1 with exactly two positive divisors: 1 and itself."
+
+msgid "content.贴边偏移"
+msgstr "Shift at edges"
+
+msgid "content.贴边偏移滚动区域"
+msgstr "Scroll area for edge adjustment"
+
+msgid "content.距离顶部 20px"
+msgstr "20 px from the top"
+
+msgid "content.跳过"
+msgstr "Skip"
+
+msgid "content.输入新选项"
+msgstr "Enter a new option"
+
+msgid "content.选择一年中的日期"
+msgstr "Choose a day of the year"
+
+msgid "content.选择图片"
+msgstr "Select an image"
+
+msgid "content.选择文件"
+msgstr "Select files"
+
+msgid "content.选择要编辑的标签"
+msgstr "Select a tag to edit"
+
+msgid "content.重新显示"
+msgstr "Show again"
+
+msgid "content.重试"
+msgstr "Retry"
+
+msgid "content.雨水"
+msgstr "Spring Rain"
+
+msgid "content.霜降"
+msgstr "Frost Descent"
+
+msgid "content.靠近边缘时，文字提示会调整位置。"
+msgstr "The tooltip adjusts its position near an edge."
+
+msgid "content.靠近边缘时，气泡卡片会调整位置。"
+msgstr "The popover adjusts its position near an edge."
+
+msgid "content.面板日期"
+msgstr "Panel date"
+
+msgid "content.面板日期：2017-01-25"
+msgstr "Panel date: 2017-01-25"
+
+msgid "content.页脚文案由当前语言决定。"
+msgstr "The current language determines the footer labels."
+
+msgid "content.顶部对话框"
+msgstr "Top-aligned dialog"
+
+msgid "demo.alert-error-fallback.description"
+msgstr "Show a retryable error with a Dash callback. This does not catch React render errors."
+
+msgid "demo.alert-error-fallback.title"
+msgstr "Error fallback and recovery"
+
+msgid "demo.alert-loop-banner.description"
+msgstr "Announcements rotate automatically and pause on hover."
+
+msgid "demo.alert-loop-banner.title"
+msgstr "Rotating announcements"
+
+msgid "demo.alert-smooth-close.description"
+msgstr "Wait for the close animation before unmounting the alert, then show it again."
+
+msgid "demo.alert-smooth-close.title"
+msgstr "Smooth removal"
+
+msgid "demo.avatar-max-count.description"
+msgstr "Choose whether the +N avatar counts toward the three visible slots."
+
+msgid "demo.avatar-max-count.title"
+msgstr "Include overflow in the display limit"
+
+msgid "demo.calendar-lunar.description"
+msgstr "Show lunar dates in Gregorian cells, with solar terms from the Hong Kong Observatory's 2026 calendar."
+
+msgid "demo.calendar-lunar.title"
+msgstr "Chinese lunar calendar"
+
+msgid "demo.collapse-panel-icons.description"
+msgstr "Compare the alignment of Ant Design and bare SVG icons in panel titles."
+
+msgid "demo.collapse-panel-icons.title"
+msgstr "Panel title icons"
+
+msgid "demo.date-picker-buddhist-era.description"
+msgstr "Display dates, times, and panel years in the Buddhist Era while keeping Dash values Gregorian."
+
+msgid "demo.date-picker-buddhist-era.title"
+msgstr "Buddhist Era"
+
+msgid "demo.date-picker-custom-cells.description"
+msgstr "Highlight the first day of each month and every 15 minutes without changing how users make a selection."
+
+msgid "demo.date-picker-custom-cells.title"
+msgstr "Custom Cells"
+
+msgid "demo.date-picker-custom-panel.description"
+msgstr "Replace the date panel with a slider for choosing any day of the year."
+
+msgid "demo.date-picker-custom-panel.title"
+msgstr "Custom Panel"
+
+msgid "demo.date-picker-external-panel.description"
+msgstr "Choose a preset from a dropdown, or open a separate date or range panel."
+
+msgid "demo.date-picker-external-panel.title"
+msgstr "External Panels"
+
+msgid "demo.date-picker-prefix-suffix.description"
+msgstr "Add text prefixes and custom suffixes to date and range pickers."
+
+msgid "demo.date-picker-prefix-suffix.title"
+msgstr "Prefix and Suffix"
+
+msgid "demo.form-manual-validation.description"
+msgstr "Listen to the number input directly and update the FormItem validation status and help text as the number changes."
+
+msgid "demo.form-manual-validation.title"
+msgstr "Handle Form Data Manually"
+
+msgid "demo.form-parent-fields.description"
+msgstr "Edits update parent state, and the parent can write values back to the form through fields."
+
+msgid "demo.form-parent-fields.title"
+msgstr "Store Form Data in a Parent Component"
+
+msgid "demo.form-validate-only.description"
+msgstr "Check whether the form is ready to submit without showing validation errors."
+
+msgid "demo.form-validate-only.title"
+msgstr "Validate Only"
+
+msgid "demo.image-nested.description"
+msgstr "Open individual images and photo galleries inside nested dialogs."
+
+msgid "demo.image-nested.title"
+msgstr "Nested previews"
+
+msgid "demo.image-preview-content.description"
+msgstr "Use imageRender to play a video in the preview and hide the default toolbar."
+
+msgid "demo.image-preview-content.title"
+msgstr "Custom preview content"
+
+msgid "demo.image-toolbar.description"
+msgstr "Keep the preview controls and add a link to download the current original image."
+
+msgid "demo.image-toolbar.title"
+msgstr "Custom toolbar"
+
+msgid "demo.input-number-allow-clear.description"
+msgstr "Clear a standard number input, an input with a unit, or a spinner."
+
+msgid "demo.input-number-allow-clear.title"
+msgstr "Clear Icon"
+
+msgid "demo.listy-horizontal.description"
+msgstr "Set scrollWidth on the virtual list and scroll horizontally to see columns beyond the container."
+
+msgid "demo.listy-horizontal.title"
+msgstr "Horizontal scrolling"
+
+msgid "demo.message-standalone.description"
+msgstr "Use a separate Message instance to show the same feedback without calling a React static method."
+
+msgid "demo.message-standalone.title"
+msgstr "Standalone message"
+
+msgid "demo.modal-confirmation.description"
+msgstr "Compare basic confirmation, custom buttons, and a disabled button. Retry after an asynchronous failure, or close on success."
+
+msgid "demo.modal-confirmation.title"
+msgstr "Confirmation dialogs"
+
+msgid "demo.modal-context.description"
+msgstr "A dialog in a local App inherits its theme and language. Dash callbacks read the scoped value and display the confirmation result."
+
+msgid "demo.modal-context.title"
+msgstr "Application context"
+
+msgid "demo.modal-draggable.description"
+msgstr "Wrap the dialog with modalRender and constrain title dragging to the viewport."
+
+msgid "demo.modal-draggable.title"
+msgstr "Draggable dialog"
+
+msgid "demo.modal-footer-render.description"
+msgstr "Extend the footer with a named render function and reuse the built-in OK and Cancel buttons."
+
+msgid "demo.modal-footer-render.title"
+msgstr "Custom footer render function"
+
+msgid "demo.modal-locale.description"
+msgstr "Use ConfigProvider to change the language of the default footer buttons."
+
+msgid "demo.modal-locale.title"
+msgstr "Internationalization"
+
+msgid "demo.modal-manual.description"
+msgstr "Update the controlled dialog during a countdown and close it when time runs out or the button is clicked."
+
+msgid "demo.modal-manual.title"
+msgstr "Update and remove"
+
+msgid "demo.modal-position.description"
+msgstr "Compare a fixed top offset with vertical centering."
+
+msgid "demo.modal-position.title"
+msgstr "Custom position"
+
+msgid "demo.modal-route.description"
+msgstr "Follow a link from the dialog. The controlled dialog unmounts with the original page."
+
+msgid "demo.modal-route.title"
+msgstr "Remove a dialog on navigation"
+
+msgid "demo.notification-context.description"
+msgstr "The notification reads the input in this example and uses the local App placement and theme."
+
+msgid "demo.notification-context.title"
+msgstr "Application context"
+
+msgid "demo.notification-custom-icon.description"
+msgstr "Replace the default notification icon with a Dash icon."
+
+msgid "demo.notification-custom-icon.title"
+msgstr "Custom icon"
+
+msgid "demo.notification-progress-color.description"
+msgstr "Use the local theme's progressBg token to set the progress bar gradient."
+
+msgid "demo.notification-progress-color.title"
+msgstr "Custom progress bar color"
+
+msgid "demo.notification-standalone.description"
+msgstr "Use a separate notification instance to show the same feedback without calling a React static method."
+
+msgid "demo.notification-standalone.title"
+msgstr "Standalone notification"
+
+msgid "demo.popconfirm-promise.description"
+msgstr "A clientside callback waits for a Promise to settle before closing, without a server round trip."
+
+msgid "demo.popconfirm-promise.title"
+msgstr "Asynchronous close with a Promise"
+
+msgid "demo.popconfirm-shift.description"
+msgstr "Scroll the container to see how the open popup adjusts near the visible edges."
+
+msgid "demo.popconfirm-shift.title"
+msgstr "Shift at the edge"
+
+msgid "demo.popover-shift.description"
+msgstr "Scroll the example to see the open popover flip and shift at the edges."
+
+msgid "demo.popover-shift.title"
+msgstr "Shift at edges"
+
+msgid "demo.table-expand-all.description"
+msgstr "Use the header button to expand or collapse expandable rows on the current page without affecting other pages."
+
+msgid "demo.table-expand-all.title"
+msgstr "Expand all rows"
+
+msgid "demo.tag-animation.description"
+msgstr "Animate tags as they are added and removed."
+
+msgid "demo.tag-animation.title"
+msgstr "Animate tags"
+
+msgid "demo.tag-draggable.description"
+msgstr "Drag tags to reorder them and commit the final order on drop."
+
+msgid "demo.tag-draggable.title"
+msgstr "Draggable tags"
+
+msgid "demo.tag-dynamic.description"
+msgstr "Enter and save a new tag, select an existing tag to edit it, or close individual tags."
+
+msgid "demo.tag-dynamic.title"
+msgstr "Add, edit, and remove tags"
+
+msgid "demo.tooltip-force-align.description"
+msgstr "When asynchronous content moves the trigger, forceAlign realigns the open tooltip."
+
+msgid "demo.tooltip-force-align.title"
+msgstr "Realign after a layout change"
+
+msgid "demo.tooltip-shift.description"
+msgstr "Scroll the example to see the open tooltip flip and shift at the edges."
+
+msgid "demo.tooltip-shift.title"
+msgstr "Shift at edges"
+
+msgid "demo.transfer-table.description"
+msgstr "Search, select, and move rows between two tables."
+
+msgid "demo.transfer-table.title"
+msgstr "Table Transfer"
+
+msgid "demo.transfer-tree.description"
+msgstr "Check tree nodes to move them. Transferred nodes are disabled in the source tree."
+
+msgid "demo.transfer-tree.title"
+msgstr "Tree Transfer"
+
+msgid "demo.tree-scroll-to-nested.description"
+msgstr "Expand the target node's ancestors, then scroll the virtual list to bring it into view."
+
+msgid "demo.tree-scroll-to-nested.title"
+msgstr "Scroll to a nested node"
+
+msgid "demo.upload-crop-list.description"
+msgstr "Crop and upload images, then keep and preview multiple cropped results in the photo list."
+
+msgid "demo.upload-crop-list.title"
+msgstr "Crop Images Before Upload"
+
+msgid "demo.upload-manual.description"
+msgstr "Queue selected files and send them to the local endpoint only after clicking Start Upload."
+
+msgid "demo.upload-manual.title"
+msgstr "Manual Upload"
+
+msgid "demo.upload-oss.description"
+msgstr "Send a form with an object key and mock signature fields to a local endpoint. No real credentials are used."
+
+msgid "demo.upload-oss.title"
+msgstr "Alibaba Cloud OSS (Local Simulation)"
+
+msgid "demo.upload-photo-wall.description"
+msgstr "Upload, preview, and remove images in a controlled photo list."
+
+msgid "demo.upload-photo-wall.title"
+msgstr "Photo Wall"
+
+msgid "demo.upload-transform.description"
+msgstr "Add a watermark, convert the image to PNG in the browser, and upload the transformed file."
+
+msgid "demo.upload-transform.title"
+msgstr "Transform a File Before Upload"

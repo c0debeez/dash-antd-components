@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dash import html
+from dash import dcc, html
 
 import dash_antd_components as dac
 
@@ -138,10 +138,11 @@ def children():
                     dac.Paragraph("在中后台产品中，骨架屏可以在网络较慢时先展示页面结构，减少等待过程中的空白感。"),
                 ],
                 id="skeleton-children-content",
-                loading=True,
+                loading=False,
                 active=True,
             ),
-            dac.Button("显示内容", id="skeleton-children-toggle"),
+            dac.Button("重新加载", id="skeleton-children-toggle"),
+            dcc.Interval(id="skeleton-children-timer", interval=3000, max_intervals=1, disabled=True),
         ],
         vertical=True,
         gap="medium",
@@ -155,32 +156,18 @@ def list_skeleton():
             dac.Switch(
                 id="skeleton-list-switch",
                 checked=False,
-                checkedChildren="显示骨架",
-                unCheckedChildren="显示内容",
+                checkedChildren="显示内容",
+                unCheckedChildren="显示骨架",
                 style={"width": "fit-content"},
             ),
             html.Div(
                 [
                     dac.Skeleton(
-                        dac.Flex(
-                            [
-                                dac.Avatar(src=f"https://api.dicebear.com/10.x/lorelei/svg?seed={index}"),
-                                dac.Flex(
-                                    [
-                                        dac.Text(titles[index], strong=True),
-                                        dac.Text("Ant Design 是一套企业级 UI 设计语言", type="secondary"),
-                                    ],
-                                    vertical=True,
-                                    gap=4,
-                                ),
-                            ],
-                            gap="medium",
-                            align="center",
-                        ),
+                        skeleton_list_item(titles[index], index),
                         id={"type": "skeleton-list-item", "index": index},
                         active=True,
                         avatar=True,
-                        loading=False,
+                        loading=True,
                         paragraph={"rows": 1},
                     )
                     for index in range(3)
@@ -190,6 +177,52 @@ def list_skeleton():
         ],
         vertical=True,
         gap="medium",
+    )
+
+
+def skeleton_list_item(title, index):
+    return dac.Flex(
+        [
+            dac.Flex(
+                [
+                    dac.Flex(
+                        [
+                            dac.Avatar(src=f"https://api.dicebear.com/10.x/lorelei/svg?seed={index}"),
+                            dac.Flex(
+                                [
+                                    html.A(title, href="https://ant.design/"),
+                                    dac.Text("Ant Design 是一套企业级 UI 设计语言", type="secondary"),
+                                ],
+                                vertical=True,
+                            ),
+                        ],
+                        gap="small",
+                        align="center",
+                    ),
+                    dac.Text("设计原则、常用模式与设计资源可帮助团队更高效地构建产品。"),
+                    dac.Space(
+                        [
+                            dac.Space([dac.Icon(icon="star-outlined"), "156"]),
+                            dac.Space([dac.Icon(icon="like-outlined"), "156"]),
+                            dac.Space([dac.Icon(icon="message-outlined"), "2"]),
+                        ],
+                        separator="|",
+                    ),
+                ],
+                vertical=True,
+                gap="small",
+                flex="1 1 240px",
+            ),
+            html.Img(
+                src="https://gw.alipayobjects.com/zos/rmsportal/mqaQswcyDLcXyDKnZfES.png",
+                alt="Ant Design",
+                width=200,
+                style={"maxWidth": "100%", "objectFit": "contain"},
+            ),
+        ],
+        align="start",
+        gap="medium",
+        wrap=True,
     )
 
 
@@ -226,24 +259,27 @@ def semantic_style():
 
 CHILDREN_CALLBACK = """@app.callback(
     Output("skeleton-children-content", "loading"),
-    Output("skeleton-children-toggle", "children"),
+    Output("skeleton-children-toggle", "disabled"),
+    Output("skeleton-children-timer", "disabled"),
+    Output("skeleton-children-timer", "n_intervals"),
     Input("skeleton-children-toggle", "n_clicks"),
-    State("skeleton-children-content", "loading"),
+    Input("skeleton-children-timer", "n_intervals"),
     prevent_initial_call=True,
 )
-def toggle_skeleton_content(_, loading):
-    if not loading:
-        time.sleep(1)
-    next_loading = not loading
-    return next_loading, "显示内容" if next_loading else "重新加载"
+def toggle_skeleton_content(_, ticks):
+    if ctx.triggered_id == "skeleton-children-toggle":
+        return True, True, False, 0
+    if ticks:
+        return False, False, True, no_update
+    return (no_update,) * 4
 """
 
 LIST_CALLBACK = """@app.callback(
     Output({"type": "skeleton-list-item", "index": ALL}, "loading"),
     Input("skeleton-list-switch", "checked"),
 )
-def toggle_skeleton_list(loading):
-    return [loading] * 3
+def toggle_skeleton_list(show_content):
+    return [not show_content] * 3
 """
 
 ELEMENT_CALLBACK = """@app.callback(

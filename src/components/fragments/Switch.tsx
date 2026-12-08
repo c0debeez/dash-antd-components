@@ -25,15 +25,17 @@ const Switch = (props: SwitchProps) => {
     const resolvedProps = resolveAntdProps(antdProps as unknown as Record<string, unknown>) as React.ComponentProps<
         typeof AntdSwitch
     >;
+    const onFieldChange = resolvedProps.onChange;
     const Component = AntdSwitch as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const onChange = useCallback(
-        (checked: boolean) => {
+        (checked: boolean, event: React.MouseEvent<HTMLButtonElement>) => {
+            onFieldChange?.(checked, event);
             setProps?.({
                 checked,
                 ...("value" in props ? { value: checked } : {}),
             });
         },
-        [props, setProps]
+        [onFieldChange, props, setProps]
     );
     const onClick = useCallback(
         (checked: boolean) =>

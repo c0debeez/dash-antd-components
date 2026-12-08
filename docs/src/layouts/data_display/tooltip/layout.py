@@ -164,6 +164,48 @@ def auto_adjust():
     )
 
 
+def edge_shift():
+    return html.Div(
+        [
+            html.Div(style={"width": "200%", "height": 420}),
+            html.Div(
+                dac.Tooltip(
+                    dac.Button("滚动示例区域", type="primary"),
+                    title="靠近边缘时，文字提示会调整位置。",
+                    open=True,
+                    getPopupContainer={"function": "dataDisplayTooltip.scrollViewport"},
+                    styles={"root": {"pointerEvents": "none"}},
+                ),
+                style={"position": "absolute", "top": 140, "left": "40%"},
+            ),
+        ],
+        id="tooltip-shift-viewport",
+        style={"overflow": "auto", "position": "relative", "height": 215, "border": "1px solid var(--ant-color-border)"},
+    )
+
+
+def force_align():
+    return dac.Flex(
+        [
+            dac.Button("模拟异步加载", id="tooltip-align-load"),
+            html.Div("异步内容加载完成。", id="tooltip-align-content", style={"display": "none"}),
+            dac.Tooltip(
+                dac.Button("触发元素", id="tooltip-align-trigger"),
+                title="布局变化后仍与触发元素对齐。",
+                id="tooltip-align-popup",
+                open=True,
+                trigger=[],
+                classNames={"root": "tooltip-align-preview"},
+                styles={"root": {"pointerEvents": "none"}},
+            ),
+        ],
+        vertical=True,
+        align="start",
+        gap="middle",
+        style={"minHeight": 175},
+    )
+
+
 def colorful():
     return dac.Flex(
         [
@@ -312,6 +354,35 @@ def update_tooltip_state(opened):
     return opened, f"open={opened!r}"
 """
 
+EDGE_SHIFT_JS = """
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataDisplayTooltip = dacfuncs.dataDisplayTooltip || {};
+dacfuncs.dataDisplayTooltip.scrollViewport = function (trigger) {
+    return trigger?.closest("#tooltip-shift-viewport") || document.getElementById("tooltip-shift-viewport") || document.body;
+};
+"""
+
+FORCE_ALIGN_JS = """
+async function (clicks) {
+    await new Promise((resolve) => setTimeout(resolve, 750));
+    const style = clicks % 2 ? {height: 72} : {display: "none"};
+    return [style, clicks];
+}
+""".strip()
+
+FORCE_ALIGN_CALLBACK = f"""
+from dash import Input, Output
+
+app.clientside_callback(
+    {FORCE_ALIGN_JS!r},
+    Output("tooltip-align-content", "style"),
+    Output("tooltip-align-popup", "forceAlign"),
+    Input("tooltip-align-load", "n_clicks"),
+    prevent_initial_call=True,
+)
+"""
+
+
 DEMOS = (
     DemoSpec("tooltip-basic", "tooltip", "基本", "最简单的文字提示用法", basic),
     DemoSpec("tooltip-unique", "tooltip", "平滑过渡", "同一配置范围内只显示一个文字提示", unique),
@@ -325,11 +396,28 @@ DEMOS = (
         python_callback=ARROW_CALLBACK,
     ),
     DemoSpec(
-        "tooltip-auto-adjust",
+        "tooltip-shift",
         "tooltip",
         "贴边偏移",
+        "滚动示例区域，观察常开的提示在边缘翻转并偏移。",
+        edge_shift,
+        javascript=EDGE_SHIFT_JS,
+    ),
+    DemoSpec(
+        "tooltip-auto-adjust",
+        "tooltip",
+        "自动调整位置",
         "靠近容器边缘时自动调整浮层和箭头位置",
         auto_adjust,
+    ),
+    DemoSpec(
+        "tooltip-force-align",
+        "tooltip",
+        "布局变化后重新对齐",
+        "异步内容改变触发元素的位置，通过 forceAlign 重新对齐常开的提示。",
+        force_align,
+        javascript=FORCE_ALIGN_JS,
+        python_callback=FORCE_ALIGN_CALLBACK,
     ),
     DemoSpec("tooltip-colorful", "tooltip", "多彩文字提示", "使用预设色和自定义色展示提示", colorful),
     DemoSpec(

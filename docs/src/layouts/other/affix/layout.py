@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dash import html
+from dash import Input, Output, html
 
 import dash_antd_components as dac
 
@@ -11,13 +11,17 @@ def basic():
     return html.Div(
         [
             dac.Affix(
-                dac.Button("固定在顶部", type="primary"),
-                offsetTop=20,
+                dac.Button("增加顶部偏移", id="affix-basic-top-button", type="primary"),
+                id="affix-basic-top",
+                target="#content-scroll",  # Use your own selector or omit target for window scrolling.
+                offsetTop=100,
             ),
             html.Div(style={"height": 180}),
             dac.Affix(
-                dac.Button("固定在底部"),
-                offsetBottom=20,
+                dac.Button("增加底部偏移", id="affix-basic-bottom-button", type="primary"),
+                id="affix-basic-bottom",
+                target="#content-scroll",
+                offsetBottom=100,
             ),
         ],
         style={"minHeight": 360},
@@ -29,7 +33,8 @@ def change_callback():
         [
             dac.Affix(
                 dac.Button("距顶部 120px 固定", type="primary"),
-                id="affix-change",
+                id="affix-change-observer",
+                target="#content-scroll",  # Omit target if the window itself scrolls.
                 offsetTop=120,
                 affixed=False,
             ),
@@ -107,6 +112,7 @@ def dynamic_offset():
             dac.Affix(
                 dac.Button("动态偏移固钉", type="primary"),
                 id="affix-offset",
+                target="#content-scroll",  # Omit target if the window itself scrolls.
                 offsetTop=40,
                 affixed=False,
             ),
@@ -135,9 +141,21 @@ def dynamic_offset():
     )
 
 
+def register_basic_offsets(app):
+    for edge in ("top", "bottom"):
+        app.callback(
+            Output(f"affix-basic-{edge}", f"offset{edge.title()}"),
+            Input(f"affix-basic-{edge}-button", "n_clicks"),
+        )(increase_basic_offset)
+
+
+def increase_basic_offset(clicks):
+    return 100 + (clicks or 0) * 10
+
+
 CHANGE_CALLBACK = """@app.callback(
     Output("affix-change-output", "code"),
-    Input("affix-change", "affixed"),
+    Input("affix-change-observer", "affixed"),
 )
 def show_affix_change(affixed):
     return f"affixed={bool(affixed)}"
@@ -156,12 +174,20 @@ def update_affix_offset(offset, affixed):
 
 
 DEMOS = (
-    DemoSpec("affix-basic", "affix", "基本", "将按钮固定在窗口顶部或底部", basic),
+    DemoSpec(
+        "affix-basic",
+        "affix",
+        "基本",
+        "跟随文档主滚动区，点击按钮分别增大顶部和底部偏移",
+        basic,
+        python_callback="register_basic_offsets(app)",
+        python_callback_dependencies=("register_basic_offsets",),
+    ),
     DemoSpec(
         "affix-change",
         "affix",
         "固定状态改变的回调",
-        "通过 affixed 获取当前固定状态",
+        "滚动文档主内容，通过 affixed 获取当前固定状态",
         change_callback,
         python_callback=CHANGE_CALLBACK,
     ),
@@ -179,5 +205,6 @@ DEMOS = (
         "使用 Dash 回调调整 offsetTop 并同步固定状态",
         dynamic_offset,
         python_callback=OFFSET_CALLBACK,
+        source="dash",
     ),
 )

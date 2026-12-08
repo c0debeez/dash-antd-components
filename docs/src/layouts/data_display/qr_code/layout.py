@@ -117,10 +117,15 @@ def download():
                 id="qr-code-download",
                 value=QR_VALUE,
                 type="canvas",
-                icon=QR_ICON,
-                errorLevel="H",
             ),
-            dac.Button("下载", id="qr-code-download-button", type="primary"),
+            dac.QRCode(id="qr-code-download-svg", value=QR_VALUE, type="svg"),
+            dac.Space(
+                [
+                    dac.Button("下载 PNG", id="qr-code-download-button", type="primary"),
+                    dac.Button("下载 SVG", id="qr-code-download-svg-button"),
+                ],
+                wrap=True,
+            ),
             html.Span(
                 "",
                 id="qr-code-download-result",
@@ -236,26 +241,31 @@ def resize_qr_code(size):
     return size
 """
 
-DOWNLOAD_CALLBACK = """
+DOWNLOAD_JS = """
+function () {
+    const svg = dash_clientside.callback_context.triggered_id === "qr-code-download-svg-button";
+    const element = document.querySelector(svg ? "#qr-code-download-svg svg" : "#qr-code-download canvas");
+    if (!element) return dash_clientside.no_update;
+    const href = svg
+        ? URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(element)], {type: "image/svg+xml"}))
+        : element.toDataURL("image/png");
+    const link = document.createElement("a");
+    link.download = svg ? "qr-code.svg" : "qr-code.png";
+    link.href = href;
+    link.click();
+    if (svg) setTimeout(() => URL.revokeObjectURL(href), 1000);
+    return link.download;
+}
+""".strip()
+
+DOWNLOAD_CALLBACK = f"""
+from dash import Input, Output
+
 app.clientside_callback(
-    '''
-    function (nClicks) {
-        if (!nClicks) {
-            return dash_clientside.no_update;
-        }
-        const canvas = document.querySelector("#qr-code-download canvas");
-        if (!canvas) {
-            return "未找到二维码画布";
-        }
-        const link = document.createElement("a");
-        link.download = "qr-code.png";
-        link.href = canvas.toDataURL("image/png");
-        link.click();
-        return document.documentElement.lang === "en-us" ? "Downloaded" : "已下载";
-    }
-    ''',
+    {DOWNLOAD_JS!r},
     Output("qr-code-download-result", "children"),
     Input("qr-code-download-button", "n_clicks"),
+    Input("qr-code-download-svg-button", "n_clicks"),
     prevent_initial_call=True,
 )
 """
@@ -297,9 +307,10 @@ DEMOS = (
         "qr-code-download",
         "qr-code",
         "下载二维码",
-        "将 Canvas 二维码下载为 PNG 文件",
+        "下载 Canvas 渲染的 PNG 或可缩放的 SVG 文件。",
         download,
         python_callback=DOWNLOAD_CALLBACK,
+        javascript=DOWNLOAD_JS,
     ),
     DemoSpec("qr-code-error-level", "qr-code", "纠错比例", "比较四种纠错等级", error_level),
     DemoSpec("qr-code-advanced", "qr-code", "高级用法", "结合 Popover 展示紧凑二维码", advanced),

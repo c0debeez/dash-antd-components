@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dash import html
+from dash import dcc, html
 
 import dash_antd_components as dac
 
@@ -48,12 +48,17 @@ def notice_calendar():
 def selectable():
     return dac.Flex(
         [
+            dcc.Store(
+                id="calendar-select-labels",
+                data={"panel": "面板日期", "selected": "您选择的日期"},
+            ),
             dac.Alert(
                 id="calendar-select-alert",
                 title="您选择的日期：2017-01-25",
                 type="info",
                 showIcon=True,
             ),
+            html.Div("面板日期：2017-01-25", id="calendar-select-panel"),
             dac.Calendar(
                 id="calendar-select",
                 value="2017-01-25",
@@ -62,6 +67,37 @@ def selectable():
         ],
         vertical=True,
         gap="medium",
+    )
+
+
+def lunar_calendar():
+    # https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2026e.pdf
+    terms = [
+        (5, "小寒", 20, "大寒"),
+        (4, "立春", 18, "雨水"),
+        (5, "惊蛰", 20, "春分"),
+        (5, "清明", 20, "谷雨"),
+        (5, "立夏", 21, "小满"),
+        (5, "芒种", 21, "夏至"),
+        (7, "小暑", 23, "大暑"),
+        (7, "立秋", 23, "处暑"),
+        (7, "白露", 23, "秋分"),
+        (8, "寒露", 23, "霜降"),
+        (7, "立冬", 22, "小雪"),
+        (7, "大雪", 22, "冬至"),
+    ]
+    solar_terms = {
+        f"2026-{month:02d}-{day:02d}": term
+        for month, (first, first_term, second, second_term) in enumerate(terms, 1)
+        for day, term in [(first, first_term), (second, second_term)]
+    }
+    return dac.Calendar(
+        id="calendar-lunar",
+        fullscreen=False,
+        defaultValue="2026-02-01",
+        validRange=["2026-01-01", "2026-12-31"],
+        cellRender={"function": "dataDisplayCalendar.lunarCell", "options": {"solarTerms": solar_terms}},
+        style={"maxWidth": 465},
     )
 
 
@@ -403,19 +439,42 @@ dacfuncs.calendar.disableWeekends = function (current) {
 
 
 SELECT_CALLBACK = """
+from dash import Input, Output, State, no_update
+
 @app.callback(
+    Output("calendar-select-panel", "children"),
     Output("calendar-select-alert", "title"),
     Input("calendar-select", "value"),
     Input("calendar-select", "selectSource"),
-    State("preferences", "data"),
+    State("calendar-select-labels", "data"),
 )
-def show_calendar_selection(value, source, preferences):
-    english = normalize_locale(preferences) == "en-us"
-    prefix = "You selected date" if english else "您选择的日期"
-    source_label = "source" if english else "来源"
-    return f"{prefix}: {value} ({source_label}: {source or '-'})"
+def show_calendar_selection(value, source, labels):
+    selected = f"{labels['selected']}: {value}" if source == "date" else no_update
+    return f"{labels['panel']}: {value}", selected
 """
 
+LUNAR_JS = """
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataDisplayCalendar = dacfuncs.dataDisplayCalendar || {};
+
+dacfuncs.dataDisplayCalendar.lunarCell = function (date, info, options) {
+    if (info.type !== "date") return null;
+    const iso = date.format("YYYY-MM-DD");
+    const solarTerm = options.solarTerms[iso];
+    const language = document.documentElement.lang.toLowerCase().startsWith("zh") ? "zh-CN" : "en-US";
+    const formatter = new Intl.DateTimeFormat(language, {
+        calendar: "chinese", timeZone: "Asia/Hong_Kong", month: "long", day: "numeric"
+    });
+    const parts = formatter.formatToParts(new Date(iso + "T12:00:00+08:00"));
+    const lunar = parts.find(part => part.type === "day")?.value;
+    const firstOfMonth = lunar === "1";
+    const label = solarTerm || (firstOfMonth ? parts.find(part => part.type === "month")?.value : lunar);
+    return React.createElement("div", {
+        title: formatter.format(new Date(iso + "T12:00:00+08:00")),
+        style: {fontSize: 11, color: "var(--ant-color-text-secondary)", lineHeight: 1.25}
+    }, label);
+};
+"""
 
 STATE_CALLBACK = """
 @app.callback(
@@ -446,11 +505,19 @@ DEMOS = (
         "calendar-select",
         "calendar",
         "选择日期",
-        "受控显示当前选择日期和选择来源",
+        "分别显示面板日期和最后一次点击选中的日期。",
         selectable,
         python_callback=SELECT_CALLBACK,
     ),
     DemoSpec("calendar-card", "calendar", "卡片模式", "用于嵌套在空间有限的容器中", card_mode),
+    DemoSpec(
+        "calendar-lunar",
+        "calendar",
+        "农历日历",
+        "在公历单元格中附加农历日期，节气使用香港天文台 2026 年历数据。",
+        lunar_calendar,
+        javascript=LUNAR_JS,
+    ),
     DemoSpec(
         "calendar-custom-header",
         "calendar",

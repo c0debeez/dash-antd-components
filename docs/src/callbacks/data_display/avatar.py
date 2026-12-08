@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dash import Input, Output, State, ctx
 
+import dash_antd_components as dac
+
 USER_LIST = ["U", "Lucy", "Tom", "Edward"]
 
 COLOR_LIST = ["#f56a00", "#7265e6", "#ffbf00", "#00a2ae"]
@@ -12,6 +14,18 @@ GAP_LIST = [4, 3, 2, 1]
 
 
 def register_callbacks(app):
+    @app.callback(
+        Output("avatar-overflow-group", "children"),
+        Output("avatar-overflow-group", "max"),
+        Input("avatar-overflow-count", "value"),
+        Input("avatar-overflow-switch", "checked"),
+    )
+    def update_avatar_overflow(count, include_overflow):
+        total = min(10, max(2, int(count or 4)))
+        limit = 2 if include_overflow and total > 3 else 3
+        avatars = [dac.Avatar(chr(65 + index), style={"backgroundColor": "#1677ff"}) for index in range(total)]
+        return avatars, {"count": limit}
+
     @app.callback(
         Output("avatar-dynamic", "children"),
         Output("avatar-dynamic", "style"),

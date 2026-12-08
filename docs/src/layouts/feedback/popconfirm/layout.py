@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from typing import Any
+
+from dash import html
+
 import dash_antd_components as dac
 
 from ...spec import DemoSpec
@@ -57,6 +61,34 @@ def placement():
     )
 
 
+def shift():
+    viewport_label: dict[str, Any] = {"aria-label": "贴边偏移滚动区域"}
+    return html.Div(
+        html.Div(
+            dac.Popconfirm(
+                dac.Button("滚动查看贴边偏移", type="primary"),
+                title="气泡保持在可见区域内。",
+                open=True,
+                placement="top",
+                autoAdjustOverflow=True,
+                getPopupContainer={"function": "feedbackPopconfirm.scrollViewport"},
+            ),
+            style={
+                "width": "160%",
+                "height": 420,
+                "display": "flex",
+                "paddingTop": 130,
+                "paddingInlineStart": "25%",
+                "alignItems": "start",
+            },
+        ),
+        id="popconfirm-shift-viewport",
+        tabIndex=0,
+        style={"height": 220, "overflow": "auto", "position": "relative"},
+        **viewport_label,
+    )
+
+
 def conditional():
     return dac.Flex(
         [
@@ -94,12 +126,13 @@ def async_close():
     return dac.Flex(
         [
             dac.Popconfirm(
-                dac.Button("打开异步确认框", type="primary"),
+                dac.Button("打开异步确认框", id="popconfirm-async-trigger", type="primary"),
                 id="popconfirm-async",
                 title="提交更改",
                 description="确认后将模拟服务端处理。",
                 open=False,
                 okButtonProps={"loading": False},
+                closeOnConfirm=False,
             ),
             dac.Text("尚未提交", id="popconfirm-async-output", type="secondary"),
         ],
@@ -109,11 +142,32 @@ def async_close():
     )
 
 
+def promise_close():
+    return dac.Flex(
+        [
+            dac.Popconfirm(
+                dac.Button("打开 Promise 确认框", id="popconfirm-promise-trigger", type="primary"),
+                id="popconfirm-promise",
+                title="提交更改",
+                description="等待浏览器中的异步任务结束后关闭。",
+                open=False,
+                okButtonProps={"loading": False},
+                closeOnConfirm=False,
+                classNames={"root": "dac-feedback-popconfirm-promise"},
+            ),
+            html.Span("已确认执行", id="popconfirm-promise-result", hidden=True, role="status"),
+        ],
+        vertical=True,
+        gap="small",
+        align="start",
+    )
+
+
 def trigger_and_accessibility():
     return dac.Space(
         [
             dac.Popconfirm(
-                dac.Button("点击或聚焦"),
+                dac.Button("点击或聚焦", id="popconfirm-focus-trigger"),
                 title="键盘可访问的确认框",
                 trigger=["click", "focus"],
             ),
@@ -228,8 +282,40 @@ ASYNC_CALLBACK = """@app.callback(
     ],
 )
 def submit_popconfirm(_):
-    time.sleep(1)
-    return False, dac.Message("已确认执行", type="success")
+    time.sleep(2)
+    return False, "已确认执行"
+"""
+
+PROMISE_JS = """
+async function (confirms) {
+    const noUpdate = dash_clientside.no_update;
+    if (!confirms) return [noUpdate, noUpdate, noUpdate];
+    const trigger = document.getElementById("popconfirm-promise-trigger");
+    dash_clientside.set_props("popconfirm-promise", {okButtonProps: {loading: true}});
+    await new Promise(resolve => setTimeout(resolve, 3000));
+    if (!trigger?.isConnected) return [noUpdate, noUpdate, noUpdate];
+    if (document.activeElement.closest(".dac-feedback-popconfirm-promise")) trigger.focus();
+    return [false, {loading: false}, false];
+}
+"""
+
+PROMISE_CALLBACK = f"""
+app.clientside_callback(
+    {PROMISE_JS.strip()!r},
+    Output("popconfirm-promise", "open"),
+    Output("popconfirm-promise", "okButtonProps"),
+    Output("popconfirm-promise-result", "hidden"),
+    Input("popconfirm-promise", "n_confirm"),
+    prevent_initial_call=True,
+)
+"""
+
+SHIFT_JS = """
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.feedbackPopconfirm = dacfuncs.feedbackPopconfirm || {};
+dacfuncs.feedbackPopconfirm.scrollViewport = function (trigger) {
+    return trigger?.closest("#popconfirm-shift-viewport") || document.body;
+};
 """
 
 STATE_CALLBACK = """@app.callback(
@@ -269,6 +355,14 @@ DEMOS = (
         placement,
     ),
     DemoSpec(
+        "popconfirm-shift",
+        "popconfirm",
+        "贴边偏移",
+        "滚动容器时，常开的气泡会尝试避开可见区域的边缘。",
+        shift,
+        javascript=SHIFT_JS,
+    ),
+    DemoSpec(
         "popconfirm-conditional",
         "popconfirm",
         "条件触发",
@@ -290,6 +384,15 @@ DEMOS = (
         "确认后显示加载状态，等待 Dash 回调完成再关闭",
         async_close,
         python_callback=ASYNC_CALLBACK,
+        python_preamble="import time",
+    ),
+    DemoSpec(
+        "popconfirm-promise",
+        "popconfirm",
+        "基于 Promise 的异步关闭",
+        "客户端回调等待 Promise 完成后再关闭确认框，不需要服务器往返。",
+        promise_close,
+        python_callback=PROMISE_CALLBACK,
     ),
     DemoSpec(
         "popconfirm-trigger",
@@ -297,6 +400,7 @@ DEMOS = (
         "触发方式与无障碍",
         "组合 click 和 focus 触发以支持键盘访问",
         trigger_and_accessibility,
+        source="dash",
     ),
     DemoSpec(
         "popconfirm-semantic-style",

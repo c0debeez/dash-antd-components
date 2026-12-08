@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from inspect import getsource
 from typing import Any
 
 from dash import ClientsideFunction, Input, Output, State, ctx, html, no_update
@@ -39,6 +40,58 @@ UPLOAD_COMPONENT_IDS = (
 AVATAR_CONTENT_TYPES = {"image/jpeg", "image/png"}
 AVATAR_MAX_SIZE = 2 * 1024 * 1024
 
+MANUAL_UPLOAD_JS = """async function (clicks, files) {
+    const client = window.dash_clientside;
+    const host = document.getElementById("upload-manual-host");
+    if (!clicks || !host || !files?.some(file => file.status !== "done")) return client.no_update;
+    client.set_props("upload-manual-queue", {disabled: true});
+    client.set_props("upload-manual-send", {loading: true});
+    try {
+        return await window.dashAntdFunctions.dataEntryUpload.queue(files);
+    } finally {
+        if (host.isConnected) {
+            client.set_props("upload-manual-queue", {disabled: false});
+            client.set_props("upload-manual-send", {loading: false});
+        }
+    }
+}"""
+
+
+def register_manual_upload(app):
+    app.clientside_callback(
+        MANUAL_UPLOAD_JS,
+        Output("upload-manual-queue", "fileList"),
+        Input("upload-manual-send", "n_clicks"),
+        State("upload-manual-queue", "fileList"),
+        prevent_initial_call=True,
+    )
+    app.clientside_callback(
+        'function (files) { return !files?.some(file => file.status !== "done"); }',
+        Output("upload-manual-send", "disabled"),
+        Input("upload-manual-queue", "fileList"),
+    )
+
+
+def register_image_preview(app, id_):
+    @app.callback(
+        Output(f"{id_}-image", "src"),
+        Output(f"{id_}-preview", "open"),
+        Input(id_, "previewedFile"),
+        prevent_initial_call=True,
+    )
+    def preview_selected_image(file):
+        src = (file or {}).get("url") or (file or {}).get("thumbUrl")
+        return src or "", bool(src)
+
+
+MANUAL_UPLOAD_CALLBACK = (
+    f"MANUAL_UPLOAD_JS = {MANUAL_UPLOAD_JS!r}\n\n" + getsource(register_manual_upload) + "\nregister_manual_upload(app)"
+)
+
+
+def image_preview_source(id_):
+    return getsource(register_image_preview) + f"\nregister_image_preview(app, {id_!r})"
+
 
 def avatar_validation_error(file):
     if not isinstance(file, dict):
@@ -69,6 +122,10 @@ def raise_for_upload_failure(changed_file):
 
 
 def register_callbacks(app):  # noqa: C901
+    register_manual_upload(app)
+    register_image_preview(app, "upload-photo-wall-control")
+    register_image_preview(app, "upload-crop-list-control")
+
     def report_upload_failure(changed_file):
         raise_for_upload_failure(changed_file)
 

@@ -1,4 +1,4 @@
-from dash import html
+from dash import Input, Output, ctx, html, no_update
 
 import dash_antd_components as dac
 
@@ -11,15 +11,25 @@ LOCALE_CALLBACK = """
 )
 def change_locale(locale):
     return locale
+
+
+@app.callback(
+    Output("config-provider-locale-confirm", "open"),
+    Input("config-provider-locale-open", "n_clicks"),
+    prevent_initial_call=True,
+)
+def open_locale_confirm(_):
+    return True
 """
 
 DIRECTION_CALLBACK = """
 @app.callback(
     Output("config-provider-direction", "direction"),
+    Output("config-provider-direction-cascader", "placement"),
     Input("config-provider-direction-control", "value"),
 )
 def change_direction(direction):
-    return direction
+    return direction, "bottomRight" if direction == "rtl" else "bottomLeft"
 """
 
 SIZE_CALLBACK = """
@@ -38,9 +48,10 @@ THEME_CALLBACK = """
     Output("config-provider-theme", "theme"),
     Input("config-provider-primary-color", "value"),
     Input("config-provider-border-radius", "value"),
+    Input("config-provider-button-color", "value"),
     Input("config-provider-button-algorithm", "value"),
 )
-def change_theme(color_primary, border_radius, button_algorithm):
+def change_theme(color_primary, border_radius, button_color, button_algorithm):
     return {
         "token": {
             "colorPrimary": color_primary or "#1677ff",
@@ -48,7 +59,7 @@ def change_theme(color_primary, border_radius, button_algorithm):
         },
         "components": {
             "Button": {
-                "colorPrimary": "#00b96b",
+                "colorPrimary": button_color or "#00b96b",
                 "algorithm": bool(button_algorithm),
             }
         },
@@ -210,6 +221,9 @@ def locale():
                         dac.DateRangePicker(),
                         dac.TimePicker(),
                         dac.Popconfirm(dac.Button("Popconfirm"), title="Locale"),
+                        dac.Button("打开确认框", id="config-provider-locale-open"),
+                        dac.ModalConfirm(id="config-provider-locale-confirm", title="Locale", open=False),
+                        dac.Transfer(dataSource=[], showSearch=True),
                     ],
                     gap="middle",
                     wrap=True,
@@ -250,6 +264,20 @@ def direction():
                         dac.Button("前进", icon=dac.Icon(icon="right-outlined"), iconPlacement="end"),
                         dac.Input(placeholder="请输入内容", className="max-w-56"),
                         dac.Pagination(current=2, total=50),
+                        dac.Cascader(
+                            id="config-provider-direction-cascader",
+                            placement="bottomLeft",
+                            options=[
+                                {
+                                    "label": "تهران",
+                                    "value": "tehran",
+                                    "children": [{"label": "سعادت آباد", "value": "saadat-abad"}],
+                                }
+                            ],
+                            placeholder="请选择",
+                            showSearch=True,
+                        ),
+                        dac.Switch(defaultChecked=True),
                     ],
                     gap="middle",
                     wrap=True,
@@ -339,9 +367,15 @@ def theme():
             dac.Flex(
                 [
                     dac.Text("主题色"),
-                    dac.ColorPicker(id="config-provider-primary-color", value="#1677ff"),
+                    dac.ColorPicker(
+                        id="config-provider-primary-color", value="#1677ff", showText=True, valueUpdateMode="changeComplete"
+                    ),
                     dac.Text("圆角"),
                     dac.InputNumber(id="config-provider-border-radius", value=6, min=0, max=20),
+                    dac.Text("Button 独立主题色"),
+                    dac.ColorPicker(
+                        id="config-provider-button-color", value="#00b96b", showText=True, valueUpdateMode="changeComplete"
+                    ),
                     dac.Text("Button 独立算法"),
                     dac.Switch(id="config-provider-button-algorithm", value=False),
                 ],
@@ -397,6 +431,54 @@ def wave():
         gap="large",
         wrap=True,
     )
+
+
+def feedback_context():
+    return dac.ConfigProvider(
+        dac.App(
+            [
+                dac.Space(
+                    [
+                        dac.Button("打开消息", id="config-provider-feedback-message", type="primary"),
+                        dac.Button("打开通知", id="config-provider-feedback-notification", type="primary"),
+                        dac.Button("打开确认框", id="config-provider-feedback-confirm", type="primary"),
+                    ],
+                    wrap=True,
+                ),
+                dac.Fragment(id="config-provider-feedback-message-output"),
+                dac.Fragment(id="config-provider-feedback-notification-output"),
+                dac.ModalConfirm(
+                    id="config-provider-feedback-confirm-output",
+                    title="删除所选项目？",
+                    type="confirm",
+                    open=False,
+                ),
+            ],
+            message={"maxCount": 1},
+            notification={"maxCount": 1},
+        ),
+        componentSize="small",
+        locale="zh_CN",
+        theme={"token": {"colorPrimary": "#7628b6", "colorInfo": "#7628b6"}},
+    )
+
+
+def register_feedback_context(app):
+    @app.callback(
+        Output("config-provider-feedback-message-output", "children"),
+        Output("config-provider-feedback-notification-output", "children"),
+        Output("config-provider-feedback-confirm-output", "open"),
+        Input("config-provider-feedback-message", "n_clicks"),
+        Input("config-provider-feedback-notification", "n_clicks"),
+        Input("config-provider-feedback-confirm", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def show_feedback(message_clicks, notification_clicks, _):
+        if ctx.triggered_id == "config-provider-feedback-message":
+            return dac.Message(f"#{message_clicks}", type="info"), no_update, no_update
+        if ctx.triggered_id == "config-provider-feedback-notification":
+            return no_update, dac.Notification(title=f"#{notification_clicks}", type="info"), no_update
+        return no_update, no_update, True
 
 
 def theme_token():
@@ -494,6 +576,16 @@ DEMOS = (
         "配置默认波纹、自定义浏览器端效果和 HappyProvider",
         wave,
         javascript=CONFIG_WAVE_JS,
+    ),
+    DemoSpec(
+        "config-provider-feedback-context",
+        "config-provider",
+        "反馈实例的上下文",
+        "React 静态方法使用 holderRender；Dash 在局部 App 内打开反馈，让弹层继承主题、语言和尺寸，不改全局静态配置",
+        feedback_context,
+        python_callback="register_feedback_context(app)",
+        python_callback_dependencies=("register_feedback_context",),
+        source="dash",
     ),
     DemoSpec(
         "config-provider-theme-token",

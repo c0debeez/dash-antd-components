@@ -13112,6 +13112,19 @@
           "category": "component",
           "constructor_default": "None",
           "deprecated": false,
+          "description": "Scroll to a visible node by key after rendering. Expand its ancestors first or in the same update. Change requestId to repeat the request.",
+          "effective_default": "-",
+          "global_config": "-",
+          "property": "scrollTo",
+          "python_type": "Optional[ScrollTo]",
+          "react_type": "{ key: Key; align?: \"auto\" | \"top\" | \"bottom\"; offset?: number; requestId?: number; }",
+          "required": false,
+          "version": "-"
+        },
+        {
+          "category": "component",
+          "constructor_default": "None",
+          "deprecated": false,
           "description": "Icon content.",
           "effective_default": "-",
           "global_config": "-",
@@ -16910,6 +16923,32 @@
       "description": "Form",
       "page": "form",
       "props": [
+        {
+          "category": "component",
+          "constructor_default": "None",
+          "deprecated": false,
+          "description": "Validate on field changes without displaying field errors. Normal submission still validates and shows errors.",
+          "effective_default": "-",
+          "global_config": "-",
+          "property": "validateOnly",
+          "python_type": "Optional[bool]",
+          "react_type": "boolean",
+          "required": false,
+          "version": "-"
+        },
+        {
+          "category": "component",
+          "constructor_default": "None",
+          "deprecated": false,
+          "description": "Latest result of silent validation, emitted when validateOnly is enabled.",
+          "effective_default": "-",
+          "global_config": "-",
+          "property": "valid",
+          "python_type": "Optional[bool]",
+          "react_type": "boolean",
+          "required": false,
+          "version": "-"
+        },
         {
           "category": "dash",
           "constructor_default": "None",
@@ -28251,6 +28290,19 @@
           "category": "component",
           "constructor_default": "None",
           "deprecated": false,
+          "description": "Close on confirmation. Set false to keep the popup open until a Dash callback closes it. Defaults to true.",
+          "effective_default": "-",
+          "global_config": "-",
+          "property": "closeOnConfirm",
+          "python_type": "Optional[bool]",
+          "react_type": "boolean",
+          "required": false,
+          "version": "-"
+        },
+        {
+          "category": "component",
+          "constructor_default": "None",
+          "deprecated": false,
           "description": "Popconfirm title.",
           "effective_default": "-",
           "global_config": "-",
@@ -36590,6 +36642,19 @@
           "category": "component",
           "constructor_default": "None",
           "deprecated": false,
+          "description": "Named browser function called with the elapsed or remaining milliseconds on each tick.",
+          "effective_default": "-",
+          "global_config": "-",
+          "property": "onChange",
+          "python_type": "Optional[OnChange]",
+          "react_type": "FunctionProps",
+          "required": false,
+          "version": "-"
+        },
+        {
+          "category": "component",
+          "constructor_default": "None",
+          "deprecated": false,
           "description": "The decimal separator",
           "effective_default": "-",
           "global_config": "-",
@@ -39105,10 +39170,23 @@
           "version": "-"
         },
         {
+          "category": "dash",
+          "constructor_default": "None",
+          "deprecated": false,
+          "description": "Number of editable-card actions. Use as a callback input to observe repeated identical actions. Read-only.",
+          "effective_default": "-",
+          "global_config": "-",
+          "property": "n_edit",
+          "python_type": "Optional[NumberType]",
+          "react_type": "number",
+          "required": false,
+          "version": "-"
+        },
+        {
           "category": "component",
           "constructor_default": "None",
           "deprecated": false,
-          "description": "Last editable-card action.",
+          "description": "Last editable-card action. Read with n_edit to handle repeated actions.",
           "effective_default": "-",
           "global_config": "-",
           "property": "editAction",
@@ -42523,6 +42601,19 @@
           "category": "component",
           "constructor_default": "None",
           "deprecated": false,
+          "description": "Realign the open tooltip after rendering whenever this request number changes.",
+          "effective_default": "-",
+          "global_config": "-",
+          "property": "forceAlign",
+          "python_type": "Optional[NumberType]",
+          "react_type": "number",
+          "required": false,
+          "version": "-"
+        },
+        {
+          "category": "component",
+          "constructor_default": "None",
+          "deprecated": false,
           "description": "Title content.",
           "effective_default": "-",
           "global_config": "-",
@@ -43298,6 +43389,19 @@
       "description": "Transfer",
       "page": "transfer",
       "props": [
+        {
+          "category": "component",
+          "constructor_default": "None",
+          "deprecated": false,
+          "description": "Named function that renders a list using Ant Design's list render props. Return undefined for the default list.",
+          "effective_default": "-",
+          "global_config": "-",
+          "property": "listRender",
+          "python_type": "Optional[ListRender]",
+          "react_type": "FunctionProps",
+          "required": false,
+          "version": "-"
+        },
         {
           "category": "component",
           "constructor_default": "None",
@@ -44243,6 +44347,19 @@
           "property": "height",
           "python_type": "Optional[NumberType]",
           "react_type": "number",
+          "required": false,
+          "version": "-"
+        },
+        {
+          "category": "component",
+          "constructor_default": "None",
+          "deprecated": false,
+          "description": "Scroll to a visible node by key after rendering. Expand its ancestors first or in the same update. Change requestId to repeat the request.",
+          "effective_default": "-",
+          "global_config": "-",
+          "property": "scrollTo",
+          "python_type": "Optional[ScrollTo]",
+          "react_type": "{ key: Key; align?: \"auto\" | \"top\" | \"bottom\"; offset?: number; requestId?: number; }",
           "required": false,
           "version": "-"
         },
@@ -47541,6 +47658,6 @@
       ]
     }
   },
-  "metadata_sha256": "08a9b30c69180a8c881db7dcc7235ade81f60395147311cfc49ba0d3748a88ea",
+  "metadata_sha256": "f8fb911e60a7e3f84ffbff1f64d0a515d688cb7c9f82ee325ff85b4cb09828ac",
   "schema_version": 2
 }

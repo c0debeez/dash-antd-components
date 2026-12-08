@@ -30,6 +30,5 @@ def register_callbacks(app):
         prevent_initial_call=True,
     )
     def toggle_result_status(n_clicks, locale):
-        success = n_clicks % 2 == 1
-        status, title = ("success", "操作成功") if success else ("info", "等待下一步操作")
+        status, title = ("error", "操作失败") if n_clicks % 2 else ("success", "操作成功")
         return status, localize_component(title, locale)

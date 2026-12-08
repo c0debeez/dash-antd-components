@@ -73,9 +73,11 @@ def register_callbacks(app):
         Output("slider-events-output", "code"),
         Input("slider-events", "value"),
         Input("slider-events", "completeValue"),
+        Input("slider-events-range", "value"),
+        Input("slider-events-range", "completeValue"),
     )
-    def show_slider_events(value, complete_value):
-        return f"value={value!r}\ncompleteValue={complete_value!r}"
+    def show_slider_events(value, complete_value, range_value, range_complete):
+        return f"value={value!r}\ncompleteValue={complete_value!r}\nrange={range_value!r}\nrangeComplete={range_complete!r}"
 
     @app.callback(
         Output("slider-reverse-single", "reverse"),

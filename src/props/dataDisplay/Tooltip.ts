@@ -32,6 +32,8 @@ export interface TooltipBaseProps extends DataDisplayBaseProps, OpenStateProps, 
 }
 
 export interface TooltipProps extends TooltipBaseProps {
+    /** Realign the open tooltip after rendering whenever this request number changes. */
+    forceAlign?: number;
     /** Title content. */
     title?: React.ReactNode;
 }

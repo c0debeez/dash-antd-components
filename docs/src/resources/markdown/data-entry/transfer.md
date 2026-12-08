@@ -23,11 +23,15 @@ components: [Transfer]
 
 <!-- demo:transfer-pagination -->
 
-<!-- demo:transfer-select-all-labels -->
+<!-- demo:transfer-table -->
+
+<!-- demo:transfer-tree -->
 
 <!-- demo:transfer-status -->
 
 <!-- demo:transfer-style-class -->
+
+<!-- demo:transfer-select-all-labels -->
 
 <!-- demo:transfer-dash-state -->
 

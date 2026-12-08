@@ -303,24 +303,37 @@ def toggle_standalone_badges(show):
 """
 
 DYNAMIC_CALLBACK = """
+from secrets import randbelow
+from dash import Input, Output, State, ctx
+
 @app.callback(
     Output("badge-dynamic-count", "count"),
-    Output("badge-dynamic-dot", "dot"),
-    Output("badge-dynamic-output", "code"),
     Input("badge-decrease", "n_clicks"),
     Input("badge-increase", "n_clicks"),
     Input("badge-random", "n_clicks"),
-    Input("badge-dot-switch", "checked"),
+    State("badge-dynamic-count", "count"),
     prevent_initial_call=True,
 )
-def update_badge_count(decrease, increase, random_clicks, dot):
+def update_badge_count(_decrease, _increase, _random, count):
     if ctx.triggered_id == "badge-decrease":
-        count = max(0, 5 + (increase or 0) - (decrease or 0))
-    elif ctx.triggered_id == "badge-random":
-        count = (random_clicks * 37) % 100
-    else:
-        count = 5 + (increase or 0) - (decrease or 0)
-    return count, dot, f"count={count}\\ndot={dot}"
+        return max(0, count - 1)
+    if ctx.triggered_id == "badge-random":
+        return randbelow(100)
+    return count + 1
+
+
+@app.callback(Output("badge-dynamic-dot", "dot"), Input("badge-dot-switch", "checked"))
+def toggle_dynamic_dot(dot):
+    return dot
+
+
+@app.callback(
+    Output("badge-dynamic-output", "code"),
+    Input("badge-dynamic-count", "count"),
+    Input("badge-dynamic-dot", "dot"),
+)
+def show_dynamic_state(count, dot):
+    return f"count={count}\\ndot={dot}"
 """
 
 DEMOS = (
@@ -339,7 +352,7 @@ DEMOS = (
         "badge-dynamic",
         "badge",
         "动态",
-        "通过 Dash 回调更新数字和红点状态",
+        "加减按钮使用当前计数，红点由独立开关控制。",
         dynamic,
         python_callback=DYNAMIC_CALLBACK,
     ),

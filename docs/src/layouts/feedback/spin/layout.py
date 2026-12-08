@@ -54,26 +54,20 @@ def delay():
 def progress():
     return dac.Flex(
         [
-            dac.Flex(
-                [
-                    dac.Switch(
-                        id="spin-progress-auto",
-                        checked=False,
-                        checkedChildren="自动",
-                        unCheckedChildren="自动",
-                    ),
-                    dac.Spin(id="spin-progress-small", percent=30, size="small"),
-                    dac.Spin(id="spin-progress-medium", percent=30),
-                    dac.Spin(id="spin-progress-large", percent=30, size="large"),
-                ],
-                align="center",
-                gap="medium",
-                wrap=True,
+            dac.Switch(
+                id="spin-progress-auto",
+                checked=False,
+                checkedChildren="自动",
+                unCheckedChildren="自动",
             ),
-            dac.Slider(id="spin-progress-value", value=30, style={"maxWidth": 360}),
+            dac.Spin(id="spin-progress-small", percent=-50, size="small"),
+            dac.Spin(id="spin-progress-medium", percent=-50),
+            dac.Spin(id="spin-progress-large", percent=-50, size="large"),
+            dcc.Interval(id="spin-progress-timer", interval=100),
         ],
-        vertical=True,
+        align="center",
         gap="medium",
+        wrap=True,
     )
 
 
@@ -213,16 +207,24 @@ def toggle_delayed_spin(spinning):
     return spinning
 """
 
-PROGRESS_CALLBACK = """@app.callback(
+PROGRESS_JS = """
+function (auto, ticks) {
+    const switched = dash_clientside.callback_context.triggered_id === "spin-progress-auto";
+    const percent = auto ? "auto" : (switched ? -50 : ((ticks || 0) % 41) * 5 - 50);
+    return [percent, percent, percent, auto, switched ? 0 : dash_clientside.no_update];
+}
+"""
+
+PROGRESS_CALLBACK = f"""app.clientside_callback(
+    {PROGRESS_JS.strip()!r},
     Output("spin-progress-small", "percent"),
     Output("spin-progress-medium", "percent"),
     Output("spin-progress-large", "percent"),
+    Output("spin-progress-timer", "disabled"),
+    Output("spin-progress-timer", "n_intervals"),
     Input("spin-progress-auto", "checked"),
-    Input("spin-progress-value", "value"),
+    Input("spin-progress-timer", "n_intervals"),
 )
-def update_spin_progress(auto, percent):
-    value = "auto" if auto else percent
-    return value, value, value
 """
 
 FULLSCREEN_CALLBACK = """@app.callback(
@@ -280,7 +282,7 @@ DEMOS = (
         "spin-progress",
         "spin",
         "进度",
-        "显示确定进度，或使用 auto 预估持续加载进度",
+        "数值进度自动循环，也可以切换到 auto 估算模式。",
         progress,
         python_callback=PROGRESS_CALLBACK,
     ),

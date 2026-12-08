@@ -174,6 +174,41 @@ def group():
     )
 
 
+def max_count():
+    return dac.Flex(
+        [
+            dac.Space(
+                [
+                    html.Label("头像数量", htmlFor="avatar-overflow-count"),
+                    dac.InputNumber(
+                        id="avatar-overflow-count",
+                        min=2,
+                        max=10,
+                        step=1,
+                        precision=0,
+                        value=4,
+                        mode="spinner",
+                    ),
+                ]
+            ),
+            dac.Space(
+                [
+                    html.Label("将溢出项计入上限", htmlFor="avatar-overflow-switch"),
+                    dac.Switch(id="avatar-overflow-switch", checked=True),
+                ]
+            ),
+            dac.AvatarGroup(
+                [dac.Avatar(label, style={"backgroundColor": "#1677ff"}) for label in "ABCD"],
+                id="avatar-overflow-group",
+                max={"count": 2},
+            ),
+        ],
+        vertical=True,
+        align="start",
+        gap="middle",
+    )
+
+
 def responsive():
     return dac.Avatar(
         size={"xs": 24, "sm": 32, "md": 40, "lg": 64, "xl": 80, "xxl": 100},
@@ -247,6 +282,23 @@ def show_avatar_state(n_clicks, n_error):
     return f"n_clicks={n_clicks or 0}\\nn_error={n_error or 0}"
 """
 
+MAX_COUNT_CALLBACK = """
+from dash import Input, Output
+
+@app.callback(
+    Output("avatar-overflow-group", "children"),
+    Output("avatar-overflow-group", "max"),
+    Input("avatar-overflow-count", "value"),
+    Input("avatar-overflow-switch", "checked"),
+)
+def update_avatar_overflow(count, include_overflow):
+    total = min(10, max(2, int(count or 4)))
+    limit = 2 if include_overflow and total > 3 else 3
+    avatars = [dac.Avatar(chr(65 + index), style={"backgroundColor": "#1677ff"}) for index in range(total)]
+    return avatars, {"count": limit}
+"""
+
+
 DEMOS = (
     DemoSpec("avatar-basic", "avatar", "基本", "头像有多种尺寸和圆形、方形两种形状", basic),
     DemoSpec("avatar-type", "avatar", "类型", "支持图片、图标和文字头像", types),
@@ -261,6 +313,14 @@ DEMOS = (
     DemoSpec("avatar-fallback", "avatar", "图片加载失败", "图片不可用时回退到图标或文字内容", fallback),
     DemoSpec("avatar-badge", "avatar", "带徽标的头像", "将 Avatar 与 Badge 组合展示提醒状态", with_badge),
     DemoSpec("avatar-group", "avatar", "AvatarGroup", "组合头像并通过 max 收纳超出数量", group),
+    DemoSpec(
+        "avatar-max-count",
+        "avatar",
+        "将溢出项计入显示上限",
+        "切换是否将 +N 头像计入三个可见位置。",
+        max_count,
+        python_callback=MAX_COUNT_CALLBACK,
+    ),
     DemoSpec("avatar-responsive", "avatar", "响应式尺寸", "根据断点自动调整头像尺寸", responsive),
     DemoSpec(
         "avatar-dash-state",

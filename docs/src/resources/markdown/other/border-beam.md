@@ -15,6 +15,8 @@ components: [BorderBeam]
 
 <!-- demo:border-beam-count -->
 
+<!-- demo:border-beam-items -->
+
 <!-- demo:border-beam-custom-container -->
 
 <!-- demo:border-beam-gradient -->

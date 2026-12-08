@@ -190,7 +190,7 @@ def test_documentation_renderers_resolve_components_after_registration():
         "f.colorPicker.horizontalPanelRender('panel', {components: {Picker() {}, Presets() {}}});"
         "f.select.tagRender({value: 'blue', label: 'Choice'});"
         "f.collapse.caretIcon({isActive: true});"
-        "f.steps.customDot('dot', {index: 0}, {}, {props: {current: 0}});"
+        "f.steps.progressPopover('dot', {index: 0}, {}, {props: {current: 0}});"
         "f.calendar.noticeCell({date() {return 1;}}, {type: 'date'},"
         " {notices: {1: [{type: 'success', content: 'notice'}]}});"
         "window.dash_antd_components = {};"

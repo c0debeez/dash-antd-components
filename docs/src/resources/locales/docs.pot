@@ -16,7 +16,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 msgid "api.AddonSpace.autoFocus"
 msgstr ""
@@ -6027,6 +6027,9 @@ msgstr ""
 msgid "api.Popconfirm.okButtonProps"
 msgstr ""
 
+msgid "api.Popconfirm.closeOnConfirm"
+msgstr ""
+
 msgid "api.Popconfirm.okText"
 msgstr ""
 
@@ -8521,6 +8524,9 @@ msgid "api.Tabs.more"
 msgstr ""
 
 msgid "api.Tabs.n_clicks"
+msgstr ""
+
+msgid "api.Tabs.n_edit"
 msgstr ""
 
 msgid "api.Tabs.persisted_props"
@@ -16828,6 +16834,24 @@ msgid "demo.dropdown-placement.description"
 msgstr ""
 
 msgid "demo.dropdown-placement.title"
+msgstr ""
+
+msgid "demo.dropdown-selection-actions.title"
+msgstr ""
+
+msgid "demo.dropdown-selection-actions.description"
+msgstr ""
+
+msgid "content.屏蔽关键词"
+msgstr ""
+
+msgid "content.标记关键词"
+msgstr ""
+
+msgid "content.搜索关键词"
+msgstr ""
+
+msgid "content.选中本段中的文字，即可在选区旁打开菜单。试试屏蔽、标记或搜索关键词。示例：Alice，电话 13800138000，证件号 110101199001011234。"
 msgstr ""
 
 msgid "demo.dropdown-selectable.description"
@@ -25881,4 +25905,845 @@ msgid "content.门店"
 msgstr ""
 
 msgid "content.总营收目标"
+msgstr ""
+
+msgid "api.DirectoryTree.scrollTo"
+msgstr ""
+
+msgid "api.Form.valid"
+msgstr ""
+
+msgid "api.Form.validateOnly"
+msgstr ""
+
+msgid "api.StatisticTimer.onChange"
+msgstr ""
+
+msgid "api.Tooltip.forceAlign"
+msgstr ""
+
+msgid "api.Transfer.listRender"
+msgstr ""
+
+msgid "api.Tree.scrollTo"
+msgstr ""
+
+msgid "content.Button 独立主题色"
+msgstr ""
+
+msgid "content.不使用 layer"
+msgstr ""
+
+msgid "content.两条流光使用不同的颜色、线宽和尺寸。"
+msgstr ""
+
+msgid "content.主按钮"
+msgstr ""
+
+msgid "content.使用 layer"
+msgstr ""
+
+msgid "content.删除所选项目？"
+msgstr ""
+
+msgid "content.同一条自定义背景规则仅覆盖启用了 layer 的按钮。"
+msgstr ""
+
+msgid "content.增加底部偏移"
+msgstr ""
+
+msgid "content.增加顶部偏移"
+msgstr ""
+
+msgid "content.打开确认框"
+msgstr ""
+
+msgid "content.最多一条消息，通知显示在左下角。"
+msgstr ""
+
+msgid "content.最多三条消息，通知显示在右上角。"
+msgstr ""
+
+msgid "content.独立流光配置"
+msgstr ""
+
+msgid "content.转换后：2.5rem"
+msgstr ""
+
+msgid "content.颜色选择器清除图标的斜线长度从 40px 转为 2.5rem；组件的内联样式不参与转换。"
+msgstr ""
+
+msgid "content.默认样式：40px"
+msgstr ""
+
+msgid "demo.config-provider-feedback-context.description"
+msgstr ""
+
+msgid "demo.config-provider-feedback-context.title"
+msgstr ""
+
+msgid "content.将鼠标移到步骤点上。"
+msgstr ""
+
+msgid "content.搜索标签页"
+msgstr ""
+
+msgid "content.未找到匹配的标签页"
+msgstr ""
+
+msgid "content.步骤"
+msgstr ""
+
+msgid "content.点击了主按钮。"
+msgstr ""
+
+msgid "content.点击了菜单项。"
+msgstr ""
+
+msgid "demo.breadcrumb-routes.description"
+msgstr ""
+
+msgid "demo.breadcrumb-routes.title"
+msgstr ""
+
+msgid "content.8 到 12 之间的质数"
+msgstr ""
+
+msgid "content.8 到 12 之间的质数是 11。"
+msgstr ""
+
+msgid "content.Ant Design 图标"
+msgstr ""
+
+msgid "content.下载图片"
+msgstr ""
+
+msgid "content.中文"
+msgstr ""
+
+msgid "content.主题主色："
+msgstr ""
+
+msgid "content.今天"
+msgstr ""
+
+msgid "content.从上层填充"
+msgstr ""
+
+msgid "content.从视口顶部偏移 20px。"
+msgstr ""
+
+msgid "content.代码发布"
+msgstr ""
+
+msgid "content.保存失败，请重试。"
+msgstr ""
+
+msgid "content.保存标签"
+msgstr ""
+
+msgid "content.保留默认按钮，并在其前面添加辅助操作。"
+msgstr ""
+
+msgid "content.内容加载完成。"
+msgstr ""
+
+msgid "content.内容区域"
+msgstr ""
+
+msgid "content.冬至"
+msgstr ""
+
+msgid "content.函数式语义样式"
+msgstr ""
+
+msgid "content.删除确认"
+msgstr ""
+
+msgid "content.前往 Alert 页面"
+msgstr ""
+
+msgid "content.可拖拽对话框"
+msgstr ""
+
+msgid "content.响应式宽度"
+msgstr ""
+
+msgid "content.图片预览"
+msgstr ""
+
+msgid "content.垂直偏移"
+msgstr ""
+
+msgid "content.垂直居中的对话框。"
+msgstr ""
+
+msgid "content.垂直间距"
+msgstr ""
+
+msgid "content.处暑"
+msgstr ""
+
+msgid "content.夏至"
+msgstr ""
+
+msgid "content.外层弹框"
+msgstr ""
+
+msgid "content.大寒"
+msgstr ""
+
+msgid "content.大暑"
+msgstr ""
+
+msgid "content.大雪"
+msgstr ""
+
+msgid "content.头像数量"
+msgstr ""
+
+msgid "content.字号"
+msgstr ""
+
+msgid "content.定位分组"
+msgstr ""
+
+msgid "content.定位到 0-3-3-3-3"
+msgstr ""
+
+msgid "content.寒露"
+msgstr ""
+
+#, python-brace-format
+msgid "content.将在 {seconds} 秒后关闭"
+msgstr ""
+
+msgid "content.将溢出项计入上限"
+msgstr ""
+
+msgid "content.小寒"
+msgstr ""
+
+msgid "content.小暑"
+msgstr ""
+
+msgid "content.小满"
+msgstr ""
+
+msgid "content.小雪"
+msgstr ""
+
+msgid "content.层级"
+msgstr ""
+
+msgid "content.已取消"
+msgstr ""
+
+msgid "content.已安排稍后处理。"
+msgstr ""
+
+msgid "content.已确认"
+msgstr ""
+
+msgid "content.布局变化后仍与触发元素对齐。"
+msgstr ""
+
+msgid "content.应用上下文"
+msgstr ""
+
+msgid "content.开始上传"
+msgstr ""
+
+msgid "content.异步内容加载完成。"
+msgstr ""
+
+msgid "content.异步确认"
+msgstr ""
+
+msgid "content.当前进度："
+msgstr ""
+
+msgid "content.您的账户尚不具备申请资格。"
+msgstr ""
+
+msgid "content.您的账户已被冻结。"
+msgstr ""
+
+msgid "content.惊蛰"
+msgstr ""
+
+msgid "content.手动更新和移除"
+msgstr ""
+
+msgid "content.打开 Promise 确认框"
+msgstr ""
+
+msgid "content.打开倒计时"
+msgstr ""
+
+msgid "content.打开内层弹框"
+msgstr ""
+
+msgid "content.打开可拖拽对话框"
+msgstr ""
+
+msgid "content.打开外层弹框"
+msgstr ""
+
+msgid "content.打开路由确认框"
+msgstr ""
+
+msgid "content.拖动标题可在视口内移动对话框。"
+msgstr ""
+
+msgid "content.文件预览：示例报告"
+msgstr ""
+
+msgid "content.新增标签"
+msgstr ""
+
+msgid "content.新增选项"
+msgstr ""
+
+msgid "content.无法加载内容，请重试。"
+msgstr ""
+
+msgid "content.日期选择器"
+msgstr ""
+
+msgid "content.明天"
+msgstr ""
+
+msgid "content.春分"
+msgstr ""
+
+msgid "content.是否继续？"
+msgstr ""
+
+msgid "content.显示详情"
+msgstr ""
+
+msgid "content.普通确认"
+msgstr ""
+
+msgid "content.服务已恢复"
+msgstr ""
+
+msgid "content.未来 30 天"
+msgstr ""
+
+msgid "content.未来 7 天"
+msgstr ""
+
+msgid "content.标签名称"
+msgstr ""
+
+msgid "content.标题中的图标与正文垂直居中。"
+msgstr ""
+
+msgid "content.模拟失败"
+msgstr ""
+
+msgid "content.模拟异步加载"
+msgstr ""
+
+msgid "content.模拟操作失败"
+msgstr ""
+
+msgid "content.此模态框按断点选择宽度。"
+msgstr ""
+
+msgid "content.气泡保持在可见区域内。"
+msgstr ""
+
+msgid "content.水平偏移"
+msgstr ""
+
+msgid "content.水平间距"
+msgstr ""
+
+msgid "content.添加照片"
+msgstr ""
+
+msgid "content.清明"
+msgstr ""
+
+msgid "content.滚动查看贴边偏移"
+msgstr ""
+
+msgid "content.滚动示例区域"
+msgstr ""
+
+msgid "content.独立显示提示"
+msgstr ""
+
+msgid "content.独立显示通知"
+msgstr ""
+
+msgid "content.生成图片"
+msgstr ""
+
+msgid "content.白露"
+msgstr ""
+
+msgid "content.确认日期"
+msgstr ""
+
+msgid "content.示例水印"
+msgstr ""
+
+msgid "content.禁用确定按钮"
+msgstr ""
+
+msgid "content.离开页面时销毁对话框"
+msgstr ""
+
+msgid "content.秋分"
+msgstr ""
+
+msgid "content.移除末项"
+msgstr ""
+
+msgid "content.立冬"
+msgstr ""
+
+msgid "content.立即关闭"
+msgstr ""
+
+msgid "content.立即申请"
+msgstr ""
+
+msgid "content.立即解冻"
+msgstr ""
+
+msgid "content.立夏"
+msgstr ""
+
+msgid "content.立春"
+msgstr ""
+
+msgid "content.立秋"
+msgstr ""
+
+msgid "content.第三方 SVG 图标"
+msgstr ""
+
+msgid "content.等待 5 秒阈值"
+msgstr ""
+
+msgid "content.等待浏览器中的异步任务结束后关闭。"
+msgstr ""
+
+msgid "content.网址"
+msgstr ""
+
+msgid "content.联系管理员解冻账户。"
+msgstr ""
+
+msgid "content.自定义日期"
+msgstr ""
+
+msgid "content.自定义页脚渲染函数"
+msgstr ""
+
+msgid "content.节点 0"
+msgstr ""
+
+msgid "content.节点 1"
+msgstr ""
+
+msgid "content.节点 1-0"
+msgstr ""
+
+msgid "content.节点 1-1"
+msgstr ""
+
+msgid "content.节点 2"
+msgstr ""
+
+msgid "content.芒种"
+msgstr ""
+
+msgid "content.范围"
+msgstr ""
+
+msgid "content.范围选择器"
+msgstr ""
+
+msgid "content.裁切图片"
+msgstr ""
+
+msgid "content.视频预览"
+msgstr ""
+
+msgid "content.触发元素"
+msgstr ""
+
+msgid "content.设计原则、常用模式与设计资源可帮助团队更高效地构建产品。"
+msgstr ""
+
+msgid "content.说明"
+msgstr ""
+
+msgid "content.请查看最新公告"
+msgstr ""
+
+msgid "content.请核对资格要求后再提交。"
+msgstr ""
+
+msgid "content.谷雨"
+msgstr ""
+
+msgid "content.质数是大于 1 且只有 1 和自身两个正因数的自然数。"
+msgstr ""
+
+msgid "content.贴边偏移"
+msgstr ""
+
+msgid "content.贴边偏移滚动区域"
+msgstr ""
+
+msgid "content.距离顶部 20px"
+msgstr ""
+
+msgid "content.跳过"
+msgstr ""
+
+msgid "content.输入新选项"
+msgstr ""
+
+msgid "content.选择一年中的日期"
+msgstr ""
+
+msgid "content.选择图片"
+msgstr ""
+
+msgid "content.选择文件"
+msgstr ""
+
+msgid "content.选择要编辑的标签"
+msgstr ""
+
+msgid "content.重新显示"
+msgstr ""
+
+msgid "content.重试"
+msgstr ""
+
+msgid "content.雨水"
+msgstr ""
+
+msgid "content.霜降"
+msgstr ""
+
+msgid "content.靠近边缘时，文字提示会调整位置。"
+msgstr ""
+
+msgid "content.靠近边缘时，气泡卡片会调整位置。"
+msgstr ""
+
+msgid "content.面板日期"
+msgstr ""
+
+msgid "content.面板日期：2017-01-25"
+msgstr ""
+
+msgid "content.页脚文案由当前语言决定。"
+msgstr ""
+
+msgid "content.顶部对话框"
+msgstr ""
+
+msgid "demo.alert-error-fallback.description"
+msgstr ""
+
+msgid "demo.alert-error-fallback.title"
+msgstr ""
+
+msgid "demo.alert-loop-banner.description"
+msgstr ""
+
+msgid "demo.alert-loop-banner.title"
+msgstr ""
+
+msgid "demo.alert-smooth-close.description"
+msgstr ""
+
+msgid "demo.alert-smooth-close.title"
+msgstr ""
+
+msgid "demo.avatar-max-count.description"
+msgstr ""
+
+msgid "demo.avatar-max-count.title"
+msgstr ""
+
+msgid "demo.calendar-lunar.description"
+msgstr ""
+
+msgid "demo.calendar-lunar.title"
+msgstr ""
+
+msgid "demo.collapse-panel-icons.description"
+msgstr ""
+
+msgid "demo.collapse-panel-icons.title"
+msgstr ""
+
+msgid "demo.date-picker-buddhist-era.description"
+msgstr ""
+
+msgid "demo.date-picker-buddhist-era.title"
+msgstr ""
+
+msgid "demo.date-picker-custom-cells.description"
+msgstr ""
+
+msgid "demo.date-picker-custom-cells.title"
+msgstr ""
+
+msgid "demo.date-picker-custom-panel.description"
+msgstr ""
+
+msgid "demo.date-picker-custom-panel.title"
+msgstr ""
+
+msgid "demo.date-picker-external-panel.description"
+msgstr ""
+
+msgid "demo.date-picker-external-panel.title"
+msgstr ""
+
+msgid "demo.date-picker-prefix-suffix.description"
+msgstr ""
+
+msgid "demo.date-picker-prefix-suffix.title"
+msgstr ""
+
+msgid "demo.form-manual-validation.description"
+msgstr ""
+
+msgid "demo.form-manual-validation.title"
+msgstr ""
+
+msgid "demo.form-parent-fields.description"
+msgstr ""
+
+msgid "demo.form-parent-fields.title"
+msgstr ""
+
+msgid "demo.form-validate-only.description"
+msgstr ""
+
+msgid "demo.form-validate-only.title"
+msgstr ""
+
+msgid "demo.image-nested.description"
+msgstr ""
+
+msgid "demo.image-nested.title"
+msgstr ""
+
+msgid "demo.image-preview-content.description"
+msgstr ""
+
+msgid "demo.image-preview-content.title"
+msgstr ""
+
+msgid "demo.image-toolbar.description"
+msgstr ""
+
+msgid "demo.image-toolbar.title"
+msgstr ""
+
+msgid "demo.input-number-allow-clear.description"
+msgstr ""
+
+msgid "demo.input-number-allow-clear.title"
+msgstr ""
+
+msgid "demo.listy-horizontal.description"
+msgstr ""
+
+msgid "demo.listy-horizontal.title"
+msgstr ""
+
+msgid "demo.message-standalone.description"
+msgstr ""
+
+msgid "demo.message-standalone.title"
+msgstr ""
+
+msgid "demo.modal-confirmation.description"
+msgstr ""
+
+msgid "demo.modal-confirmation.title"
+msgstr ""
+
+msgid "demo.modal-context.description"
+msgstr ""
+
+msgid "demo.modal-context.title"
+msgstr ""
+
+msgid "demo.modal-draggable.description"
+msgstr ""
+
+msgid "demo.modal-draggable.title"
+msgstr ""
+
+msgid "demo.modal-footer-render.description"
+msgstr ""
+
+msgid "demo.modal-footer-render.title"
+msgstr ""
+
+msgid "demo.modal-locale.description"
+msgstr ""
+
+msgid "demo.modal-locale.title"
+msgstr ""
+
+msgid "demo.modal-manual.description"
+msgstr ""
+
+msgid "demo.modal-manual.title"
+msgstr ""
+
+msgid "demo.modal-position.description"
+msgstr ""
+
+msgid "demo.modal-position.title"
+msgstr ""
+
+msgid "demo.modal-route.description"
+msgstr ""
+
+msgid "demo.modal-route.title"
+msgstr ""
+
+msgid "demo.notification-context.description"
+msgstr ""
+
+msgid "demo.notification-context.title"
+msgstr ""
+
+msgid "demo.notification-custom-icon.description"
+msgstr ""
+
+msgid "demo.notification-custom-icon.title"
+msgstr ""
+
+msgid "demo.notification-progress-color.description"
+msgstr ""
+
+msgid "demo.notification-progress-color.title"
+msgstr ""
+
+msgid "demo.notification-standalone.description"
+msgstr ""
+
+msgid "demo.notification-standalone.title"
+msgstr ""
+
+msgid "demo.popconfirm-promise.description"
+msgstr ""
+
+msgid "demo.popconfirm-promise.title"
+msgstr ""
+
+msgid "demo.popconfirm-shift.description"
+msgstr ""
+
+msgid "demo.popconfirm-shift.title"
+msgstr ""
+
+msgid "demo.popover-shift.description"
+msgstr ""
+
+msgid "demo.popover-shift.title"
+msgstr ""
+
+msgid "demo.table-expand-all.description"
+msgstr ""
+
+msgid "demo.table-expand-all.title"
+msgstr ""
+
+msgid "demo.tag-animation.description"
+msgstr ""
+
+msgid "demo.tag-animation.title"
+msgstr ""
+
+msgid "demo.tag-draggable.description"
+msgstr ""
+
+msgid "demo.tag-draggable.title"
+msgstr ""
+
+msgid "demo.tag-dynamic.description"
+msgstr ""
+
+msgid "demo.tag-dynamic.title"
+msgstr ""
+
+msgid "demo.tooltip-force-align.description"
+msgstr ""
+
+msgid "demo.tooltip-force-align.title"
+msgstr ""
+
+msgid "demo.tooltip-shift.description"
+msgstr ""
+
+msgid "demo.tooltip-shift.title"
+msgstr ""
+
+msgid "demo.transfer-table.description"
+msgstr ""
+
+msgid "demo.transfer-table.title"
+msgstr ""
+
+msgid "demo.transfer-tree.description"
+msgstr ""
+
+msgid "demo.transfer-tree.title"
+msgstr ""
+
+msgid "demo.tree-scroll-to-nested.description"
+msgstr ""
+
+msgid "demo.tree-scroll-to-nested.title"
+msgstr ""
+
+msgid "demo.upload-crop-list.description"
+msgstr ""
+
+msgid "demo.upload-crop-list.title"
+msgstr ""
+
+msgid "demo.upload-manual.description"
+msgstr ""
+
+msgid "demo.upload-manual.title"
+msgstr ""
+
+msgid "demo.upload-oss.description"
+msgstr ""
+
+msgid "demo.upload-oss.title"
+msgstr ""
+
+msgid "demo.upload-photo-wall.description"
+msgstr ""
+
+msgid "demo.upload-photo-wall.title"
+msgstr ""
+
+msgid "demo.upload-transform.description"
+msgstr ""
+
+msgid "demo.upload-transform.title"
 msgstr ""

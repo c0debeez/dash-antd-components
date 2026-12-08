@@ -49,13 +49,18 @@ def small_line():
 def responsive_circle():
     return dac.Flex(
         [
-            dac.Progress(type="circle", percent=75, size=20),
-            dac.Progress(type="circle", percent=75, size=40),
-            dac.Progress(type="circle", percent=75, size=80),
-            dac.Progress(type="circle", percent=75, size=120),
+            dac.Progress(
+                type="circle",
+                percent=60,
+                size=14,
+                strokeWidth=20,
+                railColor="#e6f4ff",
+                format={"function": "feedbackProgress.inlineLabel", "options": {"label": "当前进度："}},
+            ),
+            dac.Text("代码发布"),
         ],
         wrap=True,
-        gap="large",
+        gap="small",
         align="center",
     )
 
@@ -222,12 +227,35 @@ def circle_steps():
 def sizes():
     return dac.Flex(
         [
-            dac.Progress(percent=50, size="small"),
-            dac.Progress(percent=50, size="medium"),
-            dac.Progress(percent=50, size=[300, 20]),
-            dac.Progress(type="circle", percent=50, size=80),
-            dac.Progress(type="circle", percent=50, size=120),
-            dac.Progress(type="dashboard", percent=50, size=120),
+            dac.Flex(
+                [dac.Progress(percent=50), dac.Progress(percent=50, size="small"), dac.Progress(percent=50, size=[300, 20])],
+                vertical=True,
+                gap="small",
+                style={"maxWidth": "100%", "width": 300},
+            ),
+            dac.Flex(
+                [dac.Progress(type="circle", percent=50, size=size) for size in (None, "small", 20)],
+                align="center",
+                gap=30,
+                wrap=True,
+            ),
+            dac.Flex(
+                [dac.Progress(type="dashboard", percent=50, size=size) for size in (None, "small", 20)],
+                align="center",
+                gap=30,
+                wrap=True,
+            ),
+            dac.Flex(
+                [
+                    dac.Progress(steps=3, percent=50),
+                    dac.Progress(steps=3, percent=50, size="small"),
+                    dac.Progress(steps=3, percent=50, size=20),
+                    dac.Progress(steps=3, percent=50, size=[20, 30]),
+                ],
+                align="center",
+                gap=30,
+                wrap=True,
+            ),
         ],
         vertical=True,
         gap="large",
@@ -327,11 +355,26 @@ def update_progress(_, __, percent):
     return next_percent, status, next_percent, status, state
 """
 
+INLINE_PROGRESS_JS = """
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.feedbackProgress = dacfuncs.feedbackProgress || {};
+dacfuncs.feedbackProgress.inlineLabel = function (percent, _success, options) {
+    return options.label + percent + "%";
+};
+"""
+
 DEMOS = (
     DemoSpec("progress-basic", "progress", "进度条", "标准的进度条", basic),
     DemoSpec("progress-circle", "progress", "进度圈", "圈形进度条", circle),
     DemoSpec("progress-small-line", "progress", "小型进度条", "适合放在较狭窄的区域内", small_line),
-    DemoSpec("progress-responsive-circle", "progress", "响应式进度圈", "不同尺寸下自动调整信息显示", responsive_circle),
+    DemoSpec(
+        "progress-responsive-circle",
+        "progress",
+        "响应式进度圈",
+        "14 像素进度圈与正文行内排列，悬停可查看进度。",
+        responsive_circle,
+        javascript=INLINE_PROGRESS_JS,
+    ),
     DemoSpec("progress-small-circle", "progress", "小型进度圈", "小一号的圈形进度", small_circle),
     DemoSpec(
         "progress-dynamic",

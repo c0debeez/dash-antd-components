@@ -2,31 +2,13 @@ from __future__ import annotations
 
 import dash_antd_components as dac
 
+from ....callbacks.data_entry.mentions import ASYNC_CALLBACK
 from ...spec import DemoSpec
 
 MENTION_OPTIONS = [
     {"value": "afc163", "label": "afc163"},
     {"value": "zombieJ", "label": "zombieJ"},
     {"value": "yesmeck", "label": "yesmeck"},
-]
-
-ASYNC_USERS = [
-    {
-        "login": "afc163",
-        "avatar": "https://github.com/afc163.png?size=40",
-    },
-    {
-        "login": "zombieJ",
-        "avatar": "https://github.com/zombieJ.png?size=40",
-    },
-    {
-        "login": "yesmeck",
-        "avatar": "https://github.com/yesmeck.png?size=40",
-    },
-    {
-        "login": "MadCcc",
-        "avatar": "https://github.com/MadCcc.png?size=40",
-    },
 ]
 
 
@@ -348,36 +330,6 @@ window.dashAntdFunctions.mentions.popupRender = function (menu) {
 };
 """
 
-ASYNC_CALLBACK = """
-@app.callback(
-    Output("mentions-async-control", "options"),
-    Input("mentions-async-control", "searchValue"),
-    State("mentions-async-control", "searchValue"),
-    prevent_initial_call=True,
-    running=[(Output("mentions-async-control", "loading"), True, False)],
-)
-def load_mention_users(_, query):
-    if not query:
-        return []
-    time.sleep(0.35)
-    query = query.casefold()
-    return [
-        {
-            "value": user["login"],
-            "label": dac.Flex(
-                [
-                    dac.Avatar(src=user["avatar"], size=20),
-                    html.Span(user["login"]),
-                ],
-                align="center",
-                gap="small",
-            ),
-        }
-        for user in ASYNC_USERS
-        if query in user["login"].casefold()
-    ]
-"""
-
 FORM_CALLBACK = """
 @app.callback(
     Output("mentions-form-output", "code"),
@@ -482,7 +434,7 @@ DEMOS = (
         "mentions-async",
         "mentions",
         "异步加载",
-        "搜索事件触发 Dash 回调，并在加载期间显示加载状态。",
+        "输入 @ 搜索本地模拟账号，观察防抖、加载状态和过期响应丢弃。",
         async_loading,
         python_callback=ASYNC_CALLBACK,
     ),

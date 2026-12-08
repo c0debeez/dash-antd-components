@@ -1,10 +1,14 @@
 import React, { useCallback, useMemo } from "react";
 import AntdDatePicker from "antd/es/date-picker";
+import dayjs from "dayjs";
+import buddhistEra from "dayjs/plugin/buddhistEra";
 import { DatePickerProps } from "props/dataEntry/DatePicker";
 import { resolveAntdProps, withDefaultConfigProvider } from "utils/antd";
 import { DatePickerType, parseDatePickerValue, serializeDatePickerValue } from "utils/datePicker";
 import { getLoadingState } from "utils/dash3";
 import { normalizeDatePickerProps } from "./DatePickerShared";
+
+dayjs.extend(buddhistEra);
 
 /** DatePicker */
 const DatePicker = (props: DatePickerProps) => {

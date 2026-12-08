@@ -13,9 +13,13 @@ from ....callbacks.data_entry.form import (
     DYNAMIC_RULE_JS,
     FIELD_WATCH_JS,
     INLINE_LOGIN_JS,
+    MANUAL_VALIDATION_CALLBACK,
+    PARENT_FIELDS_CALLBACK,
     REGISTER_WEBSITE_JS,
     SCROLL_TO_BIO_JS,
+    SILENT_VALIDATION_CALLBACK,
     TIME_CONTROLS_JS,
+    parent_fields_form,
     passenger_rows,
     passenger_validation,
     register_passenger_callbacks,
@@ -542,6 +546,75 @@ def normalize():
     )
 
 
+def silent_validation():
+    return dac.Flex(
+        [
+            dac.Form(
+                [
+                    dac.FormItem(dac.Input(id="form-validate-only-name"), name="name", label="姓名", rules=[{"required": True}]),
+                    dac.FormItem(
+                        dac.InputNumber(id="form-validate-only-age"),
+                        name="age",
+                        label="年龄",
+                        rules=[{"required": True, "type": "number", "min": 1}],
+                    ),
+                    dac.FormItem(
+                        dac.Space(
+                            [
+                                dac.Button(
+                                    "提交", id="form-validate-only-submit", type="primary", htmlType="submit", disabled=True
+                                ),
+                                dac.Button("重置", htmlType="reset"),
+                            ]
+                        )
+                    ),
+                ],
+                id="form-validate-only-form",
+                layout="vertical",
+                validateOnly=True,
+                valid=False,
+                validateTrigger=[],
+            ),
+            dac.Highlight("{}", id="form-validate-only-result", language="json"),
+        ],
+        vertical=True,
+        gap="small",
+    )
+
+
+def parent_fields():
+    label = "用户名"
+    return dac.Flex(
+        [
+            parent_fields_form("bob", label),
+            dac.Button("从上层填充", id="form-parent-fields-fill", style={"alignSelf": "flex-start"}),
+            dac.Highlight('{"username": "bob"}', id="form-parent-fields-result", language="json"),
+        ],
+        vertical=True,
+        gap="small",
+    )
+
+
+def manual_validation():
+    tip = "质数是大于 1 且只有 1 和自身两个正因数的自然数。"
+    error = "8 到 12 之间的质数是 11。"
+    return dac.Form(
+        [
+            dcc.Store(id="form-prime-tip", data=tip),
+            dcc.Store(id="form-prime-error", data=error),
+            dac.FormItem(
+                dac.InputNumber(id="form-prime-number", min=8, max=12, value=11),
+                id="form-prime-field",
+                label="8 到 12 之间的质数",
+                validateStatus="success",
+                help=tip,
+                hasFeedback=True,
+            ),
+        ],
+        layout="vertical",
+    )
+
+
 def custom_status():
     return dac.Form(
         [
@@ -1044,6 +1117,36 @@ def set_form_size(size):
 PROVIDER_CALLBACK = getsource(register_provider_callbacks) + "\nregister_provider_callbacks(app)"
 
 DEMOS = (
+    DemoSpec(
+        "form-validate-only",
+        "form",
+        "仅校验",
+        "在不显示校验错误的情况下判断表单能否提交。",
+        silent_validation,
+        python_callback=SILENT_VALIDATION_CALLBACK,
+        python_preamble="import json\nfrom dash import Input, Output, State\nimport dash_antd_components as dac",
+    ),
+    DemoSpec(
+        "form-parent-fields",
+        "form",
+        "表单数据存储于上层组件",
+        "编辑字段会更新上层状态，上层也可以通过 fields 写回表单。",
+        parent_fields,
+        python_callback=PARENT_FIELDS_CALLBACK,
+        python_preamble=(
+            "import json\nfrom dash import Input, Output, ctx, no_update\n"
+            "import dash_antd_components as dac\n\n" + getsource(parent_fields_form)
+        ),
+    ),
+    DemoSpec(
+        "form-manual-validation",
+        "form",
+        "自行处理表单数据",
+        "直接监听数字输入，实时设置 FormItem 的校验状态和帮助文本。",
+        manual_validation,
+        python_callback=MANUAL_VALIDATION_CALLBACK,
+        python_preamble="from dash import Input, Output, State, dcc\nimport dash_antd_components as dac",
+    ),
     DemoSpec(
         "form-basic",
         "form",

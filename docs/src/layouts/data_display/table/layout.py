@@ -772,6 +772,21 @@ def expandable():
     )
 
 
+def expand_all():
+    return dac.Table(
+        id="table-expand-all",
+        columns=BASIC_COLUMNS,
+        dataSource=expandable_rows(),
+        pagination={"pageSize": 3, "showSizeChanger": False},
+        expandable={
+            "expandedRowRender": {"function": "table.expandedRow"},
+            "rowExpandable": {"function": "table.rowExpandable"},
+            "showExpandAll": True,
+        },
+        expandedRowKeys=[],
+    )
+
+
 def special_column_order():
     return dac.Table(
         columns=[{"type": "expand"}, BASIC_COLUMNS[0], {"type": "selection"}, *BASIC_COLUMNS[1:]],
@@ -1904,6 +1919,14 @@ DEMOS = (
         "可展开",
         "展开行显示详细说明，使用 rowExpandable 禁用指定行的展开，并同步 expandedRowKeys。",
         expandable,
+        javascript=TABLE_JS,
+    ),
+    DemoSpec(
+        "table-expand-all",
+        "table",
+        "展开全部行",
+        "表头按钮一键展开或收起当前页的可展开行，不影响其他页。",
+        expand_all,
         javascript=TABLE_JS,
     ),
     DemoSpec(

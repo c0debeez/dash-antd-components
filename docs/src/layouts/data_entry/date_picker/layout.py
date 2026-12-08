@@ -8,6 +8,7 @@ from dash import html
 
 import dash_antd_components as dac
 
+from ....callbacks.data_entry.date_picker import EXTERNAL_PANEL_CALLBACK
 from ...spec import DemoSpec
 
 DATE_VALUE = "2026-07-30"
@@ -380,6 +381,122 @@ def placement():
     )
 
 
+def custom_cells():
+    return dac.Flex(
+        [
+            dac.DatePicker(defaultValue=DATE_VALUE, cellRender={"function": "dataEntryDate.cell"}),
+            dac.DateRangePicker(
+                showTime=True,
+                cellRender={"function": "dataEntryDate.cell"},
+                defaultPickerValue=RANGE_VALUE,
+            ),
+        ],
+        gap="small",
+        wrap=True,
+    )
+
+
+def custom_panel():
+    return dac.DatePicker(
+        defaultValue=DATE_VALUE,
+        showNow=False,
+        inputReadOnly=True,
+        components={
+            "date": {
+                "function": "dataEntryDate.daySlider",
+                "options": {"label": "选择一年中的日期", "confirm": "确认日期"},
+            },
+        },
+    )
+
+
+def external_panel():
+    today = date.today()
+    examples = []
+    for name, label, presets, picker, value in (
+        ("single", "日期选择器", [("0", "今天"), ("1", "明天")], dac.DatePicker, str(today)),
+        (
+            "range",
+            "范围选择器",
+            [("7", "未来 7 天"), ("30", "未来 30 天")],
+            dac.DateRangePicker,
+            f"{today} ~ {today + timedelta(days=1)}",
+        ),
+    ):
+        id_ = f"date-external-{name}"
+        items: list[dac.Dropdown.MenuItems] = [{"key": key, "label": text} for key, text in presets]
+        items.append({"key": "custom", "label": "自定义日期"})
+        examples.append(
+            dac.Flex(
+                [
+                    html.Span(label),
+                    html.Div(
+                        [
+                            dac.Dropdown(
+                                dac.Button([html.Span(value, id=f"{id_}-label"), dac.Icon(icon="down-outlined")]),
+                                id=f"{id_}-menu",
+                                trigger=["click"],
+                                menu={"items": items},
+                            ),
+                            picker(
+                                id=id_,
+                                open=False,
+                                allowClear=False,
+                                tabIndex=-1,
+                                style={
+                                    "position": "absolute",
+                                    "bottom": 0,
+                                    "insetInlineStart": 0,
+                                    "opacity": 0,
+                                    "pointerEvents": "none",
+                                },
+                            ),
+                        ],
+                        style={"position": "relative"},
+                    ),
+                ],
+                vertical=True,
+                gap="small",
+                align="flex-start",
+            ),
+        )
+    return dac.Flex(examples, wrap=True, gap="large")
+
+
+def buddhist_era():
+    buddhist_locale = {"lang": {"yearFormat": "BBBB", "cellYearFormat": "BBBB"}}
+    return dac.Flex(
+        [
+            dac.DatePicker(
+                defaultValue="2024-01-01",
+                inputReadOnly=True,
+                locale=buddhist_locale,
+                format={"function": "dataEntryDate.buddhistDate"},
+            ),
+            dac.DatePicker(
+                defaultValue="2024-01-01 13:30:00",
+                inputReadOnly=True,
+                locale=buddhist_locale,
+                showTime=True,
+                format={"function": "dataEntryDate.buddhistTime"},
+            ),
+        ],
+        gap="small",
+        wrap=True,
+    )
+
+
+def prefix_suffix():
+    return dac.Flex(
+        [
+            dac.DatePicker(prefix="日期", suffix=dac.Icon(icon="smile-outlined")),
+            dac.DateRangePicker(prefix="范围", suffix=dac.Icon(icon="calendar-outlined")),
+        ],
+        gap="small",
+        wrap=True,
+    )
+
+
 def locale():
     return dac.Space(
         [
@@ -523,6 +640,52 @@ dacfuncs.datePicker.disabled6Months = (current, info) => {
 
 """
 
+CUSTOM_DATE_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataEntryDate = dacfuncs.dataEntryDate || {};
+
+function DaySlider({panel, labels}) {
+    const base = panel.value || panel.pickerValue || panel.pickerDate;
+    const [offset, setOffset] = React.useState(null);
+    if (!base) return null;
+    const first = base.startOf("year");
+    const day = first.add(offset ?? base.diff(first, "day"), "day");
+    const {Button, Flex, Slider} = window.dash_antd_components;
+    return React.createElement(Flex, {vertical: true, gap: "small", style: {width: 260, padding: 16}},
+        React.createElement("label", {id: "date-entry-slider-label"}, labels.label),
+        React.createElement(Slider, {
+            min: 0, max: first.add(1, "year").diff(first, "day") - 1, value: day.diff(first, "day"),
+            ariaLabelledByForHandle: "date-entry-slider-label",
+            setProps: update => {
+                if (update.value === undefined) return;
+                setOffset(update.value);
+                panel.onHover?.(first.add(update.value, "day"));
+            },
+        }),
+        React.createElement("output", null, day.format("YYYY-MM-DD")),
+        React.createElement(Button, {type: "primary", onClick: () => panel.onSelect(day)}, labels.confirm));
+}
+
+dacfuncs.dataEntryDate.cell = function (current, info) {
+    const marked = (info.type === "date" && current.date() === 1) ||
+        (info.type === "time" && info.subType === "minute" && Number(current) % 15 === 0);
+    if (!marked) return info.originNode;
+    return React.cloneElement(info.originNode, {style: {...info.originNode.props.style,
+        outline: "1px solid var(--ant-color-primary, #1677ff)", outlineOffset: -2, borderRadius: 4}});
+};
+
+dacfuncs.dataEntryDate.daySlider = function (panel, labels) {
+    return React.createElement(DaySlider, {panel, labels});
+};
+
+dacfuncs.dataEntryDate.buddhistDate = function (value) {
+    return value.format("BBBB-MM-DD");
+};
+
+dacfuncs.dataEntryDate.buddhistTime = function (value) {
+    return value.format("BBBB-MM-DD HH:mm:ss");
+};
+"""
+
 SWITCH_CALLBACK = """
 @app.callback(
     Output("date-picker-switch-output", "children"),
@@ -612,6 +775,39 @@ DEMOS = (
         footer,
     ),
     DemoSpec("date-picker-size", "date-picker", "三种大小", "提供大、默认和小三种尺寸。", sizes),
+    DemoSpec(
+        "date-picker-custom-cells",
+        "date-picker",
+        "定制单元格",
+        "标记每月第一天和每刻钟，同时保留原有的选择交互。",
+        custom_cells,
+        javascript=CUSTOM_DATE_JS,
+    ),
+    DemoSpec(
+        "date-picker-custom-panel",
+        "date-picker",
+        "定制面板",
+        "使用滑块替换日期面板，选择一年中的任意一天。",
+        custom_panel,
+        javascript=CUSTOM_DATE_JS,
+    ),
+    DemoSpec(
+        "date-picker-external-panel",
+        "date-picker",
+        "外部使用面板",
+        "从下拉菜单选择预设，或打开独立的日期和范围面板。",
+        external_panel,
+        python_callback=EXTERNAL_PANEL_CALLBACK,
+        python_preamble="from dash import Input, Output, State, ctx, html, no_update",
+    ),
+    DemoSpec(
+        "date-picker-buddhist-era",
+        "date-picker",
+        "佛历格式",
+        "使用佛历显示日期、时间及面板年份；Dash 值仍采用公历。",
+        buddhist_era,
+        javascript=CUSTOM_DATE_JS,
+    ),
     DemoSpec("date-picker-status", "date-picker", "自定义状态", "使用 error 或 warning 校验状态。", status),
     DemoSpec("date-picker-variant", "date-picker", "形态变体", "支持 outlined、filled、borderless 和 underlined。", variants),
     DemoSpec(
@@ -622,6 +818,13 @@ DEMOS = (
         semantic_style,
     ),
     DemoSpec("date-picker-placement", "date-picker", "弹出位置", "通过 placement 调整日期面板位置。", placement),
+    DemoSpec(
+        "date-picker-prefix-suffix",
+        "date-picker",
+        "前后缀",
+        "为日期和范围选择器添加文字前缀与自定义后缀。",
+        prefix_suffix,
+    ),
     DemoSpec("date-picker-locale", "date-picker", "国际化", "默认语言由 ConfigProvider 提供，也可局部覆盖。", locale),
     DemoSpec(
         "date-picker-dash-state",

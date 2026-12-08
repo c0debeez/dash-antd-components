@@ -14,8 +14,9 @@ components: [ConfigProvider]
 <!-- demo:config-provider-direction -->
 <!-- demo:config-provider-size -->
 <!-- demo:config-provider-theme -->
-<!-- demo:config-provider-component-config -->
 <!-- demo:config-provider-wave -->
+<!-- demo:config-provider-feedback-context -->
+<!-- demo:config-provider-component-config -->
 <!-- demo:config-provider-theme-token -->
 
 ## API

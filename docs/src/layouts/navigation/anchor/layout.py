@@ -4,7 +4,10 @@ from dash import html
 
 import dash_antd_components as dac
 
+from ....config import ASSETS_PATH
 from ...spec import DemoSpec
+
+ANCHOR_INTERACTIONS_JS = (ASSETS_PATH / "js" / "navigation-parity-anchor.js").read_text(encoding="utf-8")
 
 DEMO_VIEWPORT_CLASS = (
     "relative h-[32rem] overflow-y-auto overflow-x-hidden rounded-md border "
@@ -112,6 +115,7 @@ def click_event():
         ],
         vertical=True,
         gap=12,
+        id="anchor-click-scope",
         className="min-h-52 rounded-md border border-solid border-gray-200 p-5 dark:border-gray-700",
     )
 
@@ -131,6 +135,12 @@ def custom_highlight():
 def target_offset():
     return html.Div(
         [
+            html.Div(
+                "固定顶部区域",
+                id="anchor-offset-header",
+                className="w-3/4 bg-black/85 p-4 text-white",
+                style={"position": "sticky", "top": 0, "zIndex": 10, "minHeight": "clamp(4rem, 20vh, 10rem)"},
+            ),
             dac.Row(
                 [
                     dac.Col(
@@ -138,25 +148,28 @@ def target_offset():
                             html.Div(
                                 "第一部分",
                                 id="anchor-offset-part-1",
-                                className=f"{SECTION_CLASS} mt-[9.6rem] bg-red-50/40",
+                                className=f"{SECTION_CLASS} bg-red-50/40",
+                                style={"height": "28rem"},
                             ),
                             html.Div(
                                 "第二部分",
                                 id="anchor-offset-part-2",
                                 className=f"{SECTION_CLASS} bg-green-50/40",
+                                style={"height": "28rem"},
                             ),
                             html.Div(
                                 "第三部分",
                                 id="anchor-offset-part-3",
                                 className=f"{SECTION_CLASS} bg-blue-50/40",
+                                style={"height": "28rem"},
                             ),
                         ],
                         span=18,
                     ),
                     dac.Col(
                         dac.Anchor(
+                            id="anchor-offset-demo",
                             targetContainer=".anchor-offset-viewport",
-                            targetOffset=154,
                             items=[
                                 {"key": "part-1", "href": "#anchor-offset-part-1", "title": "第一部分"},
                                 {"key": "part-2", "href": "#anchor-offset-part-2", "title": "第二部分"},
@@ -167,12 +180,9 @@ def target_offset():
                     ),
                 ]
             ),
-            html.Div(
-                "固定顶部区域",
-                className="absolute start-0 top-0 z-10 h-[9.6rem] w-3/4 bg-black/85 p-4 text-white",
-            ),
         ],
         className=f"anchor-offset-viewport {DEMO_VIEWPORT_CLASS}",
+        style={"position": "relative", "height": "32rem", "overflowY": "auto"},
     )
 
 
@@ -356,9 +366,10 @@ DEMOS = (
         "anchor-on-click",
         "anchor",
         "监听锚点点击",
-        "通过 clickedLink 和 n_clicks 在 Dash 回调中读取点击链接和累计点击次数",
+        "阻止点击更新 URL 哈希，并通过 clickedLink 和 n_clicks 读取事件",
         click_event,
         python_callback=CLICK_CALLBACK,
+        javascript=ANCHOR_INTERACTIONS_JS,
         source="dash",
     ),
     DemoSpec(
@@ -373,8 +384,9 @@ DEMOS = (
         "anchor-target-offset",
         "anchor",
         "设置锚点滚动偏移量",
-        "targetOffset 与固定顶部区域高度保持一致",
+        "测量滚动容器内固定顶部区域的高度，并在尺寸改变时更新 targetOffset",
         target_offset,
+        javascript=ANCHOR_INTERACTIONS_JS,
         wide=True,
     ),
     DemoSpec(

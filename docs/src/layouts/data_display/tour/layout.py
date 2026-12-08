@@ -160,7 +160,7 @@ def custom_actions():
                 id="tour-actions",
                 open=False,
                 current=0,
-                actionsRender={"function": "tour.actions"},
+                actionsRender={"function": "tour.actions", "options": {"label": "跳过", "id": "tour-actions"}},
                 steps=steps("tour-actions"),
             ),
         ],
@@ -288,22 +288,16 @@ TOUR_ACTIONS_JS = """
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.tour = dacfuncs.tour || {};
 
-dacfuncs.tour.actions = function (originNode, info) {
+dacfuncs.tour.actions = function (originNode, info, options) {
     return React.createElement(
-        "span",
+        React.Fragment,
         null,
-        originNode,
-        React.createElement(
-            "span",
-            {
-                style: {
-                    marginInlineStart: 8,
-                    color: "var(--ant-color-text-secondary)",
-                    fontSize: 12
-                }
-            },
-            "Step " + (info.current + 1)
-        )
+        info.current < info.total - 1 && React.createElement(window.dash_antd_components.Button, {
+            size: "small",
+            onClick: () => window.dash_clientside.set_props(options.id, {open: false}),
+            children: options.label
+        }),
+        originNode
     );
 };
 """
@@ -365,6 +359,8 @@ def open_indicators_tour(_):
 """
 
 ACTIONS_CALLBACK = """
+from dash import Input, Output
+
 @app.callback(
     Output("tour-actions", "open"),
     Output("tour-actions", "current"),
@@ -478,7 +474,7 @@ DEMOS = (
         "tour-actions",
         "tour",
         "自定义操作按钮",
-        "保留默认操作按钮并附加当前步骤信息。",
+        "保留默认操作按钮，并允许跳过最后一步之前的引导。",
         custom_actions,
         javascript=TOUR_ACTIONS_JS,
         python_callback=ACTIONS_CALLBACK,

@@ -1,4 +1,18 @@
 /* BEGIN GENERATED DEMO FUNCTIONS */
+// breadcrumb-style-class
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.breadcrumb = dacfuncs.breadcrumb || {};
+
+dacfuncs.breadcrumb.stylesByItemCount = function (info) {
+    if ((info.props.items || []).length <= 2) return {};
+    return {
+        root: {border: "1px solid #F5EFFF", padding: 8, borderRadius: 4},
+        item: {color: "#8F87F1"}
+    };
+};
+})();
+
 // calendar-custom-header
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
@@ -136,6 +150,30 @@ dacfuncs.calendar.eventRange = function (current, info, options) {
 };
 })();
 
+// calendar-lunar
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataDisplayCalendar = dacfuncs.dataDisplayCalendar || {};
+
+dacfuncs.dataDisplayCalendar.lunarCell = function (date, info, options) {
+    if (info.type !== "date") return null;
+    const iso = date.format("YYYY-MM-DD");
+    const solarTerm = options.solarTerms[iso];
+    const language = document.documentElement.lang.toLowerCase().startsWith("zh") ? "zh-CN" : "en-US";
+    const formatter = new Intl.DateTimeFormat(language, {
+        calendar: "chinese", timeZone: "Asia/Hong_Kong", month: "long", day: "numeric"
+    });
+    const parts = formatter.formatToParts(new Date(iso + "T12:00:00+08:00"));
+    const lunar = parts.find(part => part.type === "day")?.value;
+    const firstOfMonth = lunar === "1";
+    const label = solarTerm || (firstOfMonth ? parts.find(part => part.type === "month")?.value : lunar);
+    return React.createElement("div", {
+        title: formatter.format(new Date(iso + "T12:00:00+08:00")),
+        style: {fontSize: 11, color: "var(--ant-color-text-secondary)", lineHeight: 1.25}
+    }, label);
+};
+})();
+
 // calendar-notice
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
@@ -215,6 +253,110 @@ dacfuncs.collapse.caretIcon = function (panelProps) {
         icon: "caret-right",
         rotate: panelProps && panelProps.isActive ? 90 : 0
     });
+};
+})();
+
+// date-picker-buddhist-era
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataEntryDate = dacfuncs.dataEntryDate || {};
+
+function DaySlider({panel, labels}) {
+    const base = panel.value || panel.pickerValue || panel.pickerDate;
+    const [offset, setOffset] = React.useState(null);
+    if (!base) return null;
+    const first = base.startOf("year");
+    const day = first.add(offset ?? base.diff(first, "day"), "day");
+    const {Button, Flex, Slider} = window.dash_antd_components;
+    return React.createElement(Flex, {vertical: true, gap: "small", style: {width: 260, padding: 16}},
+        React.createElement("label", {id: "date-entry-slider-label"}, labels.label),
+        React.createElement(Slider, {
+            min: 0, max: first.add(1, "year").diff(first, "day") - 1, value: day.diff(first, "day"),
+            ariaLabelledByForHandle: "date-entry-slider-label",
+            setProps: update => {
+                if (update.value === undefined) return;
+                setOffset(update.value);
+                panel.onHover?.(first.add(update.value, "day"));
+            },
+        }),
+        React.createElement("output", null, day.format("YYYY-MM-DD")),
+        React.createElement(Button, {type: "primary", onClick: () => panel.onSelect(day)}, labels.confirm));
+}
+
+dacfuncs.dataEntryDate.buddhistDate = function (value) {
+    return value.format("BBBB-MM-DD");
+};
+
+dacfuncs.dataEntryDate.buddhistTime = function (value) {
+    return value.format("BBBB-MM-DD HH:mm:ss");
+};
+})();
+
+// date-picker-custom-cells
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataEntryDate = dacfuncs.dataEntryDate || {};
+
+function DaySlider({panel, labels}) {
+    const base = panel.value || panel.pickerValue || panel.pickerDate;
+    const [offset, setOffset] = React.useState(null);
+    if (!base) return null;
+    const first = base.startOf("year");
+    const day = first.add(offset ?? base.diff(first, "day"), "day");
+    const {Button, Flex, Slider} = window.dash_antd_components;
+    return React.createElement(Flex, {vertical: true, gap: "small", style: {width: 260, padding: 16}},
+        React.createElement("label", {id: "date-entry-slider-label"}, labels.label),
+        React.createElement(Slider, {
+            min: 0, max: first.add(1, "year").diff(first, "day") - 1, value: day.diff(first, "day"),
+            ariaLabelledByForHandle: "date-entry-slider-label",
+            setProps: update => {
+                if (update.value === undefined) return;
+                setOffset(update.value);
+                panel.onHover?.(first.add(update.value, "day"));
+            },
+        }),
+        React.createElement("output", null, day.format("YYYY-MM-DD")),
+        React.createElement(Button, {type: "primary", onClick: () => panel.onSelect(day)}, labels.confirm));
+}
+
+dacfuncs.dataEntryDate.cell = function (current, info) {
+    const marked = (info.type === "date" && current.date() === 1) ||
+        (info.type === "time" && info.subType === "minute" && Number(current) % 15 === 0);
+    if (!marked) return info.originNode;
+    return React.cloneElement(info.originNode, {style: {...info.originNode.props.style,
+        outline: "1px solid var(--ant-color-primary, #1677ff)", outlineOffset: -2, borderRadius: 4}});
+};
+})();
+
+// date-picker-custom-panel
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataEntryDate = dacfuncs.dataEntryDate || {};
+
+function DaySlider({panel, labels}) {
+    const base = panel.value || panel.pickerValue || panel.pickerDate;
+    const [offset, setOffset] = React.useState(null);
+    if (!base) return null;
+    const first = base.startOf("year");
+    const day = first.add(offset ?? base.diff(first, "day"), "day");
+    const {Button, Flex, Slider} = window.dash_antd_components;
+    return React.createElement(Flex, {vertical: true, gap: "small", style: {width: 260, padding: 16}},
+        React.createElement("label", {id: "date-entry-slider-label"}, labels.label),
+        React.createElement(Slider, {
+            min: 0, max: first.add(1, "year").diff(first, "day") - 1, value: day.diff(first, "day"),
+            ariaLabelledByForHandle: "date-entry-slider-label",
+            setProps: update => {
+                if (update.value === undefined) return;
+                setOffset(update.value);
+                panel.onHover?.(first.add(update.value, "day"));
+            },
+        }),
+        React.createElement("output", null, day.format("YYYY-MM-DD")),
+        React.createElement(Button, {type: "primary", onClick: () => panel.onSelect(day)}, labels.confirm));
+}
+
+dacfuncs.dataEntryDate.daySlider = function (panel, labels) {
+    return React.createElement(DaySlider, {panel, labels});
 };
 })();
 
@@ -309,6 +451,43 @@ dacfuncs.form.dateTimestamp = function (value) {
 };
 })();
 
+// image-preview-content
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataDisplayImage = dacfuncs.dataDisplayImage || {};
+
+dacfuncs.dataDisplayImage.videoPreview = function (origin, info, options) {
+    return React.createElement("video", {
+        src: options.src, controls: true, muted: true, playsInline: true,
+        style: {width: "min(640px, 90vw)", maxHeight: "75vh", pointerEvents: "auto"}
+    });
+};
+
+dacfuncs.dataDisplayImage.hideActions = function () {
+    return null;
+};
+})();
+
+// image-toolbar
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataDisplayImage = dacfuncs.dataDisplayImage || {};
+
+dacfuncs.dataDisplayImage.downloadActions = function (origin, {image}) {
+    const source = image?.url;
+    if (!source) return origin;
+    return React.createElement(
+        "div", {style: {display: "flex", alignItems: "center", gap: 12}},
+        origin,
+        React.createElement("a", {
+            href: source,
+            download: source.split("/").pop(),
+            style: {pointerEvents: "auto"}
+        }, document.documentElement.lang.toLowerCase().startsWith("zh") ? "下载图片" : "Download image")
+    );
+};
+})();
+
 // input-advanced-count
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
@@ -379,6 +558,20 @@ dacfuncs.listy.groupTitle = function(groupKey) {
 };
 })();
 
+// listy-scroll-to
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataDisplayListy = dacfuncs.dataDisplayListy || {};
+
+dacfuncs.dataDisplayListy.groupKey = function (item) {
+    return item.group;
+};
+
+dacfuncs.dataDisplayListy.groupTitle = function (groupKey) {
+    return groupKey;
+};
+})();
+
 // mentions-form
 (function () {
 window.dashAntdFunctions = window.dashAntdFunctions || {};
@@ -421,27 +614,172 @@ window.dashAntdFunctions.mentions.popupRender = function (menu) {
 };
 })();
 
+// menu-custom-popup
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.menu = dacfuncs.menu || {};
+
+dacfuncs.menu.navigationPopup = function (node, {item}) {
+    var children = React.Children.map(item.children, function (child) {
+        if (!React.isValidElement(child)) return null;
+        return React.createElement("div", { key: child.key, style: { minWidth: 0 } }, child);
+    });
+    return React.createElement(
+        "div",
+        {
+            "data-menu-navigation-popup": true,
+            "className": (
+                "bg-white text-black/[0.88] " +
+                "dark:bg-[#1f1f1f] dark:text-white/[0.88]"
+            ),
+            style: {
+                display: "flex",
+                flexDirection: "column",
+                gap: 16,
+                width: 480,
+                maxWidth: "calc(100vw - 24px)",
+                padding: 16,
+                borderRadius: 8,
+                boxShadow: "0 6px 16px 0 rgba(0, 0, 0, 0.08)"
+            }
+        },
+        React.createElement(
+            "h3",
+            {
+                "className": (
+                    "border-b border-solid border-black/[0.06] text-inherit " +
+                    "dark:border-white/[0.12]"
+                ),
+                style: {
+                    margin: 0,
+                    paddingBottom: 8,
+                    fontSize: 24,
+                    fontWeight: 600,
+                    lineHeight: 1.333
+                }
+            },
+            item.title || item.label || "Menu"
+        ),
+        React.createElement(
+            "div",
+            {
+                "data-menu-navigation-grid": true,
+                style: {
+                    display: "grid",
+                    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                    columnGap: 16
+                }
+            },
+            children
+        )
+    );
+};
+})();
+
+// modal-draggable
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.feedbackModal = dacfuncs.feedbackModal || {};
+
+dacfuncs.feedbackModal.draggable = function (panel) {
+    let drag;
+    return window.React.createElement("div", {
+        onPointerDown(event) {
+            if (event.button !== 0 || !event.target.closest(".dac-feedback-modal-drag-handle")) return;
+            const node = event.currentTarget;
+            const rect = node.getBoundingClientRect();
+            drag = {
+                id: event.pointerId, x: event.clientX, y: event.clientY, rect,
+                left: Number(node.dataset.x || 0), top: Number(node.dataset.y || 0),
+            };
+            node.setPointerCapture(event.pointerId);
+        },
+        onPointerMove(event) {
+            if (drag?.id !== event.pointerId) return;
+            const node = event.currentTarget;
+            const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
+            const x = drag.left + clamp(event.clientX - drag.x,
+                -drag.rect.left, document.documentElement.clientWidth - drag.rect.right);
+            const y = drag.top + clamp(event.clientY - drag.y,
+                -drag.rect.top, document.documentElement.clientHeight - drag.rect.bottom);
+            node.dataset.x = x;
+            node.dataset.y = y;
+            node.style.translate = `${x}px ${y}px`;
+        },
+        onLostPointerCapture() { drag = undefined; },
+    }, panel);
+};
+})();
+
+// modal-footer-render
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.feedbackModal = dacfuncs.feedbackModal || {};
+
+dacfuncs.feedbackModal.footer = function (_, buttons, options) {
+    const h = window.React.createElement;
+    return h(window.React.Fragment, null,
+        h("details", { style: { display: "inline-block", marginInlineEnd: 12 } },
+            h("summary", null, options.label), h("code", null, "footer(...)")),
+        h(buttons.CancelBtn), h(buttons.OkBtn)
+    );
+};
+})();
+
 // pagination-custom-size-changer
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.pagination = dacfuncs.pagination || {};
 
-dacfuncs.pagination.sizeChanger = function (props) {
+dacfuncs.pagination.sizeChanger = function (props, options) {
     return React.createElement(
-        "select",
+        "input",
         {
-            value: props.value,
+            type: "number",
+            defaultValue: props.value,
             disabled: props.disabled,
             className: props.className,
-            "aria-label": "每页条目数",
-            onChange: function (event) {
-                props.onChange(Number(event.target.value));
-            }
-        },
-        [10, 20, 50, 100].map(function (value) {
-            return React.createElement("option", {key: value, value: value}, value + " 条/页");
-        })
+            "aria-label": options.label,
+            min: 1,
+            step: 1,
+            style: {
+                width: 100, padding: "4px 8px",
+                border: "1px solid var(--ant-color-border, #d9d9d9)",
+                borderRadius: "var(--ant-border-radius, 6px)",
+                background: "var(--ant-color-bg-container, white)",
+                color: "var(--ant-color-text, inherit)",
+            },
+            onBlur: function ({currentTarget}) {
+                const value = currentTarget.valueAsNumber;
+                const valid = Number.isSafeInteger(value) && value > 0;
+                currentTarget.value = valid ? value : props.value;
+                if (valid && value !== props.value) props.onChange(value);
+            },
+            onKeyDown: function (event) {
+                if (event.key === "Enter") event.currentTarget.blur();
+            },
+        }
     );
+};
+})();
+
+// popconfirm-shift
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.feedbackPopconfirm = dacfuncs.feedbackPopconfirm || {};
+
+dacfuncs.feedbackPopconfirm.scrollViewport = function (trigger) {
+    return trigger?.closest("#popconfirm-shift-viewport") || document.body;
+};
+})();
+
+// popover-shift
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataDisplayPopover = dacfuncs.dataDisplayPopover || {};
+
+dacfuncs.dataDisplayPopover.scrollViewport = function (trigger) {
+    return trigger?.closest("#popover-shift-viewport") || document.getElementById("popover-shift-viewport") || document.body;
 };
 })();
 
@@ -469,6 +807,16 @@ dacfuncs.progress.floorRounding = function (step) {
 };
 })();
 
+// progress-responsive-circle
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.feedbackProgress = dacfuncs.feedbackProgress || {};
+
+dacfuncs.feedbackProgress.inlineLabel = function (percent, _success, options) {
+    return options.label + percent + "%";
+};
+})();
+
 // rate-character-function
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
@@ -481,6 +829,24 @@ dacfuncs.rate.numberCharacter = function (props) {
 dacfuncs.rate.moodCharacter = function (props) {
     var moods = ["☹", "☹", "😐", "☺", "☺"];
     return moods[props && props.index || 0];
+};
+})();
+
+// result-style-class
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.feedbackResult = dacfuncs.feedbackResult || {};
+
+dacfuncs.feedbackResult.classNames = function (info) {
+    return {root: info.props.status === "error" ? "dac-feedback-result-error" : "dac-feedback-result-success"};
+};
+
+dacfuncs.feedbackResult.styles = function (info) {
+    const type = info.props.status === "error" ? "error" : "success";
+    return {
+        root: {backgroundColor: `var(--ant-color-${type}-bg)`, border: `1px dashed var(--ant-color-${type}-border)`},
+        title: {color: `var(--ant-color-${type}-text)`},
+    };
 };
 })();
 
@@ -497,19 +863,37 @@ dacfuncs.select.labelRender = function (props) {
 // select-custom-popup
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
-dacfuncs.select = dacfuncs.select || {};
+dacfuncs.dataEntrySelect = dacfuncs.dataEntrySelect || {};
 
-dacfuncs.select.popupRender = function (menu) {
-    return React.createElement(
-        "div",
-        null,
-        menu,
-        React.createElement(
-            "div",
-            { style: { borderTop: "1px solid var(--ant-color-split)", marginTop: 8, padding: "8px 12px 4px" } },
-            "自定义页脚"
-        )
-    );
+function AddOption({menu, labels, select}) {
+    const [text, setText] = React.useState("");
+    const input = React.useRef(null);
+    const {Button, Divider, Flex} = window.dash_antd_components;
+    const value = text.trim();
+    const exists = select.options.some(option => option.value === value);
+    function add() {
+        if (!value || exists) return;
+        select.setProps({options: [...select.options, {label: value, value}]});
+        setText("");
+        input.current?.focus();
+    }
+    return React.createElement("div", null, menu,
+        React.createElement(Divider, {style: {margin: "8px 0"}}),
+        React.createElement(Flex, {gap: "small", style: {padding: "0 8px 4px"},
+            onMouseDown: event => event.stopPropagation()},
+            React.createElement("input", {ref: input, value: text, className: "ant-input",
+                "aria-label": labels.placeholder, placeholder: labels.placeholder,
+                onChange: event => setText(event.target.value),
+                onKeyDown: event => {
+                    if (event.key !== "Escape") event.stopPropagation();
+                    if (event.key === "Enter") { event.preventDefault(); add(); }
+                }}),
+            React.createElement(Button, {type: "text", disabled: !value || exists,
+                onMouseDown: event => event.preventDefault(), onClick: add}, labels.label)));
+}
+
+dacfuncs.dataEntrySelect.addOption = function (menu, labels, context) {
+    return React.createElement(AddOption, {menu, labels, select: context.props});
 };
 })();
 
@@ -542,6 +926,18 @@ dacfuncs.select.tokenize = function (input) {
         match = regex.exec(input);
     }
     return tokens.filter(Boolean);
+};
+})();
+
+// select-users
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataEntrySelect = dacfuncs.dataEntrySelect || {};
+
+dacfuncs.dataEntrySelect.userOption = function (option) {
+    const {Avatar, Flex} = window.dash_antd_components;
+    return React.createElement(Flex, {align: "center", gap: "small"},
+        React.createElement(Avatar, {size: "small"}, option.label.charAt(0)), option.label);
 };
 })();
 
@@ -906,6 +1302,49 @@ dacfuncs.statistic.countUpFormatter = function (value) {
 };
 })();
 
+// statistic-timer
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataDisplayTimer = dacfuncs.dataDisplayTimer || {};
+
+dacfuncs.dataDisplayTimer.halfway = function (remaining) {
+    if (!Number.isFinite(remaining) || remaining > 5000) return;
+    const output = document.getElementById("statistic-timer-change");
+    if (!output || output.dataset.observed) return;
+    output.dataset.observed = "true";
+    output.textContent = "onChange: " + Math.round(remaining) + " ms";
+};
+})();
+
+// steps-custom-progress-dot
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.steps = dacfuncs.steps || {};
+
+dacfuncs.steps.progressPopover = function (dot, info, options, context) {
+    var dac = window.dash_antd_components;
+    var item = info && info.item ? info.item : {};
+    var props = context && context.props ? context.props : {};
+    var index = info && typeof info.index === "number" ? info.index : 0;
+    var current = typeof props.current === "number" ? props.current : 0;
+    var initial = typeof props.initial === "number" ? props.initial : 0;
+    var stepIndex = initial + index;
+    var status = item.status || (info && info.status);
+    if (!status) {
+        status = stepIndex < current
+            ? "finish"
+            : stepIndex === current
+                ? (props.status || "process")
+                : "wait";
+    }
+    return React.createElement(
+        dac.Popover,
+        { content: (options.step || "Step") + " " + index + " · " + (options.status || "Status") + ": " + status },
+        dot
+    );
+};
+})();
+
 // table-controlled-filter-sorter
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
@@ -1017,28 +1456,112 @@ dacfuncs.table.virtualActions = function () {
 };
 })();
 
+// tabs-icon
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.tabs = dacfuncs.tabs || {};
+
+dacfuncs.tabs.bareSvgIcon = function (props, DefaultTabBar, options) {
+    const heart = React.createElement("svg", {
+        viewBox: "0 0 24 24", width: "1em", height: "1em", fill: "currentColor", "aria-hidden": true,
+    }, React.createElement("path", {
+        d: "M12 20.7l-1.4-1.3C5.4 14.8 2 11.7 2 8a5 5 0 0 1 10-1.7A5 5 0 0 1 22 8c0 3.7-3.4 6.8-8.6 11.4L12 20.7z",
+    }));
+    return React.createElement(DefaultTabBar, props, node => {
+        if (node.props["data-node-key"] !== options.key) return node;
+        return React.cloneElement(node, {}, React.Children.map(node.props.children, child => {
+            if (child?.props?.role !== "tab") return child;
+            return React.cloneElement(child, {}, React.Children.map(child.props.children, content => {
+                if (!content?.props?.className?.endsWith("-tab-icon")) return content;
+                return React.cloneElement(content, {}, heart);
+            }));
+        }));
+    });
+};
+})();
+
 // tabs-overflow-popup
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.tabs = dacfuncs.tabs || {};
 
-dacfuncs.tabs.popupRender = function (menu, _info, options) {
+function NavigationTabsSearchPopup({menu, restTabs, onClose, options, activeKey, token}) {
+    const [query, setQuery] = React.useState("");
+    const menuRef = React.useRef(null);
+    const keys = new Set(restTabs
+        .filter(tab => String(tab.label).toLowerCase().includes(query.trim().toLowerCase()))
+        .map(tab => tab.key));
+    const children = [];
+    React.Children.forEach(menu.props.children, child => {
+        if (keys.has(child.key)) children.push(child);
+    });
     return React.createElement(
         "div",
-        {style: {minWidth: 180}},
-        React.createElement(
-            "div",
-            {
-                style: {
-                    padding: "8px 12px",
-                    color: "var(--ant-color-text-secondary)",
-                    borderBottom: "1px solid var(--ant-color-border-secondary)"
+        {
+            style: {
+                width: 208, background: token.colorBgElevated,
+                boxShadow: token.boxShadowSecondary, borderRadius: token.borderRadiusLG,
+                overflow: "hidden",
+            },
+            onKeyDown: event => {
+                if (event.key === "Escape") {
+                    setQuery("");
+                    onClose();
+                    document.getElementById(menu.props.id.replace(/-popup$/, ""))?.focus();
                 }
             },
-            options.title
-        ),
-        menu
+        },
+        React.createElement("div", {
+            style: {padding: 8, borderBottom: "1px solid " + token.colorBorderSecondary},
+        }, React.createElement("input", {
+            type: "search",
+            "aria-label": options.placeholder,
+            placeholder: options.placeholder,
+            value: query,
+            onChange: event => setQuery(event.target.value),
+            onKeyDown: event => {
+                if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                    event.preventDefault();
+                    menuRef.current?.focus();
+                }
+            },
+            style: {
+                width: "100%", padding: "4px 8px", background: token.colorBgContainer,
+                color: token.colorText, border: "1px solid " + token.colorBorder,
+                borderRadius: token.borderRadius,
+            },
+        })),
+        children.length ? React.createElement(
+            "div", {style: {maxHeight: 300, overflowY: "auto"}},
+            React.cloneElement(menu, {
+                ref: menuRef,
+                selectedKeys: [activeKey],
+                onClick: info => {
+                    setQuery("");
+                    menu.props.onClick(info);
+                },
+            }, children)
+        ) : React.createElement("div", {
+            role: "status",
+            style: {padding: 12, textAlign: "center", color: token.colorTextSecondary},
+        }, options.empty)
     );
+}
+
+dacfuncs.tabs.popupRender = function (menu, {restTabs, onClose}, options, context) {
+    return React.createElement(NavigationTabsSearchPopup, {
+        menu, restTabs, onClose, options, activeKey: context.props.activeKey, token: context.token,
+    });
+};
+})();
+
+// tooltip-shift
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataDisplayTooltip = dacfuncs.dataDisplayTooltip || {};
+
+dacfuncs.dataDisplayTooltip.scrollViewport = function (trigger) {
+    return trigger?.closest("#tooltip-shift-viewport") || document.getElementById("tooltip-shift-viewport") || document.body;
 };
 })();
 
@@ -1047,22 +1570,16 @@ dacfuncs.tabs.popupRender = function (menu, _info, options) {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.tour = dacfuncs.tour || {};
 
-dacfuncs.tour.actions = function (originNode, info) {
+dacfuncs.tour.actions = function (originNode, info, options) {
     return React.createElement(
-        "span",
+        React.Fragment,
         null,
-        originNode,
-        React.createElement(
-            "span",
-            {
-                style: {
-                    marginInlineStart: 8,
-                    color: "var(--ant-color-text-secondary)",
-                    fontSize: 12
-                }
-            },
-            "Step " + (info.current + 1)
-        )
+        info.current < info.total - 1 && React.createElement(window.dash_antd_components.Button, {
+            size: "small",
+            onClick: () => window.dash_clientside.set_props(options.id, {open: false}),
+            children: options.label
+        }),
+        originNode
     );
 };
 })();
@@ -1115,6 +1632,58 @@ dacfuncs.transfer = dacfuncs.transfer || {};
 
 dacfuncs.transfer.targetSelectAllLabel = function (info) {
     return String(info.selectedCount) + "/" + String(info.totalCount);
+};
+})();
+
+// transfer-table
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataEntryTransfer = dacfuncs.dataEntryTransfer || {};
+
+dacfuncs.dataEntryTransfer.filter = function (query, item) {
+    return [item.title, item.description].some(text => text.toLowerCase().includes(query.toLowerCase()));
+};
+
+dacfuncs.dataEntryTransfer.table = function (list, labels) {
+    const columns = [{dataIndex: "title", title: labels.title}];
+    if (list.direction === "left") columns.push({dataIndex: "description", title: labels.description});
+    const visible = new Set(list.filteredItems.map(item => item.key));
+    return React.createElement(window.dash_antd_components.Table, {
+        rowKey: "key", size: "small", pagination: false,
+        columns, dataSource: list.filteredItems, selectedRowKeys: list.selectedKeys,
+        scroll: {x: "max-content", y: 230},
+        rowSelection: {getCheckboxProps: item => ({disabled: list.disabled || item.disabled})},
+        setProps: ({selectedRowKeys}) => {
+            if (!selectedRowKeys) return;
+            const hidden = list.selectedKeys.filter(key => !visible.has(key));
+            list.onItemSelectAll([...new Set([...hidden, ...selectedRowKeys])], "replace");
+        },
+    });
+};
+})();
+
+// transfer-tree
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataEntryTransfer = dacfuncs.dataEntryTransfer || {};
+
+dacfuncs.dataEntryTransfer.tree = function (list, options, context) {
+    if (list.direction !== "left") return undefined;
+    const moved = new Set(context.props.targetKeys);
+    function mark(nodes) {
+        return nodes.map(node => ({...node, disabled: moved.has(node.key) || list.disabled,
+            children: node.children ? mark(node.children) : undefined}));
+    }
+    return React.createElement(window.dash_antd_components.Tree, {
+        treeData: mark(options.nodes),
+        checkable: true, checkStrictly: true, defaultExpandAll: true, selectable: false,
+        checkedKeys: [...moved, ...list.selectedKeys],
+        setProps: ({checkedKeys, eventKey, eventType}) => {
+            if (eventType === "check" && !moved.has(eventKey)) {
+                list.onItemSelect(eventKey, checkedKeys.checked.includes(eventKey));
+            }
+        },
+    });
 };
 })();
 
@@ -1201,19 +1770,30 @@ dacfuncs.upload.fileSizeExtra = function (file) {
 // upload-custom-preview
 (function () {
 var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataEntryUpload = dacfuncs.dataEntryUpload || {};
+const queuedFiles = new WeakMap();
 
-dacfuncs.upload = dacfuncs.upload || {};
+async function postUpload(action, body, signal) {
+    const response = await fetch(action, {method: "POST", body, signal});
+    if (!response.ok) throw new Error(`Upload HTTP ${response.status}`);
+    const result = await response.json();
+    if (!result.success) throw new Error("Upload failed");
+    return result;
+}
 
-dacfuncs.upload.previewFile = function () {
-    return Promise.resolve(
-        "data:image/svg+xml;charset=UTF-8," +
-        encodeURIComponent(
-            '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120">' +
-            '<rect width="100%" height="100%" fill="#1677ff"/>' +
-            '<text x="50%" y="50%" fill="white" text-anchor="middle" dominant-baseline="middle">Preview</text>' +
-            '</svg>'
-        )
-    );
+dacfuncs.dataEntryUpload.imageThumbnail = function (file) {
+    return createImageBitmap(file).then(image => {
+        try {
+        const scale = Math.min(1, 160 / Math.max(image.width, image.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL("image/png");
+        } finally {
+            image.close();
+        }
+    }, () => "");
 };
 })();
 
@@ -1225,6 +1805,83 @@ dacfuncs.upload = dacfuncs.upload || {};
 
 dacfuncs.upload.pngOnly = function (file) {
     return file && file.type === "image/png" ? true : "LIST_IGNORE";
+};
+})();
+
+// upload-manual
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataEntryUpload = dacfuncs.dataEntryUpload || {};
+const queuedFiles = new WeakMap();
+
+async function postUpload(action, body, signal) {
+    const response = await fetch(action, {method: "POST", body, signal});
+    if (!response.ok) throw new Error(`Upload HTTP ${response.status}`);
+    const result = await response.json();
+    if (!result.success) throw new Error("Upload failed");
+    return result;
+}
+
+dacfuncs.dataEntryUpload.queue = function (fileOrList) {
+    const host = document.getElementById("upload-manual-host");
+    if (!host) return false;
+    if (!queuedFiles.has(host)) queuedFiles.set(host, new Map());
+    const files = queuedFiles.get(host);
+    if (!Array.isArray(fileOrList)) {
+        files.set(fileOrList.uid, fileOrList);
+        return false;
+    }
+    const current = new Set(fileOrList.map(item => item.uid));
+    for (const uid of files.keys()) if (!current.has(uid)) files.delete(uid);
+    return Promise.all(fileOrList.map(async item => {
+        if (item.status === "done") return item;
+        const file = files.get(item.uid);
+        if (!file) return {...item, status: "error"};
+        const body = new FormData();
+        body.append("file", file);
+        try {
+            const response = await postUpload("/api/upload", body);
+            files.delete(item.uid);
+            return {...item, status: "done", response};
+        } catch (error) {
+            return {...item, status: "error", response: error.message};
+        }
+    }));
+};
+})();
+
+// upload-oss
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataEntryUpload = dacfuncs.dataEntryUpload || {};
+const queuedFiles = new WeakMap();
+
+async function postUpload(action, body, signal) {
+    const response = await fetch(action, {method: "POST", body, signal});
+    if (!response.ok) throw new Error(`Upload HTTP ${response.status}`);
+    const result = await response.json();
+    if (!result.success) throw new Error("Upload failed");
+    return result;
+}
+
+dacfuncs.dataEntryUpload.mockOss = function (request) {
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+        // A real application obtains these fields from its backend; these values are inert.
+        const form = new FormData();
+        const key = `demo/${request.file.name}`;
+        form.append("key", key);
+        form.append("policy", "DEMO_POLICY");
+        form.append("signature", "DEMO_SIGNATURE");
+        form.append(request.filename, request.file);
+        try {
+            const response = await postUpload(request.action, form, controller.signal);
+            request.onSuccess({...response, key, simulated: true});
+        } catch (error) {
+            if (!controller.signal.aborted) request.onError(error);
+        }
+    }, 250);
+    return {abort() { clearTimeout(timer); controller.abort(); }};
 };
 })();
 
@@ -1282,6 +1939,46 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
         );
     };
 })();
+})();
+
+// upload-transform
+(function () {
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataEntryUpload = dacfuncs.dataEntryUpload || {};
+const queuedFiles = new WeakMap();
+
+async function postUpload(action, body, signal) {
+    const response = await fetch(action, {method: "POST", body, signal});
+    if (!response.ok) throw new Error(`Upload HTTP ${response.status}`);
+    const result = await response.json();
+    if (!result.success) throw new Error("Upload failed");
+    return result;
+}
+
+dacfuncs.dataEntryUpload.watermark = function (file, options) {
+    if (!["image/jpeg", "image/png"].includes(file.type)) return "LIST_IGNORE";
+    return createImageBitmap(file).then(async image => {
+        try {
+        const canvas = document.createElement("canvas");
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const context = canvas.getContext("2d");
+        context.drawImage(image, 0, 0);
+        const height = Math.min(image.height, Math.max(18, Math.floor(image.height / 8)));
+        context.fillStyle = "rgba(0,0,0,.55)";
+        context.fillRect(0, image.height - height, image.width, height);
+        context.fillStyle = "#fff";
+        context.font = `${Math.floor(height * 0.65)}px sans-serif`;
+        context.textBaseline = "middle";
+        context.fillText(options.text, 4, image.height - height / 2, Math.max(1, image.width - 8));
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+        if (!blob) return "LIST_IGNORE";
+        return new File([blob], file.name.replace(/\.[^.]+$/, "") + "-watermarked.png", {type: blob.type});
+        } finally {
+            image.close();
+        }
+    }, () => "LIST_IGNORE");
+};
 })();
 /* END GENERATED DEMO FUNCTIONS */
 

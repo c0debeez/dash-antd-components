@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dash import ALL, Input, Output, State, ctx, html, no_update
+from dash import html
 
 import dash_antd_components as dac
 
@@ -68,28 +68,32 @@ def duration():
     )
 
 
-def icon_and_actions():
+def custom_icon():
     return html.Div(
         [
-            dac.Space(
-                [
-                    dac.Button("自定义图标", id="notification-custom-icon"),
-                    dac.Button("自定义操作", id="notification-custom-actions"),
-                ],
-                wrap=True,
-            ),
+            dac.Button("自定义图标", id="notification-custom-icon"),
             notification(
                 "notification-custom-icon-notice",
                 icon=dac.Icon(icon="smile-outlined", style={"color": "var(--ant-color-success)"}),
             ),
+        ]
+    )
+
+
+def custom_actions():
+    return html.Div(
+        [
+            dac.Button("自定义操作", id="notification-custom-actions"),
+            html.Span(id="notification-action-result", role="status", style={"marginInlineStart": 12}),
             notification(
                 "notification-custom-actions-notice",
+                notificationKey="notification-demo-actions",
                 title="文件已经准备好",
                 description="可以立即下载，也可以稍后在文件中心查看。",
                 actions=dac.Space(
                     [
-                        dac.Button("稍后处理", size="small"),
-                        dac.Button("立即查看", size="small", type="primary"),
+                        dac.Button("稍后处理", id="notification-action-later", size="small"),
+                        dac.Button("立即查看", id="notification-action-view", size="small", type="primary"),
                     ]
                 ),
                 duration=0,
@@ -132,7 +136,7 @@ def update_notice():
             dac.Button("更新通知内容", id="notification-update-open", type="primary"),
             notification(
                 "notification-update-notice",
-                key="notification-update-key",
+                notificationKey="notification-update-key",
                 duration=0,
             ),
         ]
@@ -140,15 +144,27 @@ def update_notice():
 
 
 def stack():
-    return html.Div(
+    return dac.Flex(
         [
+            dac.Space(
+                [
+                    "启用：",
+                    dac.Switch(id="notification-stack-enabled", checked=True),
+                    "阈值：",
+                    dac.InputNumber(id="notification-stack-threshold", value=3, min=1, max=10, precision=0),
+                ],
+                wrap=True,
+            ),
             dac.Button("连续打开通知", id="notification-stack-open", type="primary"),
             notification(
                 "notification-stack-notice",
                 stack={"threshold": 3},
                 duration=0,
             ),
-        ]
+        ],
+        vertical=True,
+        align="start",
+        gap="small",
     )
 
 
@@ -159,7 +175,6 @@ def progress():
                 [
                     dac.Button("悬停时暂停", id="notification-progress-pause"),
                     dac.Button("悬停时不暂停", id="notification-progress-continue"),
-                    dac.Button("自定义进度条颜色", id="notification-progress-custom"),
                 ],
                 wrap=True,
             ),
@@ -173,14 +188,49 @@ def progress():
                 showProgress=True,
                 pauseOnHover=False,
             ),
-            dac.ConfigProvider(
+        ]
+    )
+
+
+def progress_color():
+    return dac.ConfigProvider(
+        html.Div(
+            [
+                dac.Button("自定义进度条颜色", id="notification-progress-custom"),
                 notification(
                     "notification-progress-custom-notice",
                     showProgress=True,
                     pauseOnHover=True,
+                    stack=False,
                 ),
-                theme={"components": {"Notification": {"progressBg": "linear-gradient(90deg, #52c41a, #1677ff)"}}},
+            ]
+        ),
+        theme={"components": {"Notification": {"progressBg": "linear-gradient(90deg, #52c41a, #1677ff)"}}},
+    )
+
+
+def context_notice():
+    return dac.ConfigProvider(
+        dac.App(
+            dac.Space(
+                [
+                    dac.Input(id="notification-context-value", value="Ant Design"),
+                    dac.Button("打开通知", id="notification-context-open", type="primary"),
+                    notification("notification-context-notice"),
+                ],
+                wrap=True,
             ),
+            notification={"placement": "bottomLeft"},
+        ),
+        theme={"components": {"Notification": {"colorInfoBg": "#e6f4ff"}}},
+    )
+
+
+def standalone():
+    return html.Div(
+        [
+            dac.Button("独立显示通知", id="notification-standalone-open"),
+            notification("notification-standalone-notice", stack=False),
         ]
     )
 
@@ -230,7 +280,7 @@ def destroy():
             ),
             notification(
                 "notification-destroy-notice",
-                key="notification-destroy-key",
+                notificationKey="notification-destroy-key",
                 duration=0,
             ),
         ]
@@ -282,7 +332,8 @@ def open_basic_notification(_):
         title=labels[triggered_kind],
         description="这是通知提醒框的内容。",
         type=triggered_kind,
-        key=triggered_kind,
+        notificationKey=triggered_kind,
+        operation="open",
     )
 """
 
@@ -299,17 +350,44 @@ def open_duration_notification(default_clicks, persistent_clicks):
     return no_update, "open"
 """
 
-ICON_ACTION_CALLBACK = """@app.callback(
-    Output("notification-custom-icon-notice", "operation"),
+ACTIONS_CALLBACK = """@app.callback(
     Output("notification-custom-actions-notice", "operation"),
-    Input("notification-custom-icon", "n_clicks"),
+    Output("notification-action-result", "children"),
     Input("notification-custom-actions", "n_clicks"),
+    Input("notification-action-later", "n_clicks"),
+    Input("notification-action-view", "n_clicks"),
     prevent_initial_call=True,
 )
-def open_custom_notification(icon_clicks, action_clicks):
-    if ctx.triggered_id == "notification-custom-icon":
-        return "open", no_update
-    return no_update, "open"
+def control_notification_actions(_, later, view):
+    if ctx.triggered_id == "notification-custom-actions":
+        return "open", ""
+    if ctx.triggered_id == "notification-action-later" and later:
+        return "destroy", "已安排稍后处理。"
+    if ctx.triggered_id == "notification-action-view" and view:
+        return "destroy", "文件预览：示例报告"
+    return no_update, no_update
+"""
+
+
+def open_callback(button_id, notice_id):
+    return f"""app.clientside_callback(
+    'clicks => clicks ? "open" : dash_clientside.no_update',
+    Output("{notice_id}", "operation"),
+    Input("{button_id}", "n_clicks"),
+    prevent_initial_call=True,
+)
+"""
+
+
+CONTEXT_CALLBACK = """@app.callback(
+    Output("notification-context-notice", "description"),
+    Output("notification-context-notice", "operation"),
+    Input("notification-context-open", "n_clicks"),
+    State("notification-context-value", "value"),
+    prevent_initial_call=True,
+)
+def open_context_notification(_, value):
+    return value, "open"
 """
 
 PLACEMENT_CALLBACK = """@app.callback(
@@ -339,6 +417,16 @@ def update_notification(n_clicks):
 """
 
 STACK_CALLBACK = """@app.callback(
+    Output("notification-stack-notice", "stack"),
+    Output("notification-stack-threshold", "disabled"),
+    Input("notification-stack-enabled", "checked"),
+    Input("notification-stack-threshold", "value"),
+)
+def configure_stack(enabled, threshold):
+    return ({"threshold": int(threshold or 1)} if enabled else False), not enabled
+
+
+@app.callback(
     Output("notification-stack-notice", "notificationKey"),
     Output("notification-stack-notice", "title"),
     Output("notification-stack-notice", "operation"),
@@ -352,18 +440,14 @@ def open_stacked_notification(n_clicks):
 PROGRESS_CALLBACK = """@app.callback(
     Output("notification-progress-pause-notice", "operation"),
     Output("notification-progress-continue-notice", "operation"),
-    Output("notification-progress-custom-notice", "operation"),
     Input("notification-progress-pause", "n_clicks"),
     Input("notification-progress-continue", "n_clicks"),
-    Input("notification-progress-custom", "n_clicks"),
     prevent_initial_call=True,
 )
-def open_progress_notification(pause_clicks, continue_clicks, custom_clicks):
+def open_progress_notification(pause_clicks, continue_clicks):
     if ctx.triggered_id == "notification-progress-pause":
-        return "open", no_update, no_update
-    if ctx.triggered_id == "notification-progress-continue":
-        return no_update, "open", no_update
-    return no_update, no_update, "open"
+        return "open", no_update
+    return no_update, "open"
 """
 
 STYLE_CALLBACK = """@app.callback(
@@ -411,6 +495,14 @@ def show_notification_state(clicks, n_close):
 
 DEMOS = (
     DemoSpec(
+        "notification-context",
+        "notification",
+        "应用上下文",
+        "通知读取同一卡片内的输入值，并使用局部 App 的位置配置和主题。",
+        context_notice,
+        python_callback=CONTEXT_CALLBACK,
+    ),
+    DemoSpec(
         "notification-basic",
         "notification",
         "带有图标的通知提醒框",
@@ -429,10 +521,34 @@ DEMOS = (
     DemoSpec(
         "notification-icon-actions",
         "notification",
-        "自定义图标和操作",
-        "通过 icon 和 actions 定制通知内容",
-        icon_and_actions,
-        python_callback=ICON_ACTION_CALLBACK,
+        "自定义按钮",
+        "操作按钮关闭指定通知，并回显所选操作。",
+        custom_actions,
+        python_callback=ACTIONS_CALLBACK,
+    ),
+    DemoSpec(
+        "notification-custom-icon",
+        "notification",
+        "自定义图标",
+        "使用 Dash 图标替换通知的默认图标。",
+        custom_icon,
+        python_callback=open_callback("notification-custom-icon", "notification-custom-icon-notice"),
+    ),
+    DemoSpec(
+        "notification-standalone",
+        "notification",
+        "独立通知",
+        "用独立通知实例演示静态方法的效果，不调用 React 静态方法。",
+        standalone,
+        python_callback=open_callback("notification-standalone-open", "notification-standalone-notice"),
+    ),
+    DemoSpec(
+        "notification-progress-color",
+        "notification",
+        "自定义进度条颜色",
+        "通过局部主题的 progressBg Token 设置进度条渐变。",
+        progress_color,
+        python_callback=open_callback("notification-progress-custom", "notification-progress-custom-notice"),
     ),
     DemoSpec(
         "notification-placement",
@@ -481,6 +597,7 @@ DEMOS = (
         "通过 operation 和 key 主动销毁持久通知",
         destroy,
         python_callback=DESTROY_CALLBACK,
+        source="dash",
     ),
     DemoSpec(
         "notification-dash-state",
@@ -492,150 +609,3 @@ DEMOS = (
         source="dash",
     ),
 )
-
-
-def register_open_callbacks(app):
-    @app.callback(
-        Output("notification-basic-output", "children"),
-        Input({"type": "notification-basic-button", "kind": ALL}, "n_clicks"),
-        State("locale", "data"),
-        prevent_initial_call=True,
-    )
-    def open_basic_notification(_, locale):
-        triggered_id = ctx.triggered_id
-        if not isinstance(triggered_id, dict):
-            return no_update
-        triggered_kind = triggered_id["kind"]
-        english = str(locale).lower().startswith("en")
-        labels = (
-            {"success": "Success", "info": "Info", "warning": "Warning", "error": "Error"}
-            if english
-            else {"success": "成功", "info": "信息", "warning": "警告", "error": "错误"}
-        )
-        return dac.Notification(
-            title=f"{labels[triggered_kind]} notification" if english else f"{labels[triggered_kind]}通知",
-            description="Notification content." if english else "这是通知提醒框的内容。",
-            type=triggered_kind,
-            key=triggered_kind,
-        )
-
-    @app.callback(
-        Output("notification-duration-default-notice", "operation"),
-        Output("notification-duration-persistent-notice", "operation"),
-        Input("notification-duration-default", "n_clicks"),
-        Input("notification-duration-persistent", "n_clicks"),
-        prevent_initial_call=True,
-    )
-    def open_duration_notification(default_clicks, persistent_clicks):
-        if ctx.triggered_id == "notification-duration-default":
-            return "open", no_update
-        return no_update, "open"
-
-    @app.callback(
-        Output("notification-custom-icon-notice", "operation"),
-        Output("notification-custom-actions-notice", "operation"),
-        Input("notification-custom-icon", "n_clicks"),
-        Input("notification-custom-actions", "n_clicks"),
-        prevent_initial_call=True,
-    )
-    def open_custom_notification(icon_clicks, action_clicks):
-        if ctx.triggered_id == "notification-custom-icon":
-            return "open", no_update
-        return no_update, "open"
-
-    @app.callback(
-        Output("notification-placement-notice", "placement"),
-        Output("notification-placement-notice", "operation"),
-        Input("notification-placement-open", "n_clicks"),
-        State("notification-placement-select", "value"),
-        prevent_initial_call=True,
-    )
-    def open_placed_notification(n_clicks, selected_placement):
-        return selected_placement, "open"
-
-
-def register_content_callbacks(app):
-    @app.callback(
-        Output("notification-update-notice", "title"),
-        Output("notification-update-notice", "description"),
-        Output("notification-update-notice", "operation"),
-        Input("notification-update-open", "n_clicks"),
-        prevent_initial_call=True,
-    )
-    def update_notification(n_clicks):
-        return (
-            f"通知已更新 {n_clicks} 次",
-            "相同 key 会更新现有通知，而不是创建新通知。",
-            "open",
-        )
-
-    @app.callback(
-        Output("notification-stack-notice", "notificationKey"),
-        Output("notification-stack-notice", "title"),
-        Output("notification-stack-notice", "operation"),
-        Input("notification-stack-open", "n_clicks"),
-        prevent_initial_call=True,
-    )
-    def open_stacked_notification(n_clicks):
-        return f"stack-{n_clicks}", f"通知 {n_clicks}", "open"
-
-    @app.callback(
-        Output("notification-progress-pause-notice", "operation"),
-        Output("notification-progress-continue-notice", "operation"),
-        Output("notification-progress-custom-notice", "operation"),
-        prevent_initial_call=True,
-        inputs={
-            "pause_clicks": Input("notification-progress-pause", "n_clicks"),
-            "continue_clicks": Input("notification-progress-continue", "n_clicks"),
-            "custom_clicks": Input("notification-progress-custom", "n_clicks"),
-        },
-    )
-    def open_progress_notification(pause_clicks, continue_clicks, custom_clicks):
-        if ctx.triggered_id == "notification-progress-pause":
-            return "open", no_update, no_update
-        if ctx.triggered_id == "notification-progress-continue":
-            return no_update, "open", no_update
-        return no_update, no_update, "open"
-
-    @app.callback(
-        Output("notification-style-object-notice", "operation"),
-        Output("notification-style-function-notice", "operation"),
-        Input("notification-style-object", "n_clicks"),
-        Input("notification-style-function", "n_clicks"),
-        prevent_initial_call=True,
-    )
-    def open_styled_notification(object_clicks, function_clicks):
-        if ctx.triggered_id == "notification-style-object":
-            return "open", no_update
-        return no_update, "open"
-
-
-def register_state_callbacks(app):
-    @app.callback(
-        Output("notification-destroy-notice", "operation"),
-        Input("notification-destroy-open", "n_clicks"),
-        Input("notification-destroy-close", "n_clicks"),
-        prevent_initial_call=True,
-    )
-    def control_notification(_, __):
-        if ctx.triggered_id == "notification-destroy-close":
-            return "destroy"
-        return "open"
-
-    @app.callback(
-        Output("notification-state-notice", "operation"),
-        Input("notification-state-open", "n_clicks"),
-        prevent_initial_call=True,
-    )
-    def open_state_notification(n_clicks):
-        return "open"
-
-    @app.callback(
-        Output("notification-state-output", "code"),
-        inputs={
-            "clicks": Input("notification-state-notice", "n_clicks"),
-            "n_close": Input("notification-state-notice", "n_close"),
-        },
-    )
-    def show_notification_state(clicks, n_close):
-        return f"n_clicks={clicks or 0}\nn_close={n_close or 0}"

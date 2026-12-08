@@ -12,9 +12,10 @@ Listy 是面向大量数据的高性能列表，支持虚拟滚动、数据分�
 <!-- demo:listy-basic -->
 <!-- demo:listy-item-field -->
 <!-- demo:listy-virtual -->
-<!-- demo:listy-drag-sorting -->
+<!-- demo:listy-horizontal -->
 <!-- demo:listy-group -->
 <!-- demo:listy-rich-item -->
+<!-- demo:listy-drag-sorting -->
 <!-- demo:listy-infinite -->
 <!-- demo:listy-style-class -->
 <!-- demo:listy-scroll-to -->

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import AntdTree from "antd/es/tree";
 import { TreeProps } from "props/dataDisplay/Tree";
 import { normalizeItemSlots, renderDashSlotAtPath, resolveAntdProps, sanitizeForDash } from "utils/antd";
@@ -11,6 +11,7 @@ export const useTreeProps = (props: TreeProps): React.ComponentProps<typeof Antd
     const requestedLoadKeys = useRef(new Set<React.Key>());
     const { icon, ...resolved } = resolveAntdProps(props as unknown as Record<string, unknown>);
     delete resolved.loadData;
+    delete resolved.scrollTo;
     const resolvedLoadData = resolveProp(loadDataProp, { props });
     const normalizedTreeData = useMemo(() => {
         const functionData = resolveProp(treeData, { props });
@@ -95,7 +96,7 @@ export const useTreeProps = (props: TreeProps): React.ComponentProps<typeof Antd
             }),
         onExpand: (keys, info) => setProps?.({ expandedKeys: keys, eventKey: info.node?.key, eventType: "expand" }),
         loadData:
-            resolvedLoadData === undefined
+            resolvedLoadData !== true && typeof resolvedLoadData !== "function"
                 ? undefined
                 : async (node) => {
                       if (requestedLoadKeys.current.has(node.key)) {
@@ -118,9 +119,25 @@ export const useTreeProps = (props: TreeProps): React.ComponentProps<typeof Antd
     };
 };
 
+export const useTreeScroll = (scrollTo: TreeProps["scrollTo"]) => {
+    const ref = useRef<React.ElementRef<typeof AntdTree>>(null);
+    useLayoutEffect(() => {
+        if (!scrollTo) return;
+        const { key, align, offset } = scrollTo;
+        // The virtual list copies newly expanded nodes into its own render state.
+        const frame = requestAnimationFrame(() => ref.current?.scrollTo({ key, align, offset }));
+        return () => cancelAnimationFrame(frame);
+    }, [scrollTo]);
+    return ref;
+};
+
 /** Tree */
-const Tree = (props: TreeProps) => (
-    <AntdTree {...useTreeProps(props)} data-dash-is-loading={getLoadingState(props.loading_state) || undefined} />
-);
+const Tree = (props: TreeProps) => {
+    const ref = useTreeScroll(props.scrollTo);
+    const treeProps = useTreeProps(props);
+    return (
+        <AntdTree {...treeProps} ref={ref} data-dash-is-loading={getLoadingState(props.loading_state) || undefined} />
+    );
+};
 
 export default Tree;

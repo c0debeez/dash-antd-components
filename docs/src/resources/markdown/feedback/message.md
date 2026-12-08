@@ -11,21 +11,23 @@ components: [Message]
 
 <!-- demo:message-basic -->
 
-<!-- demo:message-duration -->
-
-<!-- demo:message-loading -->
-
 <!-- demo:message-types -->
 
-<!-- demo:message-config -->
+<!-- demo:message-duration -->
 
 <!-- demo:message-stack -->
 
-<!-- demo:message-update -->
+<!-- demo:message-loading -->
 
 <!-- demo:message-sequence -->
 
 <!-- demo:message-semantic-style -->
+
+<!-- demo:message-update -->
+
+<!-- demo:message-standalone -->
+
+<!-- demo:message-config -->
 
 <!-- i18n:document.message.block-2 -->
 

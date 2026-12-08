@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from dash import html
+
 import dash_antd_components as dac
 
 from ...spec import DemoSpec
@@ -27,8 +29,7 @@ def styles():
 def filled():
     return stack(
         [
-            dac.Alert(title="描边样式", type="info", variant="outlined"),
-            dac.Alert(title="填充样式", type="info", variant="filled"),
+            dac.Alert(title="信息提示文字", type="info", variant="filled"),
         ]
     )
 
@@ -130,6 +131,60 @@ def custom_icon():
             dac.Alert(icon=icon, title="自定义信息图标", type="info", showIcon=True),
             dac.Alert(icon=icon, title="自定义警告图标", type="warning", showIcon=True),
             dac.Alert(icon=icon, title="自定义错误图标", type="error", showIcon=True),
+        ]
+    )
+
+
+def loop_banner():
+    return dac.Carousel(
+        [html.Div(dac.Alert(title=title, banner=True)) for title in ("系统维护通知", "服务已恢复", "请查看最新公告")],
+        autoplay=True,
+        autoplaySpeed=3000,
+        pauseOnHover=True,
+        pauseOnFocus=True,
+        dots=False,
+    )
+
+
+def removable_alert():
+    return dac.Alert(
+        id="alert-smooth-notice",
+        key="initial",
+        title="成功提示文字",
+        type="success",
+        closable=True,
+        n_after_close=0,
+    )
+
+
+def smooth_close():
+    return stack(
+        [
+            html.Div(removable_alert(), id="alert-smooth-slot"),
+            dac.Button("重新显示", id="alert-smooth-reopen", disabled=True, style={"alignSelf": "start"}),
+        ]
+    )
+
+
+def error_fallback():
+    return stack(
+        [
+            dac.Space(
+                [
+                    dac.Button("模拟操作失败", id="alert-fallback-fail", danger=True),
+                    dac.Button("重试", id="alert-fallback-retry"),
+                ]
+            ),
+            html.Div(
+                dac.Alert(
+                    title="操作失败",
+                    description="无法加载内容，请重试。",
+                    showIcon=True,
+                    type="error",
+                ),
+                id="alert-fallback-message",
+                hidden=True,
+            ),
         ]
     )
 
@@ -282,10 +337,39 @@ def show_alert_state(n_close, n_after_close):
     return f"n_close={n_close}\\nn_after_close={n_after_close}"
 """
 
+SMOOTH_CALLBACK = """
+@app.callback(
+    Output("alert-smooth-slot", "children"),
+    Output("alert-smooth-reopen", "disabled"),
+    Input("alert-smooth-notice", "n_after_close", allow_optional=True),
+    Input("alert-smooth-reopen", "n_clicks"),
+    prevent_initial_call=True,
+)
+def restore_alert(closes, clicks):
+    if ctx.triggered_id == "alert-smooth-reopen" and clicks:
+        notice = removable_alert()
+        notice.key = f"alert-{clicks}"
+        return notice, True
+    if closes:
+        return None, False
+    return no_update, no_update
+"""
+
+FALLBACK_CALLBACK = """
+@app.callback(
+    Output("alert-fallback-message", "hidden"),
+    Input("alert-fallback-fail", "n_clicks"),
+    Input("alert-fallback-retry", "n_clicks"),
+    prevent_initial_call=True,
+)
+def set_error_fallback(_, __):
+    return ctx.triggered_id == "alert-fallback-retry"
+"""
+
 DEMOS = (
     DemoSpec("alert-basic", "alert", "基本", "最简单的成功提示", basic),
     DemoSpec("alert-style", "alert", "四种样式", "支持成功、信息、警告和错误四种类型", styles),
-    DemoSpec("alert-filled", "alert", "样式变体", "使用 variant 切换描边和填充样式", filled),
+    DemoSpec("alert-filled", "alert", "无边框", "使用 filled 变体显示无边框提示。", filled),
     DemoSpec(
         "alert-closable",
         "alert",
@@ -297,6 +381,23 @@ DEMOS = (
     DemoSpec("alert-description", "alert", "辅助性文字", "使用 description 展示更完整的说明", description),
     DemoSpec("alert-icon", "alert", "图标", "通过 showIcon 显示与状态匹配的图标", icons),
     DemoSpec("alert-banner", "alert", "顶部公告", "使用 banner 展示页面级公告", banner),
+    DemoSpec("alert-loop-banner", "alert", "轮播公告", "多条公告自动轮换，悬停时暂停。", loop_banner),
+    DemoSpec(
+        "alert-smooth-close",
+        "alert",
+        "平滑地卸载",
+        "等待关闭动画完成后卸载提示，随后可以重新显示。",
+        smooth_close,
+        python_callback=SMOOTH_CALLBACK,
+    ),
+    DemoSpec(
+        "alert-error-fallback",
+        "alert",
+        "错误提示与恢复",
+        "用 Dash 回调显示可重试的错误提示，不捕获 React 渲染异常。",
+        error_fallback,
+        python_callback=FALLBACK_CALLBACK,
+    ),
     DemoSpec("alert-custom-icon", "alert", "自定义图标", "传入 Dash Icon 替换默认状态图标", custom_icon),
     DemoSpec("alert-action", "alert", "操作", "在警告提示中放置单个或多个操作按钮", actions),
     DemoSpec(

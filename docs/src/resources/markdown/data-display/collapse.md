@@ -20,6 +20,7 @@ components: [Collapse]
 <!-- demo:collapse-borderless -->
 
 <!-- demo:collapse-custom -->
+<!-- demo:collapse-panel-icons -->
 
 <!-- demo:collapse-no-arrow -->
 

@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from dash import html
+from dash import dcc, html
 
 import dash_antd_components as dac
 
+from ....callbacks.data_entry.color_picker import PANEL_PRIMARY_CALLBACK
 from ...spec import DemoSpec
 
 DEFAULT_COLOR = "#1677ff"
@@ -259,16 +260,43 @@ def panel_render():
                     ),
                 ]
             ),
-            dac.Space(
+            dac.Flex(
                 [
-                    html.Span("横向布局："),
-                    dac.ColorPicker(
-                        defaultValue=DEFAULT_COLOR,
-                        styles={"popupOverlayInner": {"width": 480}},
-                        presets=PANEL_PRESETS,
-                        panelRender={"function": "colorPicker.horizontalPanelRender"},
+                    dcc.Store(id="color-picker-panel-presets", data=PANEL_PRESETS),
+                    dac.Flex(
+                        [
+                            html.Span("主题主色："),
+                            dac.ColorPicker(
+                                id="color-picker-panel-primary",
+                                value=DEFAULT_COLOR,
+                                disabledAlpha=True,
+                                valueUpdateMode="changeComplete",
+                            ),
+                        ],
+                        align="center",
+                        gap="small",
                     ),
-                ]
+                    dac.Flex(
+                        [
+                            html.Span("横向布局："),
+                            dac.ConfigProvider(
+                                dac.ColorPicker(
+                                    id="color-picker-panel-horizontal",
+                                    defaultValue=DEFAULT_COLOR,
+                                    styles={"popupOverlayInner": {"width": "min(480px, calc(100vw - 32px))"}},
+                                    presets=PANEL_PRESETS,
+                                    panelRender={"function": "colorPicker.horizontalPanelRender"},
+                                ),
+                                id="color-picker-panel-theme",
+                                theme={"token": {"colorPrimary": DEFAULT_COLOR}},
+                            ),
+                        ],
+                        align="center",
+                        gap="small",
+                    ),
+                ],
+                wrap=True,
+                gap="middle",
             ),
         ],
         vertical=True,
@@ -504,9 +532,11 @@ DEMOS = (
         "color-picker-panel-render",
         "color-picker",
         "自定义面板",
-        "使用 panelRender 添加标题或调整预设色与选择器的布局",
+        "使用 panelRender 添加标题和横向布局，主题主色变化时重新生成预设色阶。",
         panel_render,
         javascript=COLOR_PICKER_JS,
+        python_callback=PANEL_PRIMARY_CALLBACK,
+        python_preamble="from dash import Input, Output, State, dcc, html\nimport dash_antd_components as dac",
     ),
     DemoSpec(
         "color-picker-style-class",

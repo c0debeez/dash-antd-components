@@ -456,8 +456,8 @@ def panel():
             dac.Switch(
                 id="cascader-panel-disabled",
                 checked=False,
-                checkedChildren="启用",
-                unCheckedChildren="禁用",
+                checkedChildren="禁用",
+                unCheckedChildren="启用",
             ),
             dac.CascaderPanel(
                 id="cascader-panel-single",
@@ -469,6 +469,7 @@ def panel():
                 options=OPTIONS,
                 value=[],
             ),
+            dac.CascaderPanel(className="cascader-parity-empty"),
         ],
         vertical=True,
         gap="small",

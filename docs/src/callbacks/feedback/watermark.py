@@ -10,15 +10,35 @@ def register_callbacks(app):
         Output("watermark-config-preview", "content"),
         Output("watermark-config-preview", "rotate"),
         Output("watermark-config-preview", "gap"),
-        inputs={
-            "content": Input("watermark-config-content", "value"),
-            "rotate": Input("watermark-config-rotate", "value"),
-            "gap": Input("watermark-config-gap", "value"),
-        },
+        Output("watermark-config-preview", "font"),
+        Output("watermark-config-preview", "zIndex"),
+        Output("watermark-config-preview", "offset"),
+        Input("watermark-config-content", "value"),
+        Input("watermark-config-rotate", "value"),
+        Input("watermark-config-gap-x", "value"),
+        Input("watermark-config-gap-y", "value"),
+        Input("watermark-config-color", "value"),
+        Input("watermark-config-font-size", "value"),
+        Input("watermark-config-z-index", "value"),
+        Input("watermark-config-offset-x", "value"),
+        Input("watermark-config-offset-y", "value"),
     )
-    def configure_watermark(content, rotate, gap):
-        distance = gap if gap is not None else 100
-        return content or "Ant Design", rotate if rotate is not None else -22, [distance, distance]
+    def configure_watermark(content, rotate, gap_x, gap_y, color, font_size, z_index, offset_x, offset_y):
+        gap = [100 if gap_x is None else gap_x, 100 if gap_y is None else gap_y]
+        offset = (
+            None
+            if offset_x is None and offset_y is None
+            else [gap[0] / 2 if offset_x is None else offset_x, gap[1] / 2 if offset_y is None else offset_y]
+        )
+        font = {"color": color or "rgba(0, 0, 0, 0.15)", "fontSize": font_size or 16}
+        return (
+            content or "Ant Design",
+            rotate if rotate is not None else -22,
+            gap,
+            font,
+            (11 if z_index is None else z_index),
+            offset,
+        )
 
     @app.callback(
         Output("watermark-modal", "open"),

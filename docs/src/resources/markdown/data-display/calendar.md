@@ -11,13 +11,14 @@ components: [Calendar]
 
 <!-- demo:calendar-basic -->
 <!-- demo:calendar-notice -->
-<!-- demo:calendar-select -->
-<!-- demo:calendar-card -->
-<!-- demo:calendar-custom-header -->
-<!-- demo:calendar-week -->
 <!-- demo:calendar-event-range -->
-<!-- demo:calendar-valid-range -->
+<!-- demo:calendar-card -->
+<!-- demo:calendar-select -->
+<!-- demo:calendar-lunar -->
+<!-- demo:calendar-week -->
+<!-- demo:calendar-custom-header -->
 <!-- demo:calendar-style-class -->
+<!-- demo:calendar-valid-range -->
 <!-- demo:calendar-dash-state -->
 
 ## API

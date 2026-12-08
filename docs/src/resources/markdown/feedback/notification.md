@@ -9,11 +9,15 @@ components: [Notification]
 
 <!-- i18n:document.notification.block-1 -->
 
-<!-- demo:notification-basic -->
+<!-- demo:notification-context -->
 
 <!-- demo:notification-duration -->
 
+<!-- demo:notification-basic -->
+
 <!-- demo:notification-icon-actions -->
+
+<!-- demo:notification-custom-icon -->
 
 <!-- demo:notification-placement -->
 
@@ -22,6 +26,10 @@ components: [Notification]
 <!-- demo:notification-stack -->
 
 <!-- demo:notification-progress -->
+
+<!-- demo:notification-standalone -->
+
+<!-- demo:notification-progress-color -->
 
 <!-- demo:notification-semantic-style -->
 

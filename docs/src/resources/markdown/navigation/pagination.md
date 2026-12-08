@@ -17,8 +17,6 @@ components: [Pagination]
 
 <!-- demo:pagination-changer -->
 
-<!-- demo:pagination-custom-size-changer -->
-
 <!-- demo:pagination-jumper -->
 
 <!-- demo:pagination-size -->
@@ -32,6 +30,8 @@ components: [Pagination]
 <!-- demo:pagination-all -->
 
 <!-- demo:pagination-item-render -->
+
+<!-- demo:pagination-custom-size-changer -->
 
 <!-- demo:pagination-style-class -->
 

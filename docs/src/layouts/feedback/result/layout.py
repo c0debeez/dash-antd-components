@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from dash import html
+
 import dash_antd_components as dac
 
 from ...spec import DemoSpec
@@ -65,8 +67,10 @@ def error():
         dac.Flex(
             [
                 dac.Text("您提交的内容存在以下错误：", strong=True),
-                dac.Text("您的账户已被冻结。立即解冻 >", type="danger"),
-                dac.Text("您的账户尚不具备申请资格。立即申请 >", type="danger"),
+                error_detail("您的账户已被冻结。", "立即解冻", "#result-unfreeze"),
+                error_detail("您的账户尚不具备申请资格。", "立即申请", "#result-apply"),
+                html.Span("联系管理员解冻账户。", id="result-unfreeze"),
+                html.Span("请核对资格要求后再提交。", id="result-apply"),
             ],
             vertical=True,
             gap="small",
@@ -78,6 +82,17 @@ def error():
             dac.Button("进入控制台", type="primary"),
             dac.Button("再次购买"),
         ],
+    )
+
+
+def error_detail(reason, label, target):
+    return dac.Space(
+        [
+            dac.Icon(icon="close-circle-outlined", style={"color": "var(--ant-color-error)"}),
+            dac.Text(reason),
+            html.A(label, href=target),
+        ],
+        wrap=True,
     )
 
 
@@ -93,27 +108,36 @@ def semantic_style():
     return dac.Flex(
         [
             dac.Result(
-                status="success",
+                html.Div("内容区域"),
+                status="info",
                 title="classNames 对象",
                 subTitle="这是副标题",
                 extra=dac.Button("操作"),
                 classNames={
-                    "root": "rounded border border-dashed border-[var(--ant-color-border)]",
-                    "title": "text-[var(--ant-color-primary-text)]",
+                    "root": "dac-feedback-result-object",
+                    "title": "dac-feedback-result-title",
+                    "subTitle": "dac-feedback-result-subtitle",
+                    "icon": "dac-feedback-result-icon",
+                    "extra": "dac-feedback-result-extra",
+                    "body": "dac-feedback-result-body",
                 },
-                styles={"body": {"background": "var(--ant-color-fill-alter)"}},
+                styles={
+                    "root": {"border": "2px dashed var(--ant-color-border)", "padding": 16},
+                    "title": {"fontStyle": "italic", "color": "var(--ant-color-primary-text)"},
+                    "subTitle": {"fontWeight": 700},
+                    "icon": {"opacity": 0.8},
+                    "extra": {"background": "var(--ant-color-fill-tertiary)", "padding": 8},
+                    "body": {"background": "var(--ant-color-fill-alter)", "padding": 12},
+                },
             ),
             dac.Result(
                 id="result-semantic-controlled",
-                status="info",
-                title="classNames Python ",
+                status="success",
+                title="函数式语义样式",
                 subTitle="动态语义类名",
                 extra=dac.Button("切换状态", id="result-semantic-toggle"),
-                classNames={"root": "rounded border border-[var(--ant-color-border)]", "title": ""},
-                styles={
-                    "root": {"background": "var(--ant-color-bg-container)"},
-                    "body": {"borderRadius": "var(--ant-border-radius)", "background": "var(--ant-color-info-bg)"},
-                },
+                classNames={"function": "feedbackResult.classNames"},
+                styles={"function": "feedbackResult.styles"},
             ),
         ],
         vertical=True,
@@ -128,8 +152,22 @@ RESULT_CALLBACK = """@app.callback(
     prevent_initial_call=True,
 )
 def toggle_result_status(n_clicks):
-    success = n_clicks % 2 == 1
-    return ("success", "操作成功") if success else ("info", "等待下一步操作")
+    return ("error", "操作失败") if n_clicks % 2 else ("success", "操作成功")
+"""
+
+RESULT_JS = """
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.feedbackResult = dacfuncs.feedbackResult || {};
+dacfuncs.feedbackResult.classNames = function (info) {
+    return {root: info.props.status === "error" ? "dac-feedback-result-error" : "dac-feedback-result-success"};
+};
+dacfuncs.feedbackResult.styles = function (info) {
+    const type = info.props.status === "error" ? "error" : "success";
+    return {
+        root: {backgroundColor: `var(--ant-color-${type}-bg)`, border: `1px dashed var(--ant-color-${type}-border)`},
+        title: {color: `var(--ant-color-${type}-text)`},
+    };
+};
 """
 
 DEMOS = (
@@ -145,8 +183,9 @@ DEMOS = (
         "result-style-class",
         "result",
         "自定义语义结构的样式和类",
-        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
+        "对比对象配置与按状态变化的语义类名和样式。",
         semantic_style,
         python_callback=RESULT_CALLBACK,
+        javascript=RESULT_JS,
     ),
 )

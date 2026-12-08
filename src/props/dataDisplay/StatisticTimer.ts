@@ -1,3 +1,4 @@
+import { FunctionProps } from "props/shared/common";
 import { StatisticProps } from "./Statistic";
 
 export interface StatisticTimerProps extends StatisticProps {
@@ -9,4 +10,6 @@ export interface StatisticTimerProps extends StatisticProps {
     value?: string | number;
     /** Number of times the timer finished. Read-only. */
     n_finish?: number;
+    /** Named browser function called with the elapsed or remaining milliseconds on each tick. */
+    onChange?: FunctionProps;
 }

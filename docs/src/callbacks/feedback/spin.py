@@ -6,6 +6,7 @@ from dash import Input, Output, State, ctx, html, no_update
 
 import dash_antd_components as dac
 
+from ...layouts.feedback.spin.layout import PROGRESS_JS
 from ...utils.i18n import localize_component
 
 
@@ -53,16 +54,16 @@ def register_callbacks(app):
     def toggle_delayed_spin(spinning):
         return spinning
 
-    @app.callback(
+    app.clientside_callback(
+        PROGRESS_JS,
         Output("spin-progress-small", "percent"),
         Output("spin-progress-medium", "percent"),
         Output("spin-progress-large", "percent"),
+        Output("spin-progress-timer", "disabled"),
+        Output("spin-progress-timer", "n_intervals"),
         Input("spin-progress-auto", "checked"),
-        Input("spin-progress-value", "value"),
+        Input("spin-progress-timer", "n_intervals"),
     )
-    def update_spin_progress(auto, percent):
-        value = "auto" if auto else percent
-        return value, value, value
 
     @app.callback(
         Output("spin-fullscreen", "spinning"),

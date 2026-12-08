@@ -15,27 +15,37 @@ components: [Upload, UploadDragger]
 
 <!-- demo:upload-default-file-list -->
 
+<!-- demo:upload-photo-wall -->
+
 <!-- demo:upload-picture-circle -->
-
-<!-- demo:upload-drag -->
-
-<!-- demo:upload-directory -->
-
-<!-- demo:upload-file-type -->
-
-<!-- demo:upload-custom-preview -->
-
-<!-- demo:upload-picture-style -->
 
 <!-- demo:upload-controlled-file-list -->
 
-<!-- demo:upload-sortable-list -->
-
-<!-- demo:upload-custom-list -->
+<!-- demo:upload-drag -->
 
 <!-- demo:upload-pastable -->
 
+<!-- demo:upload-directory -->
+
+<!-- demo:upload-manual -->
+
+<!-- demo:upload-file-type -->
+
+<!-- demo:upload-picture-style -->
+
+<!-- demo:upload-custom-preview -->
+
 <!-- demo:upload-max-count -->
+
+<!-- demo:upload-transform -->
+
+<!-- demo:upload-oss -->
+
+<!-- demo:upload-custom-list -->
+
+<!-- demo:upload-sortable-list -->
+
+<!-- demo:upload-crop-list -->
 
 <!-- demo:upload-progress -->
 

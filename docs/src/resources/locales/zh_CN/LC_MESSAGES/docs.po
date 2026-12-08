@@ -20,7 +20,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 msgid "api.AddonSpace.autoFocus"
 msgstr "组件挂载时是否自动获得焦点"
@@ -6031,6 +6031,9 @@ msgstr "悬停时关闭之前的延迟（以秒为单位）"
 msgid "api.Popconfirm.okButtonProps"
 msgstr "传递给 OK 按钮的道具"
 
+msgid "api.Popconfirm.closeOnConfirm"
+msgstr "确认后是否关闭气泡，默认为开启。设为 False 时由 Dash 回调关闭。"
+
 msgid "api.Popconfirm.okText"
 msgstr "确认按钮文本"
 
@@ -8501,7 +8504,7 @@ msgid "api.Tabs.destroyOnHidden"
 msgstr "隐藏页签时是否销毁内容"
 
 msgid "api.Tabs.editAction"
-msgstr "最近的新增或删除操作"
+msgstr "最近的新增或删除操作。配合 n_edit 读取可处理连续相同的操作。"
 
 msgid "api.Tabs.editedKey"
 msgstr "最近删除的页签 key"
@@ -8526,6 +8529,9 @@ msgstr "折叠菜单属性"
 
 msgid "api.Tabs.n_clicks"
 msgstr "页签点击次数"
+
+msgid "api.Tabs.n_edit"
+msgstr "可编辑页签的操作次数。用作回调输入可捕获连续相同的操作。只读。"
 
 msgid "api.Tabs.persisted_props"
 msgstr "用户交互后需要持久化的受控属性列表，默认为 activeKey"
@@ -15273,13 +15279,13 @@ msgid "content.采样位置"
 msgstr "采样位置"
 
 msgid "demo.affix-basic.description"
-msgstr "将按钮固定在窗口顶部或底部"
+msgstr "跟随文档主滚动区，点击按钮分别增大顶部和底部偏移"
 
 msgid "demo.affix-basic.title"
 msgstr "基本"
 
 msgid "demo.affix-change.description"
-msgstr "通过 affixed 获取当前固定状态"
+msgstr "滚动文档主内容，通过 affixed 获取当前固定状态"
 
 msgid "demo.affix-change.title"
 msgstr "固定状态改变的回调"
@@ -15339,10 +15345,10 @@ msgid "demo.alert-description.title"
 msgstr "辅助性文字"
 
 msgid "demo.alert-filled.description"
-msgstr "使用 variant 切换描边和填充样式"
+msgstr "使用 filled 变体显示无边框提示。"
 
 msgid "demo.alert-filled.title"
-msgstr "样式变体"
+msgstr "无边框"
 
 msgid "demo.alert-icon.description"
 msgstr "通过 showIcon 显示与状态匹配的图标"
@@ -15399,7 +15405,7 @@ msgid "demo.anchor-on-change.title"
 msgstr "监听锚点链接改变"
 
 msgid "demo.anchor-on-click.description"
-msgstr "通过 clickedLink 和 n_clicks 在 Dash 回调中读取点击链接和累计点击次数"
+msgstr "阻止点击更新 URL 哈希，并通过 clickedLink 和 n_clicks 读取事件"
 
 msgid "demo.anchor-on-click.title"
 msgstr "监听锚点点击"
@@ -15423,7 +15429,7 @@ msgid "demo.anchor-style-class.title"
 msgstr "自定义语义结构的样式和类"
 
 msgid "demo.anchor-target-offset.description"
-msgstr "targetOffset 与固定顶部区域高度保持一致"
+msgstr "测量滚动容器内固定顶部区域的高度，并在尺寸改变时更新 targetOffset"
 
 msgid "demo.anchor-target-offset.title"
 msgstr "设置锚点滚动偏移量"
@@ -15591,7 +15597,7 @@ msgid "demo.badge-dot.title"
 msgstr "讨嫌的小红点"
 
 msgid "demo.badge-dynamic.description"
-msgstr "通过 Dash 回调更新数字和红点状态"
+msgstr "加减按钮使用当前计数，红点由独立开关控制。"
 
 msgid "demo.badge-dynamic.title"
 msgstr "动态"
@@ -15681,7 +15687,7 @@ msgid "demo.border-beam-gradient.title"
 msgstr "渐变色"
 
 msgid "demo.border-beam-hover.description"
-msgstr "默认隐藏流光，鼠标悬浮到容器时显示"
+msgstr "流光在隐藏时暂停动画，鼠标悬浮到容器时继续播放"
 
 msgid "demo.border-beam-hover.title"
 msgstr "鼠标悬浮时显示"
@@ -15723,7 +15729,7 @@ msgid "demo.breadcrumb-icon.title"
 msgstr "带有图标"
 
 msgid "demo.breadcrumb-params.description"
-msgstr "通过 params 替换路径参数"
+msgstr "通过 params 替换面包屑标题中的占位符"
 
 msgid "demo.breadcrumb-params.title"
 msgstr "带有参数"
@@ -15741,7 +15747,7 @@ msgid "demo.breadcrumb-separator.title"
 msgstr "分隔符"
 
 msgid "demo.breadcrumb-style-class.description"
-msgstr "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。"
+msgstr "对照字典样式和根据面包屑项数计算的函数样式"
 
 msgid "demo.breadcrumb-style-class.title"
 msgstr "自定义语义结构的样式和类"
@@ -15891,7 +15897,7 @@ msgid "demo.calendar-notice.title"
 msgstr "通知事项日历"
 
 msgid "demo.calendar-select.description"
-msgstr "受控显示当前选择日期和选择来源"
+msgstr "分别显示面板日期和最后一次点击选中的日期。"
 
 msgid "demo.calendar-select.title"
 msgstr "选择日期"
@@ -16329,7 +16335,7 @@ msgid "demo.color-picker-line-gradient.title"
 msgstr "线性渐变"
 
 msgid "demo.color-picker-panel-render.description"
-msgstr "使用 panelRender 添加标题或调整预设色与选择器的布局"
+msgstr "使用 panelRender 添加标题和横向布局，主题主色变化时重新生成预设色阶。"
 
 msgid "demo.color-picker-panel-render.title"
 msgstr "自定义面板"
@@ -16623,7 +16629,7 @@ msgid "demo.descriptions-bordered.title"
 msgstr "带边框的"
 
 msgid "demo.descriptions-filled.description"
-msgstr "span 设置为 filled 时填满当前行剩余部分"
+msgstr "filled 填满当前行。最后一项故意设置 span=1，组件补齐剩余列，开发环境会提示跨度不匹配。"
 
 msgid "demo.descriptions-filled.title"
 msgstr "填满剩余列"
@@ -16797,7 +16803,7 @@ msgid "demo.drawer-form.title"
 msgstr "抽屉表单"
 
 msgid "demo.drawer-loading.description"
-msgstr "loading 使用内置 Skeleton 展示内容加载状态"
+msgstr "打开后自动恢复正文，也可以在抽屉内重新加载。"
 
 msgid "demo.drawer-loading.title"
 msgstr "加载中"
@@ -16863,7 +16869,7 @@ msgid "demo.dropdown-basic.title"
 msgstr "基本"
 
 msgid "demo.dropdown-button.description"
-msgstr "组合按钮和相关功能菜单"
+msgstr "组合主按钮和下拉菜单，点击主按钮或菜单项时显示提示"
 
 msgid "demo.dropdown-button.title"
 msgstr "带下拉框的按钮"
@@ -16916,8 +16922,26 @@ msgstr "支持 12 个弹出位置"
 msgid "demo.dropdown-placement.title"
 msgstr "弹出位置"
 
+msgid "demo.dropdown-selection-actions.title"
+msgstr "划词操作"
+
+msgid "demo.dropdown-selection-actions.description"
+msgstr "选中文字后，在选区旁显示操作菜单"
+
+msgid "content.屏蔽关键词"
+msgstr "屏蔽关键词"
+
+msgid "content.标记关键词"
+msgstr "标记关键词"
+
+msgid "content.搜索关键词"
+msgstr "搜索关键词"
+
+msgid "content.选中本段中的文字，即可在选区旁打开菜单。试试屏蔽、标记或搜索关键词。示例：Alice，电话 13800138000，证件号 110101199001011234。"
+msgstr "选中本段中的文字，即可在选区旁打开菜单。试试屏蔽、标记或搜索关键词。示例：Alice，电话 13800138000，证件号 110101199001011234。"
+
 msgid "demo.dropdown-selectable.description"
-msgstr "在 menu 中启用 selectable，并通过 selectedKeys 监听选择结果"
+msgstr "启用 selectable，默认选择第三项，并通过 selectedKeys 监听选择结果"
 
 msgid "demo.dropdown-selectable.title"
 msgstr "菜单选择"
@@ -17535,7 +17559,7 @@ msgid "demo.image-mask.title"
 msgstr "预览遮罩"
 
 msgid "demo.image-placeholder.description"
-msgstr "使用低清图或进度动画作为加载占位。"
+msgstr "使用模糊缩略图占位，或点击生成图片，观察进度从 0% 增长到 100% 后显示图片。"
 
 msgid "demo.image-placeholder.title"
 msgstr "渐进加载"
@@ -17913,7 +17937,7 @@ msgid "demo.masonry-style-class.title"
 msgstr "自定义语义结构的样式和类"
 
 msgid "demo.mentions-async.description"
-msgstr "搜索事件触发 Dash 回调，并在加载期间显示加载状态。"
+msgstr "输入 @ 搜索本地模拟账号，观察防抖、加载状态和过期响应丢弃。"
 
 msgid "demo.mentions-async.title"
 msgstr "异步加载"
@@ -18135,10 +18159,10 @@ msgid "demo.modal-button-props.title"
 msgstr "自定义页脚按钮属性"
 
 msgid "demo.modal-confirm.description"
-msgstr "ModalConfirm 对应 confirm、info、success、warning 和 error 方法"
+msgstr "用 ModalConfirm 演示信息、成功、警告和错误对话框，不调用 React 静态方法。"
 
 msgid "demo.modal-confirm.title"
-msgstr "函数式确认对话框"
+msgstr "状态对话框"
 
 msgid "demo.modal-custom-footer.description"
 msgstr "使用 Dash 组件替换默认页脚"
@@ -18153,7 +18177,7 @@ msgid "demo.modal-dash-state.title"
 msgstr "Dash 状态回调"
 
 msgid "demo.modal-loading.description"
-msgstr "通过 loading 显示模态框骨架屏"
+msgstr "先显示骨架屏，内容就绪后自动恢复正文。"
 
 msgid "demo.modal-loading.title"
 msgstr "加载中"
@@ -18171,7 +18195,7 @@ msgid "demo.modal-semantic-style.title"
 msgstr "自定义语义结构的样式和类"
 
 msgid "demo.modal-width.description"
-msgstr "width 支持数值和 CSS 宽度字符串"
+msgstr "对比固定宽度和按视口断点变化的宽度。"
 
 msgid "demo.modal-width.title"
 msgstr "自定义模态框宽度"
@@ -18201,10 +18225,10 @@ msgid "demo.notification-duration.title"
 msgstr "自动关闭的延时"
 
 msgid "demo.notification-icon-actions.description"
-msgstr "通过 icon 和 actions 定制通知内容"
+msgstr "操作按钮关闭指定通知，并回显所选操作。"
 
 msgid "demo.notification-icon-actions.title"
-msgstr "自定义图标和操作"
+msgstr "自定义按钮"
 
 msgid "demo.notification-placement.description"
 msgstr "支持页面四角和上下居中的六种弹出位置"
@@ -18477,7 +18501,7 @@ msgid "demo.progress-percent-position.title"
 msgstr "改变进度数值位置"
 
 msgid "demo.progress-responsive-circle.description"
-msgstr "不同尺寸下自动调整信息显示"
+msgstr "14 像素进度圈与正文行内排列，悬停可查看进度。"
 
 msgid "demo.progress-responsive-circle.title"
 msgstr "响应式进度圈"
@@ -18543,7 +18567,7 @@ msgid "demo.qr-code-dash-state.title"
 msgstr "Dash 刷新事件"
 
 msgid "demo.qr-code-download.description"
-msgstr "将 Canvas 二维码下载为 PNG 文件"
+msgstr "下载 Canvas 渲染的 PNG 或可缩放的 SVG 文件。"
 
 msgid "demo.qr-code-download.title"
 msgstr "下载二维码"
@@ -18747,7 +18771,7 @@ msgid "demo.result-info.title"
 msgstr "信息"
 
 msgid "demo.result-style-class.description"
-msgstr "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。"
+msgstr "对比对象配置与按状态变化的语义类名和样式。"
 
 msgid "demo.result-style-class.title"
 msgstr "自定义语义结构的样式和类"
@@ -18879,7 +18903,7 @@ msgid "demo.select-custom-label.title"
 msgstr "自定义选中标签"
 
 msgid "demo.select-custom-popup.description"
-msgstr "通过 popupRender 在默认菜单后增加内容"
+msgstr "在下拉菜单中输入新选项，按回车或点击按钮添加。"
 
 msgid "demo.select-custom-popup.title"
 msgstr "扩展菜单"
@@ -19005,7 +19029,7 @@ msgid "demo.select-tags.title"
 msgstr "标签"
 
 msgid "demo.select-users.description"
-msgstr "使用带头像的组件标签选择用户"
+msgstr "使用本地模拟演示防抖、加载状态和过期响应丢弃。"
 
 msgid "demo.select-users.title"
 msgstr "搜索用户"
@@ -19083,7 +19107,7 @@ msgid "demo.slider-editable.title"
 msgstr "动态增减节点"
 
 msgid "demo.slider-event.description"
-msgstr "区分连续值变化和拖动完成事件"
+msgstr "比较单值和范围滑块的连续值变化与拖动完成事件。"
 
 msgid "demo.slider-event.title"
 msgstr "事件"
@@ -19245,7 +19269,7 @@ msgid "demo.spin-nested.title"
 msgstr "卡片加载中"
 
 msgid "demo.spin-progress.description"
-msgstr "显示确定进度，或使用 auto 预估持续加载进度"
+msgstr "数值进度自动循环，也可以切换到 auto 估算模式。"
 
 msgid "demo.spin-progress.title"
 msgstr "进度"
@@ -19377,7 +19401,7 @@ msgid "demo.statistic-style-class.title"
 msgstr "自定义语义结构的样式和类"
 
 msgid "demo.statistic-timer.description"
-msgstr "展示倒计时、正计时和自定义格式。"
+msgstr "展示计时格式、约 5 秒时的浏览器 onChange 事件和完成次数。"
 
 msgid "demo.statistic-timer.title"
 msgstr "计时器"
@@ -19401,7 +19425,7 @@ msgid "demo.steps-clickable.title"
 msgstr "可点击"
 
 msgid "demo.steps-custom-progress-dot.description"
-msgstr "通过 type='dot' 和 iconRender 函数引用自定义步骤点"
+msgstr "通过 iconRender 为步骤点添加气泡卡片，显示步骤序号和状态"
 
 msgid "demo.steps-custom-progress-dot.title"
 msgstr "自定义点状步骤条"
@@ -19479,13 +19503,13 @@ msgid "demo.steps-vertical.title"
 msgstr "竖直方向的步骤条"
 
 msgid "demo.style-provider-layer.description"
-msgstr "使用 layer 降低 Ant Design 样式的层叠优先级。"
+msgstr "对照同一条自定义规则在关闭和启用 layer 时的结果。"
 
 msgid "demo.style-provider-layer.title"
 msgstr "CSS 层叠层"
 
 msgid "demo.style-provider-transformers.description"
-msgstr "组合自动前缀和 px2rem 转换器，并提高哈希选择器优先级。"
+msgstr "对照默认样式和启用自动前缀、px2rem 与高优先级哈希选择器后的样式。"
 
 msgid "demo.style-provider-transformers.title"
 msgstr "样式转换器"
@@ -19845,7 +19869,7 @@ msgid "demo.tabs-extra.title"
 msgstr "附加内容"
 
 msgid "demo.tabs-icon.description"
-msgstr "有图标的标签"
+msgstr "对比 Ant Design 图标和直接渲染的 SVG 图标"
 
 msgid "demo.tabs-icon.title"
 msgstr "图标"
@@ -20130,7 +20154,7 @@ msgid "demo.tooltip-auto-adjust.description"
 msgstr "靠近容器边缘时自动调整浮层和箭头位置"
 
 msgid "demo.tooltip-auto-adjust.title"
-msgstr "贴边偏移"
+msgstr "自动调整位置"
 
 msgid "demo.tooltip-basic.description"
 msgstr "最简单的文字提示用法"
@@ -20193,7 +20217,7 @@ msgid "demo.loading-bar-custom.title"
 msgstr "自定义外观"
 
 msgid "demo.tour-actions.description"
-msgstr "保留默认操作按钮并附加当前步骤信息。"
+msgstr "保留默认操作按钮，并允许跳过最后一步之前的引导。"
 
 msgid "demo.tour-actions.title"
 msgstr "自定义操作按钮"
@@ -20283,7 +20307,7 @@ msgid "demo.transfer-one-way.title"
 msgstr "单向样式"
 
 msgid "demo.transfer-pagination.description"
-msgstr "为较大数据集启用分页，并与搜索和单向模式组合"
+msgstr "对 2,000 条数据进行双向穿梭和分页。"
 
 msgid "demo.transfer-pagination.title"
 msgstr "分页"
@@ -20553,7 +20577,7 @@ msgid "demo.upload-custom-list.title"
 msgstr "自定义交互图标和文件信息"
 
 msgid "demo.upload-custom-preview.description"
-msgstr "使用命名浏览器函数生成自定义缩略图"
+msgstr "在浏览器中根据所选图片生成缩略图。"
 
 msgid "demo.upload-custom-preview.title"
 msgstr "自定义预览"
@@ -20637,7 +20661,7 @@ msgid "demo.watermark-basic.title"
 msgstr "基本"
 
 msgid "demo.watermark-config.description"
-msgstr "通过 Dash 回调实时调整水印内容、旋转角度和间距"
+msgstr "实时调整内容、字体、旋转角度、层级，以及横纵间距和偏移。"
 
 msgid "demo.watermark-config.title"
 msgstr "自定义配置"
@@ -23763,16 +23787,16 @@ msgid "page.lottie.title"
 msgstr "Lottie 动画"
 
 msgid "demo.pagination-custom-size-changer.title"
-msgstr "自定义每页条目选择器"
+msgstr "定制组件"
 
 msgid "demo.pagination-custom-size-changer.description"
-msgstr "通过 components.sizeChanger 使用命名 JavaScript 组件工厂"
+msgstr "通过 components.sizeChanger 使用数字输入框，输入任意正整数作为每页条目数"
 
 msgid "demo.tabs-overflow-popup.title"
-msgstr "自定义折叠菜单"
+msgstr "自定义折叠菜单搜索"
 
 msgid "demo.tabs-overflow-popup.description"
-msgstr "通过 more.popupRender 自定义折叠下拉菜单内容"
+msgstr "通过 more.popupRender 搜索折叠菜单中的标签页，没有匹配项时显示空状态"
 
 msgid "demo.mentions-popup-render.title"
 msgstr "自定义建议面板"
@@ -23844,7 +23868,7 @@ msgid "demo.listy-scroll-to.title"
 msgstr "命令式滚动"
 
 msgid "demo.listy-scroll-to.description"
-msgstr "通过 Dash 回调更新 scrollTo，定位列表顶部或指定数据项。"
+msgstr "定位到顶部、指定数据项或分组，选择对齐方式并查看实时 scrollTop。"
 
 msgid "demo.table-column-components.title"
 msgstr "JSX 风格的 API"
@@ -26975,3 +26999,844 @@ msgstr "门店"
 
 msgid "content.总营收目标"
 msgstr "总营收目标"
+
+msgid "api.DirectoryTree.scrollTo"
+msgstr "渲染后按节点键滚动到可见节点。请预先或在同一次更新中展开祖先节点；变更 requestId 可重复定位。"
+
+msgid "api.Form.valid"
+msgstr "启用 validateOnly 后输出的最近一次静默校验结果。"
+
+msgid "api.Form.validateOnly"
+msgstr "字段变化时进行校验但不展示字段错误；正常提交仍会校验并显示错误。"
+
+msgid "api.StatisticTimer.onChange"
+msgstr "每次计时更新时调用的命名浏览器函数，参数为已用或剩余毫秒数。"
+
+msgid "api.Tooltip.forceAlign"
+msgstr "请求序号变化后，在渲染完成时重新对齐已打开的提示。"
+
+msgid "api.Transfer.listRender"
+msgstr "使用 Ant Design 列表渲染属性自定义列表的命名函数；返回 undefined 时使用默认列表。"
+
+msgid "api.Tree.scrollTo"
+msgstr "渲染后按节点键滚动到可见节点。请预先或在同一次更新中展开祖先节点；变更 requestId 可重复定位。"
+
+msgid "content.Button 独立主题色"
+msgstr "Button 独立主题色"
+
+msgid "content.不使用 layer"
+msgstr "不使用 layer"
+
+msgid "content.两条流光使用不同的颜色、线宽和尺寸。"
+msgstr "两条流光使用不同的颜色、线宽和尺寸。"
+
+msgid "content.主按钮"
+msgstr "主按钮"
+
+msgid "content.使用 layer"
+msgstr "使用 layer"
+
+msgid "content.删除所选项目？"
+msgstr "删除所选项目？"
+
+msgid "content.同一条自定义背景规则仅覆盖启用了 layer 的按钮。"
+msgstr "同一条自定义背景规则仅覆盖启用了 layer 的按钮。"
+
+msgid "content.增加底部偏移"
+msgstr "增加底部偏移"
+
+msgid "content.增加顶部偏移"
+msgstr "增加顶部偏移"
+
+msgid "content.打开确认框"
+msgstr "打开确认框"
+
+msgid "content.最多一条消息，通知显示在左下角。"
+msgstr "最多一条消息，通知显示在左下角。"
+
+msgid "content.最多三条消息，通知显示在右上角。"
+msgstr "最多三条消息，通知显示在右上角。"
+
+msgid "content.独立流光配置"
+msgstr "独立流光配置"
+
+msgid "content.转换后：2.5rem"
+msgstr "转换后：2.5rem"
+
+msgid "content.颜色选择器清除图标的斜线长度从 40px 转为 2.5rem；组件的内联样式不参与转换。"
+msgstr "颜色选择器清除图标的斜线长度从 40px 转为 2.5rem；组件的内联样式不参与转换。"
+
+msgid "content.默认样式：40px"
+msgstr "默认样式：40px"
+
+msgid "demo.config-provider-feedback-context.description"
+msgstr "React 静态方法使用 holderRender；Dash 在局部 App 内打开反馈，让弹层继承主题、语言和尺寸，不改全局静态配置"
+
+msgid "demo.config-provider-feedback-context.title"
+msgstr "反馈实例的上下文"
+
+msgid "content.将鼠标移到步骤点上。"
+msgstr "将鼠标移到步骤点上。"
+
+msgid "content.搜索标签页"
+msgstr "搜索标签页"
+
+msgid "content.未找到匹配的标签页"
+msgstr "未找到匹配的标签页"
+
+msgid "content.步骤"
+msgstr "步骤"
+
+msgid "content.点击了主按钮。"
+msgstr "点击了主按钮。"
+
+msgid "content.点击了菜单项。"
+msgstr "点击了菜单项。"
+
+msgid "demo.breadcrumb-routes.description"
+msgstr "用 items 的 title、path 和 menu 表达旧 routes 示例中的路径和子路由菜单，无需配置实际页面路由"
+
+msgid "demo.breadcrumb-routes.title"
+msgstr "路由面包屑"
+
+msgid "content.8 到 12 之间的质数"
+msgstr "8 到 12 之间的质数"
+
+msgid "content.8 到 12 之间的质数是 11。"
+msgstr "8 到 12 之间的质数是 11。"
+
+msgid "content.Ant Design 图标"
+msgstr "Ant Design 图标"
+
+msgid "content.下载图片"
+msgstr "下载图片"
+
+msgid "content.中文"
+msgstr "中文"
+
+msgid "content.主题主色："
+msgstr "主题主色："
+
+msgid "content.今天"
+msgstr "今天"
+
+msgid "content.从上层填充"
+msgstr "从上层填充"
+
+msgid "content.从视口顶部偏移 20px。"
+msgstr "从视口顶部偏移 20px。"
+
+msgid "content.代码发布"
+msgstr "代码发布"
+
+msgid "content.保存失败，请重试。"
+msgstr "保存失败，请重试。"
+
+msgid "content.保存标签"
+msgstr "保存标签"
+
+msgid "content.保留默认按钮，并在其前面添加辅助操作。"
+msgstr "保留默认按钮，并在其前面添加辅助操作。"
+
+msgid "content.内容加载完成。"
+msgstr "内容加载完成。"
+
+msgid "content.内容区域"
+msgstr "内容区域"
+
+msgid "content.冬至"
+msgstr "冬至"
+
+msgid "content.函数式语义样式"
+msgstr "函数式语义样式"
+
+msgid "content.删除确认"
+msgstr "删除确认"
+
+msgid "content.前往 Alert 页面"
+msgstr "前往 Alert 页面"
+
+msgid "content.可拖拽对话框"
+msgstr "可拖拽对话框"
+
+msgid "content.响应式宽度"
+msgstr "响应式宽度"
+
+msgid "content.图片预览"
+msgstr "图片预览"
+
+msgid "content.垂直偏移"
+msgstr "垂直偏移"
+
+msgid "content.垂直居中的对话框。"
+msgstr "垂直居中的对话框。"
+
+msgid "content.垂直间距"
+msgstr "垂直间距"
+
+msgid "content.处暑"
+msgstr "处暑"
+
+msgid "content.夏至"
+msgstr "夏至"
+
+msgid "content.外层弹框"
+msgstr "外层弹框"
+
+msgid "content.大寒"
+msgstr "大寒"
+
+msgid "content.大暑"
+msgstr "大暑"
+
+msgid "content.大雪"
+msgstr "大雪"
+
+msgid "content.头像数量"
+msgstr "头像数量"
+
+msgid "content.字号"
+msgstr "字号"
+
+msgid "content.定位分组"
+msgstr "定位分组"
+
+msgid "content.定位到 0-3-3-3-3"
+msgstr "定位到 0-3-3-3-3"
+
+msgid "content.寒露"
+msgstr "寒露"
+
+#, python-brace-format
+msgid "content.将在 {seconds} 秒后关闭"
+msgstr "将在 {seconds} 秒后关闭"
+
+msgid "content.将溢出项计入上限"
+msgstr "将溢出项计入上限"
+
+msgid "content.小寒"
+msgstr "小寒"
+
+msgid "content.小暑"
+msgstr "小暑"
+
+msgid "content.小满"
+msgstr "小满"
+
+msgid "content.小雪"
+msgstr "小雪"
+
+msgid "content.层级"
+msgstr "层级"
+
+msgid "content.已取消"
+msgstr "已取消"
+
+msgid "content.已安排稍后处理。"
+msgstr "已安排稍后处理。"
+
+msgid "content.已确认"
+msgstr "已确认"
+
+msgid "content.布局变化后仍与触发元素对齐。"
+msgstr "布局变化后仍与触发元素对齐。"
+
+msgid "content.应用上下文"
+msgstr "应用上下文"
+
+msgid "content.开始上传"
+msgstr "开始上传"
+
+msgid "content.异步内容加载完成。"
+msgstr "异步内容加载完成。"
+
+msgid "content.异步确认"
+msgstr "异步确认"
+
+msgid "content.当前进度："
+msgstr "当前进度："
+
+msgid "content.您的账户尚不具备申请资格。"
+msgstr "您的账户尚不具备申请资格。"
+
+msgid "content.您的账户已被冻结。"
+msgstr "您的账户已被冻结。"
+
+msgid "content.惊蛰"
+msgstr "惊蛰"
+
+msgid "content.手动更新和移除"
+msgstr "手动更新和移除"
+
+msgid "content.打开 Promise 确认框"
+msgstr "打开 Promise 确认框"
+
+msgid "content.打开倒计时"
+msgstr "打开倒计时"
+
+msgid "content.打开内层弹框"
+msgstr "打开内层弹框"
+
+msgid "content.打开可拖拽对话框"
+msgstr "打开可拖拽对话框"
+
+msgid "content.打开外层弹框"
+msgstr "打开外层弹框"
+
+msgid "content.打开路由确认框"
+msgstr "打开路由确认框"
+
+msgid "content.拖动标题可在视口内移动对话框。"
+msgstr "拖动标题可在视口内移动对话框。"
+
+msgid "content.文件预览：示例报告"
+msgstr "文件预览：示例报告"
+
+msgid "content.新增标签"
+msgstr "新增标签"
+
+msgid "content.新增选项"
+msgstr "新增选项"
+
+msgid "content.无法加载内容，请重试。"
+msgstr "无法加载内容，请重试。"
+
+msgid "content.日期选择器"
+msgstr "日期选择器"
+
+msgid "content.明天"
+msgstr "明天"
+
+msgid "content.春分"
+msgstr "春分"
+
+msgid "content.是否继续？"
+msgstr "是否继续？"
+
+msgid "content.显示详情"
+msgstr "显示详情"
+
+msgid "content.普通确认"
+msgstr "普通确认"
+
+msgid "content.服务已恢复"
+msgstr "服务已恢复"
+
+msgid "content.未来 30 天"
+msgstr "未来 30 天"
+
+msgid "content.未来 7 天"
+msgstr "未来 7 天"
+
+msgid "content.标签名称"
+msgstr "标签名称"
+
+msgid "content.标题中的图标与正文垂直居中。"
+msgstr "标题中的图标与正文垂直居中。"
+
+msgid "content.模拟失败"
+msgstr "模拟失败"
+
+msgid "content.模拟异步加载"
+msgstr "模拟异步加载"
+
+msgid "content.模拟操作失败"
+msgstr "模拟操作失败"
+
+msgid "content.此模态框按断点选择宽度。"
+msgstr "此模态框按断点选择宽度。"
+
+msgid "content.气泡保持在可见区域内。"
+msgstr "气泡保持在可见区域内。"
+
+msgid "content.水平偏移"
+msgstr "水平偏移"
+
+msgid "content.水平间距"
+msgstr "水平间距"
+
+msgid "content.添加照片"
+msgstr "添加照片"
+
+msgid "content.清明"
+msgstr "清明"
+
+msgid "content.滚动查看贴边偏移"
+msgstr "滚动查看贴边偏移"
+
+msgid "content.滚动示例区域"
+msgstr "滚动示例区域"
+
+msgid "content.独立显示提示"
+msgstr "独立显示提示"
+
+msgid "content.独立显示通知"
+msgstr "独立显示通知"
+
+msgid "content.生成图片"
+msgstr "生成图片"
+
+msgid "content.白露"
+msgstr "白露"
+
+msgid "content.确认日期"
+msgstr "确认日期"
+
+msgid "content.示例水印"
+msgstr "示例水印"
+
+msgid "content.禁用确定按钮"
+msgstr "禁用确定按钮"
+
+msgid "content.离开页面时销毁对话框"
+msgstr "离开页面时销毁对话框"
+
+msgid "content.秋分"
+msgstr "秋分"
+
+msgid "content.移除末项"
+msgstr "移除末项"
+
+msgid "content.立冬"
+msgstr "立冬"
+
+msgid "content.立即关闭"
+msgstr "立即关闭"
+
+msgid "content.立即申请"
+msgstr "立即申请"
+
+msgid "content.立即解冻"
+msgstr "立即解冻"
+
+msgid "content.立夏"
+msgstr "立夏"
+
+msgid "content.立春"
+msgstr "立春"
+
+msgid "content.立秋"
+msgstr "立秋"
+
+msgid "content.第三方 SVG 图标"
+msgstr "第三方 SVG 图标"
+
+msgid "content.等待 5 秒阈值"
+msgstr "等待 5 秒阈值"
+
+msgid "content.等待浏览器中的异步任务结束后关闭。"
+msgstr "等待浏览器中的异步任务结束后关闭。"
+
+msgid "content.网址"
+msgstr "网址"
+
+msgid "content.联系管理员解冻账户。"
+msgstr "联系管理员解冻账户。"
+
+msgid "content.自定义日期"
+msgstr "自定义日期"
+
+msgid "content.自定义页脚渲染函数"
+msgstr "自定义页脚渲染函数"
+
+msgid "content.节点 0"
+msgstr "节点 0"
+
+msgid "content.节点 1"
+msgstr "节点 1"
+
+msgid "content.节点 1-0"
+msgstr "节点 1-0"
+
+msgid "content.节点 1-1"
+msgstr "节点 1-1"
+
+msgid "content.节点 2"
+msgstr "节点 2"
+
+msgid "content.芒种"
+msgstr "芒种"
+
+msgid "content.范围"
+msgstr "范围"
+
+msgid "content.范围选择器"
+msgstr "范围选择器"
+
+msgid "content.裁切图片"
+msgstr "裁切图片"
+
+msgid "content.视频预览"
+msgstr "视频预览"
+
+msgid "content.触发元素"
+msgstr "触发元素"
+
+msgid "content.设计原则、常用模式与设计资源可帮助团队更高效地构建产品。"
+msgstr "设计原则、常用模式与设计资源可帮助团队更高效地构建产品。"
+
+msgid "content.说明"
+msgstr "说明"
+
+msgid "content.请查看最新公告"
+msgstr "请查看最新公告"
+
+msgid "content.请核对资格要求后再提交。"
+msgstr "请核对资格要求后再提交。"
+
+msgid "content.谷雨"
+msgstr "谷雨"
+
+msgid "content.质数是大于 1 且只有 1 和自身两个正因数的自然数。"
+msgstr "质数是大于 1 且只有 1 和自身两个正因数的自然数。"
+
+msgid "content.贴边偏移"
+msgstr "贴边偏移"
+
+msgid "content.贴边偏移滚动区域"
+msgstr "贴边偏移滚动区域"
+
+msgid "content.距离顶部 20px"
+msgstr "距离顶部 20px"
+
+msgid "content.跳过"
+msgstr "跳过"
+
+msgid "content.输入新选项"
+msgstr "输入新选项"
+
+msgid "content.选择一年中的日期"
+msgstr "选择一年中的日期"
+
+msgid "content.选择图片"
+msgstr "选择图片"
+
+msgid "content.选择文件"
+msgstr "选择文件"
+
+msgid "content.选择要编辑的标签"
+msgstr "选择要编辑的标签"
+
+msgid "content.重新显示"
+msgstr "重新显示"
+
+msgid "content.重试"
+msgstr "重试"
+
+msgid "content.雨水"
+msgstr "雨水"
+
+msgid "content.霜降"
+msgstr "霜降"
+
+msgid "content.靠近边缘时，文字提示会调整位置。"
+msgstr "靠近边缘时，文字提示会调整位置。"
+
+msgid "content.靠近边缘时，气泡卡片会调整位置。"
+msgstr "靠近边缘时，气泡卡片会调整位置。"
+
+msgid "content.面板日期"
+msgstr "面板日期"
+
+msgid "content.面板日期：2017-01-25"
+msgstr "面板日期：2017-01-25"
+
+msgid "content.页脚文案由当前语言决定。"
+msgstr "页脚文案由当前语言决定。"
+
+msgid "content.顶部对话框"
+msgstr "顶部对话框"
+
+msgid "demo.alert-error-fallback.description"
+msgstr "用 Dash 回调显示可重试的错误提示，不捕获 React 渲染异常。"
+
+msgid "demo.alert-error-fallback.title"
+msgstr "错误提示与恢复"
+
+msgid "demo.alert-loop-banner.description"
+msgstr "多条公告自动轮换，悬停时暂停。"
+
+msgid "demo.alert-loop-banner.title"
+msgstr "轮播公告"
+
+msgid "demo.alert-smooth-close.description"
+msgstr "等待关闭动画完成后卸载提示，随后可以重新显示。"
+
+msgid "demo.alert-smooth-close.title"
+msgstr "平滑地卸载"
+
+msgid "demo.avatar-max-count.description"
+msgstr "切换是否将 +N 头像计入三个可见位置。"
+
+msgid "demo.avatar-max-count.title"
+msgstr "将溢出项计入显示上限"
+
+msgid "demo.calendar-lunar.description"
+msgstr "在公历单元格中附加农历日期，节气使用香港天文台 2026 年历数据。"
+
+msgid "demo.calendar-lunar.title"
+msgstr "农历日历"
+
+msgid "demo.collapse-panel-icons.description"
+msgstr "比较标题中 Ant Design 图标和原生 SVG 图标的对齐。"
+
+msgid "demo.collapse-panel-icons.title"
+msgstr "面板标题图标"
+
+msgid "demo.date-picker-buddhist-era.description"
+msgstr "使用佛历显示日期、时间及面板年份；Dash 值仍采用公历。"
+
+msgid "demo.date-picker-buddhist-era.title"
+msgstr "佛历格式"
+
+msgid "demo.date-picker-custom-cells.description"
+msgstr "标记每月第一天和每刻钟，同时保留原有的选择交互。"
+
+msgid "demo.date-picker-custom-cells.title"
+msgstr "定制单元格"
+
+msgid "demo.date-picker-custom-panel.description"
+msgstr "使用滑块替换日期面板，选择一年中的任意一天。"
+
+msgid "demo.date-picker-custom-panel.title"
+msgstr "定制面板"
+
+msgid "demo.date-picker-external-panel.description"
+msgstr "从下拉菜单选择预设，或打开独立的日期和范围面板。"
+
+msgid "demo.date-picker-external-panel.title"
+msgstr "外部使用面板"
+
+msgid "demo.date-picker-prefix-suffix.description"
+msgstr "为日期和范围选择器添加文字前缀与自定义后缀。"
+
+msgid "demo.date-picker-prefix-suffix.title"
+msgstr "前后缀"
+
+msgid "demo.form-manual-validation.description"
+msgstr "直接监听数字输入，实时设置 FormItem 的校验状态和帮助文本。"
+
+msgid "demo.form-manual-validation.title"
+msgstr "自行处理表单数据"
+
+msgid "demo.form-parent-fields.description"
+msgstr "编辑字段会更新上层状态，上层也可以通过 fields 写回表单。"
+
+msgid "demo.form-parent-fields.title"
+msgstr "表单数据存储于上层组件"
+
+msgid "demo.form-validate-only.description"
+msgstr "在不显示校验错误的情况下判断表单能否提交。"
+
+msgid "demo.form-validate-only.title"
+msgstr "仅校验"
+
+msgid "demo.image-nested.description"
+msgstr "在嵌套弹框中打开单图和相册预览。"
+
+msgid "demo.image-nested.title"
+msgstr "嵌套预览"
+
+msgid "demo.image-preview-content.description"
+msgstr "使用 imageRender 在预览层播放视频，并隐藏默认工具栏。"
+
+msgid "demo.image-preview-content.title"
+msgstr "自定义预览内容"
+
+msgid "demo.image-toolbar.description"
+msgstr "保留预览操作，并添加下载当前原图的入口。"
+
+msgid "demo.image-toolbar.title"
+msgstr "自定义工具栏"
+
+msgid "demo.input-number-allow-clear.description"
+msgstr "清空普通数字输入框、带单位的输入框和拨轮输入框。"
+
+msgid "demo.input-number-allow-clear.title"
+msgstr "带移除图标"
+
+msgid "demo.listy-horizontal.description"
+msgstr "为虚拟列表设置 scrollWidth，横向滚动查看超出容器宽度的列。"
+
+msgid "demo.listy-horizontal.title"
+msgstr "横向滚动"
+
+msgid "demo.message-standalone.description"
+msgstr "用独立 Message 实例演示静态提示的效果，不调用 React 静态方法。"
+
+msgid "demo.message-standalone.title"
+msgstr "独立提示"
+
+msgid "demo.modal-confirmation.description"
+msgstr "对比普通确认、自定义按钮和禁用按钮；异步确认失败后可重试，成功则关闭。"
+
+msgid "demo.modal-confirmation.title"
+msgstr "确认对话框"
+
+msgid "demo.modal-context.description"
+msgstr "局部 App 中的对话框继承主题和语言，Dash 回调读取作用域内的值并回显确认结果。"
+
+msgid "demo.modal-context.title"
+msgstr "应用上下文"
+
+msgid "demo.modal-draggable.description"
+msgstr "用 modalRender 包装对话框，拖动标题时限制在视口范围内。"
+
+msgid "demo.modal-draggable.title"
+msgstr "可拖拽对话框"
+
+msgid "demo.modal-footer-render.description"
+msgstr "使用命名渲染函数扩展页脚，并复用内置的确定和取消按钮。"
+
+msgid "demo.modal-footer-render.title"
+msgstr "自定义页脚渲染函数"
+
+msgid "demo.modal-locale.description"
+msgstr "用 ConfigProvider 切换默认页脚文案的语言。"
+
+msgid "demo.modal-locale.title"
+msgstr "国际化"
+
+msgid "demo.modal-manual.description"
+msgstr "倒计时期间更新受控对话框，计时结束或点击按钮后关闭。"
+
+msgid "demo.modal-manual.title"
+msgstr "手动更新和移除"
+
+msgid "demo.modal-position.description"
+msgstr "对比固定顶部距离和垂直居中。"
+
+msgid "demo.modal-position.title"
+msgstr "自定义位置"
+
+msgid "demo.modal-route.description"
+msgstr "在对话框内切换文档路由，受控对话框随原页面卸载，不会残留。"
+
+msgid "demo.modal-route.title"
+msgstr "离开页面时销毁对话框"
+
+msgid "demo.notification-context.description"
+msgstr "通知读取同一卡片内的输入值，并使用局部 App 的位置配置和主题。"
+
+msgid "demo.notification-context.title"
+msgstr "应用上下文"
+
+msgid "demo.notification-custom-icon.description"
+msgstr "使用 Dash 图标替换通知的默认图标。"
+
+msgid "demo.notification-custom-icon.title"
+msgstr "自定义图标"
+
+msgid "demo.notification-progress-color.description"
+msgstr "通过局部主题的 progressBg Token 设置进度条渐变。"
+
+msgid "demo.notification-progress-color.title"
+msgstr "自定义进度条颜色"
+
+msgid "demo.notification-standalone.description"
+msgstr "用独立通知实例演示静态方法的效果，不调用 React 静态方法。"
+
+msgid "demo.notification-standalone.title"
+msgstr "独立通知"
+
+msgid "demo.popconfirm-promise.description"
+msgstr "客户端回调等待 Promise 完成后再关闭确认框，不需要服务器往返。"
+
+msgid "demo.popconfirm-promise.title"
+msgstr "基于 Promise 的异步关闭"
+
+msgid "demo.popconfirm-shift.description"
+msgstr "滚动容器时，常开的气泡会尝试避开可见区域的边缘。"
+
+msgid "demo.popconfirm-shift.title"
+msgstr "贴边偏移"
+
+msgid "demo.popover-shift.description"
+msgstr "滚动示例区域，观察常开的气泡卡片在边缘翻转并偏移。"
+
+msgid "demo.popover-shift.title"
+msgstr "贴边偏移"
+
+msgid "demo.table-expand-all.description"
+msgstr "表头按钮一键展开或收起当前页的可展开行，不影响其他页。"
+
+msgid "demo.table-expand-all.title"
+msgstr "展开全部行"
+
+msgid "demo.tag-animation.description"
+msgstr "添加和移除标签时显示进入与退出动画。"
+
+msgid "demo.tag-animation.title"
+msgstr "添加动画"
+
+msgid "demo.tag-draggable.description"
+msgstr "拖动标签调整顺序，在释放后提交最终顺序。"
+
+msgid "demo.tag-draggable.title"
+msgstr "可拖拽标签"
+
+msgid "demo.tag-dynamic.description"
+msgstr "输入并保存新标签，选择已有标签可编辑，也可以单独关闭标签。"
+
+msgid "demo.tag-dynamic.title"
+msgstr "动态添加、编辑和删除"
+
+msgid "demo.tooltip-force-align.description"
+msgstr "异步内容改变触发元素的位置，通过 forceAlign 重新对齐常开的提示。"
+
+msgid "demo.tooltip-force-align.title"
+msgstr "布局变化后重新对齐"
+
+msgid "demo.tooltip-shift.description"
+msgstr "滚动示例区域，观察常开的提示在边缘翻转并偏移。"
+
+msgid "demo.tooltip-shift.title"
+msgstr "贴边偏移"
+
+msgid "demo.transfer-table.description"
+msgstr "在两个表格中搜索、选择并移动数据行。"
+
+msgid "demo.transfer-table.title"
+msgstr "表格穿梭框"
+
+msgid "demo.transfer-tree.description"
+msgstr "勾选树节点进行移动，已移动的节点会在源树中禁用。"
+
+msgid "demo.transfer-tree.title"
+msgstr "树穿梭框"
+
+msgid "demo.tree-scroll-to-nested.description"
+msgstr "自动展开目标节点的祖先，再将目标滚入虚拟列表的可视区域。"
+
+msgid "demo.tree-scroll-to-nested.title"
+msgstr "滚动到嵌套节点"
+
+msgid "demo.upload-crop-list.description"
+msgstr "在照片列表中裁切并上传图片，保留和预览多张裁切结果。"
+
+msgid "demo.upload-crop-list.title"
+msgstr "上传前裁切图片"
+
+msgid "demo.upload-manual.description"
+msgstr "选中文件后先加入队列，点击开始上传才向站内接口发送文件。"
+
+msgid "demo.upload-manual.title"
+msgstr "手动上传"
+
+msgid "demo.upload-oss.description"
+msgstr "演示对象键和模拟签名字段的表单上传；只向站内接口发送，不使用真实凭据。"
+
+msgid "demo.upload-oss.title"
+msgstr "阿里云 OSS（本地模拟）"
+
+msgid "demo.upload-photo-wall.description"
+msgstr "使用受控照片列表上传、预览和移除图片。"
+
+msgid "demo.upload-photo-wall.title"
+msgstr "照片墙"
+
+msgid "demo.upload-transform.description"
+msgstr "在浏览器内添加水印并转成 PNG，然后上传转换后的文件。"
+
+msgid "demo.upload-transform.title"
+msgstr "上传前转换文件"

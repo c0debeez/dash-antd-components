@@ -21,6 +21,8 @@ components: [Breadcrumb]
 
 <!-- demo:breadcrumb-separator-item -->
 
+<!-- demo:breadcrumb-routes -->
+
 <!-- demo:breadcrumb-style-class -->
 
 <!-- demo:breadcrumb-click-state -->

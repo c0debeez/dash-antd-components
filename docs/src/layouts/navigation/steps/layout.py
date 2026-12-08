@@ -11,7 +11,7 @@ from ...spec import DemoSpec
 STEPS_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
 dacfuncs.steps = dacfuncs.steps || {};
 
-dacfuncs.steps.customDot = function (dot, info, options, context) {
+dacfuncs.steps.progressPopover = function (dot, info, options, context) {
     var dac = window.dash_antd_components;
     var item = info && info.item ? info.item : {};
     var props = context && context.props ? context.props : {};
@@ -28,8 +28,8 @@ dacfuncs.steps.customDot = function (dot, info, options, context) {
                 : "wait";
     }
     return React.createElement(
-        dac.Tooltip,
-        { title: "step " + index + " status: " + status },
+        dac.Popover,
+        { content: (options.step || "Step") + " " + index + " · " + (options.status || "Status") + ": " + status },
         dot
     );
 };
@@ -225,13 +225,8 @@ def custom_progress_dot():
     return dac.Steps(
         current=1,
         type="dot",
-        iconRender={"function": "steps.customDot"},
-        items=[
-            {"title": "已完成"},
-            {"title": "进行中"},
-            {"title": "等待中"},
-            {"title": "等待中"},
-        ],
+        iconRender={"function": "steps.progressPopover", "options": {"step": "步骤", "status": "状态"}},
+        items=[{"title": title, "content": "将鼠标移到步骤点上。"} for title in ("已完成", "进行中", "等待中", "等待中")],
     )
 
 
@@ -537,7 +532,7 @@ DEMOS = (
         "steps-custom-progress-dot",
         "steps",
         "自定义点状步骤条",
-        "通过 type='dot' 和 iconRender 函数引用自定义步骤点",
+        "通过 iconRender 为步骤点添加气泡卡片，显示步骤序号和状态",
         custom_progress_dot,
         javascript=STEPS_JS,
     ),

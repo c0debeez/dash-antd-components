@@ -15,6 +15,7 @@ components: [Avatar, AvatarGroup]
 <!-- demo:avatar-fallback -->
 <!-- demo:avatar-badge -->
 <!-- demo:avatar-group -->
+<!-- demo:avatar-max-count -->
 <!-- demo:avatar-responsive -->
 <!-- demo:avatar-dash-state -->
 

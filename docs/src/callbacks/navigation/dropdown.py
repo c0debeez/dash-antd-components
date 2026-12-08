@@ -4,9 +4,39 @@ from __future__ import annotations
 
 import time
 
-from dash import Input, Output, State
+from dash import ALL, ClientsideFunction, Input, Output, State, ctx
+from dash.exceptions import PreventUpdate
 
 from ...utils.i18n import localize_component, normalize_locale
+
+
+def register_selection_actions(app):
+    app.clientside_callback(
+        ClientsideFunction(namespace="dropdownSelection", function_name="applyAction"),
+        Output("dropdown-selection-message", "content"),
+        Output("dropdown-selection-message", "key"),
+        Input("dropdown-selection-menu", "n_clicks"),
+        State("dropdown-selection-menu", "activeKey"),
+        State("dropdown-selection-menu", "menu"),
+        prevent_initial_call=True,
+    )
+
+
+def register_button_messages(app):
+    @app.callback(
+        Output("dropdown-button-message", "content"),
+        Output("dropdown-button-message", "key"),
+        Input({"type": "dropdown-button-main", "index": ALL}, "n_clicks"),
+        Input({"type": "dropdown-button-menu", "index": ALL}, "n_clicks"),
+        State("dropdown-button-message-text", "data"),
+        prevent_initial_call=True,
+    )
+    def show_button_message(_main_clicks, _menu_clicks, messages):
+        trigger = ctx.triggered_id
+        count = ctx.triggered[0]["value"]
+        if not isinstance(trigger, dict) or not count:
+            raise PreventUpdate
+        return messages[trigger["type"]], f"{trigger['type']}-{trigger['index']}-{count}"
 
 
 def register_callbacks(app):
@@ -25,18 +55,15 @@ def register_callbacks(app):
             else f"点击菜单项 {active_key}，累计 {count} 次"
         )
 
-    @app.callback(
+    app.clientside_callback(
+        """function (clicks, activeKey) {
+            return clicks && activeKey === "3" ? false : window.dash_clientside.no_update;
+        }""",
         Output("dropdown-controlled-demo", "open"),
-        inputs={
-            "open_": Input("dropdown-controlled-demo", "open"),
-            "active_key": Input("dropdown-controlled-demo", "activeKey"),
-            "source": Input("dropdown-controlled-demo", "openChangeSource"),
-        },
+        Input("dropdown-controlled-demo", "n_clicks"),
+        State("dropdown-controlled-demo", "activeKey"),
+        prevent_initial_call=True,
     )
-    def control_dropdown_open(open_, active_key, source):
-        if source == "menu":
-            return active_key != "3"
-        return open_
 
     @app.callback(
         Output("dropdown-loading-primary-status", "children"),
@@ -68,3 +95,6 @@ def register_callbacks(app):
             return localize_component("当前未选择", locale)
         prefix = "Selected: " if normalize_locale(locale) == "en-us" else "当前选择："
         return f"{prefix}{', '.join(selected_keys)}"
+
+    register_selection_actions(app)
+    register_button_messages(app)

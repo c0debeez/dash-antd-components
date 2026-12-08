@@ -28,6 +28,7 @@ components: [Tree, DirectoryTree]
 <!-- demo:tree-switcher-icon -->
 
 <!-- demo:tree-virtual -->
+<!-- demo:tree-scroll-to-nested -->
 
 <!-- demo:tree-block-node -->
 

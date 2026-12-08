@@ -6,14 +6,10 @@ import { getLoadingState } from "utils/dash3";
 
 /** Popconfirm */
 const Popconfirm = (props: PopconfirmProps) => {
-    const { cancelText, children, icon, loading_state, n_cancel, n_confirm, okButtonProps, okText, open, setProps } =
-        props;
-    const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
+    const { closeOnConfirm = true, ...rest } = props;
+    const { cancelText, children, icon, loading_state, n_cancel, n_confirm, okText, open, setProps } = rest;
+    const resolved = resolveAntdProps(rest as unknown as Record<string, unknown>);
     const Component = AntdPopconfirm as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-    const retainOpenAfterConfirm =
-        okButtonProps !== null &&
-        typeof okButtonProps === "object" &&
-        Object.prototype.hasOwnProperty.call(okButtonProps, "loading");
     const suppressNextClose = useRef(false);
 
     return (
@@ -26,9 +22,9 @@ const Popconfirm = (props: PopconfirmProps) => {
             okText={renderDashSlot(okText)}
             cancelText={renderDashSlot(cancelText)}
             onConfirm={() => {
-                suppressNextClose.current = retainOpenAfterConfirm;
+                suppressNextClose.current = !closeOnConfirm;
                 setProps?.({
-                    ...(retainOpenAfterConfirm ? {} : { open: false }),
+                    ...(closeOnConfirm ? { open: false } : {}),
                     n_confirm: (n_confirm ?? 0) + 1,
                 });
             }}

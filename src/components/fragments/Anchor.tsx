@@ -62,7 +62,7 @@ const Anchor = ({
             replace={replace}
             showInkInFixed={showInkInFixed}
             onClick={(e: React.MouseEvent, link: { title: React.ReactNode; href: string }) => {
-                navigateToHash(link.href);
+                if (!e.defaultPrevented) navigateToHash(link.href);
                 setProps?.({ clickedLink: link.href, n_clicks: (n_clicks || 0) + 1 });
             }}
             onChange={(currentActiveLink: string) => {

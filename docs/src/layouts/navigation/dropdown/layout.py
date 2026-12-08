@@ -1,12 +1,16 @@
 from __future__ import annotations
 
-from typing import Literal, TypeAlias
+from inspect import getsource
+from textwrap import dedent
+from typing import Any, Literal, TypeAlias
 
-from dash import html
+from dash import dcc, html
 
 import dash_antd_components as dac
 from dash_antd_components.Icon import IconName
 
+from ....callbacks.navigation.dropdown import register_button_messages, register_selection_actions
+from ....config import ASSETS_PATH
 from ...spec import DemoSpec
 
 BASE_ITEMS: list[dac.Dropdown.MenuItems] = [
@@ -40,8 +44,9 @@ DropdownPlacement: TypeAlias = Literal[
 ]
 
 
-def dropdown_trigger(text):
-    return dac.Space([text, dac.Icon(icon="down-outlined")], className="cursor-pointer text-blue-500")
+def dropdown_trigger(text, trigger_id=None):
+    kwargs: dict[str, Any] = {"id": trigger_id} if trigger_id is not None else {}
+    return dac.Space([text, dac.Icon(icon="down-outlined")], className="cursor-pointer text-blue-500", **kwargs)
 
 
 def basic():
@@ -186,35 +191,50 @@ def dropdown_button():
     items[2]["danger"] = True
     items[3].update({"danger": True, "disabled": True})
 
-    def compact(label, icon: IconName = "ellipsis-outlined", **button_props):
+    def main_id(index):
+        return {"type": "dropdown-button-main", "index": index}
+
+    def menu_id(index):
+        return {"type": "dropdown-button-menu", "index": index}
+
+    def compact(index, label, icon: IconName = "ellipsis-outlined", **button_props):
         return dac.CompactSpace(
             [
-                dac.Button(label, **button_props),
+                dac.Button(label, id=main_id(index), **button_props),
                 dac.Dropdown(
                     dac.Button(icon=dac.Icon(icon=icon), **button_props),
+                    id=menu_id(index),
                     menu={"items": items},
                     placement="bottomRight",
+                    disabled=button_props.get("disabled", False),
                 ),
             ]
         )
 
     return dac.Space(
         [
-            compact("Dropdown"),
-            compact("Dropdown", "user-outlined"),
-            compact("Dropdown", disabled=True),
+            compact(1, "Dropdown"),
+            compact(2, "Dropdown", "user-outlined"),
+            compact(3, "Dropdown", disabled=True),
             dac.CompactSpace(
                 [
-                    dac.Tooltip(dac.Button("With Tooltip"), title="tooltip"),
-                    dac.Dropdown(dac.Button(loading=True), menu={"items": items}, placement="bottomRight"),
+                    dac.Tooltip(dac.Button("With Tooltip", id=main_id(4)), title="tooltip"),
+                    dac.Dropdown(dac.Button(loading=True), id=menu_id(4), menu={"items": items}, placement="bottomRight"),
                 ]
             ),
             dac.Dropdown(
-                dac.Button("Button", icon=dac.Icon(icon="down-outlined"), iconPlacement="end"),
+                dac.Button("Button", id=main_id(5), icon=dac.Icon(icon="down-outlined"), iconPlacement="end"),
+                id=menu_id(5),
                 menu={"items": items},
             ),
-            compact("Danger", danger=True),
+            compact(6, "Danger", danger=True),
+            dcc.Store(
+                id="dropdown-button-message-text",
+                data={"dropdown-button-main": "点击了主按钮。", "dropdown-button-menu": "点击了菜单项。"},
+            ),
+            dac.Message(id="dropdown-button-message", type="info"),
         ],
+        id="dropdown-button-demo",
         wrap=True,
     )
 
@@ -274,17 +294,21 @@ def sub_menu():
 
 def controlled_open():
     return dac.Dropdown(
-        dropdown_trigger("鼠标移入"),
+        dropdown_trigger("鼠标移入", trigger_id="dropdown-controlled-trigger"),
         id="dropdown-controlled-demo",
         menu={
             "items": [
                 {"key": "1", "label": "点击后不关闭菜单"},
                 {"key": "2", "label": "点击后仍不关闭菜单"},
                 {"key": "3", "label": "点击后关闭菜单"},
-            ]
+            ],
+            # Multiple selection suppresses automatic closing; this demo does not select items.
+            "selectable": True,
+            "multiple": True,
+            "selectedKeys": [],
         },
         open=False,
-        trigger=["click"],
+        trigger=["hover"],
     )
 
 
@@ -338,7 +362,7 @@ def selectable():
     return dac.Flex(
         [
             dac.Dropdown(
-                dropdown_trigger("可选菜单"),
+                dropdown_trigger("可选菜单", trigger_id="dropdown-selectable-trigger"),
                 id="dropdown-selectable-demo",
                 menu={
                     "items": [
@@ -348,13 +372,63 @@ def selectable():
                     ],
                     "selectable": True,
                 },
-                trigger=["click"],
+                selectedKeys=["3"],
+                trigger=["hover"],
             ),
             dac.Text(id="dropdown-selectable-output", type="secondary"),
         ],
         vertical=True,
         align="flex-start",
         gap=12,
+    )
+
+
+def selection_actions():
+    aria_hidden: dict[str, Any] = {"aria-hidden": "true"}
+    return html.Div(
+        [
+            html.Div(
+                dac.Dropdown(
+                    html.Span(),
+                    id="dropdown-selection-menu",
+                    menu={
+                        "items": [
+                            {"key": "mask", "label": "屏蔽关键词"},
+                            {"key": "mark", "label": "标记关键词"},
+                            {"key": "search", "label": "搜索关键词"},
+                        ]
+                    },
+                    open=False,
+                    trigger=[],
+                    placement="bottom",
+                    classNames={"root": "dropdown-selection-popup"},
+                ),
+                id="dropdown-selection-anchor",
+                style={
+                    "position": "fixed",
+                    "display": "grid",
+                    "width": 1,
+                    "height": 1,
+                    "left": -9999,
+                    "top": -9999,
+                    "pointerEvents": "none",
+                },
+                **aria_hidden,
+            ),
+            html.P(
+                "选中本段中的文字，即可在选区旁打开菜单。试试屏蔽、标记或搜索关键词。示例：Alice，电话 13800138000，证件号 110101199001011234。",  # noqa: E501
+                id="dropdown-selection-text",
+                style={
+                    "margin": 0,
+                    "padding": "var(--ant-padding-lg)",
+                    "userSelect": "text",
+                    "color": "var(--ant-color-text)",
+                    "backgroundColor": "var(--ant-color-bg-layout)",
+                    "borderRadius": "var(--ant-border-radius-lg)",
+                },
+            ),
+            dac.Message(id="dropdown-selection-message", type="info"),
+        ]
     )
 
 
@@ -409,16 +483,15 @@ def show_dropdown_click(active_key, count):
 """
 
 CONTROLLED_CALLBACK = """
-@app.callback(
+app.clientside_callback(
+    '''function (clicks, activeKey) {
+        return clicks && activeKey === "3" ? false : window.dash_clientside.no_update;
+    }''',
     Output("dropdown-controlled-demo", "open"),
-    Input("dropdown-controlled-demo", "open"),
-    Input("dropdown-controlled-demo", "activeKey"),
-    Input("dropdown-controlled-demo", "openChangeSource"),
+    Input("dropdown-controlled-demo", "n_clicks"),
+    State("dropdown-controlled-demo", "activeKey"),
+    prevent_initial_call=True,
 )
-def control_dropdown_open(open_, active_key, source):
-    if source == "menu":
-        return active_key != "3"
-    return open_
 """
 
 LOADING_CALLBACK = """
@@ -483,8 +556,10 @@ DEMOS = (
         "dropdown-button",
         "dropdown",
         "带下拉框的按钮",
-        "组合按钮和相关功能菜单",
+        "组合主按钮和下拉菜单，点击主按钮或菜单项时显示提示",
         dropdown_button,
+        python_preamble="from dash import ALL, Input, Output, State, ctx\nfrom dash.exceptions import PreventUpdate",
+        python_callback=dedent("\n".join(getsource(register_button_messages).splitlines()[1:])),
     ),
     DemoSpec("dropdown-custom", "dropdown", "扩展菜单", "使用 popupRender 扩展菜单内容", custom_dropdown),
     DemoSpec("dropdown-sub-menu", "dropdown", "多级菜单", "菜单支持多个层级", sub_menu),
@@ -509,9 +584,19 @@ DEMOS = (
         "dropdown-selectable",
         "dropdown",
         "菜单选择",
-        "在 menu 中启用 selectable，并通过 selectedKeys 监听选择结果",
+        "启用 selectable，默认选择第三项，并通过 selectedKeys 监听选择结果",
         selectable,
         python_callback=SELECTABLE_CALLBACK,
+    ),
+    DemoSpec(
+        "dropdown-selection-actions",
+        "dropdown",
+        "划词操作",
+        "选中文字后，在选区旁显示操作菜单",
+        selection_actions,
+        javascript=(ASSETS_PATH / "js" / "dropdown-selection.js").read_text(encoding="utf-8"),
+        python_preamble="from dash import ClientsideFunction, Input, Output, State",
+        python_callback=dedent("\n".join(getsource(register_selection_actions).splitlines()[1:])),
     ),
     DemoSpec(
         "dropdown-style-class",

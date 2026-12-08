@@ -38,6 +38,8 @@ export interface TreeProps extends Omit<DataDisplayBaseProps, "children">, Persi
     filterTreeNode?: FunctionProps;
     /** Config virtual scroll height. Will not support horizontal scroll when enabled */
     height?: number;
+    /** Scroll to a visible node by key after rendering. Expand its ancestors first or in the same update. Change requestId to repeat the request. */
+    scrollTo?: { key: Key; align?: "top" | "bottom" | "auto"; offset?: number; requestId?: number };
     /** Icon content. */
     icon?: React.ReactNode | FunctionProps;
     /** Controlled loaded keys. */

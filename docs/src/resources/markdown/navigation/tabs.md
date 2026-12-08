@@ -21,13 +21,13 @@ components: [Tabs]
 
 <!-- demo:tabs-slide -->
 
-<!-- demo:tabs-overflow-popup -->
-
 <!-- demo:tabs-extra -->
 
 <!-- demo:tabs-size -->
 
 <!-- demo:tabs-placement -->
+
+<!-- demo:tabs-overflow-popup -->
 
 <!-- demo:tabs-card -->
 

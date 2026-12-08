@@ -6,12 +6,20 @@ import time
 
 from dash import Input, Output, State, ctx, no_update
 
-import dash_antd_components as dac
-
+from ...layouts.feedback.popconfirm.layout import PROMISE_JS
 from ...utils.i18n import normalize_locale
 
 
 def register_callbacks(app):
+    app.clientside_callback(
+        PROMISE_JS,
+        Output("popconfirm-promise", "open"),
+        Output("popconfirm-promise", "okButtonProps"),
+        Output("popconfirm-promise-result", "hidden"),
+        Input("popconfirm-promise", "n_confirm"),
+        prevent_initial_call=True,
+    )
+
     @app.callback(Output("popconfirm-condition", "disabled"), Input("popconfirm-condition-switch", "checked"))
     def set_direct_execution(direct):
         return direct
@@ -41,8 +49,8 @@ def register_callbacks(app):
         running=[(Output("popconfirm-async", "okButtonProps"), {"loading": True}, {"loading": False})],
     )
     def submit_popconfirm(_, locale):
-        time.sleep(1)
-        return False, dac.Message("Confirmed" if normalize_locale(locale) == "en-us" else "已确认执行", type="success")
+        time.sleep(2)
+        return False, "Confirmed" if normalize_locale(locale) == "en-us" else "已确认执行"
 
     @app.callback(
         Output("popconfirm-state-output", "code"),

@@ -3,6 +3,8 @@ from __future__ import annotations
 import time
 from typing import TypedDict
 
+from dash import html
+
 import dash_antd_components as dac
 
 from ...spec import DemoSpec
@@ -154,7 +156,9 @@ def timer():
                             type="countdown",
                             title="倒计时",
                             value=ten_seconds_later,
+                            onChange={"function": "dataDisplayTimer.halfway"},
                         ),
+                        html.Div("等待 5 秒阈值", id="statistic-timer-change", role="status"),
                         dac.Collapse(
                             items=[
                                 {
@@ -353,12 +357,27 @@ def update_statistic_value(n_clicks):
 """
 
 TIMER_FINISH_CALLBACK = """
+from dash import Input, Output
+
 @app.callback(
     Output("statistic-timer-finish-output", "code"),
     Input("statistic-timer-finish", "n_finish"),
 )
 def show_timer_finish(n_finish):
     return f"n_finish={n_finish or 0}"
+"""
+
+TIMER_CHANGE_JS = """
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataDisplayTimer = dacfuncs.dataDisplayTimer || {};
+
+dacfuncs.dataDisplayTimer.halfway = function (remaining) {
+    if (!Number.isFinite(remaining) || remaining > 5000) return;
+    const output = document.getElementById("statistic-timer-change");
+    if (!output || output.dataset.observed) return;
+    output.dataset.observed = "true";
+    output.textContent = "onChange: " + Math.round(remaining) + " ms";
+};
 """
 
 DEMOS = (
@@ -384,8 +403,9 @@ DEMOS = (
         "statistic-timer",
         "statistic",
         "计时器",
-        "展示倒计时、正计时、自定义格式和完成次数。",
+        "展示计时格式、约 5 秒时的浏览器 onChange 事件和完成次数。",
         timer,
+        javascript=TIMER_CHANGE_JS,
         python_callback=TIMER_FINISH_CALLBACK,
     ),
     DemoSpec(

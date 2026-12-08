@@ -24,6 +24,7 @@ components: [Table, TableSummary, TableSummaryRow, TableSummaryCell]
 <!-- demo:table-size -->
 <!-- demo:table-bordered -->
 <!-- demo:table-expand -->
+<!-- demo:table-expand-all -->
 <!-- demo:table-special-column-order -->
 <!-- demo:table-merged-cells -->
 <!-- demo:table-tree -->

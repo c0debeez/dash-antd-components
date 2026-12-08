@@ -13,7 +13,9 @@ components: [Tooltip]
 <!-- demo:tooltip-unique -->
 <!-- demo:tooltip-placement -->
 <!-- demo:tooltip-arrow -->
+<!-- demo:tooltip-shift -->
 <!-- demo:tooltip-auto-adjust -->
+<!-- demo:tooltip-force-align -->
 <!-- demo:tooltip-colorful -->
 <!-- demo:tooltip-disabled -->
 <!-- demo:tooltip-custom-child -->

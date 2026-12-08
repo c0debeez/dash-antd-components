@@ -6,7 +6,7 @@ from dash import ALL, Input, Output, State, ctx, no_update
 
 import dash_antd_components as dac
 
-from ...utils.i18n import normalize_locale
+from ...utils.i18n import localize_component, normalize_locale
 
 
 def register_open_callbacks(app):
@@ -31,7 +31,8 @@ def register_open_callbacks(app):
             title=f"{labels[triggered_kind]} notification" if english else f"{labels[triggered_kind]}通知",
             description="Notification content." if english else "这是通知提醒框的内容。",
             type=triggered_kind,
-            key=triggered_kind,
+            notificationKey=triggered_kind,
+            operation="open",
         )
 
     @app.callback(
@@ -46,17 +47,47 @@ def register_open_callbacks(app):
             return "open", no_update
         return no_update, "open"
 
+
+def register_custom_notification_callbacks(app):
+    for button_id, notice_id in (
+        ("notification-custom-icon", "notification-custom-icon-notice"),
+        ("notification-standalone-open", "notification-standalone-notice"),
+        ("notification-progress-custom", "notification-progress-custom-notice"),
+    ):
+        app.clientside_callback(
+            'clicks => clicks ? "open" : dash_clientside.no_update',
+            Output(notice_id, "operation"),
+            Input(button_id, "n_clicks"),
+            prevent_initial_call=True,
+        )
+
     @app.callback(
-        Output("notification-custom-icon-notice", "operation"),
         Output("notification-custom-actions-notice", "operation"),
-        Input("notification-custom-icon", "n_clicks"),
+        Output("notification-action-result", "children"),
         Input("notification-custom-actions", "n_clicks"),
+        Input("notification-action-later", "n_clicks"),
+        Input("notification-action-view", "n_clicks"),
+        State("locale", "data"),
         prevent_initial_call=True,
     )
-    def open_custom_notification(icon_clicks, action_clicks):
-        if ctx.triggered_id == "notification-custom-icon":
-            return "open", no_update
-        return no_update, "open"
+    def control_notification_actions(_, later, view, locale):
+        if ctx.triggered_id == "notification-custom-actions":
+            return "open", ""
+        if ctx.triggered_id == "notification-action-later" and later:
+            return "destroy", localize_component("已安排稍后处理。", locale)
+        if ctx.triggered_id == "notification-action-view" and view:
+            return "destroy", localize_component("文件预览：示例报告", locale)
+        return no_update, no_update
+
+    @app.callback(
+        Output("notification-context-notice", "description"),
+        Output("notification-context-notice", "operation"),
+        Input("notification-context-open", "n_clicks"),
+        State("notification-context-value", "value"),
+        prevent_initial_call=True,
+    )
+    def open_context_notification(_, value):
+        return value, "open"
 
     @app.callback(
         Output("notification-placement-notice", "placement"),
@@ -70,6 +101,15 @@ def register_open_callbacks(app):
 
 
 def register_content_callbacks(app):
+    @app.callback(
+        Output("notification-stack-notice", "stack"),
+        Output("notification-stack-threshold", "disabled"),
+        Input("notification-stack-enabled", "checked"),
+        Input("notification-stack-threshold", "value"),
+    )
+    def configure_stack(enabled, threshold):
+        return ({"threshold": int(threshold or 1)} if enabled else False), not enabled
+
     @app.callback(
         Output("notification-update-notice", "title"),
         Output("notification-update-notice", "description"),
@@ -105,20 +145,16 @@ def register_content_callbacks(app):
     @app.callback(
         Output("notification-progress-pause-notice", "operation"),
         Output("notification-progress-continue-notice", "operation"),
-        Output("notification-progress-custom-notice", "operation"),
         prevent_initial_call=True,
         inputs={
             "pause_clicks": Input("notification-progress-pause", "n_clicks"),
             "continue_clicks": Input("notification-progress-continue", "n_clicks"),
-            "custom_clicks": Input("notification-progress-custom", "n_clicks"),
         },
     )
-    def open_progress_notification(pause_clicks, continue_clicks, custom_clicks):
+    def open_progress_notification(pause_clicks, continue_clicks):
         if ctx.triggered_id == "notification-progress-pause":
-            return "open", no_update, no_update
-        if ctx.triggered_id == "notification-progress-continue":
-            return no_update, "open", no_update
-        return no_update, no_update, "open"
+            return "open", no_update
+        return no_update, "open"
 
     @app.callback(
         Output("notification-style-object-notice", "operation"),
@@ -166,5 +202,6 @@ def register_state_callbacks(app):
 
 def register_callbacks(app):
     register_open_callbacks(app)
+    register_custom_notification_callbacks(app)
     register_content_callbacks(app)
     register_state_callbacks(app)

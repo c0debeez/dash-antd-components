@@ -3,10 +3,11 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from dash import html
+from dash import dcc, html
 
 import dash_antd_components as dac
 
+from ....callbacks.data_entry.input import TOOLTIP_CALLBACK
 from ...spec import DemoSpec
 
 
@@ -231,18 +232,24 @@ def otp():
 
 
 def numeric_tooltip():
-    return dac.Tooltip(
-        dac.Input(
-            id="input-numeric-tooltip",
-            value="",
-            placeholder="请输入数字",
-            type="number",
-            style={"width": 160},
-        ),
-        id="input-numeric-tooltip-popup",
-        title="请输入数字",
-        trigger=["focus"],
-        placement="topLeft",
+    return html.Div(
+        [
+            dcc.Store(id="input-numeric-tooltip-accepted", data=""),
+            dac.Tooltip(
+                dac.Input(
+                    id="input-numeric-tooltip",
+                    value="",
+                    n_blur=0,
+                    placeholder="请输入数字",
+                    maxLength=25,
+                    style={"width": 160},
+                ),
+                id="input-numeric-tooltip-popup",
+                title="请输入数字",
+                trigger=["focus"],
+                placement="topLeft",
+            ),
+        ]
     )
 
 
@@ -578,20 +585,6 @@ def show_search_state(*values):
     return f"searchValue={search_value!r}\\nsearchSource={source!r}"
 """
 
-TOOLTIP_CALLBACK = """
-@app.callback(
-    Output("input-numeric-tooltip-popup", "title"),
-    Input("input-numeric-tooltip", "value"),
-)
-def format_numeric_tooltip(value):
-    if value in (None, ""):
-        return "请输入数字"
-    try:
-        return f"{float(value):,}"
-    except (TypeError, ValueError):
-        return value
-"""
-
 VISIBILITY_CALLBACK = """
 @app.callback(
     Output("input-password-controlled", "visible"),
@@ -705,6 +698,7 @@ DEMOS = (
         "聚焦数字输入框时通过 Tooltip 展示格式化结果。",
         numeric_tooltip,
         python_callback=TOOLTIP_CALLBACK,
+        python_preamble="from dash import Input, Output, State, dcc, html\nimport dash_antd_components as dac",
     ),
     DemoSpec("input-prefix-suffix", "input", "前缀和后缀", "在输入框内部添加前缀或后缀。", prefix_suffix),
     DemoSpec(

@@ -39,6 +39,8 @@ components: [Dropdown]
 
 <!-- demo:dropdown-selectable -->
 
+<!-- demo:dropdown-selection-actions -->
+
 <!-- demo:dropdown-style-class -->
 
 <h2 id="api">API</h2>

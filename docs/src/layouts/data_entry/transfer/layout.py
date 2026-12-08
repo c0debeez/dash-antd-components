@@ -114,13 +114,53 @@ def custom_actions():
 
 
 def pagination():
-    data_source = build_data_source(40)
+    data_source = build_data_source(2000)
     return dac.Transfer(
         dataSource=data_source,
         targetKeys=[item["key"] for item in data_source if int(item["key"]) % 3 == 0],
-        pagination={"pageSize": 5, "simple": True},
-        oneWay=True,
+        pagination=True,
+    )
+
+
+def table_transfer():
+    return dac.Transfer(
+        id="transfer-table",
+        dataSource=build_data_source(12),
+        targetKeys=["1", "2", "3"],
+        selectedKeys=[],
         showSearch=True,
+        filterOption={"function": "dataEntryTransfer.filter"},
+        listRender={
+            "function": "dataEntryTransfer.table",
+            "options": {"title": "名称", "description": "说明"},
+        },
+        styles={"section": {"flex": "1 1 0", "minWidth": 0}},
+    )
+
+
+def tree_transfer():
+    tree = [
+        {"key": "0", "title": "节点 0"},
+        {
+            "key": "1",
+            "title": "节点 1",
+            "children": [
+                {"key": "1-0", "title": "节点 1-0"},
+                {"key": "1-1", "title": "节点 1-1"},
+            ],
+        },
+        {"key": "2", "title": "节点 2"},
+    ]
+    records = [{"key": node["key"], "title": node["title"]} for node in tree]
+    records.extend(child for node in tree for child in node.get("children", []))
+    return dac.Transfer(
+        id="transfer-tree",
+        dataSource=records,
+        targetKeys=["1-0"],
+        selectedKeys=[],
+        showSelectAll=False,
+        listRender={"function": "dataEntryTransfer.tree", "options": {"nodes": tree}},
+        styles={"section": {"flex": "1 1 0", "minWidth": 0}},
     )
 
 
@@ -267,6 +307,50 @@ dacfuncs.transfer.targetSelectAllLabel = function (info) {
 
 """
 
+TRANSFER_LIST_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataEntryTransfer = dacfuncs.dataEntryTransfer || {};
+
+dacfuncs.dataEntryTransfer.filter = function (query, item) {
+    return [item.title, item.description].some(text => text.toLowerCase().includes(query.toLowerCase()));
+};
+
+dacfuncs.dataEntryTransfer.table = function (list, labels) {
+    const columns = [{dataIndex: "title", title: labels.title}];
+    if (list.direction === "left") columns.push({dataIndex: "description", title: labels.description});
+    const visible = new Set(list.filteredItems.map(item => item.key));
+    return React.createElement(window.dash_antd_components.Table, {
+        rowKey: "key", size: "small", pagination: false,
+        columns, dataSource: list.filteredItems, selectedRowKeys: list.selectedKeys,
+        scroll: {x: "max-content", y: 230},
+        rowSelection: {getCheckboxProps: item => ({disabled: list.disabled || item.disabled})},
+        setProps: ({selectedRowKeys}) => {
+            if (!selectedRowKeys) return;
+            const hidden = list.selectedKeys.filter(key => !visible.has(key));
+            list.onItemSelectAll([...new Set([...hidden, ...selectedRowKeys])], "replace");
+        },
+    });
+};
+
+dacfuncs.dataEntryTransfer.tree = function (list, options, context) {
+    if (list.direction !== "left") return undefined;
+    const moved = new Set(context.props.targetKeys);
+    function mark(nodes) {
+        return nodes.map(node => ({...node, disabled: moved.has(node.key) || list.disabled,
+            children: node.children ? mark(node.children) : undefined}));
+    }
+    return React.createElement(window.dash_antd_components.Tree, {
+        treeData: mark(options.nodes),
+        checkable: true, checkStrictly: true, defaultExpandAll: true, selectable: false,
+        checkedKeys: [...moved, ...list.selectedKeys],
+        setProps: ({checkedKeys, eventKey, eventType}) => {
+            if (eventType === "check" && !moved.has(eventKey)) {
+                list.onItemSelect(eventKey, checkedKeys.checked.includes(eventKey));
+            }
+        },
+    });
+};
+"""
+
 ONE_WAY_CALLBACK = """
 @app.callback(
     Output("transfer-one-way", "disabled"),
@@ -356,9 +440,26 @@ DEMOS = (
         "transfer-pagination",
         "transfer",
         "分页",
-        "为较大数据集启用分页，并与搜索和单向模式组合",
+        "对 2,000 条数据进行双向穿梭和分页。",
         pagination,
         wide=True,
+    ),
+    DemoSpec(
+        "transfer-table",
+        "transfer",
+        "表格穿梭框",
+        "在两个表格中搜索、选择并移动数据行。",
+        table_transfer,
+        javascript=TRANSFER_LIST_JS,
+        wide=True,
+    ),
+    DemoSpec(
+        "transfer-tree",
+        "transfer",
+        "树穿梭框",
+        "勾选树节点进行移动，已移动的节点会在源树中禁用。",
+        tree_transfer,
+        javascript=TRANSFER_LIST_JS,
     ),
     DemoSpec(
         "transfer-select-all-labels",

@@ -23,6 +23,12 @@ components: [Alert]
 
 <!-- demo:alert-banner -->
 
+<!-- demo:alert-loop-banner -->
+
+<!-- demo:alert-smooth-close -->
+
+<!-- demo:alert-error-fallback -->
+
 <!-- demo:alert-custom-icon -->
 
 <!-- demo:alert-action -->

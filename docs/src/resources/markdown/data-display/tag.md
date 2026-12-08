@@ -11,14 +11,17 @@ components: [Tag, CheckableTag, CheckableTagGroup]
 
 <!-- demo:tag-basic -->
 <!-- demo:tag-colorful -->
-<!-- demo:tag-status -->
-<!-- demo:tag-icon -->
-<!-- demo:tag-variants -->
-<!-- demo:tag-close -->
+<!-- demo:tag-dynamic -->
 <!-- demo:tag-checkable -->
 <!-- demo:tag-checkable-group -->
-<!-- demo:tag-links-disabled -->
+<!-- demo:tag-animation -->
+<!-- demo:tag-icon -->
+<!-- demo:tag-status -->
+<!-- demo:tag-draggable -->
 <!-- demo:tag-style-class -->
+<!-- demo:tag-variants -->
+<!-- demo:tag-close -->
+<!-- demo:tag-links-disabled -->
 <!-- demo:tag-dash-state -->
 
 <!-- i18n:document.tag.block-2 -->

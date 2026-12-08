@@ -147,16 +147,16 @@ dacfuncs.menu = dacfuncs.menu || {};
 
 
 
-dacfuncs.menu.popupRender = function (node, info) {
-    var item = info && info.item || {};
-    var children = (item.children || []).map(function (child) {
+dacfuncs.menu.navigationPopup = function (node, {item}) {
+    var children = React.Children.map(item.children, function (child) {
+        if (!React.isValidElement(child)) return null;
         return React.createElement("div", { key: child.key, style: { minWidth: 0 } }, child);
     });
     return React.createElement(
         "div",
         {
-        "data-menu-navigation-popup": true,
-        "className": (
+            "data-menu-navigation-popup": true,
+            "className": (
                 "bg-white text-black/[0.88] " +
                 "dark:bg-[#1f1f1f] dark:text-white/[0.88]"
             ),
@@ -164,7 +164,8 @@ dacfuncs.menu.popupRender = function (node, info) {
                 display: "flex",
                 flexDirection: "column",
                 gap: 16,
-                minWidth: 480,
+                width: 480,
+                maxWidth: "calc(100vw - 24px)",
                 padding: 16,
                 borderRadius: 8,
                 boxShadow: "0 6px 16px 0 rgba(0, 0, 0, 0.08)"
@@ -484,7 +485,7 @@ def custom_popup():
         dac.Menu(
             mode="horizontal",
             items=menu_items,
-            popupRender={"function": "menu.popupRender"},
+            popupRender={"function": "menu.navigationPopup"},
             forceSubMenuRender=True,
         ),
         theme={

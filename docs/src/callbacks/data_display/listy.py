@@ -50,9 +50,20 @@ def register_callbacks(app):
         Output("listy-scroll-demo", "scrollTo"),
         Input("listy-scroll-top", "n_clicks"),
         Input("listy-scroll-item", "n_clicks"),
+        Input("listy-scroll-group", "n_clicks"),
+        State("listy-scroll-group-select", "value"),
+        State("listy-scroll-align", "value"),
         prevent_initial_call=True,
     )
-    def scroll_listy(_top, _item):
+    def scroll_listy(_top, _item, _group, group, align):
         if ctx.triggered_id == "listy-scroll-item":
-            return {"key": "item-150", "align": "top"}
+            return {"key": "item-150", "align": align}
+        if ctx.triggered_id == "listy-scroll-group":
+            return {"groupKey": group, "align": align}
         return 0
+
+    app.clientside_callback(
+        'position => "scrollTop: " + Math.round(position?.scrollTop ?? 0) + " px"',
+        Output("listy-scroll-position", "children"),
+        Input("listy-scroll-demo", "scrollPosition"),
+    )

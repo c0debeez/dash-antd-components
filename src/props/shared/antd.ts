@@ -1360,6 +1360,8 @@ export interface PaginationProps extends AntdComponentProps, PersistenceProps, S
 }
 
 export interface PopconfirmProps extends AntdComponentProps, OpenStateProps, SemanticDOMProps {
+    /** Close on confirmation. Set false to keep the popup open until a Dash callback closes it. Defaults to true. */
+    closeOnConfirm?: boolean;
     /** Popconfirm title. */
     title?: React.ReactNode | FunctionProps;
     /** Popconfirm description. */

@@ -119,6 +119,27 @@ def arrow():
     )
 
 
+def edge_shift():
+    return html.Div(
+        [
+            html.Div(style={"width": "200%", "height": 420}),
+            html.Div(
+                dac.Popover(
+                    dac.Button("滚动示例区域", type="primary"),
+                    title="贴边偏移",
+                    content="靠近边缘时，气泡卡片会调整位置。",
+                    open=True,
+                    getPopupContainer={"function": "dataDisplayPopover.scrollViewport"},
+                    styles={"root": {"pointerEvents": "none"}},
+                ),
+                style={"position": "absolute", "top": 140, "left": "40%"},
+            ),
+        ],
+        id="popover-shift-viewport",
+        style={"overflow": "auto", "position": "relative", "height": 215, "border": "1px solid var(--ant-color-border)"},
+    )
+
+
 def controlled():
     return dac.Popover(
         dac.Button("点击打开"),
@@ -243,6 +264,15 @@ def show_popover_state(opened):
     return f"open={opened!r}"
 """
 
+EDGE_SHIFT_JS = """
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataDisplayPopover = dacfuncs.dataDisplayPopover || {};
+dacfuncs.dataDisplayPopover.scrollViewport = function (trigger) {
+    return trigger?.closest("#popover-shift-viewport") || document.getElementById("popover-shift-viewport") || document.body;
+};
+"""
+
+
 DEMOS = (
     DemoSpec("popover-basic", "popover", "基本", "最简单的气泡卡片用法", basic),
     DemoSpec("popover-trigger", "popover", "四种触发方式", "支持悬停、聚焦、点击和右键触发", trigger),
@@ -254,6 +284,14 @@ DEMOS = (
         placement,
     ),
     DemoSpec("popover-arrow", "popover", "箭头展示", "控制箭头显示及其指向位置", arrow),
+    DemoSpec(
+        "popover-shift",
+        "popover",
+        "贴边偏移",
+        "滚动示例区域，观察常开的气泡卡片在边缘翻转并偏移。",
+        edge_shift,
+        javascript=EDGE_SHIFT_JS,
+    ),
     DemoSpec(
         "popover-controlled",
         "popover",

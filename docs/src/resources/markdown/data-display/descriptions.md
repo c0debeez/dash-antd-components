@@ -21,11 +21,11 @@ components: [Descriptions]
 
 <!-- demo:descriptions-vertical-bordered -->
 
+<!-- demo:descriptions-style-class -->
+
 <!-- demo:descriptions-filled -->
 
 <!-- demo:descriptions-styles -->
-
-<!-- demo:descriptions-style-class -->
 
 <!-- demo:descriptions-rich-content -->
 

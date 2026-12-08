@@ -23,13 +23,14 @@ type TransferDashProps = TransferProps & {
 
 /** Transfer */
 const Transfer = (props: TransferDashProps) => {
-    const { children, dataSource, loading_state, render, setProps, ...antdProps } = props;
+    const { children, dataSource, listRender, loading_state, render, setProps, ...antdProps } = props;
     const Component = AntdTransfer as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const componentPath = getContextPath();
     const normalizedDataSource = useMemo(
         () => normalizeTransferDataSource(dataSource, [...componentPath, "props", "dataSource"]),
         [componentPath, dataSource]
     );
+    const resolvedListRender = resolveProp(listRender, { component: "Transfer", id: props.id, props });
     const resolvedProps = useMemo(() => {
         const resolved = resolveAntdProps(antdProps as Record<string, unknown>);
         const context = { props };
@@ -128,7 +129,10 @@ const Transfer = (props: TransferDashProps) => {
             onSelectChange={onSelectChange}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
-            {children}
+            {typeof resolvedListRender === "function"
+                ? (list: { direction: "left" | "right" }) =>
+                      renderDashSlotAtPath(resolvedListRender(list), ["listRender", list.direction])
+                : children}
         </Component>,
         props as unknown as Parameters<typeof withDefaultConfigProvider>[1]
     );

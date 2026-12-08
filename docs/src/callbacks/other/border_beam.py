@@ -4,16 +4,11 @@ from __future__ import annotations
 
 from dash import Input, Output
 
-from ...layouts.other.border_beam.layout import GRADIENT_PALETTES
+from ...layouts.other.border_beam.layout import register_gradient
 
 
 def register_callbacks(app):
-    @app.callback(
-        Output("border-beam-gradient-preview", "color"),
-        Input("border-beam-palette", "value"),
-    )
-    def select_border_beam_palette(palette):
-        return GRADIENT_PALETTES.get(palette, GRADIENT_PALETTES["ocean"])
+    register_gradient(app)
 
     @app.callback(
         Output("border-beam-dash", "duration"),

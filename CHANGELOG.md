@@ -1,0 +1,29 @@
+# Change Log for Dash Ant Design
+
+## Unreleased
+
+### Added
+- `Form.validateOnly` reports silent validation through `valid` without showing field errors.
+- `Tabs.n_edit` counts add and remove actions, including consecutive identical actions. Read `editAction` and `editedKey` alongside it.
+- `Tree` and `DirectoryTree` support scrolling to a visible node with `scrollTo`.
+- `Tooltip.forceAlign` requests realignment after its trigger moves. `Transfer.listRender` supports custom list bodies, and `StatisticTimer.onChange` accepts a named browser function.
+- `DatePicker` supports displaying Buddhist Era years with Day.js format tokens.
+
+### Changed
+- `Popconfirm` closes on confirmation regardless of `okButtonProps.loading`. Set `closeOnConfirm=False` to keep it open until an asynchronous Dash callback closes it.
+
+### Fixed
+- `Form.fields` updates bound controls in place so displayed values match submitted values. Silent validation no longer reports superseded results as failures or submits values edited during an in-flight validation.
+- `Tree` and `DirectoryTree` no longer request asynchronous data when `loadData=False`.
+- `Menu.popupRender` receives both upstream arguments, so custom popup renderers can render submenu items.
+- `Anchor` skips its additional hash realignment when the click's default action is prevented.
+
+## [0.1.4] - 2026-12-02
+
+### Fixed
+- [`67efb59`](https://github.com/c0debeez/dash-antd-components/commit/67efb59) Python type checkers now accept `margin`, `padding`, and their per-side variants in `Chart.options`, including `"auto"` for padding.
+- [`e9707d3`](https://github.com/c0debeez/dash-antd-components/commit/e9707d3) Fix a Dash renderer error (`node.map is not a function`) when rendering `Image` with preview settings.
+- [`0116c1d`](https://github.com/c0debeez/dash-antd-components/commit/0116c1d) Preserve Ant Design's default folder and file icons in `DirectoryTree` when no custom icon is supplied.
+- [`70fcf79`](https://github.com/c0debeez/dash-antd-components/commit/70fcf79) Use schema-valid Webpack aliases for the JSX runtimes so IDEs no longer flag the resolve configuration.
+
+[0.1.4]: https://github.com/c0debeez/dash-antd-components/compare/v0.1.3...v0.1.4

@@ -16,6 +16,7 @@ components: [Popover]
 <!-- demo:popover-placement -->
 
 <!-- demo:popover-arrow -->
+<!-- demo:popover-shift -->
 
 <!-- demo:popover-controlled -->
 

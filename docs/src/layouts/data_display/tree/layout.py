@@ -401,6 +401,31 @@ def virtual_scroll():
     )
 
 
+def nested_scroll_nodes(key="0", depth=0):
+    return {
+        "key": key,
+        "title": key,
+        **({"children": [nested_scroll_nodes(f"{key}-{index}", depth + 1) for index in range(4)]} if depth < 4 else {}),
+    }
+
+
+def scroll_to_nested():
+    return dac.Flex(
+        [
+            dac.Button("定位到 0-3-3-3-3", id="tree-scroll-nested-button", style={"alignSelf": "flex-start"}),
+            dac.Tree(
+                id="tree-scroll-nested",
+                treeData=[nested_scroll_nodes()],
+                height=160,
+                expandedKeys=[],
+            ),
+        ],
+        vertical=True,
+        align="stretch",
+        gap="small",
+    )
+
+
 def block_node():
     return dac.Flex(
         [
@@ -674,6 +699,24 @@ def show_tree_state(selected, checked, expanded, event_key):
     )
 """
 
+SCROLL_NESTED_CALLBACK = """
+from dash import Input, Output, State
+
+@app.callback(
+    Output("tree-scroll-nested", "expandedKeys"),
+    Output("tree-scroll-nested", "scrollTo"),
+    Input("tree-scroll-nested-button", "n_clicks"),
+    State("tree-scroll-nested", "expandedKeys"),
+    prevent_initial_call=True,
+)
+def scroll_to_nested_node(clicks, expanded):
+    key = "0-3-3-3-3"
+    parts = key.split("-")
+    ancestors = ["-".join(parts[:length]) for length in range(1, len(parts))]
+    return list(dict.fromkeys([*(expanded or []), *ancestors])), {"key": key, "align": "top", "requestId": clicks}
+"""
+
+
 DEMOS = (
     DemoSpec("tree-basic", "tree", "基本", "展示可勾选、可选中、禁用和默认展开节点。", basic),
     DemoSpec(
@@ -746,6 +789,14 @@ DEMOS = (
         "虚拟滚动",
         "设置 height 后使用虚拟滚动展示大量节点。",
         virtual_scroll,
+    ),
+    DemoSpec(
+        "tree-scroll-to-nested",
+        "tree",
+        "滚动到嵌套节点",
+        "自动展开目标节点的祖先，再将目标滚入虚拟列表的可视区域。",
+        scroll_to_nested,
+        python_callback=SCROLL_NESTED_CALLBACK,
     ),
     DemoSpec("tree-block-node", "tree", "占据整行", "对比普通节点和占据整行的节点。", block_node),
     DemoSpec(

@@ -186,6 +186,7 @@ def test_message_docs_match_official_demos_without_dash_ribbons(dash_duo):
             "message-update",
             "message-sequence",
             "message-semantic-style",
+            "message-standalone",
         }
         assert dash_duo.driver.find_elements(By.CSS_SELECTOR, ".ant-ribbon") == []
 

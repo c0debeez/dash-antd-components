@@ -3,13 +3,52 @@
 from __future__ import annotations
 
 import json
+from inspect import getsource
 
 from dash import Input, Output, State, ctx, no_update
 
 from ...utils.i18n import localize_component, normalize_locale
 
+NUMERIC_TOOLTIP_JS = r"""function (value, blur, previous, placeholder) {
+    const client = window.dash_clientside;
+    const valid = /^-?\d*(?:\.\d*)?$/.test(value ?? '');
+    let next = valid ? (value ?? '') : (previous ?? '');
+    if (client.callback_context.triggered_prop_ids?.['input-numeric-tooltip.n_blur'] ||
+        client.callback_context.triggered?.some(item => item.prop_id === 'input-numeric-tooltip.n_blur')) {
+        next = next.replace(/\.$/, '');
+        next = /^-?$/.test(next) ? '' : next.replace(/^(-?)0+(?=\d)/, '$1');
+    }
+    const format = new Intl.NumberFormat(document.documentElement.lang || navigator.language);
+    const [integer, fraction] = next.replace(/^-/, '').split('.');
+    const decimal = format.formatToParts(0.1).find(part => part.type === 'decimal').value;
+    const formatted = (next.startsWith('-') ? '-' : '') +
+        (integer ? format.format(BigInt(integer)) : '') +
+        (fraction === undefined ? '' : decimal + fraction);
+    return [next === value ? client.no_update : next, next, formatted || placeholder];
+}"""
+
+
+def register_numeric_tooltip(app):
+    app.clientside_callback(
+        NUMERIC_TOOLTIP_JS,
+        Output("input-numeric-tooltip", "value"),
+        Output("input-numeric-tooltip-accepted", "data"),
+        Output("input-numeric-tooltip-popup", "title"),
+        Input("input-numeric-tooltip", "value"),
+        Input("input-numeric-tooltip", "n_blur"),
+        State("input-numeric-tooltip-accepted", "data"),
+        State("input-numeric-tooltip", "placeholder"),
+    )
+
+
+TOOLTIP_CALLBACK = (
+    f"NUMERIC_TOOLTIP_JS = {NUMERIC_TOOLTIP_JS!r}\n\n" + getsource(register_numeric_tooltip) + "\nregister_numeric_tooltip(app)"
+)
+
 
 def register_callbacks(app):
+    register_numeric_tooltip(app)
+
     @app.callback(
         Output("input-search-output", "code"),
         prevent_initial_call=True,
@@ -51,19 +90,6 @@ def register_callbacks(app):
         search_value = [basic_searches, clear_searches, addon_searches, button_searches, large_searches][index]
         source = [basic_source, clear_source, addon_source, button_source, large_source][index]
         return f"searchValue={search_value!r}\nsearchSource={source!r}"
-
-    @app.callback(
-        Output("input-numeric-tooltip-popup", "title"),
-        Input("input-numeric-tooltip", "value"),
-        State("locale", "data"),
-    )
-    def format_numeric_tooltip(value, locale):
-        if value in (None, ""):
-            return localize_component("请输入数字", locale)
-        try:
-            return f"{float(value):,}"
-        except (TypeError, ValueError):
-            return value
 
     @app.callback(
         Output("input-password-controlled", "visible"),

@@ -175,7 +175,7 @@ def filled():
         {"label": "备注", "span": "filled", "children": "无"},
         {
             "label": "地址",
-            "span": "filled",
+            "span": 1,
             "children": "浙江省杭州市西湖区万塘路 18 号",
         },
     ]
@@ -378,7 +378,7 @@ DEMOS = (
         "descriptions-filled",
         "descriptions",
         "填满剩余列",
-        "span 设置为 filled 时填满当前行剩余部分",
+        "filled 填满当前行。最后一项故意设置 span=1，组件补齐剩余列，开发环境会提示跨度不匹配。",
         filled,
     ),
     DemoSpec(

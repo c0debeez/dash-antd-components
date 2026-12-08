@@ -29,11 +29,13 @@ components: [Form, FormItem, FormList, FormProvider, FormErrorList]
 
 <!-- demo:form-warning-only -->
 
+<!-- demo:form-field-watch -->
+
 <!-- demo:form-validation -->
 
 <!-- demo:form-validate-trigger -->
 
-<!-- demo:form-field-watch -->
+<!-- demo:form-validate-only -->
 
 <!-- demo:form-path-prefix -->
 
@@ -62,6 +64,8 @@ components: [Form, FormItem, FormList, FormProvider, FormErrorList]
 
 <!-- demo:form-customized-control -->
 
+<!-- demo:form-parent-fields -->
+
 <!-- demo:form-provider -->
 
 <!-- demo:form-inline-login -->
@@ -76,9 +80,11 @@ components: [Form, FormItem, FormList, FormProvider, FormErrorList]
 
 <!-- demo:form-time-controls -->
 
-<!-- demo:form-dynamic-rule -->
+<!-- demo:form-manual-validation -->
 
 <!-- demo:form-static-validation -->
+
+<!-- demo:form-dynamic-rule -->
 
 <!-- demo:form-scroll-to-error -->
 

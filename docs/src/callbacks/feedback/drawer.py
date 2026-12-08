@@ -2,53 +2,9 @@
 
 from __future__ import annotations
 
-from dash import Input, Output, State, ctx
-
-import dash_antd_components as dac
+from dash import ALL, Input, Output, State, ctx, no_update
 
 from ...utils.i18n import normalize_locale
-
-
-def content():
-    return dac.Flex(
-        [
-            dac.Paragraph("这是抽屉中的内容。"),
-            dac.Paragraph("用户无需离开当前页面即可完成临时任务。"),
-            dac.Paragraph("关闭抽屉后可以平滑地回到原任务。"),
-        ],
-        vertical=True,
-        gap="small",
-    )
-
-
-def open_button(button_id, text="打开抽屉"):
-    return dac.Button(text, id=button_id, type="primary")
-
-
-def loading():
-    return dac.Flex(
-        [
-            dac.Switch(
-                id="drawer-loading-control",
-                checked=True,
-                checkedChildren="加载中",
-                unCheckedChildren="显示内容",
-            ),
-            open_button("drawer-loading-open"),
-            dac.Drawer(
-                content(),
-                id="drawer-loading",
-                title="加载中的抽屉",
-                open=False,
-                loading=True,
-                destroyOnHidden=True,
-            ),
-        ],
-        vertical=True,
-        gap="medium",
-        align="start",
-    )
-
 
 OPEN_JS = """
 function (nClicks) {
@@ -58,16 +14,19 @@ function (nClicks) {
 
 
 def register_callbacks(app):
+    register_open_and_resize_callbacks(app)
+    register_loading_and_profile_callbacks(app)
+    register_button_and_state_callbacks(app)
+
+
+def register_open_and_resize_callbacks(app):
     open_pairs = [
         ("drawer-basic-open", "drawer-basic"),
         ("drawer-placement-open", "drawer-placement"),
         ("drawer-resizable-open", "drawer-resizable"),
-        ("drawer-loading-open", "drawer-loading"),
         ("drawer-current-open", "drawer-current"),
-        ("drawer-profile-open", "drawer-profile"),
         ("drawer-parent-open", "drawer-parent"),
         ("drawer-child-open", "drawer-child"),
-        ("drawer-size-open", "drawer-size"),
         ("drawer-mask-blur-open", "drawer-mask-blur"),
         ("drawer-mask-dimmed-open", "drawer-mask-dimmed"),
         ("drawer-mask-none-open", "drawer-mask-none"),
@@ -107,9 +66,54 @@ def register_callbacks(app):
         status = f"Current size: {size!r}" if normalize_locale(locale) == "en-us" else f"当前尺寸：{size!r}"
         return text, status
 
-    @app.callback(Output("drawer-loading", "loading"), Input("drawer-loading-control", "checked"))
-    def update_drawer_loading(loading):
-        return loading
+
+def register_loading_and_profile_callbacks(app):
+    @app.callback(
+        Output("drawer-loading", "open"),
+        Output("drawer-loading", "loading"),
+        Output("drawer-loading-timer", "disabled"),
+        Output("drawer-loading-timer", "n_intervals"),
+        Input("drawer-loading-open", "n_clicks"),
+        Input("drawer-loading-reload", "n_clicks"),
+        Input("drawer-loading", "n_close"),
+        Input("drawer-loading-timer", "n_intervals"),
+        prevent_initial_call=True,
+    )
+    def update_drawer_loading(_, reloads, __, ticks):
+        if ctx.triggered_id == "drawer-loading-open":
+            return True, True, False, 0
+        if ctx.triggered_id == "drawer-loading-reload" and reloads:
+            return no_update, True, False, 0
+        if ctx.triggered_id == "drawer-loading-timer" and ticks:
+            return no_update, False, True, no_update
+        if ctx.triggered_id == "drawer-loading":
+            return False, False, True, 0
+        return (no_update,) * 4
+
+    @app.callback(
+        Output("drawer-profile", "open"),
+        Output("drawer-profile-name", "children"),
+        Input({"type": "drawer-profile-open", "name": ALL}, "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def open_profile(clicks):
+        if not any(clicks) or not isinstance(ctx.triggered_id, dict):
+            return no_update, no_update
+        return True, ctx.triggered_id["name"]
+
+
+def register_button_and_state_callbacks(app):
+    @app.callback(
+        Output("drawer-size", "open"),
+        Input("drawer-size-open", "n_clicks"),
+        Input("drawer-size-cancel", "n_clicks"),
+        Input("drawer-size-ok", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def control_size_drawer(open_clicks, cancel_clicks, ok_clicks):
+        if not ctx.triggered[0]["value"]:
+            return no_update
+        return ctx.triggered_id == "drawer-size-open"
 
     @app.callback(
         Output("drawer-extra", "open"),

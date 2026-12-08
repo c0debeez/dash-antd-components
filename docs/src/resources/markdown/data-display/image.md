@@ -23,9 +23,17 @@ components: [Image, ImagePreviewGroup]
 
 <!-- demo:image-controlled-preview -->
 
+<!-- demo:image-toolbar -->
+
+<!-- demo:image-preview-content -->
+
 <!-- demo:image-mask -->
 
 <!-- demo:image-style-class -->
+
+<!-- demo:image-nested -->
+
+<!-- demo:image-preview-wheel -->
 
 <!-- demo:image-dash-state -->
 

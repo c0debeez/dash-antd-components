@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dash import html
+from dash import dcc, html
 
 import dash_antd_components as dac
 
@@ -79,6 +79,31 @@ def custom():
         activeKey=["1"],
         expandIcon={"function": "collapse.caretIcon"},
         style={"background": "var(--ant-color-bg-container)"},
+    )
+
+
+def panel_icons():
+    chart = dcc.Markdown(
+        '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" '
+        'stroke="currentColor" stroke-width="2" aria-hidden="true">'
+        '<path d="M3 3v18h18M7 14l4-4 3 3 5-6"></path></svg>',
+        dangerously_allow_html=True,
+        style={"display": "contents"},
+    )
+    return dac.Collapse(
+        defaultActiveKey=["ant"],
+        items=[
+            {
+                "key": "ant",
+                "label": dac.Flex([dac.Icon(icon="smile-outlined"), "Ant Design 图标"], align="center", gap="small"),
+                "children": "标题中的图标与正文垂直居中。",
+            },
+            {
+                "key": "svg",
+                "label": dac.Flex([chart, "第三方 SVG 图标"], align="center", gap="small"),
+                "children": "标题中的图标与正文垂直居中。",
+            },
+        ],
     )
 
 
@@ -296,6 +321,13 @@ DEMOS = (
         "自定义背景、间距和展开图标",
         custom,
         javascript=COLLAPSE_JS,
+    ),
+    DemoSpec(
+        "collapse-panel-icons",
+        "collapse",
+        "面板标题图标",
+        "比较标题中 Ant Design 图标和原生 SVG 图标的对齐。",
+        panel_icons,
     ),
     DemoSpec("collapse-no-arrow", "collapse", "隐藏箭头", "通过 showArrow 隐藏指定面板的箭头", no_arrow),
     DemoSpec(

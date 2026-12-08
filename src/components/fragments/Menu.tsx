@@ -7,6 +7,8 @@ import { getContextPath, getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 import { findNavigationItem, navigateToLink } from "utils/links";
 
+type PopupRenderer = NonNullable<React.ComponentProps<typeof AntdMenu>["popupRender"]>;
+
 /** Menu */
 const Menu = (props: MenuProps) => {
     const { loading_state, activeKey, n_clicks, popupContainer, setProps, ...antdProps } = props;
@@ -22,7 +24,7 @@ const Menu = (props: MenuProps) => {
     const resolvedItems = resolvedProps.items;
     const items = normalizeMenuItems(resolvedItems, [...componentPath, "props", "items"]);
     const resolvedPopupRender = resolvedProps.popupRender;
-    const popupRenderer = resolvedPopupRender as unknown as ((menu: React.ReactNode) => React.ReactNode) | undefined;
+    const popupRenderer = resolvedPopupRender as unknown as PopupRenderer | undefined;
     const Component = AntdMenu as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const onClick = useCallback(
         (info: { key: string; domEvent: React.MouseEvent }) => {
@@ -85,8 +87,14 @@ const Menu = (props: MenuProps) => {
             onOpenChange={onOpenChange}
             popupRender={
                 typeof popupRenderer === "function"
-                    ? (menu: React.ReactNode) =>
-                          renderDashSlotAtPath(popupRenderer(menu), [...componentPath, "props", "popupRender"])
+                    ? (...args: Parameters<PopupRenderer>) => {
+                          const popup = popupRenderer(...args);
+                          return renderDashSlotAtPath(popup === undefined ? args[0] : popup, [
+                              ...componentPath,
+                              "props",
+                              "popupRender",
+                          ]);
+                      }
                     : resolvedPopupRender
             }
             getPopupContainer={

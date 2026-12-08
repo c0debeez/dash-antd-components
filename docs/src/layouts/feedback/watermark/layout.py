@@ -77,29 +77,57 @@ def custom_configuration():
             ),
             dac.Flex(
                 [
-                    dac.Text("水印间距"),
-                    dac.Slider(
-                        id="watermark-config-gap",
-                        value=100,
-                        min=40,
-                        max=180,
-                        className="min-w-52 flex-1",
+                    dac.Space(
+                        [
+                            dac.Text("颜色"),
+                            dac.ColorPicker(
+                                id="watermark-config-color",
+                                value="rgba(0, 0, 0, 0.15)",
+                                format="rgb",
+                                showText=True,
+                            ),
+                        ]
                     ),
+                    watermark_number("font-size", "字号", 16, minimum=1, maximum=100),
+                    watermark_number("z-index", "层级", 11, minimum=0, maximum=100),
+                    watermark_number("gap-x", "水平间距", 100, minimum=0, maximum=300),
+                    watermark_number("gap-y", "垂直间距", 100, minimum=0, maximum=300),
+                    watermark_number("offset-x", "水平偏移", None, minimum=-300, maximum=300),
+                    watermark_number("offset-y", "垂直偏移", None, minimum=-300, maximum=300),
                 ],
                 gap="medium",
                 align="center",
-                className="w-full max-w-xl",
+                wrap=True,
             ),
             dac.Watermark(
-                article(240),
+                [
+                    article(240),
+                    html.Img(
+                        src="/assets/images/ant-design-logo.svg",
+                        alt="Ant Design",
+                        width=120,
+                        style={"position": "relative", "zIndex": 10},
+                    ),
+                ],
                 id="watermark-config-preview",
                 content="Ant Design",
                 rotate=-22,
                 gap=[100, 100],
+                zIndex=11,
+                font={"color": "rgba(0, 0, 0, 0.15)", "fontSize": 16},
             ),
         ],
         vertical=True,
         gap="medium",
+    )
+
+
+def watermark_number(field, label, value, *, minimum, maximum):
+    return dac.Space(
+        [
+            html.Label(label, htmlFor=f"watermark-config-{field}"),
+            dac.InputNumber(id=f"watermark-config-{field}", value=value, min=minimum, max=maximum, precision=0),
+        ]
     )
 
 
@@ -188,13 +216,29 @@ CONFIG_CALLBACK = """@app.callback(
     Output("watermark-config-preview", "content"),
     Output("watermark-config-preview", "rotate"),
     Output("watermark-config-preview", "gap"),
+    Output("watermark-config-preview", "font"),
+    Output("watermark-config-preview", "zIndex"),
+    Output("watermark-config-preview", "offset"),
     Input("watermark-config-content", "value"),
     Input("watermark-config-rotate", "value"),
-    Input("watermark-config-gap", "value"),
+    Input("watermark-config-gap-x", "value"),
+    Input("watermark-config-gap-y", "value"),
+    Input("watermark-config-color", "value"),
+    Input("watermark-config-font-size", "value"),
+    Input("watermark-config-z-index", "value"),
+    Input("watermark-config-offset-x", "value"),
+    Input("watermark-config-offset-y", "value"),
 )
-def configure_watermark(content, rotate, gap):
-    distance = gap if gap is not None else 100
-    return content or "Ant Design", rotate if rotate is not None else -22, [distance, distance]
+def configure_watermark(content, rotate, gap_x, gap_y, color, font_size, z_index, offset_x, offset_y):
+    gap = [100 if gap_x is None else gap_x, 100 if gap_y is None else gap_y]
+    offset = None if offset_x is None and offset_y is None else [
+        gap[0] / 2 if offset_x is None else offset_x,
+        gap[1] / 2 if offset_y is None else offset_y,
+    ]
+    font = {"color": color or "rgba(0, 0, 0, 0.15)", "fontSize": font_size or 16}
+    return content or "Ant Design", rotate if rotate is not None else -22, gap, font, (
+        11 if z_index is None else z_index
+    ), offset
 """
 
 OVERLAY_CALLBACK = """@app.callback(
@@ -251,7 +295,7 @@ DEMOS = (
         "watermark-config",
         "watermark",
         "自定义配置",
-        "通过 Dash 回调实时调整水印内容、旋转角度和间距",
+        "实时调整内容、字体、旋转角度、层级，以及横纵间距和偏移。",
         custom_configuration,
         python_callback=CONFIG_CALLBACK,
     ),

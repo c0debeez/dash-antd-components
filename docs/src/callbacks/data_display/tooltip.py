@@ -6,6 +6,7 @@ from dash import Input, Output, State
 
 import dash_antd_components as dac
 
+from ...layouts.data_display.tooltip.layout import FORCE_ALIGN_JS
 from ...utils.i18n import localize_component
 
 
@@ -18,6 +19,14 @@ def disabled():
 
 
 def register_callbacks(app):
+    app.clientside_callback(
+        FORCE_ALIGN_JS,
+        Output("tooltip-align-content", "style"),
+        Output("tooltip-align-popup", "forceAlign"),
+        Input("tooltip-align-load", "n_clicks"),
+        prevent_initial_call=True,
+    )
+
     @app.callback(Output("tooltip-arrow", "arrow"), Input("tooltip-arrow-control", "value"))
     def update_tooltip_arrow(value):
         if value == "hide":

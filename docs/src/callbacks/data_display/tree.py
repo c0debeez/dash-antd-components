@@ -183,3 +183,16 @@ def register_callbacks(app):
     register_search_callback(app)
     register_line_callback(app)
     register_state_callback(app)
+
+    @app.callback(
+        Output("tree-scroll-nested", "expandedKeys"),
+        Output("tree-scroll-nested", "scrollTo"),
+        Input("tree-scroll-nested-button", "n_clicks"),
+        State("tree-scroll-nested", "expandedKeys"),
+        prevent_initial_call=True,
+    )
+    def scroll_to_nested_node(clicks, expanded):
+        key = "0-3-3-3-3"
+        parts = key.split("-")
+        ancestors = ["-".join(parts[:length]) for length in range(1, len(parts))]
+        return list(dict.fromkeys([*(expanded or []), *ancestors])), {"key": key, "align": "top", "requestId": clicks}

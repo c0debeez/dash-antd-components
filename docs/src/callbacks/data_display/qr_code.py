@@ -6,6 +6,8 @@ from dash import Input, Output
 
 import dash_antd_components as dac
 
+from ...layouts.data_display.qr_code.layout import DOWNLOAD_JS
+
 QR_VALUE = "https://ant.design/"
 
 
@@ -46,24 +48,10 @@ def register_callbacks(app):
         return size
 
     app.clientside_callback(
-        """
-        function (nClicks) {
-            if (!nClicks) {
-                return dash_clientside.no_update;
-            }
-            const canvas = document.querySelector("#qr-code-download canvas");
-            if (!canvas) {
-                return "未找到二维码画布";
-            }
-            const link = document.createElement("a");
-            link.download = "qr-code.png";
-            link.href = canvas.toDataURL("image/png");
-            link.click();
-            return document.documentElement.lang === "en-us" ? "Downloaded" : "已下载";
-        }
-        """,
+        DOWNLOAD_JS,
         Output("qr-code-download-result", "children"),
         Input("qr-code-download-button", "n_clicks"),
+        Input("qr-code-download-svg-button", "n_clicks"),
         prevent_initial_call=True,
     )
 

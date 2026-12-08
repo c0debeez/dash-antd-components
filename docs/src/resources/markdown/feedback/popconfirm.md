@@ -15,15 +15,19 @@ components: [Popconfirm]
 
 <!-- demo:popconfirm-placement -->
 
+<!-- demo:popconfirm-shift -->
+
 <!-- demo:popconfirm-conditional -->
 
 <!-- demo:popconfirm-custom-icon -->
 
 <!-- demo:popconfirm-async -->
 
-<!-- demo:popconfirm-trigger -->
+<!-- demo:popconfirm-promise -->
 
 <!-- demo:popconfirm-semantic-style -->
+
+<!-- demo:popconfirm-trigger -->
 
 <!-- demo:popconfirm-dash-state -->
 

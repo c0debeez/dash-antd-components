@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from dash import dcc, get_asset_url, html
+
 import dash_antd_components as dac
 
 from ...spec import DemoSpec
@@ -60,10 +62,16 @@ def placeholder():
                     style={"filter": "blur(8px)"},
                 ),
             ),
-            dac.Image(
-                width=200,
-                src=PHOTO_URL,
-                placeholder=dac.Spin(size="large"),
+            dac.Flex(
+                [
+                    dac.Button("生成图片", id="image-generate-button", type="primary"),
+                    dcc.Interval(id="image-generate-timer", interval=150, disabled=True),
+                    dac.Progress(id="image-generate-progress", percent=0),
+                    html.Div(id="image-generate-result"),
+                ],
+                vertical=True,
+                gap="small",
+                style={"width": 200},
             ),
         ],
         gap="medium",
@@ -162,6 +170,64 @@ def controlled_preview():
         vertical=True,
         gap="medium",
         align="start",
+    )
+
+
+def custom_toolbar():
+    return dac.ImagePreviewGroup(
+        [
+            dac.Image(
+                width=120,
+                height=105,
+                src=get_asset_url("images/ant-design-logo.svg"),
+                alt="Ant Design",
+                style={"objectFit": "contain"},
+            ),
+            dac.Image(
+                width=120,
+                height=105,
+                src=get_asset_url("images/panda.svg"),
+                alt="示例图片",
+                style={"objectFit": "contain"},
+            ),
+        ],
+        preview={"actionsRender": {"function": "dataDisplayImage.downloadActions"}},
+    )
+
+
+def custom_preview_content():
+    return dac.Image(
+        src=PHOTO_URL,
+        width=200,
+        alt="视频预览",
+        preview={
+            "imageRender": {"function": "dataDisplayImage.videoPreview", "options": {"src": get_asset_url("media/flower.mp4")}},
+            "actionsRender": {"function": "dataDisplayImage.hideActions"},
+        },
+    )
+
+
+def nested_preview():
+    return html.Div(
+        [
+            dac.Button("打开外层弹框", id="image-nested-open-outer", type="primary"),
+            dac.Modal(
+                [
+                    dac.Button("打开内层弹框", id="image-nested-open-inner"),
+                    dac.Modal(
+                        dac.Flex([basic(), preview_group()], vertical=True, gap="medium"),
+                        id="image-nested-inner",
+                        title="图片预览",
+                        open=False,
+                        footer=None,
+                    ),
+                ],
+                id="image-nested-outer",
+                title="外层弹框",
+                open=False,
+                footer=None,
+            ),
+        ]
     )
 
 
@@ -297,9 +363,83 @@ def show_image_state(opened, n_load, n_error):
     return f"open={opened}\\nn_load={n_load or 0}\\nn_error={n_error or 0}"
 """
 
+PROGRESS_CALLBACK = """
+from dash import Input, Output, ctx, no_update
+
+@app.callback(
+    Output("image-generate-timer", "disabled"),
+    Output("image-generate-timer", "n_intervals"),
+    Output("image-generate-progress", "percent"),
+    Output("image-generate-result", "children"),
+    Output("image-generate-button", "disabled"),
+    Input("image-generate-button", "n_clicks"),
+    Input("image-generate-timer", "n_intervals"),
+    prevent_initial_call=True,
+)
+def generate_image(_clicks, tick):
+    if ctx.triggered_id == "image-generate-button":
+        return False, 0, 0, None, True
+    percent = min(100, tick * 10)
+    if percent < 100:
+        return False, no_update, percent, no_update, True
+    return True, no_update, 100, dac.Image(width=200, src=PHOTO_URL), False
+"""
+
+NESTED_CALLBACK = """
+from dash import Input, Output
+
+for level in ("outer", "inner"):
+    @app.callback(
+        Output(f"image-nested-{level}", "open"),
+        Input(f"image-nested-open-{level}", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def open_nested_modal(_):
+        return True
+"""
+
+IMAGE_RENDER_JS = """
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataDisplayImage = dacfuncs.dataDisplayImage || {};
+
+dacfuncs.dataDisplayImage.downloadActions = function (origin, {image}) {
+    const source = image?.url;
+    if (!source) return origin;
+    return React.createElement(
+        "div", {style: {display: "flex", alignItems: "center", gap: 12}},
+        origin,
+        React.createElement("a", {
+            href: source,
+            download: source.split("/").pop(),
+            style: {pointerEvents: "auto"}
+        }, document.documentElement.lang.toLowerCase().startsWith("zh") ? "下载图片" : "Download image")
+    );
+};
+
+dacfuncs.dataDisplayImage.videoPreview = function (origin, info, options) {
+    return React.createElement("video", {
+        src: options.src, controls: true, muted: true, playsInline: true,
+        style: {width: "min(640px, 90vw)", maxHeight: "75vh", pointerEvents: "auto"}
+    });
+};
+
+dacfuncs.dataDisplayImage.hideActions = function () {
+    return null;
+};
+"""
+
+
 DEMOS = (
     DemoSpec("image-basic", "image", "基本用法", "展示一张可预览的图片。", basic),
-    DemoSpec("image-placeholder", "image", "渐进加载", "使用低清图或进度动画作为加载占位。", placeholder),
+    DemoSpec(
+        "image-placeholder",
+        "image",
+        "渐进加载",
+        "使用模糊缩略图占位，或点击生成图片，观察进度从 0% 增长到 100% 后显示图片。",
+        placeholder,
+        python_callback=PROGRESS_CALLBACK,
+        python_callback_dependencies=("PHOTO_URL",),
+    ),
     DemoSpec("image-fallback", "image", "容错处理", "图片加载失败时显示备用图片。", fallback),
     DemoSpec("image-preview-group", "image", "多张图片预览", "使用 ImagePreviewGroup 浏览一组图片。", preview_group),
     DemoSpec(
@@ -326,6 +466,22 @@ DEMOS = (
         controlled_preview,
         python_callback=CONTROLLED_CALLBACK,
     ),
+    DemoSpec(
+        "image-toolbar",
+        "image",
+        "自定义工具栏",
+        "保留预览操作，并添加下载当前原图的入口。",
+        custom_toolbar,
+        javascript=IMAGE_RENDER_JS,
+    ),
+    DemoSpec(
+        "image-preview-content",
+        "image",
+        "自定义预览内容",
+        "使用 imageRender 在预览层播放视频，并隐藏默认工具栏。",
+        custom_preview_content,
+        javascript=IMAGE_RENDER_JS,
+    ),
     DemoSpec("image-mask", "image", "预览遮罩", "配置模糊、普通与关闭遮罩的预览效果。", mask),
     DemoSpec(
         "image-style-class",
@@ -333,6 +489,14 @@ DEMOS = (
         "自定义语义结构的样式和类",
         "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
         semantic_style,
+    ),
+    DemoSpec(
+        "image-nested",
+        "image",
+        "嵌套预览",
+        "在嵌套弹框中打开单图和相册预览。",
+        nested_preview,
+        python_callback=NESTED_CALLBACK,
     ),
     DemoSpec(
         "image-dash-state",

@@ -247,7 +247,7 @@ export const getLoadingStateTree = (loading_state?: DashBaseProps["loading_state
 /** Get layout information for a child component */
 export const getChildLayout = (child: {
     props?: { componentPath?: unknown; _dashprivate_layout?: { type: unknown; props: unknown } };
-}): { type: unknown; props: unknown } => {
+}): { type: unknown; props: unknown; namespace?: string } => {
     if (isSimpleComponent(child)) {
         return child as { type: unknown; props: unknown };
     }

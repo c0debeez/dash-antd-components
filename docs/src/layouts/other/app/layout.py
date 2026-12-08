@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from dash import Input, Output
+
 import dash_antd_components as dac
 
 from ...spec import DemoSpec
@@ -21,15 +23,16 @@ def basic():
                 id="app-basic-notification-output",
                 title="来自 App 的通知",
                 description="反馈组件可以在 App 提供的上下文中工作。",
+                placement="topLeft",
                 operation=None,
             ),
-            dac.Modal(
-                "App 为消息、通知和对话框提供统一的上下文环境。",
+            dac.ModalConfirm(
+                content="App 为消息、通知和对话框提供统一的上下文环境。",
                 id="app-basic-modal-output",
                 title="App 上下文",
+                type="warning",
                 open=False,
                 okText="知道了",
-                cancelText="取消",
             ),
         ]
     )
@@ -79,6 +82,38 @@ def config_provider_order():
     )
 
 
+def feedback_pair(prefix, notification_title):
+    return [
+        dac.Space(
+            [
+                dac.Button("打开消息", id=f"{prefix}-message"),
+                dac.Button("打开通知", id=f"{prefix}-notification"),
+            ],
+            wrap=True,
+        ),
+        dac.Fragment(id=f"{prefix}-message-output"),
+        dac.Notification(id=f"{prefix}-notification-output", title=notification_title, operation=None),
+    ]
+
+
+def register_feedback_pair(app, prefix):
+    @app.callback(
+        Output(f"{prefix}-message-output", "children"),
+        Input(f"{prefix}-message", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def show_message(clicks):
+        return dac.Message(f"#{clicks}", type="success")
+
+    @app.callback(
+        Output(f"{prefix}-notification-output", "operation"),
+        Input(f"{prefix}-notification", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def show_notification(_):
+        return "open"
+
+
 def nested():
     return dac.App(
         dac.Flex(
@@ -86,7 +121,8 @@ def nested():
                 dac.Card(
                     [
                         dac.Text("外层 App", strong=True),
-                        dac.Paragraph("通常只需在应用顶层放置一个 App。"),
+                        dac.Paragraph("最多三条消息，通知显示在右上角。"),
+                        *feedback_pair("app-nested-outer", "外层 App"),
                     ],
                     className="min-w-56",
                 ),
@@ -94,16 +130,20 @@ def nested():
                     dac.Card(
                         [
                             dac.Text("内嵌 App", strong=True),
-                            dac.Paragraph("仅在需要隔离反馈配置时嵌套使用。"),
+                            dac.Paragraph("最多一条消息，通知显示在左下角。"),
+                            *feedback_pair("app-nested-inner", "内嵌 App"),
                         ],
                         className="min-w-56",
                     ),
                     message={"maxCount": 1},
+                    notification={"placement": "bottomLeft"},
                 ),
             ],
             wrap=True,
             gap="middle",
-        )
+        ),
+        message={"maxCount": 3},
+        notification={"placement": "topRight"},
     )
 
 
@@ -115,6 +155,7 @@ def dash_config():
                     dac.Select(
                         id="app-dash-max-count",
                         value=3,
+                        allowClear=False,
                         options=[
                             {"label": "最多 1 条消息", "value": 1},
                             {"label": "最多 3 条消息", "value": 3},
@@ -125,6 +166,7 @@ def dash_config():
                     dac.Select(
                         id="app-dash-placement",
                         value="topRight",
+                        allowClear=False,
                         options=[
                             {"label": "右上角", "value": "topRight"},
                             {"label": "左上角", "value": "topLeft"},
@@ -138,7 +180,10 @@ def dash_config():
             ),
             dac.App(
                 dac.Card(
-                    "调整控件后，Dash 回调会更新 App 的 message 和 notification 配置。",
+                    [
+                        dac.Paragraph("调整控件后，Dash 回调会更新 App 的 message 和 notification 配置。"),
+                        *feedback_pair("app-dash", "配置后的通知"),
+                    ],
                     className="max-w-xl",
                 ),
                 id="app-dash-provider",
@@ -177,19 +222,15 @@ BASIC_CALLBACK = """
     Input("app-basic-message", "n_clicks"),
     Input("app-basic-notification", "n_clicks"),
     Input("app-basic-modal", "n_clicks"),
-    Input("app-basic-modal-output", "n_confirm"),
-    Input("app-basic-modal-output", "n_cancel"),
     prevent_initial_call=True,
 )
-def show_app_feedback(message_clicks, _, __, ___, ____):
+def show_app_feedback(message_clicks, _, __):
     trigger = ctx.triggered_id
     if trigger == "app-basic-message":
         return dac.Message("Hello, Ant Design!", key=message_clicks, type="success"), no_update, no_update
     if trigger == "app-basic-notification":
         return no_update, "open", no_update
-    if trigger == "app-basic-modal":
-        return no_update, no_update, True
-    return no_update, no_update, False
+    return no_update, no_update, True
 """
 
 CONFIG_CALLBACK = """
@@ -222,6 +263,9 @@ def configure_app(max_count, placement):
         f"notification.placement={placement}"
     )
     return message, notification, state
+
+
+register_feedback_pair(app, "app-dash")
 """
 
 
@@ -255,6 +299,8 @@ DEMOS = (
         "内嵌使用场景",
         "通常不需要嵌套 App，仅在需要隔离反馈配置时使用",
         nested,
+        python_callback='register_feedback_pair(app, "app-nested-outer")\nregister_feedback_pair(app, "app-nested-inner")',
+        python_callback_dependencies=("register_feedback_pair",),
     ),
     DemoSpec(
         "app-dash-config",
@@ -263,6 +309,7 @@ DEMOS = (
         "通过 Dash 回调动态更新 App 的消息数量限制和通知位置",
         dash_config,
         python_callback=DASH_CONFIG_CALLBACK,
+        python_callback_dependencies=("register_feedback_pair",),
         source="dash",
     ),
 )

@@ -27,21 +27,34 @@ dacfuncs.pagination.itemRender = function (_page, type, originalElement, options
     return originalElement;
 };
 
-dacfuncs.pagination.sizeChanger = function (props) {
+dacfuncs.pagination.sizeChanger = function (props, options) {
     return React.createElement(
-        "select",
+        "input",
         {
-            value: props.value,
+            type: "number",
+            defaultValue: props.value,
             disabled: props.disabled,
             className: props.className,
-            "aria-label": "每页条目数",
-            onChange: function (event) {
-                props.onChange(Number(event.target.value));
-            }
-        },
-        [10, 20, 50, 100].map(function (value) {
-            return React.createElement("option", {key: value, value: value}, value + " 条/页");
-        })
+            "aria-label": options.label,
+            min: 1,
+            step: 1,
+            style: {
+                width: 100, padding: "4px 8px",
+                border: "1px solid var(--ant-color-border, #d9d9d9)",
+                borderRadius: "var(--ant-border-radius, 6px)",
+                background: "var(--ant-color-bg-container, white)",
+                color: "var(--ant-color-text, inherit)",
+            },
+            onBlur: function ({currentTarget}) {
+                const value = currentTarget.valueAsNumber;
+                const valid = Number.isSafeInteger(value) && value > 0;
+                currentTarget.value = valid ? value : props.value;
+                if (valid && value !== props.value) props.onChange(value);
+            },
+            onKeyDown: function (event) {
+                if (event.key === "Enter") event.currentTarget.blur();
+            },
+        }
     );
 };
 
@@ -89,7 +102,7 @@ def custom_size_changer():
         defaultCurrent=3,
         total=500,
         showSizeChanger=True,
-        components={"sizeChanger": {"function": "pagination.sizeChanger"}},
+        components={"sizeChanger": {"function": "pagination.sizeChanger", "options": {"label": "每页条目数"}}},
     )
 
 
@@ -256,14 +269,6 @@ DEMOS = (
     DemoSpec("pagination-align", "pagination", "对齐", "设置分页器的对齐位置", align),
     DemoSpec("pagination-more", "pagination", "更多", "展示更多页码", more),
     DemoSpec("pagination-changer", "pagination", "改变每页条目数", "切换每页显示的条目数", changer),
-    DemoSpec(
-        "pagination-custom-size-changer",
-        "pagination",
-        "自定义每页条目选择器",
-        "通过 components.sizeChanger 使用命名 JavaScript 组件工厂",
-        custom_size_changer,
-        javascript=PAGINATION_JS,
-    ),
     DemoSpec("pagination-jumper", "pagination", "快速跳转", "快速跳转到指定页面", jumper),
     DemoSpec("pagination-size", "pagination", "尺寸", "使用小尺寸或大尺寸分页器", sizes),
     DemoSpec("pagination-simple", "pagination", "简洁", "使用简洁分页模式", simple),
@@ -283,6 +288,14 @@ DEMOS = (
         "自定义上一页和下一页",
         "通过 itemRender 自定义页项内容",
         item_render,
+        javascript=PAGINATION_JS,
+    ),
+    DemoSpec(
+        "pagination-custom-size-changer",
+        "pagination",
+        "定制组件",
+        "通过 components.sizeChanger 使用数字输入框，输入任意正整数作为每页条目数",
+        custom_size_changer,
         javascript=PAGINATION_JS,
     ),
     DemoSpec(

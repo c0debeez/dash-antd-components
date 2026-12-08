@@ -138,6 +138,7 @@ def events():
                 persistence_type="local",
                 completeValue=30,
             ),
+            dac.Slider(id="slider-events-range", range=True, value=[20, 50], completeValue=[20, 50]),
             dac.Collapse(
                 items=[
                     {
@@ -145,7 +146,7 @@ def events():
                         "label": "回调输出",
                         "forceRender": True,
                         "children": dac.Highlight(
-                            "value=30\ncompleteValue=30",
+                            "value=30\ncompleteValue=30\nrange=[20, 50]\nrangeComplete=[20, 50]",
                             id="slider-events-output",
                             className="m-0 rounded bg-[var(--ant-color-fill-quaternary)] p-3",
                             language="json",
@@ -364,9 +365,11 @@ EVENT_CALLBACK = """
     Output("slider-events-output", "code"),
     Input("slider-events", "value"),
     Input("slider-events", "completeValue"),
+    Input("slider-events-range", "value"),
+    Input("slider-events-range", "completeValue"),
 )
-def show_slider_events(value, complete_value):
-    return f"value={value!r}\\ncompleteValue={complete_value!r}"
+def show_slider_events(value, complete_value, range_value, range_complete):
+    return f"value={value!r}\\ncompleteValue={complete_value!r}\\nrange={range_value!r}\\nrangeComplete={range_complete!r}"
 """
 
 REVERSE_CALLBACK = """
@@ -426,7 +429,7 @@ DEMOS = (
         "slider-event",
         "slider",
         "事件",
-        "区分连续值变化和拖动完成事件",
+        "比较单值和范围滑块的连续值变化与拖动完成事件。",
         events,
         python_callback=EVENT_CALLBACK,
     ),

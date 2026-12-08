@@ -129,6 +129,18 @@ def prefix_suffix():
     )
 
 
+def allow_clear():
+    return dac.Flex(
+        [
+            dac.InputNumber(allowClear=True, defaultValue=100, style={"width": 120}),
+            dac.InputNumber(allowClear=True, defaultValue=0, suffix="kg", style={"width": 120}),
+            dac.InputNumber(allowClear=True, mode="spinner", defaultValue=0, style={"width": 150}),
+        ],
+        vertical=True,
+        gap="small",
+    )
+
+
 def custom_controls():
     return dac.InputNumber(
         controls={
@@ -442,6 +454,13 @@ def show_input_number_state(value, n_submit, n_blur, step_value, step_info):
 """
 
 DEMOS = (
+    DemoSpec(
+        "input-number-allow-clear",
+        "input-number",
+        "带移除图标",
+        "清空普通数字输入框、带单位的输入框和拨轮输入框。",
+        allow_clear,
+    ),
     DemoSpec("input-number-basic", "input-number", "基本", "基础的数字输入框。", basic),
     DemoSpec(
         "input-number-disabled",

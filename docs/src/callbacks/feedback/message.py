@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 
 from dash import ALL, Input, Output, State, ctx, no_update
+from dash.exceptions import PreventUpdate
 
 import dash_antd_components as dac
 
@@ -168,43 +169,41 @@ def register_callbacks(app):  # noqa: C901
         )
 
     @app.callback(
-        Output("message-sequence-first-host", "children"),
+        Output("message-sequence-notice", "content"),
+        Output("message-sequence-notice", "type"),
+        Output("message-sequence-step", "data"),
+        Output("message-sequence-open", "disabled"),
         Input("message-sequence-open", "n_clicks"),
+        Input("message-sequence-notice", "n_close"),
+        State("message-sequence-step", "data"),
         State("locale", "data"),
         prevent_initial_call=True,
     )
-    def start_message_sequence(n_clicks, locale):
-        return dac.Message(
-            localize_component("正在执行操作...", locale),
-            id="message-sequence-first",
-            type="loading",
-            duration=1.5,
-            key=str(uuid.uuid4()),
+    def advance_message_sequence(clicks, closes, step, locale):
+        if ctx.triggered_id == "message-sequence-open":
+            if not clicks or step:
+                raise PreventUpdate
+            step = 1
+        elif closes and step:
+            step = (step + 1) % 4
+        else:
+            raise PreventUpdate
+        messages = (
+            (None, "info"),
+            ("正在执行操作...", "loading"),
+            ("加载完成", "success"),
+            ("操作已完成", "info"),
         )
+        content, kind = messages[step]
+        return localize_component(content, locale), kind, step, step != 0
 
     @app.callback(
-        Output("message-sequence-second-host", "children"),
-        Input("message-sequence-first", "n_close"),
-        State("locale", "data"),
+        Output("message-standalone-output", "children"),
+        Input("message-standalone-open", "n_clicks"),
         prevent_initial_call=True,
     )
-    def continue_message_sequence(n_close, locale):
-        return dac.Message(
-            localize_component("加载完成", locale),
-            id="message-sequence-second",
-            type="success",
-            duration=1.5,
-            key=str(uuid.uuid4()),
-        )
-
-    @app.callback(
-        Output("message-sequence-third-host", "children"),
-        Input("message-sequence-second", "n_close"),
-        State("locale", "data"),
-        prevent_initial_call=True,
-    )
-    def finish_message_sequence(n_close, locale):
-        return dac.Message(localize_component("操作已完成", locale), type="info", duration=1.5, key=str(uuid.uuid4()))
+    def open_standalone(clicks):
+        return dac.Message("Hello, Ant Design!", type="info", config={}, key=f"standalone-{clicks}")
 
     @app.callback(
         Output("message-semantic-object", "children"),

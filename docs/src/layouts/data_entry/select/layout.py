@@ -6,7 +6,7 @@ from dash import html
 
 import dash_antd_components as dac
 
-from ....callbacks.data_entry.select import BIG_DATA_CALLBACK_JS
+from ....callbacks.data_entry.select import BIG_DATA_CALLBACK_JS, USER_SEARCH_CALLBACK
 from ...spec import DemoSpec
 
 PERSON_OPTIONS = [
@@ -259,28 +259,14 @@ def custom_tokenization():
 
 
 def select_users():
-    users = [
-        ("Lucy", "lucy", "https://api.dicebear.com/10.x/lorelei/svg?seed=Lucy"),
-        ("Jack", "jack", "https://api.dicebear.com/10.x/lorelei/svg?seed=Jack"),
-        ("Tom", "tom", "https://api.dicebear.com/10.x/lorelei/svg?seed=Tom"),
-    ]
     return dac.Select(
+        id="select-users-search",
         mode="multiple",
-        showSearch={"optionFilterProp": "labelText"},
+        showSearch={"filterOption": False},
+        options=[],
+        optionRender={"function": "dataEntrySelect.userOption"},
         placeholder="选择用户",
         style={"width": "100%"},
-        options=[
-            {
-                "value": value,
-                "labelText": label,
-                "label": dac.Flex(
-                    [dac.Avatar(src=avatar, size="small"), label],
-                    align="center",
-                    gap="small",
-                ),
-            }
-            for label, value, avatar in users
-        ],
     )
 
 
@@ -315,7 +301,10 @@ def popup_render():
     return dac.Select(
         style={"width": 300, "maxWidth": "100%"},
         placeholder="自定义下拉内容",
-        popupRender={"function": "select.popupRender"},
+        popupRender={
+            "function": "dataEntrySelect.addOption",
+            "options": {"placeholder": "输入新选项", "label": "新增选项"},
+        },
         options=[
             {"label": "jack", "value": "jack"},
             {"label": "lucy", "value": "lucy"},
@@ -599,6 +588,50 @@ dacfuncs.select.labelRender = function (props) {
 
 """
 
+USER_OPTION_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataEntrySelect = dacfuncs.dataEntrySelect || {};
+dacfuncs.dataEntrySelect.userOption = function (option) {
+    const {Avatar, Flex} = window.dash_antd_components;
+    return React.createElement(Flex, {align: "center", gap: "small"},
+        React.createElement(Avatar, {size: "small"}, option.label.charAt(0)), option.label);
+};
+"""
+
+ADD_OPTION_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataEntrySelect = dacfuncs.dataEntrySelect || {};
+
+function AddOption({menu, labels, select}) {
+    const [text, setText] = React.useState("");
+    const input = React.useRef(null);
+    const {Button, Divider, Flex} = window.dash_antd_components;
+    const value = text.trim();
+    const exists = select.options.some(option => option.value === value);
+    function add() {
+        if (!value || exists) return;
+        select.setProps({options: [...select.options, {label: value, value}]});
+        setText("");
+        input.current?.focus();
+    }
+    return React.createElement("div", null, menu,
+        React.createElement(Divider, {style: {margin: "8px 0"}}),
+        React.createElement(Flex, {gap: "small", style: {padding: "0 8px 4px"},
+            onMouseDown: event => event.stopPropagation()},
+            React.createElement("input", {ref: input, value: text, className: "ant-input",
+                "aria-label": labels.placeholder, placeholder: labels.placeholder,
+                onChange: event => setText(event.target.value),
+                onKeyDown: event => {
+                    if (event.key !== "Escape") event.stopPropagation();
+                    if (event.key === "Enter") { event.preventDefault(); add(); }
+                }}),
+            React.createElement(Button, {type: "text", disabled: !value || exists,
+                onMouseDown: event => event.preventDefault(), onClick: add}, labels.label)));
+}
+
+dacfuncs.dataEntrySelect.addOption = function (menu, labels, context) {
+    return React.createElement(AddOption, {menu, labels, select: context.props});
+};
+"""
+
 COORDINATE_CALLBACK = """@app.callback(
     Output("select-city", "options"),
     Output("select-city", "value"),
@@ -710,15 +743,23 @@ DEMOS = (
         custom_tokenization,
         javascript=SELECT_JS,
     ),
-    DemoSpec("select-users", "select", "搜索用户", "使用带头像的组件标签选择用户", select_users),
+    DemoSpec(
+        "select-users",
+        "select",
+        "搜索用户",
+        "使用本地模拟演示防抖、加载状态和过期响应丢弃。",
+        select_users,
+        javascript=USER_OPTION_JS,
+        python_callback=USER_SEARCH_CALLBACK,
+    ),
     DemoSpec("select-suffix", "select", "前后缀", "自定义选择框的 prefix 和 suffixIcon", prefix_suffix),
     DemoSpec(
         "select-custom-popup",
         "select",
         "扩展菜单",
-        "通过 popupRender 在默认菜单后增加内容",
+        "在下拉菜单中输入新选项，按回车或点击按钮添加。",
         popup_render,
-        javascript=SELECT_JS,
+        javascript=ADD_OPTION_JS,
     ),
     DemoSpec(
         "select-hide-selected",

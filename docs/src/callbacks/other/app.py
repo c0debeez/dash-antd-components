@@ -6,8 +6,13 @@ from dash import Input, Output, ctx, no_update
 
 import dash_antd_components as dac
 
+from ...layouts.other.app.layout import register_feedback_pair
+
 
 def register_callbacks(app):
+    for prefix in ("app-nested-outer", "app-nested-inner", "app-dash"):
+        register_feedback_pair(app, prefix)
+
     @app.callback(
         Output("app-basic-message-output", "children"),
         Output("app-basic-notification-output", "operation"),
@@ -15,19 +20,15 @@ def register_callbacks(app):
         Input("app-basic-message", "n_clicks"),
         Input("app-basic-notification", "n_clicks"),
         Input("app-basic-modal", "n_clicks"),
-        Input("app-basic-modal-output", "n_confirm"),
-        Input("app-basic-modal-output", "n_cancel"),
         prevent_initial_call=True,
     )
-    def show_app_feedback(message_clicks, _, __, ___, ____):
+    def show_app_feedback(message_clicks, _, __):
         trigger = ctx.triggered_id
         if trigger == "app-basic-message":
             return dac.Message("Hello, Ant Design!", key=message_clicks, type="success"), no_update, no_update
         if trigger == "app-basic-notification":
             return no_update, "open", no_update
-        if trigger == "app-basic-modal":
-            return no_update, no_update, True
-        return no_update, no_update, False
+        return no_update, no_update, True
 
     @app.callback(
         Output("app-config-message-output", "children"),

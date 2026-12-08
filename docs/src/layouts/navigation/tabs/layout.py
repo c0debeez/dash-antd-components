@@ -1,14 +1,15 @@
 from __future__ import annotations
 
 import json
+from inspect import getsource
 from typing import Any
 
-from dash import html
-from dash.exceptions import PreventUpdate
+from dash import dcc, html
 
 import dash_antd_components as dac
 
-from ....utils.i18n import localize_component
+from ....callbacks.navigation.tabs import register_tab_edits
+from ....config import ASSETS_PATH
 from ...spec import DemoSpec
 
 TABS_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
@@ -18,23 +19,22 @@ dacfuncs.tabs.indicatorSize = function (origin, options) {
     return Math.max(origin - options.subtract, 0);
 };
 
-dacfuncs.tabs.popupRender = function (menu, _info, options) {
-    return React.createElement(
-        "div",
-        {style: {minWidth: 180}},
-        React.createElement(
-            "div",
-            {
-                style: {
-                    padding: "8px 12px",
-                    color: "var(--ant-color-text-secondary)",
-                    borderBottom: "1px solid var(--ant-color-border-secondary)"
-                }
-            },
-            options.title
-        ),
-        menu
-    );
+dacfuncs.tabs.bareSvgIcon = function (props, DefaultTabBar, options) {
+    const heart = React.createElement("svg", {
+        viewBox: "0 0 24 24", width: "1em", height: "1em", fill: "currentColor", "aria-hidden": true,
+    }, React.createElement("path", {
+        d: "M12 20.7l-1.4-1.3C5.4 14.8 2 11.7 2 8a5 5 0 0 1 10-1.7A5 5 0 0 1 22 8c0 3.7-3.4 6.8-8.6 11.4L12 20.7z",
+    }));
+    return React.createElement(DefaultTabBar, props, node => {
+        if (node.props["data-node-key"] !== options.key) return node;
+        return React.cloneElement(node, {}, React.Children.map(node.props.children, child => {
+            if (child?.props?.role !== "tab") return child;
+            return React.cloneElement(child, {}, React.Children.map(child.props.children, content => {
+                if (!content?.props?.className?.endsWith("-tab-icon")) return content;
+                return React.cloneElement(content, {}, heart);
+            }));
+        }));
+    });
 };
 
 dacfuncs.tabs.stickyTabBar = function (props, DefaultTabBar, options) {
@@ -100,6 +100,79 @@ dacfuncs.tabs.draggableTabBar = function (props, DefaultTabBar, options) {
 
 """
 
+TABS_SEARCH_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.tabs = dacfuncs.tabs || {};
+
+function NavigationTabsSearchPopup({menu, restTabs, onClose, options, activeKey, token}) {
+    const [query, setQuery] = React.useState("");
+    const menuRef = React.useRef(null);
+    const keys = new Set(restTabs
+        .filter(tab => String(tab.label).toLowerCase().includes(query.trim().toLowerCase()))
+        .map(tab => tab.key));
+    const children = [];
+    React.Children.forEach(menu.props.children, child => {
+        if (keys.has(child.key)) children.push(child);
+    });
+    return React.createElement(
+        "div",
+        {
+            style: {
+                width: 208, background: token.colorBgElevated,
+                boxShadow: token.boxShadowSecondary, borderRadius: token.borderRadiusLG,
+                overflow: "hidden",
+            },
+            onKeyDown: event => {
+                if (event.key === "Escape") {
+                    setQuery("");
+                    onClose();
+                    document.getElementById(menu.props.id.replace(/-popup$/, ""))?.focus();
+                }
+            },
+        },
+        React.createElement("div", {
+            style: {padding: 8, borderBottom: "1px solid " + token.colorBorderSecondary},
+        }, React.createElement("input", {
+            type: "search",
+            "aria-label": options.placeholder,
+            placeholder: options.placeholder,
+            value: query,
+            onChange: event => setQuery(event.target.value),
+            onKeyDown: event => {
+                if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                    event.preventDefault();
+                    menuRef.current?.focus();
+                }
+            },
+            style: {
+                width: "100%", padding: "4px 8px", background: token.colorBgContainer,
+                color: token.colorText, border: "1px solid " + token.colorBorder,
+                borderRadius: token.borderRadius,
+            },
+        })),
+        children.length ? React.createElement(
+            "div", {style: {maxHeight: 300, overflowY: "auto"}},
+            React.cloneElement(menu, {
+                ref: menuRef,
+                selectedKeys: [activeKey],
+                onClick: info => {
+                    setQuery("");
+                    menu.props.onClick(info);
+                },
+            }, children)
+        ) : React.createElement("div", {
+            role: "status",
+            style: {padding: 12, textAlign: "center", color: token.colorTextSecondary},
+        }, options.empty)
+    );
+}
+
+dacfuncs.tabs.popupRender = function (menu, {restTabs, onClose}, options, context) {
+    return React.createElement(NavigationTabsSearchPopup, {
+        menu, restTabs, onClose, options, activeKey: context.props.activeKey, token: context.token,
+    });
+};
+"""
+
 BASE_ITEMS = [
     {"key": "1", "label": "标签页 1", "children": "标签页 1 的内容"},
     {"key": "2", "label": "标签页 2", "children": "标签页 2 的内容"},
@@ -135,6 +208,7 @@ def centered():
 def icon():
     return dac.Tabs(
         defaultActiveKey="2",
+        renderTabBar={"function": "tabs.bareSvgIcon", "options": {"key": "3"}},
         items=[
             {
                 "key": "1",
@@ -147,6 +221,12 @@ def icon():
                 "label": "标签页 2",
                 "children": "标签页 2 的内容",
                 "icon": dac.Icon(icon="android-outlined"),
+            },
+            {
+                "key": "3",
+                "label": "标签页 3",
+                "children": "标签页 3 的内容",
+                "icon": html.Span(),
             },
         ],
     )
@@ -217,14 +297,18 @@ def slide():
 
 def overflow_popup():
     return dac.Tabs(
-        defaultActiveKey="1",
+        id="tabs-overflow-search-demo",
+        activeKey="1",
         style={"maxWidth": 480},
-        items=[{"key": str(index), "label": f"标签页 {index}", "children": f"标签页 {index} 的内容"} for index in range(1, 13)],
+        items=[
+            {"key": str(index), "label": f"Tab-{index}", "children": f"Tab-{index}", "disabled": index == 28}
+            for index in range(30)
+        ],
         more={
             "trigger": "click",
             "popupRender": {
                 "function": "tabs.popupRender",
-                "options": {"title": "更多标签页"},
+                "options": {"placeholder": "搜索标签页", "empty": "未找到匹配的标签页"},
             },
         },
     )
@@ -259,6 +343,10 @@ def extra():
         vertical=True,
         gap="small",
     )
+
+
+def editable_labels(tabs_id):
+    return dcc.Store(id=f"{tabs_id}-new-labels", data={"label": "新标签页", "children": "新标签页的内容"})
 
 
 def sizes():
@@ -301,6 +389,7 @@ def sizes():
                 activeKey="1",
                 items=EDITABLE_ITEMS,
             ),
+            editable_labels("tabs-size-editable"),
         ],
         vertical=True,
         gap="large",
@@ -343,11 +432,11 @@ def card():
 
 
 def editable_card():
-    return dac.Tabs(
-        id="tabs-editable-demo",
-        type="editable-card",
-        activeKey="1",
-        items=EDITABLE_ITEMS,
+    return html.Div(
+        [
+            dac.Tabs(id="tabs-editable-demo", type="editable-card", activeKey="1", items=EDITABLE_ITEMS),
+            editable_labels("tabs-editable-demo"),
+        ]
     )
 
 
@@ -362,6 +451,7 @@ def custom_add_trigger():
                 activeKey="1",
                 items=BASE_ITEMS[:2],
             ),
+            editable_labels("tabs-custom-add-demo"),
         ],
         vertical=True,
         gap="medium",
@@ -557,47 +647,9 @@ def update_placement(value):
     return value
 """
 
-EDITABLE_CALLBACK = """
-@app.callback(
-    Output("tabs-editable-demo", "items"),
-    Output("tabs-editable-demo", "activeKey"),
-    Input("tabs-editable-demo", "editAction"),
-    State("tabs-editable-demo", "editAction"),
-    State("tabs-editable-demo", "editedKey"),
-    State("tabs-editable-demo", "items"),
-    State("tabs-editable-demo", "activeKey"),
-    prevent_initial_call=True,
-)
-def edit_tabs(editAction, action, target_key, items, active_key):
-    if action == "add":
-        new_key = f"newTab{editAction}"
-        return [
-            *items,
-            {"key": new_key, "label": "新标签页", "children": "新标签页的内容"},
-        ], new_key
-
-    target_index = next(index for index, item in enumerate(items) if item["key"] == target_key)
-    new_items = [item for item in items if item["key"] != target_key]
-    if target_key == active_key and new_items:
-        active_key = new_items[min(target_index, len(new_items) - 1)]["key"]
-    return new_items, active_key
-"""
-
-CUSTOM_ADD_CALLBACK = """
-@app.callback(
-    Output("tabs-custom-add-demo", "items"),
-    Output("tabs-custom-add-demo", "activeKey"),
-    Input("tabs-custom-add-button", "n_clicks"),
-    State("tabs-custom-add-demo", "items"),
-    prevent_initial_call=True,
-)
-def add_custom_tab(n_clicks, items):
-    new_key = f"newTab{n_clicks}"
-    return [
-        *items,
-        {"key": new_key, "label": "新标签页", "children": "新标签页的内容"},
-    ], new_key
-"""
+TAB_EDITS_JS = (ASSETS_PATH / "js" / "navigation-parity-tabs.js").read_text(encoding="utf-8")
+TAB_EDITS_CALLBACK = getsource(register_tab_edits).rstrip()
+TAB_EDITS_PREAMBLE = "from dash import ClientsideFunction, Input, Output, State"
 
 DRAGGABLE_CALLBACK = """
 app.clientside_callback(
@@ -609,7 +661,9 @@ app.clientside_callback(
     prevent_initial_call=True,
 )
 """
-DRAGGABLE_JS = TABS_JS + """
+DRAGGABLE_JS = (
+    TABS_JS
+    + """
 // tabs-drag-sorting.js
 (function () {
     window.dash_clientside = window.dash_clientside || {};
@@ -635,6 +689,7 @@ DRAGGABLE_JS = TABS_JS + """
     };
 })();
 """
+)
 
 STATE_CALLBACK = """
 @app.callback(
@@ -660,7 +715,7 @@ DEMOS = (
     DemoSpec("tabs-basic", "tabs", "基本", "默认选中第一项", basic),
     DemoSpec("tabs-disabled", "tabs", "禁用", "禁用某一项", disabled),
     DemoSpec("tabs-centered", "tabs", "居中", "标签居中展示", centered),
-    DemoSpec("tabs-icon", "tabs", "图标", "有图标的标签", icon),
+    DemoSpec("tabs-icon", "tabs", "图标", "对比 Ant Design 图标和直接渲染的 SVG 图标", icon, javascript=TABS_JS),
     DemoSpec(
         "tabs-indicator",
         "tabs",
@@ -679,14 +734,6 @@ DEMOS = (
         python_callback=SLIDE_CALLBACK,
     ),
     DemoSpec(
-        "tabs-overflow-popup",
-        "tabs",
-        "自定义折叠菜单",
-        "通过 more.popupRender 自定义折叠下拉菜单内容",
-        overflow_popup,
-        javascript=TABS_JS,
-    ),
-    DemoSpec(
         "tabs-extra",
         "tabs",
         "附加内容",
@@ -700,7 +747,9 @@ DEMOS = (
         "大小",
         "展示三种尺寸和页签类型",
         sizes,
-        python_callback=SIZE_CALLBACK,
+        python_preamble=TAB_EDITS_PREAMBLE,
+        python_callback=SIZE_CALLBACK + TAB_EDITS_CALLBACK + '\n\nregister_tab_edits(app, "tabs-size-editable")',
+        javascript=TAB_EDITS_JS,
     ),
     DemoSpec(
         "tabs-placement",
@@ -710,6 +759,14 @@ DEMOS = (
         placement,
         python_callback=PLACEMENT_CALLBACK,
     ),
+    DemoSpec(
+        "tabs-overflow-popup",
+        "tabs",
+        "自定义折叠菜单搜索",
+        "通过 more.popupRender 搜索折叠菜单中的标签页，没有匹配项时显示空状态",
+        overflow_popup,
+        javascript=TABS_SEARCH_JS,
+    ),
     DemoSpec("tabs-card", "tabs", "卡片式页签", "卡片式页签用于容器顶部", card),
     DemoSpec(
         "tabs-editable",
@@ -717,7 +774,9 @@ DEMOS = (
         "新增和关闭页签",
         "动态新增和关闭页签",
         editable_card,
-        python_callback=EDITABLE_CALLBACK,
+        python_preamble=TAB_EDITS_PREAMBLE,
+        python_callback=TAB_EDITS_CALLBACK + '\n\nregister_tab_edits(app, "tabs-editable-demo")',
+        javascript=TAB_EDITS_JS,
     ),
     DemoSpec(
         "tabs-custom-add",
@@ -725,7 +784,9 @@ DEMOS = (
         "自定义新增页签触发器",
         "隐藏默认新增按钮并使用自定义触发器",
         custom_add_trigger,
-        python_callback=CUSTOM_ADD_CALLBACK,
+        python_preamble=TAB_EDITS_PREAMBLE,
+        python_callback=TAB_EDITS_CALLBACK + '\n\nregister_tab_edits(app, "tabs-custom-add-demo", "tabs-custom-add-button")',
+        javascript=TAB_EDITS_JS,
     ),
     DemoSpec(
         "tabs-custom-tab-bar",
@@ -761,25 +822,3 @@ DEMOS = (
         source="dash",
     ),
 )
-
-
-def edit_items(editAction, action, target_key, items, active_key, locale="zh-cn"):
-    if action == "add":
-        new_key = f"newTab{editAction}"
-        return [
-            *items,
-            {
-                "key": new_key,
-                "label": localize_component("新标签页", locale),
-                "children": localize_component("新标签页的内容", locale),
-            },
-        ], new_key
-
-    if action != "remove" or not target_key:
-        raise PreventUpdate
-
-    target_index = next(index for index, item in enumerate(items) if item["key"] == target_key)
-    new_items = [item for item in items if item["key"] != target_key]
-    if target_key == active_key and new_items:
-        active_key = new_items[min(target_index, len(new_items) - 1)]["key"]
-    return new_items, active_key

@@ -56,7 +56,7 @@ def test_every_table_preview_is_self_contained_and_matches_runtime(demo, locale)
 
 
 def test_official_demo_coverage_and_order():
-    assert len([demo for demo in table.DEMOS if demo.source == "antd"]) == 42
+    assert len([demo for demo in table.DEMOS if demo.source == "antd"]) == 43
     markdown = (Path(__file__).parents[1] / "src/resources/markdown/data-display/table.md").read_text()
     markers = [
         line.removeprefix("<!-- demo:").removesuffix(" -->") for line in markdown.splitlines() if line.startswith("<!-- demo:")

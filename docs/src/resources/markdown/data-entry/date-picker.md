@@ -25,10 +25,15 @@ components: [DatePicker, DateRangePicker]
 <!-- demo:date-picker-presets -->
 <!-- demo:date-picker-footer -->
 <!-- demo:date-picker-size -->
+<!-- demo:date-picker-custom-cells -->
+<!-- demo:date-picker-custom-panel -->
+<!-- demo:date-picker-external-panel -->
+<!-- demo:date-picker-buddhist-era -->
 <!-- demo:date-picker-status -->
 <!-- demo:date-picker-variant -->
 <!-- demo:date-picker-style-class -->
 <!-- demo:date-picker-placement -->
+<!-- demo:date-picker-prefix-suffix -->
 <!-- demo:date-picker-locale -->
 <!-- demo:date-picker-dash-state -->
 

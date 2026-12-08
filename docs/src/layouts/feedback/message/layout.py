@@ -136,9 +136,17 @@ def sequence():
     return dac.Space(
         [
             dac.Button("依次显示提示", id="message-sequence-open"),
-            dac.Fragment(dac.Message(id="message-sequence-first"), id="message-sequence-first-host"),
-            dac.Fragment(dac.Message(id="message-sequence-second"), id="message-sequence-second-host"),
-            dac.Fragment(id="message-sequence-third-host"),
+            dac.Message(id="message-sequence-notice", duration=1.5, n_close=0),
+            dcc.Store(id="message-sequence-step", data=0),
+        ]
+    )
+
+
+def standalone():
+    return dac.Space(
+        [
+            dac.Button("独立显示提示", id="message-standalone-open"),
+            dac.Fragment(id="message-standalone-output"),
         ]
     )
 
@@ -357,43 +365,43 @@ def finish_message_update(n_intervals, locale):
 """
 
 SEQUENCE_CALLBACK = """
-import uuid
-
 @app.callback(
-    Output("message-sequence-first-host", "children"),
+    Output("message-sequence-notice", "content"),
+    Output("message-sequence-notice", "type"),
+    Output("message-sequence-step", "data"),
+    Output("message-sequence-open", "disabled"),
     Input("message-sequence-open", "n_clicks"),
+    Input("message-sequence-notice", "n_close"),
+    State("message-sequence-step", "data"),
     prevent_initial_call=True,
 )
-def start_message_sequence(n_clicks):
-    return dac.Message(
-        "正在执行操作...",
-        id="message-sequence-first",
-        type="loading",
-        duration=1.5,
-        key=str(uuid.uuid4()),
+def advance_message_sequence(clicks, closes, step):
+    if ctx.triggered_id == "message-sequence-open":
+        if not clicks or step:
+            raise PreventUpdate
+        step = 1
+    elif closes and step:
+        step = (step + 1) % 4
+    else:
+        raise PreventUpdate
+    messages = (
+        (None, "info"),
+        ("正在执行操作...", "loading"),
+        ("加载完成", "success"),
+        ("操作已完成", "info"),
     )
+    content, kind = messages[step]
+    return content, kind, step, step != 0
+"""
 
+STANDALONE_CALLBACK = """
 @app.callback(
-    Output("message-sequence-second-host", "children"),
-    Input("message-sequence-first", "n_close"),
+    Output("message-standalone-output", "children"),
+    Input("message-standalone-open", "n_clicks"),
     prevent_initial_call=True,
 )
-def continue_message_sequence(n_close):
-    return dac.Message(
-        "加载完成",
-        id="message-sequence-second",
-        type="success",
-        duration=1.5,
-        key=str(uuid.uuid4()),
-    )
-
-@app.callback(
-    Output("message-sequence-third-host", "children"),
-    Input("message-sequence-second", "n_close"),
-    prevent_initial_call=True,
-)
-def finish_message_sequence(n_close):
-    return dac.Message("操作已完成", type="info", duration=1.5, key=str(uuid.uuid4()))
+def open_standalone(clicks):
+    return dac.Message("Hello, Ant Design!", type="info", config={}, key=f"standalone-{clicks}")
 """
 
 STYLE_CALLBACK = """
@@ -497,6 +505,7 @@ DEMOS = (
         "使用 n_close 对应 Ant Design onClose，在上一条关闭后显示下一条",
         sequence,
         python_callback=SEQUENCE_CALLBACK,
+        python_preamble="from dash.exceptions import PreventUpdate",
     ),
     DemoSpec(
         "message-semantic-style",
@@ -505,5 +514,13 @@ DEMOS = (
         "在 Python 中根据提示类型计算 styles 字典，再通过 Dash 回调显示提示。",
         semantic_style,
         python_callback=STYLE_CALLBACK,
+    ),
+    DemoSpec(
+        "message-standalone",
+        "message",
+        "独立提示",
+        "用独立 Message 实例演示静态提示的效果，不调用 React 静态方法。",
+        standalone,
+        python_callback=STANDALONE_CALLBACK,
     ),
 )

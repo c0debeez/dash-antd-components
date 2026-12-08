@@ -8,6 +8,18 @@ import dash_antd_components as dac
 
 from ...spec import DemoSpec
 
+BREADCRUMB_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.breadcrumb = dacfuncs.breadcrumb || {};
+
+dacfuncs.breadcrumb.stylesByItemCount = function (info) {
+    if ((info.props.items || []).length <= 2) return {};
+    return {
+        root: {border: "1px solid #F5EFFF", padding: 8, borderRadius: 4},
+        item: {color: "#8F87F1"}
+    };
+};
+"""
+
 
 def basic():
     return dac.Breadcrumb(
@@ -39,14 +51,8 @@ def with_icon():
 def with_params():
     return dac.Breadcrumb(
         items=[
-            {
-                "title": "用户",
-                "href": "/users",
-            },
-            {
-                "title": ":id",
-                "href": "/users/:id",
-            },
+            {"title": "用户"},
+            {"title": ":id"},
         ],
         params={"id": 1},
     )
@@ -104,6 +110,24 @@ def separator_component():
     )
 
 
+def routes_with_items():
+    return dac.Breadcrumb(
+        items=[
+            {"title": "首页", "path": "home"},
+            {
+                "title": "用户",
+                "path": "user",
+                "menu": {
+                    "items": [
+                        {"key": "user1", "label": "用户 1", "href": "#/home/user/user1"},
+                        {"key": "user2", "label": "用户 2", "href": "#/home/user/user2"},
+                    ],
+                },
+            },
+        ],
+    )
+
+
 def semantic_style():
     object_aria: dict[str, Any] = {"aria-label": "Breadcrumb with Object"}
     function_aria: dict[str, Any] = {"aria-label": "Breadcrumb with Function"}
@@ -133,7 +157,7 @@ def semantic_style():
             dac.Breadcrumb(
                 items=items,
                 classNames=class_names,
-                styles={"root": {"border": "1px solid #F5EFFF", "padding": 8, "borderRadius": 4}, "item": {"color": "#8F87F1"}},
+                styles={"function": "breadcrumb.stylesByItemCount"},
                 **function_aria,
             ),
         ],
@@ -176,7 +200,7 @@ def show_clicked_breadcrumb(active_key, count):
 DEMOS = (
     DemoSpec("breadcrumb-basic", "breadcrumb", "基本", "最简单的面包屑用法", basic),
     DemoSpec("breadcrumb-icon", "breadcrumb", "带有图标", "图标可出现在面包屑项目中", with_icon),
-    DemoSpec("breadcrumb-params", "breadcrumb", "带有参数", "通过 params 替换路径参数", with_params),
+    DemoSpec("breadcrumb-params", "breadcrumb", "带有参数", "通过 params 替换面包屑标题中的占位符", with_params),
     DemoSpec("breadcrumb-separator", "breadcrumb", "分隔符", "使用 separator 自定义分隔符", separator),
     DemoSpec("breadcrumb-dropdown", "breadcrumb", "带下拉菜单", "面包屑项目可以配置下拉菜单", dropdown),
     DemoSpec(
@@ -187,11 +211,19 @@ DEMOS = (
         separator_component,
     ),
     DemoSpec(
+        "breadcrumb-routes",
+        "breadcrumb",
+        "路由面包屑",
+        "用 items 的 title、path 和 menu 表达旧 routes 示例中的路径和子路由菜单，无需配置实际页面路由",
+        routes_with_items,
+    ),
+    DemoSpec(
         "breadcrumb-style-class",
         "breadcrumb",
         "自定义语义结构的样式和类",
-        "使用 Python 字典配置 classNames 和 styles，自定义语义结构的类名与样式。",
+        "对照字典样式和根据面包屑项数计算的函数样式",
         semantic_style,
+        javascript=BREADCRUMB_JS,
     ),
     DemoSpec(
         "breadcrumb-click-state",

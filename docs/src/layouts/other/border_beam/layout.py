@@ -1,10 +1,13 @@
 from __future__ import annotations
 
-from dash import html
+from dash import Input, Output, html
 
 import dash_antd_components as dac
 
+from ....config import ASSETS_PATH
 from ...spec import DemoSpec
+
+BEAM_STYLE_JS = (ASSETS_PATH / "js" / "other-border-beam-parity.js").read_text(encoding="utf-8")
 
 GRADIENT_PALETTES = {
     "ocean": [
@@ -40,16 +43,15 @@ GRADIENT_PALETTES = {
 }
 
 
-def panel(title, description, *, class_name="min-h-36"):
+def panel(title, description, *, class_name="min-h-36", bordered=True):
+    border = "border border-solid border-[var(--ant-color-border)] " if bordered else ""
     return html.Div(
         [
             dac.Title(title, level=5, className="m-0"),
             dac.Paragraph(description, className="mb-0 text-[var(--ant-color-text-secondary)]"),
         ],
         className=(
-            f"{class_name} relative flex flex-col justify-center rounded-lg "
-            "border border-solid border-[var(--ant-color-border)] "
-            "bg-[var(--ant-color-bg-container)] p-6"
+            f"{class_name} relative flex flex-col justify-center rounded-lg {border}bg-[var(--ant-color-bg-container)] p-6"
         ),
     )
 
@@ -69,7 +71,8 @@ def hover():
             "悬停卡片",
             "将鼠标移入容器后显示边框流光。",
         ),
-        className="opacity-0 transition-opacity group-hover:opacity-100",
+        id="border-beam-hover-host",
+        className="dac-other-beam-hover",
     )
 
 
@@ -90,6 +93,10 @@ def custom_container():
     )
 
 
+def gradient_stops(stops):
+    return [dac.Tag(f"{stop['color']} · {stop['percent']}%", color=stop["color"], variant="filled") for stop in stops]
+
+
 def gradient():
     return dac.Flex(
         [
@@ -107,7 +114,22 @@ def gradient():
                 block=True,
             ),
             dac.BorderBeam(
-                panel("BorderBeam", "停靠点使用公开的 0 到 100 输入范围。", class_name="min-h-40"),
+                dac.Card(
+                    dac.Flex(
+                        [
+                            dac.Flex(
+                                gradient_stops(GRADIENT_PALETTES["ocean"]),
+                                id="border-beam-gradient-stops",
+                                wrap=True,
+                                gap="small",
+                            ),
+                            dac.Text("停靠点使用公开的 0 到 100 输入范围。", type="secondary"),
+                        ],
+                        vertical=True,
+                        gap="small",
+                    ),
+                    title="BorderBeam",
+                ),
                 id="border-beam-gradient-preview",
                 color=GRADIENT_PALETTES["ocean"],
             ),
@@ -116,6 +138,17 @@ def gradient():
         vertical=True,
         style={"maxWidth": 560},
     )
+
+
+def register_gradient(app):
+    @app.callback(
+        Output("border-beam-gradient-preview", "color"),
+        Output("border-beam-gradient-stops", "children"),
+        Input("border-beam-palette", "value"),
+    )
+    def select_border_beam_palette(palette):
+        stops = GRADIENT_PALETTES.get(palette, GRADIENT_PALETTES["ocean"])
+        return stops, gradient_stops(stops)
 
 
 def duration():
@@ -147,7 +180,9 @@ def line_width():
         panel(
             "自定义线宽",
             "将 lineWidth 设置为 3，使流光宽度与容器边框相匹配。",
+            bordered=False,
         ),
+        id="border-beam-line-width-host",
         lineWidth=3,
     )
 
@@ -168,7 +203,8 @@ def count():
 
 def beam_items():
     return dac.BorderBeam(
-        panel("BorderBeam", "items", class_name="min-h-40"),
+        panel("独立流光配置", "两条流光使用不同的颜色、线宽和尺寸。", class_name="min-h-40"),
+        id="border-beam-items-preview",
         duration=8,
         items=[
             {"color": "#1677ff", "lineWidth": 2, "size": 80},
@@ -240,8 +276,23 @@ DEMOS = (
         "border-beam-hover",
         "border-beam",
         "鼠标悬浮时显示",
-        "默认隐藏流光，鼠标悬浮到容器时显示",
+        "流光在隐藏时暂停动画，鼠标悬浮到容器时继续播放",
         hover,
+        javascript=BEAM_STYLE_JS,
+    ),
+    DemoSpec(
+        "border-beam-count",
+        "border-beam",
+        "多条流光",
+        "通过 count 在容器边缘显示多条均匀分布的流光",
+        count,
+    ),
+    DemoSpec(
+        "border-beam-items",
+        "border-beam",
+        "独立流光配置",
+        "通过 items 为每条流光设置颜色、线宽和尺寸。",
+        beam_items,
     ),
     DemoSpec(
         "border-beam-custom-container",
@@ -256,15 +307,8 @@ DEMOS = (
         "渐变色",
         "切换六组渐变配色，color 的 percent 使用 0 到 100 的输入范围",
         gradient,
-        python_callback="""
-@app.callback(
-    Output("border-beam-gradient-preview", "color"),
-    Input("border-beam-palette", "value"),
-)
-def select_border_beam_palette(palette):
-    return GRADIENT_PALETTES.get(palette, GRADIENT_PALETTES["ocean"])
-""",
-        python_callback_dependencies=("GRADIENT_PALETTES",),
+        python_callback="register_gradient(app)",
+        python_callback_dependencies=("register_gradient",),
     ),
     DemoSpec(
         "border-beam-duration",
@@ -286,13 +330,7 @@ def select_border_beam_palette(palette):
         "线宽",
         "lineWidth 控制流光线宽，数字值按像素处理",
         line_width,
-    ),
-    DemoSpec(
-        "border-beam-count",
-        "border-beam",
-        "多条流光",
-        "通过 count 在容器边缘显示多条均匀分布的流光",
-        count,
+        javascript=BEAM_STYLE_JS,
     ),
     DemoSpec(
         "border-beam-dash-config",
@@ -303,5 +341,4 @@ def select_border_beam_palette(palette):
         python_callback=DASH_CONFIG_CALLBACK,
         source="dash",
     ),
-    DemoSpec("border-beam-items", "border-beam", "独立流光配置", "通过 items 为每条流光设置颜色、线宽和尺寸。", beam_items),
 )

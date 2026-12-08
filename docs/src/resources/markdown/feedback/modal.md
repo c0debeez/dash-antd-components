@@ -11,19 +11,35 @@ components: [Modal, ModalConfirm]
 
 <!-- demo:modal-basic -->
 
+<!-- demo:modal-async-close -->
+
 <!-- demo:modal-custom-footer -->
+
+<!-- demo:modal-mask -->
 
 <!-- demo:modal-loading -->
 
+<!-- demo:modal-footer-render -->
+
+<!-- demo:modal-context -->
+
+<!-- demo:modal-locale -->
+
+<!-- demo:modal-manual -->
+
+<!-- demo:modal-position -->
+
 <!-- demo:modal-button-props -->
+
+<!-- demo:modal-draggable -->
 
 <!-- demo:modal-width -->
 
 <!-- demo:modal-confirm -->
 
-<!-- demo:modal-async-close -->
+<!-- demo:modal-confirmation -->
 
-<!-- demo:modal-mask -->
+<!-- demo:modal-route -->
 
 <!-- demo:modal-semantic-style -->
 

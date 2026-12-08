@@ -6,6 +6,7 @@ from dash import html
 
 import dash_antd_components as dac
 
+from ....callbacks.data_entry.upload import MANUAL_UPLOAD_CALLBACK, image_preview_source
 from ...spec import DemoSpec
 
 SERVER_UPLOAD_ACTION = "/api/upload"
@@ -300,7 +301,8 @@ def custom_preview():
         action=SERVER_UPLOAD_ACTION,
         listType="picture",
         defaultFileList=PICTURE_FILE_LIST[:1],
-        previewFile={"function": "upload.previewFile"},
+        accept="image/*",
+        previewFile={"function": "dataEntryUpload.imageThumbnail"},
     )
 
 
@@ -335,6 +337,98 @@ def picture_style():
         ],
         vertical=True,
         gap="large",
+    )
+
+
+def photo_preview(id_):
+    return dac.Modal(
+        html.Img(id=f"{id_}-image", alt="图片预览", style={"width": "100%"}),
+        id=f"{id_}-preview",
+        title="图片预览",
+        open=False,
+        footer=None,
+    )
+
+
+def photo_wall():
+    id_ = "upload-photo-wall-control"
+    return html.Div(
+        [
+            dac.Upload(
+                dac.Button("添加照片", icon=dac.Icon(icon="plus-outlined"), type="text"),
+                id=id_,
+                action=SERVER_UPLOAD_ACTION,
+                listType="picture-card",
+                fileList=[],
+                accept="image/*",
+                multiple=True,
+            ),
+            photo_preview(id_),
+        ]
+    )
+
+
+def crop_list():
+    id_ = "upload-crop-list-control"
+    return html.Div(
+        [
+            dac.ImgCrop(
+                dac.Upload(
+                    dac.Button("添加照片", icon=dac.Icon(icon="plus-outlined"), type="text"),
+                    id=id_,
+                    action=SERVER_UPLOAD_ACTION,
+                    listType="picture-card",
+                    fileList=[],
+                    accept="image/*",
+                    multiple=True,
+                ),
+                rotationSlider=True,
+                modalTitle="裁切图片",
+            ),
+            photo_preview(id_),
+        ]
+    )
+
+
+def manual_upload():
+    return html.Div(
+        dac.Flex(
+            [
+                dac.Upload(
+                    dac.Button("选择文件", icon=dac.Icon(icon="upload-outlined")),
+                    id="upload-manual-queue",
+                    multiple=True,
+                    fileList=[],
+                    beforeUpload={"function": "dataEntryUpload.queue"},
+                ),
+                dac.Button("开始上传", id="upload-manual-send", type="primary", disabled=True),
+            ],
+            vertical=True,
+            align="flex-start",
+            gap="small",
+        ),
+        id="upload-manual-host",
+    )
+
+
+def transform_upload():
+    return dac.Upload(
+        dac.Button("选择图片", icon=dac.Icon(icon="upload-outlined")),
+        id="upload-transform-control",
+        action=SERVER_UPLOAD_ACTION,
+        accept="image/png,image/jpeg",
+        listType="picture",
+        beforeUpload={"function": "dataEntryUpload.watermark", "options": {"text": "示例水印"}},
+    )
+
+
+def simulated_oss():
+    return dac.Upload(
+        dac.Button("选择文件", icon=dac.Icon(icon="upload-outlined")),
+        id="upload-oss-control",
+        action=SERVER_UPLOAD_ACTION,
+        name="file",
+        customRequest={"function": "dataEntryUpload.mockOss"},
     )
 
 
@@ -571,6 +665,106 @@ dacfuncs.upload.sortableItem = function (originNode, file, fileList) {
 
 """
 
+PARITY_UPLOAD_JS = """var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataEntryUpload = dacfuncs.dataEntryUpload || {};
+const queuedFiles = new WeakMap();
+
+async function postUpload(action, body, signal) {
+    const response = await fetch(action, {method: "POST", body, signal});
+    if (!response.ok) throw new Error(`Upload HTTP ${response.status}`);
+    const result = await response.json();
+    if (!result.success) throw new Error("Upload failed");
+    return result;
+}
+
+dacfuncs.dataEntryUpload.queue = function (fileOrList) {
+    const host = document.getElementById("upload-manual-host");
+    if (!host) return false;
+    if (!queuedFiles.has(host)) queuedFiles.set(host, new Map());
+    const files = queuedFiles.get(host);
+    if (!Array.isArray(fileOrList)) {
+        files.set(fileOrList.uid, fileOrList);
+        return false;
+    }
+    const current = new Set(fileOrList.map(item => item.uid));
+    for (const uid of files.keys()) if (!current.has(uid)) files.delete(uid);
+    return Promise.all(fileOrList.map(async item => {
+        if (item.status === "done") return item;
+        const file = files.get(item.uid);
+        if (!file) return {...item, status: "error"};
+        const body = new FormData();
+        body.append("file", file);
+        try {
+            const response = await postUpload("/api/upload", body);
+            files.delete(item.uid);
+            return {...item, status: "done", response};
+        } catch (error) {
+            return {...item, status: "error", response: error.message};
+        }
+    }));
+};
+
+dacfuncs.dataEntryUpload.watermark = function (file, options) {
+    if (!["image/jpeg", "image/png"].includes(file.type)) return "LIST_IGNORE";
+    return createImageBitmap(file).then(async image => {
+        try {
+        const canvas = document.createElement("canvas");
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const context = canvas.getContext("2d");
+        context.drawImage(image, 0, 0);
+        const height = Math.min(image.height, Math.max(18, Math.floor(image.height / 8)));
+        context.fillStyle = "rgba(0,0,0,.55)";
+        context.fillRect(0, image.height - height, image.width, height);
+        context.fillStyle = "#fff";
+        context.font = `${Math.floor(height * 0.65)}px sans-serif`;
+        context.textBaseline = "middle";
+        context.fillText(options.text, 4, image.height - height / 2, Math.max(1, image.width - 8));
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+        if (!blob) return "LIST_IGNORE";
+        return new File([blob], file.name.replace(/\\.[^.]+$/, "") + "-watermarked.png", {type: blob.type});
+        } finally {
+            image.close();
+        }
+    }, () => "LIST_IGNORE");
+};
+
+dacfuncs.dataEntryUpload.mockOss = function (request) {
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+        // A real application obtains these fields from its backend; these values are inert.
+        const form = new FormData();
+        const key = `demo/${request.file.name}`;
+        form.append("key", key);
+        form.append("policy", "DEMO_POLICY");
+        form.append("signature", "DEMO_SIGNATURE");
+        form.append(request.filename, request.file);
+        try {
+            const response = await postUpload(request.action, form, controller.signal);
+            request.onSuccess({...response, key, simulated: true});
+        } catch (error) {
+            if (!controller.signal.aborted) request.onError(error);
+        }
+    }, 250);
+    return {abort() { clearTimeout(timer); controller.abort(); }};
+};
+
+dacfuncs.dataEntryUpload.imageThumbnail = function (file) {
+    return createImageBitmap(file).then(image => {
+        try {
+        const scale = Math.min(1, 160 / Math.max(image.width, image.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL("image/png");
+        } finally {
+            image.close();
+        }
+    }, () => "");
+};
+"""
+
 BASIC_CALLBACK = """
 from fastapi import HTTPException, Request
 
@@ -628,7 +822,9 @@ app.clientside_callback(
     prevent_initial_call=True,
 )
 """
-SORTABLE_JS = UPLOAD_JS + """
+SORTABLE_JS = (
+    UPLOAD_JS
+    + """
 // upload-drag-sorting.js
 (function () {
     window.dash_clientside = window.dash_clientside || {};
@@ -641,6 +837,7 @@ SORTABLE_JS = UPLOAD_JS + """
     };
 })();
 """
+)
 
 AVATAR_CALLBACK = """
 AVATAR_CONTENT_TYPES = {"image/jpeg", "image/png"}
@@ -825,6 +1022,48 @@ def show_upload_state(
 
 DEMOS = (
     DemoSpec(
+        "upload-photo-wall",
+        "upload",
+        "照片墙",
+        "使用受控照片列表上传、预览和移除图片。",
+        photo_wall,
+        python_callback=image_preview_source("upload-photo-wall-control"),
+    ),
+    DemoSpec(
+        "upload-crop-list",
+        "upload",
+        "上传前裁切图片",
+        "在照片列表中裁切并上传图片，保留和预览多张裁切结果。",
+        crop_list,
+        python_callback=image_preview_source("upload-crop-list-control"),
+    ),
+    DemoSpec(
+        "upload-manual",
+        "upload",
+        "手动上传",
+        "选中文件后先加入队列，点击开始上传才向站内接口发送文件。",
+        manual_upload,
+        javascript=PARITY_UPLOAD_JS,
+        python_callback=MANUAL_UPLOAD_CALLBACK,
+        python_preamble="from dash import Input, Output, State, html\nimport dash_antd_components as dac",
+    ),
+    DemoSpec(
+        "upload-transform",
+        "upload",
+        "上传前转换文件",
+        "在浏览器内添加水印并转成 PNG，然后上传转换后的文件。",
+        transform_upload,
+        javascript=PARITY_UPLOAD_JS,
+    ),
+    DemoSpec(
+        "upload-oss",
+        "upload",
+        "阿里云 OSS（本地模拟）",
+        "演示对象键和模拟签名字段的表单上传；只向站内接口发送，不使用真实凭据。",
+        simulated_oss,
+        javascript=PARITY_UPLOAD_JS,
+    ),
+    DemoSpec(
         "upload-basic",
         "upload",
         "点击上传",
@@ -876,9 +1115,9 @@ DEMOS = (
         "upload-custom-preview",
         "upload",
         "自定义预览",
-        "使用命名浏览器函数生成自定义缩略图",
+        "在浏览器中根据所选图片生成缩略图。",
         custom_preview,
-        javascript=UPLOAD_JS,
+        javascript=PARITY_UPLOAD_JS,
     ),
     DemoSpec(
         "upload-picture-style",

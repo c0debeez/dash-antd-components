@@ -249,7 +249,9 @@ export interface TabsProps extends DashBaseProps, CommonProps, PersistenceProps 
     clickedKey?: string;
     /** Number of times a tab was clicked. */
     n_clicks?: number;
-    /** Last editable-card action. */
+    /** Number of editable-card actions. Use as a callback input to observe repeated identical actions. Read-only. */
+    n_edit?: number;
+    /** Last editable-card action. Read with n_edit to handle repeated actions. */
     editAction?: "add" | "remove";
     /** Key removed by an editable-card action. */
     editedKey?: string;

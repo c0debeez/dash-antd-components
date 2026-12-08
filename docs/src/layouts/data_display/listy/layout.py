@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import TypedDict
 
+from dash import html
+
 import dash_antd_components as dac
 
 from ....utils.clientside_source import bundled_clientside_script
@@ -206,6 +208,32 @@ def virtual():
     )
 
 
+def horizontal():
+    return dac.Listy(
+        id="listy-horizontal",
+        items=[
+            {
+                "id": index,
+                "children": dac.Flex(
+                    [
+                        html.Span(f"User {index}", style={"width": 100}),
+                        html.Span(f"user.{index}@ant.design", style={"width": 200}),
+                        html.Span(f"{index} Zhongshan Road, Hangzhou", style={"width": 390}),
+                        dac.Tag("Active" if index % 2 else "Inactive", color="green" if index % 2 else "default"),
+                    ],
+                    align="center",
+                    gap="middle",
+                ),
+            }
+            for index in range(100)
+        ],
+        rowKey="id",
+        height=260,
+        scrollWidth=960,
+        virtual=True,
+    )
+
+
 def sortable_item(item_id: int, index: int):
     return {
         "id": item_id,
@@ -332,6 +360,14 @@ def imperative_scroll():
                 [
                     dac.Button("回到顶部", id="listy-scroll-top"),
                     dac.Button("定位第 151 项", id="listy-scroll-item", type="primary"),
+                    dac.Select(
+                        id="listy-scroll-group-select",
+                        options=[{"label": f"Group {group}", "value": f"Group {group}"} for group in range(1, 9)],
+                        value="Group 3",
+                        style={"width": 110},
+                    ),
+                    dac.Button("定位分组", id="listy-scroll-group"),
+                    dac.Segmented(id="listy-scroll-align", options=["top", "bottom", "auto"], value="top"),
                 ],
                 wrap=True,
             ),
@@ -341,7 +377,13 @@ def imperative_scroll():
                 height=360,
                 rowKey="id",
                 virtual=True,
+                sticky=True,
+                group={
+                    "key": {"function": "dataDisplayListy.groupKey"},
+                    "title": {"function": "dataDisplayListy.groupTitle"},
+                },
             ),
+            html.Output("scrollTop: 0 px", id="listy-scroll-position"),
         ],
         vertical=True,
         gap="middle",
@@ -349,18 +391,41 @@ def imperative_scroll():
 
 
 SCROLL_CALLBACK = """
+from dash import Input, Output, State, ctx
+
 @app.callback(
     Output("listy-scroll-demo", "scrollTo"),
     Input("listy-scroll-top", "n_clicks"),
     Input("listy-scroll-item", "n_clicks"),
+    Input("listy-scroll-group", "n_clicks"),
+    State("listy-scroll-group-select", "value"),
+    State("listy-scroll-align", "value"),
     prevent_initial_call=True,
 )
-def scroll_listy(_top, _item):
+def scroll_listy(_top, _item, _group, group, align):
     if ctx.triggered_id == "listy-scroll-item":
-        return {"key": "item-150", "align": "top"}
+        return {"key": "item-150", "align": align}
+    if ctx.triggered_id == "listy-scroll-group":
+        return {"groupKey": group, "align": align}
     return 0
+
+app.clientside_callback(
+    'position => "scrollTop: " + Math.round(position?.scrollTop ?? 0) + " px"',
+    Output("listy-scroll-position", "children"),
+    Input("listy-scroll-demo", "scrollPosition"),
+)
 """
 
+SCROLL_GROUP_JS = """
+var dacfuncs = window.dashAntdFunctions = window.dashAntdFunctions || {};
+dacfuncs.dataDisplayListy = dacfuncs.dataDisplayListy || {};
+dacfuncs.dataDisplayListy.groupKey = function (item) {
+    return item.group;
+};
+dacfuncs.dataDisplayListy.groupTitle = function (groupKey) {
+    return groupKey;
+};
+"""
 INFINITE_CALLBACK = """
 @app.callback(
     Output("listy-infinite-demo", "items"),
@@ -420,6 +485,13 @@ DEMOS = (
         virtual,
     ),
     DemoSpec(
+        "listy-horizontal",
+        "listy",
+        "横向滚动",
+        "为虚拟列表设置 scrollWidth，横向滚动查看超出容器宽度的列。",
+        horizontal,
+    ),
+    DemoSpec(
         "listy-drag-sorting",
         "listy",
         "拖拽排序",
@@ -462,8 +534,9 @@ DEMOS = (
         "listy-scroll-to",
         "listy",
         "命令式滚动",
-        "通过 Dash 回调更新 scrollTo，定位列表顶部或指定数据项。",
+        "定位到顶部、指定数据项或分组，选择对齐方式并查看实时 scrollTop。",
         imperative_scroll,
         python_callback=SCROLL_CALLBACK,
+        javascript=SCROLL_GROUP_JS,
     ),
 )

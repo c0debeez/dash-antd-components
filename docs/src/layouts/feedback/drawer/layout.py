@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dash import html
+from dash import dcc, html
 
 import dash_antd_components as dac
 
@@ -131,21 +131,17 @@ def resizable():
 def loading():
     return dac.Flex(
         [
-            dac.Switch(
-                id="drawer-loading-control",
-                checked=True,
-                checkedChildren="加载中",
-                unCheckedChildren="显示内容",
-            ),
             open_button("drawer-loading-open"),
             dac.Drawer(
                 content(),
                 id="drawer-loading",
                 title="加载中的抽屉",
                 open=False,
-                loading=True,
+                loading=False,
+                extra=dac.Button("重新加载", id="drawer-loading-reload"),
                 destroyOnHidden=True,
             ),
+            dcc.Interval(id="drawer-loading-timer", interval=2000, max_intervals=1, disabled=True),
         ],
         vertical=True,
         gap="medium",
@@ -233,6 +229,17 @@ def form_in_drawer():
                             rules=[{"required": True, "message": "请选择所有者"}],
                         ),
                         dac.FormItem(
+                            dac.Input(placeholder="https://example.com"),
+                            name="url",
+                            label="网址",
+                            rules=[{"type": "url"}],
+                        ),
+                        dac.FormItem(
+                            dac.DateRangePicker(style={"width": "100%"}),
+                            name="date_range",
+                            label="日期范围",
+                        ),
+                        dac.FormItem(
                             dac.TextAreaInput(rows=4, placeholder="请输入描述"),
                             name="description",
                             label="描述",
@@ -261,13 +268,28 @@ def form_in_drawer():
 def profile():
     return dac.Flex(
         [
-            dac.Button("查看资料", id="drawer-profile-open", type="link"),
+            dac.Flex(
+                [
+                    dac.Flex(
+                        [
+                            dac.Text(name),
+                            dac.Button("查看资料", id={"type": "drawer-profile-open", "name": name}, type="link"),
+                        ],
+                        justify="space-between",
+                        align="center",
+                    )
+                    for name in ("Lily", "Liam")
+                ],
+                vertical=True,
+                gap="small",
+                style={"width": "100%"},
+            ),
             dac.Drawer(
                 [
                     dac.Title("用户资料", level=4),
                     dac.Descriptions(
                         items=[
-                            {"key": "name", "label": "姓名", "children": "Lily"},
+                            {"key": "name", "label": "姓名", "children": dac.Text(id="drawer-profile-name")},
                             {"key": "account", "label": "账户", "children": "AntDesign@example.com"},
                             {"key": "city", "label": "城市", "children": "杭州"},
                             {"key": "country", "label": "国家", "children": "中国"},
@@ -282,7 +304,6 @@ def profile():
                 id="drawer-profile",
                 size=640,
                 placement="right",
-                closable=False,
                 open=False,
             ),
         ],
@@ -344,7 +365,12 @@ def sizes():
                 placement="right",
                 size="default",
                 open=False,
-                extra=dac.Space([dac.Button("取消"), dac.Button("确定", type="primary")]),
+                footer=dac.Space(
+                    [
+                        dac.Button("取消", id="drawer-size-cancel"),
+                        dac.Button("确定", id="drawer-size-ok", type="primary"),
+                    ]
+                ),
             ),
         ],
         vertical=True,
@@ -538,11 +564,26 @@ def show_resize_state(size, starts, ends):
 
 LOADING_CALLBACK = """
 @app.callback(
+    Output("drawer-loading", "open"),
     Output("drawer-loading", "loading"),
-    Input("drawer-loading-control", "checked"),
+    Output("drawer-loading-timer", "disabled"),
+    Output("drawer-loading-timer", "n_intervals"),
+    Input("drawer-loading-open", "n_clicks"),
+    Input("drawer-loading-reload", "n_clicks"),
+    Input("drawer-loading", "n_close"),
+    Input("drawer-loading-timer", "n_intervals"),
+    prevent_initial_call=True,
 )
-def update_drawer_loading(loading):
-    return loading
+def update_drawer_loading(_, reloads, __, ticks):
+    if ctx.triggered_id == "drawer-loading-open":
+        return True, True, False, 0
+    if ctx.triggered_id == "drawer-loading-reload" and reloads:
+        return no_update, True, False, 0
+    if ctx.triggered_id == "drawer-loading-timer" and ticks:
+        return no_update, False, True, no_update
+    if ctx.triggered_id == "drawer-loading":
+        return False, False, True, 0
+    return (no_update,) * 4
 """
 
 EXTRA_CALLBACK = """
@@ -571,11 +612,36 @@ def control_form_drawer(_open, _cancel, _submit):
 
 SIZE_CALLBACK = """
 @app.callback(
+    Output("drawer-size", "open"),
+    Input("drawer-size-open", "n_clicks"),
+    Input("drawer-size-cancel", "n_clicks"),
+    Input("drawer-size-ok", "n_clicks"),
+    prevent_initial_call=True,
+)
+def control_size_drawer(open_clicks, cancel_clicks, ok_clicks):
+    if not ctx.triggered[0]["value"]:
+        return no_update
+    return ctx.triggered_id == "drawer-size-open"
+
+@app.callback(
     Output("drawer-size", "size"),
     Input("drawer-size-control", "value"),
 )
 def update_drawer_size(value):
     return value
+"""
+
+PROFILE_CALLBACK = """
+@app.callback(
+    Output("drawer-profile", "open"),
+    Output("drawer-profile-name", "children"),
+    Input({"type": "drawer-profile-open", "name": ALL}, "n_clicks"),
+    prevent_initial_call=True,
+)
+def open_profile(clicks):
+    if not any(clicks) or not isinstance(ctx.triggered_id, dict):
+        return no_update, no_update
+    return True, ctx.triggered_id["name"]
 """
 
 STATE_CALLBACK = """
@@ -624,9 +690,9 @@ DEMOS = (
         "drawer-loading",
         "drawer",
         "加载中",
-        "loading 使用内置 Skeleton 展示内容加载状态",
+        "打开后自动恢复正文，也可以在抽屉内重新加载。",
         loading,
-        python_callback=(open_callback_source("drawer-loading-open", "drawer-loading") + LOADING_CALLBACK),
+        python_callback=LOADING_CALLBACK,
     ),
     DemoSpec(
         "drawer-extra",
@@ -658,7 +724,7 @@ DEMOS = (
         "信息预览抽屉",
         "使用 Descriptions 在抽屉中展示用户资料",
         profile,
-        python_callback=open_callback_source("drawer-profile-open", "drawer-profile"),
+        python_callback=PROFILE_CALLBACK,
     ),
     DemoSpec(
         "drawer-nested",
@@ -677,7 +743,7 @@ DEMOS = (
         "预设宽度",
         "size 支持预设值、数字、像素、百分比和视口单位",
         sizes,
-        python_callback=open_callback_source("drawer-size-open", "drawer-size") + SIZE_CALLBACK,
+        python_callback=SIZE_CALLBACK,
     ),
     DemoSpec(
         "drawer-mask",

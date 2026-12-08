@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from inspect import getsource
 
 from dash import ALL, Input, Output, State, ctx, no_update
 from dash.exceptions import PreventUpdate
@@ -65,6 +66,73 @@ SCROLL_TO_BIO_JS = """function (clicks) {
     }
     return window.dash_clientside.no_update;
 }"""
+
+PRIME_VALIDATION_JS = """function (value, tip, error) {
+    return value === 11 ? ["success", tip] : ["error", error];
+}"""
+
+
+def register_silent_validation(app):
+    app.clientside_callback(
+        "function (valid) { return !valid; }",
+        Output("form-validate-only-submit", "disabled"),
+        Input("form-validate-only-form", "valid"),
+    )
+
+    @app.callback(
+        Output("form-validate-only-result", "code"),
+        Input("form-validate-only-form", "n_submit"),
+        State("form-validate-only-form", "values"),
+        prevent_initial_call=True,
+    )
+    def show_silent_submission(_, values):
+        return json.dumps(values, ensure_ascii=False)
+
+
+def parent_fields_form(value, label):
+    return dac.Form(
+        dac.FormItem(dac.Input(id="form-parent-fields-input", value=value), name="username", label=label),
+        id="form-parent-fields-form",
+        initialValues={"username": value},
+        fields=[{"name": ["username"], "value": value}],
+    )
+
+
+def register_parent_fields(app):
+    @app.callback(
+        Output("form-parent-fields-form", "fields"),
+        Output("form-parent-fields-result", "code"),
+        Input("form-parent-fields-form", "fields"),
+        Input("form-parent-fields-fill", "n_clicks"),
+    )
+    def sync_parent_fields(fields, _):
+        if ctx.triggered_id == "form-parent-fields-fill":
+            fields = [{"name": ["username"], "value": "alice"}]
+            update = fields
+        else:
+            update = no_update
+        values = {".".join(map(str, field["name"])): field.get("value") for field in fields or []}
+        return update, json.dumps(values, ensure_ascii=False, indent=2)
+
+
+def register_prime_validation(app):
+    app.clientside_callback(
+        PRIME_VALIDATION_JS,
+        Output("form-prime-field", "validateStatus"),
+        Output("form-prime-field", "help"),
+        Input("form-prime-number", "value"),
+        State("form-prime-tip", "data"),
+        State("form-prime-error", "data"),
+    )
+
+
+SILENT_VALIDATION_CALLBACK = getsource(register_silent_validation) + "\nregister_silent_validation(app)"
+PARENT_FIELDS_CALLBACK = getsource(register_parent_fields) + "\nregister_parent_fields(app)"
+MANUAL_VALIDATION_CALLBACK = (
+    f"PRIME_VALIDATION_JS = {PRIME_VALIDATION_JS!r}\n\n"
+    + getsource(register_prime_validation)
+    + "\nregister_prime_validation(app)"
+)
 
 
 def credential_validation_feedback(username, password):
@@ -240,6 +308,9 @@ def disabled():
 
 
 def register_callbacks(app):  # noqa: C901
+    register_silent_validation(app)
+    register_parent_fields(app)
+    register_prime_validation(app)
     register_passenger_callbacks(app)
     register_nested_callbacks(app)
     register_sortable_callbacks(app)

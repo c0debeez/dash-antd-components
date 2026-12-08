@@ -35,7 +35,7 @@ def copywriting():
             dac.Rate(
                 id="rate-copywriting",
                 value=3,
-                tooltips=RATE_DESCRIPTIONS,
+                tooltips=[RATE_DESCRIPTIONS[0], {"title": RATE_DESCRIPTIONS[1], "placement": "top"}, *RATE_DESCRIPTIONS[2:]],
             ),
             html.Span(
                 RATE_DESCRIPTIONS[2],

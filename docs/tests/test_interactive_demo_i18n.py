@@ -18,7 +18,9 @@ from src.callbacks.navigation.dropdown import register_callbacks as register_dro
 
 def callback_by_name(app, name):
     return next(
-        entry["callback"].__wrapped__ for entry in app.callback_map.values() if entry["callback"].__wrapped__.__name__ == name
+        callback.__wrapped__
+        for entry in app.callback_map.values()
+        if (callback := entry.get("callback")) is not None and callback.__wrapped__.__name__ == name
     )
 
 
@@ -64,7 +66,9 @@ def test_other_interactive_examples_use_current_locale():
         register(app)
 
     assert callback_by_name(app, "update_first_card_tab")("tab1", "en-us") == "Content 1"
-    assert callback_by_name(app, "toggle_result_status")(1, "en-us") == ("success", "Operation successful")
+    toggle_result = callback_by_name(app, "toggle_result_status")
+    assert toggle_result(1, "en-us") == ("error", "Operation failed")
+    assert toggle_result(2, "en-us") == ("success", "Operation successful")
     assert callback_by_name(app, "update_notification")(2, "en-us")[0] == "Notification updated 2 times"
     assert callback_by_name(app, "show_dropdown_selection")([], "en-us") == "Nothing selected"
 
@@ -81,8 +85,8 @@ def test_notification_basic_returns_localized_component(monkeypatch):
     chinese = render([1, None, None, None], "zh-cn")
     assert english.title == "Success notification"
     assert chinese.title == "成功通知"
-    assert english.to_plotly_json()["props"]["key"] == "success"
-    assert "operation" not in english.to_plotly_json()["props"]
+    assert english.notificationKey == "success"
+    assert english.operation == "open"
 
 
 def test_notification_state_displays_only_click_and_close_counts():
@@ -113,7 +117,7 @@ def test_simulated_stream_uses_current_locale():
 
 
 def test_button_auto_loading_uses_english_labels_in_browser(dash_duo):
-    server = create_app()
+    server = create_app({"testing": True, "dev_tools": False})
     dash_duo.start_server(server.state.dash)
     dash_duo.driver.execute_script("localStorage.setItem('preferences', JSON.stringify({theme: 'light', locale: 'en-us'}));")
     dash_duo.driver.get(f"{dash_duo.server_url}/components/button")
@@ -129,7 +133,7 @@ def test_button_auto_loading_uses_english_labels_in_browser(dash_duo):
 
 
 def test_message_update_uses_english_labels_in_browser(dash_duo):
-    server = create_app()
+    server = create_app({"testing": True, "dev_tools": False})
     dash_duo.start_server(server.state.dash)
     dash_duo.driver.execute_script("localStorage.setItem('preferences', JSON.stringify({theme: 'light', locale: 'en-us'}));")
     dash_duo.driver.get(f"{dash_duo.server_url}/components/message")

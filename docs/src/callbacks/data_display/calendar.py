@@ -2,25 +2,20 @@
 
 from __future__ import annotations
 
-from dash import Input, Output, State
-
-from ...utils.i18n import normalize_locale
+from dash import Input, Output, State, no_update
 
 
 def register_callbacks(app):
     @app.callback(
+        Output("calendar-select-panel", "children"),
         Output("calendar-select-alert", "title"),
-        inputs={
-            "value": Input("calendar-select", "value"),
-            "source": Input("calendar-select", "selectSource"),
-            "preferences": State("preferences", "data"),
-        },
+        Input("calendar-select", "value"),
+        Input("calendar-select", "selectSource"),
+        State("calendar-select-labels", "data"),
     )
-    def show_calendar_selection(value, source, preferences):
-        english = normalize_locale(preferences) == "en-us"
-        prefix = "You selected date" if english else "您选择的日期"
-        source_label = "source" if english else "来源"
-        return f"{prefix}: {value} ({source_label}: {source or '-'})"
+    def show_calendar_selection(value, source, labels):
+        selected = f"{labels['selected']}: {value}" if source == "date" else no_update
+        return f"{labels['panel']}: {value}", selected
 
     @app.callback(
         Output("calendar-state-output", "code"),

@@ -2,62 +2,17 @@
 
 from __future__ import annotations
 
-import time
-
-from dash import Input, Output, State, ctx, html, no_update
-
-import dash_antd_components as dac
+from dash import Input, Output, State, ctx, no_update
 
 from ...utils.i18n import normalize_locale
+from .select import mock_search_callback, register_mock_search
 
-ASYNC_USERS = [
-    {
-        "login": "afc163",
-        "avatar": "https://github.com/afc163.png?size=40",
-    },
-    {
-        "login": "zombieJ",
-        "avatar": "https://github.com/zombieJ.png?size=40",
-    },
-    {
-        "login": "yesmeck",
-        "avatar": "https://github.com/yesmeck.png?size=40",
-    },
-    {
-        "login": "MadCcc",
-        "avatar": "https://github.com/MadCcc.png?size=40",
-    },
-]
+ASYNC_USERS = ("afc163", "ant-design", "zombieJ", "yesmeck", "MadCcc")
+ASYNC_CALLBACK = mock_search_callback("mentions-async-control", ASYNC_USERS)
 
 
 def register_callbacks(app):
-    @app.callback(
-        Output("mentions-async-control", "options"),
-        Input("mentions-async-control", "searchValue"),
-        State("mentions-async-control", "searchValue"),
-        prevent_initial_call=True,
-        running=[(Output("mentions-async-control", "loading"), True, False)],
-    )
-    def load_mention_users(_, query):
-        if not query:
-            return []
-        time.sleep(0.35)
-        query = query.casefold()
-        return [
-            {
-                "value": user["login"],
-                "label": dac.Flex(
-                    [
-                        dac.Avatar(src=user["avatar"], size=20),
-                        html.Span(user["login"]),
-                    ],
-                    align="center",
-                    gap="small",
-                ),
-            }
-            for user in ASYNC_USERS
-            if query in user["login"].casefold()
-        ]
+    register_mock_search(app, "mentions-async-control", ASYNC_USERS)
 
     @app.callback(
         Output("mentions-form-output", "code"),
