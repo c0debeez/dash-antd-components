@@ -298,7 +298,8 @@ Project.toml
 
 # Generated package artifacts; keep only maintained Python sources tracked.
 dash_antd_components/*
-!docs/src/resources/locales/docs.pot
+# Optional local link to the separate documentation repository.
+/docs
 !dash_antd_components/__init__.py
 !dash_antd_components/prompts/
 !dash_antd_components/prompts/*.py

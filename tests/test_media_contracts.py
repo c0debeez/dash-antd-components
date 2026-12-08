@@ -40,15 +40,6 @@ def test_media_engines_are_registered_as_separate_lazy_chunks():
         assert "media-skin" in (ROOT / "dash_antd_components" / name).read_text(encoding="utf-8")
 
 
-def test_media_docs_have_separate_pages_and_demos():
-    from docs.src.layouts.registry import page_demos
-    from docs.src.utils.catalog import PAGES_BY_KEY
-
-    for name in ("audio-player", "video-player"):
-        assert name in PAGES_BY_KEY
-        assert len(page_demos(name)) == 2
-
-
 def test_media_controls_follow_config_provider_locale():
     result = subprocess.run(
         ["node", str(ROOT / "tests/js/media-locale.cjs")],

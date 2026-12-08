@@ -5,13 +5,13 @@ This file is the operational handoff for agents working in this repository. Read
 ## Repository State
 
 - The worktree is intentionally dirty and contains a large, connected migration. Never reset, restore, or delete changes just because they are uncommitted.
-- The docs application and Vercel root live in `docs/`. Python dependencies and tasks are declared in `docs/pyproject.toml` and share the root `uv.lock` and `.venv` locally. The root `tool.uv.sources` override selects the editable component for local development; standalone docs deployment installs the pinned component and splash-plugin releases from PyPI without parent/sibling checkouts. Do not add workspace/path overrides to `docs/pyproject.toml`. Docs-only JavaScript tools live in `docs/package.json` and share the root pnpm lockfile. Do not add docs dependencies to the component's published runtime requirements.
+- The docs app and Vercel configuration live in the separate `dash-antd-components-docs` repository. A local `docs` symlink is optional and ignored by Git. The docs repository has its own Python and JavaScript environments and installs pinned component and splash-plugin releases from PyPI. Do not add docs dependencies to the component's published runtime requirements.
 - Do not commit or stage changes unless explicitly asked; leave the worktree dirty and summarize your edits (files touched, commands run, remaining failures) in your final handoff message.
 - Work with edits already present in a file. Do not use `git checkout --`, `git reset --hard`, or broad generated-file cleanup.
 - Current package version is `0.1.5`; the React package is `dash-ant-design` and the Python namespace is `dash_antd_components`.
 - Ant Design is pinned to `^6.7.3`. The component requires Dash `>=3.0.0`, builds against React/ReactDOM `18.3.1` and React 18 type definitions, and does not change Dash's selected React runtime on import. React 19 remains optional. Docs development and tests pin Dash `4.5.2`, default to React `18.3.1` and require Python `>=3.13`. PDFViewer and its dependencies/resources/examples are removed; do not restore them.
-- Devtools Plus is a docs-only PyPI dependency declared in `docs/pyproject.toml` and resolved in the root `uv.lock`. Use the upstream release without a Git/path source override, custom theme patches, or vendoring under `packages/`.
-- Start docs development with `uv run --group dev poe serve` from `docs/`. Poe runs `python app.py` with `DEV_TOOLS=true`, port 8050, and reload limited to `src/`. The Python launcher and Vercel both serve the wrapped `app:app` ASGI entrypoint.
+- Devtools Plus is a docs-only dependency installed from PyPI. Use the upstream release without vendoring or a Git/path source override.
+- Start docs development with `uv run --group dev poe serve` from the documentation repository. The Python launcher and Vercel both serve the wrapped `app:app` ASGI entrypoint.
 - G6, L7, and X6 sources/docs/tests are currently removed in the worktree. Treat this as existing project direction, not collateral to restore.
 - Legacy public compound wrappers are being removed in favor of modern JSON APIs: Tabs `items`, Collapse `items`, Timeline `items`, Menu `items`, Table `columns`, and Tree `treeData`. Do not remove legitimate child APIs such as Layout, Card, Skeleton, Typography, or Table summary components.
 
@@ -42,7 +42,7 @@ This file is the operational handoff for agents working in this repository. Read
 - AntV G2 and S2 exposed as the lazy `Chart` and `Sheet` extensions, plus Infographic
 - PrismJS for source-code highlighting
 - `@dnd-kit/react` and `@dnd-kit/dom` for drag and drop
-- Python 3.10+ for the component package; `docs/pyproject.toml` owns FastAPI, Babel, and server dependencies and requires Python 3.13+
+- Python 3.10+ for the component package; the separate docs app requires Python 3.13+
 - pnpm for JavaScript dependencies and uv for Python environments/builds
 - Tailwind CSS 4 for docs utility styles
 
@@ -61,7 +61,7 @@ dash_prop_typing.py           custom Python typing overrides consumed by generat
 scripts/                      component metadata, semantic DOM, and icon generation
 tests/                        component contract tests
 webpack.config.js             UMD build, lazy chunks, shared cache groups
-docs/                       FastAPI documentation app and Vercel root, demos, translations, and browser tests
+../dash-antd-components-docs/  Separate FastAPI documentation app and Vercel root
 ../dash-splash-plugin/       Separate startup plugin repository; docs installs its PyPI release
 ```
 
@@ -103,7 +103,7 @@ The local `plotly-dash-component-converter` skill is the baseline. Apply this se
 
 ## Generated Files
 
-- `pnpm run build:backends` generates `build/semantic-dom.json` for Python typing and `docs/src/resources/generated/semantic-dom.json` for docs, then runs `dash-generate-components` and generates icons. Neither published distribution includes Semantic DOM data.
+- `pnpm run build:backends` generates `build/semantic-dom.json` for Python typing, then runs `dash-generate-components` and generates icons. Neither published distribution includes Semantic DOM data. Copy the generated registry into the separate docs repository when refreshing its component metadata.
 - The generator does not reliably remove stale Python component files. When a public component is intentionally deleted, remove its generated `.py` file explicitly and verify `_imports_.py`/`__init__.py` no longer export it.
 - Do not hand-edit generated component classes for durable behavior. Fix TypeScript props or `dash_prop_typing.py`, then regenerate.
 - `dash_antd_components/package-info.json`, metadata, Python imports, and async `_js_dist` registrations are generated outputs and must match the built chunks.
@@ -150,11 +150,11 @@ uv run --package dash-ant-design --group dev pytest -q
 pnpm run lint
 pnpm run build
 
-# From the repository root after component generation:
-uv sync --python 3.13 --package dash-ant-design-docs
-uv run --package dash-ant-design-docs --group dev poe -C docs build
-uv run --package dash-ant-design-docs --group dev poe -C docs check
-uv run --package dash-ant-design-docs --group dev poe -C docs typecheck
+# From the separate documentation repository:
+uv sync --python 3.13 --group dev --group test
+uv run --group dev poe build
+uv run --group dev poe check
+uv run --group dev --group test poe typecheck
 ```
 
 For UI behavior, run the relevant `dash_duo` test and confirm browser logs are empty. For release work also run `uv build --no-sources` and inspect the wheel/sdist contents.

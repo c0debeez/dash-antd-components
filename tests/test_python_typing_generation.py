@@ -4,6 +4,7 @@ import ast
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -68,10 +69,10 @@ def test_all_generated_instance_types_match_constructor_annotations():
 
 
 def test_pyright_checks_generated_instance_and_constructor_types(tmp_path):
-    pyright = ROOT / "docs/node_modules/pyright/index.js"
+    pyright = ROOT / "node_modules/pyright/index.js"
     node = shutil.which("node")
     if node is None or not pyright.exists():
-        pytest.skip("Install workspace JavaScript dependencies to test Pyright")
+        pytest.skip("Install component JavaScript dependencies to test Pyright")
     sample = tmp_path / "typing_sample.py"
     source = """from typing_extensions import TypedDict, assert_type
 import dash_antd_components as dac
@@ -101,7 +102,7 @@ dac.Chart(options={"children": [{"type": "point", "padddingLeft": 4}]})  # expec
 """
     sample.write_text(source)
     result = subprocess.run(  # noqa: S603 - local type checker and fixture.
-        [node, str(pyright), "--project", str(ROOT / "docs/pyrightconfig.json"), str(sample), "--outputjson"],
+        [node, str(pyright), "--pythonpath", sys.executable, str(sample), "--outputjson"],
         cwd=ROOT,
         capture_output=True,
         text=True,

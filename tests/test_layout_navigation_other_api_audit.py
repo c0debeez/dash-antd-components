@@ -1,12 +1,10 @@
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
-COMPONENT_ROOT = ROOT.parent
 
 
 def source(path: str) -> str:
-    base = ROOT if path.startswith("src/resources/") else COMPONENT_ROOT
-    return (base / path).read_text(encoding="utf-8")
+    return (ROOT / path).read_text(encoding="utf-8")
 
 
 def test_deprecated_antd_6_aliases_are_not_public_dash_props():
@@ -22,7 +20,7 @@ def test_deprecated_antd_6_aliases_are_not_public_dash_props():
     assert "progressDot?: boolean | FunctionProps" not in navigation_props
 
 
-def test_new_antd_6_6_props_have_runtime_adapters_and_examples():
+def test_new_antd_6_6_props_have_runtime_adapters():
     antd_props = source("src/props/shared/antd.ts")
     navigation_props = source("src/props/navigation/index.ts")
     pagination = source("src/components/fragments/Pagination.tsx")
@@ -35,9 +33,6 @@ def test_new_antd_6_6_props_have_runtime_adapters_and_examples():
     assert "components={resolvedComponents}" in pagination
     assert "resolveProp(components, functionContext)" in pagination
     assert "resolveProp(more, functionContext)" in tabs
-    assert "<!-- demo:border-beam-count -->" in source("src/resources/markdown/other/border-beam.md")
-    assert "<!-- demo:pagination-custom-size-changer -->" in source("src/resources/markdown/navigation/pagination.md")
-    assert "<!-- demo:tabs-overflow-popup -->" in source("src/resources/markdown/navigation/tabs.md")
 
 
 def test_dom_container_callbacks_use_dash_friendly_selectors():

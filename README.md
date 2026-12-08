@@ -90,12 +90,12 @@ sheet = dac.Sheet(
 
 ## Documentation development
 
-The documentation application and Vercel root live in [`docs/`](docs/).
-Python dependencies and tasks use `docs/pyproject.toml` and the shared workspace
-lock; docs-only JavaScript tooling uses `docs/package.json` and the root pnpm
-lockfile. After rebuilding components, run
-`uv run --package dash-ant-design-docs --group dev poe -C docs build` and
-`uv run --package dash-ant-design-docs --group dev poe -C docs check` from the root.
+The documentation app and Vercel configuration live in the separate
+[`dash-antd-components-docs` repository](https://github.com/c0debeez/dash-antd-components-docs).
+That project manages its own dependencies and installs the published component
+package. Building and testing the component library does not require a docs
+checkout. For release handoff, `pnpm run generate:semantic-dom` produces
+`build/semantic-dom.json` for the documentation repository.
 
 The persisted `usage-preferences` store is the source of truth for the Dash UI locale. A saved locale wins;
 otherwise the initial page selects the first supported browser language and falls back to `zh-cn`. Dash callbacks
@@ -139,12 +139,12 @@ local index before calling the model. Rebuild the corpus from AntV's Content
 Retrieval Service when upstream examples change:
 
 ```bash
-cd docs && uv run --group dev poe generate-chart-retrieval
+uv run --group dev poe generate-chart-retrieval
 ```
 
-The generated corpus is checked into
-`docs/src/resources/chart/examples.json`; runtime searches do not call the AntV
-service or download an embedding model.
+Run the command from the documentation repository. Its generated corpus is
+checked into `src/resources/chart/examples.json`; runtime searches do not call
+the AntV service or download an embedding model.
 
 Add the published documentation server to Codex:
 
@@ -199,10 +199,10 @@ bundled with the components; importing `dash_antd_components` does not override
 the application's React runtime. React 18 is the default supported baseline,
 and React 19 remains optional when supplied by the installed Dash release.
 
-The docs application requires Python >=3.13 and pins Dash 4.5.0 for reproducible
+The docs application requires Python >=3.13 and pins Dash 4.5.2 for reproducible
 development and tests; this does not raise the published component's minimum
 Dash version. It uses Dash's default React 18.3.1 runtime. See
-[docs setup](docs/README.md) for installation and startup.
+[docs setup](https://github.com/c0debeez/dash-antd-components-docs#readme) for installation and startup.
 
 Video.js packages remain version-aligned. No `REACT_VERSION` override is needed
 for normal startup. To explicitly select the build baseline:

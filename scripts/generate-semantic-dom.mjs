@@ -240,11 +240,6 @@ semanticDOM.Notification = {
 };
 
 const sorted = Object.fromEntries(Object.entries(semanticDOM).sort(([left], [right]) => left.localeCompare(right)));
-const output = `${JSON.stringify(sorted, null, 2)}\n`;
-for (const target of [
-    path.join(root, "build", "semantic-dom.json"),
-    path.join(root, "docs", "src", "resources", "generated", "semantic-dom.json"),
-]) {
-    fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.writeFileSync(target, output);
-}
+const target = path.join(root, "build", "semantic-dom.json");
+fs.mkdirSync(path.dirname(target), { recursive: true });
+fs.writeFileSync(target, `${JSON.stringify(sorted, null, 2)}\n`);

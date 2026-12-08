@@ -44,8 +44,8 @@ def test_public_component_inventory_is_synchronized():
 def test_semantic_dom_registry_is_not_packaged():
     assert not (PACKAGE / "semantic-dom.json").exists()
     generated = ROOT / "build" / "semantic-dom.json"
-    docs_resource = ROOT / "docs" / "src" / "resources" / "generated" / "semantic-dom.json"
-    assert json.loads(generated.read_text(encoding="utf-8")) == json.loads(docs_resource.read_text(encoding="utf-8"))
+    semantic_dom = json.loads(generated.read_text(encoding="utf-8"))
+    assert {"Button", "Table", "Tree"} <= semantic_dom.keys() <= component_metadata().keys()
 
 
 def test_loading_bar_replaces_old_public_name():
@@ -240,5 +240,3 @@ def test_removed_pdf_viewer_has_no_dependencies_or_resources():
     assert not hasattr(dac, "PDFViewer")
     assert not (PACKAGE / "PDFViewer.py").exists()
     assert not list(PACKAGE.glob("async-pdf-*.js"))
-    assert not (ROOT / "docs/src/assets/documents/demo.pdf").exists()
-    assert not (ROOT / "docs/scripts/build_pdf_demo.py").exists()
