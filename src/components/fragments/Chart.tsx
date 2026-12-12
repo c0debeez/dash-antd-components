@@ -394,7 +394,7 @@ const Chart = (props: ChartProps) => {
         dir,
         lang,
         hidden,
-        options = {},
+        options: optionsProp,
         events,
         responsive = "auto",
         eventData: _eventData,
@@ -405,6 +405,7 @@ const Chart = (props: ChartProps) => {
         setProps,
         ...otherProps
     } = props;
+    const options = optionsProp ?? {};
     void [_eventData, _selectionState, _viewState];
 
     const defaultTheme = useMemo(() => getDefaultTheme(token), [token]);

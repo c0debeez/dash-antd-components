@@ -146,6 +146,7 @@ import UploadDragger from "components/core/dataEntry/UploadDragger";
 import Watermark from "components/core/feedback/Watermark";
 import { setPersistence } from "utils/dash3";
 
+setPersistence(AudioPlayer, ["volume", "muted", "playbackRate"]);
 setPersistence(AutoComplete, ["value"]);
 setPersistence(Calendar, ["value"]);
 setPersistence(Card, ["activeTabKey"]);
@@ -202,6 +203,7 @@ setPersistence(Tree, ["selectedKeys", "checkedKeys", "expandedKeys"]);
 setPersistence(TreeSelect, ["value"]);
 setPersistence(Upload, ["fileList"]);
 setPersistence(UploadDragger, ["fileList"]);
+setPersistence(VideoPlayer, ["volume", "muted", "playbackRate"]);
 
 export {
     Affix,

@@ -3,6 +3,7 @@ import { ConfigProvider, theme as antdTheme } from "antd";
 import React, { useContext } from "react";
 import type {
     SheetSwitcherFields,
+    SheetSwitcherField,
     SheetSwitcherProps,
     SheetSwitcherResult,
     SheetSwitcherResultItem,
@@ -12,6 +13,14 @@ import { SheetSwitcherPatched } from "./SheetSwitcherPatched";
 import "./SheetSwitcher.css";
 
 type ThemeVariables = React.CSSProperties & Record<`--antv-s2-${string}`, string>;
+
+const normalizeField = (field?: SheetSwitcherField) =>
+    field == null
+        ? undefined
+        : {
+              ...field,
+              items: (field.items ?? []).map((item) => (item.children === null ? { ...item, children: [] } : item)),
+          };
 
 const normalizeItem = ({ id, displayName, checked }: SheetSwitcherResultItem["items"][number]) => ({
     id,
@@ -133,9 +142,9 @@ const SheetSwitcher = (props: SheetSwitcherProps) => {
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
             <SheetSwitcherPatched
-                rows={rows as never}
-                columns={columns as never}
-                values={values as never}
+                rows={normalizeField(rows) as never}
+                columns={normalizeField(columns) as never}
+                values={normalizeField(values) as never}
                 sheetType={sheetType}
                 title={title}
                 icon={icon}

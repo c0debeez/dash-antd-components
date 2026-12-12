@@ -33,12 +33,14 @@ const Infographic = (props: InfographicProps) => {
         dir,
         lang,
         hidden,
-        options = "",
-        config = {},
+        options: optionsProp,
+        config: configProp,
         export: imageExport,
         loading_state,
         ...otherProps
     } = props;
+    const config = configProp ?? {};
+    const options = optionsProp ?? "";
 
     const rootRef = useRef<HTMLDivElement>(null);
     const infographicRef = useRef<AntVInfographic | null>(null);

@@ -6,7 +6,7 @@ const LazyAudioPlayer = React.lazy(
     () => import(/* webpackChunkName: "async-audio-player" */ "../fragments/async/extensions/AudioPlayer")
 );
 
-/** Audio playlist player with Dash commands and optional event subscriptions. */
+/** Audio playlist player with declarative playback, optional commands and events. */
 const AudioPlayer = (props: AudioPlayerProps) => (
     <AsyncBoundary
         componentName="AudioPlayer"

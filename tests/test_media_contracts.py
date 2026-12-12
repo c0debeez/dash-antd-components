@@ -19,6 +19,24 @@ def test_media_components_are_json_safe_python_exports():
     assert video.to_plotly_json()["props"]["source"]["type"] == "mp4"
 
 
+def test_media_file_shorthand_and_declarative_controls():
+    for player in (dac.AudioPlayer, dac.VideoPlayer):
+        media = player(src="/file", playing=False, volume=0.25, muted=True, playbackRate=1.25, controls=False, events=[])
+        assert media.to_plotly_json()["props"] == {
+            "src": "/file",
+            "playing": False,
+            "volume": 0.25,
+            "muted": True,
+            "playbackRate": 1.25,
+            "controls": False,
+            "events": [],
+        }
+        assert {"duration", "ended", "currentTime"} <= set(player()._prop_names)
+        assert player(persistence=True).to_plotly_json()["props"]["persistence"] is True
+    audio = dac.AudioPlayer(playlist=[{"id": "a", "src": "/file"}], trackId="a", showPlaylist=False)
+    assert audio.to_plotly_json()["props"]["trackId"] == "a"
+
+
 def test_media_engines_are_registered_as_separate_lazy_chunks():
     resources = {resource.get("relative_package_path"): resource for resource in dac._js_dist}
     for name in (

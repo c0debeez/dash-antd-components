@@ -27,10 +27,10 @@ export default function GridLayout(props: GridLayoutProps) {
         children,
         itemKeys,
         layout,
-        layouts = {},
+        layouts: layoutsProp,
         responsive,
-        breakpoints = DEFAULT_BREAKPOINTS,
-        cols = responsive ? DEFAULT_COLS : 12,
+        breakpoints: breakpointsProp,
+        cols: colsProp,
         rowHeight = 48,
         margin,
         containerPadding,
@@ -41,7 +41,7 @@ export default function GridLayout(props: GridLayoutProps) {
         dragHandle,
         dragCancel,
         bounded = false,
-        resizeHandles = ["se"],
+        resizeHandles: resizeHandlesProp,
         compactType = "vertical",
         allowOverlap,
         preventCollision,
@@ -59,6 +59,10 @@ export default function GridLayout(props: GridLayoutProps) {
         role,
         hidden,
     } = props;
+    const layouts = layoutsProp ?? {};
+    const cols = colsProp ?? (responsive ? DEFAULT_COLS : 12);
+    const breakpoints = breakpointsProp ?? DEFAULT_BREAKPOINTS;
+    const resizeHandles = resizeHandlesProp ?? ["se"];
     const { token } = theme.useToken();
     const { emitLazy } = useDashEventPublisher("grid-layout", events, setProps);
     const root = useRef<HTMLDivElement>(null);

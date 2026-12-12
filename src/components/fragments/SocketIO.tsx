@@ -35,15 +35,15 @@ const SocketIOComponent = ({
     style,
     tabIndex,
     url,
-    namespace = "/",
-    events = [],
+    namespace: namespaceProp,
+    events,
     auth,
-    autoConnect = true,
+    autoConnect: connectProp,
     options,
     emit: emitCommand,
     operation,
-    status: _status,
-    socketId: _socketId,
+    status,
+    socketId,
     message: _message,
     acknowledgement: _acknowledgement,
     error: _error,
@@ -51,8 +51,6 @@ const SocketIOComponent = ({
     setProps,
     ...others
 }: SocketIOProps) => {
-    void _status;
-    void _socketId;
     void _message;
     void _acknowledgement;
     void _error;
@@ -60,7 +58,11 @@ const SocketIOComponent = ({
     const socketRef = useRef<Socket | null>(null);
     const messageSequenceRef = useRef(0);
     const setPropsRef = useRef(setProps);
-    const eventsKey = useMemo(() => JSON.stringify(events), [events]);
+    const namespace = namespaceProp ?? "/";
+    const autoConnect = connectProp ?? true;
+    const eventsRef = useRef(events);
+    eventsRef.current = events;
+    const ackSequence = useRef(0);
     const authKey = useMemo(() => JSON.stringify(auth ?? {}), [auth]);
     const optionsKey = useMemo(() => JSON.stringify(options ?? {}), [options]);
 
@@ -73,7 +75,6 @@ const SocketIOComponent = ({
     }, []);
 
     useEffect(() => {
-        const listenedEvents = JSON.parse(eventsKey) as string[];
         const socket = io(connectionEndpoint(url, namespace), {
             ...(JSON.parse(optionsKey) as Record<string, unknown>),
             auth: JSON.parse(authKey) as Record<string, unknown>,
@@ -87,6 +88,7 @@ const SocketIOComponent = ({
             setPropsRef.current?.({ status: "CONNECTED", socketId: socket.id ?? null });
         };
         const handleDisconnect = () => {
+            ackSequence.current++;
             setPropsRef.current?.({ status: "DISCONNECTED", socketId: null });
         };
         const handleConnectError = (error: Error) => {
@@ -98,7 +100,8 @@ const SocketIOComponent = ({
         };
         const handleReconnectAttempt = () => updateStatus("CONNECTING");
         const handleMessage = (event: string, ...args: unknown[]) => {
-            if (listenedEvents.length && !listenedEvents.includes(event)) return;
+            const listenedEvents = eventsRef.current;
+            if (listenedEvents?.length && !listenedEvents.includes(event)) return;
             setPropsRef.current?.({
                 message: {
                     event,
@@ -121,16 +124,26 @@ const SocketIOComponent = ({
             socket.off("connect_error", handleConnectError);
             socket.io.off("reconnect_attempt", handleReconnectAttempt);
             socket.offAny(handleMessage);
-            socket.disconnect();
             socketRef.current = null;
+            socket.disconnect();
         };
-    }, [authKey, autoConnect, eventsKey, namespace, optionsKey, updateStatus, url]);
+    }, [authKey, autoConnect, namespace, optionsKey, updateStatus, url]);
+
+    // A Dash layout refresh can replace the props without remounting the connected socket.
+    useEffect(() => {
+        const socket = socketRef.current;
+        if (socket?.connected && (socketId !== socket.id || status !== "CONNECTED")) {
+            setPropsRef.current?.({ status: "CONNECTED", socketId: socket.id ?? null });
+        }
+    }, [socketId, status]);
 
     useEffect(() => {
         if (!operation || !socketRef.current) return;
         if (operation === "connect") {
-            updateStatus("CONNECTING");
-            socketRef.current.connect();
+            if (!socketRef.current.connected) {
+                updateStatus("CONNECTING");
+                socketRef.current.connect();
+            }
         } else {
             socketRef.current.disconnect();
             updateStatus("DISCONNECTED");
@@ -142,6 +155,10 @@ const SocketIOComponent = ({
         const socket = socketRef.current;
         if (!emitCommand || !socket) return;
 
+        // Consume the command immediately. A delayed ACK must not clear a later emit.
+        setPropsRef.current?.({ emit: null });
+        const sequence = emitCommand.acknowledgement ? ++ackSequence.current : ackSequence.current;
+        const current = () => socketRef.current === socket && sequence === ackSequence.current;
         const send = async () => {
             try {
                 if (emitCommand.acknowledgement) {
@@ -151,6 +168,7 @@ const SocketIOComponent = ({
                         typeof emitCommand.data === "undefined"
                             ? await emitter.emitWithAck(emitCommand.event)
                             : await emitter.emitWithAck(emitCommand.event, emitCommand.data);
+                    if (!current()) return;
                     setPropsRef.current?.({
                         acknowledgement: {
                             event: emitCommand.event,
@@ -164,9 +182,7 @@ const SocketIOComponent = ({
                     socket.emit(emitCommand.event, emitCommand.data);
                 }
             } catch (error) {
-                setPropsRef.current?.({ error: serializeError(error, emitCommand.event) });
-            } finally {
-                setPropsRef.current?.({ emit: null });
+                if (current()) setPropsRef.current?.({ error: serializeError(error, emitCommand.event) });
             }
         };
 

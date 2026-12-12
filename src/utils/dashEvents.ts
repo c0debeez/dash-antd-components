@@ -41,13 +41,13 @@ export const useDashEventPublisher = (
         });
     }, [events]);
 
-    useEffect(
-        () => () => {
-            debounceTimersRef.current.forEach(clearTimeout);
-            debounceTimersRef.current.clear();
-        },
-        []
-    );
+    const reset = useCallback(() => {
+        debounceTimersRef.current.forEach(clearTimeout);
+        debounceTimersRef.current.clear();
+        lastEmittedRef.current.clear();
+    }, []);
+
+    useEffect(() => reset, [reset]);
 
     const emitNow = useCallback(
         (name: string, category: EventCategory, detail: unknown, createDetail?: () => unknown) => {
@@ -108,5 +108,5 @@ export const useDashEventPublisher = (
         [emit]
     );
 
-    return { emit, emitLazy, getOptions };
+    return { emit, emitLazy, getOptions, reset };
 };

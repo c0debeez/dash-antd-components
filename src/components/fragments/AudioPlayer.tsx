@@ -1,8 +1,8 @@
 import { Audio, AudioPlayer as ReactAudioPlayer, AudioSkin } from "@videojs/react/audio";
 import { I18nProvider } from "@videojs/react/i18n";
 import "@videojs/react/audio/skin.css";
-import { theme } from "antd";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Button, Flex, theme } from "antd";
+import React, { useCallback, useEffect, useRef } from "react";
 import type { AudioPlayerProps } from "props/extensions/AudioPlayer";
 import type { MediaCommand } from "props/extensions/media";
 import { getLoadingState } from "utils/dash3";
@@ -10,13 +10,15 @@ import { useMediaBridge } from "./mediaBridge";
 import { useMediaLocale } from "./mediaLocale";
 
 const AudioPlayer = ({
-    playlist,
+    playlist: tracks,
+    trackId,
+    controls = true,
+    showPlaylist = true,
     initialTrackId,
     autoplay = false,
     loop = false,
     preload = "metadata",
-    command,
-    commandResult,
+    src,
     events,
     eventData: _eventData,
     id,
@@ -34,27 +36,26 @@ const AudioPlayer = ({
     void _eventData;
     const { token } = theme.useToken();
     const mediaLocale = useMediaLocale(lang);
-    const [trackId, setTrackId] = useState(() => initialTrackId ?? playlist[0]?.id);
-    const playAfterSwitch = useRef(false);
-    const activeTrack = playlist.find((track) => track.id === trackId) ?? playlist[0];
+    const playlist = React.useMemo(() => tracks ?? [], [tracks]);
+    const initialId = useRef(initialTrackId);
+    const activeTrack = playlist.find((track) => track.id === (trackId ?? initialId.current)) ?? playlist[0];
     const activeId = activeTrack?.id;
-
+    const url = activeTrack?.src ?? src;
+    const loading = getLoadingState(loading_state) || undefined;
     useEffect(() => {
-        if (activeId && activeId !== trackId) setTrackId(activeId);
-    }, [activeId, trackId]);
+        if (activeId !== trackId && (activeId || trackId != null)) setProps({ trackId: activeId ?? null });
+    }, [activeId, trackId, setProps]);
 
     const changeTrack = useCallback(
         (nextId: string) => {
-            if (nextId === activeId || !playlist.some((track) => track.id === nextId)) return;
-            playAfterSwitch.current = true;
-            setTrackId(nextId);
+            if (nextId !== activeId) setProps({ trackId: nextId, ...(rest.playing == null ? { playing: true } : {}) });
         },
-        [activeId, playlist]
+        [activeId, setProps, rest.playing]
     );
 
     const selectTrack = useCallback(
         (action: MediaCommand["action"], value?: number | string) => {
-            if (!activeId || playlist.length === 0) return;
+            if (!activeId) throw new Error("Missing playlist");
             if (action === "selectTrack") {
                 if (typeof value !== "string" || !playlist.some((track) => track.id === value))
                     throw new Error("Unknown track");
@@ -70,10 +71,9 @@ const AudioPlayer = ({
 
     const bridge = useMediaBridge({
         source: "audio",
-        sourceKey: activeId ?? "",
+        sourceKey: activeId ?? url ?? "",
         trackId: activeId,
-        command,
-        commandResult,
+        player: rest,
         events,
         setProps,
         selectTrack,
@@ -89,22 +89,6 @@ const AudioPlayer = ({
             ([name, value]) => (name.startsWith("data-") || name.startsWith("aria-")) && value != null
         )
     );
-    if (!activeTrack) {
-        return (
-            <div
-                {...attributes}
-                id={id}
-                className={className}
-                style={style}
-                tabIndex={tabIndex}
-                role={role}
-                dir={dir}
-                lang={lang}
-                hidden={hidden}
-                data-dash-is-loading={getLoadingState(loading_state)}
-            />
-        );
-    }
 
     return (
         <div
@@ -117,70 +101,51 @@ const AudioPlayer = ({
             dir={dir}
             lang={lang}
             hidden={hidden}
-            data-dash-is-loading={getLoadingState(loading_state)}
+            data-dash-is-loading={loading}
         >
-            <I18nProvider locale={mediaLocale}>
-                <ReactAudioPlayer>
-                    <AudioSkin
-                        style={
-                            {
-                                width: "100%",
-                                "--media-accent-color": token.colorPrimary,
-                                "--media-background": token.colorBgContainer,
-                                "--media-foreground": token.colorText,
-                                "--media-muted-foreground": token.colorTextSecondary,
-                                "--media-border": token.colorBorder,
-                                "--media-font-family": token.fontFamily,
-                            } as React.CSSProperties
-                        }
-                    >
-                        <Audio
-                            key={activeId}
-                            ref={bridge.setMedia}
-                            src={activeTrack.src}
-                            autoPlay={autoplay}
-                            loop={loop}
-                            preload={preload}
-                            onLoadedMetadata={bridge.onLoadedMetadata}
-                            onCanPlay={(event) => {
-                                bridge.onCanPlay();
-                                if (playAfterSwitch.current) {
-                                    playAfterSwitch.current = false;
-                                    void event.currentTarget.play().catch(() => bridge.onError());
-                                }
-                            }}
-                            onPlay={bridge.onPlay}
-                            onPause={bridge.onPause}
-                            onEnded={bridge.onEnded}
-                            onSeeked={bridge.onSeeked}
-                            onTimeUpdate={bridge.onTimeUpdate}
-                            onError={bridge.onError}
-                        />
-                    </AudioSkin>
-                </ReactAudioPlayer>
-            </I18nProvider>
-            {playlist.length > 1 && (
-                <div role="list" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
+            {url && (
+                <I18nProvider locale={mediaLocale}>
+                    <ReactAudioPlayer>
+                        <AudioSkin
+                            style={
+                                {
+                                    width: "100%",
+                                    display: controls ? undefined : "none",
+                                    "--media-accent-color": token.colorPrimary,
+                                    "--media-background": token.colorBgContainer,
+                                    "--media-foreground": token.colorText,
+                                    "--media-muted-foreground": token.colorTextSecondary,
+                                    "--media-border": token.colorBorder,
+                                    "--media-font-family": token.fontFamily,
+                                } as React.CSSProperties
+                            }
+                        >
+                            <Audio
+                                key={JSON.stringify([activeId, url])}
+                                ref={bridge.setMedia}
+                                src={url}
+                                autoPlay={rest.playing == null && autoplay}
+                                loop={loop}
+                                preload={preload}
+                                {...bridge.handlers}
+                            />
+                        </AudioSkin>
+                    </ReactAudioPlayer>
+                </I18nProvider>
+            )}
+            {showPlaylist && playlist.length > 1 && (
+                <Flex wrap gap={8} style={{ marginTop: 8 }}>
                     {playlist.map((track) => (
-                        <button
+                        <Button
                             key={track.id}
-                            type="button"
+                            type={track.id === activeId ? "primary" : "default"}
                             onClick={() => changeTrack(track.id)}
                             aria-current={track.id === activeId ? "true" : undefined}
-                            style={{
-                                border: `1px solid ${track.id === activeId ? token.colorPrimary : token.colorBorder}`,
-                                borderRadius: token.borderRadius,
-                                background: token.colorBgContainer,
-                                color: token.colorText,
-                                cursor: "pointer",
-                                fontFamily: token.fontFamily,
-                                padding: "4px 10px",
-                            }}
                         >
                             {track.title ?? track.id}
-                        </button>
+                        </Button>
                     ))}
-                </div>
+                </Flex>
             )}
         </div>
     );

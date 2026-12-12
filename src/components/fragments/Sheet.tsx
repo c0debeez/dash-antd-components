@@ -439,12 +439,12 @@ const Sheet = (props: SheetProps) => {
         hidden,
         children,
         dataCfg,
-        options = {},
+        options: optionsProp,
         events,
         adaptive,
         loading = false,
         sheetType = "pivot",
-        themeCfg = EMPTY_THEME_CFG,
+        themeCfg: themeCfgProp,
         themeColor,
         eventData: _eventData,
         selectionState: _selectionState,
@@ -454,6 +454,8 @@ const Sheet = (props: SheetProps) => {
         setProps,
         ...otherProps
     } = props;
+    const options = optionsProp ?? {};
+    const themeCfg = themeCfgProp ?? EMPTY_THEME_CFG;
     void [_eventData, _selectionState, _sortState, _filterState];
 
     const rootRef = useRef<HTMLDivElement>(null);

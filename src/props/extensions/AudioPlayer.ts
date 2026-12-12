@@ -14,8 +14,12 @@ export interface AudioTrack {
 }
 
 export interface AudioPlayerProps extends MediaBaseProps {
-    /** Nonempty audio playlist. */
-    playlist: AudioTrack[];
+    /** Audio playlist. Overrides src when nonempty. */
+    playlist?: AudioTrack[];
+    /** Active playlist ID. Updated on track changes. Overrides initialTrackId. */
+    trackId?: string;
+    /** Show track buttons for playlists with multiple entries. Defaults to true. */
+    showPlaylist?: boolean;
     /** Initial track ID; defaults to the first playlist item. */
     initialTrackId?: string;
 }

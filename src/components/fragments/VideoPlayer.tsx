@@ -1,4 +1,4 @@
-import { Container } from "@videojs/react";
+import "./VideoPlayer.css";
 import { I18nProvider } from "@videojs/react/i18n";
 import { Video, VideoPlayer as ReactVideoPlayer, VideoSkin } from "@videojs/react/video";
 import "@videojs/react/video/skin.css";
@@ -13,15 +13,14 @@ const HlsMedia = React.lazy(() => import(/* webpackChunkName: "async-video-hls" 
 const DashMedia = React.lazy(() => import(/* webpackChunkName: "async-video-dash" */ "./VideoDash"));
 
 const VideoPlayer = ({
-    source,
+    source: explicitSource,
     poster,
-    tracks = [],
+    tracks,
     controls = true,
     autoplay = false,
     loop = false,
     preload = "metadata",
-    command,
-    commandResult,
+    src,
     events,
     eventData: _eventData,
     id,
@@ -39,11 +38,11 @@ const VideoPlayer = ({
     void _eventData;
     const { token } = theme.useToken();
     const mediaLocale = useMediaLocale(lang);
+    const source = explicitSource ?? { src: src ?? "", type: "mp4" };
     const bridge = useMediaBridge({
         source: "video",
         sourceKey: source.key ?? source.src,
-        command,
-        commandResult,
+        player: rest,
         events,
         setProps,
     });
@@ -53,21 +52,15 @@ const VideoPlayer = ({
         )
     );
     const mediaProps = {
+        "data-dac-video": true,
         src: source.src,
         poster,
-        autoPlay: autoplay,
+        autoPlay: rest.playing == null && autoplay,
         loop,
         preload,
         playsInline: true,
-        onLoadedMetadata: bridge.onLoadedMetadata,
-        onCanPlay: bridge.onCanPlay,
-        onPlay: bridge.onPlay,
-        onPause: bridge.onPause,
-        onEnded: bridge.onEnded,
-        onSeeked: bridge.onSeeked,
-        onTimeUpdate: bridge.onTimeUpdate,
-        onError: bridge.onError,
-        children: tracks.map((track) => (
+        ...bridge.handlers,
+        children: (tracks ?? []).map((track) => (
             <track
                 key={`${track.srcLang}:${track.src}`}
                 kind="subtitles"
@@ -98,12 +91,14 @@ const VideoPlayer = ({
             dir={dir}
             lang={lang}
             hidden={hidden}
-            data-dash-is-loading={getLoadingState(loading_state)}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
-            <I18nProvider locale={mediaLocale}>
-                <ReactVideoPlayer>
-                    {controls ? (
+            {source.src && (
+                <I18nProvider locale={mediaLocale}>
+                    <ReactVideoPlayer key={JSON.stringify([source.type, source.key, source.src])}>
                         <VideoSkin
+                            className={controls ? undefined : "dac-video-no-controls"}
+                            {...(!controls && { inert: "" })}
                             style={
                                 {
                                     width: "100%",
@@ -118,15 +113,9 @@ const VideoPlayer = ({
                                 {media}
                             </React.Suspense>
                         </VideoSkin>
-                    ) : (
-                        <Container style={{ width: "100%", aspectRatio: "16 / 9" }}>
-                            <React.Suspense fallback={<div style={{ aspectRatio: "16 / 9" }} />}>
-                                {media}
-                            </React.Suspense>
-                        </Container>
-                    )}
-                </ReactVideoPlayer>
-            </I18nProvider>
+                    </ReactVideoPlayer>
+                </I18nProvider>
+            )}
         </div>
     );
 };

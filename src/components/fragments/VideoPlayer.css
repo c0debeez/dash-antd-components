@@ -1,0 +1,4 @@
+/* Keep the same media node and stream when Dash toggles the controls. */
+.dac-video-no-controls > :not([data-dac-video]):not(video) {
+    display: none !important;
+}

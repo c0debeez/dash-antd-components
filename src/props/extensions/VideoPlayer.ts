@@ -22,11 +22,16 @@ export interface VideoTextTrack {
 
 export interface VideoPlayerProps extends MediaBaseProps {
     /** Video URL and playback engine. */
-    source: VideoSource;
+    source?: VideoSource;
+    /** Optional one-shot operation. Playlist commands are audio-only. */
+    command?: {
+        seq: number;
+        action: "play" | "pause" | "seek" | "setVolume";
+        value?: number;
+        sourceKey?: string;
+    };
     /** Poster image URL. */
     poster?: string;
     /** WebVTT subtitle tracks. */
     tracks?: VideoTextTrack[];
-    /** Whether native player controls are shown. Defaults to true. */
-    controls?: boolean;
 }

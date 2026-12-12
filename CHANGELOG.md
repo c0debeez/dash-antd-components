@@ -5,6 +5,9 @@
 Built with Ant Design `6.7.3`.
 
 ### Added
+- Both players support Dash persistence for volume, mute and playback speed. Set `persistence=True` to opt in.
+- `AudioPlayer` and `VideoPlayer` accept a single `src` and synchronize `playing`, `muted`, `volume`, and `playbackRate` with Dash. Read `duration` and `ended` directly, and subscribe to `timeupdate` for `currentTime`.
+- `AudioPlayer` supports binding `trackId` and hiding the built-in controls and playlist independently.
 - `GridLayout` supports draggable and resizable panels, responsive layouts, and Dash persistence.
 - `Highlight` and `Markdown` support Mermaid flowchart source highlighting without rendering diagrams.
 
@@ -12,6 +15,11 @@ Built with Ant Design `6.7.3`.
 - Subscribe to `afterchangesize` in `Chart.events` to receive `viewState` updates. Size updates honor the event subscription's throttle and debounce settings.
 
 ### Fixed
+- Switching media cancels pending progress events. Toggling player controls preserves playback position.
+- Changing `SocketIO.events` no longer reconnects the socket. Repeated connect commands and delayed acknowledgements no longer overwrite newer state.
+- `SocketIO` restores its connection ID and status if Dash refreshes the layout without remounting the socket.
+- Clearing optional media, chart and grid configuration with `None` now falls back to defaults.
+- Media commands no longer wait indefinitely for metadata with `preload="none"`. Seeking starts loading when needed.
 - [`097abe6`](https://github.com/c0debeez/dash-antd-components/commit/097abe6) Responsive charts wait for a visible container before rendering and resize when a tab, drawer, modal, or sidebar changes the available space.
 - `Chart` respects CSS height utilities, retries rendering after a subsequent size change, and preserves incremental data updates when options use named browser functions.
 - `Chart` no longer writes an already-empty selection on options updates. Element selections retain distinct points with identical data.
