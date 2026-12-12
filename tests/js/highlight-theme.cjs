@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const ts = require("typescript");
 const { theme: antdTheme } = require("antd");
-const { themes } = require("prism-react-renderer");
+const { Prism, themes } = require("prism-react-renderer");
 
 const load = (path, dependencies = {}) => {
     const compiled = ts.transpileModule(fs.readFileSync(path, "utf8"), {
@@ -23,6 +23,40 @@ const load = (path, dependencies = {}) => {
 const utilities = load("src/utils/highlight.tsx", {
     "./theme": load("src/utils/theme.ts"),
 });
+
+assert.equal(utilities.normalizeHighlightLanguage("language-Mermaid"), "mermaid");
+assert.equal(utilities.normalizeHighlightLanguage("unknown"), "plain");
+const mermaidSource = [
+    '%%{init: {"theme":"base"}}%%',
+    "flowchart TD",
+    "  %% Review first",
+    '  Review{"Approved?"} -->|Yes| Publish["Publish"]',
+    '  Review -.->|No| Edit["Revise"]',
+    "  Publish:::approved",
+    "  classDef approved fill:#eee;",
+].join("\n");
+const mermaidTokens = Prism.tokenize(mermaidSource, Prism.languages.mermaid);
+assert.equal(mermaidTokens.map((token) => (typeof token === "string" ? token : token.content)).join(""), mermaidSource);
+for (const [type, content] of [
+    ["comment", '%%{init: {"theme":"base"}}%%'],
+    ["comment", "%% Review first"],
+    ["keyword", "flowchart"],
+    ["constant", "TD"],
+    ["function", "Review"],
+    ["operator", "-->"],
+    ["operator", "-.->"],
+    ["operator", ":::"],
+    ["string", "|Yes|"],
+    ["string", '"Approved?"'],
+    ["keyword", "classDef"],
+    ["property", "fill"],
+]) {
+    assert.ok(
+        mermaidTokens.some((token) => token.type === type && token.content === content),
+        `${type}: ${content}`
+    );
+}
+
 const channels = (color) => {
     if (color.startsWith("#")) {
         return color

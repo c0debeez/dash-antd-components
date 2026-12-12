@@ -125,7 +125,7 @@ export interface ChartImageExportConfig {
     filename?: string;
     /** Encoding quality from 0 to 1 for JPEG and WebP. Defaults to 0.92. */
     quality?: number;
-    /** Output scale relative to the rendered canvas. Defaults to 1. */
+    /** Rasterization scale relative to the rendered canvas. Defaults to 1. */
     pixelRatio?: number;
 }
 
@@ -138,7 +138,7 @@ export interface ChartProps extends DashBaseProps {
     eventData?: Record<string, any> | null; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Current element, brush, or axis selection state. Read-only. */
     selectionState?: Record<string, any> | null; // eslint-disable-line @typescript-eslint/no-explicit-any
-    /** Current rendered chart size and auto-fit state. Read-only. */
+    /** Current rendered chart size and auto-fit state. Read-only; subscribe to afterchangesize in events. */
     viewState?: Record<string, any> | null; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Whether the chart follows its container size. True forces autoFit, false disables it, and auto respects options. Defaults to auto. */
     responsive?: boolean | "auto";

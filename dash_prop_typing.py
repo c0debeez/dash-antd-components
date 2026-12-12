@@ -798,6 +798,7 @@ def _semantic_type_imports(definitions: dict[str, dict[str, Any]]) -> str:
 
 
 custom_imports: dict[str, list[str]] = {
+    "GridLayout": [_EVENT_TYPE_IMPORTS],
     "App": [_FUNCTION_PROPS_TYPE_IMPORTS, _MESSAGE_GLOBAL_CONFIG_TYPE_IMPORTS, _NOTIFICATION_GLOBAL_CONFIG_TYPE_IMPORTS],
     "Message": [_FUNCTION_PROPS_TYPE_IMPORTS, _MESSAGE_CONFIG_TYPE_IMPORTS],
     "Icon": [_ICON_NAME_IMPORTS],
@@ -1226,6 +1227,15 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "eventTypes": _static_type(
                 "typing.Sequence[typing.Literal['beforeDragStart', 'collision', 'dragStart', 'dragMove', 'dragOver', 'dragEnd']]"
             ),
+        }
+    ),
+    "GridLayout": _with_style(
+        {
+            "layouts": _static_type("typing.Mapping[str, typing.Sequence['GridLayout.Layout']]"),
+            "events": _static_type("EventSubscriptionsType"),
+            "eventData": mapping_prop,
+            "breakpoints": _static_type("typing.Mapping[str, int]"),
+            "cols": _static_type("typing.Union[int, typing.Mapping[str, int]]"),
         }
     ),
     "Draggable": _with_style({"data": mapping_prop}),

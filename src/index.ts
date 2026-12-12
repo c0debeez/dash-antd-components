@@ -42,6 +42,7 @@ import Descriptions from "components/core/dataDisplay/Descriptions";
 import Divider from "components/core/layout/Divider";
 import Drawer from "components/core/feedback/Drawer";
 import DragDropProvider from "components/extensions/DragDropProvider";
+import GridLayout from "components/extensions/GridLayout";
 import DragOverlay from "components/extensions/DragOverlay";
 import Draggable from "components/extensions/Draggable";
 import Droppable from "components/extensions/Droppable";
@@ -184,6 +185,7 @@ setPersistence(Select, ["value"]);
 setPersistence(Sider, ["collapsed"]);
 setPersistence(Slider, ["value"]);
 setPersistence(Splitter, ["sizes", "collapsed"]);
+setPersistence(GridLayout, ["layout", "layouts"]);
 setPersistence(Steps, ["current"]);
 setPersistence(Switch, ["checked"]);
 setPersistence(Table, ["selectedRowKeys", "expandedRowKeys"]);
@@ -245,6 +247,7 @@ export {
     Descriptions,
     Divider,
     DragDropProvider,
+    GridLayout,
     DragOverlay,
     Draggable,
     Droppable,

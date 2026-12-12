@@ -1,0 +1,5 @@
+@layer base {
+    :where([data-dac-chart]) {
+        height: var(--dac-chart-default-height, 450px);
+    }
+}

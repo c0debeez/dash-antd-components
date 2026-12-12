@@ -1,0 +1,29 @@
+.dac-grid-layout {
+    min-width: 0;
+}
+.dac-grid-panel {
+    height: 100%;
+    min-width: 0;
+}
+.dac-grid-layout .react-grid-item.react-grid-placeholder {
+    background: var(--dac-grid-primary);
+    border-radius: var(--dac-grid-radius);
+    pointer-events: none;
+}
+.dac-grid-layout .react-grid-item > .react-resizable-handle::after {
+    border-color: var(--dac-grid-handle);
+}
+.dac-grid-layout .react-grid-item > .react-resizable-handle:hover::after {
+    border-color: var(--dac-grid-primary);
+}
+@media (hover: none) {
+    .dac-grid-layout .react-grid-item > .react-resizable-handle {
+        opacity: 1;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .dac-grid-layout .react-grid-layout,
+    .dac-grid-layout .react-grid-item {
+        transition: none;
+    }
+}

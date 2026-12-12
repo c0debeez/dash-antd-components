@@ -1,6 +1,6 @@
 {
     "name": "dash-ant-design",
-    "version": "0.1.5",
+    "version": "0.1.6",
     "description": "A dash component library based on ant design",
     "main": "dash_antd_components/dash_antd_components.js",
     "unpkg": "dash_antd_components/dash_antd_components.js",
@@ -111,6 +111,7 @@
         "prism-react-renderer": "^2.4.1",
         "react-countdown": "2.3.6",
         "react-countup": "6.5.3",
+        "react-grid-layout": "^2.4.0",
         "socket.io-client": "^4.8.4"
     }
 }

@@ -3,6 +3,7 @@ export * from "./AudioPlayer";
 export * from "./VideoPlayer";
 export * from "./media";
 export * from "./DndKit";
+export * from "./GridLayout";
 export * from "./EventSource";
 export * from "./Fragment";
 export * from "./Chart";

@@ -27,7 +27,7 @@ def test_highlight_serializes_all_supported_controls():
     component = dac.Highlight(
         id="highlight-contract",
         code="<script>alert('safe text')</script>\n",
-        language="javascript",
+        language="mermaid",
         theme="nightOwl",
         copyable=True,
         wrapLongLines=True,
@@ -36,6 +36,7 @@ def test_highlight_serializes_all_supported_controls():
     )
     payload = json.loads(json.dumps(component.to_plotly_json()))
     assert payload["type"] == "Highlight"
+    assert payload["props"]["language"] == "mermaid"
     assert payload["props"]["theme"] == "nightOwl"
     assert payload["props"]["code"].endswith("\n")
     assert payload["props"]["showLineNumbers"] is True

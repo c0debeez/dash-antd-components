@@ -7,6 +7,7 @@ import os
 import re
 import subprocess
 import sys
+from importlib.metadata import version
 from pathlib import Path
 
 import dash_antd_components as dac
@@ -33,7 +34,7 @@ def test_public_component_inventory_is_synchronized():
     metadata = component_metadata()
     exports = typescript_exports()
 
-    assert len(dac.__all__) == 145
+    assert len(dac.__all__) == 146
     assert len(dac.__all__) == len(set(dac.__all__))
     assert set(dac.__all__) == set(_imports_.__all__) == set(metadata) == exports
     assert {"Chart", "Sheet", "AudioPlayer", "VideoPlayer"} <= exports
@@ -163,7 +164,7 @@ def test_package_versions_are_synchronized():
     package_info = json.loads((PACKAGE / "package-info.json").read_text(encoding="utf-8"))
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
 
-    assert package["version"] == package_info["version"] == dac.__version__ == "0.1.5"
+    assert package["version"] == package_info["version"] == dac.__version__ == version("dash-ant-design")
     assert package["peerDependencies"]["react"] == "^18.3.1 || ^19.0.0"
     assert package["peerDependencies"]["react-dom"] == "^18.3.1 || ^19.0.0"
     assert package["devDependencies"]["react"] == package["devDependencies"]["react-dom"] == "18.3.1"

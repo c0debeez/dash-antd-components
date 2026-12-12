@@ -1,6 +1,23 @@
 # Change Log for Dash Ant Design
 
-## Unreleased
+## 0.1.6 - Unreleased
+
+Built with Ant Design `6.7.3`.
+
+### Added
+- `GridLayout` supports draggable and resizable panels, responsive layouts, and Dash persistence.
+- `Highlight` and `Markdown` support Mermaid flowchart source highlighting without rendering diagrams.
+
+### Changed
+- Subscribe to `afterchangesize` in `Chart.events` to receive `viewState` updates. Size updates honor the event subscription's throttle and debounce settings.
+
+### Fixed
+- [`097abe6`](https://github.com/c0debeez/dash-antd-components/commit/097abe6) Responsive charts wait for a visible container before rendering and resize when a tab, drawer, modal, or sidebar changes the available space.
+- `Chart` respects CSS height utilities, retries rendering after a subsequent size change, and preserves incremental data updates when options use named browser functions.
+- `Chart` no longer writes an already-empty selection on options updates. Element selections retain distinct points with identical data.
+- `Chart` rasterizes the rendered scene at the requested export scale, waits for rendering to finish, and fills transparent JPEG backgrounds with white.
+
+## 0.1.5 - 2026-12-08
 
 ### Added
 - `Form.validateOnly` reports silent validation through `valid` without showing field errors.

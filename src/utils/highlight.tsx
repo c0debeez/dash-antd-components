@@ -7,6 +7,7 @@ export const SUPPORTED_HIGHLIGHT_LANGUAGES = [
     "plain",
     "markup",
     "markdown",
+    "mermaid",
     "css",
     "javascript",
     "typescript",
@@ -60,6 +61,27 @@ const LANGUAGE_ALIASES: Record<string, HighlightLanguage> = {
 
 const SUPPORTED_LANGUAGE_SET = new Set<string>(SUPPORTED_HIGHLIGHT_LANGUAGES);
 const HIGHLIGHT_THEME_SET = new Set<string>(HIGHLIGHT_THEME_NAMES);
+
+Prism.languages.mermaid ??= {
+    comment: [
+        { pattern: /(^[^\S\r\n]*)%%\{[\s\S]*?\}%%/m, lookbehind: true, greedy: true },
+        { pattern: /(^[^\S\r\n]*)%%[^\r\n]*/m, lookbehind: true, greedy: true },
+    ],
+    string: [{ pattern: /"(?:\\[^\r\n]|[^"\\\r\n])*"/, greedy: true }, /\|[^|\r\n]+\|/],
+    constant: {
+        pattern: /(\b(?:flowchart|graph|direction)[^\S\r\n]+)(?:TB|TD|BT|RL|LR)\b/,
+        lookbehind: true,
+    },
+    keyword: {
+        pattern:
+            /(^[^\S\r\n]*)(?:flowchart|graph|subgraph|direction|end|classDef|class|style|linkStyle|click)(?=\s|;|$)/m,
+        lookbehind: true,
+    },
+    operator: /[<ox]?(?:-\.+-+>?|-{2,}[>ox]?|={2,}>?)|~{3,}|:::/,
+    function: /\b[A-Za-z_]\w*(?=[^\S\r\n]*(?:[[({]|@\{))/,
+    property: /\b[A-Za-z_]\w*(?:-[A-Za-z]\w*)*(?=[^\S\r\n]*:(?!:))/,
+    punctuation: /[{}[\]();,.:]/,
+};
 
 if (!Prism.languages.bash) {
     Prism.languages.bash = {

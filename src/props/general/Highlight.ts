@@ -11,6 +11,7 @@ export interface HighlightProps extends DashBaseProps {
         | "plain"
         | "markup"
         | "markdown"
+        | "mermaid"
         | "css"
         | "javascript"
         | "typescript"
