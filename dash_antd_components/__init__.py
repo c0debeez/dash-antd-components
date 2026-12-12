@@ -7,7 +7,7 @@ import sys as _sys
 import dash as _dash
 
 from ._imports_ import *
-from ._imports_ import __all__
+from ._imports_ import __all__ as __all__
 
 if not hasattr(_dash, "__plotly_dash") and not hasattr(_dash, "development"):
     print(
