@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import re
@@ -16,6 +17,16 @@ from packaging.requirements import Requirement
 
 ROOT = Path(__file__).parents[1]
 PACKAGE = ROOT / "dash_antd_components"
+
+
+def test_readme_python_examples():
+    blocks = re.findall(r"```python\n(.*?)```", (ROOT / "README.md").read_text(encoding="utf-8"), re.S)
+    assert blocks
+    subprocess.run(
+        [sys.executable, "-c", "__name__ = 'readme'\n" + "\n".join(blocks)],
+        cwd=ROOT,
+        check=True,
+    )
 
 
 def component_metadata():
@@ -138,6 +149,25 @@ def test_generated_async_resources_match_packaged_chunks():
         assert 'webpackChunkName: "async-sheet"' in source
     assert not any(re.fullmatch(r"async-(?:g2|s2)(?:-.+)?\.js", name) for name in packaged)
     assert all(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*\.js", name) for name in packaged)
+
+
+def test_visualization_and_highlight_transfer_budgets():
+    # Production gzip sizes (KiB), with about 10% headroom for dependency patches.
+    budgets = {
+        "chart": 250,
+        "chart-ava": 47,
+        "infographic": 270,
+        "sheet": 160,
+        "viz-canvas-shared": 155,
+        "viz-shared": 80,
+        "highlight-shared": 32,
+        "highlight": 2,
+        "markdown": 54,
+    }
+    for name, kib in budgets.items():
+        path = PACKAGE / f"async-{name}.js"
+        size = len(gzip.compress(path.read_bytes(), compresslevel=6))
+        assert size <= kib * 1024, f"{path.name}: {size / 1024:.1f} KiB exceeds {kib} KiB"
 
 
 def test_border_beam_shares_the_input_chunk():

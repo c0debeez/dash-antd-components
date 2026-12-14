@@ -79,6 +79,7 @@ const PatchedDimensionItem = React.memo(
             index,
             group: fieldType,
             type: droppableType,
+            accept: droppableType,
             data: { fieldType },
             disabled: isDragDisabled,
             element,
@@ -167,6 +168,9 @@ const PatchedDimension = React.memo((props: PatchedDimensionProps) => {
     const { isDropTarget } = useDroppable({
         id: `s2-switcher-${fieldType}`,
         type: droppableType,
+        accept: droppableType,
+        // Prefer individual sortable items when the pointer overlaps the group.
+        collisionPriority: -1,
         data: { fieldType },
         element: dropElement,
     });
@@ -264,6 +268,7 @@ const PatchedContent = ({
         const targetType = (target?.group ?? target?.data?.fieldType) as FieldType | undefined;
         const sourceIndex = source?.initialIndex ?? source?.index;
         if (!sourceType || !targetType || sourceIndex === undefined) return;
+        if (switcherConfig[sourceType].droppableType !== switcherConfig[targetType].droppableType) return;
 
         setState((current) => {
             const sourceItems = [...(current[sourceType] ?? [])];

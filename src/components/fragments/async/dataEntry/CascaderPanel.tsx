@@ -1,4 +1,4 @@
-import { inputCounters } from "../../../../hooks/useDashInputEvents";
+import { usePickerEvents } from "../../../../hooks/useDashInputEvents";
 import React from "react";
 import AntdCascader from "antd/es/cascader";
 import type { DefaultOptionType } from "antd/es/cascader";
@@ -12,21 +12,32 @@ type CascaderPanelSelectedOptions = DefaultOptionType[] | DefaultOptionType[][];
 
 /** Cascader.Panel */
 const CascaderPanel = (props: CascaderPanelProps) => {
-    const { loading_state } = props;
+    const { loading_state, id, tabIndex, disabled, ...panelProps } = props;
+    const { value, change, counters } = usePickerEvents(props);
     const onChange = (value: CascaderPanelValue, selectedOptions: CascaderPanelSelectedOptions) => {
-        props.setProps?.({
-            value,
+        change(value, {
             selectedOptions: sanitizeForDash(selectedOptions),
         });
     };
 
     return (
-        <AntdCascader.Panel
-            {...(resolveAntdProps(props as unknown as Record<string, unknown>) as CascaderPanelAntdProps)}
-            {...inputCounters(props as unknown as Record<string, unknown>)}
-            onChange={onChange}
-            data-dash-is-loading={getLoadingState(loading_state) || undefined}
-        />
+        // rc-cascader's standalone panel does not forward keyboard or blur events.
+        <div
+            id={id}
+            tabIndex={disabled ? undefined : (tabIndex ?? 0)}
+            style={{ display: "inline-flex" }}
+            onMouseDown={(event) => {
+                // Option rows prevent the default focus change, even outside a popup.
+                if (!disabled && event.button === 0) event.currentTarget.focus({ preventScroll: true });
+            }}
+            {...counters}
+        >
+            <AntdCascader.Panel
+                {...(resolveAntdProps({ ...panelProps, disabled, value }) as CascaderPanelAntdProps)}
+                onChange={onChange}
+                data-dash-is-loading={getLoadingState(loading_state) || undefined}
+            />
+        </div>
     );
 };
 

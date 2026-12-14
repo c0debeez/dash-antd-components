@@ -1,4 +1,4 @@
-import { inputCounters } from "../../../../hooks/useDashInputEvents";
+import { usePickerEvents } from "../../../../hooks/useDashInputEvents";
 import React, { useCallback, useMemo } from "react";
 import AntdTimePicker from "antd/es/time-picker";
 import { TimeRangePickerProps } from "props/shared/compound";
@@ -13,7 +13,8 @@ import {
 
 /** TimePicker.RangePicker */
 const TimeRangePicker = (props: TimeRangePickerProps) => {
-    const { children, format, loading_state, setProps, use12Hours, value } = props;
+    const { children, format, loading_state, use12Hours } = props;
+    const { value, change, counters, onOpenChange } = usePickerEvents(props);
     const timeFormat = getTimePickerFormat(format, use12Hours);
     const resolvedProps = normalizeTimePickerProps(
         resolveAntdProps(props as unknown as Record<string, unknown>),
@@ -33,23 +34,23 @@ const TimeRangePicker = (props: TimeRangePickerProps) => {
         (time: unknown, timeString: [string, string]) => {
             const nextValue = serializeTimePickerValue(time, timeString, timeFormat);
             resolvedOnChange?.(nextValue, timeString);
-            setProps?.({ value: nextValue });
+            change(nextValue);
         },
-        [resolvedOnChange, setProps, timeFormat]
+        [resolvedOnChange, change, timeFormat]
     );
     const onClear = useCallback(() => {
         resolvedOnClear?.();
-        setProps?.({ value: null });
-    }, [resolvedOnClear, setProps]);
+        change(null);
+    }, [resolvedOnClear, change]);
 
     return withDefaultConfigProvider(
         <AntdTimePicker.RangePicker
             {...resolvedProps}
             value={pickerValue as React.ComponentProps<typeof AntdTimePicker.RangePicker>["value"]}
-            {...inputCounters(props as unknown as Record<string, unknown>)}
+            {...counters}
             onChange={onChange}
             onClear={onClear}
-            onOpenChange={(open) => setProps?.({ open })}
+            onOpenChange={onOpenChange}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
             {renderDashSlot(children)}

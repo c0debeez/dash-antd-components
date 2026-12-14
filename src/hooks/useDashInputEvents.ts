@@ -33,7 +33,7 @@ type Mode = "press" | "keyboard" | "value";
 
 function useDashValue(value: unknown, debounce: unknown, setProps: DashBaseProps["setProps"]) {
     const [local, setLocal] = useState(value);
-    const pending = useRef<{ value: unknown } | null>(null);
+    const pending = useRef<Props | null>(null);
     const timer = useRef<number>();
     const cancel = useCallback(() => {
         window.clearTimeout(timer.current);
@@ -43,7 +43,7 @@ function useDashValue(value: unknown, debounce: unknown, setProps: DashBaseProps
         (updates: Props = {}) => {
             const draft = pending.current;
             cancel();
-            if (draft || Object.keys(updates).length) setProps?.(draft ? { ...updates, value: draft.value } : updates);
+            if (draft || Object.keys(updates).length) setProps?.(draft ? { ...draft, ...updates } : updates);
         },
         [cancel, setProps]
     );
@@ -59,16 +59,30 @@ function useDashValue(value: unknown, debounce: unknown, setProps: DashBaseProps
         policy.current = debounce;
     }, [debounce, flush]);
 
-    const change = (next: unknown) => {
-        setLocal(next);
-        cancel();
-        pending.current = { value: next };
-        if (debounce === true) return;
-        if (typeof debounce === "number" && Number.isFinite(debounce) && debounce > 0) {
-            timer.current = window.setTimeout(() => flush(), debounce);
-        } else flush();
-    };
+    const change = useCallback(
+        (next: unknown, related: Props = {}) => {
+            setLocal(next);
+            cancel();
+            pending.current = { ...related, value: next };
+            if (debounce === true) return;
+            if (typeof debounce === "number" && Number.isFinite(debounce) && debounce > 0) {
+                timer.current = window.setTimeout(() => flush(), debounce);
+            } else flush();
+        },
+        [cancel, debounce, flush]
+    );
     return { local, change, flush };
+}
+
+/** Pickers serialize their engine value before staging a Dash update. */
+export function usePickerEvents(props: DashBaseProps & { value?: unknown; debounce?: boolean | number }) {
+    const { local, change, flush } = useDashValue(props.value, props.debounce, props.setProps);
+    const counters = inputCounters(props as unknown as Props, "keyboard", flush);
+    const onOpenChange = (open: boolean) => {
+        if (!open && props.debounce === true) flush({ open });
+        else props.setProps?.({ open });
+    };
+    return { value: local, change, counters, onOpenChange };
 }
 
 /** Use the adapter supported by the underlying control, independently of initial counter props. */

@@ -1,4 +1,4 @@
-import { inputCounters } from "../../hooks/useDashInputEvents";
+import { usePickerEvents } from "../../hooks/useDashInputEvents";
 import React, { useCallback, useMemo } from "react";
 import AntdCascader from "antd/es/cascader";
 import { CascaderProps } from "props/dataEntry/Cascader";
@@ -82,22 +82,14 @@ const Cascader = (props: CascaderProps) => {
     const resolvedAllowClear = resolvedAntdProps.allowClear;
     const resolvedLoadData = resolvedAntdProps.loadData;
 
+    const { value, change, counters, onOpenChange } = usePickerEvents(props);
     const onChange = useCallback(
         (value: unknown, selectedOptions: unknown) =>
-            setProps?.({
-                value,
+            change(value, {
                 selectedOptions: sanitizeForDash(selectedOptions),
             }),
-        [setProps]
+        [change]
     );
-    const onClear = useCallback(
-        () =>
-            setProps?.({
-                selectedOptions: [],
-            }),
-        [setProps]
-    );
-    const onOpenChange = useCallback((open: boolean) => setProps?.({ open }), [setProps]);
     const onSearch = useCallback(
         (searchValue: string) => {
             setProps?.({ searchValue });
@@ -163,9 +155,9 @@ const Cascader = (props: CascaderProps) => {
             popupRender={popupRender}
             showSearch={showSearch}
             tagRender={tagRender}
-            {...inputCounters(props as unknown as Record<string, unknown>)}
+            {...counters}
+            value={value}
             onChange={onChange}
-            onClear={onClear}
             onOpenChange={onOpenChange}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >

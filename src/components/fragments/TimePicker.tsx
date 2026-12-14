@@ -1,4 +1,4 @@
-import { inputCounters } from "../../hooks/useDashInputEvents";
+import { usePickerEvents } from "../../hooks/useDashInputEvents";
 import React, { useCallback, useMemo } from "react";
 import AntdTimePicker from "antd/es/time-picker";
 import { TimePickerProps } from "props/dataEntry/TimePicker";
@@ -13,7 +13,8 @@ import {
 
 /** TimePicker */
 const TimePicker = (props: TimePickerProps) => {
-    const { children, format, loading_state, setProps, use12Hours, value } = props;
+    const { children, format, loading_state, use12Hours } = props;
+    const { value, change, counters, onOpenChange } = usePickerEvents(props);
     const timeFormat = getTimePickerFormat(format, use12Hours);
     const resolvedProps = normalizeTimePickerProps(
         resolveAntdProps(props as unknown as Record<string, unknown>),
@@ -30,23 +31,23 @@ const TimePicker = (props: TimePickerProps) => {
         (time: unknown, timeString: string) => {
             const nextValue = serializeTimePickerValue(time, timeString, timeFormat);
             resolvedOnChange?.(nextValue, timeString);
-            setProps?.({ value: nextValue });
+            change(nextValue);
         },
-        [resolvedOnChange, setProps, timeFormat]
+        [resolvedOnChange, change, timeFormat]
     );
     const onClear = useCallback(() => {
         resolvedOnClear?.();
-        setProps?.({ value: null });
-    }, [resolvedOnClear, setProps]);
+        change(null);
+    }, [resolvedOnClear, change]);
 
     return withDefaultConfigProvider(
         <AntdTimePicker
             {...resolvedProps}
             value={pickerValue}
-            {...inputCounters(props as unknown as Record<string, unknown>)}
+            {...counters}
             onChange={onChange}
             onClear={onClear}
-            onOpenChange={(open) => setProps?.({ open })}
+            onOpenChange={onOpenChange}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
             {children}

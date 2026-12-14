@@ -1,4 +1,4 @@
-import { inputCounters } from "../../hooks/useDashInputEvents";
+import { usePickerEvents } from "../../hooks/useDashInputEvents";
 import React, { useCallback, useMemo } from "react";
 import AntdDatePicker from "antd/es/date-picker";
 import dayjs from "dayjs";
@@ -13,7 +13,8 @@ dayjs.extend(buddhistEra);
 
 /** DatePicker */
 const DatePicker = (props: DatePickerProps) => {
-    const { children, format, loading_state, picker = "date", setProps, showTime, value } = props;
+    const { children, format, loading_state, picker = "date", showTime } = props;
+    const { value, change, counters, onOpenChange } = usePickerEvents(props);
     const resolvedProps = normalizeDatePickerProps(
         resolveAntdProps(props as unknown as Record<string, unknown>),
         picker as DatePickerType,
@@ -33,18 +34,18 @@ const DatePicker = (props: DatePickerProps) => {
             const nextValue =
                 date == null ? null : serializeDatePickerValue(date, dateString, format, Boolean(showTime));
             resolvedOnChange?.(nextValue, dateString);
-            setProps?.({ value: nextValue });
+            change(nextValue);
         },
-        [format, resolvedOnChange, setProps, showTime]
+        [format, resolvedOnChange, change, showTime]
     );
 
     return withDefaultConfigProvider(
         <AntdDatePicker
             {...resolvedProps}
             value={pickerValue as React.ComponentProps<typeof AntdDatePicker>["value"]}
-            {...inputCounters(props as unknown as Record<string, unknown>)}
+            {...counters}
             onChange={onChange}
-            onOpenChange={(open) => setProps?.({ open })}
+            onOpenChange={onOpenChange}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
             {children}

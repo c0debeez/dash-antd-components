@@ -13,7 +13,7 @@ pip install dash-ant-design
 Import the generated Python package as `dash_antd_components`:
 
 ```python
-from dash import Dash, Input, Output, callback, html
+from dash import Dash, Input, Output, State, callback, html
 
 import dash_antd_components as dac
 
@@ -26,13 +26,13 @@ app.layout = dac.ConfigProvider(
             dac.Button("Greet", id="greet", type="primary"),
             html.Div(id="message"),
         ],
-        direction="vertical",
-        size="middle",
+        orientation="vertical",
+        size="medium",
     )
 )
 
 
-@callback(Output("message", "children"), Input("greet", "n_clicks"), Input("name", "value"))
+@callback(Output("message", "children"), Input("greet", "n_clicks"), State("name", "value"))
 def greet(n_clicks, name):
     if not n_clicks:
         return "Click the button to start."

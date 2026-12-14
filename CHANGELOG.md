@@ -16,6 +16,8 @@ Built with Ant Design `6.7.3`.
 - Subscribe to `afterchangesize` in `Chart.events` to receive `viewState` updates. Size updates honor the event subscription's throttle and debounce settings.
 
 ### Fixed
+- Date, time and cascader controls now honor `debounce`. Cascader commits `selectedOptions` together with its value.
+- `SheetSwitcher` keeps measures separate from dimensions and respects `allowExchangeHeader=False` when dragging fields.
 - Text inputs publish the latest draft with Enter and blur counts without requiring initial counters. External value changes cancel delayed writes.
 - Switching `GridLayout` to fixed mode clears the responsive breakpoint and active layout snapshot.
 - Players subscribed to `timeupdate` synchronize playback position on pause, seek completion and playback end even when progress events are rate-limited.
