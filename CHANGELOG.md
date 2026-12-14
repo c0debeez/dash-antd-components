@@ -7,6 +7,12 @@ Built with Ant Design `6.7.4`.
 ### Added
 - Add the `Hotkey`, `MediaQuery`, `SizeObserver`, `ViewObserver`, `ScrollArea`, and `Command` utilities.
 - Open a `Dropdown` at a text selection with `trigger=["selection"]` and read the selected text in Dash.
+- `TextAreaInput` supports configurable submit shortcuts, selection tracking, and caret insertion and focus commands.
+- `ScrollArea` can scroll to an edge or child and preserve the visible content when prepending history. Automatic following honors `bottomThreshold`.
+- `Sider` supports pointer and keyboard resizing with `resizable`, and can persist the committed width.
+- `Table` supports declarative local sorting, column visibility, and tooltips for clipped cell content.
+- `Chart` can constrain built-in tooltips with `tooltipBoundary`.
+- `Tabs` supports per-tab context menus and optional middle-click removal requests.
 - Set `SocketIO.emit.commandId` to correlate concurrent acknowledgements and errors. Untagged commands retain latest-only acknowledgement handling.
 - Both players support Dash persistence for volume, mute and playback speed. Set `persistence=True` to opt in.
 - `AudioPlayer` and `VideoPlayer` accept a single `src` and synchronize `playing`, `muted`, `volume`, and `playbackRate` with Dash. Read `duration` and `ended` directly, and subscribe to `timeupdate` for `currentTime`.

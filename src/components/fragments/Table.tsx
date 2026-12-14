@@ -4,6 +4,7 @@ import AntdButton from "antd/es/button";
 import AntdInput from "antd/es/input";
 import AntdSpace from "antd/es/space";
 import AntdTable from "antd/es/table";
+import type { TooltipProps } from "antd/es/tooltip";
 import { TableProps } from "props/dataDisplay/Table";
 import {
     normalizeItemSlots,
@@ -17,6 +18,8 @@ import { getContextPath, getLayoutProps, getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 import type { TableColumnDragConfig } from "./TableSortableColumns";
 import { AsyncBoundary } from "./AsyncBoundary";
+import TableOverflowText from "./TableOverflowText";
+import { isTableColumnHidden, resolveLocalSorter } from "./tableColumnOptions";
 
 const LazyTableSortableColumns = React.lazy(() => import(/* webpackChunkName: "async-dnd" */ "./TableSortableColumns"));
 
@@ -125,7 +128,8 @@ const normalizeColumns = (
     componentPath: unknown[],
     onEdit?: (record: Record<string, unknown>, index: number, dataIndex: string, value: string) => void,
     activeFilters?: Record<string, unknown>,
-    recordPath?: (record: Record<string, unknown>) => unknown[] | undefined
+    recordPath?: (record: Record<string, unknown>) => unknown[] | undefined,
+    visible?: ReadonlySet<unknown>
 ): unknown => {
     const normalized = normalizeItemSlots(columns, ["filterDropdown", "filterIcon", "sortIcon"], componentPath);
     if (!Array.isArray(normalized)) return normalized;
@@ -135,6 +139,10 @@ const normalizeColumns = (
         const next = { ...(column as Record<string, unknown>) };
         if (next.type === "expand") return AntdTable.EXPAND_COLUMN;
         if (next.type === "selection") return AntdTable.SELECTION_COLUMN;
+        if (visible && isTableColumnHidden(next, visible)) next.hidden = true;
+        if (next.sorter !== undefined) next.sorter = resolveLocalSorter(next.sorter, next.dataIndex);
+        const ellipsis = next.ellipsis as { showTitle?: boolean; tooltip?: true | TooltipProps } | undefined;
+        const tooltip = next.editable ? undefined : ellipsis?.tooltip;
         const columnPath = [...componentPath, index];
         if (Object.prototype.hasOwnProperty.call(next, "title")) {
             const title = next.title as React.ReactNode;
@@ -254,7 +262,16 @@ const normalizeColumns = (
                 [...columnPath, "children"],
                 onEdit,
                 activeFilters,
-                recordPath
+                recordPath,
+                visible
+            );
+        } else if (tooltip) {
+            next.ellipsis = { showTitle: false };
+            const render = next.render as ((...args: unknown[]) => React.ReactNode) | undefined;
+            next.render = (...args: unknown[]) => (
+                <TableOverflowText tooltip={tooltip === true ? {} : tooltip}>
+                    {render ? render(...args) : (args[0] as React.ReactNode)}
+                </TableOverflowText>
             );
         }
         return next;
@@ -272,6 +289,7 @@ const Table = (props: TableProps) => {
         rowSelection,
         selectedRowKeys,
         scrollTo,
+        visibleColumns,
         setProps,
         summary,
     } = props;
@@ -322,6 +340,7 @@ const Table = (props: TableProps) => {
         };
     }
     delete resolvedTableProps.scrollTo;
+    delete resolvedTableProps.visibleColumns;
     const components = resolvedTableProps.components as Record<string, unknown> | undefined;
     if (components && typeof components.ExpandIcon === "function") {
         resolvedTableProps.components = {
@@ -385,9 +404,10 @@ const Table = (props: TableProps) => {
             [...componentPath, "props", "columns"],
             editCell,
             activeFilters,
-            getRecordPath
+            getRecordPath,
+            Array.isArray(visibleColumns) ? new Set(visibleColumns) : undefined
         );
-    }, [columns, componentPath, editCell, functionContext, props.filters, getRecordPath]);
+    }, [columns, componentPath, editCell, functionContext, props.filters, getRecordPath, visibleColumns]);
     const sortableColumns = useMemo(() => {
         if (!Array.isArray(columns) || columns.length === 0 || props.components || props.virtual) return null;
         const configs: TableColumnDragConfig[] = [];

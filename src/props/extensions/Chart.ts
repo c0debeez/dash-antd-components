@@ -142,6 +142,10 @@ export interface ChartProps extends DashBaseProps {
     viewState?: Record<string, any> | null; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Whether the chart follows its container size. True forces autoFit, false disables it, and auto respects options. Defaults to auto. */
     responsive?: boolean | "auto";
+    /** Keep built-in tooltips within the viewport or chart, including clipping scroll containers. Defaults to false. Explicit G2 tooltip bounds or mount take precedence. */
+    tooltipBoundary?: "viewport" | "container" | false;
+    /** Minimum gap, in CSS pixels, between the tooltip and its boundary. Defaults to 8. */
+    tooltipPadding?: number;
     /** Show a built-in image download button. True uses localized PNG defaults; an object configures the export. */
     export?: boolean | ChartImageExportConfig;
 }

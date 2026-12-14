@@ -812,6 +812,20 @@ custom_imports: dict[str, list[str]] = {
     "Listy": [_FUNCTION_PROPS_TYPE_IMPORTS, _LISTY_TYPE_IMPORTS],
     "Masonry": [_MASONRY_TYPE_IMPORTS],
     "Chart": [_EVENT_TYPE_IMPORTS, _CHART_TYPE_IMPORTS],
+    "ScrollArea": [
+        """ScrollAreaCommand = TypedDict(
+    "ScrollAreaCommand",
+    {
+        "left": NotRequired[NumberType],
+        "top": NotRequired[NumberType],
+        "position": NotRequired[typing.Literal["top", "bottom"]],
+        "target": NotRequired[typing.Union[str, typing.Mapping[str, typing.Union[str, int, float, bool]]]],
+        "align": NotRequired[typing.Literal["start", "center", "end", "nearest"]],
+        "behavior": NotRequired[typing.Literal["auto", "instant", "smooth"]],
+        "requestId": NotRequired[typing.Union[str, NumberType]],
+    },
+)"""
+    ],
     "AudioPlayer": [_EVENT_TYPE_IMPORTS],
     "Infographic": [_INFOGRAPHIC_CONFIG_TYPE_IMPORTS],
     "Sheet": [_EVENT_TYPE_IMPORTS, _SHEET_TYPE_IMPORTS],
@@ -824,6 +838,7 @@ observer_target_prop = _static_type("typing.Union[str, typing.Mapping[str, typin
 custom_props: dict[str, dict[str, TypeGenerator]] = {
     "SizeObserver": _with_style({"target": observer_target_prop}),
     "ViewObserver": _with_style({"target": observer_target_prop, "root": observer_target_prop}),
+    "ScrollArea": _with_style({"scrollTo": _static_type("ScrollAreaCommand")}),
     "MediaQuery": _with_style(
         {"queries": _static_type("typing.Mapping[str, str]"), "results": _static_type("typing.Mapping[str, bool]")}
     ),
@@ -1196,6 +1211,7 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "eventData": _static_type("ChartEventDataType"),
             "selectionState": _static_type("ChartSelectionStateType"),
             "viewState": _static_type("ChartViewStateType"),
+            "tooltipBoundary": _static_type('typing.Literal["viewport", "container", False]'),
             "export": _static_type("typing.Union[bool, ChartImageExportConfig]"),
         }
     ),

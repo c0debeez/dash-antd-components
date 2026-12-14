@@ -29,6 +29,9 @@ function mount(overrides = {}) {
     let reducedMotion = false;
     const same = (a, b) => a && a.length === b.length && a.every((value, i) => Object.is(value, b[i]));
     const react = {
+        useLayoutEffect(effect, deps) {
+            return react.useEffect(effect, deps);
+        },
         useRef(value) {
             return (slots[cursor++] ??= { current: value });
         },

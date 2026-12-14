@@ -2,6 +2,7 @@ import React from "react";
 import { CommonProps } from "props/shared/common";
 import { FunctionProps } from "props/shared/compound";
 import { DashBaseProps, DashStyle, PersistenceProps } from "props/shared/dash";
+import type { DropdownMenuItem } from "./Dropdown";
 
 export * from "./Anchor";
 export * from "./Breadcrumb";
@@ -159,6 +160,11 @@ export interface TabsMoreProps {
     popupRender?: FunctionProps;
 }
 
+export interface TabsContextMenu {
+    /** Menu entries shown when a tab header is right-clicked. */
+    items: DropdownMenuItem[];
+}
+
 export interface TabBarExtraContent {
     /** Content displayed before the tab list. */
     left?: React.ReactNode;
@@ -255,6 +261,16 @@ export interface TabsProps extends DashBaseProps, CommonProps, PersistenceProps 
     editAction?: "add" | "remove";
     /** Key removed by an editable-card action. */
     editedKey?: string;
+    /** Let a middle click on a removable editable-card tab request removal. */
+    middleClickClose?: boolean;
+    /** Right-click menu for enabled tab headers. An empty list disables the menu. */
+    contextMenu?: TabsContextMenu;
+    /** Tab key associated with the last context menu action. Read-only. */
+    contextTabKey?: string;
+    /** Menu item key associated with the last context menu action. Read-only. */
+    contextMenuKey?: string;
+    /** Number of context menu actions, including repeated selections. Read-only. */
+    n_context_menu_clicks?: number;
     /** Last tab-bar scroll direction. */
     scrollDirection?: "left" | "right" | "top" | "bottom";
 }

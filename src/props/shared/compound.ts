@@ -197,6 +197,27 @@ export interface FormProviderProps extends CompoundProps {
 }
 
 export interface TextAreaInputProps extends ControlledCompoundProps, SemanticDOMProps {
+    /** Submit shortcut. Omit to report Enter without preventing its native newline. */
+    submitOn?: "enter" | "ctrl+enter" | "mod+enter" | "none";
+    /** Insert text at the caret or replace the selection. Change requestId to repeat a command. */
+    insertText?:
+        | string
+        | {
+              text: string;
+              position?: "selection" | "start" | "end";
+              focus?: boolean;
+              requestId: string | number;
+          };
+    /** Set or read the selection as UTF-16 offsets. */
+    selection?: { start: number; end: number };
+    /** Report changes to selection to Dash. Disabled by default. */
+    trackSelection?: boolean;
+    /** Focus the textarea, optionally moving the caret. Change requestId to repeat the command. */
+    focusRequest?: {
+        requestId: string | number;
+        cursor?: "start" | "end";
+        preventScroll?: boolean;
+    };
     /** Placeholder text. */
     placeholder?: string;
     /** Number of visible rows. */

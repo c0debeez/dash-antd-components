@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { theme } from "antd";
 import type { DashEventData } from "props/shared/events";
 import type { ScrollAreaProps } from "props/utilities/ScrollArea";
@@ -8,6 +8,17 @@ import "./ScrollArea.css";
 
 const positive = (value: number, fallback = 0) => (Number.isFinite(value) ? Math.max(0, value) : fallback);
 const edgeTolerance = 1;
+const remainingY = (node: HTMLDivElement) => node.scrollHeight - node.clientHeight - node.scrollTop;
+
+function anchorOf(node: HTMLDivElement, inner: HTMLDivElement) {
+    const top = node.getBoundingClientRect().top + node.clientTop;
+    for (const child of inner.children) {
+        const rect = child.getBoundingClientRect();
+        if (rect.height && rect.bottom > top && rect.top < top + node.clientHeight) {
+            return { child, id: child.id, offset: rect.top - top };
+        }
+    }
+}
 
 const positionOf = (node: HTMLDivElement) => ({
     scrollLeft: node.scrollLeft,
@@ -38,6 +49,7 @@ const ScrollArea = (props: ScrollAreaProps) => {
         topThreshold = 0,
         bottomThreshold = 0,
         autoScroll = false,
+        preserveScroll = false,
         scrollTo,
         classNames,
         styles,
@@ -52,6 +64,14 @@ const ScrollArea = (props: ScrollAreaProps) => {
     const content = useRef<HTMLDivElement>(null);
     const boundaries = useRef<{ atTop: boolean; atBottom: boolean }>();
     const followBottom = useRef(true);
+    const anchor = useRef<ReturnType<typeof anchorOf>>();
+    const pendingScroll = useRef<() => boolean>();
+    const reconcile = useRef<() => void>();
+    const publishedFollowing = useRef<boolean>();
+    const canFollow = autoScroll && orientation !== "horizontal";
+    const threshold = Math.max(edgeTolerance, positive(bottomThreshold));
+    const thresholdRef = useRef(threshold);
+    thresholdRef.current = threshold;
     const counters = useRef({ top: n_top_reaches ?? 0, bottom: n_bottom_reaches ?? 0 });
     const publishedCounters = useRef({ top: n_top_reaches, bottom: n_bottom_reaches });
     if (publishedCounters.current.top !== n_top_reaches) {
@@ -84,13 +104,20 @@ const ScrollArea = (props: ScrollAreaProps) => {
             if (!node || (!node.clientWidth && !node.clientHeight)) return;
             const position = positionOf(node);
             const remaining = position.scrollHeight - position.clientHeight - position.scrollTop;
-            followBottom.current = remaining <= edgeTolerance;
             const atTop = position.scrollTop <= Math.max(edgeTolerance, positive(topThreshold));
-            const atBottom = remaining <= Math.max(edgeTolerance, positive(bottomThreshold));
+            const atBottom = remaining <= threshold;
+            if (fromScroll) {
+                followBottom.current = atBottom;
+                if (preserveScroll && content.current) anchor.current = anchorOf(node, content.current);
+            }
             const previous = boundaries.current;
             boundaries.current = { atTop, atBottom };
 
             const update: Partial<ScrollAreaProps> = {};
+            const following = canFollow && followBottom.current;
+            if (following !== publishedFollowing.current && (autoScroll || publishedFollowing.current !== undefined)) {
+                publishedFollowing.current = update.following = following;
+            }
             if (atTop !== previous?.atTop) update.atTop = atTop;
             if (atBottom !== previous?.atBottom) update.atBottom = atBottom;
             const reachedTop = fromScroll && previous?.atTop === false && atTop;
@@ -101,7 +128,7 @@ const ScrollArea = (props: ScrollAreaProps) => {
             if (reachedTop) emit("topReach", "viewport", position);
             if (reachedBottom) emit("bottomReach", "viewport", position);
         },
-        [bottomThreshold, emit, topThreshold]
+        [autoScroll, canFollow, emit, preserveScroll, threshold, topThreshold]
     );
 
     const measureRef = useRef(measure);
@@ -112,12 +139,24 @@ const ScrollArea = (props: ScrollAreaProps) => {
         if (!node || !inner) return;
         let frame: number | null = null;
         const resize = () => {
-            if (autoScroll && orientation !== "horizontal" && followBottom.current && node.clientHeight) {
-                const bottom = node.scrollHeight - node.clientHeight;
-                if (Math.abs(node.scrollTop - bottom) >= edgeTolerance) node.scrollTop = bottom;
+            if (!node.clientHeight) return;
+            if (pendingScroll.current?.()) {
+                pendingScroll.current = undefined;
+            } else if (canFollow && followBottom.current) {
+                if (remainingY(node) >= edgeTolerance) node.scrollTop = node.scrollHeight - node.clientHeight;
+            } else if (preserveScroll && anchor.current) {
+                const { child, id: anchorId, offset } = anchor.current;
+                const rendered = anchorId ? document.getElementById(anchorId) : child;
+                if (rendered && inner.contains(rendered)) {
+                    const next =
+                        rendered.getBoundingClientRect().top - node.getBoundingClientRect().top - node.clientTop;
+                    if (Math.abs(next - offset) >= edgeTolerance) node.scrollTop += next - offset;
+                }
             }
+            if (preserveScroll) anchor.current = anchorOf(node, inner);
             measureRef.current(false);
         };
+        reconcile.current = resize;
         const scheduleResize = () => {
             if (frame !== null) return;
             frame = requestAnimationFrame(() => {
@@ -131,35 +170,77 @@ const ScrollArea = (props: ScrollAreaProps) => {
         observer?.observe(inner);
         if (!observer) window.addEventListener("resize", scheduleResize);
         return () => {
+            reconcile.current = undefined;
             observer?.disconnect();
             if (!observer) window.removeEventListener("resize", scheduleResize);
             if (frame !== null) cancelAnimationFrame(frame);
         };
-    }, [autoScroll, orientation]);
+    }, [canFollow, preserveScroll]);
 
+    // Prepending and trimming in one patch can move the anchor without resizing content.
+    useLayoutEffect(() => reconcile.current?.(), [children]);
     useEffect(() => measure(false), [measure]);
 
     const left = scrollTo?.left;
     const top = scrollTo?.top;
     const behavior = scrollTo?.behavior;
     const requestId = scrollTo?.requestId;
+    const position = scrollTo?.position;
+    const targetId = scrollTo?.target == null ? undefined : stringifyId(scrollTo.target);
+    const align = scrollTo?.align ?? "nearest";
     useEffect(() => {
-        const nextLeft = typeof left === "number" && Number.isFinite(left) ? left : undefined;
-        const nextTop = typeof top === "number" && Number.isFinite(top) ? top : undefined;
-        const node = viewport.current;
-        if (!node || (nextLeft === undefined && nextTop === undefined)) return;
-        if (nextTop !== undefined) followBottom.current = false;
-        const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-        const motion = reducedMotion ? "instant" : (behavior ?? (smooth ? "smooth" : "instant"));
-        node.scrollTo({
-            left: nextLeft,
-            top: nextTop,
-            behavior: motion,
-        });
-        if (nextTop !== undefined && motion === "instant") {
-            followBottom.current = node.scrollHeight - node.clientHeight - node.scrollTop <= edgeTolerance;
+        if (left === undefined && top === undefined && !position && !targetId) {
+            pendingScroll.current = undefined;
+            return;
         }
-    }, [behavior, left, requestId, smooth, top]);
+        const apply = () => {
+            const nextLeft = typeof left === "number" && Number.isFinite(left) ? left : undefined;
+            let nextTop = typeof top === "number" && Number.isFinite(top) ? top : undefined;
+            const node = viewport.current;
+            const inner = content.current;
+            if (!node || !inner || !node.clientWidth || !node.clientHeight) return false;
+            const target = targetId ? document.getElementById(targetId) : null;
+            if (target && inner.contains(target)) {
+                const rect = target.getBoundingClientRect();
+                const start = rect.top - node.getBoundingClientRect().top - node.clientTop;
+                const end = start + rect.height - node.clientHeight;
+                const offset =
+                    align === "start"
+                        ? start
+                        : align === "end"
+                          ? end
+                          : align === "center"
+                            ? (start + end) / 2
+                            : start < 0 && end > 0
+                              ? 0
+                              : start < 0
+                                ? start
+                                : end > 0
+                                  ? end
+                                  : 0;
+                nextTop = node.scrollTop + offset;
+            } else if (nextTop === undefined && position) {
+                nextTop = position === "bottom" ? node.scrollHeight : 0;
+            }
+            if (nextLeft === undefined && nextTop === undefined) return true;
+            if (nextTop !== undefined) followBottom.current = false;
+            const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+            const motion = reducedMotion ? "instant" : (behavior ?? (smooth ? "smooth" : "instant"));
+            const previousY = node.scrollTop;
+            node.scrollTo({
+                left: nextLeft,
+                top: nextTop,
+                behavior: motion,
+            });
+            if (nextTop !== undefined && motion === "instant") {
+                followBottom.current = remainingY(node) <= thresholdRef.current;
+            }
+            anchor.current = preserveScroll ? anchorOf(node, inner) : undefined;
+            if (previousY === node.scrollTop) measureRef.current(false);
+            return true;
+        };
+        pendingScroll.current = apply() ? undefined : apply;
+    }, [align, behavior, left, position, preserveScroll, requestId, smooth, targetId, top]);
 
     const onScroll = () => {
         measure(true);
@@ -186,6 +267,7 @@ const ScrollArea = (props: ScrollAreaProps) => {
         "--dac-scrollbar-hover": token.colorTextTertiary,
         "--dac-scrollbar-active": token.colorTextSecondary,
         "--dac-scrollbar-radius": `${token.borderRadiusLG}px`,
+        overflowAnchor: preserveScroll ? "none" : undefined,
         ...styles?.root,
         ...style,
     } as React.CSSProperties;

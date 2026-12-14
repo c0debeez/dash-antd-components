@@ -31,7 +31,7 @@ export const getEventValue = (value: unknown): unknown => {
 type Props = Record<string, unknown>;
 type Mode = "press" | "keyboard" | "value";
 
-function useDashValue(value: unknown, debounce: unknown, setProps: DashBaseProps["setProps"]) {
+export function useDashValue(value: unknown, debounce: unknown, setProps: DashBaseProps["setProps"]) {
     const [local, setLocal] = useState(value);
     const pending = useRef<Props | null>(null);
     const timer = useRef<number>();

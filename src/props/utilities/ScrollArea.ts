@@ -7,6 +7,12 @@ interface ScrollAreaCommand {
     left?: number;
     /** Vertical offset in pixels. */
     top?: number;
+    /** Vertical edge to scroll to. Ignored when top is provided. */
+    position?: "top" | "bottom";
+    /** ID of a descendant to scroll to. Takes precedence over position and offsets when found. */
+    target?: DashBaseProps["id"];
+    /** Vertical alignment for the target. Defaults to nearest. */
+    align?: "start" | "center" | "end" | "nearest";
     /** Move immediately or animate. Omit to use the smooth setting. */
     behavior?: "auto" | "instant" | "smooth";
     /** Change this identifier to repeat an otherwise identical command. */
@@ -41,10 +47,14 @@ export interface ScrollAreaProps extends DashBaseProps {
     smooth?: boolean;
     /** Distance from the top that starts the top boundary, in pixels. Defaults to 0. */
     topThreshold?: number;
-    /** Distance from the bottom that starts the bottom boundary, in pixels. Defaults to 0. */
+    /** Distance from the bottom for both atBottom and autoScroll, in pixels. Defaults to 0. */
     bottomThreshold?: number;
     /** Follow newly appended content while at the bottom; pause when scrolled away. */
     autoScroll?: boolean;
+    /** Preserve the first visible content element when content is inserted or resized above it. */
+    preserveScroll?: boolean;
+    /** Whether vertical automatic following is enabled and currently active (output). */
+    following?: boolean;
     /** Scroll to a position. Change requestId to repeat a command. */
     scrollTo?: ScrollAreaCommand;
     /** Class names for the viewport root and its content wrapper. */

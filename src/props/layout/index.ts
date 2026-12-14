@@ -234,6 +234,23 @@ export type SiderSemanticDOM = "root" | "body";
 export type SiderClassNames = Partial<Record<SiderSemanticDOM, string>> | FunctionProps;
 export type SiderStyles = Partial<Record<SiderSemanticDOM, DashStyle>> | FunctionProps;
 
+export interface SiderResizeConfig {
+    /** Minimum expanded width in pixels. Default: 120. */
+    min?: number;
+    /** Maximum expanded width in pixels, also limited by the parent width. */
+    max?: number;
+    /** Keyboard increment in pixels. Default: 8. */
+    step?: number;
+    /** Show a guide instead of resizing the layout during a drag. Default: true. */
+    lazy?: boolean;
+    /** Restore the width received at mount when double-clicking the handle. Default: true. */
+    resetOnDoubleClick?: boolean;
+    /** Physical side occupied by the Sider. Defaults to the side indicated by direction and reverseArrow. */
+    placement?: "left" | "right";
+    /** Accessible name for the resize handle. */
+    ariaLabel?: string;
+}
+
 export interface SiderProps extends DashBaseProps, CommonProps, PersistenceProps {
     /** Content rendered inside the sidebar. */
     children?: React.ReactNode;
@@ -249,8 +266,12 @@ export interface SiderProps extends DashBaseProps, CommonProps, PersistenceProps
     zeroWidthTriggerStyle?: DashStyle;
     /** Custom collapse trigger; set to null to hide the trigger. */
     trigger?: React.ReactNode;
-    /** Width of the sidebar. Default: 200 */
+    /** Width of the sidebar. User resizing writes back a numeric width in pixels. Default: 200 */
     width?: AntdSiderProps["width"];
+    /** Enable user resizing while expanded. Default: false. */
+    resizable?: boolean | SiderResizeConfig;
+    /** Number of user adjustments that changed the expanded width. */
+    n_resize_end?: number;
     /** Width of the collapsed sidebar; 0 displays a special trigger. Default: 80 */
     collapsedWidth?: AntdSiderProps["collapsedWidth"];
     /** Responsive collapse breakpoint. */

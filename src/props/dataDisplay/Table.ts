@@ -52,8 +52,10 @@ export interface TableExpandableConfig {
 export interface TableProps extends Omit<DataDisplayBaseProps, "children">, PersistenceProps, SemanticDOMProps {
     /** Whether to show all table borders */
     bordered?: boolean;
-    /** Table column definitions. Set `searchable: true` for a built-in search filter dropdown or `editable: true` for immediate inline editing. Use `editable: {saveOnBlur: true, requiredMessage: "..."}` to edit on click, save on blur/Enter, and reject an empty value. Flat columns with plain Sortable titles automatically publish reordered columns on drop; no sorting callback is needed. Custom components, virtual tables, grouped headers and titles with callback IDs or custom handles/feedback retain their own sorting behavior. */
+    /** Table column definitions. Set `searchable: true` for a built-in search filter dropdown or `editable: true` for immediate inline editing. Use `editable: {saveOnBlur: true, requiredMessage: "..."}` to edit on click, save on blur/Enter, and reject an empty value. Use `ellipsis: {tooltip: true}` (or a Tooltip options object) to show clipped cell text only on overflow. Use `sorter: {type: "string" | "number" | "date"}` for local sorting, optionally with `locale`, `numeric`, `sensitivity`, `nulls` ("first" or "last"), or `multiple`. Flat columns with plain Sortable titles automatically publish reordered columns on drop; no sorting callback is needed. Custom components, virtual tables, grouped headers and titles with callback IDs or custom handles/feedback retain their own sorting behavior. */
     columns?: JSONValue[];
+    /** Keys of visible leaf columns in their original order. Null or omitted uses the column defaults; an empty list hides all data columns. Explicitly hidden columns remain hidden and built-in selection and expansion columns are unaffected. */
+    visibleColumns?: Key[] | null;
     /** Default configuration applied to every column. */
     column?: Record<string, JSONValue>;
     /** Override default table elements */

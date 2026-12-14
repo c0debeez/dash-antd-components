@@ -18,6 +18,7 @@ import { getVisualizationColorScheme } from "utils/visualizationTheme";
 import { resolveVisualizationFonts } from "utils/visualizationFonts";
 import ImageExportButton from "./ImageExportButton";
 import { rasterizeChart } from "./chartImageExport";
+import { observeChartTooltip, usesNativeTooltipBounds } from "./chartTooltip";
 import "./Chart.css";
 
 const AntVChart = extend(Runtime, { ...stdlib(), ...extensionPlotlib() });
@@ -397,6 +398,8 @@ const Chart = (props: ChartProps) => {
         options: optionsProp,
         events,
         responsive = "auto",
+        tooltipBoundary = false,
+        tooltipPadding = 8,
         eventData: _eventData,
         selectionState: _selectionState,
         viewState: _viewState,
@@ -456,7 +459,12 @@ const Chart = (props: ChartProps) => {
     );
     const optionsSignal = useDeepCompareSignal(options);
     const themeSignal = useDeepCompareSignal(defaultTheme);
-    const configSignal = useDeepCompareSignal({ responsive, imageExport: Boolean(imageExport) });
+    const configSignal = useDeepCompareSignal({
+        responsive,
+        imageExport: Boolean(imageExport),
+        tooltipBoundary,
+        tooltipPadding,
+    });
     const hasResizeObserver = typeof ResizeObserver !== "undefined";
 
     optionsRef.current = options;
@@ -655,6 +663,16 @@ const Chart = (props: ChartProps) => {
         chartRef.current = chart;
         functionContext.chart = chart;
 
+        const tooltip = tooltipBoundary
+            ? observeChartTooltip(container, tooltipBoundary, tooltipPadding, () =>
+                  usesNativeTooltipBounds(appliedSpecRef.current)
+              )
+            : null;
+        if (tooltip) {
+            chart.on("tooltip:show", tooltip.schedule);
+            chart.on("tooltip:hide", tooltip.hide);
+        }
+
         chart.on("element:click", (event) => {
             emitLazyEvent("element:click", "pointer", () => normalizeEventDetail(event));
         });
@@ -754,6 +772,7 @@ const Chart = (props: ChartProps) => {
         void renderChart(chart, generation);
 
         return () => {
+            tooltip?.disconnect();
             generationRef.current += 1;
             clearTimeout(resizeTimerRef.current);
             clearTimeout(heightWarningRef.current);
