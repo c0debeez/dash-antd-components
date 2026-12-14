@@ -97,7 +97,6 @@
         "@dnd-kit/react": "^0.5.1",
         "@types/lodash": "^4.17.27",
         "@videojs/core": "10.2.0",
-        "@videojs/dash-video": "10.2.0",
         "@videojs/hlsjs-video": "10.2.0",
         "@videojs/react": "10.2.0",
         "ahooks": "^3.11.0",

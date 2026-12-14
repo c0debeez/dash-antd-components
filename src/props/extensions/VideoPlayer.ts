@@ -1,14 +1,5 @@
 import type { MediaBaseProps } from "./media";
 
-export interface VideoSource {
-    /** Media URL. */
-    src: string;
-    /** Explicit media engine. MP4 also accepts other browser-playable file formats. */
-    type: "mp4" | "hls" | "dash";
-    /** Stable identity for matching commands against the active source. Defaults to src. */
-    key?: string;
-}
-
 export interface VideoTextTrack {
     /** WebVTT subtitle URL. */
     src: string;
@@ -21,8 +12,12 @@ export interface VideoTextTrack {
 }
 
 export interface VideoPlayerProps extends MediaBaseProps {
-    /** Video URL and playback engine. */
-    source?: VideoSource;
+    /** Browser-playable video URL or HLS playlist URL. */
+    src?: string;
+    /** Playback mode. Defaults to auto, which recognizes .m3u8 paths. Set hls for extensionless playlists. */
+    sourceType?: "auto" | "native" | "hls";
+    /** Stable identity for matching commands against the active video. Defaults to src. */
+    sourceKey?: string;
     /** Optional one-shot operation. Playlist commands are audio-only. */
     command?: {
         seq: number;

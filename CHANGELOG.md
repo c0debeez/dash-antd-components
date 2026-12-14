@@ -12,10 +12,16 @@ Built with Ant Design `6.7.3`.
 - `Highlight` and `Markdown` support Mermaid flowchart source highlighting without rendering diagrams.
 
 ### Changed
+- `VideoPlayer` uses `src`, optional `sourceType`, and optional `sourceKey` instead of the `source` dictionary. HLS playlists with a `.m3u8` path are detected automatically; use `sourceType="hls"` for extensionless URLs.
+
 - `PasswordInput` no longer accepts Dash persistence options. Remove them from existing layouts and clear any previously persisted passwords from browser storage.
 - Subscribe to `afterchangesize` in `Chart.events` to receive `viewState` updates. Size updates honor the event subscription's throttle and debounce settings.
 
+### Removed
+- MPEG-DASH playback and its bundled engine. Use a browser-playable file or HLS playlist instead.
+
 ### Fixed
+- `VideoPlayer` waits for HLS metadata before starting playback or seeking, including when preloading is disabled.
 - Date, time and cascader controls now honor `debounce`. Cascader commits `selectedOptions` together with its value.
 - `SheetSwitcher` keeps measures separate from dimensions and respects `allowExchangeHeader=False` when dragging fields.
 - Text inputs publish the latest draft with Enter and blur counts without requiring initial counters. External value changes cancel delayed writes.

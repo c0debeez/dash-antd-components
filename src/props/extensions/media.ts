@@ -39,7 +39,7 @@ export interface MediaEventData extends DashEventData {
 }
 
 export interface MediaBaseProps extends DashBaseProps, PersistenceProps {
-    /** Browser-playable media URL. An explicit playlist or video source takes precedence. */
+    /** Browser-playable media URL. An explicit audio playlist takes precedence. */
     src?: string;
     /** Play or pause the current media. Updated by player controls. Overrides autoplay. */
     playing?: boolean;

@@ -88,6 +88,17 @@ sheet = dac.Sheet(
 )
 ```
 
+### VideoPlayer
+
+`dac.VideoPlayer(src="/assets/demo.mp4")` plays a browser-supported video file.
+URLs whose path ends in `.m3u8` use HLS. Set `sourceType="hls"` when the URL
+has no playlist extension. Native HLS is preferred where available; otherwise
+the HLS engine loads on demand. MPEG-DASH is not supported.
+To migrate from `source={...}`, pass its URL as `src`, move its optional
+`key` to `sourceKey`, and use `sourceType="hls"` only when auto-detection
+cannot identify the playlist. Change callbacks that used `Output(..., "source")`
+to update `src` instead.
+
 ## Dash state and events
 
 - Bind callbacks to state props such as `value`, `layout`, or `playing`. For text inputs, use `Input("entry", "n_submit")` with `State("entry", "value")` and `prevent_initial_call=True` to handle Enter. Neither `n_submit` nor `n_blur` requires initialization.

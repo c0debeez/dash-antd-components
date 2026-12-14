@@ -12,11 +12,12 @@ ROOT = Path(__file__).parents[1]
 
 def test_media_components_are_json_safe_python_exports():
     audio = dac.AudioPlayer(playlist=[{"id": "a", "src": "/audio.mp3"}], command={"seq": 1, "action": "play"})
-    video = dac.VideoPlayer(source={"type": "mp4", "src": "/video.mp4"}, events=["play", "ended"])
+    video = dac.VideoPlayer(src="/live", sourceType="hls", sourceKey="stream", events=["play", "ended"])
 
     assert {"AudioPlayer", "VideoPlayer"} <= set(dac.__all__)
     assert audio.to_plotly_json()["props"]["command"] == {"seq": 1, "action": "play"}
-    assert video.to_plotly_json()["props"]["source"]["type"] == "mp4"
+    assert video.to_plotly_json()["props"]["sourceType"] == "hls"
+    assert "source" not in video.available_properties
 
 
 def test_media_file_shorthand_and_declarative_controls():
@@ -44,7 +45,6 @@ def test_media_engines_are_registered_as_separate_lazy_chunks():
         "async-video-player.js",
         "async-media-shared.js",
         "async-video-hls.js",
-        "async-video-dash.js",
     ):
         assert resources[name]["async"] == "lazy"
         assert (ROOT / "dash_antd_components" / name).is_file()
@@ -53,9 +53,14 @@ def test_media_engines_are_registered_as_separate_lazy_chunks():
     video_source = (ROOT / "src/components/fragments/VideoPlayer.tsx").read_text(encoding="utf-8")
     assert "VideoHls" not in audio_source and "VideoDash" not in audio_source
     assert 'webpackChunkName: "async-video-hls"' in video_source
-    assert 'webpackChunkName: "async-video-dash"' in video_source
+    assert "async-video-dash.js" not in resources
+    assert not (ROOT / "dash_antd_components/async-video-dash.js").exists()
     for name in ("async-audio-player.js", "async-video-player.js"):
         assert "media-skin" in (ROOT / "dash_antd_components" / name).read_text(encoding="utf-8")
+
+
+def test_video_source_detection():
+    subprocess.run(["node", str(ROOT / "tests/js/video-source.cjs")], cwd=ROOT, check=True)
 
 
 def test_media_controls_follow_config_provider_locale():
@@ -80,9 +85,10 @@ def test_video_locales_share_antd_chunks_registered_for_dash():
     package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
     media_versions = {
         package["dependencies"][name]
-        for name in ("@videojs/core", "@videojs/react", "@videojs/dash-video", "@videojs/hlsjs-video")
+        for name in ("@videojs/core", "@videojs/react", "@videojs/hlsjs-video")
     }
     assert len(media_versions) == 1
+    assert "@videojs/dash-video" not in package["dependencies"]
     assert re.fullmatch(r"10\.\d+\.\d+", media_versions.pop())
     assert "NormalModuleReplacementPlugin" in webpack_config
     assert "mediaLocaleLoader.ts" in webpack_config

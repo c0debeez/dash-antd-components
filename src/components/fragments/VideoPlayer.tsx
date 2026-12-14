@@ -8,19 +8,20 @@ import type { VideoPlayerProps } from "props/extensions/VideoPlayer";
 import { getLoadingState } from "utils/dash3";
 import { useMediaBridge } from "./mediaBridge";
 import { useMediaLocale } from "./mediaLocale";
+import { HLS_MIME_TYPE, resolveVideoSourceType } from "./videoSource";
 
 const HlsMedia = React.lazy(() => import(/* webpackChunkName: "async-video-hls" */ "./VideoHls"));
-const DashMedia = React.lazy(() => import(/* webpackChunkName: "async-video-dash" */ "./VideoDash"));
 
 const VideoPlayer = ({
-    source: explicitSource,
+    sourceType = "auto",
+    sourceKey,
     poster,
     tracks,
     controls = true,
     autoplay = false,
     loop = false,
     preload = "metadata",
-    src,
+    src: mediaUrl,
     events,
     eventData: _eventData,
     id,
@@ -38,28 +39,59 @@ const VideoPlayer = ({
     void _eventData;
     const { token } = theme.useToken();
     const mediaLocale = useMediaLocale(lang);
-    const source = explicitSource ?? { src: src ?? "", type: "mp4" };
+    const src = mediaUrl ?? "";
+    const mode = resolveVideoSourceType(src, sourceType);
+    const nativeHls = React.useMemo(
+        () =>
+            mode === "hls" &&
+            typeof document !== "undefined" &&
+            Boolean(document.createElement("video").canPlayType(HLS_MIME_TYPE)),
+        [mode]
+    );
+    const useHlsEngine = mode === "hls" && !nativeHls;
     const bridge = useMediaBridge({
         source: "video",
-        sourceKey: source.key ?? source.src,
+        sourceKey: sourceKey ?? src,
         player: rest,
         events,
         setProps,
+        waitForMetadata: useHlsEngine,
     });
+    const unsupportedMessage = "MPEG-DASH is not supported. Use a video file or HLS playlist.";
+    const { reportError, isCurrentMedia } = bridge;
+    React.useEffect(() => {
+        if (mode === "unsupported") reportError(unsupportedMessage);
+    }, [mode, src, sourceKey, reportError]);
     const attributes = Object.fromEntries(
         Object.entries(rest).filter(
             ([name, value]) => (name.startsWith("data-") || name.startsWith("aria-")) && value != null
         )
     );
+    const autoPlay = rest.playing == null && autoplay;
+    const command = rest.command;
+    const needsMetadata =
+        autoPlay ||
+        rest.playing ||
+        (command &&
+            command.seq > (rest.commandResult?.seq ?? -1) &&
+            (!command.sourceKey || command.sourceKey === (sourceKey ?? src)) &&
+            (command.action === "play" || command.action === "seek"));
     const mediaProps = {
         "data-dac-video": true,
-        src: source.src,
+        src,
         poster,
-        autoPlay: rest.playing == null && autoplay,
+        autoPlay,
         loop,
-        preload,
+        preload: useHlsEngine && needsMetadata && preload === "none" ? ("metadata" as const) : preload,
         playsInline: true,
-        ...bridge.handlers,
+        ...Object.fromEntries(
+            Object.entries(bridge.handlers).map(([name, handler]) => [
+                name,
+                (event: React.SyntheticEvent<HTMLVideoElement>) => {
+                    if (isCurrentMedia(event.currentTarget)) handler();
+                },
+            ])
+        ),
         children: (tracks ?? []).map((track) => (
             <track
                 key={`${track.srcLang}:${track.src}`}
@@ -71,14 +103,11 @@ const VideoPlayer = ({
             />
         )),
     };
-    const media =
-        source.type === "hls" ? (
-            <HlsMedia {...mediaProps} mediaRefCallback={bridge.setMedia} />
-        ) : source.type === "dash" ? (
-            <DashMedia {...mediaProps} mediaRefCallback={bridge.setMedia} />
-        ) : (
-            <Video {...mediaProps} ref={bridge.setMedia} />
-        );
+    const media = useHlsEngine ? (
+        <HlsMedia {...mediaProps} mediaRefCallback={bridge.setMedia} />
+    ) : (
+        <Video {...mediaProps} ref={bridge.setMedia} />
+    );
 
     return (
         <div
@@ -93,9 +122,16 @@ const VideoPlayer = ({
             hidden={hidden}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
-            {source.src && (
+            {mode === "unsupported" && (
+                <span role="status">
+                    {mediaLocale.toLowerCase().startsWith("zh")
+                        ? "不支持 MPEG-DASH，请使用视频文件或 HLS 播放列表。"
+                        : unsupportedMessage}
+                </span>
+            )}
+            {src && mode !== "unsupported" && (
                 <I18nProvider locale={mediaLocale}>
-                    <ReactVideoPlayer key={JSON.stringify([source.type, source.key, source.src])}>
+                    <ReactVideoPlayer key={JSON.stringify([mode, sourceKey, src])}>
                         <VideoSkin
                             className={controls ? undefined : "dac-video-no-controls"}
                             {...(!controls && { inert: "" })}

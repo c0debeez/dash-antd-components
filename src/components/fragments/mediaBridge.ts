@@ -14,6 +14,7 @@ interface BridgeOptions {
     player: Partial<MediaBaseProps>;
     events?: EventSubscriptions;
     setProps: (props: Record<string, unknown>) => void;
+    waitForMetadata?: boolean;
     selectTrack?: (action: MediaCommand["action"], value?: number | string) => void;
 }
 
@@ -24,12 +25,13 @@ export const useMediaBridge = ({
     player,
     events,
     setProps,
+    waitForMetadata = false,
     selectTrack,
 }: BridgeOptions) => {
     const { command, commandResult, playing, muted, volume, playbackRate } = player;
     const mediaRef = useRef<HTMLMediaElement | null>(null);
     const [element, setElement] = useState<HTMLMediaElement | null>(null);
-    const pendingSeek = useRef<((error?: string) => void) | null>(null);
+    const pendingMetadata = useRef<((error?: string) => void) | null>(null);
     const lastHandledRef = useRef(-1);
     const lastProgressRef = useRef(0);
     const setPropsRef = useRef(setProps);
@@ -49,7 +51,7 @@ export const useMediaBridge = ({
         (element: HTMLMediaElement | null) => {
             if (mediaRef.current === element) return;
             reset();
-            if (element) pendingSeek.current?.("Source changed");
+            if (element) pendingMetadata.current?.("Source changed");
             mediaRef.current = element;
             setElement(element);
             lastProgressRef.current = 0;
@@ -71,7 +73,7 @@ export const useMediaBridge = ({
 
     useEffect(() => {
         if (element !== mediaRef.current) return;
-        if (!element) pendingSeek.current?.("Source changed");
+        if (!element) pendingMetadata.current?.("Source changed");
         sync({
             ended: false,
             duration: element && Number.isFinite(element.duration) ? element.duration : null,
@@ -145,16 +147,20 @@ export const useMediaBridge = ({
         return currentTime != null && Number.isFinite(currentTime) ? { currentTime } : {};
     };
 
-    const onError = useCallback(() => {
-        pendingSeek.current?.("Media unavailable");
-        sync({ playing: false });
-        const error = mediaRef.current?.error;
-        emit("error", "lifecycle", {
-            ...(trackId ? { trackId } : {}),
-            ...(error ? { code: error.code } : {}),
-            message: "Media playback failed",
-        });
-    }, [trackId, sync, emit]);
+    const reportError = useCallback(
+        (message: string) => {
+            pendingMetadata.current?.("Media unavailable");
+            sync({ playing: false });
+            const error = mediaRef.current?.error;
+            emit("error", "lifecycle", {
+                ...(trackId ? { trackId } : {}),
+                ...(error ? { code: error.code } : {}),
+                message,
+            });
+        },
+        [trackId, sync, emit]
+    );
+    const onError = useCallback(() => reportError("Media playback failed"), [reportError]);
 
     useEffect(() => {
         if (!element || element !== mediaRef.current || playing == null) return;
@@ -164,20 +170,27 @@ export const useMediaBridge = ({
         }
         if (!element.paused) return;
         let active = true;
-        void element.play().catch(() => {
-            if (active && element === mediaRef.current && element.paused && !element.error) onError();
-        });
+        const play = () => {
+            if (!active || element !== mediaRef.current) return;
+            void element.play().catch(() => {
+                if (active && element === mediaRef.current && element.paused && !element.error) onError();
+            });
+        };
+        // The HLS adapter attaches a new MediaSource after mount, which aborts early play requests.
+        if (waitForMetadata && !element.readyState) element.addEventListener("loadedmetadata", play, { once: true });
+        else play();
         return () => {
             active = false;
+            element.removeEventListener("loadedmetadata", play);
         };
-    }, [playing, element, onError]);
+    }, [playing, element, onError, waitForMetadata]);
 
     useEffect(() => {
         if (!command || !Number.isSafeInteger(command.seq) || command.seq < 0) return;
         if (command.seq <= Math.max(lastHandledRef.current, commandResult?.seq ?? -1)) return;
         const media = mediaRef.current;
         if (!media || media !== element) return;
-        pendingSeek.current?.("Superseded by a newer command");
+        pendingMetadata.current?.("Superseded by a newer command");
         if (command.sourceKey && command.sourceKey !== sourceKey) {
             lastHandledRef.current = command.seq;
             setPropsRef.current({ commandResult: { seq: command.seq, ok: false, error: "Source changed" } });
@@ -190,12 +203,27 @@ export const useMediaBridge = ({
                 return;
             setPropsRef.current({ commandResult: { seq: command.seq, ok: !error, ...(error ? { error } : {}) } });
         };
+        const withMetadata = (run: () => void) => {
+            if (media.error) finish("Media unavailable");
+            else if (media.readyState > 0) run();
+            else {
+                pendingMetadata.current = (error) => {
+                    pendingMetadata.current = null;
+                    if (error) finish(error);
+                    else run();
+                };
+                if (!waitForMetadata && media.networkState !== media.NETWORK_LOADING) media.load();
+            }
+        };
         try {
             if (command.action === "play") {
-                void media.play().then(
-                    () => finish(),
-                    () => finish("Playback was blocked or unavailable")
-                );
+                const play = () =>
+                    void media.play().then(
+                        () => finish(),
+                        () => finish("Playback was blocked or unavailable")
+                    );
+                if (waitForMetadata) withMetadata(play);
+                else play();
             } else if (command.action === "pause") {
                 media.pause();
                 finish();
@@ -214,16 +242,7 @@ export const useMediaBridge = ({
                         finish("Seek failed");
                     }
                 };
-                if (media.error) finish("Media unavailable");
-                else if (media.readyState > 0) seek();
-                else {
-                    pendingSeek.current = (error) => {
-                        pendingSeek.current = null;
-                        if (error) finish(error);
-                        else seek();
-                    };
-                    if (media.networkState !== media.NETWORK_LOADING) media.load();
-                }
+                withMetadata(seek);
             } else if (
                 command.action === "setVolume" &&
                 typeof command.value === "number" &&
@@ -239,15 +258,17 @@ export const useMediaBridge = ({
                 finish("Unsupported command or value");
             }
         } catch {
-            pendingSeek.current = null;
+            pendingMetadata.current = null;
             finish("Media operation failed");
         }
-    }, [command, commandResult?.seq, element, selectTrack, sourceKey]);
+    }, [command, commandResult?.seq, element, selectTrack, sourceKey, waitForMetadata]);
 
     return {
         setMedia,
+        reportError,
+        isCurrentMedia: (media: HTMLMediaElement) => mediaRef.current === media,
         handlers: {
-            onLoadedMetadata: () => pendingSeek.current?.(),
+            onLoadedMetadata: () => pendingMetadata.current?.(),
             onDurationChange: () => {
                 const duration = mediaRef.current?.duration;
                 sync({ duration: Number.isFinite(duration) ? duration : null });
