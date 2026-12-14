@@ -23,6 +23,19 @@ def test_highlight_replaces_prism_public_api_and_assets():
     assert {"async-highlight.js", "async-highlight-shared.js"} <= lazy_paths
 
 
+def test_mermaid_lazy_resource_and_controls():
+    assert (PACKAGE / "async-mermaid.js").is_file()
+    assert any(
+        item.get("relative_package_path") == "async-mermaid.js" and item.get("async") == "lazy"
+        for item in dac._js_dist
+    )
+    props = dict(code="flowchart TD\nA --> B", view="source", filename="flow", showToolbar=False)
+    diagram = dac.Mermaid(**props).to_plotly_json()
+    assert diagram["type"] == "Mermaid"
+    assert diagram["props"] == props
+    assert dac.Markdown(mermaid=False).to_plotly_json()["props"]["mermaid"] is False
+
+
 def test_highlight_serializes_all_supported_controls():
     component = dac.Highlight(
         id="highlight-contract",

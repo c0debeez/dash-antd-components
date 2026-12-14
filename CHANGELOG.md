@@ -2,16 +2,18 @@
 
 ## 0.1.6 - Unreleased
 
-Built with Ant Design `6.7.3`.
+Built with Ant Design `6.7.4`.
 
 ### Added
 - Both players support Dash persistence for volume, mute and playback speed. Set `persistence=True` to opt in.
 - `AudioPlayer` and `VideoPlayer` accept a single `src` and synchronize `playing`, `muted`, `volume`, and `playbackRate` with Dash. Read `duration` and `ended` directly, and subscribe to `timeupdate` for `currentTime`.
 - `AudioPlayer` supports binding `trackId` and hiding the built-in controls and playlist independently.
 - `GridLayout` supports draggable and resizable panels, responsive layouts, and Dash persistence.
-- `Highlight` and `Markdown` support Mermaid flowchart source highlighting without rendering diagrams.
+- `Mermaid` renders diagrams on demand, follows the ConfigProvider theme, and supports switching to highlighted source and downloading SVG or PNG.
+- `Markdown` renders closed Mermaid fences using the same viewer. Incomplete fences, invalid diagrams and `mermaid=False` show highlighted source. `Highlight` supports `language="mermaid"` for source only.
 
 ### Changed
+- `ConfigProvider.popupMatchSelectWidth` accepts a numeric popup width in pixels as well as a boolean.
 - `LoadingBar` now renders per-instance indicators instead of sharing NProgress. Use `[data-dac-loading-bar]` instead of `#nprogress` for custom selectors. Custom templates are sanitized.
 - `SocketIO` defaults to a 10-second acknowledgement timeout and reports an error for commands sent while manually disconnected. Automatic reconnects still buffer messages.
 - `VideoPlayer` uses `src`, optional `sourceType`, and optional `sourceKey` instead of the `source` dictionary. HLS playlists with a `.m3u8` path are detected automatically; use `sourceType="hls"` for extensionless URLs.

@@ -20,7 +20,7 @@ PACKAGE = ROOT / "dash_antd_components"
 
 
 def test_readme_python_examples():
-    blocks = re.findall(r"```python\n(.*?)```", (ROOT / "README.md").read_text(encoding="utf-8"), re.S)
+    blocks = re.findall(r"```python\n(.*?)\n```", (ROOT / "README.md").read_text(encoding="utf-8"), re.S)
     assert blocks
     subprocess.run(
         [sys.executable, "-c", "__name__ = 'readme'\n" + "\n".join(blocks)],
@@ -45,10 +45,10 @@ def test_public_component_inventory_is_synchronized():
     metadata = component_metadata()
     exports = typescript_exports()
 
-    assert len(dac.__all__) == 146
+    assert len(dac.__all__) == 147
     assert len(dac.__all__) == len(set(dac.__all__))
     assert set(dac.__all__) == set(_imports_.__all__) == set(metadata) == exports
-    assert {"Chart", "Sheet", "AudioPlayer", "VideoPlayer"} <= exports
+    assert {"Chart", "Sheet", "AudioPlayer", "VideoPlayer", "Mermaid"} <= exports
     assert {"AlertErrorBoundary", "G2", "S2", "ThemeToken", "LunarCalendar", "PDFViewer", "SliderCaptcha"}.isdisjoint(exports)
     assert not (PACKAGE / "SliderCaptcha.py").exists()
 

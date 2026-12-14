@@ -13,6 +13,8 @@ def test_antd_670_generated_python_contracts():
         dac.InputNumber(value=1, allowClear={"label": "Clear", "tabIndex": -1}, n_clear=0),
         dac.Select(suffix={"function": "test.suffix"}, autoComplete="off"),
         dac.ConfigProvider(autoComplete={"allowClear": {"disabled": True}}),
+        dac.ConfigProvider(popupMatchSelectWidth=320),
+        dac.Sider(breakpoint="xxxl"),
         dac.Form(labelAlign="start"),
         dac.FormItem(labelAlign="end"),
         dac.Cascader(checkStrictly=True),
@@ -29,7 +31,7 @@ def test_antd_670_generated_python_contracts():
     for component in components:
         json.dumps(component.to_plotly_json())
     package = json.loads((ROOT / "package.json").read_text())
-    assert package["dependencies"]["antd"] == "^6.7.3"
+    assert package["dependencies"]["antd"] == "^6.7.4"
     assert package["devDependencies"]["react"] == "18.3.1"
 
 

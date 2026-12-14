@@ -522,8 +522,8 @@ export interface ConfigProviderProps extends PersistenceProps {
     componentSize?: "small" | "medium" | "large";
     /** Whether virtual scrolling is enabled. */
     virtual?: boolean;
-    /** Whether popup width should match its trigger. */
-    popupMatchSelectWidth?: boolean;
+    /** Match the trigger width or specify a popup width in pixels. */
+    popupMatchSelectWidth?: boolean | number;
     /** Popup overflow boundary. */
     popupOverflow?: "viewport" | "scroll";
     /** Content Security Policy configuration. */

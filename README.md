@@ -62,6 +62,22 @@ chart_options = {
 chart = dac.Chart(id="sales-chart", options=chart_options, style={"height": 360})
 ```
 
+### Mermaid
+
+Pass a diagram definition directly or use a fenced `mermaid` block in Markdown:
+
+```python
+code = "flowchart LR\n    Draft --> Review --> Publish"
+diagram = dac.Mermaid(id="review", code=code, filename="review")
+article = dac.Markdown(content=f"```mermaid\n{code}\n```")
+```
+
+The toolbar switches `view` between `"diagram"` and `"source"` and downloads SVG
+or PNG. Set `showToolbar=False` to hide it. Diagrams follow the nearest
+`ConfigProvider`. Markdown shows highlighted source until the fence closes
+and falls back to source if rendering fails. Use `mermaid=False` on Markdown
+or `dac.Highlight(code=code, language="mermaid")` for source only.
+
 ### Sheet
 
 `dac.Sheet` wraps AntV S2. Provide `dataCfg` with fields and records, plus optional S2 `options`:

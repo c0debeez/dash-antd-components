@@ -36,6 +36,8 @@ export interface MarkdownProps extends DashBaseProps {
     children?: string;
     /** Markdown content to render. */
     content?: string;
+    /** Render closed Mermaid fences as diagrams. Set false for highlighted source only. Default: true */
+    mermaid?: boolean;
     /** HTML tag replacements. Values may be intrinsic tag names or named component functions. */
     components?: Record<string, string | FunctionProps>;
     /** Streaming rendering configuration. */

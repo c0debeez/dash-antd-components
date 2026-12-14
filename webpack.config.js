@@ -6,7 +6,7 @@ const WebpackDashDynamicImport = require("@plotly/webpack-dash-dynamic-import");
 const dashLibraryName = "dash_antd_components";
 const visualizationChunks = new Set(["async-chart", "async-chart-ava", "async-infographic", "async-sheet"]);
 const canvasChunks = new Set(["async-chart", "async-sheet"]);
-const highlightChunks = new Set(["async-highlight", "async-markdown"]);
+const highlightChunks = new Set(["async-highlight", "async-markdown", "async-mermaid"]);
 const mediaChunks = new Set(["async-audio-player", "async-video-player"]);
 const dndChunks = new Set(["async-dnd", "async-sheet"]);
 
@@ -60,6 +60,8 @@ module.exports = (env = {}) => {
         externals,
         resolve: {
             alias: [
+                // Use the self-contained ESM build so Mermaid's D3 exports stay out of AntV chunks.
+                { name: "mermaid", alias: require.resolve("mermaid/dist/mermaid.esm.min.mjs"), onlyModule: true },
                 { name: "react/jsx-runtime", alias: jsxRuntime, onlyModule: true },
                 { name: "react/jsx-dev-runtime", alias: jsxRuntime, onlyModule: true },
             ],
@@ -159,6 +161,11 @@ module.exports = (env = {}) => {
         ],
         module: {
             rules: [
+                {
+                    // Keep Mermaid's internal diagram imports in the single lazy Dash resource.
+                    test: /[\\/](?:mermaid|@mermaid-js[\\/]parser)[\\/]dist[\\/].*\.mjs$/,
+                    parser: { dynamicImportMode: "eager" },
+                },
                 {
                     test: /\.tsx?$/,
                     use: "ts-loader",

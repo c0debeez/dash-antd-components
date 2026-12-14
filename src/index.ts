@@ -77,6 +77,7 @@ import Link from "components/core/general/Link";
 import Listy from "components/core/dataDisplay/Listy";
 import Masonry from "components/core/layout/Masonry";
 import Markdown from "components/extensions/Markdown";
+import Mermaid from "components/extensions/Mermaid";
 import Mentions from "components/core/dataEntry/Mentions";
 import Menu from "components/core/navigation/Menu";
 import Message from "components/core/feedback/Message";
@@ -284,6 +285,7 @@ export {
     Listy,
     Masonry,
     Markdown,
+    Mermaid,
     Mentions,
     Menu,
     Message,
