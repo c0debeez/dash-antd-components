@@ -819,7 +819,14 @@ custom_imports: dict[str, list[str]] = {
     "SocketIO": [_SOCKET_IO_OPTIONS_TYPE_IMPORTS],
 }
 
+observer_target_prop = _static_type("typing.Union[str, typing.Mapping[str, typing.Union[str, int, float, bool]]]")
+
 custom_props: dict[str, dict[str, TypeGenerator]] = {
+    "ResizeObserver": _with_style({"target": observer_target_prop}),
+    "IntersectionObserver": _with_style({"target": observer_target_prop, "root": observer_target_prop}),
+    "MediaQuery": _with_style(
+        {"queries": _static_type("typing.Mapping[str, str]"), "results": _static_type("typing.Mapping[str, bool]")}
+    ),
     "*": _with_style({}),
     "Alert": _with_semantic_styles({}),
     "App": _with_semantic_styles({"message": message_global_config_prop, "notification": notification_global_config_prop}),

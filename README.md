@@ -77,6 +77,24 @@ source if rendering fails. Markdown also shows highlighted source until
 the fence closes. Use `mermaid=False` on Markdown
 or `dac.Highlight(code=code, language="mermaid")` for source only.
 
+### Browser utilities
+
+Use browser utilities when a callback needs keyboard, layout, or visibility
+state. Keep search, scrolling, and selection feedback local to the browser.
+
+```python
+system_theme = dac.MediaQuery(id="system-theme", query="(prefers-color-scheme: dark)")
+search_hotkey = dac.Hotkey(id="search-hotkey", keys="mod+k", preventDefault=True)
+panel_size = dac.ResizeObserver(id="panel-size", target="panel")
+panel_visibility = dac.IntersectionObserver(id="panel-visibility", target="panel")
+panel = dac.ScrollArea(id="panel", style={"height": 320}, children="Scrollable content")
+commands = dac.CommandPalette(id="commands", items=[{"key": "overview", "label": "Overview"}])
+```
+
+Read `Hotkey.n_presses` and `CommandPalette.n_selects` as callback inputs so
+repeating the same action still triggers the callback. Set
+`Dropdown(trigger=["selection"])` to open a menu beside selected text.
+
 ### Sheet
 
 `dac.Sheet` wraps AntV S2. Provide `dataCfg` with fields and records, plus optional S2 `options`:

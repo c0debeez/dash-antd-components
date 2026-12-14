@@ -45,10 +45,11 @@ def test_public_component_inventory_is_synchronized():
     metadata = component_metadata()
     exports = typescript_exports()
 
-    assert len(dac.__all__) == 147
+    assert len(dac.__all__) == 153
     assert len(dac.__all__) == len(set(dac.__all__))
     assert set(dac.__all__) == set(_imports_.__all__) == set(metadata) == exports
     assert {"Chart", "Sheet", "AudioPlayer", "VideoPlayer", "Mermaid"} <= exports
+    assert {"Hotkey", "MediaQuery", "ResizeObserver", "IntersectionObserver", "ScrollArea", "CommandPalette"} <= exports
     assert {"AlertErrorBoundary", "G2", "S2", "ThemeToken", "LunarCalendar", "PDFViewer", "SliderCaptcha"}.isdisjoint(exports)
     assert not (PACKAGE / "SliderCaptcha.py").exists()
 

@@ -1,0 +1,77 @@
+.dac-scroll-area {
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--dac-scrollbar-thumb) transparent;
+}
+
+.dac-scroll-area-content {
+    display: flow-root;
+}
+
+.dac-scroll-area[data-dac-orientation="vertical"] {
+    overflow-x: hidden;
+}
+
+.dac-scroll-area[data-dac-orientation="horizontal"] {
+    overflow-y: hidden;
+}
+
+.dac-scroll-area[data-dac-scrollbar="always"] {
+    overflow: scroll;
+}
+
+.dac-scroll-area[data-dac-scrollbar="always"][data-dac-orientation="vertical"] {
+    overflow-x: hidden;
+}
+
+.dac-scroll-area[data-dac-scrollbar="always"][data-dac-orientation="horizontal"] {
+    overflow-y: hidden;
+}
+
+.dac-scroll-area[data-dac-scrollbar="hidden"] {
+    scrollbar-width: none;
+}
+
+.dac-scroll-area[data-dac-scrollbar="hover"]:not(:hover, :focus-within) {
+    --dac-scrollbar-visible: transparent;
+    scrollbar-color: transparent transparent;
+}
+
+@supports selector(::-webkit-scrollbar) {
+    .dac-scroll-area {
+        scrollbar-width: auto;
+        scrollbar-color: auto;
+    }
+
+    .dac-scroll-area[data-dac-scrollbar="hover"]:not(:hover, :focus-within) {
+        scrollbar-color: auto;
+    }
+
+    .dac-scroll-area::-webkit-scrollbar {
+        width: var(--dac-scrollbar-size);
+        height: var(--dac-scrollbar-size);
+    }
+
+    .dac-scroll-area::-webkit-scrollbar-thumb {
+        border-radius: var(--dac-scrollbar-radius);
+        background: var(--dac-scrollbar-visible, var(--dac-scrollbar-thumb));
+    }
+
+    .dac-scroll-area::-webkit-scrollbar-thumb:hover {
+        background: var(--dac-scrollbar-hover);
+    }
+
+    .dac-scroll-area::-webkit-scrollbar-thumb:active {
+        background: var(--dac-scrollbar-active);
+    }
+
+    .dac-scroll-area::-webkit-scrollbar-corner {
+        background: transparent;
+    }
+
+    .dac-scroll-area[data-dac-scrollbar="hidden"]::-webkit-scrollbar {
+        display: none;
+    }
+}

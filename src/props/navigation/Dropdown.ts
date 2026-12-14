@@ -89,6 +89,17 @@ export interface PopupRenderProps {
     };
 }
 
+export interface DropdownSelectionRect {
+    /** Left edge relative to the viewport, in CSS pixels. */
+    left: number;
+    /** Top edge relative to the viewport, in CSS pixels. */
+    top: number;
+    /** Selection width in CSS pixels. */
+    width: number;
+    /** Selection height in CSS pixels. */
+    height: number;
+}
+
 export interface DropdownProps extends DashBaseProps, CommonProps {
     /** The children of the component. */
     children?: React.ReactNode;
@@ -111,15 +122,27 @@ export interface DropdownProps extends DashBaseProps, CommonProps {
     destroyOnHidden?: boolean;
     /** Customize the rendering of the dropdown menu */
     popupRender?: PopupRenderProps;
-    /** The trigger mode which executes the dropdown action. Note that hover can't be used on touchscreens. */
-    trigger?: ("click" | "hover" | "contextMenu")[];
+    /** How the dropdown opens. Use selection alone to show it next to selected text. Hover requires a pointer. */
+    trigger?: ("click" | "hover" | "contextMenu" | "selection")[];
+    /** Minimum length of the trimmed selection. Defaults to 1. */
+    selectionMinLength?: number;
+    /** Extra gap between the selected text and the popup, in CSS pixels. Defaults to 4. */
+    selectionOffset?: number;
+    /** Whether clicking a menu item clears the browser selection. Defaults to true. */
+    clearSelectionOnClick?: boolean;
+    /** Last selected text, retained when the popup closes and sent with menu clicks. Read only. */
+    selectedText?: string;
+    /** Viewport bounds at the time of the last selection. Read only. */
+    selectionRect?: DropdownSelectionRect;
+    /** Number of valid text selections. Read only. */
+    n_selections?: number;
     /** The menu props */
     menu?: DropdownMenu;
     /** Semantic DOM class names, supplied as an object or named function reference. */
     classNames?: Record<string, any> | FunctionProps; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Semantic DOM styles, supplied as an object or named function reference. */
     styles?: Record<string, any> | FunctionProps; // eslint-disable-line @typescript-eslint/no-explicit-any
-    /** Whether the dropdown menu is currently open. */
+    /** Whether the dropdown menu is currently open. Selection mode also requires a valid selection. */
     open?: boolean;
     /** Source of the most recent dropdown open-state change. */
     openChangeSource?: "trigger" | "menu";

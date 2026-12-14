@@ -25,6 +25,12 @@ import Sheet from "components/extensions/Sheet";
 import SheetExport from "components/extensions/SheetExport";
 import SheetSwitcher from "components/extensions/SheetSwitcher";
 import SocketIO from "components/extensions/SocketIO";
+import CommandPalette from "components/utilities/CommandPalette";
+import Hotkey from "components/utilities/Hotkey";
+import IntersectionObserver from "components/utilities/IntersectionObserver";
+import MediaQuery from "components/utilities/MediaQuery";
+import ResizeObserver from "components/utilities/ResizeObserver";
+import ScrollArea from "components/utilities/ScrollArea";
 import Cascader from "components/core/dataEntry/Cascader";
 import CascaderPanel from "components/core/dataEntry/CascaderPanel";
 import Checkbox from "components/core/dataEntry/Checkbox";
@@ -233,6 +239,12 @@ export {
     SheetExport,
     SheetSwitcher,
     SocketIO,
+    CommandPalette,
+    Hotkey,
+    IntersectionObserver,
+    MediaQuery,
+    ResizeObserver,
+    ScrollArea,
     Cascader,
     CascaderPanel,
     Checkbox,
