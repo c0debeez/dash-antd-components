@@ -85,8 +85,8 @@ state. Keep search, scrolling, and selection feedback local to the browser.
 ```python
 system_theme = dac.MediaQuery(id="system-theme", query="(prefers-color-scheme: dark)")
 search_hotkey = dac.Hotkey(id="search-hotkey", keys="mod+k", preventDefault=True)
-panel_size = dac.ResizeObserver(id="panel-size", target="panel")
-panel_visibility = dac.IntersectionObserver(id="panel-visibility", target="panel")
+panel_size = dac.SizeObserver(id="panel-size", target="panel")
+panel_visibility = dac.ViewObserver(id="panel-visibility", target="panel")
 panel = dac.ScrollArea(id="panel", style={"height": 320}, children="Scrollable content")
 commands = dac.CommandPalette(id="commands", items=[{"key": "overview", "label": "Overview"}])
 ```

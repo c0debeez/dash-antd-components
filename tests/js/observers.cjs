@@ -132,7 +132,7 @@ function harness() {
 test("resize observes concrete pattern IDs and rebinds only to new targets", () => {
     const h = harness();
     const id = '{"index":3,"type":"pane"}';
-    const component = h.mount("ResizeObserver", { target: { type: "pane", index: 3 }, children: "unwrapped" });
+    const component = h.mount("SizeObserver", { target: { type: "pane", index: 3 }, children: "unwrapped" });
     assert.equal(component.output.children, "unwrapped");
     assert.notEqual(component.output.type, "div");
     assert.equal(h.resizes.length, 0);
@@ -159,7 +159,7 @@ test("resize observes concrete pattern IDs and rebinds only to new targets", () 
 
 test("resize reports physical border-box axes, zero sizes and one final throttled update", () => {
     const h = harness();
-    const { updates, output, unmount } = h.mount("ResizeObserver", {
+    const { updates, output, unmount } = h.mount("SizeObserver", {
         id: "box",
         children: "wrapped",
         box: "border-box",
@@ -193,7 +193,7 @@ test("resize reports physical border-box axes, zero sizes and one final throttle
 
 test("intersection waits for its root and resets baseline on replacement", () => {
     const h = harness();
-    const { updates, unmount } = h.mount("IntersectionObserver", {
+    const { updates, unmount } = h.mount("ViewObserver", {
         target: "item",
         root: "scroll",
         threshold: [0.8, 0.5],
@@ -228,7 +228,7 @@ test("intersection waits for its root and resets baseline on replacement", () =>
 
 test("resize debounce resets the timer and publishes only the final measurement", () => {
     const h = harness();
-    const { updates, unmount } = h.mount("ResizeObserver", {
+    const { updates, unmount } = h.mount("SizeObserver", {
         children: "item",
         debounce: 25,
         throttle: 0,
@@ -246,7 +246,7 @@ test("resize debounce resets the timer and publishes only the final measurement"
 
 test("intersection once disconnects even when the initial measurement is already in view", () => {
     const h = harness();
-    const { updates, unmount } = h.mount("IntersectionObserver", { children: "item", once: true });
+    const { updates, unmount } = h.mount("ViewObserver", { children: "item", once: true });
     const observer = h.intersections[0];
     observer.callback([
         { isIntersecting: true, intersectionRatio: 0.5 },

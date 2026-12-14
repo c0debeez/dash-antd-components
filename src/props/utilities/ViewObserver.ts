@@ -1,7 +1,7 @@
 import React from "react";
 import { DashBaseProps } from "props/shared/dash";
 
-export interface IntersectionObserverProps extends DashBaseProps {
+export interface ViewObserverProps extends DashBaseProps {
     /** Content of the observed wrapper. With target set, rendered without a wrapper. */
     children?: React.ReactNode;
     /** Dash ID of the observed element, including concrete pattern-matching IDs. */

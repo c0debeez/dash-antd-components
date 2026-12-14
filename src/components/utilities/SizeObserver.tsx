@@ -1,10 +1,10 @@
 import React, { useEffect, useRef } from "react";
-import { ObservedSize, ResizeObserverProps } from "props/utilities/ResizeObserver";
+import { ObservedSize, SizeObserverProps } from "props/utilities/SizeObserver";
 import { getLoadingState, stringifyId } from "utils/dash3";
 import { omit } from "utils/object";
 import { watchObserverTargets } from "utils/observerTargets";
 
-const measure = (entry: ResizeObserverEntry, box: ResizeObserverProps["box"]): ObservedSize => {
+const measure = (entry: ResizeObserverEntry, box: SizeObserverProps["box"]): ObservedSize => {
     if (box === "border-box") {
         const size = entry.borderBoxSize?.[0];
         if (!size) return entry.target.getBoundingClientRect();
@@ -17,7 +17,7 @@ const measure = (entry: ResizeObserverEntry, box: ResizeObserverProps["box"]): O
 };
 
 /** Observe an element's size in CSS pixels. */
-const ResizeObserver = ({
+const SizeObserver = ({
     id,
     children,
     target,
@@ -30,7 +30,7 @@ const ResizeObserver = ({
     setProps,
     loading_state,
     ...domProps
-}: ResizeObserverProps) => {
+}: SizeObserverProps) => {
     const wrapper = useRef<HTMLDivElement>(null);
     const targetId = target == null ? undefined : stringifyId(target);
     const hasWrapper = targetId === undefined && children != null;
@@ -104,4 +104,4 @@ const ResizeObserver = ({
     );
 };
 
-export default ResizeObserver;
+export default SizeObserver;

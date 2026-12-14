@@ -1,11 +1,11 @@
 import React, { useEffect, useRef } from "react";
-import { IntersectionObserverProps } from "props/utilities/IntersectionObserver";
+import { ViewObserverProps } from "props/utilities/ViewObserver";
 import { getLoadingState, stringifyId } from "utils/dash3";
 import { omit } from "utils/object";
 import { watchObserverTargets } from "utils/observerTargets";
 
 /** Observe whether an element intersects the viewport or a scroll container. */
-const IntersectionObserver = ({
+const ViewObserver = ({
     id,
     children,
     target,
@@ -19,7 +19,7 @@ const IntersectionObserver = ({
     setProps,
     loading_state,
     ...domProps
-}: IntersectionObserverProps) => {
+}: ViewObserverProps) => {
     const wrapper = useRef<HTMLDivElement>(null);
     const targetId = target == null ? undefined : stringifyId(target);
     const rootId = root == null ? undefined : stringifyId(root);
@@ -129,4 +129,4 @@ const IntersectionObserver = ({
     );
 };
 
-export default IntersectionObserver;
+export default ViewObserver;

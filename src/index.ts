@@ -27,9 +27,9 @@ import SheetSwitcher from "components/extensions/SheetSwitcher";
 import SocketIO from "components/extensions/SocketIO";
 import CommandPalette from "components/utilities/CommandPalette";
 import Hotkey from "components/utilities/Hotkey";
-import IntersectionObserver from "components/utilities/IntersectionObserver";
+import ViewObserver from "components/utilities/ViewObserver";
 import MediaQuery from "components/utilities/MediaQuery";
-import ResizeObserver from "components/utilities/ResizeObserver";
+import SizeObserver from "components/utilities/SizeObserver";
 import ScrollArea from "components/utilities/ScrollArea";
 import Cascader from "components/core/dataEntry/Cascader";
 import CascaderPanel from "components/core/dataEntry/CascaderPanel";
@@ -241,9 +241,9 @@ export {
     SocketIO,
     CommandPalette,
     Hotkey,
-    IntersectionObserver,
+    ViewObserver,
     MediaQuery,
-    ResizeObserver,
+    SizeObserver,
     ScrollArea,
     Cascader,
     CascaderPanel,

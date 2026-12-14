@@ -8,7 +8,7 @@ export interface ObservedSize {
     height: number;
 }
 
-export interface ResizeObserverProps extends DashBaseProps {
+export interface SizeObserverProps extends DashBaseProps {
     /** Content of the observed wrapper. With target set, rendered without a wrapper. */
     children?: React.ReactNode;
     /** Dash ID of the element to observe, including concrete pattern-matching IDs. */
