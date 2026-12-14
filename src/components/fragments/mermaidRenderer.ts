@@ -1,7 +1,6 @@
 import type { GlobalToken } from "antd";
 import mermaid, { type MermaidConfig } from "mermaid";
 import { getVisualizationColorScheme } from "utils/visualizationTheme";
-import { downloadBlob } from "utils/browserDownload";
 
 let sequence = 0;
 let queue = Promise.resolve();
@@ -103,18 +102,4 @@ export function renderDiagram(code: string, token: GlobalToken, layoutWidth: num
         () => undefined
     );
     return job;
-}
-
-export function downloadPng(image: HTMLImageElement, filename: string) {
-    const { naturalWidth: width, naturalHeight: height } = image;
-    const scale = Math.min(2, 8192 / width, 8192 / height, Math.sqrt(16000000 / (width * height)));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(width * scale));
-    canvas.height = Math.max(1, Math.round(height * scale));
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Canvas unavailable");
-    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-    canvas.toBlob((blob) => {
-        if (blob) downloadBlob(blob, filename + ".png");
-    });
 }

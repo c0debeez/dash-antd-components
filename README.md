@@ -68,14 +68,13 @@ Pass a diagram definition directly or use a fenced `mermaid` block in Markdown:
 
 ```python
 code = "flowchart LR\n    Draft --> Review --> Publish"
-diagram = dac.Mermaid(id="review", code=code, filename="review")
+diagram = dac.Mermaid(id="review", code=code)
 article = dac.Markdown(content=f"```mermaid\n{code}\n```")
 ```
 
-The toolbar switches `view` between `"diagram"` and `"source"` and downloads SVG
-or PNG. Set `showToolbar=False` to hide it. Diagrams follow the nearest
-`ConfigProvider`. Markdown shows highlighted source until the fence closes
-and falls back to source if rendering fails. Use `mermaid=False` on Markdown
+Diagrams follow the nearest `ConfigProvider` and fall back to highlighted
+source if rendering fails. Markdown also shows highlighted source until
+the fence closes. Use `mermaid=False` on Markdown
 or `dac.Highlight(code=code, language="mermaid")` for source only.
 
 ### Sheet

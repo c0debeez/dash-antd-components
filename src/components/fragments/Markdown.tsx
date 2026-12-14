@@ -14,18 +14,13 @@ import {
     resolveHighlightTheme,
 } from "utils/highlight";
 import { isDarkColor } from "utils/theme";
-import Mermaid from "../extensions/Mermaid";
+import MermaidView from "./MermaidView";
 import "./Highlight.css";
 import "./Markdown.css";
 
 type MarkdownThemeStyle = React.CSSProperties & Record<`--${string}`, string | number>;
 
 const MermaidEnabled = React.createContext(true);
-
-const MarkdownDiagram = ({ code }: { code: string }) => {
-    const [view, setView] = React.useState<"diagram" | "source">("diagram");
-    return <Mermaid code={code} view={view} setProps={({ view }) => setView(view)} />;
-};
 
 const MarkdownCode = (props: ComponentProps) => {
     const { block, children, className, lang } = props;
@@ -40,7 +35,7 @@ const MarkdownCode = (props: ComponentProps) => {
     const requestedLanguage = lang || className?.match(/(?:^|\s)language-([^\s]+)/)?.[1];
     const language = normalizeHighlightLanguage(requestedLanguage);
     if (mermaid && language === "mermaid" && props.streamStatus === "done" && source.trim()) {
-        return <MarkdownDiagram code={source} />;
+        return <MermaidView code={source} />;
     }
     const resolvedTheme = resolveHighlightTheme("system", token);
 

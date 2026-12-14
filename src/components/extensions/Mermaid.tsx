@@ -1,18 +1,9 @@
 import React from "react";
 import type { MermaidProps } from "props/extensions/Mermaid";
-import { AsyncBoundary } from "../fragments/AsyncBoundary";
+import { omit } from "utils/object";
+import MermaidView from "../fragments/MermaidView";
 
-const LazyMermaid = React.lazy(() => import(/* webpackChunkName: "async-mermaid" */ "../fragments/Mermaid"));
-
-/** Render a Mermaid diagram with a highlighted source view and SVG/PNG downloads. */
-const Mermaid = (props: MermaidProps) => (
-    <AsyncBoundary
-        componentName="Mermaid"
-        group="data-display"
-        componentProps={props as unknown as Record<string, unknown>}
-    >
-        <LazyMermaid {...props} />
-    </AsyncBoundary>
-);
+/** Render a Mermaid diagram with highlighted source as a fallback. */
+const Mermaid = (props: MermaidProps) => <MermaidView {...omit(["setProps"], props)} />;
 
 export default Mermaid;
