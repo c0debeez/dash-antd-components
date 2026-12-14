@@ -88,10 +88,10 @@ search_hotkey = dac.Hotkey(id="search-hotkey", keys="mod+k", preventDefault=True
 panel_size = dac.SizeObserver(id="panel-size", target="panel")
 panel_visibility = dac.ViewObserver(id="panel-visibility", target="panel")
 panel = dac.ScrollArea(id="panel", style={"height": 320}, children="Scrollable content")
-commands = dac.CommandPalette(id="commands", items=[{"key": "overview", "label": "Overview"}])
+commands = dac.Command(id="commands", items=[{"key": "overview", "label": "Overview"}])
 ```
 
-Read `Hotkey.n_presses` and `CommandPalette.n_selects` as callback inputs so
+Read `Hotkey.n_presses` and `Command.n_selects` as callback inputs so
 repeating the same action still triggers the callback. Set
 `Dropdown(trigger=["selection"])` to open a menu beside selected text.
 

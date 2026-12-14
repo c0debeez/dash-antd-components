@@ -5,7 +5,7 @@
 Built with Ant Design `6.7.4`.
 
 ### Added
-- Add the `Hotkey`, `MediaQuery`, `SizeObserver`, `ViewObserver`, `ScrollArea`, and `CommandPalette` utilities.
+- Add the `Hotkey`, `MediaQuery`, `SizeObserver`, `ViewObserver`, `ScrollArea`, and `Command` utilities.
 - Open a `Dropdown` at a text selection with `trigger=["selection"]` and read the selected text in Dash.
 - Set `SocketIO.emit.commandId` to correlate concurrent acknowledgements and errors. Untagged commands retain latest-only acknowledgement handling.
 - Both players support Dash persistence for volume, mute and playback speed. Set `persistence=True` to opt in.

@@ -24,7 +24,7 @@ function load(path, imports = {}) {
     return exports;
 }
 
-const model = load("src/components/fragments/commandPaletteModel.ts");
+const model = load("src/components/fragments/commandModel.ts");
 const items = [
     {
         key: "general",
@@ -71,7 +71,7 @@ function render(props = {}) {
         useState: (value) => [value, () => undefined],
     };
     let hotkey;
-    const { default: wrapper } = load("src/components/fragments/CommandPalette.tsx", {
+    const { default: wrapper } = load("src/components/fragments/Command.tsx", {
         react,
         "antd/es/config-provider": { ConfigContext: {} },
         "antd/es/empty": "Empty",
@@ -88,7 +88,7 @@ function render(props = {}) {
                 hotkey = { options, onPress };
             },
         },
-        "./commandPaletteModel": model,
+        "./commandModel": model,
     });
     const component = wrapper({ items, setProps: (patch) => updates.push(patch), ...props });
     return { root: component.type(component.props), updates, hotkey };

@@ -49,7 +49,7 @@ def test_public_component_inventory_is_synchronized():
     assert len(dac.__all__) == len(set(dac.__all__))
     assert set(dac.__all__) == set(_imports_.__all__) == set(metadata) == exports
     assert {"Chart", "Sheet", "AudioPlayer", "VideoPlayer", "Mermaid"} <= exports
-    assert {"Hotkey", "MediaQuery", "SizeObserver", "ViewObserver", "ScrollArea", "CommandPalette"} <= exports
+    assert {"Hotkey", "MediaQuery", "SizeObserver", "ViewObserver", "ScrollArea", "Command"} <= exports
     assert {"AlertErrorBoundary", "G2", "S2", "ThemeToken", "LunarCalendar", "PDFViewer", "SliderCaptcha"}.isdisjoint(exports)
     assert not (PACKAGE / "SliderCaptcha.py").exists()
 

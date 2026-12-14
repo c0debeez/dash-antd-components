@@ -2,7 +2,7 @@ import type React from "react";
 import type { FunctionProps } from "props/shared/common";
 import type { DashBaseProps } from "props/shared/dash";
 
-export interface CommandPaletteItem {
+export interface CommandItem {
     /** Unique key within the command palette. */
     key: string;
     /** Content displayed for the command or group. */
@@ -18,14 +18,14 @@ export interface CommandPaletteItem {
     /** Group heading rather than a selectable command. Items with children are also treated as groups. */
     type?: "group";
     /** Commands in this group. */
-    children?: CommandPaletteItem[];
+    children?: CommandItem[];
 }
 
-export interface CommandPaletteProps extends DashBaseProps {
+export interface CommandProps extends DashBaseProps {
     /** Inline search results or a modal command palette. Default: inline. */
     mode?: "inline" | "modal";
     /** Commands and optional groups. */
-    items?: CommandPaletteItem[];
+    items?: CommandItem[];
     /** Whether the results panel or dialog is open. */
     open?: boolean;
     /** Current search query. */

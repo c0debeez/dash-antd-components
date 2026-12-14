@@ -6,16 +6,16 @@ import type { InputRef } from "antd/es/input";
 import Modal from "antd/es/modal";
 import Spin from "antd/es/spin";
 import antdTheme from "antd/es/theme";
-import type { CommandPaletteProps } from "props/utilities/CommandPalette";
+import type { CommandProps } from "props/utilities/Command";
 import { renderDashSlotAtPath, withDefaultConfigProvider } from "utils/antd";
 import { getContextPath, getLoadingState, stringifyId } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 import { formatShortcut, useHotkey } from "utils/hotkey";
-import { enabledCommands, filterCommands, matchesCommand, nextCommand, type PaletteEntry } from "./commandPaletteModel";
+import { enabledCommands, filterCommands, matchesCommand, nextCommand, type CommandEntry } from "./commandModel";
 
-const EMPTY_ITEMS: NonNullable<CommandPaletteProps["items"]> = [];
+const EMPTY_ITEMS: NonNullable<CommandProps["items"]> = [];
 
-const CommandPalette = ({
+const Command = ({
     id,
     className,
     style,
@@ -52,7 +52,7 @@ const CommandPalette = ({
     activeKey,
     n_selects = 0,
     ...others
-}: CommandPaletteProps) => {
+}: CommandProps) => {
     const componentPath = [...getContextPath(), "props"];
     const dashLoading = getLoadingState(loading_state);
     const { token } = antdTheme.useToken();
@@ -151,7 +151,7 @@ const CommandPalette = ({
     }, [filterOption, items, query]);
     const enabled = useMemo(() => (loading ? [] : enabledCommands(tree)), [loading, tree]);
     const active = enabled.find(({ item }) => item.key === highlighted) ?? enabled[0];
-    const optionId = (path: PaletteEntry["path"]) => `${listId}-${path.join("-")}`;
+    const optionId = (path: CommandEntry["path"]) => `${listId}-${path.join("-")}`;
     const activeId = active && optionId(active.path);
     useLayoutEffect(() => {
         const panel = panelRef.current;
@@ -173,7 +173,7 @@ const CommandPalette = ({
         else publish();
     };
 
-    const select = (entry: PaletteEntry) => {
+    const select = (entry: CommandEntry) => {
         if (entry.disabled || disabled || loading || !isOpen) return;
         const updates: Record<string, unknown> = { selectedKey: entry.item.key, n_selects: ++selectCount.current };
         if (clearOnSelect) {
@@ -213,7 +213,7 @@ const CommandPalette = ({
         }
     };
 
-    const renderEntries = (entries: PaletteEntry[]): React.ReactNode =>
+    const renderEntries = (entries: CommandEntry[]): React.ReactNode =>
         entries.map((entry) => {
             const { item, path, children } = entry;
             const entryId = optionId(path);
@@ -284,7 +284,7 @@ const CommandPalette = ({
             suffix={
                 shortcutLabel && showShortcut ? (
                     <kbd
-                        className={["dac-command-palette-shortcut", shortcutClassName].filter(Boolean).join(" ")}
+                        className={["dac-command-shortcut", shortcutClassName].filter(Boolean).join(" ")}
                         aria-hidden="true"
                     >
                         {shortcutLabel}
@@ -307,7 +307,7 @@ const CommandPalette = ({
             onKeyDown={onInputKeyDown}
         />
     );
-    const wrapInput = inputRender ? resolveProp(inputRender, { component: "CommandPalette", id }) : undefined;
+    const wrapInput = inputRender ? resolveProp(inputRender, { component: "Command", id }) : undefined;
     let renderedInput = input;
     if (typeof wrapInput === "function") {
         try {
@@ -321,7 +321,7 @@ const CommandPalette = ({
     const results = isOpen && (
         <div
             ref={panelRef}
-            className={["dac-command-palette-results", listClassName].filter(Boolean).join(" ")}
+            className={["dac-command-results", listClassName].filter(Boolean).join(" ")}
             style={{
                 position: isModal ? undefined : "absolute",
                 zIndex: isModal ? undefined : token.zIndexPopupBase,
@@ -365,7 +365,7 @@ const CommandPalette = ({
             {...domAttrs}
             ref={rootRef}
             id={id ? stringifyId(id) : undefined}
-            className={["dac-command-palette", className].filter(Boolean).join(" ")}
+            className={["dac-command", className].filter(Boolean).join(" ")}
             style={{
                 position: "relative",
                 minWidth: 0,
@@ -406,9 +406,9 @@ const CommandPalette = ({
     );
 };
 
-const ThemedCommandPalette = (props: CommandPaletteProps) =>
-    withDefaultConfigProvider(<CommandPalette {...props} />, {
+const ThemedCommand = (props: CommandProps) =>
+    withDefaultConfigProvider(<Command {...props} />, {
         direction: props.dir === "ltr" || props.dir === "rtl" ? props.dir : undefined,
     });
 
-export default ThemedCommandPalette;
+export default ThemedCommand;
