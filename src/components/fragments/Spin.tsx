@@ -17,7 +17,8 @@ const Spin = (props: SpinProps) => {
             description={renderDashSlot(description)}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
-            {renderDashSlot(children)}
+            {/* Ant Design treats even null as nested content. */}
+            {renderDashSlot(children) ?? undefined}
         </Component>
     );
 };
