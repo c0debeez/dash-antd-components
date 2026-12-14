@@ -235,11 +235,14 @@ export const getLoadingStateTree = (loading_state?: DashBaseProps["loading_state
         return context.useLoading();
     }
 
-    const pathPrefix = JSON.stringify(context.componentPath).slice(0, -1);
+    const ownPath = JSON.stringify(context.componentPath);
+    const pathPrefix = ownPath === "[]" ? "[" : ownPath.slice(0, -1) + ",";
     return context.useSelector((state) =>
         Object.entries(state.loading || {}).some(
             ([path, pendingCallbacks]) =>
-                path.startsWith(pathPrefix) && Array.isArray(pendingCallbacks) && pendingCallbacks.length > 0
+                (path === ownPath || path.startsWith(pathPrefix)) &&
+                Array.isArray(pendingCallbacks) &&
+                pendingCallbacks.length > 0
         )
     );
 };

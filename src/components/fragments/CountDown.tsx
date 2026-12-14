@@ -144,7 +144,7 @@ const CountDown = ({
                 autoStart={autoStart}
                 overtime={overtime}
                 renderer={(renderProps) =>
-                    renderProps.completed && completedContent && !overtime
+                    renderProps.completed && completedContent != null && !overtime
                         ? completedContent
                         : formatCountdown(renderProps, format)
                 }

@@ -5,14 +5,16 @@
 Built with Ant Design `6.7.4`.
 
 ### Added
+- Set `SocketIO.emit.commandId` to correlate concurrent acknowledgements and errors. Untagged commands retain latest-only acknowledgement handling.
 - Both players support Dash persistence for volume, mute and playback speed. Set `persistence=True` to opt in.
 - `AudioPlayer` and `VideoPlayer` accept a single `src` and synchronize `playing`, `muted`, `volume`, and `playbackRate` with Dash. Read `duration` and `ended` directly, and subscribe to `timeupdate` for `currentTime`.
 - `AudioPlayer` supports binding `trackId` and hiding the built-in controls and playlist independently.
 - `GridLayout` supports draggable and resizable panels, responsive layouts, and Dash persistence.
-- `Mermaid` renders diagrams on demand, follows the ConfigProvider theme, and supports switching to highlighted source and downloading SVG or PNG.
+- `Mermaid` renders diagrams on demand, follows the ConfigProvider theme, and falls back to highlighted source on rendering errors.
 - `Markdown` renders closed Mermaid fences using the same viewer. Incomplete fences, invalid diagrams and `mermaid=False` show highlighted source. `Highlight` supports `language="mermaid"` for source only.
 
 ### Changed
+- `EventSource.streamData` retains the latest 1,048,576 UTF-16 code units by default. Set `streamDataMaxLength=0` for unlimited retention.
 - `ConfigProvider.popupMatchSelectWidth` accepts a numeric popup width in pixels as well as a boolean.
 - `LoadingBar` now renders per-instance indicators instead of sharing NProgress. Use `[data-dac-loading-bar]` instead of `#nprogress` for custom selectors. Custom templates are sanitized.
 - `SocketIO` defaults to a 10-second acknowledgement timeout and reports an error for commands sent while manually disconnected. Automatic reconnects still buffer messages.
@@ -25,6 +27,10 @@ Built with Ant Design `6.7.4`.
 - MPEG-DASH playback and its bundled engine. Use a browser-playable file or HLS playlist instead.
 
 ### Fixed
+- `LoadingBar` ignores unrelated sibling callbacks and invalid selectors. With `removeOnUnmount=False`, the bar fades out before removal.
+- `SocketIO` excludes server acknowledgement callbacks from message data.
+- `EventSource` caps server retry hints at `reconnectMaxDelay`.
+- `CountDown` respects an empty `completedContent` string.
 - `EventSource` respects an explicit close across URL and request configuration changes.
 - `CountDown` synchronizes callback values after a controlled date change. `Fragment` honors `refreshOnChange=False` after the first breakpoint snapshot.
 - `Sheet` waits for visible dimensions and serializes rendering. `SheetSwitcher` refreshes open drafts when fields change.

@@ -3,6 +3,8 @@ import { DashBaseProps } from "props/shared/dash";
 export type SocketIOStatus = "CONNECTING" | "CONNECTED" | "DISCONNECTED";
 
 export interface SocketIOEmitCommand {
+    /** Correlate concurrent acknowledgements and errors. Not sent in the event payload. */
+    commandId?: string;
     /** Socket.IO event name to emit. */
     event: string;
     /** JSON-serializable event payload. */
@@ -25,6 +27,8 @@ export interface SocketIOMessage {
 }
 
 export interface SocketIOAcknowledgement {
+    /** The commandId supplied by the caller, if any. */
+    commandId?: string;
     /** Emitted Socket.IO event name. */
     event: string;
     /** JSON-safe acknowledgement payload returned by the server. */
@@ -34,6 +38,8 @@ export interface SocketIOAcknowledgement {
 }
 
 export interface SocketIOError {
+    /** The commandId supplied by the caller, if any. */
+    commandId?: string;
     /** Error name when available. */
     name?: string;
     /** Error message. */
@@ -80,7 +86,7 @@ export interface SocketIOProps extends DashBaseProps {
     autoConnect?: boolean;
     /** Advanced Socket.IO connection and reconnection options. */
     options?: SocketIOOptions;
-    /** Command that emits an application event. Buffered during reconnect; rejected while disconnected manually. */
+    /** Emit an event. Set commandId for independent concurrent acknowledgements; untagged requests keep only the latest. */
     emit?: SocketIOEmitCommand | null;
     /** Connection command. The component resets this property to null after processing it. */
     operation?: "connect" | "disconnect" | null;

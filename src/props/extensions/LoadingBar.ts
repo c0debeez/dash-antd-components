@@ -12,7 +12,7 @@ export interface LoadingBarProps extends DashBaseProps {
     delay?: number;
     /** Delay in milliseconds before completing an inactive indicator. */
     finishDelay?: number;
-    /** Remove an indicator owned by this component when it unmounts. */
+    /** Remove immediately on unmount. If false, fade out over speed milliseconds before removal. */
     removeOnUnmount?: boolean;
     /** Minimum progress used when the indicator starts. */
     minimum?: number;

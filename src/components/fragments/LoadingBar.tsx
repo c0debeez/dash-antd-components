@@ -12,6 +12,15 @@ const defaultTemplate =
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
+const findTarget = <T extends Element>(parent: ParentNode, selector: string) => {
+    try {
+        return parent.querySelector<T>(selector);
+    } catch (error) {
+        if (error instanceof DOMException && error.name === "SyntaxError") return null;
+        throw error;
+    }
+};
+
 /** LoadingBar */
 const LoadingBar = ({
     id,
@@ -48,12 +57,17 @@ const LoadingBar = ({
     const value = typeof progress === "number" && Number.isFinite(progress) ? clamp(progress) : null;
     const active = value !== null ? value < 1 : spinning || isLoading;
     const indicator = useRef<{ root: HTMLDivElement; bar: HTMLElement; amount: number } | null>(null);
-    const remove = useRef(removeOnUnmount);
-    remove.current = removeOnUnmount;
+    const exitDelay = useRef(0);
+    exitDelay.current = removeOnUnmount ? 0 : Math.max(0, speed);
     const startedAt = useRef<number | null>(null);
     useEffect(
         () => () => {
-            if (remove.current) indicator.current?.root.remove();
+            const root = indicator.current?.root;
+            if (!root?.isConnected) return;
+            if (!exitDelay.current) return root.remove();
+            root.style.transition = "opacity " + exitDelay.current + "ms linear";
+            root.style.opacity = "0";
+            window.setTimeout(() => root.remove(), exitDelay.current);
         },
         []
     );
@@ -75,10 +89,10 @@ const LoadingBar = ({
                     FORBID_TAGS: ["style", "form", "input", "button"],
                 })
             );
-        const bar = root.querySelector<HTMLElement>(barSelector);
+        const bar = findTarget<HTMLElement>(root, barSelector);
         if (!bar) return;
         bar.classList.add("bar");
-        const spinner = root.querySelector(spinnerSelector);
+        const spinner = findTarget(root, spinnerSelector);
         if (!showSpinner) spinner?.remove();
         else spinner?.classList.add("spinner");
         indicator.current = { root, bar, amount: 0 };
@@ -106,7 +120,7 @@ const LoadingBar = ({
 
     useEffect(() => {
         const current = indicator.current;
-        const target = document.querySelector(parent);
+        const target = findTarget(document, parent);
         if (!current || !target) return;
         const { root, bar } = current;
         root.classList.toggle("dac-loading-bar-local", target !== document.body);

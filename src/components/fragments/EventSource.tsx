@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import type { EventSourceProps } from "props/extensions/EventSource";
 import { getLoadingState } from "utils/dash3";
-import { EventSourceSubscription } from "utils/eventSource";
+import { DEFAULT_STREAM_LIMIT, EventSourceSubscription } from "utils/eventSource";
 
 /** EventSource */
 const EventSource = (props: EventSourceProps) => {
@@ -26,7 +26,7 @@ const EventSource = (props: EventSourceProps) => {
         maxEventSize = 1048576,
         operation,
         streamDataEnabled = true,
-        streamDataMaxLength = 0,
+        streamDataMaxLength = DEFAULT_STREAM_LIMIT,
         streamDataThrottle = 50,
         messageThrottle = 0,
         messageBatchSize = 100,

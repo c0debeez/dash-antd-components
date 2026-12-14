@@ -117,6 +117,30 @@ test('old request errors and responses cannot close or update a new connection',
     }
 });
 
+test('server retry hints respect reconnectMaxDelay', async () => {
+    const h = await harness({autoReconnect: true, reconnectMaxDelay: 25});
+    h.connection.open();
+    h.respond(0, 'retry: 120000\ndata: hello\n\n');
+    await settle();
+    h.runTimer(25);
+    assert.equal(h.requests.length, 2);
+    h.connection.dispose();
+});
+
+test('stream retention is bounded by default, opt-out and surrogate safe', async () => {
+    for (const [limit, length] of [[undefined, 1048576], [0, 1048577], [2, 1]]) {
+        const h = await harness({headers: undefined, streamDataMaxLength: limit});
+        h.connection.open();
+        const send = data => h.sources[0].listeners.message({data, lastEventId: ''});
+        send('a'.repeat(1048574) + '\uD840\uDC00');
+        send('b');
+        h.connection.close();
+        assert.equal(h.state.streamData.length, length);
+        assert.ok(h.state.streamData.endsWith('b'));
+        h.connection.dispose();
+    }
+});
+
 test('retry backoff is capped and only transient responses are retried', async () => {
     const h = await harness({autoReconnect: true, reconnectRetries: 3, reconnectDelay: 10, reconnectMaxDelay: 25});
     h.connection.open();

@@ -68,7 +68,7 @@ export interface EventSourceProps extends DashBaseProps {
     streamDataThrottle?: number;
     /** Accumulate and publish streamData. Defaults to true */
     streamDataEnabled?: boolean;
-    /** Maximum retained streamData characters, keeping the newest text. Defaults to 0 (unlimited) */
+    /** Maximum retained streamData length in UTF-16 units, keeping the newest text. Defaults to 1048576; 0 is unlimited. */
     streamDataMaxLength?: number;
     /** Batch message updates over this many milliseconds. Defaults to 0 (publish every event) */
     messageThrottle?: number;

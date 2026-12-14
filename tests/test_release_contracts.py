@@ -60,6 +60,10 @@ def test_semantic_dom_registry_is_not_packaged():
     assert {"Button", "Table", "Tree"} <= semantic_dom.keys() <= component_metadata().keys()
 
 
+def test_loading_bar_path_boundaries():
+    subprocess.run(["node", "tests/js/loading-bar.cjs"], cwd=ROOT, check=True)
+
+
 def test_loading_bar_replaces_old_public_name():
     descriptor = dac.LoadingBar(spinning=True, progress=0.5).to_plotly_json()
 

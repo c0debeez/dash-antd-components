@@ -63,6 +63,7 @@ const SocketIOComponent = ({
     const eventsRef = useRef(events);
     eventsRef.current = events;
     const ackSequence = useRef(0);
+    const connectionGeneration = useRef(0);
     const authKey = useMemo(() => JSON.stringify(auth ?? {}), [auth]);
     const optionsKey = useMemo(() => JSON.stringify(options ?? {}), [options]);
 
@@ -88,7 +89,7 @@ const SocketIOComponent = ({
             setPropsRef.current?.({ status: "CONNECTED", socketId: socket.id ?? null });
         };
         const handleDisconnect = () => {
-            ackSequence.current++;
+            connectionGeneration.current++;
             setPropsRef.current?.({ status: "DISCONNECTED", socketId: null });
         };
         const handleConnectError = (error: Error) => {
@@ -102,6 +103,8 @@ const SocketIOComponent = ({
         const handleMessage = (event: string, ...args: unknown[]) => {
             const listenedEvents = eventsRef.current;
             if (listenedEvents?.length && !listenedEvents.includes(event)) return;
+            // Socket.IO appends the server's acknowledgement callback after the payload.
+            if (typeof args[args.length - 1] === "function") args.pop();
             setPropsRef.current?.({
                 message: {
                     event,
@@ -157,8 +160,14 @@ const SocketIOComponent = ({
 
         // Consume the command immediately. A delayed ACK must not clear a later emit.
         setPropsRef.current?.({ emit: null });
-        const sequence = emitCommand.acknowledgement ? ++ackSequence.current : ackSequence.current;
-        const current = () => socketRef.current === socket && sequence === ackSequence.current;
+        const generation = connectionGeneration.current;
+        const { commandId } = emitCommand;
+        const correlation = commandId == null ? {} : { commandId };
+        const sequence = emitCommand.acknowledgement && commandId == null ? ++ackSequence.current : undefined;
+        const current = () =>
+            socketRef.current === socket &&
+            generation === connectionGeneration.current &&
+            (sequence === undefined || sequence === ackSequence.current);
         const send = async () => {
             try {
                 // Keep Socket.IO buffering during automatic reconnect, but never replay
@@ -173,6 +182,7 @@ const SocketIOComponent = ({
                     if (!current()) return;
                     setPropsRef.current?.({
                         acknowledgement: {
+                            ...correlation,
                             event: emitCommand.event,
                             data: jsonSafe(data),
                             timestamp: Date.now(),
@@ -184,7 +194,8 @@ const SocketIOComponent = ({
                     socket.emit(emitCommand.event, emitCommand.data);
                 }
             } catch (error) {
-                if (current()) setPropsRef.current?.({ error: serializeError(error, emitCommand.event) });
+                if (current())
+                    setPropsRef.current?.({ error: { ...serializeError(error, emitCommand.event), ...correlation } });
             }
         };
 

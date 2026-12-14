@@ -3,6 +3,18 @@ import type { EventSourceMessage, EventSourceProps, EventSourceStatus } from "pr
 
 type Publish = (updates: Partial<EventSourceProps>) => void;
 
+export const DEFAULT_STREAM_LIMIT = 1048576;
+
+function retainedText(text: string, limit = DEFAULT_STREAM_LIMIT) {
+    if (limit === 0) return text;
+    const max = Number.isSafeInteger(limit) && limit > 0 ? limit : DEFAULT_STREAM_LIMIT;
+    if (text.length <= max) return text;
+    const start = text.length - max;
+    // Never publish half a surrogate pair at the truncation boundary.
+    const unit = text.charCodeAt(start);
+    return text.slice(unit >= 0xdc00 && unit <= 0xdfff ? start + 1 : start);
+}
+
 class StreamError extends Error {
     constructor(
         message: string,
@@ -52,9 +64,9 @@ export class EventSourceSubscription {
             this.textDirty = false;
             this.emit({ streamData: "" });
         } else if (options.streamDataEnabled !== false) {
-            const max = Math.max(0, options.streamDataMaxLength ?? 0);
-            if (max && this.text.length > max) {
-                this.text = this.text.slice(-max);
+            const retained = retainedText(this.text, options.streamDataMaxLength);
+            if (retained !== this.text) {
+                this.text = retained;
                 this.textDirty = true;
             }
             this.flushText();
@@ -175,9 +187,7 @@ export class EventSourceSubscription {
             throw new StreamError("SSE event exceeds maxEventSize");
         const message: EventSourceMessage = { data, event, id, timestamp: Date.now(), sequence: ++this.sequence };
         if (this.options.streamDataEnabled !== false) {
-            this.text += data;
-            const max = Math.max(0, this.options.streamDataMaxLength ?? 0);
-            if (max) this.text = this.text.slice(-max);
+            this.text = retainedText(this.text + data, this.options.streamDataMaxLength);
             this.textDirty = true;
             const delay = Math.max(0, this.options.streamDataThrottle ?? 50);
             if (!delay) this.flushText();
@@ -226,7 +236,7 @@ export class EventSourceSubscription {
             return;
         }
         const base = Math.max(0, this.retryDelay ?? this.options.reconnectDelay ?? 1000);
-        const cap = Math.max(this.retryDelay ?? 0, Math.max(0, this.options.reconnectMaxDelay ?? 30000));
+        const cap = Math.max(0, this.options.reconnectMaxDelay ?? 30000);
         const delay = Math.min(cap, base * 2 ** Math.min(this.retries++, 30));
         this.setStatus("CONNECTING");
         this.retryTimer = setTimeout(() => this.connect(), Math.min(cap, delay * (1 + Math.random() * 0.2)));
