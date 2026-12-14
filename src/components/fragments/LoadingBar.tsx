@@ -1,31 +1,16 @@
-import React, { useCallback, useEffect, useId, useRef } from "react";
-import NProgressLib from "nprogress";
+import React, { useEffect, useId, useRef } from "react";
+import DOMPurify from "dompurify";
 import { theme as antdTheme } from "antd";
 import { LoadingBarProps } from "props/extensions/LoadingBar";
-import "nprogress/nprogress.css";
 import { getLoadingStateTree } from "utils/dash3";
 import { cleanAntdProps } from "utils/antd";
+import "./LoadingBar.css";
 
-type NProgressOptions = Parameters<typeof NProgressLib.configure>[0] & {
-    trickleRate?: number;
-};
+const defaultTemplate =
+    '<div class="bar" role="bar"><div class="peg"></div></div>' +
+    '<div class="spinner" role="spinner"><div class="spinner-icon"></div></div>';
 
-// NProgress is a singleton. Restore defaults when another instance takes over,
-// including optional settings such as template that configure() otherwise retains.
-const defaultOptions = { ...NProgressLib.settings };
-
-const clampProgress = (value: number): number => Math.min(Math.max(value, 0), 1);
-
-const getSafeCssColor = (value: string | undefined, fallback: string): string => {
-    const candidate = value?.trim();
-    if (!candidate) {
-        return fallback;
-    }
-    if (typeof CSS !== "undefined" && CSS.supports?.("color", candidate)) {
-        return candidate;
-    }
-    return fallback;
-};
+const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 /** LoadingBar */
 const LoadingBar = ({
@@ -59,148 +44,145 @@ const LoadingBar = ({
 }: LoadingBarProps) => {
     const { token } = antdTheme.useToken();
     const instanceId = useId();
-    const scope = `#nprogress[data-dac-loading-bar=${JSON.stringify(instanceId)}]`;
     const isLoading = getLoadingStateTree(loading_state);
-    const shouldSpin = spinning || isLoading;
-    const startTimerRef = useRef<number | null>(null);
-    const finishTimerRef = useRef<number | null>(null);
-    const ownsProgressRef = useRef(false);
-    const removeOnUnmountRef = useRef(removeOnUnmount);
-    const renderConfigKey = JSON.stringify([parent, template, barSelector, spinnerSelector, showSpinner]);
-    const renderConfigKeyRef = useRef(renderConfigKey);
-    const ownsRenderedProgress = useCallback(
-        () => document.getElementById("nprogress")?.getAttribute("data-dac-loading-bar") === instanceId,
-        [instanceId]
+    const value = typeof progress === "number" && Number.isFinite(progress) ? clamp(progress) : null;
+    const active = value !== null ? value < 1 : spinning || isLoading;
+    const indicator = useRef<{ root: HTMLDivElement; bar: HTMLElement; amount: number } | null>(null);
+    const remove = useRef(removeOnUnmount);
+    remove.current = removeOnUnmount;
+    const startedAt = useRef<number | null>(null);
+    useEffect(
+        () => () => {
+            if (remove.current) indicator.current?.root.remove();
+        },
+        []
     );
-    const optionsRef = useRef<NProgressOptions>({});
-
-    const clearTimer = useCallback((timerRef: React.MutableRefObject<number | null>) => {
-        if (timerRef.current !== null) {
-            window.clearTimeout(timerRef.current);
-            timerRef.current = null;
-        }
-    }, []);
-
-    const clearTimers = useCallback(() => {
-        clearTimer(startTimerRef);
-        clearTimer(finishTimerRef);
-    }, [clearTimer]);
 
     useEffect(() => {
-        removeOnUnmountRef.current = removeOnUnmount;
-    }, [removeOnUnmount]);
+        indicator.current?.root.remove();
+        indicator.current = null;
+        const root = document.createElement("div");
+        root.dataset.dacLoadingBar = instanceId;
+        root.className = "dac-loading-bar";
+        root.setAttribute("aria-hidden", "true");
+
+        if (template === undefined) root.innerHTML = defaultTemplate;
+        else
+            root.append(
+                DOMPurify.sanitize(template, {
+                    RETURN_DOM_FRAGMENT: true,
+                    USE_PROFILES: { html: true },
+                    FORBID_TAGS: ["style", "form", "input", "button"],
+                })
+            );
+        const bar = root.querySelector<HTMLElement>(barSelector);
+        if (!bar) return;
+        bar.classList.add("bar");
+        const spinner = root.querySelector(spinnerSelector);
+        if (!showSpinner) spinner?.remove();
+        else spinner?.classList.add("spinner");
+        indicator.current = { root, bar, amount: 0 };
+    }, [instanceId, parent, template, barSelector, spinnerSelector, showSpinner]);
 
     useEffect(() => {
-        if (renderConfigKeyRef.current !== renderConfigKey && ownsRenderedProgress()) {
-            NProgressLib.remove();
-            ownsProgressRef.current = false;
-        }
-        renderConfigKeyRef.current = renderConfigKey;
-
-        const options: NProgressOptions = {
-            ...defaultOptions,
-            minimum,
-            easing,
-            speed,
-            trickle,
-            trickleRate,
-            showSpinner,
-            trickleSpeed,
-            parent,
-            barSelector,
-            spinnerSelector,
-            positionUsing,
-        };
-        if (template !== undefined) {
-            options.template = template;
-        }
-        optionsRef.current = options;
-        if (ownsRenderedProgress()) NProgressLib.configure(options);
+        const current = indicator.current;
+        if (!current) return;
+        const { root } = current;
+        root.style.setProperty("--dac-bar-color", color && CSS.supports("color", color) ? color : token.colorPrimary);
+        root.style.setProperty("--dac-bar-height", Math.max(height, 0) + "px");
+        root.style.setProperty("--dac-bar-z", String(zIndex));
     }, [
-        minimum,
-        easing,
-        speed,
-        trickle,
-        trickleRate,
-        showSpinner,
-        trickleSpeed,
+        color,
+        token.colorPrimary,
+        height,
+        zIndex,
+        instanceId,
         parent,
         template,
         barSelector,
         spinnerSelector,
-        positionUsing,
-        renderConfigKey,
-        ownsRenderedProgress,
+        showSpinner,
     ]);
 
     useEffect(() => {
-        clearTimers();
-
-        const numericProgress =
-            typeof progress === "number" && Number.isFinite(progress) ? clampProgress(progress) : null;
-        const shouldShow = shouldSpin || (numericProgress !== null && numericProgress < 1);
-
-        if (shouldShow) {
-            const show = () => {
-                startTimerRef.current = null;
-                NProgressLib.configure(optionsRef.current);
-                ownsProgressRef.current = true;
-                if (numericProgress !== null) {
-                    NProgressLib.set(numericProgress);
-                } else {
-                    NProgressLib.start();
+        const current = indicator.current;
+        const target = document.querySelector(parent);
+        if (!current || !target) return;
+        const { root, bar } = current;
+        root.classList.toggle("dac-loading-bar-local", target !== document.body);
+        let timer: number;
+        const duration = Math.max(0, speed);
+        const move = (amount: number) => {
+            current.amount = amount;
+            const offset = (amount - 1) * 100 + "%";
+            bar.style.transition =
+                (positionUsing === "margin" ? "margin-left" : "transform") + " " + duration + "ms " + easing;
+            bar.style.marginLeft = positionUsing === "margin" ? offset : "";
+            bar.style.transform =
+                positionUsing === "margin"
+                    ? "none"
+                    : positionUsing === "translate"
+                      ? "translateX(" + offset + ")"
+                      : "translate3d(" + offset + ",0,0)";
+        };
+        const advance = () => {
+            move(Math.min(0.994, current.amount + Math.random() * Math.max(0, trickleRate)));
+            timer = window.setTimeout(advance, Math.max(16, trickleSpeed));
+        };
+        const show = () => {
+            root.style.transition = "";
+            root.style.opacity = "1";
+            if (!root.isConnected) {
+                if (
+                    target !== document.body &&
+                    (getComputedStyle(target).position === "static" ||
+                        target.querySelector(":scope > .dac-position-parent"))
+                ) {
+                    root.classList.add("dac-position-parent");
                 }
-                document.getElementById("nprogress")?.setAttribute("data-dac-loading-bar", instanceId);
-            };
-
-            if (ownsProgressRef.current) {
-                show();
-            } else {
-                startTimerRef.current = window.setTimeout(show, Math.max(delay, 0));
+                target.append(root);
+                current.amount = 0;
+                bar.getBoundingClientRect();
             }
-        } else if (ownsProgressRef.current && ownsRenderedProgress()) {
-            finishTimerRef.current = window.setTimeout(
-                () => {
-                    finishTimerRef.current = null;
-                    if (ownsRenderedProgress()) NProgressLib.done();
-                    ownsProgressRef.current = false;
-                },
-                Math.max(finishDelay, 0)
-            );
+            move(Math.max(clamp(minimum), value ?? (current.amount < 1 ? current.amount : 0)));
+            if (value === null && trickle) timer = window.setTimeout(advance, Math.max(16, trickleSpeed));
+        };
+        const finish = () => {
+            move(1);
+            root.style.transition = "opacity " + duration + "ms linear " + duration + "ms";
+            root.style.opacity = "0";
+            timer = window.setTimeout(() => root.remove(), duration * 2);
+        };
+        if (active) {
+            startedAt.current ??= Date.now();
+            const remaining = delay - (Date.now() - startedAt.current);
+            if (root.isConnected || remaining <= 0) show();
+            else timer = window.setTimeout(show, remaining);
+        } else {
+            startedAt.current = null;
+            if (root.isConnected) timer = window.setTimeout(finish, Math.max(0, finishDelay));
         }
+        return () => window.clearTimeout(timer);
+    }, [
+        active,
+        value,
+        delay,
+        finishDelay,
+        minimum,
+        speed,
+        easing,
+        positionUsing,
+        trickle,
+        trickleRate,
+        trickleSpeed,
+        instanceId,
+        parent,
+        template,
+        barSelector,
+        spinnerSelector,
+        showSpinner,
+    ]);
 
-        return clearTimers;
-    }, [shouldSpin, progress, delay, finishDelay, renderConfigKey, clearTimers, instanceId, ownsRenderedProgress]);
-
-    useEffect(
-        () => () => {
-            clearTimers();
-            if (removeOnUnmountRef.current && ownsRenderedProgress()) {
-                NProgressLib.remove();
-                ownsProgressRef.current = false;
-            }
-        },
-        [clearTimers, ownsRenderedProgress]
-    );
-
-    const progressColor = getSafeCssColor(color, token.colorPrimary);
-    const customStyle = `
-            ${scope} .bar {
-                background: ${progressColor};
-                height: ${Math.max(height, 0)}px;
-                z-index: ${zIndex};
-            }
-            ${scope} .peg {
-                box-shadow: 0 0 10px ${progressColor}, 0 0 5px ${progressColor};
-            }
-            ${scope} .spinner {
-                z-index: ${zIndex};
-            }
-            ${scope} .spinner-icon {
-                border-top-color: ${progressColor};
-                border-left-color: ${progressColor};
-            }
-        `;
     return (
         <div
             id={id}
@@ -210,7 +192,6 @@ const LoadingBar = ({
             data-dash-is-loading={isLoading || undefined}
             {...cleanAntdProps(others as unknown as Record<string, unknown>)}
         >
-            <style>{customStyle}</style>
             {children}
         </div>
     );

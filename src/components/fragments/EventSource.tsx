@@ -53,6 +53,7 @@ const EventSource = (props: EventSourceProps) => {
     void setProps;
     const latest = useRef(props);
     latest.current = props;
+    const wantsConnection = useRef(immediate);
     const subscription = useRef<EventSourceSubscription | undefined>(undefined);
     const headersKey = JSON.stringify(headers ?? {});
     const bodyKey = JSON.stringify(body ?? null);
@@ -63,7 +64,7 @@ const EventSource = (props: EventSourceProps) => {
         subscription.current = connection;
         const onVisibility = () => connection.visibilityChanged();
         document.addEventListener("visibilitychange", onVisibility);
-        if (immediate && !latest.current.operation) connection.open();
+        if (wantsConnection.current && !latest.current.operation) connection.open();
         else if (!latest.current.operation) connection.close();
         return () => {
             document.removeEventListener("visibilitychange", onVisibility);
@@ -76,7 +77,6 @@ const EventSource = (props: EventSourceProps) => {
         eventsKey,
         method,
         withCredentials,
-        immediate,
         autoReconnect,
         reconnectRetries,
         reconnectDelay,
@@ -92,6 +92,7 @@ const EventSource = (props: EventSourceProps) => {
 
     useEffect(() => {
         if (!operation) return;
+        wantsConnection.current = operation === "open";
         if (operation === "open") subscription.current?.open();
         else subscription.current?.close();
         latest.current.setProps?.({ operation: null });

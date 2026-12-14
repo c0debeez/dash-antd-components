@@ -8,6 +8,8 @@ import type {
 import React, { useEffect, useMemo, useRef } from "react";
 import type { LottieProps } from "props/extensions/Lottie";
 import { getLoadingState } from "utils/dash3";
+import cloneDeep from "lodash/cloneDeep";
+import { useDeepCompareSignal } from "utils/useDeepCompareSignal";
 
 /** Runtime adapter for lottie-react. */
 const Lottie = ({
@@ -51,6 +53,10 @@ const Lottie = ({
     void _error;
     void _marker;
 
+    const sourceKey = useDeepCompareSignal(src);
+    const [readySource, setReadySource] = React.useState<number | null>(null);
+    // lottie-web annotates nested layers. Keep its copy stable for equivalent Dash inputs.
+    const animation = useMemo(() => cloneDeep(src), [sourceKey]); // eslint-disable-line react-hooks/exhaustive-deps
     const handleRef = useRef<LottieHandle | null>(null);
     const setPropsRef = useRef(setProps);
     setPropsRef.current = setProps;
@@ -74,11 +80,12 @@ const Lottie = ({
 
     useEffect(() => {
         if (id) setPropsRef.current?.({ ready: false, error: null, status: "loading", marker: null });
-    }, [id, src]);
+    }, [id, sourceKey]);
 
     const subscriptions = useMemo<Partial<LottieSubscriptions>>(
         () => ({
             ready: () => {
+                setReadySource(sourceKey);
                 countersRef.current.ready += 1;
                 if (id) setPropsRef.current?.({ ready: true, error: null, n_ready: countersRef.current.ready });
             },
@@ -109,6 +116,7 @@ const Lottie = ({
                 if (id) setPropsRef.current?.({ status: state });
             },
             error: ({ error }) => {
+                setReadySource(null);
                 if (id)
                     setPropsRef.current?.({
                         ready: false,
@@ -117,25 +125,28 @@ const Lottie = ({
                     });
             },
         }),
-        [id]
+        [id, sourceKey]
     );
 
     useEffect(() => {
         const handle = handleRef.current;
         if (!operation || !handle) return;
+        if (operation !== "reload" && readySource !== sourceKey) return;
 
         if (operation === "play") handle.play();
         else if (operation === "pause") handle.pause();
         else if (operation === "stop") handle.stop();
-        else if (operation === "reload") handle.reload();
-        else if (operation === "seek" && seekTarget !== undefined) {
+        else if (operation === "reload") {
+            setReadySource(null);
+            handle.reload();
+        } else if (operation === "seek" && seekTarget !== undefined) {
             handle.seek(seekTarget as ReactLottieSeekTarget);
         } else if (operation === "playSegments" && segments !== undefined) {
             handle.playSegments(segments as ReactLottieSegments, { queue: queueSegments });
         } else if (operation === "resetSegments") handle.resetSegments();
 
         if (id) setPropsRef.current?.({ operation: null });
-    }, [id, operation, queueSegments, seekTarget, segments]);
+    }, [id, operation, queueSegments, readySource, seekTarget, segments, sourceKey]);
 
     const forwardedAttributes = Object.fromEntries(
         Object.entries(otherProps).filter(
@@ -155,7 +166,7 @@ const Lottie = ({
             lang={lang}
             hidden={hidden}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-            src={src}
+            src={animation}
             autoplay={autoplay}
             loop={loop}
             speed={speed}

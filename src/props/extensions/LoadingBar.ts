@@ -36,7 +36,7 @@ export interface LoadingBarProps extends DashBaseProps {
     barSelector?: string;
     /** CSS selector used to locate the spinner in the progress template. */
     spinnerSelector?: string;
-    /** Positioning strategy. An empty string lets NProgress detect the best strategy. */
+    /** Positioning strategy. Defaults to translate3d. */
     positionUsing?: "" | "translate3d" | "translate" | "margin";
     /** Color of the progress bar, peg glow, and spinner. Defaults to the theme primary color. */
     color?: string;

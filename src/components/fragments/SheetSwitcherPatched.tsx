@@ -1,3 +1,4 @@
+import { useDeepCompareSignal } from "utils/useDeepCompareSignal";
 import { ReloadOutlined, SwapOutlined } from "@ant-design/icons";
 import { DragDropProvider, type DragEndEvent, type DragStartEvent, useDroppable } from "@dnd-kit/react";
 import { useSortable } from "@dnd-kit/react/sortable";
@@ -358,6 +359,8 @@ export const SheetSwitcherPatched = ({
     locale,
     ...contentProps
 }: SheetSwitcherPatchedProps) => {
+    const { rows, columns, values, sheetType } = contentProps;
+    const revision = useDeepCompareSignal({ rows, columns, values, sheetType });
     const [open, setOpen] = React.useState(false);
     return (
         <Popover
@@ -369,6 +372,7 @@ export const SheetSwitcherPatched = ({
             onOpenChange={(nextOpen) => setOpen(nextOpen)}
             content={
                 <PatchedContent
+                    key={revision}
                     {...contentProps}
                     locale={locale}
                     dragPortalStyle={dragPortalStyle}

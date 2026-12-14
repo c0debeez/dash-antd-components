@@ -161,9 +161,11 @@ const SocketIOComponent = ({
         const current = () => socketRef.current === socket && sequence === ackSequence.current;
         const send = async () => {
             try {
+                // Keep Socket.IO buffering during automatic reconnect, but never replay
+                // commands submitted after an explicit disconnect.
+                if (!socket.connected && !socket.active) throw new Error("Socket is disconnected");
                 if (emitCommand.acknowledgement) {
-                    const emitter =
-                        typeof emitCommand.timeout === "number" ? socket.timeout(emitCommand.timeout) : socket;
+                    const emitter = socket.timeout(emitCommand.timeout ?? 10000);
                     const data =
                         typeof emitCommand.data === "undefined"
                             ? await emitter.emitWithAck(emitCommand.event)

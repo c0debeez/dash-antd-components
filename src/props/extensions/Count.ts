@@ -29,7 +29,7 @@ export interface CountUpProps extends DashBaseProps {
     numerals?: string[];
     /** Recreate the animation when props change. Defaults to false. */
     redraw?: boolean;
-    /** Preserve the current value when the component remounts. */
+    /** Preserve the current value when the end value changes. */
     preserveValue?: boolean;
     /** Start the animation when mounted. Defaults to true. */
     startOnMount?: boolean;

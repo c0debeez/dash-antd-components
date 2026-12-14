@@ -1,3 +1,4 @@
+import "./Infographic.css";
 import { Infographic as AntVInfographic } from "@antv/infographic";
 import { theme as antdTheme } from "antd";
 import isEqual from "lodash/isEqual";
@@ -148,15 +149,12 @@ const Infographic = (props: InfographicProps) => {
             });
     };
 
-    const explicitHeight = style?.height ?? 450;
-    const rootStyle = { width: "100%", height: explicitHeight, ...style } as React.CSSProperties;
-
     return (
         <div
             {...forwardedAttributes}
             id={id}
-            className={className}
-            style={rootStyle}
+            className={["dac-infographic", className].filter(Boolean).join(" ")}
+            style={style}
             tabIndex={tabIndex}
             role={role}
             dir={dir}

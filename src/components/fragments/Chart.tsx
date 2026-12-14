@@ -437,6 +437,7 @@ const Chart = (props: ChartProps) => {
     const hasSelectionRef = useRef(_selectionState != null);
     const lastViewStateRef = useRef<(ChartSize & { autoFit: boolean }) | null>(null);
     const {
+        reset: resetEvents,
         emit: emitEvent,
         emitLazy: emitLazyEvent,
         getOptions: getEventOptions,
@@ -760,12 +761,13 @@ const Chart = (props: ChartProps) => {
             pendingRenderRef.current = false;
             chart.off();
             chart.destroy();
+            resetEvents();
             if (chartRef.current === chart) chartRef.current = null;
             if (functionContext.chart === chart) functionContext.chart = null;
         };
         // Theme changes recreate the runtime so extension interactions do not retain stale token values.
         // configSignal and themeSignal intentionally represent deep comparisons.
-    }, [configSignal, emitEvent, emitLazyEvent, getEventOptions, themeSignal]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [configSignal, emitEvent, emitLazyEvent, resetEvents, getEventOptions, themeSignal]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
         const chart = chartRef.current;

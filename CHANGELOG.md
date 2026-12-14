@@ -12,6 +12,8 @@ Built with Ant Design `6.7.3`.
 - `Highlight` and `Markdown` support Mermaid flowchart source highlighting without rendering diagrams.
 
 ### Changed
+- `LoadingBar` now renders per-instance indicators instead of sharing NProgress. Use `[data-dac-loading-bar]` instead of `#nprogress` for custom selectors. Custom templates are sanitized.
+- `SocketIO` defaults to a 10-second acknowledgement timeout and reports an error for commands sent while manually disconnected. Automatic reconnects still buffer messages.
 - `VideoPlayer` uses `src`, optional `sourceType`, and optional `sourceKey` instead of the `source` dictionary. HLS playlists with a `.m3u8` path are detected automatically; use `sourceType="hls"` for extensionless URLs.
 
 - `PasswordInput` no longer accepts Dash persistence options. Remove them from existing layouts and clear any previously persisted passwords from browser storage.
@@ -21,6 +23,12 @@ Built with Ant Design `6.7.3`.
 - MPEG-DASH playback and its bundled engine. Use a browser-playable file or HLS playlist instead.
 
 ### Fixed
+- `EventSource` respects an explicit close across URL and request configuration changes.
+- `CountDown` synchronizes callback values after a controlled date change. `Fragment` honors `refreshOnChange=False` after the first breakpoint snapshot.
+- `Sheet` waits for visible dimensions and serializes rendering. `SheetSwitcher` refreshes open drafts when fields change.
+- `Infographic` allows CSS height overrides. `GridLayout` can measure its initial width without ResizeObserver.
+- `Chart` and `Sheet` discard pending events on instance replacement. Media players report interrupted play commands when sources change.
+- `Lottie` preserves readiness on equivalent JSON updates. `CountUp` releases its scroll observer and `Highlight` cancels stale clipboard fallback work.
 - `VideoPlayer` waits for HLS metadata before starting playback or seeking, including when preloading is disabled.
 - Date, time and cascader controls now honor `debounce`. Cascader commits `selectedOptions` together with its value.
 - `SheetSwitcher` keeps measures separate from dimensions and respects `allowExchangeHeader=False` when dragging fields.

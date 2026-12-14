@@ -9,7 +9,7 @@ export interface SocketIOEmitCommand {
     data?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Whether to wait for a server acknowledgement. Defaults to false. */
     acknowledgement?: boolean;
-    /** Acknowledgement timeout in milliseconds. */
+    /** Acknowledgement timeout in milliseconds. Defaults to 10000. */
     timeout?: number;
 }
 
@@ -80,7 +80,7 @@ export interface SocketIOProps extends DashBaseProps {
     autoConnect?: boolean;
     /** Advanced Socket.IO connection and reconnection options. */
     options?: SocketIOOptions;
-    /** Command that emits an application event. */
+    /** Command that emits an application event. Buffered during reconnect; rejected while disconnected manually. */
     emit?: SocketIOEmitCommand | null;
     /** Connection command. The component resets this property to null after processing it. */
     operation?: "connect" | "disconnect" | null;

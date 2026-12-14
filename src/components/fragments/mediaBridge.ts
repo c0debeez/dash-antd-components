@@ -32,6 +32,7 @@ export const useMediaBridge = ({
     const mediaRef = useRef<HTMLMediaElement | null>(null);
     const [element, setElement] = useState<HTMLMediaElement | null>(null);
     const pendingMetadata = useRef<((error?: string) => void) | null>(null);
+    const pendingPlay = useRef<((error: string) => void) | null>(null);
     const lastHandledRef = useRef(-1);
     const lastProgressRef = useRef(0);
     const setPropsRef = useRef(setProps);
@@ -51,7 +52,10 @@ export const useMediaBridge = ({
         (element: HTMLMediaElement | null) => {
             if (mediaRef.current === element) return;
             reset();
-            if (element) pendingMetadata.current?.("Source changed");
+            if (element) {
+                pendingMetadata.current?.("Source changed");
+                pendingPlay.current?.("Source changed");
+            }
             mediaRef.current = element;
             setElement(element);
             lastProgressRef.current = 0;
@@ -73,7 +77,10 @@ export const useMediaBridge = ({
 
     useEffect(() => {
         if (element !== mediaRef.current) return;
-        if (!element) pendingMetadata.current?.("Source changed");
+        if (!element) {
+            pendingMetadata.current?.("Source changed");
+            pendingPlay.current?.("Source changed");
+        }
         sync({
             ended: false,
             duration: element && Number.isFinite(element.duration) ? element.duration : null,
@@ -190,6 +197,7 @@ export const useMediaBridge = ({
         if (command.seq <= Math.max(lastHandledRef.current, commandResult?.seq ?? -1)) return;
         const media = mediaRef.current;
         if (!media || media !== element) return;
+        pendingPlay.current?.("Superseded by a newer command");
         pendingMetadata.current?.("Superseded by a newer command");
         if (command.sourceKey && command.sourceKey !== sourceKey) {
             lastHandledRef.current = command.seq;
@@ -198,9 +206,13 @@ export const useMediaBridge = ({
         }
 
         lastHandledRef.current = command.seq;
+        let finished = false;
         const finish = (error?: string) => {
+            if (finished) return;
             if ((mediaRef.current !== media && error !== "Source changed") || lastHandledRef.current !== command.seq)
                 return;
+            finished = true;
+            pendingPlay.current = null;
             setPropsRef.current({ commandResult: { seq: command.seq, ok: !error, ...(error ? { error } : {}) } });
         };
         const withMetadata = (run: () => void) => {
@@ -217,11 +229,13 @@ export const useMediaBridge = ({
         };
         try {
             if (command.action === "play") {
-                const play = () =>
+                const play = () => {
+                    pendingPlay.current = finish;
                     void media.play().then(
                         () => finish(),
                         () => finish("Playback was blocked or unavailable")
                     );
+                };
                 if (waitForMetadata) withMetadata(play);
                 else play();
             } else if (command.action === "pause") {

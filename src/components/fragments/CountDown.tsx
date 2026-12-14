@@ -59,6 +59,8 @@ const CountDown = ({
 }: CountDownProps) => {
     void [_status, _total, _days, _hours, _minutes, _seconds, _milliseconds, _completed, _key];
     const countdownRef = useRef<ReactCountdown>(null);
+    const previousDate = useRef(date);
+    const published = useRef<Record<string, unknown>>({});
     const countersRef = useRef({
         starts: n_start || 0,
         pauses: n_pause || 0,
@@ -89,8 +91,35 @@ const CountDown = ({
             const propName = `n_${counter.replace(/s$/, "")}`;
             updates[propName] = countersRef.current[counter];
         }
-        if (id) setProps?.(updates);
+        const changed = Object.fromEntries(
+            Object.entries(updates).filter(([key, value]) => published.current[key] !== value)
+        );
+        if (id && Object.keys(changed).length) {
+            Object.assign(published.current, changed);
+            setProps?.(changed);
+        }
     };
+
+    useEffect(() => {
+        const timer = countdownRef.current;
+        if (!timer || previousDate.current === date) return;
+        previousDate.current = date;
+        // A controlled date change renders without firing onTick.
+        const time = timer.calcTimeDelta();
+        const api = timer.getApi();
+        emit(
+            time,
+            time.completed
+                ? "completed"
+                : api.isStarted()
+                  ? "started"
+                  : api.isPaused()
+                    ? "paused"
+                    : autoStart || _status === "stopped"
+                      ? "stopped"
+                      : "idle"
+        );
+    });
 
     useEffect(() => {
         if (!operation) return;

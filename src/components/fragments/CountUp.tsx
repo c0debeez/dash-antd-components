@@ -57,6 +57,11 @@ const CountUp = ({
     }, [n_end, n_pause_resume, n_reset, n_start, n_update]);
 
     useEffect(() => {
+        const controls = controlsRef.current;
+        return () => controls?.getCountUp().unobserve();
+    }, []);
+
+    useEffect(() => {
         // react-countup leaves render-prop instances idle unless delay is exactly zero.
         if (enableScrollSpy || !startOnMount || delay === 0 || hasAutoStartedRef.current) return;
         hasAutoStartedRef.current = true;

@@ -67,6 +67,17 @@ export default function GridLayout(props: GridLayoutProps) {
     const { emitLazy } = useDashEventPublisher("grid-layout", events, setProps);
     const root = useRef<HTMLDivElement>(null);
     const [width, setWidth] = useState(0);
+
+    useEffect(() => {
+        if (typeof ResizeObserver !== "undefined") return;
+        const measure = () => {
+            const next = root.current?.clientWidth;
+            if (next) setWidth(next);
+        };
+        measure();
+        window.addEventListener("resize", measure);
+        return () => window.removeEventListener("resize", measure);
+    }, []);
     useResizeObserver(
         () => root.current,
         ({ contentRect }) => {

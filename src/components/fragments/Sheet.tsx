@@ -15,7 +15,6 @@ import {
     type ViewMeta,
 } from "@antv/s2";
 import { Spin, theme as antdTheme, type GlobalToken } from "antd";
-import isEqual from "lodash/isEqual";
 import cloneDeep from "lodash/cloneDeep";
 import merge from "lodash/merge";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -459,24 +458,23 @@ const Sheet = (props: SheetProps) => {
     void [_eventData, _selectionState, _sortState, _filterState];
 
     const rootRef = useRef<HTMLDivElement>(null);
-    const sheetRef = useRef<SpreadSheet | null>(null);
+    const requestRender = useRef<(() => void) | null>(null);
     const [sheetInstance, setSheetInstance] = useState<SpreadSheet>();
     const dataCfgRef = useRef(dataCfg);
     const optionsRef = useRef(options);
     const adaptiveRef = useRef(adaptive);
     const setPropsRef = useRef(setProps);
+    const hasSelection = useRef(Boolean(_selectionState));
     const tokenRef = useRef(token);
     const themeRef = useRef<"dark" | "default">("default");
     const functionContextRef = useRef<Record<string, unknown> | null>(null);
     const {
+        reset: resetEvents,
         emit: emitEvent,
         emitLazy: emitLazyEvent,
         getOptions: getEventOptions,
     } = useDashEventPublisher("s2", events, setProps);
     const emitEventRef = useRef(emitEvent);
-    const appliedDataCfgRef = useRef<SheetProps["dataCfg"] | null>(null);
-    const appliedOptionsRef = useRef<SheetProps["options"] | null>(null);
-    const appliedThemeCfgRef = useRef<ThemeCfg | null>(null);
     const defaultTheme = getTokenThemeName(token);
     tokenRef.current = token;
     themeRef.current = defaultTheme;
@@ -512,6 +510,13 @@ const Sheet = (props: SheetProps) => {
     const optionsSignal = useDeepCompareSignal(options);
     const adaptiveSignal = useDeepCompareSignal(adaptive);
 
+    const revisions = useRef({
+        data: dataSignal,
+        options: optionsSignal,
+        theme: themeSignal,
+        adaptive: adaptiveSignal,
+    });
+    revisions.current = { data: dataSignal, options: optionsSignal, theme: themeSignal, adaptive: adaptiveSignal };
     dataCfgRef.current = dataCfg;
     optionsRef.current = options;
     adaptiveRef.current = adaptive;
@@ -531,217 +536,189 @@ const Sheet = (props: SheetProps) => {
         const container = rootRef.current;
         if (!container) return undefined;
 
-        const Sheet = sheetType === "table" ? TableSheet : PivotSheet;
-        const sheet = new Sheet(
-            container,
-            resolveDataCfg(dataCfgRef.current, functionContext) as never,
-            getRuntimeSheetOptions(
-                sheetType,
-                dataCfgRef.current,
-                optionsRef.current,
-                functionContext,
-                container,
-                adaptiveRef.current
-            ) as never
-        );
-        sheetRef.current = sheet;
-        setSheetInstance(sheet);
-        sheet.setThemeCfg(resolveSheetThemeFonts(resolvedThemeCfgRef.current, container));
-        appliedThemeCfgRef.current = resolvedThemeCfgRef.current;
+        const Engine = sheetType === "table" ? TableSheet : PivotSheet;
+        let instance: SpreadSheet | undefined;
+        let disposed = false;
+        let pending = false;
+        let running = false;
+        let fontsChanged = false;
+        let applied: typeof revisions.current | undefined;
 
-        const onFontsLoaded = () => {
-            if (sheet.destroyed) return;
-            sheet.measureText.cache.clear?.();
-            sheet.setThemeCfg(resolveSheetThemeFonts(resolvedThemeCfgRef.current, container));
-            sheet
-                .render(true)
-                .catch((error) => console.error(`S2${id ? ` "${id}"` : ""} failed to update fonts.`, error));
-        };
-        const fonts = container.ownerDocument.fonts;
-        fonts.addEventListener("loadingdone", onFontsLoaded);
-
-        const onClick = (payload: unknown) => {
-            emitLazyEvent("cell:click", "pointer", () => {
-                const cell = normalizeCellEvent(sheet, payload);
-                return cell ? { cell } : undefined;
-            });
-        };
-        const onDoubleClick = (payload: unknown) => {
-            emitLazyEvent("cell:doubleClick", "pointer", () => {
-                const cell = normalizeCellEvent(sheet, payload);
-                return cell ? { cell } : undefined;
-            });
-        };
-        const onHover = (payload: unknown) => {
-            emitLazyEvent("cell:hover", "pointer", () => {
-                const cell = normalizeCellEvent(sheet, payload);
-                return cell ? { cell } : undefined;
-            });
-        };
-        const onPointerLeave = () => {
-            emitEvent("cell:pointerleave", "pointer");
-        };
-        const onSelection = (cells: S2CellType[]) => {
-            const normalizedCells = cells.map(normalizeCell).filter((cell) => cell !== undefined);
-            const maxItems = Math.max(
-                0,
-                Math.floor(getEventOptions("selection:change")?.maxItems ?? MAX_SELECTED_CELLS)
-            );
-            const selectionState = {
-                cells: normalizedCells.slice(0, maxItems),
-                count: normalizedCells.length,
-                truncated: normalizedCells.length > maxItems,
-                timestamp: Date.now(),
+        const subscribe = (sheet: SpreadSheet) => {
+            const onClick = (payload: unknown) => {
+                emitLazyEvent("cell:click", "pointer", () => {
+                    const cell = normalizeCellEvent(sheet, payload);
+                    return cell ? { cell } : undefined;
+                });
             };
-            setPropsRef.current?.({ selectionState });
-            emitEvent("selection:change", "selection", selectionState);
-        };
-        const onReset = () => {
-            setPropsRef.current?.({ selectionState: null });
-            emitEvent("selection:reset", "selection", { cells: [], count: 0, truncated: false });
-        };
-        const onSort = (payload: unknown) => {
-            const sortState = normalizeOperation(payload);
-            setPropsRef.current?.({ sortState });
-            emitEvent("range:sort", "sort", { operation: sortState.value });
-        };
-        const onFilter = (payload: unknown) => {
-            const filterState = normalizeOperation(payload);
-            setPropsRef.current?.({
-                filterState,
-            });
-            emitEvent("range:filter", "filter", { operation: filterState.value });
-        };
+            const onDoubleClick = (payload: unknown) => {
+                emitLazyEvent("cell:doubleClick", "pointer", () => {
+                    const cell = normalizeCellEvent(sheet, payload);
+                    return cell ? { cell } : undefined;
+                });
+            };
+            const onHover = (payload: unknown) => {
+                emitLazyEvent("cell:hover", "pointer", () => {
+                    const cell = normalizeCellEvent(sheet, payload);
+                    return cell ? { cell } : undefined;
+                });
+            };
+            const onPointerLeave = () => {
+                emitEvent("cell:pointerleave", "pointer");
+            };
+            const onSelection = (cells: S2CellType[]) => {
+                const normalizedCells = cells.map(normalizeCell).filter((cell) => cell !== undefined);
+                const maxItems = Math.max(
+                    0,
+                    Math.floor(getEventOptions("selection:change")?.maxItems ?? MAX_SELECTED_CELLS)
+                );
+                const selectionState = {
+                    cells: normalizedCells.slice(0, maxItems),
+                    count: normalizedCells.length,
+                    truncated: normalizedCells.length > maxItems,
+                    timestamp: Date.now(),
+                };
+                if (selectionState.count || hasSelection.current) {
+                    hasSelection.current = selectionState.count > 0;
+                    setPropsRef.current?.({ selectionState: hasSelection.current ? selectionState : null });
+                }
+                emitEvent("selection:change", "selection", selectionState);
+            };
+            const onReset = () => {
+                // S2 also publishes GLOBAL_SELECTED with no cells immediately after reset.
+                if (hasSelection.current) setPropsRef.current?.({ selectionState: null });
+                hasSelection.current = false;
+                emitEvent("selection:reset", "selection", { cells: [], count: 0, truncated: false });
+            };
+            const onSort = (payload: unknown) => {
+                const sortState = normalizeOperation(payload);
+                setPropsRef.current?.({ sortState });
+                emitEvent("range:sort", "sort", { operation: sortState.value });
+            };
+            const onFilter = (payload: unknown) => {
+                const filterState = normalizeOperation(payload);
+                setPropsRef.current?.({
+                    filterState,
+                });
+                emitEvent("range:filter", "filter", { operation: filterState.value });
+            };
 
-        sheet.on(S2Event.GLOBAL_CLICK, onClick as never);
-        sheet.on(S2Event.GLOBAL_DOUBLE_CLICK, onDoubleClick as never);
-        sheet.on(S2Event.GLOBAL_HOVER, onHover as never);
-        sheet.on(S2Event.GLOBAL_SELECTED, onSelection as never);
-        sheet.on(S2Event.GLOBAL_RESET, onReset);
-        sheet.on(S2Event.RANGE_SORT, onSort as never);
-        sheet.on(S2Event.RANGE_FILTER, onFilter as never);
-        container.addEventListener("pointerleave", onPointerLeave);
+            sheet.on(S2Event.GLOBAL_CLICK, onClick as never);
+            sheet.on(S2Event.GLOBAL_DOUBLE_CLICK, onDoubleClick as never);
+            sheet.on(S2Event.GLOBAL_HOVER, onHover as never);
+            sheet.on(S2Event.GLOBAL_SELECTED, onSelection as never);
+            sheet.on(S2Event.GLOBAL_RESET, onReset);
+            sheet.on(S2Event.RANGE_SORT, onSort as never);
+            sheet.on(S2Event.RANGE_FILTER, onFilter as never);
+            container.addEventListener("pointerleave", onPointerLeave);
 
-        appliedDataCfgRef.current = dataCfgRef.current;
-        appliedOptionsRef.current = optionsRef.current;
-        sheet.render().catch((error) => console.error(`S2${id ? ` "${id}"` : ""} failed to render.`, error));
+            return () => container.removeEventListener("pointerleave", onPointerLeave);
+        };
+        let unsubscribe: (() => void) | undefined;
+        const render = async () => {
+            if (!container.clientWidth || !container.clientHeight) return;
+            const next = revisions.current;
+            const data = dataCfgRef.current;
+            const options = optionsRef.current;
+            const adaptive = adaptiveRef.current;
+            const sizing = resolveAdaptive(adaptive, functionContext);
+            const target = getAdaptiveContainer(container, sizing);
+            if ((sizing.width && !target.clientWidth) || (sizing.height && !target.clientHeight)) return;
 
-        return () => {
-            fonts.removeEventListener("loadingdone", onFontsLoaded);
-            container.removeEventListener("pointerleave", onPointerLeave);
-            sheet.destroy();
-            if (sheetRef.current === sheet) {
-                sheetRef.current = null;
-                setSheetInstance(undefined);
+            const reload = !applied || applied.data !== next.data;
+            const configure =
+                !applied ||
+                applied.options !== next.options ||
+                applied.adaptive !== next.adaptive ||
+                (reload && sheetType === "strategy");
+            const restyle = !applied || applied.theme !== next.theme || fontsChanged;
+            if (!instance) {
+                instance = new Engine(
+                    container,
+                    resolveDataCfg(data, functionContext) as never,
+                    getRuntimeSheetOptions(sheetType, data, options, functionContext, container, adaptive) as never
+                );
+                unsubscribe = subscribe(instance);
+                setSheetInstance(instance);
+            } else {
+                if (reload) instance.setDataCfg(resolveDataCfg(data, functionContext) as never, true);
+                if (configure) {
+                    instance.setOptions(
+                        getRuntimeSheetOptions(sheetType, data, options, functionContext, container, adaptive) as never,
+                        true
+                    );
+                } else if (sizing.enabled) {
+                    const width = sizing.width ? target.clientWidth : instance.options.width;
+                    const height = sizing.height ? target.clientHeight : instance.options.height;
+                    if (width !== instance.options.width || height !== instance.options.height) {
+                        instance.changeSheetSize(width, height);
+                    } else if (!reload && !restyle) return;
+                } else if (!reload && !restyle) return;
             }
+            if (restyle) {
+                if (fontsChanged) instance.measureText.cache.clear?.();
+                fontsChanged = false;
+                instance.setThemeCfg(resolveSheetThemeFonts(resolvedThemeCfgRef.current, container));
+            }
+            await instance.render(reload || configure || restyle);
+            if (!disposed) applied = next;
         };
-        // instanceSignal intentionally recreates the S2 instance.
-    }, [emitEvent, emitLazyEvent, functionContext, getEventOptions, id, instanceSignal, sheetType]);
 
+        // Coalesce bursts while S2 is rendering; never mark newer inputs as applied.
+        const schedule = async () => {
+            pending = true;
+            if (running) return;
+            running = true;
+            while (pending && !disposed) {
+                pending = false;
+                try {
+                    await render();
+                } catch (error) {
+                    applied = undefined;
+                    if (!disposed) console.error(`S2${id ? ` "${id}"` : ""} failed to render.`, error);
+                }
+            }
+            running = false;
+        };
+        requestRender.current = schedule;
+        const fonts = container.ownerDocument.fonts;
+        const onFontsLoaded = () => {
+            fontsChanged = true;
+            void schedule();
+        };
+        fonts.addEventListener("loadingdone", onFontsLoaded);
+        void schedule();
+        return () => {
+            disposed = true;
+            requestRender.current = null;
+            fonts.removeEventListener("loadingdone", onFontsLoaded);
+            unsubscribe?.();
+            instance?.destroy();
+            resetEvents();
+            setSheetInstance(undefined);
+        };
+    }, [emitEvent, emitLazyEvent, resetEvents, functionContext, getEventOptions, id, instanceSignal, sheetType]);
+
+    useResizeObserver(
+        () => rootRef.current,
+        () => requestRender.current?.(),
+        []
+    );
     useResizeObserver(
         () => {
             const container = rootRef.current;
             if (!container) return null;
-            const resolvedAdaptive = resolveAdaptive(adaptiveRef.current, functionContext);
-            return resolvedAdaptive.enabled && (resolvedAdaptive.width || resolvedAdaptive.height)
-                ? getAdaptiveContainer(container, resolvedAdaptive)
-                : null;
+            const sizing = resolveAdaptive(adaptiveRef.current, functionContext);
+            const target = getAdaptiveContainer(container, sizing);
+            return sizing.enabled && target !== container ? target : null;
         },
-        () => {
-            const sheet = sheetRef.current;
-            const container = rootRef.current;
-            if (!sheet || !container || sheet.destroyed) return;
-            const resolvedAdaptive = resolveAdaptive(adaptiveRef.current, functionContext);
-            const observedContainer = getAdaptiveContainer(container, resolvedAdaptive);
-            const configuredOptions = resolveSheetOptions(
-                sheetType,
-                dataCfgRef.current,
-                optionsRef.current,
-                functionContext
-            );
-            const nextWidth = resolvedAdaptive.width
-                ? Math.max(observedContainer.clientWidth, 1)
-                : getPositiveSize(configuredOptions.width, container.clientWidth);
-            const nextHeight = resolvedAdaptive.height
-                ? Math.max(observedContainer.clientHeight, 1)
-                : getPositiveSize(configuredOptions.height, container.clientHeight);
-            if (nextWidth === sheet.options.width && nextHeight === sheet.options.height) return;
-            sheet.changeSheetSize(nextWidth, nextHeight);
-            sheet.render(false).catch((error) => console.error(`S2${id ? ` "${id}"` : ""} failed to resize.`, error));
-        },
-        [adaptiveSignal, functionContext, id, instanceSignal, sheetType]
+        () => requestRender.current?.(),
+        [adaptiveSignal, functionContext, instanceSignal]
     );
 
     useEffect(() => {
-        const sheet = sheetRef.current;
-        const container = rootRef.current;
-        const nextThemeCfg = resolvedThemeCfgRef.current;
-        if (!sheet || sheet.destroyed || !container || isEqual(appliedThemeCfgRef.current, nextThemeCfg)) return;
-        sheet.setThemeCfg(resolveSheetThemeFonts(nextThemeCfg, container));
-        sheet
-            .render(true)
-            .then(() => {
-                appliedThemeCfgRef.current = nextThemeCfg;
-            })
-            .catch((error) => console.error(`S2${id ? ` "${id}"` : ""} failed to update theme.`, error));
-    }, [hashId, themeSignal, id]);
-
-    useEffect(() => {
-        const sheet = sheetRef.current;
-        if (!sheet || sheet.destroyed || isEqual(appliedDataCfgRef.current, dataCfgRef.current)) return;
-        sheet.setDataCfg(resolveDataCfg(dataCfgRef.current, functionContext) as never, true);
-        if (sheetType === "strategy") {
-            const container = rootRef.current;
-            sheet.setOptions(
-                {
-                    ...(container
-                        ? getRuntimeSheetOptions(
-                              sheetType,
-                              dataCfgRef.current,
-                              optionsRef.current,
-                              functionContext,
-                              container,
-                              adaptiveRef.current
-                          )
-                        : {}),
-                } as never,
-                true
-            );
-        }
-        sheet
-            .render({ reloadData: true })
-            .then(() => {
-                appliedDataCfgRef.current = dataCfgRef.current;
-            })
-            .catch((error) => console.error(`S2${id ? ` "${id}"` : ""} failed to update data.`, error));
-    }, [dataSignal, functionContext, id, sheetType]);
-
-    useEffect(() => {
-        const sheet = sheetRef.current;
-        if (!sheet || sheet.destroyed || isEqual(appliedOptionsRef.current, optionsRef.current)) return;
-        const container = rootRef.current;
-        sheet.setOptions(
-            {
-                ...(container
-                    ? getRuntimeSheetOptions(
-                          sheetType,
-                          dataCfgRef.current,
-                          optionsRef.current,
-                          functionContext,
-                          container,
-                          adaptiveRef.current
-                      )
-                    : {}),
-            } as never,
-            true
-        );
-        sheet
-            .render()
-            .then(() => {
-                appliedOptionsRef.current = optionsRef.current;
-            })
-            .catch((error) => console.error(`S2${id ? ` "${id}"` : ""} failed to update options.`, error));
-    }, [optionsSignal, functionContext, id, sheetType]);
+        requestRender.current?.();
+    }, [adaptiveSignal, dataSignal, optionsSignal, themeSignal]);
 
     const explicitHeight = style?.height ?? options?.height ?? 450;
     const rootStyle = {

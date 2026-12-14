@@ -38,7 +38,6 @@ const isDarkColor = (value: unknown) => {
 const Fragment = ({ setProps, children, tokenKeys, refreshOnChange }: FragmentProps) => {
     const { hashId, token: rawToken } = antdTheme.useToken();
     const screens = Grid.useBreakpoint();
-    void refreshOnChange;
     const config = useContext(ConfigProvider.ConfigContext);
     const token = useMemo(() => {
         const selectedToken =
@@ -82,10 +81,16 @@ const Fragment = ({ setProps, children, tokenKeys, refreshOnChange }: FragmentPr
         const values = { token, hashId, locale, theme, screens, activeBreakpoints };
         const updates: Record<string, unknown> = {};
         for (const key of Object.keys(signatures) as Array<keyof typeof signatures>) {
-            if (signatures[key] !== previousConfig.current[key]) updates[key] = values[key];
+            if (key === "screens" || key === "activeBreakpoints") {
+                if (!Object.keys(screens).length || (refreshOnChange === false && key in previousConfig.current))
+                    continue;
+            }
+            if (signatures[key] !== previousConfig.current[key]) {
+                updates[key] = values[key];
+                previousConfig.current[key] = signatures[key];
+            }
         }
         if (Object.keys(updates).length) {
-            previousConfig.current = signatures;
             setPropsRef.current?.(updates);
         }
     }, [
@@ -93,6 +98,7 @@ const Fragment = ({ setProps, children, tokenKeys, refreshOnChange }: FragmentPr
         breakpointsSignature,
         hashId,
         locale,
+        refreshOnChange,
         screens,
         screensSignature,
         theme,

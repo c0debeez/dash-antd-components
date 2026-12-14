@@ -29,7 +29,7 @@ const Highlight = ({
     const { token } = antdTheme.useToken();
     const [copied, setCopied] = useState(false);
     const copiedResetTimer = useRef<number | undefined>(undefined);
-    const mounted = useRef(true);
+    const latestCopy = useRef<symbol | null>(null);
     const resolvedTheme = useMemo(() => resolveHighlightTheme(theme, token), [theme, token]);
     const normalizedLanguage = normalizeHighlightLanguage(language);
     const lineCount = useMemo(() => Math.max(code.split("\n").length, 1), [code]);
@@ -41,20 +41,23 @@ const Highlight = ({
     };
 
     useEffect(() => {
-        mounted.current = true;
+        setCopied(false);
         return () => {
-            mounted.current = false;
+            latestCopy.current = null;
             window.clearTimeout(copiedResetTimer.current);
         };
-    }, []);
+    }, [code]);
 
     const copyCode = async () => {
+        const sequence = Symbol();
+        latestCopy.current = sequence;
         window.clearTimeout(copiedResetTimer.current);
         setCopied(false);
 
         try {
             await navigator.clipboard.writeText(code);
         } catch (clipboardError) {
+            if (sequence !== latestCopy.current) return;
             const textarea = document.createElement("textarea");
             try {
                 textarea.value = code;
@@ -73,10 +76,10 @@ const Highlight = ({
             }
         }
 
-        if (!mounted.current) return;
+        if (sequence !== latestCopy.current) return;
         setCopied(true);
         copiedResetTimer.current = window.setTimeout(() => {
-            if (mounted.current) setCopied(false);
+            if (sequence === latestCopy.current) setCopied(false);
         }, 1500);
     };
 

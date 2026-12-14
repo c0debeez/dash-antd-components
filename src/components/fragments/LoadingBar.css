@@ -1,0 +1,54 @@
+.dac-loading-bar {
+    pointer-events: none;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: var(--dac-bar-z);
+}
+.dac-loading-bar-local {
+    position: absolute;
+    overflow: clip;
+    bottom: 0;
+}
+.dac-loading-bar .bar {
+    position: fixed;
+    inset: 0 0 auto;
+    width: 100%;
+    height: var(--dac-bar-height);
+    background: var(--dac-bar-color);
+    transform: translateX(-100%);
+}
+.dac-loading-bar .peg {
+    position: absolute;
+    right: 0;
+    width: 100px;
+    height: 100%;
+    box-shadow:
+        0 0 10px var(--dac-bar-color),
+        0 0 5px var(--dac-bar-color);
+}
+.dac-loading-bar .spinner {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+}
+.dac-loading-bar-local .bar,
+.dac-loading-bar-local .spinner {
+    position: absolute;
+}
+.dac-loading-bar .spinner-icon {
+    width: 18px;
+    height: 18px;
+    border: 2px solid transparent;
+    border-top-color: var(--dac-bar-color);
+    border-left-color: var(--dac-bar-color);
+    border-radius: 50%;
+    animation: dac-loading-bar-spin 400ms linear infinite;
+}
+@keyframes dac-loading-bar-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+:where(:has(> .dac-position-parent)) {
+    position: relative;
+}
