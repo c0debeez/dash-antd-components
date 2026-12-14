@@ -1,3 +1,4 @@
+import { inputCounters } from "../../hooks/useDashInputEvents";
 import React, { useCallback, useMemo } from "react";
 import AntdCascader from "antd/es/cascader";
 import { CascaderProps } from "props/dataEntry/Cascader";
@@ -162,6 +163,7 @@ const Cascader = (props: CascaderProps) => {
             popupRender={popupRender}
             showSearch={showSearch}
             tagRender={tagRender}
+            {...inputCounters(props as unknown as Record<string, unknown>)}
             onChange={onChange}
             onClear={onClear}
             onOpenChange={onOpenChange}

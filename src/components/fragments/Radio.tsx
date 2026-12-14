@@ -16,6 +16,7 @@ const Radio = (props: RadioProps) => {
         <AntdRadio
             {...radioProps}
             {...useAntdDashEventProps({ ...(props as unknown as Record<string, unknown>), checked: props.checked })}
+            onBlur={() => props.setProps?.({ n_blur: (props.n_blur ?? 0) + 1 })}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
             {renderDashSlot(children)}

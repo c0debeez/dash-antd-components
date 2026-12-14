@@ -116,8 +116,38 @@ function normalize(existing, type, ancestors = new Set()) {
     return existing;
 }
 
+// Derive the public defaults from the same literal registrations used by Dash.
+const persistence = new Map();
+const entry = program.getSourceFile(path.join(root, "src/index.ts"));
+for (const statement of entry.statements) {
+    if (!ts.isExpressionStatement(statement) || !ts.isCallExpression(statement.expression)) continue;
+    const call = statement.expression;
+    if (!ts.isIdentifier(call.expression) || call.expression.text !== "setPersistence") continue;
+    const [component, fields] = call.arguments;
+    if (
+        !ts.isIdentifier(component) ||
+        !ts.isArrayLiteralExpression(fields) ||
+        !fields.elements.every(ts.isStringLiteral)
+    ) {
+        throw new Error("Expected setPersistence(Component, [string, ...])");
+    }
+    persistence.set(
+        component.text,
+        fields.elements.map((field) => field.text)
+    );
+}
+
 const metadata = JSON.parse(fs.readFileSync(filename, "utf8"));
 for (const [componentPath, component] of Object.entries(metadata)) {
+    const defaults = persistence.get(component.displayName);
+    if (defaults) {
+        for (const name of ["persistence", "persistence_type", "persisted_props", ...defaults]) {
+            if (!component.props[name]) throw new Error(`Unknown persistence field: ${component.displayName}.${name}`);
+        }
+        component.persistedProps = defaults;
+        persistence.delete(component.displayName);
+    } else if (component.props.persistence)
+        throw new Error(`Missing persistence registration: ${component.displayName}`);
     const source = program.getSourceFile(path.resolve(componentPath));
     if (!source?.symbol) throw new Error(`No source module for ${componentPath}`);
     const exported = checker.getExportsOfModule(source.symbol).find((symbol) => symbol.name === "default");
@@ -133,4 +163,5 @@ for (const [componentPath, component] of Object.entries(metadata)) {
         if (symbol) prop.type = normalize(prop.type, symbolType(symbol, source));
     }
 }
+if (persistence.size) throw new Error(`Unknown components: ${[...persistence.keys()]}`);
 fs.writeFileSync(filename, JSON.stringify(metadata));

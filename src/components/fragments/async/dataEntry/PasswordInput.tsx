@@ -1,7 +1,8 @@
+import { useDashInputEvents } from "../../../../hooks/useDashInputEvents";
 import React from "react";
 import AntdInput from "antd/es/input";
 import { PasswordInputProps } from "props/shared/compound";
-import { resolveAntdProps, useAntdDashEventProps } from "utils/antd";
+import { resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 /** Input.Password */
 const PasswordInput = (props: PasswordInputProps) => {
@@ -20,7 +21,7 @@ const PasswordInput = (props: PasswordInputProps) => {
     return (
         <AntdInput.Password
             {...(resolved as React.ComponentProps<typeof AntdInput.Password>)}
-            {...useAntdDashEventProps({ ...(props as unknown as Record<string, unknown>), value: props.value })}
+            {...useDashInputEvents(props as unknown as Record<string, unknown>)}
             visibilityToggle={visibilityToggle}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         />

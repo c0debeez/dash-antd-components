@@ -142,10 +142,13 @@ const TreeSelect = (props: TreeSelectProps) => {
             ]),
         [componentPath, resolvedFieldNames, resolvedTreeData]
     );
-    const dashEventProps = useAntdDashEventProps({
-        ...(props as unknown as Record<string, unknown>),
-        value: props.value,
-    });
+    const dashEventProps = useAntdDashEventProps(
+        {
+            ...(props as unknown as Record<string, unknown>),
+            value: props.value,
+        },
+        "keyboard"
+    );
     const resolvedShowSearch = resolvedAntdProps.showSearch;
     const showSearchConfig = useMemo(
         () => (isPlainObject(resolvedShowSearch) ? resolvedShowSearch : {}),

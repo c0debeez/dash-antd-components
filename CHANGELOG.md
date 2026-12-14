@@ -12,9 +12,13 @@ Built with Ant Design `6.7.3`.
 - `Highlight` and `Markdown` support Mermaid flowchart source highlighting without rendering diagrams.
 
 ### Changed
+- `PasswordInput` no longer accepts Dash persistence options. Remove them from existing layouts and clear any previously persisted passwords from browser storage.
 - Subscribe to `afterchangesize` in `Chart.events` to receive `viewState` updates. Size updates honor the event subscription's throttle and debounce settings.
 
 ### Fixed
+- Text inputs publish the latest draft with Enter and blur counts without requiring initial counters. External value changes cancel delayed writes.
+- Switching `GridLayout` to fixed mode clears the responsive breakpoint and active layout snapshot.
+- Players subscribed to `timeupdate` synchronize playback position on pause, seek completion and playback end even when progress events are rate-limited.
 - Switching media cancels pending progress events. Toggling player controls preserves playback position.
 - Changing `SocketIO.events` no longer reconnects the socket. Repeated connect commands and delayed acknowledgements no longer overwrite newer state.
 - `SocketIO` restores its connection ID and status if Dash refreshes the layout without remounting the socket.

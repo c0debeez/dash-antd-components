@@ -81,7 +81,10 @@ const AutoComplete = (props: AutoCompleteProps) => {
             options={normalizedOptions}
             showSearch={showSearch}
             onSelect={onSelect}
-            {...useAntdDashEventProps({ ...(props as unknown as Record<string, unknown>), value: props.value })}
+            {...useAntdDashEventProps(
+                { ...(props as unknown as Record<string, unknown>), value: props.value },
+                "keyboard"
+            )}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
             {renderedChildren}

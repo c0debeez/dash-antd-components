@@ -1,3 +1,4 @@
+import { inputCounters } from "../../../../hooks/useDashInputEvents";
 import React, { useCallback, useMemo } from "react";
 import AntdDatePicker from "antd/es/date-picker";
 import { DateRangePickerProps } from "props/shared/compound";
@@ -37,6 +38,7 @@ const DateRangePicker = (props: DateRangePickerProps) => {
         <AntdDatePicker.RangePicker
             {...resolvedProps}
             value={pickerValue as React.ComponentProps<typeof AntdDatePicker.RangePicker>["value"]}
+            {...inputCounters(props as unknown as Record<string, unknown>)}
             onChange={onChange}
             onOpenChange={(open) => setProps?.({ open })}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}

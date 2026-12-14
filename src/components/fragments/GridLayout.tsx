@@ -109,7 +109,11 @@ export default function GridLayout(props: GridLayoutProps) {
             );
             nextLayouts[active] = normalized;
             if (!isEqual(nextLayouts, layouts)) changes.layouts = nextLayouts;
-        } else if (!isEqual(layout, normalized)) changes.layout = normalized;
+        } else {
+            if (breakpoint != null) changes.breakpoint = null;
+            if (currentLayout != null) changes.currentLayout = null;
+            if (!isEqual(layout, normalized)) changes.layout = normalized;
+        }
         if (Object.keys(changes).length) setProps?.(changes);
     });
 

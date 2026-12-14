@@ -1,3 +1,4 @@
+import { inputCounters } from "../../../../hooks/useDashInputEvents";
 import React from "react";
 import AntdCascader from "antd/es/cascader";
 import type { DefaultOptionType } from "antd/es/cascader";
@@ -22,6 +23,7 @@ const CascaderPanel = (props: CascaderPanelProps) => {
     return (
         <AntdCascader.Panel
             {...(resolveAntdProps(props as unknown as Record<string, unknown>) as CascaderPanelAntdProps)}
+            {...inputCounters(props as unknown as Record<string, unknown>)}
             onChange={onChange}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         />

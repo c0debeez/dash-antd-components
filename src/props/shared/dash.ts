@@ -64,6 +64,6 @@ export interface DebounceProps {
     n_blur?: number;
     /** An integer that represents the number of times that this element has been submitted */
     n_submit?: number;
-    /** (boolean | number; default False): If True, changes to input will be sent back to the Dash server only on enter or when losing focus. If it's False, it will send the value back on every change. If a number, it will not send anything back to the Dash server until the user has stopped typing for that number of milliseconds. */
+    /** (boolean | number; default False): If True, changes to input will be sent back to the Dash server only on enter or when losing focus. If it's False, it will send the value back on every change. A positive number delays typing updates by that many milliseconds. Enter or blur commits a pending edit immediately. */
     debounce?: boolean | number;
 }

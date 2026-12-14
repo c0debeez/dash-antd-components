@@ -61,10 +61,13 @@ const Select = (props: SelectProps) => {
         () => normalizeOptions(resolvedOptions, [...componentPath, "props", "options"]),
         [componentPath, resolvedOptions]
     );
-    const dashEventProps = useAntdDashEventProps({
-        ...(props as unknown as Record<string, unknown>),
-        value: props.value,
-    });
+    const dashEventProps = useAntdDashEventProps(
+        {
+            ...(props as unknown as Record<string, unknown>),
+            value: props.value,
+        },
+        "keyboard"
+    );
     const resolvedShowSearch = resolvedAntdProps.showSearch;
     const showSearchConfig = useMemo(
         () => (isPlainObject(resolvedShowSearch) ? resolvedShowSearch : {}),

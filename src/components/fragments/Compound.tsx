@@ -21,7 +21,7 @@ interface CompoundProps {
 export const Compound = ({ component: Component, dashProps, eventMode = "controlled" }: CompoundProps) => {
     const { children, loading_state, setProps } = dashProps;
     const componentPath = getContextPath();
-    const eventProps = useAntdDashEventProps({ ...dashProps, value: dashProps.value });
+    const eventProps = useAntdDashEventProps({ ...dashProps, value: dashProps.value }, "keyboard");
     const resolvedProps = resolveAntdProps(dashProps);
     if (Object.prototype.hasOwnProperty.call(resolvedProps, "options")) {
         resolvedProps.options = normalizeOptions(resolvedProps.options, [...componentPath, "props", "options"]);

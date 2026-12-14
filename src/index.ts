@@ -174,7 +174,6 @@ setPersistence(Modal, ["open"]);
 setPersistence(OTPInput, ["value"]);
 setPersistence(Pagination, ["current", "pageSize"]);
 setPersistence(Paragraph, ["editableText"]);
-setPersistence(PasswordInput, ["value"]);
 setPersistence(Popconfirm, ["open"]);
 setPersistence(Popover, ["open"]);
 setPersistence(Radio, ["checked"]);

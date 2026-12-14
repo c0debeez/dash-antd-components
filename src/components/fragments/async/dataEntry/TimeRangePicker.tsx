@@ -1,3 +1,4 @@
+import { inputCounters } from "../../../../hooks/useDashInputEvents";
 import React, { useCallback, useMemo } from "react";
 import AntdTimePicker from "antd/es/time-picker";
 import { TimeRangePickerProps } from "props/shared/compound";
@@ -45,6 +46,7 @@ const TimeRangePicker = (props: TimeRangePickerProps) => {
         <AntdTimePicker.RangePicker
             {...resolvedProps}
             value={pickerValue as React.ComponentProps<typeof AntdTimePicker.RangePicker>["value"]}
+            {...inputCounters(props as unknown as Record<string, unknown>)}
             onChange={onChange}
             onClear={onClear}
             onOpenChange={(open) => setProps?.({ open })}

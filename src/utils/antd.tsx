@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React from "react";
+import { getEventValue, useDashInputEvents } from "../hooks/useDashInputEvents";
 import ConfigProvider from "antd/es/config-provider";
 import type { Locale } from "antd/es/locale";
 import { DashBaseProps } from "props/shared/dash";
@@ -245,33 +246,6 @@ export const sanitizeForDash = (value: unknown, depth = 0, visited = new WeakSet
     return result;
 };
 
-const getEventValue = (value: unknown): unknown => {
-    if (
-        value &&
-        typeof value === "object" &&
-        "target" in value &&
-        (value as { target?: { checked?: unknown; value?: unknown } }).target
-    ) {
-        const target = (
-            value as {
-                target: { checked?: unknown; type?: unknown; value?: unknown };
-            }
-        ).target;
-
-        // Text-like inputs expose `checked: false` as well. Only checkbox
-        // inputs should use that field; otherwise a typed string becomes false.
-        if (target.type === "checkbox") {
-            return target.checked;
-        }
-        if ("value" in target) {
-            return target.value;
-        }
-        return target.checked;
-    }
-
-    return value;
-};
-
 export const getAntdDashEventProps = (props: Record<string, unknown>): Record<string, unknown> => {
     const { setProps } = props as unknown as DashBaseProps;
     if (!setProps) {
@@ -312,114 +286,14 @@ export const getAntdDashEventProps = (props: Record<string, unknown>): Record<st
     return eventProps;
 };
 
-const isDebounceDelay = (debounce: unknown): debounce is number => {
-    return typeof debounce === "number" && Number.isFinite(debounce) && debounce > 0;
-};
-
-export const useAntdDashEventProps = (props: Record<string, unknown>): Record<string, unknown> => {
+export const useAntdDashEventProps = (
+    props: Record<string, unknown>,
+    mode: "value" | "keyboard" = "value"
+): Record<string, unknown> => {
     const { setProps } = props as unknown as DashBaseProps;
-    const debounce = props.debounce;
-    const hasValue = Object.prototype.hasOwnProperty.call(props, "value");
-    const [localValue, setLocalValue] = useState(props.value);
-    const latestValueRef = useRef(props.value);
-    const timerRef = useRef<number | null>(null);
-
-    useEffect(() => {
-        setLocalValue(props.value);
-        latestValueRef.current = props.value;
-    }, [props.value]);
-
-    useEffect(() => {
-        return () => {
-            if (timerRef.current) {
-                window.clearTimeout(timerRef.current);
-            }
-        };
-    }, []);
-
-    const nextCount = useCallback((name: string) => ((props[name] as number | undefined) || 0) + 1, [props]);
-
-    const commitValue = useCallback(
-        (value: unknown) => {
-            if (!setProps) {
-                return;
-            }
-            if (timerRef.current) {
-                window.clearTimeout(timerRef.current);
-                timerRef.current = null;
-            }
-            setProps({ value });
-        },
-        [setProps]
-    );
-
-    const scheduleValue = useCallback(
-        (value: unknown) => {
-            if (debounce === true) {
-                return;
-            }
-            if (isDebounceDelay(debounce)) {
-                if (timerRef.current) {
-                    window.clearTimeout(timerRef.current);
-                }
-                timerRef.current = window.setTimeout(() => commitValue(value), debounce);
-                return;
-            }
-            commitValue(value);
-        },
-        [commitValue, debounce]
-    );
-
-    if (!setProps) {
-        return {};
-    }
-
-    const eventProps: Record<string, unknown> = {};
-
-    if (hasValue) {
-        eventProps.value = localValue;
-        eventProps.onChange = (value: unknown, ...args: unknown[]) => {
-            if (typeof props.onChange === "function") {
-                props.onChange(value, ...args);
-            }
-            const nextValue = getEventValue(value);
-            latestValueRef.current = nextValue;
-            setLocalValue(nextValue);
-            scheduleValue(nextValue);
-        };
-        if (debounce === true || "n_blur" in props) {
-            eventProps.onBlur = () => {
-                if (debounce === true) {
-                    if (timerRef.current) {
-                        window.clearTimeout(timerRef.current);
-                        timerRef.current = null;
-                    }
-                    setProps({
-                        value: latestValueRef.current,
-                        n_blur: nextCount("n_blur"),
-                    });
-                    return;
-                }
-                setProps({ n_blur: nextCount("n_blur") });
-            };
-        }
-        if (debounce === true || "n_submit" in props) {
-            eventProps.onPressEnter = () => {
-                if (debounce === true) {
-                    if (timerRef.current) {
-                        window.clearTimeout(timerRef.current);
-                        timerRef.current = null;
-                    }
-                    setProps({
-                        value: latestValueRef.current,
-                        n_submit: nextCount("n_submit"),
-                    });
-                    return;
-                }
-                setProps({ n_submit: nextCount("n_submit") });
-            };
-        }
-    }
+    const input = useDashInputEvents(props, mode);
+    if (!setProps) return {};
+    const eventProps: Record<string, unknown> = "value" in props ? input : {};
     if ("checked" in props) {
         eventProps.onChange = (value: unknown, ...args: unknown[]) => {
             if (typeof props.onChange === "function") {

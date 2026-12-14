@@ -43,7 +43,7 @@ export const useMediaBridge = ({
             setProps(event.name === "timeupdate" && time != null ? { ...update, currentTime: time } : update);
         }
     );
-    const { emit, getOptions, reset } = publisher;
+    const { emit, getOptions, reset, cancelPending } = publisher;
 
     const setMedia = useCallback(
         (element: HTMLMediaElement | null) => {
@@ -136,6 +136,14 @@ export const useMediaBridge = ({
         lastProgressRef.current = now;
         publish("timeupdate");
     }, [publish, getOptions]);
+
+    // A lifecycle boundary commits the final position, not another throttled sample.
+    const finalPosition = () => {
+        if (!getOptions("timeupdate")) return {};
+        cancelPending("timeupdate");
+        const currentTime = mediaRef.current?.currentTime;
+        return currentTime != null && Number.isFinite(currentTime) ? { currentTime } : {};
+    };
 
     const onError = useCallback(() => {
         pendingSeek.current?.("Media unavailable");
@@ -256,15 +264,15 @@ export const useMediaBridge = ({
                 publish("play");
             },
             onPause: () => {
-                sync({ playing: false });
+                sync({ playing: false, ...finalPosition() });
                 publish("pause");
             },
             onEnded: () => {
-                sync({ playing: false, ended: true });
+                sync({ playing: false, ended: true, ...finalPosition() });
                 publish("ended");
             },
             onSeeked: () => {
-                sync({ ended: !!mediaRef.current?.ended });
+                sync({ ended: !!mediaRef.current?.ended, ...finalPosition() });
                 publish("timeupdate");
             },
             onTimeUpdate,

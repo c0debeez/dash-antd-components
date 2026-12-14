@@ -262,7 +262,9 @@ export interface SearchInputProps extends ControlledCompoundProps, SemanticDOMPr
     searchSource?: "clear" | "input";
 }
 
-export interface PasswordInputProps extends ControlledCompoundProps, SemanticDOMProps {
+export interface PasswordInputProps extends CompoundProps, DebounceProps, SemanticDOMProps {
+    /** Password value. Dash persistence is intentionally unavailable. */
+    value?: string;
     /** Placeholder text. */
     placeholder?: string;
     /** Visibility-toggle configuration. */

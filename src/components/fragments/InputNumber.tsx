@@ -1,13 +1,8 @@
+import { useDashInputEvents } from "../../hooks/useDashInputEvents";
 import React, { useCallback } from "react";
 import AntdInputNumber from "antd/es/input-number";
 import { InputNumberProps } from "props/dataEntry/InputNumber";
-import {
-    cleanAntdProps,
-    normalizeInputSlots,
-    renderDashSlot,
-    useAntdDashEventProps,
-    withDefaultConfigProvider,
-} from "utils/antd";
+import { cleanAntdProps, normalizeInputSlots, renderDashSlot, withDefaultConfigProvider } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 import { isPlainObject, resolveProp } from "utils/funcs";
 
@@ -58,10 +53,7 @@ const InputNumber = (props: InputNumberProps) => {
     const onClear = useCallback(() => {
         setProps?.({ n_clear: (props.n_clear ?? 0) + 1 });
     }, [props.n_clear, setProps]);
-    const dashEventProps = useAntdDashEventProps({
-        ...(props as unknown as Record<string, unknown>),
-        value: props.value,
-    });
+    const dashEventProps = useDashInputEvents(props as unknown as Record<string, unknown>);
     const Component = AntdInputNumber as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
     return withDefaultConfigProvider(
@@ -71,7 +63,7 @@ const InputNumber = (props: InputNumberProps) => {
             controls={controls}
             prefix={renderDashSlot(resolvedAntdProps.prefix as React.ReactNode)}
             suffix={renderDashSlot(resolvedAntdProps.suffix as React.ReactNode)}
-            onStep={"stepValue" in props || "stepInfo" in props ? onStep : undefined}
+            onStep={onStep}
             onClear={onClear}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >

@@ -41,6 +41,12 @@ export const useDashEventPublisher = (
         });
     }, [events]);
 
+    const cancelPending = useCallback((name: string) => {
+        const timer = debounceTimersRef.current.get(name);
+        if (timer !== undefined) clearTimeout(timer);
+        debounceTimersRef.current.delete(name);
+    }, []);
+
     const reset = useCallback(() => {
         debounceTimersRef.current.forEach(clearTimeout);
         debounceTimersRef.current.clear();
@@ -77,11 +83,7 @@ export const useDashEventPublisher = (
             if (!subscription || !setPropsRef.current) return;
 
             const debounce = normalizeDelay(subscription.debounce);
-            const pending = debounceTimersRef.current.get(name);
-            if (pending !== undefined) {
-                clearTimeout(pending);
-                debounceTimersRef.current.delete(name);
-            }
+            cancelPending(name);
             if (debounce) {
                 debounceTimersRef.current.set(
                     name,
@@ -98,7 +100,7 @@ export const useDashEventPublisher = (
             if (throttle && previous !== undefined && Date.now() - previous < throttle) return;
             emitNow(name, category, detail, createDetail);
         },
-        [emitNow]
+        [emitNow, cancelPending]
     );
 
     const getOptions = useCallback((name: string) => getEventSubscription(eventsRef.current, name), []);
@@ -108,5 +110,5 @@ export const useDashEventPublisher = (
         [emit]
     );
 
-    return { emit, emitLazy, getOptions, reset };
+    return { emit, emitLazy, getOptions, reset, cancelPending };
 };

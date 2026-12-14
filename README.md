@@ -88,6 +88,13 @@ sheet = dac.Sheet(
 )
 ```
 
+## Dash state and events
+
+- Bind callbacks to state props such as `value`, `layout`, or `playing`. For text inputs, use `Input("entry", "n_submit")` with `State("entry", "value")` and `prevent_initial_call=True` to handle Enter. Neither `n_submit` nor `n_blur` requires initialization.
+- Text input `debounce=True` waits for Enter or blur. A positive number delays typing updates in milliseconds. Enter and blur commit the pending value with the counter; a different value from Dash replaces the pending edit.
+- Use `events` to opt into detailed `eventData` where supported. For media, subscribe to `timeupdate` to read `currentTime`. Pause, seek completion and playback end synchronize the position even when progress notifications are rate-limited. Use a command with a new `seq` for one-off actions such as seeking.
+- Enable `persistence` only for state that should survive a remount. `PasswordInput` does not support persistence. The generator derives default fields from the `setPersistence` registrations in `src/index.ts`.
+
 ## Documentation development
 
 The documentation app and Vercel configuration live in the separate
@@ -96,6 +103,11 @@ That project manages its own dependencies and installs the published component
 package. Building and testing the component library does not require a docs
 checkout. For release handoff, `pnpm run generate:semantic-dom` produces
 `build/semantic-dom.json` for the documentation repository.
+
+In the docs repository, run `pytest -s --headless tests/benchmarks/dashboard.py`
+to compare 50, 100 and 200 grid panels. Each case includes one Chart, Sheet
+and Table plus lightweight panels. Timings include Selenium interaction and
+polling overhead; compare repeated runs on the same machine.
 
 The persisted `usage-preferences` store is the source of truth for the Dash UI locale. A saved locale wins;
 otherwise the initial page selects the first supported browser language and falls back to `zh-cn`. Dash callbacks

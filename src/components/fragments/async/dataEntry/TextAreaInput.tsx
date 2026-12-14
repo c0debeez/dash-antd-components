@@ -1,7 +1,8 @@
+import { useDashInputEvents } from "../../../../hooks/useDashInputEvents";
 import React from "react";
 import AntdInput from "antd/es/input";
 import { TextAreaInputProps } from "props/shared/compound";
-import { resolveAntdProps, useAntdDashEventProps } from "utils/antd";
+import { resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 
 /** Input.TextArea */
@@ -13,7 +14,7 @@ const TextAreaInput = (props: TextAreaInputProps) => {
             {...(resolveAntdProps(props as unknown as Record<string, unknown>) as React.ComponentProps<
                 typeof AntdInput.TextArea
             >)}
-            {...useAntdDashEventProps({ ...(props as unknown as Record<string, unknown>), value: props.value })}
+            {...useDashInputEvents(props as unknown as Record<string, unknown>)}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         />
     );

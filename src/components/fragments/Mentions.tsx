@@ -72,10 +72,13 @@ const Mentions = (props: MentionsProps) => {
         typeof resolvedPopupRender === "function"
             ? (menu: React.ReactElement) => renderDashSlotAtPath(resolvedPopupRender(menu), ["popupRender"])
             : resolvedPopupRender;
-    const dashEventProps = useAntdDashEventProps({
-        ...(props as unknown as Record<string, unknown>),
-        value: props.value,
-    });
+    const dashEventProps = useAntdDashEventProps(
+        {
+            ...(props as unknown as Record<string, unknown>),
+            value: props.value,
+        },
+        "keyboard"
+    );
     const commonOnBlur = dashEventProps.onBlur as (() => void) | undefined;
     const resolvedAllowClear = resolvedAntdProps.allowClear;
     const allowClear = isPlainObject(resolvedAllowClear)
