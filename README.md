@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/c0debeez/dac-docs/master/src/assets/images/logo.svg" alt="Dash Ant Design" width="96">
+  <img src="https://raw.githubusercontent.com/c0debeez/dash-antd-components/master/assets/logo.svg" alt="Dash Ant Design" width="96">
 </p>
 
 <h1 align="center">Dash Ant Design</h1>
@@ -56,4 +56,4 @@ Run `python app.py` and open [http://127.0.0.1:8050](http://127.0.0.1:8050).
 
 ## Documentation
 
-Browse the [interactive examples and API reference](https://www.dash-antd-components.com) or see [dac-docs](https://github.com/c0debeez/dac-docs) to run the documentation locally.
+Browse the [interactive examples and API reference](https://www.dash-antd-components.com).
