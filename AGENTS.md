@@ -5,7 +5,7 @@ This file is the operational handoff for agents working in this repository. Read
 ## Repository State
 
 - The worktree is intentionally dirty and contains a large, connected migration. Never reset, restore, or delete changes just because they are uncommitted.
-- The docs app and Vercel configuration live in the separate `dash-antd-components-docs` repository. A local `docs` symlink is optional and ignored by Git. The docs repository has its own Python and JavaScript environments and installs pinned component and splash-plugin releases from PyPI. Do not add docs dependencies to the component's published runtime requirements.
+- The docs app and Vercel configuration live in the separate `dac-docs` repository. A local `docs` symlink is optional and ignored by Git. The docs repository has its own Python and JavaScript environments and uses the built component checkout in editable mode locally. Vercel installs the component from PyPI. The splash plugin stays pinned to PyPI. Do not add docs dependencies to the component's published runtime requirements.
 - Do not commit or stage changes unless explicitly asked; leave the worktree dirty and summarize your edits (files touched, commands run, remaining failures) in your final handoff message.
 - Work with edits already present in a file. Do not use `git checkout --`, `git reset --hard`, or broad generated-file cleanup.
 - Current package version is `0.1.6`; the React package is `dash-ant-design` and the Python namespace is `dash_antd_components`.
@@ -61,7 +61,7 @@ dash_prop_typing.py           custom Python typing overrides consumed by generat
 scripts/                      component metadata, semantic DOM, and icon generation
 tests/                        component contract tests
 webpack.config.js             UMD build, lazy chunks, shared cache groups
-../dash-antd-components-docs/  Separate FastAPI documentation app and Vercel root
+../dac-docs/  Separate FastAPI documentation app and Vercel root
 ../dash-splash-plugin/       Separate startup plugin repository; docs installs its PyPI release
 ```
 
@@ -152,9 +152,11 @@ pnpm run build
 
 # From the separate documentation repository:
 uv sync --python 3.13 --group dev --group test
-uv run --group dev poe build
-uv run --group dev poe check
-uv run --group dev --group test poe typecheck
+.venv/bin/poe install-local
+pnpm install
+.venv/bin/poe build
+.venv/bin/poe check
+.venv/bin/poe typecheck
 ```
 
 For UI behavior, run the relevant `dash_duo` test and confirm browser logs are empty. For release work also run `uv build --no-sources` and inspect the wheel/sdist contents.
