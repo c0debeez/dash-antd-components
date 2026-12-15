@@ -80,7 +80,7 @@ const isInput = (path: EventTarget[]) =>
     );
 
 type KeyTrigger = "keydown" | "keyup";
-export interface HotkeyOptions {
+export interface ShortcutOptions {
     keys?: string | readonly string[] | false;
     disabled?: boolean;
     preventDefault?: boolean;
@@ -92,7 +92,7 @@ export interface HotkeyOptions {
 }
 
 interface Registration {
-    options: HotkeyOptions;
+    options: ShortcutOptions;
     shortcuts: Shortcut[];
     onPress: (key: string, event: KeyboardEvent) => void;
 }
@@ -128,7 +128,7 @@ const handleKey = (event: KeyboardEvent) => {
 };
 
 /** Register a shortcut; the closest local scope wins, then the last registered matching listener. */
-export function useHotkey(options: HotkeyOptions, onPress: Registration["onPress"]) {
+export function useShortcut(options: ShortcutOptions, onPress: Registration["onPress"]) {
     const {
         keys,
         disabled,

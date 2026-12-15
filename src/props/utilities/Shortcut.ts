@@ -1,9 +1,9 @@
 import type React from "react";
 import type { DashBaseProps } from "props/shared/dash";
 
-export interface HotkeyEventData {
+export interface ShortcutEventData {
     schemaVersion: 1;
-    source: "hotkey";
+    source: "shortcut";
     name: "press";
     category: "interaction";
     sequence: number;
@@ -21,8 +21,8 @@ export interface HotkeyEventData {
     };
 }
 
-export interface HotkeyProps extends DashBaseProps {
-    /** Shortcut or list of shortcuts, such as `mod+k` or `shift+enter`. */
+export interface ShortcutProps extends DashBaseProps {
+    /** Shortcut or list of shortcuts. Use `mod+k` for Command on macOS and Ctrl on Windows/Linux, or specify `cmd` (Meta) or `ctrl` explicitly. */
     keys: string | string[];
     /** Optional content. Local shortcuts apply only within this container. */
     children?: React.ReactNode;
@@ -47,5 +47,5 @@ export interface HotkeyProps extends DashBaseProps {
     /** First valid shortcut formatted for the browser's platform. Read-only. */
     shortcutLabel?: string | null;
     /** JSON-safe record of the most recent shortcut activation. Read-only. */
-    eventData?: HotkeyEventData | null;
+    eventData?: ShortcutEventData | null;
 }

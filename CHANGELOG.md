@@ -5,7 +5,7 @@
 Built with Ant Design `6.7.4`.
 
 ### Added
-- Add the `Hotkey`, `MediaQuery`, `SizeObserver`, `ViewObserver`, `ScrollArea`, and `Command` utilities.
+- Add the `Shortcut`, `MediaQuery`, `SizeObserver`, `ViewObserver`, `ScrollArea`, and `Command` utilities.
 - Open a `Dropdown` at a text selection with `trigger=["selection"]` and read the selected text in Dash.
 - `TextAreaInput` supports configurable submit shortcuts, selection tracking, and caret insertion and focus commands.
 - `ScrollArea` can scroll to an edge or child and preserve the visible content when prepending history. Automatic following honors `bottomThreshold`.

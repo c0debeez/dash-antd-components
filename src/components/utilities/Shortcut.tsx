@@ -1,10 +1,10 @@
 import React, { useEffect, useRef } from "react";
-import type { HotkeyEventData, HotkeyProps } from "props/utilities/Hotkey";
+import type { ShortcutEventData, ShortcutProps } from "props/utilities/Shortcut";
 import { getLoadingState, stringifyId } from "utils/dash3";
-import { formatShortcut, useHotkey } from "utils/hotkey";
+import { formatShortcut, useShortcut } from "utils/shortcut";
 
 /** Register keyboard shortcuts and publish their activations to Dash. */
-const Hotkey = ({
+const Shortcut = ({
     keys,
     children,
     setProps,
@@ -22,7 +22,7 @@ const Hotkey = ({
     id,
     loading_state,
     ...attributes
-}: HotkeyProps) => {
+}: ShortcutProps) => {
     void _pressedKey;
     void _shortcutLabel;
     void _eventData;
@@ -43,7 +43,7 @@ const Hotkey = ({
         }
     }, [label, setProps]);
 
-    useHotkey(
+    useShortcut(
         {
             keys,
             disabled,
@@ -55,9 +55,9 @@ const Hotkey = ({
             scopeRef: scope === "local" ? root : undefined,
         },
         (key, event) => {
-            const eventData: HotkeyEventData = {
+            const eventData: ShortcutEventData = {
                 schemaVersion: 1,
-                source: "hotkey",
+                source: "shortcut",
                 name: "press",
                 category: "interaction",
                 sequence: ++sequence.current,
@@ -91,4 +91,4 @@ const Hotkey = ({
     );
 };
 
-export default Hotkey;
+export default Shortcut;

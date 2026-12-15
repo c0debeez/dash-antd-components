@@ -10,7 +10,7 @@ import type { CommandProps } from "props/utilities/Command";
 import { renderDashSlotAtPath, withDefaultConfigProvider } from "utils/antd";
 import { getContextPath, getLoadingState, stringifyId } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
-import { formatShortcut, useHotkey } from "utils/hotkey";
+import { formatShortcut, useShortcut } from "utils/shortcut";
 import { enabledCommands, filterCommands, matchesCommand, nextCommand, type CommandEntry } from "./commandModel";
 
 const EMPTY_ITEMS: NonNullable<CommandProps["items"]> = [];
@@ -110,7 +110,7 @@ const Command = ({
         },
         [disabled, hidden, isOpen, setProps]
     );
-    useHotkey({ keys: shortcut, disabled: disabled || hidden, allowInInput: true, preventDefault: true }, () => {
+    useShortcut({ keys: shortcut, disabled: disabled || hidden, allowInInput: true, preventDefault: true }, () => {
         if (isOpen) focusInput();
         else changeOpen(true);
     });

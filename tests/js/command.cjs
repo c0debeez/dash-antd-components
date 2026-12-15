@@ -70,7 +70,7 @@ function render(props = {}) {
         useRef: (current) => ({ current }),
         useState: (value) => [value, () => undefined],
     };
-    let hotkey;
+    let shortcut;
     const { default: wrapper } = load("src/components/fragments/Command.tsx", {
         react,
         "antd/es/config-provider": { ConfigContext: {} },
@@ -82,16 +82,16 @@ function render(props = {}) {
         "utils/antd": { renderDashSlotAtPath: (node) => node, withDefaultConfigProvider: (node) => node },
         "utils/dash3": { getContextPath: () => [], getLoadingState: () => false, stringifyId: (id) => id },
         "utils/funcs": { resolveProp: () => (input) => react.createElement("BorderBeam", {}, input) },
-        "utils/hotkey": {
+        "utils/shortcut": {
             formatShortcut: () => "Ctrl K",
-            useHotkey: (options, onPress) => {
-                hotkey = { options, onPress };
+            useShortcut: (options, onPress) => {
+                shortcut = { options, onPress };
             },
         },
         "./commandModel": model,
     });
     const component = wrapper({ items, setProps: (patch) => updates.push(patch), ...props });
-    return { root: component.type(component.props), updates, hotkey };
+    return { root: component.type(component.props), updates, shortcut };
 }
 
 function find(node, predicate) {
@@ -101,9 +101,9 @@ function find(node, predicate) {
 }
 
 test("inline input can be wrapped without losing its combobox relationships", () => {
-    const { root, hotkey } = render({ open: true, inputClassName: "search", inputRender: { function: "wrap" } });
+    const { root, shortcut } = render({ open: true, inputClassName: "search", inputRender: { function: "wrap" } });
     assert.equal(root.props["data-open"], true);
-    assert.equal(hotkey.options.keys, undefined);
+    assert.equal(shortcut.options.keys, undefined);
     const wrapper = find(root, (node) => node.type === "BorderBeam");
     const input = find(wrapper, (node) => node.props.role === "combobox");
     assert.equal(input.props.className, "search");
@@ -115,9 +115,9 @@ test("inline input can be wrapped without losing its combobox relationships", ()
 });
 
 test("modal uses the shared shortcut, skips disabled commands, and selects atomically outside IME", () => {
-    const { root, updates, hotkey } = render({ mode: "modal", open: true, n_selects: 4, shortcut: "mod+k" });
-    assert.equal(hotkey.options.keys, "mod+k");
-    assert.equal(hotkey.options.allowInInput, true);
+    const { root, updates, shortcut } = render({ mode: "modal", open: true, n_selects: 4, shortcut: "mod+k" });
+    assert.equal(shortcut.options.keys, "mod+k");
+    assert.equal(shortcut.options.allowInInput, true);
     const modal = find(root, (node) => node.type === "Modal");
     assert.equal(modal.props.open, true);
     const input = find(modal, (node) => node.props.role === "combobox");

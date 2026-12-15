@@ -26,7 +26,7 @@ import SheetExport from "components/extensions/SheetExport";
 import SheetSwitcher from "components/extensions/SheetSwitcher";
 import SocketIO from "components/extensions/SocketIO";
 import Command from "components/utilities/Command";
-import Hotkey from "components/utilities/Hotkey";
+import Shortcut from "components/utilities/Shortcut";
 import ViewObserver from "components/utilities/ViewObserver";
 import MediaQuery from "components/utilities/MediaQuery";
 import SizeObserver from "components/utilities/SizeObserver";
@@ -240,7 +240,7 @@ export {
     SheetSwitcher,
     SocketIO,
     Command,
-    Hotkey,
+    Shortcut,
     ViewObserver,
     MediaQuery,
     SizeObserver,

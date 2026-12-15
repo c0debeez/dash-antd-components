@@ -41,7 +41,7 @@ function keyboard(platform = 'Linux x86_64') {
         },
         useRef: current => ({current}),
     };
-    const api = load('src/utils/hotkey.ts', {
+    const api = load('src/utils/shortcut.ts', {
         document,
         Element,
         HTMLElement: Element,
@@ -75,7 +75,7 @@ test('mod follows the platform and rejects extra modifiers', () => {
     ]) {
         const keys = keyboard(platform);
         const activated = [];
-        keys.useHotkey({keys: ['mod+k', 'SHIFT + Esc'], preventDefault: true}, key => activated.push(key));
+        keys.useShortcut({keys: ['mod+k', 'SHIFT + Esc'], preventDefault: true}, key => activated.push(key));
         assert.equal(keys.formatShortcut('mod+k'), label);
         assert.equal(keys.fire({[mod]: true, shiftKey: true}).defaultPrevented, false);
         assert.equal(keys.fire({[mod]: true}).defaultPrevented, true);
@@ -87,15 +87,30 @@ test('mod follows the platform and rejects extra modifiers', () => {
     }
 });
 
+test('cmd and ctrl stay distinct on Mac and Windows, including aliases', () => {
+    for (const platform of ['MacIntel', 'Win32']) {
+        const keys = keyboard(platform);
+        const matches = [];
+        keys.useShortcut({keys: ['cmd+k', 'Control+K']}, key => matches.push(key));
+        keys.fire({metaKey: true});
+        keys.fire({ctrlKey: true});
+        keys.fire({ctrlKey: true, metaKey: true});
+        assert.deepEqual(matches, ['meta+k', 'ctrl+k']);
+        assert.equal(keys.formatShortcut('command+k'), keys.formatShortcut('cmd+k'));
+        assert.equal(keys.formatShortcut('mod+enter'), platform === 'MacIntel' ? '\u2318 Enter' : 'Ctrl Enter');
+        keys.cleanups.pop()();
+    }
+});
+
 test('closest eligible local shortcut wins; typing and IME are protected', () => {
     const keys = keyboard();
     const root = new keys.Element();
     const inner = new keys.Element();
     const input = new keys.Element(true);
     const activated = [];
-    keys.useHotkey({keys: 'mod+k'}, () => activated.push('global'));
-    keys.useHotkey({keys: 'mod+k', scopeRef: {current: root}}, () => activated.push('outer'));
-    keys.useHotkey(
+    keys.useShortcut({keys: 'mod+k'}, () => activated.push('global'));
+    keys.useShortcut({keys: 'mod+k', scopeRef: {current: root}}, () => activated.push('outer'));
+    keys.useShortcut(
         {keys: 'mod+k', scopeRef: {current: inner}, allowInInput: true, repeat: true, stopPropagation: true},
         () => activated.push('inner')
     );
@@ -116,7 +131,7 @@ test('closest eligible local shortcut wins; typing and IME are protected', () =>
 test('shortcut listeners can target keyup independently of keydown', () => {
     const keys = keyboard();
     let count = 0;
-    keys.useHotkey({keys: 'k', trigger: 'keyup'}, () => count++);
+    keys.useShortcut({keys: 'k', trigger: 'keyup'}, () => count++);
     keys.fire();
     keys.fire({type: 'keyup'});
     assert.equal(count, 1);
