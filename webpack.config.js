@@ -7,7 +7,7 @@ const dashLibraryName = "dash_antd_components";
 const visualizationChunks = new Set(["async-chart", "async-chart-ava", "async-infographic", "async-sheet"]);
 const canvasChunks = new Set(["async-chart", "async-sheet"]);
 const highlightChunks = new Set(["async-highlight", "async-markdown", "async-mermaid"]);
-const mediaChunks = new Set(["async-audio-player", "async-video-player"]);
+const mediaChunks = new Set(["async-audio", "async-video"]);
 const dndChunks = new Set(["async-dnd", "async-sheet"]);
 
 module.exports = (env = {}) => {

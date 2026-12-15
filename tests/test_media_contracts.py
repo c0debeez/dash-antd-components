@@ -11,19 +11,71 @@ ROOT = Path(__file__).parents[1]
 
 
 def test_media_components_are_json_safe_python_exports():
-    audio = dac.AudioPlayer(playlist=[{"id": "a", "src": "/audio.mp3"}], command={"seq": 1, "action": "play"})
-    video = dac.VideoPlayer(src="/live", sourceType="hls", sourceKey="stream", events=["play", "ended"])
+    audio = dac.Audio(playlist=[{"id": "a", "src": "/audio.mp3"}], command={"seq": 1, "action": "play"})
+    video = dac.Video(src="/live", sourceType="hls", sourceKey="stream", events=["play", "ended"])
 
-    assert {"AudioPlayer", "VideoPlayer"} <= set(dac.__all__)
+    assert {"Audio", "Video"} <= set(dac.__all__)
     assert audio.to_plotly_json()["props"]["command"] == {"seq": 1, "action": "play"}
     assert video.to_plotly_json()["props"]["sourceType"] == "hls"
     assert "source" not in video.available_properties
 
 
+def test_video_compound_layout_and_sources():
+    video = dac.Video(
+        [
+            dac.VideoOverlay("HD", position="topRight"),
+            dac.VideoPoster("Preview"),
+            dac.VideoLoading(),
+            dac.VideoControls(
+                [
+                    dac.VideoPlayButton(),
+                    dac.VideoSkipButton(),
+                    dac.VideoTimeline(),
+                    dac.VideoTimeDisplay(),
+                    dac.VideoMuteButton(),
+                    dac.VideoVolumeSlider(),
+                    dac.VideoSpeedControl(),
+                    dac.VideoCaptionsButton(),
+                    dac.VideoFullscreenButton(),
+                    dac.VideoPiPButton(),
+                ]
+            ),
+        ],
+        sources=[{"src": "/movie.mp4", "type": "video/mp4"}],
+        tracks=[{"src": "/en.vtt", "srcLang": "en", "label": "English"}],
+        captionLanguage="en",
+        shortcuts={"togglePlay": ["space", "k"], "end": False},
+        variant="floating",
+        classNames={"controls": "custom-controls"},
+    )
+    props = video.to_plotly_json()["props"]
+    assert props["sources"][0]["src"] == "/movie.mp4"
+    assert props["children"][-1].children[-1]._type == "VideoPiPButton"
+    assert not hasattr(dac, "VideoPlayer")
+
+
+def test_audio_compound_layout_and_sources():
+    assert "AudioPlayer" not in dac.__all__
+    player = dac.Audio(
+        [
+            dac.AudioWaveform(peaks=[0.1, 0.6]),
+            dac.AudioSpectrum(fftSize=512),
+            dac.AudioControls([dac.AudioPlayButton(), dac.AudioTimeline()]),
+        ],
+        sources=[{"src": "/file.mp3", "type": "audio/mpeg"}],
+        styles={"root": {"padding": 12}},
+        variant="floating",
+        size="small",
+    )
+    assert player.children[2].children[1]._type == "AudioTimeline"
+    assert player.styles["root"]["padding"] == 12
+
+
 def test_media_file_shorthand_and_declarative_controls():
-    for player in (dac.AudioPlayer, dac.VideoPlayer):
+    for player in (dac.Audio, dac.Video):
         media = player(src="/file", playing=False, volume=0.25, muted=True, playbackRate=1.25, controls=False, events=[])
         assert media.to_plotly_json()["props"] == {
+            "children": None,
             "src": "/file",
             "playing": False,
             "volume": 0.25,
@@ -34,29 +86,32 @@ def test_media_file_shorthand_and_declarative_controls():
         }
         assert {"duration", "ended", "currentTime"} <= set(player()._prop_names)
         assert player(persistence=True).to_plotly_json()["props"]["persistence"] is True
-    audio = dac.AudioPlayer(playlist=[{"id": "a", "src": "/file"}], trackId="a", showPlaylist=False)
+    audio = dac.Audio(playlist=[{"id": "a", "src": "/file"}], trackId="a", showPlaylist=False)
     assert audio.to_plotly_json()["props"]["trackId"] == "a"
 
 
 def test_media_engines_are_registered_as_separate_lazy_chunks():
     resources = {resource.get("relative_package_path"): resource for resource in dac._js_dist}
     for name in (
-        "async-audio-player.js",
-        "async-video-player.js",
+        "async-audio.js",
+        "async-audio-visualizer.js",
+        "async-video.js",
         "async-media-shared.js",
         "async-video-hls.js",
     ):
         assert resources[name]["async"] == "lazy"
         assert (ROOT / "dash_antd_components" / name).is_file()
 
-    audio_source = (ROOT / "src/components/fragments/AudioPlayer.tsx").read_text(encoding="utf-8")
-    video_source = (ROOT / "src/components/fragments/VideoPlayer.tsx").read_text(encoding="utf-8")
+    audio_source = (ROOT / "src/components/fragments/Audio.tsx").read_text(encoding="utf-8")
+    video_source = (ROOT / "src/components/fragments/Video.tsx").read_text(encoding="utf-8")
     assert "VideoHls" not in audio_source and "VideoDash" not in audio_source
     assert 'webpackChunkName: "async-video-hls"' in video_source
     assert "async-video-dash.js" not in resources
     assert not (ROOT / "dash_antd_components/async-video-dash.js").exists()
-    for name in ("async-audio-player.js", "async-video-player.js"):
-        assert "media-skin" in (ROOT / "dash_antd_components" / name).read_text(encoding="utf-8")
+    assert "async-video-player.js" not in resources
+    assert "createMediaElementSource" not in (ROOT / "dash_antd_components/async-video.js").read_text(encoding="utf-8")
+    assert "createMediaElementSource" not in (ROOT / "dash_antd_components/async-audio.js").read_text(encoding="utf-8")
+    assert "createMediaElementSource" in (ROOT / "dash_antd_components/async-audio-visualizer.js").read_text(encoding="utf-8")
 
 
 def test_video_source_detection():
@@ -72,7 +127,7 @@ def test_media_controls_follow_config_provider_locale():
     )
     assert result.returncode == 0, result.stdout + result.stderr
 
-    for name in ("AudioPlayer", "VideoPlayer"):
+    for name in ("Audio", "Video"):
         source = (ROOT / f"src/components/fragments/{name}.tsx").read_text(encoding="utf-8")
         assert "useMediaLocale(lang)" in source
         assert "<I18nProvider locale={mediaLocale}>" in source
@@ -83,10 +138,7 @@ def test_video_locales_share_antd_chunks_registered_for_dash():
     antd_loader = (ROOT / "src/utils/localeLoaders.ts").read_text(encoding="utf-8")
     webpack_config = (ROOT / "webpack.config.js").read_text(encoding="utf-8")
     package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
-    media_versions = {
-        package["dependencies"][name]
-        for name in ("@videojs/core", "@videojs/react", "@videojs/hlsjs-video")
-    }
+    media_versions = {package["dependencies"][name] for name in ("@videojs/core", "@videojs/react", "@videojs/hlsjs-video")}
     assert len(media_versions) == 1
     assert "@videojs/dash-video" not in package["dependencies"]
     assert re.fullmatch(r"10\.\d+\.\d+", media_versions.pop())
@@ -108,11 +160,7 @@ def test_video_locales_share_antd_chunks_registered_for_dash():
     antd_chunks = re.findall(r'webpackChunkName: "([^"]+)"', antd_loader)
     antd_names = set(antd_chunks)
     assert len(media_map) == 47
-    assert all(
-        chunk == f"async-locale-{language}"
-        for locale, chunk in media_map.items()
-        for language in [locale.split("-")[0]]
-    )
+    assert all(chunk == f"async-locale-{language}" for locale, chunk in media_map.items() for language in [locale.split("-")[0]])
     antd_imports = re.findall(
         r'^\s*([a-z]+_[A-Z]+): \(\) =>\s*loadLocale\(\s*import\(/\* webpackChunkName: "([^"]+)" \*/',
         antd_loader,
@@ -120,11 +168,7 @@ def test_video_locales_share_antd_chunks_registered_for_dash():
     )
     assert len(antd_imports) == 71
     expected_chunks = {f"async-locale-{locale.split('_')[0]}" for locale, _ in antd_imports}
-    assert all(
-        chunk == f"async-locale-{language}"
-        for locale, chunk in antd_imports
-        for language in [locale.split("_")[0]]
-    )
+    assert all(chunk == f"async-locale-{language}" for locale, chunk in antd_imports for language in [locale.split("_")[0]])
     assert antd_names == expected_chunks
     assert "async-locale-other" not in antd_names
     assert all(first == second for first, second in zip(antd_chunks[::2], antd_chunks[1::2], strict=True))

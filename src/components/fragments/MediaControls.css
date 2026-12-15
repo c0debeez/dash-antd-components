@@ -1,0 +1,49 @@
+.dac-video-root [data-media-overlay="true"] {
+    --dac-media-buffer: rgba(255, 255, 255, 0.82);
+    --dac-media-ink: #fff;
+    --dac-media-hover: rgba(255, 255, 255, 0.14);
+}
+:is(.dac-audio-root, .dac-video-root) button[data-media-control="true"]:not(:disabled) {
+    color: var(--dac-media-ink, inherit);
+    box-shadow: none;
+}
+:is(.dac-audio-root, .dac-video-root) button[data-media-control="true"]:not(:disabled):is(:hover, :focus-visible) {
+    background: var(--dac-media-hover, rgba(128, 128, 128, 0.15));
+    color: var(--dac-media-ink, inherit);
+}
+:is(.dac-audio-root, .dac-video-root) button[data-media-control="true"] svg {
+    display: block;
+}
+.dac-video-timeDisplay {
+    color: var(--dac-media-ink, inherit);
+}
+.dac-media-slider .dac-media-thumb[role="slider"]:not([aria-disabled="true"])::after {
+    background-color: var(--dac-media-accent);
+    box-shadow: 0 0 0 1px var(--dac-media-accent);
+}
+.dac-media-slider .dac-media-thumb[role="slider"]:not([aria-disabled="true"]):focus-visible::after {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+.dac-video-root [data-media-overlay="true"] .dac-video-controls {
+    color: #fff;
+}
+.dac-video-controls,
+.dac-audio-controls {
+    container-type: inline-size;
+}
+@container (max-width: 520px) {
+    :is(.dac-audio-controls, .dac-video-controls) > :is(.dac-video-volumeSlider, .dac-audio-volumeSlider) {
+        flex-basis: 44px;
+    }
+    :is(.dac-audio-controls, .dac-video-controls) > button:is(.dac-audio-speedControl, .dac-video-speedControl) {
+        padding-inline: 5px;
+    }
+    :is(.dac-audio-controls, .dac-video-controls) > :is(.dac-audio-timeline, .dac-video-timeline) {
+        --dac-timeline-basis: 56px;
+    }
+    /* Keep play, seek and elapsed time together above the secondary controls. */
+    .dac-video-controls[data-video-defaults] > .dac-video-timeline {
+        --dac-timeline-basis: calc(100% - 153px);
+    }
+}

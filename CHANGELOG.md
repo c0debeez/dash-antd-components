@@ -1,6 +1,22 @@
 # Change Log for Dash Ant Design
 
-## 0.1.6 - Unreleased
+## 0.1.7 - Unreleased
+
+### Added
+
+- Add `JsonTree` to browse, search, copy and edit JSON with controlled expansion, array grouping and virtual scrolling.
+- Add `Marquee` for continuous scrolling, responsive spacing and direction, masked edges, tilted planes and circular layouts.
+
+### Changed
+
+- **Breaking:** Replace `VideoPlayer` with `Video`. Compose video controls, captions, overlays, posters and loading indicators with 14 child components.
+- Add video source fallback, background playback, focused keyboard shortcuts, fullscreen and picture-in-picture state.
+
+- **Breaking:** Replace `AudioPlayer` with `Audio`. Existing playback props, commands and event subscriptions carry over.
+- Compose custom layouts with audio controls, track details and playlists. Customize the player with `variant`, `size`, `styles` and `classNames`.
+- Add lazy waveform and spectrum visualizations, precomputed peaks and alternative audio sources.
+
+## 0.1.6
 
 Built with Ant Design `6.7.4`.
 

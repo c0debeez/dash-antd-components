@@ -59,7 +59,7 @@ export function formatShortcut(shortcut: string): string {
 
 type Shortcut = NonNullable<ReturnType<typeof parseShortcut>>;
 
-const matches = (shortcut: Shortcut, event: KeyboardEvent) => {
+export const matches = (shortcut: Shortcut, event: KeyboardEvent) => {
     if (shortcut.key !== normalizeKey(event.key)) return false;
     const required = new Set(
         shortcut.modifiers.map((modifier) => (modifier === "mod" ? (isApplePlatform() ? "meta" : "ctrl") : modifier))

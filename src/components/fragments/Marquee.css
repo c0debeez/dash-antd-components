@@ -1,0 +1,109 @@
+@keyframes dac-marquee-x {
+    to {
+        transform: translate3d(var(--mq-step), 0, 0);
+    }
+}
+@keyframes dac-marquee-y {
+    to {
+        transform: translate3d(0, var(--mq-step), 0);
+    }
+}
+@keyframes dac-marquee-spin {
+    to {
+        transform: rotateY(360deg);
+    }
+}
+.dac-marquee-root {
+    position: relative;
+    min-width: 0;
+    max-width: 100%;
+    overflow: clip;
+    box-sizing: border-box;
+    --mq-state: running;
+}
+.dac-marquee-root[data-paused="true"],
+.dac-marquee-root[data-hover="true"]:hover {
+    --mq-state: paused;
+}
+.dac-marquee-window,
+.dac-marquee-plane {
+    height: 100%;
+    width: 100%;
+}
+.dac-marquee-plane {
+    display: flex;
+    align-items: center;
+    direction: ltr;
+}
+.dac-marquee-content,
+.dac-marquee-group {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    flex: none;
+}
+.dac-marquee-content {
+    animation: var(--mq-duration) linear infinite var(--mq-direction);
+    animation-play-state: var(--mq-state);
+}
+.dac-marquee-group {
+    gap: var(--mq-gap);
+    padding-right: var(--mq-gap);
+}
+.dac-marquee-copies {
+    display: contents;
+}
+.dac-marquee-item {
+    flex: none;
+}
+.dac-marquee-root:dir(rtl) .dac-marquee-item {
+    direction: rtl;
+}
+.dac-marquee-root[data-vertical="true"] :is(.dac-marquee-content, .dac-marquee-group) {
+    flex-direction: column;
+    height: max-content;
+    width: 100%;
+    align-items: stretch;
+}
+.dac-marquee-root[data-vertical="true"] .dac-marquee-group {
+    padding-right: 0;
+    padding-bottom: var(--mq-gap);
+}
+.dac-marquee-root[data-vertical="true"] .dac-marquee-plane {
+    align-items: flex-start;
+}
+.dac-marquee-root[data-variant="static"] {
+    overflow: auto;
+}
+.dac-marquee-root[data-variant="isometric"] .dac-marquee-plane {
+    transform: perspective(var(--mq-depth)) rotateX(var(--mq-tilt)) rotateZ(var(--mq-rotate)) skewX(var(--mq-skew));
+}
+.dac-marquee-root[data-variant="circle"] .dac-marquee-plane {
+    justify-content: center;
+    transform: perspective(var(--mq-depth)) rotateX(var(--mq-tilt)) scaleZ(var(--mq-scale));
+    transform-style: preserve-3d;
+}
+.dac-marquee-root[data-variant="circle"] :is(.dac-marquee-content, .dac-marquee-group) {
+    position: relative;
+    width: 0;
+    height: 0;
+    padding: 0;
+    transform-style: preserve-3d;
+}
+.dac-marquee-root[data-variant="circle"] .dac-marquee-item {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: max-content;
+    transform-style: preserve-3d;
+}
+/* Counter-rotate the labels so the back of the ring stays readable. */
+.dac-marquee-root[data-variant="circle"] .dac-marquee-face {
+    animation: dac-marquee-spin var(--mq-duration) linear infinite var(--mq-counter);
+    animation-play-state: var(--mq-state);
+}
+.dac-marquee-fade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}

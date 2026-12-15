@@ -391,6 +391,40 @@ EventSubscriptionsType = typing.Union[
     typing.Mapping[str, typing.Union[bool, EventSubscriptionOptionsType]],
 ]"""
 
+_JSON_TREE_TYPE_IMPORTS = """JsonTreePathType = typing.Sequence[typing.Union[str, int]]
+JsonTreeStructuralEditsType = TypedDict(
+    "JsonTreeStructuralEditsType",
+    {"add": bool, "remove": bool, "rename": bool, "reorder": bool},
+    total=False,
+)
+JsonTreeEventDetailType = TypedDict(
+    "JsonTreeEventDetailType",
+    {
+        "path": str,
+        "pathSegments": JsonTreePathType,
+        "all": NotRequired[bool],
+        "key": NotRequired[typing.Union[str, int]],
+        "oldKey": NotRequired[str],
+        "newKey": NotRequired[str],
+        "fromIndex": NotRequired[int],
+        "toIndex": NotRequired[int],
+        "value": NotRequired[typing.Any],
+        "oldValue": NotRequired[typing.Any],
+    },
+)
+JsonTreeEventDataType = TypedDict(
+    "JsonTreeEventDataType",
+    {
+        "schemaVersion": typing.Literal[1],
+        "source": typing.Literal["jsonTree"],
+        "name": typing.Literal["click", "expand", "collapse", "copy", "edit", "add", "remove", "rename", "reorder"],
+        "category": str,
+        "sequence": int,
+        "timestamp": NumberType,
+        "detail": JsonTreeEventDetailType,
+    },
+)"""
+
 _CHART_TYPE_IMPORTS = """ChartPaddingType = typing.Union[NumberType, typing.Literal["auto"]]
 ChartSpecType = TypedDict(
     "ChartSpecType",
@@ -799,6 +833,7 @@ def _semantic_type_imports(definitions: dict[str, dict[str, Any]]) -> str:
 
 custom_imports: dict[str, list[str]] = {
     "GridLayout": [_EVENT_TYPE_IMPORTS],
+    "JsonTree": [_EVENT_TYPE_IMPORTS, _JSON_TREE_TYPE_IMPORTS],
     "App": [_FUNCTION_PROPS_TYPE_IMPORTS, _MESSAGE_GLOBAL_CONFIG_TYPE_IMPORTS, _NOTIFICATION_GLOBAL_CONFIG_TYPE_IMPORTS],
     "Message": [_FUNCTION_PROPS_TYPE_IMPORTS, _MESSAGE_CONFIG_TYPE_IMPORTS],
     "Icon": [_ICON_NAME_IMPORTS],
@@ -826,10 +861,10 @@ custom_imports: dict[str, list[str]] = {
     },
 )"""
     ],
-    "AudioPlayer": [_EVENT_TYPE_IMPORTS],
+    "Audio": [_EVENT_TYPE_IMPORTS],
     "Infographic": [_INFOGRAPHIC_CONFIG_TYPE_IMPORTS],
     "Sheet": [_EVENT_TYPE_IMPORTS, _SHEET_TYPE_IMPORTS],
-    "VideoPlayer": [_EVENT_TYPE_IMPORTS],
+    "Video": [_EVENT_TYPE_IMPORTS],
     "SocketIO": [_SOCKET_IO_OPTIONS_TYPE_IMPORTS],
 }
 
@@ -839,6 +874,24 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
     "SizeObserver": _with_style({"target": observer_target_prop}),
     "ViewObserver": _with_style({"target": observer_target_prop, "root": observer_target_prop}),
     "ScrollArea": _with_style({"scrollTo": _static_type("ScrollAreaCommand")}),
+    "JsonTree": _with_semantic_styles(
+        {
+            "data": json_value_prop,
+            "rootName": _static_type("typing.Union[str, typing.Literal[False]]"),
+            "sortKeys": function_props_or_bool,
+            "editable": function_props_or_bool,
+            "highlightNode": function_props,
+            "structuralEdits": _static_type("typing.Union[bool, JsonTreeStructuralEditsType]"),
+            "labels": _static_type("typing.Mapping[str, str]"),
+            "selectedPath": _static_type("JsonTreePathType"),
+            "events": _static_type("EventSubscriptionsType"),
+            "eventData": _static_type("JsonTreeEventDataType"),
+            **dict.fromkeys(
+                ("groupArraysAfterLength", "collapseStringsAfterLength", "maxDisplayLength"),
+                _static_type("typing.Union[NumberType, typing.Literal[False]]"),
+            ),
+        }
+    ),
     "MediaQuery": _with_style(
         {"queries": _static_type("typing.Mapping[str, str]"), "results": _static_type("typing.Mapping[str, bool]")}
     ),
@@ -1215,7 +1268,12 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "export": _static_type("typing.Union[bool, ChartImageExportConfig]"),
         }
     ),
-    "AudioPlayer": _with_style({"events": _static_type("EventSubscriptionsType")}),
+    "Audio": _with_style(
+        {
+            "events": _static_type("EventSubscriptionsType"),
+            "styles": _static_type("typing.Mapping[str, typing.Mapping[str, typing.Any]]"),
+        }
+    ),
     "Lottie": _with_style({"src": lottie_src_prop}),
     "Infographic": _with_style(
         {
@@ -1237,7 +1295,12 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
         }
     ),
     "SheetExport": _with_style({"dropdown": mapping_prop}),
-    "VideoPlayer": _with_style({"events": _static_type("EventSubscriptionsType")}),
+    "Video": _with_style(
+        {
+            "events": _static_type("EventSubscriptionsType"),
+            "styles": _static_type("typing.Mapping[str, typing.Mapping[str, typing.Any]]"),
+        }
+    ),
     "SocketIO": _with_style(
         {
             "auth": mapping_prop,

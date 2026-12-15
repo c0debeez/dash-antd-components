@@ -1,8 +1,8 @@
-import type { VideoPlayerProps } from "props/extensions/VideoPlayer";
+import type { VideoProps } from "props/extensions/Video";
 
 export const HLS_MIME_TYPE = "application/vnd.apple.mpegurl";
 
-export function resolveVideoSourceType(src: string, type: VideoPlayerProps["sourceType"]) {
+export function resolveVideoSourceType(src: string, type: VideoProps["sourceType"]) {
     if (type === "native" || type === "hls") return type;
     if (/^(blob|data):/i.test(src)) return "native";
     let path: string;

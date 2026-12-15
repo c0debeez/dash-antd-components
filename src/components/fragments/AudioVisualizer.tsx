@@ -1,0 +1,327 @@
+import React, { useEffect, useRef, useState } from "react";
+import { theme } from "antd";
+import type { AudioWaveformProps, AudioSpectrumProps } from "props/extensions/Audio";
+import { useResizeObserver } from "utils/useResizeObserver";
+import { type Part, slot, seek, usePlayer, disposeAudioGraph } from "./mediaContext";
+import { AudioTimeline } from "./AudioControls";
+
+type Wave = Part<AudioWaveformProps>;
+type Spectrum = Part<AudioSpectrumProps>;
+type Draw = (ctx: CanvasRenderingContext2D, width: number, height: number) => void;
+function useCanvas(media: HTMLMediaElement | null | undefined, draw: Draw, fps: number, enabled = true) {
+    const ref = useRef<HTMLCanvasElement>(null);
+    const render = useRef(draw);
+    render.current = draw;
+    const [visible, setVisible] = useState(true);
+    const paint = () => {
+        const el = ref.current,
+            ctx = el?.getContext("2d");
+        if (!el || !ctx) return;
+        const w = el.clientWidth,
+            h = el.clientHeight;
+        if (!w || !h) return;
+        const dpr = window.devicePixelRatio || 1;
+        if (el.width !== Math.round(w * dpr) || el.height !== Math.round(h * dpr)) {
+            el.width = Math.round(w * dpr);
+            el.height = Math.round(h * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        render.current(ctx, w, h);
+    };
+    useResizeObserver(() => ref.current, paint, [enabled], enabled);
+    useEffect(() => {
+        paint();
+    });
+    useEffect(() => {
+        if (!enabled || !ref.current || typeof IntersectionObserver === "undefined") return;
+        const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+        observer.observe(ref.current);
+        return () => observer.disconnect();
+    }, [enabled]);
+    useEffect(() => {
+        if (!media || !enabled || !visible) return;
+        let frame = 0,
+            last = 0;
+        const tick = (now: number) => {
+            if (now - last >= 1000 / Math.max(1, Math.min(fps, 60)) - 1) {
+                paint();
+                last = now;
+            }
+            frame = requestAnimationFrame(tick);
+        };
+        const sync = () => {
+            cancelAnimationFrame(frame);
+            paint();
+            if (!media.paused && !media.ended && !document.hidden) frame = requestAnimationFrame(tick);
+        };
+        const events = ["play", "pause", "ended", "seeked", "loadedmetadata"];
+        events.forEach((name) => media.addEventListener(name, sync));
+        document.addEventListener("visibilitychange", sync);
+        sync();
+        return () => {
+            events.forEach((name) => media.removeEventListener(name, sync));
+            document.removeEventListener("visibilitychange", sync);
+            cancelAnimationFrame(frame);
+        };
+        // paint reads the latest drawing options through render.
+    }, [media, enabled, visible, fps]);
+    return ref;
+}
+
+function plot(
+    ctx: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+    values: ArrayLike<number>,
+    p: Wave | Spectrum,
+    mirror: boolean
+) {
+    const count = Math.min(values.length, Math.ceil(w));
+    const step = w / count,
+        gap = Math.max(0, p.barGap ?? 2);
+    const width = Math.max(1, Math.min(("barWidth" in p ? p.barWidth : undefined) ?? step, step - gap));
+    ctx.beginPath();
+    for (let i = 0; i < count; i++) {
+        const value = Math.min(1, Math.abs(values[Math.floor((i * values.length) / count)]));
+        const height = Math.max(1, value * h);
+        const x = step * (i + 0.5);
+        if (p.type === "line") ctx.lineTo(x, mirror ? (h - height) / 2 : h - height);
+        else
+            ctx.roundRect(
+                x - width / 2,
+                mirror ? (h - height) / 2 : h - height,
+                width,
+                height,
+                Math.max(0, p.barRadius ?? 2)
+            );
+    }
+    if (p.type === "line") {
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        if (mirror) {
+            ctx.save();
+            ctx.translate(0, h);
+            ctx.scale(1, -1);
+            ctx.beginPath();
+            for (let i = 0; i < count; i++)
+                ctx.lineTo(
+                    step * (i + 0.5),
+                    (h * (1 - Math.min(1, Math.abs(values[Math.floor((i * values.length) / count)])))) / 2
+                );
+            ctx.stroke();
+            ctx.restore();
+        }
+    } else ctx.fill();
+}
+
+async function decode(media: HTMLMediaElement, count: number, signal: AbortSignal) {
+    const res = await fetch(media.currentSrc || media.src, {
+        signal,
+        credentials: media.crossOrigin === "use-credentials" ? "include" : "same-origin",
+    });
+    if (!res.ok) throw Error("Audio unavailable");
+    const data = await res.arrayBuffer();
+    const decoded = await new OfflineAudioContext(1, 1, 22050).decodeAudioData(data);
+    const peaks = new Float32Array(count);
+    for (let c = 0; c < decoded.numberOfChannels; c++) {
+        const channel = decoded.getChannelData(c);
+        for (let i = 0; i < channel.length; i++) {
+            const bin = Math.floor((i * count) / channel.length);
+            peaks[bin] = Math.max(peaks[bin], Math.abs(channel[i]));
+        }
+    }
+    return peaks;
+}
+
+export function AudioWaveform(p: Wave) {
+    const a = usePlayer("durationchange timeupdate seeked");
+    const media = a?.media;
+    const { token } = theme.useToken();
+    const [decoded, setDecoded] = useState<Float32Array | null>();
+    useEffect(() => {
+        setDecoded(undefined);
+        if (!media || p.peaks?.length) return;
+        const controller = new AbortController();
+        const { signal } = controller;
+        void decode(media, Math.max(1, Math.min(8192, Math.round(p.samples ?? 512))), signal)
+            .then((values) => {
+                if (!signal.aborted) setDecoded(values);
+            })
+            .catch(() => {
+                if (!signal.aborted) setDecoded(null);
+            });
+        return () => controller.abort();
+    }, [media, p.samples, p.peaks?.length]);
+    const peaks = p.peaks?.length ? p.peaks : decoded;
+    const active = !!(
+        media &&
+        a &&
+        !a.disabled &&
+        !p.disabled &&
+        p.interactive !== false &&
+        Number.isFinite(media.duration)
+    );
+    const ref = useCanvas(
+        media,
+        (ctx, w, h) => {
+            if (!a || !media || !peaks) return;
+            const pos = media.duration ? (media.currentTime / media.duration) * w : 0;
+            const color = p.progressColor ?? a.color;
+            const grad = ctx.createLinearGradient(0, 0, w, 0);
+            const ratio = Math.max(0, Math.min(1, pos / w));
+            grad.addColorStop(ratio, color);
+            grad.addColorStop(ratio, p.color ?? token.colorTextQuaternary);
+            ctx.fillStyle = grad;
+            plot(ctx, w, h, peaks, p, p.mirror ?? true);
+            if (p.showCursor !== false) {
+                ctx.fillStyle = color;
+                ctx.fillRect(pos, 0, 1.5, h);
+            }
+        },
+        60,
+        !!a && peaks !== null
+    );
+    if (!a) return null;
+    if (peaks === null) return <AudioTimeline {...slot(a, "waveform", p)} disabled={!active} />;
+    const jump = (e: React.PointerEvent<HTMLCanvasElement>) => {
+        if (!active || !media) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        seek(media, ((e.clientX - rect.left) / rect.width) * media.duration);
+    };
+    return (
+        <canvas
+            ref={ref}
+            {...slot(a, "waveform", p, {
+                display: "block",
+                width: "100%",
+                minWidth: 0,
+                height: p.height ?? 64,
+                cursor: active ? "pointer" : undefined,
+                touchAction: active ? "pan-y" : undefined,
+            })}
+            role={p.role ?? (active ? "slider" : "img")}
+            tabIndex={p.tabIndex ?? (active ? 0 : undefined)}
+            aria-label={a.label("Waveform", "音频波形")}
+            aria-valuemin={active ? 0 : undefined}
+            aria-valuemax={active ? media?.duration : undefined}
+            aria-valuenow={active ? media?.currentTime : undefined}
+            aria-busy={!peaks}
+            onPointerDown={(e) => {
+                if (active && e.button === 0) {
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    jump(e);
+                }
+            }}
+            onPointerMove={(e) => {
+                if (e.currentTarget.hasPointerCapture(e.pointerId)) jump(e);
+            }}
+            onKeyDown={(e) => {
+                if (!active || !media) return;
+                const next: Record<string, number> = {
+                    Home: 0,
+                    End: media.duration,
+                    ArrowLeft: media.currentTime - 5,
+                    ArrowRight: media.currentTime + 5,
+                };
+                if (Object.prototype.hasOwnProperty.call(next, e.key)) {
+                    e.preventDefault();
+                    seek(media, next[e.key]);
+                }
+            }}
+        />
+    );
+}
+
+const graphs = new WeakMap<HTMLMediaElement, MediaElementAudioSourceNode>();
+function sourceFor(media: HTMLMediaElement) {
+    const previous = graphs.get(media);
+    if (previous) return previous;
+    const context = new AudioContext();
+    try {
+        const source = context.createMediaElementSource(media);
+        source.connect(context.destination);
+        graphs.set(media, source);
+        disposeAudioGraph.set(media, () => {
+            source.disconnect();
+            void context.close();
+            graphs.delete(media);
+            disposeAudioGraph.delete(media);
+        });
+        return source;
+    } catch (error) {
+        void context.close();
+        throw error;
+    }
+}
+
+export function AudioSpectrum(p: Spectrum) {
+    const a = usePlayer();
+    const media = a?.media;
+    const read = useRef<() => Float32Array>();
+    useEffect(() => {
+        if (!media || !window.AudioContext) return;
+        let analyser: AnalyserNode | undefined;
+        let source: MediaElementAudioSourceNode | undefined;
+        const start = () => {
+            // Never route an opaque remote response into Web Audio: it would silence playback.
+            if (!media.crossOrigin && new URL(media.currentSrc || media.src, location.href).origin !== location.origin)
+                return;
+            try {
+                source = sourceFor(media);
+                const context = source.context as AudioContext;
+                if (context.state === "suspended") void context.resume().catch(() => {});
+                if (analyser) return;
+                analyser = context.createAnalyser();
+                const fft = p.fftSize ?? 256;
+                analyser.fftSize = fft >= 32 && fft <= 32768 && Number.isInteger(Math.log2(fft)) ? fft : 256;
+                analyser.smoothingTimeConstant = Math.min(1, Math.max(0, p.smoothing ?? 0.8));
+                source.connect(analyser);
+                const bins = new Uint8Array(analyser.frequencyBinCount);
+                const bars = new Float32Array(Math.max(1, Math.min(bins.length, p.barCount ?? 48)));
+                read.current = () => {
+                    analyser?.getByteFrequencyData(bins);
+                    bars.fill(0);
+                    for (let i = 0; i < bins.length; i++) {
+                        const index = Math.floor((i * bars.length) / bins.length);
+                        bars[index] = Math.max(bars[index], bins[i] / 255);
+                    }
+                    return bars;
+                };
+            } catch {
+                read.current = undefined;
+            }
+        };
+        if (!media.paused) start();
+        media.addEventListener("playing", start);
+        return () => {
+            media.removeEventListener("playing", start);
+            if (analyser && source && source.context.state !== "closed") source.disconnect(analyser);
+            read.current = undefined;
+        };
+    }, [media, p.fftSize, p.smoothing, p.barCount]);
+    const ref = useCanvas(
+        media,
+        (ctx, w, h) => {
+            if (!a || media?.paused || !read.current) return;
+            const color = p.color ?? a.color;
+            if (p.colorMode === "gradient") {
+                const grad = ctx.createLinearGradient(0, 0, 0, h);
+                const stops = p.gradient?.length ? p.gradient : [color, "transparent"];
+                stops.forEach((v, i) => grad.addColorStop(i / Math.max(1, stops.length - 1), v));
+                ctx.fillStyle = grad;
+            } else ctx.fillStyle = color;
+            plot(ctx, w, h, read.current(), p, !!p.mirror);
+        },
+        p.fps ?? 30,
+        !!a
+    );
+    return a ? (
+        <canvas
+            ref={ref}
+            aria-hidden="true"
+            {...slot(a, "spectrum", p, { display: "block", width: "100%", minWidth: 0, height: p.height ?? 80 })}
+        />
+    ) : null;
+}

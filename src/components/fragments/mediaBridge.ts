@@ -130,8 +130,8 @@ export const useMediaBridge = ({
     }, [trackId]);
 
     const publish = useCallback(
-        (name: string) => {
-            emit(name, name === "timeupdate" ? "viewport" : "lifecycle", snapshot());
+        (name: string, detail?: Record<string, string | boolean | number>) => {
+            emit(name, name === "timeupdate" ? "viewport" : "lifecycle", { ...snapshot(), ...detail });
         },
         [emit, snapshot]
     );
@@ -278,6 +278,7 @@ export const useMediaBridge = ({
     }, [command, commandResult?.seq, element, selectTrack, sourceKey, waitForMetadata]);
 
     return {
+        element,
         setMedia,
         reportError,
         isCurrentMedia: (media: HTMLMediaElement) => mediaRef.current === media,

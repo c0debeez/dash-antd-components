@@ -200,6 +200,32 @@ semanticDOM.Timeline = {
     styles: without(semanticDOM.Steps.styles, "itemSubtitle"),
 };
 semanticDOM.ModalConfirm = structuredClone(semanticDOM.Modal);
+const marqueeSlots = Object.fromEntries(["root", "content", "group", "item", "fade"].map((key) => [key, null]));
+semanticDOM.Marquee = { classNames: marqueeSlots, styles: marqueeSlots };
+const jsonTreeSlots = Object.fromEntries(
+    [
+        "root",
+        "toolbar",
+        "search",
+        "tree",
+        "node",
+        "key",
+        "value",
+        "string",
+        "number",
+        "boolean",
+        "null",
+        "bracket",
+        "count",
+        "typeBadge",
+        "indentGuide",
+        "lineNumber",
+        "copyButton",
+        "editor",
+        "highlight",
+    ].map((key) => [key, null])
+);
+semanticDOM.JsonTree = { classNames: jsonTreeSlots, styles: jsonTreeSlots };
 semanticDOM.Message = {
     classNames: Object.fromEntries(
         ["list", "listContent", "root", "wrapper", "icon", "title"].map((key) => [key, null])

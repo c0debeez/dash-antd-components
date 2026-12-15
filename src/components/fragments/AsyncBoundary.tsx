@@ -40,8 +40,8 @@ const INLINE_DISPLAY_COMPONENTS = new Set([
 ]);
 
 const DATA_DISPLAY_HEIGHTS: Record<string, number> = {
-    AudioPlayer: 110,
-    VideoPlayer: 360,
+    Audio: 110,
+    Video: 360,
     Chart: 450,
     Infographic: 450,
     Lottie: 300,

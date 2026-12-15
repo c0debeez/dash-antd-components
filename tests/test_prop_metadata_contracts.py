@@ -23,7 +23,7 @@ def test_image_preview_slots_do_not_force_array_hydration():
 
 def test_numeric_event_schema_version_is_a_literal_not_a_number_object():
     metadata = json.loads((PACKAGE / "metadata.json").read_text())
-    for name in ("AudioPlayer", "VideoPlayer"):
+    for name in ("Audio", "Video"):
         definition = next(value for value in metadata.values() if value["displayName"] == name)
         version = definition["props"]["eventData"]["type"]["value"]["schemaVersion"]
         assert version["name"] == "literal", name

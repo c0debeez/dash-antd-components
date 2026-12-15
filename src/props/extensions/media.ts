@@ -31,6 +31,12 @@ export interface MediaEventData extends DashEventData {
         duration?: number;
         /** Current audio track ID, if any. */
         trackId?: string;
+        /** Selected subtitle language, or an empty string when disabled. */
+        captionLanguage?: string;
+        /** Fullscreen mode. */
+        fullscreen?: boolean;
+        /** Picture-in-picture mode. */
+        pictureInPicture?: boolean;
         /** Error code, if provided by the browser. */
         code?: number;
         /** Safe, short error description. */

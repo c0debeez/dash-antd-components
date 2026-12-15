@@ -45,11 +45,11 @@ def test_public_component_inventory_is_synchronized():
     metadata = component_metadata()
     exports = typescript_exports()
 
-    assert len(dac.__all__) == 153
+    assert len(dac.__all__) == 183
     assert len(dac.__all__) == len(set(dac.__all__))
     assert set(dac.__all__) == set(_imports_.__all__) == set(metadata) == exports
-    assert {"Chart", "Sheet", "AudioPlayer", "VideoPlayer", "Mermaid"} <= exports
-    assert {"Shortcut", "MediaQuery", "SizeObserver", "ViewObserver", "ScrollArea", "Command"} <= exports
+    assert {"Chart", "Sheet", "Audio", "Video", "Mermaid"} <= exports
+    assert {"Shortcut", "MediaQuery", "SizeObserver", "ViewObserver", "ScrollArea", "Marquee", "JsonTree", "Command"} <= exports
     assert {"AlertErrorBoundary", "G2", "S2", "ThemeToken", "LunarCalendar", "PDFViewer", "SliderCaptcha"}.isdisjoint(exports)
     assert not (PACKAGE / "SliderCaptcha.py").exists()
 
@@ -142,6 +142,7 @@ def test_generated_async_resources_match_packaged_chunks():
     assert {
         "async-chart.js",
         "async-chart-ava.js",
+        "async-json-tree.js",
         "async-sheet.js",
         "async-viz-shared.js",
         "async-viz-canvas-shared.js",

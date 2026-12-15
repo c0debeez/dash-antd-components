@@ -15,4 +15,5 @@ def test_generated_persistence_defaults():
     assert "PasswordInput" not in defaults
     assert not {"persistence", "persisted_props", "persistence_type"}.intersection(dac.PasswordInput()._prop_names)
     for name, fields in defaults.items():
-        assert fields and set(fields) <= set(getattr(dac, name)()._prop_names), name
+        component = dac.JsonTree(data=None) if name == "JsonTree" else getattr(dac, name)()
+        assert fields and set(fields) <= set(component._prop_names), name
