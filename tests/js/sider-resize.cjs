@@ -139,6 +139,23 @@ test("live drag cancels without changing the committed width", () => {
     assert.equal(app.updates.length, 0);
 });
 
+test("lazy guide follows the physical edge and disappears on cancellation", () => {
+    for (const [direction, sign] of [
+        ["ltr", 1],
+        ["rtl", -1],
+    ]) {
+        const app = mount({}, direction);
+        app.fire("onPointerDown");
+        const handle = app.fire("onPointerMove", { clientX: 240 }).children[1];
+        assert.equal(handle.props["aria-valuenow"], 200 + sign * 40);
+        assert.equal(handle.children[0].props.offset, 40);
+        const cancelled = app.fire("onKeyDown", { key: "Escape" });
+        assert.equal(cancelled.children[1].children[0], false);
+        assert.equal(app.captured, undefined);
+        assert.equal(app.updates.length, 0);
+    }
+});
+
 test("RTL keyboard resize respects direction and limits, and collapse preserves width", () => {
     const app = mount({ resizable: { min: 180, step: 10 } }, "rtl");
     assert.equal(app.fire("onKeyDown", { key: "ArrowLeft" }).props.width, 210);

@@ -1,4 +1,5 @@
 import React, { useCallback, useContext, useId, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ConfigContext } from "antd/es/config-provider";
 import AntdLayout from "antd/es/layout";
 import antdTheme from "antd/es/theme";
@@ -15,6 +16,41 @@ const nonNegative = (value: number | undefined, fallback: number) =>
     typeof value === "number" && Number.isFinite(value) ? Math.max(0, value) : fallback;
 
 type Drag = { id: number; startX: number; startWidth: number; width: number; handle: HTMLDivElement };
+
+function ResizeGuide({ handle, offset }: { handle: HTMLDivElement; offset: number }) {
+    const ref = useRef<HTMLSpanElement>(null);
+    useLayoutEffect(() => {
+        const guide = ref.current;
+        const view = handle.ownerDocument.defaultView;
+        if (!guide || !view) return;
+        // Resolve scoped theme variables before crossing the portal boundary.
+        const style = view.getComputedStyle(handle);
+        guide.style.backgroundColor = style.color;
+        guide.style.zIndex = style.getPropertyValue("--dac-sider-guide-z-index").trim() || "1000";
+        const align = () => {
+            const rect = handle.getBoundingClientRect();
+            guide.style.left = `${rect.left + rect.width / 2}px`;
+            guide.style.top = `${rect.top}px`;
+            guide.style.height = `${rect.height}px`;
+        };
+        align();
+        view.addEventListener("scroll", align, true);
+        view.addEventListener("resize", align);
+        return () => {
+            view.removeEventListener("scroll", align, true);
+            view.removeEventListener("resize", align);
+        };
+    }, [handle]);
+    return createPortal(
+        <span
+            ref={ref}
+            aria-hidden="true"
+            className="dac-sider-resize-guide"
+            style={{ transform: `translateX(calc(${offset}px - 50%))` }}
+        />,
+        handle.ownerDocument.body
+    );
+}
 
 /** Sider */
 const Sider = ({
@@ -179,7 +215,13 @@ const Sider = ({
                     aria-valuemax={Number.isFinite(max) ? max : undefined}
                     aria-valuenow={constrain(draft ?? currentWidth)}
                     data-dragging={draft !== undefined || undefined}
-                    style={{ [side === "left" ? "right" : "left"]: 0, color: token.colorPrimary }}
+                    style={
+                        {
+                            [side === "left" ? "right" : "left"]: -4,
+                            color: token.colorPrimary,
+                            "--dac-sider-guide-z-index": token.zIndexPopupBase,
+                        } as React.CSSProperties
+                    }
                     onPointerDown={(event) => {
                         if (event.button !== 0 || !event.isPrimary || drag.current) return;
                         const startWidth = root.current?.offsetWidth ?? currentWidth;
@@ -259,14 +301,8 @@ const Sider = ({
                         commit(next, currentWidth);
                     }}
                 >
-                    {lazy && draft !== undefined && (
-                        <span
-                            aria-hidden="true"
-                            className="dac-sider-resize-guide"
-                            style={{
-                                transform: `translateX(${sign * (draft - (drag.current?.startWidth ?? draft))}px)`,
-                            }}
-                        />
+                    {lazy && draft !== undefined && drag.current && (
+                        <ResizeGuide handle={drag.current.handle} offset={sign * (draft - drag.current.startWidth)} />
                     )}
                 </div>
             )}

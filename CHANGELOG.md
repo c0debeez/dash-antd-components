@@ -35,6 +35,7 @@ Built with Ant Design `6.7.4`.
 - MPEG-DASH playback and its bundled engine. Use a browser-playable file or HLS playlist instead.
 
 ### Fixed
+- Keep the `Sider` resize indicator thin and its drag guide visible above headers and outside clipped containers.
 - `LoadingBar` ignores unrelated sibling callbacks and invalid selectors. With `removeOnUnmount=False`, the bar fades out before removal.
 - `SocketIO` excludes server acknowledgement callbacks from message data.
 - `EventSource` caps server retry hints at `reconnectMaxDelay`.
