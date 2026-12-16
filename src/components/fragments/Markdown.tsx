@@ -14,17 +14,13 @@ import {
     resolveHighlightTheme,
 } from "utils/highlight";
 import { isDarkColor } from "utils/theme";
-import MermaidView from "./MermaidView";
 import "./Highlight.css";
 import "./Markdown.css";
 
 type MarkdownThemeStyle = React.CSSProperties & Record<`--${string}`, string | number>;
 
-const MermaidEnabled = React.createContext(true);
-
 const MarkdownCode = (props: ComponentProps) => {
     const { block, children, className, lang } = props;
-    const mermaid = React.useContext(MermaidEnabled);
     const { token } = antdTheme.useToken();
 
     if (!block) {
@@ -34,9 +30,6 @@ const MarkdownCode = (props: ComponentProps) => {
     const source = React.Children.toArray(children).join("").replace(/\n$/, "");
     const requestedLanguage = lang || className?.match(/(?:^|\s)language-([^\s]+)/)?.[1];
     const language = normalizeHighlightLanguage(requestedLanguage);
-    if (mermaid && language === "mermaid" && props.streamStatus === "done" && source.trim()) {
-        return <MermaidView code={source} />;
-    }
     const resolvedTheme = resolveHighlightTheme("system", token);
 
     return (
@@ -79,7 +72,6 @@ const Markdown = (props: MarkdownProps) => {
         key: _key,
         lang,
         loading_state,
-        mermaid = true,
         role,
         streaming,
         tabIndex,
@@ -156,19 +148,17 @@ const Markdown = (props: MarkdownProps) => {
             role={role}
             tabIndex={tabIndex}
         >
-            <MermaidEnabled.Provider value={mermaid}>
-                <XMarkdown
-                    {...(resolvedMarkdownProps as XMarkdownProps)}
-                    components={mergedComponents}
-                    className={resolvedClassName || undefined}
-                    config={resolvedConfig}
-                    content={content}
-                    style={themeStyle}
-                    streaming={resolvedStreaming}
-                >
-                    {children}
-                </XMarkdown>
-            </MermaidEnabled.Provider>
+            <XMarkdown
+                {...(resolvedMarkdownProps as XMarkdownProps)}
+                components={mergedComponents}
+                className={resolvedClassName || undefined}
+                config={resolvedConfig}
+                content={content}
+                style={themeStyle}
+                streaming={resolvedStreaming}
+            >
+                {children}
+            </XMarkdown>
         </div>
     );
 };

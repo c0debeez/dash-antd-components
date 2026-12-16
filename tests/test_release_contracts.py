@@ -45,10 +45,11 @@ def test_public_component_inventory_is_synchronized():
     metadata = component_metadata()
     exports = typescript_exports()
 
-    assert len(dac.__all__) == 183
+    assert len(dac.__all__) == 190
     assert len(dac.__all__) == len(set(dac.__all__))
     assert set(dac.__all__) == set(_imports_.__all__) == set(metadata) == exports
-    assert {"Chart", "Sheet", "Audio", "Video", "Mermaid"} <= exports
+    assert {"Chart", "Sheet", "Audio", "Video"} <= exports
+    assert "Mermaid" not in exports
     assert {"Shortcut", "MediaQuery", "SizeObserver", "ViewObserver", "ScrollArea", "Marquee", "JsonTree", "Command"} <= exports
     assert {"AlertErrorBoundary", "G2", "S2", "ThemeToken", "LunarCalendar", "PDFViewer", "SliderCaptcha"}.isdisjoint(exports)
     assert not (PACKAGE / "SliderCaptcha.py").exists()
@@ -61,16 +62,18 @@ def test_semantic_dom_registry_is_not_packaged():
     assert {"Button", "Table", "Tree"} <= semantic_dom.keys() <= component_metadata().keys()
 
 
-def test_loading_bar_path_boundaries():
-    subprocess.run(["node", "tests/js/loading-bar.cjs"], cwd=ROOT, check=True)
+def test_navigation_progress_path_boundaries():
+    subprocess.run(["node", "tests/js/navigation-progress.cjs"], cwd=ROOT, check=True)
 
 
-def test_loading_bar_replaces_old_public_name():
-    descriptor = dac.LoadingBar(spinning=True, progress=0.5).to_plotly_json()
+def test_navigation_progress_replaces_old_public_name():
+    descriptor = dac.NavigationProgress(spinning=True, progress=50).to_plotly_json()
 
-    assert descriptor["type"] == "LoadingBar"
-    assert descriptor["props"] == {"children": None, "spinning": True, "progress": 0.5}
-    assert "LoadingBar" in component_metadata()
+    assert descriptor["type"] == "NavigationProgress"
+    assert descriptor["props"] == {"children": None, "spinning": True, "progress": 50}
+    assert "NavigationProgress" in component_metadata()
+    assert not hasattr(dac, "LoadingBar")
+    assert not (PACKAGE / "LoadingBar.py").exists()
     assert not hasattr(dac, "TopProgress")
     assert not (PACKAGE / "TopProgress.py").exists()
 
@@ -78,7 +81,7 @@ def test_loading_bar_replaces_old_public_name():
 def test_generated_package_artifacts_are_ignored_by_git():
     generated = (
         "icons.py",
-        "LoadingBar.py",
+        "NavigationProgress.py",
         "_imports_.py",
         "dash_antd_components.js",
         "proptypes.js",
@@ -143,6 +146,7 @@ def test_generated_async_resources_match_packaged_chunks():
         "async-chart.js",
         "async-chart-ava.js",
         "async-json-tree.js",
+        "async-rich-text.js",
         "async-sheet.js",
         "async-viz-shared.js",
         "async-viz-canvas-shared.js",

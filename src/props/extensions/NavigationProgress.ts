@@ -1,31 +1,39 @@
 import React from "react";
 import { DashBaseProps } from "props/shared/dash";
 
-export interface LoadingBarProps extends DashBaseProps {
+export interface NavigationProgressProps extends DashBaseProps {
     /** Content wrapped by the loading indicator. */
     children?: React.ReactNode;
     /** Whether to show the indeterminate progress indicator. Dash loading state also activates the indicator. */
     spinning?: boolean;
-    /** Controlled progress between 0 and 1. Values below 1 show the bar and 1 completes it. */
+    /** Controlled percentage from 0 to 100. At 100 the indicator completes. Takes precedence over commands. */
     progress?: number;
+    /** Starting percentage for automatic progress. */
+    initialProgress?: number;
+    /** One-shot action. Use a new commandId to repeat an action. Value is a percentage or a step (default 1). */
+    command?: {
+        action: "start" | "stop" | "increment" | "decrement" | "set" | "reset" | "complete";
+        value?: number;
+        commandId?: string | number;
+    };
+    /** Mount in the document body or parent selector. Set false to render inside this component. */
+    withinPortal?: boolean;
     /** Delay in milliseconds before showing a newly activated indicator. */
     delay?: number;
     /** Delay in milliseconds before completing an inactive indicator. */
     finishDelay?: number;
     /** Remove immediately on unmount. If false, fade out over speed milliseconds before removal. */
     removeOnUnmount?: boolean;
-    /** Minimum progress used when the indicator starts. */
-    minimum?: number;
     /** CSS easing used by progress transitions. */
     easing?: string;
     /** Transition duration in milliseconds. */
     speed?: number;
     /** Whether automatic trickle increments are enabled. */
     trickle?: boolean;
-    /** Amount added during each automatic trickle step. */
+    /** Optional fixed percentage points per step. By default steps shrink as progress advances. */
     trickleRate?: number;
     /** Interval in milliseconds between automatic trickle steps. */
-    trickleSpeed?: number;
+    stepInterval?: number;
     /** Whether to render the spinner alongside the progress bar. */
     showSpinner?: boolean;
     /** CSS selector of the element that receives the generated progress markup. */
@@ -41,7 +49,7 @@ export interface LoadingBarProps extends DashBaseProps {
     /** Color of the progress bar, peg glow, and spinner. Defaults to the theme primary color. */
     color?: string;
     /** Height of the progress bar in pixels. */
-    height?: number;
+    size?: number;
     /** CSS stacking order of the bar and spinner. */
     zIndex?: number;
 }

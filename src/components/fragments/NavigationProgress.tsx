@@ -1,16 +1,16 @@
 import React, { useEffect, useId, useRef } from "react";
 import DOMPurify from "dompurify";
 import { theme as antdTheme } from "antd";
-import { LoadingBarProps } from "props/extensions/LoadingBar";
+import { NavigationProgressProps } from "props/extensions/NavigationProgress";
 import { getLoadingStateTree } from "utils/dash3";
 import { cleanAntdProps } from "utils/antd";
-import "./LoadingBar.css";
+import "./NavigationProgress.css";
 
 const defaultTemplate =
     '<div class="bar" role="bar"><div class="peg"></div></div>' +
     '<div class="spinner" role="spinner"><div class="spinner-icon"></div></div>';
 
-const clamp = (value: number) => Math.min(1, Math.max(0, value));
+const clamp = (value: number) => Math.min(100, Math.max(0, value));
 
 const findTarget = <T extends Element>(parent: ParentNode, selector: string) => {
     try {
@@ -21,19 +21,21 @@ const findTarget = <T extends Element>(parent: ParentNode, selector: string) => 
     }
 };
 
-/** LoadingBar */
-const LoadingBar = ({
+/** NavigationProgress */
+const NavigationProgress = ({
     id,
     className,
     style,
     key,
     children,
-    minimum = 0.08,
+    initialProgress = 0,
+    command,
+    withinPortal = true,
     easing = "ease",
     speed = 200,
     trickle = true,
-    trickleRate = 0.02,
-    trickleSpeed = 800,
+    trickleRate,
+    stepInterval = 500,
     showSpinner = false,
     spinning = false,
     progress,
@@ -46,17 +48,23 @@ const LoadingBar = ({
     spinnerSelector = '[role="spinner"]',
     positionUsing = "",
     color,
-    height = 1,
-    zIndex = 99999,
+    size = 3,
+    zIndex = 9999,
     loading_state,
     ...others
-}: LoadingBarProps) => {
+}: NavigationProgressProps) => {
     const { token } = antdTheme.useToken();
     const instanceId = useId();
     const isLoading = getLoadingStateTree(loading_state);
     const value = typeof progress === "number" && Number.isFinite(progress) ? clamp(progress) : null;
-    const active = value !== null ? value < 1 : spinning || isLoading;
-    const indicator = useRef<{ root: HTMLDivElement; bar: HTMLElement; amount: number } | null>(null);
+    const host = useRef<HTMLDivElement>(null);
+    const { action, value: requested, commandId } = command ?? {};
+    const revision = JSON.stringify([action, requested, commandId]);
+    const lastCommand = useRef("");
+    const manual = useRef<"running" | "paused" | "reset" | "complete" | null>(null);
+    const amount = useRef(0);
+    const automatic = spinning || (children != null && isLoading);
+    const indicator = useRef<{ root: HTMLDivElement; bar: HTMLElement } | null>(null);
     const exitDelay = useRef(0);
     exitDelay.current = removeOnUnmount ? 0 : Math.max(0, speed);
     const startedAt = useRef<number | null>(null);
@@ -76,9 +84,10 @@ const LoadingBar = ({
         indicator.current?.root.remove();
         indicator.current = null;
         const root = document.createElement("div");
-        root.dataset.dacLoadingBar = instanceId;
-        root.className = "dac-loading-bar";
-        root.setAttribute("aria-hidden", "true");
+        root.dataset.dacNavigationProgress = instanceId;
+        root.className = "dac-navigation-progress";
+        root.setAttribute("role", "progressbar");
+        root.setAttribute("aria-label", "Navigation");
 
         if (template === undefined) root.innerHTML = defaultTemplate;
         else
@@ -95,7 +104,7 @@ const LoadingBar = ({
         const spinner = findTarget(root, spinnerSelector);
         if (!showSpinner) spinner?.remove();
         else spinner?.classList.add("spinner");
-        indicator.current = { root, bar, amount: 0 };
+        indicator.current = { root, bar };
     }, [instanceId, parent, template, barSelector, spinnerSelector, showSpinner]);
 
     useEffect(() => {
@@ -103,12 +112,12 @@ const LoadingBar = ({
         if (!current) return;
         const { root } = current;
         root.style.setProperty("--dac-bar-color", color && CSS.supports("color", color) ? color : token.colorPrimary);
-        root.style.setProperty("--dac-bar-height", Math.max(height, 0) + "px");
+        root.style.setProperty("--dac-bar-height", Math.max(size, 0) + "px");
         root.style.setProperty("--dac-bar-z", String(zIndex));
     }, [
         color,
         token.colorPrimary,
-        height,
+        size,
         zIndex,
         instanceId,
         parent,
@@ -120,15 +129,44 @@ const LoadingBar = ({
 
     useEffect(() => {
         const current = indicator.current;
-        const target = findTarget(document, parent);
-        if (!current || !target) return;
+        const target = withinPortal ? findTarget(document, parent) : host.current;
+        if (!current) return;
         const { root, bar } = current;
-        root.classList.toggle("dac-loading-bar-local", target !== document.body);
+        if (!target) {
+            root.remove();
+            return;
+        }
+        root.classList.toggle("dac-navigation-progress-local", target !== document.body);
+        // Commands are edges, not persistent inputs. Never replay a step on a style change.
+        if (value !== null || !action) {
+            manual.current = null;
+            lastCommand.current = revision;
+        } else if (revision !== lastCommand.current) {
+            lastCommand.current = revision;
+            const step = typeof requested === "number" && Number.isFinite(requested) ? requested : undefined;
+            if (action === "start") {
+                if (!root.isConnected || amount.current >= 100) amount.current = clamp(initialProgress);
+                manual.current = "running";
+            } else if (action === "stop") {
+                manual.current = amount.current > 0 && amount.current < 100 ? "paused" : "reset";
+            } else if (action === "reset" || action === "complete") {
+                manual.current = action;
+                amount.current = 0;
+            } else if (action === "set" || action === "increment" || action === "decrement") {
+                const delta = Math.abs(step ?? 1) * (action === "decrement" ? -1 : 1);
+                amount.current = clamp(action === "set" ? (step ?? 0) : amount.current + delta);
+                if (amount.current >= 100) manual.current = "complete";
+                else if (manual.current !== "running") manual.current = "paused";
+            }
+        }
+        const mode = manual.current;
+        const running = value === null && (mode === "running" || (mode === null && automatic));
+        const active = value !== null ? value < 100 : running || mode === "paused";
         let timer: number;
         const duration = Math.max(0, speed);
         const move = (amount: number) => {
-            current.amount = amount;
-            const offset = (amount - 1) * 100 + "%";
+            root.setAttribute("aria-valuenow", String(amount));
+            const offset = amount - 100 + "%";
             bar.style.transition =
                 (positionUsing === "margin" ? "margin-left" : "transform") + " " + duration + "ms " + easing;
             bar.style.marginLeft = positionUsing === "margin" ? offset : "";
@@ -140,29 +178,35 @@ const LoadingBar = ({
                       : "translate3d(" + offset + ",0,0)";
         };
         const advance = () => {
-            move(Math.min(0.994, current.amount + Math.random() * Math.max(0, trickleRate)));
-            timer = window.setTimeout(advance, Math.max(16, trickleSpeed));
+            const previous = amount.current;
+            if (previous >= 99) return;
+            const step = trickleRate ?? (previous < 20 ? 10 : previous < 50 ? 4 : previous < 80 ? 2 : 1);
+            if (step <= 0) return;
+            amount.current = Math.min(99, previous + step);
+            move(amount.current);
+            timer = window.setTimeout(advance, Math.max(16, stepInterval));
         };
         const show = () => {
             root.style.transition = "";
             root.style.opacity = "1";
-            if (!root.isConnected) {
-                if (
+            if (root.parentElement !== target) {
+                root.classList.toggle(
+                    "dac-position-parent",
                     target !== document.body &&
-                    (getComputedStyle(target).position === "static" ||
-                        target.querySelector(":scope > .dac-position-parent"))
-                ) {
-                    root.classList.add("dac-position-parent");
-                }
+                        (getComputedStyle(target).position === "static" ||
+                            !!target.querySelector(":scope > .dac-position-parent"))
+                );
                 target.append(root);
-                current.amount = 0;
                 bar.getBoundingClientRect();
             }
-            move(Math.max(clamp(minimum), value ?? (current.amount < 1 ? current.amount : 0)));
-            if (value === null && trickle) timer = window.setTimeout(advance, Math.max(16, trickleSpeed));
+            if (value !== null) amount.current = value;
+            else if (running && amount.current === 0) amount.current = clamp(initialProgress || 10);
+            move(amount.current);
+            if (running && trickle) timer = window.setTimeout(advance, Math.max(16, stepInterval));
         };
         const finish = () => {
-            move(1);
+            amount.current = 0;
+            move(100);
             root.style.transition = "opacity " + duration + "ms linear " + duration + "ms";
             root.style.opacity = "0";
             timer = window.setTimeout(() => root.remove(), duration * 2);
@@ -174,21 +218,26 @@ const LoadingBar = ({
             else timer = window.setTimeout(show, remaining);
         } else {
             startedAt.current = null;
-            if (root.isConnected) timer = window.setTimeout(finish, Math.max(0, finishDelay));
+            if (mode === "reset") root.remove();
+            else if (root.isConnected) timer = window.setTimeout(finish, Math.max(0, finishDelay));
         }
         return () => window.clearTimeout(timer);
     }, [
-        active,
+        automatic,
+        action,
+        requested,
+        revision,
+        withinPortal,
         value,
         delay,
         finishDelay,
-        minimum,
+        initialProgress,
         speed,
         easing,
         positionUsing,
         trickle,
         trickleRate,
-        trickleSpeed,
+        stepInterval,
         instanceId,
         parent,
         template,
@@ -199,6 +248,7 @@ const LoadingBar = ({
 
     return (
         <div
+            ref={host}
             id={id}
             className={className}
             style={style}
@@ -211,6 +261,6 @@ const LoadingBar = ({
     );
 };
 
-LoadingBar._dashprivate_isLoadingComponent = true;
+NavigationProgress._dashprivate_isLoadingComponent = true;
 
-export default LoadingBar;
+export default NavigationProgress;

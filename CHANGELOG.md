@@ -4,10 +4,14 @@
 
 ### Added
 
+- Add `RichTextEditor` and seven composable editor controls with HTML, JSON and Markdown input, Ant Design form binding and configurable toolbars.
+
 - Add `JsonTree` to browse, search, copy and edit JSON with controlled expansion, array grouping and virtual scrolling.
 - Add `Marquee` for continuous scrolling, responsive spacing and direction, masked edges, tilted planes and circular layouts.
 
 ### Changed
+
+- **Breaking:** Replace `LoadingBar` with `NavigationProgress`. Use percentages (0-100) for `progress` and `trickleRate`, `initialProgress` instead of `minimum`, `size` instead of `height`, and `stepInterval` instead of `trickleSpeed`. Control individual instances with `command` or render inline with `withinPortal=False`.
 
 - **Breaking:** Replace `VideoPlayer` with `Video`. Compose video controls, captions, overlays, posters and loading indicators with 14 child components.
 - Add video source fallback, background playback, focused keyboard shortcuts, fullscreen and picture-in-picture state.
@@ -15,6 +19,10 @@
 - **Breaking:** Replace `AudioPlayer` with `Audio`. Existing playback props, commands and event subscriptions carry over.
 - Compose custom layouts with audio controls, track details and playlists. Customize the player with `variant`, `size`, `styles` and `classNames`.
 - Add lazy waveform and spectrum visualizations, precomputed peaks and alternative audio sources.
+
+### Removed
+
+- **Breaking:** Remove `Mermaid` and the `Markdown.mermaid` option. `Markdown` and `Highlight` still highlight Mermaid source without loading a diagram renderer.
 
 ## 0.1.6
 

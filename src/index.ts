@@ -106,6 +106,14 @@ import Input from "components/core/dataEntry/Input";
 import OTPInput from "components/core/dataEntry/OTPInput";
 import PasswordInput from "components/core/dataEntry/PasswordInput";
 import SearchInput from "components/core/dataEntry/SearchInput";
+import RichTextEditor from "components/core/dataEntry/RichTextEditor";
+import RichTextToolbar from "components/core/dataEntry/RichTextToolbar";
+import RichTextControlsGroup from "components/core/dataEntry/RichTextControlsGroup";
+import RichTextControl from "components/core/dataEntry/RichTextControl";
+import RichTextContent from "components/core/dataEntry/RichTextContent";
+import RichTextBubbleMenu from "components/core/dataEntry/RichTextBubbleMenu";
+import RichTextFloatingMenu from "components/core/dataEntry/RichTextFloatingMenu";
+import RichTextFooter from "components/core/dataEntry/RichTextFooter";
 import TextAreaInput from "components/core/dataEntry/TextAreaInput";
 import InputNumber from "components/core/dataEntry/InputNumber";
 import Layout from "components/core/layout/Layout";
@@ -113,14 +121,13 @@ import Link from "components/core/general/Link";
 import Listy from "components/core/dataDisplay/Listy";
 import Masonry from "components/core/layout/Masonry";
 import Markdown from "components/extensions/Markdown";
-import Mermaid from "components/extensions/Mermaid";
 import Mentions from "components/core/dataEntry/Mentions";
 import Menu from "components/core/navigation/Menu";
 import Message from "components/core/feedback/Message";
 import Modal from "components/core/feedback/Modal";
 import ModalConfirm from "components/core/feedback/ModalConfirm";
 import Notification from "components/core/feedback/Notification";
-import LoadingBar from "components/extensions/LoadingBar";
+import NavigationProgress from "components/extensions/NavigationProgress";
 import Pagination from "components/core/navigation/Pagination";
 import SplitterPanel from "components/core/layout/SplitterPanel";
 import Paragraph from "components/core/general/Paragraph";
@@ -229,6 +236,7 @@ setPersistence(Switch, ["checked"]);
 setPersistence(Table, ["selectedRowKeys", "expandedRowKeys"]);
 setPersistence(Tabs, ["activeKey"]);
 setPersistence(Text, ["editableText"]);
+setPersistence(RichTextEditor, ["value"]);
 setPersistence(TextAreaInput, ["value"]);
 setPersistence(TimePicker, ["value"]);
 setPersistence(TimeRangePicker, ["value"]);
@@ -351,6 +359,14 @@ export {
     OTPInput,
     PasswordInput,
     SearchInput,
+    RichTextEditor,
+    RichTextToolbar,
+    RichTextControlsGroup,
+    RichTextControl,
+    RichTextContent,
+    RichTextBubbleMenu,
+    RichTextFloatingMenu,
+    RichTextFooter,
     TextAreaInput,
     InputNumber,
     Layout,
@@ -358,14 +374,13 @@ export {
     Listy,
     Masonry,
     Markdown,
-    Mermaid,
     Mentions,
     Menu,
     Message,
     Modal,
     ModalConfirm,
     Notification,
-    LoadingBar,
+    NavigationProgress,
     Pagination,
     SplitterPanel,
     Paragraph,

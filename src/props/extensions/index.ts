@@ -15,4 +15,4 @@ export * from "./Sheet";
 export * from "./SheetExport";
 export * from "./SheetSwitcher";
 export * from "./SocketIO";
-export * from "./LoadingBar";
+export * from "./NavigationProgress";

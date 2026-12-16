@@ -8,6 +8,7 @@ export type { FormItemProps } from "./FormItem";
 export type { InputNumberProps } from "./InputNumber";
 export type { InputProps } from "./Input";
 export type { MentionsProps } from "./Mentions";
+export * from "./RichTextEditor";
 export type { RadioProps } from "./Radio";
 export type { RateProps } from "./Rate";
 export type { SelectProps } from "./Select";
