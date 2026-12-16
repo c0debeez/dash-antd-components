@@ -7,8 +7,7 @@ import { cleanAntdProps } from "utils/antd";
 import "./NavigationProgress.css";
 
 const defaultTemplate =
-    '<div class="bar" role="bar"><div class="peg"></div></div>' +
-    '<div class="spinner" role="spinner"><div class="spinner-icon"></div></div>';
+    '<div class="bar" role="bar"></div>' + '<div class="spinner" role="spinner"><div class="spinner-icon"></div></div>';
 
 const clamp = (value: number) => Math.min(100, Math.max(0, value));
 

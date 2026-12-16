@@ -46,7 +46,7 @@ export interface NavigationProgressProps extends DashBaseProps {
     spinnerSelector?: string;
     /** Positioning strategy. Defaults to translate3d. */
     positionUsing?: "" | "translate3d" | "translate" | "margin";
-    /** Color of the progress bar, peg glow, and spinner. Defaults to the theme primary color. */
+    /** Color of the progress bar and spinner. Defaults to the theme primary color. */
     color?: string;
     /** Height of the progress bar in pixels. */
     size?: number;

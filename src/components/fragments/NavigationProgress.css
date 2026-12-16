@@ -17,15 +17,6 @@
     background: var(--dac-bar-color);
     transform: translateX(-100%);
 }
-.dac-navigation-progress .peg {
-    position: absolute;
-    right: 0;
-    width: 100px;
-    height: 100%;
-    box-shadow:
-        0 0 10px var(--dac-bar-color),
-        0 0 5px var(--dac-bar-color);
-}
 .dac-navigation-progress .spinner {
     position: fixed;
     top: 15px;
