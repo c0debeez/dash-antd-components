@@ -116,14 +116,57 @@ function plot(
     } else ctx.fill();
 }
 
-async function decode(media: HTMLMediaElement, count: number, signal: AbortSignal) {
-    const res = await fetch(media.currentSrc || media.src, {
+// Bound both compressed downloads and PCM duration; cache only reduced samples.
+const waveCache = new Map<string, Float32Array>();
+async function waveform(media: HTMLMediaElement, count: number, signal: AbortSignal, peaksUrl?: string) {
+    const url = peaksUrl || media.currentSrc || media.src;
+    const key = JSON.stringify([url, media.crossOrigin, peaksUrl ? 0 : count]);
+    const cached = waveCache.get(key);
+    if (cached) return cached;
+    const res = await fetch(url, {
         signal,
         credentials: media.crossOrigin === "use-credentials" ? "include" : "same-origin",
     });
     if (!res.ok) throw Error("Audio unavailable");
-    const data = await res.arrayBuffer();
+    const limit = peaksUrl ? 2 * 1024 * 1024 : 32 * 1024 * 1024;
+    if (!res.body || Number(res.headers.get("content-length")) > limit) {
+        await res.body?.cancel();
+        throw Error("Waveform too large");
+    }
+    const reader = res.body.getReader();
+    const chunks: BlobPart[] = [];
+    let size = 0;
+    for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > limit) {
+            await reader.cancel();
+            throw Error("Waveform too large");
+        }
+        chunks.push(value);
+    }
+    const blob = new Blob(chunks);
+    let peaks: Float32Array;
+    if (peaksUrl) {
+        const values: unknown = JSON.parse(await blob.text());
+        if (!Array.isArray(values) || !values.length || values.length > 65536 || !values.every(Number.isFinite))
+            throw Error("Invalid peaks");
+        peaks = Float32Array.from(values);
+    } else {
+        peaks = await decode(await blob.arrayBuffer(), count, signal);
+    }
+    if (!signal.aborted && url.length < 4096 && !res.headers.get("cache-control")?.includes("no-store")) {
+        if (waveCache.size >= 16) waveCache.delete(waveCache.keys().next().value!);
+        waveCache.set(key, peaks);
+    }
+    return peaks;
+}
+
+async function decode(data: ArrayBuffer, count: number, signal: AbortSignal) {
+    signal.throwIfAborted();
     const decoded = await new OfflineAudioContext(1, 1, 22050).decodeAudioData(data);
+    signal.throwIfAborted();
     const peaks = new Float32Array(count);
     for (let c = 0; c < decoded.numberOfChannels; c++) {
         const channel = decoded.getChannelData(c);
@@ -139,13 +182,24 @@ export function AudioWaveform(p: Wave) {
     const a = usePlayer("durationchange timeupdate seeked");
     const media = a?.media;
     const { token } = theme.useToken();
+    const peaksUrl = p.peaksUrl ?? a?.active?.peaksUrl;
+    const duration = peaksUrl ? undefined : media?.duration;
     const [decoded, setDecoded] = useState<Float32Array | null>();
     useEffect(() => {
         setDecoded(undefined);
         if (!media || p.peaks?.length) return;
+        if (!peaksUrl) {
+            const limit = p.maxDecodeDuration ?? 600;
+            if (limit <= 0 || (duration != null && duration > limit)) {
+                setDecoded(null);
+                return;
+            }
+            // Wait for metadata so preload="none" never causes an eager audio fetch.
+            if (!duration || !Number.isFinite(duration)) return;
+        }
         const controller = new AbortController();
         const { signal } = controller;
-        void decode(media, Math.max(1, Math.min(8192, Math.round(p.samples ?? 512))), signal)
+        void waveform(media, Math.max(1, Math.min(8192, Math.round(p.samples ?? 512))), signal, peaksUrl)
             .then((values) => {
                 if (!signal.aborted) setDecoded(values);
             })
@@ -153,7 +207,7 @@ export function AudioWaveform(p: Wave) {
                 if (!signal.aborted) setDecoded(null);
             });
         return () => controller.abort();
-    }, [media, p.samples, p.peaks?.length]);
+    }, [media, p.samples, p.peaks?.length, peaksUrl, duration, p.maxDecodeDuration]);
     const peaks = p.peaks?.length ? p.peaks : decoded;
     const active = !!(
         media &&
@@ -235,25 +289,25 @@ export function AudioWaveform(p: Wave) {
 }
 
 const graphs = new WeakMap<HTMLMediaElement, MediaElementAudioSourceNode>();
-function sourceFor(media: HTMLMediaElement) {
-    const previous = graphs.get(media);
-    if (previous) return previous;
-    const context = new AudioContext();
-    try {
-        const source = context.createMediaElementSource(media);
-        source.connect(context.destination);
-        graphs.set(media, source);
+let sharedContext: AudioContext | undefined;
+let users = 0;
+
+function acquireContext(media: HTMLMediaElement) {
+    if (!sharedContext || sharedContext.state === "closed") sharedContext = new AudioContext();
+    const context = sharedContext;
+    if (!disposeAudioGraph.has(media)) {
+        users++;
         disposeAudioGraph.set(media, () => {
-            source.disconnect();
-            void context.close();
+            graphs.get(media)?.disconnect();
             graphs.delete(media);
             disposeAudioGraph.delete(media);
+            if (--users === 0) {
+                sharedContext = undefined;
+                void context.close().catch(() => {});
+            }
         });
-        return source;
-    } catch (error) {
-        void context.close();
-        throw error;
     }
+    return context;
 }
 
 export function AudioSpectrum(p: Spectrum) {
@@ -264,15 +318,22 @@ export function AudioSpectrum(p: Spectrum) {
         if (!media || !window.AudioContext) return;
         let analyser: AnalyserNode | undefined;
         let source: MediaElementAudioSourceNode | undefined;
-        const start = () => {
+        let cancelled = false;
+        const start = async () => {
             // Never route an opaque remote response into Web Audio: it would silence playback.
             if (!media.crossOrigin && new URL(media.currentSrc || media.src, location.href).origin !== location.origin)
                 return;
             try {
-                source = sourceFor(media);
-                const context = source.context as AudioContext;
-                if (context.state === "suspended") void context.resume().catch(() => {});
-                if (analyser) return;
+                const context = acquireContext(media);
+                // Routing is irreversible for this element. Keep native playback until resume succeeds.
+                if (context.state === "suspended") await context.resume();
+                if (cancelled || media.paused || analyser || context.state !== "running") return;
+                source = graphs.get(media);
+                if (!source) {
+                    source = context.createMediaElementSource(media);
+                    source.connect(context.destination);
+                    graphs.set(media, source);
+                }
                 analyser = context.createAnalyser();
                 const fft = p.fftSize ?? 256;
                 analyser.fftSize = fft >= 32 && fft <= 32768 && Number.isInteger(Math.log2(fft)) ? fft : 256;
@@ -296,6 +357,7 @@ export function AudioSpectrum(p: Spectrum) {
         if (!media.paused) start();
         media.addEventListener("playing", start);
         return () => {
+            cancelled = true;
             media.removeEventListener("playing", start);
             if (analyser && source && source.context.state !== "closed") source.disconnect(analyser);
             read.current = undefined;

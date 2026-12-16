@@ -1,15 +1,41 @@
 .dac-video-root [data-media-overlay="true"] {
-    --dac-media-buffer: rgba(255, 255, 255, 0.82);
+    --dac-media-buffer: rgba(255, 255, 255, 0.62);
+    --dac-media-rail: rgba(255, 255, 255, 0.32);
     --dac-media-ink: #fff;
     --dac-media-hover: rgba(255, 255, 255, 0.14);
 }
-:is(.dac-audio-root, .dac-video-root) button[data-media-control="true"]:not(:disabled) {
-    color: var(--dac-media-ink, inherit);
-    box-shadow: none;
+:is(.dac-audio-root, .dac-video-root) button[data-media-control="true"] {
+    --dac-action-size: 36px;
+    flex-shrink: 0;
+    height: var(--dac-action-size);
+    min-width: var(--dac-action-size);
+    padding-inline: 0;
+    border: 0;
 }
-:is(.dac-audio-root, .dac-video-root) button[data-media-control="true"]:not(:disabled):is(:hover, :focus-visible) {
-    background: var(--dac-media-hover, rgba(128, 128, 128, 0.15));
-    color: var(--dac-media-ink, inherit);
+:is(.dac-audio-root, .dac-video-root) button[data-media-size="small"] {
+    --dac-action-size: 30px;
+}
+:is(.dac-audio-root, .dac-video-root) button[data-media-size="large"] {
+    --dac-action-size: 42px;
+}
+:is(.dac-audio-root, .dac-video-root)
+    button[data-media-control="true"]:is(.dac-video-speedControl, .dac-audio-speedControl) {
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    padding-inline: 8px;
+}
+.dac-video-root [data-media-overlay="true"] button[data-media-control]:not([data-media-play]):not(:disabled) {
+    color: var(--dac-media-ink);
+}
+.dac-video-root [data-media-overlay="true"] button[data-media-control]:not([data-media-play]):not(:disabled):hover {
+    background: var(--dac-media-hover);
+}
+
+:is(.dac-audio-root, .dac-video-root) button[data-media-control="true"][data-media-play] {
+    width: calc(var(--dac-action-size) + 2px);
+    height: calc(var(--dac-action-size) + 2px);
+    min-width: calc(var(--dac-action-size) + 2px);
+    box-shadow: none;
 }
 :is(.dac-audio-root, .dac-video-root) button[data-media-control="true"] svg {
     display: block;
@@ -17,9 +43,19 @@
 .dac-video-timeDisplay {
     color: var(--dac-media-ink, inherit);
 }
-.dac-media-slider .dac-media-thumb[role="slider"]:not([aria-disabled="true"])::after {
+:is(.dac-video-root, .dac-audio-root)
+    .dac-media-slider
+    .dac-media-thumb[role="slider"]:not([aria-disabled="true"])::after {
+    width: 12px;
+    height: 12px;
+    inset-inline-start: calc(50% - 6px);
+    inset-block-start: calc(50% - 6px);
     background-color: var(--dac-media-accent);
-    box-shadow: 0 0 0 1px var(--dac-media-accent);
+    box-shadow: none;
+    transition: transform 0.15s;
+}
+.dac-media-slider .dac-media-thumb[role="slider"]:not([aria-disabled="true"]):is(:hover, :focus-visible)::after {
+    transform: scale(1.17);
 }
 .dac-media-slider .dac-media-thumb[role="slider"]:not([aria-disabled="true"]):focus-visible::after {
     outline: 2px solid currentColor;
@@ -28,22 +64,36 @@
 .dac-video-root [data-media-overlay="true"] .dac-video-controls {
     color: #fff;
 }
-.dac-video-controls,
-.dac-audio-controls {
+.dac-media-secondary {
+    display: contents;
+}
+[data-media-row] {
     container-type: inline-size;
 }
-@container (max-width: 520px) {
-    :is(.dac-audio-controls, .dac-video-controls) > :is(.dac-video-volumeSlider, .dac-audio-volumeSlider) {
-        flex-basis: 44px;
+[data-media-row] > .dac-media-secondary {
+    display: flex;
+    align-items: inherit;
+    gap: inherit;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+@container (max-width: 540px) {
+    [data-media-row] :is(.dac-video-volumeSlider, .dac-audio-volumeSlider) {
+        --dac-volume-width: 52px;
+        flex-grow: 1;
     }
-    :is(.dac-audio-controls, .dac-video-controls) > button:is(.dac-audio-speedControl, .dac-video-speedControl) {
+    [data-media-row] > .dac-media-secondary {
+        flex-grow: 1;
+    }
+    [data-media-row] button:is(.dac-audio-speedControl, .dac-video-speedControl) {
         padding-inline: 5px;
     }
-    :is(.dac-audio-controls, .dac-video-controls) > :is(.dac-audio-timeline, .dac-video-timeline) {
+    [data-media-row] > :is(.dac-audio-timeline, .dac-video-timeline) {
         --dac-timeline-basis: 56px;
     }
-    /* Keep play, seek and elapsed time together above the secondary controls. */
-    .dac-video-controls[data-video-defaults] > .dac-video-timeline {
-        --dac-timeline-basis: calc(100% - 153px);
+}
+@container (max-width: 400px) {
+    [data-media-row]:has(> .dac-video-skipButton) > .dac-video-timeline {
+        --dac-timeline-basis: calc(100% - 185px);
     }
 }

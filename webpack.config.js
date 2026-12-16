@@ -1,5 +1,4 @@
 const path = require("path");
-const webpack = require("webpack");
 const TerserPlugin = require("terser-webpack-plugin");
 const WebpackDashDynamicImport = require("@plotly/webpack-dash-dynamic-import");
 
@@ -150,13 +149,7 @@ module.exports = (env = {}) => {
                 },
             },
         },
-        plugins: [
-            new webpack.NormalModuleReplacementPlugin(
-                /(?:^|[\\/])core[\\/]i18n[\\/]load-locale\.js$/,
-                path.join(__dirname, "src/components/fragments/mediaLocaleLoader.ts")
-            ),
-            new WebpackDashDynamicImport(),
-        ],
+        plugins: [new WebpackDashDynamicImport()],
         module: {
             rules: [
                 {

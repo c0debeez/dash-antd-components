@@ -1,18 +1,15 @@
-import { I18nProvider } from "@videojs/react/i18n";
-import { Video as Media, VideoPlayer as ReactVideoPlayer } from "@videojs/react/video";
 import { ConfigProvider, theme } from "antd";
 import React, { useState, useEffect, useRef } from "react";
 import type { VideoProps } from "props/extensions/Video";
 import { useMediaBridge } from "./mediaBridge";
 import { useMediaLocale } from "./mediaLocale";
-import { mediaAccent, MediaContext, slot } from "./mediaContext";
+import { MediaContext, slot } from "./mediaContext";
 import { VideoContext, VideoControls, VideoLoading, type VideoState } from "./VideoControls";
 import { handleVideoKey, useCaptions, useVideoStatus } from "./videoHooks";
 import { useVideoPiP } from "./videoPiP";
 export * from "./VideoControls";
-import { HLS_MIME_TYPE, resolveVideoSourceType } from "./videoSource";
-
-const HlsMedia = React.lazy(() => import(/* webpackChunkName: "async-video-hls" */ "./VideoHls"));
+import { videoCandidates } from "./videoSource";
+import { useHlsSource } from "./useHlsSource";
 
 export function Video(p: VideoProps) {
     const {
@@ -33,29 +30,16 @@ export function Video(p: VideoProps) {
     const { token } = theme.useToken();
     const { componentSize, componentDisabled } = ConfigProvider.useConfig();
     const mediaLocale = useMediaLocale(lang);
-    const candidates = React.useMemo(() => {
-        const probe = document.createElement("video");
-        const list = (p.sources ?? []).filter(
-            (s) =>
-                s.src && (!s.type || resolveVideoSourceType(s.src, s.sourceType) === "hls" || probe.canPlayType(s.type))
-        );
-        if (p.src) list.push({ src: p.src, sourceType: p.sourceType });
-        return list;
-    }, [p.sources, p.src, p.sourceType]);
+    const { candidates, error } = React.useMemo(
+        () => videoCandidates(p.sources, p.src, p.sourceType),
+        [p.sources, p.src, p.sourceType]
+    );
     const identity = JSON.stringify([sourceKey, candidates]);
     const [fallback, advance] = useState({ key: "", index: 0 });
     const index = identity === fallback.key ? fallback.index : 0;
-    const { src = "", sourceType } = candidates[index] ?? {};
+    const { src = "", engine } = candidates[index] ?? {};
+    const useHlsEngine = engine === "hls";
     const rest = { ...p, muted: p.muted ?? (bg ? true : undefined) };
-    const mode = resolveVideoSourceType(src, sourceType);
-    const nativeHls = React.useMemo(
-        () =>
-            mode === "hls" &&
-            typeof document !== "undefined" &&
-            Boolean(document.createElement("video").canPlayType(HLS_MIME_TYPE)),
-        [mode]
-    );
-    const useHlsEngine = mode === "hls" && !nativeHls;
     const bridge = useMediaBridge({
         source: "video",
         sourceKey: sourceKey ?? src,
@@ -64,14 +48,14 @@ export function Video(p: VideoProps) {
         setProps,
         waitForMetadata: useHlsEngine,
     });
-    const unsupportedMessage = "MPEG-DASH is not supported. Use a video file or HLS playlist.";
     const { reportError, isCurrentMedia } = bridge;
-    React.useEffect(() => {
-        if (mode === "unsupported") {
-            if (index + 1 < candidates.length) advance({ key: identity, index: index + 1 });
-            else reportError(unsupportedMessage);
-        }
-    }, [mode, src, sourceKey, reportError, identity, index, candidates.length]);
+    useEffect(() => {
+        if (error) reportError(error);
+    }, [error, sourceKey, reportError]);
+    const failSource = () => {
+        if (index + 1 < candidates.length) advance({ key: identity, index: index + 1 });
+        else reportError("Media playback failed");
+    };
 
     const root = useRef<HTMLDivElement>(null);
     const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
@@ -133,7 +117,7 @@ export function Video(p: VideoProps) {
         togglePiP: pip.togglePiP,
         fail: reportError,
         label: (en, zh) => (mediaLocale.startsWith("zh") ? zh : en),
-        color: p.color ?? mediaAccent,
+        color: p.color ?? token.colorPrimary,
         size: p.size ?? (componentSize === "medium" ? "middle" : componentSize) ?? "middle",
         disabled,
         styles: p.styles,
@@ -148,9 +132,15 @@ export function Video(p: VideoProps) {
             command.seq > (rest.commandResult?.seq ?? -1) &&
             (!command.sourceKey || command.sourceKey === (sourceKey ?? src)) &&
             (command.action === "play" || command.action === "seek"));
+    useHlsSource(
+        m && isCurrentMedia(m) ? m : null,
+        useHlsEngine ? src : undefined,
+        preload !== "none" || Boolean(needsMetadata),
+        failSource
+    );
     const mediaProps = {
         "data-dac-video": true,
-        src,
+        src: useHlsEngine ? undefined : src,
         poster,
         autoPlay,
         loop,
@@ -189,11 +179,9 @@ export function Video(p: VideoProps) {
                 name,
                 (event: React.SyntheticEvent<HTMLVideoElement>) => {
                     if (!isCurrentMedia(event.currentTarget) || event.target !== event.currentTarget) return;
-                    if (name === "onError" && index + 1 < candidates.length) {
-                        advance({ key: identity, index: index + 1 });
-                        return;
-                    }
-                    handler();
+                    if (name === "onError") {
+                        if (!useHlsEngine) failSource();
+                    } else handler();
                 },
             ])
         ),
@@ -208,12 +196,6 @@ export function Video(p: VideoProps) {
             />
         )),
     };
-    const media = useHlsEngine ? (
-        <HlsMedia {...mediaProps} mediaRefCallback={bridge.setMedia} />
-    ) : (
-        <Media {...mediaProps} ref={bridge.setMedia} />
-    );
-
     const bar = useRef<HTMLDivElement>(null);
     const [bottom, setBottom] = useState(0);
     useEffect(() => {
@@ -257,116 +239,109 @@ export function Video(p: VideoProps) {
                 if (!bg) handleVideoKey(e, player, p.shortcuts, play);
             }}
         >
-            <I18nProvider locale={mediaLocale}>
-                <MediaContext.Provider value={player}>
-                    <VideoContext.Provider value={player}>
-                        <div
-                            ref={setViewport}
-                            {...slot(
-                                player,
-                                "viewport",
-                                {},
-                                {
-                                    position: "relative",
-                                    background: "#000",
-                                    width: "100%",
-                                    aspectRatio:
-                                        bg || status.fullscreen || pip.inWindow
-                                            ? undefined
-                                            : (p.aspectRatio ?? "16 / 9"),
-                                    flex: bg || status.fullscreen || pip.inWindow ? "1 1 0" : undefined,
-                                    minHeight: 0,
-                                    overflow: "hidden",
-                                    color: "#fff",
-                                }
-                            )}
-                        >
-                            {mode === "unsupported" ? (
-                                <span role="status">
-                                    {player.label(
-                                        unsupportedMessage,
-                                        "不支持 MPEG-DASH，请使用视频文件或 HLS 播放列表。"
-                                    )}
-                                </span>
-                            ) : (
-                                src && (
-                                    <ReactVideoPlayer key={JSON.stringify([mode, sourceKey, src])}>
-                                        <React.Suspense fallback={null}>{media}</React.Suspense>
-                                    </ReactVideoPlayer>
-                                )
-                            )}
-                            {caption && (
-                                <div
-                                    {...slot(
-                                        player,
-                                        "captions",
-                                        {},
-                                        {
-                                            position: "absolute",
-                                            bottom: 12 + (overlay && visible ? bottom : 0),
-                                            left: "50%",
-                                            transform: "translateX(-50%)",
-                                            width: "max-content",
-                                            maxWidth: "90%",
-                                            textAlign: "center",
-                                            whiteSpace: "pre-line",
-                                            background: "rgba(0,0,0,.78)",
-                                            padding: "2px 8px",
-                                            pointerEvents: "none",
-                                        }
-                                    )}
-                                >
-                                    {caption}
-                                </div>
-                            )}
-                        </div>
-                        {layout && (
-                            <ConfigProvider
-                                theme={
-                                    overlay || p.color
-                                        ? {
-                                              ...(overlay && { algorithm: theme.darkAlgorithm }),
-                                              ...(p.color && { token: { colorPrimary: p.color } }),
-                                          }
-                                        : undefined
-                                }
-                                getPopupContainer={() => root.current ?? document.body}
-                            >
-                                <div
-                                    ref={bar}
-                                    data-media-overlay={overlay || undefined}
-                                    onFocus={() => {
-                                        focus(true);
-                                        wake();
-                                    }}
-                                    onBlur={() => focus(false)}
-                                    style={{
-                                        position: overlay ? "absolute" : "relative",
-                                        bottom: 0,
-                                        left: 0,
-                                        right: 0,
-                                        padding: variant === "overlay" ? "24px 12px 10px" : token.paddingXS,
-                                        opacity: visible ? 1 : 0,
-                                        pointerEvents: visible ? "auto" : "none",
-                                        transition: "opacity .18s",
-                                        color: overlay ? "#fff" : token.colorText,
-                                        background:
-                                            variant === "floating"
-                                                ? "rgba(18,18,18,.91)"
-                                                : overlay
-                                                  ? "linear-gradient(transparent,rgba(0,0,0,.8) 55%)"
-                                                  : token.colorBgContainer,
-                                        margin: variant === "floating" ? 8 : 0,
-                                        borderRadius: variant === "floating" ? token.borderRadius : 0,
-                                    }}
-                                >
-                                    {layout}
-                                </div>
-                            </ConfigProvider>
+            <MediaContext.Provider value={player}>
+                <VideoContext.Provider value={player}>
+                    <div
+                        ref={setViewport}
+                        {...slot(
+                            player,
+                            "viewport",
+                            {},
+                            {
+                                position: "relative",
+                                background: "#000",
+                                width: "100%",
+                                aspectRatio:
+                                    bg || status.fullscreen || pip.inWindow ? undefined : (p.aspectRatio ?? "16 / 9"),
+                                flex: bg || status.fullscreen || pip.inWindow ? "1 1 0" : undefined,
+                                minHeight: 0,
+                                overflow: "hidden",
+                                color: "#fff",
+                            }
                         )}
-                    </VideoContext.Provider>
-                </MediaContext.Provider>
-            </I18nProvider>
+                    >
+                        {error ? (
+                            <span role="status">
+                                {player.label(
+                                    error,
+                                    error.startsWith("MPEG-DASH")
+                                        ? "不支持 MPEG-DASH，请使用视频文件或 HLS 播放列表。"
+                                        : "没有可播放的视频源。"
+                                )}
+                            </span>
+                        ) : (
+                            src && (
+                                <video
+                                    key={JSON.stringify([engine, sourceKey, src, index])}
+                                    {...mediaProps}
+                                    ref={bridge.setMedia}
+                                />
+                            )
+                        )}
+                        {caption && (
+                            <div
+                                {...slot(
+                                    player,
+                                    "captions",
+                                    {},
+                                    {
+                                        position: "absolute",
+                                        bottom: 12 + (overlay && visible ? bottom : 0),
+                                        left: "50%",
+                                        transform: "translateX(-50%)",
+                                        width: "max-content",
+                                        maxWidth: "90%",
+                                        textAlign: "center",
+                                        whiteSpace: "pre-line",
+                                        background: "rgba(0,0,0,.78)",
+                                        padding: "2px 8px",
+                                        pointerEvents: "none",
+                                    }
+                                )}
+                            >
+                                {caption}
+                            </div>
+                        )}
+                    </div>
+                    {layout && (
+                        <ConfigProvider
+                            theme={p.color ? { token: { colorPrimary: p.color } } : undefined}
+                            getPopupContainer={() => root.current ?? document.body}
+                        >
+                            <div
+                                ref={bar}
+                                data-media-overlay={overlay || undefined}
+                                onFocus={() => {
+                                    focus(true);
+                                    wake();
+                                }}
+                                onBlur={() => focus(false)}
+                                style={{
+                                    position: overlay ? "absolute" : "relative",
+                                    bottom: 0,
+                                    left: 0,
+                                    right: 0,
+                                    padding: variant === "overlay" ? "24px 12px 10px" : token.paddingXS,
+                                    opacity: visible ? 1 : 0,
+                                    pointerEvents: visible ? "auto" : "none",
+                                    transition: "opacity .18s",
+                                    color: overlay ? "#fff" : token.colorText,
+                                    background:
+                                        variant === "floating"
+                                            ? "rgba(18,18,18,.91)"
+                                            : overlay
+                                              ? "linear-gradient(transparent,rgba(0,0,0,.8) 55%)"
+                                              : token.colorBgContainer,
+                                    margin: variant === "floating" ? 8 : 0,
+                                    borderRadius: variant === "floating" ? token.borderRadius : 0,
+                                }}
+                            >
+                                {layout}
+                            </div>
+                        </ConfigProvider>
+                    )}
+                </VideoContext.Provider>
+            </MediaContext.Provider>
         </div>
     );
 }

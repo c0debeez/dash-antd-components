@@ -18,7 +18,10 @@
 
 - **Breaking:** Replace `AudioPlayer` with `Audio`. Existing playback props, commands and event subscriptions carry over.
 - Compose custom layouts with audio controls, track details and playlists. Customize the player with `variant`, `size`, `styles` and `classNames`.
-- Add lazy waveform and spectrum visualizations, precomputed peaks and alternative audio sources.
+- Use native audio playback with optional automatic advance, repeat, shuffle and system media controls.
+- Replace Video.js with native video playback and lazy-loaded hls.js. Recognize HLS MIME types and retry native HLS failures with hls.js before switching sources.
+- Give Audio and Video matching circular play buttons, Tabler icons and responsive control groups. The player accent colors both playback and seek controls.
+- Load waveforms and spectra on demand. Support per-track peak URLs and cache reduced waveforms. Fall back to the timeline for files over 32 MiB or the default 10-minute decode limit.
 
 ### Removed
 

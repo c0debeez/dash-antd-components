@@ -1,10 +1,12 @@
 import React from "react";
 import { Button, Flex, Typography, theme } from "antd";
-import { SoundOutlined, StepForwardOutlined, StepBackwardOutlined } from "@ant-design/icons";
+import { SoundOutlined } from "@ant-design/icons";
+import { IconPlayerTrackNextFilled, IconPlayerTrackPrevFilled } from "@tabler/icons-react";
 import type * as P from "props/extensions/Audio";
 import { type Part, usePlayer, slot } from "./mediaContext";
 import {
     button,
+    mediaIcon,
     MediaPlayButton as AudioPlayButton,
     MediaTimeline as AudioTimeline,
     MediaTimeDisplay as AudioTimeDisplay,
@@ -32,6 +34,7 @@ export function AudioControls(p: Part<P.AudioControlsProps>) {
             vertical={p.vertical}
             wrap={p.wrap ?? true}
             gap={p.gap ?? (a.size === "small" ? 4 : a.size === "large" ? 12 : 8)}
+            data-media-row={(!p.vertical && p.wrap !== false) || undefined}
             {...slot(a, "controls", p, { minWidth: 0 })}
         >
             {p.children ?? (
@@ -41,9 +44,11 @@ export function AudioControls(p: Part<P.AudioControlsProps>) {
                     {multi && <AudioTrackButton />}
                     <AudioTimeline />
                     <AudioTimeDisplay />
-                    <AudioMuteButton />
-                    <AudioVolumeSlider />
-                    <AudioSpeedControl />
+                    <div className="dac-media-secondary">
+                        <AudioMuteButton />
+                        <AudioVolumeSlider />
+                        <AudioSpeedControl />
+                    </div>
                 </>
             )}
         </Flex>
@@ -59,7 +64,12 @@ export function AudioTrackButton(p: Part<P.AudioTrackButtonProps>) {
         p,
         "trackButton",
         prev ? a.label("Previous track", "上一首") : a.label("Next track", "下一首"),
-        p.icon ?? (prev ? <StepBackwardOutlined /> : <StepForwardOutlined />),
+        p.icon ??
+            (prev ? (
+                <IconPlayerTrackPrevFilled {...mediaIcon(p.size ?? a.size)} />
+            ) : (
+                <IconPlayerTrackNextFilled {...mediaIcon(p.size ?? a.size)} />
+            )),
         () => a.step(p.direction ?? "next"),
         a.playlist.length < 2
     );

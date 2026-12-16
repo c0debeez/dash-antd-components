@@ -13,6 +13,8 @@ export interface AudioTrack {
     artist?: string;
     /** Artwork URL. */
     cover?: string;
+    /** URL of a JSON array of normalized peak amplitudes for this track. */
+    peaksUrl?: string;
 }
 
 export interface AudioProps extends MediaBaseProps {
@@ -24,6 +26,14 @@ export interface AudioProps extends MediaBaseProps {
     showPlaylist?: boolean;
     /** Initial track ID; defaults to the first playlist item. */
     initialTrackId?: string;
+    /** Continue to the next track on end. Defaults to true only for repeat="all". */
+    autoAdvance?: boolean;
+    /** Repeat a single track or the playlist. Overrides loop when specified. */
+    repeat?: "none" | "one" | "all";
+    /** Use a shuffled playback order without changing the displayed playlist. */
+    shuffle?: boolean;
+    /** Register system playback controls while this player owns the media session. */
+    mediaSession?: boolean;
 
     /** Replace the default controls and playlist with a custom layout. */
     children?: React.ReactNode;
@@ -225,6 +235,10 @@ export interface AudioWaveformProps extends AudioPartProps {
     samples?: number;
     /** Precomputed amplitudes from zero to one; avoids fetching and decoding audio. */
     peaks?: number[];
+    /** Fetch a JSON array of peak amplitudes instead of decoding audio. Explicit peaks take priority. */
+    peaksUrl?: string;
+    /** Maximum duration in seconds for browser decoding. Default 600; zero disables decoding. */
+    maxDecodeDuration?: number;
     /** Maximum width of each waveform bar in pixels. */
     barWidth?: number;
     /** Color of the played portion. */

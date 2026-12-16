@@ -5,7 +5,6 @@ import type { DashBaseProps } from "props/shared/dash";
 import { stringifyId } from "utils/dash3";
 
 import type { VideoProps } from "props/extensions/Video";
-export const mediaAccent = "#228be6";
 export type Part<T> = Omit<T, "setProps">;
 export interface Player extends CommonPlayer {
     kind: "audio";

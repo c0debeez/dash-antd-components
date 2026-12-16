@@ -1,13 +1,11 @@
-import { Audio as Media, AudioPlayer as ReactAudioPlayer } from "@videojs/react/audio";
-import { I18nProvider } from "@videojs/react/i18n";
 import { ConfigProvider, theme } from "antd";
-import React, { useEffect, useCallback, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import type { AudioProps } from "props/extensions/Audio";
-import type { MediaCommand } from "props/extensions/media";
+import { useAudioPlaylist, useAudioSession } from "./audioHooks";
 
 import { useMediaBridge } from "./mediaBridge";
 import { useMediaLocale } from "./mediaLocale";
-import { mediaAccent, MediaContext, slot, type Player, disposeAudioGraph } from "./mediaContext";
+import { MediaContext, slot, type Player, disposeAudioGraph } from "./mediaContext";
 import { AudioControls, AudioPlaylist } from "./AudioControls";
 export * from "./AudioControls";
 
@@ -29,6 +27,10 @@ export const Audio = ({
     controls = true,
     showPlaylist = true,
     initialTrackId,
+    repeat,
+    shuffle,
+    autoAdvance = repeat === "all",
+    mediaSession = false,
     autoplay = false,
     loop = false,
     preload = "metadata",
@@ -51,8 +53,14 @@ export const Audio = ({
     const { token } = theme.useToken();
     const mediaLocale = useMediaLocale(lang);
     const playlist = React.useMemo(() => tracks ?? [], [tracks]);
-    const initialId = useRef(initialTrackId);
-    const activeTrack = playlist.find((track) => track.id === (trackId ?? initialId.current)) ?? playlist[0];
+    const { activeTrack, changeTrack, selectTrack, nextId } = useAudioPlaylist(
+        playlist,
+        trackId,
+        initialTrackId,
+        shuffle,
+        rest.playing,
+        setProps
+    );
     const activeId = activeTrack?.id;
     const options = React.useMemo(
         () =>
@@ -76,33 +84,6 @@ export const Audio = ({
     const index = retry.key === signature ? retry.index : 0;
     const url = options[index];
 
-    useEffect(() => {
-        if (activeId !== trackId && (activeId || trackId != null)) setProps({ trackId: activeId ?? null });
-    }, [activeId, trackId, setProps]);
-
-    const changeTrack = useCallback(
-        (nextId: string) => {
-            if (nextId !== activeId) setProps({ trackId: nextId, ...(rest.playing == null ? { playing: true } : {}) });
-        },
-        [activeId, setProps, rest.playing]
-    );
-
-    const selectTrack = useCallback(
-        (action: MediaCommand["action"], value?: number | string) => {
-            if (!activeId) throw new Error("Missing playlist");
-            if (action === "selectTrack") {
-                if (typeof value !== "string" || !playlist.some((track) => track.id === value))
-                    throw new Error("Unknown track");
-                changeTrack(value);
-                return;
-            }
-            const currentIndex = playlist.findIndex((track) => track.id === activeId);
-            const offset = action === "next" ? 1 : -1;
-            changeTrack(playlist[(currentIndex + offset + playlist.length) % playlist.length].id);
-        },
-        [activeId, changeTrack, playlist]
-    );
-
     const bridge = useMediaBridge({
         source: "audio",
         sourceKey: activeId ?? url ?? "",
@@ -113,16 +94,29 @@ export const Audio = ({
         selectTrack,
     });
     const { publish } = bridge;
+    const repeatOne = repeat === undefined ? loop : repeat === "one";
+    const advance = autoAdvance && !repeatOne && playlist.length > 1 && (nextId != null || repeat === "all");
 
     useEffect(() => {
         if (activeId) publish("trackchange");
     }, [activeId, publish]);
 
     const { componentSize, componentDisabled } = ConfigProvider.useConfig();
+    useAudioSession(
+        mediaSession && !disabled && !componentDisabled,
+        bridge.element,
+        activeTrack,
+        playlist.length > 1,
+        selectTrack,
+        bridge.reportError
+    );
     useEffect(() => {
         const element = bridge.element;
         return () => {
-            if (element) disposeAudioGraph.get(element)?.();
+            if (element) {
+                element.pause();
+                disposeAudioGraph.get(element)?.();
+            }
         };
     }, [bridge.element]);
     const resolved = size ?? (componentSize === "medium" ? "middle" : componentSize) ?? "middle";
@@ -136,7 +130,7 @@ export const Audio = ({
         step: selectTrack,
         fail: bridge.reportError,
         label: (en, zh) => (mediaLocale.startsWith("zh") ? zh : en),
-        color: color ?? mediaAccent,
+        color: color ?? token.colorPrimary,
         size: resolved,
         disabled: disabled || !!componentDisabled,
         styles,
@@ -179,35 +173,36 @@ export const Audio = ({
                 direction={dir === "rtl" || dir === "ltr" ? dir : undefined}
                 theme={color ? { token: { colorPrimary: color } } : undefined}
             >
-                <I18nProvider locale={mediaLocale}>
-                    <MediaContext.Provider value={player}>
-                        {url && (
-                            <ReactAudioPlayer>
-                                <Media
-                                    key={JSON.stringify([activeId, url, crossOrigin])}
-                                    ref={bridge.setMedia}
-                                    crossOrigin={crossOrigin}
-                                    src={url}
-                                    autoPlay={rest.playing == null && autoplay}
-                                    loop={loop}
-                                    preload={preload}
-                                    {...bridge.handlers}
-                                    onError={(event) => {
-                                        if (!bridge.isCurrentMedia(event.currentTarget)) return;
-                                        if (index + 1 < options.length) setRetry({ key: signature, index: index + 1 });
-                                        else bridge.handlers.onError();
-                                    }}
-                                />
-                            </ReactAudioPlayer>
-                        )}
-                        {children ?? (
-                            <>
-                                {controls && <AudioControls />}
-                                {showPlaylist && playlist.length > 1 && <AudioPlaylist />}
-                            </>
-                        )}
-                    </MediaContext.Provider>
-                </I18nProvider>
+                <MediaContext.Provider value={player}>
+                    {url && (
+                        <audio
+                            key={JSON.stringify([activeId, url, crossOrigin])}
+                            ref={bridge.setMedia}
+                            crossOrigin={crossOrigin}
+                            src={url}
+                            autoPlay={rest.playing == null && autoplay}
+                            loop={repeatOne || (autoAdvance && repeat === "all" && playlist.length === 1)}
+                            preload={preload}
+                            {...bridge.handlers}
+                            onEnded={(event) => {
+                                if (!bridge.isCurrentMedia(event.currentTarget)) return;
+                                bridge.handlers.onEnded();
+                                if (advance) selectTrack("next", undefined, true);
+                            }}
+                            onError={(event) => {
+                                if (!bridge.isCurrentMedia(event.currentTarget)) return;
+                                if (index + 1 < options.length) setRetry({ key: signature, index: index + 1 });
+                                else bridge.handlers.onError();
+                            }}
+                        />
+                    )}
+                    {children ?? (
+                        <>
+                            {controls && <AudioControls />}
+                            {showPlaylist && playlist.length > 1 && <AudioPlaylist />}
+                        </>
+                    )}
+                </MediaContext.Provider>
             </ConfigProvider>
         </div>
     );

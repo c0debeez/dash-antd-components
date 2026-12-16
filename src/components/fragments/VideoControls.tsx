@@ -2,17 +2,18 @@ import React, { createContext, useContext } from "react";
 import { createPortal } from "react-dom";
 import { Button, Dropdown, Flex, Spin } from "antd";
 import {
-    FullscreenEnterIcon,
-    FullscreenExitIcon,
-    PipEnterIcon,
-    PipExitIcon,
-    CaptionsOnIcon,
-    CaptionsOffIcon,
-} from "@videojs/react/icons/neutral";
+    IconMaximize,
+    IconMinimize,
+    IconPictureInPicture,
+    IconPictureInPictureOff,
+    IconSubtitles,
+    IconSubtitlesFilled,
+} from "@tabler/icons-react";
 import type * as P from "props/extensions/Video";
 import { type Part, type CommonPlayer, slot } from "./mediaContext";
 import {
     button,
+    mediaIcon,
     MediaPlayButton as VideoPlayButton,
     MediaTimeline as VideoTimeline,
     MediaTimeDisplay as VideoTimeDisplay,
@@ -57,7 +58,7 @@ export function VideoControls(p: Part<P.VideoControlsProps>) {
             vertical={p.vertical}
             wrap={p.wrap ?? true}
             gap={p.gap ?? (v.size === "small" ? 4 : v.size === "large" ? 12 : 8)}
-            data-video-defaults={(p.children == null && !p.vertical && p.wrap !== false) || undefined}
+            data-media-row={(!p.vertical && p.wrap !== false) || undefined}
             {...slot(v, "controls", p, { minWidth: 0 })}
         >
             {p.children ?? (
@@ -65,12 +66,14 @@ export function VideoControls(p: Part<P.VideoControlsProps>) {
                     <VideoPlayButton />
                     <VideoTimeline />
                     <VideoTimeDisplay />
-                    <VideoMuteButton />
-                    <VideoVolumeSlider />
-                    <VideoSpeedControl />
-                    <VideoCaptionsButton />
-                    <VideoPiPButton />
-                    <VideoFullscreenButton />
+                    <div className="dac-media-secondary">
+                        <VideoMuteButton />
+                        <VideoVolumeSlider />
+                        <VideoSpeedControl />
+                        <VideoCaptionsButton />
+                        <VideoPiPButton />
+                        <VideoFullscreenButton />
+                    </div>
                 </>
             )}
         </Flex>
@@ -86,7 +89,12 @@ export function VideoFullscreenButton(p: Part<P.VideoFullscreenButtonProps>) {
         p,
         "fullscreenButton",
         title,
-        p.icon ?? (v.fullscreen ? <FullscreenExitIcon /> : <FullscreenEnterIcon />),
+        p.icon ??
+            (v.fullscreen ? (
+                <IconMinimize {...mediaIcon(p.size ?? v.size)} />
+            ) : (
+                <IconMaximize {...mediaIcon(p.size ?? v.size)} />
+            )),
         v.toggleFullscreen,
         false,
         v.fullscreen
@@ -101,7 +109,12 @@ export function VideoPiPButton(p: Part<P.VideoPiPButtonProps>) {
         p,
         "pipButton",
         title,
-        p.icon ?? (v.pip ? <PipExitIcon /> : <PipEnterIcon />),
+        p.icon ??
+            (v.pip ? (
+                <IconPictureInPictureOff {...mediaIcon(p.size ?? v.size)} />
+            ) : (
+                <IconPictureInPicture {...mediaIcon(p.size ?? v.size)} />
+            )),
         v.togglePiP,
         false,
         v.pip
@@ -130,11 +143,19 @@ export function VideoCaptionsButton(p: Part<P.VideoCaptionsButtonProps>) {
                 {...slot(v, "captionsButton", p)}
                 type="text"
                 data-media-control="true"
+                data-media-size={p.size ?? v.size}
                 size={p.size ?? v.size}
                 aria-label={title}
                 title={title}
                 disabled={p.disabled || v.disabled}
-                icon={p.icon ?? (v.language ? <CaptionsOnIcon /> : <CaptionsOffIcon />)}
+                icon={
+                    p.icon ??
+                    (v.language ? (
+                        <IconSubtitlesFilled {...mediaIcon(p.size ?? v.size)} />
+                    ) : (
+                        <IconSubtitles {...mediaIcon(p.size ?? v.size)} />
+                    ))
+                }
             />
         </Dropdown>
     );

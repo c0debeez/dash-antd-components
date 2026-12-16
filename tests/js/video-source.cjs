@@ -24,3 +24,15 @@ for (const [src, type] of [
 }
 assert.equal(resolveVideoSourceType("/stream", "hls"), "hls");
 assert.equal(resolveVideoSourceType("/stream.m3u8", "native"), "native");
+const { videoCandidates } = context.exports;
+const probe = { canPlayType: () => "" };
+context.document = { createElement: () => probe };
+const hls = { src: "/stream", type: "application/vnd.apple.mpegurl; charset=utf-8" };
+const invalid = { src: "/invalid", type: "video/unsupported" };
+assert.equal(videoCandidates([invalid]).error, "No playable video source.");
+assert.equal(videoCandidates([]).error, undefined);
+assert.equal(videoCandidates([invalid, hls], "/movie.mp4").candidates.map(c => c.engine).join(), "hls,native");
+probe.canPlayType = () => "maybe";
+const playback = videoCandidates([hls], "/movie.mp4").candidates;
+assert.equal(playback.map(c => c.engine).join(), "native,hls,native");
+assert.equal(playback.map(c => c.src).join(), "/stream,/stream,/movie.mp4");

@@ -21,7 +21,6 @@ const context = {
                     return supported.has(value.toLowerCase().replace("_", "-")) ? value : undefined;
                 },
             };
-        if (name === "@videojs/react/i18n/locales/zh-CN/register") return {};
         return require(name);
     },
 };

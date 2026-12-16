@@ -56,6 +56,12 @@ def test_video_compound_layout_and_sources():
 
 def test_audio_compound_layout_and_sources():
     assert "AudioPlayer" not in dac.__all__
+    track = {"id": "a", "src": "/song.mp3", "peaksUrl": "/song.json"}
+    options = dict(playlist=[track], repeat="all", autoAdvance=True, shuffle=True, mediaSession=True)
+    props = dac.Audio(**options).to_plotly_json()["props"]
+    assert all(props[key] == value for key, value in options.items())
+    wave = dac.AudioWaveform(peaksUrl="/song.json", maxDecodeDuration=0)
+    assert wave.peaksUrl == track["peaksUrl"] and wave.maxDecodeDuration == 0
     player = dac.Audio(
         [
             dac.AudioWaveform(peaks=[0.1, 0.6]),
@@ -105,7 +111,9 @@ def test_media_engines_are_registered_as_separate_lazy_chunks():
     audio_source = (ROOT / "src/components/fragments/Audio.tsx").read_text(encoding="utf-8")
     video_source = (ROOT / "src/components/fragments/Video.tsx").read_text(encoding="utf-8")
     assert "VideoHls" not in audio_source and "VideoDash" not in audio_source
-    assert 'webpackChunkName: "async-video-hls"' in video_source
+    assert "<video" in video_source and "useHlsSource" in video_source
+    hls_source = (ROOT / "src/components/fragments/useHlsSource.ts").read_text(encoding="utf-8")
+    assert 'webpackChunkName: "async-video-hls"' in hls_source
     assert "async-video-dash.js" not in resources
     assert not (ROOT / "dash_antd_components/async-video-dash.js").exists()
     assert "async-video-player.js" not in resources
@@ -130,37 +138,17 @@ def test_media_controls_follow_config_provider_locale():
     for name in ("Audio", "Video"):
         source = (ROOT / f"src/components/fragments/{name}.tsx").read_text(encoding="utf-8")
         assert "useMediaLocale(lang)" in source
-        assert "<I18nProvider locale={mediaLocale}>" in source
+        assert f"<{name.lower()}" in source and "@videojs/" not in source
+    assert "@videojs/" not in (ROOT / "src/components/fragments/mediaLocale.ts").read_text()
 
 
-def test_video_locales_share_antd_chunks_registered_for_dash():
-    loader = (ROOT / "src/components/fragments/mediaLocaleLoader.ts").read_text(encoding="utf-8")
+def test_native_media_uses_antd_locale_chunks_registered_for_dash():
     antd_loader = (ROOT / "src/utils/localeLoaders.ts").read_text(encoding="utf-8")
-    webpack_config = (ROOT / "webpack.config.js").read_text(encoding="utf-8")
     package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
-    media_versions = {package["dependencies"][name] for name in ("@videojs/core", "@videojs/react", "@videojs/hlsjs-video")}
-    assert len(media_versions) == 1
-    assert "@videojs/dash-video" not in package["dependencies"]
-    assert re.fullmatch(r"10\.\d+\.\d+", media_versions.pop())
-    assert "NormalModuleReplacementPlugin" in webpack_config
-    assert "mediaLocaleLoader.ts" in webpack_config
-    assert "pnpm-lock.yaml" not in webpack_config
-    assert not (ROOT / "patches/@videojs__core@10.1.0.patch").exists()
-    assert "findLocaleKeys(tag)" in loader
-    assert "hasRegisteredLocale(chainTag)" in loader
-    assert 'webpackChunkName: "async-locale-fr"' in loader
-    assert "@videojs/core/i18n/locales/fr" in loader
-
-    media_imports = re.findall(
-        r'^\s*(?:"([^"]+)"|([a-z]+)):\s*\(\)\s*=>\s*import\(/\* webpackChunkName: "([^"]+)" \*/',
-        loader,
-        flags=re.MULTILINE,
-    )
-    media_map = {quoted or plain: chunk for quoted, plain, chunk in media_imports}
+    assert not any(name.startswith("@videojs/") for name in package["dependencies"])
+    assert "hls.js" in package["dependencies"]
     antd_chunks = re.findall(r'webpackChunkName: "([^"]+)"', antd_loader)
     antd_names = set(antd_chunks)
-    assert len(media_map) == 47
-    assert all(chunk == f"async-locale-{language}" for locale, chunk in media_map.items() for language in [locale.split("-")[0]])
     antd_imports = re.findall(
         r'^\s*([a-z]+_[A-Z]+): \(\) =>\s*loadLocale\(\s*import\(/\* webpackChunkName: "([^"]+)" \*/',
         antd_loader,
@@ -172,7 +160,6 @@ def test_video_locales_share_antd_chunks_registered_for_dash():
     assert antd_names == expected_chunks
     assert "async-locale-other" not in antd_names
     assert all(first == second for first, second in zip(antd_chunks[::2], antd_chunks[1::2], strict=True))
-    assert set(media_map.values()) <= antd_names
 
     resources = {resource.get("relative_package_path"): resource for resource in dac._js_dist}
     locale_chunks = list((ROOT / "dash_antd_components").glob("async-locale-*.js"))

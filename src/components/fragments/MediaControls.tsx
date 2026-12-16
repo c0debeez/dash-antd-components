@@ -1,8 +1,15 @@
 import React from "react";
 import { Button, Dropdown, Slider, Tooltip, theme } from "antd";
-import { FastBackwardOutlined, FastForwardOutlined } from "@ant-design/icons";
-import { PlayIcon, PauseIcon } from "@videojs/react/icons/compat";
-import { RestartIcon, VolumeHighIcon, VolumeLowIcon, VolumeOffIcon } from "@videojs/react/icons/neutral";
+import {
+    IconPlayerPlayFilled,
+    IconPlayerPauseFilled,
+    IconRotateClockwise,
+    IconPlayerSkipBackFilled,
+    IconPlayerSkipForwardFilled,
+    IconVolume,
+    IconVolume2,
+    IconVolumeOff,
+} from "@tabler/icons-react";
 import "./MediaControls.css";
 import type * as P from "props/extensions/Audio";
 import {
@@ -14,7 +21,9 @@ import {
     seconds,
 } from "./mediaContext";
 
-const tooltipColor = "#212529";
+export function mediaIcon(size: Player["size"]) {
+    return { size: size === "small" ? 16 : size === "large" ? 22 : 19, stroke: 1.8, "aria-hidden": true };
+}
 
 export function button(
     a: Player,
@@ -26,17 +35,20 @@ export function button(
     blocked = false,
     pressed?: boolean
 ) {
-    const type = p.type ?? "text";
+    const main = name === "playButton" && p.type == null;
+    const type = p.type ?? (main ? "primary" : "text");
     return (
-        <Tooltip title={title} color={tooltipColor} mouseEnterDelay={0.35}>
+        <Tooltip title={title} mouseEnterDelay={0.4}>
             <Button
                 aria-label={title}
                 aria-pressed={pressed}
-                data-media-control={type === "text" || undefined}
-                {...slot(a, name, p)}
+                data-media-control={main || type === "text" || undefined}
+                data-media-size={p.size ?? a.size}
+                data-media-play={main || undefined}
+                {...slot(a, name, p, {})}
                 disabled={blocked || p.disabled || a.disabled || !a.media}
                 type={type}
-                shape={p.shape}
+                shape={p.shape ?? (main ? "circle" : undefined)}
                 size={p.size ?? a.size}
                 icon={icon}
                 onClick={action}
@@ -51,17 +63,17 @@ export function MediaPlayButton(p: Part<P.AudioPlayButtonProps>) {
     const m = a.media;
     const size = p.size ?? a.size;
     const pixels = size === "small" ? 18 : size === "large" ? 26 : 22;
-    const iconProps = { width: pixels, height: pixels, shapeRendering: "geometricPrecision" };
+    const iconProps = { size: pixels, "aria-hidden": true, shapeRendering: "geometricPrecision" };
     return button(
         a,
         p,
         "playButton",
         m?.ended ? a.label("Replay", "重新播放") : m && !m.paused ? a.label("Pause", "暂停") : a.label("Play", "播放"),
         m?.ended
-            ? (p.replayIcon ?? <RestartIcon {...iconProps} />)
+            ? (p.replayIcon ?? <IconRotateClockwise {...iconProps} />)
             : m && !m.paused
-              ? (p.pauseIcon ?? <PauseIcon {...iconProps} />)
-              : (p.playIcon ?? <PlayIcon {...iconProps} />),
+              ? (p.pauseIcon ?? <IconPlayerPauseFilled {...iconProps} />)
+              : (p.playIcon ?? <IconPlayerPlayFilled {...iconProps} />),
         () => {
             if (!m) return;
             if (m.paused || m.ended)
@@ -82,7 +94,12 @@ export function MediaSkipButton(p: Part<P.AudioSkipButtonProps>) {
         p,
         "skipButton",
         a.label("Skip " + delta + " seconds", "跳转 " + delta + " 秒"),
-        p.icon ?? (delta < 0 ? <FastBackwardOutlined /> : <FastForwardOutlined />),
+        p.icon ??
+            (delta < 0 ? (
+                <IconPlayerSkipBackFilled {...mediaIcon(p.size ?? a.size)} />
+            ) : (
+                <IconPlayerSkipForwardFilled {...mediaIcon(p.size ?? a.size)} />
+            )),
         () => seek(a.media, (a.media?.currentTime ?? 0) + delta),
         !Number.isFinite(a.media?.duration)
     );
@@ -98,8 +115,13 @@ export function MediaMuteButton(p: Part<P.AudioMuteButtonProps>) {
         "muteButton",
         m?.muted ? a.label("Unmute", "取消静音") : a.label("Mute", "静音"),
         m?.muted
-            ? (p.mutedIcon ?? <VolumeOffIcon />)
-            : (p.volumeIcon ?? (m && m.volume < 0.5 ? <VolumeLowIcon /> : <VolumeHighIcon />)),
+            ? (p.mutedIcon ?? <IconVolumeOff {...mediaIcon(p.size ?? a.size)} />)
+            : (p.volumeIcon ??
+                  (m && m.volume < 0.5 ? (
+                      <IconVolume2 {...mediaIcon(p.size ?? a.size)} />
+                  ) : (
+                      <IconVolume {...mediaIcon(p.size ?? a.size)} />
+                  ))),
         () => {
             if (m) m.muted = !m.muted;
         }
@@ -107,11 +129,12 @@ export function MediaMuteButton(p: Part<P.AudioMuteButtonProps>) {
 }
 
 const sliderClasses = { root: "dac-media-slider", handle: "dac-media-thumb" };
-function sliderStyle(color: string) {
+function accentStyle(color: string) {
     return { "--dac-media-accent": color } as React.CSSProperties;
 }
 
 export function MediaVolumeSlider(p: Part<P.AudioVolumeSliderProps>) {
+    const { token } = theme.useToken();
     const a = usePlayer("volumechange");
     if (!a) return null;
     const m = a.media;
@@ -121,14 +144,22 @@ export function MediaVolumeSlider(p: Part<P.AudioVolumeSliderProps>) {
                 a,
                 "volumeSlider",
                 p,
-                p.vertical ? { height: 88 } : { width: a.size === "small" ? 60 : 84, maxWidth: "100%" }
+                p.vertical
+                    ? { height: 88 }
+                    : {
+                          width: `var(--dac-volume-width, ${a.size === "small" ? 72 : a.size === "large" ? 110 : 90}px)`,
+                          maxWidth: "100%",
+                      }
             )}
         >
             <Slider
                 classNames={sliderClasses}
-                style={sliderStyle(a.color)}
+                style={accentStyle(token.colorPrimary)}
                 ariaLabelForHandle={a.label("Volume", "音量")}
-                styles={{ track: { background: a.color } }}
+                styles={{
+                    track: { background: token.colorPrimary },
+                    rail: { background: `var(--dac-media-rail, ${token.colorFillSecondary})` },
+                }}
                 vertical={p.vertical}
                 disabled={!m || a.disabled || p.disabled}
                 value={m?.muted ? 0 : (m?.volume ?? 1)}
@@ -136,7 +167,6 @@ export function MediaVolumeSlider(p: Part<P.AudioVolumeSliderProps>) {
                 max={1}
                 step={p.step ?? 0.01}
                 tooltip={{
-                    color: tooltipColor,
                     formatter: p.showTooltip === false ? null : (v) => Math.round((v ?? 0) * 100) + "%",
                 }}
                 onChange={(v) => {
@@ -177,6 +207,7 @@ export function MediaSpeedControl(p: Part<P.AudioSpeedControlProps>) {
         >
             <Button
                 data-media-control="true"
+                data-media-size={p.size ?? a.size}
                 type="text"
                 size={p.size ?? a.size}
                 aria-label={a.label("Playback speed", "播放速度")}
@@ -211,6 +242,7 @@ export function MediaTimeDisplay(p: Part<P.AudioTimeDisplayProps>) {
             {...slot(a, "timeDisplay", p, {
                 whiteSpace: "nowrap",
                 fontVariantNumeric: "tabular-nums",
+                textAlign: "center",
                 fontFamily: token.fontFamily,
                 fontSize:
                     a.size === "small" ? token.fontSizeSM : a.size === "large" ? token.fontSizeLG : token.fontSize,
@@ -228,29 +260,29 @@ export function MediaTimeline(p: Part<P.AudioTimelineProps>) {
     const m = a.media;
     const duration = m && Number.isFinite(m.duration) ? m.duration : 0;
     const direction = p.dir === "rtl" ? "left" : "right";
-    const bufferedColor = `var(--dac-media-buffer, ${token.colorTextTertiary})`;
+    const bufferedColor = `var(--dac-media-buffer, ${token.colorTextQuaternary})`;
     const buffered = m?.buffered;
     const buffer = duration && buffered?.length ? (100 * buffered.end(buffered.length - 1)) / duration : 0;
     return (
         <div {...slot(a, "timeline", p, { flex: "1 1 var(--dac-timeline-basis, 76px)", minWidth: 56 })}>
             <Slider
                 classNames={sliderClasses}
-                style={sliderStyle(a.color)}
+                style={accentStyle(token.colorPrimary)}
                 ariaLabelForHandle={a.label("Seek", "播放进度")}
                 disabled={!duration || a.disabled || p.disabled}
                 value={m?.currentTime ?? 0}
                 max={duration || 1}
                 step={p.step ?? 0.1}
                 styles={{
-                    track: { background: a.color },
+                    track: { background: token.colorPrimary },
                     rail: {
                         background:
                             p.showBuffer === false
-                                ? undefined
-                                : `linear-gradient(to ${direction}, ${bufferedColor} ${buffer}%, ${token.colorFillSecondary} ${buffer}%)`,
+                                ? `var(--dac-media-rail, ${token.colorFillSecondary})`
+                                : `linear-gradient(to ${direction}, ${bufferedColor} ${buffer}%, var(--dac-media-rail, ${token.colorFillSecondary}) ${buffer}%)`,
                     },
                 }}
-                tooltip={{ color: tooltipColor, formatter: p.showTooltip === false ? null : (v) => seconds(v ?? 0) }}
+                tooltip={{ formatter: p.showTooltip === false ? null : (v) => seconds(v ?? 0) }}
                 onChange={(v) => seek(m, v)}
             />
         </div>

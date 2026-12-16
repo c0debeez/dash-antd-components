@@ -1,7 +1,6 @@
 import ConfigProvider from "antd/es/config-provider";
 import { useContext } from "react";
 import { DEFAULT_ANTD_LOCALE, normalizeAntdLocaleName } from "utils/locales";
-import "@videojs/react/i18n/locales/zh-CN/register";
 
 const supportedMediaLocale = (value?: string): string | undefined => {
     const locale = value?.trim();
