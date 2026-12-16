@@ -1,9 +1,9 @@
 import React from "react";
-import type { RichTextEditorProps } from "props/dataEntry/RichTextEditor";
-import { AsyncBoundary } from "../../fragments/AsyncBoundary";
+import type { RichTextEditorProps } from "props/extensions/RichTextEditor";
+import { AsyncBoundary } from "../fragments/AsyncBoundary";
 
 const LazyRichTextEditor = React.lazy(() =>
-    import(/* webpackChunkName: "async-rich-text" */ "../../fragments/RichTextEditor").then((module) => ({
+    import(/* webpackChunkName: "async-rich-text" */ "../fragments/RichTextEditor").then((module) => ({
         default: module.RichTextEditor,
     }))
 );
@@ -12,7 +12,7 @@ const LazyRichTextEditor = React.lazy(() =>
 const RichTextEditor = (props: RichTextEditorProps) => (
     <AsyncBoundary
         componentName="RichTextEditor"
-        group="data-entry"
+        group="extensions"
         componentProps={props as unknown as Record<string, unknown>}
     >
         <LazyRichTextEditor {...props} />

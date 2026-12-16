@@ -2,7 +2,7 @@ import React from "react";
 import type { Editor } from "@tiptap/core";
 import { stringifyId } from "utils/dash3";
 import type { DashBaseProps } from "props/shared/dash";
-import type { RichTextEditorProps, RichTextToolbarProps } from "props/dataEntry/RichTextEditor";
+import type { RichTextEditorProps, RichTextToolbarProps } from "props/extensions/RichTextEditor";
 
 export type Part<T> = Omit<T, "setProps">;
 export type Props = RichTextEditorProps & {

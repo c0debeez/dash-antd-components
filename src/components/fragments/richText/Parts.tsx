@@ -1,7 +1,7 @@
 import React, { useContext, useState, useEffect, useRef } from "react";
 import { EditorContent, useEditorState } from "@tiptap/react";
 import { BubbleMenu, FloatingMenu } from "@tiptap/react/menus";
-import type * as P from "props/dataEntry/RichTextEditor";
+import type * as P from "props/extensions/RichTextEditor";
 import { RichContext, slot, type Part, type Context } from "./context";
 import { RichTextControlsGroup, actionName } from "./Controls";
 import { cleanHTML, stats } from "./content";

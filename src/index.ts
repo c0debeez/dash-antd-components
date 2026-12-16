@@ -106,14 +106,6 @@ import Input from "components/core/dataEntry/Input";
 import OTPInput from "components/core/dataEntry/OTPInput";
 import PasswordInput from "components/core/dataEntry/PasswordInput";
 import SearchInput from "components/core/dataEntry/SearchInput";
-import RichTextEditor from "components/core/dataEntry/RichTextEditor";
-import RichTextToolbar from "components/core/dataEntry/RichTextToolbar";
-import RichTextControlsGroup from "components/core/dataEntry/RichTextControlsGroup";
-import RichTextControl from "components/core/dataEntry/RichTextControl";
-import RichTextContent from "components/core/dataEntry/RichTextContent";
-import RichTextBubbleMenu from "components/core/dataEntry/RichTextBubbleMenu";
-import RichTextFloatingMenu from "components/core/dataEntry/RichTextFloatingMenu";
-import RichTextFooter from "components/core/dataEntry/RichTextFooter";
 import TextAreaInput from "components/core/dataEntry/TextAreaInput";
 import InputNumber from "components/core/dataEntry/InputNumber";
 import Layout from "components/core/layout/Layout";
@@ -121,6 +113,14 @@ import Link from "components/core/general/Link";
 import Listy from "components/core/dataDisplay/Listy";
 import Masonry from "components/core/layout/Masonry";
 import Markdown from "components/extensions/Markdown";
+import RichTextEditor from "components/extensions/RichTextEditor";
+import RichTextToolbar from "components/extensions/RichTextToolbar";
+import RichTextControlsGroup from "components/extensions/RichTextControlsGroup";
+import RichTextControl from "components/extensions/RichTextControl";
+import RichTextContent from "components/extensions/RichTextContent";
+import RichTextBubbleMenu from "components/extensions/RichTextBubbleMenu";
+import RichTextFloatingMenu from "components/extensions/RichTextFloatingMenu";
+import RichTextFooter from "components/extensions/RichTextFooter";
 import Mentions from "components/core/dataEntry/Mentions";
 import Menu from "components/core/navigation/Menu";
 import Message from "components/core/feedback/Message";
@@ -359,6 +359,13 @@ export {
     OTPInput,
     PasswordInput,
     SearchInput,
+    TextAreaInput,
+    InputNumber,
+    Layout,
+    Link,
+    Listy,
+    Masonry,
+    Markdown,
     RichTextEditor,
     RichTextToolbar,
     RichTextControlsGroup,
@@ -367,13 +374,6 @@ export {
     RichTextBubbleMenu,
     RichTextFloatingMenu,
     RichTextFooter,
-    TextAreaInput,
-    InputNumber,
-    Layout,
-    Link,
-    Listy,
-    Masonry,
-    Markdown,
     Mentions,
     Menu,
     Message,

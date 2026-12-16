@@ -1,9 +1,9 @@
 import React from "react";
-import type { RichTextControlProps } from "props/dataEntry/RichTextEditor";
-import { AsyncBoundary } from "../../fragments/AsyncBoundary";
+import type { RichTextControlProps } from "props/extensions/RichTextEditor";
+import { AsyncBoundary } from "../fragments/AsyncBoundary";
 
 const LazyRichTextControl = React.lazy(() =>
-    import(/* webpackChunkName: "async-rich-text" */ "../../fragments/RichTextEditor").then((module) => ({
+    import(/* webpackChunkName: "async-rich-text" */ "../fragments/RichTextEditor").then((module) => ({
         default: module.RichTextControl,
     }))
 );
@@ -12,7 +12,7 @@ const LazyRichTextControl = React.lazy(() =>
 const RichTextControl = (props: RichTextControlProps) => (
     <AsyncBoundary
         componentName="RichTextControl"
-        group="data-entry"
+        group="extensions"
         componentProps={props as unknown as Record<string, unknown>}
     >
         <LazyRichTextControl {...props} />

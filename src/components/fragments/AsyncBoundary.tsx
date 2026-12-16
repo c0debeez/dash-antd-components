@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { getContextPath, isDash3 } from "utils/dash3";
 import { FormFieldContext } from "utils/formField";
 
-type AsyncGroup = "data-entry" | "data-display" | "feedback" | "other";
+type AsyncGroup = "extensions" | "data-entry" | "data-display" | "feedback" | "other";
 
 interface AsyncBoundaryProps {
     children: React.ReactNode;

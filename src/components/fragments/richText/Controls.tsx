@@ -32,7 +32,7 @@ import {
     FontColorsOutlined,
     HighlightOutlined,
 } from "@ant-design/icons";
-import type * as P from "props/dataEntry/RichTextEditor";
+import type * as P from "props/extensions/RichTextEditor";
 import { RichContext, ToolbarContext, slot, type Part, type Group, type Options, type Context } from "./context";
 import { execute } from "./actions";
 import { safeUrl } from "./content";

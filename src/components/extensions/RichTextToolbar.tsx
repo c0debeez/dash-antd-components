@@ -1,9 +1,9 @@
 import React from "react";
-import type { RichTextToolbarProps } from "props/dataEntry/RichTextEditor";
-import { AsyncBoundary } from "../../fragments/AsyncBoundary";
+import type { RichTextToolbarProps } from "props/extensions/RichTextEditor";
+import { AsyncBoundary } from "../fragments/AsyncBoundary";
 
 const LazyRichTextToolbar = React.lazy(() =>
-    import(/* webpackChunkName: "async-rich-text" */ "../../fragments/RichTextEditor").then((module) => ({
+    import(/* webpackChunkName: "async-rich-text" */ "../fragments/RichTextEditor").then((module) => ({
         default: module.RichTextToolbar,
     }))
 );
@@ -12,7 +12,7 @@ const LazyRichTextToolbar = React.lazy(() =>
 const RichTextToolbar = (props: RichTextToolbarProps) => (
     <AsyncBoundary
         componentName="RichTextToolbar"
-        group="data-entry"
+        group="extensions"
         componentProps={props as unknown as Record<string, unknown>}
     >
         <LazyRichTextToolbar {...props} />

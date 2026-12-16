@@ -1,9 +1,9 @@
 import React from "react";
-import type { RichTextFloatingMenuProps } from "props/dataEntry/RichTextEditor";
-import { AsyncBoundary } from "../../fragments/AsyncBoundary";
+import type { RichTextFloatingMenuProps } from "props/extensions/RichTextEditor";
+import { AsyncBoundary } from "../fragments/AsyncBoundary";
 
 const LazyRichTextFloatingMenu = React.lazy(() =>
-    import(/* webpackChunkName: "async-rich-text" */ "../../fragments/RichTextEditor").then((module) => ({
+    import(/* webpackChunkName: "async-rich-text" */ "../fragments/RichTextEditor").then((module) => ({
         default: module.RichTextFloatingMenu,
     }))
 );
@@ -12,7 +12,7 @@ const LazyRichTextFloatingMenu = React.lazy(() =>
 const RichTextFloatingMenu = (props: RichTextFloatingMenuProps) => (
     <AsyncBoundary
         componentName="RichTextFloatingMenu"
-        group="data-entry"
+        group="extensions"
         componentProps={props as unknown as Record<string, unknown>}
     >
         <LazyRichTextFloatingMenu {...props} />
