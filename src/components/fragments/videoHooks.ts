@@ -104,7 +104,7 @@ export function useVideoStatus(
             if (!m || m.paused || m.ended || ["playing", "canplay", "seeked", "error"].includes(name ?? ""))
                 buffering = false;
             started = started || (!!m && (!m.paused || m.currentTime > 0));
-            const pip = !!m && document.pictureInPictureElement === m,
+            const pip = !!m && (document.pictureInPictureElement === m || m.ownerDocument !== document),
                 fullscreen = !!root.current && document.fullscreenElement === root.current;
             set({ playing: !!m && !m.paused, ended: !!m?.ended, started, buffering, pip, fullscreen });
             const values = {
@@ -123,12 +123,12 @@ export function useVideoStatus(
             if (Object.keys(delta).length) props.setProps(delta);
             if (name === "fullscreenchange") {
                 if ("fullscreen" in delta) publish(name, { fullscreen });
-            } else if (name === "enterpictureinpicture" || name === "leavepictureinpicture")
+            } else if (name === "enterpictureinpicture" || name === "leavepictureinpicture" || name === "dacpipchange")
                 publish("pictureinpicturechange", { pictureInPicture: pip });
             else if (name && !["play", "pause", "ended", "error"].includes(name)) publish(name);
         };
         const events =
-            "enterpictureinpicture leavepictureinpicture resize loadedmetadata play pause ended waiting playing seeking seeked canplay error volumechange ratechange".split(
+            "dacpipchange enterpictureinpicture leavepictureinpicture resize loadedmetadata play pause ended waiting playing seeking seeked canplay error volumechange ratechange".split(
                 " "
             );
         sync();

@@ -1,14 +1,8 @@
 import React from "react";
 import { Button, Dropdown, Slider, Tooltip, theme } from "antd";
 import { FastBackwardOutlined, FastForwardOutlined } from "@ant-design/icons";
-import {
-    PlayIcon,
-    PauseIcon,
-    RestartIcon,
-    VolumeHighIcon,
-    VolumeLowIcon,
-    VolumeOffIcon,
-} from "@videojs/react/icons/neutral";
+import { PlayIcon, PauseIcon } from "@videojs/react/icons/compat";
+import { RestartIcon, VolumeHighIcon, VolumeLowIcon, VolumeOffIcon } from "@videojs/react/icons/neutral";
 import "./MediaControls.css";
 import type * as P from "props/extensions/Audio";
 import {
@@ -55,16 +49,19 @@ export function MediaPlayButton(p: Part<P.AudioPlayButtonProps>) {
     const a = usePlayer("play pause ended");
     if (!a) return null;
     const m = a.media;
+    const size = p.size ?? a.size;
+    const pixels = size === "small" ? 18 : size === "large" ? 26 : 22;
+    const iconProps = { width: pixels, height: pixels, shapeRendering: "geometricPrecision" };
     return button(
         a,
         p,
         "playButton",
         m?.ended ? a.label("Replay", "重新播放") : m && !m.paused ? a.label("Pause", "暂停") : a.label("Play", "播放"),
         m?.ended
-            ? (p.replayIcon ?? <RestartIcon />)
+            ? (p.replayIcon ?? <RestartIcon {...iconProps} />)
             : m && !m.paused
-              ? (p.pauseIcon ?? <PauseIcon />)
-              : (p.playIcon ?? <PlayIcon />),
+              ? (p.pauseIcon ?? <PauseIcon {...iconProps} />)
+              : (p.playIcon ?? <PlayIcon {...iconProps} />),
         () => {
             if (!m) return;
             if (m.paused || m.ended)
@@ -193,6 +190,7 @@ export function MediaSpeedControl(p: Part<P.AudioSpeedControlProps>) {
 
 export function MediaTimeDisplay(p: Part<P.AudioTimeDisplayProps>) {
     const a = usePlayer("timeupdate durationchange seeked");
+    const { token } = theme.useToken();
     if (!a) return null;
     const now = a.media?.currentTime ?? 0;
     const duration = a.media?.duration ?? NaN;
@@ -213,8 +211,9 @@ export function MediaTimeDisplay(p: Part<P.AudioTimeDisplayProps>) {
             {...slot(a, "timeDisplay", p, {
                 whiteSpace: "nowrap",
                 fontVariantNumeric: "tabular-nums",
-                fontFamily: "ui-monospace, SFMono-Regular, Consolas, monospace",
-                fontSize: a.size === "small" ? 11 : a.size === "large" ? 15 : 13,
+                fontFamily: token.fontFamily,
+                fontSize:
+                    a.size === "small" ? token.fontSizeSM : a.size === "large" ? token.fontSizeLG : token.fontSize,
             })}
         >
             {times[p.mode ?? "both"]}

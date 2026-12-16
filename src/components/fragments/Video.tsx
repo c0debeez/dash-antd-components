@@ -8,6 +8,7 @@ import { useMediaLocale } from "./mediaLocale";
 import { mediaAccent, MediaContext, slot } from "./mediaContext";
 import { VideoContext, VideoControls, VideoLoading, type VideoState } from "./VideoControls";
 import { handleVideoKey, useCaptions, useVideoStatus } from "./videoHooks";
+import { useVideoPiP } from "./videoPiP";
 export * from "./VideoControls";
 import { HLS_MIME_TYPE, resolveVideoSourceType } from "./videoSource";
 
@@ -75,9 +76,10 @@ export function Video(p: VideoProps) {
     const root = useRef<HTMLDivElement>(null);
     const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
     const m = bridge.element as HTMLVideoElement | null;
+    const pip = useVideoPiP(m, p.allowPiP !== false, Boolean(controls || children != null), reportError);
     const status = useVideoStatus(m, root, p, bridge.publish);
     const language = p.captionLanguage ?? tracks?.find((t) => t.default)?.srcLang ?? "";
-    const caption = useCaptions(m, language, status.pip, tracks);
+    const caption = useCaptions(m, language, status.pip && !pip.inWindow, tracks);
     const overlay = variant === "overlay" || variant === "floating";
     const disabled = p.disabled ?? componentDisabled ?? false;
     const [idle, setIdle] = useState(false);
@@ -119,7 +121,7 @@ export function Video(p: VideoProps) {
             }
         },
         toggleFullscreen:
-            p.allowFullscreen !== false && document.fullscreenEnabled
+            !pip.inWindow && p.allowFullscreen !== false && document.fullscreenEnabled
                 ? () => {
                       const el = root.current;
                       if (el)
@@ -128,16 +130,7 @@ export function Video(p: VideoProps) {
                           ).catch(() => reportError("Fullscreen unavailable"));
                   }
                 : undefined,
-        togglePiP:
-            p.allowPiP !== false && document.pictureInPictureEnabled && m?.requestPictureInPicture
-                ? () => {
-                      void (
-                          document.pictureInPictureElement === m
-                              ? document.exitPictureInPicture()
-                              : m.requestPictureInPicture()
-                      ).catch(() => reportError("Picture-in-picture unavailable"));
-                  }
-                : undefined,
+        togglePiP: pip.togglePiP,
         fail: reportError,
         label: (en, zh) => (mediaLocale.startsWith("zh") ? zh : en),
         color: p.color ?? mediaAccent,
@@ -238,13 +231,13 @@ export function Video(p: VideoProps) {
                 <VideoLoading />
             </>
         ) : null);
-    return (
+    return pip.render(
         <div
             {...slot(player, "root", p, {
                 position: bg ? "absolute" : "relative",
                 inset: bg ? 0 : undefined,
                 width: "100%",
-                height: bg ? "100%" : undefined,
+                height: pip.inWindow ? "100dvh" : bg ? "100%" : undefined,
                 pointerEvents: bg ? "none" : undefined,
                 display: p.hidden ? "none" : "flex",
                 flexDirection: "column",
@@ -252,7 +245,7 @@ export function Video(p: VideoProps) {
                 fontFamily: token.fontFamily,
                 color: token.colorText,
                 border: variant === "outlined" ? "1px solid " + token.colorBorderSecondary : undefined,
-                borderRadius: bg || status.fullscreen ? 0 : token.borderRadiusLG,
+                borderRadius: bg || status.fullscreen || pip.inWindow ? 0 : token.borderRadiusLG,
                 background: variant === "outlined" ? token.colorBgContainer : "transparent",
             })}
             ref={root}
@@ -277,8 +270,11 @@ export function Video(p: VideoProps) {
                                     position: "relative",
                                     background: "#000",
                                     width: "100%",
-                                    aspectRatio: bg || status.fullscreen ? undefined : (p.aspectRatio ?? "16 / 9"),
-                                    flex: bg || status.fullscreen ? "1 1 0" : undefined,
+                                    aspectRatio:
+                                        bg || status.fullscreen || pip.inWindow
+                                            ? undefined
+                                            : (p.aspectRatio ?? "16 / 9"),
+                                    flex: bg || status.fullscreen || pip.inWindow ? "1 1 0" : undefined,
                                     minHeight: 0,
                                     overflow: "hidden",
                                     color: "#fff",
