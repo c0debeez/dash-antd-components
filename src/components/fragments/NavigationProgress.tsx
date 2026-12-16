@@ -48,7 +48,7 @@ const NavigationProgress = ({
     spinnerSelector = '[role="spinner"]',
     positionUsing = "",
     color,
-    size = 3,
+    size = 1,
     zIndex = 9999,
     loading_state,
     ...others
