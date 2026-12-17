@@ -1,29 +1,22 @@
 import json
+from importlib.resources import files
 
 import pytest
 
 import dash_antd_components as dac
-from dash_antd_components.themes.chart import THEMES, get_theme
+
+PALETTES = json.loads(files(dac).joinpath("chart-palettes.json").read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("name", THEMES)
-def test_chart_theme_color_order_and_serialization(name):
-    theme = get_theme(name)
-    assert "type" not in theme
-    assert theme["view"] != theme["dacDark"]["view"]
-    for variant in [theme, theme["dacDark"]]:
-        assert variant["color"] == variant["category10"][0]
-        assert variant["category10"] == variant["category20"][:10]
-        assert len(set(variant["category20"])) == 20
+def test_chart_palette_catalog():
+    assert list(PALETTES) == ["default", "academy", "lagoon", "amber", "mint", "coral", "iris"]
+    for variants in PALETTES.values():
+        assert variants["light"]["background"] != variants["dark"]["background"]
+        for palette in variants.values():
+            assert len(set(palette["colors"])) == 10
+
+
+@pytest.mark.parametrize("theme", [*PALETTES, "classicDark", {"color": "#008665", "dacDark": {"color": "#42DEAE"}}])
+def test_chart_theme_serialization(theme):
     chart = dac.Chart(options={"type": "interval", "theme": theme})
     assert json.loads(json.dumps(chart.to_plotly_json()))["props"]["options"]["theme"] == theme
-
-
-def test_chart_themes_are_independent():
-    theme = get_theme()
-    theme["category10"].clear()
-    theme["axis"]["labelFill"] = "red"
-    assert len(get_theme()["category10"]) == 10
-    assert get_theme()["axis"]["labelFill"] != "red"
-    with pytest.raises(ValueError, match="Unknown chart theme"):
-        get_theme("unknown")  # type: ignore[arg-type]

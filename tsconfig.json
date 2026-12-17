@@ -2,24 +2,17 @@
     "compilerOptions": {
         "jsx": "react",
         "paths": {
-            "*": [
-                "./src/*"
-            ]
+            "*": ["./src/*"]
         },
         "inlineSources": false,
         "sourceMap": false,
         "target": "es2020",
-        "lib": [
-            "es2020",
-            "dom",
-            "dom.iterable"
-        ],
+        "lib": ["es2020", "dom", "dom.iterable"],
         "module": "esnext",
         "moduleResolution": "bundler",
+        "resolveJsonModule": true,
         "skipLibCheck": true,
         "allowSyntheticDefaultImports": true
     },
-    "exclude": [
-        "node_modules"
-    ]
+    "exclude": ["node_modules"]
 }

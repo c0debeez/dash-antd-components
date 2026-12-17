@@ -20,6 +20,7 @@ import { useImageExport } from "./useImageExport";
 import ImageExportButton from "./ImageExportButton";
 import { rasterizeChart } from "./chartImageExport";
 import { observeChartTooltip, usesNativeTooltipBounds } from "./chartTooltip";
+import { getChartTheme } from "./chartTheme";
 import "./Chart.css";
 
 const AntVChart = extend(Runtime, { ...stdlib(), ...extensionPlotlib() });
@@ -482,6 +483,9 @@ const Chart = (props: ChartProps) => {
         >;
         const autoFit = resolveResponsive(responsiveRef.current, resolvedOptions);
         let spec: Record<string, unknown> = { ...resolvedOptions, autoFit };
+        if (typeof spec.theme === "string") {
+            spec.theme = getChartTheme(spec.theme, defaultThemeRef.current.type === "classicDark");
+        }
         if (spec.theme === undefined) {
             spec.theme = defaultThemeRef.current;
         } else if (isRecord(spec.theme)) {

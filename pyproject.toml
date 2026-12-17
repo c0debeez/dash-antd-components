@@ -22,7 +22,7 @@ dependencies = [
 "Source" = "https://github.com/c0debeez/dash-antd-components"
 
 [tool.setuptools]
-packages = ["dash_antd_components", "dash_antd_components.prompts", "dash_antd_components.themes", "dash_antd_components.validators"]
+packages = ["dash_antd_components", "dash_antd_components.prompts", "dash_antd_components.validators"]
 include-package-data = true
 
 [tool.setuptools.package-data]
