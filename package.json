@@ -43,7 +43,7 @@
         "publish:pypi:dry-run": "uv publish --dry-run dist/*",
         "publish:pypi": "uv publish dist/*",
         "publish:npm": "npm publish --access public",
-        "clean": "rimraf build/ dist/ dash_antd_components.egg-info/ && find dash_antd_components -maxdepth 1 -type f ! -name '__init__.py' ! -name 'icons.py' -delete"
+        "clean": "rimraf --glob build/ dist/ dash_ant_design.egg-info/ dash_antd_components.egg-info/ 'dash_antd_components/{[A-Z]*.py,_imports_.py,*.js,*.js.map,metadata.json,package-info.json,py.typed}'"
     },
     "devDependencies": {
         "@plotly/webpack-dash-dynamic-import": "^1.3.0",

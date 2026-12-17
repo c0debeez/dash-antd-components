@@ -54,6 +54,29 @@ if __name__ == "__main__":
 
 Run `python app.py` and open [http://127.0.0.1:8050](http://127.0.0.1:8050).
 
+## Chart themes
+
+Choose a chart palette with `get_theme(name)`: `default`, `academy`, `lagoon`,
+`amber`, `mint`, `coral` or `iris` (available in the source checkout).
+All presets follow the nearest ConfigProvider's light or dark mode.
+Each call returns a fresh dictionary. Customize dark overrides under `dacDark`.
+
+![Seven chart palettes in light and dark mode](assets/chart-themes.png)
+
+```python
+import dash_antd_components as dac
+from dash_antd_components.themes.chart import get_theme
+
+chart = dac.Chart(
+    options={
+        "type": "interval",
+        "theme": get_theme("mint"),
+        "data": [{"region": "Asia", "sales": 34}, {"region": "Europe", "sales": 25}],
+        "encode": {"x": "region", "y": "sales", "color": "region"},
+    }
+)
+```
+
 ## Documentation
 
 Browse the [interactive examples and API reference](https://www.dash-antd-components.com).

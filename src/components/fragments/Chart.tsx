@@ -487,12 +487,15 @@ const Chart = (props: ChartProps) => {
         } else if (isRecord(spec.theme)) {
             // An explicit G2 theme must not inherit the opposite color scheme.
             const base = defaultThemeRef.current;
-            const type = spec.theme.type;
+            const { dacDark, ...theme } = spec.theme;
+            const type = theme.type;
             const override = type !== base.type && (type === "classic" || type === "classicDark");
+            const dark = (type ?? base.type) === "classicDark";
             spec.theme = merge(
                 {},
                 override ? withFontFamily(type === "classicDark" ? ClassicDark() : Classic(), token.fontFamily) : base,
-                spec.theme
+                theme,
+                dark && isRecord(dacDark) ? dacDark : {}
             );
         }
         if (responsiveRef.current === true) {
