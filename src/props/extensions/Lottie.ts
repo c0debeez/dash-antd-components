@@ -15,10 +15,20 @@ export interface LottieProps extends DashBaseProps {
     speed?: number;
     /** Playback direction. Defaults to forward. */
     direction?: "forward" | "reverse";
-    /** Renderer used by lottie-web. Defaults to svg. */
-    renderer?: "svg" | "canvas" | "html";
-    /** JSON-safe renderer-specific settings passed to lottie-web. */
-    rendererSettings?: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    /** SVG settings for the lightweight Lottie renderer, including sizing and accessible labels. */
+    rendererSettings?: {
+        imagePreserveAspectRatio?: string;
+        className?: string;
+        title?: string;
+        description?: string;
+        preserveAspectRatio?: string;
+        progressiveLoad?: boolean;
+        hideOnTransparent?: boolean;
+        viewBoxOnly?: boolean;
+        viewBoxSize?: string;
+        focusable?: boolean;
+        filterSize?: { width: string; height: string; x: string; y: string };
+    };
     /** Initial playable frame range as [start, end]. */
     segment?: number[];
     /** Base URL for external image assets referenced by the animation. */

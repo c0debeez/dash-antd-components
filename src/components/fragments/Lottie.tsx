@@ -1,4 +1,4 @@
-import { Lottie as ReactLottie } from "lottie-react";
+import { LottieLight } from "lottie-react";
 import type {
     LottieHandle,
     LottieSeekTarget as ReactLottieSeekTarget,
@@ -18,7 +18,6 @@ const Lottie = ({
     loop = true,
     speed = 1,
     direction = "forward",
-    renderer = "svg",
     rendererSettings,
     segment,
     assetsPath,
@@ -155,7 +154,7 @@ const Lottie = ({
     );
 
     return (
-        <ReactLottie
+        <LottieLight
             {...forwardedAttributes}
             id={id}
             className={className}
@@ -171,7 +170,6 @@ const Lottie = ({
             loop={loop}
             speed={speed}
             direction={direction}
-            renderer={renderer}
             rendererSettings={rendererSettings}
             segment={segment as [number, number] | undefined}
             assetsPath={assetsPath}

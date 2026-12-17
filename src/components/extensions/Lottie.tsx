@@ -6,7 +6,7 @@ const LazyLottie = React.lazy(
     () => import(/* webpackChunkName: "async-lottie" */ "../fragments/async/extensions/Lottie")
 );
 
-/** Lottie animation renderer with Dash-compatible playback controls and lifecycle state. */
+/** Lightweight SVG animation player with Dash playback controls. Expressions and advanced effects are not supported. */
 const Lottie = (props: LottieProps) => (
     <AsyncBoundary
         componentName="Lottie"

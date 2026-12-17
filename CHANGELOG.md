@@ -9,6 +9,8 @@
 
 ### Changed
 
+- Use the lightweight SVG engine for Lottie animations.
+
 - **Breaking:** Replace `LoadingBar` with `NavigationProgress`. Use percentages (0-100) for `progress` and `trickleRate`, `initialProgress` instead of `minimum`, `size` instead of `height`, and `stepInterval` instead of `trickleSpeed`. Control individual instances with `command` or render inline with `withinPortal=False`.
 
 - **Breaking:** Replace `VideoPlayer` with `Video`. Compose video controls, captions, overlays, posters and loading indicators with 14 child components.
@@ -22,6 +24,8 @@
 - Load waveforms and spectra on demand. Support per-track peak URLs and cache reduced waveforms. Fall back to the timeline for files over 32 MiB or the default 10-minute decode limit.
 
 ### Removed
+
+- **Breaking:** Remove Lottie's `renderer` prop and support for Canvas, HTML, expressions and advanced effects. Omit `renderer` and use SVG-compatible JSON with expressions baked into keyframes.
 
 - **Breaking:** Remove `Mermaid` and the `Markdown.mermaid` option. `Markdown` and `Highlight` still highlight Mermaid source without loading a diagram renderer.
 

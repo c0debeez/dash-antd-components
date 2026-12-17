@@ -194,12 +194,24 @@ def test_visualization_first_load_budgets():
         assert size <= kib * 1024, f"{names}: {size / 1024:.1f} KiB exceeds {kib} KiB"
 
 
+def test_lottie_svg_contract():
+    settings = {"title": "Orbit", "preserveAspectRatio": "xMidYMid meet"}
+    animation = dac.Lottie(src="animation.json", rendererSettings=settings)
+    assert animation.to_plotly_json()["props"]["rendererSettings"] == settings
+    assert "renderer" not in animation.available_properties
+    assert "renderer" not in component_metadata()["Lottie"]["props"]
+    assert "async-lottie.js" in {
+        resource["relative_package_path"] for resource in dac._js_dist if resource.get("async") == "lazy"
+    }
+
+
 def test_visualization_and_highlight_transfer_budgets():
     # Production gzip sizes (KiB), with about 10% headroom for dependency patches.
     budgets = {
         "chart": 250,
         "chart-ava": 47,
         "infographic": 270,
+        "lottie": 60,
         "sheet": 160,
         "viz-canvas-shared": 155,
         "viz-shared": 80,
