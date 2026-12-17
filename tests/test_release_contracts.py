@@ -45,7 +45,7 @@ def test_public_component_inventory_is_synchronized():
     metadata = component_metadata()
     exports = typescript_exports()
 
-    assert len(dac.__all__) == 190
+    assert len(dac.__all__) == 182
     assert len(dac.__all__) == len(set(dac.__all__))
     assert set(dac.__all__) == set(_imports_.__all__) == set(metadata) == exports
     assert {"Chart", "Sheet", "Audio", "Video"} <= exports
@@ -142,11 +142,13 @@ def test_generated_async_resources_match_packaged_chunks():
 
     assert packaged == registered
     assert "async-other.js" not in packaged
+    assert not any(name.startswith("async-rich-text") for name in packaged)
+    assert not any(name.startswith("RichText") for name in vars(dac))
+    assert not list(PACKAGE.glob("RichText*.py"))
     assert {
         "async-chart.js",
         "async-chart-ava.js",
         "async-json-tree.js",
-        "async-rich-text.js",
         "async-sheet.js",
         "async-viz-shared.js",
         "async-viz-canvas-shared.js",

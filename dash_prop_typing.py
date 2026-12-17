@@ -871,12 +871,6 @@ custom_imports: dict[str, list[str]] = {
 observer_target_prop = _static_type("typing.Union[str, typing.Mapping[str, typing.Union[str, int, float, bool]]]")
 
 custom_props: dict[str, dict[str, TypeGenerator]] = {
-    "RichTextEditor": _with_semantic_styles({
-        "toolbar": _static_type(
-            "typing.Union[bool, typing.Literal['minimal', 'basic', 'full'], typing.Mapping[str, typing.Any], "
-            "typing.Sequence[typing.Sequence[typing.Union[str, typing.Mapping[str, typing.Any]]]]]"
-        ),
-    }),
     "SizeObserver": _with_style({"target": observer_target_prop}),
     "ViewObserver": _with_style({"target": observer_target_prop, "root": observer_target_prop}),
     "ScrollArea": _with_style({"scrollTo": _static_type("ScrollAreaCommand")}),

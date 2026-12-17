@@ -4,8 +4,6 @@
 
 ### Added
 
-- Add `RichTextEditor` and seven composable editor controls with HTML, JSON and Markdown input, Ant Design form binding and configurable toolbars.
-
 - Add `JsonTree` to browse, search, copy and edit JSON with controlled expansion, array grouping and virtual scrolling.
 - Add `Marquee` for continuous scrolling, responsive spacing and direction, masked edges, tilted planes and circular layouts.
 

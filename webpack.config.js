@@ -5,7 +5,7 @@ const WebpackDashDynamicImport = require("@plotly/webpack-dash-dynamic-import");
 const dashLibraryName = "dash_antd_components";
 const visualizationChunks = new Set(["async-chart", "async-chart-ava", "async-infographic", "async-sheet"]);
 const canvasChunks = new Set(["async-chart", "async-sheet"]);
-const highlightChunks = new Set(["async-highlight", "async-markdown", "async-rich-text-code"]);
+const highlightChunks = new Set(["async-highlight", "async-markdown"]);
 const mediaChunks = new Set(["async-audio", "async-video"]);
 const dndChunks = new Set(["async-dnd", "async-sheet"]);
 

@@ -113,14 +113,6 @@ import Link from "components/core/general/Link";
 import Listy from "components/core/dataDisplay/Listy";
 import Masonry from "components/core/layout/Masonry";
 import Markdown from "components/extensions/Markdown";
-import RichTextEditor from "components/extensions/RichTextEditor";
-import RichTextToolbar from "components/extensions/RichTextToolbar";
-import RichTextControlsGroup from "components/extensions/RichTextControlsGroup";
-import RichTextControl from "components/extensions/RichTextControl";
-import RichTextContent from "components/extensions/RichTextContent";
-import RichTextBubbleMenu from "components/extensions/RichTextBubbleMenu";
-import RichTextFloatingMenu from "components/extensions/RichTextFloatingMenu";
-import RichTextFooter from "components/extensions/RichTextFooter";
 import Mentions from "components/core/dataEntry/Mentions";
 import Menu from "components/core/navigation/Menu";
 import Message from "components/core/feedback/Message";
@@ -236,7 +228,6 @@ setPersistence(Switch, ["checked"]);
 setPersistence(Table, ["selectedRowKeys", "expandedRowKeys"]);
 setPersistence(Tabs, ["activeKey"]);
 setPersistence(Text, ["editableText"]);
-setPersistence(RichTextEditor, ["value"]);
 setPersistence(TextAreaInput, ["value"]);
 setPersistence(TimePicker, ["value"]);
 setPersistence(TimeRangePicker, ["value"]);
@@ -366,14 +357,6 @@ export {
     Listy,
     Masonry,
     Markdown,
-    RichTextEditor,
-    RichTextToolbar,
-    RichTextControlsGroup,
-    RichTextControl,
-    RichTextContent,
-    RichTextBubbleMenu,
-    RichTextFloatingMenu,
-    RichTextFooter,
     Mentions,
     Menu,
     Message,
