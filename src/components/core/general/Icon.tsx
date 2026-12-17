@@ -6,23 +6,8 @@ import { IconProps } from "props/general/Icon";
 import { renderDashSlotAtPath } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
+import { resolveIcon } from "../../fragments/icons/generated/registry";
 import "./Icon.css";
-
-const AsyncOutlinedIcon = React.lazy(
-    () => import(/* webpackChunkName: "async-icon-outlined" */ "../../fragments/icons/IconOutlined")
-);
-const AsyncFilledIcon = React.lazy(
-    () => import(/* webpackChunkName: "async-icon-filled" */ "../../fragments/icons/IconFilled")
-);
-const AsyncTwoToneIcon = React.lazy(
-    () => import(/* webpackChunkName: "async-icon-twotone" */ "../../fragments/icons/IconTwoTone")
-);
-
-const ICON_VARIANTS = {
-    outlined: AsyncOutlinedIcon,
-    filled: AsyncFilledIcon,
-    twotone: AsyncTwoToneIcon,
-} as const;
 
 const placeholder = (
     <span
@@ -117,19 +102,13 @@ const CustomComponentIcon = ({
     );
 };
 
-const iconVariant = (icon?: string): keyof typeof ICON_VARIANTS => {
-    if (icon?.endsWith("-filled")) return "filled";
-    if (icon?.endsWith("-twotone")) return "twotone";
-    return "outlined";
-};
-
 /** Ant Design built-in or custom SVG icon. */
 const Icon = ({ children, icon, twoToneColor, ...props }: IconProps) => {
     if (children !== undefined && children !== null) {
         return <CustomComponentIcon {...props}>{children}</CustomComponentIcon>;
     }
 
-    const VariantIcon = ICON_VARIANTS[iconVariant(icon)];
+    const VariantIcon = resolveIcon(icon);
     return (
         <AsyncBoundary componentName="Icon" group="data-display" componentProps={props} fallback={placeholder}>
             <VariantIcon {...props} icon={icon} twoToneColor={twoToneColor} />

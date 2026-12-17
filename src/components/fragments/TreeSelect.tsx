@@ -12,6 +12,7 @@ import {
 } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
 import { isPlainObject, resolveProp } from "utils/funcs";
+import { resolveIcon } from "./icons/generated/registry";
 import { AsyncBoundary } from "./AsyncBoundary";
 
 type TreeSelectDashProps = TreeSelectProps & {
@@ -33,22 +34,8 @@ type PendingTreeLoad = {
     timeout: ReturnType<typeof setTimeout>;
 };
 
-const AsyncOutlinedIcon = React.lazy(
-    () => import(/* webpackChunkName: "async-icon-outlined" */ "./icons/IconOutlined")
-) as React.ComponentType<Partial<IconProps>>;
-const AsyncFilledIcon = React.lazy(
-    () => import(/* webpackChunkName: "async-icon-filled" */ "./icons/IconFilled")
-) as React.ComponentType<Partial<IconProps>>;
-const AsyncTwoToneIcon = React.lazy(
-    () => import(/* webpackChunkName: "async-icon-twotone" */ "./icons/IconTwoTone")
-) as React.ComponentType<Partial<IconProps>>;
-
 const TreeNodeIcon = ({ icon }: { icon: string }) => {
-    const VariantIcon = icon.endsWith("-filled")
-        ? AsyncFilledIcon
-        : icon.endsWith("-twotone")
-          ? AsyncTwoToneIcon
-          : AsyncOutlinedIcon;
+    const VariantIcon = resolveIcon(icon) as React.ComponentType<Partial<IconProps>>;
     return (
         <AsyncBoundary componentName="TreeSelectIcon" group="data-entry" fallback={null}>
             <VariantIcon icon={icon as IconProps["icon"]} />
