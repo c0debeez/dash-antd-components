@@ -148,7 +148,12 @@ def test_generated_async_resources_match_packaged_chunks():
     assert {
         "async-chart.js",
         "async-chart-ava.js",
+        "async-count.js",
+        "async-event-source.js",
         "async-json-tree.js",
+        "async-menu.js",
+        "async-menu-shared.js",
+        "async-sanitizer.js",
         "async-sheet.js",
         "async-viz-shared.js",
         "async-viz-canvas-shared.js",
@@ -161,6 +166,12 @@ def test_generated_async_resources_match_packaged_chunks():
         assert 'webpackChunkName: "async-sheet"' in source
     assert not any(re.fullmatch(r"async-(?:g2|s2)(?:-.+)?\.js", name) for name in packaged)
     assert all(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*\.js", name) for name in packaged)
+
+
+def test_main_entry_transfer_budget():
+    bundle = PACKAGE / "dash_antd_components.js"
+    size = len(gzip.compress(bundle.read_bytes(), compresslevel=6))
+    assert size <= 200 * 1024, f"{bundle.name}: {size / 1024:.1f} KiB exceeds 200 KiB"
 
 
 def test_visualization_and_highlight_transfer_budgets():

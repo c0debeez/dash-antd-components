@@ -1,5 +1,4 @@
 import React, { useEffect, useId, useRef } from "react";
-import DOMPurify from "dompurify";
 import { theme as antdTheme } from "antd";
 import { NavigationProgressProps } from "props/extensions/NavigationProgress";
 import { getLoadingStateTree } from "utils/dash3";
@@ -54,6 +53,23 @@ const NavigationProgress = ({
 }: NavigationProgressProps) => {
     const { token } = antdTheme.useToken();
     const instanceId = useId();
+    const customTemplate = template !== undefined;
+    const [purifier, setPurifier] = React.useState<typeof import("dompurify").default>();
+    useEffect(() => {
+        if (!customTemplate || purifier) return;
+        let active = true;
+        void import(/* webpackChunkName: "async-template" */ "dompurify").then(
+            ({ default: sanitize }) => {
+                if (active) setPurifier(() => sanitize);
+            },
+            (error) => {
+                if (active) console.error("NavigationProgress: failed to load template sanitizer", error);
+            }
+        );
+        return () => {
+            active = false;
+        };
+    }, [customTemplate, purifier]);
     const isLoading = getLoadingStateTree(loading_state);
     const value = typeof progress === "number" && Number.isFinite(progress) ? clamp(progress) : null;
     const host = useRef<HTMLDivElement>(null);
@@ -89,14 +105,15 @@ const NavigationProgress = ({
         root.setAttribute("aria-label", "Navigation");
 
         if (template === undefined) root.innerHTML = defaultTemplate;
-        else
+        else if (purifier)
             root.append(
-                DOMPurify.sanitize(template, {
+                purifier.sanitize(template, {
                     RETURN_DOM_FRAGMENT: true,
                     USE_PROFILES: { html: true },
                     FORBID_TAGS: ["style", "form", "input", "button"],
                 })
             );
+        else return;
         const bar = findTarget<HTMLElement>(root, barSelector);
         if (!bar) return;
         bar.classList.add("bar");
@@ -104,7 +121,7 @@ const NavigationProgress = ({
         if (!showSpinner) spinner?.remove();
         else spinner?.classList.add("spinner");
         indicator.current = { root, bar };
-    }, [instanceId, parent, template, barSelector, spinnerSelector, showSpinner]);
+    }, [instanceId, parent, template, purifier, barSelector, spinnerSelector, showSpinner]);
 
     useEffect(() => {
         const current = indicator.current;
@@ -121,6 +138,7 @@ const NavigationProgress = ({
         instanceId,
         parent,
         template,
+        purifier,
         barSelector,
         spinnerSelector,
         showSpinner,
@@ -240,6 +258,7 @@ const NavigationProgress = ({
         instanceId,
         parent,
         template,
+        purifier,
         barSelector,
         spinnerSelector,
         showSpinner,

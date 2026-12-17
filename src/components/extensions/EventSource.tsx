@@ -1,6 +1,10 @@
 import React from "react";
 import { EventSourceProps } from "props/extensions/EventSource";
-import EventSourceRuntime from "../fragments/EventSource";
+import { AsyncBoundary } from "../fragments/AsyncBoundary";
+
+const EventSourceRuntime = React.lazy(
+    () => import(/* webpackChunkName: "async-event-source" */ "../fragments/EventSource")
+);
 
 /** EventSource */
 const EventSource = ({
@@ -20,23 +24,30 @@ const EventSource = ({
     maxEventSize = 1048576,
     ...props
 }: EventSourceProps) => (
-    <EventSourceRuntime
-        {...props}
-        events={events}
-        immediate={immediate}
-        autoReconnect={autoReconnect}
-        reconnectDelay={reconnectDelay}
-        reconnectMaxDelay={reconnectMaxDelay}
-        retryUnsafeMethods={retryUnsafeMethods}
-        method={method}
-        openWhenHidden={openWhenHidden}
-        streamDataEnabled={streamDataEnabled}
-        streamDataMaxLength={streamDataMaxLength}
-        streamDataThrottle={streamDataThrottle}
-        messageThrottle={messageThrottle}
-        messageBatchSize={messageBatchSize}
-        maxEventSize={maxEventSize}
-    />
+    <AsyncBoundary
+        componentName="EventSource"
+        group="other"
+        fallback={null}
+        componentProps={props as unknown as Record<string, unknown>}
+    >
+        <EventSourceRuntime
+            {...props}
+            events={events}
+            immediate={immediate}
+            autoReconnect={autoReconnect}
+            reconnectDelay={reconnectDelay}
+            reconnectMaxDelay={reconnectMaxDelay}
+            retryUnsafeMethods={retryUnsafeMethods}
+            method={method}
+            openWhenHidden={openWhenHidden}
+            streamDataEnabled={streamDataEnabled}
+            streamDataMaxLength={streamDataMaxLength}
+            streamDataThrottle={streamDataThrottle}
+            messageThrottle={messageThrottle}
+            messageBatchSize={messageBatchSize}
+            maxEventSize={maxEventSize}
+        />
+    </AsyncBoundary>
 );
 
 export default EventSource;

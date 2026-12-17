@@ -73,7 +73,7 @@ module.exports = (env = {}) => {
         optimization: {
             minimize: true,
             chunkIds: "named",
-            moduleIds: "named",
+            moduleIds: isDevelopment ? "named" : "deterministic",
             concatenateModules: true,
             minimizer: [
                 new TerserPlugin({
@@ -94,6 +94,20 @@ module.exports = (env = {}) => {
                 cacheGroups: {
                     default: false,
                     defaultVendors: false,
+                    sanitizer: {
+                        name: "async-sanitizer",
+                        test: /[\\/]node_modules[\\/]dompurify[\\/]/,
+                        priority: 40,
+                        enforce: true,
+                    },
+                    menuShared: {
+                        name: "async-menu-shared",
+                        test: /[\\/]node_modules[\\/](?:antd[\\/]es[\\/]menu|@rc-component[\\/](?:menu|overflow))[\\/]/,
+                        minChunks: 2,
+                        priority: 35,
+                        reuseExistingChunk: true,
+                        enforce: true,
+                    },
                     antvCanvasShared: {
                         name: "async-viz-canvas-shared",
                         test: /[\\/]node_modules[\\/](?:@antv[\\/](?:g|g-[^\\/]+)|html2canvas|gl-matrix)[\\/]/,
