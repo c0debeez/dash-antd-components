@@ -1,13 +1,20 @@
+const fs = require("fs");
 const path = require("path");
 const TerserPlugin = require("terser-webpack-plugin");
 const WebpackDashDynamicImport = require("@plotly/webpack-dash-dynamic-import");
 
 const dashLibraryName = "dash_antd_components";
-const visualizationChunks = new Set(["async-chart", "async-chart-ava", "async-infographic", "async-sheet"]);
+const visualizationChunks = new Set([
+    "async-chart",
+    "async-chart-ava",
+    "async-infographic",
+    "async-sheet",
+    "async-sheet-switcher",
+]);
 const canvasChunks = new Set(["async-chart", "async-sheet"]);
 const highlightChunks = new Set(["async-highlight", "async-markdown"]);
 const mediaChunks = new Set(["async-audio", "async-video"]);
-const dndChunks = new Set(["async-dnd", "async-sheet"]);
+const dndChunks = new Set(["async-dnd", "async-sheet-switcher"]);
 
 module.exports = (env = {}) => {
     const isDevelopment = env.development === true || env.development === "true";
@@ -110,11 +117,19 @@ module.exports = (env = {}) => {
                     },
                     antvCanvasShared: {
                         name: "async-viz-canvas-shared",
-                        test: /[\\/]node_modules[\\/](?:@antv[\\/](?:g|g-[^\\/]+)|html2canvas|gl-matrix)[\\/]/,
+                        test: /[\\/]node_modules[\\/](?:@antv[\\/](?:g|g-[^\\/]+)|gl-matrix)[\\/]/,
                         chunks: (chunk) => canvasChunks.has(chunk.name),
                         minChunks: 2,
                         priority: 45,
                         reuseExistingChunk: true,
+                        enforce: true,
+                    },
+                    // Only S2 and the optional AVA engine import the entire Lodash build.
+                    lodashFull: {
+                        name: "async-viz-lodash",
+                        test: /[\\/]node_modules[\\/]lodash[\\/]lodash\.js$/,
+                        chunks: (chunk) => visualizationChunks.has(chunk.name),
+                        priority: 41,
                         enforce: true,
                     },
                     visualizationCommon: {
@@ -163,9 +178,31 @@ module.exports = (env = {}) => {
                 },
             },
         },
-        plugins: [new WebpackDashDynamicImport()],
+        plugins: [
+            new WebpackDashDynamicImport(),
+            (compiler) => {
+                compiler.hooks.afterEmit.tap("ChunkGroupManifest", (compilation) => {
+                    const groups = Object.fromEntries(
+                        [...compilation.namedChunkGroups].map(([name, group]) => [
+                            name,
+                            group.getFiles().filter((file) => file.endsWith(".js")),
+                        ])
+                    );
+                    const dir = path.resolve(__dirname, "build");
+                    fs.mkdirSync(dir, { recursive: true });
+                    fs.writeFileSync(path.join(dir, "chunk-groups.json"), JSON.stringify(groups, null, 2));
+                });
+            },
+        ],
         module: {
             rules: [
+                {
+                    // G's ImageExporter is unused: DAC exports from the canvas directly.
+                    // Keep html2canvas if a future G version actually calls it.
+                    test: /[\\/]node_modules[\\/]html2canvas[\\/]/,
+                    issuer: /[\\/]@antv[\\/]g[\\/]/,
+                    sideEffects: false,
+                },
                 {
                     test: /\.tsx?$/,
                     use: "ts-loader",

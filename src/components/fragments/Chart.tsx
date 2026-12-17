@@ -500,8 +500,16 @@ const Chart = (props: ChartProps) => {
         let spec: Record<string, unknown> = { ...resolvedOptions, autoFit };
         if (spec.theme === undefined) {
             spec.theme = defaultThemeRef.current;
-        } else if (spec.theme && typeof spec.theme === "object" && !Array.isArray(spec.theme)) {
-            spec.theme = merge({}, defaultThemeRef.current, spec.theme);
+        } else if (isRecord(spec.theme)) {
+            // An explicit G2 theme must not inherit the opposite color scheme.
+            const base = defaultThemeRef.current;
+            const type = spec.theme.type;
+            const override = type !== base.type && (type === "classic" || type === "classicDark");
+            spec.theme = merge(
+                {},
+                override ? withFontFamily(type === "classicDark" ? ClassicDark() : Classic(), token.fontFamily) : base,
+                spec.theme
+            );
         }
         if (responsiveRef.current === true) {
             delete spec.width;
@@ -567,6 +575,27 @@ const Chart = (props: ChartProps) => {
             let size: ChartSize | null = null;
             try {
                 if (!isCurrent()) return;
+                // Reuse the applied layout when only root data changed. G2 can mutate
+                // its inputs, so resolve a private copy even on the incremental path.
+                const previousSpec = appliedSpecRef.current;
+                if (previousSpec && canChangeData(appliedOptionsRef.current, rawOptions)) {
+                    const observe = hasResizeObserver && previousSpec.autoFit === true;
+                    size = observe ? measureChart(rootRef.current, previousSpec) : null;
+                    if (observe && !size) {
+                        pendingRenderRef.current = true;
+                        checkContainerHeight();
+                        return;
+                    }
+                    if (sameSize(renderedSizeRef.current, size)) {
+                        const data = resolveProp(cloneDeep(rawOptions.data), functionContextRef.current);
+                        await chart.changeData(data);
+                        if (generation === generationRef.current && chart === chartRef.current) {
+                            appliedOptionsRef.current = rawOptions;
+                            appliedSpecRef.current = { ...previousSpec, data };
+                        }
+                        return;
+                    }
+                }
                 const spec = getResolvedSpec(chart, rawOptions);
                 const managesSize = hasResizeObserver && spec.autoFit === true;
                 size = managesSize ? measureChart(rootRef.current, spec) : null;
@@ -583,18 +612,14 @@ const Chart = (props: ChartProps) => {
                     pendingRenderRef.current = true;
                     return;
                 }
-                if (sameSize(renderedSizeRef.current, size) && canChangeData(appliedOptionsRef.current, rawOptions)) {
-                    await chart.changeData(runtimeSpec.data);
-                } else {
-                    // G2 merges specs, including coordinates and mark transforms. Dash options replace them.
-                    // Keep listeners, but also remove layout attributes that clear() intentionally retains.
-                    chart.clear(false);
-                    Object.keys(chart.options()).forEach((key) => chart.attr(key, undefined));
-                    // The wrapper owns sizing when observing the container. Disable G2's separate
-                    // window resize handler so it cannot race the render queue or fit hidden charts.
-                    chart.options({ type: "view", ...runtimeSpec, ...(size && { ...size, autoFit: false }) } as never);
-                    await chart.render();
-                }
+                // G2 merges specs, including coordinates and mark transforms. Dash options replace them.
+                // Keep listeners, but also remove layout attributes that clear() intentionally retains.
+                chart.clear(false);
+                Object.keys(chart.options()).forEach((key) => chart.attr(key, undefined));
+                // The wrapper owns sizing when observing the container. Disable G2's separate
+                // window resize handler so it cannot race the render queue or fit hidden charts.
+                chart.options({ type: "view", ...runtimeSpec, ...(size && { ...size, autoFit: false }) } as never);
+                await chart.render();
                 if (generation === generationRef.current && chart === chartRef.current) {
                     appliedOptionsRef.current = rawOptions;
                     appliedSpecRef.current = spec;
@@ -790,7 +815,7 @@ const Chart = (props: ChartProps) => {
 
     useEffect(() => {
         const chart = chartRef.current;
-        if (!chart || isEqual(requestedOptionsRef.current, optionsRef.current)) return;
+        if (!chart || requestedOptionsRef.current === optionsRef.current) return;
         clearSelection();
         void renderChart(chart, generationRef.current);
         // optionsSignal intentionally represents a deep comparison of options.

@@ -1,7 +1,7 @@
-import { customMerge, type S2DataConfig, type S2Options } from "@antv/s2";
+import { customMerge, type S2Options } from "@antv/s2";
 import { StrategyColCell, StrategyDataCell, StrategyDataSet } from "./strategy-runtime";
 
-const createStrategyOptions = (dataCfg: S2DataConfig): S2Options => ({
+const createStrategyOptions = (hideValue: boolean): S2Options => ({
     hierarchyType: "tree",
     dataCell: (viewMeta, spreadsheet) => new StrategyDataCell(viewMeta, spreadsheet),
     colCell: (node, spreadsheet, headerConfig) => new StrategyColCell(node, spreadsheet, headerConfig),
@@ -9,7 +9,7 @@ const createStrategyOptions = (dataCfg: S2DataConfig): S2Options => ({
     showDefaultHeaderActionIcon: false,
     style: {
         colCell: {
-            hideValue: dataCfg.fields.values?.length === 1,
+            hideValue,
         },
     },
     interaction: {
@@ -26,5 +26,5 @@ const createStrategyOptions = (dataCfg: S2DataConfig): S2Options => ({
     },
 });
 
-export const resolveStrategyOptions = (dataCfg: S2DataConfig, options: S2Options): S2Options =>
-    customMerge(createStrategyOptions(dataCfg), options);
+export const resolveStrategyOptions = (hideValue: boolean, options: S2Options): S2Options =>
+    customMerge(createStrategyOptions(hideValue), options);

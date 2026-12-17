@@ -1,7 +1,6 @@
 import "./Infographic.css";
 import { Infographic as AntVInfographic } from "@antv/infographic";
 import { theme as antdTheme } from "antd";
-import isEqual from "lodash/isEqual";
 import merge from "lodash/merge";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { InfographicProps } from "props/extensions/Infographic";
@@ -46,7 +45,7 @@ const Infographic = (props: InfographicProps) => {
     const rootRef = useRef<HTMLDivElement>(null);
     const infographicRef = useRef<AntVInfographic | null>(null);
     const optionsRef = useRef(options);
-    const appliedOptionsRef = useRef<InfographicProps["options"] | null>(null);
+    const renderRef = useRef<((resize?: boolean) => void) | null>(null);
     const [exporting, setExporting] = useState(false);
     const defaultTheme = getVisualizationColorScheme(token);
     const configSignal = useDeepCompareSignal({
@@ -57,6 +56,8 @@ const Infographic = (props: InfographicProps) => {
     });
     const optionsSignal = useDeepCompareSignal(options);
 
+    const revisionRef = useRef(optionsSignal);
+    revisionRef.current = optionsSignal;
     optionsRef.current = options;
 
     const forwardedAttributes = useMemo(
@@ -73,57 +74,66 @@ const Infographic = (props: InfographicProps) => {
         const container = rootRef.current;
         if (!container) return undefined;
 
-        const infographic = new AntVInfographic(
-            merge(
-                {
-                    container,
-                    width: "100%",
-                    height: "100%",
-                    theme: defaultTheme,
-                    themeConfig: {
-                        colorBg: token.colorBgContainer,
-                        base: { text: { "font-family": token.fontFamily } },
-                    },
-                },
-                cleanConfig(config)
-            )
-        );
-        infographicRef.current = infographic;
+        let width = 0;
+        let height = 0;
+        let revision = -1;
+        let timer: ReturnType<typeof setTimeout> | undefined;
 
-        const initialOptions = cleanOptions(optionsRef.current);
-        infographic.render(initialOptions);
-        appliedOptionsRef.current = optionsRef.current;
+        const render = (resize = false) => {
+            clearTimeout(timer);
+            if (resize) {
+                timer = setTimeout(render, 75);
+                return;
+            }
+            const nextWidth = container.clientWidth;
+            const nextHeight = container.clientHeight;
+            if (!nextWidth || !nextHeight) return;
+            if (width === nextWidth && height === nextHeight && revision === revisionRef.current) return;
 
-        return () => {
-            infographic.destroy();
-            if (infographicRef.current === infographic) infographicRef.current = null;
+            try {
+                const infographic = (infographicRef.current ??= new AntVInfographic(
+                    merge(
+                        {
+                            container,
+                            width: "100%",
+                            height: "100%",
+                            theme: defaultTheme,
+                            themeConfig: {
+                                colorBg: token.colorBgContainer,
+                                base: { text: { "font-family": token.fontFamily } },
+                            },
+                        },
+                        cleanConfig(config)
+                    )
+                ));
+                infographic.render(cleanOptions(optionsRef.current));
+                width = nextWidth;
+                height = nextHeight;
+                revision = revisionRef.current;
+            } catch (error) {
+                revision = -1;
+                infographicRef.current?.destroy();
+                infographicRef.current = null;
+                console.error("Failed to render Infographic", error);
+            }
         };
-        // configSignal intentionally recreates the Infographic instance.
+        renderRef.current = render;
+        return () => {
+            clearTimeout(timer);
+            renderRef.current = null;
+            infographicRef.current?.destroy();
+            infographicRef.current = null;
+        };
+        // configSignal covers the constructor settings; options are read on demand.
     }, [configSignal]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
-        const infographic = infographicRef.current;
-        if (!infographic || isEqual(appliedOptionsRef.current, optionsRef.current)) return;
-        infographic.render(cleanOptions(optionsRef.current));
-        appliedOptionsRef.current = optionsRef.current;
-        // optionsSignal intentionally represents a deep comparison of options.
-    }, [optionsSignal]);
+        renderRef.current?.();
+    }, [configSignal, optionsSignal]);
 
-    const previousSizeRef = useRef({ width: 0, height: 0 });
     useResizeObserver(
         () => rootRef.current,
-        (entry) => {
-            const width = Math.round(entry.contentRect.width);
-            const height = Math.round(entry.contentRect.height);
-            if (
-                !width ||
-                !height ||
-                (width === previousSizeRef.current.width && height === previousSizeRef.current.height)
-            )
-                return;
-            previousSizeRef.current = { width, height };
-            infographicRef.current?.render(cleanOptions(optionsRef.current));
-        },
+        () => renderRef.current?.(true),
         [configSignal]
     );
 

@@ -326,7 +326,7 @@ const resolveSheetOptions = (
 ) => {
     const resolvedOptions = resolveOptions(options, context) as Record<string, unknown>;
     if (sheetType === "strategy") {
-        return resolveStrategyOptions(resolveDataCfg(dataCfg, context) as never, resolvedOptions as never);
+        return resolveStrategyOptions(dataCfg.fields.values?.length === 1, resolvedOptions as never);
     }
     if (sheetType === "gridAnalysis") {
         return merge({}, resolvedOptions, getGridAnalysisOptions()) as Record<string, unknown>;

@@ -155,13 +155,15 @@ def test_generated_async_resources_match_packaged_chunks():
         "async-menu-shared.js",
         "async-sanitizer.js",
         "async-sheet.js",
+        "async-sheet-switcher.js",
+        "async-viz-lodash.js",
         "async-viz-shared.js",
         "async-viz-canvas-shared.js",
         "async-dnd-shared.js",
         "async-media-shared.js",
     } <= packaged
-    assert {"async-sheet-export.js", "async-sheet-switcher.js", "async-sheet-core.js"}.isdisjoint(packaged)
-    for component in ("Sheet", "SheetExport", "SheetSwitcher"):
+    assert {"async-sheet-export.js", "async-sheet-core.js"}.isdisjoint(packaged)
+    for component in ("Sheet", "SheetExport"):
         source = (ROOT / f"src/components/extensions/{component}.tsx").read_text(encoding="utf-8")
         assert 'webpackChunkName: "async-sheet"' in source
     assert not any(re.fullmatch(r"async-(?:g2|s2)(?:-.+)?\.js", name) for name in packaged)
@@ -172,6 +174,24 @@ def test_main_entry_transfer_budget():
     bundle = PACKAGE / "dash_antd_components.js"
     size = len(gzip.compress(bundle.read_bytes(), compresslevel=6))
     assert size <= 200 * 1024, f"{bundle.name}: {size / 1024:.1f} KiB exceeds 200 KiB"
+
+
+def test_visualization_first_load_budgets():
+    groups = json.loads((ROOT / "build/chunk-groups.json").read_text(encoding="utf-8"))
+    budgets = {
+        ("chart",): 380,
+        ("sheet",): 325,
+        ("infographic",): 305,
+        ("chart", "sheet"): 550,
+    }
+    for names, kib in budgets.items():
+        files = {file for name in names for file in groups[f"async-{name}"]}
+        assert {f"async-{name}.js" for name in names} <= files
+        assert {"async-dnd-shared.js", "async-sheet-switcher.js"}.isdisjoint(files)
+        if "sheet" not in names:
+            assert "async-viz-lodash.js" not in files
+        size = sum(len(gzip.compress((PACKAGE / file).read_bytes(), compresslevel=6)) for file in files)
+        assert size <= kib * 1024, f"{names}: {size / 1024:.1f} KiB exceeds {kib} KiB"
 
 
 def test_visualization_and_highlight_transfer_budgets():
