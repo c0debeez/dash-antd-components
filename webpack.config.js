@@ -157,6 +157,21 @@ module.exports = (env = {}) => {
                         reuseExistingChunk: true,
                         enforce: true,
                     },
+                    // Keep component-specific splits below the shared visualization groups.
+                    chartComponents: {
+                        name: "async-chart-components",
+                        test: /[\\/]node_modules[\\/]@antv[\\/]component[\\/]/,
+                        chunks: (chunk) => chunk.name === "async-chart",
+                        priority: 25,
+                        enforce: true,
+                    },
+                    infographicDesigns: {
+                        name: "async-infographic-designs",
+                        test: /[\\/]node_modules[\\/]@antv[\\/]infographic[\\/]esm[\\/]designs[\\/]/,
+                        chunks: (chunk) => chunk.name === "async-infographic",
+                        priority: 25,
+                        enforce: true,
+                    },
                     highlightShared: {
                         name: "async-highlight-shared",
                         test: (module) => {

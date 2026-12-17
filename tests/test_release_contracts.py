@@ -149,8 +149,10 @@ def test_generated_async_resources_match_packaged_chunks():
     assert {
         "async-chart.js",
         "async-chart-ava.js",
+        "async-chart-components.js",
         "async-count.js",
         "async-event-source.js",
+        "async-infographic-designs.js",
         "async-json-tree.js",
         "async-menu.js",
         "async-menu-shared.js",
@@ -168,10 +170,20 @@ def test_generated_async_resources_match_packaged_chunks():
     assert all(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*\.js", name) for name in packaged)
 
 
-def test_main_entry_transfer_budget():
-    bundle = PACKAGE / "dash_antd_components.js"
-    size = len(gzip.compress(bundle.read_bytes(), compresslevel=6))
-    assert size <= 200 * 1024, f"{bundle.name}: {size / 1024:.1f} KiB exceeds 200 KiB"
+def test_javascript_file_transfer_budget():
+    assert (PACKAGE / "dash_antd_components.js").is_file()
+    for bundle in PACKAGE.glob("*.js"):
+        size = len(gzip.compress(bundle.read_bytes(), compresslevel=6))
+        assert size <= 200 * 1024, f"{bundle.name}: {size / 1024:.1f} KiB exceeds 200 KiB"
+
+
+def test_visualization_chunks_load_only_with_their_component():
+    groups = json.loads((ROOT / "build/chunk-groups.json").read_text(encoding="utf-8"))
+    for filename, owner in (
+        ("async-chart-components.js", "async-chart"),
+        ("async-infographic-designs.js", "async-infographic"),
+    ):
+        assert {name for name, files in groups.items() if filename in files} == {owner}
 
 
 def test_component_first_load_budgets():
@@ -211,9 +223,9 @@ def test_lottie_svg_contract():
 def test_visualization_and_highlight_transfer_budgets():
     # Production gzip sizes (KiB), with about 10% headroom for dependency patches.
     budgets = {
-        "chart": 250,
+        "chart-components": 50,
         "chart-ava": 47,
-        "infographic": 270,
+        "infographic-designs": 65,
         "lottie": 60,
         "sheet": 160,
         "viz-canvas-shared": 155,
