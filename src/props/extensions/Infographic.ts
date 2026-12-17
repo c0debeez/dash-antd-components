@@ -32,6 +32,11 @@ export interface InfographicImageExportConfig {
     filename?: string;
 }
 
+export interface InfographicExportRequest extends InfographicImageExportConfig {
+    /** Unique command identifier. Change it to request another download. */
+    requestId: string | number;
+}
+
 export interface InfographicProps extends DashBaseProps {
     /**
      * AntV Infographic syntax string or JSON-safe render options.
@@ -43,4 +48,6 @@ export interface InfographicProps extends DashBaseProps {
     config?: InfographicConfig;
     /** Show a built-in image download button. True uses localized PNG defaults; an object configures label, format, filename, and pixelRatio. */
     export?: boolean | InfographicImageExportConfig;
+    /** Download an image without showing the built-in button. Change requestId for each export. Options override export settings. */
+    exportRequest?: InfographicExportRequest;
 }

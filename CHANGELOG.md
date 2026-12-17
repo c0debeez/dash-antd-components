@@ -4,11 +4,14 @@
 
 ### Added
 
+- Trigger Chart and Infographic downloads from Dash callbacks with `exportRequest`, independently of the built-in export button.
 - Add `JsonTree` to browse, search, copy and edit JSON with controlled expansion, array grouping and virtual scrolling.
 - Add `Marquee` for continuous scrolling, responsive spacing and direction, masked edges, tilted planes and circular layouts.
 
 ### Changed
 
+- Reuse the Chart instance when changing tooltip bounds, responsive sizing or export button visibility.
+- Share tree, select and virtual list dependencies across lazy components.
 - **Breaking:** Remove `SheetSwitcher` and `SheetExport`. Compose field controls with `DragDropProvider`, `Draggable`, `Droppable` and `CheckboxGroup`, update `Sheet.dataCfg` with a Dash `Patch`, and export application data with `dcc.Download`.
 
 - Use the lightweight SVG engine for Lottie animations.

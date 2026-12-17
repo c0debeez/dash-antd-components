@@ -16,8 +16,9 @@ export const downloadBlob = (blob: Blob, filename: string) => {
     window.setTimeout(() => URL.revokeObjectURL(objectUrl), 100);
 };
 
-export const downloadRemoteDataUrl = async (dataUrl: string, filename: string) => {
+export const downloadRemoteDataUrl = async (dataUrl: string, filename: string, isCurrent: () => boolean) => {
     const response = await fetch(dataUrl);
     if (!response.ok) throw new Error(`Download failed with status ${response.status}.`);
-    downloadBlob(await response.blob(), filename);
+    const blob = await response.blob();
+    if (isCurrent()) downloadBlob(blob, filename);
 };

@@ -2,13 +2,14 @@ import "./Infographic.css";
 import { Infographic as AntVInfographic } from "@antv/infographic";
 import { theme as antdTheme } from "antd";
 import merge from "lodash/merge";
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import type { InfographicProps } from "props/extensions/Infographic";
+import React, { useEffect, useMemo, useRef } from "react";
+import type { InfographicImageExportConfig, InfographicProps } from "props/extensions/Infographic";
 import { downloadRemoteDataUrl } from "utils/browserDownload";
 import { getLoadingState } from "utils/dash3";
 import { useDeepCompareSignal } from "utils/useDeepCompareSignal";
 import { useResizeObserver } from "utils/useResizeObserver";
 import { getVisualizationColorScheme } from "utils/visualizationTheme";
+import { useImageExport } from "./useImageExport";
 import ImageExportButton from "./ImageExportButton";
 
 const RESERVED_CONFIG = new Set(["container", "plugins", "interactions", "elements"]);
@@ -36,6 +37,7 @@ const Infographic = (props: InfographicProps) => {
         options: optionsProp,
         config: configProp,
         export: imageExport,
+        exportRequest,
         loading_state,
         ...otherProps
     } = props;
@@ -46,7 +48,6 @@ const Infographic = (props: InfographicProps) => {
     const infographicRef = useRef<AntVInfographic | null>(null);
     const optionsRef = useRef(options);
     const renderRef = useRef<((resize?: boolean) => void) | null>(null);
-    const [exporting, setExporting] = useState(false);
     const defaultTheme = getVisualizationColorScheme(token);
     const configSignal = useDeepCompareSignal({
         config,
@@ -137,27 +138,23 @@ const Infographic = (props: InfographicProps) => {
         [configSignal]
     );
 
-    const exportImage = () => {
-        const infographic = infographicRef.current;
-        if (!infographic || !imageExport || exporting) return;
-        const config = imageExport === true ? {} : imageExport;
-        const { format = "png", pixelRatio = 1, filename = "infographic_export" } = config;
-        setExporting(true);
-
-        void (async () => {
-            const data =
+    const { exporting, exportImage } = useImageExport<InfographicImageExportConfig>(
+        imageExport,
+        exportRequest,
+        `${configSignal}:${optionsSignal}`,
+        async (config, current) => {
+            const infographic = infographicRef.current;
+            if (!infographic) return;
+            const { format = "png", pixelRatio = 1, filename = "infographic_export" } = config;
+            const isCurrent = () => current() && infographic === infographicRef.current;
+            const data = await infographic.toDataURL(
                 format === "png"
-                    ? await infographic.toDataURL({ type: "png", dpr: Math.max(0.1, pixelRatio) })
-                    : await infographic.toDataURL({ type: "svg" });
-            await downloadRemoteDataUrl(data, `${filename}.${format}`);
-        })()
-            .catch((error: unknown) => {
-                console.error("Failed to export Infographic image", error);
-            })
-            .finally(() => {
-                setExporting(false);
-            });
-    };
+                    ? { type: "png", dpr: Number.isFinite(pixelRatio) ? Math.max(0.1, pixelRatio) : 1 }
+                    : { type: "svg" }
+            );
+            if (isCurrent()) await downloadRemoteDataUrl(data, `${filename}.${format}`, isCurrent);
+        }
+    );
 
     return (
         <div

@@ -129,6 +129,11 @@ export interface ChartImageExportConfig {
     pixelRatio?: number;
 }
 
+export interface ChartExportRequest extends ChartImageExportConfig {
+    /** Unique command identifier. Change it to request another download. */
+    requestId: string | number;
+}
+
 export interface ChartProps extends DashBaseProps {
     /** Complete JSON-safe G2 v5 declarative specification passed to chart.options once per render. */
     options?: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -148,4 +153,6 @@ export interface ChartProps extends DashBaseProps {
     tooltipPadding?: number;
     /** Show a built-in image download button. True uses localized PNG defaults; an object configures the export. */
     export?: boolean | ChartImageExportConfig;
+    /** Download an image without showing the built-in button. Change requestId for each export. Options override export settings. */
+    exportRequest?: ChartExportRequest;
 }

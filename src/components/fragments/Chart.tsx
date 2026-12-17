@@ -5,8 +5,8 @@ import { theme as antdTheme, type GlobalToken } from "antd";
 import isEqual from "lodash/isEqual";
 import cloneDeep from "lodash/cloneDeep";
 import merge from "lodash/merge";
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import type { ChartEventDetail, ChartProps } from "props/extensions/Chart";
+import React, { useEffect, useMemo, useRef } from "react";
+import type { ChartEventDetail, ChartImageExportConfig, ChartProps } from "props/extensions/Chart";
 import { sanitizeForDash } from "utils/antd";
 import { downloadDataUrl } from "utils/browserDownload";
 import { useDashEventPublisher } from "utils/dashEvents";
@@ -16,6 +16,7 @@ import { useDeepCompareSignal } from "utils/useDeepCompareSignal";
 import { useResizeObserver } from "utils/useResizeObserver";
 import { getVisualizationColorScheme } from "utils/visualizationTheme";
 import { resolveVisualizationFonts } from "utils/visualizationFonts";
+import { useImageExport } from "./useImageExport";
 import ImageExportButton from "./ImageExportButton";
 import { rasterizeChart } from "./chartImageExport";
 import { observeChartTooltip, usesNativeTooltipBounds } from "./chartTooltip";
@@ -141,15 +142,7 @@ const sankeyEndpointValue = (value: unknown) => {
     return value.key ?? value.id ?? value.name ?? value.label;
 };
 
-const withSankeyTooltip = (value: Record<string, unknown>): Record<string, unknown> => {
-    const spec: Record<string, unknown> = {
-        ...value,
-        ...(Array.isArray(value.children)
-            ? {
-                  children: value.children.map((child) => (isRecord(child) ? withSankeyTooltip(child) : child)),
-              }
-            : {}),
-    };
+const withSankeyTooltip = (spec: Record<string, unknown>): Record<string, unknown> => {
     if (spec.type !== "sankey" || !isRecord(spec.tooltip)) return spec;
 
     const tooltip = spec.tooltip;
@@ -166,15 +159,12 @@ const withSankeyTooltip = (value: Record<string, unknown>): Record<string, unkno
     return { ...spec, tooltip: { ...tooltip, linkItems } };
 };
 
-const withSunburstTheme = (value: Record<string, unknown>, token: GlobalToken): Record<string, unknown> => {
-    const spec: Record<string, unknown> = {
-        ...value,
-        ...(Array.isArray(value.children)
-            ? {
-                  children: value.children.map((child) => (isRecord(child) ? withSunburstTheme(child, token) : child)),
-              }
-            : {}),
-    };
+const withMarkDefaults = (spec: Record<string, unknown>, token: GlobalToken): Record<string, unknown> => {
+    // The resolved spec is already a private copy. Only replace branches that need mark defaults.
+    if (Array.isArray(spec.children)) {
+        spec.children = spec.children.map((child) => (isRecord(child) ? withMarkDefaults(child, token) : child));
+    }
+    if (spec.type === "sankey") return withSankeyTooltip(spec);
     if (spec.type !== "sunburst") return spec;
 
     const style = isRecord(spec.style) ? spec.style : {};
@@ -404,6 +394,7 @@ const Chart = (props: ChartProps) => {
         selectionState: _selectionState,
         viewState: _viewState,
         export: imageExport,
+        exportRequest,
         loading_state,
         setProps,
         ...otherProps
@@ -420,7 +411,7 @@ const Chart = (props: ChartProps) => {
     const setPropsRef = useRef(setProps);
     const responsiveRef = useRef(responsive);
     const imageExportRef = useRef(imageExport);
-    const requestedOptionsRef = useRef(options);
+    const appliedLayoutRef = useRef(-1);
     const appliedOptionsRef = useRef<Record<string, unknown> | null>(null);
     const appliedSpecRef = useRef<Record<string, unknown> | null>(null);
     const renderedSizeRef = useRef<ChartSize | null>(null);
@@ -432,8 +423,6 @@ const Chart = (props: ChartProps) => {
     const generationRef = useRef(0);
     const renderRequestRef = useRef(0);
     const renderQueueRef = useRef<Promise<void>>(Promise.resolve());
-    const [exporting, setExporting] = useState(false);
-    const exportingRef = useRef(false);
     const functionContextRef = useRef<Record<string, unknown>>({ component: "Chart", id, props, chart: null });
     const selectedElementsRef = useRef(new Map<unknown, unknown>());
     const lastSelectionPropRef = useRef(_selectionState);
@@ -459,12 +448,7 @@ const Chart = (props: ChartProps) => {
     );
     const optionsSignal = useDeepCompareSignal(options);
     const themeSignal = useDeepCompareSignal(defaultTheme);
-    const configSignal = useDeepCompareSignal({
-        responsive,
-        imageExport: Boolean(imageExport),
-        tooltipBoundary,
-        tooltipPadding,
-    });
+    const layoutSignal = useDeepCompareSignal({ responsive, imageExport: Boolean(imageExport) });
     const hasResizeObserver = typeof ResizeObserver !== "undefined";
 
     optionsRef.current = options;
@@ -516,8 +500,7 @@ const Chart = (props: ChartProps) => {
             delete spec.height;
         }
         spec = withImageExportMargin(spec, Boolean(imageExportRef.current));
-        spec = withSankeyTooltip(spec);
-        spec = withSunburstTheme(spec, token);
+        spec = withMarkDefaults(spec, token);
         spec = withDataUpdateAnimation(spec);
         if (rootRef.current) {
             spec.theme = resolveVisualizationFonts(spec.theme, rootRef.current);
@@ -566,7 +549,7 @@ const Chart = (props: ChartProps) => {
     const renderChart = (chart: InstanceType<typeof AntVChart>, generation: number) => {
         const request = ++renderRequestRef.current;
         const rawOptions = optionsRef.current;
-        requestedOptionsRef.current = rawOptions;
+
         pendingRenderRef.current = false;
         failedSizeRef.current = null;
         const isCurrent = () =>
@@ -578,7 +561,11 @@ const Chart = (props: ChartProps) => {
                 // Reuse the applied layout when only root data changed. G2 can mutate
                 // its inputs, so resolve a private copy even on the incremental path.
                 const previousSpec = appliedSpecRef.current;
-                if (previousSpec && canChangeData(appliedOptionsRef.current, rawOptions)) {
+                if (
+                    previousSpec &&
+                    appliedLayoutRef.current === layoutSignal &&
+                    canChangeData(appliedOptionsRef.current, rawOptions)
+                ) {
                     const observe = hasResizeObserver && previousSpec.autoFit === true;
                     size = observe ? measureChart(rootRef.current, previousSpec) : null;
                     if (observe && !size) {
@@ -604,24 +591,34 @@ const Chart = (props: ChartProps) => {
                     checkContainerHeight();
                     return;
                 }
-                const runtimeSpec = await resolveExtensionSpec(spec);
-                if (!isCurrent()) return;
-                // Extension loading can finish after the container has been hidden again.
-                size = managesSize ? measureChart(rootRef.current, spec) : null;
-                if (managesSize && !size) {
-                    pendingRenderRef.current = true;
-                    return;
+                if (previousSpec && isEqual(appliedOptionsRef.current, rawOptions)) {
+                    // A layout change alone must not clear the scene or the user's selection.
+                    chart
+                        .attr("marginRight", spec.marginRight)
+                        .attr("autoFit", size ? false : spec.autoFit)
+                        .attr("width", size?.width ?? spec.width)
+                        .attr("height", size?.height ?? spec.height);
+                } else {
+                    const runtimeSpec = await resolveExtensionSpec(spec);
+                    if (!isCurrent()) return;
+                    // Extension loading can finish after the container has been hidden again.
+                    size = managesSize ? measureChart(rootRef.current, spec) : null;
+                    if (managesSize && !size) {
+                        pendingRenderRef.current = true;
+                        return;
+                    }
+                    // G2 merges specs, including coordinates and mark transforms. Dash options replace them.
+                    // Keep listeners, but also remove layout attributes that clear() intentionally retains.
+                    chart.clear(false);
+                    Object.keys(chart.options()).forEach((key) => chart.attr(key, undefined));
+                    // The wrapper owns sizing when observing the container. Disable G2's separate
+                    // window resize handler so it cannot race the render queue or fit hidden charts.
+                    chart.options({ type: "view", ...runtimeSpec, ...(size && { ...size, autoFit: false }) } as never);
                 }
-                // G2 merges specs, including coordinates and mark transforms. Dash options replace them.
-                // Keep listeners, but also remove layout attributes that clear() intentionally retains.
-                chart.clear(false);
-                Object.keys(chart.options()).forEach((key) => chart.attr(key, undefined));
-                // The wrapper owns sizing when observing the container. Disable G2's separate
-                // window resize handler so it cannot race the render queue or fit hidden charts.
-                chart.options({ type: "view", ...runtimeSpec, ...(size && { ...size, autoFit: false }) } as never);
                 await chart.render();
                 if (generation === generationRef.current && chart === chartRef.current) {
                     appliedOptionsRef.current = rawOptions;
+                    appliedLayoutRef.current = layoutSignal;
                     appliedSpecRef.current = spec;
                     renderedSizeRef.current = size;
                 }
@@ -675,10 +672,6 @@ const Chart = (props: ChartProps) => {
         lastViewStateRef.current = null;
         warnedHeightRef.current = false;
         if (generation > 1) clearSelection();
-        if (exportingRef.current) {
-            exportingRef.current = false;
-            setExporting(false);
-        }
         const autoFit = resolveResponsive(
             responsiveRef.current,
             optionsRef.current as unknown as Record<string, unknown>
@@ -687,16 +680,6 @@ const Chart = (props: ChartProps) => {
         const functionContext = functionContextRef.current;
         chartRef.current = chart;
         functionContext.chart = chart;
-
-        const tooltip = tooltipBoundary
-            ? observeChartTooltip(container, tooltipBoundary, tooltipPadding, () =>
-                  usesNativeTooltipBounds(appliedSpecRef.current)
-              )
-            : null;
-        if (tooltip) {
-            chart.on("tooltip:show", tooltip.schedule);
-            chart.on("tooltip:hide", tooltip.hide);
-        }
 
         chart.on("element:click", (event) => {
             emitLazyEvent("element:click", "pointer", () => normalizeEventDetail(event));
@@ -794,10 +777,7 @@ const Chart = (props: ChartProps) => {
             });
         });
 
-        void renderChart(chart, generation);
-
         return () => {
-            tooltip?.disconnect();
             generationRef.current += 1;
             clearTimeout(resizeTimerRef.current);
             clearTimeout(heightWarningRef.current);
@@ -810,16 +790,33 @@ const Chart = (props: ChartProps) => {
             if (functionContext.chart === chart) functionContext.chart = null;
         };
         // Theme changes recreate the runtime so extension interactions do not retain stale token values.
-        // configSignal and themeSignal intentionally represent deep comparisons.
-    }, [configSignal, emitEvent, emitLazyEvent, resetEvents, getEventOptions, themeSignal]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [emitEvent, emitLazyEvent, resetEvents, getEventOptions, themeSignal]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
         const chart = chartRef.current;
-        if (!chart || requestedOptionsRef.current === optionsRef.current) return;
-        clearSelection();
+        const container = rootRef.current;
+        if (!chart || !container || !tooltipBoundary) return;
+        const tooltip = observeChartTooltip(container, tooltipBoundary, tooltipPadding, () =>
+            usesNativeTooltipBounds(appliedSpecRef.current)
+        );
+        chart.on("tooltip:show", tooltip.schedule);
+        chart.on("tooltip:hide", tooltip.hide);
+        return () => {
+            chart.off("tooltip:show", tooltip.schedule);
+            chart.off("tooltip:hide", tooltip.hide);
+            tooltip.disconnect();
+        };
+    }, [themeSignal, tooltipBoundary, tooltipPadding]);
+
+    const previousOptionsSignal = useRef(optionsSignal);
+    useEffect(() => {
+        const chart = chartRef.current;
+        if (!chart) return;
+        if (previousOptionsSignal.current !== optionsSignal) clearSelection();
+        previousOptionsSignal.current = optionsSignal;
         void renderChart(chart, generationRef.current);
-        // optionsSignal intentionally represents a deep comparison of options.
-    }, [optionsSignal]); // eslint-disable-line react-hooks/exhaustive-deps
+        // Signals cover deep changes without rendering again on Dash event updates.
+    }, [layoutSignal, optionsSignal, themeSignal]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useResizeObserver(
         () => rootRef.current,
@@ -859,25 +856,23 @@ const Chart = (props: ChartProps) => {
                 });
             }, RESIZE_DELAY_MS);
         },
-        [configSignal, themeSignal],
+        [layoutSignal, themeSignal],
         resolveResponsive(responsive, options)
     );
 
-    const exportImage = () => {
-        const chart = chartRef.current;
-        if (!chart || !imageExport || exportingRef.current) return;
-        const config = imageExport === true ? {} : imageExport;
-        const { format = "png", filename = "chart", quality = 0.92, pixelRatio = 1 } = config;
-        const normalizedQuality = Math.min(1, Math.max(0, quality));
-        const normalizedPixelRatio = Number.isFinite(pixelRatio) ? Math.max(0.1, pixelRatio) : 1;
-        const generation = generationRef.current;
-        const isCurrent = () => generation === generationRef.current && chart === chartRef.current;
-        exportingRef.current = true;
-        setExporting(true);
-
-        renderQueueRef.current = renderQueueRef.current.then(async () => {
-            if (!isCurrent()) return;
-            try {
+    const { exporting, exportImage } = useImageExport<ChartImageExportConfig>(
+        imageExport,
+        exportRequest,
+        `${themeSignal}:${layoutSignal}:${optionsSignal}`,
+        async (config, isCurrent) => {
+            const chart = chartRef.current;
+            if (!chart) return;
+            const { format = "png", filename = "chart", quality = 0.92, pixelRatio = 1 } = config;
+            const normalizedQuality = Math.min(1, Math.max(0, quality));
+            const normalizedPixelRatio = Number.isFinite(pixelRatio) ? Math.max(0.1, pixelRatio) : 1;
+            const generation = generationRef.current;
+            const task = renderQueueRef.current.then(async () => {
+                if (!isCurrent()) return;
                 const spec = appliedSpecRef.current;
                 if (hasResizeObserver && spec?.autoFit === true) {
                     const size = measureChart(rootRef.current, spec);
@@ -895,16 +890,12 @@ const Chart = (props: ChartProps) => {
                     normalizedQuality
                 );
                 if (isCurrent()) downloadDataUrl(dataUrl, `${filename}.${format}`);
-            } catch (error) {
-                if (isCurrent()) console.error(`G2${id ? ` "${id}"` : ""} failed to export image.`, error);
-            } finally {
-                if (isCurrent()) {
-                    exportingRef.current = false;
-                    setExporting(false);
-                }
-            }
-        });
-    };
+            });
+            // Report errors to the export hook without blocking subsequent renders.
+            renderQueueRef.current = task.catch(() => undefined);
+            return task;
+        }
+    );
 
     const rootStyle = {
         width: "100%",

@@ -513,7 +513,12 @@ ChartImageExportConfig = TypedDict(
         "pixelRatio": NumberType,
     },
     total=False,
-)"""
+)
+
+
+class ChartExportRequest(ChartImageExportConfig):
+    requestId: typing.Union[str, NumberType]
+"""
 
 _INFOGRAPHIC_CONFIG_TYPE_IMPORTS = """InfographicConfigType = TypedDict(
     "InfographicConfigType",
@@ -539,7 +544,12 @@ InfographicImageExportConfig = TypedDict(
         "pixelRatio": NumberType,
     },
     total=False,
-)"""
+)
+
+
+class InfographicExportRequest(InfographicImageExportConfig):
+    requestId: typing.Union[str, NumberType]
+"""
 
 _SOCKET_IO_OPTIONS_TYPE_IMPORTS = """SocketIOOptionsType = TypedDict(
     "SocketIOOptionsType",
@@ -1266,6 +1276,7 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "viewState": _static_type("ChartViewStateType"),
             "tooltipBoundary": _static_type('typing.Literal["viewport", "container", False]'),
             "export": _static_type("typing.Union[bool, ChartImageExportConfig]"),
+            "exportRequest": _static_type("ChartExportRequest"),
         }
     ),
     "Audio": _with_style(
@@ -1280,6 +1291,7 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "options": _static_type("typing.Union[str, typing.Dict[str, typing.Any]]"),
             "config": _static_type("typing.Union[InfographicConfigType, typing.Mapping[str, typing.Any]]"),
             "export": _static_type("typing.Union[bool, InfographicImageExportConfig]"),
+            "exportRequest": _static_type("InfographicExportRequest"),
         }
     ),
     "Sheet": _with_style(

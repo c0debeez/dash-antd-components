@@ -174,13 +174,18 @@ def test_main_entry_transfer_budget():
     assert size <= 200 * 1024, f"{bundle.name}: {size / 1024:.1f} KiB exceeds 200 KiB"
 
 
-def test_visualization_first_load_budgets():
+def test_component_first_load_budgets():
     groups = json.loads((ROOT / "build/chunk-groups.json").read_text(encoding="utf-8"))
     budgets = {
         ("chart",): 380,
         ("sheet",): 325,
         ("infographic",): 305,
         ("chart", "sheet"): 550,
+        ("tree",): 75,
+        ("json-tree",): 96,
+        ("select",): 81,
+        ("table",): 131,
+        ("tree", "json-tree", "table", "select"): 217,
     }
     for names, kib in budgets.items():
         files = {file for name in names for file in groups[f"async-{name}"]}
