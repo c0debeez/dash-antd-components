@@ -1,6 +1,16 @@
 # Change Log for Dash Ant Design
 
-## 0.1.7 - Unreleased
+## 0.1.8 - Unreleased
+
+### Added
+
+- Select a Chart palette by name in `options["theme"]`: `default`, `academy`, `lagoon`, `amber`, `mint`, `coral` or `iris`. All seven adapt to the nearest ConfigProvider's light or dark mode.
+
+### Changed
+
+- Split Chart components and Infographic designs into separate lazy chunks to keep each JavaScript file below 200 KiB gzipped.
+
+## 0.1.7 - 2026-12-17
 
 ### Added
 
