@@ -17,7 +17,7 @@ import {
 import { Spin, theme as antdTheme, type GlobalToken } from "antd";
 import cloneDeep from "lodash/cloneDeep";
 import merge from "lodash/merge";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import type { SheetCellData, SheetProps } from "props/extensions/Sheet";
 import { sanitizeForDash } from "utils/antd";
 import { useDashEventPublisher } from "utils/dashEvents";
@@ -28,7 +28,6 @@ import { useResizeObserver } from "utils/useResizeObserver";
 import { getVisualizationColorScheme } from "utils/visualizationTheme";
 import { resolveStrategyOptions } from "./sheet/strategy";
 import { resolveSheetThemeFonts } from "./sheet/fonts";
-import SheetContext from "./sheet/context";
 
 const S2_FUNCTION_CONSTRUCTORS = { ColCell, DataCell, Line, Rect };
 const MAX_SELECTED_CELLS = 500;
@@ -459,7 +458,6 @@ const Sheet = (props: SheetProps) => {
 
     const rootRef = useRef<HTMLDivElement>(null);
     const requestRender = useRef<(() => void) | null>(null);
-    const [sheetInstance, setSheetInstance] = useState<SpreadSheet>();
     const dataCfgRef = useRef(dataCfg);
     const optionsRef = useRef(options);
     const adaptiveRef = useRef(adaptive);
@@ -639,7 +637,6 @@ const Sheet = (props: SheetProps) => {
                     getRuntimeSheetOptions(sheetType, data, options, functionContext, container, adaptive) as never
                 );
                 unsubscribe = subscribe(instance);
-                setSheetInstance(instance);
             } else {
                 if (reload) instance.setDataCfg(resolveDataCfg(data, functionContext) as never, true);
                 if (configure) {
@@ -695,7 +692,6 @@ const Sheet = (props: SheetProps) => {
             unsubscribe?.();
             instance?.destroy();
             resetEvents();
-            setSheetInstance(undefined);
         };
     }, [emitEvent, emitLazyEvent, resetEvents, functionContext, getEventOptions, id, instanceSignal, sheetType]);
 
@@ -730,26 +726,24 @@ const Sheet = (props: SheetProps) => {
     delete rootStyle.height;
 
     return (
-        <SheetContext.Provider value={sheetInstance}>
-            <div
-                {...forwardedAttributes}
-                id={id}
-                className={className}
-                style={rootStyle}
-                tabIndex={tabIndex}
-                role={role}
-                dir={dir}
-                lang={lang}
-                hidden={hidden}
-                data-dac-sheet-theme={resolvedThemeCfg.name ?? defaultTheme}
-                data-dash-is-loading={getLoadingState(loading_state) || undefined}
-            >
-                {children}
-                <Spin spinning={loading} classNames={{ root: "dac-s2-loading" }}>
-                    <div ref={rootRef} style={{ width: "100%", height: explicitHeight }} />
-                </Spin>
-            </div>
-        </SheetContext.Provider>
+        <div
+            {...forwardedAttributes}
+            id={id}
+            className={className}
+            style={rootStyle}
+            tabIndex={tabIndex}
+            role={role}
+            dir={dir}
+            lang={lang}
+            hidden={hidden}
+            data-dac-sheet-theme={resolvedThemeCfg.name ?? defaultTheme}
+            data-dash-is-loading={getLoadingState(loading_state) || undefined}
+        >
+            {children}
+            <Spin spinning={loading} classNames={{ root: "dac-s2-loading" }}>
+                <div ref={rootRef} style={{ width: "100%", height: explicitHeight }} />
+            </Spin>
+        </div>
     );
 };
 

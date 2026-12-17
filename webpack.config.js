@@ -4,17 +4,10 @@ const TerserPlugin = require("terser-webpack-plugin");
 const WebpackDashDynamicImport = require("@plotly/webpack-dash-dynamic-import");
 
 const dashLibraryName = "dash_antd_components";
-const visualizationChunks = new Set([
-    "async-chart",
-    "async-chart-ava",
-    "async-infographic",
-    "async-sheet",
-    "async-sheet-switcher",
-]);
+const visualizationChunks = new Set(["async-chart", "async-chart-ava", "async-infographic", "async-sheet"]);
 const canvasChunks = new Set(["async-chart", "async-sheet"]);
 const highlightChunks = new Set(["async-highlight", "async-markdown"]);
 const mediaChunks = new Set(["async-audio", "async-video"]);
-const dndChunks = new Set(["async-dnd", "async-sheet-switcher"]);
 
 module.exports = (env = {}) => {
     const isDevelopment = env.development === true || env.development === "true";
@@ -166,15 +159,6 @@ module.exports = (env = {}) => {
                         reuseExistingChunk: true,
                         enforce: true,
                     },
-                    dndShared: {
-                        name: "async-dnd-shared",
-                        test: /[\\/]@dnd-kit[\\/]/,
-                        chunks: (chunk) => dndChunks.has(chunk.name),
-                        minChunks: 2,
-                        priority: 35,
-                        reuseExistingChunk: true,
-                        enforce: true,
-                    },
                 },
             },
         },
@@ -231,12 +215,6 @@ module.exports = (env = {}) => {
                         },
                         { loader: "css-loader" },
                     ],
-                },
-                {
-                    // The published ESM components retain Less side-effect imports;
-                    // their compiled styles are loaded from the package CSS bundle.
-                    test: /[\\/]@antv[\\/]s2-react-components[\\/]esm[\\/].*\.less$/,
-                    type: "asset/source",
                 },
             ],
         },

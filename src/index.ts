@@ -50,8 +50,6 @@ import Infographic from "components/extensions/Infographic";
 import Lottie from "components/extensions/Lottie";
 import Transition from "components/extensions/Transition";
 import Sheet from "components/extensions/Sheet";
-import SheetExport from "components/extensions/SheetExport";
-import SheetSwitcher from "components/extensions/SheetSwitcher";
 import SocketIO from "components/extensions/SocketIO";
 import Command from "components/utilities/Command";
 import Shortcut from "components/utilities/Shortcut";
@@ -294,8 +292,6 @@ export {
     Lottie,
     Transition,
     Sheet,
-    SheetExport,
-    SheetSwitcher,
     SocketIO,
     Command,
     Shortcut,

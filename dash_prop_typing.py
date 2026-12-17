@@ -1294,7 +1294,6 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "themeCfg": mapping_prop,
         }
     ),
-    "SheetExport": _with_style({"dropdown": mapping_prop}),
     "Video": _with_style(
         {
             "events": _static_type("EventSubscriptionsType"),

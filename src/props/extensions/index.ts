@@ -12,7 +12,5 @@ export * from "./Lottie";
 export * from "./Transition";
 export * from "./Markdown";
 export * from "./Sheet";
-export * from "./SheetExport";
-export * from "./SheetSwitcher";
 export * from "./SocketIO";
 export * from "./NavigationProgress";

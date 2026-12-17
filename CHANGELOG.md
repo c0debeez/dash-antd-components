@@ -9,6 +9,8 @@
 
 ### Changed
 
+- **Breaking:** Remove `SheetSwitcher` and `SheetExport`. Compose field controls with `DragDropProvider`, `Draggable`, `Droppable` and `CheckboxGroup`, update `Sheet.dataCfg` with a Dash `Patch`, and export application data with `dcc.Download`.
+
 - Use the lightweight SVG engine for Lottie animations.
 
 - **Breaking:** Replace `LoadingBar` with `NavigationProgress`. Use percentages (0-100) for `progress` and `trickleRate`, `initialProgress` instead of `minimum`, `size` instead of `height`, and `stepInterval` instead of `trickleSpeed`. Control individual instances with `command` or render inline with `withinPortal=False`.

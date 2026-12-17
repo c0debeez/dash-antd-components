@@ -114,7 +114,7 @@ export interface SheetOperationState {
 }
 
 export interface SheetProps extends DashBaseProps {
-    /** Toolbar content rendered above the sheet. SheetExport receives the current table instance automatically. */
+    /** Toolbar content rendered above the sheet. */
     children?: React.ReactNode;
     /** AntV S2 data configuration containing fields, data, metadata, sorting, and filtering. */
     dataCfg: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any

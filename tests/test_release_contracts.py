@@ -45,7 +45,8 @@ def test_public_component_inventory_is_synchronized():
     metadata = component_metadata()
     exports = typescript_exports()
 
-    assert len(dac.__all__) == 182
+    assert len(dac.__all__) == 180
+    assert {"SheetSwitcher", "SheetExport"}.isdisjoint(dac.__all__)
     assert len(dac.__all__) == len(set(dac.__all__))
     assert set(dac.__all__) == set(_imports_.__all__) == set(metadata) == exports
     assert {"Chart", "Sheet", "Audio", "Video"} <= exports
@@ -155,17 +156,14 @@ def test_generated_async_resources_match_packaged_chunks():
         "async-menu-shared.js",
         "async-sanitizer.js",
         "async-sheet.js",
-        "async-sheet-switcher.js",
         "async-viz-lodash.js",
         "async-viz-shared.js",
         "async-viz-canvas-shared.js",
-        "async-dnd-shared.js",
         "async-media-shared.js",
     } <= packaged
-    assert {"async-sheet-export.js", "async-sheet-core.js"}.isdisjoint(packaged)
-    for component in ("Sheet", "SheetExport"):
-        source = (ROOT / f"src/components/extensions/{component}.tsx").read_text(encoding="utf-8")
-        assert 'webpackChunkName: "async-sheet"' in source
+    assert {"async-sheet-export.js", "async-sheet-core.js", "async-sheet-switcher.js", "async-dnd-shared.js"}.isdisjoint(packaged)
+    source = (ROOT / "src/components/extensions/Sheet.tsx").read_text(encoding="utf-8")
+    assert 'webpackChunkName: "async-sheet"' in source
     assert not any(re.fullmatch(r"async-(?:g2|s2)(?:-.+)?\.js", name) for name in packaged)
     assert all(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*\.js", name) for name in packaged)
 
@@ -187,7 +185,7 @@ def test_visualization_first_load_budgets():
     for names, kib in budgets.items():
         files = {file for name in names for file in groups[f"async-{name}"]}
         assert {f"async-{name}.js" for name in names} <= files
-        assert {"async-dnd-shared.js", "async-sheet-switcher.js"}.isdisjoint(files)
+        assert {"async-dnd.js"}.isdisjoint(files)
         if "sheet" not in names:
             assert "async-viz-lodash.js" not in files
         size = sum(len(gzip.compress((PACKAGE / file).read_bytes(), compresslevel=6)) for file in files)
