@@ -1,17 +1,10 @@
 import React from "react";
 import type { JsonTreeProps } from "props/utilities/JsonTree";
-import type { Row } from "./model";
+import type { Row } from "../json/model";
 
-export function presentation(p: JsonTreeProps, zh: boolean) {
-    const label = (name: string, en: string, cn: string) => p.labels?.[name] ?? (zh ? cn : en);
-    function slot(name: keyof NonNullable<JsonTreeProps["styles"]>) {
-        return {
-            className: ["dac-json-tree-" + name, p.classNames?.[name]].filter(Boolean).join(" "),
-            style: p.styles?.[name],
-        };
-    }
-    return { label, slot };
-}
+import { presentation as jsonPresentation } from "../json/presentation";
+
+export const presentation = (p: JsonTreeProps, zh: boolean) => jsonPresentation(p, zh, "dac-json-tree-");
 
 type Slots = ReturnType<typeof presentation>;
 function mark(value: string, query: string, { slot }: Slots) {

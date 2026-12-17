@@ -59,6 +59,7 @@ import SizeObserver from "components/utilities/SizeObserver";
 import Marquee from "components/utilities/Marquee";
 import ScrollArea from "components/utilities/ScrollArea";
 import JsonTree from "components/utilities/JsonTree";
+import JsonViewer from "components/utilities/JsonViewer";
 import Cascader from "components/core/dataEntry/Cascader";
 import CascaderPanel from "components/core/dataEntry/CascaderPanel";
 import Checkbox from "components/core/dataEntry/Checkbox";
@@ -201,6 +202,7 @@ setPersistence(Image, ["open"]);
 setPersistence(ImagePreviewGroup, ["open", "current"]);
 setPersistence(Input, ["value"]);
 setPersistence(JsonTree, ["expandedKeys"]);
+setPersistence(JsonViewer, ["expandedKeys"]);
 setPersistence(InputNumber, ["value"]);
 setPersistence(Link, ["editableText"]);
 setPersistence(Mentions, ["value"]);
@@ -301,6 +303,7 @@ export {
     Marquee,
     ScrollArea,
     JsonTree,
+    JsonViewer,
     Cascader,
     CascaderPanel,
     Checkbox,

@@ -4,6 +4,8 @@
 
 ### Added
 
+- Add `JsonViewer` for read-only JSON inspection with collapsible code, path highlights, virtual scrolling and copy actions.
+- Support `highlightItems`, `copyIndent` and `maxHeight` in `JsonTree` with the same semantics as `JsonViewer`.
 - Select a Chart palette by name in `options["theme"]`: `default`, `academy`, `lagoon`, `amber`, `mint`, `coral` or `iris`. All seven adapt to the nearest ConfigProvider's light or dark mode.
 
 ### Changed

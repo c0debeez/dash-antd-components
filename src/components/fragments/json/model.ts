@@ -1,10 +1,11 @@
-import type { JsonTreeProps } from "props/utilities/JsonTree";
+import type { JsonDisplayProps } from "props/shared/json";
 
 export type Value = null | boolean | number | string | Value[] | { [key: string]: Value };
-type TreeOptions = Pick<
-    JsonTreeProps,
-    "groupArraysAfterLength" | "rootName" | "maxDisplayLength" | "searchMode" | "searchTarget" | "sortKeys"
->;
+export type TreeOptions = Pick<JsonDisplayProps, "groupArraysAfterLength" | "maxDisplayLength" | "sortKeys"> & {
+    rootName?: string | false;
+    searchMode?: "highlight" | "filter";
+    searchTarget?: "key" | "value" | "both";
+};
 export type Path = (string | number)[];
 export type Info = {
     path: string;
@@ -31,7 +32,7 @@ export function pointer(path: Path): string {
 }
 
 type Options = {
-    expanded: Set<string>;
+    expanded: Pick<ReadonlySet<string>, "has">;
     pages: Record<string, number>;
     query: string;
     sort?: (a: string, b: string) => number;

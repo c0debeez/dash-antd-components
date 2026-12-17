@@ -16,8 +16,8 @@ import type { JsonTreeProps } from "props/utilities/JsonTree";
 import { getLoadingState, stringifyId } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 import { renderDashSlot } from "utils/antd";
-import { useDashEventPublisher } from "utils/dashEvents";
-import { buildTree, expansionKeys, pointer, type Row, type Info } from "./jsonTree/model";
+import { useJsonState, info, keyComparator } from "./json/useJsonState";
+import { buildTree, pointer, type Row } from "./json/model";
 import { presentation, NodeValue } from "./jsonTree/presentation";
 import { applyChange, type Change } from "./jsonTree/editing";
 import { changeDetail } from "./jsonTree/changeDetail";
@@ -26,7 +26,6 @@ import "./JsonTree.css";
 
 type Mode = "edit" | "rename" | "add";
 type Item = { row: Row; key: string; title: string; isLeaf: boolean; children?: Item[] };
-const info = (row: Row): Info => ({ path: row.path, pathSegments: row.pathSegments, key: row.key, value: row.value });
 // rc-tree treats an empty active key as no focus. Keep the root pointer empty at the Dash boundary.
 const treeKey = (id: string) => "j" + id;
 function treeItems(rows: Row[], lookup: Map<string, Row>): Item[] {
@@ -48,20 +47,21 @@ function named(prop: unknown) {
 }
 
 export default function JsonTree(p: JsonTreeProps) {
-    const { data, setProps, allExpanded, expandable = true, structuralEdits: struct, selectedPath } = p;
+    const { data, setProps, allExpanded, structuralEdits: struct, selectedPath } = p;
     const { token } = theme.useToken();
     const cfg = useContext(ConfigProvider.ConfigContext);
     const zh = (p.lang ?? cfg.locale?.locale ?? "en").startsWith("zh");
     const ui = presentation(p, zh);
     const { slot, label } = ui;
     const [toast, holder] = message.useMessage();
-    const { emit, emitLazy } = useDashEventPublisher("jsonTree", p.events, setProps);
+    const { keys, locked, pages, height, select, change, more, copy, emitLazy } = useJsonState(p, "jsonTree", (ok) => {
+        if (ok) void toast.success(label("copied", "Copied", "已复制"));
+        else void toast.error(label("copyFailed", "Copy failed", "复制失败"));
+    });
     const [editor, setEditor] = useState<{ path: string; mode: Mode } | null>(null);
-    const [pages, setPages] = useState<Record<string, number>>({});
     const active = useRef<string | null>(null);
     const [confirm, setConfirm] = useState<string | null>(null);
     const [overrides, setOverrides] = useState<Record<string, boolean>>({});
-    const [localKeys, setLocalKeys] = useState<string[]>();
     const search = p.searchValue ?? "";
     const query = search.trim();
     useEffect(() => {
@@ -69,28 +69,7 @@ export default function JsonTree(p: JsonTreeProps) {
         setEditor(null);
         setConfirm(null);
     }, [query, data]);
-    const defaults = useMemo(
-        () =>
-            allExpanded || (!p.expandedKeys && !localKeys)
-                ? expansionKeys(
-                      data,
-                      { groupArraysAfterLength: p.groupArraysAfterLength },
-                      allExpanded || p.defaultExpandAll ? undefined : (p.defaultExpandDepth ?? 1)
-                  )
-                : [],
-        [
-            data,
-            allExpanded,
-            p.expandedKeys,
-            localKeys,
-            p.defaultExpandAll,
-            p.defaultExpandDepth,
-            p.groupArraysAfterLength,
-        ]
-    );
-    const keys = allExpanded ? defaults : (p.expandedKeys ?? localKeys ?? defaults);
     const model = useMemo(() => {
-        const sort = p.sortKeys === true ? (a: string, b: string) => a.localeCompare(b) : named(p.sortKeys);
         const expanded = new Set(keys);
         for (const [id, open] of Object.entries(overrides)) if (query && open) expanded.add(id);
         const result = buildTree(data, {
@@ -104,7 +83,7 @@ export default function JsonTree(p: JsonTreeProps) {
                 searchTarget: p.searchTarget,
                 rootName: p.rootName,
             },
-            sort: sort ? (a, b) => Number(sort(a, b)) || 0 : undefined,
+            sort: keyComparator(p.sortKeys),
         });
         if (query && !allExpanded) {
             for (const id of result.autoKeys) expanded.add(id);
@@ -132,32 +111,23 @@ export default function JsonTree(p: JsonTreeProps) {
     const { lookup, expanded, items } = model;
     const editFn = named(p.editable);
     const highlight = named(p.highlightNode);
-    const locked = allExpanded || !expandable;
     const allows = (action: "rename" | "remove" | "add" | "reorder") => struct === true || !!(struct && struct[action]);
     const canEdit = (row: Row) =>
         row.kind === "node" &&
         (row.value === null || typeof row.value !== "object") &&
         (p.editable === true || !!editFn?.(info(row)));
-    function changeKeys(next: string[]) {
-        if (locked) return;
-        setLocalKeys(next);
-        setProps?.({ expandedKeys: next });
-    }
+    // Search expansion is temporary and must not overwrite persisted keys.
     function toggle(row: Row, open: boolean) {
-        if (locked || row.isLeaf) return;
-        if (query) setOverrides((prev) => ({ ...prev, [row.id]: open }));
-        else changeKeys(open ? [...keys, row.id] : keys.filter((id) => id !== row.id));
-        emit(open ? "expand" : "collapse", "interaction", { path: row.path, pathSegments: row.pathSegments });
+        change(open, row, query ? () => setOverrides((prev) => ({ ...prev, [row.id]: open })) : undefined);
     }
     function bulk(open: boolean) {
-        const next = open ? expansionKeys(data, p) : [];
-        if (query) setOverrides(Object.fromEntries((open ? next : [...expanded]).map((id) => [id, open])));
-        else changeKeys(next);
-        emit(open ? "expand" : "collapse", "interaction", { all: true, path: "", pathSegments: [] });
-    }
-    function more(row: Row) {
-        const key = row.moreKey ?? row.id;
-        setPages((prev) => ({ ...prev, [key]: (prev[key] ?? 0) + 1 }));
+        change(
+            open,
+            undefined,
+            query
+                ? (next) => setOverrides(Object.fromEntries((open ? next : [...expanded]).map((id) => [id, open])))
+                : undefined
+        );
     }
     function save(row: Row, change: Change) {
         try {
@@ -174,15 +144,6 @@ export default function JsonTree(p: JsonTreeProps) {
             void toast.error(e instanceof Error ? e.message : String(e));
         }
     }
-    async function copy(row: Info) {
-        try {
-            await navigator.clipboard.writeText(JSON.stringify(row.value, null, 2));
-            emit("copy", "interaction", row);
-            void toast.success(label("copied", "Copied", "已复制"));
-        } catch {
-            void toast.error(label("copyFailed", "Copy failed", "复制失败"));
-        }
-    }
     function choose(row: Row) {
         if (row.kind === "more") {
             more(row);
@@ -192,8 +153,7 @@ export default function JsonTree(p: JsonTreeProps) {
             toggle(row, !expanded.has(row.id));
             return;
         }
-        if (!selectedPath || pointer(selectedPath) !== row.path) setProps?.({ selectedPath: row.pathSegments });
-        emitLazy("click", "selection", () => info(row));
+        select(row);
     }
     function actions(row: Row) {
         const key = row.pathSegments[row.pathSegments.length - 1];
@@ -232,7 +192,12 @@ export default function JsonTree(p: JsonTreeProps) {
         const button = (title: string, icon: React.ReactNode, fn?: () => void) =>
             fn && <Button aria-label={title} title={title} size="small" type="text" icon={icon} onClick={fn} />;
         return (
-            <span {...slot("node")} data-path={row.path} data-diff={highlight?.(info(row))} data-confirm={deleting}>
+            <span
+                {...slot("node")}
+                data-path={row.path}
+                data-diff={p.highlightItems?.[row.path] ?? highlight?.(info(row))}
+                data-confirm={deleting}
+            >
                 {p.showLine !== false && row.depth > 0 && (
                     <span
                         {...guide}
@@ -290,7 +255,7 @@ export default function JsonTree(p: JsonTreeProps) {
                                     size="small"
                                     type="text"
                                     icon={<CopyOutlined />}
-                                    onClick={() => copy(info(row))}
+                                    onClick={() => copy(row)}
                                 />
                             )}
                         </span>
@@ -312,7 +277,7 @@ export default function JsonTree(p: JsonTreeProps) {
             p.copyable !== false &&
             !window.getSelection()?.toString()
         )
-            fn = () => copy(info(row));
+            fn = () => copy(row);
         else if (e.key === " ") fn = () => toggle(row, !expanded.has(row.id));
         else if (row.kind === "node") {
             if (e.key === "Enter") fn = a.edit;
@@ -416,9 +381,7 @@ export default function JsonTree(p: JsonTreeProps) {
                                 aria-label={copyAll}
                                 type="text"
                                 icon={<CopyOutlined />}
-                                onClick={() =>
-                                    copy({ value: data, path: "", pathSegments: [], key: p.rootName || "root" })
-                                }
+                                onClick={() => copy()}
                             />
                         )}
                     </div>
@@ -444,8 +407,8 @@ export default function JsonTree(p: JsonTreeProps) {
                             const row = lookup.get(String(ev.node.key));
                             if (row) toggle(row, ev.expanded);
                         }}
-                        height={p.height}
-                        virtual={p.virtual !== false && !!p.height}
+                        height={height}
+                        virtual={p.virtual !== false && !!height}
                         switcherIcon={({ expanded: open }) =>
                             locked ? (
                                 <span />

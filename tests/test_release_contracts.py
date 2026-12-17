@@ -45,13 +45,14 @@ def test_public_component_inventory_is_synchronized():
     metadata = component_metadata()
     exports = typescript_exports()
 
-    assert len(dac.__all__) == 180
+    assert len(dac.__all__) == 181
     assert {"SheetSwitcher", "SheetExport"}.isdisjoint(dac.__all__)
     assert len(dac.__all__) == len(set(dac.__all__))
     assert set(dac.__all__) == set(_imports_.__all__) == set(metadata) == exports
     assert {"Chart", "Sheet", "Audio", "Video"} <= exports
     assert "Mermaid" not in exports
-    assert {"Shortcut", "MediaQuery", "SizeObserver", "ViewObserver", "ScrollArea", "Marquee", "JsonTree", "Command"} <= exports
+    assert {"Shortcut", "MediaQuery", "SizeObserver", "ViewObserver", "ScrollArea", "Marquee", "Command"} <= exports
+    assert {"JsonTree", "JsonViewer"} <= exports
     assert {"AlertErrorBoundary", "G2", "S2", "ThemeToken", "LunarCalendar", "PDFViewer", "SliderCaptcha"}.isdisjoint(exports)
     assert not (PACKAGE / "SliderCaptcha.py").exists()
 
@@ -154,6 +155,7 @@ def test_generated_async_resources_match_packaged_chunks():
         "async-event-source.js",
         "async-infographic-designs.js",
         "async-json-tree.js",
+        "async-json-viewer.js",
         "async-menu.js",
         "async-menu-shared.js",
         "async-sanitizer.js",
@@ -188,6 +190,8 @@ def test_visualization_chunks_load_only_with_their_component():
 
 def test_component_first_load_budgets():
     groups = json.loads((ROOT / "build/chunk-groups.json").read_text(encoding="utf-8"))
+    assert {"async-json-tree.js", "async-tree.js", "async-highlight-shared.js"}.isdisjoint(groups["async-json-viewer"])
+    assert len(gzip.compress((PACKAGE / "async-json-viewer.js").read_bytes(), compresslevel=6)) <= 15 * 1024
     budgets = {
         ("chart",): 380,
         ("sheet",): 325,

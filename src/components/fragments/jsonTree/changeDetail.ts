@@ -1,5 +1,5 @@
 import type { Change } from "./editing";
-import { pointer, type Info } from "./model";
+import { pointer, type Info } from "../json/model";
 
 export function changeDetail({ path, pathSegments, key, value }: Info, change: Change) {
     if (change.action === "add") {

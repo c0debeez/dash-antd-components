@@ -1,0 +1,132 @@
+.dac-json-viewer {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+}
+.dac-json-viewer-content {
+    overflow: auto;
+    padding-block: 6px;
+    box-sizing: border-box;
+}
+.dac-json-viewer-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+    padding: 6px 10px 0;
+}
+.dac-json-viewer-row {
+    display: flex;
+    align-items: center;
+    height: var(--jv-height);
+    box-sizing: border-box;
+    white-space: pre;
+    padding-inline: 10px;
+}
+.dac-json-viewer-row[data-highlight="added"] {
+    background: var(--jv-added);
+}
+.dac-json-viewer-row[data-highlight="removed"] {
+    background: var(--jv-removed);
+}
+.dac-json-viewer-row[data-highlight="changed"] {
+    background: var(--jv-changed);
+}
+.dac-json-viewer-row:hover {
+    background-color: var(--jv-hover);
+}
+.dac-json-viewer-row[data-selected] {
+    background-color: var(--jv-active);
+}
+.dac-json-viewer :focus-visible {
+    outline: 2px solid var(--jv-number);
+    outline-offset: -2px;
+}
+.dac-json-viewer button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: inherit;
+    font: inherit;
+    border: none;
+    background: transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    height: 22px;
+    min-width: 22px;
+    padding: 0 4px;
+}
+.dac-json-viewer button:hover {
+    background-color: var(--jv-types);
+}
+.dac-json-viewer .dac-json-viewer-toggle,
+.dac-json-viewer-space {
+    width: 22px;
+    font-size: 0.75em;
+    color: var(--jv-muted);
+}
+.dac-json-viewer-indentGuide {
+    height: 100%;
+    background: linear-gradient(90deg, transparent 10px, var(--jv-guide) 10px 11px, transparent 11px) 0 0 /
+        var(--jv-indent) 100%;
+}
+.dac-json-viewer-lineNumber {
+    min-width: var(--jv-digits);
+    text-align: end;
+    margin-inline-end: 10px;
+    color: var(--jv-line);
+    user-select: none;
+}
+.dac-json-viewer-count,
+.dac-json-viewer-typeBadge,
+.dac-json-viewer-null,
+.dac-json-viewer-bracket {
+    color: var(--jv-muted);
+}
+.dac-json-viewer-count,
+.dac-json-viewer-typeBadge {
+    font-size: 0.85em;
+    margin-inline-start: 10px;
+    user-select: none;
+}
+.dac-json-viewer-typeBadge {
+    padding-inline: 4px;
+    background: var(--jv-types);
+    border-radius: 4px;
+}
+.dac-json-viewer-number,
+.dac-json-viewer .dac-json-viewer-ellipsis {
+    color: var(--jv-number);
+}
+.dac-json-viewer-boolean {
+    color: var(--jv-bool);
+}
+.dac-json-viewer-string {
+    color: var(--jv-string);
+}
+.dac-json-viewer-row .dac-json-viewer-copyButton {
+    margin-inline-start: 8px;
+    color: var(--jv-muted);
+}
+@media (hover: hover) {
+    .dac-json-viewer-row:not(:hover):not(:focus-within) .dac-json-viewer-copyButton {
+        opacity: 0;
+    }
+}
+.dac-json-viewer-status:not(:empty) {
+    position: absolute;
+    inset-inline-end: 10px;
+    top: 6px;
+    background: inherit;
+    padding: 3px 8px;
+    pointer-events: none;
+    animation: dac-json-feedback 1.8s forwards;
+}
+@keyframes dac-json-feedback {
+    0%,
+    85% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
+}

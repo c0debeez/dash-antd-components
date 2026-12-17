@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Button, Input, InputNumber, Select, Switch, Space } from "antd";
 import type { Change } from "./editing";
-import type { Info } from "./model";
+import type { Info } from "../json/model";
 
 type EditorProps = {
     info: Info;

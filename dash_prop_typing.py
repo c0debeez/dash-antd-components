@@ -391,6 +391,29 @@ EventSubscriptionsType = typing.Union[
     typing.Mapping[str, typing.Union[bool, EventSubscriptionOptionsType]],
 ]"""
 
+_JSON_VIEWER_TYPE_IMPORTS = """JsonViewerPathType = typing.Sequence[typing.Union[str, int]]
+JsonViewerEventDetailType = TypedDict(
+    "JsonViewerEventDetailType",
+    {
+        "path": str,
+        "pathSegments": JsonViewerPathType,
+        "all": NotRequired[bool],
+        "value": NotRequired[typing.Any],
+    },
+)
+JsonViewerEventDataType = TypedDict(
+    "JsonViewerEventDataType",
+    {
+        "schemaVersion": typing.Literal[1],
+        "source": typing.Literal["jsonViewer"],
+        "name": typing.Literal["click", "expand", "collapse", "copy"],
+        "category": str,
+        "sequence": int,
+        "timestamp": NumberType,
+        "detail": JsonViewerEventDetailType,
+    },
+)"""
+
 _JSON_TREE_TYPE_IMPORTS = """JsonTreePathType = typing.Sequence[typing.Union[str, int]]
 JsonTreeStructuralEditsType = TypedDict(
     "JsonTreeStructuralEditsType",
@@ -844,6 +867,7 @@ def _semantic_type_imports(definitions: dict[str, dict[str, Any]]) -> str:
 custom_imports: dict[str, list[str]] = {
     "GridLayout": [_EVENT_TYPE_IMPORTS],
     "JsonTree": [_EVENT_TYPE_IMPORTS, _JSON_TREE_TYPE_IMPORTS],
+    "JsonViewer": [_EVENT_TYPE_IMPORTS, _JSON_VIEWER_TYPE_IMPORTS],
     "App": [_FUNCTION_PROPS_TYPE_IMPORTS, _MESSAGE_GLOBAL_CONFIG_TYPE_IMPORTS, _NOTIFICATION_GLOBAL_CONFIG_TYPE_IMPORTS],
     "Message": [_FUNCTION_PROPS_TYPE_IMPORTS, _MESSAGE_CONFIG_TYPE_IMPORTS],
     "Icon": [_ICON_NAME_IMPORTS],
@@ -880,26 +904,35 @@ custom_imports: dict[str, list[str]] = {
 
 observer_target_prop = _static_type("typing.Union[str, typing.Mapping[str, typing.Union[str, int, float, bool]]]")
 
+
+def _json_display_props(component: str) -> dict[str, TypeGenerator]:
+    return {
+        "data": json_value_prop,
+        "rootName": _static_type("typing.Union[str, typing.Literal[False]]"),
+        "sortKeys": function_props_or_bool,
+        "highlightItems": _static_type('typing.Mapping[str, typing.Literal["added", "removed", "changed"]]'),
+        "labels": _static_type("typing.Mapping[str, str]"),
+        "selectedPath": _static_type(f"{component}PathType"),
+        "events": _static_type("EventSubscriptionsType"),
+        "eventData": _static_type(f"{component}EventDataType"),
+        **dict.fromkeys(
+            ("groupArraysAfterLength", "collapseStringsAfterLength", "maxDisplayLength"),
+            _static_type("typing.Union[NumberType, typing.Literal[False]]"),
+        ),
+    }
+
+
 custom_props: dict[str, dict[str, TypeGenerator]] = {
     "SizeObserver": _with_style({"target": observer_target_prop}),
     "ViewObserver": _with_style({"target": observer_target_prop, "root": observer_target_prop}),
     "ScrollArea": _with_style({"scrollTo": _static_type("ScrollAreaCommand")}),
+    "JsonViewer": _with_semantic_styles(_json_display_props("JsonViewer")),
     "JsonTree": _with_semantic_styles(
         {
-            "data": json_value_prop,
-            "rootName": _static_type("typing.Union[str, typing.Literal[False]]"),
-            "sortKeys": function_props_or_bool,
+            **_json_display_props("JsonTree"),
             "editable": function_props_or_bool,
             "highlightNode": function_props,
             "structuralEdits": _static_type("typing.Union[bool, JsonTreeStructuralEditsType]"),
-            "labels": _static_type("typing.Mapping[str, str]"),
-            "selectedPath": _static_type("JsonTreePathType"),
-            "events": _static_type("EventSubscriptionsType"),
-            "eventData": _static_type("JsonTreeEventDataType"),
-            **dict.fromkeys(
-                ("groupArraysAfterLength", "collapseStringsAfterLength", "maxDisplayLength"),
-                _static_type("typing.Union[NumberType, typing.Literal[False]]"),
-            ),
         }
     ),
     "MediaQuery": _with_style(

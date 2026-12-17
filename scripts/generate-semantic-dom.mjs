@@ -226,6 +226,30 @@ const jsonTreeSlots = Object.fromEntries(
     ].map((key) => [key, null])
 );
 semanticDOM.JsonTree = { classNames: jsonTreeSlots, styles: jsonTreeSlots };
+const jsonViewerSlots = Object.fromEntries(
+    [
+        "root",
+        "toolbar",
+        "content",
+        "row",
+        "toggle",
+        "key",
+        "value",
+        "string",
+        "number",
+        "boolean",
+        "null",
+        "bracket",
+        "count",
+        "typeBadge",
+        "indentGuide",
+        "lineNumber",
+        "ellipsis",
+        "copyButton",
+        "highlight",
+    ].map((key) => [key, null])
+);
+semanticDOM.JsonViewer = { classNames: jsonViewerSlots, styles: jsonViewerSlots };
 semanticDOM.Message = {
     classNames: Object.fromEntries(
         ["list", "listContent", "root", "wrapper", "icon", "title"].map((key) => [key, null])

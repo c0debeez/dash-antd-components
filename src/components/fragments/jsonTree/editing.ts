@@ -1,4 +1,4 @@
-import type { Path, Value } from "./model";
+import type { Path, Value } from "../json/model";
 
 export type Change = {
     action: "edit" | "rename" | "add" | "remove" | "reorder";
