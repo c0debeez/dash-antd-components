@@ -5,14 +5,17 @@ import os
 
 import pytest
 from dash import Dash, Input, Output, html
-from selenium.webdriver.common.by import By
-from selenium.webdriver.common.keys import Keys
-from selenium.webdriver.support.ui import WebDriverWait
 
 import dash_antd_components as dac
 
+if os.getenv("DAC_BROWSER_TESTS") == "1":
+    from selenium.webdriver.common.by import By
+    from selenium.webdriver.common.keys import Keys
+    from selenium.webdriver.support.ui import WebDriverWait
+else:
+    pytestmark = pytest.mark.skip(reason="Run pnpm run test:browser with a matching browser and driver")
 
-@pytest.mark.skipif(os.getenv("DAC_BROWSER_TESTS") != "1", reason="Set DAC_BROWSER_TESTS=1 with a matching browser and driver")
+
 def test_shared_json_controls(dash_duo):
     data = {"a/b": [1, 2], **{f"item{i}": i for i in range(30)}}
     props = {
@@ -43,7 +46,6 @@ def test_shared_json_controls(dash_duo):
     assert not dash_duo.get_logs()
 
 
-@pytest.mark.skipif(os.getenv("DAC_BROWSER_TESTS") != "1", reason="Set DAC_BROWSER_TESTS=1 with a matching browser and driver")
 def test_json_viewer_interactions(dash_duo):
     app = Dash(__name__)
     values = ["a long string to copy", False, None]
