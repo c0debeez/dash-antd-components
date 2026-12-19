@@ -20,7 +20,10 @@ export function getChartTheme(name: string, dark: boolean) {
     return {
         color: colors[0],
         category10: colors,
-        category20: [...colors, ...colors.map((color) => tint(color, background))],
+        category20: [
+            ...colors,
+            ...colors.map((color) => tint(color, background === "transparent" ? grid : background)),
+        ],
         view: { viewFill: background },
         title: { titleFill: text, subtitleFill: secondary },
         axis: {
@@ -37,6 +40,6 @@ export function getChartTheme(name: string, dark: boolean) {
         },
         legendCategory: { itemLabelFill: text, itemValueFill: secondary, titleFill: text },
         legendContinuous: { labelFill: secondary, titleFill: text },
-        label: { fill: text },
+        label: { fill: text, connectorStroke: secondary },
     };
 }
