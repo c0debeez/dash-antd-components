@@ -22,16 +22,12 @@ type UploadRuntimeProps = UploadProps & {
     removedFile?: Record<string, unknown>;
 };
 
-interface UploadAdapterProps {
-    component: React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-    dashProps: UploadRuntimeProps;
-}
-
 const UPLOAD_RUNTIME_ONLY_PROPS = [
     "changedFile",
     "changeEvent",
     "children",
     "downloadFile",
+    "drag",
     "dropFiles",
     "fileList",
     "previewedFile",
@@ -90,8 +86,11 @@ const downloadUploadFile = (file: unknown) => {
     }
 };
 
-/** Shared Dash runtime for Upload and UploadDragger. */
-export const UploadAdapter = ({ component: Component, dashProps }: UploadAdapterProps) => {
+/** Upload */
+const Upload = (dashProps: UploadRuntimeProps) => {
+    const Component = (dashProps.drag ? AntdUpload.Dragger : AntdUpload) as React.ComponentType<
+        Record<string, unknown>
+    >;
     const { children, fileList, loading_state, setProps } = dashProps;
     const componentProps = { ...dashProps } as Record<string, unknown>;
     const componentPath = getContextPath();
@@ -306,13 +305,5 @@ export const UploadAdapter = ({ component: Component, dashProps }: UploadAdapter
         dashProps as Parameters<typeof withDefaultConfigProvider>[1]
     );
 };
-
-/** Upload */
-const Upload = (props: UploadProps) => (
-    <UploadAdapter
-        component={AntdUpload as React.ComponentType<any>} // eslint-disable-line @typescript-eslint/no-explicit-any
-        dashProps={props as UploadRuntimeProps}
-    />
-);
 
 export default Upload;

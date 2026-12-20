@@ -13,16 +13,7 @@ interface AsyncBoundaryProps {
 }
 
 const ZERO_HEIGHT_COMPONENTS = new Set(["Tour"]);
-const BLOCK_ENTRY_COMPONENTS = new Set([
-    "Form",
-    "FormErrorList",
-    "FormItem",
-    "FormList",
-    "FormProvider",
-    "Transfer",
-    "Upload",
-    "UploadDragger",
-]);
+const BLOCK_ENTRY_COMPONENTS = new Set(["Form", "FormErrorList", "FormItem", "FormProvider", "Transfer", "Upload"]);
 const INLINE_DISPLAY_COMPONENTS = new Set([
     "Avatar",
     "AvatarGroup",
@@ -53,7 +44,6 @@ const DATA_DISPLAY_HEIGHTS: Record<string, number> = {
     Carousel: 160,
     Collapse: 48,
     Descriptions: 96,
-    DirectoryTree: 96,
     Empty: 96,
     Image: 96,
     ImagePreviewGroup: 96,

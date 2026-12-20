@@ -86,7 +86,6 @@ const TreeSelect = (props: TreeSelectProps) => {
     const dashProps = props as TreeSelectDashProps;
     const {
         changeExtra: _changeExtra,
-        children,
         autoClearSearchValue: _autoClearSearchValue,
         filterTreeNode: _filterTreeNode,
         loadedNode: _loadedNode,
@@ -386,9 +385,7 @@ const TreeSelect = (props: TreeSelectProps) => {
             onTreeExpand={onTreeExpand}
             onTreeLoad={onTreeLoad}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-        >
-            {children}
-        </Component>,
+        />,
         props as unknown as Parameters<typeof withDefaultConfigProvider>[1]
     );
 };

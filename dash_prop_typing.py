@@ -1113,7 +1113,6 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
         }
     ),
     "Radio": _with_semantic_styles({"value": json_value_prop}),
-    "RadioButton": _with_style({"value": json_value_prop}),
     "RadioGroup": _with_style({"options": option_sequence_prop, "value": json_value_prop}),
     "Rate": _with_semantic_styles({"characterRender": function_props, "value": json_value_prop}),
     "Select": _with_semantic_styles(
@@ -1186,7 +1185,6 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "value": json_value_prop,
         }
     ),
-    "TreeSelectNode": _with_style({"value": json_value_prop}),
     "Upload": _with_semantic_styles(
         {
             "fileList": item_sequence_prop,
@@ -1196,17 +1194,6 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "data": mapping_prop,
             "iconRender": function_props,
             "itemRender": function_props,
-            "progress": mapping_prop,
-            "showUploadList": bool_or_mapping_prop,
-        }
-    ),
-    "UploadDragger": _with_semantic_styles(
-        {
-            "fileList": item_sequence_prop,
-            "defaultFileList": item_sequence_prop,
-            "beforeUpload": function_props,
-            "customRequest": function_props,
-            "data": mapping_prop,
             "progress": mapping_prop,
             "showUploadList": bool_or_mapping_prop,
         }
@@ -1229,7 +1216,6 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "title": react_node_or_function_props,
         }
     ),
-    "DirectoryTree": _with_semantic_styles({"checkedKeys": json_value_prop}),
     "Progress": _with_semantic_styles(
         {
             "success": mapping_prop,

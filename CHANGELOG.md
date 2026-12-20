@@ -1,6 +1,17 @@
 # Change Log for Dash Ant Design
 
-## 0.1.8 - Unreleased
+## 0.2.0
+
+### Breaking Changes
+
+- Replace `DirectoryTree(...)` with `Tree(directory=True, ...)`. Use `expandAction` to control directory expansion.
+- Replace `UploadDragger(...)` with `Upload(..., drag=True)`. The `directory` option still controls folder uploads.
+- Replace `TreeSelectNode` children with `TreeSelect(treeData=[...])`. Use nested `children` lists and unique node values.
+- Replace `RadioButton` children with `RadioGroup(optionType="button", options=[{"label": "A", "value": "a"}])`.
+- Replace `FormList` render functions with `FormItem` rows, stable pattern IDs, and Dash `Patch` callbacks. Validate list-level rules in callbacks and display errors via `FormErrorList`.
+- Remove `HappyProvider` and its animation dependency. Use the default click feedback or customize `ConfigProvider.wave`.
+
+## 0.1.8
 
 ### Added
 

@@ -91,11 +91,9 @@ import Footer from "components/core/layout/Footer";
 import Form from "components/core/dataEntry/Form";
 import FormItem from "components/core/dataEntry/FormItem";
 import FormErrorList from "components/core/dataEntry/FormErrorList";
-import FormList from "components/core/dataEntry/FormList";
 import FormProvider from "components/core/dataEntry/FormProvider";
 import Fragment from "components/extensions/Fragment";
 import Header from "components/core/layout/Header";
-import HappyProvider from "components/core/other/HappyProvider";
 import Icon from "components/core/general/Icon";
 import IconFont from "components/core/general/IconFont";
 import Image from "components/core/dataDisplay/Image";
@@ -128,7 +126,6 @@ import Popover from "components/core/dataDisplay/Popover";
 import Progress from "components/core/feedback/Progress";
 import QRCode from "components/core/dataDisplay/QRCode";
 import Radio from "components/core/dataEntry/Radio";
-import RadioButton from "components/core/dataEntry/RadioButton";
 import RadioGroup from "components/core/dataEntry/RadioGroup";
 import Rate from "components/core/dataEntry/Rate";
 import Result from "components/core/feedback/Result";
@@ -172,12 +169,9 @@ import Tooltip from "components/core/dataDisplay/Tooltip";
 import Tour from "components/core/dataDisplay/Tour";
 import Transfer from "components/core/dataEntry/Transfer";
 import Tree from "components/core/dataDisplay/Tree";
-import DirectoryTree from "components/core/dataDisplay/DirectoryTree";
 import TreeSelect from "components/core/dataEntry/TreeSelect";
-import TreeSelectNode from "components/core/dataEntry/TreeSelectNode";
 import Typography from "components/core/general/Typography";
 import Upload from "components/core/dataEntry/Upload";
-import UploadDragger from "components/core/dataEntry/UploadDragger";
 import Watermark from "components/core/feedback/Watermark";
 import { setPersistence } from "utils/dash3";
 
@@ -196,7 +190,6 @@ setPersistence(ColorPicker, ["value"]);
 setPersistence(ConfigProvider, ["theme"]);
 setPersistence(DatePicker, ["value"]);
 setPersistence(DateRangePicker, ["value"]);
-setPersistence(DirectoryTree, ["selectedKeys", "checkedKeys", "expandedKeys"]);
 setPersistence(Drawer, ["open"]);
 setPersistence(Image, ["open"]);
 setPersistence(ImagePreviewGroup, ["open", "current"]);
@@ -238,7 +231,6 @@ setPersistence(Transfer, ["targetKeys"]);
 setPersistence(Tree, ["selectedKeys", "checkedKeys", "expandedKeys"]);
 setPersistence(TreeSelect, ["value"]);
 setPersistence(Upload, ["fileList"]);
-setPersistence(UploadDragger, ["fileList"]);
 setPersistence(Video, ["volume", "muted", "playbackRate"]);
 
 export {
@@ -335,11 +327,9 @@ export {
     Form,
     FormErrorList,
     FormItem,
-    FormList,
     FormProvider,
     Fragment,
     Header,
-    HappyProvider,
     Icon,
     IconFont,
     Image,
@@ -372,7 +362,6 @@ export {
     Progress,
     QRCode,
     Radio,
-    RadioButton,
     RadioGroup,
     Rate,
     Result,
@@ -416,12 +405,9 @@ export {
     Tour,
     Transfer,
     Tree,
-    DirectoryTree,
     TreeSelect,
-    TreeSelectNode,
     Typography,
     Upload,
-    UploadDragger,
     Watermark,
 };
 

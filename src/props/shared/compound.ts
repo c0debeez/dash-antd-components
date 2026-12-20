@@ -157,17 +157,6 @@ export interface DateRangePickerProps extends DatePickerCompoundProps {
     order?: boolean;
 }
 
-export interface FormListProps extends CompoundProps {
-    /** Form field path. */
-    name: string | number | Array<string | number>;
-    /** Initial list value. */
-    initialValue?: JSONValue[];
-    /** Validation rules. */
-    rules?: Array<Record<string, JSONValue>>;
-    /** Named render function receiving fields, operations and metadata. */
-    render: FunctionProps;
-}
-
 export interface FormErrorListProps extends CompoundProps {
     /** Field identifier. */
     fieldId?: string;
@@ -362,17 +351,6 @@ export interface RadioGroupProps extends ControlledCompoundProps, SemanticDOMPro
     vertical?: boolean;
 }
 
-export interface RadioButtonProps extends CompoundProps {
-    /** Radio value. */
-    value?: JSONValue;
-    /** Whether the radio is checked. */
-    checked?: boolean;
-    /** Initial uncontrolled checked state. */
-    defaultChecked?: boolean;
-    /** Native radio input name. */
-    name?: string;
-}
-
 export interface TimeRangePickerProps extends DateRangePickerProps {
     /** Use a 12-hour clock. */
     use12Hours?: boolean;
@@ -411,61 +389,6 @@ export interface TimeRangePickerProps extends DateRangePickerProps {
     renderExtraFooter?: DashNode | FunctionProps;
 }
 
-export interface UploadDraggerProps extends CompoundProps, PersistenceProps, SemanticDOMProps {
-    /** Upload endpoint. */
-    action?: string | FunctionProps;
-    /** Accepted file types. */
-    accept?: string | { format?: string; filter?: string };
-    /** Current files. */
-    fileList?: Array<Record<string, JSONValue>>;
-    /** Initial uncontrolled files. */
-    defaultFileList?: Array<Record<string, JSONValue>>;
-    /** Allow multiple files. */
-    multiple?: boolean;
-    /** Upload field name. */
-    name?: string;
-    /** Whether directory selection is enabled. */
-    directory?: boolean;
-    /** Upload list presentation. */
-    listType?: "text" | "picture" | "picture-card" | "picture-circle";
-    /** Maximum file count. */
-    maxCount?: number;
-    /** Request method. */
-    method?: "POST" | "PUT" | "PATCH" | "post" | "put" | "patch";
-    /** Request headers. */
-    headers?: Record<string, string>;
-    /** Named pre-upload hook. Runtime functions are accepted for wrapper integrations. */
-    beforeUpload?: FunctionProps | ((file: unknown, fileList: unknown[]) => unknown);
-    /** Named custom request function. */
-    customRequest?: FunctionProps;
-    /** Additional request data or named function. */
-    data?: Record<string, JSONValue> | FunctionProps;
-    /** Whether the upload list is displayed, or its icon configuration. */
-    showUploadList?: boolean | Record<string, JSONValue>;
-    /** Upload progress configuration. */
-    progress?: Record<string, JSONValue>;
-    /** Named function used to generate a local preview. */
-    previewFile?: FunctionProps;
-    /** Whether files can be pasted from the clipboard. */
-    pastable?: boolean;
-    /** Whether clicking opens the file dialog. */
-    openFileDialogOnClick?: boolean;
-    /** Whether requests include credentials. */
-    withCredentials?: boolean;
-    /** File emitted by the latest change event. */
-    changedFile?: Record<string, JSONValue>;
-    /** JSON-safe details from the latest change event. */
-    changeEvent?: Record<string, JSONValue>;
-    /** File emitted by the latest preview event. */
-    previewedFile?: Record<string, JSONValue>;
-    /** File emitted by the latest download event. */
-    downloadFile?: Record<string, JSONValue>;
-    /** File emitted by the latest remove event. */
-    removedFile?: Record<string, JSONValue>;
-    /** Files emitted by the latest drop event. */
-    dropFiles?: Array<Record<string, JSONValue>>;
-}
-
 export interface TableSummaryProps extends CompoundProps {
     /** Fix the summary to the top or bottom of the table. */
     fixed?: boolean | "top" | "bottom";
@@ -480,20 +403,4 @@ export interface TableSummaryCellProps extends CompoundProps {
     rowSpan?: number;
     /** Cell text alignment. */
     align?: "left" | "right" | "center";
-}
-export interface TreeSelectNodeProps extends CompoundProps {
-    /** Stable Dash-friendly node key. */
-    nodeKey?: string | number;
-    /** Whether the node can be checked. */
-    checkable?: boolean;
-    /** Whether the node checkbox is disabled. */
-    disableCheckbox?: boolean;
-    /** Whether the node can be selected. */
-    selectable?: boolean;
-    /** Custom node icon. */
-    icon?: React.ReactNode;
-    /** Whether the node is a leaf. */
-    isLeaf?: boolean;
-    /** Value represented by the tree-select node. */
-    value?: JSONValue;
 }

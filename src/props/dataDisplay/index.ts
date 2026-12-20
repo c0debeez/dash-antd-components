@@ -27,4 +27,3 @@ export * from "./CheckableTagGroup";
 export * from "./Timeline";
 export * from "./Tour";
 export * from "./Tree";
-export * from "./DirectoryTree";

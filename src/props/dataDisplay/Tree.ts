@@ -4,6 +4,10 @@ import { PersistenceProps } from "props/shared/dash";
 import { DataDisplayBaseProps, JSONValue, Key } from "./common";
 
 export interface TreeProps extends Omit<DataDisplayBaseProps, "children">, PersistenceProps, SemanticDOMProps {
+    /** Use directory icons and directory selection behavior. Default: false */
+    directory?: boolean;
+    /** How directory nodes expand. Defaults to click in directory mode. */
+    expandAction?: false | "click" | "doubleClick";
     /** Whether to allow dropping on the node */
     allowDrop?: FunctionProps;
     /** Whether to automatically expand a parent treeNode */

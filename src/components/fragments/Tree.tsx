@@ -132,12 +132,11 @@ export const useTreeScroll = (scrollTo: TreeProps["scrollTo"]) => {
 };
 
 /** Tree */
-const Tree = (props: TreeProps) => {
+const Tree = ({ directory, expandAction, ...props }: TreeProps) => {
     const ref = useTreeScroll(props.scrollTo);
     const treeProps = useTreeProps(props);
-    return (
-        <AntdTree {...treeProps} ref={ref} data-dash-is-loading={getLoadingState(props.loading_state) || undefined} />
-    );
+    const shared = { ...treeProps, ref, "data-dash-is-loading": getLoadingState(props.loading_state) || undefined };
+    return directory ? <AntdTree.DirectoryTree {...shared} expandAction={expandAction} /> : <AntdTree {...shared} />;
 };
 
 export default Tree;

@@ -694,13 +694,6 @@ export interface ConfigProviderProps extends PersistenceProps {
     wave?: WaveConfigProps;
 }
 
-export interface HappyProviderProps extends DashBaseProps {
-    /** Buttons and other Ant Design controls receiving the happy-work wave effect. */
-    children?: React.ReactNode;
-    /** Whether to disable the happy-work interaction effect. Default: false */
-    disabled?: boolean;
-}
-
 export interface ImgCropProps extends DashBaseProps {
     /** The Upload component whose selected image is cropped before upload. */
     children: React.ReactNode;
@@ -1995,7 +1988,12 @@ export interface TreeProps extends AntdComponentProps, SemanticDOMProps {
 }
 
 export interface TreeSelectProps
-    extends AntdComponentProps, ControlledValueProps, DebounceProps, OpenStateProps, SemanticDOMProps {
+    extends
+        Omit<AntdComponentProps, "children">,
+        ControlledValueProps,
+        DebounceProps,
+        OpenStateProps,
+        SemanticDOMProps {
     /** Tree node data with globally unique values. Use title, value, key, children and optional disabled, disableCheckbox, selectable, checkable, isLeaf or icon fields. */
     treeData?: any;
     /** Placeholder text. */
@@ -2110,6 +2108,10 @@ export interface TypographyProps extends AntdComponentProps, SemanticDOMProps {
 }
 
 export interface UploadProps extends AntdComponentProps, PersistenceProps, SemanticDOMProps {
+    /** Use a drag-and-drop upload area. Default: false */
+    drag?: boolean;
+    /** Native title of the upload area. */
+    title?: string;
     /** Upload name. */
     name?: string;
     /** Upload target URL. */

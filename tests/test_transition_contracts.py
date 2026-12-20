@@ -20,7 +20,6 @@ def test_basic_form_controls_share_the_form_chunk():
         "OTPInput",
         "Form",
         "FormItem",
-        "FormList",
         "FormProvider",
         "FormErrorList",
         "Checkbox",

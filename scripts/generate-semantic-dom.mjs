@@ -90,7 +90,6 @@ const componentMap = {
     Tour: "Tour",
     Transfer: "Transfer",
     Tree: "Tree",
-    "Tree.DirectoryTree": "DirectoryTree",
     TreeSelect: "TreeSelect",
     Typography: "Typography",
     "Typography.Text": "Text",
@@ -98,7 +97,6 @@ const componentMap = {
     "Typography.Title": "Title",
     "Typography.Paragraph": "Paragraph",
     Upload: "Upload",
-    "Upload.Dragger": "UploadDragger",
 };
 
 const host = ts.createCompilerHost(compilerOptions);
