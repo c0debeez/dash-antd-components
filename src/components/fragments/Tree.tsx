@@ -1,45 +1,80 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import AntdTree from "antd/es/tree";
 import { TreeProps } from "props/dataDisplay/Tree";
-import { normalizeItemSlots, renderDashSlotAtPath, resolveAntdProps, sanitizeForDash } from "utils/antd";
+import { renderDashSlotAtPath, resolveAntdProps, sanitizeForDash } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
-import { resolveProp } from "utils/funcs";
+import { isPlainObject, resolveProp } from "utils/funcs";
+
+const normalizeTreeNodes = (
+    items: unknown,
+    childrenField: string,
+    basePath: unknown[],
+    context: Record<string, unknown>
+): unknown => {
+    if (!Array.isArray(items)) {
+        return items;
+    }
+
+    return items.map((item, index) => {
+        if (!isPlainObject(item)) {
+            return item;
+        }
+
+        const itemPath = [...basePath, index];
+        const normalized: Record<string, unknown> = { ...item };
+        delete normalized.onClick;
+
+        (["title", "icon", "switcherIcon"] as const).forEach((field) => {
+            if (!Object.prototype.hasOwnProperty.call(item, field)) return;
+            const rawValue = item[field];
+            const value = field === "icon" || field === "switcherIcon" ? resolveProp(rawValue, context) : rawValue;
+            normalized[field] =
+                typeof value === "function"
+                    ? (...args: unknown[]) => renderDashSlotAtPath(value(...args))
+                    : renderDashSlotAtPath(value as React.ReactNode, [...itemPath, field]);
+        });
+
+        if (Array.isArray(item[childrenField])) {
+            normalized[childrenField] = normalizeTreeNodes(
+                item[childrenField],
+                childrenField,
+                [...itemPath, childrenField],
+                context
+            );
+        }
+
+        return normalized;
+    });
+};
 
 export const useTreeProps = (props: TreeProps): React.ComponentProps<typeof AntdTree> => {
     const { checkable, loadData: loadDataProp, setProps, showLine, switcherLoadingIcon, treeData } = props;
     const componentPath = getContextPath();
     const requestedLoadKeys = useRef(new Set<React.Key>());
-    const { icon, ...resolved } = resolveAntdProps(props as unknown as Record<string, unknown>);
+    const { icon, ...resolved } = resolveAntdProps(
+        { ...props, treeData: undefined } as unknown as Record<string, unknown>,
+        componentPath
+    );
     delete resolved.loadData;
     delete resolved.scrollTo;
     const resolvedLoadData = resolveProp(loadDataProp, { props });
-    const normalizedTreeData = useMemo(() => {
-        const functionData = resolveProp(treeData, { props });
-        return normalizeItemSlots(
-            functionData,
-            ["title", "icon", "switcherIcon"],
-            [...componentPath, "props", "treeData"]
-        );
-    }, [componentPath, props, treeData]);
+    const childrenField = typeof props.fieldNames?.children === "string" ? props.fieldNames.children : "children";
+    const normalizedTreeData = useMemo(
+        () => normalizeTreeNodes(treeData, childrenField, [...componentPath, "props", "treeData"], { props }),
+        [childrenField, componentPath, props, treeData]
+    );
     useEffect(() => {
         requestedLoadKeys.current = new Set(Array.isArray(props.loadedKeys) ? (props.loadedKeys as React.Key[]) : []);
     }, [props.loadedKeys, treeData]);
     const resolvedTitleRender = resolved.titleRender;
     const titleRender =
         typeof resolvedTitleRender === "function"
-            ? (node: unknown) =>
-                  renderDashSlotAtPath(resolvedTitleRender(node), [
-                      ...componentPath,
-                      "props",
-                      "titleRender",
-                      (node as { key?: unknown })?.key ?? "node",
-                  ])
+            ? (node: unknown) => renderDashSlotAtPath(resolvedTitleRender(node))
             : resolvedTitleRender;
     const resolvedSwitcherIcon = resolved.switcherIcon;
     const normalizedSwitcherIcon =
         typeof resolvedSwitcherIcon === "function"
-            ? (nodeProps: unknown) =>
-                  renderDashSlotAtPath(resolvedSwitcherIcon(nodeProps), [...componentPath, "props", "switcherIcon"])
+            ? (nodeProps: unknown) => renderDashSlotAtPath(resolvedSwitcherIcon(nodeProps))
             : renderDashSlotAtPath(resolvedSwitcherIcon as React.ReactNode, [
                   ...componentPath,
                   "props",

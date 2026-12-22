@@ -1,14 +1,8 @@
 import React from "react";
 import { CommonProps } from "props/shared/common";
 import { DashBaseProps, DashStyle, PersistenceProps } from "props/shared/dash";
-import type { MenuProps as AntdMenuProps, MenuTheme } from "antd";
+import type { MenuTheme } from "antd";
 import type { FunctionProps } from "props/shared/compound";
-
-type AntdItemType = NonNullable<NonNullable<AntdMenuProps["items"]>[number]>;
-type AntdMenuDividerType = Extract<AntdItemType, { type: "divider" }>;
-type AntdMenuItemGroupType = Extract<AntdItemType, { type: "group" }>;
-type AntdMenuItemType = Extract<AntdItemType, { type?: "item" }>;
-type AntdSubMenuType = Extract<AntdItemType, { type?: "submenu" }>;
 
 export type MenuMode = "horizontal" | "vertical" | "inline";
 export type TriggerSubMenuAction = "click" | "hover";
@@ -48,7 +42,16 @@ export type MenuSemanticStyles = {
     };
 };
 
-export interface MenuItemType extends Omit<AntdMenuItemType, "ref" | "style">, DashBaseProps {
+interface MenuItemBase {
+    /** Unique HTML element ID for the menu item. */
+    id?: string;
+    /** CSS class name applied to the menu item. */
+    className?: string;
+    /** Inline CSS style applied to the menu item. */
+    style?: DashStyle;
+}
+
+export interface MenuItemType extends MenuItemBase {
     /** Display the danger style */
     danger?: boolean;
     /** Whether menu item is disabled */
@@ -73,8 +76,7 @@ export interface MenuItemType extends Omit<AntdMenuItemType, "ref" | "style">, D
     type?: "item";
 }
 
-export interface SubMenuType<T extends MenuItemType = MenuItemType>
-    extends Omit<AntdSubMenuType, "ref" | "style" | "children" | "onTitleClick" | "popupRender">, DashBaseProps {
+export interface SubMenuType<T extends MenuItemType = MenuItemType> extends MenuItemBase {
     /** Sub-menus or sub-menu items */
     children: ItemType<T>[];
     /** Whether sub-menu is disabled */
@@ -99,8 +101,7 @@ export interface SubMenuType<T extends MenuItemType = MenuItemType>
     type?: "submenu";
 }
 
-export interface MenuItemGroupType<T extends MenuItemType = MenuItemType>
-    extends Omit<AntdMenuItemGroupType, "ref" | "style" | "children">, DashBaseProps {
+export interface MenuItemGroupType<T extends MenuItemType = MenuItemType> extends MenuItemBase {
     /** Sub-menu items */
     children?: ItemType<T>[];
     /** The title of the group */
@@ -109,7 +110,7 @@ export interface MenuItemGroupType<T extends MenuItemType = MenuItemType>
     type: "group";
 }
 
-export interface MenuDividerType extends Omit<AntdMenuDividerType, "ref" | "style">, DashBaseProps {
+export interface MenuDividerType extends MenuItemBase {
     /** Whether line is dashed */
     dashed?: boolean;
     /** Type of the divider */

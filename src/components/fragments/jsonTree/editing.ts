@@ -8,13 +8,13 @@ export type Change = {
     index?: number;
 };
 
-function isContainer(value: Value): value is Value[] | Record<string, Value> {
+function isContainer(value: unknown): value is Value[] | Record<string, Value> {
     if (value === null || typeof value !== "object") return false;
     const prototype = Object.getPrototypeOf(value);
     return Array.isArray(value) || prototype === Object.prototype || prototype === null;
 }
 
-function assertJson(value: Value, ancestors = new Set<object>()): void {
+function assertJson(value: unknown, ancestors = new Set<object>()): asserts value is Value {
     if (value === null || typeof value === "string" || typeof value === "boolean" || Number.isFinite(value)) return;
     if (!isContainer(value) || ancestors.has(value)) throw new Error("Invalid JSON value");
     ancestors.add(value);
@@ -22,7 +22,7 @@ function assertJson(value: Value, ancestors = new Set<object>()): void {
     ancestors.delete(value);
 }
 
-function checkKey(parent: object, key: string): void {
+function checkKey(parent: object, key: unknown): asserts key is string {
     if (typeof key !== "string") throw new Error("Missing object key");
     if (Object.prototype.hasOwnProperty.call(parent, key)) throw new Error("Key already exists");
 }
@@ -33,8 +33,12 @@ export function applyChange(data: Value, change: Change): Value {
 
     function update(node: Value, depth: number): Value {
         if (depth === pathSegments.length) {
-            if (action === "edit") return value;
+            if (action === "edit") {
+                assertJson(value);
+                return value;
+            }
             if (action !== "add" || !isContainer(node)) throw new Error("Invalid operation at this path");
+            assertJson(value);
             if (Array.isArray(node)) return [...node, value];
             checkKey(node, newKey);
             return { ...node, [newKey]: value };
@@ -58,24 +62,31 @@ export function applyChange(data: Value, change: Change): Value {
                 return Object.fromEntries(Object.entries(node).map(([k, v]) => [k === key ? newKey : k, v]));
             }
             if (action === "reorder") {
-                if (!array || !Number.isInteger(index) || index < 0 || index >= node.length) {
+                if (
+                    !array ||
+                    typeof index !== "number" ||
+                    !Number.isInteger(index) ||
+                    index < 0 ||
+                    index >= node.length
+                ) {
                     throw new Error("Invalid array destination");
                 }
                 const items = node.slice();
                 items.splice(key as number, 1);
-                items.splice(index, 0, node[key]);
+                items.splice(index, 0, node[key as number]);
                 return items;
             }
             if (action === "remove") {
                 const copy = array ? node.slice() : { ...node };
                 if (Array.isArray(copy)) copy.splice(key as number, 1);
-                else delete copy[key];
+                else delete copy[key as string];
                 return copy;
             }
         }
 
-        const child = update(node[key], depth + 1);
-        if (!array) return { ...node, [key]: child };
+        const currentChild = Array.isArray(node) ? node[key as number] : node[key as string];
+        const child = update(currentChild, depth + 1);
+        if (!Array.isArray(node)) return { ...node, [key]: child };
         const items = node.slice();
         items[key as number] = child;
         return items;

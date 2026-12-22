@@ -382,7 +382,11 @@ const usePublishElementState = (
     }, [current, currentKey, enabled, setProps]);
 };
 
-const elementStyle = (style: React.CSSProperties | undefined, disabled: boolean, active: boolean) => ({
+const elementStyle = (
+    style: React.CSSProperties | undefined,
+    disabled: boolean,
+    active: boolean
+): React.CSSProperties => ({
     cursor: disabled ? "not-allowed" : active ? "grabbing" : "grab",
     touchAction: "none",
     ...style,

@@ -62,6 +62,24 @@ function mount(overrides = {}, direction = "ltr") {
         "antd/es/config-provider": {},
         "antd/es/layout": { Sider: "aside" },
         "antd/es/theme": { useToken: () => ({ token: { colorPrimary: "blue" } }) },
+        "utils/antd": {
+            stripDashMetaProps: (items) =>
+                Object.fromEntries(
+                    Object.entries(items).filter(
+                        ([key]) =>
+                            ![
+                                "key",
+                                "setProps",
+                                "loading_state",
+                                "componentPath",
+                                "_dashprivate_layout",
+                                "persistence",
+                                "persisted_props",
+                                "persistence_type",
+                            ].includes(key)
+                    )
+                ),
+        },
         "utils/dash3": { getLoadingState: () => false, stringifyId: String },
         "utils/funcs": { resolveProp: (value) => value },
         "utils/object": {

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef } from "react";
 import Typography from "antd/es/typography";
 import { TitleProps } from "props/general/Typography";
-import { getLoadingState } from "utils/dash3";
+import { getContextPath, getLoadingState } from "utils/dash3";
 import {
     normalizeTypographyCopyable,
     normalizeTypographyEditable,
@@ -101,13 +101,14 @@ const Title = ({
         },
         [setProps]
     );
+    const componentPath = getContextPath();
     const Component = Typography.Title as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     return (
         <Component
             key={ellipsis ? "ellipsis-enabled" : "ellipsis-disabled"}
             onClickCapture={onClick}
             code={code}
-            copyable={normalizeTypographyCopyable(copyable, { component: "Title" }, { onCopy })}
+            copyable={normalizeTypographyCopyable(copyable, { component: "Title" }, { onCopy }, componentPath)}
             delete={isDelete}
             disabled={disabled}
             editable={normalizeTypographyEditable(
@@ -119,12 +120,14 @@ const Title = ({
                     onStart: onEditStart,
                     onCancel: onEditEnd,
                     onEnd: onEditEnd,
-                }
+                },
+                componentPath
             )}
             ellipsis={normalizeTypographyEllipsis(
                 ellipsis,
                 { component: "Title" },
-                { expanded: ellipsisExpanded, onExpand: onEllipsisExpand, onEllipsis }
+                { expanded: ellipsisExpanded, onExpand: onEllipsisExpand, onEllipsis },
+                componentPath
             )}
             level={level}
             mark={mark}
@@ -132,7 +135,7 @@ const Title = ({
             type={type}
             underline={underline}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-            {...resolveAntdProps(others as Record<string, unknown>)}
+            {...resolveAntdProps(others as Record<string, unknown>, componentPath)}
         >
             {children}
         </Component>

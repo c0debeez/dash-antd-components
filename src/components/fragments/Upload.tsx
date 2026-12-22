@@ -131,7 +131,7 @@ const Upload = (dashProps: UploadRuntimeProps) => {
     UPLOAD_RUNTIME_ONLY_PROPS.forEach((name) => delete componentProps[name]);
     const rawItemRender = componentProps.itemRender;
     delete componentProps.itemRender;
-    const resolvedProps = resolveAntdProps(componentProps);
+    const resolvedProps = resolveAntdProps(componentProps, componentPath);
     const resolvedItemRender = resolveProp(rawItemRender, { props: componentProps }) as
         | ((
               originNode: React.ReactElement,
@@ -177,11 +177,7 @@ const Upload = (dashProps: UploadRuntimeProps) => {
                           );
                       }
                   }
-                  return renderDashSlotAtPath(
-                      rendered,
-                      [...componentPath, "props", "itemRender", String(file.uid ?? "file")],
-                      fileIndex >= 0 ? fileIndex : null
-                  );
+                  return renderDashSlotAtPath(rendered, undefined, fileIndex >= 0 ? fileIndex : null);
               }
             : resolvedItemRender;
     const beforeUpload = resolvedProps.beforeUpload;
@@ -301,8 +297,7 @@ const Upload = (dashProps: UploadRuntimeProps) => {
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
             {guardedChildren}
-        </Component>,
-        dashProps as Parameters<typeof withDefaultConfigProvider>[1]
+        </Component>
     );
 };
 

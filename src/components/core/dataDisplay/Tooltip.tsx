@@ -10,6 +10,7 @@ const Tooltip = (props: TooltipProps) => (
         componentName="Tooltip"
         group="data-display"
         componentProps={props as unknown as Record<string, unknown>}
+        fallback={<>{props.children}</>}
     >
         <LazyTooltip {...props} />
     </AsyncBoundary>

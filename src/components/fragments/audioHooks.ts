@@ -30,11 +30,11 @@ export function useAudioPlaylist(
         return list;
     }, [ids, shuffle]);
     useEffect(() => {
-        if (activeId !== trackId && (activeId != null || trackId != null)) setProps({ trackId: activeId ?? null });
+        if (activeId !== trackId && (activeId != null || trackId != null)) setProps?.({ trackId: activeId ?? null });
     }, [activeId, trackId, setProps]);
     const changeTrack = useCallback(
         (id: string, resume = false) => {
-            if (id !== activeId) setProps({ trackId: id, ...(resume || playing == null ? { playing: true } : {}) });
+            if (id !== activeId) setProps?.({ trackId: id, ...(resume || playing == null ? { playing: true } : {}) });
         },
         [activeId, playing, setProps]
     );

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import type { EventSourceProps } from "props/extensions/EventSource";
+import { stripDashMetaProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 import { DEFAULT_STREAM_LIMIT, EventSourceSubscription } from "utils/eventSource";
 
@@ -106,7 +107,7 @@ const EventSource = (props: EventSourceProps) => {
             tabIndex={tabIndex}
             aria-hidden="true"
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-            {...others}
+            {...stripDashMetaProps(others)}
         />
     );
 };

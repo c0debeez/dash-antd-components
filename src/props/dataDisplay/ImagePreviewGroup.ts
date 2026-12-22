@@ -1,8 +1,8 @@
-import { SemanticDOMProps } from "props/shared/common";
+import { ChildrenProps, SemanticDOMProps } from "props/shared/common";
 import { DataDisplayBaseProps, JSONValue, OpenStateProps } from "./common";
 import { ImageProps } from "./Image";
 
-export interface ImagePreviewGroupProps extends DataDisplayBaseProps, OpenStateProps, SemanticDOMProps {
+export interface ImagePreviewGroupProps extends DataDisplayBaseProps, ChildrenProps, OpenStateProps, SemanticDOMProps {
     /** Fallback image URL when an item fails to load */
     fallback?: string;
     /** Component item definitions. */

@@ -1,7 +1,19 @@
 import React from "react";
+import { resolveDebounceWait, useDebouncedCallback } from "hooks/useTiming";
 import { IconProps } from "props/general/Icon";
 import { getLoadingState } from "utils/dash3";
-import { useDebounceFn } from "ahooks";
+import { omit } from "utils/object";
+
+const DASH_META_PROPS = [
+    "key",
+    "setProps",
+    "loading_state",
+    "componentPath",
+    "_dashprivate_layout",
+    "persistence",
+    "persisted_props",
+    "persistence_type",
+] as const;
 
 export type ResolvedIconProps = {
     twoToneColor?: string | [string, string];
@@ -26,10 +38,10 @@ const createIconRenderer = (resolveIcon: (icon: string) => React.ComponentType<R
         setProps,
         ...others
     }: IconProps) => {
-        const debounceWait = debounce === true ? 300 : typeof debounce === "number" ? debounce : 0;
-        const { run: onClick } = useDebounceFn(() => setProps?.({ n_clicks: n_clicks + 1 }), {
+        const debounceWait = resolveDebounceWait(debounce);
+        const domProps = omit(DASH_META_PROPS, others);
+        const { run: onClick } = useDebouncedCallback(() => setProps?.({ n_clicks: n_clicks + 1 }), {
             wait: debounceWait,
-            leading: false,
         });
         let SelectedIcon: React.ComponentType<ResolvedIconProps> | undefined;
         try {
@@ -62,9 +74,9 @@ const createIconRenderer = (resolveIcon: (icon: string) => React.ComponentType<R
                 aria-label={ariaLabel}
                 onClick={onClick}
                 data-dash-is-loading={getLoadingState(loading_state) || undefined}
-                {...others}
-                className={["dac-icon", others.className].filter(Boolean).join(" ")}
-                style={others.style as React.CSSProperties | undefined}
+                {...domProps}
+                className={["dac-icon", domProps.className].filter(Boolean).join(" ")}
+                style={domProps.style as React.CSSProperties | undefined}
             />
         );
     };

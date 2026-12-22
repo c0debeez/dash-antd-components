@@ -1,5 +1,4 @@
 recursive-include dash_antd_components *.js *.json
-exclude dash_antd_components/metadata.json
 exclude dash_antd_components/semantic-dom.json
 prune tests
 prune docs

@@ -1,4 +1,3 @@
-import React from "react";
 import { CommonProps, FunctionProps } from "props/shared/common";
 import { DashBaseProps, PersistenceProps } from "props/shared/dash";
 
@@ -26,12 +25,7 @@ export type Placement =
     | "rightTop"
     | "rightBottom";
 
-export interface DataDisplayBaseProps extends DashBaseProps, CommonProps {
-    /** Component content. */
-    children?: React.ReactNode;
-    /** JSON-safe CSS style object. */
-    style?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
-}
+export type DataDisplayBaseProps = DashBaseProps & CommonProps;
 
 export interface OpenStateProps extends PersistenceProps {
     /** Controlled popup or overlay state. */

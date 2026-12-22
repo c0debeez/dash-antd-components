@@ -7,6 +7,8 @@ import { renderDashSlot } from "utils/antd";
 import { getContextPath, getLayoutProps } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 
+type NotificationArgs = Parameters<ReturnType<typeof notification.useNotification>[0]["open"]>[0];
+
 /** Notification */
 const Notification = (props: NotificationProps) => {
     const {
@@ -45,13 +47,13 @@ const Notification = (props: NotificationProps) => {
     );
     const noticeKey = notificationKey ?? (layoutProps.key == null ? undefined : String(layoutProps.key));
     const resolvedClassNames = useMemo(
-        () => resolveProp(classNames, { props }),
+        () => resolveProp(classNames, { props }) as NotificationArgs["classNames"],
         // Dash output counters must not recreate the holder and reopen a notice.
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [classNames]
     );
     const resolvedStyles = useMemo(
-        () => resolveProp(styles, { props }),
+        () => resolveProp(styles, { props }) as NotificationArgs["styles"],
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [styles]
     );

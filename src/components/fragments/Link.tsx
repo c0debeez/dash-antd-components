@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef } from "react";
 import Typography from "antd/es/typography";
 import { LinkProps } from "props/general/Typography";
 import { useLinks } from "utils/links";
-import { getLoadingState } from "utils/dash3";
+import { getContextPath, getLoadingState } from "utils/dash3";
 import { normalizeTypographyCopyable, normalizeTypographyEditable, resolveAntdProps } from "utils/antd";
 
 /** Link */
@@ -40,6 +40,7 @@ const Link = ({
     useEffect(() => {
         editingRef.current = editing;
     }, [editing]);
+    const componentPath = getContextPath();
     const Component = Typography.Link as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const shouldUseLinkNavigation = href && (!target || target === "_self");
     const handleLinkClick = useLinks({
@@ -52,8 +53,8 @@ const Link = ({
 
     const onClick = useCallback(
         (e: React.MouseEvent | React.KeyboardEvent) => {
-            if (!disabled && setProps) {
-                setProps({ n_clicks: n_clicks + 1 });
+            if (!disabled) {
+                setProps?.({ n_clicks: n_clicks + 1 });
                 if (shouldUseLinkNavigation) {
                     handleLinkClick(e);
                 }
@@ -83,7 +84,7 @@ const Link = ({
         <Component
             onClickCapture={onClick}
             code={code}
-            copyable={normalizeTypographyCopyable(copyable, { component: "Link" }, { onCopy })}
+            copyable={normalizeTypographyCopyable(copyable, { component: "Link" }, { onCopy }, componentPath)}
             delete={isDelete}
             disabled={disabled}
             editable={normalizeTypographyEditable(
@@ -95,7 +96,8 @@ const Link = ({
                     onStart: onEditStart,
                     onCancel: onEditEnd,
                     onEnd: onEditEnd,
-                }
+                },
+                componentPath
             )}
             ellipsis={ellipsis}
             keyboard={keyboard}
@@ -107,7 +109,7 @@ const Link = ({
             href={href}
             target={target}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-            {...resolveAntdProps(others as Record<string, unknown>)}
+            {...resolveAntdProps(others as Record<string, unknown>, componentPath)}
         >
             {children}
         </Component>

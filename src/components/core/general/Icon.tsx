@@ -1,13 +1,25 @@
 import React, { useCallback } from "react";
 import AntdIcon from "@ant-design/icons";
 import type { CustomIconComponentProps } from "@ant-design/icons/es/components/Icon";
-import { useDebounceFn } from "ahooks";
+import { resolveDebounceWait, useDebouncedCallback } from "hooks/useTiming";
 import { IconProps } from "props/general/Icon";
 import { renderDashSlotAtPath } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
+import { omit } from "utils/object";
 import { AsyncBoundary } from "../../fragments/AsyncBoundary";
 import { resolveIcon } from "../../fragments/icons/generated/registry";
 import "./Icon.css";
+
+const DASH_META_PROPS = [
+    "key",
+    "setProps",
+    "loading_state",
+    "componentPath",
+    "_dashprivate_layout",
+    "persistence",
+    "persisted_props",
+    "persistence_type",
+] as const;
 
 const placeholder = (
     <span
@@ -47,10 +59,10 @@ const CustomComponentIcon = ({
     ...others
 }: IconProps) => {
     const componentPath = getContextPath();
-    const debounceWait = debounce === true ? 300 : typeof debounce === "number" ? debounce : 0;
-    const { run: onClick } = useDebounceFn(() => setProps?.({ n_clicks: n_clicks + 1 }), {
+    const debounceWait = resolveDebounceWait(debounce);
+    const domProps = omit(DASH_META_PROPS, others);
+    const { run: onClick } = useDebouncedCallback(() => setProps?.({ n_clicks: n_clicks + 1 }), {
         wait: debounceWait,
-        leading: false,
     });
     const CustomComponent = useCallback(
         ({ className, fill, width, height, style }: CustomIconComponentProps) => {
@@ -95,9 +107,9 @@ const CustomComponentIcon = ({
             aria-label={ariaLabel}
             onClick={onClick}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-            {...others}
-            className={mergeClassNames("dac-icon", others.className)}
-            style={others.style as React.CSSProperties | undefined}
+            {...domProps}
+            className={mergeClassNames("dac-icon", domProps.className)}
+            style={domProps.style as React.CSSProperties | undefined}
         />
     );
 };

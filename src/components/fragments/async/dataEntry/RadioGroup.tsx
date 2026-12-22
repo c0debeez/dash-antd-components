@@ -13,7 +13,7 @@ const RadioGroup = (props: RadioGroupProps) => {
 
     return (
         <AntdRadio.Group
-            {...resolveAntdProps(props as unknown as Record<string, unknown>)}
+            {...resolveAntdProps({ ...props, options: undefined } as unknown as Record<string, unknown>, componentPath)}
             {...useAntdDashEventProps(
                 { ...(props as unknown as Record<string, unknown>), value: props.value },
                 "keyboard"

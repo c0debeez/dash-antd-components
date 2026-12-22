@@ -1,3 +1,4 @@
+import { inputCounters, useDashValue } from "../../hooks/useDashInputEvents";
 import React, { useCallback, useMemo, useRef } from "react";
 import AntdSelect from "antd/es/select";
 import { SelectProps } from "props/dataEntry/Select";
@@ -7,7 +8,6 @@ import {
     normalizeOptions,
     renderDashSlotAtPath,
     sanitizeForDash,
-    useAntdDashEventProps,
     withDefaultConfigProvider,
 } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
@@ -30,7 +30,6 @@ const Select = (props: SelectProps) => {
     const dashProps = props as SelectDashProps;
     const {
         autoClearSearchValue: _autoClearSearchValue,
-        children,
         filterOption: _filterOption,
         filterSort: _filterSort,
         loading_state,
@@ -55,19 +54,13 @@ const Select = (props: SelectProps) => {
         cleanAntdProps(antdProps as unknown as Record<string, unknown>),
         functionContext
     ) as Record<string, unknown>;
-    const resolvedOptions = resolveProp(options, functionContext);
     const Component = AntdSelect as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const normalizedOptions = useMemo(
-        () => normalizeOptions(resolvedOptions, [...componentPath, "props", "options"]),
-        [componentPath, resolvedOptions]
+        () => normalizeOptions(options, [...componentPath, "props", "options"]),
+        [componentPath, options]
     );
-    const dashEventProps = useAntdDashEventProps(
-        {
-            ...(props as unknown as Record<string, unknown>),
-            value: props.value,
-        },
-        "keyboard"
-    );
+    const { local, change, flush } = useDashValue(props.value, props.debounce, setProps);
+    const counters = inputCounters(props as unknown as Record<string, unknown>, "keyboard", flush);
     const resolvedShowSearch = resolvedAntdProps.showSearch;
     const showSearchConfig = useMemo(
         () => (isPlainObject(resolvedShowSearch) ? resolvedShowSearch : {}),
@@ -85,14 +78,12 @@ const Select = (props: SelectProps) => {
     );
     const onChange = useCallback(
         (value: unknown, selectedOption: unknown) => {
-            if (typeof dashEventProps.onChange === "function") {
-                dashEventProps.onChange(value, selectedOption);
+            if (typeof resolvedAntdProps.onChange === "function") {
+                resolvedAntdProps.onChange(value, selectedOption);
             }
-            if (Object.prototype.hasOwnProperty.call(props, "selectedOption")) {
-                setProps?.({ selectedOption: sanitizeForDash(selectedOption) });
-            }
+            change(value, { selectedOption: sanitizeForDash(selectedOption) });
         },
-        [dashEventProps, props, setProps]
+        [change, resolvedAntdProps]
     );
     const onSelect = useCallback(
         (selectedValue: unknown, selectedOption: unknown) => {
@@ -100,15 +91,11 @@ const Select = (props: SelectProps) => {
                 resolvedAntdProps.onSelect(selectedValue, selectedOption);
             }
             setProps?.({
-                ...(Object.prototype.hasOwnProperty.call(props, "selectedValue")
-                    ? { selectedValue: sanitizeForDash(selectedValue) }
-                    : {}),
-                ...(Object.prototype.hasOwnProperty.call(props, "selectedOption")
-                    ? { selectedOption: sanitizeForDash(selectedOption) }
-                    : {}),
+                selectedValue: sanitizeForDash(selectedValue),
+                selectedOption: sanitizeForDash(selectedOption),
             });
         },
-        [props, resolvedAntdProps, setProps]
+        [resolvedAntdProps, setProps]
     );
     const onDeselect = useCallback(
         (selectedValue: unknown, selectedOption: unknown) => {
@@ -116,15 +103,11 @@ const Select = (props: SelectProps) => {
                 resolvedAntdProps.onDeselect(selectedValue, selectedOption);
             }
             setProps?.({
-                ...(Object.prototype.hasOwnProperty.call(props, "selectedValue")
-                    ? { selectedValue: sanitizeForDash(selectedValue) }
-                    : {}),
-                ...(Object.prototype.hasOwnProperty.call(props, "selectedOption")
-                    ? { selectedOption: sanitizeForDash(selectedOption) }
-                    : {}),
+                selectedValue: sanitizeForDash(selectedValue),
+                selectedOption: sanitizeForDash(selectedOption),
             });
         },
-        [props, resolvedAntdProps, setProps]
+        [resolvedAntdProps, setProps]
     );
     const onClear = useCallback(() => {
         if (typeof resolvedAntdProps.onClear === "function") {
@@ -136,13 +119,18 @@ const Select = (props: SelectProps) => {
             resolvedAntdProps.onFocus();
         }
     }, [resolvedAntdProps]);
-    const onBlur = useCallback(() => {
-        if (typeof dashEventProps.onBlur === "function") {
-            dashEventProps.onBlur();
-        } else if (typeof resolvedAntdProps.onBlur === "function") {
-            resolvedAntdProps.onBlur();
-        }
-    }, [dashEventProps, resolvedAntdProps]);
+    const rawOnBlur = (props as unknown as Record<string, unknown>).onBlur;
+    const onBlur = useCallback(
+        (...args: unknown[]) => {
+            if (typeof resolvedAntdProps.onBlur === "function" && typeof rawOnBlur !== "function") {
+                resolvedAntdProps.onBlur(...args);
+            }
+            if (typeof counters.onBlur === "function") {
+                counters.onBlur(...args);
+            }
+        },
+        [counters, rawOnBlur, resolvedAntdProps]
+    );
     const onPopupScroll = useCallback(() => {
         if (typeof resolvedAntdProps.onPopupScroll === "function") {
             resolvedAntdProps.onPopupScroll();
@@ -197,7 +185,7 @@ const Select = (props: SelectProps) => {
     const labelRender =
         typeof resolvedLabelRender === "function"
             ? (labelProps: { value?: unknown; label?: unknown }) =>
-                  renderDashSlotAtPath(resolvedLabelRender(labelProps), ["labelRender", labelProps.value ?? "value"])
+                  renderDashSlotAtPath(resolvedLabelRender(labelProps))
             : resolvedLabelRender;
     const resolvedTagRender = resolvedAntdProps.tagRender;
     const tagRenderRef = useRef(resolvedTagRender);
@@ -218,33 +206,33 @@ const Select = (props: SelectProps) => {
             index = nextTagRenderKey.current++;
             tagRenderKeys.current.set(identity, index);
         }
-        return renderDashSlotAtPath(renderer(...args) as React.ReactNode, ["tagRender", index], index);
+        return renderDashSlotAtPath(renderer(...args) as React.ReactNode, undefined, index);
     }, []);
     const resolvedMaxTagPlaceholder = resolvedAntdProps.maxTagPlaceholder;
     const maxTagPlaceholder =
         typeof resolvedMaxTagPlaceholder === "function"
-            ? (omittedValues: unknown[]) =>
-                  renderDashSlotAtPath(resolvedMaxTagPlaceholder(omittedValues), ["maxTagPlaceholder"])
-            : renderDashSlotAtPath(resolvedMaxTagPlaceholder as React.ReactNode, ["maxTagPlaceholder"]);
+            ? (omittedValues: unknown[]) => renderDashSlotAtPath(resolvedMaxTagPlaceholder(omittedValues))
+            : renderDashSlotAtPath(resolvedMaxTagPlaceholder as React.ReactNode, [
+                  ...componentPath,
+                  "props",
+                  "maxTagPlaceholder",
+              ]);
     const resolvedOptionRender = resolvedAntdProps.optionRender;
     const optionRender =
         typeof resolvedOptionRender === "function"
-            ? (option: unknown, info: unknown) => {
-                  const data = isPlainObject(option) && isPlainObject(option.data) ? option.data : option;
-                  const value = isPlainObject(data) ? data.value : undefined;
-                  return renderDashSlotAtPath(resolvedOptionRender(option, info), ["optionRender", value ?? "option"]);
-              }
+            ? (option: unknown, info: unknown) => renderDashSlotAtPath(resolvedOptionRender(option, info))
             : resolvedOptionRender;
     const resolvedPopupRender = resolvedAntdProps.popupRender;
     const popupRender =
         typeof resolvedPopupRender === "function"
-            ? (menu: React.ReactNode) => renderDashSlotAtPath(resolvedPopupRender(menu), ["popupRender"])
+            ? (menu: React.ReactNode) => renderDashSlotAtPath(resolvedPopupRender(menu))
             : resolvedPopupRender;
 
     return withDefaultConfigProvider(
         <Component
             {...normalizeInputSlots(resolvedAntdProps, [...componentPath, "props"])}
-            {...dashEventProps}
+            {...counters}
+            value={setProps ? local : resolvedAntdProps.value}
             allowClear={allowClear}
             labelRender={labelRender}
             maxTagPlaceholder={maxTagPlaceholder}
@@ -262,10 +250,7 @@ const Select = (props: SelectProps) => {
             onPopupScroll={onPopupScroll}
             onSelect={onSelect}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-        >
-            {children}
-        </Component>,
-        props as unknown as Parameters<typeof withDefaultConfigProvider>[1]
+        />
     );
 };
 

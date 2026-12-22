@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { Listy as AntdListy } from "antd";
-import type { ListyProps as AntdListyProps, ListyRef } from "antd";
+import AntdListy, { type ListyProps as AntdListyProps, type ListyRef } from "antd/es/listy";
 import { ListyItem, ListyProps } from "props/dataDisplay/Listy";
 import { renderDashSlotAtPath, resolveAntdProps } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
@@ -11,7 +10,7 @@ const Listy = (props: ListyProps) => {
     const { itemRender, loading_state, scrollTo, setProps } = props;
     const componentPath = getContextPath();
     const ref = useRef<ListyRef>(null);
-    const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
+    const resolved = resolveAntdProps(props as unknown as Record<string, unknown>, componentPath);
     delete resolved.scrollTo;
     delete resolved.scrollPosition;
     delete resolved.itemRender;

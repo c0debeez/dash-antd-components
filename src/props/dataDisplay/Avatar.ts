@@ -1,7 +1,8 @@
 import React from "react";
+import { ChildrenProps } from "props/shared/common";
 import { DataDisplayBaseProps } from "./common";
 
-export interface AvatarProps extends DataDisplayBaseProps {
+export interface AvatarProps extends DataDisplayBaseProps, ChildrenProps {
     /** This attribute defines the alternative text describing the image */
     alt?: string;
     /** CORS settings attributes */

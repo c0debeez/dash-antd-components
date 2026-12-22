@@ -1,5 +1,10 @@
 import React, { useState } from "react";
-import { Button, Input, InputNumber, Select, Switch, Space } from "antd";
+import Button from "antd/es/button";
+import Input from "antd/es/input";
+import InputNumber from "antd/es/input-number";
+import Select from "antd/es/select";
+import Space from "antd/es/space";
+import Switch from "antd/es/switch";
 import type { Change } from "./editing";
 import type { Info } from "../json/model";
 

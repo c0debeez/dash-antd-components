@@ -22,9 +22,12 @@ export const Compound = ({ component: Component, dashProps, eventMode = "control
     const { children, loading_state, setProps } = dashProps;
     const componentPath = getContextPath();
     const eventProps = useAntdDashEventProps({ ...dashProps, value: dashProps.value }, "keyboard");
-    const resolvedProps = resolveAntdProps(dashProps);
-    if (Object.prototype.hasOwnProperty.call(resolvedProps, "options")) {
-        resolvedProps.options = normalizeOptions(resolvedProps.options, [...componentPath, "props", "options"]);
+    const resolvedProps = resolveAntdProps(
+        Object.prototype.hasOwnProperty.call(dashProps, "options") ? { ...dashProps, options: undefined } : dashProps,
+        componentPath
+    );
+    if (Object.prototype.hasOwnProperty.call(dashProps, "options")) {
+        resolvedProps.options = normalizeOptions(dashProps.options, [...componentPath, "props", "options"]);
     }
     const uploadEvents = {
         onChange: (info: { fileList?: unknown[] }) => setProps?.({ fileList: normalizeUploadFileList(info.fileList) }),
@@ -55,7 +58,8 @@ export const PickerAdapter = ({ component: Component, dashProps, formatFallback 
         const convert = (item: unknown) => parseDatePickerValue(item, picker as DatePickerType, valueFormat);
         return Array.isArray(value) ? value.map(convert) : convert(value);
     }, [picker, value, valueFormat]);
-    const resolvedProps = resolveAntdProps(dashProps);
+    const componentPath = getContextPath();
+    const resolvedProps = resolveAntdProps(dashProps, componentPath);
     const resolvedOnChange = resolvedProps.onChange as
         ((value: unknown, dateString: string | string[]) => void) | undefined;
     const onChange = useCallback(

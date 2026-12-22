@@ -1,14 +1,15 @@
 import React from "react";
 import AntdAlert from "antd/es/alert";
 import { AlertProps } from "props/feedback";
-import { renderDashSlot, resolveAntdProps } from "utils/antd";
+import { renderDashSlotAtPath, resolveAntdProps } from "utils/antd";
 import { isPlainObject } from "utils/funcs";
-import { getLoadingState } from "utils/dash3";
+import { getContextPath, getLoadingState } from "utils/dash3";
 
 /** Alert */
 const Alert = (props: AlertProps) => {
     const { action, description, icon, loading_state, n_after_close, n_close, setProps, title } = props;
-    const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
+    const componentPath = getContextPath();
+    const resolved = resolveAntdProps(props as unknown as Record<string, unknown>, componentPath);
     const resolvedClosable = resolved.closable;
     const closeConfig = isPlainObject(resolvedClosable) ? resolvedClosable : {};
     const Component = AntdAlert as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -16,15 +17,20 @@ const Alert = (props: AlertProps) => {
     return (
         <Component
             {...resolved}
-            title={renderDashSlot(title)}
-            description={renderDashSlot(description)}
-            action={renderDashSlot(action)}
-            icon={renderDashSlot(icon)}
+            title={renderDashSlotAtPath(title, [...componentPath, "props", "title"])}
+            description={renderDashSlotAtPath(description, [...componentPath, "props", "description"])}
+            action={renderDashSlotAtPath(action, [...componentPath, "props", "action"])}
+            icon={renderDashSlotAtPath(icon, [...componentPath, "props", "icon"])}
             closable={
                 isPlainObject(resolvedClosable)
                     ? {
                           ...closeConfig,
-                          closeIcon: renderDashSlot(closeConfig.closeIcon as React.ReactNode),
+                          closeIcon: renderDashSlotAtPath(closeConfig.closeIcon as React.ReactNode, [
+                              ...componentPath,
+                              "props",
+                              "closable",
+                              "closeIcon",
+                          ]),
                           onClose: () => setProps?.({ n_close: (n_close || 0) + 1 }),
                           afterClose: () => setProps?.({ n_after_close: (n_after_close || 0) + 1 }),
                       }
@@ -36,9 +42,7 @@ const Alert = (props: AlertProps) => {
                       : false
             }
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-        >
-            {renderDashSlot(props.children)}
-        </Component>
+        />
     );
 };
 

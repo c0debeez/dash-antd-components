@@ -1,23 +1,6 @@
-import { getPath } from "utils/object";
-
-const funcPropsMap: Record<string, readonly string[]> = {};
-
-// parses function as props from other props
-// Note: parseFuncProps is for optional props. If other props includes required props, they must be passed to the component explicitly
-export function parseFuncProps(
-    comp: string,
-    props: Record<string, unknown>,
-    context: Record<string, unknown> = {}
-): Record<string, unknown> {
-    const funcProps: Record<string, unknown> = { ...props };
-    if (funcPropsMap[comp]) {
-        funcPropsMap[comp].forEach((val) => {
-            if (getPath(val.split("."), funcProps)) {
-                funcProps[val] = resolveProp(funcProps[val], context);
-            }
-        });
-    }
-    return funcProps;
+export interface FunctionPropsObject {
+    function: string;
+    options?: Record<string, unknown>;
 }
 
 export function isPlainObject(o: unknown): o is Record<string, unknown> {
@@ -26,6 +9,14 @@ export function isPlainObject(o: unknown): o is Record<string, unknown> {
     }
     const prototype = Object.getPrototypeOf(o);
     return prototype === Object.prototype || prototype === null;
+}
+
+export function isFunctionPropsObject(value: unknown): value is FunctionPropsObject {
+    if (!isPlainObject(value) || typeof value.function !== "string") {
+        return false;
+    }
+    const keys = Object.keys(value);
+    return keys.every((key) => key === "function" || key === "options");
 }
 
 function isFunction(value: unknown): value is (...args: unknown[]) => unknown {
@@ -128,7 +119,7 @@ function warnMissingFunctionProps(functionName: unknown, error: Error) {
     console.error(error.message);
 }
 
-function resolveFunctionName(prop: Record<string, unknown>, context: Record<string, unknown> = {}): unknown {
+function resolveFunctionName(prop: FunctionPropsObject, context: Record<string, unknown> = {}): unknown {
     const options = cloneSafeOptions(prop.options ?? {});
     const path = prop.function;
     const reportMissing = () => {
@@ -173,7 +164,7 @@ function resolvePropInternal(
 ): unknown {
     if (prop && typeof prop === "object" && visited.has(prop)) return visited.get(prop);
     // If it is a Function Props object.
-    if (isPlainObject(prop) && "function" in prop) {
+    if (isFunctionPropsObject(prop)) {
         const resolved = resolveFunctionName(prop, context);
         visited.set(prop, resolved);
         return resolved;
@@ -222,4 +213,23 @@ function resolvePropInternal(
 
 export function resolveProp(prop: unknown, context: Record<string, unknown> = {}): unknown {
     return resolvePropInternal(prop, context, new WeakMap());
+}
+
+/** Resolve only the specified own keys of a props object, leaving arbitrary data props untouched. */
+export function resolvePropKeys<T extends Record<string, unknown>>(
+    props: T,
+    keys: readonly string[],
+    context: Record<string, unknown> = {}
+): T {
+    let result: Record<string, unknown> = props;
+    for (const key of keys) {
+        if (!Object.prototype.hasOwnProperty.call(props, key)) continue;
+        const value = props[key];
+        const resolved = resolveProp(value, context);
+        if (resolved !== value) {
+            if (result === props) result = { ...props };
+            result[key] = resolved;
+        }
+    }
+    return result as T;
 }

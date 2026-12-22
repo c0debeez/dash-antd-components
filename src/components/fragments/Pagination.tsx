@@ -52,17 +52,16 @@ const Pagination = (props: PaginationProps) => {
             {...cleanAntdProps(antdProps as unknown as Record<string, unknown>)}
             itemRender={
                 resolvedItemRender
-                    ? (page, type, originalElement) =>
-                          renderDashSlotAtPath(resolvedItemRender(page, type, originalElement), [
-                              "itemRender",
-                              type,
-                              page,
-                          ])
+                    ? (
+                          page: number,
+                          type: "page" | "prev" | "next" | "jump-prev" | "jump-next",
+                          originalElement: React.ReactNode
+                      ) => renderDashSlotAtPath(resolvedItemRender(page, type, originalElement))
                     : undefined
             }
             showTotal={
                 resolvedShowTotal
-                    ? (total, range) => renderDashSlotAtPath(resolvedShowTotal(total, range), ["showTotal"])
+                    ? (total: number, range: [number, number]) => renderDashSlotAtPath(resolvedShowTotal(total, range))
                     : undefined
             }
             components={resolvedComponents}

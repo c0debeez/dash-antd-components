@@ -21,13 +21,13 @@ def test_deprecated_antd_6_aliases_are_not_public_dash_props():
 
 
 def test_new_antd_6_6_props_have_runtime_adapters():
-    antd_props = source("src/props/shared/antd.ts")
+    other_props = source("src/props/other/index.ts")
     navigation_props = source("src/props/navigation/index.ts")
     pagination = source("src/components/fragments/Pagination.tsx")
     tabs = source("src/components/fragments/Tabs.tsx")
 
-    assert "count?: number" in antd_props
-    assert "listy?: any" in antd_props
+    assert "count?: number" in other_props
+    assert "listy?: any" in other_props
     assert "components?: PaginationComponents" in navigation_props
     assert "popupRender?: FunctionProps" in navigation_props
     assert "components={resolvedComponents}" in pagination

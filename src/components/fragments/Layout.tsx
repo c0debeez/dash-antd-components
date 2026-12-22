@@ -1,7 +1,7 @@
 import React from "react";
 import AntdLayout from "antd/es/layout";
-import { omit } from "utils/object";
 import { LayoutProps } from "props/layout";
+import { stripDashMetaProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 
 /** Layout */
@@ -10,7 +10,7 @@ const Layout = ({ children, hasSider, loading_state, ...others }: LayoutProps) =
         <AntdLayout
             hasSider={hasSider}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-            {...omit(["setProps"], others)}
+            {...stripDashMetaProps(others)}
         >
             {children}
         </AntdLayout>

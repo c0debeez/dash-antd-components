@@ -2,20 +2,25 @@ import { useDashInputEvents } from "../../../../hooks/useDashInputEvents";
 import React from "react";
 import AntdInput from "antd/es/input";
 import { SearchInputProps } from "props/shared/compound";
-import { renderDashSlot, resolveAntdProps } from "utils/antd";
-import { getLoadingState } from "utils/dash3";
+import { renderDashSlotAtPath, resolveAntdProps } from "utils/antd";
+import { getContextPath, getLoadingState } from "utils/dash3";
 
 /** Input.Search */
 const SearchInput = (props: SearchInputProps) => {
-    const { children, loading_state } = props;
+    const { loading_state } = props;
+    const componentPath = getContextPath();
 
     return (
         <AntdInput.Search
-            {...(resolveAntdProps(props as unknown as Record<string, unknown>) as React.ComponentProps<
+            {...(resolveAntdProps(props as unknown as Record<string, unknown>, componentPath) as React.ComponentProps<
                 typeof AntdInput.Search
             >)}
             {...useDashInputEvents(props as unknown as Record<string, unknown>)}
-            enterButton={typeof props.enterButton === "boolean" ? props.enterButton : renderDashSlot(props.enterButton)}
+            enterButton={
+                typeof props.enterButton === "boolean"
+                    ? props.enterButton
+                    : renderDashSlotAtPath(props.enterButton, [...componentPath, "props", "enterButton"])
+            }
             onSearch={(searchValue, _event, info) =>
                 props.setProps?.({
                     searchValue,
@@ -23,9 +28,7 @@ const SearchInput = (props: SearchInputProps) => {
                 })
             }
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-        >
-            {renderDashSlot(children)}
-        </AntdInput.Search>
+        />
     );
 };
 

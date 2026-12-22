@@ -50,7 +50,9 @@ interface WindowWithDash extends Window {
 /** check for dash version */
 
 export const isDash3 = (): boolean => {
-    return !!(window as unknown as { dash_component_api: unknown }).dash_component_api;
+    return (
+        typeof window !== "undefined" && !!(window as unknown as { dash_component_api?: unknown }).dash_component_api
+    );
 };
 
 // stringifies object ids used in pattern matching callbacks
@@ -171,7 +173,10 @@ export const newRenderDashComponent = (
     }
     // Array of stuff.
     if (Array.isArray(component)) {
-        return component.map((item, i) => newRenderDashComponent(item, i, [...(basePath || []), i, "props"]));
+        return component.map((item, i) => newRenderDashComponent(item, i, [...(basePath || []), i]));
+    }
+    if (!isDashComponent(component)) {
+        return component as React.ReactNode;
     }
     // Merge props.
     const allProps = {
@@ -281,39 +286,6 @@ export const getLayoutProps = (
     return legacyLayout?.props || {};
 };
 
-/** Get the loading state of child components */
-
-export const getLoadingStateChildren = (
-    loading_state?: DashBaseProps["loading_state"],
-    children?: React.ReactNode
-): boolean => {
-    if (isDash3()) {
-        const ctx = (window as unknown as WindowWithDash).dash_component_api.useDashContext();
-
-        return React.Children.toArray(children).some((child: unknown) =>
-            ctx.useLoading({ rawPath: (child as { props?: { componentPath?: unknown[] } }).props?.componentPath })
-        );
-    }
-
-    return loading_state?.is_loading ?? false; // Dash 2 fallback
-};
-
-/** Apply props to a Dash component, handling Dash 2 & Dash 3 compatibility */
-export const applyDashProps = (
-    component: React.ReactElement & { props?: { _dashprivate_layout?: { props?: Record<string, unknown> } } },
-    props: Record<string, unknown>
-) => {
-    if (isDash3()) {
-        return React.cloneElement(component, { ...props });
-    }
-
-    if (component.props?._dashprivate_layout?.props) {
-        Object.assign(component.props._dashprivate_layout.props, props);
-    }
-
-    return component;
-};
-
 export const getContextPath = (): unknown[] => {
     let componentPath: unknown[] = [];
     if (isDash3()) {
@@ -321,20 +293,4 @@ export const getContextPath = (): unknown[] => {
         componentPath = ctx.componentPath;
     }
     return componentPath;
-};
-
-export const getTargetText = (targetId: string): string | null => {
-    const id = stringifyId(targetId);
-    const target = document.getElementById(id);
-    if (!target) {
-        throw new Error("Clipboard copy failed: no element found for target_id " + targetId);
-    }
-
-    let text = target.innerText;
-
-    if (!text && "value" in target) {
-        text = (target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement).value;
-    }
-
-    return text || null;
 };

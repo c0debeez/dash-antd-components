@@ -1,8 +1,8 @@
 import React from "react";
-import { FunctionProps } from "props/shared/common";
+import { ChildrenProps, FunctionProps } from "props/shared/common";
 import { DataDisplayBaseProps, JSONValue } from "./common";
 
-export interface CarouselProps extends DataDisplayBaseProps {
+export interface CarouselProps extends DataDisplayBaseProps, ChildrenProps {
     /** Enable keyboard navigation between slides */
     accessibility?: boolean;
     /** Adjust the slide's height automatically */

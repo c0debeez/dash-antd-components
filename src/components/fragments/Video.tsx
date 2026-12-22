@@ -1,4 +1,5 @@
-import { ConfigProvider, theme } from "antd";
+import ConfigProvider from "antd/es/config-provider";
+import theme from "antd/es/theme";
 import React, { useState, useEffect, useRef } from "react";
 import type { VideoProps } from "props/extensions/Video";
 import { useMediaBridge } from "./mediaBridge";
@@ -100,7 +101,7 @@ export function Video(p: VideoProps) {
         ...status,
         choose: (captionLanguage) => {
             if (captionLanguage !== language) {
-                setProps({ captionLanguage });
+                setProps?.({ captionLanguage });
                 bridge.publish("captionchange", { captionLanguage });
             }
         },

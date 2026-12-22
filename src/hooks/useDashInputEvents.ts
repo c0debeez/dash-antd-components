@@ -34,7 +34,7 @@ type Mode = "press" | "keyboard" | "value";
 export function useDashValue(value: unknown, debounce: unknown, setProps: DashBaseProps["setProps"]) {
     const [local, setLocal] = useState(value);
     const pending = useRef<Props | null>(null);
-    const timer = useRef<number>();
+    const timer = useRef<number | undefined>(undefined);
     const cancel = useCallback(() => {
         window.clearTimeout(timer.current);
         pending.current = null;

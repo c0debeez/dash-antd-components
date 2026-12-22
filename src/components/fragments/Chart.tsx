@@ -1,7 +1,7 @@
 import { ChartEvent, PLOT_CLASS_NAME, Runtime, extend, stdlib } from "@antv/g2";
 import { plotlib as extensionPlotlib } from "@antv/g2-extension-plot";
 import { Classic, ClassicDark } from "@antv/g2/esm/theme/index";
-import { theme as antdTheme, type GlobalToken } from "antd";
+import antdTheme, { type GlobalToken } from "antd/es/theme";
 import isEqual from "lodash/isEqual";
 import cloneDeep from "lodash/cloneDeep";
 import merge from "lodash/merge";
@@ -137,6 +137,32 @@ const getDefaultTheme = (token: GlobalToken) => {
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     Boolean(value) && typeof value === "object" && !Array.isArray(value);
+
+const resolveChartData = (data: unknown, context: Record<string, unknown>): unknown => {
+    if (Array.isArray(data)) return data;
+    if (isRecord(data) && Array.isArray(data.value)) {
+        const { value, ...rest } = data;
+        return { ...(resolveProp(rest, context) as Record<string, unknown>), value };
+    }
+    return resolveProp(data, context);
+};
+
+const resolveChartSpec = (spec: Record<string, unknown>, context: Record<string, unknown>): Record<string, unknown> => {
+    const hasData = Object.prototype.hasOwnProperty.call(spec, "data");
+    const hasChildren = Array.isArray(spec.children);
+    if (!hasData && !hasChildren) {
+        return resolveProp(spec, context) as Record<string, unknown>;
+    }
+    const { data, children, ...rest } = spec;
+    const resolved = resolveProp(rest, context) as Record<string, unknown>;
+    if (hasData) resolved.data = resolveChartData(data, context);
+    if (Array.isArray(children)) {
+        resolved.children = children.map((child: unknown) =>
+            isRecord(child) ? resolveChartSpec(child, context) : resolveProp(child, context)
+        );
+    }
+    return resolved;
+};
 
 const sankeyEndpointValue = (value: unknown) => {
     if (!isRecord(value)) return value;
@@ -441,9 +467,9 @@ const Chart = (props: ChartProps) => {
             ((update) => {
                 const eventData = update.eventData;
                 if (isRecord(eventData) && eventData.name === "afterchangesize") {
-                    setProps({ ...update, viewState: eventData.detail });
+                    setProps?.({ ...update, viewState: eventData.detail });
                 } else {
-                    setProps(update);
+                    setProps?.(update);
                 }
             })
     );
@@ -477,10 +503,7 @@ const Chart = (props: ChartProps) => {
 
     const getResolvedSpec = (chart: InstanceType<typeof AntVChart>, rawOptions: Record<string, unknown>) => {
         // Engines may mutate their options; keep their working copy outside Dash state.
-        const resolvedOptions = resolveProp(cloneDeep(rawOptions), functionContextRef.current) as Record<
-            string,
-            unknown
-        >;
+        const resolvedOptions = resolveChartSpec(cloneDeep(rawOptions), functionContextRef.current);
         const autoFit = resolveResponsive(responsiveRef.current, resolvedOptions);
         let spec: Record<string, unknown> = { ...resolvedOptions, autoFit };
         if (typeof spec.theme === "string") {
@@ -581,7 +604,7 @@ const Chart = (props: ChartProps) => {
                         return;
                     }
                     if (sameSize(renderedSizeRef.current, size)) {
-                        const data = resolveProp(cloneDeep(rawOptions.data), functionContextRef.current);
+                        const data = resolveChartData(cloneDeep(rawOptions.data), functionContextRef.current);
                         await chart.changeData(data);
                         if (generation === generationRef.current && chart === chartRef.current) {
                             appliedOptionsRef.current = rawOptions;
@@ -806,6 +829,7 @@ const Chart = (props: ChartProps) => {
         const tooltip = observeChartTooltip(container, tooltipBoundary, tooltipPadding, () =>
             usesNativeTooltipBounds(appliedSpecRef.current)
         );
+        if (!tooltip) return;
         chart.on("tooltip:show", tooltip.schedule);
         chart.on("tooltip:hide", tooltip.hide);
         return () => {
@@ -899,7 +923,7 @@ const Chart = (props: ChartProps) => {
                 if (isCurrent()) downloadDataUrl(dataUrl, `${filename}.${format}`);
             });
             // Report errors to the export hook without blocking subsequent renders.
-            renderQueueRef.current = task.catch(() => undefined);
+            renderQueueRef.current = task.catch((): void => undefined);
             return task;
         }
     );

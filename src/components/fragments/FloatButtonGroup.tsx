@@ -1,11 +1,23 @@
 import { CloseOutlined } from "@ant-design/icons";
 import AntdFloatButton from "antd/es/float-button";
 import React from "react";
+import { resolveDebounceWait, useDebouncedCallback } from "hooks/useTiming";
 import { FloatButtonGroupProps } from "props/general/Button";
-import { getLoadingState } from "utils/dash3";
 import { renderDashSlot } from "utils/antd";
+import { getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
-import { useDebounceFn } from "ahooks";
+import { omit } from "utils/object";
+
+const DASH_META_PROPS = [
+    "key",
+    "setProps",
+    "loading_state",
+    "componentPath",
+    "_dashprivate_layout",
+    "persistence",
+    "persisted_props",
+    "persistence_type",
+] as const;
 
 /** FloatButtonGroup */
 const FloatButtonGroup = ({
@@ -25,12 +37,17 @@ const FloatButtonGroup = ({
     ...others
 }: FloatButtonGroupProps) => {
     const functionContext = { component: "FloatButtonGroup", id };
-    const resolvedClassNames = resolveProp(classNames, functionContext) as typeof classNames;
-    const resolvedStyles = resolveProp(styles, functionContext) as typeof styles;
-    const debounceWait = debounce === true ? 300 : typeof debounce === "number" ? debounce : 0;
-    const { run } = useDebounceFn(() => setProps?.({ n_clicks: n_clicks + 1 }), { wait: debounceWait, leading: false });
+    const resolvedClassNames = resolveProp(classNames, functionContext) as React.ComponentProps<
+        typeof AntdFloatButton.Group
+    >["classNames"];
+    const resolvedStyles = resolveProp(styles, functionContext) as React.ComponentProps<
+        typeof AntdFloatButton.Group
+    >["styles"];
+    const debounceWait = resolveDebounceWait(debounce);
+    const domProps = omit(DASH_META_PROPS, others);
+    const { run } = useDebouncedCallback(() => setProps?.({ n_clicks: n_clicks + 1 }), { wait: debounceWait });
     const onClick = () => {
-        if (setProps) {
+        if (typeof setProps === "function") {
             run();
         }
     };
@@ -50,7 +67,7 @@ const FloatButtonGroup = ({
             styles={resolvedStyles}
             {...menuProps}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-            {...others}
+            {...domProps}
         >
             {renderDashSlot(children)}
         </AntdFloatButton.Group>

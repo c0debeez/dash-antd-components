@@ -1,7 +1,7 @@
 import React from "react";
 import AntdSpace from "antd/es/space";
-import { omit } from "utils/object";
 import { CompactSpaceProps } from "props/layout";
+import { stripDashMetaProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 
 /** CompactSpace */
@@ -21,7 +21,7 @@ const CompactSpace = ({
             vertical={vertical}
             block={block}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-            {...omit(["setProps"], others)}
+            {...stripDashMetaProps(others)}
         >
             {children}
         </AntdSpace.Compact>

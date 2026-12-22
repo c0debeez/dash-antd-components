@@ -3,7 +3,7 @@ import React, { useCallback, useMemo } from "react";
 import AntdTimePicker from "antd/es/time-picker";
 import { TimePickerProps } from "props/dataEntry/TimePicker";
 import { resolveAntdProps, withDefaultConfigProvider } from "utils/antd";
-import { getLoadingState } from "utils/dash3";
+import { getContextPath, getLoadingState } from "utils/dash3";
 import {
     getTimePickerFormat,
     normalizeTimePickerProps,
@@ -13,11 +13,12 @@ import {
 
 /** TimePicker */
 const TimePicker = (props: TimePickerProps) => {
-    const { children, format, loading_state, use12Hours } = props;
+    const { format, loading_state, use12Hours } = props;
+    const componentPath = getContextPath();
     const { value, change, counters, onOpenChange } = usePickerEvents(props);
     const timeFormat = getTimePickerFormat(format, use12Hours);
     const resolvedProps = normalizeTimePickerProps(
-        resolveAntdProps(props as unknown as Record<string, unknown>),
+        resolveAntdProps(props as unknown as Record<string, unknown>, componentPath),
         timeFormat
     );
     delete resolvedProps.range;
@@ -49,10 +50,7 @@ const TimePicker = (props: TimePickerProps) => {
             onClear={onClear}
             onOpenChange={onOpenChange}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-        >
-            {children}
-        </AntdTimePicker>,
-        props as Parameters<typeof withDefaultConfigProvider>[1]
+        />
     );
 };
 

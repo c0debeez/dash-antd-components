@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef } from "react";
 import Typography from "antd/es/typography";
 import { TextProps } from "props/general/Typography";
-import { getLoadingState } from "utils/dash3";
+import { getContextPath, getLoadingState } from "utils/dash3";
 import {
     normalizeTypographyCopyable,
     normalizeTypographyEditable,
@@ -81,13 +81,14 @@ const Text = ({
         },
         [setProps]
     );
+    const componentPath = getContextPath();
     const Component = Typography.Text as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     return (
         <Component
             key={ellipsis ? "ellipsis-enabled" : "ellipsis-disabled"}
             onClickCapture={onClick}
             code={code}
-            copyable={normalizeTypographyCopyable(copyable, { component: "Text" }, { onCopy })}
+            copyable={normalizeTypographyCopyable(copyable, { component: "Text" }, { onCopy }, componentPath)}
             delete={isDelete}
             disabled={disabled}
             editable={normalizeTypographyEditable(
@@ -99,9 +100,10 @@ const Text = ({
                     onStart: onEditStart,
                     onCancel: onEditEnd,
                     onEnd: onEditEnd,
-                }
+                },
+                componentPath
             )}
-            ellipsis={normalizeTypographyEllipsis(ellipsis, { component: "Text" }, { onEllipsis })}
+            ellipsis={normalizeTypographyEllipsis(ellipsis, { component: "Text" }, { onEllipsis }, componentPath)}
             mark={mark}
             italic={italic}
             keyboard={keyboard}
@@ -109,7 +111,7 @@ const Text = ({
             type={type}
             underline={underline}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-            {...resolveAntdProps(others as Record<string, unknown>)}
+            {...resolveAntdProps(others as Record<string, unknown>, componentPath)}
         >
             {children}
         </Component>

@@ -134,13 +134,15 @@ const Breadcrumb = (props: BreadcrumbProps) => {
             items={itemsWithMenus}
             itemRender={
                 resolvedItemRender
-                    ? (route, params, routes, paths) =>
-                          renderDashSlotAtPath(resolvedItemRender(route, params, routes, paths), [
+                    ? (...args: Parameters<NonNullable<typeof resolvedItemRender>>) => {
+                          const [route] = args;
+                          return renderDashSlotAtPath(resolvedItemRender(...args), [
                               ...componentPath,
                               "props",
                               "itemRender",
                               route?.path ?? "item",
-                          ])
+                          ]);
+                      }
                     : undefined
             }
             params={params}

@@ -14,7 +14,8 @@ import {
     type ThemeName,
     type ViewMeta,
 } from "@antv/s2";
-import { Spin, theme as antdTheme, type GlobalToken } from "antd";
+import Spin from "antd/es/spin";
+import antdTheme, { type GlobalToken } from "antd/es/theme";
 import cloneDeep from "lodash/cloneDeep";
 import merge from "lodash/merge";
 import React, { useEffect, useMemo, useRef } from "react";
@@ -213,7 +214,7 @@ const getDefaultThemeCfg = (token: GlobalToken): ThemeCfg => {
                                 verticalBorderColor: header ? token.colorPrimaryBorder : token.colorBorderSecondary,
                                 verticalBorderColorOpacity: 1,
                                 verticalBorderWidth: token.lineWidth,
-                                borderDash: [],
+                                borderDash: [] as number[],
                                 padding: {
                                     top: token.paddingSM,
                                     right: token.paddingSM,
@@ -314,8 +315,13 @@ const getThemeCfg = (token: GlobalToken, themeCfg: SheetProps["themeCfg"] = {}, 
 const resolveOptions = (options: SheetProps["options"] = {}, context: Record<string, unknown>) =>
     resolveProp(cloneDeep(options), context);
 
-const resolveDataCfg = (dataCfg: SheetProps["dataCfg"], context: Record<string, unknown>) =>
-    resolveProp(cloneDeep(dataCfg), context);
+const resolveDataCfg = (dataCfg: SheetProps["dataCfg"], context: Record<string, unknown>) => {
+    const cloned = cloneDeep(dataCfg);
+    if (!cloned || typeof cloned !== "object") return cloned;
+    const { data, ...rest } = cloned as Record<string, unknown>;
+    const resolved = resolveProp(rest, context) as Record<string, unknown>;
+    return Object.prototype.hasOwnProperty.call(cloned, "data") ? { ...resolved, data } : resolved;
+};
 
 const resolveSheetOptions = (
     sheetType: SheetProps["sheetType"],

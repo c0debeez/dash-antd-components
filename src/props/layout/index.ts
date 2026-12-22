@@ -18,7 +18,7 @@ export type DividerTitlePlacement = "start" | "end" | "center";
 export type DividerSize = "small" | "medium" | "large";
 export type DividerSemanticDOM = "root" | "rail" | "content";
 export type DividerClassNames = Partial<Record<DividerSemanticDOM, string>> | FunctionProps;
-export type DividerStyles = Partial<Record<DividerSemanticDOM, React.CSSProperties>> | FunctionProps;
+export type DividerStyles = Partial<Record<DividerSemanticDOM, DashStyle>> | FunctionProps;
 
 export interface DividerProps extends DashBaseProps, CommonProps {
     /** The wrapped title. */
@@ -53,11 +53,11 @@ export interface FlexProps extends DashBaseProps, CommonProps {
     /** Whether items stay on one line or wrap onto multiple lines. Default: nowrap */
     wrap?: AntdFlexProps["wrap"];
     /** Alignment along the main axis. Default: normal */
-    justify?: React.CSSProperties["justifyContent"];
+    justify?: AntdFlexProps["justify"];
     /** Alignment along the cross axis. Default: normal */
-    align?: React.CSSProperties["alignItems"];
+    align?: AntdFlexProps["align"];
     /** CSS flex shorthand applied to the container. Default: normal */
-    flex?: React.CSSProperties["flex"];
+    flex?: AntdFlexProps["flex"];
     /** Gap between items, using a preset size or any CSS gap value. */
     gap?: number | string;
     /** HTML element type used for the root node. Default: div */
@@ -306,7 +306,7 @@ export interface SpaceProps extends DashBaseProps, CommonProps {
     /** Semantic DOM classes supplied as an object or named function reference. */
     classNames?: Partial<Record<"root" | "item" | "separator", string>> | FunctionProps;
     /** Semantic DOM styles supplied as an object or named function reference. */
-    styles?: Partial<Record<"root" | "item" | "separator", React.CSSProperties>> | FunctionProps;
+    styles?: Partial<Record<"root" | "item" | "separator", DashStyle>> | FunctionProps;
 }
 
 export interface CompactSpaceProps extends DashBaseProps, CommonProps {
@@ -427,7 +427,7 @@ export interface MasonryProps extends DashBaseProps, CommonProps {
     /** Semantic DOM classes supplied as an object or named function reference. */
     classNames?: Partial<Record<"root" | "item", string>> | FunctionProps;
     /** Semantic DOM styles supplied as an object or named function reference. */
-    styles?: Partial<Record<"root" | "item", React.CSSProperties>> | FunctionProps;
+    styles?: Partial<Record<"root" | "item", DashStyle>> | FunctionProps;
 }
 
 export interface MasonryItemType {

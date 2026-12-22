@@ -4,6 +4,7 @@ import { ConfigContext } from "antd/es/config-provider";
 import AntdLayout from "antd/es/layout";
 import antdTheme from "antd/es/theme";
 import { SiderProps } from "props/layout";
+import { stripDashMetaProps } from "utils/antd";
 import { omit } from "utils/object";
 import { getLoadingState, stringifyId } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
@@ -194,10 +195,7 @@ const Sider = ({
             onBreakpoint={onBreakpoint}
             onCollapse={onCollapse}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-            {...omit(
-                ["breakpointBroken", "collapseType", "persistence", "persisted_props", "persistence_type", "setProps"],
-                others as Record<string, unknown>
-            )}
+            {...stripDashMetaProps(omit(["breakpointBroken", "collapseType"], others as Record<string, unknown>))}
             id={id}
         >
             {children}

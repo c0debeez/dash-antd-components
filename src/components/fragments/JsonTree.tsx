@@ -1,5 +1,12 @@
 import React, { useState, useMemo, useRef, useContext, useEffect } from "react";
-import { Button, ConfigProvider, Empty, Input, Popconfirm, Tree, theme, message } from "antd";
+import Button from "antd/es/button";
+import ConfigProvider from "antd/es/config-provider";
+import Empty from "antd/es/empty";
+import Input from "antd/es/input";
+import message from "antd/es/message";
+import Popconfirm from "antd/es/popconfirm";
+import theme from "antd/es/theme";
+import Tree from "antd/es/tree";
 import {
     CopyOutlined,
     ExpandAltOutlined,

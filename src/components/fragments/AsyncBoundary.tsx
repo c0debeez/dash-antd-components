@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { getContextPath, isDash3 } from "utils/dash3";
 import { FormFieldContext } from "utils/formField";
 
@@ -88,22 +88,54 @@ const AsyncPlaceholder = ({ componentName, group, componentProps = {} }: Omit<As
     });
 };
 
-const AsyncFallback = ({ children, retry }: { children: React.ReactNode; retry: () => void }) => {
-    useEffect(() => {
-        let attempts = 0;
-        const timer = window.setInterval(() => {
-            retry();
-            attempts += 1;
-            if (attempts >= 100) {
-                window.clearInterval(timer);
-            }
-        }, 50);
+interface AsyncErrorBoundaryProps {
+    children: React.ReactNode;
+    componentName: string;
+    fallback?: React.ReactNode;
+}
 
-        return () => window.clearInterval(timer);
-    }, [retry]);
+interface AsyncErrorBoundaryState {
+    hasError: boolean;
+}
 
-    return children;
+const reportAsyncError = (componentName: string, error: Error, errorInfo?: React.ErrorInfo) => {
+    const reporterDescriptor =
+        typeof window !== "undefined" ? Object.getOwnPropertyDescriptor(window, "dashAntdOnError") : undefined;
+    if (reporterDescriptor && "value" in reporterDescriptor && typeof reporterDescriptor.value === "function") {
+        try {
+            reporterDescriptor.value({
+                code: "async-chunk-error",
+                componentName,
+                message: error.message,
+                error,
+                componentStack: errorInfo?.componentStack,
+                source: "dash-antd-components",
+            });
+        } catch {
+            // Never allow a custom error reporter to crash the boundary.
+        }
+    }
+    console.error(`[dash-antd-components] Failed to load or render async component "${componentName}":`, error);
 };
+
+class AsyncErrorBoundary extends React.Component<AsyncErrorBoundaryProps, AsyncErrorBoundaryState> {
+    state: AsyncErrorBoundaryState = { hasError: false };
+
+    static getDerivedStateFromError(): AsyncErrorBoundaryState {
+        return { hasError: true };
+    }
+
+    componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+        reportAsyncError(this.props.componentName, error, errorInfo);
+    }
+
+    render() {
+        if (this.state.hasError) {
+            return this.props.fallback ?? null;
+        }
+        return this.props.children;
+    }
+}
 
 const deferDashChildren = (value: unknown): unknown => {
     if (React.isValidElement(value)) {
@@ -165,10 +197,8 @@ const FormFieldContent = ({
 
 /** Keep lazy component positions stable while their shared chunk is loading. */
 export const AsyncBoundary = ({ children, componentName, group, componentProps, fallback }: AsyncBoundaryProps) => {
-    const [, setRevision] = useState(0);
     const mounted = useRef(false);
     const binding = React.useContext(FormFieldContext);
-    const retry = React.useCallback(() => setRevision((revision) => revision + 1), []);
     // Once mounted, preserve normal parent updates and explicit Dash remounts.
     const deferredChildren = useMemo(
         () => (!mounted.current && isDash3() ? (deferDashChildren(children) as React.ReactNode) : children),
@@ -182,10 +212,16 @@ export const AsyncBoundary = ({ children, componentName, group, componentProps, 
         );
 
     return (
-        <React.Suspense fallback={<AsyncFallback retry={retry}>{placeholder}</AsyncFallback>}>
-            <AsyncContent mounted={mounted}>
-                {binding ? <FormFieldContent binding={binding}>{deferredChildren}</FormFieldContent> : deferredChildren}
-            </AsyncContent>
-        </React.Suspense>
+        <AsyncErrorBoundary componentName={componentName} fallback={fallback}>
+            <React.Suspense fallback={placeholder}>
+                <AsyncContent mounted={mounted}>
+                    {binding ? (
+                        <FormFieldContent binding={binding}>{deferredChildren}</FormFieldContent>
+                    ) : (
+                        deferredChildren
+                    )}
+                </AsyncContent>
+            </React.Suspense>
+        </AsyncErrorBoundary>
     );
 };

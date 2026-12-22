@@ -12,6 +12,7 @@ const FormProvider = (props: FormProviderProps) => (
         componentName="FormProvider"
         group="data-entry"
         componentProps={props as unknown as Record<string, unknown>}
+        fallback={null}
     >
         <LazyFormProvider {...props} />
     </AsyncBoundary>

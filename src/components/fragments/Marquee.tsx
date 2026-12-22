@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Grid, theme } from "antd";
+import Grid from "antd/es/grid";
+import theme from "antd/es/theme";
 import type { MarqueeProps } from "props/utilities/Marquee";
 import { getLoadingState, stringifyId } from "utils/dash3";
 import { resolveProp } from "utils/funcs";

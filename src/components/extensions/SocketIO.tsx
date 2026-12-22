@@ -8,7 +8,12 @@ const LazySocketIO = React.lazy(
 
 /** Socket.IO client for bidirectional, event-based Dash applications. */
 const SocketIO = (props: SocketIOProps) => (
-    <AsyncBoundary componentName="SocketIO" group="other" componentProps={props as unknown as Record<string, unknown>}>
+    <AsyncBoundary
+        componentName="SocketIO"
+        group="other"
+        componentProps={props as unknown as Record<string, unknown>}
+        fallback={null}
+    >
         <LazySocketIO {...props} />
     </AsyncBoundary>
 );

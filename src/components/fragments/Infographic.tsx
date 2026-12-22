@@ -1,6 +1,6 @@
 import "./Infographic.css";
 import { Infographic as AntVInfographic } from "@antv/infographic";
-import { theme as antdTheme } from "antd";
+import antdTheme from "antd/es/theme";
 import merge from "lodash/merge";
 import React, { useEffect, useMemo, useRef } from "react";
 import type { InfographicImageExportConfig, InfographicProps } from "props/extensions/Infographic";

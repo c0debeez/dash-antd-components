@@ -207,7 +207,9 @@ test('React StrictMode setup-cleanup-setup keeps the new subscription alive', as
         compilerOptions: {module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React, esModuleInterop: true},
     }).outputText;
     const context = {exports: {}, document: h.document, require: name => ({
-        react, 'utils/dash3': {getLoadingState: () => false},
+        react,
+        'utils/antd': {stripDashMetaProps: items => Object.fromEntries(Object.entries(items).filter(([k]) => !['key', 'setProps', 'loading_state', 'componentPath', '_dashprivate_layout', 'persistence', 'persisted_props', 'persistence_type'].includes(k)))},
+        'utils/dash3': {getLoadingState: () => false},
         'utils/eventSource': {EventSourceSubscription: h.Subscription},
     })[name]};
     vm.runInNewContext(code, context);

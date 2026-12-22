@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { theme } from "antd";
+import theme from "antd/es/theme";
 import type { AudioWaveformProps, AudioSpectrumProps } from "props/extensions/Audio";
 import { useResizeObserver } from "utils/useResizeObserver";
 import { type Part, slot, seek, usePlayer, disposeAudioGraph } from "./mediaContext";

@@ -1,12 +1,24 @@
 import React from "react";
 import AntdButton from "antd/es/button";
 import ConfigProvider from "antd/es/config-provider";
+import { resolveDebounceWait, useDebouncedCallback } from "hooks/useTiming";
 import { ButtonProps } from "props/general/Button";
-import { getLoadingState } from "utils/dash3";
-import { useLinks } from "utils/links";
-import { useDebounceFn } from "ahooks";
-import { resolveProp } from "utils/funcs";
 import { renderDashSlot } from "utils/antd";
+import { getLoadingState } from "utils/dash3";
+import { resolveProp } from "utils/funcs";
+import { useLinks } from "utils/links";
+import { omit } from "utils/object";
+
+const DASH_META_PROPS = [
+    "key",
+    "setProps",
+    "loading_state",
+    "componentPath",
+    "_dashprivate_layout",
+    "persistence",
+    "persisted_props",
+    "persistence_type",
+] as const;
 
 /** Button */
 const Button = ({
@@ -36,7 +48,7 @@ const Button = ({
 }: ButtonProps) => {
     const { componentDisabled, componentSize } = ConfigProvider.useConfig();
     const buttonSize = size ?? componentSize;
-    const debounceWait = debounce === true ? 300 : typeof debounce === "number" ? debounce : 0;
+    const debounceWait = resolveDebounceWait(debounce);
     const isDisabled = Boolean(componentDisabled || disabled);
     const functionContext = { component: "Button", id };
     const resolvedClassNames = resolveProp(classNames, functionContext) as React.ComponentProps<
@@ -47,23 +59,24 @@ const Button = ({
         typeof loading === "object" && loading
             ? { ...loading, icon: loading.icon ? renderDashSlot(loading.icon) : loading.icon }
             : loading;
+    const domProps = omit(DASH_META_PROPS, others);
 
-    const { run } = useDebounceFn(
+    const { run } = useDebouncedCallback(
         () => {
-            setProps({ n_clicks: n_clicks + 1 });
+            setProps?.({ n_clicks: n_clicks + 1 });
         },
-        { wait: debounceWait, leading: false }
+        { wait: debounceWait }
     );
 
+    const handleLink = useLinks({ href, target, refresh: false, disabled: isDisabled, setProps });
     const onClick = (e: React.MouseEvent) => {
-        if (setProps) {
+        if (!isDisabled && typeof setProps === "function") {
             run();
         }
         if (!isDisabled && href && (!target || target === "_self")) {
             handleLink(e);
         }
     };
-    const handleLink = useLinks({ href, target, refresh: false, disabled: isDisabled, setProps });
 
     return (
         <AntdButton
@@ -86,7 +99,7 @@ const Button = ({
             type={type}
             size={buttonSize}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-            {...others}
+            {...domProps}
         >
             {children}
         </AntdButton>

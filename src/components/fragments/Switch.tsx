@@ -1,8 +1,8 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useRef } from "react";
 import AntdSwitch from "antd/es/switch";
 import { SwitchProps } from "props/dataEntry/Switch";
-import { renderDashSlot, resolveAntdProps } from "utils/antd";
-import { getLoadingState } from "utils/dash3";
+import { renderDashSlotAtPath, resolveAntdProps } from "utils/antd";
+import { getContextPath, getLoadingState } from "utils/dash3";
 
 type SwitchRuntimeProps = SwitchProps & {
     clickedChecked?: boolean;
@@ -13,7 +13,6 @@ type SwitchRuntimeProps = SwitchProps & {
 /** Switch */
 const Switch = (props: SwitchProps) => {
     const {
-        children,
         clickedChecked: _clickedChecked,
         loading_state,
         n_blur,
@@ -22,20 +21,36 @@ const Switch = (props: SwitchProps) => {
         ...antdProps
     } = props as SwitchRuntimeProps;
     void _clickedChecked;
-    const resolvedProps = resolveAntdProps(antdProps as unknown as Record<string, unknown>) as React.ComponentProps<
-        typeof AntdSwitch
-    >;
+    const componentPath = getContextPath();
+    const resolvedProps = resolveAntdProps(
+        antdProps as unknown as Record<string, unknown>,
+        componentPath
+    ) as React.ComponentProps<typeof AntdSwitch>;
     const onFieldChange = resolvedProps.onChange;
+    const prevChecked = useRef(props.checked);
+    const prevValue = useRef(props.value);
+    let controlledChecked: boolean | undefined;
+    if (props.checked !== undefined && props.value !== undefined) {
+        if (props.value !== prevValue.current && props.checked === prevChecked.current) {
+            controlledChecked = props.value;
+        } else {
+            controlledChecked = props.checked;
+        }
+    } else {
+        controlledChecked = props.checked ?? props.value;
+    }
+    prevChecked.current = props.checked;
+    prevValue.current = props.value;
     const Component = AntdSwitch as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const onChange = useCallback(
         (checked: boolean, event: React.MouseEvent<HTMLButtonElement>) => {
             onFieldChange?.(checked, event);
             setProps?.({
                 checked,
-                ...("value" in props ? { value: checked } : {}),
+                value: checked,
             });
         },
-        [onFieldChange, props, setProps]
+        [onFieldChange, setProps]
     );
     const onClick = useCallback(
         (checked: boolean) =>
@@ -50,15 +65,23 @@ const Switch = (props: SwitchProps) => {
     return (
         <Component
             {...resolvedProps}
-            checkedChildren={renderDashSlot(resolvedProps.checkedChildren)}
-            unCheckedChildren={renderDashSlot(resolvedProps.unCheckedChildren)}
+            checked={controlledChecked}
+            value={controlledChecked}
+            checkedChildren={renderDashSlotAtPath(resolvedProps.checkedChildren, [
+                ...componentPath,
+                "props",
+                "checkedChildren",
+            ])}
+            unCheckedChildren={renderDashSlotAtPath(resolvedProps.unCheckedChildren, [
+                ...componentPath,
+                "props",
+                "unCheckedChildren",
+            ])}
             onChange={onChange}
             onClick={onClick}
             onBlur={onBlur}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-        >
-            {renderDashSlot(children)}
-        </Component>
+        />
     );
 };
 

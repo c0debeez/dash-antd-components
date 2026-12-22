@@ -2,9 +2,10 @@ import { XMarkdown } from "@ant-design/x-markdown";
 import type { ComponentProps, XMarkdownProps } from "@ant-design/x-markdown";
 import "@ant-design/x-markdown/themes/light.css";
 import "@ant-design/x-markdown/themes/dark.css";
-import { theme as antdTheme } from "antd";
+import antdTheme from "antd/es/theme";
 import React, { useMemo } from "react";
 import type { MarkdownProps } from "props/extensions/Markdown";
+import { stripDashMetaProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 import {
@@ -80,7 +81,7 @@ const Markdown = (props: MarkdownProps) => {
     void _key;
 
     const { attributes, markdownProps: resolvedMarkdownProps } = splitWildcardAttributes(
-        markdownProps as Record<string, unknown>
+        stripDashMetaProps(markdownProps as Record<string, unknown>)
     );
     const functionContext = useMemo(() => ({ props }), [props]);
     const resolvedComponents = useMemo(

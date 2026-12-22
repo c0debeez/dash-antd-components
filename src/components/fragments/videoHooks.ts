@@ -120,7 +120,7 @@ export function useVideoStatus(
                     ([k, val]) => (props[k as keyof VideoProps] ?? (typeof val === "boolean" ? false : 0)) !== val
                 )
             );
-            if (Object.keys(delta).length) props.setProps(delta);
+            if (Object.keys(delta).length) props.setProps?.(delta);
             if (name === "fullscreenchange") {
                 if ("fullscreen" in delta) publish(name, { fullscreen });
             } else if (name === "enterpictureinpicture" || name === "leavepictureinpicture" || name === "dacpipchange")

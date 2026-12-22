@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef } from "react";
 import Typography from "antd/es/typography";
 import { BlockProps } from "props/general/Typography";
-import { getLoadingState } from "utils/dash3";
+import { getContextPath, getLoadingState } from "utils/dash3";
 import {
     normalizeTypographyCopyable,
     normalizeTypographyEditable,
@@ -102,13 +102,14 @@ const Paragraph = ({
         },
         [setProps]
     );
+    const componentPath = getContextPath();
     const Component = Typography.Paragraph as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     return (
         <Component
             key={ellipsis ? "ellipsis-enabled" : "ellipsis-disabled"}
             onClickCapture={onClick}
             code={code}
-            copyable={normalizeTypographyCopyable(copyable, { component: "Paragraph" }, { onCopy })}
+            copyable={normalizeTypographyCopyable(copyable, { component: "Paragraph" }, { onCopy }, componentPath)}
             delete={isDelete}
             disabled={disabled}
             editable={normalizeTypographyEditable(
@@ -120,12 +121,14 @@ const Paragraph = ({
                     onStart: onEditStart,
                     onCancel: onEditEnd,
                     onEnd: onEditEnd,
-                }
+                },
+                componentPath
             )}
             ellipsis={normalizeTypographyEllipsis(
                 ellipsis,
                 { component: "Paragraph" },
-                { expanded: ellipsisExpanded, onExpand: onEllipsisExpand, onEllipsis }
+                { expanded: ellipsisExpanded, onExpand: onEllipsisExpand, onEllipsis },
+                componentPath
             )}
             mark={mark}
             italic={italic}
@@ -134,7 +137,7 @@ const Paragraph = ({
             type={type}
             underline={underline}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-            {...resolveAntdProps(others as Record<string, unknown>)}
+            {...resolveAntdProps(others as Record<string, unknown>, componentPath)}
         >
             {children}
         </Component>

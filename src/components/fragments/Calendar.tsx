@@ -74,8 +74,7 @@ const Calendar = (props: CalendarProps) => {
                 });
             }}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-        />,
-        props as unknown as Parameters<typeof withDefaultConfigProvider>[1]
+        />
     );
 };
 

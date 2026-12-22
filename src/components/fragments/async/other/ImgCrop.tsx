@@ -2,10 +2,12 @@ import React from "react";
 import AntdImgCrop from "antd-img-crop";
 import { ImgCropProps } from "props/other";
 import { renderDashSlot, resolveAntdProps, withDefaultConfigProvider } from "utils/antd";
+import { getContextPath } from "utils/dash3";
 
 /** ImgCrop runtime implementation loaded with the form and upload component family. */
 const ImgCrop = ({ children, n_modal_cancel, n_modal_ok, setProps, ...props }: ImgCropProps) => {
-    const resolved = resolveAntdProps(props as Record<string, unknown>);
+    const componentPath = getContextPath();
+    const resolved = resolveAntdProps(props as Record<string, unknown>, componentPath);
 
     return withDefaultConfigProvider(
         <AntdImgCrop

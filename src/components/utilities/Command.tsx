@@ -10,6 +10,7 @@ const Command = (props: CommandProps) => (
         componentName="Command"
         group="data-display"
         componentProps={props as unknown as Record<string, unknown>}
+        fallback={null}
     >
         <LazyCommand {...props} />
     </AsyncBoundary>

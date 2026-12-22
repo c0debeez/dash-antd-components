@@ -2,6 +2,7 @@
 
 import ast
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,7 +37,8 @@ def annotate_component(source: str, component_name: str) -> str:
             and node.test.attr == "TYPE_CHECKING"
             and lines[node.lineno - 2].strip() == MARKER
         ):
-            assert node.end_lineno is not None
+            if node.end_lineno is None:
+                raise ValueError(f"Missing end line for TYPE_CHECKING block in {component_name}")
             lines[node.lineno - 2 : node.end_lineno] = [block]
             return "".join(lines)
 
@@ -46,6 +48,10 @@ def annotate_component(source: str, component_name: str) -> str:
 
 
 def main() -> None:
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    dash_prop_typing = __import__("dash_prop_typing")
+    dash_prop_typing.write_shared_types_module(PACKAGE)
     metadata = json.loads((PACKAGE / "metadata.json").read_text(encoding="utf-8"))
     for definition in metadata.values():
         name = definition["displayName"]

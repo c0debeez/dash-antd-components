@@ -1,5 +1,6 @@
 import React, { useContext, useMemo, useRef, useState } from "react";
-import { ConfigProvider, theme } from "antd";
+import ConfigProvider from "antd/es/config-provider";
+import theme from "antd/es/theme";
 import { CopyOutlined, ExpandAltOutlined, ShrinkOutlined } from "@ant-design/icons";
 import type { JsonViewerProps } from "props/utilities/JsonViewer";
 import { getLoadingState, stringifyId } from "utils/dash3";
@@ -34,7 +35,7 @@ export default function JsonViewer(p: JsonViewerProps) {
         else if (row.kind === "node") select(row);
     }
     const { componentSize } = ConfigProvider.useConfig();
-    const size = p.size ?? componentSize ?? "middle";
+    const size = p.size ?? (componentSize === "medium" ? "middle" : componentSize) ?? "middle";
     const lineHeight = { small: t.controlHeightSM, middle: t.controlHeight, large: t.controlHeightLG }[size];
     const virtual = p.virtual !== false && height != null && height > 0;
     const visible = virtual ? Math.ceil(height / lineHeight) + 10 : rows.length;

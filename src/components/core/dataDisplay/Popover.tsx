@@ -10,6 +10,7 @@ const Popover = (props: PopoverProps) => (
         componentName="Popover"
         group="data-display"
         componentProps={props as unknown as Record<string, unknown>}
+        fallback={<>{props.children}</>}
     >
         <LazyPopover {...props} />
     </AsyncBoundary>

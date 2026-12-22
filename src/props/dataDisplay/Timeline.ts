@@ -2,7 +2,7 @@ import React from "react";
 import { SemanticDOMProps } from "props/shared/common";
 import { DataDisplayBaseProps, JSONValue } from "./common";
 
-export interface TimelineProps extends Omit<DataDisplayBaseProps, "children">, SemanticDOMProps {
+export interface TimelineProps extends DataDisplayBaseProps, SemanticDOMProps {
     /** Component item definitions. */
     items?: Array<{
         key?: string | number;

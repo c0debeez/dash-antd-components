@@ -1,8 +1,20 @@
 import React, { useMemo } from "react";
-import { IconFontProps } from "props/general/Icon";
 import { createFromIconfontCN } from "@ant-design/icons";
+import { resolveDebounceWait, useDebouncedCallback } from "hooks/useTiming";
+import { IconFontProps } from "props/general/Icon";
 import { getLoadingState } from "utils/dash3";
-import { useDebounceFn } from "ahooks";
+import { omit } from "utils/object";
+
+const DASH_META_PROPS = [
+    "key",
+    "setProps",
+    "loading_state",
+    "componentPath",
+    "_dashprivate_layout",
+    "persistence",
+    "persisted_props",
+    "persistence_type",
+] as const;
 
 /** IconFont */
 const IconFont = ({
@@ -18,10 +30,10 @@ const IconFont = ({
         () => createFromIconfontCN({ scriptUrl, extraCommonProps }),
         [extraCommonProps, scriptUrl]
     );
-    const debounceWait = debounce === true ? 300 : typeof debounce === "number" ? debounce : 0;
-    const { run: onClick } = useDebounceFn(() => setProps?.({ n_clicks: n_clicks + 1 }), {
+    const debounceWait = resolveDebounceWait(debounce);
+    const domProps = omit(DASH_META_PROPS, others);
+    const { run: onClick } = useDebouncedCallback(() => setProps?.({ n_clicks: n_clicks + 1 }), {
         wait: debounceWait,
-        leading: false,
     });
     const loadingProps: Record<string, unknown> = {};
     const loadingState = getLoadingState(loading_state);
@@ -32,8 +44,8 @@ const IconFont = ({
         <AntdIconfont
             onClick={onClick}
             {...loadingProps}
-            {...others}
-            style={{ cursor: "default", ...(others.style as React.CSSProperties | undefined) }}
+            {...domProps}
+            style={{ cursor: "default", ...(domProps.style as React.CSSProperties | undefined) }}
         />
     );
 };

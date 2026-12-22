@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
-import { DashBaseProps, PersistenceProps } from "props/shared/dash";
+import { DashBaseProps, DashStyle, PersistenceProps } from "props/shared/dash";
 import type { DirectionType } from "antd/es/config-provider";
 import type { GetProps } from "antd";
 import type AntdTypography from "antd/es/typography";
@@ -23,10 +23,10 @@ export interface TypographySemanticClassNames {
 }
 
 export interface TypographySemanticStyles {
-    root?: React.CSSProperties;
-    actions?: React.CSSProperties;
-    action?: React.CSSProperties;
-    textarea?: React.CSSProperties;
+    root?: DashStyle;
+    actions?: DashStyle;
+    action?: DashStyle;
+    textarea?: DashStyle;
 }
 
 export interface TypographyProps extends DashBaseProps, CommonProps {

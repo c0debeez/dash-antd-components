@@ -2,11 +2,11 @@ import React, { useCallback, useEffect, useState } from "react";
 import AntdSlider from "antd/es/slider";
 import { SliderProps } from "props/dataEntry/Slider";
 import { renderDashSlotAtPath, resolveAntdProps } from "utils/antd";
-import { getLoadingState } from "utils/dash3";
+import { getContextPath, getLoadingState } from "utils/dash3";
 
 type SliderValue = number | number[];
 
-const normalizeMarks = (marks: unknown): unknown => {
+const normalizeMarks = (marks: unknown, componentPath: unknown[]): unknown => {
     if (!marks || typeof marks !== "object" || Array.isArray(marks)) {
         return marks;
     }
@@ -19,6 +19,7 @@ const normalizeMarks = (marks: unknown): unknown => {
                     {
                         ...(mark as Record<string, unknown>),
                         label: renderDashSlotAtPath((mark as { label: React.ReactNode }).label, [
+                            ...componentPath,
                             "props",
                             "marks",
                             key,
@@ -27,20 +28,21 @@ const normalizeMarks = (marks: unknown): unknown => {
                     },
                 ];
             }
-            return [key, renderDashSlotAtPath(mark as React.ReactNode, ["props", "marks", key])];
+            return [key, renderDashSlotAtPath(mark as React.ReactNode, [...componentPath, "props", "marks", key])];
         })
     );
 };
 
 /** Slider */
 const Slider = (props: SliderProps) => {
-    const { children, defaultValue, loading_state, setProps, value } = props;
+    const { defaultValue, loading_state, setProps, value } = props;
     const { onChange: upstreamOnChange, onChangeComplete: upstreamOnChangeComplete } = props as SliderProps & {
         onChange?: (nextValue: SliderValue) => void;
         onChangeComplete?: (nextValue: SliderValue) => void;
     };
+    const componentPath = getContextPath();
     const Component = AntdSlider as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-    const resolvedProps = resolveAntdProps(props as unknown as Record<string, unknown>);
+    const resolvedProps = resolveAntdProps(props as unknown as Record<string, unknown>, componentPath);
     const [localValue, setLocalValue] = useState<SliderValue | undefined>(value ?? defaultValue);
 
     useEffect(() => {
@@ -74,14 +76,12 @@ const Slider = (props: SliderProps) => {
     return (
         <Component
             {...resolvedProps}
-            marks={normalizeMarks(resolvedProps.marks)}
+            marks={normalizeMarks(resolvedProps.marks, componentPath)}
             value={localValue}
             onChange={onChange}
             onChangeComplete={onChangeComplete}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-        >
-            {children}
-        </Component>
+        />
     );
 };
 

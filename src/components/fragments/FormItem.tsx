@@ -2,7 +2,7 @@ import React from "react";
 import AntdForm from "antd/es/form";
 import { FormItemProps } from "props/dataEntry/FormItem";
 import { resolveAntdProps, withDefaultConfigProvider } from "utils/antd";
-import { getChildLayout, getLoadingState, stringifyId } from "utils/dash3";
+import { getChildLayout, getContextPath, getLoadingState, stringifyId } from "utils/dash3";
 import { FormFieldContext } from "utils/formField";
 
 const BoundControl = React.forwardRef<
@@ -24,6 +24,7 @@ const BoundControl = React.forwardRef<
 /** A named Ant Design form field that binds its child to a Form value. */
 const FormItem = (props: FormItemProps) => {
     const { children, loading_state, name } = props;
+    const componentPath = getContextPath();
     const Component = AntdForm.Item as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     let field = children;
     if (name != null && React.isValidElement<{ componentPath?: unknown[] }>(children)) {
@@ -44,12 +45,11 @@ const FormItem = (props: FormItemProps) => {
 
     return withDefaultConfigProvider(
         <Component
-            {...resolveAntdProps(props as unknown as Record<string, unknown>)}
+            {...resolveAntdProps(props as unknown as Record<string, unknown>, componentPath)}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
             {field}
-        </Component>,
-        props as Parameters<typeof withDefaultConfigProvider>[1]
+        </Component>
     );
 };
 

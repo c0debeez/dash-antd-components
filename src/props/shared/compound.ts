@@ -1,27 +1,21 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-empty-object-type */
 import React from "react";
 import {
     AccessibleAllowClearConfig,
+    AutoFocusProps,
+    ChildrenProps,
     CommonProps,
     DashNode,
+    DisabledProps,
     FunctionProps,
     PickerComponents,
     SemanticDOMProps,
 } from "props/shared/common";
 
-export type { FunctionProps } from "props/shared/common";
+export type { FunctionProps, JSONValue } from "props/shared/common";
 import { DashBaseProps, DebounceProps, PersistenceProps } from "props/shared/dash";
+import type { JSONValue } from "props/shared/common";
 
-export type JSONValue = any;
-
-export interface CompoundProps extends DashBaseProps, CommonProps {
-    /** Component content. */
-    children?: React.ReactNode;
-    /** Root title or component title content. */
-    title?: React.ReactNode;
-    /** Whether the component is disabled. */
-    disabled?: boolean;
-}
+export type CompoundProps = DashBaseProps & CommonProps;
 
 export interface ControlledCompoundProps extends CompoundProps, PersistenceProps, DebounceProps {
     /** Controlled value. */
@@ -33,7 +27,7 @@ export interface AddonSpaceProps extends DashBaseProps, CommonProps {
     children?: React.ReactNode;
 }
 
-export interface CascaderPanelProps extends ControlledCompoundProps {
+export interface CascaderPanelProps extends ControlledCompoundProps, DisabledProps {
     /** Select parents and children independently in multiple mode. */
     checkStrictly?: boolean;
     /** Cascader options. */
@@ -52,7 +46,7 @@ export interface CascaderPanelProps extends ControlledCompoundProps {
     selectedOptions?: Array<Record<string, JSONValue>> | Array<Array<Record<string, JSONValue>>>;
 }
 
-export interface CheckboxGroupProps extends ControlledCompoundProps, SemanticDOMProps {
+export interface CheckboxGroupProps extends ControlledCompoundProps, ChildrenProps, DisabledProps, SemanticDOMProps {
     /** Checkbox option definitions. */
     options?: Array<
         | string
@@ -74,7 +68,8 @@ export interface CheckboxGroupProps extends ControlledCompoundProps, SemanticDOM
     name?: string;
 }
 
-export interface DatePickerCompoundProps extends ControlledCompoundProps, SemanticDOMProps {
+export interface DatePickerCompoundProps
+    extends ControlledCompoundProps, DisabledProps, AutoFocusProps, SemanticDOMProps {
     /** Custom suffix content. Prefer this to suffixIcon. */
     suffix?: React.ReactNode;
     /** Picker type. */
@@ -172,7 +167,7 @@ export interface FormErrorListProps extends CompoundProps {
     visible?: boolean;
 }
 
-export interface FormProviderProps extends CompoundProps {
+export interface FormProviderProps extends CompoundProps, ChildrenProps {
     /** Validation message templates. */
     validateMessages?: Record<string, JSONValue>;
     /** Last changed form name. */
@@ -185,7 +180,10 @@ export interface FormProviderProps extends CompoundProps {
     finishedValues?: Record<string, JSONValue>;
 }
 
-export interface TextAreaInputProps extends ControlledCompoundProps, SemanticDOMProps {
+export interface TextAreaInputProps
+    extends Omit<ControlledCompoundProps, "value">, DisabledProps, AutoFocusProps, SemanticDOMProps {
+    /** Controlled value. */
+    value?: string;
     /** Submit shortcut. Omit to report Enter without preventing its native newline. */
     submitOn?: "enter" | "ctrl+enter" | "mod+enter" | "none";
     /** Insert text at the caret or replace the selection. Change requestId to repeat a command. */
@@ -233,7 +231,10 @@ export interface TextAreaInputProps extends ControlledCompoundProps, SemanticDOM
     size?: "small" | "medium" | "middle" | "large";
 }
 
-export interface SearchInputProps extends ControlledCompoundProps, SemanticDOMProps {
+export interface SearchInputProps
+    extends Omit<ControlledCompoundProps, "value">, DisabledProps, AutoFocusProps, SemanticDOMProps {
+    /** Controlled value. */
+    value?: string;
     /** Placeholder text. */
     placeholder?: string;
     /** Input size. */
@@ -272,7 +273,8 @@ export interface SearchInputProps extends ControlledCompoundProps, SemanticDOMPr
     searchSource?: "clear" | "input";
 }
 
-export interface PasswordInputProps extends CompoundProps, DebounceProps, SemanticDOMProps {
+export interface PasswordInputProps
+    extends CompoundProps, DisabledProps, AutoFocusProps, DebounceProps, SemanticDOMProps {
     /** Password value. Dash persistence is intentionally unavailable. */
     value?: string;
     /** Placeholder text. */
@@ -305,7 +307,10 @@ export interface PasswordInputProps extends CompoundProps, DebounceProps, Semant
     variant?: "outlined" | "borderless" | "filled" | "underlined";
 }
 
-export interface OTPInputProps extends ControlledCompoundProps, SemanticDOMProps {
+export interface OTPInputProps
+    extends Omit<ControlledCompoundProps, "value">, DisabledProps, AutoFocusProps, SemanticDOMProps {
+    /** Controlled value. */
+    value?: string;
     /** Number of OTP cells. */
     length?: number;
     /** Mask configuration. */
@@ -330,7 +335,7 @@ export interface OTPInputProps extends ControlledCompoundProps, SemanticDOMProps
     variant?: "outlined" | "borderless" | "filled" | "underlined";
 }
 
-export interface RadioGroupProps extends ControlledCompoundProps, SemanticDOMProps {
+export interface RadioGroupProps extends ControlledCompoundProps, ChildrenProps, DisabledProps, SemanticDOMProps {
     /** Radio option definitions. */
     options?: Array<string | number | Record<string, JSONValue>>;
     /** Option presentation. */
@@ -389,12 +394,12 @@ export interface TimeRangePickerProps extends DateRangePickerProps {
     renderExtraFooter?: DashNode | FunctionProps;
 }
 
-export interface TableSummaryProps extends CompoundProps {
+export interface TableSummaryProps extends CompoundProps, ChildrenProps {
     /** Fix the summary to the top or bottom of the table. */
     fixed?: boolean | "top" | "bottom";
 }
-export interface TableSummaryRowProps extends CompoundProps {}
-export interface TableSummaryCellProps extends CompoundProps {
+export interface TableSummaryRowProps extends CompoundProps, ChildrenProps {}
+export interface TableSummaryCellProps extends CompoundProps, ChildrenProps {
     /** Column index occupied by this summary cell. */
     index?: number;
     /** Number of columns spanned by the cell. */

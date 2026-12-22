@@ -6,7 +6,7 @@ import type {
     FloatButtonGroupProps as AntdFloatButtonGroupProps,
     TooltipProps as AntdTooltipProps,
 } from "antd";
-import { CommonProps, FunctionProps } from "props/shared/common";
+import { AutoFocusProps, CommonProps, FunctionProps, SemanticDOMProps } from "props/shared/common";
 
 export type { FunctionProps } from "props/shared/common";
 
@@ -77,7 +77,7 @@ export interface FloatButtonBadgeProps {
     styles?: Record<string, Record<string, unknown>>;
 }
 
-export interface ButtonProps extends DashBaseProps, CommonProps {
+export interface ButtonProps extends DashBaseProps, CommonProps, AutoFocusProps {
     /** The children of this component */
     children?: React.ReactNode;
     /** Set false to remove space between two Chinese characters. Default: true */
@@ -122,13 +122,11 @@ export interface ButtonProps extends DashBaseProps, CommonProps {
     debounce?: boolean | number;
 }
 
-export interface FloatButtonProps extends DashBaseProps, CommonProps {
+export interface FloatButtonProps extends DashBaseProps, CommonProps, SemanticDOMProps {
     /** The children of this component */
     children?: React.ReactNode;
     /** The icon component of button */
     icon?: React.ReactNode;
-    /** Customize class for each semantic structure inside the component. */
-    classNames?: AntdFloatButtonProps["classNames"];
     /** Text and other */
     content?: React.ReactNode;
     /** Tooltip content or the Ant Design Tooltip configuration. */
@@ -137,8 +135,6 @@ export interface FloatButtonProps extends DashBaseProps, CommonProps {
     type?: AntdFloatButtonProps["type"];
     /** Set button shape */
     shape?: AntdFloatButtonProps["shape"];
-    /** Customize inline style for each semantic structure inside the component. */
-    styles?: AntdFloatButtonProps["styles"];
     /** Set the target of hyperlink */
     href?: string;
     /** Same as target attribute of 'a', works when href is specified. */
@@ -155,11 +151,7 @@ export interface FloatButtonProps extends DashBaseProps, CommonProps {
     debounce?: boolean | number;
 }
 
-export interface FloatButtonGroupProps extends Omit<FloatButtonProps, "icon" | "classNames" | "styles"> {
-    /** Customize classes for the semantic structures of the group. */
-    classNames?: AntdFloatButtonGroupProps["classNames"];
-    /** Customize styles for the semantic structures of the group. */
-    styles?: AntdFloatButtonGroupProps["styles"];
+export interface FloatButtonGroupProps extends Omit<FloatButtonProps, "icon"> {
     /** Controlled menu visibility, used with trigger. When supplied, only external Dash updates change the open state. */
     open?: boolean;
     /** Customize close button icon */

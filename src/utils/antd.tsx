@@ -3,17 +3,17 @@ import { getEventValue, useDashInputEvents } from "../hooks/useDashInputEvents";
 import ConfigProvider from "antd/es/config-provider";
 import type { Locale } from "antd/es/locale";
 import { DashBaseProps } from "props/shared/dash";
-import { getLoadingState, newRenderDashComponent, renderDashComponent } from "utils/dash3";
+import { newRenderDashComponent, renderDashComponent } from "utils/dash3";
 import { isPlainObject, resolveProp } from "utils/funcs";
 import { NavigationLink } from "utils/links";
-import { DEFAULT_ANTD_LOCALE, useAntdLocale } from "utils/locales";
+import { DEFAULT_ANTD_LOCALE, normalizeAntdLocaleName, useAntdLocale } from "utils/locales";
 import { omit } from "utils/object";
 
 export { normalizeAntdLocale, useAntdLocale } from "utils/locales";
 
 export type AntdOption = Record<string, unknown>;
 
-const DASH_ONLY_PROPS = [
+const DASH_META_PROPS = [
     "key",
     "setProps",
     "loading_state",
@@ -22,6 +22,12 @@ const DASH_ONLY_PROPS = [
     "persistence",
     "persisted_props",
     "persistence_type",
+] as const;
+
+export type DashMetaPropKey = (typeof DASH_META_PROPS)[number];
+
+const DASH_ONLY_PROPS = [
+    ...DASH_META_PROPS,
     "debounce",
     "notificationKey",
     "breakpointBroken",
@@ -103,14 +109,25 @@ const DASH_ONLY_PROPS = [
     "ellipsisVisible",
 ];
 
+export const stripDashMetaProps = <T extends Record<string, unknown>>(props: T): Omit<T, DashMetaPropKey> => {
+    return omit(DASH_META_PROPS, props) as unknown as Omit<T, DashMetaPropKey>;
+};
+
 export const cleanAntdProps = <T extends Record<string, unknown>>(props: T): Omit<T, keyof DashBaseProps> => {
     const counterProps = Object.keys(props).filter((name) => name.startsWith("n_"));
     return omit([...DASH_ONLY_PROPS, ...counterProps], props) as unknown as Omit<T, keyof DashBaseProps>;
 };
 
+const buildPropSlotPath = (componentPath: unknown[] | undefined, ...segments: unknown[]): unknown[] | undefined =>
+    componentPath && componentPath.length > 0 ? [...componentPath, "props", ...segments] : undefined;
+
 /** Resolve named function references after removing Dash-only state props. */
-export const resolveAntdProps = <T extends Record<string, unknown>>(props: T): Record<string, unknown> => {
+export const resolveAntdProps = <T extends Record<string, unknown>>(
+    props: T,
+    componentPath?: unknown[]
+): Record<string, unknown> => {
     const resolved = resolveProp(cleanAntdProps(props), { props }) as Record<string, unknown>;
+    const propsPath = buildPropSlotPath(componentPath);
     const renderProps = [
         "appendDots",
         "actionsRender",
@@ -142,55 +159,53 @@ export const resolveAntdProps = <T extends Record<string, unknown>>(props: T): R
         if (!Object.prototype.hasOwnProperty.call(resolved, key)) return;
         resolved[key] = normalizeRenderProp(
             resolved[key],
-            ["props", key],
+            propsPath ? [...propsPath, key] : undefined,
             key === "renderExtraFooter" || key === "statusRender"
         );
     });
-    return normalizeInputSlots(resolved);
+    return normalizeInputSlots(resolved, propsPath);
 };
 
 /** Normalize input adornments without dropping omitted ConfigProvider defaults. */
-export const normalizeInputSlots = (
-    props: Record<string, unknown>,
-    path: unknown[] = ["props"]
-): Record<string, unknown> => {
+export const normalizeInputSlots = (props: Record<string, unknown>, path?: unknown[]): Record<string, unknown> => {
+    const basePath = path && path.length > 0 ? path : undefined;
     const normalized = { ...props };
     for (const key of ["suffix", "suffixIcon", "clearIcon"] as const) {
         if (!Object.prototype.hasOwnProperty.call(props, key)) continue;
         const value = props[key];
+        const slotPath = basePath ? [...basePath, key] : undefined;
         normalized[key] =
             typeof value === "function"
-                ? normalizeRenderProp(value, [...path, key])
-                : renderDashSlotAtPath(value as React.ReactNode, [...path, key]);
+                ? normalizeRenderProp(value, slotPath)
+                : renderDashSlotAtPath(value as React.ReactNode, slotPath);
     }
     if (isPlainObject(props.allowClear) && "clearIcon" in props.allowClear) {
         normalized.allowClear = {
             ...props.allowClear,
-            clearIcon: renderDashSlotAtPath(props.allowClear.clearIcon as React.ReactNode, [
-                ...path,
-                "allowClear",
-                "clearIcon",
-            ]),
+            clearIcon: renderDashSlotAtPath(
+                props.allowClear.clearIcon as React.ReactNode,
+                basePath ? [...basePath, "allowClear", "clearIcon"] : undefined
+            ),
         };
     }
     return normalized;
 };
 
 /** Keep custom picker footer/panel factories on the named-function boundary. */
-export const normalizePickerComponents = (components: unknown, componentPath: unknown[]): unknown => {
+export const normalizePickerComponents = (components: unknown, componentPath?: unknown[]): unknown => {
     if (!components || typeof components !== "object") return components;
     return Object.fromEntries(
         Object.entries(components).map(([key, renderer]) => [
             key,
             typeof renderer === "function"
-                ? normalizeRenderProp(renderer, [...componentPath, "props", "components", key])
+                ? normalizeRenderProp(renderer, buildPropSlotPath(componentPath, "components", key))
                 : renderer,
         ])
     );
 };
 
 /** Resolve a render callback result, optionally treating a fixed ReactNode as a constant renderer. */
-export const normalizeRenderProp = (renderer: unknown, path: unknown[], allowStaticNode = false): unknown => {
+export const normalizeRenderProp = (renderer: unknown, path?: unknown[], allowStaticNode = false): unknown => {
     if (typeof renderer === "function") {
         return (...args: unknown[]) => renderDashSlotAtPath(renderer(...args) as React.ReactNode, path);
     }
@@ -246,41 +261,108 @@ export const sanitizeForDash = (value: unknown, depth = 0, visited = new WeakSet
     return result;
 };
 
-export const getAntdDashEventProps = (props: Record<string, unknown>): Record<string, unknown> => {
+export type DashControlledProp = "value" | "checked" | "activeKey" | "current" | "fileList";
+
+export interface AntdDashEventOptions {
+    mode?: "value" | "keyboard" | "press";
+    controlledProp?: DashControlledProp;
+}
+
+const resolvePrimaryControlledProp = (
+    props: Record<string, unknown>,
+    explicitProp?: DashControlledProp
+): DashControlledProp | undefined => {
+    if (explicitProp) {
+        return explicitProp;
+    }
+    if ("fileList" in props) return "fileList";
+    if ("current" in props) return "current";
+    if ("activeKey" in props) return "activeKey";
+    if ("checked" in props) return "checked";
+    if ("value" in props) return "value";
+    return undefined;
+};
+
+export const getAntdDashEventProps = (
+    props: Record<string, unknown>,
+    controlledProp?: DashControlledProp
+): Record<string, unknown> => {
     const { setProps } = props as unknown as DashBaseProps;
     if (!setProps) {
         return {};
     }
 
     const eventProps: Record<string, unknown> = {};
+    const primaryProp = resolvePrimaryControlledProp(props, controlledProp);
 
-    if ("value" in props) {
-        eventProps.onChange = (value: unknown) => setProps({ value: getEventValue(value) });
+    if (primaryProp === "value") {
+        eventProps.onChange = (value: unknown, ...args: unknown[]) => {
+            if (typeof props.onChange === "function") {
+                props.onChange(value, ...args);
+            }
+            setProps?.({ value: getEventValue(value) });
+        };
+    } else if (primaryProp === "checked") {
+        eventProps.onChange = (value: unknown, ...args: unknown[]) => {
+            if (typeof props.onChange === "function") {
+                props.onChange(value, ...args);
+            }
+            setProps?.({ checked: getEventValue(value) });
+        };
+    } else if (primaryProp === "activeKey") {
+        eventProps.onChange = (activeKey: unknown, ...args: unknown[]) => {
+            if (typeof props.onChange === "function") {
+                props.onChange(activeKey, ...args);
+            }
+            setProps?.({ activeKey });
+        };
+    } else if (primaryProp === "current") {
+        eventProps.onChange = (current: unknown, pageSize?: unknown, ...args: unknown[]) => {
+            if (typeof props.onChange === "function") {
+                props.onChange(current, pageSize, ...args);
+            }
+            setProps?.({ current, ...(pageSize === undefined ? {} : { pageSize }) });
+        };
+    } else if (primaryProp === "fileList") {
+        eventProps.onChange = (info: { fileList?: unknown[] }, ...args: unknown[]) => {
+            if (typeof props.onChange === "function") {
+                props.onChange(info, ...args);
+            }
+            setProps?.({ fileList: info?.fileList || [] });
+        };
     }
-    if ("checked" in props) {
-        eventProps.onChange = (value: unknown) => setProps({ checked: getEventValue(value) });
-    }
+
     if ("open" in props) {
-        eventProps.onOpenChange = (open: boolean) => setProps({ open });
-    }
-    if ("activeKey" in props) {
-        eventProps.onChange = (activeKey: unknown) => setProps({ activeKey });
-    }
-    if ("current" in props) {
-        eventProps.onChange = (current: unknown, pageSize?: unknown) =>
-            setProps({ current, ...(pageSize === undefined ? {} : { pageSize }) });
-    }
-    if ("fileList" in props) {
-        eventProps.onChange = (info: { fileList?: unknown[] }) => setProps({ fileList: info?.fileList || [] });
+        eventProps.onOpenChange = (open: boolean, ...args: unknown[]) => {
+            if (typeof props.onOpenChange === "function") {
+                props.onOpenChange(open, ...args);
+            }
+            setProps?.({ open });
+        };
     }
     if ("selectedKeys" in props && !("targetKeys" in props)) {
-        eventProps.onSelect = (selectedKeys: unknown) => setProps({ selectedKeys });
+        eventProps.onSelect = (selectedKeys: unknown, ...args: unknown[]) => {
+            if (typeof props.onSelect === "function") {
+                props.onSelect(selectedKeys, ...args);
+            }
+            setProps?.({ selectedKeys });
+        };
     }
     if ("checkedKeys" in props) {
-        eventProps.onCheck = (checkedKeys: unknown) => setProps({ checkedKeys });
+        eventProps.onCheck = (checkedKeys: unknown, ...args: unknown[]) => {
+            if (typeof props.onCheck === "function") {
+                props.onCheck(checkedKeys, ...args);
+            }
+            setProps?.({ checkedKeys });
+        };
     }
     if ("expandedKeys" in props) {
-        eventProps.onExpand = (expandedKeys: unknown) => setProps({ expandedKeys });
+        eventProps.onExpand = (expandedKeys: unknown, ...args: unknown[]) => {
+            if (typeof props.onExpand === "function") {
+                props.onExpand(expandedKeys, ...args);
+            }
+            setProps?.({ expandedKeys });
+        };
     }
 
     return eventProps;
@@ -288,41 +370,80 @@ export const getAntdDashEventProps = (props: Record<string, unknown>): Record<st
 
 export const useAntdDashEventProps = (
     props: Record<string, unknown>,
-    mode: "value" | "keyboard" = "value"
+    modeOrOptions: "value" | "keyboard" | "press" | AntdDashEventOptions = "value",
+    controlledProp?: DashControlledProp
 ): Record<string, unknown> => {
+    const mode = typeof modeOrOptions === "string" ? modeOrOptions : (modeOrOptions.mode ?? "value");
+    const explicitControlledProp =
+        controlledProp ?? (typeof modeOrOptions === "object" ? modeOrOptions.controlledProp : undefined);
     const { setProps } = props as unknown as DashBaseProps;
     const input = useDashInputEvents(props, mode);
     if (!setProps) return {};
-    const eventProps: Record<string, unknown> = "value" in props ? input : {};
-    if ("checked" in props) {
+
+    const primaryProp = resolvePrimaryControlledProp(props, explicitControlledProp);
+    const eventProps: Record<string, unknown> = primaryProp === "value" ? { ...input } : {};
+
+    if (primaryProp === "checked") {
         eventProps.onChange = (value: unknown, ...args: unknown[]) => {
             if (typeof props.onChange === "function") {
                 props.onChange(value, ...args);
             }
-            setProps({ checked: getEventValue(value) });
+            setProps?.({ checked: getEventValue(value) });
+        };
+    } else if (primaryProp === "activeKey") {
+        eventProps.onChange = (activeKey: unknown, ...args: unknown[]) => {
+            if (typeof props.onChange === "function") {
+                props.onChange(activeKey, ...args);
+            }
+            setProps?.({ activeKey });
+        };
+    } else if (primaryProp === "current") {
+        eventProps.onChange = (current: unknown, pageSize?: unknown, ...args: unknown[]) => {
+            if (typeof props.onChange === "function") {
+                props.onChange(current, pageSize, ...args);
+            }
+            setProps?.({ current, ...(pageSize === undefined ? {} : { pageSize }) });
+        };
+    } else if (primaryProp === "fileList") {
+        eventProps.onChange = (info: { fileList?: unknown[] }, ...args: unknown[]) => {
+            if (typeof props.onChange === "function") {
+                props.onChange(info, ...args);
+            }
+            setProps?.({ fileList: info?.fileList || [] });
         };
     }
+
     if ("open" in props) {
-        eventProps.onOpenChange = (open: boolean) => setProps({ open });
-    }
-    if ("activeKey" in props) {
-        eventProps.onChange = (activeKey: unknown) => setProps({ activeKey });
-    }
-    if ("current" in props) {
-        eventProps.onChange = (current: unknown, pageSize?: unknown) =>
-            setProps({ current, ...(pageSize === undefined ? {} : { pageSize }) });
-    }
-    if ("fileList" in props) {
-        eventProps.onChange = (info: { fileList?: unknown[] }) => setProps({ fileList: info?.fileList || [] });
+        eventProps.onOpenChange = (open: boolean, ...args: unknown[]) => {
+            if (typeof props.onOpenChange === "function") {
+                props.onOpenChange(open, ...args);
+            }
+            setProps?.({ open });
+        };
     }
     if ("selectedKeys" in props && !("targetKeys" in props)) {
-        eventProps.onSelect = (selectedKeys: unknown) => setProps({ selectedKeys });
+        eventProps.onSelect = (selectedKeys: unknown, ...args: unknown[]) => {
+            if (typeof props.onSelect === "function") {
+                props.onSelect(selectedKeys, ...args);
+            }
+            setProps?.({ selectedKeys });
+        };
     }
     if ("checkedKeys" in props) {
-        eventProps.onCheck = (checkedKeys: unknown) => setProps({ checkedKeys });
+        eventProps.onCheck = (checkedKeys: unknown, ...args: unknown[]) => {
+            if (typeof props.onCheck === "function") {
+                props.onCheck(checkedKeys, ...args);
+            }
+            setProps?.({ checkedKeys });
+        };
     }
     if ("expandedKeys" in props) {
-        eventProps.onExpand = (expandedKeys: unknown) => setProps({ expandedKeys });
+        eventProps.onExpand = (expandedKeys: unknown, ...args: unknown[]) => {
+            if (typeof props.onExpand === "function") {
+                props.onExpand(expandedKeys, ...args);
+            }
+            setProps?.({ expandedKeys });
+        };
     }
 
     return eventProps;
@@ -337,6 +458,8 @@ export const normalizeOptions = (options: unknown, basePath?: unknown[]): unknow
         return options;
     }
 
+    const validBasePath = basePath && basePath.length > 0 ? basePath : undefined;
+
     return options.map((item, index) => {
         if (!item || typeof item !== "object") {
             return item;
@@ -347,19 +470,19 @@ export const normalizeOptions = (options: unknown, basePath?: unknown[]): unknow
             ...option,
             label: renderDashSlotAtPath(
                 getOptionLabel(option) as React.ReactNode,
-                basePath ? [...basePath, index, "label"] : [index, "label"]
+                validBasePath ? [...validBasePath, index, "label"] : undefined
             ),
         };
         if (Object.prototype.hasOwnProperty.call(option, "options")) {
             normalized.options = normalizeOptions(
                 option.options,
-                basePath ? [...basePath, index, "options"] : [index, "options"]
+                validBasePath ? [...validBasePath, index, "options"] : undefined
             );
         }
         if (Object.prototype.hasOwnProperty.call(option, "children")) {
             normalized.children = normalizeOptions(
                 option.children,
-                basePath ? [...basePath, index, "children"] : [index, "children"]
+                validBasePath ? [...validBasePath, index, "children"] : undefined
             );
         }
         return normalized;
@@ -376,6 +499,8 @@ export const normalizeAutoCompleteOptions = (options: unknown, basePath?: unknow
         return options;
     }
 
+    const validBasePath = basePath && basePath.length > 0 ? basePath : undefined;
+
     return options.map((item, index) => {
         if (typeof item === "string" || typeof item === "number") {
             return { value: String(item), label: String(item) };
@@ -390,14 +515,14 @@ export const normalizeAutoCompleteOptions = (options: unknown, basePath?: unknow
             label: Object.prototype.hasOwnProperty.call(option, "label")
                 ? renderDashSlotAtPath(
                       option.label as React.ReactNode,
-                      basePath ? [...basePath, index, "label"] : [index, "label"]
+                      validBasePath ? [...validBasePath, index, "label"] : undefined
                   )
                 : option.value,
         };
         if (Object.prototype.hasOwnProperty.call(option, "options")) {
             normalized.options = normalizeAutoCompleteOptions(
                 option.options,
-                basePath ? [...basePath, index, "options"] : [index, "options"]
+                validBasePath ? [...validBasePath, index, "options"] : undefined
             );
         }
         return normalized;
@@ -621,7 +746,8 @@ interface TypographyCopyableState {
 export const normalizeTypographyCopyable = (
     copyable: unknown,
     context: Record<string, unknown> = {},
-    state: TypographyCopyableState = {}
+    state: TypographyCopyableState = {},
+    componentPath?: unknown[]
 ): unknown => {
     if (!isPlainObject(copyable)) {
         if (!copyable || !state.onCopy) {
@@ -636,10 +762,16 @@ export const normalizeTypographyCopyable = (
     }
 
     if (Object.prototype.hasOwnProperty.call(normalized, "icon")) {
-        normalized.icon = renderDashSlotAtPath(normalized.icon as React.ReactNode, ["copyable", "icon"]);
+        normalized.icon = renderDashSlotAtPath(
+            normalized.icon as React.ReactNode,
+            buildPropSlotPath(componentPath, "copyable", "icon")
+        );
     }
     if (Object.prototype.hasOwnProperty.call(normalized, "tooltips")) {
-        normalized.tooltips = renderDashSlotAtPath(normalized.tooltips as React.ReactNode, ["copyable", "tooltips"]);
+        normalized.tooltips = renderDashSlotAtPath(
+            normalized.tooltips as React.ReactNode,
+            buildPropSlotPath(componentPath, "copyable", "tooltips")
+        );
     }
 
     return normalized;
@@ -656,7 +788,8 @@ interface TypographyEditableState {
 export const normalizeTypographyEditable = (
     editable: unknown,
     context: Record<string, unknown> = {},
-    state: TypographyEditableState = {}
+    state: TypographyEditableState = {},
+    componentPath?: unknown[]
 ): unknown => {
     if (!isPlainObject(editable)) {
         if (
@@ -692,13 +825,22 @@ export const normalizeTypographyEditable = (
     }
 
     if (Object.prototype.hasOwnProperty.call(normalized, "icon")) {
-        normalized.icon = renderDashSlotAtPath(normalized.icon as React.ReactNode, ["editable", "icon"]);
+        normalized.icon = renderDashSlotAtPath(
+            normalized.icon as React.ReactNode,
+            buildPropSlotPath(componentPath, "editable", "icon")
+        );
     }
     if (Object.prototype.hasOwnProperty.call(normalized, "tooltip")) {
-        normalized.tooltip = renderDashSlotAtPath(normalized.tooltip as React.ReactNode, ["editable", "tooltip"]);
+        normalized.tooltip = renderDashSlotAtPath(
+            normalized.tooltip as React.ReactNode,
+            buildPropSlotPath(componentPath, "editable", "tooltip")
+        );
     }
     if (Object.prototype.hasOwnProperty.call(normalized, "enterIcon")) {
-        normalized.enterIcon = renderDashSlotAtPath(normalized.enterIcon as React.ReactNode, ["editable", "enterIcon"]);
+        normalized.enterIcon = renderDashSlotAtPath(
+            normalized.enterIcon as React.ReactNode,
+            buildPropSlotPath(componentPath, "editable", "enterIcon")
+        );
     }
 
     return normalized;
@@ -713,7 +855,8 @@ interface TypographyEllipsisState {
 export const normalizeTypographyEllipsis = (
     ellipsis: unknown,
     context: Record<string, unknown> = {},
-    state: TypographyEllipsisState = {}
+    state: TypographyEllipsisState = {},
+    componentPath?: unknown[]
 ): unknown => {
     if (!isPlainObject(ellipsis)) {
         if (!ellipsis || (!state.onExpand && !state.onEllipsis && state.expanded === undefined)) {
@@ -738,39 +881,76 @@ export const normalizeTypographyEllipsis = (
     }
 
     if (Object.prototype.hasOwnProperty.call(normalized, "symbol")) {
-        normalized.symbol = renderDashSlotAtPath(normalized.symbol as React.ReactNode, ["ellipsis", "symbol"]);
+        normalized.symbol = renderDashSlotAtPath(
+            normalized.symbol as React.ReactNode,
+            buildPropSlotPath(componentPath, "ellipsis", "symbol")
+        );
     }
     if (Object.prototype.hasOwnProperty.call(normalized, "tooltip")) {
         if (isPlainObject(normalized.tooltip) && Object.prototype.hasOwnProperty.call(normalized.tooltip, "title")) {
             normalized.tooltip = {
                 ...normalized.tooltip,
-                title: renderDashSlotAtPath(normalized.tooltip.title as React.ReactNode, [
-                    "ellipsis",
-                    "tooltip",
-                    "title",
-                ]),
+                title: renderDashSlotAtPath(
+                    normalized.tooltip.title as React.ReactNode,
+                    buildPropSlotPath(componentPath, "ellipsis", "tooltip", "title")
+                ),
             };
         } else {
-            normalized.tooltip = renderDashSlotAtPath(normalized.tooltip as React.ReactNode, ["ellipsis", "tooltip"]);
+            normalized.tooltip = renderDashSlotAtPath(
+                normalized.tooltip as React.ReactNode,
+                buildPropSlotPath(componentPath, "ellipsis", "tooltip")
+            );
         }
     }
 
     return normalized;
 };
 
-interface DefaultConfigProviderProps {
-    children: React.ReactElement;
-    config?: {
-        locale?: unknown;
-        direction?: "ltr" | "rtl";
-        componentSize?: "small" | "middle" | "large";
-    };
+export interface DefaultConfigProviderConfig {
+    locale?: unknown;
+    direction?: "ltr" | "rtl";
+    componentSize?: "small" | "middle" | "large";
 }
 
-const DefaultConfigProvider = ({ children, config = {} }: DefaultConfigProviderProps) => {
+interface DefaultConfigProviderProps {
+    children: React.ReactElement;
+    config?: DefaultConfigProviderConfig;
+}
+
+const isConfigDirection = (value: unknown): value is "ltr" | "rtl" => value === "ltr" || value === "rtl";
+
+const isConfigComponentSize = (value: unknown): value is "small" | "middle" | "large" =>
+    value === "small" || value === "middle" || value === "large";
+
+const ANTD_LOCALE_SECTIONS = ["Modal", "Table", "Pagination", "DatePicker", "Empty", "Transfer", "Upload"] as const;
+
+const isFullAntdLocale = (value: unknown): value is Locale =>
+    isPlainObject(value) &&
+    typeof value.locale === "string" &&
+    value.locale.trim().length > 0 &&
+    ANTD_LOCALE_SECTIONS.some((section) => isPlainObject(value[section]));
+
+const normalizeConfigLocaleInput = (locale: unknown): string | Locale | undefined => {
+    if (typeof locale === "string") {
+        return normalizeAntdLocaleName(locale) ? locale : undefined;
+    }
+    return isFullAntdLocale(locale) ? locale : undefined;
+};
+
+const DefaultConfigProvider = ({ children, config }: DefaultConfigProviderProps) => {
     const parentConfig = React.useContext(ConfigProvider.ConfigContext);
-    const { direction, componentSize } = config;
-    const locale = useAntdLocale(config.locale) || parentConfig.locale || DEFAULT_ANTD_LOCALE;
+    const validConfig = isPlainObject(config) ? config : undefined;
+    const direction = isConfigDirection(validConfig?.direction) ? validConfig.direction : undefined;
+    const componentSize = isConfigComponentSize(validConfig?.componentSize) ? validConfig.componentSize : undefined;
+    const explicitLocaleInput = normalizeConfigLocaleInput(validConfig?.locale);
+    const resolvedLocale = useAntdLocale(explicitLocaleInput);
+
+    const hasExplicitOverrides = Boolean(explicitLocaleInput || direction || componentSize);
+    if (parentConfig.locale && !hasExplicitOverrides) {
+        return children;
+    }
+
+    const locale = resolvedLocale || parentConfig.locale || DEFAULT_ANTD_LOCALE;
 
     return (
         <ConfigProvider locale={locale} direction={direction} componentSize={componentSize}>
@@ -781,31 +961,5 @@ const DefaultConfigProvider = ({ children, config = {} }: DefaultConfigProviderP
 
 export const withDefaultConfigProvider = (
     element: React.ReactElement,
-    config: DefaultConfigProviderProps["config"] = {}
+    config?: DefaultConfigProviderConfig
 ): React.ReactElement => <DefaultConfigProvider config={config}>{element}</DefaultConfigProvider>;
-
-export const renderAntdComponent = <P extends DashBaseProps & { children?: React.ReactNode }>(
-    Component: React.ComponentType<any>, // eslint-disable-line @typescript-eslint/no-explicit-any
-    props: P,
-    extraProps: Record<string, unknown> = {}
-): React.ReactElement => {
-    const { children, loading_state } = props;
-    // This render helper is invoked as the complete body of a function component.
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    const dashEventProps = useAntdDashEventProps(props as unknown as Record<string, unknown>);
-    return withDefaultConfigProvider(
-        <Component
-            {...cleanAntdProps(props as unknown as Record<string, unknown>)}
-            {...dashEventProps}
-            {...extraProps}
-            data-dash-is-loading={getLoadingState(loading_state) || undefined}
-        >
-            {children}
-        </Component>,
-        props as unknown as {
-            locale?: Locale;
-            direction?: "ltr" | "rtl";
-            componentSize?: "small" | "middle" | "large";
-        }
-    );
-};

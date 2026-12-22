@@ -1,12 +1,12 @@
 import React, { useMemo } from "react";
 import AntdDescriptions from "antd/es/descriptions";
 import { DescriptionsProps } from "props/dataDisplay/Descriptions";
-import { normalizeItemSlots, renderDashSlot, resolveAntdProps } from "utils/antd";
+import { normalizeItemSlots, renderDashSlotAtPath, resolveAntdProps } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
 
 /** Descriptions */
 const Descriptions = (props: DescriptionsProps) => {
-    const { children, extra, items, loading_state, title } = props;
+    const { extra, items, loading_state, title } = props;
     const componentPath = getContextPath();
     const normalizedItems = useMemo(
         () => normalizeItemSlots(items, ["label", "children"], [...componentPath, "props", "items"]),
@@ -16,14 +16,12 @@ const Descriptions = (props: DescriptionsProps) => {
 
     return (
         <Component
-            {...resolveAntdProps(props as unknown as Record<string, unknown>)}
+            {...resolveAntdProps({ ...props, items: undefined } as unknown as Record<string, unknown>, componentPath)}
             items={normalizedItems}
-            title={renderDashSlot(title)}
-            extra={renderDashSlot(extra)}
+            title={renderDashSlotAtPath(title, [...componentPath, "props", "title"])}
+            extra={renderDashSlotAtPath(extra, [...componentPath, "props", "extra"])}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-        >
-            {children}
-        </Component>
+        />
     );
 };
 

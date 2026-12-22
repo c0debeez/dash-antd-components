@@ -248,7 +248,7 @@ const normalizeColumns = (
             delete next.editable;
         } else if (typeof next.render === "function") {
             const renderer = next.render as (...args: unknown[]) => React.ReactNode;
-            next.render = (...args: unknown[]) => renderDashSlotAtPath(renderer(...args), [...columnPath, "render"]);
+            next.render = (...args: unknown[]) => renderDashSlotAtPath(renderer(...args));
         } else if (typeof next.dataIndex === "string" || Array.isArray(next.dataIndex)) {
             const dataIndex = Array.isArray(next.dataIndex) ? next.dataIndex : [next.dataIndex];
             next.render = (value: React.ReactNode, record: Record<string, unknown>) => {
@@ -310,23 +310,24 @@ const Table = (props: TableProps) => {
         }),
         []
     );
-    const resolvedTableProps = resolveAntdProps({
-        ...props,
-        columns: undefined,
-        dataSource: undefined,
-        expandable: undefined,
-        rowSelection: undefined,
-    } as unknown as Record<string, unknown>);
-    resolvedTableProps.title = normalizeRenderProp(
-        resolvedTableProps.title,
-        [...componentPath, "props", "title"],
-        true
+    const resolvedTableProps = resolveAntdProps(
+        {
+            ...props,
+            columns: undefined,
+            dataSource: undefined,
+            expandable: undefined,
+            rowSelection: undefined,
+        } as unknown as Record<string, unknown>,
+        componentPath
     );
-    resolvedTableProps.footer = normalizeRenderProp(
-        resolvedTableProps.footer,
-        [...componentPath, "props", "footer"],
-        true
-    );
+    resolvedTableProps.title =
+        typeof resolvedTableProps.title === "function"
+            ? normalizeRenderProp(resolvedTableProps.title, undefined)
+            : normalizeRenderProp(resolvedTableProps.title, [...componentPath, "props", "title"], true);
+    resolvedTableProps.footer =
+        typeof resolvedTableProps.footer === "function"
+            ? normalizeRenderProp(resolvedTableProps.footer, undefined)
+            : normalizeRenderProp(resolvedTableProps.footer, [...componentPath, "props", "footer"], true);
     if (resolvedTableProps.locale && typeof resolvedTableProps.locale === "object") {
         const locale = resolvedTableProps.locale as Record<string, unknown>;
         resolvedTableProps.locale = {
@@ -345,12 +346,7 @@ const Table = (props: TableProps) => {
     if (components && typeof components.ExpandIcon === "function") {
         resolvedTableProps.components = {
             ...components,
-            ExpandIcon: normalizeRenderProp(components.ExpandIcon, [
-                ...componentPath,
-                "props",
-                "components",
-                "ExpandIcon",
-            ]),
+            ExpandIcon: normalizeRenderProp(components.ExpandIcon, undefined),
         };
     }
     const localDataSource = dataSource;
@@ -417,16 +413,17 @@ const Table = (props: TableProps) => {
                 type?: string;
                 props?: TableColumnDragConfig;
             };
+            const titleProps = title?.props;
             if (
                 column.children ||
                 title?.namespace !== "dash_antd_components" ||
                 title.type !== "Sortable" ||
-                !title.props
+                !titleProps
             )
                 return null;
             // Callback-enabled slots and custom handle/feedback compositions retain their public wrapper.
-            if (["id", "handle", "asChild", "feedback", "dropAnimation"].some((key) => key in title.props)) return null;
-            configs.push(title.props);
+            if (["id", "handle", "asChild", "feedback", "dropAnimation"].some((key) => key in titleProps)) return null;
+            configs.push(titleProps);
         }
         if (new Set(configs.map((config) => config.sortableId)).size !== configs.length) return null;
         return configs;
@@ -471,13 +468,7 @@ const Table = (props: TableProps) => {
                           selectedRowKeys,
                           ...(typeof renderCell === "function"
                               ? {
-                                    renderCell: (...args: unknown[]) =>
-                                        renderDashSlotAtPath(renderCell(...args), [
-                                            ...componentPath,
-                                            "props",
-                                            "rowSelection",
-                                            "renderCell",
-                                        ]),
+                                    renderCell: (...args: unknown[]) => renderDashSlotAtPath(renderCell(...args)),
                                 }
                               : {}),
                           onChange: (keys: React.Key[], rows: unknown[]) =>
@@ -488,7 +479,7 @@ const Table = (props: TableProps) => {
                       };
                   })()
                 : undefined,
-        [rowSelection, selectedRowKeys, functionContext, componentPath, getRowKey, setProps]
+        [rowSelection, selectedRowKeys, functionContext, getRowKey, setProps]
     );
     const normalizedExpandable = useMemo(
         () =>
@@ -502,12 +493,7 @@ const Table = (props: TableProps) => {
                       const rowExpandable = expansion.rowExpandable;
                       expansion.columnTitle =
                           typeof expansion.columnTitle === "function"
-                              ? normalizeRenderProp(expansion.columnTitle, [
-                                    ...componentPath,
-                                    "props",
-                                    "expandable",
-                                    "columnTitle",
-                                ])
+                              ? normalizeRenderProp(expansion.columnTitle, undefined)
                               : renderDashSlotAtPath(expansion.columnTitle as React.ReactNode, [
                                     ...componentPath,
                                     "props",
@@ -536,22 +522,14 @@ const Table = (props: TableProps) => {
                                                 : undefined;
                                         return renderDashSlotAtPath(
                                             result,
-                                            path && field
-                                                ? [...path, field]
-                                                : [...componentPath, "props", "expandable", "expandedRowRender"]
+                                            path && field ? [...path, field] : undefined
                                         );
                                     },
                                 }
                               : {}),
                           ...(typeof expandIcon === "function"
                               ? {
-                                    expandIcon: (...args: unknown[]) =>
-                                        renderDashSlotAtPath(expandIcon(...args), [
-                                            ...componentPath,
-                                            "props",
-                                            "expandable",
-                                            "expandIcon",
-                                        ]),
+                                    expandIcon: (...args: unknown[]) => renderDashSlotAtPath(expandIcon(...args)),
                                 }
                               : {}),
                           ...(typeof rowExpandable === "function" ? { rowExpandable } : {}),

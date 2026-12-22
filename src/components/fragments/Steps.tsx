@@ -39,12 +39,12 @@ const Steps = (props: StepsProps) => {
             items={normalizedItems}
             iconRender={
                 resolvedIconRender
-                    ? (index, info) =>
-                          renderDashSlotAtPath(resolvedIconRender(index, info), [
+                    ? (...args: Parameters<NonNullable<typeof resolvedIconRender>>) =>
+                          renderDashSlotAtPath(resolvedIconRender(...args), [
                               ...componentPath,
                               "props",
                               "iconRender",
-                              index,
+                              args[0],
                           ])
                     : undefined
             }

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { io, Socket } from "socket.io-client";
 import type { SocketIOError, SocketIOProps, SocketIOStatus } from "props/extensions/SocketIO";
+import { stripDashMetaProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 
 const jsonSafe = (value: unknown): unknown => {
@@ -210,7 +211,7 @@ const SocketIOComponent = ({
             tabIndex={tabIndex}
             aria-hidden="true"
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-            {...others}
+            {...stripDashMetaProps(others)}
         />
     );
 };

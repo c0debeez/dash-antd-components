@@ -38,7 +38,6 @@ const serializeMentionOption = (option: unknown): unknown => {
 const Mentions = (props: MentionsProps) => {
     const dashProps = props as MentionsDashProps;
     const {
-        children: _children,
         loading_state,
         options,
         resizeInfo: _resizeInfo,
@@ -50,7 +49,6 @@ const Mentions = (props: MentionsProps) => {
         ...antdProps
     } = dashProps;
     void _resizeInfo;
-    void _children;
     void _searchPrefix;
     void _searchValue;
     void _selectedOption;
@@ -62,15 +60,14 @@ const Mentions = (props: MentionsProps) => {
         cleanAntdProps(antdProps as unknown as Record<string, unknown>),
         functionContext
     ) as Record<string, unknown>;
-    const resolvedOptions = resolveProp(options, functionContext);
     const normalizedOptions = useMemo(
-        () => normalizeOptions(resolvedOptions, [...componentPath, "props", "options"]),
-        [componentPath, resolvedOptions]
+        () => normalizeOptions(options, [...componentPath, "props", "options"]),
+        [componentPath, options]
     );
     const resolvedPopupRender = resolvedAntdProps.popupRender;
     const popupRender =
         typeof resolvedPopupRender === "function"
-            ? (menu: React.ReactElement) => renderDashSlotAtPath(resolvedPopupRender(menu), ["popupRender"])
+            ? (menu: React.ReactElement) => renderDashSlotAtPath(resolvedPopupRender(menu))
             : resolvedPopupRender;
     const dashEventProps = useAntdDashEventProps(
         {
@@ -88,6 +85,8 @@ const Mentions = (props: MentionsProps) => {
                   ? {}
                   : {
                         clearIcon: renderDashSlotAtPath(resolvedAllowClear.clearIcon as React.ReactNode, [
+                            ...componentPath,
+                            "props",
                             "allowClear",
                             "clearIcon",
                         ]),
@@ -132,8 +131,7 @@ const Mentions = (props: MentionsProps) => {
             onBlur={onBlur}
             onResize={onResize}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-        />,
-        props as unknown as Parameters<typeof withDefaultConfigProvider>[1]
+        />
     );
 };
 

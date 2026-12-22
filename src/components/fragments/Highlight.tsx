@@ -1,6 +1,6 @@
 import CheckOutlined from "@ant-design/icons/CheckOutlined";
 import CopyOutlined from "@ant-design/icons/CopyOutlined";
-import { theme as antdTheme } from "antd";
+import antdTheme from "antd/es/theme";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { HighlightProps } from "props/general/Highlight";
 import { getLoadingState } from "utils/dash3";
@@ -10,7 +10,7 @@ import {
     normalizeHighlightLanguage,
     resolveHighlightTheme,
 } from "utils/highlight";
-import { omit } from "utils/object";
+import { stripDashMetaProps } from "utils/antd";
 import "./Highlight.css";
 
 /** Syntax highlighter powered by prism-react-renderer. */
@@ -85,7 +85,7 @@ const Highlight = ({
 
     return (
         <pre
-            {...omit(["setProps", "key"], others)}
+            {...stripDashMetaProps(others)}
             aria-label={ariaLabel}
             className={`dac-highlight language-${normalizedLanguage}${wrapLongLines ? " dac-highlight-wrap" : ""}${others.className ? ` ${others.className}` : ""}`}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}

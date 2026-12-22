@@ -1,8 +1,8 @@
 import React from "react";
-import { FunctionProps, SemanticDOMProps } from "props/shared/common";
+import { ChildrenProps, FunctionProps, SemanticDOMProps } from "props/shared/common";
 import { DataDisplayBaseProps, JSONValue, OpenStateProps, Placement } from "./common";
 
-export interface TooltipBaseProps extends DataDisplayBaseProps, OpenStateProps, SemanticDOMProps {
+export interface TooltipBaseProps extends DataDisplayBaseProps, ChildrenProps, OpenStateProps, SemanticDOMProps {
     /** Popup alignment options */
     align?: Record<string, JSONValue>;
     /** Whether to show an arrow, or point it at the target center */

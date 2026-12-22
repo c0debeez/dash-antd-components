@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import type { ShortcutEventData, ShortcutProps } from "props/utilities/Shortcut";
+import { stripDashMetaProps } from "utils/antd";
 import { getLoadingState, stringifyId } from "utils/dash3";
 import { formatShortcut, useShortcut } from "utils/shortcut";
 
@@ -39,7 +40,7 @@ const Shortcut = ({
     useEffect(() => {
         if (setProps && lastLabel.current !== label) {
             lastLabel.current = label;
-            setProps({ shortcutLabel: label });
+            setProps?.({ shortcutLabel: label });
         }
     }, [label, setProps]);
 
@@ -81,7 +82,7 @@ const Shortcut = ({
     if (children == null) return null;
     return (
         <div
-            {...attributes}
+            {...stripDashMetaProps(attributes)}
             id={id == null ? undefined : stringifyId(id)}
             ref={root}
             data-dash-is-loading={loading || undefined}

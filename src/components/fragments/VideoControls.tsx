@@ -1,6 +1,9 @@
 import React, { createContext, useContext } from "react";
 import { createPortal } from "react-dom";
-import { Button, Dropdown, Flex, Spin } from "antd";
+import Button from "antd/es/button";
+import Dropdown from "antd/es/dropdown";
+import Flex from "antd/es/flex";
+import Spin from "antd/es/spin";
 import {
     IconMaximize,
     IconMinimize,

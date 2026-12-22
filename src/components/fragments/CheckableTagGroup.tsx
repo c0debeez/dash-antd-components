@@ -10,13 +10,12 @@ const CheckableTagGroup = (props: CheckableTagGroupProps) => {
         () => normalizeItemSlots(props.options, ["label"], [...componentPath, "props", "options"]),
         [componentPath, props.options]
     );
+    const Group = AntdTag.CheckableTagGroup as React.ComponentType<Record<string, unknown>>;
     return (
-        <AntdTag.CheckableTagGroup
-            {...(resolveAntdProps(props as unknown as Record<string, unknown>) as React.ComponentProps<
-                typeof AntdTag.CheckableTagGroup
-            >)}
-            options={options as React.ComponentProps<typeof AntdTag.CheckableTagGroup>["options"]}
-            onChange={(value) => props.setProps?.({ value })}
+        <Group
+            {...resolveAntdProps(props as unknown as Record<string, unknown>, componentPath)}
+            options={options}
+            onChange={(value: unknown) => props.setProps?.({ value })}
             data-dash-is-loading={getLoadingState(props.loading_state) || undefined}
         />
     );

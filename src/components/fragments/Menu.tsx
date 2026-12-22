@@ -89,11 +89,7 @@ const Menu = (props: MenuProps) => {
                 typeof popupRenderer === "function"
                     ? (...args: Parameters<PopupRenderer>) => {
                           const popup = popupRenderer(...args);
-                          return renderDashSlotAtPath(popup === undefined ? args[0] : popup, [
-                              ...componentPath,
-                              "props",
-                              "popupRender",
-                          ]);
+                          return renderDashSlotAtPath(popup === undefined ? args[0] : popup);
                       }
                     : resolvedPopupRender
             }

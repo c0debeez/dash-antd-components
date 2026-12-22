@@ -1,4 +1,3 @@
-import { Skeleton } from "antd";
 import React from "react";
 import type { MarkdownProps } from "props/extensions/Markdown";
 import { AsyncBoundary } from "../fragments/AsyncBoundary";
@@ -20,9 +19,27 @@ const Markdown = (props: MarkdownProps) => {
                 <div
                     aria-hidden
                     data-dac-deferred-content="Markdown"
-                    style={{ boxSizing: "border-box", minHeight: `calc(${lineCount} * 1.5em)` }}
+                    style={{
+                        boxSizing: "border-box",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 10,
+                        minHeight: `calc(${lineCount} * 1.5em)`,
+                        padding: "4px 0",
+                    }}
                 >
-                    <Skeleton active title={false} paragraph={{ rows: skeletonRows }} />
+                    {Array.from({ length: skeletonRows }, (_, index) => (
+                        <span
+                            key={index}
+                            style={{
+                                display: "block",
+                                height: 14,
+                                width: index === skeletonRows - 1 ? "62%" : "100%",
+                                borderRadius: 4,
+                                background: "rgba(128, 128, 128, 0.14)",
+                            }}
+                        />
+                    ))}
                 </div>
             }
         >

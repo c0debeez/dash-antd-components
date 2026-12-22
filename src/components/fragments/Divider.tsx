@@ -1,6 +1,7 @@
 import React from "react";
 import AntdDivider from "antd/es/divider";
 import { DividerProps } from "props/layout";
+import { stripDashMetaProps } from "utils/antd";
 import { omit } from "utils/object";
 import { getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
@@ -32,7 +33,7 @@ const Divider = ({
             classNames={resolvedClassNames}
             styles={resolvedStyles}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-            {...omit(["setProps", "type", "orientationMargin"], others)}
+            {...stripDashMetaProps(omit(["type", "orientationMargin"], others))}
         >
             {children}
         </AntdDivider>

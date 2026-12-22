@@ -8,7 +8,7 @@ export interface DashBaseProps {
     /** A unique identifier for the component, used to improve performance by React.js while rendering components. See https://reactjs.org/docs/lists-and-keys.html for more info */
     key?: React.Key;
     /** Update props to trigger callbacks. */
-    setProps: (props: Record<string, any>) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
+    setProps?: (props: Record<string, any>) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Wild card data attributes */
     "data-*"?: string;
     /** Wild card aria attributes */

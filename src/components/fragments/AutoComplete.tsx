@@ -31,11 +31,10 @@ const AutoComplete = (props: AutoCompleteProps) => {
         cleanAntdProps(antdProps as unknown as Record<string, unknown>),
         functionContext
     ) as Record<string, unknown>;
-    const resolvedOptions = resolveProp(options, functionContext);
     const Component = AntdAutoComplete as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const normalizedOptions = useMemo(
-        () => normalizeAutoCompleteOptions(resolvedOptions, [...componentPath, "props", "options"]),
-        [componentPath, resolvedOptions]
+        () => normalizeAutoCompleteOptions(options, [...componentPath, "props", "options"]),
+        [componentPath, options]
     );
     const renderedChildren =
         children == null
@@ -88,8 +87,7 @@ const AutoComplete = (props: AutoCompleteProps) => {
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
             {renderedChildren}
-        </Component>,
-        props as unknown as Parameters<typeof withDefaultConfigProvider>[1]
+        </Component>
     );
 };
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { theme } from "antd";
+import theme from "antd/es/theme";
 import isEqual from "lodash/isEqual";
 import {
     GridLayout as Grid,
@@ -93,10 +93,13 @@ export default function GridLayout(props: GridLayoutProps) {
     const names = Object.keys(points).sort((a, b) => points[b] - points[a]);
     const active = responsive ? (names.find((name) => width >= points[name]) ?? names[names.length - 1]) : undefined;
     const counts: Record<string, number> = typeof cols === "number" ? {} : cols;
-    const columns = Math.max(1, Math.floor(typeof cols === "number" ? cols : (counts[active] ?? 12)));
+    const columns = Math.max(
+        1,
+        Math.floor(typeof cols === "number" ? cols : ((active ? counts[active] : undefined) ?? 12))
+    );
     const compactor = getCompactor(compactType === "none" ? null : compactType, allowOverlap, preventCollision);
     const available = names.find((name) => layouts[name]);
-    const authored = active ? (layouts[active] ?? layouts[available]) : layout;
+    const authored = active ? (layouts[active] ?? (available ? layouts[available] : undefined)) : layout;
     const source =
         active && !layouts[active] && available
             ? findOrGenerateResponsiveLayout(layouts, points, active, available, columns, compactor, counts)

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef } from "react";
-import { theme } from "antd";
+import theme from "antd/es/theme";
 import type { DashEventData } from "props/shared/events";
 import type { ScrollAreaProps } from "props/utilities/ScrollArea";
 import { getLoadingState, stringifyId } from "utils/dash3";

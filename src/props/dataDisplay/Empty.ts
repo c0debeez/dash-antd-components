@@ -1,8 +1,8 @@
 import React from "react";
-import { SemanticDOMProps } from "props/shared/common";
+import { ChildrenProps, SemanticDOMProps } from "props/shared/common";
 import { DataDisplayBaseProps } from "./common";
 
-export interface EmptyProps extends DataDisplayBaseProps, SemanticDOMProps {
+export interface EmptyProps extends DataDisplayBaseProps, ChildrenProps, SemanticDOMProps {
     /** Description content. */
     description?: React.ReactNode | false;
     /** ReactNode, image URL, or the aliases "default" and "simple". */

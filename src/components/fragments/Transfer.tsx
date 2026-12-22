@@ -23,7 +23,7 @@ type TransferDashProps = TransferProps & {
 
 /** Transfer */
 const Transfer = (props: TransferDashProps) => {
-    const { children, dataSource, listRender, loading_state, render, setProps, ...antdProps } = props;
+    const { dataSource, listRender, loading_state, render, setProps, ...antdProps } = props;
     const Component = AntdTransfer as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const componentPath = getContextPath();
     const normalizedDataSource = useMemo(
@@ -32,7 +32,7 @@ const Transfer = (props: TransferDashProps) => {
     );
     const resolvedListRender = resolveProp(listRender, { component: "Transfer", id: props.id, props });
     const resolvedProps = useMemo(() => {
-        const resolved = resolveAntdProps(antdProps as Record<string, unknown>);
+        const resolved = resolveAntdProps(antdProps as Record<string, unknown>, componentPath);
         const context = { props };
         const resolvedRender = resolveProp(render, context);
 
@@ -47,24 +47,38 @@ const Transfer = (props: TransferDashProps) => {
             "targetSelectedKeys",
         ].forEach((prop) => delete resolved[prop]);
         if (Array.isArray(resolved.actions)) {
-            resolved.actions = renderDashSlotAtPath(resolved.actions as React.ReactNode, ["actions"]);
+            resolved.actions = renderDashSlotAtPath(resolved.actions as React.ReactNode, [
+                ...componentPath,
+                "props",
+                "actions",
+            ]);
         }
         if (Array.isArray(resolved.titles)) {
-            resolved.titles = renderDashSlotAtPath(resolved.titles as React.ReactNode, ["titles"]);
+            resolved.titles = renderDashSlotAtPath(resolved.titles as React.ReactNode, [
+                ...componentPath,
+                "props",
+                "titles",
+            ]);
         }
         if (Array.isArray(resolved.selectAllLabels)) {
             resolved.selectAllLabels = renderDashSlotAtPath(resolved.selectAllLabels as React.ReactNode, [
+                ...componentPath,
+                "props",
                 "selectAllLabels",
             ]);
         }
         if (resolved.selectionsIcon) {
             resolved.selectionsIcon = renderDashSlotAtPath(resolved.selectionsIcon as React.ReactNode, [
+                ...componentPath,
+                "props",
                 "selectionsIcon",
             ]);
         }
         if (resolved.locale && typeof resolved.locale === "object") {
             const locale = { ...(resolved.locale as Record<string, unknown>) };
             locale.notFoundContent = renderDashSlotAtPath(locale.notFoundContent as React.ReactNode, [
+                ...componentPath,
+                "props",
                 "locale",
                 "notFoundContent",
             ]);
@@ -73,17 +87,16 @@ const Transfer = (props: TransferDashProps) => {
 
         return {
             ...resolved,
-            footer: normalizeRenderProp(resolved.footer, ["footer"], true),
+            footer:
+                typeof resolved.footer === "function"
+                    ? normalizeRenderProp(resolved.footer, undefined)
+                    : normalizeRenderProp(resolved.footer, [...componentPath, "props", "footer"], true),
             render:
                 typeof resolvedRender === "function"
-                    ? (item: Record<string, unknown>) =>
-                          renderDashSlotAtPath(resolvedRender(item) as React.ReactNode, [
-                              "render",
-                              item.key ?? item.value ?? "item",
-                          ])
+                    ? (item: Record<string, unknown>) => renderDashSlotAtPath(resolvedRender(item) as React.ReactNode)
                     : undefined,
         };
-    }, [antdProps, props, render]);
+    }, [antdProps, componentPath, props, render]);
     const onChange = useCallback(
         (targetKeys: unknown, direction: "left" | "right", moveKeys: unknown[]) =>
             setProps?.({ targetKeys, direction, moveKeys }),
@@ -130,11 +143,9 @@ const Transfer = (props: TransferDashProps) => {
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
             {typeof resolvedListRender === "function"
-                ? (list: { direction: "left" | "right" }) =>
-                      renderDashSlotAtPath(resolvedListRender(list), ["listRender", list.direction])
-                : children}
-        </Component>,
-        props as unknown as Parameters<typeof withDefaultConfigProvider>[1]
+                ? (list: { direction: "left" | "right" }) => renderDashSlotAtPath(resolvedListRender(list))
+                : undefined}
+        </Component>
     );
 };
 

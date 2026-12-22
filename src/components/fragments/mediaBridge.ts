@@ -13,7 +13,7 @@ interface BridgeOptions {
     trackId?: string;
     player: Partial<MediaBaseProps>;
     events?: EventSubscriptions;
-    setProps: (props: Record<string, unknown>) => void;
+    setProps?: (props: Record<string, unknown>) => void;
     waitForMetadata?: boolean;
     selectTrack?: (action: MediaCommand["action"], value?: number | string) => void;
 }
@@ -43,7 +43,7 @@ export const useMediaBridge = ({
         (update) => {
             const event = update.eventData as { name: string; detail?: { currentTime?: number } };
             const time = event.detail?.currentTime;
-            setProps(event.name === "timeupdate" && time != null ? { ...update, currentTime: time } : update);
+            setProps?.(event.name === "timeupdate" && time != null ? { ...update, currentTime: time } : update);
         }
     );
     const { emit, getOptions, reset, cancelPending } = publisher;
@@ -72,7 +72,7 @@ export const useMediaBridge = ({
                 ([key, value]) => (playerRef.current[key as keyof MediaBaseProps] ?? null) !== value
             )
         );
-        if (Object.keys(delta).length) setPropsRef.current(delta);
+        if (Object.keys(delta).length) setPropsRef.current?.(delta);
     }, []);
 
     useEffect(() => {
@@ -201,7 +201,7 @@ export const useMediaBridge = ({
         pendingMetadata.current?.("Superseded by a newer command");
         if (command.sourceKey && command.sourceKey !== sourceKey) {
             lastHandledRef.current = command.seq;
-            setPropsRef.current({ commandResult: { seq: command.seq, ok: false, error: "Source changed" } });
+            setPropsRef.current?.({ commandResult: { seq: command.seq, ok: false, error: "Source changed" } });
             return;
         }
 
@@ -213,7 +213,7 @@ export const useMediaBridge = ({
                 return;
             finished = true;
             pendingPlay.current = null;
-            setPropsRef.current({ commandResult: { seq: command.seq, ok: !error, ...(error ? { error } : {}) } });
+            setPropsRef.current?.({ commandResult: { seq: command.seq, ok: !error, ...(error ? { error } : {}) } });
         };
         const withMetadata = (run: () => void) => {
             if (media.error) finish("Media unavailable");

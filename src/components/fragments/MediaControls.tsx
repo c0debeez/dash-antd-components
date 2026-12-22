@@ -1,5 +1,9 @@
 import React from "react";
-import { Button, Dropdown, Slider, Tooltip, theme } from "antd";
+import Button from "antd/es/button";
+import Dropdown from "antd/es/dropdown";
+import Slider from "antd/es/slider";
+import theme from "antd/es/theme";
+import Tooltip from "antd/es/tooltip";
 import {
     IconPlayerPlayFilled,
     IconPlayerPauseFilled,
@@ -169,7 +173,7 @@ export function MediaVolumeSlider(p: Part<P.AudioVolumeSliderProps>) {
                 tooltip={{
                     formatter: p.showTooltip === false ? null : (v) => Math.round((v ?? 0) * 100) + "%",
                 }}
-                onChange={(v) => {
+                onChange={(v: number) => {
                     if (m) {
                         m.volume = v;
                         m.muted = false;
@@ -283,7 +287,7 @@ export function MediaTimeline(p: Part<P.AudioTimelineProps>) {
                     },
                 }}
                 tooltip={{ formatter: p.showTooltip === false ? null : (v) => seconds(v ?? 0) }}
-                onChange={(v) => seek(m, v)}
+                onChange={(v: number) => seek(m, v)}
             />
         </div>
     );

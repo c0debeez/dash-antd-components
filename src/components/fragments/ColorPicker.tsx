@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useThrottleFn } from "ahooks";
 import AntdColorPicker from "antd/es/color-picker";
+import { useThrottledCallback } from "hooks/useTiming";
 import { ColorPickerProps } from "props/dataEntry/ColorPicker";
 import { cleanAntdProps, renderDashSlotAtPath, renderRefableChild, withDefaultConfigProvider } from "utils/antd";
-import { getLoadingState } from "utils/dash3";
+import { getContextPath, getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 
 type AntdColor = {
@@ -54,6 +54,7 @@ const ColorPicker = (props: ColorPickerProps) => {
         ...antdProps
     } = props;
     void _completeValue;
+    const componentPath = getContextPath();
     const Component = AntdColorPicker as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const functionContext = { component: "ColorPicker", id: antdProps.id, props };
     const resolvedAntdProps = resolveProp(
@@ -62,8 +63,9 @@ const ColorPicker = (props: ColorPickerProps) => {
     ) as Record<string, unknown>;
     const resolvedPanelRender = resolvedAntdProps.panelRender;
     if (typeof resolvedPanelRender === "function") {
+        const panelRenderPath = componentPath.length > 0 ? [...componentPath, "props", "panelRender"] : undefined;
         resolvedAntdProps.panelRender = (...args: unknown[]) =>
-            renderDashSlotAtPath(resolvedPanelRender(...args), ["panelRender"]);
+            renderDashSlotAtPath(resolvedPanelRender(...args), panelRenderPath);
     }
     const [localValue, setLocalValue] = useState<unknown>(value ?? defaultValue);
     const [popupOpen, setPopupOpen] = useState(Boolean(open));
@@ -80,7 +82,7 @@ const ColorPicker = (props: ColorPickerProps) => {
             setPopupOpen(open);
         }
     }, [open]);
-    const { run: scheduleDashChange, cancel: cancelPendingChange } = useThrottleFn(
+    const { run: scheduleDashChange, cancel: cancelPendingChange } = useThrottledCallback(
         (nextValue: unknown) => {
             setProps?.({ value: nextValue });
         },
@@ -143,7 +145,7 @@ const ColorPicker = (props: ColorPickerProps) => {
         >
             {children == null ? children : renderRefableChild(children)}
         </Component>,
-        props as unknown as Parameters<typeof withDefaultConfigProvider>[1]
+        {}
     );
 };
 

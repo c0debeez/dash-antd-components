@@ -42,10 +42,9 @@ const Cascader = (props: CascaderProps) => {
         cleanAntdProps(antdProps as unknown as Record<string, unknown>),
         functionContext
     ) as Record<string, unknown>;
-    const resolvedOptions = resolveProp(options, functionContext);
     const normalizedOptions = useMemo(
-        () => normalizeOptions(resolvedOptions, [...componentPath, "props", "options"]),
-        [componentPath, resolvedOptions]
+        () => normalizeOptions(options, [...componentPath, "props", "options"]),
+        [componentPath, options]
     );
     const resolvedOptionRender = resolvedAntdProps.optionRender;
     const resolvedDisplayRender = resolvedAntdProps.displayRender;
@@ -53,30 +52,29 @@ const Cascader = (props: CascaderProps) => {
     const resolvedMaxTagPlaceholder = resolvedAntdProps.maxTagPlaceholder;
     const optionRender =
         typeof resolvedOptionRender === "function"
-            ? (option: unknown, info: unknown) =>
-                  renderDashSlotAtPath(resolvedOptionRender(option, info), [
-                      "optionRender",
-                      (option as { value?: unknown })?.value ?? "option",
-                  ])
+            ? (option: unknown, info: unknown) => renderDashSlotAtPath(resolvedOptionRender(option, info))
             : resolvedOptionRender;
     const displayRender =
         typeof resolvedDisplayRender === "function"
             ? (labels: unknown[], selectedOptions: unknown[]) =>
-                  renderDashSlotAtPath(resolvedDisplayRender(labels, selectedOptions), ["displayRender"])
+                  renderDashSlotAtPath(resolvedDisplayRender(labels, selectedOptions))
             : resolvedDisplayRender;
     const tagRender =
         typeof resolvedTagRender === "function"
-            ? (...args: unknown[]) => renderDashSlotAtPath(resolvedTagRender(...args), ["tagRender"])
+            ? (...args: unknown[]) => renderDashSlotAtPath(resolvedTagRender(...args))
             : resolvedTagRender;
     const maxTagPlaceholder =
         typeof resolvedMaxTagPlaceholder === "function"
-            ? (omittedValues: unknown[]) =>
-                  renderDashSlotAtPath(resolvedMaxTagPlaceholder(omittedValues), ["maxTagPlaceholder"])
-            : renderDashSlotAtPath(resolvedMaxTagPlaceholder as React.ReactNode, ["maxTagPlaceholder"]);
+            ? (omittedValues: unknown[]) => renderDashSlotAtPath(resolvedMaxTagPlaceholder(omittedValues))
+            : renderDashSlotAtPath(resolvedMaxTagPlaceholder as React.ReactNode, [
+                  ...componentPath,
+                  "props",
+                  "maxTagPlaceholder",
+              ]);
     const resolvedPopupRender = resolvedAntdProps.popupRender;
     const popupRender =
         typeof resolvedPopupRender === "function"
-            ? (menu: React.ReactNode) => renderDashSlotAtPath(resolvedPopupRender(menu), ["popupRender"])
+            ? (menu: React.ReactNode) => renderDashSlotAtPath(resolvedPopupRender(menu))
             : resolvedPopupRender;
     const resolvedShowSearch = resolvedAntdProps.showSearch;
     const resolvedAllowClear = resolvedAntdProps.allowClear;
@@ -162,8 +160,7 @@ const Cascader = (props: CascaderProps) => {
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
             {renderedChildren}
-        </Component>,
-        props as unknown as Parameters<typeof withDefaultConfigProvider>[1]
+        </Component>
     );
 };
 

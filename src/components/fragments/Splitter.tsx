@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import AntdSplitter from "antd/es/splitter";
-import type { SplitterProps as AntdSplitterProps } from "antd";
+import AntdSplitter, { type SplitterProps as AntdSplitterProps } from "antd/es/splitter";
 import { SplitterProps } from "props/layout";
+import { stripDashMetaProps } from "utils/antd";
 import { omit } from "utils/object";
 import { getChildProps, getLoadingState, renderDashComponents } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
@@ -115,20 +115,18 @@ const Splitter = ({
             onCollapse={onCollapse}
             onDraggerDoubleClick={onDraggerDoubleClick}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
-            {...omit(
-                [
-                    "setProps",
-                    "sizes",
-                    "collapsed",
-                    "persistence",
-                    "persisted_props",
-                    "persistence_type",
-                    "draggerDoubleClickIndex",
-                    "n_resize_end",
-                    "n_collapse",
-                    "n_dragger_double_click",
-                ],
-                others as Record<string, unknown>
+            {...stripDashMetaProps(
+                omit(
+                    [
+                        "sizes",
+                        "collapsed",
+                        "draggerDoubleClickIndex",
+                        "n_resize_end",
+                        "n_collapse",
+                        "n_dragger_double_click",
+                    ],
+                    others as Record<string, unknown>
+                )
             )}
         >
             {React.Children.map(children, (child, index) => {

@@ -1,8 +1,8 @@
 import React from "react";
-import { SemanticDOMProps } from "props/shared/common";
+import { ChildrenProps, SemanticDOMProps } from "props/shared/common";
 import { DataDisplayBaseProps } from "./common";
 
-export interface RibbonProps extends DataDisplayBaseProps, SemanticDOMProps {
+export interface RibbonProps extends DataDisplayBaseProps, ChildrenProps, SemanticDOMProps {
     /** Customize Ribbon color */
     color?: string;
     /** Popup or overlay placement. */

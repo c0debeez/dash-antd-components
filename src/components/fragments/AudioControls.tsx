@@ -1,5 +1,8 @@
 import React from "react";
-import { Button, Flex, Typography, theme } from "antd";
+import Button from "antd/es/button";
+import Flex from "antd/es/flex";
+import theme from "antd/es/theme";
+import Typography from "antd/es/typography";
 import { SoundOutlined } from "@ant-design/icons";
 import { IconPlayerTrackNextFilled, IconPlayerTrackPrevFilled } from "@tabler/icons-react";
 import type * as P from "props/extensions/Audio";

@@ -2,7 +2,7 @@ import React from "react";
 import { CommonProps } from "props/shared/common";
 import { FunctionProps } from "props/shared/compound";
 import { DashBaseProps, DashStyle } from "props/shared/dash";
-import { DropdownProps as AntdDropdownProps } from "antd";
+import type { DropdownProps as AntdDropdownProps } from "antd";
 
 export interface DropdownMenuItem {
     /** Unique menu item key. */

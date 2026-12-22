@@ -1,8 +1,8 @@
 import React from "react";
-import { SemanticDOMProps } from "props/shared/common";
+import { ChildrenProps, SemanticDOMProps } from "props/shared/common";
 import { DataDisplayBaseProps } from "./common";
 
-export interface TagProps extends DataDisplayBaseProps, SemanticDOMProps {
+export interface TagProps extends DataDisplayBaseProps, ChildrenProps, SemanticDOMProps {
     /** Custom close icon. 5.7.0: close button will be hidden when setting to null or false */
     closeIcon?: React.ReactNode;
     /** Whether the tag shows a close button */

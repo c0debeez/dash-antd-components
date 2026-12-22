@@ -1,5 +1,6 @@
 import React from "react";
 import { FunctionProps, SemanticDOMProps } from "props/shared/common";
+import { DashStyle } from "props/shared/dash";
 import { DataDisplayBaseProps, Key } from "./common";
 
 export interface ListyGroup {
@@ -49,5 +50,5 @@ export interface ListyProps extends DataDisplayBaseProps, SemanticDOMProps {
     /** Semantic DOM classes for root, item, and groupHeader, or a named function reference. */
     classNames?: Partial<Record<"root" | "item" | "groupHeader", string>> | FunctionProps;
     /** Semantic DOM styles for root, item, and groupHeader, or a named function reference. */
-    styles?: Partial<Record<"root" | "item" | "groupHeader", React.CSSProperties>> | FunctionProps;
+    styles?: Partial<Record<"root" | "item" | "groupHeader", DashStyle>> | FunctionProps;
 }

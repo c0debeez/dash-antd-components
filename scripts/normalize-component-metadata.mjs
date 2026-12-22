@@ -9,7 +9,18 @@ if (!config) throw new Error("Cannot load TypeScript configuration");
 const program = ts.createProgram(config.fileNames, config.options);
 const checker = program.getTypeChecker();
 
+const NULLISH_FLAGS = ts.TypeFlags.Undefined | ts.TypeFlags.Null | ts.TypeFlags.Never;
 const rawType = (type) => checker.typeToString(type);
+const stripNullish = (type) => {
+    if (!type || !type.isUnion()) return type;
+    const remaining = type.types.filter((item) => !(item.flags & NULLISH_FLAGS));
+    if (remaining.length === 0) return type;
+    if (remaining.length === 1) return remaining[0];
+    if (remaining.length === 2 && remaining.every((item) => item.flags & ts.TypeFlags.BooleanLiteral)) {
+        return checker.getBooleanType();
+    }
+    return type;
+};
 const symbolType = (symbol, fallback) =>
     checker.getTypeOfSymbolAtLocation(symbol, symbol.valueDeclaration ?? symbol.declarations?.[0] ?? fallback);
 const primitive = (type) => {
@@ -34,8 +45,9 @@ const nodeType = (type) => {
 };
 
 function convert(type, existing, ancestors = new Set()) {
+    type = stripNullish(type);
     const raw = rawType(type);
-    if (nodeType(type)) return { name: "node", raw };
+    if (nodeType(type)) return { name: "node", raw: "ReactNode" };
     const simple = primitive(type);
     if (simple) return simple;
     if (ancestors.has(type) || ancestors.size > 6) return existing ?? { name: "any", raw };
@@ -44,7 +56,7 @@ function convert(type, existing, ancestors = new Set()) {
     if (type.isUnion()) {
         const candidates = existing?.name === "union" ? existing.value : existing ? [existing] : [];
         const variants = type.types
-            .filter((item) => !(item.flags & (ts.TypeFlags.Null | ts.TypeFlags.Undefined | ts.TypeFlags.Never)))
+            .filter((item) => !(item.flags & NULLISH_FLAGS))
             .map((item) =>
                 convert(
                     item,
@@ -52,10 +64,12 @@ function convert(type, existing, ancestors = new Set()) {
                     next
                 )
             );
+        const deduped = [...new Map(variants.map((item) => [JSON.stringify(item), item])).values()];
+        if (deduped.length === 1) return deduped[0];
         return {
             name: "union",
-            value: [...new Map(variants.map((item) => [JSON.stringify(item), item])).values()],
-            raw,
+            value: deduped,
+            raw: raw.replace(/\s*\|\s*undefined\b/g, ""),
         };
     }
     if (checker.isTupleType(type)) {
@@ -66,10 +80,14 @@ function convert(type, existing, ancestors = new Set()) {
         };
     }
     if (checker.isArrayType(type)) {
-        return { name: "arrayOf", value: normalize(existing?.value, checker.getTypeArguments(type)[0], next), raw };
+        const existingItem = existing?.name === "arrayOf" ? existing.value : undefined;
+        return { name: "arrayOf", value: normalize(existingItem, checker.getTypeArguments(type)[0], next), raw };
     }
     const indexed = checker.getIndexTypeOfType(type, ts.IndexKind.String);
-    if (indexed) return { name: "objectOf", value: normalize(existing?.value, indexed, next), raw };
+    if (indexed) {
+        const existingValue = existing?.name === "objectOf" ? existing.value : undefined;
+        return { name: "objectOf", value: normalize(existingValue, indexed, next), raw };
+    }
     if (type.getCallSignatures().length) return { name: "func", raw };
     // Do not expand DOM classes or upstream engine internals into huge shapes.
     // Existing upstream metadata stays intact; only newly recovered branches
@@ -91,7 +109,23 @@ function convert(type, existing, ancestors = new Set()) {
 }
 
 function normalize(existing, type, ancestors = new Set()) {
+    type = stripNullish(type);
     if (!existing) return convert(type, undefined, ancestors);
+    if (existing.name === "any") {
+        if (type.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown)) return existing;
+        return convert(type, undefined, ancestors);
+    }
+    if (existing.name === "enum") {
+        const values = (existing.value ?? []).filter(
+            (item) =>
+                item &&
+                item.value !== undefined &&
+                item.value !== "undefined" &&
+                item.value !== "'undefined'" &&
+                item.value !== '"undefined"'
+        );
+        return { ...existing, value: values };
+    }
     const simple = primitive(type);
     // Numeric literals were previously mistaken for boxed Number shapes.
     if (simple && existing.name === "shape") return simple;
@@ -145,6 +179,22 @@ for (const [componentPath, component] of Object.entries(metadata)) {
             if (!component.props[name]) throw new Error(`Unknown persistence field: ${component.displayName}.${name}`);
         }
         component.persistedProps = defaults;
+        component.props.persisted_props.defaultValue = {
+            value: JSON.stringify(defaults),
+            computed: false,
+        };
+        component.props.persisted_props.type = {
+            name: "arrayOf",
+            value: {
+                name: "enum",
+                value: defaults.map((field) => ({ value: `'${field}'`, computed: false })),
+            },
+            raw: `Array<${defaults.map((field) => JSON.stringify(field)).join(" | ")}>`,
+        };
+        component.props.persistence_type.defaultValue = {
+            value: "'local'",
+            computed: false,
+        };
         persistence.delete(component.displayName);
     } else if (component.props.persistence)
         throw new Error(`Missing persistence registration: ${component.displayName}`);
@@ -159,9 +209,55 @@ for (const [componentPath, component] of Object.entries(metadata)) {
         // These large upstream maps already have generated Semantic DOM/CSS
         // contracts in dash_prop_typing; do not expand them a second time.
         if (["style", "rootStyle", "styles", "classNames"].includes(name)) continue;
+        if (name === "persisted_props" && component.persistedProps) continue;
         const symbol = propsType.getProperty(name);
         if (symbol) prop.type = normalize(prop.type, symbolType(symbol, source));
     }
 }
+function pruneMetadata(node) {
+    if (!node || typeof node !== "object") return node;
+    if (Array.isArray(node)) return node.map(pruneMetadata);
+    if (node.name === "union" && Array.isArray(node.value)) {
+        const cleaned = node.value.map(pruneMetadata);
+        const deduped = [...new Map(cleaned.map((item) => [JSON.stringify(item), item])).values()];
+        if (deduped.length === 1) {
+            const { description, required } = node;
+            const single = { ...deduped[0] };
+            if (description !== undefined) single.description = description;
+            if (required !== undefined) single.required = required;
+            return single;
+        }
+        const result = { ...node, value: deduped };
+        delete result.raw;
+        return result;
+    }
+    if (node.name === "enum" && Array.isArray(node.value)) {
+        const result = {
+            ...node,
+            value: node.value.filter(
+                (item) =>
+                    item &&
+                    item.value !== undefined &&
+                    item.value !== "undefined" &&
+                    item.value !== "'undefined'" &&
+                    item.value !== '"undefined"'
+            ),
+        };
+        delete result.raw;
+        return result;
+    }
+    const result = {};
+    for (const [key, value] of Object.entries(node)) {
+        if (key === "raw") continue;
+        result[key] = pruneMetadata(value);
+    }
+    return result;
+}
+
 if (persistence.size) throw new Error(`Unknown components: ${[...persistence.keys()]}`);
+for (const component of Object.values(metadata)) {
+    for (const prop of Object.values(component.props ?? {})) {
+        if (prop.type) prop.type = pruneMetadata(prop.type);
+    }
+}
 fs.writeFileSync(filename, JSON.stringify(metadata));

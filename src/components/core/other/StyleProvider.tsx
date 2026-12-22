@@ -5,48 +5,43 @@ import {
     px2remTransformer,
     StyleProvider as AntdStyleProvider,
 } from "@ant-design/cssinjs";
+import type { Transformer } from "@ant-design/cssinjs";
 import { StyleProviderProps } from "props/other";
-import { cleanAntdProps, getAntdDashEventProps } from "utils/antd";
-import { getLoadingState } from "utils/dash3";
 
 const normalizeTransformers = (
     transformers: StyleProviderProps["transformers"],
     px2rem: StyleProviderProps["px2rem"]
-) => {
+): Transformer[] | undefined => {
     if (!Array.isArray(transformers)) {
         return undefined;
     }
 
-    return transformers
-        .map((transformer) => {
-            if (transformer === "legacyLogicalProperties") {
-                return legacyLogicalPropertiesTransformer;
-            }
-            if (transformer === "autoPrefix") {
-                return autoPrefixTransformer;
-            }
-            if (transformer === "px2rem") {
-                return px2remTransformer(px2rem);
-            }
-            return undefined;
-        })
-        .filter(Boolean);
+    const resolved: Transformer[] = [];
+    for (const transformer of transformers) {
+        if (transformer === "legacyLogicalProperties") {
+            resolved.push(legacyLogicalPropertiesTransformer);
+        } else if (transformer === "autoPrefix") {
+            resolved.push(autoPrefixTransformer);
+        } else if (transformer === "px2rem") {
+            resolved.push(px2remTransformer(px2rem));
+        }
+    }
+    return resolved;
 };
 
 /** StyleProvider */
 const StyleProvider = (props: StyleProviderProps) => {
-    const { children, loading_state, transformers, px2rem, ...restProps } = props;
-    const Component = AntdStyleProvider as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const { children, layer, hashPriority, ssrInline, transformers, px2rem } = props;
 
     return (
-        <Component
-            {...cleanAntdProps(restProps as unknown as Record<string, unknown>)}
+        <AntdStyleProvider
+            layer={layer}
+            hashPriority={hashPriority}
+            ssrInline={ssrInline}
             transformers={normalizeTransformers(transformers, px2rem)}
-            {...getAntdDashEventProps(restProps as unknown as Record<string, unknown>)}
-            data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
             {children}
-        </Component>
+        </AntdStyleProvider>
     );
 };
 

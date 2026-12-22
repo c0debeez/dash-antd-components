@@ -148,12 +148,18 @@ export function buildTree(
     }
 
     function child(parent: Row, key: string | number) {
+        const container = parent.value;
+        const nextValue: Value = Array.isArray(container)
+            ? container[key as number]
+            : container !== null && typeof container === "object"
+              ? container[String(key)]
+              : null;
         return node(
             {
                 key,
                 path: parent.path + pointer([key]),
                 pathSegments: [...parent.pathSegments, key],
-                value: parent.value[key],
+                value: nextValue,
             },
             parent.depth + 1
         );

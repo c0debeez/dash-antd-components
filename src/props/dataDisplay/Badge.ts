@@ -1,8 +1,8 @@
 import React from "react";
-import { SemanticDOMProps } from "props/shared/common";
+import { ChildrenProps, SemanticDOMProps } from "props/shared/common";
 import { DataDisplayBaseProps } from "./common";
 
-export interface BadgeProps extends DataDisplayBaseProps, SemanticDOMProps {
+export interface BadgeProps extends DataDisplayBaseProps, ChildrenProps, SemanticDOMProps {
     /** Customize Badge dot color */
     color?: string;
     /** Number to show in badge */

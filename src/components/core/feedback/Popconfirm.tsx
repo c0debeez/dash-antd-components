@@ -10,6 +10,7 @@ const Popconfirm = (props: PopconfirmProps) => (
         componentName="Popconfirm"
         group="data-display"
         componentProps={props as unknown as Record<string, unknown>}
+        fallback={<>{props.children}</>}
     >
         <LazyPopconfirm {...props} />
     </AsyncBoundary>

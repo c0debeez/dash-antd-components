@@ -6,6 +6,7 @@ generator cannot recover from the TypeScript metadata.
 """
 
 import json
+import keyword
 import re
 from collections.abc import Callable
 from pathlib import Path
@@ -65,22 +66,13 @@ def _style_property_names() -> tuple[str, ...]:
 _STYLE_PROPERTY_NAMES = _style_property_names()
 
 
-def _style_type_imports() -> str:
-    property_names = _STYLE_PROPERTY_NAMES
-
-    fields = ",\n        ".join(f"{name!r}: StyleValue" for name in property_names)
+def _style_type_definitions() -> str:
+    fields = "\n".join(f"    {name}: StyleValue" for name in _STYLE_PROPERTY_NAMES)
     # ty suppresses TypedDict key completions when PEP 728 ``extra_items`` is present.
-    return f"""StyleValue = typing.Union[str, NumberType, None]
-StyleType = TypedDict(
-    \"StyleType\",
-    {{
-        {fields},
-    }},
-    total=False,
-)"""
+    return f"StyleValue = typing.Union[str, NumberType, None]\n\n\nclass StyleType(TypedDict, total=False):\n{fields}"
 
 
-_STYLE_TYPE_IMPORTS = _style_type_imports()
+_STYLE_TYPE_DEFINITIONS = _style_type_definitions()
 style_prop = _static_type("typing.Union[StyleType, typing.Mapping[str, StyleValue]]")
 semantic_class_names_prop = _static_type("typing.Union[SemanticClassNamesType, FunctionPropsType, typing.Mapping[str, str]]")
 semantic_styles_prop = _static_type("typing.Union[SemanticStylesType, FunctionPropsType, typing.Mapping[str, typing.Any]]")
@@ -250,10 +242,7 @@ _FUNCTION_PROPS_TYPE_IMPORTS = """FunctionPropsType = TypedDict(
     },
 )"""
 
-_DATE_PICKER_TYPE_IMPORTS = """import datetime
-from dash.development.base_component import ComponentType as DashComponentType
-
-DatePresetValueType = typing.Union[
+_DATE_PICKER_TYPE_DEFINITIONS = """DatePresetValueType = typing.Union[
     str,
     datetime.date,
     datetime.datetime,
@@ -268,10 +257,7 @@ DatePickerPresetType = TypedDict(
     },
 )"""
 
-_TIME_PICKER_TYPE_IMPORTS = """import datetime
-from dash.development.base_component import ComponentType as DashComponentType
-
-TimePresetValueType = typing.Union[
+_TIME_PICKER_TYPE_DEFINITIONS = """TimePresetValueType = typing.Union[
     str,
     datetime.time,
     datetime.datetime,
@@ -709,14 +695,42 @@ SheetOperationStateType = TypedDict(
     },
 )"""
 
-_MESSAGE_GLOBAL_CONFIG_TYPE_IMPORTS = """MessageStackConfigType = TypedDict(
+_TYPOGRAPHY_ELLIPSIS_TYPE_DEFINITIONS = """TextEllipsisConfigType = TypedDict(
+    "TextEllipsisConfigType",
+    {
+        "suffix": NotRequired[str],
+        "symbol": NotRequired[typing.Union[DashComponentType, str, NumberType, bool, FunctionPropsType]],
+        "defaultExpanded": NotRequired[bool],
+        "expanded": NotRequired[bool],
+        "tooltip": NotRequired[
+            typing.Union[DashComponentType, str, NumberType, bool, typing.Mapping[str, typing.Any]]
+        ],
+    },
+)
+TypographyEllipsisConfigType = TypedDict(
+    "TypographyEllipsisConfigType",
+    {
+        "rows": NotRequired[NumberType],
+        "expandable": NotRequired[typing.Union[bool, Literal["collapsible"]]],
+        "suffix": NotRequired[str],
+        "symbol": NotRequired[typing.Union[DashComponentType, str, NumberType, bool, FunctionPropsType]],
+        "defaultExpanded": NotRequired[bool],
+        "expanded": NotRequired[bool],
+        "tooltip": NotRequired[
+            typing.Union[DashComponentType, str, NumberType, bool, typing.Mapping[str, typing.Any]]
+        ],
+    },
+)"""
+
+_MESSAGE_STACK_CONFIG_TYPE_DEFINITIONS = """MessageStackConfigType = TypedDict(
     "MessageStackConfigType",
     {
         "threshold": NotRequired[int],
     },
     total=False,
-)
-MessageGlobalConfigType = TypedDict(
+)"""
+
+_MESSAGE_GLOBAL_CONFIG_TYPE_IMPORTS = """MessageGlobalConfigType = TypedDict(
     "MessageGlobalConfigType",
     {
         "duration": NotRequired[NumberType],
@@ -764,14 +778,7 @@ NotificationGlobalConfigType = TypedDict(
 
 notification_global_config_prop = _static_type("typing.Union[NotificationGlobalConfigType, typing.Mapping[str, typing.Any]]")
 
-_MESSAGE_CONFIG_TYPE_IMPORTS = """MessageStackConfigType = TypedDict(
-    "MessageStackConfigType",
-    {
-        "threshold": NotRequired[int],
-    },
-    total=False,
-)
-MessageConfigType = TypedDict(
+_MESSAGE_CONFIG_TYPE_IMPORTS = """MessageConfigType = TypedDict(
     "MessageConfigType",
     {
         "duration": NotRequired[NumberType],
@@ -829,12 +836,6 @@ def _semantic_type_imports(definitions: dict[str, dict[str, Any]]) -> str:
     def build(alias: str, shape: dict[str, Any], leaf_type: str) -> None:
         fields: list[tuple[str, str]] = []
 
-        # Some Ant Design slots accept CSSProperties directly as well as a
-        # nested Semantic DOM map. Flatten CSS keys into the same TypedDict so
-        # ty keeps key completion for dictionaries containing multiple keys.
-        if shape.get("$style"):
-            fields.extend((property_name, "StyleValue") for property_name in _STYLE_PROPERTY_NAMES)
-
         for key, nested_shape in shape.items():
             if key.startswith("$"):
                 continue
@@ -847,6 +848,16 @@ def _semantic_type_imports(definitions: dict[str, dict[str, Any]]) -> str:
                 if nested_shape.get("$string"):
                     annotation = f"typing.Union[str, {nested_alias}]"
             fields.append((key, annotation))
+
+        # Some Ant Design slots accept CSSProperties directly as well as a
+        # nested Semantic DOM map. Inherit from the shared StyleType instead of
+        # re-inlining ~860 CSS properties into the component module.
+        if shape.get("$style"):
+            if all(key.isidentifier() and not keyword.iskeyword(key) for key, _ in fields):
+                body = "\n".join(f"    {key}: {annotation}" for key, annotation in fields) or "    pass"
+                aliases.append(f"class {alias}(StyleType, total=False):\n{body}")
+                return
+            fields = [(property_name, "StyleValue") for property_name in _STYLE_PROPERTY_NAMES] + fields
 
         field_source = ",\n        ".join(f"{key!r}: {annotation}" for key, annotation in fields)
         aliases.append(
@@ -864,23 +875,82 @@ def _semantic_type_imports(definitions: dict[str, dict[str, Any]]) -> str:
     return "\n\n".join(aliases)
 
 
-custom_imports: dict[str, list[str]] = {
-    "GridLayout": [_EVENT_TYPE_IMPORTS],
-    "JsonTree": [_EVENT_TYPE_IMPORTS, _JSON_TREE_TYPE_IMPORTS],
-    "JsonViewer": [_EVENT_TYPE_IMPORTS, _JSON_VIEWER_TYPE_IMPORTS],
-    "App": [_FUNCTION_PROPS_TYPE_IMPORTS, _MESSAGE_GLOBAL_CONFIG_TYPE_IMPORTS, _NOTIFICATION_GLOBAL_CONFIG_TYPE_IMPORTS],
-    "Message": [_FUNCTION_PROPS_TYPE_IMPORTS, _MESSAGE_CONFIG_TYPE_IMPORTS],
-    "Icon": [_ICON_NAME_IMPORTS],
+def render_shared_types_module() -> str:
+    """Render the shared ``dash_antd_components._types`` module."""
+    return f'''# AUTO GENERATED FILE - DO NOT EDIT
+
+import datetime
+import typing  # noqa: F401
+
+from dash.development.base_component import ComponentType as DashComponentType
+from typing_extensions import Literal, NotRequired, TypedDict  # noqa: F401
+
+try:
+    from dash.types import NumberType  # noqa: F401
+except ImportError:
+    # Backwards compatibility for dash<=4.1.0
+    if typing.TYPE_CHECKING:
+        raise
+    NumberType = typing.Union[  # noqa: F401
+        typing.SupportsFloat, typing.SupportsInt, typing.SupportsComplex
+    ]
+
+{_STYLE_TYPE_DEFINITIONS}
+
+{_FUNCTION_PROPS_TYPE_IMPORTS}
+
+{_ICON_NAME_IMPORTS}
+
+{_EVENT_TYPE_IMPORTS}
+
+{_DATE_PICKER_TYPE_DEFINITIONS}
+
+{_TIME_PICKER_TYPE_DEFINITIONS}
+
+{_MESSAGE_STACK_CONFIG_TYPE_DEFINITIONS}
+
+{_TYPOGRAPHY_ELLIPSIS_TYPE_DEFINITIONS}
+
+__all__ = [
+    "DatePickerPresetType",
+    "DatePresetValueType",
+    "EventSubscriptionOptionsType",
+    "EventSubscriptionsType",
+    "FunctionPropsType",
+    "IconName",
+    "MessageStackConfigType",
+    "NumberType",
+    "StyleType",
+    "StyleValue",
+    "TextEllipsisConfigType",
+    "TimePickerPresetType",
+    "TimePresetValueType",
+    "TypographyEllipsisConfigType",
+]
+'''
+
+
+def write_shared_types_module(package_dir: Path | None = None) -> Path:
+    """Write ``dash_antd_components/_types.py`` so generated components import shared types once."""
+    target_dir = package_dir or (Path(__file__).parent / "dash_antd_components")
+    target = target_dir / "_types.py"
+    rendered = render_shared_types_module()
+    if not target.exists() or target.read_text(encoding="utf-8") != rendered:
+        target.write_text(rendered, encoding="utf-8")
+    return target
+
+
+_local_imports: dict[str, list[str]] = {
+    "JsonTree": [_JSON_TREE_TYPE_IMPORTS],
+    "JsonViewer": [_JSON_VIEWER_TYPE_IMPORTS],
+    "App": [_MESSAGE_GLOBAL_CONFIG_TYPE_IMPORTS, _NOTIFICATION_GLOBAL_CONFIG_TYPE_IMPORTS],
+    "Message": [_MESSAGE_CONFIG_TYPE_IMPORTS],
     "ColorPicker": [_COLOR_PICKER_TYPE_IMPORTS],
-    "DatePicker": [_DATE_PICKER_TYPE_IMPORTS],
-    "DateRangePicker": [_DATE_PICKER_TYPE_IMPORTS],
-    "TimePicker": [_TIME_PICKER_TYPE_IMPORTS],
-    "TimeRangePicker": [_TIME_PICKER_TYPE_IMPORTS],
     "Menu": [_MENU_TYPE_IMPORTS],
     "Table": [_TABLE_SORTER_RESULT_TYPE_IMPORTS],
-    "Listy": [_FUNCTION_PROPS_TYPE_IMPORTS, _LISTY_TYPE_IMPORTS],
+    "Listy": [_LISTY_TYPE_IMPORTS],
     "Masonry": [_MASONRY_TYPE_IMPORTS],
-    "Chart": [_EVENT_TYPE_IMPORTS, _CHART_TYPE_IMPORTS],
+    "Chart": [_CHART_TYPE_IMPORTS],
     "ScrollArea": [
         """ScrollAreaCommand = TypedDict(
     "ScrollAreaCommand",
@@ -895,11 +965,30 @@ custom_imports: dict[str, list[str]] = {
     },
 )"""
     ],
-    "Audio": [_EVENT_TYPE_IMPORTS],
     "Infographic": [_INFOGRAPHIC_CONFIG_TYPE_IMPORTS],
-    "Sheet": [_EVENT_TYPE_IMPORTS, _SHEET_TYPE_IMPORTS],
-    "Video": [_EVENT_TYPE_IMPORTS],
+    "Sheet": [_SHEET_TYPE_IMPORTS],
     "SocketIO": [_SOCKET_IO_OPTIONS_TYPE_IMPORTS],
+}
+
+_shared_imports: dict[str, set[str]] = {
+    "GridLayout": {"EventSubscriptionsType"},
+    "JsonTree": {"EventSubscriptionsType"},
+    "JsonViewer": {"EventSubscriptionsType"},
+    "App": {"FunctionPropsType", "MessageStackConfigType"},
+    "Message": {"FunctionPropsType", "MessageStackConfigType"},
+    "Icon": {"IconName"},
+    "DatePicker": {"DatePickerPresetType"},
+    "DateRangePicker": {"DatePickerPresetType"},
+    "TimePicker": {"TimePickerPresetType"},
+    "TimeRangePicker": {"TimePickerPresetType"},
+    "Listy": {"FunctionPropsType"},
+    "Chart": {"EventSubscriptionsType"},
+    "Audio": {"EventSubscriptionsType"},
+    "Sheet": {"EventSubscriptionsType"},
+    "Video": {"EventSubscriptionsType"},
+    "Paragraph": {"TypographyEllipsisConfigType"},
+    "Text": {"TextEllipsisConfigType"},
+    "Title": {"TypographyEllipsisConfigType"},
 }
 
 observer_target_prop = _static_type("typing.Union[str, typing.Mapping[str, typing.Union[str, int, float, bool]]]")
@@ -955,7 +1044,7 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
     "BackTop": _with_semantic_styles({"tooltip": float_button_tooltip_prop}),
     "Typography": _with_semantic_styles({}),
     "Link": _with_semantic_styles({}),
-    "Input": _with_semantic_styles({"value": json_value_prop}),
+    "Input": _with_semantic_styles({}),
     "InputNumber": _with_semantic_styles(
         {
             "value": string_or_number_prop,
@@ -965,26 +1054,23 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
     ),
     "OTPInput": _with_style(
         {
-            "value": json_value_prop,
             "separator": react_node_or_mapping_prop,
         }
     ),
-    "PasswordInput": _with_style({"value": json_value_prop}),
+    "PasswordInput": _with_style({}),
     "SearchInput": _with_style(
         {
-            "value": json_value_prop,
             "enterButton": react_node_or_mapping_prop,
         }
     ),
     "TextAreaInput": _with_style(
         {
-            "value": json_value_prop,
             "autoSize": bool_or_mapping_prop,
         }
     ),
-    "Paragraph": _with_semantic_styles({}),
-    "Text": _with_semantic_styles({}),
-    "Title": _with_semantic_styles({}),
+    "Paragraph": _with_semantic_styles({"ellipsis": _static_type("typing.Union[bool, TypographyEllipsisConfigType]")}),
+    "Text": _with_semantic_styles({"ellipsis": _static_type("typing.Union[bool, TextEllipsisConfigType]")}),
+    "Title": _with_semantic_styles({"ellipsis": _static_type("typing.Union[bool, TypographyEllipsisConfigType]")}),
     "Breadcrumb": _with_semantic_styles({"itemRender": function_props, "items": generated_item_sequence_prop}),
     "Collapse": _with_semantic_styles(
         {
@@ -1247,7 +1333,7 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "mask": bool_or_mapping_prop,
             "focusable": bool_or_mapping_prop,
             "getContainer": function_props_or_bool,
-            "rootStyle": mapping_prop,
+            "rootStyle": style_prop,
         }
     ),
     "Modal": _with_semantic_styles(
@@ -1258,7 +1344,7 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "okButtonProps": mapping_prop,
             "cancelButtonProps": mapping_prop,
             "getContainer": function_props,
-            "rootStyle": mapping_prop,
+            "rootStyle": style_prop,
             "focusable": bool_or_mapping_prop,
             "modalRender": function_props,
         }
@@ -1461,24 +1547,26 @@ for _component_name, _semantic_definitions in _SEMANTIC_DOM.items():
     _component_props["classNames"] = semantic_class_names_prop
     _component_props["styles"] = semantic_styles_prop
 
-    _component_imports = custom_imports.setdefault(_component_name, [])
-    for _type_imports in (
-        _STYLE_TYPE_IMPORTS,
-        _FUNCTION_PROPS_TYPE_IMPORTS,
-        _semantic_type_imports(_semantic_definitions),
-    ):
-        if _type_imports not in _component_imports:
-            _component_imports.append(_type_imports)
+    _shared_imports.setdefault(_component_name, set()).update({"StyleType", "StyleValue", "FunctionPropsType"})
+    _component_locals = _local_imports.setdefault(_component_name, [])
+    _semantic_block = _semantic_type_imports(_semantic_definitions)
+    if _semantic_block not in _component_locals:
+        _component_locals.append(_semantic_block)
 
 for _component_name, _component_props in custom_props.items():
     if style_prop in _component_props.values():
-        _component_imports = custom_imports.setdefault(_component_name, [])
-        if _STYLE_TYPE_IMPORTS not in _component_imports:
-            _component_imports.append(_STYLE_TYPE_IMPORTS)
+        _shared_imports.setdefault(_component_name, set()).update({"StyleType", "StyleValue"})
     if any(
         generator in {function_props, function_props_or_bool, react_node_or_function_props}
         for generator in _component_props.values()
     ):
-        _component_imports = custom_imports.setdefault(_component_name, [])
-        if _FUNCTION_PROPS_TYPE_IMPORTS not in _component_imports:
-            _component_imports.append(_FUNCTION_PROPS_TYPE_IMPORTS)
+        _shared_imports.setdefault(_component_name, set()).add("FunctionPropsType")
+
+custom_imports: dict[str, list[str]] = {}
+for _component_name in sorted(_shared_imports.keys() | _local_imports.keys()):
+    _imports: list[str] = []
+    _shared = sorted(_shared_imports.get(_component_name, ()))
+    if _shared:
+        _imports.append(f"from ._types import {', '.join(_shared)}  # noqa: F401")
+    _imports.extend(_local_imports.get(_component_name, ()))
+    custom_imports[_component_name] = _imports

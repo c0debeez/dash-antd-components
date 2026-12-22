@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef } from "react";
-import { theme as antdTheme } from "antd";
+import antdTheme from "antd/es/theme";
 import { NavigationProgressProps } from "props/extensions/NavigationProgress";
 import { getLoadingStateTree } from "utils/dash3";
 import { cleanAntdProps } from "utils/antd";

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
-import { App as AntdApp, message as AntdMessage } from "antd";
+import AntdApp from "antd/es/app";
+import AntdMessage from "antd/es/message";
 import type { ConfigOptions as MessageConfigOptions } from "antd/es/message/interface";
 import { MessageProps } from "props/feedback";
 import { renderDashSlot } from "utils/antd";

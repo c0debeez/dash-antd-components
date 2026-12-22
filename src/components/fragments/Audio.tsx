@@ -1,4 +1,5 @@
-import { ConfigProvider, theme } from "antd";
+import ConfigProvider from "antd/es/config-provider";
+import theme from "antd/es/theme";
 import React, { useEffect, useState } from "react";
 import type { AudioProps } from "props/extensions/Audio";
 import { useAudioPlaylist, useAudioSession } from "./audioHooks";

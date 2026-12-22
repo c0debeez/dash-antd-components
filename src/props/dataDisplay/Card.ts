@@ -1,9 +1,9 @@
 import React from "react";
-import { SemanticDOMProps } from "props/shared/common";
+import { ChildrenProps, SemanticDOMProps } from "props/shared/common";
 import { PersistenceProps } from "props/shared/dash";
 import { DataDisplayBaseProps, JSONValue } from "./common";
 
-export interface CardProps extends DataDisplayBaseProps, PersistenceProps, SemanticDOMProps {
+export interface CardProps extends DataDisplayBaseProps, ChildrenProps, PersistenceProps, SemanticDOMProps {
     /** Card action nodes. A Python list of Dash components is accepted. */
     actions?: React.ReactNode[];
     /** Current TabPane's key */

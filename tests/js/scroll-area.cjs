@@ -92,7 +92,7 @@ function mount(overrides = {}) {
     }
 
     const ScrollArea = load("src/components/fragments/ScrollArea.tsx", {
-        antd: { theme: { useToken: () => ({ token: { borderRadiusLG: 8 } }) } },
+        "antd/es/theme": { useToken: () => ({ token: { borderRadiusLG: 8 } }) },
         "utils/dash3": {
             getLoadingState: () => false,
             stringifyId: (id) => (typeof id === "string" ? id : JSON.stringify(id)),
