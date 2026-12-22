@@ -86,6 +86,22 @@ const AsyncPlaceholder = ({ componentName, group, componentProps = {} }: Omit<As
     });
 };
 
+// Dash layout updates can interrupt React 18's Suspense retry during hydration.
+// Retry only while the fallback is mounted, including for null placeholders.
+const AsyncFallback = ({ children, retry }: { children: React.ReactNode; retry: () => void }) => {
+    useEffect(() => {
+        const delays = [80, 200, 500, 1000, 2000, 4000];
+        let index = 0;
+        const tick = () => {
+            if (++index < delays.length) timer = window.setTimeout(tick, delays[index]);
+            retry();
+        };
+        let timer = window.setTimeout(tick, delays[index]);
+        return () => window.clearTimeout(timer);
+    }, [retry]);
+    return children;
+};
+
 interface AsyncErrorBoundaryProps {
     children: React.ReactNode;
     componentName: string;
@@ -195,6 +211,7 @@ const FormFieldContent = ({
 
 /** Keep lazy component positions stable while their shared chunk is loading. */
 export const AsyncBoundary = ({ children, componentName, group, componentProps, fallback }: AsyncBoundaryProps) => {
+    const [, retry] = React.useReducer((revision: number) => revision + 1, 0);
     const mounted = useRef(false);
     const binding = React.useContext(FormFieldContext);
     // Once mounted, preserve normal parent updates and explicit Dash remounts.
@@ -211,7 +228,7 @@ export const AsyncBoundary = ({ children, componentName, group, componentProps, 
 
     return (
         <AsyncErrorBoundary componentName={componentName} fallback={fallback}>
-            <React.Suspense fallback={placeholder}>
+            <React.Suspense fallback={<AsyncFallback retry={retry}>{placeholder}</AsyncFallback>}>
                 <AsyncContent mounted={mounted}>
                     {binding ? (
                         <FormFieldContent binding={binding}>{deferredChildren}</FormFieldContent>
