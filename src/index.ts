@@ -16,36 +16,6 @@ import CardGrid from "components/core/dataDisplay/CardGrid";
 import CardMeta from "components/core/dataDisplay/CardMeta";
 import Carousel from "components/core/dataDisplay/Carousel";
 import Chart from "components/extensions/Chart";
-import Audio from "components/extensions/Audio";
-import AudioControls from "components/extensions/AudioControls";
-import AudioPlayButton from "components/extensions/AudioPlayButton";
-import AudioSkipButton from "components/extensions/AudioSkipButton";
-import AudioTrackButton from "components/extensions/AudioTrackButton";
-import AudioTimeline from "components/extensions/AudioTimeline";
-import AudioTimeDisplay from "components/extensions/AudioTimeDisplay";
-import AudioMuteButton from "components/extensions/AudioMuteButton";
-import AudioVolumeSlider from "components/extensions/AudioVolumeSlider";
-import AudioSpeedControl from "components/extensions/AudioSpeedControl";
-import AudioCover from "components/extensions/AudioCover";
-import AudioTrackInfo from "components/extensions/AudioTrackInfo";
-import AudioPlaylist from "components/extensions/AudioPlaylist";
-import AudioWaveform from "components/extensions/AudioWaveform";
-import AudioSpectrum from "components/extensions/AudioSpectrum";
-import Video from "components/extensions/Video";
-import VideoControls from "components/extensions/VideoControls";
-import VideoPlayButton from "components/extensions/VideoPlayButton";
-import VideoSkipButton from "components/extensions/VideoSkipButton";
-import VideoTimeline from "components/extensions/VideoTimeline";
-import VideoTimeDisplay from "components/extensions/VideoTimeDisplay";
-import VideoMuteButton from "components/extensions/VideoMuteButton";
-import VideoVolumeSlider from "components/extensions/VideoVolumeSlider";
-import VideoSpeedControl from "components/extensions/VideoSpeedControl";
-import VideoCaptionsButton from "components/extensions/VideoCaptionsButton";
-import VideoFullscreenButton from "components/extensions/VideoFullscreenButton";
-import VideoPiPButton from "components/extensions/VideoPiPButton";
-import VideoOverlay from "components/extensions/VideoOverlay";
-import VideoPoster from "components/extensions/VideoPoster";
-import VideoLoading from "components/extensions/VideoLoading";
 import Infographic from "components/extensions/Infographic";
 import Lottie from "components/extensions/Lottie";
 import Transition from "components/extensions/Transition";
@@ -175,7 +145,6 @@ import Upload from "components/core/dataEntry/Upload";
 import Watermark from "components/core/feedback/Watermark";
 import { setPersistence } from "utils/dash3";
 
-setPersistence(Audio, ["volume", "muted", "playbackRate"]);
 setPersistence(AutoComplete, ["value"]);
 setPersistence(Calendar, ["value"]);
 setPersistence(Card, ["activeTabKey"]);
@@ -231,7 +200,6 @@ setPersistence(Transfer, ["targetKeys"]);
 setPersistence(Tree, ["selectedKeys", "checkedKeys", "expandedKeys"]);
 setPersistence(TreeSelect, ["value"]);
 setPersistence(Upload, ["fileList"]);
-setPersistence(Video, ["volume", "muted", "playbackRate"]);
 
 export {
     Affix,
@@ -252,36 +220,6 @@ export {
     CardMeta,
     Carousel,
     Chart,
-    Audio,
-    AudioControls,
-    AudioPlayButton,
-    AudioSkipButton,
-    AudioTrackButton,
-    AudioTimeline,
-    AudioTimeDisplay,
-    AudioMuteButton,
-    AudioVolumeSlider,
-    AudioSpeedControl,
-    AudioCover,
-    AudioTrackInfo,
-    AudioPlaylist,
-    AudioWaveform,
-    AudioSpectrum,
-    Video,
-    VideoControls,
-    VideoPlayButton,
-    VideoSkipButton,
-    VideoTimeline,
-    VideoTimeDisplay,
-    VideoMuteButton,
-    VideoVolumeSlider,
-    VideoSpeedControl,
-    VideoCaptionsButton,
-    VideoFullscreenButton,
-    VideoPiPButton,
-    VideoOverlay,
-    VideoPoster,
-    VideoLoading,
     Infographic,
     Lottie,
     Transition,

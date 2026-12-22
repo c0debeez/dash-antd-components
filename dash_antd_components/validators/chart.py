@@ -171,7 +171,12 @@ def check_tooltip(node: dict, data: Any, path: str, errors: list[str], encode: d
 
 
 def check_node(
-    node: Any, path: str, inherited_data: Any, errors: list[str], inherited_encode=None, inherited_transforms=None
+    node: Any,
+    path: str,
+    inherited_data: Any,
+    errors: list[str],
+    inherited_encode: dict[str, Any] | None = None,
+    inherited_transforms: list[Any] | None = None,
 ) -> None:
     if not isinstance(node, dict):
         errors.append(f"{path}: expected an options object")
@@ -182,9 +187,11 @@ def check_node(
     for key in ("axis", "legend", "labels", "tooltip", "style", "encode", "interaction", "transform"):
         check_formatters(node.get(key), f"{path}.{key}", errors)
     data = node.get("data", inherited_data)
-    encode = {**(inherited_encode or {}), **(node.get("encode") if isinstance(node.get("encode"), dict) else {})}
+    node_encode = node.get("encode")
+    encode = {**(inherited_encode or {}), **(node_encode if isinstance(node_encode, dict) else {})}
     transforms = node.get("transform", inherited_transforms or [])
-    check_tooltip(node, data, path, errors, encode, transforms if isinstance(transforms, list) else [])
+    resolved_transforms = transforms if isinstance(transforms, list) else []
+    check_tooltip(node, data, path, errors, encode, resolved_transforms)
     if not transforms and node.get("type") not in (
         "treemap",
         "pack",
@@ -200,7 +207,7 @@ def check_node(
         errors.append(f"{path}.children: expected an array")
         return
     for index, child in enumerate(children):
-        check_node(child, f"{path}.children[{index}]", data, errors, encode, transforms)
+        check_node(child, f"{path}.children[{index}]", data, errors, encode, resolved_transforms)
 
 
 def validate_options(options: Any) -> list[str]:

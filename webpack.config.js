@@ -7,7 +7,6 @@ const dashLibraryName = "dash_antd_components";
 const visualizationChunks = new Set(["async-chart", "async-chart-ava", "async-infographic", "async-sheet"]);
 const canvasChunks = new Set(["async-chart", "async-sheet"]);
 const highlightChunks = new Set(["async-highlight", "async-markdown"]);
-const mediaChunks = new Set(["async-audio", "async-video"]);
 
 module.exports = (env = {}) => {
     const isDevelopment = env.development === true || env.development === "true";
@@ -187,14 +186,6 @@ module.exports = (env = {}) => {
                         chunks: (chunk) => highlightChunks.has(chunk.name),
                         minChunks: 2,
                         priority: 40,
-                        reuseExistingChunk: true,
-                        enforce: true,
-                    },
-                    mediaShared: {
-                        name: "async-media-shared",
-                        chunks: (chunk) => mediaChunks.has(chunk.name),
-                        minChunks: 2,
-                        priority: 35,
                         reuseExistingChunk: true,
                         enforce: true,
                     },

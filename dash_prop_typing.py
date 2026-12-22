@@ -983,9 +983,7 @@ _shared_imports: dict[str, set[str]] = {
     "TimeRangePicker": {"TimePickerPresetType"},
     "Listy": {"FunctionPropsType"},
     "Chart": {"EventSubscriptionsType"},
-    "Audio": {"EventSubscriptionsType"},
     "Sheet": {"EventSubscriptionsType"},
-    "Video": {"EventSubscriptionsType"},
     "Paragraph": {"TypographyEllipsisConfigType"},
     "Text": {"TextEllipsisConfigType"},
     "Title": {"TypographyEllipsisConfigType"},
@@ -1384,12 +1382,6 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "exportRequest": _static_type("ChartExportRequest"),
         }
     ),
-    "Audio": _with_style(
-        {
-            "events": _static_type("EventSubscriptionsType"),
-            "styles": _static_type("typing.Mapping[str, typing.Mapping[str, typing.Any]]"),
-        }
-    ),
     "Lottie": _with_style({"src": lottie_src_prop}),
     "Infographic": _with_style(
         {
@@ -1409,12 +1401,6 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "sortState": _static_type("SheetOperationStateType"),
             "filterState": _static_type("SheetOperationStateType"),
             "themeCfg": mapping_prop,
-        }
-    ),
-    "Video": _with_style(
-        {
-            "events": _static_type("EventSubscriptionsType"),
-            "styles": _static_type("typing.Mapping[str, typing.Mapping[str, typing.Any]]"),
         }
     ),
     "SocketIO": _with_style(

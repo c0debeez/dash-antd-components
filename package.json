@@ -92,8 +92,6 @@
         "@dnd-kit/abstract": "^0.5.1",
         "@dnd-kit/dom": "^0.5.1",
         "@dnd-kit/react": "^0.5.1",
-        "@tabler/icons-react": "3.59.0",
-        "hls.js": "1.6.19",
         "antd": "^6.7.4",
         "antd-img-crop": "^4.30.0",
         "dayjs": "^1.11.23",

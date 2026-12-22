@@ -45,11 +45,11 @@ def test_public_component_inventory_is_synchronized():
     metadata = component_metadata()
     exports = typescript_exports()
 
-    assert len(dac.__all__) == 175
+    assert len(dac.__all__) == 145
     assert {"SheetSwitcher", "SheetExport"}.isdisjoint(dac.__all__)
     assert len(dac.__all__) == len(set(dac.__all__))
     assert set(dac.__all__) == set(_imports_.__all__) == set(metadata) == exports
-    assert {"Chart", "Sheet", "Audio", "Video"} <= exports
+    assert {"Chart", "Sheet"} <= exports
     assert "Mermaid" not in exports
     assert {"Shortcut", "MediaQuery", "SizeObserver", "ViewObserver", "ScrollArea", "Marquee", "Command"} <= exports
     assert {"JsonTree", "JsonViewer"} <= exports
@@ -163,7 +163,6 @@ def test_generated_async_resources_match_packaged_chunks():
         "async-viz-lodash.js",
         "async-viz-shared.js",
         "async-viz-canvas-shared.js",
-        "async-media-shared.js",
     } <= packaged
     assert {"async-sheet-export.js", "async-sheet-core.js", "async-sheet-switcher.js", "async-dnd-shared.js"}.isdisjoint(packaged)
     source = (ROOT / "src/components/extensions/Sheet.tsx").read_text(encoding="utf-8")
@@ -345,3 +344,24 @@ def test_removed_pdf_viewer_has_no_dependencies_or_resources():
     assert not hasattr(dac, "PDFViewer")
     assert not (PACKAGE / "PDFViewer.py").exists()
     assert not list(PACKAGE.glob("async-pdf-*.js"))
+
+
+def test_removed_media_components_have_no_dependencies_or_resources():
+    package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+    assert {"hls.js", "@tabler/icons-react"}.isdisjoint(package["dependencies"])
+    assert not any(name.startswith(("Audio", "Video")) for name in dac.__all__)
+    assert not list(PACKAGE.glob("Audio*.py"))
+    assert not list(PACKAGE.glob("Video*.py"))
+    removed_chunks = (
+        *PACKAGE.glob("async-audio*.js"),
+        *PACKAGE.glob("async-video*.js"),
+        *(p for p in (PACKAGE / "async-media-shared.js",) if p.exists()),
+    )
+    assert not removed_chunks
+    registered = {resource.get("relative_package_path") for resource in dac._js_dist}
+    assert not any(
+        isinstance(name, str)
+        and (name.startswith(("async-audio", "async-video")) or name == "async-media-shared.js")
+        for name in registered
+    )
+    assert "async-media.js" in registered
