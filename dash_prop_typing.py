@@ -154,7 +154,7 @@ avatar_size_prop = _static_type(
 )
 string_or_string_mapping_prop = _static_type("typing.Union[str, typing.Dict[str, str]]")
 string_or_mapping_prop = _static_type("typing.Union[str, typing.Dict[str, typing.Any]]")
-slider_marks_prop = _static_type("typing.Mapping[typing.Any, typing.Any]")
+slider_marks_prop = _static_type("typing.Mapping[typing.Any, typing.Union[ComponentType, typing.Mapping[str, typing.Any]]]")
 table_sorter_result_prop = _static_type("typing.Union[TableSorterResult, typing.Sequence[TableSorterResult]]")
 
 
@@ -989,9 +989,6 @@ _shared_imports: dict[str, set[str]] = {
     "Title": {"TypographyEllipsisConfigType"},
 }
 
-observer_target_prop = _static_type("typing.Union[str, typing.Mapping[str, typing.Union[str, int, float, bool]]]")
-
-
 def _json_display_props(component: str) -> dict[str, TypeGenerator]:
     return {
         "data": json_value_prop,
@@ -1010,9 +1007,7 @@ def _json_display_props(component: str) -> dict[str, TypeGenerator]:
 
 
 custom_props: dict[str, dict[str, TypeGenerator]] = {
-    "SizeObserver": _with_style({"target": observer_target_prop}),
-    "ViewObserver": _with_style({"target": observer_target_prop, "root": observer_target_prop}),
-    "ScrollArea": _with_style({"scrollTo": _static_type("ScrollAreaCommand")}),
+    "ScrollArea": _with_semantic_styles({"scrollTo": _static_type("ScrollAreaCommand")}),
     "JsonViewer": _with_semantic_styles(_json_display_props("JsonViewer")),
     "JsonTree": _with_semantic_styles(
         {
@@ -1021,9 +1016,6 @@ custom_props: dict[str, dict[str, TypeGenerator]] = {
             "highlightNode": function_props,
             "structuralEdits": _static_type("typing.Union[bool, JsonTreeStructuralEditsType]"),
         }
-    ),
-    "MediaQuery": _with_style(
-        {"queries": _static_type("typing.Mapping[str, str]"), "results": _static_type("typing.Mapping[str, bool]")}
     ),
     "*": _with_style({}),
     "Alert": _with_semantic_styles({}),
@@ -1553,6 +1545,7 @@ for _component_name in sorted(_shared_imports.keys() | _local_imports.keys()):
     _imports: list[str] = []
     _shared = sorted(_shared_imports.get(_component_name, ()))
     if _shared:
-        _imports.append(f"from ._types import {', '.join(_shared)}  # noqa: F401")
+        _reexports = ", ".join(f"{name} as {name}" for name in _shared)
+        _imports.append(f"from ._types import {_reexports}  # noqa: F401")
     _imports.extend(_local_imports.get(_component_name, ()))
     custom_imports[_component_name] = _imports

@@ -173,11 +173,31 @@ for (const statement of entry.statements) {
 
 const metadata = JSON.parse(fs.readFileSync(filename, "utf8"));
 for (const [componentPath, component] of Object.entries(metadata)) {
+    const source = program.getSourceFile(path.resolve(componentPath));
+    if (!source?.symbol) throw new Error(`No source module for ${componentPath}`);
+    const exported = checker.getExportsOfModule(source.symbol).find((symbol) => symbol.name === "default");
+    const signature = exported && symbolType(exported, source).getCallSignatures()[0];
+    const props = signature?.getParameters()[0];
+    if (!props) throw new Error(`No component props for ${componentPath}`);
+    const propsType = symbolType(props, source);
     const defaults = persistence.get(component.displayName);
     if (defaults) {
         for (const name of ["persistence", "persistence_type", "persisted_props", ...defaults]) {
             if (!component.props[name]) throw new Error(`Unknown persistence field: ${component.displayName}.${name}`);
         }
+        const allowed = new Set(defaults);
+        const persistedSymbol = propsType.getProperty("persisted_props");
+        if (persistedSymbol) {
+            const persistedType = stripNullish(symbolType(persistedSymbol, source));
+            if (checker.isArrayType(persistedType)) {
+                const elemType = stripNullish(checker.getTypeArguments(persistedType)[0]);
+                const members = elemType.isUnion() ? elemType.types : [elemType];
+                if (members.length && members.every((m) => Boolean(m.flags & ts.TypeFlags.StringLiteral))) {
+                    for (const m of members) allowed.add(m.value);
+                }
+            }
+        }
+        const allowedFields = [...allowed];
         component.persistedProps = defaults;
         component.props.persisted_props.defaultValue = {
             value: JSON.stringify(defaults),
@@ -187,9 +207,9 @@ for (const [componentPath, component] of Object.entries(metadata)) {
             name: "arrayOf",
             value: {
                 name: "enum",
-                value: defaults.map((field) => ({ value: `'${field}'`, computed: false })),
+                value: allowedFields.map((field) => ({ value: `'${field}'`, computed: false })),
             },
-            raw: `Array<${defaults.map((field) => JSON.stringify(field)).join(" | ")}>`,
+            raw: `Array<${allowedFields.map((field) => JSON.stringify(field)).join(" | ")}>`,
         };
         component.props.persistence_type.defaultValue = {
             value: "'local'",
@@ -198,13 +218,6 @@ for (const [componentPath, component] of Object.entries(metadata)) {
         persistence.delete(component.displayName);
     } else if (component.props.persistence)
         throw new Error(`Missing persistence registration: ${component.displayName}`);
-    const source = program.getSourceFile(path.resolve(componentPath));
-    if (!source?.symbol) throw new Error(`No source module for ${componentPath}`);
-    const exported = checker.getExportsOfModule(source.symbol).find((symbol) => symbol.name === "default");
-    const signature = exported && symbolType(exported, source).getCallSignatures()[0];
-    const props = signature?.getParameters()[0];
-    if (!props) throw new Error(`No component props for ${componentPath}`);
-    const propsType = symbolType(props, source);
     for (const [name, prop] of Object.entries(component.props)) {
         // These large upstream maps already have generated Semantic DOM/CSS
         // contracts in dash_prop_typing; do not expand them a second time.

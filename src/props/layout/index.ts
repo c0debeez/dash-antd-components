@@ -254,6 +254,8 @@ export interface SiderResizeConfig {
 export interface SiderProps extends DashBaseProps, CommonProps, PersistenceProps {
     /** Content rendered inside the sidebar. */
     children?: React.ReactNode;
+    /** Persisted Sider properties. Default: ["collapsed"]. */
+    persisted_props?: Array<"collapsed" | "width">;
     /** Whether the sidebar can be collapsed. Default: false */
     collapsible?: AntdSiderProps["collapsible"];
     /** Current collapsed state. */

@@ -200,6 +200,8 @@ semanticDOM.Timeline = {
 semanticDOM.ModalConfirm = structuredClone(semanticDOM.Modal);
 const marqueeSlots = Object.fromEntries(["root", "content", "group", "item", "fade"].map((key) => [key, null]));
 semanticDOM.Marquee = { classNames: marqueeSlots, styles: marqueeSlots };
+const scrollAreaSlots = Object.fromEntries(["root", "content"].map((key) => [key, null]));
+semanticDOM.ScrollArea = { classNames: scrollAreaSlots, styles: scrollAreaSlots };
 const jsonTreeSlots = Object.fromEntries(
     [
         "root",

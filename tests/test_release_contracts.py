@@ -45,16 +45,29 @@ def test_public_component_inventory_is_synchronized():
     metadata = component_metadata()
     exports = typescript_exports()
 
-    assert len(dac.__all__) == 145
+    assert len(dac.__all__) == 141
     assert {"SheetSwitcher", "SheetExport"}.isdisjoint(dac.__all__)
     assert len(dac.__all__) == len(set(dac.__all__))
     assert set(dac.__all__) == set(_imports_.__all__) == set(metadata) == exports
     assert {"Chart", "Sheet"} <= exports
     assert "Mermaid" not in exports
-    assert {"Shortcut", "MediaQuery", "SizeObserver", "ViewObserver", "ScrollArea", "Marquee", "Command"} <= exports
+    assert {"ScrollArea", "Marquee", "Command"} <= exports
     assert {"JsonTree", "JsonViewer"} <= exports
-    assert {"AlertErrorBoundary", "G2", "S2", "ThemeToken", "LunarCalendar", "PDFViewer", "SliderCaptcha"}.isdisjoint(exports)
-    assert not (PACKAGE / "SliderCaptcha.py").exists()
+    assert {
+        "AlertErrorBoundary",
+        "G2",
+        "S2",
+        "ThemeToken",
+        "LunarCalendar",
+        "PDFViewer",
+        "SliderCaptcha",
+        "Shortcut",
+        "MediaQuery",
+        "SizeObserver",
+        "ViewObserver",
+    }.isdisjoint(exports)
+    for removed in ("SliderCaptcha", "Shortcut", "MediaQuery", "SizeObserver", "ViewObserver"):
+        assert not (PACKAGE / f"{removed}.py").exists()
 
 
 def test_semantic_dom_registry_is_not_packaged():

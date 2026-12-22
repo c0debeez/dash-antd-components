@@ -137,38 +137,3 @@ test('shortcut listeners can target keyup independently of keydown', () => {
     assert.equal(count, 1);
     keys.cleanups.pop()();
 });
-
-test('media query shares one browser subscriber and removes the last listener', () => {
-    let requests = 0;
-    const changes = new Set();
-    const media = {
-        matches: false,
-        addEventListener: (type, callback) => {
-            assert.equal(type, 'change');
-            changes.add(callback);
-        },
-        removeEventListener: (_type, callback) => changes.delete(callback),
-    };
-    const {subscribeMediaQuery} = load('src/utils/mediaQuery.ts', {
-        window: {matchMedia: () => { requests++; return media; }},
-    });
-    const seen = [];
-    const first = subscribeMediaQuery('(prefers-color-scheme: dark)', () => seen.push('first'));
-    const second = subscribeMediaQuery('(prefers-color-scheme: dark)', () => seen.push('second'));
-    assert.equal(requests, 1);
-    assert.equal(changes.size, 1);
-    assert.equal(second.media, first.media);
-    changes.forEach(change => change());
-    first.unsubscribe();
-    changes.forEach(change => change());
-    second.unsubscribe();
-    assert.deepEqual(seen, ['first', 'second', 'second']);
-    assert.equal(changes.size, 0);
-
-    const third = subscribeMediaQuery('(prefers-color-scheme: dark)', () => {});
-    second.unsubscribe();
-    assert.equal(changes.size, 1);
-    third.unsubscribe();
-    assert.equal(changes.size, 0);
-    assert.equal(requests, 2);
-});
