@@ -2,7 +2,7 @@ recursive-include dash_antd_components *.js *.json
 exclude dash_antd_components/semantic-dom.json
 prune tests
 prune docs
-include README.md
+exclude README.md
 include LICENSE
 include dash_antd_components/package-info.json
 include dash_antd_components/py.typed
