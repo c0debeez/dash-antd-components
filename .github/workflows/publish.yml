@@ -3,7 +3,12 @@ name: Publish packages
 on:
   push:
     tags: ['v*.*.*']
-  workflow_dispatch: {} # Build and test only, even when run against a tag.
+  workflow_dispatch:
+    inputs:
+      npm_retry_run_id:
+        description: 'Retry npm only from a failed tag run ID. Leave blank to build and test only.'
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -14,6 +19,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name == 'push' || !inputs.npm_retry_run_id
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -68,23 +74,52 @@ jobs:
           if-no-files-found: error
 
   publish-npm:
-    if: github.event_name == 'push' && github.ref_type == 'tag'
+    if: |
+      !cancelled() && (
+        (github.event_name == 'push' && github.ref_type == 'tag' && needs.build.result == 'success') ||
+        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' &&
+         inputs.npm_retry_run_id != '' && needs.build.result == 'skipped')
+      )
     needs: build
     runs-on: ubuntu-latest
     environment: npm
     permissions:
+      actions: read
       contents: read
       id-token: write
     steps:
+      - name: Verify original release run
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.npm_retry_run_id }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]] || exit 1
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")
+          jq -e '.path == ".github/workflows/publish.yml" and .event == "push" and .conclusion == "failure"' <<< "$run"
+          tag=$(jq -r .head_branch <<< "$run")
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$tag" --jq .sha)
+          [[ "$sha" == "$(jq -r .head_sha <<< "$run")" ]] || exit 1
+          echo "EXPECTED_PACKAGE=dash-ant-design-${tag#v}.tgz" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: npm-package
           path: dist
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.npm_retry_run_id || github.run_id }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
           package-manager-cache: false
-      - run: npm publish dist/*.tgz --access public --registry=https://registry.npmjs.org/ --ignore-scripts
+      - name: Publish npm tarball
+        shell: bash
+        run: |
+          shopt -s nullglob
+          packages=(./dist/*.tgz)
+          [[ ${#packages[@]} == 1 ]] || { echo "Expected one npm tarball"; exit 1; }
+          [[ -z "$EXPECTED_PACKAGE" || "${packages[0]}" == "./dist/$EXPECTED_PACKAGE" ]] || exit 1
+          npm publish "${packages[0]}" --access public --registry=https://registry.npmjs.org/ --ignore-scripts
 
   publish-pypi:
     if: github.event_name == 'push' && github.ref_type == 'tag'
