@@ -5,8 +5,8 @@ on:
     tags: ['v*.*.*']
   workflow_dispatch:
     inputs:
-      npm_retry_run_id:
-        description: 'Retry npm only from a failed tag run ID. Leave blank to build and test only.'
+      npm_retry_tag:
+        description: 'Retry npm only from a release tag (e.g. v0.2.0). Leave blank to build and test only.'
         type: string
         required: false
 
@@ -19,12 +19,18 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name == 'push' || !inputs.npm_retry_run_id
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      - name: Validate npm retry tag
+        if: inputs.npm_retry_tag != ''
+        env:
+          TAG: ${{ inputs.npm_retry_tag }}
+        run: |
+          [[ "$GITHUB_REF" == refs/heads/master && "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.npm_retry_tag && format('refs/tags/{0}', inputs.npm_retry_tag) || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -33,6 +39,8 @@ jobs:
         with:
           python-version: '3.13'
       - name: Verify package versions and release tag
+        env:
+          RELEASE_TAG: ${{ inputs.npm_retry_tag || (github.event_name == 'push' && github.ref_name) || '' }}
         run: |
           uv run --no-project python - <<'PY'
           import json, os, re, tomllib
@@ -43,8 +51,7 @@ jobs:
           version = npm["version"]
           if npm["name"] != python["name"] or version != python["version"]:
               raise SystemExit("package.json and pyproject.toml must agree on name and version")
-          if os.environ["GITHUB_EVENT_NAME"] == "push":
-              tag = os.environ["GITHUB_REF_NAME"]
+          if tag := os.environ["RELEASE_TAG"]:
               if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag) or tag != f"v{version}":
                   raise SystemExit(f"Expected stable release tag v{version}, got {tag}")
           PY
@@ -55,17 +62,20 @@ jobs:
           uv sync --locked --group dev
       - run: pnpm run build
       - run: pnpm test
-      - name: Package npm and Python distributions
+      - name: Package npm tarball
         run: |
           mkdir -p dist/npm
           npm pack --pack-destination dist/npm
-          uv build --no-sources --out-dir dist/pypi
+      - name: Package Python distributions
+        if: inputs.npm_retry_tag == ''
+        run: uv build --no-sources --out-dir dist/pypi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: npm-package
           path: dist/npm/*.tgz
           if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.npm_retry_tag == ''
         with:
           name: python-packages
           path: |
@@ -75,50 +85,32 @@ jobs:
 
   publish-npm:
     if: |
-      !cancelled() && (
-        (github.event_name == 'push' && github.ref_type == 'tag' && needs.build.result == 'success') ||
-        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' &&
-         inputs.npm_retry_run_id != '' && needs.build.result == 'skipped')
-      )
+      (github.event_name == 'push' && github.ref_type == 'tag') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.npm_retry_tag != '')
     needs: build
     runs-on: ubuntu-latest
     environment: npm
     permissions:
-      actions: read
       contents: read
       id-token: write
     steps:
-      - name: Verify original release run
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ inputs.npm_retry_run_id }}
-        run: |
-          [[ "$RUN_ID" =~ ^[0-9]+$ ]] || exit 1
-          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")
-          jq -e '.path == ".github/workflows/publish.yml" and .event == "push" and .conclusion == "failure"' <<< "$run"
-          tag=$(jq -r .head_branch <<< "$run")
-          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
-          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$tag" --jq .sha)
-          [[ "$sha" == "$(jq -r .head_sha <<< "$run")" ]] || exit 1
-          echo "EXPECTED_PACKAGE=dash-ant-design-${tag#v}.tgz" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: npm-package
           path: dist
-          github-token: ${{ github.token }}
-          run-id: ${{ inputs.npm_retry_run_id || github.run_id }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
           package-manager-cache: false
       - name: Publish npm tarball
+        env:
+          TAG: ${{ inputs.npm_retry_tag || github.ref_name }}
         shell: bash
         run: |
           shopt -s nullglob
           packages=(./dist/*.tgz)
           [[ ${#packages[@]} == 1 ]] || { echo "Expected one npm tarball"; exit 1; }
-          [[ -z "$EXPECTED_PACKAGE" || "${packages[0]}" == "./dist/$EXPECTED_PACKAGE" ]] || exit 1
+          [[ "${packages[0]}" == "./dist/dash-ant-design-${TAG#v}.tgz" ]] || exit 1
           npm publish "${packages[0]}" --access public --registry=https://registry.npmjs.org/ --ignore-scripts
 
   publish-pypi:
