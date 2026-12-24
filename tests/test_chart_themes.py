@@ -33,7 +33,7 @@ def test_chart_palette_contrast():
                 assert (high + 0.05) / (low + 0.05) >= (3 if color in palette["colors"] else 4.5)
 
 
-@pytest.mark.parametrize("theme", [*PALETTES, "classicDark", {"color": "#008665", "dacDark": {"color": "#42DEAE"}}])
+@pytest.mark.parametrize("theme", [*PALETTES, "classicDark", {"color": "#008665", "dark": {"color": "#42DEAE"}}])
 def test_chart_theme_serialization(theme):
     chart = dac.Chart(options={"type": "interval", "theme": theme})
     assert json.loads(json.dumps(chart.to_plotly_json()))["props"]["options"]["theme"] == theme

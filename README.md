@@ -76,8 +76,21 @@ chart = dac.Chart(
 )
 ```
 
-For custom colors, pass a dictionary instead of a name, for example
-`{"color": "#008665", "dacDark": {"color": "#42DEAE"}}`.
+For a custom palette, replace `"theme": "default"` with a dictionary.
+Top-level settings apply in both modes. In dark mode, `dark` overrides
+only the settings you specify. Use `color` for a single series and
+`category10` for categorical colors, as in the regional sales chart above.
+
+```python
+chart.options["theme"] = {
+    "color": "#008665",
+    "category10": ["#008665", "#3659C9"],
+    "dark": {
+        "color": "#42DEAE",
+        "category10": ["#42DEAE", "#8FAAFF"],
+    },
+}
+```
 
 ## Documentation
 

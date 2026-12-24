@@ -4,6 +4,7 @@
 
 ### Breaking Changes
 
+- Rename `options["theme"]["dacDark"]` to `options["theme"]["dark"]` in Chart. The old key no longer overrides dark-mode colors.
 - Replace `DirectoryTree(...)` with `Tree(directory=True, ...)`. Use `expandAction` to control directory expansion.
 - Replace `UploadDragger(...)` with `Upload(..., drag=True)`. The `directory` option still controls folder uploads.
 - Replace `TreeSelectNode` children with `TreeSelect(treeData=[...])`. Use nested `children` lists and unique node values.

@@ -82,8 +82,8 @@ export interface ChartSpec {
     labels?: Array<Record<string, any | FunctionProps>>; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Animation configuration or false to disable animation. */
     animate?: boolean | Record<string, any | FunctionProps>; // eslint-disable-line @typescript-eslint/no-explicit-any
-    /** Theme name or partial theme configuration. */
-    theme?: string | Record<string, any | FunctionProps>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    /** Theme name or partial G2 theme with optional dark-mode overrides. */
+    theme?: string | (Record<string, unknown> & { dark?: Record<string, unknown> });
     /** Child specs for views, facets, and layered compositions. */
     children?: ChartSpec[];
     /** Whether marks are clipped to the coordinate bounds. */
