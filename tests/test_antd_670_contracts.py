@@ -1,4 +1,5 @@
 import json
+from importlib import import_module
 from pathlib import Path
 
 import dash_antd_components as dac
@@ -31,8 +32,15 @@ def test_antd_670_generated_python_contracts():
     for component in components:
         json.dumps(component.to_plotly_json())
     package = json.loads((ROOT / "package.json").read_text())
-    assert package["dependencies"]["antd"] == "^6.7.4"
+    assert package["dependencies"]["antd"] == "^6.7.5"
     assert package["devDependencies"]["react"] == "18.3.1"
+
+
+def test_antd_675_semantic_slots():
+    for component, slot in (("Cascader", "clear"), ("InputNumber", "action")):
+        module = import_module(f"dash_antd_components.{component}")
+        assert slot in module.SemanticClassNamesType.__annotations__
+        assert slot in module.SemanticStylesType.__annotations__
 
 
 def test_picker_metadata_accepts_new_slots_and_components():

@@ -2,6 +2,11 @@
 
 ## 0.2.0
 
+### Changed
+
+- Upgrade Ant Design to `6.7.5` for Table filtering and selection fixes, Upload and Form fixes, and improved accessibility and large-list performance.
+- Include Cascader `clear` and InputNumber `action` in the generated Python types for `classNames` and `styles`.
+
 ### Breaking Changes
 
 - Rename `options["theme"]["dacDark"]` to `options["theme"]["dark"]` in Chart. The old key no longer overrides dark-mode colors.

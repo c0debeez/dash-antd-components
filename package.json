@@ -92,7 +92,7 @@
         "@dnd-kit/abstract": "^0.5.1",
         "@dnd-kit/dom": "^0.5.1",
         "@dnd-kit/react": "^0.5.1",
-        "antd": "^6.7.4",
+        "antd": "^6.7.5",
         "antd-img-crop": "^4.30.0",
         "dayjs": "^1.11.23",
         "dompurify": "^3.4.13",
