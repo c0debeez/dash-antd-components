@@ -476,7 +476,7 @@ testing = [
 
 [[package]]
 name = "dash-ant-design"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "." }
 dependencies = [
     { name = "dash" },
@@ -494,7 +494,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "dash", specifier = ">=3.0.0" }]
+requires-dist = [{ name = "dash", specifier = ">=4.5.0" }]
 
 [package.metadata.requires-dev]
 browser = [{ name = "dash", extras = ["testing"] }]

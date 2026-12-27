@@ -7,6 +7,7 @@ import pytest
 from dash import Dash, Input, Output, html
 
 import dash_antd_components as dac
+from tests.browser_server import start_react19_app
 
 if os.getenv("DAC_BROWSER_TESTS") == "1":
     from selenium.webdriver.common.by import By
@@ -28,7 +29,7 @@ def test_shared_json_controls(dash_duo):
     }
     app = Dash(__name__)
     app.layout = html.Div([dac.JsonViewer(id="viewer", **props), dac.JsonTree(id="tree", **props)])
-    dash_duo.start_server(app)
+    start_react19_app(dash_duo, app)
     driver = dash_duo.driver
     driver.execute_script("""
         Object.defineProperty(navigator, 'clipboard', {value: {writeText: async text => {window.copied = text;}}});
@@ -73,7 +74,7 @@ def test_json_viewer_interactions(dash_duo):
         Input("viewer", "selectedPath"),
         Input("viewer", "eventData"),
     )
-    dash_duo.start_server(app)
+    start_react19_app(dash_duo, app)
     driver = dash_duo.driver
     wait = WebDriverWait(driver, 10)
     row = "#viewer[data-dac-json-viewer] .dac-json-viewer-row"

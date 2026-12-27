@@ -1,6 +1,6 @@
 {
     "name": "dash-ant-design",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "A dash component library based on ant design",
     "main": "dash_antd_components/dash_antd_components.js",
     "unpkg": "dash_antd_components/dash_antd_components.js",
@@ -37,7 +37,7 @@
         "build": "pnpm run build:js && pnpm run build:backends",
         "watch": "pnpm run build:js::dev --watch",
         "test": "uv run --package dash-ant-design --group dev pytest -q",
-        "test:browser": "DAC_BROWSER_TESTS=1 uv run --isolated --group dev --group browser pytest -q --headless tests/test_json_viewer_browser.py",
+        "test:browser": "DAC_BROWSER_TESTS=1 uv run --isolated --group dev --group browser pytest -q --headless tests/test_json_viewer_browser.py tests/test_react19_browser.py",
         "format": "pnpm prettier --write src --ignore-path=.prettierignore",
         "lint": "pnpm prettier src/ --list-different && pnpm eslint src/",
         "dist": "rimraf dist/ && uv build --package dash-ant-design --no-sources",
@@ -49,8 +49,8 @@
     "devDependencies": {
         "@plotly/webpack-dash-dynamic-import": "^1.3.0",
         "@types/lodash": "^4.17.27",
-        "@types/react": "^18.3.0",
-        "@types/react-dom": "^18.3.0",
+        "@types/react": "^19.2.0",
+        "@types/react-dom": "^19.2.0",
         "@typescript-eslint/eslint-plugin": "^8.63.0",
         "@typescript-eslint/parser": "^8.63.0",
         "css-loader": "^6.11.0",
@@ -62,9 +62,9 @@
         "prettier": "^3.9.4",
         "prop-types": "^15.8.1",
         "pyright": "^1.1.406",
-        "react": "18.3.1",
+        "react": "19.2.4",
         "react-docgen": "^5.4.0",
-        "react-dom": "18.3.1",
+        "react-dom": "19.2.4",
         "rimraf": "^6.1.3",
         "style-loader": "^3.3.4",
         "terser-webpack-plugin": "^5.6.1",
@@ -74,8 +74,8 @@
         "webpack-cli": "^6.0.1"
     },
     "peerDependencies": {
-        "react": "^18.3.1 || ^19.0.0",
-        "react-dom": "^18.3.1 || ^19.0.0"
+        "react": "^19.2.4",
+        "react-dom": "^19.2.4"
     },
     "author": "Ethan Zhang <ethan.zhang2016@gmail.com>",
     "license": "MIT",

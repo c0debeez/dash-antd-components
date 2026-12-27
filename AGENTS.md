@@ -8,10 +8,10 @@ This file is the operational handoff for agents working in this repository. Read
 - The docs app and Vercel configuration live in the separate `dac-docs` repository. A local `docs` symlink is optional and ignored by Git. The docs repository has its own Python and JavaScript environments and uses the built component checkout in editable mode locally. Vercel installs the component from PyPI. The splash plugin stays pinned to PyPI. Do not add docs dependencies to the component's published runtime requirements.
 - Do not commit or stage changes unless explicitly asked; leave the worktree dirty and summarize your edits (files touched, commands run, remaining failures) in your final handoff message.
 - Work with edits already present in a file. Do not use `git checkout --`, `git reset --hard`, or broad generated-file cleanup.
-- Current package version is `0.2.0`; the React package is `dash-ant-design` and the Python namespace is `dash_antd_components`.
-- Ant Design is pinned to `^6.7.5`. The component requires Dash `>=3.0.0`, builds against React/ReactDOM `18.3.1` and React 18 type definitions, and does not change Dash's selected React runtime on import. React 19 remains optional. Docs development and tests pin Dash `4.5.2`, default to React `18.3.1` and require Python `>=3.13`. PDFViewer and its dependencies/resources/examples are removed; do not restore them.
+- Current package version is `0.3.0`; the React package is `dash-ant-design` and the Python namespace is `dash_antd_components`.
+- Ant Design is pinned to `^6.7.5`. The component requires Dash `>=4.5.0`, React and ReactDOM `19.2.4` and React 19 types. Importing DAC selects React and ReactDOM 19.2.4 process-wide. Docs development and tests pin Dash `4.5.2` and require Python `>=3.13`. PDFViewer and its dependencies/resources/examples are removed; do not restore them.
 - Devtools Plus is a docs-only dependency installed from PyPI. Use the upstream release without vendoring or a Git/path source override.
-- Start docs development with `uv run --group dev poe serve` from the documentation repository. The Python launcher and Vercel both serve the wrapped `app:app` ASGI entrypoint.
+- Start docs development with `uv run --no-sync poe serve` from the documentation repository. The Python launcher and Vercel both serve the wrapped `app:app` ASGI entrypoint.
 - G6, L7, and X6 sources/docs/tests are currently removed in the worktree. Treat this as existing project direction, not collateral to restore.
 - Legacy public compound wrappers are being removed in favor of modern JSON APIs: Tabs `items`, Collapse `items`, Timeline `items`, Menu `items`, Table `columns`, and Tree `treeData`. Do not remove legitimate child APIs such as Layout, Card, Skeleton, Typography, or Table summary components.
 
@@ -37,7 +37,7 @@ This file is the operational handoff for agents working in this repository. Read
 
 ## Technology Stack
 
-- TypeScript 5.9, React 18 build/type baseline with React 19-compatible wrappers, Ant Design 6.7
+- TypeScript 5.9, React 19 build/type baseline, Ant Design 6.7
 - Plotly Dash component generation through `dash-generate-components`
 - Webpack 5 with `@plotly/webpack-dash-dynamic-import`
 - AntV G2 and S2 exposed as the lazy `Chart` and `Sheet` extensions, plus Infographic

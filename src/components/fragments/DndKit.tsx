@@ -628,11 +628,7 @@ export const Sortable = ({
             element.style.touchAction = previousTouchAction;
         };
     }, [element, fullyDisabled, hasHandle, isDragging, renderedElement]);
-    const childRef = child
-        ? ((Number.parseInt(React.version, 10) >= 19
-              ? (child.props as { ref?: React.Ref<Element> }).ref
-              : (child as unknown as { ref?: React.Ref<Element> }).ref) ?? null)
-        : null;
+    const childRef = child ? (child.props as { ref?: React.Ref<Element> }).ref : null;
     const childRefCleanup = useRef<(() => void) | null>(null);
     const composedRef = useCallback(
         (node: Element | null) => {

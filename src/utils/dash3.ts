@@ -208,18 +208,12 @@ export const newRenderDashComponents = (
     return newProps;
 };
 
-/** Apply persistence settings based on React version */
+/** Dash reads persistence defaults separately from React props. */
 export const setPersistence = <P>(
-    Component: React.ComponentType<P> & { defaultProps?: unknown; dashPersistence?: unknown },
+    Component: React.ComponentType<P> & { dashPersistence?: unknown },
     props: string[] = ["value"]
 ): void => {
-    const persistence = { persisted_props: props, persistence_type: "local" };
-
-    if (parseFloat(React.version.substring(0, React.version.lastIndexOf("."))) < 18.3) {
-        (Component as unknown as { defaultProps?: typeof persistence }).defaultProps = persistence;
-    } else {
-        Component.dashPersistence = persistence;
-    }
+    Component.dashPersistence = { persisted_props: props, persistence_type: "local" };
 };
 
 /** Get the loading state for the current component */

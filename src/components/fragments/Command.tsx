@@ -75,7 +75,7 @@ const Command = ({
     const lastFocus = useRef<HTMLElement | null>(null);
     const panelRef = useRef<HTMLDivElement>(null);
     const activeOption = useRef<HTMLDivElement>(null);
-    const timer = useRef<ReturnType<typeof setTimeout>>();
+    const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
     const selectCount = useRef(n_selects ?? 0);
 
     useLayoutEffect(() => {

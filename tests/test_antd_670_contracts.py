@@ -33,7 +33,7 @@ def test_antd_670_generated_python_contracts():
         json.dumps(component.to_plotly_json())
     package = json.loads((ROOT / "package.json").read_text())
     assert package["dependencies"]["antd"] == "^6.7.5"
-    assert package["devDependencies"]["react"] == "18.3.1"
+    assert package["devDependencies"]["react"] == "19.2.4"
 
 
 def test_antd_675_semantic_slots():

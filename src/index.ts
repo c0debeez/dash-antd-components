@@ -1,3 +1,4 @@
+import React from "react";
 import Affix from "components/core/other/Affix";
 import Alert from "components/core/feedback/Alert";
 import Anchor from "components/core/navigation/Anchor";
@@ -196,6 +197,13 @@ setPersistence(Transfer, ["targetKeys"]);
 setPersistence(Tree, ["selectedKeys", "checkedKeys", "expandedKeys"]);
 setPersistence(TreeSelect, ["value"]);
 setPersistence(Upload, ["fileList"]);
+
+if (typeof document !== "undefined" && Number.parseInt(React.version, 10) < 19) {
+    const warning = document.createElement("div");
+    warning.setAttribute("role", "alert");
+    warning.textContent = `Dash Ant Design requires React 19 (found ${React.version}). Use Dash >=4.5 and set REACT_VERSION=19.2.4 before starting the app.`;
+    document.body.prepend(warning);
+}
 
 export {
     Affix,

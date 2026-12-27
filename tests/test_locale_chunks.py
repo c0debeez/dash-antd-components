@@ -36,7 +36,7 @@ def test_antd_locale_chunks_registered_for_dash():
     )
 
 
-def test_locale_chunk_measurement_reports_merged_lazy_assets():
+def test_locale_chunk_measurement_reports_lazy_assets():
     result = subprocess.run(
         ["node", str(ROOT / "scripts/measure-locale-chunks.mjs"), "--json"],
         cwd=ROOT,
@@ -47,6 +47,5 @@ def test_locale_chunk_measurement_reports_merged_lazy_assets():
     current = json.loads(result.stdout)["current"]
     antd_loader = (ROOT / "src/utils/localeLoaders.ts").read_text(encoding="utf-8")
     expected_chunks = set(re.findall(r'webpackChunkName: "(async-locale-[^"]+)"', antd_loader))
-    assert current["antDesign"]["count"] == len(expected_chunks)
-    assert current["media"]["count"] == 0
-    assert current["total"]["count"] == current["antDesign"]["count"] + current["media"]["count"]
+    assert current["count"] == len(expected_chunks)
+    assert current["bytes"] > current["gzipBytes"] > 0

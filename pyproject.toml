@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dash-ant-design"
-version = "0.2.0"
+version = "0.3.0"
 description = "Ant Design components for Plotly Dash"
 authors = [{ name = "C0deBeez", email = "ethan.zhang2016@gmail.com" }]
 license = "MIT"
@@ -12,7 +12,7 @@ license-files = ["LICENSE"]
 classifiers = ["Framework :: Dash", "Framework :: Flask"]
 requires-python = ">=3.10"
 dependencies = [
-    "dash>=3.0.0"
+    "dash>=4.5.0"
 ]
 
 [project.urls]

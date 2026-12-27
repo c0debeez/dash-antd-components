@@ -18,7 +18,9 @@ Dash Ant Design brings 150+ components to [Plotly Dash](https://dash.plotly.com/
 pip install dash-ant-design
 ```
 
-Requires Python 3.10+ and Dash 3.0+. Import the package as `dash_antd_components`.
+Requires Python 3.10+ and Dash 4.5+. Import `dash_antd_components` before creating
+the Dash app. Importing the package selects React and ReactDOM 19.2.4 for all Dash
+apps in the process, overriding any earlier `REACT_VERSION` selection.
 
 ## Quickstart
 

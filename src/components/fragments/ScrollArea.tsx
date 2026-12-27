@@ -62,12 +62,12 @@ const ScrollArea = (props: ScrollAreaProps) => {
     const isLoading = getLoadingState(loading_state);
     const viewport = useRef<HTMLDivElement>(null);
     const content = useRef<HTMLDivElement>(null);
-    const boundaries = useRef<{ atTop: boolean; atBottom: boolean }>();
+    const boundaries = useRef<{ atTop: boolean; atBottom: boolean }>(undefined);
     const followBottom = useRef(true);
-    const anchor = useRef<ReturnType<typeof anchorOf>>();
-    const pendingScroll = useRef<() => boolean>();
-    const reconcile = useRef<() => void>();
-    const publishedFollowing = useRef<boolean>();
+    const anchor = useRef<ReturnType<typeof anchorOf>>(undefined);
+    const pendingScroll = useRef<() => boolean>(undefined);
+    const reconcile = useRef<() => void>(undefined);
+    const publishedFollowing = useRef<boolean>(undefined);
     const canFollow = autoScroll && orientation !== "horizontal";
     const threshold = Math.max(edgeTolerance, positive(bottomThreshold));
     const thresholdRef = useRef(threshold);

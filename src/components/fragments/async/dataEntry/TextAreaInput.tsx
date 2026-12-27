@@ -20,8 +20,8 @@ const TextAreaInput = ({
 }: TextAreaInputProps) => {
     const inputRef = useRef<TextAreaRef>(null);
     const getInput = () => inputRef.current?.resizableTextArea?.textArea;
-    const lastInsertion = useRef<string | number>();
-    const lastFocus = useRef<string | number>();
+    const lastInsertion = useRef<string | number>(undefined);
+    const lastFocus = useRef<string | number>(undefined);
     const reported = useRef(selection);
     const [composing, setComposing] = useState(false);
     const initial = useRef(props.defaultValue ?? "");

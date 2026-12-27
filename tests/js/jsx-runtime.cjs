@@ -13,6 +13,24 @@ const compiled = ts.transpileModule(fs.readFileSync('src/utils/jsxRuntime.ts', '
 new Function('module', 'exports', 'require', compiled)(runtime, runtime.exports, require);
 const {jsx, jsxs, jsxDEV, Fragment} = runtime.exports;
 
+test('the Dash runtime handles static JSX without flattening dynamic arrays or losing null', () => {
+    const calls = [];
+    const host = (type, props, key) => {
+        calls.push(type);
+        return React.createElement(type, {...props, key});
+    };
+    const adapter = {};
+    new Function('exports', 'require', 'window', compiled)(adapter, require, {
+        ReactJSXRuntime: {jsx: host, jsxs: host},
+    });
+    const children = ['only child'];
+    assert.equal(adapter.jsx('div', {children}).props.children, children);
+    assert.equal(adapter.jsx('div', {children: null}).props.children, null);
+    assert.equal(adapter.jsx('span', {children: 'title'}, 'a').key, 'a');
+    adapter.jsxs('article', {children: ['title', 'body']});
+    assert.deepEqual(calls, ['span', 'article']);
+});
+
 test('JSX creates elements and refs using the host React without mutating props', () => {
     const Component = React.forwardRef(() => null);
     const ref = React.createRef();
@@ -20,7 +38,7 @@ test('JSX creates elements and refs using the host React without mutating props'
     const result = jsx(Component, props, 'new');
     const expected = React.createElement(Component, {...props, key: 'new'});
     assert.equal(result.$$typeof, expected.$$typeof);
-    assert.equal(Number(React.version.split('.')[0]) >= 19 ? result.props.ref : result.ref, ref);
+    assert.equal(result.props.ref, ref);
     assert.equal(result.key, 'new');
     assert.deepEqual(result.props, expected.props);
     assert.equal(props.key, 'old');

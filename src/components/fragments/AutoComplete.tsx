@@ -39,7 +39,7 @@ const AutoComplete = (props: AutoCompleteProps) => {
     const renderedChildren =
         children == null
             ? children
-            : React.cloneElement<{ style?: React.CSSProperties }>(renderRefableSlot(children), {
+            : React.cloneElement(renderRefableSlot(children) as React.ReactElement<{ style?: React.CSSProperties }>, {
                   style: { display: "block", width: "100%" },
               });
     const resolvedStyle = resolvedAntdProps.style;

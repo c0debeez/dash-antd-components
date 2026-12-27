@@ -43,17 +43,7 @@ const measure = (directory) => {
     if (!existsSync(directory)) {
         throw new Error(`Build directory does not exist: ${directory}`);
     }
-    const antDesign = summarize(directory, /^async-locale-[a-z-]+\.js$/);
-    const media = summarize(directory, /^async-media-locale-[a-z-]+\.js$/);
-    return {
-        antDesign,
-        media,
-        total: {
-            count: antDesign.count + media.count,
-            bytes: antDesign.bytes + media.bytes,
-            gzipBytes: antDesign.gzipBytes + media.gzipBytes,
-        },
-    };
+    return summarize(directory, /^async-locale-[a-z-]+\.js$/);
 };
 
 const current = measure(join(root, "dash_antd_components"));
@@ -64,17 +54,15 @@ if (json) {
 } else {
     const print = (label, result) => {
         console.log(
-            `${label}: ${result.total.count} chunks, ${result.total.bytes} bytes, ${result.total.gzipBytes} gzip bytes`
+            `${label}: ${result.count} chunks, ${result.bytes} bytes, ${result.gzipBytes} gzip bytes`
         );
-        console.log(`  Ant Design/Day.js: ${result.antDesign.count} chunks, ${result.antDesign.gzipBytes} gzip bytes`);
-        console.log(`  Standalone Video.js: ${result.media.count} chunks, ${result.media.gzipBytes} gzip bytes`);
     };
     print("Current", current);
     if (comparison) {
         print("Comparison", comparison);
         console.log(
-            `Difference: ${comparison.total.count - current.total.count} chunks, ` +
-                `${comparison.total.gzipBytes - current.total.gzipBytes} gzip bytes`
+            `Difference: ${comparison.count - current.count} chunks, ` +
+                `${comparison.gzipBytes - current.gzipBytes} gzip bytes`
         );
     }
 }

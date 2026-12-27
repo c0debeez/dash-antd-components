@@ -1,10 +1,23 @@
 import React from "react";
 
-// Dependencies must create elements with Dash's runtime React, including its ref semantics.
-export const jsx = (type: React.ElementType, props: Record<string, unknown> | null, key?: React.Key) =>
-    React.createElement(type, key === undefined ? props : { ...props, key });
+type CreateElement = (
+    type: React.ElementType,
+    props: Record<string, unknown> | null,
+    key?: React.Key
+) => React.ReactElement;
+const host =
+    typeof window === "undefined"
+        ? undefined
+        : (window as Window & { ReactJSXRuntime?: { jsx: CreateElement; jsxs: CreateElement } }).ReactJSXRuntime;
+
+export const jsx: CreateElement = (type, props, key) => {
+    // Dash's shim spreads arrays and drops null children. Preserve dynamic lists and explicit nulls.
+    if (host && !Array.isArray(props?.children) && props?.children !== null) return host.jsx(type, props, key);
+    return React.createElement(type, key === undefined ? props : { ...props, key });
+};
 
 export const jsxs = (type: React.ElementType, props: Record<string, unknown> | null, key?: React.Key) => {
+    if (host && Array.isArray(props?.children)) return host.jsxs(type, props, key);
     const { children, ...config } = props ?? {};
     if (key !== undefined) config.key = key;
     // Preserve dynamic child arrays while passing static JSX siblings separately.

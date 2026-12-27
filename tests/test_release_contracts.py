@@ -12,6 +12,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 import dash_antd_components as dac
+import pytest
 from dash_antd_components import _imports_
 from packaging.requirements import Requirement
 
@@ -281,12 +282,12 @@ def test_package_versions_are_synchronized():
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
 
     assert package["version"] == package_info["version"] == dac.__version__ == version("dash-ant-design")
-    assert package["peerDependencies"]["react"] == "^18.3.1 || ^19.0.0"
-    assert package["peerDependencies"]["react-dom"] == "^18.3.1 || ^19.0.0"
-    assert package["devDependencies"]["react"] == package["devDependencies"]["react-dom"] == "18.3.1"
-    assert package["devDependencies"]["@types/react"].startswith("^18.")
-    assert package["devDependencies"]["@types/react-dom"].startswith("^18.")
-    assert '"dash>=3.0.0"' in pyproject
+    assert package["peerDependencies"]["react"] == "^19.2.4"
+    assert package["peerDependencies"]["react-dom"] == "^19.2.4"
+    assert package["devDependencies"]["react"] == package["devDependencies"]["react-dom"] == "19.2.4"
+    assert package["devDependencies"]["@types/react"].startswith("^19.")
+    assert package["devDependencies"]["@types/react-dom"].startswith("^19.")
+    assert '"dash>=4.5.0"' in pyproject
 
 
 def test_javascript_bundle_externalizes_react():
@@ -298,57 +299,41 @@ def test_javascript_bundle_externalizes_react():
     assert "node_modules/react-dom/cjs/react-dom-client" not in bundle
 
 
-def test_dash_requirement_supports_dash_3_and_later():
+def test_dash_requirement_requires_react_19_capable_renderer():
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     requirement = re.search(r'"(dash>=[^"]+)"', pyproject)
     assert requirement is not None
     specifier = Requirement(requirement.group(1)).specifier
-    for version in ("2.18.2", "3.0.0rc1"):
+    for version in ("2.18.2", "3.4.0", "4.4.1", "4.5.0rc2"):
         assert not specifier.contains(version, prereleases=True)
-    for version in ("3.0.0", "3.4.0", "4.4.1", "4.5.0rc0", "4.5.0rc2", "4.5.0", "4.6.0"):
+    for version in ("4.5.0", "4.6.0"):
         assert specifier.contains(version, prereleases=True)
 
 
-def test_import_preserves_dash_default_runtime():
+@pytest.mark.parametrize("initial_version", [None, "18.3.1", "19.2.4"])
+def test_import_selects_react_19(initial_version):
     environment = dict(os.environ)
-    environment.pop("REACT_VERSION", None)
+    if initial_version is None:
+        environment.pop("REACT_VERSION", None)
+    else:
+        environment["REACT_VERSION"] = initial_version
+
     result = subprocess.run(
         [
             sys.executable,
             "-c",
-            "from copy import deepcopy; from dash import _dash_renderer; "
-            "before = deepcopy(_dash_renderer._js_dist_dependencies); "
-            "import dash_antd_components; assert before == _dash_renderer._js_dist_dependencies; "
-            "print(_dash_renderer._js_dist_dependencies[0]['relative_package_path']['prod'])",
+            "from dash import _dash_renderer; import dash_antd_components; "
+            "print(_dash_renderer._js_dist_dependencies[0]['relative_package_path'])",
         ],
         env=environment,
         cwd=ROOT,
         text=True,
         capture_output=True,
-        check=True,
-    )
-    assert "react@18.3.1.min.js" in result.stdout
-    assert "react-dom@18.3.1.min.js" in result.stdout
-
-
-def test_import_preserves_explicit_react_19_runtime():
-    result = subprocess.run(
-        [
-            sys.executable,
-            "-c",
-            "from copy import deepcopy; from dash import _dash_renderer; "
-            "before = deepcopy(_dash_renderer._js_dist_dependencies); "
-            "import dash_antd_components; assert before == _dash_renderer._js_dist_dependencies; "
-            "print(_dash_renderer._js_dist_dependencies[0]['relative_package_path']['prod'])",
-        ],
-        env={**os.environ, "REACT_VERSION": "19.2.4"},
-        cwd=ROOT,
-        text=True,
-        capture_output=True,
     )
     assert result.returncode == 0, result.stderr
-    assert "react@19.2.4.min.js" in result.stdout
-    assert "react-dom@19.2.4.min.js" in result.stdout
+    for name in ("react", "react-dom"):
+        assert f"deps/{name}@19.2.4.min.js" in result.stdout
+        assert f"deps/{name}@19.2.4.js" in result.stdout
 
 
 def test_removed_pdf_viewer_has_no_dependencies_or_resources():

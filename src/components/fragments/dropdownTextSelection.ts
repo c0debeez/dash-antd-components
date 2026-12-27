@@ -24,7 +24,7 @@ export function useDropdownTextSelection(
     setProps: DropdownProps["setProps"]
 ) {
     const regionRef = useRef<HTMLDivElement>(null);
-    const popupPointer = useRef<Event>();
+    const popupPointer = useRef<Event>(undefined);
     const snapshotRef = useRef<SelectionSnapshot | null>(null);
     const [snapshot, setSnapshot] = useState<SelectionSnapshot | null>(null);
     const countRef = useRef(count);

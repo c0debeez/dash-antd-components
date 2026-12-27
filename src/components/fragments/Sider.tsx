@@ -83,10 +83,10 @@ const Sider = ({
     const [committedWidth, setCommittedWidth] = useState<{ source: typeof width; width: number }>();
     const [draft, setDraft] = useState<number>();
     const [size, setSize] = useState({ available: Infinity, actual: 0 });
-    const drag = useRef<Drag>();
+    const drag = useRef<Drag>(undefined);
     const counter = useRef(n_resize_end);
     const initialWidth = useRef(width);
-    const initialMeasuredWidth = useRef<number>();
+    const initialMeasuredWidth = useRef<number>(undefined);
     const { direction, locale } = useContext(ConfigContext);
     const { token } = antdTheme.useToken();
     const config = typeof resizable === "object" && resizable ? resizable : {};

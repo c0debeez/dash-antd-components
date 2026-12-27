@@ -1,5 +1,12 @@
 # Change Log for Dash Ant Design
 
+## 0.3.0
+
+### Breaking Changes
+
+- Require Dash 4.5+. Importing DAC selects React and ReactDOM 19.2.4 process-wide, overriding any earlier `REACT_VERSION` selection.
+- Use the modern JSX transform and React 19 ref handling. Replace legacy persistence defaults with Dash's `dashPersistence`.
+
 ## 0.2.0
 
 ### Changed
