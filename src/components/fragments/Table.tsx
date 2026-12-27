@@ -61,11 +61,13 @@ const EditableCell = ({
     const [error, setError] = useState(false);
     const inputRef = useRef<React.ElementRef<typeof AntdInput>>(null);
     const committing = useRef(false);
-    useEffect(() => {
+    const [sourceText, setSourceText] = useState(text);
+    if (text !== sourceText) {
+        setSourceText(text);
         setDraft(text);
         setEditing(false);
         setError(false);
-    }, [text]);
+    }
     useEffect(() => {
         if (editing) inputRef.current?.focus();
     }, [editing]);

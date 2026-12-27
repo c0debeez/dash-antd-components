@@ -92,7 +92,9 @@ export const useAnchorHashNavigation = ({ items, offsetTop, targetContainer, tar
     const cleanupRef = React.useRef<() => void>(() => undefined);
     const observedLocationRef = React.useRef("");
     const optionsRef = React.useRef<HashNavigationOptions>({ items, offsetTop, targetContainer, targetOffset });
-    optionsRef.current = { items, offsetTop, targetContainer, targetOffset };
+    React.useLayoutEffect(() => {
+        optionsRef.current = { items, offsetTop, targetContainer, targetOffset };
+    }, [items, offsetTop, targetContainer, targetOffset]);
     const itemsSignature = getItemsSignature(items);
 
     const stopNavigation = React.useCallback((clearHighlight = true) => {

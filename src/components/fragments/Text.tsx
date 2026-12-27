@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useCallback } from "react";
+import { useTypographyEvents } from "hooks/useTypographyEvents";
 import Typography from "antd/es/typography";
 import { TextProps } from "props/general/Typography";
 import { getContextPath, getLoadingState } from "utils/dash3";
@@ -33,54 +34,16 @@ const Text = ({
     setProps,
     ...others
 }: TextProps) => {
-    const counters = useRef({ n_copy });
-    const nextCount = useCallback((name: keyof typeof counters.current) => {
-        counters.current[name] += 1;
-        return counters.current[name];
-    }, []);
-    const editingRef = useRef(editing);
-    const ellipsisVisibleRef = useRef(ellipsisVisible);
-    useEffect(() => {
-        editingRef.current = editing;
-    }, [editing]);
-    useEffect(() => {
-        ellipsisVisibleRef.current = ellipsisVisible;
-    }, [ellipsisVisible]);
-    useEffect(() => {
-        if (ellipsis || !ellipsisVisibleRef.current) return;
-
-        ellipsisVisibleRef.current = false;
-        setProps?.({ ellipsisVisible: false });
-    }, [ellipsis, setProps]);
+    const { onCopy, onEditableChange, onEditStart, onEditEnd, onEllipsis } = useTypographyEvents({
+        setProps,
+        n_copy,
+        editing,
+        ellipsis,
+        ellipsisVisible,
+    });
     const onClick = useCallback(() => {
         if (!disabled) setProps?.({ n_clicks: n_clicks + 1 });
     }, [disabled, n_clicks, setProps]);
-    const onEditableChange = useCallback(
-        (value: string) => {
-            editingRef.current = false;
-            setProps?.({ editableText: value, editing: false });
-        },
-        [setProps]
-    );
-    const onCopy = useCallback(() => setProps?.({ n_copy: nextCount("n_copy") }), [nextCount, setProps]);
-    const setEditing = useCallback(
-        (value: boolean) => {
-            if (editingRef.current === value) return;
-            editingRef.current = value;
-            setProps?.({ editing: value });
-        },
-        [setProps]
-    );
-    const onEditStart = useCallback(() => setEditing(true), [setEditing]);
-    const onEditEnd = useCallback(() => setEditing(false), [setEditing]);
-    const onEllipsis = useCallback(
-        (visible: boolean) => {
-            if (ellipsisVisibleRef.current === visible) return;
-            ellipsisVisibleRef.current = visible;
-            setProps?.({ ellipsisVisible: visible });
-        },
-        [setProps]
-    );
     const componentPath = getContextPath();
     const Component = Typography.Text as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     return (

@@ -78,11 +78,13 @@ const Command = ({
     const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
     const selectCount = useRef(n_selects ?? 0);
 
-    useLayoutEffect(() => {
-        setQuery(searchValue ?? "");
-        return () => clearTimeout(timer.current);
-    }, [searchValue, debounce]);
-    useLayoutEffect(() => setHighlighted(activeKey), [activeKey]);
+    const [source, setSource] = useState({ searchValue, debounce, activeKey });
+    if (source.searchValue !== searchValue || !Object.is(source.debounce, debounce) || source.activeKey !== activeKey) {
+        setSource({ searchValue, debounce, activeKey });
+        if (source.searchValue !== searchValue || !Object.is(source.debounce, debounce)) setQuery(searchValue ?? "");
+        if (source.activeKey !== activeKey) setHighlighted(activeKey);
+    }
+    useLayoutEffect(() => () => clearTimeout(timer.current), [searchValue, debounce]);
     useLayoutEffect(() => {
         selectCount.current = n_selects ?? 0;
     }, [n_selects]);

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useDashDraft } from "hooks/useDashDraft";
 import AntdColorPicker from "antd/es/color-picker";
 import { useThrottledCallback } from "hooks/useTiming";
 import { ColorPickerProps } from "props/dataEntry/ColorPicker";
@@ -68,7 +69,7 @@ const ColorPicker = (props: ColorPickerProps) => {
             renderDashSlotAtPath(resolvedPanelRender(...args), panelRenderPath);
     }
     const [localValue, setLocalValue] = useState<unknown>(value ?? defaultValue);
-    const [popupOpen, setPopupOpen] = useState(Boolean(open));
+    const [popupOpen, setPopupOpen] = useDashDraft<boolean | undefined>(open, Boolean(open), true);
     const lastSyncedValueRef = useRef(value);
 
     useEffect(() => {
@@ -77,11 +78,6 @@ const ColorPicker = (props: ColorPickerProps) => {
             setLocalValue(value);
         }
     }, [value]);
-    useEffect(() => {
-        if (open !== undefined) {
-            setPopupOpen(open);
-        }
-    }, [open]);
     const { run: scheduleDashChange, cancel: cancelPendingChange } = useThrottledCallback(
         (nextValue: unknown) => {
             setProps?.({ value: nextValue });
@@ -122,7 +118,7 @@ const ColorPicker = (props: ColorPickerProps) => {
             setPopupOpen(nextOpen);
             setProps?.({ open: nextOpen });
         },
-        [setProps]
+        [setPopupOpen, setProps]
     );
     const onClear = useCallback(() => {
         cancelPendingChange();

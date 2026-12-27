@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useCallback } from "react";
+import { useTypographyEvents } from "hooks/useTypographyEvents";
 import Typography from "antd/es/typography";
 import { LinkProps } from "props/general/Typography";
 import { useLinks } from "utils/links";
@@ -31,15 +32,7 @@ const Link = ({
     setProps,
     ...others
 }: LinkProps) => {
-    const counters = useRef({ n_copy });
-    const nextCount = useCallback((name: keyof typeof counters.current) => {
-        counters.current[name] += 1;
-        return counters.current[name];
-    }, []);
-    const editingRef = useRef(editing);
-    useEffect(() => {
-        editingRef.current = editing;
-    }, [editing]);
+    const { onCopy, onEditableChange, onEditStart, onEditEnd } = useTypographyEvents({ setProps, n_copy, editing });
     const componentPath = getContextPath();
     const Component = Typography.Link as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const shouldUseLinkNavigation = href && (!target || target === "_self");
@@ -62,24 +55,6 @@ const Link = ({
         },
         [n_clicks, setProps, disabled, shouldUseLinkNavigation, handleLinkClick]
     );
-    const onEditableChange = useCallback(
-        (value: string) => {
-            editingRef.current = false;
-            setProps?.({ editableText: value, editing: false });
-        },
-        [setProps]
-    );
-    const onCopy = useCallback(() => setProps?.({ n_copy: nextCount("n_copy") }), [nextCount, setProps]);
-    const setEditing = useCallback(
-        (value: boolean) => {
-            if (editingRef.current === value) return;
-            editingRef.current = value;
-            setProps?.({ editing: value });
-        },
-        [setProps]
-    );
-    const onEditStart = useCallback(() => setEditing(true), [setEditing]);
-    const onEditEnd = useCallback(() => setEditing(false), [setEditing]);
     return (
         <Component
             onClickCapture={onClick}

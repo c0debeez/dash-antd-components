@@ -201,7 +201,7 @@ setPersistence(Upload, ["fileList"]);
 if (typeof document !== "undefined" && Number.parseInt(React.version, 10) < 19) {
     const warning = document.createElement("div");
     warning.setAttribute("role", "alert");
-    warning.textContent = `Dash Ant Design requires React 19 (found ${React.version}). Use Dash >=4.5 and set REACT_VERSION=19.2.4 before starting the app.`;
+    warning.textContent = `Dash Ant Design requires React 19 (found ${React.version}). Import dash_antd_components before creating the Dash app and check for later React version overrides.`;
     document.body.prepend(warning);
 }
 

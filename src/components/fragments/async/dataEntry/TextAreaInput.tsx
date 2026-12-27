@@ -24,9 +24,9 @@ const TextAreaInput = ({
     const lastFocus = useRef<string | number>(undefined);
     const reported = useRef(selection);
     const [composing, setComposing] = useState(false);
-    const initial = useRef(props.defaultValue ?? "");
+    const [initial] = useState(props.defaultValue ?? "");
     const { local, change, flush } = useDashValue(
-        props.value === undefined ? initial.current : props.value,
+        props.value === undefined ? initial : props.value,
         props.debounce,
         setProps
     );

@@ -18,11 +18,11 @@ import Spin from "antd/es/spin";
 import antdTheme, { type GlobalToken } from "antd/es/theme";
 import cloneDeep from "lodash/cloneDeep";
 import merge from "lodash/merge";
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useEffectEvent, useMemo, useRef } from "react";
 import type { SheetCellData, SheetProps } from "props/extensions/Sheet";
 import { sanitizeForDash } from "utils/antd";
 import { useDashEventPublisher } from "utils/dashEvents";
-import { getLoadingState } from "utils/dash3";
+import { getDataAndAriaAttributes, getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 import { useDeepCompareSignal } from "utils/useDeepCompareSignal";
 import { useResizeObserver } from "utils/useResizeObserver";
@@ -467,11 +467,10 @@ const Sheet = (props: SheetProps) => {
     const dataCfgRef = useRef(dataCfg);
     const optionsRef = useRef(options);
     const adaptiveRef = useRef(adaptive);
-    const setPropsRef = useRef(setProps);
+    const publish = useEffectEvent((update: Partial<SheetProps>) => setProps?.(update));
     const hasSelection = useRef(Boolean(_selectionState));
     const tokenRef = useRef(token);
     const themeRef = useRef<"dark" | "default">("default");
-    const functionContextRef = useRef<Record<string, unknown> | null>(null);
     const {
         reset: resetEvents,
         emit: emitEvent,
@@ -480,25 +479,19 @@ const Sheet = (props: SheetProps) => {
     } = useDashEventPublisher("s2", events, setProps);
     const emitEventRef = useRef(emitEvent);
     const defaultTheme = getTokenThemeName(token);
-    tokenRef.current = token;
-    themeRef.current = defaultTheme;
-    emitEventRef.current = emitEvent;
-    if (!functionContextRef.current) {
-        functionContextRef.current = {
-            ...S2_FUNCTION_CONSTRUCTORS,
-            get token() {
-                return tokenRef.current;
-            },
-            get theme() {
-                return themeRef.current;
-            },
-            normalizeCell,
-            emit(name: string, detail?: unknown) {
-                emitEventRef.current(name, "interaction", sanitizeForDash(detail));
-            },
-        };
-    }
-    const functionContext = functionContextRef.current;
+    const [functionContext] = React.useState<Record<string, unknown>>(() => ({
+        ...S2_FUNCTION_CONSTRUCTORS,
+        get token() {
+            return tokenRef.current;
+        },
+        get theme() {
+            return themeRef.current;
+        },
+        normalizeCell,
+        emit(name: string, detail?: unknown) {
+            emitEventRef.current(name, "interaction", sanitizeForDash(detail));
+        },
+    }));
     const resolvedThemeCfg = useMemo(
         () =>
             sheetType === "gridAnalysis"
@@ -507,7 +500,6 @@ const Sheet = (props: SheetProps) => {
         [token, themeCfg, themeColor, sheetType]
     );
     const resolvedThemeCfgRef = useRef(resolvedThemeCfg);
-    resolvedThemeCfgRef.current = resolvedThemeCfg;
     const instanceSignal = useDeepCompareSignal({ sheetType });
     const themeSignal = useDeepCompareSignal({ hashId, themeCfg: resolvedThemeCfg });
     const dataSignal = useDeepCompareSignal(dataCfg);
@@ -520,21 +512,18 @@ const Sheet = (props: SheetProps) => {
         theme: themeSignal,
         adaptive: adaptiveSignal,
     });
-    revisions.current = { data: dataSignal, options: optionsSignal, theme: themeSignal, adaptive: adaptiveSignal };
-    dataCfgRef.current = dataCfg;
-    optionsRef.current = options;
-    adaptiveRef.current = adaptive;
-    setPropsRef.current = setProps;
+    React.useLayoutEffect(() => {
+        tokenRef.current = token;
+        themeRef.current = defaultTheme;
+        emitEventRef.current = emitEvent;
+        resolvedThemeCfgRef.current = resolvedThemeCfg;
+        revisions.current = { data: dataSignal, options: optionsSignal, theme: themeSignal, adaptive: adaptiveSignal };
+        dataCfgRef.current = dataCfg;
+        optionsRef.current = options;
+        adaptiveRef.current = adaptive;
+    });
 
-    const forwardedAttributes = useMemo(
-        () =>
-            Object.fromEntries(
-                Object.entries(otherProps).filter(
-                    ([name, value]) => (name.startsWith("data-") || name.startsWith("aria-")) && value != null
-                )
-            ),
-        [otherProps]
-    );
+    const forwardedAttributes = getDataAndAriaAttributes(otherProps);
 
     useEffect(() => {
         const container = rootRef.current;
@@ -584,24 +573,24 @@ const Sheet = (props: SheetProps) => {
                 };
                 if (selectionState.count || hasSelection.current) {
                     hasSelection.current = selectionState.count > 0;
-                    setPropsRef.current?.({ selectionState: hasSelection.current ? selectionState : null });
+                    publish({ selectionState: hasSelection.current ? selectionState : null });
                 }
                 emitEvent("selection:change", "selection", selectionState);
             };
             const onReset = () => {
                 // S2 also publishes GLOBAL_SELECTED with no cells immediately after reset.
-                if (hasSelection.current) setPropsRef.current?.({ selectionState: null });
+                if (hasSelection.current) publish({ selectionState: null });
                 hasSelection.current = false;
                 emitEvent("selection:reset", "selection", { cells: [], count: 0, truncated: false });
             };
             const onSort = (payload: unknown) => {
                 const sortState = normalizeOperation(payload);
-                setPropsRef.current?.({ sortState });
+                publish({ sortState });
                 emitEvent("range:sort", "sort", { operation: sortState.value });
             };
             const onFilter = (payload: unknown) => {
                 const filterState = normalizeOperation(payload);
-                setPropsRef.current?.({
+                publish({
                     filterState,
                 });
                 emitEvent("range:filter", "filter", { operation: filterState.value });

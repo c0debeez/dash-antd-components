@@ -100,15 +100,13 @@ const Upload = (dashProps: UploadRuntimeProps) => {
     const emittedFileList = useRef<unknown[] | undefined>(undefined);
     const externalFileListKey = Array.isArray(fileList) ? `array:${JSON.stringify(fileList)}` : "uncontrolled";
     const synchronizedFileListKey = useRef(externalFileListKey);
-    const externalFileListRef = useRef(fileList);
-    externalFileListRef.current = fileList;
 
     useEffect(() => {
         if (synchronizedFileListKey.current === externalFileListKey) {
             return;
         }
         synchronizedFileListKey.current = externalFileListKey;
-        const nextExternalFileList = externalFileListRef.current;
+        const nextExternalFileList = fileList;
         if (!Array.isArray(nextExternalFileList)) {
             setRuntimeFileList(undefined);
             return;
@@ -126,7 +124,7 @@ const Upload = (dashProps: UploadRuntimeProps) => {
             return;
         }
         setRuntimeFileList(nextExternalFileList);
-    }, [externalFileListKey]);
+    }, [externalFileListKey, fileList]);
 
     UPLOAD_RUNTIME_ONLY_PROPS.forEach((name) => delete componentProps[name]);
     const rawItemRender = componentProps.itemRender;

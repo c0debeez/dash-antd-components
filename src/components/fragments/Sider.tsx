@@ -81,7 +81,8 @@ const Sider = ({
     const [localCollapsed, setLocalCollapsed] = useState(defaultCollapsed);
     const [broken, setBroken] = useState(false);
     const [committedWidth, setCommittedWidth] = useState<{ source: typeof width; width: number }>();
-    const [draft, setDraft] = useState<number>();
+    const [preview, setDraft] = useState<Pick<Drag, "width" | "handle" | "startWidth">>();
+    const draft = preview?.width;
     const [size, setSize] = useState({ available: Infinity, actual: 0 });
     const drag = useRef<Drag>(undefined);
     const counter = useRef(n_resize_end);
@@ -235,13 +236,13 @@ const Sider = ({
                             width: startWidth,
                             handle,
                         };
-                        setDraft(startWidth);
+                        setDraft({ width: startWidth, startWidth, handle });
                     }}
                     onPointerMove={(event) => {
                         const current = drag.current;
                         if (current?.id !== event.pointerId) return;
                         current.width = constrain(current.startWidth + sign * (event.clientX - current.startX));
-                        setDraft(current.width);
+                        setDraft({ width: current.width, startWidth: current.startWidth, handle: current.handle });
                     }}
                     onPointerUp={(event) => {
                         const current = drag.current;
@@ -299,8 +300,8 @@ const Sider = ({
                         commit(next, currentWidth);
                     }}
                 >
-                    {lazy && draft !== undefined && drag.current && (
-                        <ResizeGuide handle={drag.current.handle} offset={sign * (draft - drag.current.startWidth)} />
+                    {lazy && preview !== undefined && (
+                        <ResizeGuide handle={preview.handle} offset={sign * (preview.width - preview.startWidth)} />
                     )}
                 </div>
             )}

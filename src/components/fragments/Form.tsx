@@ -4,15 +4,13 @@ import { FormProps } from "props/dataEntry/Form";
 import { resolveAntdProps, sanitizeForDash } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 
-type ValidationCycle = React.MutableRefObject<{ submissions: number; pending: boolean }>;
-
 const SilentValidation = ({
     publish,
-    cycle,
+    isSubmitting,
     revision,
 }: {
     publish: (valid: boolean) => void;
-    cycle: ValidationCycle;
+    isSubmitting: (defer: boolean) => boolean;
     revision: number;
 }) => {
     const form = AntdForm.useFormInstance();
@@ -23,14 +21,10 @@ const SilentValidation = ({
     );
     useEffect(() => {
         if (snapshot === undefined) return;
-        if (cycle.current.submissions) {
-            // Starting this validation now would invalidate the pending submit.
-            cycle.current.pending = true;
-            return;
-        }
+        if (isSubmitting(true)) return;
         let active = true;
         const finish = (valid: boolean) => {
-            if (active && !cycle.current.submissions) publish(valid);
+            if (active && !isSubmitting(false)) publish(valid);
         };
         if (snapshot.names.length === 0) {
             finish(false);
@@ -45,7 +39,7 @@ const SilentValidation = ({
         return () => {
             active = false;
         };
-    }, [form, snapshot, publish, cycle, revision]);
+    }, [form, snapshot, publish, isSubmitting, revision]);
     return null;
 };
 
@@ -54,9 +48,17 @@ const Form = (props: FormProps) => {
     const { children, fields, loading_state, n_finish_failed, n_submit, setProps, valid, validateOnly, ...antdProps } =
         props;
     const cycle = useRef({ submissions: 0, pending: false });
+    const isSubmitting = useCallback((defer: boolean) => {
+        if (!cycle.current.submissions) return false;
+        // Defer silent validation so it cannot invalidate an active submission.
+        if (defer) cycle.current.pending = true;
+        return true;
+    }, []);
     const [revision, revalidate] = useState(0);
     const validity = useRef({ valid, setProps });
-    validity.current = { valid, setProps };
+    React.useLayoutEffect(() => {
+        validity.current = { valid, setProps };
+    }, [valid, setProps]);
     const publish = useCallback((nextValid: boolean) => {
         const current = validity.current;
         if (nextValid !== current.valid) current.setProps?.({ valid: nextValid });
@@ -123,7 +125,7 @@ const Form = (props: FormProps) => {
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >
             {children}
-            {validateOnly && <SilentValidation publish={publish} cycle={cycle} revision={revision} />}
+            {validateOnly && <SilentValidation publish={publish} isSubmitting={isSubmitting} revision={revision} />}
         </Component>
     );
 };

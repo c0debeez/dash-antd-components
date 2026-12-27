@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent } from "react";
 import type { RefObject } from "react";
 
 const modifiers = ["ctrl", "alt", "shift", "meta", "mod"] as const;
@@ -140,10 +140,7 @@ export function useShortcut(options: ShortcutOptions, onPress: Registration["onP
         scopeRef,
     } = options;
     const signature = JSON.stringify(typeof keys === "string" ? [keys] : keys || []);
-    const handler = useRef(onPress);
-    useEffect(() => {
-        handler.current = onPress;
-    }, [onPress]);
+    const handlePress = useEffectEvent(onPress);
 
     useEffect(() => {
         if (disabled) return;
@@ -156,7 +153,7 @@ export function useShortcut(options: ShortcutOptions, onPress: Registration["onP
         const registration = {
             options: { preventDefault, stopPropagation, allowInInput, repeat, scopeRef },
             shortcuts,
-            onPress: (key: string, event: KeyboardEvent) => handler.current(key, event),
+            onPress: (key: string, event: KeyboardEvent) => handlePress(key, event),
         };
         if (!listeners.size) document.addEventListener(trigger, handleKey);
         listeners.add(registration);

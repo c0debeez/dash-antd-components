@@ -86,7 +86,7 @@ const AsyncPlaceholder = ({ componentName, group, componentProps = {} }: Omit<As
     });
 };
 
-// Dash layout updates can interrupt React 18's Suspense retry during hydration.
+// Dash layout updates can interrupt a Suspense retry during hydration.
 // Retry only while the fallback is mounted, including for null placeholders.
 const AsyncFallback = ({ children, retry }: { children: React.ReactNode; retry: () => void }) => {
     useEffect(() => {

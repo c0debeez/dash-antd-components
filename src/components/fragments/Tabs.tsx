@@ -166,9 +166,7 @@ const Tabs = (props: TabsProps) => {
         hasContextMenu && items?.some((item) => item.key === contextTarget?.key && !item.disabled)
             ? contextTarget
             : null;
-    useEffect(() => {
-        if (contextTarget && !validContextTarget) setContextTarget(null);
-    }, [contextTarget, validContextTarget]);
+    if (contextTarget && !validContextTarget) setContextTarget(null);
     const onTabScroll = useCallback(
         ({ direction }: { direction: "left" | "right" | "top" | "bottom" }) =>
             setProps?.({ scrollDirection: direction }),

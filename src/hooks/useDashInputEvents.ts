@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef } from "react";
+import { useDashDraft } from "hooks/useDashDraft";
 import type { DashBaseProps } from "props/shared/dash";
 
 export const getEventValue = (value: unknown): unknown => {
@@ -32,7 +33,7 @@ type Props = Record<string, unknown>;
 type Mode = "press" | "keyboard" | "value";
 
 export function useDashValue(value: unknown, debounce: unknown, setProps: DashBaseProps["setProps"]) {
-    const [local, setLocal] = useState(value);
+    const [local, setLocal] = useDashDraft(value);
     const pending = useRef<Props | null>(null);
     const timer = useRef<number | undefined>(undefined);
     const cancel = useCallback(() => {
@@ -49,10 +50,7 @@ export function useDashValue(value: unknown, debounce: unknown, setProps: DashBa
     );
 
     // A Dash output supersedes any uncommitted browser edit.
-    useLayoutEffect(() => {
-        setLocal(value);
-        return cancel;
-    }, [value, cancel]);
+    useLayoutEffect(() => cancel, [value, cancel]);
     const policy = useRef(debounce);
     useLayoutEffect(() => {
         if (policy.current !== debounce) flush();
@@ -69,7 +67,7 @@ export function useDashValue(value: unknown, debounce: unknown, setProps: DashBa
                 timer.current = window.setTimeout(() => flush(), debounce);
             } else flush();
         },
-        [cancel, debounce, flush]
+        [cancel, debounce, flush, setLocal]
     );
     return { local, change, flush };
 }

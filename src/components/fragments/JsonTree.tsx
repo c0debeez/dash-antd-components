@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef, useContext, useEffect } from "react";
+import React, { useState, useMemo, useRef, useContext } from "react";
 import Button from "antd/es/button";
 import ConfigProvider from "antd/es/config-provider";
 import Empty from "antd/es/empty";
@@ -71,11 +71,13 @@ export default function JsonTree(p: JsonTreeProps) {
     const [overrides, setOverrides] = useState<Record<string, boolean>>({});
     const search = p.searchValue ?? "";
     const query = search.trim();
-    useEffect(() => {
+    const [source, setSource] = useState({ query, data });
+    if (source.query !== query || !Object.is(source.data, data)) {
+        setSource({ query, data });
         setOverrides({});
         setEditor(null);
         setConfirm(null);
-    }, [query, data]);
+    }
     const model = useMemo(() => {
         const expanded = new Set(keys);
         for (const [id, open] of Object.entries(overrides)) if (query && open) expanded.add(id);

@@ -150,5 +150,8 @@ export function useDropdownTextSelection(
         };
     }, [dismiss, enabled, minLength]);
 
-    return { regionRef, popupPointer, snapshot, snapshotRef, dismiss };
+    const markPopupPointer = (event: Event) => {
+        popupPointer.current = event;
+    };
+    return { regionRef, markPopupPointer, snapshot, snapshotRef, dismiss };
 }

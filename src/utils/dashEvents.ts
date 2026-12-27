@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import type { DashEventData, EventCategory, EventSubscriptionOptions, EventSubscriptions } from "props/shared/events";
 
 type SetProps = ((props: Record<string, unknown>) => void) | undefined;
@@ -29,8 +29,10 @@ export const useDashEventPublisher = (
     const lastEmittedRef = useRef(new Map<string, number>());
     const debounceTimersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
 
-    eventsRef.current = events;
-    setPropsRef.current = setProps;
+    useLayoutEffect(() => {
+        eventsRef.current = events;
+        setPropsRef.current = setProps;
+    }, [events, setProps]);
 
     useEffect(() => {
         debounceTimersRef.current.forEach((timer, name) => {

@@ -8,6 +8,14 @@
 import React, { createElement } from "react";
 import { DashBaseProps } from "props/shared/dash";
 
+export const getDataAndAriaAttributes = (props: Record<string, unknown>) => {
+    const attributes: Record<string, unknown> = {};
+    for (const key of Object.keys(props)) {
+        if ((key.startsWith("data-") || key.startsWith("aria-")) && props[key] != null) attributes[key] = props[key];
+    }
+    return attributes;
+};
+
 const isNil = (value: unknown): value is null | undefined => value === null || value === undefined;
 
 const isEmpty = (value: unknown): boolean => {

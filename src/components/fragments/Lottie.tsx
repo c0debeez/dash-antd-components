@@ -7,7 +7,7 @@ import type {
 } from "lottie-react";
 import React, { useEffect, useMemo, useRef } from "react";
 import type { LottieProps } from "props/extensions/Lottie";
-import { getLoadingState } from "utils/dash3";
+import { getDataAndAriaAttributes, getLoadingState } from "utils/dash3";
 import cloneDeep from "lodash/cloneDeep";
 import { useDeepCompareSignal } from "utils/useDeepCompareSignal";
 
@@ -58,7 +58,9 @@ const Lottie = ({
     const animation = useMemo(() => cloneDeep(src), [sourceKey]); // eslint-disable-line react-hooks/exhaustive-deps
     const handleRef = useRef<LottieHandle | null>(null);
     const setPropsRef = useRef(setProps);
-    setPropsRef.current = setProps;
+    React.useLayoutEffect(() => {
+        setPropsRef.current = setProps;
+    }, [setProps]);
     const countersRef = useRef({
         ready: n_ready || 0,
         play: n_play || 0,
@@ -147,11 +149,7 @@ const Lottie = ({
         if (id) setPropsRef.current?.({ operation: null });
     }, [id, operation, queueSegments, readySource, seekTarget, segments, sourceKey]);
 
-    const forwardedAttributes = Object.fromEntries(
-        Object.entries(otherProps).filter(
-            ([name, value]) => (name.startsWith("data-") || name.startsWith("aria-")) && value != null
-        )
-    );
+    const forwardedAttributes = getDataAndAriaAttributes(otherProps);
 
     return (
         <LottieLight

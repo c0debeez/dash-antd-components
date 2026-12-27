@@ -177,7 +177,6 @@ export const DragDropProvider = ({
     const setPropsRef = useRef(setProps);
     const enabledEventsRef = useRef(new Set(eventTypes));
     const publishStateRef = useRef(publishState);
-    publishStateRef.current = publishState;
     const dragMoveThrottleRef = useRef(Math.max(dragMoveThrottle, 0));
     const moveTimerRef = useRef<number | null>(null);
     // dnd-kit supplies an operation snapshot; defer JSON conversion until this sample is published.
@@ -226,7 +225,8 @@ export const DragDropProvider = ({
 
     useEffect(() => {
         setPropsRef.current = setProps;
-    }, [setProps]);
+        publishStateRef.current = publishState;
+    }, [setProps, publishState]);
 
     useEffect(() => {
         enabledEventsRef.current = new Set(eventTypesKey ? (eventTypesKey.split("\u0000") as DndEventType[]) : []);

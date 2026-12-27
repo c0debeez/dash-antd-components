@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useEffectEvent, useRef } from "react";
 import type { EventSourceProps } from "props/extensions/EventSource";
 import { stripDashMetaProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
@@ -51,9 +51,8 @@ const EventSource = (props: EventSourceProps) => {
     void lastEventId;
     void event;
     void errorEvent;
-    void setProps;
-    const latest = useRef(props);
-    latest.current = props;
+    const readProps = useEffectEvent(() => props);
+    const publish = useEffectEvent((updates: Partial<EventSourceProps>) => setProps?.(updates));
     const wantsConnection = useRef(immediate);
     const subscription = useRef<EventSourceSubscription | undefined>(undefined);
     const headersKey = JSON.stringify(headers ?? {});
@@ -61,12 +60,13 @@ const EventSource = (props: EventSourceProps) => {
     const eventsKey = JSON.stringify(events ?? []);
 
     useEffect(() => {
-        const connection = new EventSourceSubscription(latest.current, (updates) => latest.current.setProps?.(updates));
+        const current = readProps();
+        const connection = new EventSourceSubscription(current, (updates) => publish(updates));
         subscription.current = connection;
         const onVisibility = () => connection.visibilityChanged();
         document.addEventListener("visibilitychange", onVisibility);
-        if (wantsConnection.current && !latest.current.operation) connection.open();
-        else if (!latest.current.operation) connection.close();
+        if (wantsConnection.current && !current.operation) connection.open();
+        else if (!current.operation) connection.close();
         return () => {
             document.removeEventListener("visibilitychange", onVisibility);
             connection.dispose();
@@ -88,7 +88,7 @@ const EventSource = (props: EventSourceProps) => {
     ]);
 
     useEffect(() => {
-        subscription.current?.updatePublication(latest.current);
+        subscription.current?.updatePublication(readProps());
     }, [streamDataEnabled, streamDataMaxLength, streamDataThrottle, messageThrottle, messageBatchSize]);
 
     useEffect(() => {
@@ -96,7 +96,7 @@ const EventSource = (props: EventSourceProps) => {
         wantsConnection.current = operation === "open";
         if (operation === "open") subscription.current?.open();
         else subscription.current?.close();
-        latest.current.setProps?.({ operation: null });
+        publish({ operation: null });
     }, [operation]);
 
     return (

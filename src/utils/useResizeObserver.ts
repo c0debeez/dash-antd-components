@@ -1,4 +1,4 @@
-import { type DependencyList, useEffect, useRef } from "react";
+import { type DependencyList, useEffect, useEffectEvent } from "react";
 
 type ResizeTarget = Element | null | undefined;
 
@@ -9,20 +9,21 @@ export const useResizeObserver = (
     dependencies: DependencyList,
     enabled = true
 ) => {
-    const onResizeRef = useRef(onResize);
-    onResizeRef.current = onResize;
+    const handleResize = useEffectEvent(onResize);
 
     useEffect(() => {
         const target = resolveTarget();
         if (!enabled || !target || typeof ResizeObserver === "undefined") return undefined;
 
         let animationFrame: number | null = null;
+        let latest: ResizeObserverEntry;
         const observer = new ResizeObserver(([entry]) => {
             if (!entry) return;
-            if (animationFrame !== null) cancelAnimationFrame(animationFrame);
+            latest = entry;
+            if (animationFrame !== null) return;
             animationFrame = requestAnimationFrame(() => {
                 animationFrame = null;
-                onResizeRef.current(entry);
+                handleResize(latest);
             });
         });
         observer.observe(target, { box: "border-box" });

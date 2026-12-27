@@ -17,6 +17,7 @@ const react = {
         if (!same(slots[index]?.deps, deps)) slots[index] = { deps, value };
         return slots[index].value;
     },
+    useLayoutEffect(effect, deps) { react.useEffect(effect, deps); },
     useEffect(effect, deps) {
         const index = cursor++;
         if (!same(slots[index]?.deps, deps)) effects.push(() => {

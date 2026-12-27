@@ -2,10 +2,10 @@ import "./Infographic.css";
 import { Infographic as AntVInfographic } from "@antv/infographic";
 import antdTheme from "antd/es/theme";
 import merge from "lodash/merge";
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import type { InfographicImageExportConfig, InfographicProps } from "props/extensions/Infographic";
 import { downloadRemoteDataUrl } from "utils/browserDownload";
-import { getLoadingState } from "utils/dash3";
+import { getDataAndAriaAttributes, getLoadingState } from "utils/dash3";
 import { useDeepCompareSignal } from "utils/useDeepCompareSignal";
 import { useResizeObserver } from "utils/useResizeObserver";
 import { getVisualizationColorScheme } from "utils/visualizationTheme";
@@ -58,18 +58,12 @@ const Infographic = (props: InfographicProps) => {
     const optionsSignal = useDeepCompareSignal(options);
 
     const revisionRef = useRef(optionsSignal);
-    revisionRef.current = optionsSignal;
-    optionsRef.current = options;
+    React.useLayoutEffect(() => {
+        revisionRef.current = optionsSignal;
+        optionsRef.current = options;
+    }, [optionsSignal, options]);
 
-    const forwardedAttributes = useMemo(
-        () =>
-            Object.fromEntries(
-                Object.entries(otherProps).filter(
-                    ([name, value]) => (name.startsWith("data-") || name.startsWith("aria-")) && value != null
-                )
-            ),
-        [otherProps]
-    );
+    const forwardedAttributes = getDataAndAriaAttributes(otherProps);
 
     useEffect(() => {
         const container = rootRef.current;
@@ -135,7 +129,7 @@ const Infographic = (props: InfographicProps) => {
     useResizeObserver(
         () => rootRef.current,
         () => renderRef.current?.(true),
-        [configSignal]
+        []
     );
 
     const { exporting, exportImage } = useImageExport<InfographicImageExportConfig>(

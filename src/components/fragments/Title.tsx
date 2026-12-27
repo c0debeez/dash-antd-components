@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useCallback } from "react";
+import { useTypographyEvents } from "hooks/useTypographyEvents";
 import Typography from "antd/es/typography";
 import { TitleProps } from "props/general/Typography";
 import { getContextPath, getLoadingState } from "utils/dash3";
@@ -33,74 +34,17 @@ const Title = ({
     setProps,
     ...others
 }: TitleProps) => {
-    const counters = useRef({ n_copy });
-    const nextCount = useCallback((name: keyof typeof counters.current) => {
-        counters.current[name] += 1;
-        return counters.current[name];
-    }, []);
-    const editingRef = useRef(editing);
-    const ellipsisVisibleRef = useRef(ellipsisVisible);
-    const ellipsisExpandedRef = useRef(ellipsisExpanded);
-    useEffect(() => {
-        editingRef.current = editing;
-    }, [editing]);
-    useEffect(() => {
-        ellipsisVisibleRef.current = ellipsisVisible;
-    }, [ellipsisVisible]);
-    useEffect(() => {
-        ellipsisExpandedRef.current = ellipsisExpanded;
-    }, [ellipsisExpanded]);
-    useEffect(() => {
-        if (ellipsis) return;
-
-        const resetState: { ellipsisVisible?: false; ellipsisExpanded?: false } = {};
-        if (ellipsisVisibleRef.current) {
-            ellipsisVisibleRef.current = false;
-            resetState.ellipsisVisible = false;
-        }
-        if (ellipsisExpandedRef.current) {
-            ellipsisExpandedRef.current = false;
-            resetState.ellipsisExpanded = false;
-        }
-        if (Object.keys(resetState).length > 0) setProps?.(resetState);
-    }, [ellipsis, setProps]);
+    const { onCopy, onEditableChange, onEditStart, onEditEnd, onEllipsis, onEllipsisExpand } = useTypographyEvents({
+        setProps,
+        n_copy,
+        editing,
+        ellipsis,
+        ellipsisVisible,
+        ellipsisExpanded,
+    });
     const onClick = useCallback(() => {
         if (!disabled) setProps?.({ n_clicks: n_clicks + 1 });
     }, [disabled, n_clicks, setProps]);
-    const onEditableChange = useCallback(
-        (value: string) => {
-            editingRef.current = false;
-            setProps?.({ editableText: value, editing: false });
-        },
-        [setProps]
-    );
-    const onCopy = useCallback(() => setProps?.({ n_copy: nextCount("n_copy") }), [nextCount, setProps]);
-    const setEditing = useCallback(
-        (value: boolean) => {
-            if (editingRef.current === value) return;
-            editingRef.current = value;
-            setProps?.({ editing: value });
-        },
-        [setProps]
-    );
-    const onEditStart = useCallback(() => setEditing(true), [setEditing]);
-    const onEditEnd = useCallback(() => setEditing(false), [setEditing]);
-    const onEllipsisExpand = useCallback(
-        (_event: React.MouseEvent<HTMLElement>, info: { expanded: boolean }) => {
-            if (ellipsisExpandedRef.current === info.expanded) return;
-            ellipsisExpandedRef.current = info.expanded;
-            setProps?.({ ellipsisExpanded: info.expanded });
-        },
-        [setProps]
-    );
-    const onEllipsis = useCallback(
-        (visible: boolean) => {
-            if (ellipsisVisibleRef.current === visible) return;
-            ellipsisVisibleRef.current = visible;
-            setProps?.({ ellipsisVisible: visible });
-        },
-        [setProps]
-    );
     const componentPath = getContextPath();
     const Component = Typography.Title as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     return (

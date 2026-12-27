@@ -27,7 +27,8 @@ const Highlight = ({
     ...others
 }: HighlightProps) => {
     const { token } = antdTheme.useToken();
-    const [copied, setCopied] = useState(false);
+    const [copiedCode, setCopiedCode] = useState<string | null>(null);
+    const copied = copiedCode === code;
     const copiedResetTimer = useRef<number | undefined>(undefined);
     const latestCopy = useRef<symbol | null>(null);
     const resolvedTheme = useMemo(() => resolveHighlightTheme(theme, token), [theme, token]);
@@ -40,8 +41,8 @@ const Highlight = ({
         "--highlight-line-number-digits": lineNumberDigits,
     };
 
+    if (copiedCode !== null && !copied) setCopiedCode(null);
     useEffect(() => {
-        setCopied(false);
         return () => {
             latestCopy.current = null;
             window.clearTimeout(copiedResetTimer.current);
@@ -52,7 +53,7 @@ const Highlight = ({
         const sequence = Symbol();
         latestCopy.current = sequence;
         window.clearTimeout(copiedResetTimer.current);
-        setCopied(false);
+        setCopiedCode(null);
 
         try {
             await navigator.clipboard.writeText(code);
@@ -77,9 +78,9 @@ const Highlight = ({
         }
 
         if (sequence !== latestCopy.current) return;
-        setCopied(true);
+        setCopiedCode(code);
         copiedResetTimer.current = window.setTimeout(() => {
-            if (sequence === latestCopy.current) setCopied(false);
+            if (sequence === latestCopy.current) setCopiedCode(null);
         }, 1500);
     };
 

@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useState } from "react";
+import React, { useCallback, useContext, useState } from "react";
 import AntdMenu from "antd/es/menu";
 import { SiderContext } from "antd/es/layout/Sider";
 import { MenuProps } from "props/navigation/Menu";
@@ -17,7 +17,11 @@ const Menu = (props: MenuProps) => {
     const collapsed = props.inlineCollapsed ?? siderCollapsed;
     const persistentInline = Boolean(props.persistence) && props.mode === "inline";
     const [popupOpenKeys, setPopupOpenKeys] = useState<string[]>([]);
-    useEffect(() => setPopupOpenKeys([]), [collapsed]);
+    const [previousCollapsed, setPreviousCollapsed] = useState(collapsed);
+    if (collapsed !== previousCollapsed) {
+        setPreviousCollapsed(collapsed);
+        setPopupOpenKeys([]);
+    }
     const componentPath = getContextPath();
     const functionContext = { component: "Menu", id: antdProps.id, props };
     const resolvedProps = resolveProp(antdProps, functionContext) as typeof antdProps;

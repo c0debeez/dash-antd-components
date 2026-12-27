@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback } from "react";
+import { useDashDraft } from "hooks/useDashDraft";
 import AntdSlider from "antd/es/slider";
 import { SliderProps } from "props/dataEntry/Slider";
 import { renderDashSlotAtPath, resolveAntdProps } from "utils/antd";
@@ -43,13 +44,7 @@ const Slider = (props: SliderProps) => {
     const componentPath = getContextPath();
     const Component = AntdSlider as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const resolvedProps = resolveAntdProps(props as unknown as Record<string, unknown>, componentPath);
-    const [localValue, setLocalValue] = useState<SliderValue | undefined>(value ?? defaultValue);
-
-    useEffect(() => {
-        if (value !== undefined) {
-            setLocalValue(value);
-        }
-    }, [value]);
+    const [localValue, setLocalValue] = useDashDraft<SliderValue | undefined>(value, value ?? defaultValue, true);
     const onChange = useCallback(
         (nextValue: SliderValue) => {
             setLocalValue(nextValue);
@@ -58,7 +53,7 @@ const Slider = (props: SliderProps) => {
                 upstreamOnChange(nextValue);
             }
         },
-        [setProps, upstreamOnChange]
+        [setLocalValue, setProps, upstreamOnChange]
     );
     const onChangeComplete = useCallback(
         (nextValue: SliderValue) => {
@@ -70,7 +65,7 @@ const Slider = (props: SliderProps) => {
                 upstreamOnChangeComplete(nextValue);
             }
         },
-        [setProps, upstreamOnChangeComplete]
+        [setLocalValue, setProps, upstreamOnChangeComplete]
     );
 
     return (

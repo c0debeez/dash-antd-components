@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from "react";
+import React, { useCallback, useState } from "react";
 import AntdSwitch from "antd/es/switch";
 import { SwitchProps } from "props/dataEntry/Switch";
 import { renderDashSlotAtPath, resolveAntdProps } from "utils/antd";
@@ -27,20 +27,13 @@ const Switch = (props: SwitchProps) => {
         componentPath
     ) as React.ComponentProps<typeof AntdSwitch>;
     const onFieldChange = resolvedProps.onChange;
-    const prevChecked = useRef(props.checked);
-    const prevValue = useRef(props.value);
-    let controlledChecked: boolean | undefined;
-    if (props.checked !== undefined && props.value !== undefined) {
-        if (props.value !== prevValue.current && props.checked === prevChecked.current) {
-            controlledChecked = props.value;
-        } else {
-            controlledChecked = props.checked;
-        }
-    } else {
-        controlledChecked = props.checked ?? props.value;
+    const { checked, value } = props;
+    const [selection, setSelection] = useState({ checked, value, active: checked ?? value });
+    if (checked !== selection.checked || value !== selection.value) {
+        const valueChangedAlone = value !== undefined && value !== selection.value && checked === selection.checked;
+        setSelection({ checked, value, active: valueChangedAlone ? value : (checked ?? value) });
     }
-    prevChecked.current = props.checked;
-    prevValue.current = props.value;
+    const controlledChecked = selection.active;
     const Component = AntdSwitch as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const onChange = useCallback(
         (checked: boolean, event: React.MouseEvent<HTMLButtonElement>) => {

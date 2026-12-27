@@ -1,3 +1,4 @@
+import { useTagRenderer } from "hooks/useTagRenderer";
 import { inputCounters, useDashValue } from "../../hooks/useDashInputEvents";
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import AntdTreeSelect from "antd/es/tree-select";
@@ -148,10 +149,7 @@ const TreeSelect = (props: TreeSelectProps) => {
     const { local, change, flush } = useDashValue(props.value, props.debounce, setProps);
     const counters = inputCounters(props as unknown as Record<string, unknown>, "keyboard", flush);
     const resolvedShowSearch = resolvedAntdProps.showSearch;
-    const showSearchConfig = useMemo(
-        () => (isPlainObject(resolvedShowSearch) ? resolvedShowSearch : {}),
-        [resolvedShowSearch]
-    );
+    const showSearchConfig = isPlainObject(resolvedShowSearch) ? resolvedShowSearch : {};
     const resolvedAllowClear = resolvedAntdProps.allowClear;
     const resolvedLoadData = resolvedAntdProps.loadData;
     const pendingTreeLoads = useRef<PendingTreeLoad[]>([]);
@@ -177,41 +175,32 @@ const TreeSelect = (props: TreeSelectProps) => {
         []
     );
 
-    const onChange = useCallback(
-        (value: unknown, labels: unknown, extra: unknown) => {
-            if (typeof resolvedAntdProps.onChange === "function") {
-                resolvedAntdProps.onChange(value, labels, extra);
-            }
-            change(value, {
-                selectedLabels: sanitizeForDash(labels),
-                changeExtra: sanitizeForDash(extra),
-            });
-        },
-        [change, resolvedAntdProps]
-    );
-    const onSearch = useCallback(
-        (nextSearchValue: string) => {
-            if (typeof showSearchConfig.onSearch === "function") {
-                showSearchConfig.onSearch(nextSearchValue);
-            }
-            setProps?.({ searchValue: nextSearchValue });
-        },
-        [setProps, showSearchConfig]
-    );
-    const onSelect = useCallback(
-        (value: unknown, node: unknown, extra: unknown) => {
-            if (typeof resolvedAntdProps.onSelect === "function") {
-                resolvedAntdProps.onSelect(value, node, extra);
-            }
-            setProps?.({
-                selectedValue: sanitizeForDash(value),
-                selectedNode: sanitizeForDash(node),
-                selectExtra: sanitizeForDash(extra),
-            });
-        },
-        [resolvedAntdProps, setProps]
-    );
-    const onClear = useCallback(() => {
+    const onChange = (value: unknown, labels: unknown, extra: unknown) => {
+        if (typeof resolvedAntdProps.onChange === "function") {
+            resolvedAntdProps.onChange(value, labels, extra);
+        }
+        change(value, {
+            selectedLabels: sanitizeForDash(labels),
+            changeExtra: sanitizeForDash(extra),
+        });
+    };
+    const onSearch = (nextSearchValue: string) => {
+        if (typeof showSearchConfig.onSearch === "function") {
+            showSearchConfig.onSearch(nextSearchValue);
+        }
+        setProps?.({ searchValue: nextSearchValue });
+    };
+    const onSelect = (value: unknown, node: unknown, extra: unknown) => {
+        if (typeof resolvedAntdProps.onSelect === "function") {
+            resolvedAntdProps.onSelect(value, node, extra);
+        }
+        setProps?.({
+            selectedValue: sanitizeForDash(value),
+            selectedNode: sanitizeForDash(node),
+            selectExtra: sanitizeForDash(extra),
+        });
+    };
+    const onClear = () => {
         if (typeof resolvedAntdProps.onClear === "function") {
             resolvedAntdProps.onClear();
         }
@@ -219,31 +208,25 @@ const TreeSelect = (props: TreeSelectProps) => {
             selectedLabels: [],
             changeExtra: null,
         });
-    }, [resolvedAntdProps, setProps]);
-    const onFocus = useCallback(() => {
+    };
+    const onFocus = () => {
         if (typeof resolvedAntdProps.onFocus === "function") {
             resolvedAntdProps.onFocus();
         }
-    }, [resolvedAntdProps]);
-    const onPopupScroll = useCallback(
-        (event: unknown) => {
-            if (typeof resolvedAntdProps.onPopupScroll === "function") {
-                resolvedAntdProps.onPopupScroll(event);
-            }
-        },
-        [resolvedAntdProps]
-    );
-    const onTreeExpand = useCallback(
-        (keys: unknown) => {
-            if (typeof resolvedAntdProps.onTreeExpand === "function") {
-                resolvedAntdProps.onTreeExpand(keys);
-            }
-            setProps?.({
-                treeExpandedKeys: sanitizeForDash(keys),
-            });
-        },
-        [resolvedAntdProps, setProps]
-    );
+    };
+    const onPopupScroll = (event: unknown) => {
+        if (typeof resolvedAntdProps.onPopupScroll === "function") {
+            resolvedAntdProps.onPopupScroll(event);
+        }
+    };
+    const onTreeExpand = (keys: unknown) => {
+        if (typeof resolvedAntdProps.onTreeExpand === "function") {
+            resolvedAntdProps.onTreeExpand(keys);
+        }
+        setProps?.({
+            treeExpandedKeys: sanitizeForDash(keys),
+        });
+    };
     const onTreeLoad = useCallback(
         (keys: unknown) => setProps?.({ treeLoadedKeys: sanitizeForDash(keys) }),
         [setProps]
@@ -277,15 +260,12 @@ const TreeSelect = (props: TreeSelectProps) => {
         },
         [resolvedLoadData, setProps, treeData]
     );
-    const onOpenChange = useCallback(
-        (open: boolean) => {
-            if (typeof resolvedAntdProps.onOpenChange === "function") {
-                resolvedAntdProps.onOpenChange(open);
-            }
-            setProps?.({ open });
-        },
-        [resolvedAntdProps, setProps]
-    );
+    const onOpenChange = (open: boolean) => {
+        if (typeof resolvedAntdProps.onOpenChange === "function") {
+            resolvedAntdProps.onOpenChange(open);
+        }
+        setProps?.({ open });
+    };
     const showSearch =
         resolvedShowSearch === false
             ? false
@@ -358,24 +338,7 @@ const TreeSelect = (props: TreeSelectProps) => {
                   "props",
                   "maxTagPlaceholder",
               ]);
-    const resolvedTagRender = resolvedAntdProps.tagRender;
-    const tagRenderRef = useRef(resolvedTagRender);
-    tagRenderRef.current = resolvedTagRender;
-    const tagRenderKeys = useRef(new Map<string, number>());
-    const nextTagRenderKey = useRef(0);
-    const tagRender = useCallback((...args: unknown[]) => {
-        const renderer = tagRenderRef.current;
-        if (typeof renderer !== "function") return renderer;
-        const tagProps = args[0];
-        const value = isPlainObject(tagProps) ? tagProps.value : undefined;
-        const identity = `${typeof value}:${String(value)}`;
-        let index = tagRenderKeys.current.get(identity);
-        if (index === undefined) {
-            index = nextTagRenderKey.current++;
-            tagRenderKeys.current.set(identity, index);
-        }
-        return renderDashSlotAtPath(renderer(...args) as React.ReactNode, undefined, index);
-    }, []);
+    const tagRender = useTagRenderer(resolvedAntdProps.tagRender);
 
     return withDefaultConfigProvider(
         <Component
@@ -403,7 +366,7 @@ const TreeSelect = (props: TreeSelectProps) => {
                 "suffixIcon",
             ])}
             switcherIcon={switcherIcon}
-            tagRender={typeof resolvedTagRender === "function" ? tagRender : undefined}
+            tagRender={tagRender}
             treeTitleRender={treeTitleRender}
             treeLine={treeLine}
             treeData={normalizedTreeData}

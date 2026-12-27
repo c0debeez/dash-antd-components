@@ -29,9 +29,11 @@ const Transition = (props: TransitionProps) => {
     const root = useRef<HTMLDivElement>(null);
     const content = useRef<HTMLDivElement>(null);
     const callbacks = useRef(setProps);
-    callbacks.current = setProps;
     const count = useRef(n_complete);
-    count.current = Math.max(count.current, n_complete);
+    useLayoutEffect(() => {
+        callbacks.current = setProps;
+        count.current = Math.max(count.current, n_complete);
+    }, [setProps, n_complete]);
     const animation = useRef<Animation | null>(null);
     const first = useRef(true);
     const origin = useRef<{ x: number; y: number } | undefined>(undefined);

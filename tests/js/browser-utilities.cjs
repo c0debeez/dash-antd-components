@@ -13,6 +13,40 @@ function load(path, globals) {
     return exports;
 }
 
+test('resize bursts schedule one frame with the latest entry and cancel on cleanup', () => {
+    const frames = new Map();
+    const received = [];
+    let cleanup, notify, disconnected = false, scheduled = 0;
+    const {useResizeObserver} = load('src/utils/useResizeObserver.ts', {
+        require: () => ({
+            useEffectEvent: callback => callback,
+            useEffect: effect => { cleanup = effect(); },
+        }),
+        ResizeObserver: class {
+            constructor(callback) { notify = callback; }
+            observe() {}
+            disconnect() { disconnected = true; }
+        },
+        requestAnimationFrame(callback) {
+            frames.set(++scheduled, callback);
+            return scheduled;
+        },
+        cancelAnimationFrame: id => frames.delete(id),
+    });
+    useResizeObserver(() => ({}), entry => received.push(entry.width), []);
+    notify([{width: 100}]);
+    notify([{width: 200}]);
+    assert.equal(scheduled, 1);
+    frames.get(1)();
+    frames.delete(1);
+    assert.deepEqual(received, [200]);
+    notify([{width: 300}]);
+    assert.equal(frames.size, 1);
+    cleanup();
+    assert.equal(disconnected, true);
+    assert.equal(frames.size, 0);
+});
+
 function keyboard(platform = 'Linux x86_64') {
     const listeners = new Map();
     const cleanups = [];
@@ -39,7 +73,7 @@ function keyboard(platform = 'Linux x86_64') {
             const cleanup = effect();
             if (cleanup) cleanups.push(cleanup);
         },
-        useRef: current => ({current}),
+        useEffectEvent: callback => callback,
     };
     const api = load('src/utils/shortcut.ts', {
         document,

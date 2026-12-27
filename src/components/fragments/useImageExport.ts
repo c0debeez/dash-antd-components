@@ -7,12 +7,11 @@ export function useImageExport<T extends object>(
     revision: string,
     render: (config: Partial<T>, current: () => boolean) => Promise<void>
 ) {
-    const [exporting, setExporting] = useState(false);
+    const [exportRevision, setExportRevision] = useState<string | null>(null);
     const active = useRef<AbortController | null>(null);
     const lastRequest = useRef<string | number | undefined>(undefined);
 
     useEffect(() => {
-        setExporting(false);
         return () => {
             active.current?.abort();
             active.current = null;
@@ -24,7 +23,7 @@ export function useImageExport<T extends object>(
         active.current?.abort();
         const controller = new AbortController();
         active.current = controller;
-        setExporting(true);
+        setExportRevision(revision);
         const config = Object.assign({}, settings || {}, command);
         const current = () => !controller.signal.aborted;
         void render(config, current)
@@ -34,7 +33,7 @@ export function useImageExport<T extends object>(
             .finally(() => {
                 if (!current()) return;
                 active.current = null;
-                setExporting(false);
+                setExportRevision(null);
             });
     };
 
@@ -52,5 +51,5 @@ export function useImageExport<T extends object>(
         };
     });
 
-    return { exporting, exportImage: () => start() };
+    return { exporting: exportRevision === revision, exportImage: () => start() };
 }

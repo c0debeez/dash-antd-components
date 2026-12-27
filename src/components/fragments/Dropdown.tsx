@@ -71,7 +71,7 @@ const Dropdown = ({
 
     const componentPath = getContextPath();
     const selectionMode = trigger.includes("selection");
-    const { regionRef, popupPointer, snapshot, snapshotRef, dismiss } = useDropdownTextSelection(
+    const { regionRef, markPopupPointer, snapshot, snapshotRef, dismiss } = useDropdownTextSelection(
         selectionMode && !others.disabled && !others.hidden,
         Number.isFinite(selectionMinLength) ? Math.max(1, Math.ceil(selectionMinLength)) : 1,
         n_selections,
@@ -254,7 +254,7 @@ const Dropdown = ({
             data-dash-is-loading={loading}
             onPointerDownCapture={(event) => {
                 if (!(event.target instanceof Node && event.currentTarget.contains(event.target))) {
-                    popupPointer.current = event.nativeEvent;
+                    markPopupPointer(event.nativeEvent);
                 }
             }}
         >

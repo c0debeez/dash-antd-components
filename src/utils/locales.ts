@@ -174,15 +174,10 @@ export const useAntdLocale = (locale: unknown): Locale | undefined => {
     const immediateLocale = normalizeAntdLocale(locale);
     const [loadedLocale, setLoadedLocale] = useState<Locale | undefined>(immediateLocale);
 
+    if (immediateLocale && loadedLocale !== immediateLocale) setLoadedLocale(immediateLocale);
     useEffect(() => {
+        if (immediateLocale) return;
         let active = true;
-
-        if (immediateLocale) {
-            setLoadedLocale(immediateLocale);
-            return () => {
-                active = false;
-            };
-        }
 
         loadAntdLocale(locale).then(
             (nextLocale) => {

@@ -71,20 +71,21 @@ const ScrollArea = (props: ScrollAreaProps) => {
     const canFollow = autoScroll && orientation !== "horizontal";
     const threshold = Math.max(edgeTolerance, positive(bottomThreshold));
     const thresholdRef = useRef(threshold);
-    thresholdRef.current = threshold;
     const counters = useRef({ top: n_top_reaches ?? 0, bottom: n_bottom_reaches ?? 0 });
     const publishedCounters = useRef({ top: n_top_reaches, bottom: n_bottom_reaches });
-    if (publishedCounters.current.top !== n_top_reaches) {
-        counters.current.top = n_top_reaches ?? 0;
-        publishedCounters.current.top = n_top_reaches;
-    }
-    if (publishedCounters.current.bottom !== n_bottom_reaches) {
-        counters.current.bottom = n_bottom_reaches ?? 0;
-        publishedCounters.current.bottom = n_bottom_reaches;
-    }
-
     const publish = useRef(setProps);
-    publish.current = setProps;
+    useLayoutEffect(() => {
+        thresholdRef.current = threshold;
+        publish.current = setProps;
+        if (publishedCounters.current.top !== n_top_reaches) {
+            counters.current.top = n_top_reaches ?? 0;
+            publishedCounters.current.top = n_top_reaches;
+        }
+        if (publishedCounters.current.bottom !== n_bottom_reaches) {
+            counters.current.bottom = n_bottom_reaches ?? 0;
+            publishedCounters.current.bottom = n_bottom_reaches;
+        }
+    }, [n_top_reaches, n_bottom_reaches, setProps, threshold]);
     const publishEvent = useCallback((update: Record<string, unknown>) => {
         if ((update.eventData as DashEventData).name !== "scroll") {
             publish.current?.(update);
@@ -132,7 +133,9 @@ const ScrollArea = (props: ScrollAreaProps) => {
     );
 
     const measureRef = useRef(measure);
-    measureRef.current = measure;
+    useLayoutEffect(() => {
+        measureRef.current = measure;
+    }, [measure]);
     useEffect(() => {
         const node = viewport.current;
         const inner = content.current;

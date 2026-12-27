@@ -16,10 +16,12 @@ const DASH_META_PROPS = [
     "persistence_type",
 ] as const;
 
+const EMPTY_PROPS = {};
+
 /** IconFont */
 const IconFont = ({
     scriptUrl,
-    extraCommonProps = {},
+    extraCommonProps = EMPTY_PROPS,
     n_clicks = 0,
     debounce = false,
     loading_state,

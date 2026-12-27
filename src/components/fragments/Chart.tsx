@@ -1,8 +1,8 @@
 import antdTheme from "antd/es/theme";
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useEffectEvent, useMemo, useRef } from "react";
 import type { ChartImageExportConfig, ChartProps } from "props/extensions/Chart";
 import { useDashEventPublisher } from "utils/dashEvents";
-import { getLoadingState } from "utils/dash3";
+import { getDataAndAriaAttributes, getLoadingState } from "utils/dash3";
 import { useDeepCompareSignal } from "utils/useDeepCompareSignal";
 import { useResizeObserver } from "utils/useResizeObserver";
 import { useImageExport } from "./useImageExport";
@@ -44,7 +44,9 @@ const Chart = (props: ChartProps) => {
     const rootRef = useRef<HTMLDivElement>(null);
     const runtimeRef = useRef<ChartRuntime | null>(null);
 
-    const setPropsRef = useRef(setProps);
+    const onSelection = useEffectEvent((selectionState: ChartProps["selectionState"]) =>
+        setProps?.({ selectionState })
+    );
     const {
         reset: resetEvents,
         emit: emitEvent,
@@ -76,21 +78,14 @@ const Chart = (props: ChartProps) => {
         optionsSignal,
     };
     const configRef = useRef(config);
-    configRef.current = config;
     const context = useRef<Record<string, unknown>>({ component: "Chart", id, props });
-    context.current.id = id;
-    context.current.props = props;
-    setPropsRef.current = setProps;
+    React.useLayoutEffect(() => {
+        configRef.current = config;
+        context.current.id = id;
+        context.current.props = props;
+    });
 
-    const forwardedAttributes = useMemo(
-        () =>
-            Object.fromEntries(
-                Object.entries(otherProps).filter(
-                    ([name, value]) => (name.startsWith("data-") || name.startsWith("aria-")) && value != null
-                )
-            ),
-        [otherProps]
-    );
+    const forwardedAttributes = getDataAndAriaAttributes(otherProps);
 
     useEffect(() => {
         const container = rootRef.current;
@@ -102,7 +97,7 @@ const Chart = (props: ChartProps) => {
                 emit: emitEvent,
                 emitLazy: emitLazyEvent,
                 getOptions: getEventOptions,
-                onSelection: (selectionState) => setPropsRef.current?.({ selectionState }),
+                onSelection: (selectionState) => onSelection(selectionState),
             },
             context.current
         );
@@ -131,7 +126,7 @@ const Chart = (props: ChartProps) => {
     useResizeObserver(
         () => rootRef.current,
         ({ contentRect }) => runtimeRef.current?.resize(contentRect.width, contentRect.height),
-        [layoutSignal, themeSignal],
+        [],
         resolveResponsive(responsive, options)
     );
 

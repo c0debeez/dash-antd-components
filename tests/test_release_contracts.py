@@ -11,10 +11,12 @@ import sys
 from importlib.metadata import version
 from pathlib import Path
 
-import dash_antd_components as dac
 import pytest
-from dash_antd_components import _imports_
+import yaml
 from packaging.requirements import Requirement
+
+import dash_antd_components as dac
+from dash_antd_components import _imports_
 
 ROOT = Path(__file__).parents[1]
 PACKAGE = ROOT / "dash_antd_components"
@@ -290,6 +292,18 @@ def test_package_versions_are_synchronized():
     assert '"dash>=4.5.0"' in pyproject
 
 
+def test_lockfile_resolves_one_react_runtime():
+    package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+    packages = yaml.safe_load((ROOT / "pnpm-lock.yaml").read_text(encoding="utf-8"))["packages"]
+    for name in ("react", "react-dom", "@types/react", "@types/react-dom"):
+        versions = [key.removeprefix(f"{name}@") for key in packages if key.startswith(f"{name}@")]
+        assert len(versions) == 1, (name, versions)
+        if name.startswith("@types/"):
+            assert versions[0].startswith("19.")
+        else:
+            assert versions[0] == package["devDependencies"][name]
+
+
 def test_javascript_bundle_externalizes_react():
     bundle = (PACKAGE / "dash_antd_components.js").read_text(encoding="utf-8")
 
@@ -322,8 +336,8 @@ def test_import_selects_react_19(initial_version):
         [
             sys.executable,
             "-c",
-            "from dash import _dash_renderer; import dash_antd_components; "
-            "print(_dash_renderer._js_dist_dependencies[0]['relative_package_path'])",
+            "import json; from dash import _dash_renderer; import dash_antd_components; "
+            "print(json.dumps(_dash_renderer._js_dist_dependencies[0]['relative_package_path']))",
         ],
         env=environment,
         cwd=ROOT,
@@ -331,9 +345,11 @@ def test_import_selects_react_19(initial_version):
         capture_output=True,
     )
     assert result.returncode == 0, result.stderr
-    for name in ("react", "react-dom"):
-        assert f"deps/{name}@19.2.4.min.js" in result.stdout
-        assert f"deps/{name}@19.2.4.js" in result.stdout
+    paths = json.loads(result.stdout.splitlines()[-1])
+    for mode, suffix in (("prod", ".min.js"), ("dev", ".js")):
+        for name in ("react", "react-dom"):
+            scripts = [path for path in paths[mode] if path.startswith(f"deps/{name}@")]
+            assert scripts == [f"deps/{name}@19.2.4{suffix}"]
 
 
 def test_removed_pdf_viewer_has_no_dependencies_or_resources():

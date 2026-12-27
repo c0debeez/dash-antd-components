@@ -201,6 +201,7 @@ test('React StrictMode setup-cleanup-setup keeps the new subscription alive', as
     const react = {
         createElement: (tag, props) => ({tag, props}),
         useRef: value => ({current: value}),
+        useEffectEvent: callback => callback,
         useEffect: callback => effects.push(callback),
     };
     const code = ts.transpileModule(fs.readFileSync('src/components/fragments/EventSource.tsx', 'utf8'), {

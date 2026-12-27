@@ -17,17 +17,16 @@ const Calendar = (props: CalendarProps) => {
     }) as Record<string, unknown>;
     const defaultValue = resolved.defaultValue;
     const calendarValue = useMemo(() => (value ? dayjs(value) : undefined), [value]);
-    const calendarDefaultValue = useMemo(
-        () => (typeof defaultValue === "string" ? dayjs(defaultValue) : undefined),
-        [defaultValue]
-    );
+    const calendarDefaultValue = typeof defaultValue === "string" ? dayjs(defaultValue) : undefined;
     const calendarRange = useMemo(
         () => (validRange ? ([dayjs(validRange[0]), dayjs(validRange[1])] as [dayjs.Dayjs, dayjs.Dayjs]) : undefined),
         [validRange]
     );
     const resolvedOnChange = resolved.onChange as ((value: string | null) => void) | undefined;
     const lastChangeRef = useRef<string | null | undefined>(value);
-    lastChangeRef.current = value;
+    React.useLayoutEffect(() => {
+        lastChangeRef.current = value;
+    }, [value]);
     const notifyChange = (nextValue: string | null) => {
         // Selecting today's default date may emit onSelect without onChange.
         if (lastChangeRef.current !== nextValue) {

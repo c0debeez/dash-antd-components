@@ -1,5 +1,6 @@
+import { useTagRenderer } from "hooks/useTagRenderer";
 import { inputCounters, useDashValue } from "../../hooks/useDashInputEvents";
-import React, { useCallback, useMemo, useRef } from "react";
+import React, { useMemo } from "react";
 import AntdSelect from "antd/es/select";
 import { SelectProps } from "props/dataEntry/Select";
 import {
@@ -62,89 +63,68 @@ const Select = (props: SelectProps) => {
     const { local, change, flush } = useDashValue(props.value, props.debounce, setProps);
     const counters = inputCounters(props as unknown as Record<string, unknown>, "keyboard", flush);
     const resolvedShowSearch = resolvedAntdProps.showSearch;
-    const showSearchConfig = useMemo(
-        () => (isPlainObject(resolvedShowSearch) ? resolvedShowSearch : {}),
-        [resolvedShowSearch]
-    );
+    const showSearchConfig = isPlainObject(resolvedShowSearch) ? resolvedShowSearch : {};
     const resolvedAllowClear = resolvedAntdProps.allowClear;
-    const onSearch = useCallback(
-        (nextSearchValue: string) => {
-            if (typeof showSearchConfig.onSearch === "function") {
-                showSearchConfig.onSearch(nextSearchValue);
-            }
-            setProps?.({ searchValue: nextSearchValue });
-        },
-        [setProps, showSearchConfig]
-    );
-    const onChange = useCallback(
-        (value: unknown, selectedOption: unknown) => {
-            if (typeof resolvedAntdProps.onChange === "function") {
-                resolvedAntdProps.onChange(value, selectedOption);
-            }
-            change(value, { selectedOption: sanitizeForDash(selectedOption) });
-        },
-        [change, resolvedAntdProps]
-    );
-    const onSelect = useCallback(
-        (selectedValue: unknown, selectedOption: unknown) => {
-            if (typeof resolvedAntdProps.onSelect === "function") {
-                resolvedAntdProps.onSelect(selectedValue, selectedOption);
-            }
-            setProps?.({
-                selectedValue: sanitizeForDash(selectedValue),
-                selectedOption: sanitizeForDash(selectedOption),
-            });
-        },
-        [resolvedAntdProps, setProps]
-    );
-    const onDeselect = useCallback(
-        (selectedValue: unknown, selectedOption: unknown) => {
-            if (typeof resolvedAntdProps.onDeselect === "function") {
-                resolvedAntdProps.onDeselect(selectedValue, selectedOption);
-            }
-            setProps?.({
-                selectedValue: sanitizeForDash(selectedValue),
-                selectedOption: sanitizeForDash(selectedOption),
-            });
-        },
-        [resolvedAntdProps, setProps]
-    );
-    const onClear = useCallback(() => {
+    const onSearch = (nextSearchValue: string) => {
+        if (typeof showSearchConfig.onSearch === "function") {
+            showSearchConfig.onSearch(nextSearchValue);
+        }
+        setProps?.({ searchValue: nextSearchValue });
+    };
+    const onChange = (value: unknown, selectedOption: unknown) => {
+        if (typeof resolvedAntdProps.onChange === "function") {
+            resolvedAntdProps.onChange(value, selectedOption);
+        }
+        change(value, { selectedOption: sanitizeForDash(selectedOption) });
+    };
+    const onSelect = (selectedValue: unknown, selectedOption: unknown) => {
+        if (typeof resolvedAntdProps.onSelect === "function") {
+            resolvedAntdProps.onSelect(selectedValue, selectedOption);
+        }
+        setProps?.({
+            selectedValue: sanitizeForDash(selectedValue),
+            selectedOption: sanitizeForDash(selectedOption),
+        });
+    };
+    const onDeselect = (selectedValue: unknown, selectedOption: unknown) => {
+        if (typeof resolvedAntdProps.onDeselect === "function") {
+            resolvedAntdProps.onDeselect(selectedValue, selectedOption);
+        }
+        setProps?.({
+            selectedValue: sanitizeForDash(selectedValue),
+            selectedOption: sanitizeForDash(selectedOption),
+        });
+    };
+    const onClear = () => {
         if (typeof resolvedAntdProps.onClear === "function") {
             resolvedAntdProps.onClear();
         }
-    }, [resolvedAntdProps]);
-    const onFocus = useCallback(() => {
+    };
+    const onFocus = () => {
         if (typeof resolvedAntdProps.onFocus === "function") {
             resolvedAntdProps.onFocus();
         }
-    }, [resolvedAntdProps]);
+    };
     const rawOnBlur = (props as unknown as Record<string, unknown>).onBlur;
-    const onBlur = useCallback(
-        (...args: unknown[]) => {
-            if (typeof resolvedAntdProps.onBlur === "function" && typeof rawOnBlur !== "function") {
-                resolvedAntdProps.onBlur(...args);
-            }
-            if (typeof counters.onBlur === "function") {
-                counters.onBlur(...args);
-            }
-        },
-        [counters, rawOnBlur, resolvedAntdProps]
-    );
-    const onPopupScroll = useCallback(() => {
+    const onBlur = (...args: unknown[]) => {
+        if (typeof resolvedAntdProps.onBlur === "function" && typeof rawOnBlur !== "function") {
+            resolvedAntdProps.onBlur(...args);
+        }
+        if (typeof counters.onBlur === "function") {
+            counters.onBlur(...args);
+        }
+    };
+    const onPopupScroll = () => {
         if (typeof resolvedAntdProps.onPopupScroll === "function") {
             resolvedAntdProps.onPopupScroll();
         }
-    }, [resolvedAntdProps]);
-    const onOpenChange = useCallback(
-        (open: boolean) => {
-            if (typeof resolvedAntdProps.onOpenChange === "function") {
-                resolvedAntdProps.onOpenChange(open);
-            }
-            setProps?.({ open });
-        },
-        [resolvedAntdProps, setProps]
-    );
+    };
+    const onOpenChange = (open: boolean) => {
+        if (typeof resolvedAntdProps.onOpenChange === "function") {
+            resolvedAntdProps.onOpenChange(open);
+        }
+        setProps?.({ open });
+    };
 
     const showSearch =
         resolvedShowSearch === false
@@ -187,27 +167,7 @@ const Select = (props: SelectProps) => {
             ? (labelProps: { value?: unknown; label?: unknown }) =>
                   renderDashSlotAtPath(resolvedLabelRender(labelProps))
             : resolvedLabelRender;
-    const resolvedTagRender = resolvedAntdProps.tagRender;
-    const tagRenderRef = useRef(resolvedTagRender);
-    tagRenderRef.current = resolvedTagRender;
-    const tagRenderKeys = useRef(new Map<string, number>());
-    const nextTagRenderKey = useRef(0);
-    const tagRender = useCallback((...args: unknown[]) => {
-        const renderer = tagRenderRef.current;
-        if (typeof renderer !== "function") {
-            return renderer;
-        }
-
-        const tagProps = args[0];
-        const value = isPlainObject(tagProps) ? tagProps.value : undefined;
-        const identity = `${typeof value}:${String(value)}`;
-        let index = tagRenderKeys.current.get(identity);
-        if (index === undefined) {
-            index = nextTagRenderKey.current++;
-            tagRenderKeys.current.set(identity, index);
-        }
-        return renderDashSlotAtPath(renderer(...args) as React.ReactNode, undefined, index);
-    }, []);
+    const tagRender = useTagRenderer(resolvedAntdProps.tagRender);
     const resolvedMaxTagPlaceholder = resolvedAntdProps.maxTagPlaceholder;
     const maxTagPlaceholder =
         typeof resolvedMaxTagPlaceholder === "function"
@@ -238,7 +198,7 @@ const Select = (props: SelectProps) => {
             maxTagPlaceholder={maxTagPlaceholder}
             optionRender={optionRender}
             popupRender={popupRender}
-            tagRender={typeof resolvedTagRender === "function" ? tagRender : undefined}
+            tagRender={tagRender}
             options={normalizedOptions}
             showSearch={showSearch}
             onBlur={onBlur}

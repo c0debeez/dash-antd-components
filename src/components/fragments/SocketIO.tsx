@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useEffectEvent, useMemo, useRef } from "react";
 import { io, Socket } from "socket.io-client";
-import type { SocketIOError, SocketIOProps, SocketIOStatus } from "props/extensions/SocketIO";
+import type { SocketIOError, SocketIOProps } from "props/extensions/SocketIO";
 import { stripDashMetaProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
 
@@ -58,23 +58,14 @@ const SocketIOComponent = ({
 
     const socketRef = useRef<Socket | null>(null);
     const messageSequenceRef = useRef(0);
-    const setPropsRef = useRef(setProps);
+    const publish = useEffectEvent((update: Partial<SocketIOProps>) => setProps?.(update));
     const namespace = namespaceProp ?? "/";
     const autoConnect = connectProp ?? true;
-    const eventsRef = useRef(events);
-    eventsRef.current = events;
+    const acceptsEvent = useEffectEvent((event: string) => !events?.length || events.includes(event));
     const ackSequence = useRef(0);
     const connectionGeneration = useRef(0);
     const authKey = useMemo(() => JSON.stringify(auth ?? {}), [auth]);
     const optionsKey = useMemo(() => JSON.stringify(options ?? {}), [options]);
-
-    useEffect(() => {
-        setPropsRef.current = setProps;
-    }, [setProps]);
-
-    const updateStatus = useCallback((status: SocketIOStatus) => {
-        setPropsRef.current?.({ status });
-    }, []);
 
     useEffect(() => {
         const socket = io(connectionEndpoint(url, namespace), {
@@ -84,29 +75,28 @@ const SocketIOComponent = ({
         });
         socketRef.current = socket;
 
-        setPropsRef.current?.({ status: autoConnect ? "CONNECTING" : "DISCONNECTED", socketId: null });
+        publish({ status: autoConnect ? "CONNECTING" : "DISCONNECTED", socketId: null });
 
         const handleConnect = () => {
-            setPropsRef.current?.({ status: "CONNECTED", socketId: socket.id ?? null });
+            publish({ status: "CONNECTED", socketId: socket.id ?? null });
         };
         const handleDisconnect = () => {
             connectionGeneration.current++;
-            setPropsRef.current?.({ status: "DISCONNECTED", socketId: null });
+            publish({ status: "DISCONNECTED", socketId: null });
         };
         const handleConnectError = (error: Error) => {
-            setPropsRef.current?.({
+            publish({
                 status: "DISCONNECTED",
                 socketId: null,
                 error: serializeError(error, "connect_error"),
             });
         };
-        const handleReconnectAttempt = () => updateStatus("CONNECTING");
+        const handleReconnectAttempt = () => publish({ status: "CONNECTING" });
         const handleMessage = (event: string, ...args: unknown[]) => {
-            const listenedEvents = eventsRef.current;
-            if (listenedEvents?.length && !listenedEvents.includes(event)) return;
+            if (!acceptsEvent(event)) return;
             // Socket.IO appends the server's acknowledgement callback after the payload.
             if (typeof args[args.length - 1] === "function") args.pop();
-            setPropsRef.current?.({
+            publish({
                 message: {
                     event,
                     data: jsonSafe(args.length <= 1 ? args[0] : args),
@@ -131,13 +121,13 @@ const SocketIOComponent = ({
             socketRef.current = null;
             socket.disconnect();
         };
-    }, [authKey, autoConnect, namespace, optionsKey, updateStatus, url]);
+    }, [authKey, autoConnect, namespace, optionsKey, url]);
 
     // A Dash layout refresh can replace the props without remounting the connected socket.
     useEffect(() => {
         const socket = socketRef.current;
         if (socket?.connected && (socketId !== socket.id || status !== "CONNECTED")) {
-            setPropsRef.current?.({ status: "CONNECTED", socketId: socket.id ?? null });
+            publish({ status: "CONNECTED", socketId: socket.id ?? null });
         }
     }, [socketId, status]);
 
@@ -145,22 +135,22 @@ const SocketIOComponent = ({
         if (!operation || !socketRef.current) return;
         if (operation === "connect") {
             if (!socketRef.current.connected) {
-                updateStatus("CONNECTING");
+                publish({ status: "CONNECTING" });
                 socketRef.current.connect();
             }
         } else {
             socketRef.current.disconnect();
-            updateStatus("DISCONNECTED");
+            publish({ status: "DISCONNECTED" });
         }
-        setPropsRef.current?.({ operation: null });
-    }, [operation, updateStatus]);
+        publish({ operation: null });
+    }, [operation]);
 
     useEffect(() => {
         const socket = socketRef.current;
         if (!emitCommand || !socket) return;
 
         // Consume the command immediately. A delayed ACK must not clear a later emit.
-        setPropsRef.current?.({ emit: null });
+        publish({ emit: null });
         const generation = connectionGeneration.current;
         const { commandId } = emitCommand;
         const correlation = commandId == null ? {} : { commandId };
@@ -181,7 +171,7 @@ const SocketIOComponent = ({
                             ? await emitter.emitWithAck(emitCommand.event)
                             : await emitter.emitWithAck(emitCommand.event, emitCommand.data);
                     if (!current()) return;
-                    setPropsRef.current?.({
+                    publish({
                         acknowledgement: {
                             ...correlation,
                             event: emitCommand.event,
@@ -195,8 +185,7 @@ const SocketIOComponent = ({
                     socket.emit(emitCommand.event, emitCommand.data);
                 }
             } catch (error) {
-                if (current())
-                    setPropsRef.current?.({ error: { ...serializeError(error, emitCommand.event), ...correlation } });
+                if (current()) publish({ error: { ...serializeError(error, emitCommand.event), ...correlation } });
             }
         };
 

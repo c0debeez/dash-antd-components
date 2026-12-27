@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef } from "react";
+import { useDashDraft } from "hooks/useDashDraft";
 import AntdSplitter, { type SplitterProps as AntdSplitterProps } from "antd/es/splitter";
 import { SplitterProps } from "props/layout";
 import { stripDashMetaProps } from "utils/antd";
@@ -44,8 +45,10 @@ const Splitter = ({
         () => React.Children.map(children, (child) => getPanelProps(child).size as number | string | undefined) || [],
         [children]
     );
-    const [localSizes, setLocalSizes] = useState<Array<number | string | undefined> | undefined>(
-        sizes !== undefined ? sizes : childSizes.some((size) => size !== undefined) ? childSizes : undefined
+    const [localSizes, setLocalSizes] = useDashDraft<Array<number | string | undefined> | undefined>(
+        sizes,
+        sizes !== undefined ? sizes : childSizes.some((size) => size !== undefined) ? childSizes : undefined,
+        true
     );
     const eventCounts = useRef({
         resizes: n_resize_end,
@@ -61,20 +64,18 @@ const Splitter = ({
             n_dragger_double_click
         );
     }, [n_collapse, n_dragger_double_click, n_resize_end]);
-    useEffect(() => {
-        if (sizes !== undefined) {
-            setLocalSizes(sizes);
-        }
-    }, [sizes]);
 
     const semanticContext = useMemo(
         () => ({ props: { ...others, orientation, classNames, styles } }),
         [classNames, orientation, others, styles]
     );
 
-    const onResize = useCallback((sizes: number[]) => {
-        setLocalSizes(sizes);
-    }, []);
+    const onResize = useCallback(
+        (sizes: number[]) => {
+            setLocalSizes(sizes);
+        },
+        [setLocalSizes]
+    );
     const onResizeEnd = useCallback(
         (sizes: number[]) => {
             eventCounts.current.resizes += 1;
@@ -84,7 +85,7 @@ const Splitter = ({
                 n_resize_end: eventCounts.current.resizes,
             });
         },
-        [setProps]
+        [setProps, setLocalSizes]
     );
     const onCollapse = useCallback(
         (collapsed: boolean[], sizes: number[]) => {
@@ -92,7 +93,7 @@ const Splitter = ({
             setLocalSizes(sizes);
             setProps?.({ collapsed, sizes, n_collapse: eventCounts.current.collapses });
         },
-        [setProps]
+        [setProps, setLocalSizes]
     );
     const onDraggerDoubleClick = useCallback(
         (index: number) => {

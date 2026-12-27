@@ -23,7 +23,10 @@ export default [
         rules: {
             ...reactPlugin.configs.recommended.rules,
             ...tsPlugin.configs.recommended.rules,
-            ...reactHooksPlugin.configs.recommended.rules,
+            // Keep the two runtime checks independent of React Compiler diagnostics.
+            "react-hooks/rules-of-hooks": "error",
+            "react-hooks/exhaustive-deps": "warn",
+            ...(process.env.DAC_COMPILER_AUDIT === "1" ? reactHooksPlugin.configs.recommended.rules : {}),
             ...prettierConfig.rules,
         },
         settings: { react: { version: "detect" } },

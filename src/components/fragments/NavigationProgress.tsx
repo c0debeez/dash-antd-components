@@ -81,7 +81,9 @@ const NavigationProgress = ({
     const automatic = spinning || (children != null && isLoading);
     const indicator = useRef<{ root: HTMLDivElement; bar: HTMLElement } | null>(null);
     const exitDelay = useRef(0);
-    exitDelay.current = removeOnUnmount ? 0 : Math.max(0, speed);
+    React.useLayoutEffect(() => {
+        exitDelay.current = removeOnUnmount ? 0 : Math.max(0, speed);
+    }, [removeOnUnmount, speed]);
     const startedAt = useRef<number | null>(null);
     useEffect(
         () => () => {

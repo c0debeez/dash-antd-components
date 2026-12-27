@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 
 export interface DebounceOptions {
     wait?: number;
@@ -38,9 +38,11 @@ export function useDebouncedCallback<Args extends unknown[]>(
 ): TimingControls<Args> {
     const wait = options.wait ?? 0;
     const fnRef = useRef(fn);
-    fnRef.current = fn;
     const waitRef = useRef(wait);
-    waitRef.current = wait;
+    useLayoutEffect(() => {
+        fnRef.current = fn;
+        waitRef.current = wait;
+    });
 
     const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const pendingArgsRef = useRef<Args | undefined>(undefined);
@@ -107,9 +109,11 @@ export function useThrottledCallback<Args extends unknown[]>(
     const trailing = options.trailing ?? true;
 
     const fnRef = useRef(fn);
-    fnRef.current = fn;
     const optionsRef = useRef({ wait, leading, trailing });
-    optionsRef.current = { wait, leading, trailing };
+    useLayoutEffect(() => {
+        fnRef.current = fn;
+        optionsRef.current = { wait, leading, trailing };
+    });
 
     const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const pendingArgsRef = useRef<Args | undefined>(undefined);
