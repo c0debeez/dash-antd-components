@@ -56,6 +56,8 @@ export interface MotionBase extends DashBaseProps {
 }
 
 export interface ElementMotion extends MotionBase {
+    /** Change this number to replay entry without remounting the content. */
+    replay?: number;
     /** Preset for enter and exit. Defaults to fade for Motion, fadeUp for MotionGroup. */
     animation?: MotionPreset;
     /** Override the starting preset or frame for entry. */

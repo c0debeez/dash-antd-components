@@ -7,6 +7,7 @@ import { useMotion } from "./useMotion";
 export default function Motion(props: MotionProps) {
     const {
         animation = "fade",
+        replay = 0,
         initial,
         enter = animation,
         exit = animation,
@@ -65,15 +66,18 @@ export default function Motion(props: MotionProps) {
     const previous = useRef<boolean | undefined>(undefined);
     const interrupted = useRef<Keyframe | undefined>(undefined);
     const first = useRef(true);
+    const lastReplay = useRef(replay);
     const signal = JSON.stringify([target, enter, exit, initial]);
     useLayoutEffect(() => {
         const element = content.current;
         if (!element) return;
         const was = previous.current;
-        const entering = shown && was !== true;
-        const start = first.current && initial ? initial : enter;
+        const restarting = shown && lastReplay.current !== replay;
+        lastReplay.current = replay;
+        const entering = shown && (was !== true || restarting);
+        const start = (first.current || restarting) && initial ? initial : enter;
         const spec = shown ? start : exit;
-        const from = interrupted.current;
+        const from = restarting ? undefined : interrupted.current;
         interrupted.current = undefined;
         previous.current = shown;
         if (shown) {
@@ -121,7 +125,7 @@ export default function Motion(props: MotionProps) {
             } else {
                 active = element.animate([origin, shown ? full : edge], {
                     duration: ms,
-                    delay: was === shown ? 0 : Math.max(0, delay),
+                    delay: was === shown && !restarting ? 0 : Math.max(0, delay),
                     easing: shown ? easing : exitEasing,
                     fill: "both",
                 });
@@ -156,6 +160,7 @@ export default function Motion(props: MotionProps) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
         shown,
+        replay,
         signal,
         appear,
         delay,

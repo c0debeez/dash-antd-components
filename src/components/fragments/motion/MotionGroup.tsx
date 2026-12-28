@@ -7,7 +7,7 @@ import { useMotion } from "./useMotion";
 type Props = ReturnType<typeof useMotion> &
     Required<
         Pick<MotionGroupProps, "enter" | "exit" | "delay" | "appear" | "layout" | "stagger" | "staggerDirection">
-    > & { keys: string[]; signal: string };
+    > & { keys: string[]; signal: string; replay: number };
 type Snapshot = Map<string, { rect: DOMRect; copy?: HTMLElement }>;
 
 // Capture geometry before React moves nodes. Removed Dash children must not stay mounted during exit.
@@ -33,7 +33,7 @@ class List extends React.Component<Props> {
         return snapshot;
     }
     componentDidUpdate(_prev: Props, _state: unknown, snapshot: Snapshot | null) {
-        if (snapshot) this.play(snapshot);
+        if (snapshot) this.play(snapshot, _prev.replay !== this.props.replay);
     }
     componentDidMount() {
         if (this.props.appear || this.props.configurationError) this.play(new Map());
@@ -48,7 +48,7 @@ class List extends React.Component<Props> {
         this.copies.forEach((copy) => copy.remove());
         this.copies = [];
     }
-    play(before: Snapshot) {
+    play(before: Snapshot, replay = false) {
         this.clear();
         const revision = this.revision;
         const {
@@ -78,7 +78,7 @@ class List extends React.Component<Props> {
             keys.forEach((key, index) => {
                 const node = this.root.current!.children[index] as HTMLElement;
                 const old = before.get(key);
-                if (!old && enter !== "none")
+                if ((!old || replay) && enter !== "none")
                     jobs.push({ node, frames: [boundary(enter), expanded(enter, node)], duration, easing });
                 else if (old && layout) {
                     const rect = node.getBoundingClientRect();
@@ -168,6 +168,7 @@ class List extends React.Component<Props> {
 export default function MotionGroup(props: MotionGroupProps) {
     const {
         itemKeys,
+        replay = 0,
         animation = "fadeUp",
         enter = animation,
         exit = animation,
@@ -185,6 +186,7 @@ export default function MotionGroup(props: MotionGroupProps) {
     const error = invalid ? "itemKeys must match children and contain unique keys" : motion.configurationError;
     const signal = JSON.stringify([
         keys,
+        replay,
         enter,
         exit,
         layout,
@@ -198,6 +200,7 @@ export default function MotionGroup(props: MotionGroupProps) {
     return (
         <List
             {...motion}
+            replay={replay}
             configurationError={error}
             keys={invalid ? Array.from({ length: count }, (_, i) => String(i)) : keys}
             {...{ enter, exit, delay, stagger, staggerDirection, layout, appear, signal }}

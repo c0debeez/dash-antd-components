@@ -232,6 +232,16 @@ def test_motion_group_reorders_without_remounting(dash_duo):
     assert not driver.execute_script("return document.querySelector('body > [inert]')")
     draft = dash_duo.wait_for_element("#draft")
     draft.send_keys("keep")
+    driver.execute_script("""
+        dash_clientside.set_props('list', {replay:1});
+        dash_clientside.set_props('panel', {replay:1, duration:500});
+    """)
+    wait.until(lambda d: d.execute_script(
+        "return document.querySelector('#panel > div').getAnimations().some(a => a.effect.getTiming().duration === 500)"
+    ))
+    dash_duo.wait_for_text_to_equal("#completed", "2")
+    assert first == driver.find_element("css selector", "#list > div:nth-child(2)")
+    assert draft.get_attribute("value") == "keep"
     driver.execute_script("dash_clientside.set_props('panel', {visible:false})")
     wait.until(lambda d: d.execute_script("return document.querySelector('#panel').hidden"))
     driver.execute_script("dash_clientside.set_props('panel', {visible:true})")
