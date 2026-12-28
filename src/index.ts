@@ -19,7 +19,9 @@ import Carousel from "components/core/dataDisplay/Carousel";
 import Chart from "components/extensions/Chart";
 import Infographic from "components/extensions/Infographic";
 import Lottie from "components/extensions/Lottie";
-import Transition from "components/extensions/Transition";
+import Motion from "components/extensions/Motion";
+import MotionGroup from "components/extensions/MotionGroup";
+import ViewTransition from "components/extensions/ViewTransition";
 import Sheet from "components/extensions/Sheet";
 import SocketIO from "components/extensions/SocketIO";
 import Command from "components/utilities/Command";
@@ -226,7 +228,9 @@ export {
     Chart,
     Infographic,
     Lottie,
-    Transition,
+    Motion,
+    MotionGroup,
+    ViewTransition,
     Sheet,
     SocketIO,
     Command,

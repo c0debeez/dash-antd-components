@@ -1,4 +1,4 @@
-/* Snapshots must contain settled styles, not halfway interpolated theme colors. */
+/* Capture settled colors when switching themes. */
 html[data-dac-view-transition],
 html[data-dac-view-transition] *,
 html[data-dac-view-transition] *::before,

@@ -4,6 +4,7 @@
 
 ### Breaking Changes
 
+- Replace `Transition` with `Motion` for visibility and collapse, `MotionGroup` for keyed lists, and `ViewTransition` for synchronous snapshot updates. Use `animation` instead of `effect`, `keepMounted=False` instead of `unmountOnExit=True`, and `appear=False` to skip the initial animation.
 - Require Dash 4.5+. Importing DAC selects React and ReactDOM 19.2.4 process-wide, overriding any earlier `REACT_VERSION` selection.
 - Use the modern JSX transform and React 19 ref handling. Replace legacy persistence defaults with Dash's `dashPersistence`.
 

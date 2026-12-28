@@ -180,6 +180,66 @@ def test_overlapping_modal_confirmations(dash_duo):
     assert not dash_duo.get_logs()
 
 
+def test_motion_token_timing_interaction_and_disable(dash_duo):
+    from selenium.webdriver.support.ui import WebDriverWait
+
+    app = Dash(__name__)
+    app.layout = dac.ConfigProvider(
+        dac.Motion(
+            html.Button("Focus", id="focus"),
+            id="motion",
+            whileFocus={"opacity": 0.5},
+            animation="fadeUp",
+        ),
+        id="provider",
+        theme={"token": {"motionDurationSlow": "10s"}},
+    )
+    start_react19_app(dash_duo, app)
+    driver = dash_duo.driver
+    dash_duo.wait_for_element("#focus")
+    assert driver.execute_script(
+        "return document.querySelector('#motion > div').getAnimations()[0]?.effect.getTiming().duration"
+    ) == 10000
+    driver.execute_script("document.querySelector('#focus').focus()")
+    WebDriverWait(driver, 3).until(lambda d: d.execute_script(
+        "return getComputedStyle(document.querySelector('#motion > div')).opacity === '0.5'"
+    ))
+    driver.execute_script("""
+        dash_clientside.set_props('provider', {theme:{token:{motion:false}}});
+        dash_clientside.set_props('motion', {visible:false, duration:10000});
+    """)
+    WebDriverWait(driver, 3).until(lambda d: d.execute_script("return document.querySelector('#motion').hidden"))
+    assert not dash_duo.get_logs()
+
+
+def test_motion_group_reorders_without_remounting(dash_duo):
+    from selenium.webdriver.support.ui import WebDriverWait
+
+    app = Dash(__name__)
+    app.layout = html.Div([
+        dac.MotionGroup(["A", "B", "C"], id="list", itemKeys=["a", "b", "c"], layout=True, appear=False),
+        html.Div(id="completed"),
+        dac.Motion(dac.Input(id="draft"), id="panel", animation="collapse", duration=80),
+    ])
+    app.clientside_callback("count => String(count || 0)", Output("completed", "children"), Input("list", "n_complete"))
+    start_react19_app(dash_duo, app)
+    driver = dash_duo.driver
+    wait = WebDriverWait(driver, 6)
+    first = dash_duo.wait_for_element("#list > div")
+    driver.execute_script("dash_clientside.set_props('list', {children:['C','A','D'],itemKeys:['c','a','d']})")
+    dash_duo.wait_for_text_to_equal("#completed", "1")
+    assert first == driver.find_element("css selector", "#list > div:nth-child(2)")
+    assert not driver.execute_script("return document.querySelector('body > [inert]')")
+    draft = dash_duo.wait_for_element("#draft")
+    draft.send_keys("keep")
+    driver.execute_script("dash_clientside.set_props('panel', {visible:false})")
+    wait.until(lambda d: d.execute_script("return document.querySelector('#panel').hidden"))
+    driver.execute_script("dash_clientside.set_props('panel', {visible:true})")
+    wait.until(lambda _: draft.is_displayed())
+    assert draft.get_attribute("value") == "keep"
+    assert not dash_duo.get_logs()
+
+
 def test_chart_initial_export_request(dash_duo):
     from selenium.webdriver.support.ui import WebDriverWait
 

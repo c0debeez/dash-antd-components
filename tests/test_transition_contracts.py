@@ -5,9 +5,16 @@ from pathlib import Path
 import dash_antd_components as dac
 
 
-def test_transition_has_a_json_safe_generated_interface():
-    transition = dac.Transition(dac.Button("Toggle"), mode="view", effect="circular", duration=450)
-    assert transition.to_plotly_json()["props"]["mode"] == "view"
+def test_motion_components_have_json_safe_interfaces():
+    assert not hasattr(dac, "Transition")
+    assert not (Path(dac.__file__).parent / "Transition.py").exists()
+    for component in (
+        dac.Motion("Test", animate={"x": 4}, viewport={"once": True}),
+        dac.MotionGroup(["A", "B"], itemKeys=["a", "b"], layout=True),
+        dac.ViewTransition("Toggle", animation="circular", origin={"x": 12, "y": 30}),
+    ):
+        json.dumps(component.to_plotly_json())
+    assert any(entry.get("relative_package_path") == "async-motion.js" and entry["async"] == "lazy" for entry in dac._js_dist)
 
 
 def test_basic_form_controls_share_the_form_chunk():
@@ -33,7 +40,7 @@ def test_new_components_do_not_expand_config_provider_api():
     provider = dac.ConfigProvider()
     assert {"themeMode", "resolvedTheme"}.isdisjoint(provider._prop_names)
     metadata = json.loads((Path(dac.__file__).parent / "metadata.json").read_text())
-    for name in ("Transition",):
+    for name in ("Motion", "MotionGroup", "ViewTransition"):
         props = next(item["props"] for item in metadata.values() if item["displayName"] == name)
         assert "setProps" in props
         assert all(prop.get("description") for prop in props.values())
