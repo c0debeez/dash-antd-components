@@ -1,9 +1,10 @@
 """Exercise React 19 with the actual Dash renderer and lazy component bundles."""
 
+import base64
 import os
 
 import pytest
-from dash import Dash, Input, Output, dcc, html
+from dash import Dash, Input, Output, State, dcc, html
 
 import dash_antd_components as dac
 from tests.browser_server import start_react19_app
@@ -176,6 +177,66 @@ def test_overlapping_modal_confirmations(dash_duo):
     WebDriverWait(driver, 5).until(lambda d: len(d.find_elements("css selector", selector)) == 2)
     driver.execute_script("document.querySelectorAll(arguments[0]).forEach(button => button.click())", selector)
     dash_duo.wait_for_text_to_equal("#count", "2")
+    assert not dash_duo.get_logs()
+
+
+def test_chart_initial_export_request(dash_duo):
+    from selenium.webdriver.support.ui import WebDriverWait
+
+    app = Dash(__name__)
+    app.index_string = app.index_string.replace(
+        "</head>",
+        """<script>
+        window.downloads = [];
+        HTMLAnchorElement.prototype.click = function() { window.downloads.push(this.download); };
+        </script></head>""",
+    )
+    app.layout = dac.Chart(
+        id="chart",
+        options={"type": "interval", "data": [{"x": "a", "y": 2}], "encode": {"x": "x", "y": "y"}, "animate": False},
+        exportRequest={"requestId": 1, "filename": "first"},
+    )
+    start_react19_app(dash_duo, app)
+    driver = dash_duo.driver
+    wait = WebDriverWait(driver, 10)
+    wait.until(lambda d: d.execute_script("return window.downloads") == ["first.png"])
+    driver.execute_script("""
+        dash_clientside.set_props('chart', {
+            options: {type:'interval', data:[{x:'b', y:4}], encode:{x:'x', y:'y'}, animate:false},
+            exportRequest: {requestId:2, filename:'second'}
+        })
+    """)
+    wait.until(lambda d: d.execute_script("return window.downloads") == ["first.png", "second.png"])
+    assert not dash_duo.get_logs()
+
+
+def test_upload_completion_includes_thumbnail(dash_duo, tmp_path):
+    app = Dash(__name__)
+
+    @app.server.post("/upload")
+    def upload():
+        return {"ok": True}
+
+    app.layout = html.Div([
+        dac.Upload("Upload", id="upload", action="/upload", listType="picture-card", showUploadList=False),
+        html.Div(id="preview"),
+    ])
+    app.clientside_callback(
+        """(file, files) => {
+            if (file?.status !== 'done') return dash_clientside.no_update;
+            window.completions = (window.completions || 0) + 1;
+            return file.thumbUrl === files[0].thumbUrl ? window.completions + ':' + file.thumbUrl : 'mismatch';
+        }""",
+        Output("preview", "children"),
+        Input("upload", "changedFile"),
+        State("upload", "fileList"),
+    )
+    start_react19_app(dash_duo, app)
+    png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+    sample = tmp_path / "sample.png"
+    sample.write_bytes(base64.b64decode(png))
+    dash_duo.wait_for_element("input[type=file]").send_keys(str(sample))
+    dash_duo.wait_for_text_to_equal("#preview", "1:data:image/png;base64," + png)
     assert not dash_duo.get_logs()
 
 

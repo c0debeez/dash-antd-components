@@ -219,6 +219,42 @@ const Upload = (dashProps: UploadRuntimeProps) => {
             }
             const normalizedFileList = normalizeUploadFileList(nextRuntimeFileList);
             emittedFileList.current = normalizedFileList;
+            const uid = runtimeFile?.uid;
+            const needsPreview =
+                usesImagePreview &&
+                runtimeFile?.status === "done" &&
+                !runtimeFile.url &&
+                !runtimeFile.thumbUrl &&
+                uid != null;
+            // Keep list status live, but publish a single completion with the local preview.
+            if (needsPreview) {
+                const controller = new AbortController();
+                pending.set(uid, controller);
+                setProps?.({ fileList: normalizedFileList });
+                const thumbUrl = await readUploadThumbnail(runtimeFile, controller.signal);
+                if (pending.get(uid) !== controller) return;
+                pending.delete(uid);
+                const files = latestFiles.current;
+                if (!files) return;
+                const index = files.findIndex((item) => (item as { uid?: unknown } | null)?.uid === uid);
+                const file = files[index] as Record<string, unknown> | undefined;
+                if (file?.status !== "done") return;
+                let completed = file;
+                if (thumbUrl && !file.url && !file.thumbUrl) {
+                    completed = { ...file, thumbUrl };
+                    const updated = files.slice();
+                    updated[index] = completed;
+                    latestFiles.current = updated;
+                    setRuntimeFileList(updated);
+                    emittedFileList.current = normalizeUploadFileList(updated);
+                }
+                setProps?.({
+                    changedFile: normalizeUploadFile(completed),
+                    changeEvent: sanitizeForDash(info.event) as Record<string, unknown> | undefined,
+                    ...(completed !== file && { fileList: emittedFileList.current }),
+                });
+                return;
+            }
             const updates: Record<string, unknown> = {
                 changedFile: normalizeUploadFile(runtimeFile),
                 changeEvent: sanitizeForDash(info.event) as Record<string, unknown> | undefined,
@@ -228,27 +264,6 @@ const Upload = (dashProps: UploadRuntimeProps) => {
                 updates.removedFile = normalizeUploadFile(runtimeFile);
             }
             setProps?.(updates);
-
-            // Publish the change once, in order. A delayed preview can only patch the current list.
-            if (!usesImagePreview || runtimeFile?.status !== "done" || runtimeFile.url || runtimeFile.thumbUrl) return;
-            const uid = runtimeFile.uid;
-            if (uid == null) return;
-            const controller = new AbortController();
-            pending.set(uid, controller);
-            const thumbUrl = await readUploadThumbnail(runtimeFile, controller.signal);
-            if (pending.get(uid) !== controller) return;
-            pending.delete(uid);
-            const files = latestFiles.current;
-            if (!thumbUrl || !files) return;
-            const index = files.findIndex((item) => (item as { uid?: unknown } | null)?.uid === uid);
-            const file = files[index] as Record<string, unknown> | undefined;
-            if (!file || file.status !== "done" || file.url || file.thumbUrl) return;
-            const updated = files.slice();
-            updated[index] = { ...file, thumbUrl };
-            latestFiles.current = updated;
-            setRuntimeFileList(updated);
-            emittedFileList.current = normalizeUploadFileList(updated);
-            setProps?.({ fileList: emittedFileList.current });
         },
         [resolvedProps.listType, setProps, setRuntimeFileList]
     );

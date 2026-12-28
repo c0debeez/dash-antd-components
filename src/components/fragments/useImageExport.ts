@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 /** Button clicks and Dash commands share a lock. Never publish a stale image after a render revision. */
 export function useImageExport<T extends object>(
@@ -37,7 +37,8 @@ export function useImageExport<T extends object>(
             });
     };
 
-    useLayoutEffect(() => {
+    // Chart and Infographic initialize their runtimes in earlier passive effects.
+    useEffect(() => {
         if (request?.requestId == null || lastRequest.current === request.requestId) return;
         // Defer until mount effects settle, including React StrictMode's setup/cleanup cycle.
         let cancelled = false;
