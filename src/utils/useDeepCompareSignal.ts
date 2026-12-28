@@ -1,13 +1,14 @@
 import isEqual from "lodash/isEqual";
-import { useRef } from "react";
+import { useState } from "react";
 
 /** Return a stable revision number that changes only when a value changes deeply. */
 export const useDeepCompareSignal = (value: unknown) => {
-    const previous = useRef(value);
-    const revision = useRef(0);
-    if (!isEqual(previous.current, value)) {
-        previous.current = value;
-        revision.current += 1;
+    // Keep the snapshot in React state so abandoned renders cannot advance the committed revision.
+    const [snapshot, setSnapshot] = useState({ value, revision: 0 });
+    if (!isEqual(snapshot.value, value)) {
+        const revision = snapshot.revision + 1;
+        setSnapshot({ value, revision });
+        return revision;
     }
-    return revision.current;
+    return snapshot.revision;
 };

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import type { DashBaseProps } from "props/shared/dash";
 
 interface TypographyEvents {
@@ -19,6 +19,9 @@ export function useTypographyEvents({
     ellipsisExpanded,
 }: TypographyEvents) {
     const copies = useRef(n_copy);
+    useLayoutEffect(() => {
+        copies.current = n_copy;
+    }, [n_copy]);
     const editingRef = useRef(editing);
     const ellipsisVisibleRef = useRef(ellipsisVisible);
     const ellipsisExpandedRef = useRef(ellipsisExpanded);

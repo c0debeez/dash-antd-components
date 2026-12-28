@@ -55,6 +55,10 @@ def test_typography_and_selection_rerenders(dash_duo):
     driver.execute_script("Object.defineProperty(navigator,'clipboard',{value:{writeText: async () => {}}})")
     dash_duo.wait_for_element("#sample .ant-typography-copy").click()
     dash_duo.wait_for_text_to_equal("#copies", "1")
+    driver.execute_script("dash_clientside.set_props('sample', {n_copy: 20})")
+    dash_duo.wait_for_text_to_equal("#copies", "20")
+    dash_duo.wait_for_element("#sample .ant-typography-copy").click()
+    dash_duo.wait_for_text_to_equal("#copies", "21")
     for name, container in [("tags", "#tag-container"), ("tree", "#tree-container")]:
         root = dash_duo.wait_for_element(container)
         WebDriverWait(driver, 5).until(lambda _, node=root: "Alpha" in node.text)
@@ -151,6 +155,63 @@ def test_react19_host_callbacks_and_persistence(dash_duo):
     WebDriverWait(driver, 8).until(
         lambda browser: browser.execute_script("return document.querySelector('#bars canvas')?.clientWidth === 220")
     )
+    assert not dash_duo.get_logs()
+
+
+def test_overlapping_modal_confirmations(dash_duo):
+    from selenium.webdriver.support.ui import WebDriverWait
+
+    app = Dash(__name__)
+    app.layout = html.Div([dac.ModalConfirm(id="confirm", title="Confirm", open=True), html.Div(id="count")])
+
+    @app.callback(Output("count", "children"), Input("confirm", "n_confirm"))
+    def count(value):
+        return str(value or 0)
+
+    start_react19_app(dash_duo, app)
+    driver = dash_duo.driver
+    selector = ".ant-modal-confirm .ant-btn-primary"
+    dash_duo.wait_for_element(selector)
+    driver.execute_script("dash_clientside.set_props('confirm', {open:true})")
+    WebDriverWait(driver, 5).until(lambda d: len(d.find_elements("css selector", selector)) == 2)
+    driver.execute_script("document.querySelectorAll(arguments[0]).forEach(button => button.click())", selector)
+    dash_duo.wait_for_text_to_equal("#count", "2")
+    assert not dash_duo.get_logs()
+
+
+def test_upload_clear_cancels_pending_thumbnail(dash_duo, tmp_path):
+    from selenium.webdriver.support.ui import WebDriverWait
+
+    app = Dash(__name__)
+
+    @app.server.post("/upload")
+    def upload():
+        return {"ok": True}
+
+    app.layout = html.Div(
+        [dac.Upload("Upload", id="upload", action="/upload", listType="picture", showUploadList=False), html.Div(id="files")]
+    )
+
+    @app.callback(Output("files", "children"), Input("upload", "fileList"))
+    def files(value):
+        return ",".join(item["status"] for item in value or []) or "empty"
+
+    start_react19_app(dash_duo, app)
+    driver = dash_duo.driver
+    dash_duo.wait_for_text_to_equal("#files", "empty")
+    driver.execute_script("""
+        window.FileReader = class extends EventTarget {
+            readAsDataURL() { window.pendingReader = this; }
+            abort() { this.aborted = true; this.dispatchEvent(new Event('abort')); }
+        };
+    """)
+    sample = tmp_path / "sample.txt"
+    sample.write_text("test")
+    driver.find_element("css selector", "input[type=file]").send_keys(str(sample))
+    dash_duo.wait_for_text_to_equal("#files", "done")
+    driver.execute_script("dash_clientside.set_props('upload', {fileList:[]})")
+    dash_duo.wait_for_text_to_equal("#files", "empty")
+    WebDriverWait(driver, 5).until(lambda d: d.execute_script("return window.pendingReader?.aborted"))
     assert not dash_duo.get_logs()
 
 

@@ -57,6 +57,7 @@ const SocketIOComponent = ({
     void _error;
 
     const socketRef = useRef<Socket | null>(null);
+    const disconnectRef = useRef<(() => void) | null>(null);
     const messageSequenceRef = useRef(0);
     const publish = useEffectEvent((update: Partial<SocketIOProps>) => setProps?.(update));
     const namespace = namespaceProp ?? "/";
@@ -68,58 +69,72 @@ const SocketIOComponent = ({
     const optionsKey = useMemo(() => JSON.stringify(options ?? {}), [options]);
 
     useEffect(() => {
-        const socket = io(connectionEndpoint(url, namespace), {
-            ...(JSON.parse(optionsKey) as Record<string, unknown>),
-            auth: JSON.parse(authKey) as Record<string, unknown>,
-            autoConnect,
-        });
-        socketRef.current = socket;
+        const createSocket = (connect: boolean) => {
+            const socket = io(connectionEndpoint(url, namespace), {
+                ...(JSON.parse(optionsKey) as Record<string, unknown>),
+                auth: JSON.parse(authKey) as Record<string, unknown>,
+                autoConnect: connect,
+            });
+            socketRef.current = socket;
 
+            const handleConnect = () => {
+                publish({ status: "CONNECTED", socketId: socket.id ?? null });
+            };
+            const handleDisconnect = () => {
+                connectionGeneration.current++;
+                publish({ status: "DISCONNECTED", socketId: null });
+            };
+            const handleConnectError = (error: Error) => {
+                publish({
+                    status: "DISCONNECTED",
+                    socketId: null,
+                    error: serializeError(error, "connect_error"),
+                });
+            };
+            const handleReconnectAttempt = () => {
+                if (socket.active) publish({ status: "CONNECTING" });
+            };
+            const handleMessage = (event: string, ...args: unknown[]) => {
+                if (!acceptsEvent(event)) return;
+                // Socket.IO appends the server's acknowledgement callback after the payload.
+                if (typeof args[args.length - 1] === "function") args.pop();
+                publish({
+                    message: {
+                        event,
+                        data: jsonSafe(args.length <= 1 ? args[0] : args),
+                        timestamp: Date.now(),
+                        sequence: ++messageSequenceRef.current,
+                    },
+                });
+            };
+
+            socket.on("connect", handleConnect);
+            socket.on("disconnect", handleDisconnect);
+            socket.on("connect_error", handleConnectError);
+            socket.io.on("reconnect_attempt", handleReconnectAttempt);
+            socket.onAny(handleMessage);
+
+            return () => {
+                socket.off("connect", handleConnect);
+                socket.off("disconnect", handleDisconnect);
+                socket.off("connect_error", handleConnectError);
+                socket.io.off("reconnect_attempt", handleReconnectAttempt);
+                socket.offAny(handleMessage);
+                socketRef.current = null;
+                socket.disconnect();
+            };
+        };
+
+        let dispose = createSocket(autoConnect);
         publish({ status: autoConnect ? "CONNECTING" : "DISCONNECTED", socketId: null });
-
-        const handleConnect = () => {
-            publish({ status: "CONNECTED", socketId: socket.id ?? null });
+        disconnectRef.current = () => {
+            // disconnect() retains buffered packets even when no disconnect event fires.
+            dispose();
+            dispose = createSocket(false);
         };
-        const handleDisconnect = () => {
-            connectionGeneration.current++;
-            publish({ status: "DISCONNECTED", socketId: null });
-        };
-        const handleConnectError = (error: Error) => {
-            publish({
-                status: "DISCONNECTED",
-                socketId: null,
-                error: serializeError(error, "connect_error"),
-            });
-        };
-        const handleReconnectAttempt = () => publish({ status: "CONNECTING" });
-        const handleMessage = (event: string, ...args: unknown[]) => {
-            if (!acceptsEvent(event)) return;
-            // Socket.IO appends the server's acknowledgement callback after the payload.
-            if (typeof args[args.length - 1] === "function") args.pop();
-            publish({
-                message: {
-                    event,
-                    data: jsonSafe(args.length <= 1 ? args[0] : args),
-                    timestamp: Date.now(),
-                    sequence: ++messageSequenceRef.current,
-                },
-            });
-        };
-
-        socket.on("connect", handleConnect);
-        socket.on("disconnect", handleDisconnect);
-        socket.on("connect_error", handleConnectError);
-        socket.io.on("reconnect_attempt", handleReconnectAttempt);
-        socket.onAny(handleMessage);
-
         return () => {
-            socket.off("connect", handleConnect);
-            socket.off("disconnect", handleDisconnect);
-            socket.off("connect_error", handleConnectError);
-            socket.io.off("reconnect_attempt", handleReconnectAttempt);
-            socket.offAny(handleMessage);
-            socketRef.current = null;
-            socket.disconnect();
+            disconnectRef.current = null;
+            dispose();
         };
     }, [authKey, autoConnect, namespace, optionsKey, url]);
 
@@ -139,8 +154,8 @@ const SocketIOComponent = ({
                 socketRef.current.connect();
             }
         } else {
-            socketRef.current.disconnect();
-            publish({ status: "DISCONNECTED" });
+            disconnectRef.current?.();
+            publish({ status: "DISCONNECTED", socketId: null });
         }
         publish({ operation: null });
     }, [operation]);

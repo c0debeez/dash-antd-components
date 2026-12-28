@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
 import AntdUpload from "antd/es/upload";
 import DashSortable from "../extensions/Sortable";
 import { UploadProps } from "props/dataEntry/Upload";
@@ -43,7 +43,7 @@ const normalizeUploadFile = (file: unknown): Record<string, unknown> | undefined
 const normalizeDroppedFiles = (files: FileList | null): Array<Record<string, unknown>> =>
     normalizeUploadFileList(files ? Array.from(files) : []) as Array<Record<string, unknown>>;
 
-const readUploadThumbnail = (file: unknown): Promise<string | undefined> => {
+const readUploadThumbnail = (file: unknown, signal: AbortSignal): Promise<string | undefined> => {
     if (!file || typeof file !== "object") {
         return Promise.resolve(undefined);
     }
@@ -56,6 +56,8 @@ const readUploadThumbnail = (file: unknown): Promise<string | undefined> => {
         const reader = new FileReader();
         reader.addEventListener("load", () => resolve(typeof reader.result === "string" ? reader.result : undefined));
         reader.addEventListener("error", () => resolve(undefined));
+        signal.addEventListener("abort", () => reader.abort(), { once: true });
+        reader.addEventListener("abort", () => resolve(undefined));
         reader.readAsDataURL(blob);
     });
 };
@@ -97,33 +99,37 @@ const Upload = (dashProps: UploadRuntimeProps) => {
     const [runtimeFileList, setRuntimeFileList] = useState<unknown[] | undefined>(() =>
         Array.isArray(fileList) ? fileList : undefined
     );
+    const latestFiles = useRef(runtimeFileList);
+    const thumbnails = useRef(new Map<unknown, AbortController>());
+    useLayoutEffect(() => {
+        const pending = thumbnails.current;
+        return () => {
+            pending.forEach((controller) => controller.abort());
+            pending.clear();
+        };
+    }, [dashProps.listType]);
     const emittedFileList = useRef<unknown[] | undefined>(undefined);
     const externalFileListKey = Array.isArray(fileList) ? `array:${JSON.stringify(fileList)}` : "uncontrolled";
     const synchronizedFileListKey = useRef(externalFileListKey);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (synchronizedFileListKey.current === externalFileListKey) {
             return;
         }
         synchronizedFileListKey.current = externalFileListKey;
-        const nextExternalFileList = fileList;
-        if (!Array.isArray(nextExternalFileList)) {
-            setRuntimeFileList(undefined);
+        const emitted = emittedFileList.current;
+        emittedFileList.current = undefined;
+        // A Dash echo has no File objects. Preserve the local originals and any pending previews.
+        if (
+            emitted &&
+            Array.isArray(fileList) &&
+            JSON.stringify(normalizeUploadFileList(fileList)) === JSON.stringify(emitted)
+        )
             return;
-        }
-
-        const normalized = normalizeUploadFileList(nextExternalFileList);
-        const normalizedKey = JSON.stringify(normalized);
-        if (emittedFileList.current && normalizedKey === JSON.stringify(emittedFileList.current)) {
-            emittedFileList.current = undefined;
-            setRuntimeFileList((currentFileList) =>
-                normalizedKey === JSON.stringify(normalizeUploadFileList(currentFileList))
-                    ? currentFileList
-                    : nextExternalFileList
-            );
-            return;
-        }
-        setRuntimeFileList(nextExternalFileList);
+        thumbnails.current.forEach((controller) => controller.abort());
+        thumbnails.current.clear();
+        latestFiles.current = Array.isArray(fileList) ? fileList : undefined;
+        setRuntimeFileList(latestFiles.current);
     }, [externalFileListKey, fileList]);
 
     UPLOAD_RUNTIME_ONLY_PROPS.forEach((name) => delete componentProps[name]);
@@ -193,41 +199,58 @@ const Upload = (dashProps: UploadRuntimeProps) => {
             : beforeUpload;
     const onChange = useCallback(
         async (info: { event?: unknown; file?: unknown; fileList?: unknown[] }) => {
-            let nextRuntimeFileList = Array.isArray(info.fileList) ? info.fileList : [];
-            let nextRuntimeFile = info.file;
+            const nextRuntimeFileList = Array.isArray(info.fileList) ? info.fileList : [];
             const runtimeFile =
                 info.file && typeof info.file === "object" ? (info.file as Record<string, unknown>) : undefined;
             const listType = resolvedProps.listType;
             const usesImagePreview =
                 listType === "picture" || listType === "picture-card" || listType === "picture-circle";
+            latestFiles.current = nextRuntimeFileList;
             setRuntimeFileList(nextRuntimeFileList);
-
-            if (usesImagePreview && runtimeFile?.status === "done" && !runtimeFile.url && !runtimeFile.thumbUrl) {
-                const thumbUrl = await readUploadThumbnail(runtimeFile);
-                if (thumbUrl) {
-                    nextRuntimeFile = { ...runtimeFile, thumbUrl };
-                    nextRuntimeFileList = nextRuntimeFileList.map((file) =>
-                        file && typeof file === "object" && (file as Record<string, unknown>).uid === runtimeFile.uid
-                            ? nextRuntimeFile
-                            : file
-                    );
-                    setRuntimeFileList(nextRuntimeFileList);
-                }
+            const pending = thumbnails.current;
+            if (pending.size) {
+                const retained = new Set(nextRuntimeFileList.map((item) => (item as { uid?: unknown } | null)?.uid));
+                pending.forEach((controller, uid) => {
+                    if (uid === runtimeFile?.uid || !retained.has(uid)) {
+                        controller.abort();
+                        pending.delete(uid);
+                    }
+                });
             }
-
             const normalizedFileList = normalizeUploadFileList(nextRuntimeFileList);
             emittedFileList.current = normalizedFileList;
             const updates: Record<string, unknown> = {
-                changedFile: normalizeUploadFile(nextRuntimeFile),
+                changedFile: normalizeUploadFile(runtimeFile),
                 changeEvent: sanitizeForDash(info.event) as Record<string, unknown> | undefined,
                 fileList: normalizedFileList,
             };
             if (runtimeFile?.status === "removed") {
-                updates.removedFile = normalizeUploadFile(nextRuntimeFile);
+                updates.removedFile = normalizeUploadFile(runtimeFile);
             }
             setProps?.(updates);
+
+            // Publish the change once, in order. A delayed preview can only patch the current list.
+            if (!usesImagePreview || runtimeFile?.status !== "done" || runtimeFile.url || runtimeFile.thumbUrl) return;
+            const uid = runtimeFile.uid;
+            if (uid == null) return;
+            const controller = new AbortController();
+            pending.set(uid, controller);
+            const thumbUrl = await readUploadThumbnail(runtimeFile, controller.signal);
+            if (pending.get(uid) !== controller) return;
+            pending.delete(uid);
+            const files = latestFiles.current;
+            if (!thumbUrl || !files) return;
+            const index = files.findIndex((item) => (item as { uid?: unknown } | null)?.uid === uid);
+            const file = files[index] as Record<string, unknown> | undefined;
+            if (!file || file.status !== "done" || file.url || file.thumbUrl) return;
+            const updated = files.slice();
+            updated[index] = { ...file, thumbUrl };
+            latestFiles.current = updated;
+            setRuntimeFileList(updated);
+            emittedFileList.current = normalizeUploadFileList(updated);
+            setProps?.({ fileList: emittedFileList.current });
         },
-        [resolvedProps.listType, setProps]
+        [resolvedProps.listType, setProps, setRuntimeFileList]
     );
     const onPreview = useCallback(
         (file: unknown) => {

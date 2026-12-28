@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 /** Button clicks and Dash commands share a lock. Never publish a stale image after a render revision. */
 export function useImageExport<T extends object>(
@@ -11,7 +11,7 @@ export function useImageExport<T extends object>(
     const active = useRef<AbortController | null>(null);
     const lastRequest = useRef<string | number | undefined>(undefined);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         return () => {
             active.current?.abort();
             active.current = null;
@@ -37,7 +37,7 @@ export function useImageExport<T extends object>(
             });
     };
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (request?.requestId == null || lastRequest.current === request.requestId) return;
         // Defer until mount effects settle, including React StrictMode's setup/cleanup cycle.
         let cancelled = false;
