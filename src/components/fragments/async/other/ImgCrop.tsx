@@ -1,23 +1,23 @@
 import React from "react";
-import AntdImgCrop from "antd-img-crop";
+import type { ImgCropProps as AntdImgCropProps } from "antd-img-crop";
 import { ImgCropProps } from "props/other";
-import { renderDashSlot, resolveAntdProps, withDefaultConfigProvider } from "utils/antd";
+import { renderDashSlot, resolveAntdProps } from "utils/antd";
 import { getContextPath } from "utils/dash3";
 
-/** ImgCrop runtime implementation loaded with the form and upload component family. */
+// Wrap the native Upload after Dash has checked its JSON props and resolved
+// named callbacks. antd-img-crop injects a live beforeUpload into its child.
+export const UploadCropContext = React.createContext<Omit<AntdImgCropProps, "children"> | null>(null);
+
 const ImgCrop = ({ children, n_modal_cancel, n_modal_ok, setProps, ...props }: ImgCropProps) => {
     const componentPath = getContextPath();
     const resolved = resolveAntdProps(props as Record<string, unknown>, componentPath);
+    const crop = {
+        ...resolved,
+        onModalCancel: () => setProps?.({ n_modal_cancel: (n_modal_cancel || 0) + 1 }),
+        onModalOk: () => setProps?.({ n_modal_ok: (n_modal_ok || 0) + 1 }),
+    };
 
-    return withDefaultConfigProvider(
-        <AntdImgCrop
-            {...resolved}
-            onModalCancel={() => setProps?.({ n_modal_cancel: (n_modal_cancel || 0) + 1 })}
-            onModalOk={() => setProps?.({ n_modal_ok: (n_modal_ok || 0) + 1 })}
-        >
-            {renderDashSlot(children) as React.ReactElement}
-        </AntdImgCrop>
-    );
+    return <UploadCropContext.Provider value={crop}>{renderDashSlot(children)}</UploadCropContext.Provider>;
 };
 
 export default ImgCrop;

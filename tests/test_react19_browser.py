@@ -280,6 +280,79 @@ def test_chart_initial_export_request(dash_duo):
     assert not dash_duo.get_logs()
 
 
+@pytest.mark.parametrize("check_props", [True, False])
+def test_img_crop_preserves_upload_callbacks(dash_duo, tmp_path, monkeypatch, check_props):
+    from selenium.webdriver.common.keys import Keys
+    from selenium.webdriver.support import expected_conditions as ec
+    from selenium.webdriver.support.ui import WebDriverWait
+
+    monkeypatch.setenv("DASH_PROPS_CHECK", str(check_props).lower())
+    monkeypatch.setenv("DASH_SERVE_DEV_BUNDLES", str(check_props).lower())
+    app = Dash(__name__)
+    app.index_string = app.index_string.replace(
+        "{%renderer%}",
+        """<script>
+        window.calls = [];
+        window.dashAntdFunctions = {
+            verifyPhoto(file) { window.calls.push('verify:' + file.name); return true; },
+            savePhoto({file, onSuccess}) { window.calls.push('save:' + file.name); onSuccess({}); }
+        };
+        </script>{%renderer%}""",
+    )
+    app.layout = html.Div(
+        [
+            dac.ImgCrop(
+                dac.Upload(
+                    "Choose",
+                    id="photo",
+                    accept="image/png",
+                    showUploadList=False,
+                    beforeUpload={"function": "verifyPhoto"},
+                    customRequest={"function": "savePhoto"},
+                ),
+                id="crop",
+                modalOk="Confirm",
+                modalCancel="Cancel",
+            ),
+            html.Div(id="result"),
+        ]
+    )
+    app.clientside_callback(
+        """(ok, cancel, file) => [ok || 0, cancel || 0, file?.status || 'idle'].join(':')""",
+        Output("result", "children"),
+        Input("crop", "n_modal_ok"),
+        Input("crop", "n_modal_cancel"),
+        Input("photo", "changedFile"),
+    )
+    start_react19_app(dash_duo, app)
+    driver = dash_duo.driver
+    wait = WebDriverWait(driver, 10)
+    assert (
+        driver.execute_script("return JSON.parse(document.querySelector('#_dash-config').textContent).props_check") == check_props
+    )
+    png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+    sample = tmp_path / "sample.png"
+    sample.write_bytes(base64.b64decode(png))
+
+    def choose():
+        picker = dash_duo.wait_for_element("input[type=file]")
+        assert picker.get_attribute("accept") == "image/png"
+        picker.send_keys(str(sample))
+        wait.until(lambda d: d.execute_script("return document.querySelector('.ant-modal img')?.naturalWidth > 0"))
+
+    # Activate the actual buttons by keyboard while the modal is animating.
+    choose()
+    dash_duo.wait_for_element(".ant-modal-footer button").send_keys(Keys.ENTER)
+    dash_duo.wait_for_text_to_equal("#result", "0:1:idle")
+    wait.until(ec.invisibility_of_element_located(("css selector", ".ant-modal")))
+    assert driver.execute_script("return window.calls") == []
+    choose()
+    dash_duo.wait_for_element(".ant-modal-footer .ant-btn-primary").send_keys(Keys.ENTER)
+    dash_duo.wait_for_text_to_equal("#result", "1:1:done")
+    assert driver.execute_script("return window.calls") == ["verify:sample.png", "save:sample.png"]
+    assert not dash_duo.get_logs()
+
+
 def test_upload_completion_includes_thumbnail(dash_duo, tmp_path):
     app = Dash(__name__)
 

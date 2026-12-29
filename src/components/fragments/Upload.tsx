@@ -1,5 +1,7 @@
 import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
 import AntdUpload from "antd/es/upload";
+import AntdImgCrop from "antd-img-crop";
+import { UploadCropContext } from "./async/other/ImgCrop";
 import DashSortable from "../extensions/Sortable";
 import { UploadProps } from "props/dataEntry/Upload";
 import {
@@ -90,6 +92,7 @@ const downloadUploadFile = (file: unknown) => {
 
 /** Upload */
 const Upload = (dashProps: UploadRuntimeProps) => {
+    const crop = React.useContext(UploadCropContext);
     const Component = (dashProps.drag ? AntdUpload.Dragger : AntdUpload) as React.ComponentType<
         Record<string, unknown>
     >;
@@ -319,7 +322,7 @@ const Upload = (dashProps: UploadRuntimeProps) => {
         </div>
     );
 
-    return withDefaultConfigProvider(
+    const upload = (
         <Component
             {...resolvedProps}
             beforeUpload={onBeforeUpload}
@@ -334,6 +337,13 @@ const Upload = (dashProps: UploadRuntimeProps) => {
         >
             {guardedChildren}
         </Component>
+    );
+    if (!crop) return withDefaultConfigProvider(upload);
+
+    return withDefaultConfigProvider(
+        <UploadCropContext.Provider value={null}>
+            <AntdImgCrop {...crop}>{upload}</AntdImgCrop>
+        </UploadCropContext.Provider>
     );
 };
 

@@ -1,5 +1,11 @@
 # Change Log for Dash Ant Design
 
+## Unreleased
+
+### Fixed
+
+- Nesting `Upload` inside `ImgCrop` now works with Dash development prop checks enabled and preserves named `beforeUpload` callbacks after cropping.
+
 ## 0.3.0
 
 ### Breaking Changes

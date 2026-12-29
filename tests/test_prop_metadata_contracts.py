@@ -35,3 +35,14 @@ def test_metadata_does_not_expand_dom_implementation_details():
     source = json.dumps(metadata)
     assert "__@toStringTag@" not in source
     assert (PACKAGE / "metadata.json").stat().st_size < 8_000_000
+
+
+def test_crop_and_upload_callbacks_remain_json_references():
+    metadata = json.loads((PACKAGE / "metadata.json").read_text())
+    props = {definition["displayName"]: definition["props"] for definition in metadata.values()}
+    reference = {"function": "photo.validate", "options": {"maxSize": 1024}}
+    upload = dac.Upload("Choose", beforeUpload=reference)
+    crop = dac.ImgCrop(upload, beforeCrop=reference)
+    for component, prop in ((crop, "beforeCrop"), (upload, "beforeUpload")):
+        assert props[component._type][prop]["type"]["name"] == "shape"
+        assert component.to_plotly_json()["props"][prop] == reference
