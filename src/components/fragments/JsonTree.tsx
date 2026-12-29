@@ -6,6 +6,7 @@ import Input from "antd/es/input";
 import message from "antd/es/message";
 import Popconfirm from "antd/es/popconfirm";
 import theme from "antd/es/theme";
+import { getCodeFontFamily } from "utils/theme";
 import Tree from "antd/es/tree";
 import {
     CopyOutlined,
@@ -319,7 +320,7 @@ export default function JsonTree(p: JsonTreeProps) {
         "--jt-match": token.colorWarningBgHover,
         "--jt-fill": token.colorFillAlter,
         "--jt-border": token.colorBorderSecondary,
-        "--jt-font": token.fontFamilyCode,
+        "--jt-font": getCodeFontFamily(token),
         "--jt-size":
             (size === "small" ? token.fontSizeSM : size === "large" ? token.fontSizeLG : token.fontSize) + "px",
         background: token.colorBgContainer,

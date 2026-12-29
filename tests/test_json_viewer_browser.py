@@ -17,6 +17,34 @@ else:
     pytestmark = pytest.mark.skip(reason="Run pnpm run test:browser with a matching browser and driver")
 
 
+def test_json_code_fonts(dash_duo):
+    props = {"data": {"title": "中文测试内容", "count": 123}, "collapseStringsAfterLength": 3}
+    app = Dash(__name__)
+    app.layout = dac.ConfigProvider(
+        [dac.JsonViewer(**props), dac.JsonTree(**props, searchable=True, editable=True)],
+        theme={"token": {"fontFamilyCode": "DemoMono, monospace", "fontFamily": "DemoText, sans-serif"}},
+    )
+    start_react19_app(dash_duo, app)
+
+    def check_font(selector):
+        element = dash_duo.wait_for_element(selector)
+        family = element.value_of_css_property("font-family")
+        assert family.startswith("DemoMono, DemoText") and "PingFang SC" in family, family
+        return element
+
+    check_font(".dac-json-viewer-row")
+    check_font(".dac-json-viewer-ellipsis")
+    check_font(".dac-json-tree-key")
+    search = check_font(".dac-json-tree-search input")
+    check_font(".dac-json-tree-link")
+    for path in ("/title", "/count"):
+        check_font(f'.dac-json-tree [data-path="{path}"] .dac-json-tree-value').click()
+        check_font(".dac-json-tree-editor input").send_keys(Keys.ESCAPE)
+    search.send_keys("中文")
+    check_font(".dac-json-tree-highlight")
+    assert not dash_duo.get_logs()
+
+
 def test_shared_json_controls(dash_duo):
     data = {"a/b": [1, 2], **{f"item{i}": i for i in range(30)}}
     props = {

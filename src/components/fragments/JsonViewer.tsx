@@ -1,6 +1,7 @@
 import React, { useContext, useMemo, useRef, useState } from "react";
 import ConfigProvider from "antd/es/config-provider";
 import theme from "antd/es/theme";
+import { getCodeFontFamily } from "utils/theme";
 import { CopyOutlined, ExpandAltOutlined, ShrinkOutlined } from "@ant-design/icons";
 import type { JsonViewerProps } from "props/utilities/JsonViewer";
 import { getLoadingState, stringifyId } from "utils/dash3";
@@ -107,7 +108,7 @@ export default function JsonViewer(p: JsonViewerProps) {
         "--jv-changed": t.colorWarningBg,
         background: t.colorBgContainer,
         color: t.colorText,
-        fontFamily: t.fontFamilyCode,
+        fontFamily: getCodeFontFamily(t),
         fontSize: { small: t.fontSizeSM, middle: t.fontSize, large: t.fontSizeLG }[size],
         borderRadius: t.borderRadiusLG,
         border: p.bordered === false ? undefined : "1px solid " + t.colorBorderSecondary,

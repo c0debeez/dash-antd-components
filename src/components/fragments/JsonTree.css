@@ -55,9 +55,15 @@
     justify-content: center;
     width: 20px;
 }
+.dac-json-tree .dac-json-tree-search input,
+.dac-json-tree .dac-json-tree-editor input,
+.dac-json-tree-link,
 .dac-json-tree-title,
 .dac-json-tree-node {
     font-family: var(--jt-font);
+}
+.dac-json-tree-title,
+.dac-json-tree-node {
     font-size: var(--jt-size);
 }
 .dac-json-tree-node {

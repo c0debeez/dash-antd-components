@@ -13,7 +13,6 @@
     overflow: auto;
     color: var(--highlight-text);
     background: var(--highlight-bg);
-    font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
     font-size: 12px;
     line-height: 1.65;
     tab-size: 4;

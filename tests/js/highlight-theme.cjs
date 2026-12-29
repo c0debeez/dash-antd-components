@@ -112,6 +112,10 @@ for (const tokenOverrides of [
     assert.equal(utilities.resolveHighlightTheme("light", token).theme, themes.vsLight);
 }
 
+const defaults = antdTheme.getDesignToken();
+const defaultStack = utilities.getHighlightRootStyle(defaults, themes.vsLight, false).fontFamily;
+assert.match(defaultStack, /Consolas[\s\S]*PingFang SC.*Microsoft YaHei.*Noto Sans CJK SC.*sans-serif/);
+
 const token = antdTheme.getDesignToken({
     token: { fontFamily: '"AlibabaSans", sans-serif' },
 });
@@ -119,6 +123,13 @@ const resolved = utilities.resolveHighlightTheme("system", token);
 const fontFamily = utilities.getHighlightRootStyle(token, resolved.theme, true).fontFamily;
 assert.ok(fontFamily.indexOf("Consolas") < fontFamily.indexOf("AlibabaSans"));
 assert.ok(fontFamily.indexOf("AlibabaSans") < fontFamily.indexOf("monospace"));
+assert.match(fontFamily, /AlibabaSans.*PingFang SC.*Microsoft YaHei.*Noto Sans CJK SC.*Source Han Sans SC.*sans-serif/);
+const custom = { ...token, fontFamilyCode: 'var(--editor, "Custom Mono", monospace), monospace' };
+assert.ok(
+    utilities
+        .getHighlightRootStyle(custom, resolved.theme, true)
+        .fontFamily.startsWith('var(--editor, "Custom Mono", monospace), "AlibabaSans"')
+);
 assert.equal(utilities.resolveHighlightTheme("dark", token).theme, themes.vsDark);
 
 const docsToken = { ...token, fontFamily: "var(--font-sans)", fontFamilyCode: "var(--font-mono)" };

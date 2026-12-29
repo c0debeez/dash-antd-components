@@ -14,7 +14,7 @@ import {
     normalizeHighlightLanguage,
     resolveHighlightTheme,
 } from "utils/highlight";
-import { isDarkColor } from "utils/theme";
+import { getCodeFontFamily, isDarkColor } from "utils/theme";
 import "./Highlight.css";
 import "./Markdown.css";
 
@@ -25,7 +25,11 @@ const MarkdownCode = (props: ComponentProps) => {
     const { token } = antdTheme.useToken();
 
     if (!block) {
-        return <code className={className}>{children}</code>;
+        return (
+            <code className={className} style={{ fontFamily: getCodeFontFamily(token) }}>
+                {children}
+            </code>
+        );
     }
 
     const source = React.Children.toArray(children).join("").replace(/\n$/, "");

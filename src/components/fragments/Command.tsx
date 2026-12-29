@@ -11,6 +11,7 @@ import { renderDashSlotAtPath, withDefaultConfigProvider } from "utils/antd";
 import { getContextPath, getLoadingState, stringifyId } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 import { formatShortcut, useShortcut } from "utils/shortcut";
+import { getCodeFontFamily } from "utils/theme";
 import { enabledCommands, filterCommands, matchesCommand, nextCommand, type CommandEntry } from "./commandModel";
 
 const EMPTY_ITEMS: NonNullable<CommandProps["items"]> = [];
@@ -287,6 +288,7 @@ const Command = ({
                 shortcutLabel && showShortcut ? (
                     <kbd
                         className={["dac-command-shortcut", shortcutClassName].filter(Boolean).join(" ")}
+                        style={{ fontFamily: getCodeFontFamily(token) }}
                         aria-hidden="true"
                     >
                         {shortcutLabel}

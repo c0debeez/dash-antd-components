@@ -1,7 +1,7 @@
 import type { GlobalToken } from "antd";
 import { Highlight as PrismHighlight, Prism, themes, type PrismTheme, type RenderProps } from "prism-react-renderer";
 import React from "react";
-import { isDarkColor } from "./theme";
+import { getCodeFontFamily, isDarkColor } from "./theme";
 
 export const SUPPORTED_HIGHLIGHT_LANGUAGES = [
     "plain",
@@ -207,14 +207,7 @@ export const getHighlightRootStyle = (
             : token.colorTextTertiary
         : undefined,
     "--highlight-focus": token.colorPrimary,
-    fontFamily: [
-        ...token.fontFamilyCode
-            .split(",")
-            .map((font) => font.trim())
-            .filter((font) => font !== "monospace" && font !== "ui-monospace"),
-        token.fontFamily,
-        "monospace",
-    ].join(", "),
+    fontFamily: getCodeFontFamily(token),
     fontSize: token.fontSizeSM,
     borderRadius: token.borderRadius,
 });
