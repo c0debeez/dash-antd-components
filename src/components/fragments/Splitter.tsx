@@ -29,7 +29,7 @@ const getPanelProps = (child: React.ReactNode): Record<string, unknown> => {
 /** Splitter */
 const Splitter = ({
     children,
-    orientation = "horizontal",
+    orientation,
     classNames,
     styles,
     loading_state,
@@ -41,10 +41,14 @@ const Splitter = ({
     setProps,
     ...others
 }: SplitterProps) => {
-    const childSizes = useMemo(
-        () => React.Children.map(children, (child) => getPanelProps(child).size as number | string | undefined) || [],
-        [children]
-    );
+    const childSizes = useMemo(() => {
+        // Children.map drops undefined results, shifting later sizes onto earlier panels.
+        const values: Array<number | string | undefined> = [];
+        React.Children.forEach(children, (child, index) => {
+            values[index] = getPanelProps(child).size as number | string | undefined;
+        });
+        return values;
+    }, [children]);
     const [localSizes, setLocalSizes] = useDashDraft<Array<number | string | undefined> | undefined>(
         sizes,
         sizes !== undefined ? sizes : childSizes.some((size) => size !== undefined) ? childSizes : undefined,

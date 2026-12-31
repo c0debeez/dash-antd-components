@@ -1,7 +1,8 @@
 import React, { useContext, useMemo, useRef, useState } from "react";
 import ConfigProvider from "antd/es/config-provider";
 import theme from "antd/es/theme";
-import { getCodeFontFamily } from "utils/theme";
+import { getCodeFontFamily } from "utils/fonts";
+import { useResizeObserver } from "utils/useResizeObserver";
 import { CopyOutlined, ExpandAltOutlined, ShrinkOutlined } from "@ant-design/icons";
 import type { JsonViewerProps } from "props/utilities/JsonViewer";
 import { getLoadingState, stringifyId } from "utils/dash3";
@@ -39,7 +40,14 @@ export default function JsonViewer(p: JsonViewerProps) {
     const size = p.size ?? (componentSize === "medium" ? "middle" : componentSize) ?? "middle";
     const lineHeight = { small: t.controlHeightSM, middle: t.controlHeight, large: t.controlHeightLG }[size];
     const virtual = p.virtual !== false && height != null && height > 0;
-    const visible = virtual ? Math.ceil(height / lineHeight) + 10 : rows.length;
+    const [viewportHeight, setViewportHeight] = useState(0);
+    useResizeObserver(
+        () => viewport.current,
+        ({ contentRect }) => setViewportHeight(contentRect.height),
+        [],
+        virtual
+    );
+    const visible = virtual ? Math.ceil((viewportHeight || height) / lineHeight) + 10 : rows.length;
     const start = virtual ? Math.max(0, Math.min(rows.length - visible, Math.floor(top / lineHeight) - 5)) : 0;
     const end = Math.min(rows.length, start + visible);
     function navigate(event: React.KeyboardEvent<HTMLDivElement>) {

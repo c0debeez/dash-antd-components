@@ -46,7 +46,7 @@ const Link = ({
 
     const onClick = useCallback(
         (e: React.MouseEvent | React.KeyboardEvent) => {
-            if (!disabled) {
+            if (!disabled && !e.defaultPrevented) {
                 setProps?.({ n_clicks: n_clicks + 1 });
                 if (shouldUseLinkNavigation) {
                     handleLinkClick(e);
@@ -57,7 +57,7 @@ const Link = ({
     );
     return (
         <Component
-            onClickCapture={onClick}
+            onClick={onClick}
             code={code}
             copyable={normalizeTypographyCopyable(copyable, { component: "Link" }, { onCopy }, componentPath)}
             delete={isDelete}

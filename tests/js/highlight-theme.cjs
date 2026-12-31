@@ -22,6 +22,7 @@ const load = (path, dependencies = {}) => {
 };
 const utilities = load("src/utils/highlight.tsx", {
     "./theme": load("src/utils/theme.ts"),
+    "./fonts": load("src/utils/fonts.ts", { "antd/es/theme": antdTheme }),
 });
 
 assert.equal(utilities.normalizeHighlightLanguage("language-Mermaid"), "mermaid");
@@ -133,4 +134,5 @@ assert.ok(
 assert.equal(utilities.resolveHighlightTheme("dark", token).theme, themes.vsDark);
 
 const docsToken = { ...token, fontFamily: "var(--font-sans)", fontFamilyCode: "var(--font-mono)" };
-assert.ok(utilities.getHighlightRootStyle(docsToken, resolved.theme, true).fontFamily.startsWith("var(--font-mono)"));
+const stack = utilities.getHighlightRootStyle(docsToken, resolved.theme, true).fontFamily;
+assert.match(stack, /^var\(--font-mono, .*Consolas.*\), var\(--font-sans, .*Arial[\s\S]*PingFang SC/);

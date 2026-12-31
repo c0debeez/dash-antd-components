@@ -9,6 +9,13 @@ import { resolveProp } from "utils/funcs";
 const Tour = (props: TourProps) => {
     const { closeIcon, current, loading_state, n_close, n_finish, open, setProps, steps } = props;
     const componentPath = getContextPath();
+    const pendingClose = React.useRef(false);
+    React.useEffect(
+        () => () => {
+            pendingClose.current = false;
+        },
+        []
+    );
     const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
     delete resolved.n_close;
     delete resolved.n_finish;
@@ -39,9 +46,16 @@ const Tour = (props: TourProps) => {
             steps={normalizedSteps as React.ComponentProps<typeof AntdTour>["steps"]}
             onChange={(nextCurrent) => setProps?.({ current: nextCurrent })}
             onClose={() => {
-                setProps?.({ open: false, n_close: (n_close || 0) + 1 });
+                // rc-tour calls onClose synchronously before onFinish on the last step.
+                pendingClose.current = true;
+                queueMicrotask(() => {
+                    if (!pendingClose.current) return;
+                    pendingClose.current = false;
+                    setProps?.({ open: false, n_close: (n_close || 0) + 1 });
+                });
             }}
             onFinish={() => {
+                pendingClose.current = false;
                 setProps?.({
                     open: false,
                     n_finish: (n_finish || 0) + 1,

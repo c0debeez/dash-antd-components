@@ -1,7 +1,8 @@
 import type { GlobalToken } from "antd";
 import { Highlight as PrismHighlight, Prism, themes, type PrismTheme, type RenderProps } from "prism-react-renderer";
 import React from "react";
-import { getCodeFontFamily, isDarkColor } from "./theme";
+import { getCodeFontFamily } from "./fonts";
+import { isDarkColor } from "./theme";
 
 export const SUPPORTED_HIGHLIGHT_LANGUAGES = [
     "plain",

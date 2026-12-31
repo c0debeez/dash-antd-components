@@ -12,7 +12,6 @@ interface AsyncBoundaryProps {
     fallback?: React.ReactNode;
 }
 
-const ZERO_HEIGHT_COMPONENTS = new Set(["Tour"]);
 const BLOCK_ENTRY_COMPONENTS = new Set(["Form", "FormErrorList", "FormItem", "FormProvider", "Transfer", "Upload"]);
 const INLINE_DISPLAY_COMPONENTS = new Set([
     "Avatar",
@@ -56,14 +55,54 @@ const DATA_DISPLAY_HEIGHTS: Record<string, number> = {
 const getStyleObject = (value: unknown): React.CSSProperties =>
     value && typeof value === "object" && !Array.isArray(value) ? (value as React.CSSProperties) : {};
 
-const AsyncPlaceholder = ({ componentName, group, componentProps = {} }: Omit<AsyncBoundaryProps, "children">) => {
+// Copy layout constraints only. Visual styles and interaction belong to the loaded component.
+const layoutKeys = new Set([
+    "position",
+    "inset",
+    "top",
+    "right",
+    "bottom",
+    "left",
+    "width",
+    "height",
+    "minWidth",
+    "minHeight",
+    "maxWidth",
+    "maxHeight",
+    "aspectRatio",
+    "alignSelf",
+    "justifySelf",
+    "order",
+    "gridArea",
+    "gridRow",
+    "gridColumn",
+]);
+
+const AsyncPlaceholder = ({
+    componentName,
+    group,
+    componentProps = {},
+    fallback,
+}: Omit<AsyncBoundaryProps, "children">) => {
     const sourceStyle = getStyleObject(componentProps.style);
+    const layout = Object.fromEntries(
+        Object.entries(sourceStyle).filter(
+            ([key]) => layoutKeys.has(key) || /^(margin|inset|flex$|flexBasis|flexGrow|flexShrink)/.test(key)
+        )
+    );
+    if (fallback !== undefined) {
+        if (!React.isValidElement<{ style?: React.CSSProperties }>(fallback) || typeof fallback.type !== "string")
+            return fallback;
+        const style = fallback.props.style;
+        return React.cloneElement(fallback, {
+            style: { ...style, minHeight: sourceStyle.height ?? style?.minHeight, ...layout },
+        });
+    }
     const forwardedAttributes = Object.fromEntries(
         Object.entries(componentProps).filter(
             ([name, value]) => (name.startsWith("data-") || name.startsWith("aria-")) && value != null
         )
     );
-    const isZeroHeight = ZERO_HEIGHT_COMPONENTS.has(componentName);
     const isInline =
         group === "data-entry"
             ? !BLOCK_ENTRY_COMPONENTS.has(componentName)
@@ -76,11 +115,10 @@ const AsyncPlaceholder = ({ componentName, group, componentProps = {} }: Omit<As
         "data-dac-async-placeholder": componentName,
         style: {
             boxSizing: "border-box",
-            display: isZeroHeight ? "none" : isInline ? "inline-block" : "block",
-            height: sourceStyle.height,
-            minHeight: isZeroHeight ? 0 : (sourceStyle.minHeight ?? sourceStyle.height ?? defaultHeight),
-            minWidth: isInline ? (sourceStyle.minWidth ?? sourceStyle.width ?? 120) : sourceStyle.minWidth,
-            width: sourceStyle.width,
+            display: sourceStyle.display ?? (isInline ? "inline-block" : "block"),
+            minHeight: sourceStyle.height ?? defaultHeight,
+            minWidth: isInline ? (sourceStyle.width ?? 120) : undefined,
+            ...layout,
             visibility: "hidden",
         },
     });
@@ -219,15 +257,19 @@ export const AsyncBoundary = ({ children, componentName, group, componentProps, 
         () => (!mounted.current && isDash3() ? (deferDashChildren(children) as React.ReactNode) : children),
         [children]
     );
+    const hidden = componentProps?.hidden || getStyleObject(componentProps?.style).display === "none";
     const placeholder =
-        fallback === undefined ? (
-            <AsyncPlaceholder componentName={componentName} group={group} componentProps={componentProps} />
-        ) : (
-            fallback
+        hidden || fallback === null ? null : (
+            <AsyncPlaceholder
+                componentName={componentName}
+                group={group}
+                componentProps={componentProps}
+                fallback={fallback}
+            />
         );
 
     return (
-        <AsyncErrorBoundary componentName={componentName} fallback={fallback}>
+        <AsyncErrorBoundary componentName={componentName} fallback={hidden ? null : fallback}>
             <React.Suspense fallback={<AsyncFallback retry={retry}>{placeholder}</AsyncFallback>}>
                 <AsyncContent mounted={mounted}>
                     {binding ? (

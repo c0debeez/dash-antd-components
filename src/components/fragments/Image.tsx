@@ -3,6 +3,7 @@ import AntdImage from "antd/es/image";
 import { ImageProps } from "props/dataDisplay/Image";
 import { cleanAntdProps, renderDashSlot, resolveAntdProps } from "utils/antd";
 import { getLoadingState } from "utils/dash3";
+import { ImagePreviewContext } from "./imagePreviewContext";
 
 /** Image */
 const Image = (props: ImageProps) => {
@@ -24,10 +25,29 @@ const Image = (props: ImageProps) => {
             onOpenChange: (nextOpen: boolean) => setProps?.({ open: nextOpen }),
         };
     }, [open, preview, setProps]);
+    const group = React.useContext(ImagePreviewContext);
+    const thumbnail = React.useId();
+    const src = typeof preview === "object" ? (preview?.src ?? props.src) : props.src;
+    React.useLayoutEffect(() => {
+        if (!group) return;
+        return () => {
+            group.thumbnails.delete(thumbnail);
+        };
+    }, [group, thumbnail]);
+    React.useLayoutEffect(() => {
+        group?.thumbnails.set(thumbnail, { enabled: preview !== false, src });
+    }, [group, thumbnail, preview, src]);
+    const activate = () => {
+        if (group && preview !== false) group.active = thumbnail;
+    };
     return (
         <AntdImage
             {...(antdProps as React.ComponentProps<typeof AntdImage>)}
             preview={resolvedPreview as React.ComponentProps<typeof AntdImage>["preview"]}
+            onClickCapture={activate}
+            onKeyDownCapture={(event: React.KeyboardEvent) => {
+                if (event.key === "Enter" || event.key === " ") activate();
+            }}
             placeholder={
                 renderDashSlot(placeholder as React.ReactNode) as React.ComponentProps<typeof AntdImage>["placeholder"]
             }

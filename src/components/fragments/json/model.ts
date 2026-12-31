@@ -168,7 +168,7 @@ export function buildTree(
     function populate(parent: Row, total: number, at: (i: number) => Row) {
         const moreKey = "more:" + parent.id;
         const extra = Math.max(0, Math.floor(pages[moreKey] || 0));
-        let visible = Math.min(total, pageSize * (1 + extra));
+        let visible = Math.min(total, needle ? pageSize : pageSize * (1 + extra));
         const children: Row[] = [];
         // Search all pages, extending the visible prefix through the last hit.
         for (let i = 0; i < (needle ? total : visible); i++) {
@@ -181,6 +181,8 @@ export function buildTree(
             }
             children.push(row);
         }
+        // During search, load additional pages after the last match, not from row zero.
+        if (needle && extra) visible = Math.min(total, visible + pageSize * extra);
         if (filtering && !children.length) {
             parent.isLeaf = true;
             return;

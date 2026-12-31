@@ -23,6 +23,8 @@ export interface JsonTreeProps extends DashBaseProps, PersistenceProps, JsonDisp
     searchable?: boolean;
     /** Current case-insensitive query. */
     searchValue?: string;
+    /** Delay search and searchValue updates after typing, in milliseconds. Defaults to 0. */
+    debounce?: number;
     /** Search input placeholder. */
     searchPlaceholder?: string;
     /** Highlight matches (default) or filter unrelated rows. */

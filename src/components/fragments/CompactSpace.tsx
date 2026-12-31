@@ -8,7 +8,7 @@ import { getLoadingState } from "utils/dash3";
 const CompactSpace = ({
     children,
     size = "medium",
-    orientation = "horizontal",
+    orientation,
     vertical = false,
     block = false,
     loading_state,

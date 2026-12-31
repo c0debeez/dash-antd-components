@@ -36,7 +36,6 @@ const Select = (props: SelectProps) => {
         loading_state,
         optionFilterProp: _optionFilterProp,
         options,
-        searchValue,
         selectedOption: _selectedOption,
         selectedValue: _selectedValue,
         setProps,
@@ -129,10 +128,9 @@ const Select = (props: SelectProps) => {
     const showSearch =
         resolvedShowSearch === false
             ? false
-            : resolvedShowSearch === true || isPlainObject(resolvedShowSearch) || searchValue !== undefined
+            : resolvedShowSearch === true || isPlainObject(resolvedShowSearch)
               ? {
                     ...showSearchConfig,
-                    ...(searchValue === undefined ? {} : { searchValue }),
                     ...(showSearchConfig.searchIcon == null
                         ? {}
                         : {

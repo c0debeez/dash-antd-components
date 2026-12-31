@@ -48,13 +48,16 @@ test("filters label, keywords and multiple terms while retaining slot paths", ()
 
 test("skips disabled options and disabled groups while wrapping the cursor", () => {
     const commands = model.enabledCommands(model.filterCommands(items, () => true));
-    assert.deepEqual(commands.map(({ item }) => item.key), ["new", "save"]);
+    assert.deepEqual(
+        commands.map(({ item }) => item.key),
+        ["new", "save"]
+    );
     assert.equal(model.nextCommand(commands, "new", -1).item.key, "save");
     assert.equal(model.nextCommand(commands, "save", 1).item.key, "new");
     assert.equal(model.nextCommand(commands, null, -1).item.key, "save");
 });
 
-function render(props = {}) {
+function render(props = {}, runEffects = false) {
     const updates = [];
     const react = {
         createElement(type, props, ...children) {
@@ -63,7 +66,7 @@ function render(props = {}) {
         isValidElement: (node) => !!node?.type,
         useCallback: (fn) => fn,
         useContext: () => ({ locale: { locale: "en-us" } }),
-        useEffect: () => undefined,
+        useEffect: (effect) => runEffects && effect(),
         useLayoutEffect: () => undefined,
         useId: () => "test",
         useMemo: (fn) => fn(),
@@ -79,7 +82,7 @@ function render(props = {}) {
         "antd/es/modal": "Modal",
         "antd/es/spin": "Spin",
         "antd/es/theme": { useToken: () => ({ token: require("antd").theme.getDesignToken() }) },
-        "utils/theme": load("src/utils/theme.ts"),
+        "utils/fonts": load("src/utils/fonts.ts", { "antd/es/theme": require("antd").theme }),
         "utils/antd": { renderDashSlotAtPath: (node) => node, withDefaultConfigProvider: (node) => node },
         "utils/dash3": { getContextPath: () => [], getLoadingState: () => false, stringifyId: (id) => id },
         "utils/funcs": { resolveProp: () => (input) => react.createElement("BorderBeam", {}, input) },
@@ -100,6 +103,18 @@ function find(node, predicate) {
     if (!node?.props) return undefined;
     return predicate(node) ? node : find(node.children, predicate);
 }
+
+test("filtered results publish the visible cursor or null without echoing a matching key", () => {
+    const filtered = (searchValue, activeKey) => render({ mode: "modal", open: true, searchValue, activeKey }, true);
+    const { root, updates } = filtered("create", "save");
+    assert.deepEqual(updates, [{ activeKey: "new" }]);
+    const input = find(root, (node) => node.props.role === "combobox");
+    input.props.onKeyDown({ key: "Enter", nativeEvent: {}, preventDefault() {} });
+    assert.equal(updates[1].selectedKey, "new");
+    assert.deepEqual(filtered("missing", "save").updates, [{ activeKey: null }]);
+    assert.deepEqual(filtered("create", "new").updates, []);
+    assert.deepEqual(filtered("missing", null).updates, []);
+});
 
 test("inline input can be wrapped without losing its combobox relationships", () => {
     const { root, shortcut } = render({ open: true, inputClassName: "search", inputRender: { function: "wrap" } });

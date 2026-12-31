@@ -66,7 +66,7 @@ const AutoComplete = (props: AutoCompleteProps) => {
         },
         [setProps]
     );
-    const onSelect = useCallback((value: unknown) => setProps?.({ value, selectedValue: value }), [setProps]);
+    const onSelect = useCallback((selectedValue: unknown) => setProps?.({ selectedValue }), [setProps]);
     const showSearch = isPlainObject(resolvedAntdProps.showSearch)
         ? { ...resolvedAntdProps.showSearch, onSearch }
         : resolvedAntdProps.showSearch === false

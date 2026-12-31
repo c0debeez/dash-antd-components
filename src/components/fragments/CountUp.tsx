@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import ReactCountUp from "react-countup";
-import type { CountUpApi } from "react-countup/build/types";
+import type { RenderCounterProps } from "react-countup/build/types";
 import { CountUpProps } from "props/extensions/Count";
 import { getLoadingState } from "utils/dash3";
 
@@ -37,9 +37,24 @@ const CountUp = ({
     loading_state,
     ...spanProps
 }: CountUpProps) => {
-    const controlsRef = useRef<CountUpApi | null>(null);
-    const hasAutoStartedRef = useRef(false);
-    const countUpDelay = !startOnMount && delay === 0 ? undefined : delay;
+    const controlsRef = useRef<RenderCounterProps | null>(null);
+    // Upstream redraw restarts on every render, including echoes of our own counters.
+    const animation = {
+        end,
+        start,
+        duration,
+        decimals,
+        decimal,
+        separator,
+        prefix,
+        suffix,
+        useEasing,
+        useGrouping,
+        useIndianSeparators,
+        numerals,
+        preserveValue,
+    };
+    const animationKey = redraw ? JSON.stringify({ ...animation, delay }) : "stable";
     const countersRef = useRef({
         starts: n_start || 0,
         ends: n_end || 0,
@@ -58,15 +73,37 @@ const CountUp = ({
 
     useEffect(() => {
         const controls = controlsRef.current;
-        return () => controls?.getCountUp().unobserve();
-    }, []);
-
-    useEffect(() => {
-        // react-countup leaves render-prop instances idle unless delay is exactly zero.
-        if (enableScrollSpy || !startOnMount || delay === 0 || hasAutoStartedRef.current) return;
-        hasAutoStartedRef.current = true;
-        controlsRef.current?.start();
-    }, [delay, enableScrollSpy, startOnMount]);
+        if (!controls) return;
+        if (!enableScrollSpy || typeof IntersectionObserver === "undefined") {
+            if (startOnMount) controls.start();
+            return;
+        }
+        // Native scroll spy bypasses react-countup's onStart/onEnd callbacks.
+        const node = controls.countUpRef.current;
+        if (!node) return;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        let visible = false;
+        const observer = new IntersectionObserver((entries) => {
+            for (const entry of entries) {
+                if (entry.isIntersecting === visible) continue;
+                visible = entry.isIntersecting;
+                if (visible) {
+                    timer = setTimeout(() => {
+                        if (scrollSpyOnce) observer.disconnect();
+                        controls.start();
+                    }, scrollSpyDelay);
+                } else {
+                    clearTimeout(timer);
+                    controls.reset();
+                }
+            }
+        });
+        observer.observe(node);
+        return () => {
+            clearTimeout(timer);
+            observer.disconnect();
+        };
+    }, [animationKey, enableScrollSpy, scrollSpyDelay, scrollSpyOnce, startOnMount]);
 
     useEffect(() => {
         if (!operation) return;
@@ -92,25 +129,10 @@ const CountUp = ({
 
     return (
         <ReactCountUp
-            end={end}
-            start={start}
-            duration={duration}
-            delay={countUpDelay}
-            decimals={decimals}
-            decimal={decimal}
-            separator={separator}
-            prefix={prefix}
-            suffix={suffix}
-            useEasing={useEasing}
-            useGrouping={useGrouping}
-            useIndianSeparators={useIndianSeparators}
-            numerals={numerals}
-            redraw={redraw}
-            preserveValue={preserveValue}
-            startOnMount={startOnMount}
-            enableScrollSpy={enableScrollSpy}
-            scrollSpyDelay={scrollSpyDelay}
-            scrollSpyOnce={scrollSpyOnce}
+            key={animationKey}
+            {...animation}
+            // A literal zero makes the render-prop component start independently.
+            delay={delay === 0 ? undefined : delay}
             onStart={() => {
                 countersRef.current.starts += 1;
                 if (id) setProps?.({ n_start: countersRef.current.starts });
@@ -120,13 +142,13 @@ const CountUp = ({
                 if (id) setProps?.({ n_end: countersRef.current.ends });
             }}
         >
-            {({ countUpRef, ...controls }) => {
+            {(controls) => {
                 controlsRef.current = controls;
                 return (
                     <span
                         {...spanProps}
                         id={id}
-                        ref={countUpRef as React.RefObject<HTMLSpanElement>}
+                        ref={controls.countUpRef as React.RefObject<HTMLSpanElement>}
                         data-dash-is-loading={getLoadingState(loading_state) || undefined}
                     />
                 );

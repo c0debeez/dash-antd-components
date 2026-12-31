@@ -31,6 +31,11 @@ export function useJsonState(p: Props, source: "jsonTree" | "jsonViewer", feedba
     const [local, setLocal] = useState<string[]>();
     const [pages, setPages] = useState<Record<string, number>>({});
     const viewer = source === "jsonViewer";
+    const [pageSource, setPageSource] = useState(viewer ? data : undefined);
+    if (viewer && !Object.is(pageSource, data)) {
+        setPageSource(data);
+        setPages({});
+    }
     const locked = allExpanded || p.expandable === false;
     const selected = p.selectedPath ? pointer(p.selectedPath) : null;
     const keys = useMemo(() => {

@@ -48,6 +48,7 @@ def test_json_tree_serializes_controls_and_function_references():
         stickyHeader=True,
         searchable=True,
         searchValue="42",
+        debounce=200,
         searchPlaceholder="Find",
         searchMode="filter",
         searchTarget="value",

@@ -12,6 +12,63 @@ from tests.browser_server import start_react19_app
 pytestmark = pytest.mark.skipif(os.getenv("DAC_BROWSER_TESTS") != "1", reason="Run pnpm run test:browser")
 
 
+def test_lazy_placeholders_respect_layout(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.ViewTransition(id="controller"),
+            dac.Card(id="hidden-card", style={"display": "none"}),
+            dac.Highlight(id="hidden-code", code="hidden", hidden=True),
+            dac.Markdown(id="hidden-text", content="hidden", style={"display": "none"}),
+            dac.Card(id="floating", style={"position": "absolute", "width": 100, "height": 70}),
+            dac.Highlight(id="code", code="x", style={"height": 90}),
+            html.Div("End", id="end"),
+        ],
+        id="container",
+    )
+    driver = dash_duo.driver
+    # Hold only lazy chunks so the first assertion runs before Suspense resolves.
+    driver.execute_cdp_cmd(
+        "Page.addScriptToEvaluateOnNewDocument",
+        {
+            "source": """
+        const append = Node.prototype.appendChild;
+        const pending = [];
+        Node.prototype.appendChild = function (child) {
+            if (child.tagName === "SCRIPT" && child.src.includes("/async-")) {
+                pending.push(() => append.call(this, child));
+                return child;
+            }
+            return append.call(this, child);
+        };
+        window.releaseChunks = () => {
+            Node.prototype.appendChild = append;
+            pending.forEach(load => load());
+        };
+    """
+        },
+    )
+    start_react19_app(dash_duo, app)
+    dash_duo.wait_for_element("#end")
+    assert driver.execute_script("""
+        const root = document.querySelector("#container");
+        return [...root.querySelectorAll("[data-dac-async-placeholder]")].map(
+            el => [el.dataset.dacAsyncPlaceholder, el.offsetHeight, getComputedStyle(el).position]
+        );
+    """) == [["Card", 70, "absolute"], ["Highlight", 90, "static"]]
+    assert (
+        driver.execute_script("""
+        return document.querySelector("#end").offsetTop - document.querySelector("#container").offsetTop;
+    """)
+        == 90
+    )
+    driver.execute_script("window.releaseChunks()")
+    dash_duo.wait_for_element("#code code")
+    dash_duo.wait_for_element("#floating")
+    assert driver.execute_script('return document.querySelector("#hidden-code").offsetHeight') == 0
+    assert not dash_duo.get_logs()
+
+
 def test_typography_and_selection_rerenders(dash_duo):
     from selenium.webdriver.support.ui import WebDriverWait
 

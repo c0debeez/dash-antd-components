@@ -10,6 +10,7 @@ const LazyViewTransition = React.lazy(
 const ViewTransition = (props: ViewTransitionProps) => (
     <AsyncBoundary
         componentName="ViewTransition"
+        fallback={React.Children.count(props.children) ? undefined : null}
         group="data-display"
         componentProps={props as unknown as Record<string, unknown>}
     >

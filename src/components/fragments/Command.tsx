@@ -11,7 +11,7 @@ import { renderDashSlotAtPath, withDefaultConfigProvider } from "utils/antd";
 import { getContextPath, getLoadingState, stringifyId } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 import { formatShortcut, useShortcut } from "utils/shortcut";
-import { getCodeFontFamily } from "utils/theme";
+import { getCodeFontFamily } from "utils/fonts";
 import { enabledCommands, filterCommands, matchesCommand, nextCommand, type CommandEntry } from "./commandModel";
 
 const EMPTY_ITEMS: NonNullable<CommandProps["items"]> = [];
@@ -154,6 +154,13 @@ const Command = ({
     }, [filterOption, items, query]);
     const enabled = useMemo(() => (loading ? [] : enabledCommands(tree)), [loading, tree]);
     const active = enabled.find(({ item }) => item.key === highlighted) ?? enabled[0];
+    const effectiveKey = active?.item.key ?? null;
+    useEffect(() => {
+        // Keyboard navigation publishes directly; filtering can replace or remove its cursor.
+        if (isOpen && (highlighted == null || effectiveKey !== highlighted) && effectiveKey !== (activeKey ?? null)) {
+            setProps?.({ activeKey: effectiveKey });
+        }
+    }, [activeKey, effectiveKey, highlighted, isOpen, setProps]);
     const optionId = (path: CommandEntry["path"]) => `${listId}-${path.join("-")}`;
     const activeId = active && optionId(active.path);
     useLayoutEffect(() => {

@@ -1,7 +1,7 @@
 import React from "react";
 import AntdRadio from "antd/es/radio";
 import { RadioProps } from "props/dataEntry/Radio";
-import { renderDashSlot, resolveAntdProps, useAntdDashEventProps } from "utils/antd";
+import { renderDashSlot, resolveAntdProps } from "utils/antd";
 import { getContextPath, getLoadingState } from "utils/dash3";
 
 /** Radio */
@@ -16,7 +16,10 @@ const Radio = (props: RadioProps) => {
     return (
         <AntdRadio
             {...radioProps}
-            {...useAntdDashEventProps({ ...(props as unknown as Record<string, unknown>), checked: props.checked })}
+            onChange={(event) => {
+                if (typeof radioProps.onChange === "function") radioProps.onChange(event);
+                props.setProps?.({ checked: event.target.checked });
+            }}
             onBlur={() => props.setProps?.({ n_blur: (props.n_blur ?? 0) + 1 })}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         >

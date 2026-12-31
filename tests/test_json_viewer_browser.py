@@ -45,6 +45,68 @@ def test_json_code_fonts(dash_duo):
     assert not dash_duo.get_logs()
 
 
+def test_json_viewport_and_data_changes(dash_duo):
+    app = Dash(__name__)
+    app.layout = dac.ConfigProvider(
+        [
+            dac.JsonViewer(id="resize", data=list(range(90)), height=64),
+            dac.JsonViewer(id="replace", data=[1, 2, 3, 4], maxDisplayLength=2),
+        ],
+        theme={"token": {"fontFamilyCode": "var(--missing-mono)", "fontFamily": "var(--missing-text)"}},
+    )
+    start_react19_app(dash_duo, app)
+    driver = dash_duo.driver
+    row = dash_duo.wait_for_element("#resize .dac-json-viewer-row")
+    family = row.value_of_css_property("font-family")
+    assert "Consolas" in family and "PingFang SC" in family
+    driver.execute_script("dash_clientside.set_props('resize', {styles:{content:{height:640}}})")
+    WebDriverWait(driver, 5).until(lambda d: len(d.find_elements(By.CSS_SELECTOR, "#resize .dac-json-viewer-row")) >= 20)
+    dash_duo.wait_for_element("#replace .dac-json-viewer-ellipsis").click()
+    dash_duo.wait_for_element('#replace [data-path="/3"]')
+    driver.execute_script("dash_clientside.set_props('replace', {data:[5,6,7,8]})")
+    dash_duo.wait_for_element("#replace .dac-json-viewer-ellipsis")
+    assert driver.execute_script("""return document.querySelector('#replace [data-path="/3"]') === null""")
+    assert not dash_duo.get_logs()
+
+
+def test_tree_search_paging_and_rename(dash_duo):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.JsonTree(
+                id="search",
+                data=["hit" if i == 12 else str(i) for i in range(20)],
+                searchable=True,
+                debounce=500,
+                maxDisplayLength=3,
+            ),
+            dac.JsonTree(
+                id="rename",
+                data={"a": {"b": [1, 2, 3]}, "ab": [4]},
+                lang="en",
+                groupArraysAfterLength=2,
+                structuralEdits=True,
+                expandedKeys=["", "/a", "/a/b", "group:0:/a/b", "/ab"],
+            ),
+        ]
+    )
+    start_react19_app(dash_duo, app)
+    driver = dash_duo.driver
+    search = dash_duo.wait_for_element("#search input")
+    search.send_keys("hit")
+    assert search.get_attribute("value") == "hit"
+    assert driver.execute_script("return document.querySelector('#search mark') === null")
+    dash_duo.wait_for_element("#search mark")
+    dash_duo.wait_for_element("#search .dac-json-tree-link").click()
+    dash_duo.wait_for_element('#search [data-path="/15"]')
+    driver.execute_script("""document.querySelector('#rename [data-path="/a"] button[aria-label="Rename"]').click()""")
+    editor = dash_duo.wait_for_element("#rename .dac-json-tree-editor input")
+    editor.send_keys(Keys.CONTROL, "a", Keys.NULL, "x/y~", Keys.ENTER)
+    dash_duo.wait_for_element('#rename [data-path="/x~1y~0/b/0"]')
+    dash_duo.wait_for_element('#rename [data-path="/ab/0"]')
+    assert not dash_duo.get_logs()
+
+
 def test_shared_json_controls(dash_duo):
     data = {"a/b": [1, 2], **{f"item{i}": i for i in range(30)}}
     props = {

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef, useContext } from "react";
+import React, { useState, useMemo, useRef, useContext, useLayoutEffect } from "react";
 import Button from "antd/es/button";
 import ConfigProvider from "antd/es/config-provider";
 import Empty from "antd/es/empty";
@@ -6,7 +6,7 @@ import Input from "antd/es/input";
 import message from "antd/es/message";
 import Popconfirm from "antd/es/popconfirm";
 import theme from "antd/es/theme";
-import { getCodeFontFamily } from "utils/theme";
+import { getCodeFontFamily } from "utils/fonts";
 import Tree from "antd/es/tree";
 import {
     CopyOutlined,
@@ -33,6 +33,32 @@ import Editor from "./jsonTree/Editor";
 import "./JsonTree.css";
 
 type Mode = "edit" | "rename" | "add";
+type SearchProps = React.ComponentProps<typeof Input> & { debounce?: number; publish: (value: string) => void };
+
+function TreeSearch({ value, debounce = 0, publish, ...props }: SearchProps) {
+    const [draft, setDraft] = useState(value);
+    const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+    useLayoutEffect(() => {
+        setDraft(value);
+        return () => clearTimeout(timer.current);
+    }, [value, debounce]);
+    return (
+        <Input
+            {...props}
+            value={draft}
+            onChange={(event) => {
+                const next = event.target.value;
+                setDraft(next);
+                clearTimeout(timer.current);
+                if (next === value) return;
+                if (next && Number.isFinite(debounce) && debounce > 0) {
+                    timer.current = setTimeout(() => publish(next), debounce);
+                } else publish(next);
+            }}
+        />
+    );
+}
+
 type Item = { row: Row; key: string; title: string; isLeaf: boolean; children?: Item[] };
 // rc-tree treats an empty active key as no focus. Keep the root pointer empty at the Dash boundary.
 const treeKey = (id: string) => "j" + id;
@@ -147,6 +173,17 @@ export default function JsonTree(p: JsonTreeProps) {
             if (next === data) return;
             const update: Record<string, unknown> = { data: next };
             if (change.action === "add" && !expanded.has(row.id) && !locked) update.expandedKeys = [...keys, row.id];
+            if (change.action === "rename" && change.newKey !== undefined && !allExpanded) {
+                const renamed = pointer([...row.pathSegments.slice(0, -1), change.newKey]);
+                const nextKeys = keys.map((key) => {
+                    const group = key.match(/^group:\d+:/)?.[0] ?? "";
+                    const path = key.slice(group.length);
+                    return path === row.path || path.startsWith(row.path + "/")
+                        ? group + renamed + path.slice(row.path.length)
+                        : key;
+                });
+                if (nextKeys.some((key, i) => key !== keys[i])) update.expandedKeys = nextKeys;
+            }
             if (selectedPath && ["rename", "remove", "reorder"].includes(change.action)) update.selectedPath = null;
             setProps?.(update);
             emitLazy(change.action, "interaction", () => changeDetail(row, change));
@@ -356,14 +393,15 @@ export default function JsonTree(p: JsonTreeProps) {
                     (p.copyable !== false && p.showCopyAll !== false)) && (
                     <div {...slot("toolbar")} data-sticky={!!p.stickyHeader}>
                         {p.searchable && (
-                            <Input
+                            <TreeSearch
                                 {...slot("search")}
                                 aria-label={searchLabel}
                                 placeholder={searchLabel}
                                 prefix={<SearchOutlined />}
                                 allowClear
                                 value={search}
-                                onChange={(e) => setProps?.({ searchValue: e.target.value })}
+                                debounce={p.debounce}
+                                publish={(searchValue) => setProps?.({ searchValue })}
                             />
                         )}
                         {!locked && p.showExpandAll !== false && (

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React from "react";
 import AntdProgress from "antd/es/progress";
 import { ProgressProps } from "props/feedback";
 import { resolveAntdProps } from "utils/antd";
@@ -9,35 +9,30 @@ const Progress = (props: ProgressProps) => {
     const { loading_state } = props;
     const resolved = resolveAntdProps(props as unknown as Record<string, unknown>);
     const { format, percent, rounding, steps, ...progressProps } = resolved;
-    const progressRef = useRef<HTMLDivElement>(null);
     const Component = AntdProgress as React.ComponentType<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
+    // AntD 6.7 forwards rounding to the DOM. Adapt the painted steps only, not the completion state.
     const stepCount = typeof steps === "number" ? steps : Number((steps as Record<string, unknown> | undefined)?.count);
-    const usesCustomRounding =
-        typeof rounding === "function" && typeof percent === "number" && Number.isFinite(stepCount) && stepCount > 0;
-    const roundedPercent = usesCustomRounding
-        ? (Number(rounding(stepCount * (Number(percent) / 100))) / stepCount) * 100
-        : percent;
-    const resolvedFormat =
-        usesCustomRounding && typeof format === "function"
-            ? () => format(percent, (resolved.success as Record<string, unknown> | undefined)?.percent)
-            : usesCustomRounding
-              ? () => `${percent}%`
-              : format;
-
-    useEffect(() => {
-        if (usesCustomRounding && progressRef.current && typeof percent === "number") {
-            progressRef.current.setAttribute("aria-valuenow", String(percent));
+    let displayPercent = percent;
+    let displayFormat = format;
+    if (typeof rounding === "function" && typeof percent === "number" && Number.isFinite(stepCount) && stepCount > 0) {
+        const rawSteps = Number.isInteger(percent) ? (stepCount * percent) / 100 : stepCount * (percent / 100);
+        const rounded = rounding(rawSteps);
+        if (Number.isFinite(rounded)) {
+            displayPercent = (rounded / stepCount) * 100;
+            const successPercent = props.success?.percent;
+            progressProps.status ??= (successPercent ?? percent) >= 100 ? "success" : "normal";
+            progressProps["aria-valuenow"] = percent;
+            displayFormat = typeof format === "function" ? () => format(percent, successPercent) : () => `${percent}%`;
         }
-    }, [percent, usesCustomRounding]);
+    }
 
     return (
         <Component
             {...progressProps}
-            ref={progressRef}
-            percent={roundedPercent}
+            percent={displayPercent}
             steps={steps}
-            format={resolvedFormat}
+            format={displayFormat}
             data-dash-is-loading={getLoadingState(loading_state) || undefined}
         />
     );

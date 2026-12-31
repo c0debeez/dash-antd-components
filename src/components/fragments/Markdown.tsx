@@ -14,7 +14,8 @@ import {
     normalizeHighlightLanguage,
     resolveHighlightTheme,
 } from "utils/highlight";
-import { getCodeFontFamily, isDarkColor } from "utils/theme";
+import { getCodeFontFamily } from "utils/fonts";
+import { isDarkColor } from "utils/theme";
 import "./Highlight.css";
 import "./Markdown.css";
 

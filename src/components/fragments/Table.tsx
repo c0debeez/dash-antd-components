@@ -357,10 +357,10 @@ const Table = (props: TableProps) => {
         (record: Record<string, unknown>, index: number): React.Key | undefined => {
             if (typeof resolvedRowKey === "function") {
                 const key = resolvedRowKey(record, index);
-                return key == null ? index : (key as React.Key);
+                return key == null ? undefined : (key as React.Key);
             }
             const key = record[typeof resolvedRowKey === "string" ? resolvedRowKey : "key"];
-            return key == null ? index : (key as React.Key);
+            return key == null ? undefined : (key as React.Key);
         },
         [resolvedRowKey]
     );
@@ -368,11 +368,29 @@ const Table = (props: TableProps) => {
         (record: Record<string, unknown>, recordIndex: number, dataIndex: string, value: string) => {
             const rows = latestProps.current.dataSource;
             if (!Array.isArray(rows)) return;
+            const childrenField = latestProps.current.expandable?.childrenColumnName ?? "children";
+            // Filtered records may be clones. Never use a page or sibling index as a global key.
             const targetKey = getRowKey(record, recordIndex);
-            const next = (rows as Array<Record<string, unknown>>).map((item, index) =>
-                item === record || getRowKey(item, index) === targetKey ? { ...item, [dataIndex]: value } : item
-            );
-            latestProps.current.setProps?.({ dataSource: next });
+            const update = (items: Record<string, unknown>[]): Record<string, unknown>[] => {
+                for (const [index, item] of items.entries()) {
+                    if (item === record || (targetKey !== undefined && getRowKey(item, index) === targetKey)) {
+                        const next = items.slice();
+                        next[index] = { ...item, [dataIndex]: value };
+                        return next;
+                    }
+                    const children = item[childrenField];
+                    if (!Array.isArray(children)) continue;
+                    const updated = update(children);
+                    if (updated !== children) {
+                        const next = items.slice();
+                        next[index] = { ...item, [childrenField]: updated };
+                        return next;
+                    }
+                }
+                return items;
+            };
+            const next = update(rows);
+            if (next !== rows) latestProps.current.setProps?.({ dataSource: next });
         },
         [getRowKey]
     );
