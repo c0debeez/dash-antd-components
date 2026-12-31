@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://pypi.org/project/dash-ant-design/"><img src="https://img.shields.io/pypi/v/dash-ant-design" alt="PyPI version"></a>
-  <a href="https://pypi.org/project/dash-ant-design/"><img src="https://img.shields.io/pypi/pyversions/dash-ant-design" alt="Python versions"></a>
+  <a href="https://pypi.org/project/dash-ant-design/"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fpypi.org%2Fpypi%2Fdash-ant-design%2Fjson&amp;query=%24.info.requires_python&amp;label=python&amp;color=blue" alt="Python version requirement"></a>
   <a href="https://github.com/c0debeez/dash-antd-components/blob/master/LICENSE"><img src="https://img.shields.io/pypi/l/dash-ant-design" alt="MIT license"></a>
 </p>
 
