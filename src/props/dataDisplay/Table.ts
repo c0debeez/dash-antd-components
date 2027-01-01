@@ -50,9 +50,13 @@ export interface TableExpandableConfig {
 }
 
 export interface TableProps extends DataDisplayBaseProps, PersistenceProps, SemanticDOMProps {
+    /** Set a field to false to omit its full records from future events. Keys and controlled state remain available. Both fields default to true. */
+    eventData?: { selectedRows?: boolean; currentDataSource?: boolean };
+    /** Latest actions-column click. Requires a stable string or numeric row key. */
+    rowAction?: { action: string; rowKey: Key; timestamp: number };
     /** Whether to show all table borders */
     bordered?: boolean;
-    /** Table column definitions. Set `searchable: true` for a built-in search filter dropdown or `editable: true` for immediate inline editing. Use `editable: {saveOnBlur: true, requiredMessage: "..."}` to edit on click, save on blur/Enter, and reject an empty value. Use `ellipsis: {tooltip: true}` (or a Tooltip options object) to show clipped cell text only on overflow. Use `sorter: {type: "string" | "number" | "date"}` for local sorting, optionally with `locale`, `numeric`, `sensitivity`, `nulls` ("first" or "last"), or `multiple`. Flat columns with plain Sortable titles automatically publish reordered columns on drop; no sorting callback is needed. Custom components, virtual tables, grouped headers and titles with callback IDs or custom handles/feedback retain their own sorting behavior. */
+    /** Table column definitions. Use `renderType: "badge" | "tag"` with `valueEnum: {active: {text: "Active", status: "success", color: "green"}}`, or `renderType: "actions"` with `actions: [{key: "edit", label: "Edit", danger: false, disabled: false}]` to publish rowAction. A custom render takes precedence. Set `searchable: true` for a built-in search filter dropdown or `editable: true` for immediate inline editing. Use `editable: {saveOnBlur: true, requiredMessage: "..."}` to edit on click, save on blur/Enter, and reject an empty value. Use `ellipsis: {tooltip: true}` (or a Tooltip options object) to show clipped cell text only on overflow. Use `sorter: {type: "string" | "number" | "date"}` for local sorting, optionally with `locale`, `numeric`, `sensitivity`, `nulls` ("first" or "last"), or `multiple`. Flat columns with plain Sortable titles automatically publish reordered columns on drop; no sorting callback is needed. Custom components, virtual tables, grouped headers and titles with callback IDs or custom handles/feedback retain their own sorting behavior. */
     columns?: JSONValue[];
     /** Keys of visible leaf columns in their original order. Null or omitted uses the column defaults; an empty list hides all data columns. Explicitly hidden columns remain hidden and built-in selection and expansion columns are unaffected. */
     visibleColumns?: Key[] | null;

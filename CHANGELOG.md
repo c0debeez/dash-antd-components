@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- Table and Tree accept optional `eventData` flags. Set Table's `selectedRows` or `currentDataSource`, or Tree's `selectedNodes` or `checkedNodes`, to `false` to omit those updates. Keys still update. Existing callbacks retain full events by default.
+- Table columns support `renderType` values `badge` and `tag` with a `valueEnum` mapping, and `actions` with a list of keyed buttons. `rowAction` reports the action, row key and timestamp. Validate actions and row access on the server.
+
+### Performance
+
+- Defer Table source-path indexing until needed, reuse normalized Tree nodes across selection changes and reduce repeated component prop filtering.
+
 ### Fixed
 
 - Nesting `Upload` inside `ImgCrop` now works with Dash development prop checks enabled and preserves named `beforeUpload` callbacks after cropping.

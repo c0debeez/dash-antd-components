@@ -26,7 +26,6 @@ const modules = {
         renderDashSlot: identity,
         renderDashSlotAtPath: identity,
     },
-    "utils/funcs": { resolveProp: identity },
     "utils/dash3": { getContextPath: () => [], getLoadingState: () => false },
     "antd/es/image": Object.assign(() => null, { PreviewGroup: () => null }),
     "@ant-design/icons": {},
@@ -53,6 +52,21 @@ function load(file) {
     });
     return exports;
 }
+
+modules["utils/funcs"] = load("../../utils/funcs.ts");
+modules["./tableCellRenderers"] = load("tableCellRenderers.tsx");
+
+test("Table actions require a stable row key", () => {
+    const Table = load("Table.tsx").default;
+    const table = Table({
+        rowKey: "id",
+        columns: [{ renderType: "actions", actions: [{ key: "edit", label: "Edit" }] }],
+        setProps: () => assert.fail("Missing key must not emit an action"),
+    });
+    const [button] = table.props.columns[0].render(undefined, {}, 0);
+    assert.equal(button.props.disabled, true);
+    button.props.onClick({ stopPropagation() {} });
+});
 
 test("Table edits only the nested target and preserves siblings", () => {
     const Table = load("Table.tsx").default;

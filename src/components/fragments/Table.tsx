@@ -18,6 +18,7 @@ import { getContextPath, getLayoutProps, getLoadingState } from "utils/dash3";
 import { resolveProp } from "utils/funcs";
 import type { TableColumnDragConfig } from "./TableSortableColumns";
 import { AsyncBoundary } from "./AsyncBoundary";
+import { cellRenderer, type RowActions } from "./tableCellRenderers";
 import TableOverflowText from "./TableOverflowText";
 import { isTableColumnHidden, resolveLocalSorter } from "./tableColumnOptions";
 
@@ -128,6 +129,7 @@ const EditableCell = ({
 const normalizeColumns = (
     columns: unknown,
     componentPath: unknown[],
+    rowActions: RowActions,
     onEdit?: (record: Record<string, unknown>, index: number, dataIndex: string, value: string) => void,
     activeFilters?: Record<string, unknown>,
     recordPath?: (record: Record<string, unknown>) => unknown[] | undefined,
@@ -139,6 +141,7 @@ const normalizeColumns = (
     return normalized.map((column, index) => {
         if (!column || typeof column !== "object") return column;
         const next = { ...(column as Record<string, unknown>) };
+        const builtin = !next.editable && !next.render && next.renderType ? cellRenderer(next, rowActions) : undefined;
         if (next.type === "expand") return AntdTable.EXPAND_COLUMN;
         if (next.type === "selection") return AntdTable.SELECTION_COLUMN;
         if (visible && isTableColumnHidden(next, visible)) next.hidden = true;
@@ -251,9 +254,12 @@ const normalizeColumns = (
         } else if (typeof next.render === "function") {
             const renderer = next.render as (...args: unknown[]) => React.ReactNode;
             next.render = (...args: unknown[]) => renderDashSlotAtPath(renderer(...args));
+        } else if (builtin) {
+            next.render = builtin;
         } else if (typeof next.dataIndex === "string" || Array.isArray(next.dataIndex)) {
             const dataIndex = Array.isArray(next.dataIndex) ? next.dataIndex : [next.dataIndex];
             next.render = (value: React.ReactNode, record: Record<string, unknown>) => {
+                if (value == null || typeof value !== "object") return value;
                 const path = recordPath?.(record);
                 return renderTableDashSlot(value, path ? [...path, ...dataIndex] : undefined);
             };
@@ -262,6 +268,7 @@ const normalizeColumns = (
             next.children = normalizeColumns(
                 next.children,
                 [...columnPath, "children"],
+                rowActions,
                 onEdit,
                 activeFilters,
                 recordPath,
@@ -322,6 +329,8 @@ const Table = (props: TableProps) => {
         } as unknown as Record<string, unknown>,
         componentPath
     );
+    delete resolvedTableProps.eventData;
+    delete resolvedTableProps.rowAction;
     resolvedTableProps.title =
         typeof resolvedTableProps.title === "function"
             ? normalizeRenderProp(resolvedTableProps.title, undefined)
@@ -394,7 +403,7 @@ const Table = (props: TableProps) => {
         },
         [getRowKey]
     );
-    const recordPaths = useMemo(() => {
+    const lookupPath = useMemo(() => {
         const paths = new Map<unknown, unknown[]>();
         const childrenField = expandable?.childrenColumnName ?? "children";
         const visit = (rows: unknown, base: unknown[]) => {
@@ -403,27 +412,35 @@ const Table = (props: TableProps) => {
                 if (!row || typeof row !== "object" || Array.isArray(row)) return;
                 const path = [...base, index];
                 paths.set(row, path);
-                visit(row[childrenField], [...path, childrenField]);
+                if (Array.isArray(row[childrenField])) visit(row[childrenField], [...path, childrenField]);
             });
         };
-        visit(localDataSource, [...componentPath, "props", "dataSource"]);
-        return paths;
+        // Index the source order only when a cell actually needs a Dash slot.
+        let indexed = false;
+        return (record: unknown) => {
+            if (!indexed) {
+                visit(localDataSource, [...componentPath, "props", "dataSource"]);
+                indexed = true;
+            }
+            return paths.get(record);
+        };
     }, [componentPath, expandable?.childrenColumnName, localDataSource]);
-    const recordPathsRef = useRef(recordPaths);
-    recordPathsRef.current = recordPaths;
-    const getRecordPath = useCallback((record: Record<string, unknown>) => recordPathsRef.current.get(record), []);
+    const recordPathsRef = useRef(lookupPath);
+    recordPathsRef.current = lookupPath;
+    const getRecordPath = useCallback((record: Record<string, unknown>) => recordPathsRef.current(record), []);
     const normalizedColumns = useMemo(() => {
         const functionColumns = resolveProp(columns, functionContext);
         const activeFilters = props.filters && typeof props.filters === "object" ? props.filters : undefined;
         return normalizeColumns(
             functionColumns,
             [...componentPath, "props", "columns"],
+            { key: getRowKey, emit: (rowAction) => latestProps.current.setProps?.({ rowAction }) },
             editCell,
             activeFilters,
             getRecordPath,
             Array.isArray(visibleColumns) ? new Set(visibleColumns) : undefined
         );
-    }, [columns, componentPath, editCell, functionContext, props.filters, getRecordPath, visibleColumns]);
+    }, [columns, componentPath, editCell, getRowKey, functionContext, props.filters, getRecordPath, visibleColumns]);
     const sortableColumns = useMemo(() => {
         if (!Array.isArray(columns) || columns.length === 0 || props.components || props.virtual) return null;
         const configs: TableColumnDragConfig[] = [];
@@ -469,6 +486,10 @@ const Table = (props: TableProps) => {
                                         const next = changeableRowKeys.filter((_, index) =>
                                             preset === "odd" ? index % 2 === 0 : index % 2 === 1
                                         );
+                                        if (latestProps.current.eventData?.selectedRows === false) {
+                                            latestProps.current.setProps?.({ selectedRowKeys: next });
+                                            return;
+                                        }
                                         const keys = new Set(next);
                                         const rows = (latestProps.current.dataSource ?? []).filter(
                                             (record, index) =>
@@ -477,7 +498,10 @@ const Table = (props: TableProps) => {
                                                 !Array.isArray(record) &&
                                                 keys.has(getRowKey(record, index) ?? index)
                                         );
-                                        setProps?.({ selectedRowKeys: next, selectedRows: sanitizeForDash(rows) });
+                                        latestProps.current.setProps?.({
+                                            selectedRowKeys: next,
+                                            selectedRows: sanitizeForDash(rows),
+                                        });
                                     },
                                 };
                             })
@@ -492,14 +516,16 @@ const Table = (props: TableProps) => {
                                 }
                               : {}),
                           onChange: (keys: React.Key[], rows: unknown[]) =>
-                              setProps?.({
+                              latestProps.current.setProps?.({
                                   selectedRowKeys: keys,
-                                  selectedRows: sanitizeForDash(rows),
+                                  ...(latestProps.current.eventData?.selectedRows !== false && {
+                                      selectedRows: sanitizeForDash(rows),
+                                  }),
                               }),
                       };
                   })()
                 : undefined,
-        [rowSelection, selectedRowKeys, functionContext, getRowKey, setProps]
+        [rowSelection, selectedRowKeys, functionContext, getRowKey]
     );
     const normalizedExpandable = useMemo(
         () =>
@@ -535,7 +561,7 @@ const Table = (props: TableProps) => {
                                     expandedRowRender: (...args: unknown[]) => {
                                         const result = expandedRowRender(...args);
                                         const record = args[0];
-                                        const path = recordPathsRef.current.get(record);
+                                        const path = recordPathsRef.current(record);
                                         const field =
                                             record && typeof record === "object"
                                                 ? Object.entries(record).find(([, value]) => value === result)?.[0]
@@ -553,15 +579,15 @@ const Table = (props: TableProps) => {
                                 }
                               : {}),
                           ...(typeof rowExpandable === "function" ? { rowExpandable } : {}),
-                          onExpandAll: (expandedAll: boolean) => setProps?.({ expandedAll }),
+                          onExpandAll: (expandedAll: boolean) => latestProps.current.setProps?.({ expandedAll }),
                           onExpandedRowsChange: (keys: readonly React.Key[]) =>
-                              setProps?.({
+                              latestProps.current.setProps?.({
                                   expandedRowKeys: [...keys],
                               }),
                       };
                   })()
                 : undefined,
-        [expandable, expandedRowKeys, functionContext, componentPath, setProps]
+        [expandable, expandedRowKeys, functionContext, componentPath]
     );
 
     const summaryLayout = summary === undefined ? undefined : getLayoutProps(componentPath).summary;
@@ -612,7 +638,9 @@ const Table = (props: TableProps) => {
                     paginationInfo: sanitizeForDash(paginationInfo),
                     filters: sanitizeForDash(filters),
                     sorter: sanitizeForDash(sorter),
-                    currentDataSource: sanitizeForDash(extra.currentDataSource),
+                    ...(props.eventData?.currentDataSource !== false && {
+                        currentDataSource: sanitizeForDash(extra.currentDataSource),
+                    }),
                 })
             }
             data-dash-is-loading={getLoadingState(loading_state) || undefined}

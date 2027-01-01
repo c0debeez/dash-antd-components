@@ -20,25 +20,25 @@ const normalizeTreeNodes = (
             return item;
         }
 
-        const itemPath = [...basePath, index];
         const normalized: Record<string, unknown> = { ...item };
         delete normalized.onClick;
 
         (["title", "icon", "switcherIcon"] as const).forEach((field) => {
             if (!Object.prototype.hasOwnProperty.call(item, field)) return;
             const rawValue = item[field];
+            if (rawValue == null || typeof rawValue === "string" || typeof rawValue === "number") return;
             const value = field === "icon" || field === "switcherIcon" ? resolveProp(rawValue, context) : rawValue;
             normalized[field] =
                 typeof value === "function"
                     ? (...args: unknown[]) => renderDashSlotAtPath(value(...args))
-                    : renderDashSlotAtPath(value as React.ReactNode, [...itemPath, field]);
+                    : renderDashSlotAtPath(value as React.ReactNode, [...basePath, index, field]);
         });
 
         if (Array.isArray(item[childrenField])) {
             normalized[childrenField] = normalizeTreeNodes(
                 item[childrenField],
                 childrenField,
-                [...itemPath, childrenField],
+                [...basePath, index, childrenField],
                 context
             );
         }
@@ -55,13 +55,24 @@ export const useTreeProps = (props: TreeProps): React.ComponentProps<typeof Antd
         { ...props, treeData: undefined } as unknown as Record<string, unknown>,
         componentPath
     );
+    delete resolved.eventData;
     delete resolved.loadData;
     delete resolved.scrollTo;
     const resolvedLoadData = resolveProp(loadDataProp, { props });
     const childrenField = typeof props.fieldNames?.children === "string" ? props.fieldNames.children : "children";
+    const latestProps = useRef(props);
+    latestProps.current = props;
+    const context = useMemo(
+        () => ({
+            get props() {
+                return latestProps.current;
+            },
+        }),
+        []
+    );
     const normalizedTreeData = useMemo(
-        () => normalizeTreeNodes(treeData, childrenField, [...componentPath, "props", "treeData"], { props }),
-        [childrenField, componentPath, props, treeData]
+        () => normalizeTreeNodes(treeData, childrenField, [...componentPath, "props", "treeData"], context),
+        [childrenField, componentPath, context, treeData]
     );
     useEffect(() => {
         requestedLoadKeys.current = new Set(Array.isArray(props.loadedKeys) ? (props.loadedKeys as React.Key[]) : []);
@@ -117,14 +128,14 @@ export const useTreeProps = (props: TreeProps): React.ComponentProps<typeof Antd
         onSelect: (keys, info) =>
             setProps?.({
                 selectedKeys: keys,
-                selectedNodes: sanitizeForDash(info.selectedNodes),
+                ...(props.eventData?.selectedNodes !== false && { selectedNodes: sanitizeForDash(info.selectedNodes) }),
                 eventKey: info.node?.key,
                 eventType: "select",
             }),
         onCheck: (keys, info) =>
             setProps?.({
                 checkedKeys: sanitizeForDash(keys),
-                checkedNodes: sanitizeForDash(info.checkedNodes),
+                ...(props.eventData?.checkedNodes !== false && { checkedNodes: sanitizeForDash(info.checkedNodes) }),
                 halfCheckedKeys: sanitizeForDash(info.halfCheckedKeys),
                 eventKey: info.node?.key,
                 eventType: "check",

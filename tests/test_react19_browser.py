@@ -511,3 +511,92 @@ def test_react19_subscription_updates(dash_duo):
     driver.execute_script(press)
     assert driver.execute_script("return document.activeElement === document.querySelector('#commands input')")
     assert not dash_duo.get_logs()
+
+
+@pytest.mark.parametrize("compact", [False, True])
+def test_table_and_tree_event_payloads(dash_duo, compact):
+    app = Dash(__name__)
+    app.layout = html.Div(
+        [
+            dac.Table(
+                id="records",
+                rowKey="id",
+                rowSelection={"type": "checkbox"},
+                pagination=False,
+                columns=[
+                    {"title": "Name", "dataIndex": "name", "sorter": True},
+                    {
+                        "title": "Status",
+                        "dataIndex": "state",
+                        "renderType": "badge",
+                        "valueEnum": {"ok": {"status": "success", "text": "Ready"}},
+                    },
+                    {
+                        "title": "Group",
+                        "dataIndex": "group",
+                        "renderType": "tag",
+                        "valueEnum": {"a": {"color": "blue", "text": "Group A"}},
+                    },
+                    {
+                        "title": "Action",
+                        "key": "actions",
+                        "renderType": "actions",
+                        "actions": [{"key": "edit", "label": "Edit"}, {"key": "remove", "label": "Delete", "disabled": True}],
+                    },
+                ],
+                dataSource=[{"id": 0, "name": "Alice", "state": "ok", "group": "a"}],
+                **({"eventData": {"selectedRows": False, "currentDataSource": False}} if compact else {}),
+            ),
+            dac.Tree(
+                id="choices",
+                checkable=True,
+                treeData=[{"key": "a", "title": "Alpha"}],
+                **({"eventData": {"selectedNodes": False, "checkedNodes": False}} if compact else {}),
+            ),
+            html.Div(id="result"),
+        ]
+    )
+    app.clientside_callback(
+        """function(keys, rows, sorter, data, checked, nodes, selected, items, click) {
+            if (!keys?.length || !sorter?.order || !checked?.length || !selected?.length || !click) return '';
+            return JSON.stringify([keys, rows?.length ?? null, data?.length ?? null,
+                checked, nodes?.length ?? null, selected, items?.length ?? null,
+                click.action, click.rowKey, click.timestamp > 0, Object.keys(click).length]);
+        }""",
+        Output("result", "children"),
+        *[Input("records", field) for field in ("selectedRowKeys", "selectedRows", "sorter", "currentDataSource")],
+        *[Input("choices", field) for field in ("checkedKeys", "checkedNodes", "selectedKeys", "selectedNodes")],
+        Input("records", "rowAction"),
+    )
+    start_react19_app(dash_duo, app)
+    dash_duo.wait_for_text_to_equal(".ant-badge-status-text", "Ready")
+    dash_duo.wait_for_text_to_equal(".ant-tag", "Group A")
+    dash_duo.find_element(".ant-table-tbody .ant-checkbox-input").click()
+    dash_duo.find_element(".ant-table-column-sorters").click()
+    dash_duo.find_element(".ant-tree-checkbox").click()
+    dash_duo.find_element(".ant-tree-title").click()
+    assert not dash_duo.find_elements(".ant-table-tbody button")[1].is_enabled()
+    dash_duo.find_element(".ant-table-tbody button").click()
+    count = "null" if compact else "1"
+    expected = f'[[0],{count},{count},["a"],{count},["a"],{count},"edit",0,true,3]'
+    dash_duo.wait_for_text_to_equal("#result", expected)
+    assert not dash_duo.get_logs()
+
+
+def test_plain_table_skips_value_renderers(dash_duo):
+    app = Dash(__name__)
+    app.layout = dac.Table(
+        id="plain",
+        columns=[{"title": "Count", "dataIndex": "count", "sorter": {"type": "number"}}],
+        dataSource=[{"key": 1, "count": 2}, {"key": 2, "count": 0}],
+        pagination=False,
+    )
+    start_react19_app(dash_duo, app)
+    first = ".ant-table-tbody .ant-table-row:first-child td"
+    dash_duo.wait_for_text_to_equal(first, "2")
+    dash_duo.find_element(".ant-table-column-sorters").click()
+    dash_duo.wait_for_text_to_equal(first, "0")
+    assert not dash_duo.driver.execute_script(
+        "return performance.getEntriesByType('resource').some(e => e.name.includes('async-table-values'))"
+    )
+    assert not dash_duo.get_logs()

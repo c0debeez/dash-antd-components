@@ -26,7 +26,7 @@ const DASH_META_PROPS = [
 
 export type DashMetaPropKey = (typeof DASH_META_PROPS)[number];
 
-const DASH_ONLY_PROPS = [
+const DASH_ONLY_PROPS = new Set([
     ...DASH_META_PROPS,
     "debounce",
     "notificationKey",
@@ -107,19 +107,48 @@ const DASH_ONLY_PROPS = [
     "editing",
     "ellipsisExpanded",
     "ellipsisVisible",
-];
+]);
 
 export const stripDashMetaProps = <T extends Record<string, unknown>>(props: T): Omit<T, DashMetaPropKey> => {
     return omit(DASH_META_PROPS, props) as unknown as Omit<T, DashMetaPropKey>;
 };
 
 export const cleanAntdProps = <T extends Record<string, unknown>>(props: T): Omit<T, keyof DashBaseProps> => {
-    const counterProps = Object.keys(props).filter((name) => name.startsWith("n_"));
-    return omit([...DASH_ONLY_PROPS, ...counterProps], props) as unknown as Omit<T, keyof DashBaseProps>;
+    return Object.fromEntries(
+        Object.entries(props).filter(([key]) => !key.startsWith("n_") && !DASH_ONLY_PROPS.has(key))
+    ) as Omit<T, keyof DashBaseProps>;
 };
 
 const buildPropSlotPath = (componentPath: unknown[] | undefined, ...segments: unknown[]): unknown[] | undefined =>
     componentPath && componentPath.length > 0 ? [...componentPath, "props", ...segments] : undefined;
+
+const RENDER_PROPS = [
+    "appendDots",
+    "actionsRender",
+    "cellRender",
+    "customPaging",
+    "displayRender",
+    "expandIcon",
+    "footer",
+    "formatter",
+    "fullCellRender",
+    "headerRender",
+    "iconRender",
+    "indicatorsRender",
+    "itemRender",
+    "labelRender",
+    "maxTagPlaceholder",
+    "optionRender",
+    "panelRender",
+    "popupRender",
+    "renderExtraFooter",
+    "renderItem",
+    "showTotal",
+    "statusRender",
+    "tagRender",
+    "titleRender",
+    "valueRender",
+];
 
 /** Resolve named function references after removing Dash-only state props. */
 export const resolveAntdProps = <T extends Record<string, unknown>>(
@@ -128,34 +157,7 @@ export const resolveAntdProps = <T extends Record<string, unknown>>(
 ): Record<string, unknown> => {
     const resolved = resolveProp(cleanAntdProps(props), { props }) as Record<string, unknown>;
     const propsPath = buildPropSlotPath(componentPath);
-    const renderProps = [
-        "appendDots",
-        "actionsRender",
-        "cellRender",
-        "customPaging",
-        "displayRender",
-        "expandIcon",
-        "footer",
-        "formatter",
-        "fullCellRender",
-        "headerRender",
-        "iconRender",
-        "indicatorsRender",
-        "itemRender",
-        "labelRender",
-        "maxTagPlaceholder",
-        "optionRender",
-        "panelRender",
-        "popupRender",
-        "renderExtraFooter",
-        "renderItem",
-        "showTotal",
-        "statusRender",
-        "tagRender",
-        "titleRender",
-        "valueRender",
-    ];
-    renderProps.forEach((key) => {
+    RENDER_PROPS.forEach((key) => {
         if (!Object.prototype.hasOwnProperty.call(resolved, key)) return;
         resolved[key] = normalizeRenderProp(
             resolved[key],

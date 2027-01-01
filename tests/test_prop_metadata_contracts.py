@@ -46,3 +46,14 @@ def test_crop_and_upload_callbacks_remain_json_references():
     for component, prop in ((crop, "beforeCrop"), (upload, "beforeUpload")):
         assert props[component._type][prop]["type"]["name"] == "shape"
         assert component.to_plotly_json()["props"][prop] == reference
+
+
+def test_event_data_is_opt_in_and_serializable():
+    for component, flags in (
+        (dac.Table, {"selectedRows": False, "currentDataSource": False}),
+        (dac.Tree, {"selectedNodes": False, "checkedNodes": False}),
+    ):
+        assert "eventData" not in component().to_plotly_json()["props"]
+        assert component(eventData=flags).to_plotly_json()["props"]["eventData"] == flags
+    event = {"action": "edit", "rowKey": 0, "timestamp": 123}
+    assert dac.Table(rowAction=event).to_plotly_json()["props"]["rowAction"] == event
